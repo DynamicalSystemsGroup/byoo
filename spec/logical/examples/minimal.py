@@ -1,10 +1,10 @@
-"""Section 4.8's minimal class, reduced to declarations and slot content (WP14d-U6b).
+"""Section 4.8's minimal game, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.minimal`) hand-writes a body for each concrete block. Here the
-class declares the same domain and process, and nothing else: the actions with their parameters, where they
+game declares the same domain and process, and nothing else: the actions with their parameters, where they
 are afforded, what they write and their guards; the stages' write scopes; the position map tau; the two named
 conditions; E_P's one kind. The base components compute every block from them, and :func:`board` assembles
-the binding. The instance's slots (authority, adapters, systems, store) are the functional example's
+the binding. The deployment's slots (authority, adapters, systems, store) are the functional example's
 :class:`~functional.examples.minimal.Desk`, which are bound slots.
 """
 
@@ -60,7 +60,7 @@ GUARDS = {"decide": (("MUST", has_text),), "write": (("SHOULD NOT", too_long),)}
 
 
 def review(guards: Mapping | None = None, coupled: bool = True) -> GameDeclaration:
-    """The class's declarations; guards default to :data:`GUARDS`, and to none when not ``coupled``."""
+    """The game's declarations; guards default to :data:`GUARDS`, and to none when not ``coupled``."""
     guards = (GUARDS if coupled else {}) if guards is None else guards
     named = {phi.__name__: phi for g in guards.values() for _, phi in g}
     conditions = tuple(Condition(n, f, K_PHI.get(n, frozenset())) for n, f in named.items())
@@ -90,7 +90,7 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> GameDeclarati
         conditions,
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
         off=() if coupled else ("C-K2",),
-        token_reads="class",
+        token_reads="game",
     )
 
 

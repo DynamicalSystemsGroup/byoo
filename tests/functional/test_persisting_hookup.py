@@ -2,8 +2,8 @@
 
 ``verbose persistence`` is a droppable block of the resolution, and its binding is optional (a callable, or None:
 no persisting hookup bound). A caller binds the hookup or leaves it unbound with
-:func:`support.hookup.with_persisting_hookup`. Each example's default is what it was. That no instance has a
-field, and no class constructor an argument, for the old setting is the check of one binding's
+:func:`support.hookup.with_persisting_hookup`. Each example's default is what it was. That no deployment has a
+field, and no game constructor an argument, for the old setting is the check of one binding's
 (``tests/logical/test_logical_one_binding.py``).
 """
 
@@ -16,7 +16,7 @@ from support.hookup import with_persisting_hookup
 
 HOOK = "verbose persistence"
 WIRE = "W-42"
-# The six instances and whether each binds its persisting hookup by default.
+# The six deployments and whether each binds its persisting hookup by default.
 DEPLOYMENTS = {
     "minimal": (minimal.Desk, True),
     "letters": (letters.Office, True),

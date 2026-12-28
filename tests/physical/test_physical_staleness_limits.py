@@ -51,7 +51,7 @@ DEADLINE, CHECK, LATE = 120, 119, 129
 
 
 class Tank:
-    """The tank class bound to an emulated world whose clock the test moves."""
+    """The tank game bound to an emulated world whose clock the test moves."""
 
     def __init__(self, decl=None):
         self.at = datetime.fromisoformat(START)

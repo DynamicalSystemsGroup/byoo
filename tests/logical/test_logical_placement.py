@@ -1,10 +1,10 @@
-"""R-18 on the placement guide (WP14d-U16, D-11, LR-44): each common policy is a class that fills only its slots.
+"""R-18 on the placement guide (D-11, LR-44): each common policy is a game that fills only its slots.
 
-Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
+Each policy of ``notes/mission-2/logical/placement.md`` is a game of ``logical.examples.placement`` built from
 declarations alone (GameDeclaration: actions, grants, conditions, metrics, log rules, event kinds), bound to the emulated
 world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show the
-policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
-class declares. Person-level separation of duty is listed with its reason.
+policy's effect. The guide's code blocks are the source of those games, and its table is checked against what each
+game declares. Person-level separation of duty is listed with its reason.
 """
 
 from __future__ import annotations
@@ -30,11 +30,11 @@ ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
 CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
-# The instance: an authority, a store for the ledger pipeline and an emulated world, in memory.
+# The deployment: an authority, a store for the ledger pipeline and an emulated world, in memory.
 
 
 class Rig:
-    """A class bound over the emulated world: people with claims and optional measures, supply, sensors."""
+    """A game bound over the emulated world: people with claims and optional measures, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
@@ -89,7 +89,7 @@ class Rig:
 
 
 def total(cases):
-    """The instance's measure: the first bound variable's value, summed over the held cases."""
+    """The deployment's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 
@@ -166,7 +166,7 @@ def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold
     assert (
         rig.resolve("pat", "approve") == OK and rig.stage == "approved"
     )  # the same person, both eyes
-    # nothing a class declares can see the actor: a condition reads the belief, which holds none
+    # nothing a game declares can see the actor: a condition reads the belief, which holds none
     assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
 
 
@@ -192,7 +192,7 @@ class Now:
 
 
 def clocked(now=EARLY):
-    """The deadline class with its clock bound as a sensor (the world holds no clock variable)."""
+    """The deadline game with its clock bound as a sensor (the world holds no clock variable)."""
     source = Now(now)
     clock = bd.clock_sensor(source)
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
@@ -339,7 +339,7 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
 
 
 def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
-    """Nothing in the class requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
+    """Nothing in the game requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
@@ -351,7 +351,7 @@ def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
 
 
 def spied(decl, calls):
-    """The class with each condition's function replaced by one that records what it is given."""
+    """The game with each condition's function replaced by one that records what it is given."""
 
     def spy(c):
         def fn(*args, **kw):
@@ -384,7 +384,7 @@ def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
         assert not hasattr(belief, "actor") and not hasattr(belief, "roles"), name
 
 
-# The guide: its code is the classes' source, its table is what the classes declare, and it lists what cannot be.
+# The guide: its code is the games' source, its table is what the games declare, and it lists what cannot be.
 
 POLICIES = {
     "verification": (px.consistent, px.verification),
@@ -415,7 +415,7 @@ def source(key):
 
 
 def parts_of(d):
-    """The parts and couplings a class's declarations fill: the guide's columns, read off the GameDeclaration."""
+    """The parts and couplings a game's declarations fill: the guide's columns, read off the GameDeclaration."""
     parts = ["process"] + ["domain"] * bool(d.conditions or d.scope)
     parts += (
         ["role"] * bool(d.roles) + ["metric"] * bool(d.metric) + ["ledger"] * (d.ledger is not None)
@@ -432,7 +432,7 @@ def parts_of(d):
 
 
 def table():
-    """The guide's table, by the class function of each row (``-`` for a policy that cannot be expressed)."""
+    """The guide's table, by the game function of each row (``-`` for a policy that cannot be expressed)."""
     section = GUIDE.read_text(encoding="utf-8").split("\n## Table\n")[1].split("\n## 1.")[0]
     rows = [
         [c.strip() for c in line.strip().strip("|").split("|")]
@@ -448,7 +448,7 @@ def test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_list
     for key in POLICIES:
         assert fills_only_slots(source(key)) == [], (
             key
-        )  # the class fills slots and writes no block, wire or type
+        )  # the game fills slots and writes no block, wire or type
         assert rows[key][1] == "yes", key
         parts, couplings = parts_of(DECLS[key])
         assert rows[key][3].split(", ") == parts, key

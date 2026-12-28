@@ -1,4 +1,4 @@
-"""R-2 and R-3 for the eligibility example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the eligibility example: the reduced game gives the functional one's every value.
 
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
@@ -95,7 +95,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(variant="hookup bound", **inst):
-    """The functional board and the reduced one: the same instance slots, over the two classes."""
+    """The functional board and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old = fx.Board(fx.Eligibility(**kw), **inst)
@@ -200,7 +200,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
 
 
 def reading():
-    """The class with ``view``, a read of the draft and the released result, granted under the empty role policy."""
+    """The game with ``view``, a read of the draft and the released result, granted under the empty role policy."""
     base = lx.eligibility()
     stages = (None, "amend", "review", "released")
     view = Action("view", frozenset(), stages, kind="read", rel=frozenset({"draft", "released"}))

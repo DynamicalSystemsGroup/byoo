@@ -80,7 +80,7 @@ H = {
         S("PD-4", "the `no-case` partition by date, `date=<UTC date>/no-case/`"),
     ),
     "7.3-row-8": (
-        "spec 7.3 row 8: the transport of a class's declarations to a bound fill",
+        "spec 7.3 row 8: the transport of a game's declarations to a bound fill",
         S(
             "PD-1",
             "the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form",
@@ -114,8 +114,8 @@ H = {
         ),
     ),
     "7.3-row-13": (
-        "spec 7.3 row 13: the reduced resolution is the class with its instance's settings",
-        SL("the class with the binding's settings; no physical content"),
+        "spec 7.3 row 13: the reduced resolution is the game with its deployment's settings",
+        SL("the game with the binding's settings; no physical content"),
     ),
     "7.3-row-14": (
         "spec 7.3 row 14: how the adapter gathers the result and the entries",

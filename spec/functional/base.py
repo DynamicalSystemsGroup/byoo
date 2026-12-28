@@ -1,7 +1,7 @@
 """byoo's base at run time (WP14c, D-5): the values its resolution carries, their predicates, decide and reply.
 
 :mod:`functional.evaluate` is generic; this module gives it what byoo's resolution needs to run, for every
-class. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
+game. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
 (:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
 blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
 is what a later block receives where a stage that ended the action would have given its output

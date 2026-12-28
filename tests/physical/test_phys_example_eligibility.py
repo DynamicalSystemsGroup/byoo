@@ -18,7 +18,7 @@ BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
 class Policies(EmulatedWorld):
-    """The systems' ``changed``, derived behind every change of its inputs (the class declares it, no action writes it)."""
+    """The systems' ``changed``, derived behind every change of its inputs (the game declares it, no action writes it)."""
 
     def put(self, key, value):
         super().put(key, value)

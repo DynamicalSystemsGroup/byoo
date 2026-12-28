@@ -1,4 +1,4 @@
-"""WP14b's letter-of-support class runs: every part and every coupling present, on the evaluator.
+"""The letter-of-support game runs: every part and every coupling present, on the evaluator.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """

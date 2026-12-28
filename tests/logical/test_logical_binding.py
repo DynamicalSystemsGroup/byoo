@@ -1,6 +1,6 @@
 """The binding seam and the emulated world (WP14d-U9, G4, D-4; R-10, R-17's clock sensor).
 
-LR-40: one class, bound by one ``bind`` to whatever fills its sensors and actuators, unchanged: ``bind`` checks no
+LR-40: one game, bound by one ``bind`` to whatever fills its sensors and actuators, unchanged: ``bind`` checks no
 filling's type or origin, and an example's sensors and actuators rebind to a second source. LR-41: the emulated world supplies the disturbance apart from the sensors, so one sensor can be faulted
 alone, and it drifts or departs from the declared writes by option. LR-43: a clock read is a sensor in ISO 8601,
 and the custodian's clock sensor stamps each log envelope's time.
@@ -222,7 +222,7 @@ def test_every_test_module_that_binds_goes_through_the_emulated_harness():
     assert not bare, f"binds with no emulated harness: {bare}"
 
 
-# A second source, the class unchanged (R-10).
+# A second source, the game unchanged (R-10).
 
 
 class LedgerEmulatedWorld(EmulatedWorld):
@@ -329,7 +329,7 @@ def untoken(v):
 
 
 def drive(script, reference, world, binding):
-    """The functional-instance board and the one bound over an emulated world, side by side: each resolution's every port."""
+    """The functional-deployment board and the one bound over an emulated world, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     resolutions = []
@@ -461,14 +461,14 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     assert len(stamper.entries) == len(times) and all(
         z in stamper.entries for z in (*persisted, *logged)
     )
-    # the stamp changes only the time (and so the hash and id): the content is the instance's own
+    # the stamp changes only the time (and so the hash and id): the content is the deployment's own
     plain = office.store[0]
     assert (persisted[0].payload, persisted[0].env.kind, persisted[0].env.n) == (
         plain.payload,
         plain.env.kind,
         plain.env.n,
     )
-    assert not hasattr(plain.env, "time")  # the instance's own store keeps its unstamped copy
+    assert not hasattr(plain.env, "time")  # the deployment's own store keeps its unstamped copy
 
 
 def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
@@ -578,7 +578,7 @@ def test_the_loop_binding_reduce_agrees_with_the_functional_one_but_for_the_loop
     old, new = office.reduce(), mine.reduce()
     assert {ends(w) for w in old.wires} == {ends(w) for w in new.wires}
     assert [b.name for b in old.blocks] == [b.name for b in new.blocks]
-    # the one difference is the loop-fed test: functional refuses the full class, and so does the loop's
+    # the one difference is the loop-fed test: functional refuses the full game, and so does the loop's
     # once LOOP_FED is emptied, with the same message
     full = resolution.full()
     with pytest.raises(UnfedInputError) as functional:
@@ -791,7 +791,7 @@ class DictActuator:
 
 
 def standin_letters(sensor_class):
-    """The letters class bound over hand-written fillings: (world, sensor, binding)."""
+    """The letters game bound over hand-written fillings: (world, sensor, binding)."""
     decl, office, world = ll.letters(), fx.Office(), DictWorld()
     sensor = sensor_class(world)
     binding = bd.bind(
@@ -806,7 +806,7 @@ def standin_letters(sensor_class):
 
 
 def opened(binding):
-    """The state and values after the letters class's first resolution: rae opens case c1."""
+    """The state and values after the letters game's first resolution: rae opens case c1."""
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     return ev.resolve(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))
@@ -834,7 +834,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
 
 
 def standin_sensing(sensor_class):
-    """The sensing class over hand-written fillings, one sensor to a variable: (sensors, binding, state)."""
+    """The sensing game over hand-written fillings, one sensor to a variable: (sensors, binding, state)."""
     decl, post, world = ls.watch(), sx.Post(), DictWorld()
     for key, value in {("c1", "level"): 10.0, ("c1", "accepted"): 10.0}.items():
         world.put(key, value)

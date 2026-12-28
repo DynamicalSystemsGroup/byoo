@@ -1,6 +1,6 @@
-"""A requirements-traceability class, worked on the evaluator: the first catalogue example (R-11).
+"""A requirements-traceability game, worked on the evaluator: the first catalogue example (R-11).
 
-The class, :class:`Trace`, declares:
+The game, :class:`Trace`, declares:
 
 - the domain, per case, with the value sets X_k:
   - ``requirements``: a mapping of requirement ids to :class:`Req`, each a floor (a real) and a
@@ -59,7 +59,7 @@ The class, :class:`Trace`, declares:
 - couplings: C-K1, C-K2, C-K3, C-K4's rule only, C-K5 and C-K6. C-K4's binding and condition read
   are null, since no metric reads σ and the process never gates on a metric.
 
-The instance, :class:`Office`, binds:
+The deployment, :class:`Office`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
@@ -94,7 +94,7 @@ from functional.model import Binding, Filling, Tier
 A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
 VERSION = {"traceability": "1"}
-"""The class's version, in force in every entry it persists."""
+"""The game's version, in force in every entry it persists."""
 K = ("requirements", "evidence", "attestation")
 """The domain's variables, held per case."""
 K_EXT = {"requirements"}
@@ -215,7 +215,7 @@ def _inputs(values: Mapping) -> tuple:
 
 @dataclass(frozen=True)
 class Trace:
-    """The class; its grants, guards and rules may be varied."""
+    """The game; its grants, guards and rules may be varied."""
 
     grants: frozenset = GRANTS
     guards: Guards = field(default_factory=lambda: GUARDS)
@@ -370,7 +370,7 @@ class Trace:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling: a method per concrete block; C-K4 only through its rule."""
+        """The game's filling: a method per concrete block; C-K4 only through its rule."""
         slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE)]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         return Filling(b.RESOLUTION, "traceability", fills, (), ("C-K4:binding", "C-K4:condition"))
@@ -413,7 +413,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, measures and stores in memory; no persisting hookup bound."""
+    """The deployment: an authority, adapters, systems, measures and stores in memory; no persisting hookup bound."""
 
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -491,7 +491,7 @@ class Office:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
+        """The deployment's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,

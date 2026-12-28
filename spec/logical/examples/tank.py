@@ -1,8 +1,8 @@
-"""The tank class, in which time is salient (WP14d-U11, R-17): declarations and slot content only.
+"""The tank game, in which time is salient (R-17): declarations and slot content only.
 
 A tank fills and drains in the emulated world: it fills at ``inflow``, and the operator's ``open_valve`` writes the
 ``outflow`` (a declared write, the parameter of that name), so the metric responds to the control action. Given no
-outflow the action writes nothing. The class declares time and the rates as domain variables and
+outflow the action writes nothing. The game declares time and the rates as domain variables and
 holds no clock of its own: byoo bakes in no temporal concept, and the ontologies declare what they need.
 
 ========== ============================================ =====================================================
@@ -19,15 +19,15 @@ Elapsed time is not a variable: it is derived, by a named condition, from two in
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
 entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The metric ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the readings, bound as the instance's measure. The metric has no rule: the measurement
+pure function over the readings, bound as the deployment's measure. The metric has no rule: the measurement
 reports it.
 
-The instance's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
-:func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the class is bound
-to, not to the class.
+The deployment's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
+:func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the game is bound
+to, not to the game.
 
 The emulated world does not clamp the level at capacity: past it the level keeps rising, and the metric stays at
-``T_required`` (time to overflow is zero). The class declares no such limit; the world would.
+``T_required`` (time to overflow is zero). The game declares no such limit; the world would.
 """
 
 from __future__ import annotations
@@ -125,11 +125,11 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 
 
 MEASURES = (time_short,)
-"""The instance's measure, one per metric."""
+"""The deployment's measure, one per metric."""
 
 
 def tank() -> GameDeclaration:
-    """The class's declarations: the process, the role, the metric on the time to overflow and the ledger policy."""
+    """The game's declarations: the process, the role, the metric on the time to overflow and the ledger policy."""
     actions = (
         Action(
             "start",

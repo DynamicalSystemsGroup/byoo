@@ -18,7 +18,7 @@ U = Act("write", "c1", {"text": "t"})
 
 
 class Measured(tuple):
-    """A class's metrics value, which carries the reads it relied on."""
+    """A game's metrics value, which carries the reads it relied on."""
 
     reads: ClassVar = {"tokens": {("c2", "text"): 4}, "positions": {"c2": None}}
 
@@ -132,7 +132,7 @@ def test_the_provenance_follows_the_kind_and_is_one_of_four():
 
 @dataclass
 class Reporting(Office):
-    """An instance whose adapters report each outside change to a request since they last looked."""
+    """A deployment whose adapters report each outside change to a request since they last looked."""
 
     seen: dict = field(default_factory=dict)
     sent: list = field(default_factory=list)

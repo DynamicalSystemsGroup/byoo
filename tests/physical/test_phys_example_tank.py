@@ -107,7 +107,7 @@ def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_de
     assert take_reading() == (0.0,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]
-    assert "decision" in kinds  # C-K5: the process events the class declares are logged ...
+    assert "decision" in kinds  # C-K5: the process events the game declares are logged ...
     (entered,) = [
         z for z in log if z.env.kind == "stage entered" and z.payload["stage"] == "draining"
     ]

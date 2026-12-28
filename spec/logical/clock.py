@@ -31,7 +31,7 @@ Fill = Callable[[Mapping[str, object]], dict]
 class ClockSensor:
     """A clock read as a sensor: the instant, ISO 8601 with its offset, from a source the caller injects.
 
-    byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A class
+    byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A game
     binds it through observation like any sensor, reading the variable ``variable`` of any case.
     """
 

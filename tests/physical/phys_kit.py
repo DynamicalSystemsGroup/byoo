@@ -1,9 +1,9 @@
-"""The kit of the physical level's cases: a class, a binding over the emulated world and a run (test design section 8, flag 1).
+"""The kit of the physical level's cases: a game, a binding over the emulated world and a run (test design section 8, flag 1).
 
 The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
-* :class:`Run`, a class bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
+* :class:`Run`, a game bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
   (a draft by an actor, an outside change, the systems' disposition, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
@@ -72,12 +72,12 @@ class Store:
 
 
 class Run:
-    """A class bound to an emulated world, and the resolutions taken on it, one at a time.
+    """A game bound to an emulated world, and the resolutions taken on it, one at a time.
 
     Parameters
     ----------
     decl
-        The class's declarations.
+        The game's declarations.
     world
         The emulated world (a :class:`support.world.EmulatedWorld` or a subclass of it).
     sensors
@@ -89,7 +89,7 @@ class Run:
     actuator
         The actuate slot; by default the kit's, over ``decl`` and ``world``.
     measures, processes
-        The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
+        The deployment's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
         Whether the custodian persists every event, and whether it runs the ledger pipeline.
     afforded
@@ -255,10 +255,10 @@ def covers(*columns: str) -> Callable:
 
 
 def declaration_lines(path: Path) -> int:
-    """The lines of an example module's declarations: its class function and conditions and maps (design 5.1).
+    """The lines of an example module's declarations: its game function and conditions and maps (design 5.1).
 
     Counted are the physical lines of code of every top-level statement of the module that is not an import, not
-    the module's docstring and not ``board`` (the instance's slots), leaving out blank lines, comments, and the
+    the module's docstring and not ``board`` (the deployment's slots), leaving out blank lines, comments, and the
     docstrings of functions and of constants (a string expression statement). A file that holds its declarations
     among test code (EX-7's) marks them with the comment lines ``# declarations`` and ``# end declarations``, and
     only the lines between are counted.
@@ -294,7 +294,7 @@ def declaration_lines(path: Path) -> int:
 
 
 def declared_shape(decl: GameDeclaration) -> dict[str, int]:
-    """The stages, actions and roles a class declares, by introspection (the design's bound of 5.1)."""
+    """The stages, actions and roles a game declares, by introspection (the design's bound of 5.1)."""
     stages = {
         s if isinstance(s, str) else s[0] for a in decl.actions for s in a.at if s is not None
     }

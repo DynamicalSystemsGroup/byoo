@@ -3,7 +3,7 @@
 Every check runs when an object is built, so an ill-formed specification cannot be constructed: a
 mistyped wire (R-4), a wrong or missing fill or a type of too low a tier (R-5), and a cycle inside a
 resolution or an undeclared wire across resolutions (R-6) each raise a :class:`SpecError`. A binding reduces the resolution
-for its class and instance (:meth:`Binding.reduce`), and refuses an input left unfed.
+for its game and deployment (:meth:`Binding.reduce`), and refuses an input left unfed.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ class UndeclaredCrossWireError(SpecError):
 
 
 class Tier(StrEnum):
-    """Who supplies a type or block: the base for every class, a class, or an instance."""
+    """Who supplies a type or block: the base for every game, a game, or a deployment."""
 
     ABSTRACT = "abstract"
     CONCRETE = "concrete"
@@ -121,7 +121,7 @@ class Block:
     """A computation slot: its GDS role, its tier, its typed ports and the requirements it traces to.
 
     A port's type must be of the block's tier or higher: an abstract block uses only abstract types.
-    A nullable block is dropped when a class or instance leaves it null. A null-filling block stays, and
+    A nullable block is dropped when a game or deployment leaves it null. A null-filling block stays, and
     takes a :class:`NullFill` when its part is null. Only concrete and bound blocks can be either, and
     none both. Either may name its ``owner``, a part (``"metric"``) or a coupling declaration
     (``"C-K4:rule"``): it is then null exactly when its owner is. Only a BoundaryAction carries the
@@ -198,7 +198,7 @@ class Wire:
     """A data flow from one block's output port to another's input port, type-checked when built.
 
     A wire with a ``coupling`` (``"C-K2"``, or a declaration of one, ``"C-K4:rule"``) exists only while a
-    class leaves that coupling and that declaration non-null.
+    game leaves that coupling and that declaration non-null.
     """
 
     source: Block
@@ -357,11 +357,11 @@ def _no_null_feeds(
 
 @dataclass(frozen=True)
 class Filling:
-    """A concrete class's filling of a base resolution: every concrete slot filled, nothing else.
+    """A concrete game's filling of a base resolution: every concrete slot filled, nothing else.
 
     A nullable slot may be left out or given ``None``: the null part, dropped. A null part must not feed
     an abstract or concrete block that is not null; feeds into bound blocks are checked by the binding.
-    A null-filling slot given a :class:`NullFill` is folded to its constant. The class names its null
+    A null-filling slot given a :class:`NullFill` is folded to its constant. The game names its null
     parts and null couplings (or coupling declarations) from the resolution's; a coupling that touches a null
     part is null too. The wires of a null coupling leave the resolution, and an owned slot is null exactly
     when its owner is.
@@ -373,9 +373,9 @@ class Filling:
     null_parts: Collection[str] = frozenset()
     null_couplings: Collection[str] = frozenset()
     nulls: frozenset[str] = field(init=False, default=frozenset())
-    """The concrete slots this class leaves null."""
+    """The concrete slots this game leaves null."""
     folded: frozenset[str] = field(init=False, default=frozenset())
-    """The concrete slots this class null-fills."""
+    """The concrete slots this game null-fills."""
     off: frozenset[str] = field(init=False, default=frozenset())
     """The null parts and couplings, with every coupling that touches a null part."""
 
@@ -404,18 +404,18 @@ class Filling:
 
 @dataclass(frozen=True)
 class Binding:
-    """One instance's binding of a class's filling: every bound slot bound, nothing else.
+    """One deployment's binding of a game's filling: every bound slot bound, nothing else.
 
-    No null part, the class's or the instance's, may feed a block that is not null.
+    No null part, the game's or the deployment's, may feed a block that is not null.
     """
 
     filling: Filling
     by: str
     binds: Mapping[str, object]
     nulls: frozenset[str] = field(init=False, default=frozenset())
-    """The slots the class and the instance leave null: the dropped blocks."""
+    """The slots the game and the deployment leave null: the dropped blocks."""
     folded: frozenset[str] = field(init=False, default=frozenset())
-    """The slots the class and the instance null-fill."""
+    """The slots the game and the deployment null-fill."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "binds", MappingProxyType(dict(self.binds)))

@@ -179,7 +179,7 @@ WIRES = ("W-25", "W-26", "W-54", "W-55")
 
 
 def desk_with(executes: bool):
-    """The minimal example, a class with no metric part, with ``peek`` declared or not."""
+    """The minimal example, a game with no metric part, with ``peek`` declared or not."""
     decl = minimal_ex.review()
     if executes:
         decl = replace(decl, actions=(*decl.actions, PEEK))
@@ -197,7 +197,7 @@ def present(binding) -> set[str]:
 
 
 def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
-    """T-14: W-54 and W-55 are present in every class with a metric part or an execute; absent only when both are null."""
+    """T-14: W-54 and W-55 are present in every game with a metric part or an execute; absent only when both are null."""
     metric_only = game_ex.board(game_fx.Floor(), game_ex.work_queue())
     assert game_ex.work_queue().metric is not None and not game_ex.work_queue().has_executes
     assert present(metric_only) == set(WIRES)  # a metric part, no execute (F-12: uncoupled wires)
@@ -213,7 +213,7 @@ def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
     assert with_execute.filling.folded == {"role assignment", "role check", "rule check"}
     assert decl.metric is None and decl.has_executes
     _, without = desk_with(False)
-    assert present(without) == set()  # the minimal class: no W-25, W-26, W-54, W-55
+    assert present(without) == set()  # the minimal game: no W-25, W-26, W-54, W-55
     assert not {"measure inputs", "oracle calls", "metric evaluation"} & {
         b.name for b in without.reduce().blocks
     }
@@ -278,7 +278,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
         Tier.CONCRETE,
         Tier.CONCRETE,
     )
-    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's oracle
+    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the deployment's oracle
     # and the latency is part of the declaration, one of two
     assert oracles.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):

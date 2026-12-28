@@ -1,4 +1,4 @@
-"""R-2 and R-3 for the letters example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the letters example: the reduced game gives the functional one's every value.
 
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
@@ -147,7 +147,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(variant="hookup bound", **inst):
-    """The functional office and the reduced one: the same instance slots, over the two classes."""
+    """The functional office and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old = fx.Office(fx.Letters(**kw), **inst)

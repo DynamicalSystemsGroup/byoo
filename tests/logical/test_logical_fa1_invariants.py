@@ -3,7 +3,7 @@
 A read is a granted tool call that actuates, writes nothing and moves no case (I-2); reply returns the listing only
 on a permit, filtered to the permit's proposal (I-3); the listing is the actor's own (I-4); the logical run
 runs listing evaluation, so a granted read returns its rows with the values of Rel_a, and only section 4's resolution
-alone null-fills ``reply.listing`` (I-5). The class is the letters example (``logical.examples.letters``) with a
+alone null-fills ``reply.listing`` (I-5). The game is the letters example (``logical.examples.letters``) with a
 read added by ``dataclasses.replace``: ``view`` (afforded at every stage a case has) and ``overview`` (no case).
 The tests of T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9 (executes) are WP14d-U8b's,
 added at the end of this file; the game's execute tests are in ``test_logical_fa1_expected_metric.py``.
@@ -432,8 +432,8 @@ def test_logical_fa1_a_game_declaring_no_read_returns_the_plain_reply_on_every_r
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
-# The class is letters with ``consider`` (the expected-metric execute) and ``peek``, an execute of no case whose process
-# hook the instance binds.
+# The game is letters with ``consider`` (the expected-metric execute) and ``peek``, an execute of no case whose process
+# hook the deployment binds.
 
 CONSIDER_GRANTS = frozenset(
     {(r, a, "*") for r in ("drafter", "signer") for a in ("consider", "peek")}

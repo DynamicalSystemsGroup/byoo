@@ -1,12 +1,12 @@
 """R-17 (WP14d-U11): time is salient in one example, and byoo holds no clock (LR-42, LR-43).
 
-The tank class (:mod:`logical.examples.tank`) declares time as domain variables: ``now`` (a clock read),
+The tank game (:mod:`logical.examples.tank`) declares time as domain variables: ``now`` (a clock read),
 ``entered_at`` (written by the entering action), ``deadline`` and ``interval`` (written at entry, so each run
 varies them), and the physical ones, ``level``, ``inflow`` and ``outflow``. Its guards are named conditions over
 the clock variable, its metric is on the time to overflow, and it holds no clock. Everything below runs over
 the emulated world: it supplies the dynamics and the clock's source, the clock is a bound sensor
 read through observation, and the custodian's clock sensor stamps the log. LR-43's binding-level test (the clock
-sensor and the stamper on the letters class) is ``test_logical_binding.py``'s
+sensor and the stamper on the letters game) is ``test_logical_binding.py``'s
 ``test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians``; here the same is shown on
 the tank.
 """
@@ -40,7 +40,7 @@ TOKENS = {"tok-ops": Who("ops", ("ops",))}
 
 @dataclass
 class Yard:
-    """The instance's slots for the tank: the authority and the stores, in memory."""
+    """The deployment's slots for the tank: the authority and the stores, in memory."""
 
     measures: tuple = tk.MEASURES
     entry: object = ex.entry
@@ -103,7 +103,7 @@ class World:
 
 
 class Run:
-    """One run: a world, the class bound to it, and the operator's resolutions."""
+    """One run: a world, the game bound to it, and the operator's resolutions."""
 
     def __init__(self, decl=None, *, read_clock=True, **world):
         self.world = World(**world)
@@ -231,7 +231,7 @@ def test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary():
         run.elapse(30)
     assert permitted(short.do("check_up"))
     assert refusal(long.do("check_up")) == ((("not permitted",), ("check_up_due",)),)
-    assert short.binding.decl is long.binding.decl is decl  # one class, bound to two clocks
+    assert short.binding.decl is long.binding.decl is decl  # one game, bound to two clocks
 
 
 def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
@@ -254,7 +254,7 @@ def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
     )  # E_D: an actuated write of it
 
 
-# The clock is a sensor: the class declares none.
+# The clock is a sensor: the game declares none.
 
 
 def test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form():
@@ -286,7 +286,7 @@ def test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed():
 
 
 def stored(run):
-    """Every entry the instance's stores hold: its persistence store and each named store."""
+    """Every entry the deployment's stores hold: its persistence store and each named store."""
     return [*run.yard.store, *(z for log in run.yard.stores.values() for z in log)]
 
 

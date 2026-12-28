@@ -1,6 +1,6 @@
-"""WP14b's letter-of-support class, worked on the evaluator: every part and every coupling present.
+"""The letter-of-support game, worked on the evaluator: every part and every coupling present.
 
-The class, :class:`Letters`, declares:
+The game, :class:`Letters`, declares:
 
 - the domain, per case: ``request``, ``draft`` (section names to text; a letter needs purpose,
   evidence and commitment) and ``signature``. None is derived; X_k is not declared beyond that,
@@ -51,7 +51,7 @@ The class, :class:`Letters`, declares:
   - draft written (N_D; Log reads the request from the observation, C-K6), to the case log;
 - couplings: all of them, C-K1 to C-K6, with C-K4's rule, binding and condition read.
 
-The instance, :class:`Office`, binds:
+The deployment, :class:`Office`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
@@ -187,7 +187,7 @@ def _inputs(positions: Mapping, values: Mapping) -> tuple:
 
 @dataclass(frozen=True)
 class Letters:
-    """The class: every part and coupling; its grants and rules may be varied."""
+    """The game: every part and coupling; its grants and rules may be varied."""
 
     grants: frozenset = GRANTS
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
@@ -352,7 +352,7 @@ class Letters:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolution: a method per concrete block, nothing null."""
+        """The game's filling of byoo's resolution: a method per concrete block, nothing null."""
         slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE)]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         return Filling(b.RESOLUTION, "letters of support", fills)
@@ -403,7 +403,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, measures and stores in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters, systems, measures and stores in memory, and the persisting hookup."""
 
     letters: Letters = field(default_factory=Letters)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -471,7 +471,7 @@ class Office:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
+        """The deployment's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,

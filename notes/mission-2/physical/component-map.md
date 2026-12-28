@@ -860,7 +860,7 @@ component_map:
     kind: thin
     reason: Permit data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of
       reads
-    why_not_import: The stale test, the conditions and the permit are byoo's own and the clock is the instance's
+    why_not_import: The stale test, the conditions and the permit are byoo's own and the clock is the deployment's
       sensor; nothing to import
     lines: 65
     location: core

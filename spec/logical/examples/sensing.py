@@ -1,12 +1,12 @@
-"""The sensor-anomaly class, reduced to declarations and slot content (WP14d-U7b, R-2, R-3).
+"""The sensor-anomaly game, reduced to declarations and slot content (R-2, R-3).
 
 A surprising reading is handled by the process declarations alone: the conditions ``anomalous``,
 ``corroborated`` and ``contradicted`` over the observation's records, the guards that use them, the
 affordances (accept and flag at monitoring, confirm and reject at corroborating) and the position map. No
 anomaly machinery is added: ``flag`` is afforded where a reading is anomalous, ``confirm`` and ``reject``
 where a second sensor corroborates or contradicts it, and E_P's ``flagged`` and the logged per-read tuples
-of E_D's ``reading reported`` (the class function ``reads_logged``, flagged F-3) record it. The metric
-part is null. The instance's slots (authority, the two sensors' adapters, systems, store) are the
+of E_D's ``reading reported`` (the game function ``reads_logged``, flagged F-3) record it. The metric
+part is null. The deployment's slots (authority, the two sensors' adapters, systems, store) are the
 functional example's :class:`~functional.examples.sensing.Post`, which are bound slots.
 """
 
@@ -89,7 +89,7 @@ def reads_logged(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, obj
 
 
 def watch() -> GameDeclaration:
-    """The class's declarations: the process, the role and the ledger policy; the metric null."""
+    """The game's declarations: the process, the role and the ledger policy; the metric null."""
     conditions = (
         Condition("anomalous", anomalous, K_PHI["anomalous"]),
         Condition("corroborated", corroborated, K_PHI["corroborated"]),
@@ -126,7 +126,7 @@ def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBin
     """The post's slots on the board of the declarations in :func:`watch` (or of ``decl``, a variation).
 
     The adapters' reads are the declarations' (:meth:`~logical.declarations.GameDeclaration.records`), so an action the
-    class adds, a read or an execute, is read for as it declares.
+    game adds, a read or an execute, is read for as it declares.
     """
     decl = decl or watch()
     own = SimpleNamespace(watch=DeclaredReads(decl), seen=post.seen)
@@ -134,6 +134,6 @@ def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBin
         decl,
         sensors=partial(Post.observation, own),
         actuators=post.actuate,
-        # no persisting hookup is bound by default, as in the functional instance's binding
+        # no persisting hookup is bound by default, as in the functional deployment's binding
         custodian=components.Custodian(post.identify, None, post.ledger_pipeline),
     )

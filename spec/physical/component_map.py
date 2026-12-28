@@ -600,7 +600,7 @@ row(
     "core",
     "PD-10",
     lines=65,
-    why_not_import="The stale test, the conditions and the permit are byoo's own and the clock is the instance's sensor; nothing to import",
+    why_not_import="The stale test, the conditions and the permit are byoo's own and the clock is the deployment's sensor; nothing to import",
     reason="Permit data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of reads",
     serves=["LR-42", "LR-43", "P-1", "P-2"],
 )

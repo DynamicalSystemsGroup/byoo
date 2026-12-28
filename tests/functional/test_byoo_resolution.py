@@ -161,7 +161,7 @@ def test_the_wiring_rules_hold():
     assert role_check == wire_ids("W-6, W-15, W-17")  # rule 4
     assert {t for t, _ in carrying(byoo.Estimate)} == {"rule check", "raise events"}  # rule 6
     assert {t for t, _ in carrying(byoo.MetricVector)} == {"decide"}
-    assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
+    assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every game
     assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
     assert carrying(byoo.Disturbance) == {("actuate", "disturbance")}  # rule 7
     world = {
@@ -326,11 +326,11 @@ def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy():  
 
 
 def test_a_bad_game_builds_and_verifies():
-    """A well-formed but useless class: the base refuses ill-formedness, never a bad game.
+    """A well-formed but useless game: the base refuses ill-formedness, never a bad game.
 
     At block level a fill is opaque, so the useless declarations stand as the fills of their slots:
     a state check whose guard can never be satisfied, a role check that grants only to a role no
-    actor holds, and a metric evaluation whose metric is unrelated to any goal. The class fills, binds,
+    actor holds, and a metric evaluation whose metric is unrelated to any goal. The game fills, binds,
     reduces to the whole resolution and verifies with the expected warnings only.
     """
     useless = {
@@ -339,7 +339,7 @@ def test_a_bad_game_builds_and_verifies():
         "role check": "Gamma = {(auditor, *, *)}: no actor holds auditor",
         "metric evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
     }
-    bad = m.Binding(filling(useless), "bad game instance", byoo.full().binds)
+    bad = m.Binding(filling(useless), "bad game deployment", byoo.full().binds)
     resolution = bad.reduce()
     assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
     verified(resolution)

@@ -1,4 +1,4 @@
-"""The requirements-traceability catalogue class runs on the evaluator (R-11).
+"""The requirements-traceability catalogue game runs on the evaluator (R-11).
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """

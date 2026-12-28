@@ -28,7 +28,7 @@ CASES = {
 }
 COLUMNS, ROWS = MATRIX["columns"], MATRIX["rows"]
 EXAMPLE_CASES = sorted(ROWS)
-DECLARATIONS = {  # the class function of each example module
+DECLARATIONS = {  # the game function of each example module
     "minimal": "review",
     "eligibility": "eligibility",
     "game": "work_queue",

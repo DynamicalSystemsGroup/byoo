@@ -2,9 +2,9 @@
 
 ``logical.oracles.expected_metric`` is the base oracle of FA-1 item 3, filled by the metric: for one
 candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
-them where a rule is declared for the action and by spec 2.3's formula otherwise. A class declares the execute
-``consider`` (``oracles.consider``) and the hooks default to it. The class is the reduced work queue
-(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the instance is the functional
+them where a rule is declared for the action and by spec 2.3's formula otherwise. A game declares the execute
+``consider`` (``oracles.consider``) and the hooks default to it. The game is the reduced work queue
+(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the deployment is the functional
 example's floor, whose effect is told that an execute declares no write.
 
 The worked what-if is that of ``notes/mission-2/logical/crew-stations.md`` section 5; the battery (R-9) runs the

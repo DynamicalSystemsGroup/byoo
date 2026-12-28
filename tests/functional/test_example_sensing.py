@@ -1,4 +1,4 @@
-"""The sensor-anomaly class runs: a surprising reading is held for corroboration by the class's own
+"""The sensor-anomaly game runs: a surprising reading is held for corroboration by the game's own
 conditions, guards and affordances, with no machinery of its own (17:54).
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).

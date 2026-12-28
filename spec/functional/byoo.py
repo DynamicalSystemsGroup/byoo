@@ -4,7 +4,7 @@ The data types and their tiers are section 4.3's, the twenty blocks section 4.2'
 the resolution section 4.3's and the six wires across resolutions, in the loops ``world`` and ``held``, section 4.4's.
 A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the resolution, is numbered after
 the wires across resolutions. Two worked fillings close it:
-:func:`full`, every part and coupling present, and :func:`minimal`, section 4.8's minimal class.
+:func:`full`, every part and coupling present, and :func:`minimal`, section 4.8's minimal game.
 """
 
 from __future__ import annotations
@@ -80,7 +80,7 @@ class MeasureInputs(DataType):
 
 
 class Measures(DataType):
-    """Each measure's raw output, in the domain of cond_i: its form is the class's."""
+    """Each measure's raw output, in the domain of cond_i: its form is the game's."""
 
     tier = Tier.CONCRETE
 
@@ -106,7 +106,7 @@ class World(DataType):
 
 
 class Held(DataType):
-    """The positions, the last measurement and the resolution index (sigma, y, n), as the instance
+    """The positions, the last measurement and the resolution index (sigma, y, n), as the deployment
     holds them."""
 
 
@@ -123,7 +123,7 @@ class Events(DataType):
 
 
 class Payloads(DataType):
-    """Each triggered event with its payload and its stores: its form is the class's Log."""
+    """Each triggered event with its payload and its stores: its form is the game's Log."""
 
     tier = Tier.CONCRETE
 
@@ -332,20 +332,20 @@ _DEPLOYMENT = {
 
 
 def full() -> Binding:
-    """A class with every part and coupling present, and an instance that binds the persisting hookup.
+    """A game with every part and coupling present, and a deployment that binds the persisting hookup.
 
     Returns
     -------
     Binding
         Its binding, whose reduced resolution is the whole resolution.
     """
-    return Binding(Filling(RESOLUTION, "full", _GAME), "full instance", _DEPLOYMENT)
+    return Binding(Filling(RESOLUTION, "full", _GAME), "full deployment", _DEPLOYMENT)
 
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
-    """Section 4.8's minimal class: the domain, the process and C-K2, every other part null.
+    """Section 4.8's minimal game: the domain, the process and C-K2, every other part null.
 
-    Its instance binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
+    Its deployment binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
     ``verbose persistence`` entry to None.
 
     Parameters
@@ -364,4 +364,4 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
     binds = {**_DEPLOYMENT, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
-    return Binding(filling, "minimal instance", binds)
+    return Binding(filling, "minimal deployment", binds)

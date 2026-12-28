@@ -1,7 +1,7 @@
 """The persisting hookup is bound or not: no setting turns it on or off in the logical specification.
 
 The custodian's persisting hookup is optional (``Custodian.persist``, a callable or None). The logical
-examples take it from the functional instance as its binding does; a caller binds the hookup or leaves it
+examples take it from the functional deployment as its binding does; a caller binds the hookup or leaves it
 unbound with :func:`support.hookup.with_persisting_hookup`, on a board as on a functional binding.
 """
 
@@ -25,7 +25,7 @@ from logical.examples import traceability as lt
 from support.hookup import with_persisting_hookup
 
 HOOK = "verbose persistence"
-BOARDS = {  # name: (makes the functional instance, its logical board, bound by default)
+BOARDS = {  # name: (makes the functional deployment, its logical board, bound by default)
     "minimal": (lambda: fm.Desk(lm.review()), lambda i: lm.board(i), True),
     "letters": (fl.Office, lambda i: ll.board(i, ll.letters()), True),
     "eligibility": (fe.Board, lambda i: le.board(i, le.eligibility()), True),

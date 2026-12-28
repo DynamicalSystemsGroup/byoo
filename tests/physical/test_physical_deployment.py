@@ -194,7 +194,7 @@ def test_boundary_hosts_are_the_processes_prose_names(deployment):
     vols = {v["id"] for v in deployment["volumes"]}
     assert by_id["world"]["hosted_by"] == ["instance_process"]
     assert set(by_id["operators"]["hosted_by"]) == {"instance_process", "cli_adapter"}
-    # command has no process of its own: it is the class package in the image
+    # command has no process of its own: it is the game package in the image
     assert by_id["command"]["hosted_by"] == ["image_build"]
     assert "Has no process of its own" in TEXT
     assert set(by_id["custodian"]["hosted_by"]) == {

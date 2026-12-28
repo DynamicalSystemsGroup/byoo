@@ -1,6 +1,6 @@
-"""The base components for roles, the metric, the rule forms, events and the ledger, on a second small class.
+"""The base components for roles, the metric, the rule forms, events and the ledger, on a second small game.
 
-The class is the tests' own (a ticket desk), made of declarations and test-only slots: no functional example
+The game is the tests' own (a ticket desk), made of declarations and test-only slots: no functional example
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
 grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,

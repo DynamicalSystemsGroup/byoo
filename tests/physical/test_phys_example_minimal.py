@@ -1,7 +1,7 @@
-"""EX-1 (test design 5.2): the smallest class, a draft is written and then decided.
+"""EX-1 (test design 5.2): the smallest game, a draft is written and then decided.
 
 ``logical.examples.minimal`` declares the domain and the process and nothing else, so every other part is null,
-yet the class runs over the emulated world (R-1). The same declarations, bound over a second source of another
+yet the game runs over the emulated world (R-1). The same declarations, bound over a second source of another
 representation (an append-only ledger in place of the emulated world's table), give the same verdicts and move results (R-10).
 """
 

@@ -1,7 +1,7 @@
 """CT-CM-1 (test design 3.1): the command boundary, C-3, C-6 and K-5.
 
-An entry made under the declarations' versions ``{class: 1}`` keeps them, and stays ``intact``, after a later entry is
-made under ``{class: 2}``. A redeclaration changes the versions in force for what is made after it, and no
+An entry made under the declarations' versions ``{game: 1}`` keeps them, and stays ``intact``, after a later entry is
+made under ``{game: 2}``. A redeclaration changes the versions in force for what is made after it, and no
 declaration applied between the two edits the earlier entry: the entries are values, and the log is append-only.
 """
 
@@ -59,7 +59,7 @@ def test_a_game_redeclared_between_two_runs_leaves_the_earlier_entries_as_they_w
     snapshot = [(z.env.id, z.env.hash, dict(z.env.versions)) for z in kept]
     redeclared = replace(
         minimal.review(coupled=False), name=GAME
-    )  # another declaration of the class
+    )  # another declaration of the game
     second = desk(redeclared, "2")
     second.resolve("ana", "write", CASE, {"text": "one"})
     assert [(z.env.id, z.env.hash, dict(z.env.versions)) for z in kept] == snapshot

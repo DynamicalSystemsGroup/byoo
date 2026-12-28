@@ -1,4 +1,4 @@
-"""A catalogue class runs: policy amendment, with an empty role policy and no ledger part.
+"""A catalogue game runs: policy amendment, with an empty role policy and no ledger part.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """

@@ -168,7 +168,7 @@ def test_an_execute_not_granted_or_not_afforded_is_refused_like_any_action():
     assert refusal_of(ev, x, "cy") == "role check"  # not granted
     afforded_nowhere, ev2 = machine(("review",), frozenset({("worker", "consider", "*")}))
     assert refusal_of(ev2, x, "ana") == "state check"  # not afforded at no case
-    # the seat view says the same: a knob of kind execute, live where the class affords it
+    # the seat view says the same: a knob of kind execute, live where the game affords it
     s = seats.seat_view(decl).of("worker", "queued")
     assert ("consider", "execute") in s.knobs and s.considering == ("consider",)
     assert seats.seat_view(decl).of("reviewer", "review").considering == ()

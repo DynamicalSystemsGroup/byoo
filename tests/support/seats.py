@@ -1,6 +1,6 @@
-"""The seat views, generated from a class's declarations alone (WP14d-U10, D-3, R-7).
+"""The seat views, generated from a game's declarations alone (D-3, R-7).
 
-A seat is a role seen at a position. For each role and each position the class affords something at (None for no
+A seat is a role seen at a position. For each role and each position the game affords something at (None for no
 case yet, a stage, or a ``(stage, status)`` pair, as Aff_P keys them), :func:`seat_view` derives:
 
 knobs
@@ -16,7 +16,7 @@ considering
     the executes among the knobs, and the live ones among them.
 
 Nothing here knows an example: the input is one :class:`~logical.declarations.GameDeclaration`, and the view is a
-function of the class (D-3, section 2), so it does not change with the instance that fills the slots.
+function of the game (D-3, section 2), so it does not change with the deployment that fills the slots.
 :func:`seat_table` and :func:`measurement_table` render the view as the markdown tables of
 ``notes/mission-2/logical/crew-stations.md`` section 7, in a deterministic order: positions in the order the
 actions declare them, then roles by name.
@@ -104,7 +104,7 @@ class Measurement:
 
 @dataclass(frozen=True)
 class SeatView:
-    """The seat views of one class: the seats, in table order, and the measuring roles."""
+    """The seat views of one game: the seats, in table order, and the measuring roles."""
 
     seats: tuple[Seat, ...]
     measuring: tuple[Measurement, ...]
@@ -138,7 +138,7 @@ def _dest(decl: GameDeclaration, a: Action, key: object) -> Pos | None:
 
 
 def positions(decl: GameDeclaration) -> list[object]:
-    """The positions of the class: where the actions are afforded, then where they lead and nothing is afforded.
+    """The positions of the game: where the actions are afforded, then where they lead and nothing is afforded.
 
     The first are the keys of Aff_P, each once, in the order the actions declare them. The second are the
     positions tau_a reaches from those that no action affords (a terminal position), keyed by the stage alone
@@ -159,7 +159,7 @@ def positions(decl: GameDeclaration) -> list[object]:
 
 
 def roles(decl: GameDeclaration) -> list[str]:
-    """The roles the class grants anything to, sorted; the one role ``none`` where the role part is null."""
+    """The roles the game grants anything to, sorted; the one role ``none`` where the role part is null."""
     if decl.roles is None:
         return [NONE]
     return sorted({r for r, _, _ in decl.roles.grants})
@@ -203,12 +203,12 @@ def _measurement(decl: GameDeclaration, role: str) -> Measurement | None:
 
 
 def seat_view(decl: GameDeclaration) -> SeatView:
-    """The seat views of a class: per role and position, from its declarations alone.
+    """The seat views of a game: per role and position, from its declarations alone.
 
     Parameters
     ----------
     decl
-        The class's declarations (:class:`~logical.declarations.GameDeclaration`); nothing else is read.
+        The game's declarations (:class:`~logical.declarations.GameDeclaration`); nothing else is read.
 
     Returns
     -------
@@ -224,7 +224,7 @@ def seat_view(decl: GameDeclaration) -> SeatView:
 
 
 def diagnostics(decl: GameDeclaration) -> tuple[str, ...]:
-    """Diagnostics of the class's seats, never refusals (spec 4.7; CON-31).
+    """Diagnostics of the game's seats, never refusals (spec 4.7; CON-31).
 
     A role with a panel and no read grant has instruments it cannot read; a role granted an action that no
     position affords holds a knob that is never afforded.
@@ -257,7 +257,7 @@ def _interlocks(s: Seat) -> str:
 
 
 def seat_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
-    """The seat rows of a class, as table lines (no header)."""
+    """The seat rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
         _line(
@@ -276,7 +276,7 @@ def seat_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
 
 
 def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
-    """The measurement rows of a class, as table lines (no header)."""
+    """The measurement rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
         _line((name, m.role, ", ".join(m.panel), ", ".join(m.inputs)))
@@ -285,14 +285,14 @@ def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list
 
 
 def seat_table(decl: GameDeclaration, example: str | None = None) -> str:
-    """The seat table of a class as markdown: crew-stations.md's section 7.1, for one class.
+    """The seat table of a game as markdown: crew-stations.md's section 7.1, for one game.
 
     Parameters
     ----------
     decl
-        The class's declarations.
+        The game's declarations.
     example
-        The name the first column carries; the class's name when omitted.
+        The name the first column carries; the game's name when omitted.
 
     Returns
     -------
@@ -303,7 +303,7 @@ def seat_table(decl: GameDeclaration, example: str | None = None) -> str:
 
 
 def measurement_table(decl: GameDeclaration, example: str | None = None) -> str:
-    """The measurement table of a class as markdown: crew-stations.md's section 7.2, for one class."""
+    """The measurement table of a game as markdown: crew-stations.md's section 7.2, for one game."""
     return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *measurement_lines(decl, example)]) + "\n"
 
 
@@ -319,14 +319,14 @@ def _knob_lines(s: Seat) -> list[str]:
 
 
 def seat_diagram(decl: GameDeclaration, title: str | None = None) -> str:
-    """The seat views of a class as a Mermaid flowchart: a box per role, a node per position it holds a knob at.
+    """The seat views of a game as a Mermaid flowchart: a box per role, a node per position it holds a knob at.
 
     Parameters
     ----------
     decl
-        The class's declarations.
+        The game's declarations.
     title
-        The figure's title; ``Seat view: <class name>`` when omitted.
+        The figure's title; ``Seat view: <game name>`` when omitted.
 
     Returns
     -------

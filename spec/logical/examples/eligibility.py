@@ -1,11 +1,11 @@
-"""The catalogue class, policy amendment, reduced to declarations and slot content (WP14d-U7a).
+"""The catalogue game, policy amendment, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.eligibility`) hand-writes a body for each concrete block.
-Here the class declares the same domain and process and nothing else: the four actions with their parameters
+Here the game declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
 the empty role policy with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
-No ledger part is declared, so none is built. The instance's slots (authority, adapters, systems, measure,
+No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
 
@@ -43,7 +43,7 @@ GRANTS = frozenset(("none", name, "*") for name in (*ACTIONS, A_Y))
 RULES = {"amend": "elementwise"}
 """rule (C-K4) by action: no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
-"""The rule forms this class supports."""
+"""The rule forms this game supports."""
 ACCEPTABLE_RANGE = 0.0
 """The acceptable range epsilon of the one metric."""
 
@@ -80,7 +80,7 @@ def within_acceptable_range(x: ex.Belief) -> bool | None:
 
 
 def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
-    """The class's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
+    """The game's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
     rules = RULES if rules is None else rules
     if unsupported := sorted(set(rules.values()) - FORMS):
         raise ValueError(f"rule forms {unsupported} are not supported; only {sorted(FORMS)}")

@@ -1,7 +1,7 @@
 """The figures of the functional architecture (WP14c, D-7), generated from the executable specification.
 
 Four files in ``notes/mission-2/functional/figures/``, never edited by hand: the resolution and the minimal
-class's reduced resolution as Mermaid block diagrams, the influence diagram as Mermaid with node shapes by
+game's reduced resolution as Mermaid block diagrams, the influence diagram as Mermaid with node shapes by
 kind, and a table of the node map and the arcs' wire paths. It runs as a module from the repository
 root, the one supported form; run as a plain script it cannot import ``functional``::
 

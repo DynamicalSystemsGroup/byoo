@@ -1,8 +1,8 @@
 """R-13's derivation trials checked against the code, not by report.
 
 Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the resolution of one or
-two classes from the documents. Here every `| W-` row of their wire tables, and every row of their block
-tables, is compared with the resolution the code builds for that class with `Binding.reduce()`.
+two games from the documents. Here every `| W-` row of their wire tables, and every row of their block
+tables, is compared with the resolution the code builds for that game with `Binding.reduce()`.
 """
 
 from __future__ import annotations
@@ -49,12 +49,12 @@ def current(name: str) -> str:
 
 
 def bound(deployment):
-    """The instance's binding with its persisting hookup bound."""
+    """The deployment's binding with its persisting hookup bound."""
     return with_persisting_hookup(deployment.binding(), deployment.persist)
 
 
 def unbound(deployment):
-    """The instance's binding with no persisting hookup bound."""
+    """The deployment's binding with no persisting hookup bound."""
     return with_persisting_hookup(deployment.binding(), None)
 
 

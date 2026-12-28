@@ -161,8 +161,8 @@ NEVER: dict[str, list[str]] = {
     ],
     "K-6": [
         (
-            "by inspection: a class is refused at assembly only by the model's own checks of type, wire, tier, "
-            "cycle and null filling (spec 4.7); the logical level adds no refusal of a class for its game"
+            "by inspection: a game declaration is refused at assembly only by the model's own checks of type, wire, tier, "
+            "cycle and null filling (spec 4.7); the logical level adds no refusal of a game declaration for its game"
         )
     ],
 }
