@@ -359,7 +359,7 @@ def test_the_row_generator_fails_when_the_file_mapping_is_not_one_to_one(tmp_pat
 
 def test_the_row_generator_needs_the_maps_and_fails_on_a_misaligned_collection(tmp_path):
     old = "tests/test_s_c.py::t1\ntests/test_step_b.py::t2\n"
-    new = "tests/test_resolve_b.py::t2\ntests/test_s_c.py::t1\n"  # the rename reordered the collection
+    new = "tests/test_resolve_b.py::t3\ntests/test_s_c.py::t1\n"  # t2 is no longer collected: misaligned
     res = rows(tmp_path, old, new, maps=())
     assert res.returncode == 2
     assert "--map" in res.stderr
@@ -367,6 +367,40 @@ def test_the_row_generator_needs_the_maps_and_fails_on_a_misaligned_collection(t
     res = rows(tmp_path, old, new)
     assert res.returncode == 1
     assert "misaligned" in res.stderr
+
+
+def test_a_parametrised_id_list_that_the_rename_reorders_still_gives_the_one_row(tmp_path):
+    old = "tests/t.py::test_x[a/slots.py]\ntests/t.py::test_x[a/step.py]\ntests/t.py::test_y\n"
+    new = "tests/t.py::test_x[a/resolve.py]\ntests/t.py::test_x[a/slots.py]\ntests/t.py::test_y\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `tests/t.py::test_x[a/step.py]` | `tests/t.py::test_x[a/resolve.py]` |"
+    ]
+
+
+def test_a_test_renamed_by_hand_is_refused_unless_a_pairs_file_gives_it(tmp_path):
+    old = "tests/t.py::test_step_one\ntests/t.py::test_alpha\n"
+    new = "tests/t.py::test_resolve_one\ntests/t.py::test_beta\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "misaligned: tests/t.py::test_alpha" in res.stderr
+    assert res.stdout == ""
+    write(tmp_path, {"pairs.txt": "tests/t.py::test_alpha\ttests/t.py::test_beta\n"})
+    res = rows(tmp_path, old, new, "--pairs", "pairs.txt")
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `tests/t.py::test_step_one` | `tests/t.py::test_resolve_one` |",
+        "| U1 | re-id'd | `tests/t.py::test_alpha` | `tests/t.py::test_beta` |",
+    ]
+
+
+def test_a_new_id_that_no_old_id_maps_to_is_refused_even_when_the_counts_agree(tmp_path):
+    old = "tests/t.py::test_step_one\ntests/t.py::test_step_two\n"
+    new = "tests/t.py::test_resolve_one\ntests/t.py::test_resolve_one\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "misaligned" in res.stderr or "unpaired" in res.stderr
 
 
 def test_the_collector_writes_the_collected_ids_less_the_packages_own(tmp_path):
