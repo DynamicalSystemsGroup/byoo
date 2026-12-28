@@ -656,3 +656,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Stale state:** none. Two worktrees (main and C4b, live). No processes of mine.
 - **PM rotation:** not due; next boundary M6.
 - **Chief engineer:** told before he went to bed that nothing needed him overnight; the M6 PR waits for his merge when phase 0 is done, and phase 1's scoping proceeds on dev meanwhile.
+
+## Step-back, Mon 28 Dec 2026, 01:13
+
+- **Measured, last two hours:** 52 commits and 5 merges to dev (WP19's C4b, C5a, C5b, C5c and C5d). No package accepted in the window. In flight: C5e (the reckoning restated, the generators' prose, `adapter_flight` renamed); C6's brief is written.
+- **CI:** of the last 20 runs on dev, 19 passed and 1 was cancelled by a newer push; none failed.
+- **Rework:** every C5 unit had a small fix round from its review (wording slips, one missed 'switch is off'); none reopened a merged unit. ACE calls in the window turned carried items into fixes (a hand check into a test; the widened search into every unit; retired words in tests and the `sim_bound` column renamed in C6) and settled the reckoning's labels (`hookup` apart from the core, by mission R-12; estimates as stated, no number derived).
+- **Strategy:** on track. No base code; the specification only shrinks or is restated. The count script's rule for R-12 stays his open item, not needed in phase 0.
+- **Remaining work:** going down. WP19: 13 of 15 units merged (C5e, C6 left; the C-units grew from 11 to 15 by re-cuts, not by scope). Then WP20, WP21, M6.
+- **Stale state:** none. Two worktrees (main and C5e, live). No processes of mine.
+- **PM rotation:** not due; next boundary M6.
