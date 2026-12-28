@@ -22,6 +22,14 @@ itself); `glossary`, `lost`, `lossy` and `closure` are no hits of `loss`, `stepw
 of `step`, `events_log` none of `event log` (only the last word is inflected), and `event, log` none
 either. A line with two hits counts once, and a term's rows are one term's whatever the case they are
 written in (a second row of the same file is a fault).
+
+Syntax is not the word. Before a line is read, the keyword `class` of a Python file (a NAME token of the file's
+tokens, found with `tokenize`: a string, a comment or a docstring holds none) and the marker of a docstring
+role (`:class:` or `:py:class:`, in lower case, before a backtick: the role's target is read as a name) are
+taken out. So `class Foo:` is no hit of `class`, `class Foo:  # a class of states` is one (the comment's
+word), `See :class:`Foo`` is none and `a class, see :class:`Foo`` is one; `ClassVar`, `class_decls`,
+`classes`, `__class__`, a string `"class"` and a file that is not Python (read as whole lines) hit as
+before, and so does a Python file that does not tokenise (read as whole lines).
 """
 
 from __future__ import annotations
@@ -34,6 +42,7 @@ import re
 import subprocess
 import sys
 import tarfile
+import tokenize
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
@@ -817,6 +826,32 @@ def hits_term(line: str, term: tuple[str, ...]) -> bool:
     return any(has_run(run, term, True) for run in segments(line))
 
 
+ROLE = re.compile(r":(?:py:)?class:(?=`)")
+
+
+def keyword_spans(path: Path) -> dict[int, list[tuple[int, int]]]:
+    """The columns of each NAME token `class` of a Python file, by line number: the keyword of a class
+    statement (a NAME token `class` is always the keyword: a string, a comment or a docstring is no NAME
+    token). A file that does not tokenise has none, and its lines are read whole."""
+    spans: dict[int, list[tuple[int, int]]] = {}
+    try:
+        with tokenize.open(path) as handle:
+            for token in tokenize.generate_tokens(handle.readline):
+                if token.type == tokenize.NAME and token.string == "class":
+                    spans.setdefault(token.start[0], []).append((token.start[1], token.end[1]))
+    except (tokenize.TokenError, SyntaxError, UnicodeDecodeError):
+        return {}
+    return spans
+
+
+def blank_syntax(line: str, keywords: list[tuple[int, int]]) -> str:
+    """The line with the syntax that is not the word taken out: the keyword `class` (by its columns) and the
+    marker of a docstring role (`:class:` or `:py:class:` before a backtick: the role's target is read)."""
+    for start, end in sorted(keywords, reverse=True):
+        line = line[:start] + " " * (end - start) + line[end:]
+    return ROLE.sub(lambda marker: " " * len(marker.group()), line)
+
+
 def stem(term: tuple[str, ...]) -> tuple[str, ...]:
     """The words a line must hold, in order, for the term to hit it: the last word's `e` is not kept."""
     last = term[-1].removesuffix("e") if term and len(term[-1]) > 1 else ""
@@ -835,13 +870,20 @@ def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
         return found
     # the last word of a term ending in `e` loses it in `-ed` and `-ing`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
-    done = git(repo, "grep", "-z", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
+    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
+    spans: dict[
+        str, dict[int, list[tuple[int, int]]]
+    ] = {}  # the keyword's columns, by file, read once
     for entry in text.split("\n"):
-        path, nul, line = entry.partition("\0")
-        if not nul:
+        path, nul, rest = entry.partition("\0")
+        number, nul2, line = rest.partition("\0")
+        if not (nul and nul2):
             continue
+        if path.endswith(".py") and path not in spans:
+            spans[path] = keyword_spans(repo / path)
+        line = blank_syntax(line, spans.get(path, {}).get(int(number), []))
         for term, term_words in wanted.items():
             if hits_term(line, term_words):
                 found[term][path] = found[term].get(path, 0) + 1
