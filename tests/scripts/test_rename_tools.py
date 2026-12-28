@@ -547,6 +547,21 @@ def test_the_proof_names_a_changed_docstring_and_does_not_fail_on_it(tmp_path):
     assert "tests/t.py::step: docstring 'Run a step.' -> 'Run it.'" in res.stdout
 
 
+def test_an_inflected_yaml_key_is_refused_like_a_name(tmp_path):
+    res, tree = rename(tmp_path, {"k.yaml": "steps: 1\n"}, "step=resolve")
+    assert res.returncode == 1
+    assert "src/k.yaml:1 steps" in res.stdout
+    assert (tree / "src/k.yaml").read_text() == "steps: 1\n"
+
+
+def test_an_inflected_form_in_a_string_a_docstring_or_a_comment_is_left_and_not_refused(tmp_path):
+    source = '"""The steps."""\n# the steps\nlabel = "steps"\n'
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == source
+    assert "inflected forms without an entry: 0" in res.stdout
+
+
 def test_the_longest_run_wins_whatever_the_order_of_the_maps(tmp_path):
     # `ClassDecl` holds both `class` and `class decl`: the real tree has it
     _, tree = rename(
