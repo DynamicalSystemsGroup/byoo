@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 05:52: W1 and W2 merged (the check and the renaming tools); W3a building
+
+- **Merged:** W1 `9944139c` (the vocabulary check; a third round closed the inflection gap: a term's last word also matches its `s`, `es`, `ed`, `ing` forms, so `steps`, `processors`, `landed` and the file `processors.py` are caught; allow table now 279 rows, 2,091 hits). W2 `13d97245` (the renamer, the row generator and the body-equivalence proof; two fresh reviews, a delta review, a last tiny round; size accepted at about 1,430 lines: scaffold). The renamer **fails closed** on an inflected form that has no entry of its own (ACE call), and `--rows` refuses without its maps.
+- **In flight:** W3a (the rename list's end-state exemption for test files other packages created after Q2, and a 'Kept hits' section with its check). The by-name units follow, sequentially: step, land, observe, Outcome, ClassDecl, Plant, `.logging`, then the other every-sense names, the one-sense words by sense, the picture words.
+- **Rework:** W1 (3 rounds), W2 (3 rounds). **Blockers:** none. **Deferrals:** none; items for the first by-name unit's brief: `--rows` trusts the renamer's earlier refusal; `observing=keep` on a multi-letter suffix gives odd names (give those forms their own entry).
+
 ## Mon 28 Dec 2026, 04:24: W0 merged; W1 (the vocabulary check) building
 
 - **Merged:** W0 `6caad23b`: Q2 `5637f533`, the baseline (2,191 ids), the rename table (47 rows, every New decided by the ACE's 14 calls, with `certainty` for the component map's certainty tier), the census (106 terms), the 121 file rules over 460 files, the collisions the applying units will meet, and the rename list's checker (67 tests; stubbing each of its 11 checks fails a test). The one-binding check names the checker's two files as files whose subject is the retired words and still reads every identifier in them (a planted `verbose=True` fails it). Reviews: FAIL narrowly, PASS, PASS; each doubt settled by the ACE. Size accepted (about 1,430 lines).

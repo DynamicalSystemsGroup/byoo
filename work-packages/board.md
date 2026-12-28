@@ -36,4 +36,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W0a | Python developer | WP20-W0a | merged | | the carve list's end-state check frozen at WP19's acceptance; review PASS |
 | WP21-U1 | technical writer | WP21-U1 | merged | | the concept map, what is generated, the sources that move, and their checks |
 | WP21-U2 | technical writer | WP21-U2 | merged | | the build checks, the sprint's questions, the vocabulary pass of the record |
-| WP20-W1 | Python developer | WP20-W1 | active | build | the vocabulary check: identifier extractor, terms file, allow table, check.sh step |
+| WP20-W1 | Python developer | WP20-W1 | merged | | the vocabulary check: identifier extractor, terms file, allow table, check.sh step; review PASS after 3 rounds |
+| WP20-W2 | Python developer | WP20-W2 | merged | | the renaming tools: renamer (fails closed on inflected forms), row generator, equivalence proof; 2 reviews + delta PASS |
+| WP20-W3a | Python developer | WP20-W3a | active | build | the list's end-state exemption by file; the 'Kept hits' section and its check |
