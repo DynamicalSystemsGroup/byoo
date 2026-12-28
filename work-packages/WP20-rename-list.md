@@ -347,6 +347,10 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W6 | `tests/scripts/rename_list_checks.py` | `Outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/scripts/test_rename_list.py` | `Outcome` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/functional/test_derivation_trials.py` | `Answer` | 1 | the retired type name quoted as the subject: the frozen trial records name the type by it, read as data |
+| W7 | `tests/scripts/rename_list_checks.py` | `ClassDecl` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W7 | `tests/scripts/test_rename_list.py` | `ClassDecl` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W7 | `tests/scripts/test_rename_tools.py` | `ClassDecl` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W7 | `tests/scripts/test_vocabulary_identifiers.py` | `ClassDecl` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2
 
