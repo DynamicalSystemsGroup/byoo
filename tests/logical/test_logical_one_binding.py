@@ -141,6 +141,7 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
 SUBJECT: dict[str, str] = {
     "tests/scripts/test_rename_list.py": "the rename list's checker names the retired words it enforces",
     "tests/scripts/rename_list_checks.py": "the rename list's checker names the retired words it enforces",
+    "tests/scripts/test_vocabulary_identifiers.py": "the identifier check's tests plant the retired words it enforces",
 }
 
 # file -> its names: the files that offend today (none now: each unit of the carve shrank it).
@@ -714,8 +715,12 @@ def test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_l
     assert scan(tmp_path, {}, listed) == {"tests/scripts/other.py": {"verbose:"}}
 
 
-def test_the_rename_lists_checker_and_helper_are_listed_with_their_reason():
-    both = {"tests/scripts/test_rename_list.py", "tests/scripts/rename_list_checks.py"}
+def test_the_files_whose_subject_is_the_retired_words_are_listed_with_their_reason():
+    both = {
+        "tests/scripts/test_rename_list.py",
+        "tests/scripts/rename_list_checks.py",
+        "tests/scripts/test_vocabulary_identifiers.py",
+    }
     assert set(SUBJECT) == both
 
 

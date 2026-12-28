@@ -5,7 +5,7 @@
 #   ./scripts/check.sh --full  the same steps with BYOO_FULL=1 set, which is what CI and the PM's merge gate run:
 #                              slow tests (over about 20 seconds) skip unless it is set
 #   ./scripts/check.sh --checks  the fast tier's checks without its tests (lint, format, lock, attribution,
-#                              crosswalk, vocabulary): CI's checks job
+#                              crosswalk, vocabulary, identifiers): CI's checks job
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -87,4 +87,5 @@ step "lock" uv lock --check
 step "attribution" attribution
 step "crosswalk (notes/mission-2/crosswalk/build.py)" uv run --frozen python notes/mission-2/crosswalk/build.py --check
 step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py
+step "identifiers (scripts/check_vocabulary.py --identifiers)" uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt
 echo "check passed"
