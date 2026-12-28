@@ -6,13 +6,28 @@ recomputed here from the tree at Q2 by git; nothing is taken from the code that 
 
 Reading a name: an identifier is split into words at underscores, digits and case changes
 (`ClassDecl` and `class_decl` are the words class, decl), lower-cased, and a term hits it when the
-term's words are a run of its words. A line hit is a whole-word line of `git grep -F -w`, so it is
-case-sensitive.
+term's words are a run of its words, the last of them in any form the identifier check reads (the term's
+word, or with `s`, `es`, `ed` or `ing`: `step` is hit by `steps`, `event log` by `event_logs`). The rule
+is the identifier check's own, `check_vocabulary.name_words` and `_inflects`, read from the checkout and
+not copied. A term is read the same way (`event log`, `event_log` and `EventLog` are one term; `SURFACE`
+and `surface` are one term).
+
+The census counts a line by `git grep -c -w -F -I`, case-sensitive, as it counted at Q2. The kept hits
+count by the words: a line of a tracked text file of `spec/` and `tests/` is a hit of a term when, on
+the line, each token (a maximal run of letters, digits and underscores) is read as a name, and the
+term's words are a run of the words of one token, or of tokens that only spaces or tabs separate
+(prose: `the Event Log`), in any case, its last word in the forms above. `RawLosses`, `LOSSES`,
+`loss_inputs` and `class Loss:` hit `loss` (and `RawLosses` hits `losses`, a term in the plural, as
+itself); `glossary`, `lost`, `lossy` and `closure` are no hits of `loss`, `stepwise` and `stepping` none
+of `step`, `events_log` none of `event log` (only the last word is inflected), and `event, log` none
+either. A line with two hits counts once, and a term's rows are one term's whatever the case they are
+written in (a second row of the same file is a fault).
 """
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import io
 import os
 import re
@@ -35,7 +50,6 @@ NEW_CELL = re.compile(rf"{ITEM}(?:; {ITEM})*")
 NEW_NAME = re.compile(r"`([a-z][a-z0-9_]*)`(?: \([^)]*\))?")
 DECIDED = re.compile(r"DECIDED (\w{3} \d{1,2} \w{3} \d{4}, \d\d:\d\d) \(`[^`]+`")
 CALL = re.compile(r"\d+[a-z]?")
-WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 NO_FORM = re.compile(r"^Avoid-list words with no code form at Q2:([^.]*)\.", re.MULTILINE)
 
 TABLE = "Rename table"
@@ -403,13 +417,32 @@ def group_of(path: str, rules: list[Rule]) -> str:
 # --- the census ---------------------------------------------------------------------------------
 
 
+def _vocabulary():
+    """The identifier check's module, read from the checkout: its way of reading a name and of inflecting a
+    word are used here as they are, so that the search and the check cannot read a name differently."""
+    path = Path(__file__).resolve().parents[2] / "scripts" / "check_vocabulary.py"
+    spec = importlib.util.spec_from_file_location("check_vocabulary", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+VOCABULARY = _vocabulary()
+inflects = VOCABULARY._inflects
+
+
 def words(text: str) -> tuple[str, ...]:
-    return tuple(w.lower() for w in WORD.findall(text))
+    return tuple(VOCABULARY.name_words(text))
 
 
-def has_run(found: tuple[str, ...], wanted: tuple[str, ...]) -> bool:
+def has_run(found: tuple[str, ...], wanted: tuple[str, ...], inflect: bool = False) -> bool:
+    """Whether `wanted` is a run of `found`; with `inflect`, its last word may be an inflection (`inflects`)."""
     n = len(wanted)
-    return bool(wanted) and any(found[i : i + n] == wanted for i in range(len(found) - n + 1))
+    return bool(wanted) and any(
+        found[i : i + n - 1] == wanted[:-1]
+        and (inflects(found[i + n - 1], wanted[-1]) if inflect else found[i + n - 1] == wanted[-1])
+        for i in range(len(found) - n + 1)
+    )
 
 
 def lines_by_group(repo: Path, q: str, term: str, rules: list[Rule]) -> Counter:
@@ -760,24 +793,67 @@ def require_python(version: tuple[int, ...]) -> None:
 # --- the kept hits -------------------------------------------------------------------------------
 
 
+TOKEN = re.compile(r"[A-Za-z0-9_]+")
+
+
+def segments(line: str) -> list[tuple[str, ...]]:
+    """The words of a line in runs: each token (`[A-Za-z0-9_]+`) is read as a name, and tokens that only
+    spaces or tabs separate are one run, so a term of two words is found in prose and in a name alike."""
+    found: list[tuple[str, ...]] = []
+    here: list[str] = []
+    end = 0
+    for token in TOKEN.finditer(line):
+        if here and line[end : token.start()].strip(" \t"):
+            found.append(tuple(here))
+            here = []
+        here += words(token.group())
+        end = token.end()
+    return [*found, tuple(here)] if here else found
+
+
+def hits_term(line: str, term: tuple[str, ...]) -> bool:
+    """Whether the term's words are a run of the words of a name or of the prose on the line, its last word
+    in any of the forms the identifier check reads (`inflects`: `s`, `es`, `ed`, `ing`)."""
+    return any(has_run(run, term, True) for run in segments(line))
+
+
+def stem(term: tuple[str, ...]) -> tuple[str, ...]:
+    """The words a line must hold, in order, for the term to hit it: the last word's `e` is not kept."""
+    last = term[-1].removesuffix("e") if term and len(term[-1]) > 1 else ""
+    return (*term[:-1], last) if term and last else term
+
+
 def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
-    """For each term, the whole-word lines (`git grep -c -w -F -I`, case-sensitive) of each tracked file
-    of `spec/` and `tests/` as the working tree is now."""
-    found: dict[str, dict[str, int]] = {}
-    for term in terms:
-        done = git(repo, "grep", "-c", "-w", "-F", "-I", "-e", term, "--", "spec", "tests")
-        assert done.returncode in (0, 1), done.stderr
-        counts = {}
-        for line in done.stdout.splitlines():
-            path, _, count = line.rpartition(":")
-            counts[path] = int(count)
-        found[term] = counts
+    """For each term, the lines of each tracked text file of `spec/` and `tests/` (as the working tree is
+    now) that hit it: a line hits a term when the term's words are a run of the words of a name or of
+    the prose on it, whatever the case (see the module note); a line with two hits counts once.
+
+    `git grep -i` lists the lines that hold the term's words in order, and the words decide."""
+    wanted = {term: words(term) for term in terms}
+    found: dict[str, dict[str, int]] = {term: {} for term in terms}
+    if not terms:
+        return found
+    # the last word of a term ending in `e` loses it in `-ed` and `-ing`: the prefilter takes the stem
+    patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
+    done = git(repo, "grep", "-z", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
+    assert done.returncode in (0, 1), done.stderr
+    text = done.stdout
+    for entry in text.split("\n"):
+        path, nul, line = entry.partition("\0")
+        if not nul:
+            continue
+        for term, term_words in wanted.items():
+            if hits_term(line, term_words):
+                found[term][path] = found[term].get(path, 0) + 1
     return found
 
 
 def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
     """The rows of 'Kept hits' as term -> file -> count, and the faults of their form."""
     wanted: dict[str, dict[str, int]] = {}
+    spelt: dict[
+        tuple[str, ...], str
+    ] = {}  # a term's rows are one term's whatever the case it is written in
     problems: list[str] = []
     for cells in table_rows(doc.sections.get(KEPT, [])):
         label = " | ".join(cells)
@@ -797,10 +873,12 @@ def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
             problems.append(f"{term} in {file}: {count!r} is not a count of one or more lines")
         elif not reason:
             problems.append(f"{term} in {file}: a reason is needed")
-        elif file in wanted.get(term, {}):
-            problems.append(f"{term} in {file}: two rows")
         else:
-            wanted.setdefault(term, {})[file] = int(count)
+            term = spelt.setdefault(words(term), term)
+            if file in wanted.get(term, {}):
+                problems.append(f"{term} in {file}: two rows")
+            else:
+                wanted.setdefault(term, {})[file] = int(count)
     return wanted, problems
 
 
@@ -808,8 +886,9 @@ def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[
     """For each term that has a row, each file's lines in the tree equal the row's count; a term with no
     row is not checked (units add the terms one by one; the last checks every term of R-2)."""
     wanted, problems = kept_rows(doc)
+    by_words = {words(term): lines for term, lines in files_lines.items()}
     for term, rows in wanted.items():
-        tree = files_lines.get(term, {})
+        tree = by_words.get(words(term), {})
         for file in sorted(rows.keys() | tree.keys()):
             here, row = tree.get(file, 0), rows.get(file)
             if row is None:

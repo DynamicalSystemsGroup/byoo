@@ -29,6 +29,35 @@ the maps does not matter between a form and its base. A file or folder under the
 is moved (`git mv`, or a plain move where git does not track it) and the import paths follow, being names. The
 keys of a `.yaml` file are renamed by a loader walk that edits the key's text at its position, not its value.
 
+An exact name is kept beside the rename of its words by an entry whose two sides are that one name, with a capital
+(`--map surface=adapter --map SURFACE=SURFACE --map SURFACE_CONFTEST=SURFACE_CONFTEST`): the name as written and
+whole is left alone, and `surface`, `Surface` and `SURFACE_LAST` are renamed. An entry that matches no name does
+nothing. The same name given a keep and a rename (`SURFACE=SURFACE` with `SURFACE=ADAPTER`), or two renames of one
+term, is `a term is mapped twice` (exit 2). The proof and the row generator read the maps through the same
+`parse_maps`, so they treat the entries alike. An equal-sided entry of words, or of a name with no capital
+(`"logging pipeline=logging pipeline"`), is an ordinary rule: the longest run wins and the words stay.
+
+An exact name renamed only where it is named (a limited entry): `--map OLD=NEW@PATH`, `--map OLD=NEW@PATH::UNIT`,
+with more `@PATH[::UNIT]` to name more places. OLD and NEW are each one name, case-exact and whole (`MEASURE`,
+`take_reading`); PATH is a file path as the tools print it (`tests/logical/test_logical_time.py`) or a glob
+(`tests/logical/*.py`, where `*` also crosses `/`); UNIT is a unit as the proof lists them, `function` or
+`Class` or `Class.method` (a unit covers what is inside it: a class covers its methods; what a function nests is the
+function's; a yaml file has no unit, so only a PATH limits it). A limit names a module-level function, a class or a
+method; an inner (nested) function is reached through its enclosing unit. `OLD=OLD@PATH` keeps the name there. A limit that
+matches nothing is not an error.
+
+The most specific entry wins. For a name where it stands, the entries that cover it are ranked: the unlimited ones
+(a words entry such as `measure=...`, the exact keep `NAME=NAME`, or no entry) are the default and lowest; then a
+glob; then a path (a PATH without `*`, `?` or `[`); and a unit beats a file, whatever the file's kind: `PATH::Class`
+beats `PATH`, `PATH::Class.method` beats `PATH::Class` (the deeper the unit the more specific), and between two
+units of one depth a path beats a glob. So an unlimited `plant=world` with `plant=emulated@tests/a.py` (a file
+exception) and `plant=world@tests/a.py::Run` (a unit exception in it) and `NAME=X@FILE::Class` with
+`NAME=Y@FILE::Class.method` all work. Two limited entries of the same rank for one name (two globs that both match the
+file; two globs of one class) are `overlapping entries` (exit 2, nothing written); the same name with the same path
+and unit twice is `a term is mapped twice` (exit 2, at parse time). The row generator reads an id's file and each
+name's unit (`t/a.py::Run::measure` is the unit `Run.measure` of `t/a.py`) the same way, and the proof reads the
+unit it is comparing, all through `parse_maps` and `Namer.at`.
+
 What it leaves alone, by a rule that a reviewer can state. A name bound by an import of a module that is not in
 the scanned tree (the standard library, a third party: the module's top-level name is no file or folder under
 the roots or `--inside`, except a standard-library name that no root holds at its top) is kept wherever it is
@@ -61,6 +90,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import fnmatch
 import io
 import keyword
 import re
@@ -93,23 +123,87 @@ def die(message: str, code: int = 2) -> None:
 class Rule:
     old: tuple[str, ...]
     new: tuple[str, ...]
+    spelled: str = ""  # the old side as written, for the check against an exact keep
 
 
-def parse_maps(specs: list[str]) -> tuple[list[Rule], frozenset[tuple[str, ...]]]:
-    """The rules of `old=new` texts, both sides read as words, and the forms marked `old=keep`."""
+NAME = re.compile(r"[A-Za-z_]\w*")
+GLOB = re.compile(r"[*?\[]")
+DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+
+
+@dataclass(frozen=True)
+class Scoped:
+    """An exact name renamed only where it is named: `old=new@PATH[::SCOPE][@PATH[::SCOPE]...]`."""
+
+    old: str
+    new: str
+    scopes: tuple[tuple[str, str | None], ...]  # (a path or glob, a unit's qualified name or None)
+
+    def rank(self, path: str, qual: str) -> tuple[int, int] | None:
+        """How specific the entry is for a name read in this file and unit, or None where it does not cover it:
+        (the unit's depth: 0 for none, 1 for `Class` or `function`, 2 for `Class.method`...; the file's: 1 for a glob,
+        2 for a path). A unit inside a file beats the file; a path beats a glob; the unlimited default is below all."""
+        found = [
+            (0 if unit is None else 1 + unit.count("."), 1 if GLOB.search(glob) else 2)
+            for glob, unit in self.scopes
+            if fnmatch.fnmatchcase(path, glob)
+            and (unit is None or qual == unit or qual.startswith(unit + "."))
+        ]
+        return max(found, default=None)
+
+
+EXACT = re.compile(
+    r"(?=\w*[A-Z])[A-Za-z_]\w*"
+)  # one name with a capital: `SURFACE`, `SURFACE_CONFTEST`
+
+
+def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
+    """The rules of `old=new` texts, both sides read as words, and what is kept.
+
+    The kept are the forms marked `old=keep` (as word tuples) and the exact names: an entry whose two sides are
+    the same one name with a capital (`SURFACE=SURFACE`) keeps that name, as written and whole, beside a rename of
+    its words (`surface=adapter`); the set holds each exact name as a string.
+    """
     rules, keeps = [], set()
     for spec in specs:
         old, eq, new = spec.partition("=")
-        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)))
+        if eq and "@" in new:
+            rules.append(_scoped(spec, old, new))
+            continue
+        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old)
         if not (eq and rule.old and rule.new):
             die(f"a map is old=new, not {spec!r}")
         if new == "keep":
             keeps.add(rule.old)
+        elif old == new and EXACT.fullmatch(old):
+            keeps.add(old)
         else:
             rules.append(rule)
-    if len({r.old for r in rules}) != len(rules):
+    words_rules = [r for r in rules if isinstance(r, Rule)]
+    spelled = {r.spelled for r in words_rules}
+    if len({r.old for r in words_rules}) != len(words_rules) or spelled & {
+        k for k in keeps if isinstance(k, str)
+    }:
         die("a term is mapped twice: run one sense at a time")
+    scoped = [r for r in rules if isinstance(r, Scoped)]
+    for i, one in enumerate(scoped):
+        for two in scoped[i + 1 :]:
+            if one.old == two.old and set(one.scopes) & set(two.scopes):
+                die("a term is mapped twice: run one sense at a time")
     return rules, frozenset(keeps)
+
+
+def _scoped(spec: str, old: str, rest: str) -> Scoped:
+    new, *where = rest.split("@")
+    scopes = []
+    for item in where:
+        glob, sep, unit = item.partition("::")
+        if not glob or (sep and not unit):
+            die(f"a scope is PATH or PATH::UNIT, not {item!r} in {spec!r}")
+        scopes.append((glob, unit or None))
+    if not (NAME.fullmatch(old) and NAME.fullmatch(new)):
+        die(f"a limited entry renames one exact name to one name: {spec!r}")
+    return Scoped(old, new, tuple(scopes))
 
 
 def _suffix(word: str, base: str) -> str:
@@ -134,8 +228,15 @@ def _case(word: str) -> str:
 class Namer:
     """The new text of a name (or any text) under the rules: the matched runs replaced, the form kept."""
 
-    def __init__(self, rules: list[Rule], allowed: list[str] = (), keeps=frozenset()):
-        self.rules, self.allowed, self.keeps, self._seen = rules, list(allowed), keeps, {}
+    def __init__(self, rules: list[Rule | Scoped], allowed: list[str] = (), keeps=frozenset()):
+        self.rules = [r for r in rules if isinstance(r, Rule)]
+        self.scoped = [r for r in rules if isinstance(r, Scoped)]
+        self.allowed, self.keeps, self._seen = list(allowed), keeps, {}
+        self._scoped_names = {r.old for r in self.scoped}
+        self.ctx: tuple[str, str] | None = None  # the file and the unit the next names are read in
+        self.exact = frozenset(
+            k for k in keeps if isinstance(k, str)
+        )  # names kept whole, as written
         self.refusals: dict[str, list[str]] = {}  # name -> the inflected forms no entry covers
 
     def __call__(self, text: str) -> str:
@@ -145,14 +246,37 @@ class Namer:
             self.refusals[text] = refused
         return out
 
+    def at(self, path: str | None, qual: str = "") -> None:
+        """Say where the next names are: the file and the unit (`Class.method`), or nowhere (file names, ids' parts
+        of path, strings): a limited entry applies only to a name read where it names."""
+        self.ctx = None if path is None else (path, qual)
+
     def get(self, text: str) -> tuple[str, list[str]]:
         """The new text and the inflected forms in it that no entry covers (a string asks this, not the call)."""
-        if text not in self._seen:
-            self._seen[text] = self._rename(text)
-        return self._seen[text]
+        ctx = self.ctx if text in self._scoped_names else None
+        if (text, ctx) not in self._seen:
+            self._seen[text, ctx] = self._limited(text, ctx) if ctx else self._rename(text)
+        return self._seen[text, ctx]
+
+    def _limited(self, text: str, ctx: tuple[str, str]) -> tuple[str, list[str]]:
+        """The most specific entry for the name where it stands wins: a unit beats a file, a path beats a glob, a
+        glob beats the unlimited default (a words entry, an exact keep, or no entry); two limited entries of the
+        same specificity are `overlapping entries`."""
+        ranked = [(r.rank(*ctx), r) for r in self.scoped if r.old == text]
+        ranked = [(k, r) for k, r in ranked if k is not None]
+        if not ranked:
+            return self._rename(text)
+        best = max(k for k, _ in ranked)
+        tied = [r for k, r in ranked if k == best]
+        if len(tied) > 1:
+            die(
+                f"overlapping entries for {text!r} in {ctx[0]}"
+                f"{'::' + ctx[1] if ctx[1] else ''}: {len(tied)} entries of one specificity"
+            )
+        return tied[0].new, []
 
     def _rename(self, text: str) -> tuple[str, list[str]]:
-        if text.startswith("__") and text.endswith("__"):
+        if (text.startswith("__") and text.endswith("__")) or text in self.exact:
             return text, []
         spans = list(cv._WORD.finditer(text))
         words = [m.group().lower() for m in spans]
@@ -281,10 +405,30 @@ class Result:
     docstrings: int = 0
 
 
-def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
+def unit_of_each_line(tree: ast.Module, lines: int) -> list[str]:
+    """The unit each line is in, as the proof lists units: a class's own statements, a method, a function (what is
+    nested in a function is part of it), else `<module>`; indexed by line number."""
+    spans: list[tuple[int, int, str]] = []
+
+    def walk(body: list[ast.stmt], prefix: str) -> None:
+        for st in (s for s in body if isinstance(s, DEFS)):
+            first = min([st.lineno, *(d.lineno for d in st.decorator_list)])
+            spans.append((first, st.end_lineno, prefix + st.name))
+            if isinstance(st, ast.ClassDef):
+                walk(st.body, f"{prefix}{st.name}.")
+
+    walk(tree.body, "")
+    found = ["<module>"] * (lines + 2)
+    for first, last, qual in sorted(spans, key=lambda t: (t[0], -t[1])):
+        found[first : last + 1] = [qual] * (last - first + 1)
+    return found
+
+
+def rewrite_python(text: str, namer: Namer, inside: set[str], path: str | None = None) -> Result:
     tree = ast.parse(text)
     skips = analyse(text, tree, inside)
     res = Result(text)
+    units = unit_of_each_line(tree, text.count("\n") + 1)
     edits, prev = [], ""
     for tok in tokenize.generate_tokens(io.StringIO(text).readline):
         before, prev = prev, prev if tok.type in (tokenize.NL, tokenize.COMMENT) else tok.string
@@ -293,6 +437,7 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
         res.names.setdefault(tok.string, []).append(
             (tok.start[0], "attribute" if before == "." else "name")
         )
+        namer.at(path, units[tok.start[0]])
         new = namer(tok.string)
         if new == tok.string:
             continue
@@ -304,6 +449,7 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
             edits.append((tok.start, tok.string, new))
             res.renames[(tok.string, new)] += 1
             res.refusals += [(tok.start[0], tok.string, f) for f in namer.get(tok.string)[1]]
+    namer.at(None)
     rows = text.split("\n")
     for (row, at), old, new in sorted(edits, reverse=True):
         rows[row - 1] = rows[row - 1][:at] + new + rows[row - 1][at + len(old) :]
@@ -327,8 +473,9 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
     return res
 
 
-def rewrite_yaml(text: str, namer: Namer) -> Result:
+def rewrite_yaml(text: str, namer: Namer, path: str | None = None) -> Result:
     res, edits, seen = Result(text), [], set()
+    namer.at(path)
 
     def walk(node: yaml.Node) -> None:
         if id(node) in seen:
@@ -358,6 +505,7 @@ def rewrite_yaml(text: str, namer: Namer) -> Result:
 
     for doc in yaml.compose_all(text, Loader=yaml.SafeLoader):
         walk(doc)
+    namer.at(None)
     for start, end, new in sorted(edits, reverse=True):
         res.text = res.text[:start] + new + res.text[end:]
     return res
@@ -403,9 +551,9 @@ def build_plan(roots: list[Path], inside: list[Path], namer: Namer, allow: set[s
         try:
             text = path.read_bytes().decode()
             if path.suffix == ".py":
-                res = rewrite_python(text, namer, names)
+                res = rewrite_python(text, namer, names, path.as_posix())
             elif path.suffix in {".yaml", ".yml"}:
-                res = rewrite_yaml(text, namer)
+                res = rewrite_yaml(text, namer, path.as_posix())
             else:
                 continue
         except (SyntaxError, UnicodeDecodeError, yaml.YAMLError) as exc:
@@ -508,8 +656,15 @@ def map_id(namer: Namer, test_id: str) -> str:
     """An id's path and names with the maps applied part by part (the parameters are left to the pairing)."""
     head, params = _split_id(test_id)
     path, sep, names = head.partition("::")
+    namer.at(None)
     mapped = "/".join(namer(part) for part in path.split("/"))
-    return mapped + sep + "::".join(namer(part) for part in names.split("::")) + params
+    parts = names.split("::")
+    out = []
+    for i, part in enumerate(parts):
+        namer.at(path, ".".join(parts[: i + 1]))  # the unit the name is of: `Class.test`
+        out.append(namer(part))
+    namer.at(None)
+    return mapped + sep + "::".join(out) + params
 
 
 def id_rows(
