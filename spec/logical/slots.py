@@ -128,7 +128,7 @@ def _imports(node: ast.AST) -> list[str]:
             )
             if not ok or a.name in names:
                 out.append(text)
-            elif a.asname and a.name in DECLARING | BINDING | ASSEMBLING:
+            elif a.asname and a.name in DECLARING | BINDING:
                 out.append(f"{text} as {a.asname}")
     return out
 
@@ -260,7 +260,7 @@ def fills_only_slots(source: str) -> list[str]:
             node.value, ast.Name | ast.Attribute
         ):
             v = node.value
-            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING | ASSEMBLING:
+            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING:
                 at(node, "an alias of a declaring or binding callable")
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)}
     module = set(funcs) | {
