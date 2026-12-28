@@ -9,6 +9,7 @@ from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, i
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
 from functional.model import Binding, Filling, Tier, WrongTierError
+from support.hookup import with_persisting_hookup
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}  # a4 meant to change
 BAD = {**V2, "min_age": 16}  # also lets a1 in, which it does not declare: one unexpected change
@@ -52,7 +53,7 @@ def value(x, k):
 def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(hooked):
     binding = Board().binding()
     if not hooked:
-        binding = byoo.with_persisting_hookup(binding, None)
+        binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
@@ -217,7 +218,7 @@ def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_a
     assert all(intact(z) and z.env.versions == {"policy amendment": "1"} for z in board.store)
     quiet = Board()
     r = run(
-        byoo.with_persisting_hookup(quiet.binding(), None),
+        with_persisting_hookup(quiet.binding(), None),
         initial(),
         [ask(*m) for m in [AMEND, SUBMIT]],
         **BASE,

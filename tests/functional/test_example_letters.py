@@ -9,6 +9,7 @@ from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.letters import GRANTS, Letters, Office, upsilon
 from functional.model import Binding, Filling, Tier, WrongTierError
+from support.hookup import with_persisting_hookup
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -55,7 +56,7 @@ def estimates(office, n):
 def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
     binding = Office().binding()
     if not hooked:
-        binding = byoo.with_persisting_hookup(binding, None)
+        binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
@@ -205,7 +206,7 @@ def test_a_malformed_oracle_output_refuses_on_the_port_it_reaches():
 def test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest():
     moves = [*TO_SIGNING, SIGN, MEASURE, SEND, ("zed", "open", "c2", {"request": "x"})]
     quiet, loud = Office(Letters(rules={})), Office(Letters(rules={}))
-    run(byoo.with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)
+    run(with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)
     play(loud, moves)
     assert quiet.store == [] and quiet.stores == loud.stores
     assert [z.env.kind for z in quiet.stores["justifications"]] == ["decision"] * 8

@@ -14,6 +14,7 @@ from functional import byoo
 from functional.examples import eligibility, letters, minimal, traceability
 from functional.glossary import ROOT
 from functional.model import Tier
+from support.hookup import with_persisting_hookup
 
 TRIALS = ROOT / "work-packages" / "WP14c-trials"
 ALL = {**byoo.WIRES, **byoo.CROSS}
@@ -24,12 +25,12 @@ BLOCKS = {b.name: b for b in byoo.BLOCKS}
 
 def bound(instance):
     """The instance's binding with its persisting hookup bound."""
-    return byoo.with_persisting_hookup(instance.binding(), instance.persist)
+    return with_persisting_hookup(instance.binding(), instance.persist)
 
 
 def unbound(instance):
     """The instance's binding with no persisting hookup bound."""
-    return byoo.with_persisting_hookup(instance.binding(), None)
+    return with_persisting_hookup(instance.binding(), None)
 
 
 CASES = {

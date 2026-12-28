@@ -2,7 +2,7 @@
 
 ``verbose persistence`` is a droppable block of the step, and its binding is optional (a callable, or None:
 no persisting hookup bound). A caller binds the hookup or leaves it unbound with
-:func:`functional.byoo.with_persisting_hookup`. Each example's default is what it was. That no instance has a
+:func:`support.hookup.with_persisting_hookup`. Each example's default is what it was. That no instance has a
 field, and no class constructor an argument, for the old setting is the check of one binding's
 (``tests/logical/test_logical_one_binding.py``).
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 import pytest
 from functional import byoo
 from functional.examples import eligibility, game, letters, minimal, sensing, traceability
+from support.hookup import with_persisting_hookup
 
 HOOK = "verbose persistence"
 WIRE = "W-42"
@@ -50,7 +51,7 @@ def test_an_instance_binds_its_persisting_hookup_by_default_as_it_did(name):
 def test_the_minimal_class_binds_its_persisting_hookup_and_the_helper_drops_it_with_its_wire():
     bound = byoo.minimal()
     assert bound.binds[HOOK] == byoo._INSTANCE[HOOK]
-    unbound = byoo.with_persisting_hookup(bound, None)
+    unbound = with_persisting_hookup(bound, None)
     assert unbound.binds[HOOK] is None
     assert names(bound.reduce()) - names(unbound.reduce()) == {HOOK}
     assert wires(bound.reduce()) - wires(unbound.reduce()) == {WIRE}
@@ -60,11 +61,11 @@ def test_the_minimal_class_binds_its_persisting_hookup_and_the_helper_drops_it_w
 def test_the_helper_binds_a_hookup_to_an_instance_that_leaves_it_unbound_by_default():
     post = sensing.Post()
     default = post.binding()
-    bound = byoo.with_persisting_hookup(default, post.persist)
+    bound = with_persisting_hookup(default, post.persist)
     assert bound.binds[HOOK] == post.persist and default.binds[HOOK] is None
     assert names(bound.reduce()) - names(default.reduce()) == {HOOK}
     assert wires(bound.reduce()) - wires(default.reduce()) == {WIRE}
-    assert byoo.with_persisting_hookup(bound, None).reduce() == default.reduce()
+    assert with_persisting_hookup(bound, None).reduce() == default.reduce()
 
 
 @pytest.mark.parametrize("name", INSTANCES)
@@ -72,9 +73,9 @@ def test_the_helper_turns_an_instance_s_default_over_and_back(name):
     cls, bound = INSTANCES[name]
     instance = cls()
     default = instance.binding()
-    flipped = byoo.with_persisting_hookup(default, None if bound else instance.persist)
+    flipped = with_persisting_hookup(default, None if bound else instance.persist)
     assert (HOOK in names(default.reduce())) is bound
     assert (HOOK in names(flipped.reduce())) is not bound
-    back = byoo.with_persisting_hookup(flipped, instance.persist if bound else None)
+    back = with_persisting_hookup(flipped, instance.persist if bound else None)
     assert names(back.reduce()) == names(default.reduce())
     assert wires(back.reduce()) == wires(default.reduce())

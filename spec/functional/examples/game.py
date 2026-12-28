@@ -446,7 +446,8 @@ Law = Callable[[Mapping], Shock]
 
 def _quiet(floor: Floor) -> Evaluator:
     """The listings' evaluator: the act's own blocks on a copy with no persisting hookup bound, which persists nothing."""
-    return Evaluator(b.with_persisting_hookup(replace(floor, store=[]).binding(), None), **BASE)
+    quiet = replace(floor, store=[]).binding()
+    return Evaluator(replace(quiet, binds={**quiet.binds, "verbose persistence": None}), **BASE)
 
 
 def defect_on(case: str) -> Law:

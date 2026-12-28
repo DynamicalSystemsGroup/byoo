@@ -12,6 +12,7 @@ from functional.evaluate import Evaluator, run
 from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
 from functional.model import Binding
+from support.hookup import with_persisting_hookup
 
 U = Act("write", "c1", {"text": "t"})
 
@@ -169,7 +170,7 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
     monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
     quiet = Reporting()
-    _amend(quiet, byoo.with_persisting_hookup(quiet.binding(), None))
+    _amend(quiet, with_persisting_hookup(quiet.binding(), None))
     (z,) = [z for z in quiet.stores["case log"] if z.env.kind == report.kind]
     assert z.payload == {"request": "An amended request"} and quiet.store == []
 

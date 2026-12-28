@@ -20,6 +20,7 @@ from functional.examples.traceability import (
 )
 from functional.gds_bridge import build, verify
 from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
+from support.hookup import with_persisting_hookup
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
 REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}  # R1 tightened outside byoo
@@ -71,7 +72,7 @@ def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_b
     office = Office()  # it binds no persisting hookup by default
     binding = office.binding()
     if hooked:
-        binding = byoo.with_persisting_hookup(binding, office.persist)
+        binding = with_persisting_hookup(binding, office.persist)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
@@ -208,7 +209,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 def test_the_measurement_lands_y_over_every_case():
     office = Office()
     moves = [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE]
-    hooked = byoo.with_persisting_hookup(office.binding(), office.persist)
+    hooked = with_persisting_hookup(office.binding(), office.persist)
     r = run(hooked, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
     assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)

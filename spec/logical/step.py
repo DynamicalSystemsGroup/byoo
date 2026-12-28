@@ -240,8 +240,8 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
 
     Without one it is the functional class's: the metric part is null, so the loss blocks and their wires,
     W-25 and W-26, W-54 and W-55 among them, leave. With one, the loss blocks are filled by the hooks, not
-    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its instance binds the persisting hookup;
-    :func:`functional.byoo.with_persisting_hookup` leaves it unbound.
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its instance binds the persisting hookup by default; a caller
+    leaves it unbound by setting the binding's ``verbose persistence`` entry to None.
 
     Parameters
     ----------

@@ -2,7 +2,7 @@
 
 The custodian's persisting hookup is optional (``Custodian.persist``, a callable or None). The logical
 examples take it from the functional instance as its binding does; a caller binds the hookup or leaves it
-unbound with :func:`functional.byoo.with_persisting_hookup`, on a board as on a functional binding.
+unbound with :func:`support.hookup.with_persisting_hookup`, on a board as on a functional binding.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from logical.examples import letters as ll
 from logical.examples import minimal as lm
 from logical.examples import sensing as ls
 from logical.examples import traceability as lt
+from support.hookup import with_persisting_hookup
 
 HOOK = "verbose persistence"
 BOARDS = {  # name: (makes the functional instance, its logical board, bound by default)
@@ -55,17 +56,17 @@ def test_the_helper_turns_a_board_s_default_over_and_back(name):
     cls, board, bound = BOARDS[name]
     instance = cls()
     default = board(instance)
-    flipped = byoo.with_persisting_hookup(default, None if bound else instance.persist)
+    flipped = with_persisting_hookup(default, None if bound else instance.persist)
     assert type(flipped) is type(default) and flipped.decl is default.decl
     assert (HOOK in names(default)) is bound
     assert (HOOK in names(flipped)) is not bound
-    back = byoo.with_persisting_hookup(flipped, instance.persist if bound else None)
+    back = with_persisting_hookup(flipped, instance.persist if bound else None)
     assert names(back) == names(default)
 
 
 def test_the_minimal_class_binds_its_persisting_hookup_and_the_helper_drops_it():
     bound = step.minimal()
     assert bound.binds[HOOK] == byoo._INSTANCE[HOOK]
-    unbound = byoo.with_persisting_hookup(bound, None)
+    unbound = with_persisting_hookup(bound, None)
     assert type(unbound) is type(bound) and unbound.binds[HOOK] is None
     assert names(bound) - names(unbound) == {HOOK}

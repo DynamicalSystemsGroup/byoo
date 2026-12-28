@@ -558,3 +558,23 @@ def test_every_excluded_line_is_still_a_hit_of_its_name():
     for (relative, number), (name, reason) in EXCLUDED.items():
         assert (relative, number, name) in unexcluded, f"{relative}:{number} no longer has {name!r}"
         assert reason
+
+
+def test_the_specification_has_no_function_that_binds_the_hookup_and_the_test_support_has_it():
+    """Unbinding is one entry of the binding: the helper is a test aid, and no module of spec/ defines it."""
+    from functional import byoo
+    from support import hookup
+
+    defined = [
+        relative
+        for relative, path in files(ROOT)
+        if relative.startswith("spec/")
+        and (tree := tree_of(path)) is not None
+        and any(
+            isinstance(node, ast.FunctionDef) and node.name == "with_persisting_hookup"
+            for node in ast.walk(tree)
+        )
+    ]
+    assert defined == []
+    assert not hasattr(byoo, "with_persisting_hookup")
+    assert callable(hookup.with_persisting_hookup)

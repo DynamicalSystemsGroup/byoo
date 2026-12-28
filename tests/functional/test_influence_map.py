@@ -19,6 +19,7 @@ from functional import byoo
 from functional import influence as inf
 from functional.glossary import ROOT
 from functional.model import Binding, Filling, NullFill, Tier
+from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 TOKEN = re.compile(r"((?:W|CL)-\d+)(?: \[(C-K\d(?::\w+)?)\])?")
@@ -143,7 +144,7 @@ DECLARATIONS = ("C-K4:condition", "C-K4:binding", "C-K4:rule")
 CLASSES = {
     "full": byoo.full(),
     "minimal": byoo.minimal(),
-    "minimal, verbose off": byoo.with_persisting_hookup(byoo.minimal(), None),
+    "minimal, verbose off": with_persisting_hookup(byoo.minimal(), None),
     "positions only": byoo.minimal(null_couplings=("C-K2",)),
 } | {f"without {c}": _without(c) for c in (*byoo.COUPLINGS, *DECLARATIONS)}
 CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")

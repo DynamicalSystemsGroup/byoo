@@ -19,6 +19,7 @@ from functional.examples import eligibility, game, letters
 from functional.gds_bridge import build, verify
 from functional.glossary import ROOT
 from functional.model import Block, NullFill, Port, Role, Tier, Wire
+from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 BY_NAME = {b.name: b for b in byoo.STEP.blocks}
@@ -188,7 +189,7 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 @pytest.mark.parametrize("hooked", [True, False])
 def test_the_minimal_class_reduces_to_the_spec_s_reduced_step(hooked):
     binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
-    step = (binding if hooked else byoo.with_persisting_hookup(binding, None)).reduce()
+    step = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
     assert {b.name for b in step.blocks} == blocks
     wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if hooked else set())
@@ -198,7 +199,7 @@ def test_the_minimal_class_reduces_to_the_spec_s_reduced_step(hooked):
 
 def test_the_positions_only_variant_also_removes_w19():
     binding = byoo.minimal(null_couplings=("C-K2",))
-    step = byoo.with_persisting_hookup(binding, None).reduce()
+    step = with_persisting_hookup(binding, None).reduce()
     assert ids(step) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
     verified(step)
 
@@ -210,7 +211,7 @@ WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": g
 @pytest.mark.parametrize("name", WORKED)
 def test_the_letters_eligibility_and_game_classes_steps_pass_gds_core_verification(name, hooked):
     binding = WORKED[name]().binding()  # each binds its persisting hookup by default
-    step = (binding if hooked else byoo.with_persisting_hookup(binding, None)).reduce()
+    step = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     assert ("verbose persistence" in {b.name for b in step.blocks}) is hooked
     verified(step)
 
