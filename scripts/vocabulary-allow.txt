@@ -7,6 +7,7 @@
 # rows of what it renames. The terms are those of scripts/vocabulary-terms.txt.
 #
 # A reason is one of:
+#   transitional: rename of <term>   a name not yet renamed; the unit that renames it deletes the row, and the
 #                                    last unit of the package leaves none (tests/scripts/test_vocabulary_identifiers.py)
 #   quotation: ...                   a file whose subject is the retired words themselves
 #   kept sense: ...                  a sense the glossary keeps, or an outside interface's own name

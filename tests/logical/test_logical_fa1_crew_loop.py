@@ -413,15 +413,15 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert (
         run.move_result_kinds.count("actuated") == adjusted + 5
     )  # the adjustments, and each measurement
-    measures = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
-    assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
+    take_reading_indexes = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
+    assert len(take_reading_indexes) == 5 and run.x["held"].y[1] == take_reading_indexes[-1]
     assert run.x["held"].y[0] is not None
     # the next round's listing reflects the new held state: the last measurement, the position, the setting
     before = run.world.record(KEY)
     run.interval()
     rows = run.listings[-1].rows
     y_row = next(r for r in rows if r.action == A_Y)
-    assert y_row.rel["y"] == run.x["held"].y and y_row.rel["y"][1] == measures[-1]
+    assert y_row.rel["y"] == run.x["held"].y and y_row.rel["y"][1] == take_reading_indexes[-1]
     seen = next(r for r in rows if r.action == "inspect").rel["setting"]
     assert (
         seen.value,

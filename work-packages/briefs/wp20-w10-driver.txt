@@ -15,8 +15,13 @@ Old tree: 1cc4579a (dev at W9b's merge). The run, from the repository root, in t
    test names that say the part's name as data (`with logging null`, `null logging part`, `while logging is null`).
    Collision allowed: tests/physical/test_phys_example_minimal.py: `ledger` (from the attribute `logging` of a game declaration)
    exists in the file as `self.ledger`, the append-only list of a second store class: another class's attribute, no shared object.
-3. By hand: the local `measure` of test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run
-   (the rows of the move) is `take_reading_rows`; `ruff check --fix` sorted one import (spec/logical/examples/sensing.py);
+3. By hand (two structural deviations of the proof, file::function): the local `measure` of
+   tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run
+   (the rows of the move) is `take_reading_rows`, and the local `measures` of
+   tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
+   (the indexes of the resolutions of `a_y`, three tokens) is `take_reading_indexes`. A search of spec/ and tests/ for every
+   `measure`, `measures` and `MEASURE*` name found no other whose value is derived from the move; the others are the loss
+   function's (`MEASURES`, the `measures` parameters and fields, `office.measure`) or the measurement table's (seats.py). Also `ruff check --fix` sorted one import (spec/logical/examples/sensing.py);
    `ruff format` wrapped the lines that the longer names pushed over the limit.
 4. STRINGS, DOCSTRINGS, COMMENTS BY SENSE: EDITS (below), 49 counted replacements (the prose that names the move by the verb `measure` is left to the avoid-word unit).
 5. RECORDS' MACHINE-READ DATA: the test ids of the one renamed functional test in notes/mission-2/functional/{README.md,
