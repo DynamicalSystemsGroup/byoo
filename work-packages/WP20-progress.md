@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 19:40: W11a merged; W11-K building; W11b next
+
+- **Merged:** W11a `8a574aeb`: `query`/`queries` are `question`/`questions` (an oracle's inputs: `Questions`, `questions_for`, the port, "no question"), `surface` is `adapter` (the MCP and command-line adapter: `adapter_lines`, `adapter_seam`, the scope and location value); the retired port name `queries` is read through `RETIRED_PORTS`; first review PASS, one fix commit (a stale key in three decision records, two wordings) with a fresh delta review PASS; `ci/` green. Hand-edited: 1 line; 47 files.
+- **ACE calls this stretch:** W11's five calls (the part `Metric` becomes `Metrics`, a loss becomes `Metric`, the datatype `Losses` becomes `MetricVector`; blocks `measure inputs` and `metric evaluation`; `RawLosses` becomes `Measures`; the expected-loss execute becomes `expected_metric*` with its file move; split into W11a and W11b); W11-K: the kept-hits search matches in any case and in identifier parts (the reviewer found that `SURFACE`'s kept row was unguarded: a defect of R-2's check), one fresh review, census to the ACE first if many new hits.
+- **In flight:** W11-K (the search, its plants, the recount). **Queue:** W11b (`loss`), W12 `class`/`instance`, W13 `permit`/`proposal`, W14 `tier`/`finding`, W15-W16 the avoid list, W17 the picture's words; then the records units by folder.
+- **For the records units' briefs (stale record lines no test reads):** `notes/mission-2/logical/board.md:59` ("No query"), `notes/mission-2/functional/spec.md:572` and `:777`, the glossary term `oracle query` (`functional/glossary.md`/`.yaml`: term and id `oracle-query`), `board.md` and `FA-1.md` lines edited by script that no check guards (W10b, W11a).
+- **Rework:** W9 (3), W10 (1), W9c (2 by ACE calls), W11a (1). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 18:05: W10b and W9c merged; the slot-checker thread is closed; W11 phase A running
 
 - **Merged:** W10b `9febe6d8` (the ledger part's name and the ledger slot's two blocks: `ledger rules`, `ledger pipeline`, their fillings, wires, figures, couplings, the store family `ledger_stores`; the retired block names are read through the frozen-trials table; fresh review PASS, `ci/` green). W9c `b75cd848` (the slot checker's last leftovers: plants for four live clauses, two dead allowances cut with an identical-findings proof over about 1,600 sources, the bare-`type` bypass closed (ACE call: a bypass is fixed, not handed over), the assembling-use check guarded; fresh review PASS, two delta reviews PASS, `ci/` green).

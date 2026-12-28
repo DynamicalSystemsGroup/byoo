@@ -50,4 +50,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W10 | Python developer | WP20-W10 | merged | done | the tail: `.logging`, `tolerance`, `pairing`, the measurement move; `921fc31e` |
 | WP20-W10b | Python developer | WP20-W10b | merged | done | the ledger part's name and the ledger slot's two blocks; `9febe6d8` |
 | WP20-W9c | Python developer | WP20-W9c | merged | done | the slot checker's last leftovers; `b75cd848` |
-| WP20-W11 | Python developer | WP20-W11 | active | census | phase A: query, loss, surface by sense (no edits) |
+| WP20-W11a | Python developer | WP20-W11a | merged | done | query and surface by sense; `8a574aeb` |
+| WP20-K | Python developer | WP20-K | active | build | the kept-hits search matches in any case and in identifier parts (the ACE's W11-K) |
