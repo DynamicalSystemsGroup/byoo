@@ -75,7 +75,7 @@ class OracleRaw(NamedTuple):
 
 
 @dataclass(frozen=True)
-class Finding:
+class Answer:
     """One item's result: its candidate (None for another execute), its case, the value and the ruling.
 
     The value is an :class:`functional.base.Estimated` for the expected-loss execute. The ruling is the rule's
@@ -93,7 +93,7 @@ class ProcessedResult:
     """A value of Processed: an execute's interpreted result, one finding per item."""
 
     action: str
-    findings: tuple[Finding, ...] = ()
+    answers: tuple[Answer, ...] = ()
 
     def filtered(self, proposal: Act) -> ProcessedResult:
         """The findings of the proposal (I-3): its candidates, or else those of its case and of no case."""
@@ -101,13 +101,13 @@ class ProcessedResult:
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
 
-        def kept(f: Finding) -> bool:
+        def kept(f: Answer) -> bool:
             if named is not None and f.act is not None:
                 return f.act in named
             return f.case in (None, proposal.case)
 
-        keep = tuple(f for f in self.findings if kept(f))
-        return replace(self, findings=keep)
+        keep = tuple(f for f in self.answers if kept(f))
+        return replace(self, answers=keep)
 
 
 # The metric's computations, shared with the resolution's loss blocks.
@@ -260,14 +260,14 @@ def expected_loss_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResu
     found = []
     for it, out in zip(raw.scoped.items, raw.output, strict=True):
         if it.refusal:
-            found.append(Finding(it.act, it.case, None, it.refusal))
+            found.append(Answer(it.act, it.case, None, it.refusal))
             continue
         est = estimate(d, out[0], out[1], raw.scoped.reads)
         if isinstance(est, ex.Ruling):
-            found.append(Finding(it.act, it.case, None, est))
+            found.append(Answer(it.act, it.case, None, est))
             continue
         a = d.action(it.act.action)
-        found.append(Finding(it.act, it.case, est, rule_verdict(d, a, est) if a.rule else None))
+        found.append(Answer(it.act, it.case, est, rule_verdict(d, a, est) if a.rule else None))
     return ProcessedResult(raw.action, tuple(found))
 
 
@@ -358,7 +358,7 @@ def passthrough(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
     return ProcessedResult(
         raw.action,
         tuple(
-            Finding(it.act, it.case, None if it.refusal else out, it.refusal)
+            Answer(it.act, it.case, None if it.refusal else out, it.refusal)
             for it, out in zip(raw.scoped.items, raw.output, strict=True)
         ),
     )

@@ -70,8 +70,8 @@ def desk():
     return jobs, run
 
 
-def finding(v):
-    (found,) = processed(v).findings
+def answer(v):
+    (found,) = processed(v).answers
     return found.value
 
 
@@ -132,13 +132,13 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     assert run.decl.action("start_job").hooks.latency == "later"
     world = run.plant.snapshot()
     started = run.resolve("rae", "start_job", "j1", {"size": 3})
-    ticket = finding(started)
+    ticket = answer(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
     assert len(jobs.held) == 1  # the hosted oracle holds the job
     assert kit.actuated(started) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
-    assert finding(collected) == work({"size": 3})  # the result is on the reply to the asker
+    assert answer(collected) == work({"size": 3})  # the result is on the reply to the asker
     assert kit.actuated(collected) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
@@ -150,15 +150,15 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
 )
 def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malformed_one_is_refused():
     jobs, run = desk()
-    ticket = finding(run.resolve("rae", "start_job", "j1", {"size": 2}))
+    ticket = answer(run.resolve("rae", "start_job", "j1", {"size": 2}))
     other = run.resolve("rae", "collect", "j2", {"job": ticket})  # j1's ticket, asked for j2
     unknown = run.resolve("rae", "collect", "j1", {"job": "job-none"})
     scalar = run.resolve("rae", "collect", "j1", {"job": 3})
     assert (
-        finding(other) == finding(unknown) == finding(scalar) == "unknown job"
+        answer(other) == answer(unknown) == answer(scalar) == "unknown job"
     )  # no oracle on which exist
     result = work({"size": 2})
-    assert all(result != finding(v) for v in (other, unknown, scalar))
+    assert all(result != answer(v) for v in (other, unknown, scalar))
     for bad in (
         [ticket],
         {"job": ticket},

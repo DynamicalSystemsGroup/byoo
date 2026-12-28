@@ -349,10 +349,10 @@ def test_the_physical_rows_are_the_link_of_an_entry_and_the_schema_version_and_n
     assert "none left open" in sections()["7"]
 
 
-def test_the_logical_data_model_of_listing_rows_and_processed_findings_names_the_code_s_fields():
+def test_the_logical_data_model_of_listing_rows_and_processed_answers_names_the_code_s_fields():
     """Row 9: the fields of a listing's rows and a processed result's findings are settled; the encoding is not."""
     body = sections()["7"]
-    for cls in (components.Row, components.Rows, oracles.Finding, oracles.ProcessedResult):
+    for cls in (components.Row, components.Rows, oracles.Answer, oracles.ProcessedResult):
         fields = [f.name for f in dataclasses.fields(cls)]
         line = next(ln for ln in body.splitlines() if ln.startswith(f"| `{cls.__name__}` |"))
         cell = line.strip("|").split("|")[-1]

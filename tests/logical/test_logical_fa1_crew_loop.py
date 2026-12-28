@@ -140,7 +140,7 @@ class Run:
             case=None,
         )
         assert isinstance(v["decide.decision"], Permit)
-        return v["reply.result"].processed.findings
+        return v["reply.result"].processed.answers
 
     def adjust(self, setting, *, tick=False):
         return self.resolve("adjust", {"setting": setting}, tick=tick)
@@ -151,9 +151,9 @@ class Run:
         return v["decide.decision"].losses.values
 
 
-def forecast(finding):
+def forecast(answer):
     """nu^T Delta of a considered alternative."""
-    return sum(n * d for n, d in zip(tu.NU, finding.value.delta, strict=True))
+    return sum(n * d for n, d in zip(tu.NU, answer.value.delta, strict=True))
 
 
 @dataclass
@@ -176,9 +176,9 @@ class Strategy:
         setting = run.read_setting()
         self.reads.append(setting)
         settings = [max(0.0, setting + d) for d in CANDIDATE_INCREMENTS]
-        findings = run.consider(settings)
+        answers = run.consider(settings)
         if self.follow:
-            best = min(findings, key=forecast)  # (c) choose by the result
+            best = min(answers, key=forecast)  # (c) choose by the result
             choice = best.act.params["setting"] if forecast(best) < 0 else None
             self.forecasts.append(forecast(best))
         else:  # the control considers, and then chooses at random
@@ -404,7 +404,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     # CL-4: the considering result came back on reply's processed port, on the permit only
     considered = [i for i in run.replies if i.get("processed") is not None]
     assert len(considered) == sum(d.action == "consider" for d, _ in resolutions) == 5
-    assert all(len(i["processed"].findings) == len(CANDIDATE_INCREMENTS) for i in considered)
+    assert all(len(i["processed"].answers) == len(CANDIDATE_INCREMENTS) for i in considered)
     assert (
         sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolutions) == 5
     )
@@ -435,8 +435,8 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
 
 def test_the_considering_result_names_each_alternative_and_equals_the_formula():
     run = Run(world(depart=False, drift=False))
-    findings = run.consider([4.0, 5.0, 8.0])
-    for f in findings:
+    answers = run.consider([4.0, 5.0, 8.0])
+    for f in answers:
         s = f.act.params["setting"]
         now = {tu.CASE: {"setting": START}}
         then = {tu.CASE: {"setting": s}}
@@ -446,7 +446,7 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
         )
         assert f.value.delta == pytest.approx(want)
         assert f.ruling.status == "permit"  # inform only: the rule reads Delta and permits
-    best = min(findings, key=forecast)
+    best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.plant.values()[KEY] == START  # considering writes nothing to the world
     assert run.x["held"].y is None  # and no oracle result is written as a measurement (I-1)

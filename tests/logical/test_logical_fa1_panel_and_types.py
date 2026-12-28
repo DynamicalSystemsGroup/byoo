@@ -289,4 +289,4 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
             "disturbance input": {"disturbance": Shock()},
         },
     )
-    assert v["loss evaluation.processed"].findings[0].value == "seen"
+    assert v["loss evaluation.processed"].answers[0].value == "seen"

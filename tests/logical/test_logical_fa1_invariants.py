@@ -628,7 +628,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check()
         assert isinstance(alone["decide.decision"], verdict)  # the rule's check, or none
         assert isinstance(then["decide.decision"], verdict)  # the same with the result in hand
         # the result is in hand, and says what the rule will: Delta is positive either way
-        assert processed_of_resolution(shown).findings[0].value.delta[0] > 0
+        assert processed_of_resolution(shown).answers[0].value.delta[0] > 0
         assert then["rule check.verdict"] == alone["rule check.verdict"]
         assert then["loss evaluation.estimate"] == alone["loss evaluation.estimate"]
 
@@ -646,7 +646,7 @@ def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting
     office, _, v = run_execute(x, decl=thinking(logging=named), bind=drop)
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
-    assert z.payload["processed"].findings[0].act == FINISH_ACT
+    assert z.payload["processed"].answers[0].act == FINISH_ACT
     assert office.store == []
     # without the field the decision is recorded and the result is not
     unnamed = (LogRule("decision", "case log", ("proposal", "estimate")),)
@@ -730,10 +730,10 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
 # T-9 (considering half)
 
 FAMILY = (
-    oracles.Finding(FINISH_ACT, "c1", "kept", None),
-    oracles.Finding(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
-    oracles.Finding(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
-    oracles.Finding(Act("write", "c2"), "c2", "the other case's", None),
+    oracles.Answer(FINISH_ACT, "c1", "kept", None),
+    oracles.Answer(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
+    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    oracles.Answer(Act("write", "c2"), "c2", "the other case's", None),
 )
 
 
@@ -766,13 +766,13 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
     ev, x = Evaluator(binding, **BASE), play(TO_DRAFTING)
     asked = (FINISH_ACT, Act("sign", "c1", {"signature": "S"}))
     _, v = ev.resolve(x, ask("dov", "family", "c1", {"candidates": asked}))
-    assert processed_of_resolution(v).findings == FAMILY  # the oracle held four
+    assert processed_of_resolution(v).answers == FAMILY  # the oracle held four
     shown = processed_of(v)
-    assert [f.act for f in shown.findings] == list(asked)  # the permit's proposal names two
-    assert [f.ruling for f in shown.findings] == [None, Ruling("permit")]
+    assert [f.act for f in shown.answers] == list(asked)  # the permit's proposal names two
+    assert [f.ruling for f in shown.answers] == [None, Ruling("permit")]
     both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
     _, w = ev.resolve(x, ask("dov", "family", "c1", {"candidates": both}))
-    assert [f.ruling for f in processed_of(w).findings] == [None, FAMILY[1].ruling]
+    assert [f.ruling for f in processed_of(w).answers] == [None, FAMILY[1].ruling]
     # a refused proposal returns no result at all (I-3)
     _, r = ev.resolve(x, ask("rae", "family", "c1", {"candidates": asked}))
     assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
@@ -782,10 +782,10 @@ def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals
     done = oracles.ProcessedResult(
         "x",
         (
-            oracles.Finding(None, "c1", 1),
-            oracles.Finding(None, "c2", 2),
-            oracles.Finding(None, None, 3),
+            oracles.Answer(None, "c1", 1),
+            oracles.Answer(None, "c2", 2),
+            oracles.Answer(None, None, 3),
         ),
     )
-    assert [f.value for f in done.filtered(Act("x", "c1")).findings] == [1, 3]
-    assert [f.value for f in done.filtered(Act("x", None)).findings] == [3]
+    assert [f.value for f in done.filtered(Act("x", "c1")).answers] == [1, 3]
+    assert [f.value for f in done.filtered(Act("x", None)).answers] == [3]
