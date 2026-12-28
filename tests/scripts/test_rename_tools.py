@@ -1,0 +1,570 @@
+"""The renaming tools: the identifier renamer, the test-id row generator and the body-equivalence proof.
+
+Each tool is run on a small planted tree, and each way it can fail is planted once: the renamer on every kind of
+name (and the places it must leave alone), the row generator on a rename and on lists it must refuse, the proof on
+an identical-but-renamed tree and on each change of a body that it must find. The planted sources are strings.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+RENAMER = ROOT / "scripts" / "rename_identifiers.py"
+PROOF = ROOT / "scripts" / "check_rename_equivalence.py"
+HANG = 60
+TERMS = "step\nland\nclass decl\nplant\n[allowed]\nplanted\nplanting\n"
+
+
+def load(path: Path):
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[path.stem] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def run(script: Path, *args: str, cwd: Path) -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(script), *args]
+    return subprocess.run(cmd, cwd=cwd, check=False, capture_output=True, text=True, timeout=HANG)
+
+
+def write(base: Path, files: dict[str, str]) -> Path:
+    for name, text in files.items():
+        (base / name).parent.mkdir(parents=True, exist_ok=True)
+        (base / name).write_bytes(text if isinstance(text, bytes) else text.encode())
+    return base
+
+
+def rename(tmp_path: Path, files: dict[str, str], *maps: str, extra=()):
+    """Run the renamer on `src/` of a planted tree; return (result, the tree)."""
+    tree = write(tmp_path / "tree", {f"src/{n}": t for n, t in files.items()})
+    (tmp_path / "terms.txt").write_text(TERMS)
+    args = [f"--map={m}" for m in maps] + ["--roots", "src", "--terms", str(tmp_path / "terms.txt")]
+    return run(RENAMER, *args, *extra, cwd=tree), tree
+
+
+def line(out: str, start: str) -> str:
+    return next(x for x in out.splitlines() if x.startswith(start))
+
+
+# (a) the renamer: each kind of name
+
+M = "from m import step\n"
+KINDS = [
+    ("def step(): pass\n", "def resolve(): pass\n"),
+    ("class Step: pass\n", "class Resolve: pass\n"),
+    ("def f(step): pass\n", "def f(resolve): pass\n"),
+    ("x.step\n", "x.resolve\n"),
+    ("f(step=1)\n", "f(resolve=1)\n"),
+    ("STEP = 1\n", "RESOLVE = 1\n"),
+    (M, "from m import resolve\n"),
+    ("import m as step_m\n", "import m as resolve_m\n"),
+]
+
+
+@pytest.mark.parametrize(("source", "expected"), KINDS, ids=[s.strip()[:24] for s, _ in KINDS])
+def test_the_renamer_renames_each_kind_of_name(tmp_path, source, expected):
+    res, tree = rename(tmp_path, {"a.py": source, "m.py": "step = 1\n"}, "step=resolve")
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == expected
+
+
+def test_the_renamer_leaves_strings_docstrings_comments_and_fstring_text_alone(tmp_path):
+    source = '"""A step."""\n# a step\nlabel = "step"\nmsg = f"step {step} done"\nstep = 1\n'
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert (tree / "src/a.py").read_text() == (
+        '"""A step."""\n# a step\nlabel = "step"\nmsg = f"step {resolve} done"\nresolve = 1\n'
+    )
+    assert "tokens renamed: 2" in res.stdout
+    assert "left to the caller: 2 (docstrings: 1)" in line(res.stdout, "strings")
+
+
+def test_the_renamer_keeps_a_longer_word_that_only_begins_with_the_term(tmp_path):
+    _, tree = rename(tmp_path, {"a.py": "landscape = land\n"}, "land=actuate")
+    assert (tree / "src/a.py").read_text() == "landscape = actuate\n"
+
+
+def test_the_renamer_renames_a_name_that_holds_two_terms_under_two_maps(tmp_path):
+    source = "land_step = LandStep(LAND_STEP)\n"
+    _, tree = rename(tmp_path, {"a.py": source}, "land=actuate", "step=resolve")
+    assert (tree / "src/a.py").read_text() == "actuate_resolve = ActuateResolve(ACTUATE_RESOLVE)\n"
+
+
+def test_the_renamer_keeps_the_inflection_and_the_form(tmp_path):
+    maps = ("step=resolve", "land=actuate", "steps=keep", "landed=keep", "landing=keep")
+    _, tree = rename(tmp_path, {"a.py": "steps, landed, landing = 1, 2, 3\n"}, *maps)
+    assert (tree / "src/a.py").read_text() == "resolves, actuated, actuating = 1, 2, 3\n"
+    _, tree = rename(
+        tmp_path / "b", {"a.py": "ClassDecl = class_decl\n"}, "class decl=game_declaration"
+    )
+    assert (tree / "src/a.py").read_text() == "GameDeclaration = game_declaration\n"
+
+
+def test_the_renamer_leaves_the_allowed_names_and_the_dunder_names(tmp_path):
+    source = "planted = plant\n__step__ = 1\n"
+    _, tree = rename(tmp_path, {"a.py": source}, "plant=world", "step=resolve")
+    assert (tree / "src/a.py").read_text() == "planted = world\n__step__ = 1\n"
+
+
+def test_the_renamer_agrees_with_the_vocabulary_check_on_which_names_hold_a_term():
+    check = load(ROOT / "scripts" / "check_vocabulary.py")
+    mod = load(RENAMER)
+    rules, keeps = mod.parse_maps(["step=resolve"])
+    namer = mod.Namer(rules, ["verbose store"], keeps)
+    for name in ("step", "land_step", "Steps", "stepped", "steppe", "Stepford", "stepwise", "x"):
+        assert (namer(name) != name) == bool(check.terms_in(name, ["step"], ["verbose store"])), (
+            name
+        )
+    assert namer("verbose_store_step") == "verbose_store_resolve"
+
+
+def test_the_renamer_refuses_a_collision_and_allows_one_by_name(tmp_path):
+    files = {"a.py": "step = 1\nresolve = 2\n"}
+    res, tree = rename(tmp_path, files, "step=resolve")
+    assert res.returncode == 1
+    assert "collision: src/a.py: resolve (from step) exists at 2 (name)" in res.stdout
+    assert (tree / "src/a.py").read_text() == files["a.py"]
+    res, _ = rename(tmp_path / "c", {"a.py": "step = 1\nx.resolve\n"}, "step=resolve")
+    assert "exists at 2 (attribute)" in res.stdout
+    res, tree = rename(
+        tmp_path / "b", files, "step=resolve", extra=["--allow-collision", "src/a.py:resolve"]
+    )
+    assert res.returncode == 0
+    assert (tree / "src/a.py").read_text() == "resolve = 1\nresolve = 2\n"
+
+
+def test_the_renamer_refuses_two_old_names_that_become_one(tmp_path):
+    res, tree = rename(tmp_path, {"a.py": "step = 1\nland = 2\n"}, "step=act", "land=act")
+    assert res.returncode == 1
+    assert "collision: src/a.py: act (from land, step)" in res.stdout
+    assert (tree / "src/a.py").read_text() == "step = 1\nland = 2\n"
+
+
+def test_the_renamer_skips_an_attribute_of_an_outside_module_and_renames_a_keyword(tmp_path):
+    # a keyword of an outside call can build byoo's own field (`dataclasses.replace(x, step=1)`)
+    source = "import os\nos.step\nx.step\nfrom dataclasses import replace\nreplace(x, step=1)\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert (tree / "src/a.py").read_text() == (
+        "import os\nos.step\nx.resolve\nfrom dataclasses import replace\nreplace(x, resolve=1)\n"
+    )
+    assert "outside-module attributes skipped: 1" in res.stdout
+    assert "src/a.py:2 step" in res.stdout
+
+
+def test_the_renamer_keeps_a_name_that_an_outside_import_binds(tmp_path):
+    source = "from os import step\nstep()\nimport step_lib\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert (tree / "src/a.py").read_text() == source
+    assert res.returncode == 0
+
+
+def test_a_dry_run_changes_nothing_and_the_report_is_written(tmp_path):
+    files = {"a.py": "def step(): pass\n"}
+    res, tree = rename(tmp_path, files, "step=resolve", extra=["--dry-run", "--report", "rep.txt"])
+    assert res.returncode == 0
+    assert (tree / "src/a.py").read_text() == files["a.py"]
+    assert "tokens renamed: 1" in res.stdout
+    assert "src/a.py" in (tree / "rep.txt").read_text()
+
+
+def test_the_renamer_renames_a_yaml_key_and_not_its_value_or_comment(tmp_path):
+    source = "step_id: step\nnested:\n  step: 1  # a step\n'step_q': 2\n"
+    _, tree = rename(tmp_path, {"k.yaml": source}, "step=resolve")
+    assert (tree / "src/k.yaml").read_text() == (
+        "resolve_id: step\nnested:\n  resolve: 1  # a step\n'resolve_q': 2\n"
+    )
+
+
+def test_a_yaml_key_the_tool_cannot_edit_fails_with_exit_2(tmp_path):
+    for n, source in enumerate(['"ste\\x70": 1\n', "!!str step: 1\n"]):
+        res, tree = rename(tmp_path / str(n), {"k.yaml": source}, "step=resolve")
+        assert res.returncode == 2
+        assert "cannot edit the yaml key" in res.stderr
+        assert (tree / "src/k.yaml").read_text() == source
+
+
+def test_relative_imports_and_nested_moves_follow_a_file_move(tmp_path):
+    files = {
+        "pkg/step.py": "x = 1\n",
+        "pkg/user.py": "from . import step\nfrom .step import x\n",
+        "step_a/step_b/step_c.py": "y = 1\n",
+    }
+    res, tree = rename(tmp_path, files, "step=resolve")
+    assert res.returncode == 0, res.stderr
+    assert (
+        tree / "src/pkg/user.py"
+    ).read_text() == "from . import resolve\nfrom .resolve import x\n"
+    assert (tree / "src/pkg/resolve.py").exists()
+    assert (tree / "src/resolve_a/resolve_b/resolve_c.py").exists()
+    assert "file moves: 4" in res.stdout
+
+
+def test_a_standard_library_name_held_only_below_a_top_folder_is_outside(tmp_path):
+    # spec/physical/trace.py is the real case: `import trace` there is still the standard library
+    files = {"physical/trace.py": "step = 1\n", "a.py": "import trace\ntrace.step\n"}
+    res, tree = rename(tmp_path, files, "step=resolve")
+    assert (tree / "src/a.py").read_text() == "import trace\ntrace.step\n"
+    assert "outside-module attributes skipped: 1" in res.stdout
+
+
+def test_the_renamer_refuses_an_inflected_form_that_no_entry_covers(tmp_path):
+    source = "observed = observing = observes = observe\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "observe=observation")
+    assert res.returncode == 1
+    for form in ("observed", "observing", "observes"):
+        assert f"src/a.py:1 {form}" in res.stdout
+    assert "forms needing an entry: observed, observes, observing" in res.stdout
+    assert (tree / "src/a.py").read_text() == source
+
+
+FORMS = ["observed=seen", "observing=seeing", "observes=keep", "observe=observation"]
+
+
+@pytest.mark.parametrize("maps", [FORMS, FORMS[::-1]], ids=["forms first", "base first"])
+def test_an_entry_for_a_form_beats_the_base_map_in_either_order(tmp_path, maps):
+    source = "observed = observing = observes = observe\n"
+    res, tree = rename(tmp_path, {"a.py": source}, *maps)
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "seen = seeing = observations = observation\n"
+
+
+def test_keep_applies_the_plain_suffix_and_a_move_needs_an_entry_too(tmp_path):
+    res, tree = rename(tmp_path, {"a.py": "steps = 1\n", "steps.py": "x = 1\n"}, "step=resolve")
+    assert res.returncode == 1
+    assert "src/steps.py" in res.stdout
+    res, tree = rename(
+        tmp_path / "b", {"a.py": "steps = 1\n", "steps.py": "x = 1\n"}, "step=resolve", "steps=keep"
+    )
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "resolves = 1\n"
+    assert (tree / "src/resolves.py").exists()
+
+
+def git(cwd: Path, *args: str) -> str:
+    cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args]
+    return subprocess.run(cmd, cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def planted_repo(tmp_path: Path) -> Path:
+    tree = write(
+        tmp_path / "tree",
+        {
+            "src/logical/step.py": "def step(): pass\n",
+            "src/logical/test_step.py": "from logical.step import step\n",
+            "src/step_pkg/__init__.py": "",
+            "src/step_pkg/mod.py": "x = 1\n",
+        },
+    )
+    (tmp_path / "terms.txt").write_text(TERMS)
+    git(tree, "init", "-q")
+    git(tree, "add", "src")
+    git(tree, "commit", "-q", "-m", "x")
+    return tree
+
+
+def run_repo(tree: Path, tmp_path: Path, *extra: str):
+    args = ["--map=step=resolve", "--roots", "src", "--terms", str(tmp_path / "terms.txt"), *extra]
+    return run(RENAMER, *args, cwd=tree)
+
+
+def test_the_renamer_moves_modules_and_folders_with_git_and_the_imports_follow(tmp_path):
+    tree = planted_repo(tmp_path)
+    res = run_repo(tree, tmp_path)
+    assert res.returncode == 0, res.stderr
+    assert sorted(p.relative_to(tree).as_posix() for p in (tree / "src").rglob("*.py")) == [
+        "src/logical/resolve.py",
+        "src/logical/test_resolve.py",
+        "src/resolve_pkg/__init__.py",
+        "src/resolve_pkg/mod.py",
+    ]
+    assert (
+        tree / "src/logical/test_resolve.py"
+    ).read_text() == "from logical.resolve import resolve\n"
+    status = git(tree, "status", "--porcelain")
+    assert sum(row.startswith("R") for row in status.splitlines()) == 4, status
+    assert "file moves: 3" in res.stdout
+
+
+def test_the_renamer_refuses_a_move_onto_a_file_that_exists(tmp_path):
+    tree = write(tmp_path / "tree", {"src/step.py": "x = 1\n", "src/resolve.py": "y = 1\n"})
+    (tmp_path / "terms.txt").write_text(TERMS)
+    res = run_repo(tree, tmp_path)
+    assert res.returncode == 1
+    assert "collision: src/resolve.py" in res.stdout
+    assert (tree / "src/step.py").exists()
+
+
+def test_running_the_renamer_twice_changes_nothing_more(tmp_path):
+    tree = planted_repo(tmp_path)
+    assert run_repo(tree, tmp_path).returncode == 0
+    after = (git(tree, "status", "--porcelain"), (tree / "src/logical/resolve.py").read_text())
+    res = run_repo(tree, tmp_path)
+    assert res.returncode == 0
+    assert "tokens renamed: 0" in res.stdout
+    assert "file moves: 0" in res.stdout
+    assert (
+        git(tree, "status", "--porcelain"),
+        (tree / "src/logical/resolve.py").read_text(),
+    ) == after
+
+
+# (b) the test-id row generator
+
+OLD_IDS = "tests/a/test_step.py::test_step_one\ntests/a/test_step.py::test_keep[x-1]\ntests/b/test_o.py::test_ok\n"
+NEW_IDS = "tests/a/test_resolve.py::test_resolve_one\ntests/a/test_resolve.py::test_keep[x-1]\ntests/b/test_o.py::test_ok\n"
+
+
+def rows(tmp_path: Path, old: str, new: str, *extra: str, maps=("--map", "step=resolve")):
+    write(tmp_path, {"old.txt": old, "new.txt": new})
+    return run(RENAMER, "--rows", "old.txt", "new.txt", "U1", *maps, *extra, cwd=tmp_path)
+
+
+def test_a_renamed_id_is_a_row_and_an_unchanged_id_is_not(tmp_path):
+    res = rows(tmp_path, OLD_IDS, NEW_IDS)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `tests/a/test_step.py::test_step_one` | `tests/a/test_resolve.py::test_resolve_one` |",
+        "| U1 | re-id'd | `tests/a/test_step.py::test_keep[x-1]` | `tests/a/test_resolve.py::test_keep[x-1]` |",
+    ]
+    same = "tests/b/test_o.py::test_ok\n"
+    assert rows(tmp_path, same, same).stdout == ""
+
+
+def test_the_row_generator_fails_on_lists_of_different_length(tmp_path):
+    res = rows(tmp_path, OLD_IDS, NEW_IDS + "tests/b/test_o.py::test_added\n")
+    assert res.returncode == 1
+    assert "3 old ids, 4 new ids" in res.stderr
+    assert res.stdout == ""
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("tests/a.py::t1\ntests/a.py::t2\n", "tests/b.py::t1\ntests/c.py::t2\n"),
+        ("tests/a.py::t1\ntests/b.py::t2\n", "tests/c.py::t1\ntests/c.py::t2\n"),
+    ],
+    ids=["one file to two", "two files to one"],
+)
+def test_the_row_generator_fails_when_the_file_mapping_is_not_one_to_one(tmp_path, old, new):
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "not one to one" in res.stderr
+
+
+def test_the_row_generator_needs_the_maps_and_fails_on_a_misaligned_collection(tmp_path):
+    old = "tests/test_s_c.py::t1\ntests/test_step_b.py::t2\n"
+    new = "tests/test_resolve_b.py::t2\ntests/test_s_c.py::t1\n"  # the rename reordered the collection
+    res = rows(tmp_path, old, new, maps=())
+    assert res.returncode == 2
+    assert "--map" in res.stderr
+    assert res.stdout == ""
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "misaligned" in res.stderr
+
+
+def test_the_collector_writes_the_collected_ids_less_the_packages_own(tmp_path):
+    tree = write(
+        tmp_path / "tree",
+        {
+            "tests/test_one.py": "def test_a(): pass\n\ndef test_b(): pass\n",
+            "tests/scripts/test_rename_tools.py": "def test_own(): pass\n",
+        },
+    )
+    res = run(RENAMER, "--collect", str(tree), str(tmp_path / "ids.txt"), cwd=tmp_path)
+    assert res.returncode == 0, res.stderr
+    assert (tmp_path / "ids.txt").read_text().splitlines() == [
+        "tests/test_one.py::test_a",
+        "tests/test_one.py::test_b",
+    ]
+
+
+# (c) the equivalence proof
+
+OLD_SRC = '''\
+import os
+
+LIMIT = 10
+
+
+def step(x):
+    """Run a step."""
+    total = x + 1
+    assert total > 0
+    os.step
+    return total
+
+
+class Plan:
+    limit = 3
+
+    def run(self, step_count):
+        return self.step(step_count) - 1
+'''
+NEW_SRC = OLD_SRC.replace("step", "resolve").replace("os.resolve", "os.step")
+
+
+def proof(tmp_path: Path, old: dict[str, str], new: dict[str, str], *extra: str, old_tree=None):
+    write(tmp_path / "old", old)
+    write(tmp_path / "new", new)
+    (tmp_path / "terms.txt").write_text(TERMS)
+    args = ["--old-tree", old_tree or str(tmp_path / "old"), "--new-tree", str(tmp_path / "new")]
+    args += ["--map", "step=resolve", "--terms", str(tmp_path / "terms.txt"), *extra]
+    return run(PROOF, *args, cwd=tmp_path)
+
+
+def test_the_proof_passes_an_identical_but_renamed_tree_with_a_renamed_file(tmp_path):
+    res = proof(tmp_path, {"tests/test_step.py": OLD_SRC}, {"tests/test_resolve.py": NEW_SRC})
+    assert res.returncode == 0, res.stdout
+    assert "differ: 0" in res.stdout
+    assert (
+        "compared: 4" in res.stdout
+    )  # the module's statements, the function, the class, the method
+
+
+def test_the_proof_takes_the_old_tree_from_a_git_revision(tmp_path):
+    write(tmp_path / "old", {"tests/test_step.py": OLD_SRC})
+    git(tmp_path / "old", "init", "-q")
+    git(tmp_path / "old", "add", "tests")
+    git(tmp_path / "old", "commit", "-q", "-m", "x")
+    write(tmp_path / "new", {"tests/test_resolve.py": NEW_SRC})
+    (tmp_path / "terms.txt").write_text(TERMS)
+    args = ["--old-tree", "HEAD", "--new-tree", str(tmp_path / "new"), "--map", "step=resolve"]
+    res = run(PROOF, *args, "--terms", str(tmp_path / "terms.txt"), cwd=tmp_path / "old")
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+CHANGES = {
+    "an altered literal": ("x + 1", "x + 2"),
+    "an extra statement": ("    return total\n", "    print(total)\n    return total\n"),
+    "a swapped operand": ("self.resolve(resolve_count) - 1", "1 - self.resolve(resolve_count)"),
+    "a removed assert": ("    assert total > 0\n", ""),
+    "an altered class attribute": ("limit = 3", "limit = 4"),
+    "an altered module constant": ("LIMIT = 10", "LIMIT = 11"),
+    "an outside attribute renamed": ("os.step", "os.resolve"),
+}
+
+
+@pytest.mark.parametrize(("old", "new"), CHANGES.values(), ids=list(CHANGES))
+def test_the_proof_fails_on_a_changed_body(tmp_path, old, new):
+    assert old in NEW_SRC
+    res = proof(tmp_path, {"tests/t.py": OLD_SRC}, {"tests/t.py": NEW_SRC.replace(old, new)})
+    assert res.returncode == 1
+    assert "differ: 1" in res.stdout
+    assert "differs: tests/t.py::" in res.stdout
+
+
+def test_the_proof_fails_on_a_changed_body_under_the_default_root_spec(tmp_path):
+    res = proof(
+        tmp_path,
+        {"spec/s.py": OLD_SRC},
+        {"spec/s.py": NEW_SRC.replace("x + 1", "x + 2")},
+    )
+    assert res.returncode == 1
+    assert "differs: spec/s.py::step" in res.stdout
+
+
+def test_the_proof_tells_a_name_defined_twice_by_its_order(tmp_path):
+    old = "def f():\n    return 1\n\n\ndef f():\n    return 2\n"
+    res = proof(tmp_path, {"tests/t.py": old}, {"tests/t.py": old.replace("2", "3")})
+    assert res.returncode == 1
+    assert "differs: tests/t.py::f#2" in res.stdout
+
+
+def test_the_proof_refuses_to_pass_when_it_compared_nothing(tmp_path):
+    res = proof(tmp_path, {"tests/t.py": OLD_SRC}, {"tests/t.py": NEW_SRC}, "--roots", "nowhere")
+    assert res.returncode == 2
+    assert "no definitions compared" in res.stderr
+
+
+@pytest.mark.parametrize("bad", ["def (:\n", b"x = '\xff'\n"], ids=["syntax", "not utf-8"])
+def test_the_proof_fails_with_exit_2_on_a_file_it_cannot_read(tmp_path, bad):
+    res = proof(tmp_path, {"tests/t.py": OLD_SRC}, {"tests/t.py": bad})
+    assert res.returncode == 2
+    assert "cannot read" in res.stderr
+
+
+def test_the_proof_refuses_two_old_definitions_that_map_to_one(tmp_path):
+    old = {"tests/t.py": "def step(): return 1\n\n\ndef land(): return 1\n"}
+    res = proof(tmp_path, old, {"tests/t.py": "def resolve(): return 1\n"}, "--map", "land=resolve")
+    assert res.returncode == 2
+    assert "both map to" in res.stderr
+
+
+def test_the_proof_fails_on_an_inflected_form_that_no_entry_covers(tmp_path):
+    old, new = {"tests/t.py": "def steps(): pass\n"}, {"tests/t.py": "def resolves(): pass\n"}
+    res = proof(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "forms needing an entry: steps" in res.stdout
+    assert proof(tmp_path / "b", old, new, "--map", "steps=keep").returncode == 0
+
+
+def test_the_proof_fails_on_a_missing_definition_and_on_an_added_one(tmp_path):
+    cut = NEW_SRC.split("class Plan")[0]
+    res = proof(tmp_path, {"tests/t.py": OLD_SRC}, {"tests/t.py": cut})
+    assert res.returncode == 1
+    assert "missing: tests/t.py::Plan.run (expected tests/t.py::Plan.run)" in res.stdout
+    res = proof(
+        tmp_path / "b", {"tests/t.py": OLD_SRC}, {"tests/t.py": NEW_SRC + "\n\ndef extra(): pass\n"}
+    )
+    assert res.returncode == 1
+    assert "added: tests/t.py::extra" in res.stdout
+
+
+def test_the_proof_names_each_string_change_the_string_map_does_not_cover(tmp_path):
+    old = {"tests/t.py": 'a = "step ok"\nb = "step failed"\n'}
+    new = {"tests/t.py": 'a = "resolve ok"\nb = "resolve failed!"\n'}
+    res = proof(tmp_path, old, new, "--string-map", "step=resolve")
+    assert res.returncode == 0, res.stdout
+    assert "unmapped string changes: 1" in res.stdout
+    assert "tests/t.py::<module>: 'step failed' (mapped 'resolve failed') -> 'resolve failed!'" in (
+        res.stdout
+    )
+    assert "tests/t.py: 1 string changes, 0 docstring changes" in res.stdout
+    assert "resolve ok" not in res.stdout
+
+
+def test_the_proof_lists_every_occurrence_of_a_string_change(tmp_path):
+    old = {"tests/t.py": 'def f():\n    return "x"\n\n\ndef g():\n    return "x"\n'}
+    res = proof(tmp_path, old, {"tests/t.py": old["tests/t.py"].replace('"x"', '"y"')})
+    assert res.returncode == 0, res.stdout
+    assert "unmapped string changes: 2" in res.stdout
+    assert "tests/t.py::f: 'x' -> 'y'" in res.stdout
+    assert "tests/t.py::g: 'x' -> 'y'" in res.stdout
+
+
+def test_the_proof_names_a_changed_docstring_and_does_not_fail_on_it(tmp_path):
+    new = NEW_SRC.replace("Run a resolve.", "Run it.")
+    res = proof(tmp_path, {"tests/t.py": OLD_SRC}, {"tests/t.py": new})
+    assert res.returncode == 0, res.stdout
+    assert "docstrings changed: 1" in res.stdout
+    assert "tests/t.py::step: docstring 'Run a step.' -> 'Run it.'" in res.stdout
+
+
+def test_an_inflected_yaml_key_is_refused_like_a_name(tmp_path):
+    res, tree = rename(tmp_path, {"k.yaml": "steps: 1\n"}, "step=resolve")
+    assert res.returncode == 1
+    assert "src/k.yaml:1 steps" in res.stdout
+    assert (tree / "src/k.yaml").read_text() == "steps: 1\n"
+
+
+def test_an_inflected_form_in_a_string_a_docstring_or_a_comment_is_left_and_not_refused(tmp_path):
+    source = '"""The steps."""\n# the steps\nlabel = "steps"\n'
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == source
+    assert "inflected forms without an entry: 0" in res.stdout
+
+
+def test_the_longest_run_wins_whatever_the_order_of_the_maps(tmp_path):
+    # `ClassDecl` holds both `class` and `class decl`: the real tree has it
+    _, tree = rename(
+        tmp_path, {"a.py": "ClassDecl = 1\n"}, "class=game", "class decl=game_declaration"
+    )
+    assert (tree / "src/a.py").read_text() == "GameDeclaration = 1\n"
