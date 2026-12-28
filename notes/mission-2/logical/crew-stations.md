@@ -1,5 +1,7 @@
 # D-3: Crew stations
 
+> The seat views of this picture are documentation: the listing views in `tests/support` produce them until the documentation generator takes them over.
+
 | | |
 |---|---|
 | **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
@@ -211,7 +213,7 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 
 ### 7.4 The checking script and its output
 
-**The check today.** The generator `logical.seats` derives these tables from the logical declarations, and `tests/logical/test_logical_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows). The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
+**The check today.** The generator `support.seats` (in `tests/support/`) derives these tables from the logical declarations, and `tests/logical/test_logical_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows). The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
 
 The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory, as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
 

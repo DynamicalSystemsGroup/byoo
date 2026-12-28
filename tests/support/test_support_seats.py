@@ -1,11 +1,10 @@
-"""The seat views, generated from declarations (WP14d-U10; LR-26, LR-27, LR-33 to LR-37; D-3 sections 7 and 9).
+"""The seat views, generated from declarations (WP14d-U10; LR-33, LR-35 to LR-37; D-3 sections 7 and 9).
 
-``logical.seats.seat_view`` derives, from one ``ClassDecl`` and nothing else, each role's knobs (with their
+``support.seats.seat_view`` derives, from one ``ClassDecl`` and nothing else, each role's knobs (with their
 kind), live knobs, procedures, panel and executes at each position. The tables it renders equal the two tables
-of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; a declared Rel_a
-replaces the default whole; no seat sees a variable outside the Rel_a of the actions it holds; a granted read
-returns the values of its Rel_a; reads and executes are refused like any action; and the view does not change
-with the instance that fills the slots. The figure per example is checked in ``test_logical_figures.py`` as well.
+of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no seat sees a
+variable outside the Rel_a of the actions it holds; and the view does not change with the instance that fills
+the slots. The figure per example is checked in ``test_support_seat_figures.py`` as well.
 """
 
 from __future__ import annotations
@@ -16,14 +15,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from functional import base as fx
-from functional.base import Act, HeldState, Permit, Refusal, Shock
-from functional.evaluate import Evaluator
 from functional.examples import game as game_fx
 from functional.examples.letters import Office
-from logical import listing, processors
-from logical.components import BASE
 from logical.declarations import A_Y, SIGMA, Action, ClassDecl, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
+
 from support import seat_figures, seats
 
 RECORD = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/crew-stations.md"
@@ -147,35 +143,6 @@ def test_the_view_reads_the_class_alone():
     assert "components" not in source.split('"""', 2)[2]  # no board, no instance
 
 
-# LR-34: the override replaces the default whole
-
-
-def test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples():
-    """LR-34: change one declaration in a copy, and the generated panel is exactly the union with it."""
-    base = letters.letters()
-    before = seats.seat_view(base)
-    assert before.of("requester", "intake").panel == (SIGMA,)
-    over = seats.seat_view(with_rel(base, "submit", frozenset({"request"})))
-    assert over.of("requester", "intake").panel == ("request",)  # replaced whole: no σ unless named
-    for s in before.seats:  # no other seat changes
-        if (s.role, s.position) != ("requester", "intake"):
-            assert over.of(s.role, s.position) == s
-    # the drafter at drafting: write is overridden, finish keeps its default
-    d = seats.seat_view(with_rel(base, "write", frozenset({"request"}))).of("drafter", "drafting")
-    assert d.panel == ("draft", "request", SIGMA)  # write: request; finish: draft, σ
-    # a second example: the game's take
-    q = game.work_queue()
-    assert seats.seat_view(q).of("worker", "queued").panel == (SIGMA,)
-    swapped = seats.seat_view(with_rel(q, "take", frozenset({"defects"})))
-    assert swapped.of("worker", "queued").panel == ("defects",)
-    assert swapped.of("worker", "doing") == seats.seat_view(q).of("worker", "doing")
-    assert "defects" in seats.seat_table(with_rel(q, "take", frozenset({"defects"})))
-    # clearing the override restores the default
-    assert seats.seat_view(
-        with_rel(with_rel(q, "take", frozenset({"defects"})), "take", None)
-    ) == seats.seat_view(q)
-
-
 # LR-35: the closed set
 
 
@@ -230,123 +197,6 @@ def test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_b
         roles=Roles(decl.roles.mu, decl.roles.grants | {("drafter", "view", "drafting")}),
     )
     assert not any("drafter" in n and "no read grant" in n for n in seats.diagnostics(with_read))
-
-
-# LR-27 and LR-26: reads and executes through the step
-
-STAGES = ("intake", "drafting", "signing", "sent")
-FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
-
-
-def reading(at: tuple[str, ...] = STAGES) -> ClassDecl:
-    """Letters with ``view``, a read of the draft and the request, granted to the drafter and the signer."""
-    grants = letters.GRANTS | {("drafter", "view", "*"), ("signer", "view", "*")}
-    base = letters.letters(grants=grants)
-    view = Action("view", frozenset(), at, kind="read", rel=frozenset({"draft", "request"}))
-    return replace(base, actions=(*base.actions, view))
-
-
-def ask(who, action, case, params=None):
-    return {
-        "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
-        "disturbance input": {"disturbance": Shock()},
-    }
-
-
-def played(moves, decl):
-    ev = Evaluator(letters.board(Office(), decl), **BASE)
-    x = {"world": {}, "held": HeldState({"c1": None})}
-    for who, action, case, *rest in moves:
-        x, _ = ev.step(x, ask(who, action, case, *rest))
-    return x
-
-
-DRAFTING = [
-    ("rae", "open", "c1", {"request": "A letter"}),
-    ("rae", "submit", "c1"),
-    ("dov", "write", "c1", {"draft": FULL}),
-]
-
-
-def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
-    """LR-27: the listing's row for a read holds the values of its Rel_a, inside the seat's panel."""
-    decl = reading()
-    x = played(DRAFTING, decl)
-    binding = letters.board(Office(), decl)
-    _, v = listing.run_read(binding, x, "tok-dov", "view", "c1")
-    assert isinstance(v["decide.decision"], Permit)
-    rows = v["reply.result"].listing.rows
-    row = next(r for r in rows if r.action == "view")
-    assert set(row.rel) == {"draft", "request"} == set(decl.rel("view"))
-    seen = row.rel["draft"]
-    assert seen.value == FULL and seen.token == x["world"][("c1", "draft")][1]
-    assert seen.source and seen.time == x["held"].n  # token, source and time travel with the value
-    assert row.rel["request"].value == "A letter"
-    panel = set(seats.seat_view(decl).of("drafter", "drafting").panel)
-    for r in rows:  # every row's values lie in the seat's panel (the measurement's included)
-        assert set(r.rel) <= panel | {"y"}, r.action
-    assert {"draft", "request"} <= panel
-    assert {r.action for r in rows} >= {"view", "write", "finish"}
-
-
-def test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_action():
-    """LR-26: the refusal kinds of a read and of an execute are the role check's and the state check's."""
-    decl = reading()
-    x = played(DRAFTING, decl)
-    binding = letters.board(Office(), decl)
-    kinds = {}
-    for name, (who, action, case) in {
-        "read not granted": ("rae", "view", "c1"),  # the requester holds no view
-        "write not granted": ("rae", "write", "c1"),
-    }.items():
-        _, v = listing.run_read(binding, x, f"tok-{who}", action, case)
-        refusal = v["decide.decision"]
-        assert isinstance(refusal, Refusal), name
-        assert getattr(v["reply.result"], "listing", None) is None, (
-            name
-        )  # a refusal returns no listing
-        kinds[name] = refusal.refusals[0][0]
-    assert kinds["read not granted"] == kinds["write not granted"] == "role check"
-    late = letters.board(Office(), reading(("signing", "sent")))  # a read afforded from signing on
-    _, v = listing.run_read(late, x, "tok-dov", "view", "c1")
-    assert (
-        v["decide.decision"].refusals[0][0] == "state check"
-    )  # granted at "*", not afforded at drafting
-    assert getattr(v["reply.result"], "listing", None) is None
-    _, v = listing.run_read(binding, x, "tok-dov", "view", "c9")  # a case the state does not hold
-    assert isinstance(v["decide.decision"], Refusal)
-    assert isinstance(
-        listing.run_read(binding, x, "tok-dov", "view", "c1")[1]["decide.decision"], Permit
-    )
-
-
-def machine(consider_at, grants):
-    base = game.work_queue(grants=frozenset(game_fx.GRANTS) | grants)
-    decl = replace(base, actions=(*base.actions, processors.consider(at=consider_at)))
-    floor = game_fx.Floor(verbose=False)
-    floor.effect = lambda u: {} if u.action == "consider" else game_fx.Floor.effect(floor, u)
-    return decl, Evaluator(game.board(floor, decl), **BASE)
-
-
-def refusal_of(ev, x, who):
-    _, v = ev.step(x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)})))
-    d = v["decide.decision"]
-    return d.refusals[0][0] if isinstance(d, Refusal) else "permit"
-
-
-def test_an_execute_not_granted_or_not_afforded_is_refused_like_any_action():
-    """LR-26: considering is a knob; granted to the worker alone it is the reviewer's role check that refuses."""
-    decl, ev = machine((None,), frozenset({("worker", "consider", "*")}))
-    x = game_fx.x0({"c1": 0})
-    assert refusal_of(ev, x, "ana") == "permit"
-    assert refusal_of(ev, x, "cy") == "role check"  # not granted
-    afforded_nowhere, ev2 = machine(("review",), frozenset({("worker", "consider", "*")}))
-    assert refusal_of(ev2, x, "ana") == "state check"  # not afforded at no case
-    # the seat view says the same: a knob of kind execute, live where the class affords it
-    s = seats.seat_view(decl).of("worker", "queued")
-    assert ("consider", "execute") in s.knobs and s.considering == ("consider",)
-    assert seats.seat_view(decl).of("reviewer", "review").considering == ()
-    assert seats.seat_view(afforded_nowhere).of("worker", "queued").considering_live == ()
 
 
 # LR-36: a function of the class

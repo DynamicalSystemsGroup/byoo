@@ -4,7 +4,7 @@ Each class function below declares one common policy and nothing else: actions w
 guards, named conditions, losses with their tolerances, log rules and event kinds. No class wires a block or
 defines a block body; the base components compute every block from the declarations. ``notes/mission-2/logical/
 placement.md`` says where each policy goes and embeds this source; ``tests/logical/test_logical_placement.py``
-runs each class on the board in simulator mode.
+runs each class on the board over an emulated world.
 """
 
 from __future__ import annotations

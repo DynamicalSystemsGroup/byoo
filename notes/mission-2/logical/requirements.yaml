@@ -23,7 +23,8 @@
 #   tests/logical/test_logical_fa1_*.py               R-8, R-9, R-16 (T-1 to T-17 of FA-1.md)
 #   tests/logical/test_logical_scoped_context.py      R-9 (LR-30: the board attaches the scoped context)
 #   tests/logical/test_logical_example_*.py           R-2 and R-3 for each reduced example
-#   tests/logical/test_logical_seats.py               R-7 and D-3's derivations
+#   tests/logical/test_logical_reads.py               R-7, R-8 (reads, executes and the declared Rel_a)
+#   tests/support/test_support_seats.py               R-7 and D-3's derivations (the seat views)
 #   tests/logical/test_logical_binding.py             R-10 and the seam of D-4
 #   tests/logical/test_logical_time.py                R-17
 #   tests/logical/test_logical_placement.py           R-18
@@ -152,8 +153,8 @@ requirements:
     status: tested
   - id: LR-6c
     statement: >-
-      Each item of the board, the boundaries and the crew stations shall derive from the functional
-      specification, FA-1 or a direction, and none shall add a block, wire, type or tier.
+      Each item of the board and the boundaries shall derive from the functional specification,
+      FA-1 or a direction, and none shall add a block, wire, type or tier.
     traces_to: [FA-1, "19:13", "19:16"]
     serves: [R-4]
     records: [board.md, boundaries.md, crew-stations.md]
@@ -402,7 +403,7 @@ requirements:
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_action
+      - tests/logical/test_logical_reads.py::test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_action
     status: tested
   - id: LR-27
     statement: >-
@@ -413,7 +414,7 @@ requirements:
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time
+      - tests/logical/test_logical_reads.py::test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time
     status: tested
   - id: LR-28
     statement: >-
@@ -493,15 +494,15 @@ requirements:
   # The crew stations (D-3; R-7, R-16)
   - id: LR-33
     statement: >-
-      A seat's view, per role and stage, shall be generated from the class's declarations alone:
-      its knobs as the grant slice, its live knobs as those afforded at the position, its procedures
-      as the interlocks, destination and write scope of each, and its panel as the union of the
-      relevant information over the granted actions.
+      For each role and stage, the class's declarations alone shall make a seat: the actions granted
+      (the grant slice), those afforded at the position, each action's interlocks, destination and
+      write scope, and the union of the relevant information over the granted actions; the views
+      drawn from them are documentation.
     traces_to: [FA-1 item 1, FR-5, FR-8, FR-14, "18:13", "18:16"]
     serves: [R-7]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples
+      - tests/support/test_support_seats.py::test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples
       - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions
     status: tested
   - id: LR-34
@@ -513,18 +514,19 @@ requirements:
     serves: [R-7]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples
+      - tests/logical/test_logical_reads.py::test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples
     status: tested
   - id: LR-35
     statement: >-
-      A seat's panel shall lie in the declared variables, the positions and the measured losses, and
-      shall name no log, store or credential; a seat that holds a panel and no read grant, or a knob
-      never afforded, shall be a diagnostic of the class and never a refusal.
+      An action's relevant information shall lie in the declared variables, the positions and the
+      measured losses, and shall name no log, store or credential; a role that holds relevant
+      information and no read grant, or a granted action never afforded, shall be a diagnostic of
+      the class and never a refusal.
     traces_to: [FA-1 item 1, FR-34, FR-40b, FR-57]
     serves: [R-7]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse
+      - tests/support/test_support_seats.py::test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse
     status: tested
   - id: LR-36
     statement: >-
@@ -535,18 +537,18 @@ requirements:
     serves: [R-7, R-10]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source
+      - tests/support/test_support_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source
       - tests/logical/test_logical_binding.py::test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads
     status: tested
   - id: LR-37
     statement: >-
-      The seat views of each role-bearing example shall be drawn from the same derivation, and the
-      figures shall regenerate unchanged.
+      The figures of each role-bearing example shall be drawn from the class's declarations by one
+      derivation and shall regenerate unchanged.
     traces_to: ["18:13", "18:27"]
     serves: [R-7, R-11]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_seats.py::test_the_seat_figure_per_role_bearing_example_regenerates_unchanged
+      - tests/support/test_support_seats.py::test_the_seat_figure_per_role_bearing_example_regenerates_unchanged
     status: tested
   - id: LR-38
     statement: >-
