@@ -100,7 +100,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `d8-issuer-in-who` | PD-7, PD-3 | issuer | the issuer becomes a first-class field of `Who`; today it rides in `Who.subject` as `<iss>#<sub>` |
 | `d8-missing-token-in-trail` | PD-1, PD-7 | 401 | an absent token over HTTP is a bare 401 outside the trail, a gap against C-B5.2 and C-P4.1 |
 | `d8-count-script-exclusion` | PD-6, PD-7, PD-8 | count-script or count_core | `scripts/count_core.py` excludes the modules of an extra from the R-12 count (the chief engineer's call) |
-| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy |
+| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy |
 | `d8-clock-volatile` | PD-6 | volatile | `ClockSensor` gains a `volatile` attribute |
 | `d8-k2-startup-guard-reading` | PD-5 | K-2 | K-2 is read as: no check reads a store; the startup guard comparing the log's `last_n()` with the held `n` is not a check |
 | `d8-jobs-release-hook` | PD-5 | release | a `release(handle)` hook on `Jobs`, called for each expired job |
@@ -171,7 +171,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:wire_schema_builder` | LR-25 |
 | `map:canonical_hash` | 7.3-row-5 |
 | `map:hash_oracle_test` | 7.3-row-5 |
-| `map:adapter_flight` | LB12 |
+| `map:adapter_protocol` | LB12 |
 | `map:adapter_sqlite` | LB12 |
 | `map:adapter_sysml` | LB12 |
 | `map:adapter_rdf` | LB12 |
@@ -591,7 +591,7 @@ trace:
     origin:
     - PD-6
     subject: listing-mode
-    what: an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy
+    what: an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy
   - id: d8-clock-volatile
     origin:
     - PD-6
@@ -947,7 +947,7 @@ trace:
     logical: 7.3-row-5
     traces:
     - 7.3-row-5
-  - id: map:adapter_flight
+  - id: map:adapter_protocol
     pd: PD-6
     logical: LB12
     traces:

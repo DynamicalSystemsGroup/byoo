@@ -33,7 +33,8 @@ handed-on: 7.3-row-11 (held-state side; the sensor side is PD-6's)
 decision: PD-5
 status: proposed
 core_runtime_deps_added: []
-thin_code_lines: 155
+thin_code_lines: 0
+hookup_lines: 155
 surface_lines: 0
 serves: [held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11]
 ```

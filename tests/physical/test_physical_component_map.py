@@ -34,7 +34,14 @@ REPLACES = ROOT / "spec" / "physical" / "replaces.yaml"
 REFERENCE = "b19acf7a"  # the M5 merge: the last state of the first mission's engine (WP18 R-6)
 CORE_SRC = "src/byoo"
 DECISIONS = {"-".join(p.name.split("-", 2)[:2]): p for p in PHYSICAL.glob("decisions/PD-*.md")}
-LOCATIONS = {"core", "surface", "extra:rdf", "extra:mongo", "test", "image"}
+LOCATIONS = {"core", "hookup", "surface", "extra:rdf", "extra:mongo", "test", "image"}
+# The four rows of the closing plan's concrete hookups: code outside the base that is not a pip extra (WP19-C5e).
+HOOKUP_ROWS = {
+    "adapter_sqlite": 100,
+    "adapter_sysml": 400,
+    "s-held-state": 120,
+    "s-processor-jobs": 35,
+}
 KINDS = {"import", "stdlib", "thin", "via"}
 SCOPES = {"core", "surface", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}
 BASES = {"block", "store", "fitting", "listing", "fa1", "cross"}
@@ -287,7 +294,12 @@ def test_realisation_fields(rows):
         elif r["kind"] in {"import", "stdlib"}:
             for k in ("library", "range", "licence", "reason"):
                 assert r.get(k), f"{r['id']}: an import row gives {k}"
-        if r.get("lines") or r.get("surface_lines") or r.get("extra_lines"):
+        if (
+            r.get("lines")
+            or r.get("surface_lines")
+            or r.get("extra_lines")
+            or r.get("hookup_lines")
+        ):
             assert r["kind"] != "via"
             assert r.get("why_not_import"), (
                 f"{r['id']}: a row with lines says why no import does it"
@@ -302,6 +314,9 @@ def test_sums_equal_the_decisions_yaml(rows, pd_yaml):
             f"{pd}: surface"
         )
         assert sum(r.get("extra_lines", 0) for r in mine) == y.get("extra_lines", 0), f"{pd}: extra"
+        assert sum(r.get("hookup_lines", 0) for r in mine) == y.get("hookup_lines", 0), (
+            f"{pd}: hookup"
+        )
 
 
 def test_lines_sit_where_the_row_lives(rows):
@@ -312,6 +327,44 @@ def test_lines_sit_where_the_row_lives(rows):
             assert r["location"] in {"surface", "image"}, f"{r['id']}: surface lines elsewhere"
         if r.get("extra_lines"):
             assert r["location"].startswith("extra:"), f"{r['id']}: extra lines outside an extra"
+        if r.get("hookup_lines"):
+            assert r["location"] == "hookup", f"{r['id']}: hookup lines on a {r['location']} row"
+            assert not r.get("lines"), f"{r['id']}: a hookup row carries no core lines"
+
+
+def test_the_four_hookups_are_apart_from_the_core(rows, pd_yaml, table):
+    """The ACE's call (28 Dec): a `hookup` location holds exactly the four rows; the pip extras stay as they were."""
+    hooked = {r["id"]: r for r in rows if r["location"] == "hookup"}
+    assert set(hooked) == set(HOOKUP_ROWS)
+    for rid, n in HOOKUP_ROWS.items():
+        assert hooked[rid].get("hookup_lines") == n and not hooked[rid].get("lines"), rid
+    assert table["counts_by_location"]["hookup"] == 4
+    # PD-6: 830 less adapter_sqlite 100 and adapter_sysml 400; PD-5: 155 = 120 + 35 (50+25+30+15, and 35)
+    assert pd_yaml["PD-6"]["thin_code_lines"] == 830 - 100 - 400 == 330
+    assert pd_yaml["PD-6"]["hookup_lines"] == 100 + 400
+    assert pd_yaml["PD-5"]["thin_code_lines"] == 155 - 120 - 35 == 0
+    assert pd_yaml["PD-5"]["hookup_lines"] == 50 + 25 + 30 + 15 + 35 == 120 + 35
+    # the extras are the pip extras: `extra:` keeps meaning a pip extra, and no row is `extra:hookups`
+    assert {r["location"] for r in rows if r["location"].startswith("extra:")} == {
+        "extra:rdf",
+        "extra:mongo",
+    }
+    assert {r["id"]: r["extra_lines"] for r in rows if r.get("extra_lines")} == {
+        "adapter_rdf": 170,
+        "adapter_mongo": 120,
+        "rdf_representation": 1045,
+    }
+
+
+def test_the_adapter_protocol_row_has_no_retired_name_in_its_id(rows):
+    ids = {r["id"] for r in rows}
+    assert "adapter_protocol" in ids and "adapter_flight" not in ids
+    r = next(r for r in rows if r["id"] == "adapter_protocol")
+    assert r["lines"] == 330 and r["location"] == "core" and r["pd"] == "PD-6"
+    assert "estimate not revisited in WP19" in r["reason"] + r["why_not_import"]
+    for other in rows:
+        assert "adapter_flight" not in other.get("realised_by", [])
+    assert "adapter_flight" not in REPLACES.read_text() and "adapter_flight" not in DOC.read_text()
 
 
 def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
@@ -319,8 +372,12 @@ def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
     core = sum(y["thin_code_lines"] for y in pd_yaml.values())
     surface = sum(y.get("surface_lines", 0) for y in pd_yaml.values())
     extra = sum(y.get("extra_lines", 0) for y in pd_yaml.values())
+    hookups = sum(y.get("hookup_lines", 0) for y in pd_yaml.values())
     moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
     new_extra = extra - moved
+    assert hookups == sum(r.get("hookup_lines", 0) for r in rows) == 500 + 155
+    assert core == 1665 - hookups == 1010
+    assert a["hookup_lines"] == hookups
     assert a["baseline_lines"] == BASELINE
     assert a["limit_lines"] == LIMIT
     assert a["baseline_over_limit"] == BASELINE - LIMIT == 31
@@ -328,8 +385,10 @@ def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
     assert a["surface_lines"] == surface
     assert a["extra_lines_new"] == new_extra
     assert a["extra_lines_moved"] == moved
-    counted = BASELINE + core + new_extra
-    excluded = BASELINE - moved + core
+    counted = BASELINE + core + hookups + new_extra
+    excluded = BASELINE - moved + core + hookups
+    assert a["extras_counted_total"] == counted == 16_984
+    assert a["extras_excluded_total"] == excluded == 15_649
     assert a["extras_counted_total"] == counted
     assert a["extras_excluded_total"] == excluded
     assert a["extras_counted_over_limit"] == counted - LIMIT
@@ -343,9 +402,34 @@ def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
         "extras_counted_total",
         "extras_excluded_total",
         "core_lines_added",
+        "hookup_lines",
     ):
         assert f"{a[key]:,}" in text, f"the prose does not state {key} ({a[key]:,})"
     assert "already over" in text
+
+
+def test_the_reckoning_shows_core_hookups_and_extras_apart_and_rules_on_nothing():
+    """Section 3 (scope D-5): each part against the limit; beside the estimates that stand, what the plan folds."""
+    text = DOC.read_text()
+    section = text.split("## 3. Summary")[1].split("\n## ")[0]
+    assert "b19acf7a" in section and "15,029" in section and "scripts/count_core.py" in section
+    assert (
+        "MISSION-3.md R-12" in section
+        and "imports no library of a representation, an adapter" in section
+    )
+    for part in ("core", "hookups", "extras"):
+        assert re.search(rf"^\| {part}\b[^\n]*14,998", section, re.IGNORECASE | re.MULTILINE), part
+    # the four estimates stand as stated, each with what the closing plan folds or removes, never subtracted
+    for figure, what in (
+        ("330", "folds into the one `bind`"),
+        ("65", "goes once RDF leaves the core"),
+        ("500", "hookups outside the base"),
+        ("155", "behind an in-memory default"),
+    ):
+        assert figure in section and what in section, (figure, what)
+    assert "estimate not revisited in WP19" in section
+    assert "the chief engineer's open item (WP15)" in section
+    assert not re.search(r"flight|simulator", text, re.IGNORECASE)
 
 
 def test_the_baseline_is_the_decisions_baseline():
@@ -493,7 +577,9 @@ def test_every_replaces_component_is_a_row_of_the_map(replaces, rows):
         assert e["component"] in ids, f"{e['component']!r} is not a row id of the map"
         row = next(r for r in rows if r["id"] == e["component"])
         assert e["pd"] == row["pd"], f"{e['component']}: pd {e['pd']} against {row['pd']}"
-        assert e["adds_core"] == row.get("lines", 0), f"{e['component']}: adds_core"
+        # `adds_core`: the lines the component adds to `src/byoo`, whether the base's own or a hookup's
+        added = row.get("lines", 0) + row.get("hookup_lines", 0)
+        assert e["adds_core"] == added, f"{e['component']}: adds_core"
 
 
 def _removed(replaces: dict, tier: str) -> int:
@@ -508,12 +594,13 @@ def _removed(replaces: dict, tier: str) -> int:
 def _net(replaces: dict, pd_yaml: dict, rows: list[dict]) -> dict:
     core = sum(y["thin_code_lines"] for y in pd_yaml.values())
     extra = sum(y.get("extra_lines", 0) for y in pd_yaml.values())
+    hookups = sum(y.get("hookup_lines", 0) for y in pd_yaml.values())
     moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
     out = {}
     for tier in TIERS:
         rem = _removed(replaces, tier)
-        out[("extras_counted", tier)] = (BASELINE + core + (extra - moved) - rem, rem)
-        out[("extras_excluded", tier)] = (BASELINE - moved + core - rem, rem)
+        out[("extras_counted", tier)] = (BASELINE + core + hookups + (extra - moved) - rem, rem)
+        out[("extras_excluded", tier)] = (BASELINE - moved + core + hookups - rem, rem)
     return out
 
 

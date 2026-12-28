@@ -470,7 +470,7 @@ D8 = [
         "d8-listing-mode-flag",
         ["PD-6"],
         "listing-mode",
-        "an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy",
+        "an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy",
     ),
     ("d8-clock-volatile", ["PD-6"], "volatile", "`ClockSensor` gains a `volatile` attribute"),
     (
@@ -499,7 +499,7 @@ EXTRA_TRACES: dict[str, list[tuple[str, str]]] = {}
 # and land a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
 MAP_LINKS = {
     f"adapter_{n}": ["7.3-row-10", "7.3-row-11"]
-    for n in ("flight", "sqlite", "sysml", "rdf", "mongo")
+    for n in ("protocol", "sqlite", "sysml", "rdf", "mongo")
 }
 
 serving = {}

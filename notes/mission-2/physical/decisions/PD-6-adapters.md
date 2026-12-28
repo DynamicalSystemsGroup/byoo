@@ -145,7 +145,8 @@ SQLite and SysML v2 need no pip extra (they are hookups outside the base, not pa
 decision: PD-6
 status: proposed
 core_runtime_deps_added: []
-thin_code_lines: 830
+thin_code_lines: 330
+hookup_lines: 500
 extra_lines: 290
 serves: [LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4]
 ```
