@@ -380,12 +380,12 @@ terms:
     overlaps: []
     section: 'spec'
   - id: 'simulator-binding'
-    term: 'binding over an emulated world'
+    term: 'simulator binding'
     symbol: ''
-    meaning: 'The one binding, `bind`, over the fillings that an emulated world supplies: the world supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. It is not a kind of binding: over a real system the class and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal.'
-    aka: ['simulator binding', 'simulator mode']
+    meaning: 'Retired. There is one binding, `bind` (see fitting), whatever fills the slots: over a real system the class and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal. An emulated world is test support, a tool of the tests and the examples (see emulated world).'
+    aka: ['simulator mode']
     sources: ['crew-stations.md 8', '17:46', '18:13']
-    overlaps: [{with: 'world', how: 'distinct'}]
+    overlaps: []
     section: 'spec'
   - id: 'declared-reads'
     term: 'declared reads'
