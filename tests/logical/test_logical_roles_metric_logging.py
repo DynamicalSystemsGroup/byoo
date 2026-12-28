@@ -130,7 +130,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         logging=(
             LogRule("decision", "decisions", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
-            LogRule("severity set", "case log", observed=("title",)),
+            LogRule("severity set", "case log", observation_variables=("title",)),
             LogRule("closed out", "case log", ("position",)),
         ),
         events=(
@@ -541,7 +541,7 @@ def test_a_reported_outside_change_is_an_event_without_actor_or_roles():
     ]
 
 
-def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_value():
+def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
     desk = fresh()
     out, _ = play(desk, [OPEN, LOWER, MEASURE, CLOSE])
     pay = [{e.kind: p for e, p, _ in v["logging rules.payloads"]} for v in out]
@@ -577,7 +577,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_val
     ]
 
 
-def test_the_sensor_reads_what_a_log_rule_observes_only_where_its_event_can_fire():
+def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     d = ticket_desk()
     assert "title" in d.reads("open", {"title": "T", "severity": 1})
     assert "title" in d.reads("triage", {"severity": 1}) and "title" in d.reads("triage")
@@ -586,6 +586,6 @@ def test_the_sensor_reads_what_a_log_rule_observes_only_where_its_event_can_fire
     )  # writes nothing: its variable-triggered event cannot fire
     assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
     assert "title" in d.reads()
-    assert "title" in replace(d, logging=(LogRule("decision", "s", observed=("title",)),)).reads(
+    assert "title" in replace(d, logging=(LogRule("decision", "s", observation_variables=("title",)),)).reads(
         "a_y"
     )

@@ -135,7 +135,7 @@ def letters(
         logging=(
             LogRule("decision", "justifications", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
-            LogRule("draft written", "case log", observed=("request",)),
+            LogRule("draft written", "case log", observation_variables=("request",)),
         ),
         events=(
             EventKind("stage entered", stage=True, fields=("stage",)),

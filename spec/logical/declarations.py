@@ -223,7 +223,7 @@ class LogRule:
     store: str
     fields: tuple[str, ...] | None = None
     sigma: bool = False
-    observed: tuple[str, ...] = ()
+    observation_variables: tuple[str, ...] = ()
     derive: Callable[[ex.Event, Mapping, Mapping], Mapping[str, object]] | None = None
 
 
@@ -393,7 +393,7 @@ class ClassDecl:
         """K_phi over every action's guards, sorted: nothing with C-K2 null."""
         return sorted({k for a in self.actions for k in self.phi_reads(a)})
 
-    def _observed(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
+    def _observation_variables(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
         """The variables the log rules observe (C-K6) for events this action can raise.
 
         A rule's event kind is raised by: an action trigger (that action), a variable trigger (an actuated
@@ -405,21 +405,21 @@ class ClassDecl:
         out: set[str] = set()
         for r in self.logging or ():
             if (k := kinds.get(r.kind)) is None:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif action is None:
                 continue  # the measurement raises no E_P event
             elif k.stage:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif k.action is not None:
                 if action.name == k.action:
-                    out |= set(r.observed)
+                    out |= set(r.observation_variables)
             elif action.name in k.sensed_for:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif action.wr is not None or params is not None or action.values is None:
                 if k.variable in action.written(params or {}):
-                    out |= set(r.observed)
+                    out |= set(r.observation_variables)
             else:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
         return out
 
     def reads(
@@ -437,9 +437,9 @@ class ClassDecl:
             out |= set(self.metric.variables)
         out |= {k for a in acts for k in self.scope_reads(a)}
         if action is None:
-            out |= {k for r in self.logging or () for k in r.observed}
+            out |= {k for r in self.logging or () for k in r.observation_variables}
         else:
-            out |= self._observed(one, params)
+            out |= self._observation_variables(one, params)
         if action is None or one:
             out |= self.rel_reads(one)
         return out
@@ -465,7 +465,7 @@ class ClassDecl:
         if one and one.hooks and one.hooks.metric and self.metric:
             loss |= set(self.metric.variables)
         near = set(self.phi_reads(one)) | self.scope_reads(one) if one else set()
-        near |= self._observed(one, params) - loss
+        near |= self._observation_variables(one, params) - loss
         near |= self.rel_reads(one) if one else set()
         near_case = (
             {(case, k) for k in near} if case is not None else set()

@@ -73,7 +73,7 @@ def test_a_corroborating_second_sensor_lets_confirm_accept_the_new_value():
     assert actuated(r.outputs[3]) and accepted(r) == 30.0 and at(r) == Pos("monitoring")
 
 
-def test_with_sensor_b_never_observed_the_case_waits_at_corroborating():
+def test_with_sensor_b_never_read_the_case_waits_at_corroborating():
     x = x0(a=30.0)
     del x["world"][("c1", "reading_b")]
     r = play(Post(), x, "flag", "confirm", "reject")
@@ -96,7 +96,7 @@ def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last
     assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
 
 
-def test_reports_are_logged_observed_with_each_source_and_never_move_a_position():
+def test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_never_move_a_position():
     post, jump = Post(), Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})
     r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump arrives with a flag
     assert r.outputs[0]["reply.result"].answer.kind == "stale"

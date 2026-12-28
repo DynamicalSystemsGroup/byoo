@@ -179,7 +179,7 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     assert z.payload == {"request": "An amended request"} and quiet.store == []
 
 
-def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_observed():
+def test_an_event_raised_from_an_adapter_s_report_is_persisted_with_the_adapter_provenance():
     (e,) = ex.reported((ex.Report("request amended", "c1", {"request": "r"}),), 3)
     assert ex.entry(e).env.provenance == "observed"  # C-B3.2: an adapter observed it, not R-8's
     assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "observed"

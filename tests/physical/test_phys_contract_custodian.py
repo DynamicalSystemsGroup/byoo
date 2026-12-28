@@ -118,7 +118,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
     assert run.position(CASE) is None
 
 
-def test_the_same_draft_under_a_verified_credential_is_observed_and_actuates():
+def test_the_same_draft_under_a_verified_credential_is_read_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
     assert kit.actuated(v) == "actuated" and v["observe.observation"] and (CASE, "text") in reads

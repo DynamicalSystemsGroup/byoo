@@ -260,26 +260,26 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
 def logging_class():
     base = lx.review()
     open_ = Action("open", frozenset({"request"}), (None,), lambda p: {"request": p["request"]})
-    log = (LogRule("request made", "case log", ("position",), observed=("request",)),)
+    log = (LogRule("request made", "case log", ("position",), observation_variables=("request",)),)
     events = (EventKind("request made", variable="request", fields=("position",)),)
     return replace(
         base, actions=(open_, *base.actions), logging=log, events=(*base.events, *events)
     )
 
 
-def test_a_sensor_reads_the_variables_a_log_rule_observes_for_the_actions_that_raise_its_event():
+def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_raise_its_event():
     d = logging_class()
     assert "request" in d.reads("open")  # the variable trigger: open writes request
     assert "request" in d.reads("open", {"request": "R"})
     assert "request" not in d.reads("write", {"text": "t"})  # write's Wr is text
     assert "request" in d.reads("write")  # without parameters Wr is unknown: read it
     assert "request" in d.reads()  # every action's
-    stage = replace(d, logging=(LogRule("stage entered", "l", observed=("note",)),))
+    stage = replace(d, logging=(LogRule("stage entered", "l", observation_variables=("note",)),))
     assert "note" in stage.reads("decide")  # a stage trigger can fire on any actuation
     action = EventKind("closed", action="decide", fields=("position",))
-    by_action = replace(d, events=(action,), logging=(LogRule("closed", "l", observed=("n",)),))
+    by_action = replace(d, events=(action,), logging=(LogRule("closed", "l", observation_variables=("n",)),))
     assert "n" in by_action.reads("decide") and "n" not in by_action.reads("write")
-    base = replace(d, logging=(LogRule("actuation", "l", observed=("m",)),))
+    base = replace(d, logging=(LogRule("actuation", "l", observation_variables=("m",)),))
     assert "m" in base.reads("write")  # an E_B kind is raised by any action
 
 

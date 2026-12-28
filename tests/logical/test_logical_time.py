@@ -105,7 +105,7 @@ class World:
 class Run:
     """One run: a world, the class bound to it, and the operator's resolutions."""
 
-    def __init__(self, decl=None, *, observe_clock=True, **world):
+    def __init__(self, decl=None, *, read_clock=True, **world):
         self.world = World(**world)
         self.plant = self.world.plant()
         self.decl = decl or tk.tank()
@@ -116,7 +116,7 @@ class Run:
         gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.binding = emulated_bind(
             self.decl,
-            [gauge, self.clock] if observe_clock else [gauge],
+            [gauge, self.clock] if read_clock else [gauge],
             Actuator(
                 self.decl,
                 self.plant,
@@ -316,7 +316,7 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
 
 
 def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted():
-    run = Run(observe_clock=False)
+    run = Run(read_clock=False)
     run.start()
     run.elapse(600)  # long past any interval
     v = run.do("check_up")
@@ -445,7 +445,7 @@ def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     assert permitted(v) and v["actuate.answer"].kind == "no write"
 
 
-def test_the_loss_oracle_is_a_pure_function_over_observed_values():
+def test_the_loss_oracle_is_a_pure_function_over_readings():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
     assert tk.time_short({CASE: case}) == tk.time_short({CASE: dict(case)})

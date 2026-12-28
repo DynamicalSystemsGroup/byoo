@@ -144,7 +144,7 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
     assert new.store == old.store
 
 
-def test_a_changed_that_was_never_observed_cannot_be_determined_on_both():
+def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
     """No case set, so the systems derive no ``changed``: submit's SHOULD condition cannot be determined."""
     x = initial()
     world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}

@@ -395,7 +395,7 @@ def logging_rules(d: ClassDecl) -> Fill:
             payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
             if r.sigma:  # Log reads sigma before the resolution (C-K5)
                 payload["from"] = positions.get(e.case)
-            for k in r.observed:  # Log reads the observation (C-K6)
+            for k in r.observation_variables:  # Log reads the observation (C-K6)
                 payload[k] = (v := obs.get((e.case, k))) and v.value
             payload |= dict(r.derive(e, positions, obs)) if r.derive else {}
             out.append((e, payload, (r.store,)))
