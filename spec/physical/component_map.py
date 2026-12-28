@@ -458,7 +458,7 @@ row(
     "core",
     "PD-6",
     lines=330,
-    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the `world` move result), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
+    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the `world` it hands back), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
     reason="The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
     serves=["P-3", "7.3-row-10", "7.3-row-11", "WP13-D4"],
 )

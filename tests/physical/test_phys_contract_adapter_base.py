@@ -109,8 +109,8 @@ class AdapterContract:
     def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         before = world.snapshot()
-        move_result = self.write(world, token, disposition="cannot say")
-        assert move_result == "cannot be determined" and move_result in ACCEPTED
+        move_result_kind = self.write(world, token, disposition="cannot say")
+        assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
         assert world.snapshot() == before
         assert (
             self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"

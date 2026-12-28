@@ -124,7 +124,7 @@ def actuate_of(rig):
     return rig.binding.binds["actuate"]
 
 
-def late_move_result(seconds):
+def late_move_result_kind(seconds):
     rig, permit, held = permit_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
@@ -145,25 +145,27 @@ def serial_refusal(seconds):
 
 
 def test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
-    assert late_move_result(LATE) == "no write"  # the limit: the permit actuates, past the deadline
+    assert (
+        late_move_result_kind(LATE) == "no write"
+    )  # the limit: the permit actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
 def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
     assert (
-        late_move_result(10_000) == "no write"
+        late_move_result_kind(10_000) == "no write"
     )  # a delay of hours changes nothing: no bound on a clock read
 
 
 @PHASE_4
 def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
-    assert late_move_result(LATE) == "stale"
+    assert late_move_result_kind(LATE) == "stale"
 
 
 def test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates():
     assert (
-        late_move_result(DEADLINE) == "no write"
+        late_move_result_kind(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
 
 
