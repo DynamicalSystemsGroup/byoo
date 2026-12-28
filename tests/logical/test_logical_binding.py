@@ -254,7 +254,7 @@ def letters_binding(plant, decl=None):
         [sensor],
         Actuator(decl, plant),
         components.Custodian(office.identify, office.persist, office.logging_pipeline),
-        processors=components.measure_calls(office.measures),
+        oracles=components.measure_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
     return office, decl, binding
@@ -435,7 +435,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
         [Sensor("letters", plant)],
         Actuator(decl, plant),
         custodian,
-        processors=components.measure_calls(office.measures),
+        oracles=components.measure_calls(office.measures),
     )
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -795,7 +795,7 @@ def standin_letters(sensor_class):
         [sensor],
         DictActuator(decl, world),
         components.Custodian(office.identify, office.persist, office.logging_pipeline),
-        processors=components.measure_calls(office.measures),
+        oracles=components.measure_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
     return world, sensor, binding

@@ -66,7 +66,7 @@ class Scoped(NamedTuple):
     reads: Mapping
 
 
-class ProcessorRaw(NamedTuple):
+class OracleRaw(NamedTuple):
     """RawLosses of an execute: the process hook's output, one entry per item, with the scoped context."""
 
     action: str
@@ -252,7 +252,7 @@ def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callabl
     return run
 
 
-def expected_loss_interpret(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
+def expected_loss_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
     """interpret: cond_i and epsilon on each item's outputs, giving its L-hat and Delta, and its ruling.
 
     The ruling is the rule's verdict on Delta where a rule is declared for the candidate's action.
@@ -308,7 +308,7 @@ def expected_loss(
     ctx = Context(Act("consider", None, {"candidates": cands}), positions, observation)
     scoped = expected_loss_scope(d, ctx)
     return expected_loss_interpret(
-        d, ProcessorRaw(scoped.action, scoped, metric_process(measures)(scoped))
+        d, OracleRaw(scoped.action, scoped, metric_process(measures)(scoped))
     )
 
 
@@ -353,7 +353,7 @@ def params_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     return Scoped(p.action, (Item(None, p.case, dict(p.params)),), {})
 
 
-def passthrough(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
+def passthrough(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
     """interpret: each item's output, as a finding of its own."""
     return ProcessedResult(
         raw.action,
@@ -384,7 +384,7 @@ def execute(
     guards: tuple[tuple[str, str], ...] = (),
     latency: str = "immediate",
     scope: Callable[[GameDeclaration, Context], Scoped] = params_scope,
-    interpret: Callable[[GameDeclaration, ProcessorRaw], object] = passthrough,
+    interpret: Callable[[GameDeclaration, OracleRaw], object] = passthrough,
     reads: frozenset[str] = frozenset(),
     rel: frozenset[str] | None = None,
     valid: Callable[[Mapping[str, object]], bool] | None = None,

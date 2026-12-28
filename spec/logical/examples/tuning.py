@@ -27,7 +27,7 @@ from collections.abc import Mapping
 
 from functional.base import Pos
 
-from logical import processors
+from logical import oracles
 from logical.declarations import (
     A_Y,
     SIGMA,
@@ -106,7 +106,7 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
             kind="read",
             rel=frozenset({SIGMA, "setting"}),
         ),
-        processors.consider(at=(None,)),
+        oracles.consider(at=(None,)),
     )
     return GameDeclaration(
         "tuning rig",

@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from functional.base import Act, Permit
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import components, processors
+from logical import components, oracles
 from logical.components import BASE
 from logical.examples import game as lx
 
@@ -37,8 +37,8 @@ def rig():
 
     def scope(d, ctx):
         seen["scope"].append(ctx)
-        return processors.Scoped(
-            ctx.proposal.action, (processors.Item(None, None, dict(ctx.proposal.params)),), {}
+        return oracles.Scoped(
+            ctx.proposal.action, (oracles.Item(None, None, dict(ctx.proposal.params)),), {}
         )
 
     def process(scoped):
@@ -47,11 +47,11 @@ def rig():
 
     def interpret(d, raw):
         seen["interpret"].append(raw)
-        return processors.ProcessedResult(raw.action, ())
+        return oracles.ProcessedResult(raw.action, ())
 
     every = {(r, PROBE, "*") for r in HELD_BY}
     base = lx.work_queue(grants=frozenset(g.GRANTS) | every)
-    probe = processors.execute(
+    probe = oracles.execute(
         PROBE, at=(None,), params=frozenset({"seed"}), scope=scope, interpret=interpret
     )
     decl = replace(base, actions=(*base.actions, probe))
@@ -76,15 +76,15 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
     assert dict(ctx.positions) == dict(x["held"].sigma)
     assert set(ctx.observation) <= {(c, k) for c in x["held"].sigma for k in ("defects",)}
     # the processor was given the scoped items, and not the context
-    assert isinstance(given, processors.Scoped) and not isinstance(given, processors.Context)
+    assert isinstance(given, oracles.Scoped) and not isinstance(given, oracles.Context)
     assert given.items[0].now == {"seed": 3}
     # it returned plain output; the board attached the scoped items it had been given
-    assert PLAIN == raw.output and not isinstance(raw.output, processors.Scoped)
-    assert isinstance(raw, processors.ProcessorRaw) and raw.scoped is given
+    assert PLAIN == raw.output and not isinstance(raw.output, oracles.Scoped)
+    assert isinstance(raw, oracles.OracleRaw) and raw.scoped is given
     assert raw.action == PROBE
 
 
-def test_a_refused_execute_attaches_nothing_and_runs_no_processor():
+def test_a_refused_execute_attaches_nothing_and_runs_no_oracle():
     seen, ev = rig()
     _, v = ev.resolve(g.x0(), g.ask("zed", Act(PROBE, None, {"seed": 1})))  # not a verified actor
     assert not isinstance(v["decide.decision"], Permit)

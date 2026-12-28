@@ -91,7 +91,7 @@ def tuning_kept(*make):
         sensors,
         Actuator(decl, plant),
         components.Custodian(Rig().identify),
-        processors=components.measure_calls(tu.MEASURES),
+        oracles=components.measure_calls(tu.MEASURES),
     )
     x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
     return binding, x, "tok-operator", sensors

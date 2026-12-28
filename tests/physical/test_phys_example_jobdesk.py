@@ -16,7 +16,7 @@ from collections.abc import Mapping
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
-from logical import processors
+from logical import oracles
 from logical.declarations import Action, GameDeclaration, Roles, declares
 from support import seats
 from support.world import Plant
@@ -41,10 +41,8 @@ def jobdesk() -> GameDeclaration:
     """The class: four actions over two stages and two roles; no metric and no logging."""
     actions = (
         Action("open", frozenset({"title"}), (None,), declares("title")),
-        processors.execute(
-            "start_job", at=("queued",), params=frozenset({"size"}), latency="later"
-        ),
-        processors.execute("collect", at=("queued",), params=frozenset({"job"})),
+        oracles.execute("start_job", at=("queued",), params=frozenset({"size"}), latency="later"),
+        oracles.execute("collect", at=("queued",), params=frozenset({"job"})),
         Action("accept", at=("queued",)),
     )
     roles = Roles(
@@ -65,7 +63,7 @@ def work(params: Mapping[str, object]) -> tuple[str, int]:
 
 
 def desk():
-    jobs = processors.Jobs(work)
+    jobs = oracles.Jobs(work)
     plant = Plant({("j1", "title"): "one", ("j2", "title"): "two"})
     hooks = {"processes": {"start_job": jobs.start, "collect": jobs.ask}}
     run = kit.Run(jobdesk(), plant, None, TOKENS, CASES, **hooks)
@@ -183,7 +181,7 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
 @pytest.mark.parametrize("bad", [["job-0"], {"job": "job-0"}, ("job-0",)])
 def test_ask_itself_answers_unknown_job_to_an_unhashable_ticket_instead_of_crashing(bad):
     """``Jobs.ask`` guards its own input: intake refuses a malformed ticket first, so only a direct call reaches it."""
-    jobs = processors.Jobs(work)
+    jobs = oracles.Jobs(work)
     jobs.held["job-0"] = (None, work({"size": 1}))
-    item = processors.Item(None, None, {"job": bad})
-    assert jobs.ask(processors.Scoped("collect", (item,), {})) == ("unknown job",)
+    item = oracles.Item(None, None, {"job": bad})
+    assert jobs.ask(oracles.Scoped("collect", (item,), {})) == ("unknown job",)

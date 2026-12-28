@@ -122,7 +122,7 @@ class Run:
                 self.store.persist if persist else None,
                 self.store.pipeline if log else None,
             ),
-            processors=components.measure_calls(measures, processes)
+            oracles=components.measure_calls(measures, processes)
             if measures or processes
             else None,
             afforded=afforded,

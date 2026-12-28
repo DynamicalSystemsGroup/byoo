@@ -43,11 +43,11 @@ class Listing(DataType):
     """One actor's listing, its rows carrying the values of the relevant information (FA-1)."""
 
 
-class ProcessorInputs(byoo.MeasureInputs):
+class OracleInputs(byoo.MeasureInputs):
     """The pattern's generic input to the process hook, with the scoped context (widens MeasureInputs)."""
 
 
-class ProcessorOutput(byoo.RawLosses):
+class OracleOutput(byoo.RawLosses):
     """The process hook's raw output with the scoped context, concrete (widens RawLosses)."""
 
 
@@ -55,12 +55,12 @@ class ReplyResult(byoo.Result):
     """The decision with the move result and, on a permit, the listing or `processed`, filtered (widens Result)."""
 
 
-NEW_TYPES = (Processed, Listing, ProcessorInputs, ProcessorOutput, ReplyResult)
+NEW_TYPES = (Processed, Listing, OracleInputs, OracleOutput, ReplyResult)
 """The types FA-1 adds, the widened ones last."""
 
 WIDENED = {
-    byoo.MeasureInputs: ProcessorInputs,
-    byoo.RawLosses: ProcessorOutput,
+    byoo.MeasureInputs: OracleInputs,
+    byoo.RawLosses: OracleOutput,
     byoo.Result: ReplyResult,
 }
 """Each widened functional type and the subtype that replaces it on the ports."""

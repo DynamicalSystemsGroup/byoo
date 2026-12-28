@@ -17,7 +17,7 @@ from functional import base as ex
 from functional.base import PERMIT, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
-from logical import processors, resolution
+from logical import oracles, resolution
 from logical.declarations import A_Y, EventKind, GameDeclaration
 
 LoopBinding = resolution.LoopBinding
@@ -83,7 +83,7 @@ class Replied(ex.Reply):
     """Reply's result on a permit with a listing: the decision with the move result and the proposal's rows (I-3)."""
 
     listing: Rows | None = None
-    processed: processors.ProcessedResult | None = None
+    processed: oracles.ProcessedResult | None = None
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
@@ -123,7 +123,7 @@ class Raw(NamedTuple):
 
 def measure_calls(
     measures: tuple[Callable[[Mapping], object], ...],
-    processes: Mapping[str, Callable[[processors.Scoped], tuple]] | None = None,
+    processes: Mapping[str, Callable[[oracles.Scoped], tuple]] | None = None,
 ) -> Fill:
     """The processors' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
 
@@ -134,13 +134,11 @@ def measure_calls(
     def fill(i: Mapping) -> dict:
         if (q := i["queries"]) is None:
             return {"raw": None}
-        if isinstance(q, processors.Scoped):
-            run = (processes or {}).get(q.action) or (
-                measures and processors.metric_process(measures)
-            )
+        if isinstance(q, oracles.Scoped):
+            run = (processes or {}).get(q.action) or (measures and oracles.metric_process(measures))
             if not run:
                 raise LookupError(f"no process hook is bound for the execute {q.action!r}")
-            return {"raw": processors.ProcessorRaw(q.action, q, tuple(run(q)))}
+            return {"raw": oracles.OracleRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
             return tuple(f(v) for f, v in zip(measures, inputs, strict=True))
@@ -260,11 +258,11 @@ def loss_inputs(d: GameDeclaration) -> Fill:
         if u is None or after.status != "permit":
             return {"queries": None}  # W-24: stage 5 runs only after the first stage permits
         if a and a.kind == "execute":
-            ctx = processors.Context(u, positions, i["observation"])
+            ctx = oracles.Context(u, positions, i["observation"])
             return {"queries": a.hooks.scope(d, ctx)}
         if d.metric is None or not (u.action == A_Y or (a and a.rule)):
             return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
-        return {"queries": processors.queries_for(d, positions, i["observation"], u)}
+        return {"queries": oracles.queries_for(d, positions, i["observation"], u)}
 
     return fill
 
@@ -281,15 +279,15 @@ def loss_evaluation(d: GameDeclaration) -> Fill:
         none = {"estimate": None, "losses": None, "processed": None}
         if (raw := i["raw"]) is None:
             return none
-        if isinstance(raw, processors.ProcessorRaw):
+        if isinstance(raw, oracles.OracleRaw):
             return none | {"processed": d.action(raw.action).hooks.interpret(d, raw)}
-        now = processors.losses_of(d, raw.now)
+        now = oracles.losses_of(d, raw.now)
         if raw.as_if is None:  # the measurement: L(x), or the refusal, on losses
             if isinstance(now, ex.Ruling):
                 return none | {"losses": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
             return none | {"losses": ex.Measurement(now, within, raw.reads)}
-        return none | {"estimate": processors.estimate(d, raw.now, raw.as_if, raw.reads)}
+        return none | {"estimate": oracles.estimate(d, raw.now, raw.as_if, raw.reads)}
 
     return fill
 
@@ -307,7 +305,7 @@ def rule_check(d: GameDeclaration) -> Fill:
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
             return {"verdict": ex.Ruling("not evaluated", (d.not_evaluated,))}
-        return {"verdict": processors.rule_verdict(d, a, est)}
+        return {"verdict": oracles.rule_verdict(d, a, est)}
 
     return fill
 
@@ -455,7 +453,7 @@ def board(
     *,
     sensors: Fill,
     actuators: Fill,
-    processors: Fill | None = None,
+    oracles: Fill | None = None,
     custodian: Custodian,
 ) -> Declared:
     """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
@@ -487,7 +485,7 @@ def board(
         "disturbance input": "the world and the systems",
     }
     binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
-    binds["measure calls"] = processors or (
+    binds["measure calls"] = oracles or (
         measure_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}

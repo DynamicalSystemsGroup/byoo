@@ -18,7 +18,7 @@ from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Refus
 from functional.evaluate import Evaluator
 from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
-from logical import components, listing, processors, resolution
+from logical import components, listing, oracles, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
@@ -440,14 +440,14 @@ CONSIDER_GRANTS = frozenset(
 )
 FINISH_ACT = Act("finish", "c1")
 WRITE_ACT = Act("write", "c1", {"draft": FULL})
-PEEK = processors.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
+PEEK = oracles.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
 PROCESSES = {"peek": lambda sc: tuple(("seen", dict(it.now)) for it in sc.items)}
 
 
 def thinking(logging=None, events=()) -> GameDeclaration:
     """Letters with the executes ``consider`` and ``peek`` granted to drafters and signers."""
     base = lx.letters(grants=lx.GRANTS | CONSIDER_GRANTS)
-    acts = (*base.actions, processors.consider(at=(None, *STAGES)), PEEK)
+    acts = (*base.actions, oracles.consider(at=(None, *STAGES)), PEEK)
     return replace(
         base,
         actions=acts,
@@ -730,23 +730,21 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
 # T-9 (considering half)
 
 FAMILY = (
-    processors.Finding(FINISH_ACT, "c1", "kept", None),
-    processors.Finding(
-        WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))
-    ),
-    processors.Finding(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
-    processors.Finding(Act("write", "c2"), "c2", "the other case's", None),
+    oracles.Finding(FINISH_ACT, "c1", "kept", None),
+    oracles.Finding(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
+    oracles.Finding(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    oracles.Finding(Act("write", "c2"), "c2", "the other case's", None),
 )
 
 
 def family_execute():
     """An execute whose processor holds a family of results, beyond what a call asks for."""
-    return processors.execute(
+    return oracles.execute(
         "family",
         at=(None, *STAGES),
         params=frozenset({"candidates"}),
         valid=lambda p: set(p) == {"candidates"},  # structured parameters: not the scalar default
-        interpret=lambda d, raw: processors.ProcessedResult(raw.action, FAMILY),
+        interpret=lambda d, raw: oracles.ProcessedResult(raw.action, FAMILY),
     )
 
 
@@ -781,12 +779,12 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
 
 
 def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case():
-    done = processors.ProcessedResult(
+    done = oracles.ProcessedResult(
         "x",
         (
-            processors.Finding(None, "c1", 1),
-            processors.Finding(None, "c2", 2),
-            processors.Finding(None, None, 3),
+            oracles.Finding(None, "c1", 1),
+            oracles.Finding(None, "c2", 2),
+            oracles.Finding(None, None, 3),
         ),
     )
     assert [f.value for f in done.filtered(Act("x", "c1")).findings] == [1, 3]

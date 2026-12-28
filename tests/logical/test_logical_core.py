@@ -139,7 +139,7 @@ def test_the_types_are_the_functional_ones_plus_the_new_and_the_widened():
     for wide, narrow in resolution.WIDENED.items():
         assert issubclass(narrow, wide) and narrow.tier is wide.tier
     assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
-    assert resolution.ProcessorOutput.tier is Tier.CONCRETE
+    assert resolution.OracleOutput.tier is Tier.CONCRETE
     assert set(resolution.TYPES) == new
 
 

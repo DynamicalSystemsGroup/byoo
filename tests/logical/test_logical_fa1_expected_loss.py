@@ -21,7 +21,7 @@ from functional import base as fx
 from functional.base import Act, Permit, Refusal
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import components, processors
+from logical import components, oracles
 from logical.components import BASE
 from logical.declarations import Action, Rule
 from logical.examples import game as lx
@@ -42,7 +42,7 @@ def declared(nu=lx.NU, extra=(), grants=()):
     """The work queue with ``consider`` and the extra executes, granted to both roles at every stage."""
     every = {(r, a, "*") for r in HELD_BY for a in ("consider", *(x.name for x in extra))}
     base = lx.work_queue(nu, grants=frozenset(g.GRANTS) | every | set(grants))
-    return replace(base, actions=(*base.actions, processors.consider(at=(None,)), *extra))
+    return replace(base, actions=(*base.actions, oracles.consider(at=(None,)), *extra))
 
 
 def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
@@ -241,7 +241,7 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
-    direct = processors.expected_loss(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
+    direct = oracles.expected_loss(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
     assert [(f.act, f.value.l_hat, f.value.delta) for f in direct.findings] == [
         (f.act, f.value.l_hat, f.value.delta) for f in processed(v).findings
     ]
@@ -250,7 +250,7 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
 def test_logical_fa1_the_expected_loss_needs_a_metric_part():
     base = lx.work_queue()
     with pytest.raises(ValueError, match="metric"):
-        replace(base, metric=None, actions=(*base.actions, processors.consider(at=(None,))))
+        replace(base, metric=None, actions=(*base.actions, oracles.consider(at=(None,))))
 
 
 # W-54, W-55 (T-16's last clause)
@@ -276,8 +276,8 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     assert v["actuate.move_result"] == fx.MoveResult("no write", ())
 
 
-def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_processor():
-    ran, by_metric = [], processors.metric_process(lx.MEASURES)
+def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
+    ran, by_metric = [], oracles.metric_process(lx.MEASURES)
     _, _, _, ev = machine(hosted={"consider": lambda s: ran.append(s) or by_metric(s)})
     x = at_what_if(ev)
     for who, name, params in (
@@ -315,14 +315,14 @@ def analysis(seed: int) -> dict[str, object]:
 
 def battery_extra():
     return (
-        processors.execute("simulate", at=(None,), params=frozenset({"seed"})),
-        processors.execute("start", at=(None,), params=frozenset({"seed"}), latency="later"),
-        processors.execute("collect", at=(None,), params=frozenset({"job"})),
+        oracles.execute("simulate", at=(None,), params=frozenset({"seed"})),
+        oracles.execute("start", at=(None,), params=frozenset({"seed"}), latency="later"),
+        oracles.execute("collect", at=(None,), params=frozenset({"job"})),
     )
 
 
 def battery_processes(jobs=None):
-    jobs = jobs or processors.Jobs(lambda params: analysis(params["seed"]))
+    jobs = jobs or oracles.Jobs(lambda params: analysis(params["seed"]))
     return {
         "simulate": lambda s: tuple(analysis(it.now["seed"]) for it in s.items),
         "start": jobs.start,
@@ -331,7 +331,7 @@ def battery_processes(jobs=None):
 
 
 def battery():
-    jobs = processors.Jobs(lambda params: analysis(params["seed"]))
+    jobs = oracles.Jobs(lambda params: analysis(params["seed"]))
     return jobs, machine(extra=battery_extra(), hosted=battery_processes(jobs))
 
 
@@ -350,7 +350,7 @@ def test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_di
     assert analysis(0) != analysis(1)  # the two seeds are two runs
 
 
-def test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it():
+def test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it():
     jobs, (_, decl, _, ev) = battery()
     assert decl.action("start").hooks.latency == "later"
     x = g.x0()
@@ -373,11 +373,11 @@ def test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_
 
 
 def jobs_scoped(case, **now):
-    return processors.Scoped("x", (processors.Item(None, case, now),), {})
+    return oracles.Scoped("x", (oracles.Item(None, case, now),), {})
 
 
 def test_logical_fa1_a_job_is_collected_only_by_the_case_it_was_started_for():
-    jobs = processors.Jobs(lambda params: ("result", params["seed"]))
+    jobs = oracles.Jobs(lambda params: ("result", params["seed"]))
     (ticket,) = jobs.start(jobs_scoped("A", seed=1))
     assert jobs.ask(jobs_scoped("A", job=ticket)) == (("result", 1),)
     wrong = jobs.ask(jobs_scoped("B", job=ticket))
@@ -386,7 +386,7 @@ def test_logical_fa1_a_job_is_collected_only_by_the_case_it_was_started_for():
 
 
 def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job_not_case_less():
-    jobs = processors.Jobs(lambda params: params["seed"])
+    jobs = oracles.Jobs(lambda params: params["seed"])
     (none_ticket,) = jobs.start(jobs_scoped(None, seed=7))
     (a_ticket,) = jobs.start(jobs_scoped("A", seed=8))
     assert jobs.ask(jobs_scoped(None, job=none_ticket)) == (7,)
@@ -426,13 +426,11 @@ def test_logical_fa1_collecting_with_no_ticket_or_other_params_is_refused_never_
     assert collected(ev, g.x0(), {"job": "job-none"}) == "unknown job"
 
 
-def test_logical_fa1_asking_the_hosted_processor_for_a_non_str_ticket_says_unknown_job():
-    jobs = processors.Jobs(lambda params: 1)
+def test_logical_fa1_asking_the_hosted_oracle_for_a_non_str_ticket_says_unknown_job():
+    jobs = oracles.Jobs(lambda params: 1)
     for bad in ([1], {"a": 1}, 3, None):
         assert jobs.ask(jobs_scoped(None, job=bad)) == ("unknown job",)
-    assert jobs.ask(processors.Scoped("x", (processors.Item(None, None, {}),), {})) == (
-        "unknown job",
-    )
+    assert jobs.ask(oracles.Scoped("x", (oracles.Item(None, None, {}),), {})) == ("unknown job",)
 
 
 def test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute():
@@ -505,7 +503,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
 
 def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so():
     ask_it = components.measure_calls((), {})
-    q = processors.Scoped("peek", (processors.Item(None, None, {}),), {})
+    q = oracles.Scoped("peek", (oracles.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
         ask_it({"queries": q})
 
@@ -517,9 +515,9 @@ def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_
     view = Action("view", frozenset(), (None,), kind="read", rel=frozenset({"defects"}))
     d = replace(decl, actions=(*decl.actions, view))
     for name in ("consider", "view"):
-        q = processors.queries_for(d, x["held"].sigma, obs, Act(name, "c2", {"candidates": ()}))
+        q = oracles.queries_for(d, x["held"].sigma, obs, Act(name, "c2", {"candidates": ()}))
         assert q.as_if == q.now  # no case moves and nothing is written (I-2)
-    write = processors.queries_for(d, x["held"].sigma, obs, Act("take", "c2"))
+    write = oracles.queries_for(d, x["held"].sigma, obs, Act("take", "c2"))
     assert write.as_if != write.now  # the contrast: a write moves the case
     for kind in ("read", "execute"):  # and a rule cannot be carried by either
         with pytest.raises(ValueError, match="no rule"):

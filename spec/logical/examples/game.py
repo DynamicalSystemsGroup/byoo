@@ -136,6 +136,6 @@ def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
         decl,
         sensors=floor.observation,
         actuators=floor.actuate,
-        processors=components.measure_calls(MEASURES),
+        oracles=components.measure_calls(MEASURES),
         custodian=components.Custodian(floor.identify, floor.persist),
     )

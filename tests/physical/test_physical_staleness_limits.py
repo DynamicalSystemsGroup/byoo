@@ -68,7 +68,7 @@ class Tank:
             [gauge, self.clock],
             self.actuator,
             components.Custodian(self._identify, self._persist, self._pipeline),
-            processors=components.measure_calls(tk.MEASURES),
+            oracles=components.measure_calls(tk.MEASURES),
         )
         self.x = {"world": {}, "held": HeldState({CASE: None})}
 
@@ -204,7 +204,7 @@ class Rig:
             [Sensor("rig gauge", self.plant)],
             Actuator(self.decl, self.plant),
             components.Custodian(self._identify),
-            processors=components.measure_calls(tu.MEASURES),
+            oracles=components.measure_calls(tu.MEASURES),
         )
         self.x = {"world": self.plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
 

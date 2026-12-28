@@ -149,7 +149,7 @@ def board(office: Office, decl: GameDeclaration | None = None) -> components.Loo
         decl,
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
-        processors=components.measure_calls(office.measures),
+        oracles=components.measure_calls(office.measures),
         # no persisting hookup is bound by default, as in the functional instance's binding
         custodian=components.Custodian(office.identify, None, office.logging_pipeline),
     )
