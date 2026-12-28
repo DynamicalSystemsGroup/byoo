@@ -18,7 +18,7 @@ ZERO = (0, 0, 0)
 WORKER, REVIEWER = frozenset({"worker"}), frozenset({"reviewer"})
 
 
-def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
+def test_the_deployment_supplies_every_analysis_datum_of_section_6_5():
     floor = g.Floor()
     data = floor.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA  # the ten data, in section 6.5's order

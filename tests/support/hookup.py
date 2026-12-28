@@ -34,16 +34,16 @@ def with_persisting_hookup[B](binding: B, hookup: Callable | None) -> B:
     return replace(binding, binds={**binding.binds, "verbose persistence": hookup})
 
 
-def keep(binding, instance=None):
+def keep(binding, deployment=None):
     """The binding as its instance made it."""
     return binding
 
 
-def drop(binding, instance=None):
+def drop(binding, deployment=None):
     """The binding with no persisting hookup bound."""
     return with_persisting_hookup(binding, None)
 
 
-def own(binding, instance):
+def own(binding, deployment):
     """The binding with the instance's own persisting hookup (``instance.persist``) bound."""
-    return with_persisting_hookup(binding, instance.persist)
+    return with_persisting_hookup(binding, deployment.persist)

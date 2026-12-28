@@ -127,7 +127,7 @@ def drive(old_binding, new_binding, moves):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old, ob, new, nb = pair(bind, **kw)
@@ -247,7 +247,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
 # C-K2's token reads: the functional minimal class reads its records class-wide, the others per action.
 
 
-def test_the_class_wide_token_read_is_declared_and_the_default_is_per_action():
+def test_the_game_wide_token_read_is_declared_and_the_default_is_per_action():
     assert lx.review().token_reads == "class"
     assert GameDeclaration("c", (), lx.tau).token_reads == "action"
 
@@ -268,7 +268,7 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
 # C-K6: a log rule's observation variables are read by the sensor.
 
 
-def ledger_class():
+def ledger_game():
     base = lx.review()
     open_ = Action("open", frozenset({"request"}), (None,), lambda p: {"request": p["request"]})
     log = (LogRule("request made", "case log", ("position",), observation_variables=("request",)),)
@@ -277,7 +277,7 @@ def ledger_class():
 
 
 def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_raise_its_event():
-    d = ledger_class()
+    d = ledger_game()
     assert "request" in d.reads("open")  # the variable trigger: open writes request
     assert "request" in d.reads("open", {"request": "R"})
     assert "request" not in d.reads("write", {"text": "t"})  # write's Wr is text
@@ -338,7 +338,7 @@ def test_the_not_evaluated_reason_and_the_measurement_case_refusal_default_to_th
     assert with_params.kinds == ("malformed draft",)
 
 
-def test_a_class_declares_the_game_examples_wording_of_both():
+def test_a_game_declares_the_game_examples_wording_of_both():
     d = replace(
         lx.review(),
         not_evaluated="the first stage refused the action",

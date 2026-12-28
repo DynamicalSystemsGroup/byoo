@@ -123,7 +123,7 @@ def drive(ob, nb, moves, x0=None):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
@@ -185,7 +185,7 @@ def test_a_late_change_makes_the_permit_stale_on_both():
     assert vy["actuate.move_result"].kind == "stale"
 
 
-def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
     with pytest.raises(ValueError, match="directional"):
         lx.eligibility(rules={"amend": "directional"})
 

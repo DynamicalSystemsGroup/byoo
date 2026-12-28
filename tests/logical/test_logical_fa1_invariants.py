@@ -422,7 +422,7 @@ def test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port():
     assert rows_of(fed) is not None
 
 
-def test_logical_fa1_a_class_declaring_no_read_returns_the_plain_reply_on_every_resolution():
+def test_logical_fa1_a_game_declaring_no_read_returns_the_plain_reply_on_every_resolution():
     ev = Evaluator(lx.board(Office(), lx.letters()), **BASE)
     x = X0
     for who, action, case, *rest in TO_SIGNING:

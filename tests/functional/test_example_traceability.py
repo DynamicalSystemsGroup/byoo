@@ -68,7 +68,7 @@ def stale_attest():
 
 
 @pytest.mark.parametrize("hooked", [False, True])
-def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+def test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
     office = Office()  # it binds no persisting hookup by default
     binding = office.binding()
     if hooked:

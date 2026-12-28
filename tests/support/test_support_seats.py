@@ -148,7 +148,7 @@ def test_the_null_and_empty_role_policies_have_the_one_seat_none():
     )  # a seat's panel does not narrow with the position
 
 
-def test_the_view_reads_the_class_alone():
+def test_the_view_reads_the_game_alone():
     """LR-33: no example-specific code, no instance: the module names no example and imports no binding."""
     source = Path(seats.__file__).read_text(encoding="utf-8")
     for word in EXAMPLES:

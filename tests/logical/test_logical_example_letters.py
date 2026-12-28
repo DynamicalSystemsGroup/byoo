@@ -188,7 +188,7 @@ def agree(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)

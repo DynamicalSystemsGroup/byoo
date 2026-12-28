@@ -203,7 +203,7 @@ ROUNDS = 12
 # The class and the world.
 
 
-def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_metrics():
+def test_the_tuning_game_fills_only_slots_and_has_re_entry_and_conflicting_metrics():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
     decl = tu.tuning()
     assert {a.name: a.kind for a in decl.actions} == {

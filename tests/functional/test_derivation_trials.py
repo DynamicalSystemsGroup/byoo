@@ -48,14 +48,14 @@ def current(name: str) -> str:
     return RETIRED.get(block, block) + dot + RETIRED_PORTS.get(port, port)
 
 
-def bound(instance):
+def bound(deployment):
     """The instance's binding with its persisting hookup bound."""
-    return with_persisting_hookup(instance.binding(), instance.persist)
+    return with_persisting_hookup(deployment.binding(), deployment.persist)
 
 
-def unbound(instance):
+def unbound(deployment):
     """The instance's binding with no persisting hookup bound."""
-    return with_persisting_hookup(instance.binding(), None)
+    return with_persisting_hookup(deployment.binding(), None)
 
 
 CASES = {
@@ -168,7 +168,7 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 
 
 @pytest.mark.parametrize(("trial", "spec"), [(t, s) for t, ss in COLUMNS.items() for s in ss])
-def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
+def test_each_trial_s_wire_set_is_the_code_s_for_each_game_it_derived(trial, spec):
     table, col, case, wires_of = spec
     rows, binding = tables(trial)[table], CASES[case]()
     hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound

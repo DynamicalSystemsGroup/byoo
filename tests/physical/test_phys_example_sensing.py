@@ -51,7 +51,7 @@ def to_corroborating(run):
 @kit.covers(
     "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
 )
-def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_affords():
+def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_game_affords():
     seen = {}
     for name, fault in {
         "both true": None,

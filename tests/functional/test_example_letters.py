@@ -53,7 +53,7 @@ def estimates(office, n):
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+def test_the_letters_game_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
     binding = Office().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)

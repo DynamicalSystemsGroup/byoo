@@ -43,7 +43,7 @@ def accepted(r):
     return r.trajectory[-1]["world"][("c1", "accepted")][0]
 
 
-def test_the_sensing_class_fills_every_slot_and_verifies_under_gds_core():
+def test_the_sensing_game_fills_every_slot_and_verifies_under_gds_core():
     binding = Post().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]

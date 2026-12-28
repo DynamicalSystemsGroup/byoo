@@ -511,7 +511,7 @@ def test_byoos_binding_takes_its_clock_source_from_its_caller():
     )
 
 
-def test_the_class_declares_no_clock_of_its_own():
+def test_the_game_declares_no_clock_of_its_own():
     text = SOURCE.read_text(encoding="utf-8")
     assert not re.search(r"datetime\.(now|utcnow|today)|time\.(time|monotonic)|date\.today", text)
     # the clock enters as the declared variable ``now``, which only a bound sensor supplies

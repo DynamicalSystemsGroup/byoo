@@ -211,7 +211,7 @@ def _ask(who, action, case, params=None):
     }
 
 
-CLASSES = {
+GAMES = {
     "minimal": (minimal.Desk, {"world": {}, "held": HeldState({"c1": None})},
                 _ask("tok-ana", "write", "c1", {"text": "A first draft"})),
     "letters": (Office, {"world": {}, "held": HeldState({"c1": None})},
@@ -221,10 +221,10 @@ CLASSES = {
 }  # fmt: skip
 
 
-@pytest.mark.parametrize("name", CLASSES)
-def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended(name):
-    instance, x0, given = CLASSES[name]
-    binding = instance().binding()
+@pytest.mark.parametrize("name", GAMES)
+def test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended(name):
+    deployment, x0, given = GAMES[name]
+    binding = deployment().binding()
     report = ex.Report("outside change", None, {"note": "planted"})
 
     def observation(i):
@@ -253,9 +253,9 @@ MEASURERS = {
 
 
 @pytest.mark.parametrize("name", MEASURERS)
-def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
-    instance, x0, who = MEASURERS[name]
-    after, out = Evaluator(instance().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
+def test_every_game_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
+    deployment, x0, who = MEASURERS[name]
+    after, out = Evaluator(deployment().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
     events, o = out["raise events.events"], out["actuate.move_result"]
     assert [e.kind for e in events] == ["decision", "measurement"]  # no actuation event (spec 2.4)
     (m,) = events[1:]
@@ -273,10 +273,10 @@ def test_the_reports_port_takes_only_a_tuple_of_reports_or_none(value, ok):
     assert ex.CONFORMS[byoo.Reports](value) is ok
 
 
-@pytest.mark.parametrize("name", CLASSES)
-def test_every_class_s_reads_carry_their_token_source_and_time(name):
-    instance, x0, given = CLASSES[name]
-    ev = Evaluator(instance().binding(), **BASE)
+@pytest.mark.parametrize("name", GAMES)
+def test_every_game_s_reads_carry_their_token_source_and_time(name):
+    deployment, x0, given = GAMES[name]
+    ev = Evaluator(deployment().binding(), **BASE)
     x1, _ = ev.resolve(x0, given)
     again = _ask("tok-dov", "write", "c1", {"draft": {}}) if name == "letters" else given
     _, out = ev.resolve(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂

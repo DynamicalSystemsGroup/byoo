@@ -77,7 +77,7 @@ def pair(bind):
 
 @pytest.mark.parametrize("case", CASES)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(hooked, case):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(hooked, case):
     x, script = CASES[case]
     old, ob, new, nb = pair(own if hooked else keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)

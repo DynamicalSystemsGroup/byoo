@@ -307,7 +307,7 @@ EXPECTED_WARNINGS = ("SC-007",)
 
 # The worked fillings.
 
-_CLASS = {
+_GAME = {
     "intake": "A, P_a",
     "role assignment": "mu",
     "role check": "Gamma",
@@ -319,7 +319,7 @@ _CLASS = {
     "raise events": "E_P, E_D",
     "ledger rules": "N_B, Log; N_P; N_D",
 }
-_INSTANCE = {
+_DEPLOYMENT = {
     "request": "the agent",
     "disturbance input": "the world and the systems",
     "identify": "the authority",
@@ -339,7 +339,7 @@ def full() -> Binding:
     Binding
         Its binding, whose reduced resolution is the whole resolution.
     """
-    return Binding(Filling(RESOLUTION, "full", _CLASS), "full instance", _INSTANCE)
+    return Binding(Filling(RESOLUTION, "full", _GAME), "full instance", _DEPLOYMENT)
 
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
@@ -359,9 +359,9 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     Binding
         Its binding, with the role, metric and ledger parts null-filled or dropped.
     """
-    fills = {**_CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills = {**_GAME, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
-    binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
+    binds = {**_DEPLOYMENT, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
     return Binding(filling, "minimal instance", binds)

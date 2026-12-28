@@ -95,7 +95,7 @@ def processed(v):
 @kit.covers(
     "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
 )
-def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
+def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
     run = desk()[1]
     shape = kit.declared_shape(run.decl)
     assert (shape["actions"], shape["roles"]) == (

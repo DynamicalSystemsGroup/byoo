@@ -156,7 +156,7 @@ def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_c
     )
 
 
-def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_class_affords():
+def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_game_affords():
     world, _, b = sensing_parts(stuck_b=10.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
@@ -169,7 +169,7 @@ def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_class
     assert x["held"].sigma["c1"].stage == "corroborating"
 
 
-def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_class_says_so():
+def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_game_says_so():
     world, _, b = sensing_parts(drop_b=True)
     _, vs = run(b, world, [*ANOMALY[:2], ("confirm", None)])
     refusal = vs[2]["decide.decision"].refusals[0]
@@ -177,7 +177,7 @@ def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_class
     assert ("c1", "reading_b") not in vs[2]["observation.observation"]
 
 
-def test_reporting_sensors_raise_the_classs_reading_reported_once_per_change():
+def test_reporting_sensors_raise_the_games_reading_reported_once_per_change():
     world, post, b = sensing_parts()
     _, vs = run(b, world, [("accept", None), ("accept", JUMP), ("accept", None)])
     kinds_ = [[e.kind for e in v["raise events.events"]] for v in vs]
@@ -348,7 +348,7 @@ def drive(script, reference, world, binding):
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
-def test_the_default_emulated_world_gives_the_functional_instances_every_value(name):
+def test_the_default_emulated_world_gives_the_functional_deployments_every_value(name):
     """R-10: the emulated world bound apart gives the same decisions, writes, events and entries."""
     decl = ll.letters()
     ref = fx.Office()
@@ -360,7 +360,7 @@ def test_the_default_emulated_world_gives_the_functional_instances_every_value(n
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
-def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged(name):
+def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_game_unchanged(name):
     """LR-40: a second, differently represented source; the same GameDeclaration object; the same results."""
     decl = ll.letters()
     ref = fx.Office()
@@ -382,7 +382,7 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_cl
     }
 
 
-def test_the_second_source_numbers_tokens_otherwise_and_the_class_is_unchanged():
+def test_the_second_source_numbers_tokens_otherwise_and_the_game_is_unchanged():
     one, two = EmulatedWorld({}), LedgerEmulatedWorld()
     for p in (one, two):
         p.put(("c1", "request"), "r")

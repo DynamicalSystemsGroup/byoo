@@ -104,7 +104,7 @@ ACTUATED = ("permit", "actuated")
 
 
 @pytest.mark.parametrize("validator", ["human", "agent"])
-def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choice(validator):
+def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_game_s_choice(validator):
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(px.verification(validator), {("c1", "body"): ""}, "prepared", people)
     assert GUARD in rig.resolve("bot", "verify")[0]  # the machine's check refuses an empty body
@@ -116,7 +116,7 @@ def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choic
     assert rig.resolve(ok, "validate") == OK and rig.stage == "validated"
 
 
-def test_the_two_validation_classes_differ_in_the_one_grant_alone():
+def test_the_two_validation_games_differ_in_the_one_grant_alone():
     human, agent = px.verification("human"), px.verification("agent")
     assert human.roles.grants ^ agent.roles.grants == {
         ("human", "validate", "*"),
@@ -338,7 +338,7 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
     assert rig.resolve("wo", "work", params={"output": "p"}) == ACTUATED
 
 
-def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
+def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
     """Nothing in the class requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
@@ -466,7 +466,7 @@ def test_the_examples_module_as_a_whole_defines_no_block_body_wire_or_port_type(
     assert fills_only_slots(Path(px.__file__).read_text(encoding="utf-8")) == []
 
 
-def test_the_guide_s_code_blocks_are_the_source_of_the_test_classes():
+def test_the_guide_s_code_blocks_are_the_source_of_the_test_games():
     guide = GUIDE.read_text(encoding="utf-8")
     for key in POLICIES:
         assert f"<!-- code: {key} -->\n```python\n{source(key)}\n```\n" in guide, key

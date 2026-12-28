@@ -230,7 +230,7 @@ def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
     assert binding.filling.folded == frozenset() and decl.metric is not None
 
 
-def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
+def test_logical_fa1_a_game_with_no_execute_carries_no_result_on_w54_or_w55():
     """F-12, accepted: with a metric and no execute the two wires remain, uncoupled; they carry none (FR-48's third case)."""
     binding = game_ex.board(desk_game_floor(), game_ex.work_queue())
     assert present(binding) == set(WIRES)  # resolution.py gives W-54 and W-55 no coupling to cut

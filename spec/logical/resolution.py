@@ -234,7 +234,7 @@ def full() -> LoopBinding:
     LoopBinding
         Its binding, whose reduced resolution is :data:`RESOLUTION`.
     """
-    return LoopBinding(Filling(RESOLUTION, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
+    return LoopBinding(Filling(RESOLUTION, "full", byoo._GAME), "full instance", byoo._DEPLOYMENT)
 
 
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
@@ -257,9 +257,9 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
     LoopBinding
         Its binding.
     """
-    fills = {**byoo._CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills = {**byoo._GAME, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
-    binds = {**byoo._INSTANCE, "ledger pipeline": None}
+    binds = {**byoo._DEPLOYMENT, "ledger pipeline": None}
     if execute:
         parts, cut = ("role", "ledger"), ("C-K3", "C-K4", *null_couplings)
     else:

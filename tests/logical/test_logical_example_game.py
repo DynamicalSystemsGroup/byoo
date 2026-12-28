@@ -183,7 +183,7 @@ def drive(f_old, f_new, moves, x0=None):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, new = make(variant)
     drive(old, new, SCRIPTS[script])
     assert new.store == old.store
@@ -302,7 +302,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
 
 
 @pytest.mark.parametrize("variant", ["plain", "no take grant"])
-def test_listings_follow_the_reduced_class_s_grants(reduced, variant):
+def test_listings_follow_the_reduced_game_s_grants(reduced, variant):
     old, new = make(variant)
     x = g.x0()
     ev = g._quiet(new)
@@ -312,7 +312,7 @@ def test_listings_follow_the_reduced_class_s_grants(reduced, variant):
     assert g.offers(ev, x) == g.offers(g._quiet(old), x)
 
 
-def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
+def test_the_analysis_data_name_the_reduced_deployment_s_objects(reduced):
     new = Reduced()
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
@@ -323,7 +323,7 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
 
 
 @pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
-def test_the_reduced_instance_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
+def test_the_reduced_deployment_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
     new = Reduced()
     data = new.analysis_data(bind(new.binding(), new))
     assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
@@ -344,12 +344,12 @@ def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_t
     assert tuple(data) == g.ANALYSIS_DATA
 
 
-def test_a_default_call_of_the_reduced_instance_s_analysis_data_equals_one_with_its_own_binding():
+def test_a_default_call_of_the_reduced_deployment_s_analysis_data_equals_one_with_its_own_binding():
     new = Reduced()
     assert new.analysis_data() == new.analysis_data(new.binding())
 
 
-def test_the_class_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():
+def test_the_game_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():
     for name in ("TAU", "SCOPE", "MU", "GRANTS", "RANK", "LAMBDA"):
         assert getattr(lx, name) == getattr(g, name), name
         assert getattr(lx, name) is not getattr(g, name), f"{name} is imported, not declared"

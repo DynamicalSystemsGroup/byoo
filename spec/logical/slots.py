@@ -306,7 +306,7 @@ def fills_only_slots(source: str) -> list[str]:
         if any(isinstance(n, ast.Call) and _called(n) in ASSEMBLING for n in ast.walk(fn))
     }
 
-    def instance_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
+    def deployment_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
         """Every name under a binding call's argument is the instance's, an import, or builds from them."""
         if isinstance(node, ast.Call) and _called(node) == "oracle_calls":
             for a in (*node.args, *(k.value for k in node.keywords)):
@@ -317,7 +317,7 @@ def fills_only_slots(source: str) -> list[str]:
             if not (call_of and node.id in assembling):
                 at(node, f"{node.id}, of the module, is bound to a slot of {_called(where)}")
         for child in ast.iter_child_nodes(node):
-            instance_only(child, where, scope)
+            deployment_only(child, where, scope)
 
     def splat(node: ast.AST, call: ast.Call) -> None:
         if isinstance(node, ast.Starred):
@@ -333,7 +333,7 @@ def fills_only_slots(source: str) -> list[str]:
         for a in (*node.args, *(k.value for k in node.keywords)):
             splat(a, node)
             if _called(node) != "oracle_calls":
-                instance_only(a, node, scope)
+                deployment_only(a, node, scope)
     refs: dict[str, list[ast.Name]] = {n: [] for n in funcs}
     for node in ast.walk(tree):
         if isinstance(node, ast.Name) and node.id in funcs and isinstance(node.ctx, ast.Load):

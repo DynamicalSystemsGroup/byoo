@@ -179,7 +179,7 @@ def test_the_resolution_translates_and_passes_gds_core_verification():
     assert [f.passed for f in dst] == [True]
 
 
-def test_the_full_class_keeps_the_whole_resolution():
+def test_the_full_game_keeps_the_whole_resolution():
     resolution = byoo.full().reduce()
     assert [b.name for b in resolution.blocks] == list(BY_NAME)
     assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
@@ -194,7 +194,7 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution(hooked):
+def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution(hooked):
     binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
     resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
@@ -216,7 +216,7 @@ WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": g
 
 @pytest.mark.parametrize("hooked", [True, False])
 @pytest.mark.parametrize("name", WORKED)
-def test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_verification(
+def test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification(
     name, hooked
 ):
     binding = WORKED[name]().binding()  # each binds its persisting hookup by default
