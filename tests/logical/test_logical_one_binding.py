@@ -1,0 +1,524 @@
+"""One binding (WP19 R-2, R-3, R-5; D-3): no mode, no seal, no emulated world in the specification, no verbose setting.
+
+A game's declarations are the same whatever it is bound to, so the specification holds no name that tells a
+test from a fieldsite, and no module of it reaches into the tests' emulated world. This file is the check:
+
+* :func:`scan` reads every file under ``spec/`` and ``tests/`` of a root and returns, per file, the retired
+  names it uses (the table :data:`RETIRED`, with the places a name is allowed and the lines it is excluded at);
+* the import graph: no module under ``spec/`` imports ``support`` or anything under ``tests/``;
+* :data:`DEBT` lists the files that offend today, with their names, one entry per file. The test asserts the
+  offences equal the debt exactly: it fails on a new offender, on a listed file that is already clean, and on a
+  listed file whose names changed, so each later unit of the carve shrinks the set and none can leave it behind.
+
+The check's own file holds the names it looks for, and is not scanned. The scan takes a root, so that the tests
+plant small trees under ``tmp_path`` and show each rule failing on its fault.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+OWN = "tests/logical/test_logical_one_binding.py"  # holds the table: not scanned
+SUFFIXES = (".py", ".yaml", ".yml")
+
+
+@dataclass(frozen=True)
+class Retired:
+    """A name the check looks for: its meaning, how it is found, and where it is allowed."""
+
+    name: str
+    meaning: str
+    pattern: str | None = None  # a regular expression read over each line of a file, or
+    defined: bool = False  # a class or function of this name defined (in a file's syntax tree)
+    allowed: tuple[str, ...] = ()  # path prefixes or regular expressions where it is allowed
+
+
+SUPPORT = r"tests/support/"
+EXAMPLES = r"spec/[^/]+/examples/"
+_WORLD = (SUPPORT, EXAMPLES)  # where the emulated world may be defined
+
+RETIRED: tuple[Retired, ...] = (
+    # R-2: the mode, the seal, the real-source marker, the simulator assertion and the battery helper.
+    Retired(
+        "mode",
+        "a binding's mode, as a keyword, an attribute or a parameter",
+        r"\bmode\s*=(?!=)|\.mode\b|\bmode\s*:\s*str\b",
+    ),
+    Retired("MODES", "the tuple of the two modes", r"\bMODES\b"),
+    Retired("seal", "the seal on a simulator binding, as a field or in prose", r"\bseal(?:ed)?\b"),
+    Retired("_SEAL", "the token that seals a simulator binding", r"\b_SEAL\b"),
+    Retired("RealSource", "the marker class of real fillings", r"\bRealSource\b"),
+    Retired("real_source", "the marker's keyword and field", r"\breal_source\b"),
+    Retired(
+        "assert_simulator", "the assertion that a binding is a simulator", r"\bassert_simulator\b"
+    ),
+    Retired(
+        "simulator_bind",
+        "the battery helper that binds and asserts a simulator",
+        r"\bsimulator_bind\b",
+    ),
+    Retired("'simulator'", "a binding's mode value", r"""["']simulator["']"""),
+    Retired("'flight'", "a binding's mode value", r"""["']flight["']"""),
+    # R-2, R-3: the emulated world, defined only under tests/support/ and spec/*/examples/.
+    Retired("Plant", "the emulated world", defined=True, allowed=_WORLD),
+    Retired("emulated_world", "the emulated world as a test has it", defined=True, allowed=_WORLD),
+    Retired("Sensor", "the kit's sensor", defined=True, allowed=_WORLD),
+    Retired("Actuator", "the kit's actuator", defined=True, allowed=_WORLD),
+    Retired("Fault", "the protocol of a sensor's fault", defined=True, allowed=_WORLD),
+    Retired("Stuck", "a fault: a reading that stays", defined=True, allowed=_WORLD),
+    Retired("Bias", "a fault: a reading offset", defined=True, allowed=_WORLD),
+    Retired("Dropout", "a fault: a reading missing", defined=True, allowed=_WORLD),
+    Retired("Noise", "a fault: a reading with noise", defined=True, allowed=_WORLD),
+    Retired("drifting", "the emulated world's seeded dynamics", defined=True, allowed=_WORLD),
+    Retired(
+        "departing", "the emulated world's seeded deviation of writes", defined=True, allowed=_WORLD
+    ),
+    # R-5: the verbose setting.
+    Retired("verbose=", "the verbose argument", r"\bverbose\s*=(?!=)"),
+    Retired(".verbose", "the verbose attribute of an instance", r"\.verbose\b"),
+    Retired("verbose:", "the verbose parameter or field, annotated", r"\bverbose\s*:"),
+    Retired("chi", "chi as an instance setting in analysis data", r"""["']chi["']"""),
+)
+IMPORT_RULE = (
+    "imports "  # an offence of the import graph reads "imports support", "imports tests", ...
+)
+
+# (file, line) -> (name, reason): a line where a retired name has another sense.
+EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
+    ("spec/physical/component_map.py", 471): (
+        "mode",
+        "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
+    ),
+    ("spec/physical/trace.py", 502): (
+        "'flight'",
+        "the tail of a map-link row id (`adapter_flight`) in the physical trace, not a binding's mode value",
+    ),
+}
+
+# file -> its names: the files that offend today.
+DEBT: dict[str, frozenset[str]] = {
+    "spec/functional/byoo.py": frozenset({"verbose:"}),
+    "spec/functional/examples/eligibility.py": frozenset({".verbose", "verbose:"}),
+    "spec/functional/examples/game.py": frozenset({".verbose", "chi", "verbose:", "verbose="}),
+    "spec/functional/examples/letters.py": frozenset({".verbose", "verbose:"}),
+    "spec/functional/examples/minimal.py": frozenset({".verbose", "verbose:"}),
+    "spec/functional/examples/sensing.py": frozenset({".verbose", "verbose:"}),
+    "spec/functional/examples/traceability.py": frozenset({".verbose", "verbose:"}),
+    "spec/logical/binding.py": frozenset(
+        {
+            "'flight'",
+            "'simulator'",
+            "Actuator",
+            "MODES",
+            "Plant",
+            "RealSource",
+            "Sensor",
+            "_SEAL",
+            "assert_simulator",
+            "emulated_world",
+            "mode",
+            "real_source",
+            "seal",
+        }
+    ),
+    "spec/logical/examples/eligibility.py": frozenset({".verbose"}),
+    "spec/logical/examples/game.py": frozenset({".verbose"}),
+    "spec/logical/examples/letters.py": frozenset({".verbose"}),
+    "spec/logical/examples/minimal.py": frozenset({".verbose"}),
+    "spec/logical/examples/sensing.py": frozenset({".verbose"}),
+    "spec/logical/examples/traceability.py": frozenset({".verbose"}),
+    "spec/logical/faults.py": frozenset(
+        {"Bias", "Dropout", "Fault", "Noise", "Stuck", "departing", "drifting"}
+    ),
+    "spec/logical/step.py": frozenset({"verbose:"}),
+    "tests/functional/test_byoo_step.py": frozenset({"verbose="}),
+    "tests/functional/test_derivation_trials.py": frozenset({"verbose="}),
+    "tests/functional/test_example_eligibility.py": frozenset({"verbose="}),
+    "tests/functional/test_example_letters.py": frozenset({"verbose="}),
+    "tests/functional/test_example_minimal.py": frozenset({"verbose="}),
+    "tests/functional/test_example_traceability.py": frozenset({"verbose="}),
+    "tests/functional/test_functional_base.py": frozenset({"verbose="}),
+    "tests/functional/test_game_instance.py": frozenset({"chi"}),
+    "tests/functional/test_influence_map.py": frozenset({"verbose="}),
+    "tests/logical/conftest.py": frozenset({"assert_simulator", "simulator_bind"}),
+    "tests/logical/test_logical_binding.py": frozenset(
+        {
+            "'flight'",
+            "'simulator'",
+            "RealSource",
+            "_SEAL",
+            "assert_simulator",
+            "mode",
+            "real_source",
+            "seal",
+            "simulator_bind",
+            "verbose=",
+        }
+    ),
+    "tests/logical/test_logical_components.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_example_eligibility.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_example_game.py": frozenset({"chi"}),
+    "tests/logical/test_logical_example_letters.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_example_sensing.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_example_traceability.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_fa1_crew_loop.py": frozenset(
+        {"'simulator'", "assert_simulator", "mode", "real_source"}
+    ),
+    "tests/logical/test_logical_fa1_expected_loss.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_fa1_invariants.py": frozenset({"verbose:", "verbose="}),
+    "tests/logical/test_logical_placement.py": frozenset({"assert_simulator"}),
+    "tests/logical/test_logical_seats.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_time.py": frozenset({"assert_simulator", "verbose:"}),
+    "tests/physical/phys_kit.py": frozenset({"assert_simulator", "simulator_bind"}),
+    "tests/physical/test_phys_example_minimal.py": frozenset({"assert_simulator"}),
+}
+
+
+def files(root: Path):
+    """Every file the check reads, as (path relative to the root, path): under spec/ and tests/, but for itself."""
+    for base in ("spec", "tests"):
+        for path in sorted((root / base).rglob("*")):
+            if path.suffix not in SUFFIXES or "__pycache__" in path.parts or not path.is_file():
+                continue
+            relative = path.relative_to(root).as_posix()
+            if relative != OWN:
+                yield relative, path
+
+
+def tree_of(path: Path) -> ast.AST | None:
+    if path.suffix != ".py":
+        return None
+    try:
+        return ast.parse(path.read_text(encoding="utf-8"))
+    except SyntaxError:
+        return None
+
+
+def imported(tree: ast.AST) -> set[str]:
+    """The top-level names a module imports, statically or by a constant name (the import graph's scan)."""
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            names = [a.name for a in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names = [node.module]
+        elif (
+            isinstance(node, ast.Call)
+            and (
+                (isinstance(node.func, ast.Name) and node.func.id == "__import__")
+                or (isinstance(node.func, ast.Attribute) and node.func.attr == "import_module")
+            )
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        ):
+            names = [node.args[0].value]
+        else:
+            continue
+        found |= {n.split(".")[0] for n in names}
+    return found
+
+
+def modules_of_the_tests(root: Path) -> set[str]:
+    """What a module of spec/ must not import: support, tests, and every module of the tests' folders."""
+    stems = {
+        path.stem
+        for path in (root / "tests").rglob("*.py")
+        if "__pycache__" not in path.parts
+        and not path.relative_to(root).as_posix().startswith(SUPPORT)
+    }
+    return {"support", "tests"} | stems
+
+
+def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED):
+    """Every use of a retired name: ``(file, line, name)``; the line is 0 for a name found in a syntax tree."""
+    text_rows = [r for r in RETIRED if r.pattern]
+    world = {r.name: r for r in RETIRED if r.defined}
+    forbidden = modules_of_the_tests(root)
+    found: list[tuple[str, int, str]] = []
+    for relative, path in files(root):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for row in text_rows:
+                if (
+                    re.search(row.pattern, line)
+                    and excluded.get((relative, number), ("",))[0] != row.name
+                ):
+                    found.append((relative, number, row.name))
+        if (tree := tree_of(path)) is None:
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+                row = world.get(node.name)
+                if row and not any(re.match(place, relative) for place in row.allowed):
+                    found.append((relative, node.lineno, row.name))
+        if relative.startswith("spec/"):
+            found += [
+                (relative, 0, IMPORT_RULE + top) for top in sorted(imported(tree) & forbidden)
+            ]
+    return found
+
+
+def scan(
+    root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED
+) -> dict[str, set[str]]:
+    """The retired names each file of spec/ and tests/ uses, by path relative to the root."""
+    out: dict[str, set[str]] = {}
+    for relative, _, name in hits(root, excluded):
+        out.setdefault(relative, set()).add(name)
+    return out
+
+
+def problems(root: Path, debt: Mapping[str, frozenset[str]], excluded=EXCLUDED) -> list[str]:
+    """The scan against the debt: a new offender, a listed file that is clean, a listed file with other names."""
+    found = scan(root, excluded)
+    out = [
+        f"{f}: a new offender, it uses {sorted(found[f])}"
+        for f in sorted(found.keys() - debt.keys())
+    ]
+    out += [
+        f"{f}: listed in the debt but clean (or gone): remove it"
+        for f in sorted(debt.keys() - found.keys())
+    ]
+    out += [
+        f"{f}: uses {sorted(found[f])}, the debt lists {sorted(debt[f])}"
+        for f in sorted(found.keys() & debt.keys())
+        if found[f] != set(debt[f])
+    ]
+    return out
+
+
+def write(root: Path, relative: str, text: str) -> None:
+    path = root / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def test_a_clean_tree_has_no_offence(tmp_path):
+    write(tmp_path, "spec/logical/a.py", "def f():\n    return 1\n")
+    write(tmp_path, "tests/logical/test_a.py", "def test_a():\n    assert True\n")
+    assert scan(tmp_path, {}) == {}
+    assert problems(tmp_path, {}, {}) == []
+
+
+def test_a_planted_mode_flag_is_found(tmp_path):
+    write(tmp_path, "spec/logical/b.py", 'def bind(decl, mode="flight"):\n    return mode\n')
+    assert scan(tmp_path, {}) == {"spec/logical/b.py": {"mode", "'flight'"}}
+    assert any("spec/logical/b.py" in text for text in problems(tmp_path, {}, {}))
+
+
+def test_a_planted_emulated_world_class_in_the_specification_is_found(tmp_path):
+    write(tmp_path, "spec/logical/w.py", "class Plant:\n    pass\n")
+    assert scan(tmp_path, {}) == {"spec/logical/w.py": {"Plant"}}
+    assert any("spec/logical/w.py" in text for text in problems(tmp_path, {}, {}))
+
+
+def test_a_planted_import_of_support_from_the_specification_is_found(tmp_path):
+    write(tmp_path, "spec/logical/i.py", "from support import world\n")
+    assert scan(tmp_path, {}) == {"spec/logical/i.py": {"imports support"}}
+    assert any("spec/logical/i.py" in text for text in problems(tmp_path, {}, {}))
+
+
+def test_a_listed_file_made_clean_fails_the_debt_check(tmp_path):
+    write(tmp_path, "spec/logical/a.py", "def f():\n    return 1\n")
+    debt = {"spec/logical/a.py": frozenset({"mode"})}
+    assert any("clean" in text for text in problems(tmp_path, debt, {}))
+
+
+# One sample line of code for each row of the table: planted in spec/logical/, the scan names the row.
+SAMPLES = {
+    "mode": 'def bind(mode="simulator"):\n    return 1\n',
+    "MODES": "MODES = ()\n",
+    "seal": "bound.seal = 1\n",
+    "_SEAL": "_SEAL = object()\n",
+    "RealSource": "x = RealSource('tank')\n",
+    "real_source": "def f(real_source=None):\n    return real_source\n",
+    "assert_simulator": "assert_simulator(binding)\n",
+    "simulator_bind": "def test_a(simulator_bind):\n    pass\n",
+    "'simulator'": "kind = 'simulator'\n",
+    "'flight'": 'kind = "flight"\n',
+    "Plant": "class Plant:\n    pass\n",
+    "emulated_world": "def emulated_world():\n    return 1\n",
+    "Sensor": "class Sensor:\n    pass\n",
+    "Actuator": "class Actuator:\n    pass\n",
+    "Fault": "class Fault:\n    pass\n",
+    "Stuck": "class Stuck:\n    pass\n",
+    "Bias": "class Bias:\n    pass\n",
+    "Dropout": "class Dropout:\n    pass\n",
+    "Noise": "class Noise:\n    pass\n",
+    "drifting": "def drifting():\n    return 1\n",
+    "departing": "def departing():\n    return 1\n",
+    "verbose=": "minimal(verbose=False)\n",
+    ".verbose": "on = office.verbose\n",
+    "verbose:": "def f(verbose: bool = True):\n    return verbose\n",
+    "chi": 'data = {"chi": True}\n',
+}
+
+
+def test_the_table_has_a_sample_for_each_row_and_no_other():
+    assert set(SAMPLES) == {row.name for row in RETIRED}
+    assert len({row.name for row in RETIRED}) == len(RETIRED)
+    for row in RETIRED:
+        assert row.defined != bool(row.pattern), (
+            f"{row.name}: found by a pattern or by a definition"
+        )
+
+
+@pytest.mark.parametrize("name", sorted(SAMPLES))
+def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path, name):
+    write(tmp_path, "spec/logical/s.py", SAMPLES[name])
+    write(tmp_path, "tests/logical/test_s.py", SAMPLES[name])
+    assert name in scan(tmp_path, {}).get("spec/logical/s.py", set())
+    assert name in scan(tmp_path, {}).get("tests/logical/test_s.py", set())
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x = 'simulation'\nmodel = 1\nsmode = 2\nsealing = 3\n",
+        "mode_of = 1\nif x == mode:\n    pass\n",
+        "class Sensors:\n    pass\n\nclass Planter:\n    pass\n",
+        "def verbosity(verbose_level=1):\n    return 1\n",
+        "d = {'chic': 1}\nchi_squared = 2\n",
+    ],
+)
+def test_a_word_of_another_form_is_not_a_hit(tmp_path, source):
+    write(tmp_path, "spec/logical/o.py", source)
+    assert scan(tmp_path, {}) == {}
+
+
+def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_only(tmp_path):
+    write(
+        tmp_path, "tests/support/world.py", "class Plant:\n    pass\n\ndef drifting():\n    pass\n"
+    )
+    write(tmp_path, "spec/logical/examples/own.py", "class Sensor:\n    pass\n")
+    write(tmp_path, "spec/functional/examples/own.py", "class Fault:\n    pass\n")
+    assert scan(tmp_path, {}) == {}
+    write(tmp_path, "tests/logical/test_w.py", "class Plant:\n    pass\n")
+    write(tmp_path, "spec/logical/faults.py", "def drifting():\n    pass\n")
+    write(tmp_path, "tests/physical/phys_kit.py", "class Actuator:\n    pass\n")
+    assert scan(tmp_path, {}) == {
+        "tests/logical/test_w.py": {"Plant"},
+        "spec/logical/faults.py": {"drifting"},
+        "tests/physical/phys_kit.py": {"Actuator"},
+    }
+
+
+def test_a_nested_definition_and_an_async_one_are_found_too(tmp_path):
+    write(tmp_path, "spec/logical/n.py", "def f():\n    class Bias:\n        pass\n")
+    write(tmp_path, "spec/logical/m.py", "async def departing():\n    pass\n")
+    assert scan(tmp_path, {}) == {"spec/logical/n.py": {"Bias"}, "spec/logical/m.py": {"departing"}}
+
+
+@pytest.mark.parametrize(
+    ("source", "top"),
+    [
+        ("from support import world\n", "support"),
+        ("import support.world as w\n", "support"),
+        ("from support.faults import Stuck\n", "support"),
+        ("from tests.logical import conftest\n", "tests"),
+        ("def f():\n    import support\n", "support"),
+        ("import importlib\nimportlib.import_module('support.world')\n", "support"),
+        ("__import__('tests')\n", "tests"),
+        ("from phys_kit import Run\n", "phys_kit"),
+        ("import logical_listing_helpers\n", "logical_listing_helpers"),
+    ],
+)
+def test_every_form_of_an_import_of_support_or_the_tests_from_the_specification_is_found(
+    tmp_path, source, top
+):
+    write(tmp_path, "tests/support/world.py", "x = 1\n")
+    write(tmp_path, "tests/physical/phys_kit.py", "x = 1\n")
+    write(tmp_path, "tests/logical/logical_listing_helpers.py", "x = 1\n")
+    write(tmp_path, "spec/logical/i.py", source)
+    assert scan(tmp_path, {}) == {"spec/logical/i.py": {f"imports {top}"}}
+
+
+def test_the_specification_may_import_itself_and_the_tests_may_import_support(tmp_path):
+    write(tmp_path, "tests/support/world.py", "x = 1\n")
+    write(
+        tmp_path,
+        "spec/logical/ok.py",
+        "from functional import base\nfrom logical import components\nfrom . import sibling\nimport yaml\n",
+    )
+    write(
+        tmp_path,
+        "tests/logical/test_ok.py",
+        "from support import world\nfrom logical import binding\n",
+    )
+    assert scan(tmp_path, {}) == {}
+
+
+def test_a_line_that_is_excluded_is_not_a_hit_and_the_same_text_on_another_line_is(tmp_path):
+    write(tmp_path, "spec/physical/c.py", 'x = 1\nreason = "the reader `mode=ro`"\n')
+    excluded = {("spec/physical/c.py", 2): ("mode", "SQLite's read-only mode")}
+    assert scan(tmp_path, excluded) == {}
+    write(tmp_path, "spec/physical/c.py", 'x = 1\ny = 2\nreason = "the reader `mode=ro`"\n')
+    assert scan(tmp_path, excluded) == {"spec/physical/c.py": {"mode"}}
+    other_name = {("spec/physical/c.py", 3): ("seal", "not this name")}
+    assert scan(tmp_path, other_name) == {"spec/physical/c.py": {"mode"}}
+
+
+def test_a_new_offender_a_clean_listed_file_and_a_changed_set_of_names_are_each_found(tmp_path):
+    write(tmp_path, "spec/logical/a.py", 'kind = "flight"\n')
+    write(tmp_path, "spec/logical/b.py", "x = 1\n")
+    debt = {"spec/logical/a.py": frozenset({"'flight'"})}
+    assert problems(tmp_path, debt, {}) == []
+    assert problems(tmp_path, {}, {}) == [
+        "spec/logical/a.py: a new offender, it uses [\"'flight'\"]"
+    ]
+    both = {**debt, "spec/logical/b.py": frozenset({"mode"})}
+    assert problems(tmp_path, both, {}) == [
+        "spec/logical/b.py: listed in the debt but clean (or gone): remove it"
+    ]
+    more = {"spec/logical/a.py": frozenset({"'flight'", "mode"})}
+    assert problems(tmp_path, more, {}) == [
+        "spec/logical/a.py: uses [\"'flight'\"], the debt lists [\"'flight'\", 'mode']"
+    ]
+
+
+def test_the_check_does_not_read_itself_nor_a_cache_nor_a_file_of_another_kind(tmp_path):
+    write(tmp_path, OWN, 'x = "flight"\n')
+    write(tmp_path, "spec/logical/__pycache__/a.py", 'x = "flight"\n')
+    write(tmp_path, "spec/logical/notes.md", 'x = "flight"\n')
+    write(tmp_path, "spec/physical/r.yaml", "verbose: true\n")
+    assert scan(tmp_path, {}) == {"spec/physical/r.yaml": {"verbose:"}}
+
+
+# The real tree.
+
+
+def test_the_scan_reads_the_real_tree():
+    read = [relative for relative, _ in files(ROOT)]
+    assert len(read) > 100
+    assert "spec/logical/binding.py" in read and "tests/logical/conftest.py" in read
+    assert OWN not in read
+
+
+def test_the_offences_of_the_real_tree_are_the_debt_exactly():
+    assert problems(ROOT, DEBT) == []
+
+
+def test_every_name_of_the_debt_is_a_name_of_the_table():
+    named = {row.name for row in RETIRED}
+    for relative, names in DEBT.items():
+        assert names <= named, (relative, sorted(names - named))
+        assert names, relative
+
+
+def test_the_import_graph_has_no_debt_and_the_specification_imports_nothing_of_the_tests():
+    assert not any(name.startswith(IMPORT_RULE) for names in DEBT.values() for name in names)
+    assert not [hit for hit in hits(ROOT) if hit[2].startswith(IMPORT_RULE)]
+
+
+def test_every_excluded_line_is_still_a_hit_of_its_name():
+    unexcluded = {(relative, number, name) for relative, number, name in hits(ROOT, {})}
+    for (relative, number), (name, reason) in EXCLUDED.items():
+        assert (relative, number, name) in unexcluded, f"{relative}:{number} no longer has {name!r}"
+        assert reason
