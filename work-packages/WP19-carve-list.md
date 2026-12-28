@@ -2,7 +2,7 @@
 
 CARVE IN PROGRESS
 
-What WP19 carves out of the specification and its tests, where each part was, what it became and the commit that did it, and which test ids go, move or are added. Scope: `WP19-scope-of-work.md` (D-1). Skeleton written by unit C0a on Sun 27 Dec 2026, 19:31 (New York); unit C0b filled the inventory sections (records, retired names, cross-imports, the one bind, the requirements, the hand-off) on Sun 27 Dec 2026, 20:07 (New York); unit C1 wrote the note of the one bind, the rows of its carve and the correction of four class rows on Sun 27 Dec 2026, 20:41 (New York); unit C2a wrote the rows of the emulated world's, the faults' and `Key`'s move on Sun 27 Dec 2026, 21:04 (New York); unit C2b wrote the rows of the kit's tests, of the one `emulated_bind`, of the requirements module's change and of the two renamed ids, the classification of the emulated world's tests and the two requirement rows on Sun 27 Dec 2026, 21:33 (New York); unit C3a wrote the rows of the seat views' code, of their figures' generator and of their importers, the seven test-id rows and the note of the moved code on Sun 27 Dec 2026, 22:01 (New York); unit C3b wrote the rows of the seat views' tests, of the record's note and of the figures' header, the eighteen test-id rows, the classification of the seat views' tests, the prose sweep and the requirement commits on Sun 27 Dec 2026, 22:16 (New York); unit C4a wrote the rows of the verbose setting in the functional and logical specifications, in the tests and in the game's analysis data, the forty-three test-id rows and the section on the setting on Sun 27 Dec 2026, 22:47 (New York); unit C4b wrote the rows of the requirements' wording, of the 65 re-labelled test ids and of the game's hookup datum, the 73 test-id rows, the commit cells of eight requirements and the section on the records of the setting on Sun 27 Dec 2026, 23:11 (New York); unit C5a wrote the rows of the functional records, the search table of their set, the two test-id rows and the section on them on Sun 27 Dec 2026, 23:30 (New York); unit C5b wrote the rows of the logical records, the search table of their set and the section on them on Mon 28 Dec 2026, 00:20 (New York); and units C5c to C5e and C6 add the rows of their carves. The list holds no row for a carve that has not happened.
+What WP19 carves out of the specification and its tests, where each part was, what it became and the commit that did it, and which test ids go, move or are added. Scope: `WP19-scope-of-work.md` (D-1). Skeleton written by unit C0a on Sun 27 Dec 2026, 19:31 (New York); unit C0b filled the inventory sections (records, retired names, cross-imports, the one bind, the requirements, the hand-off) on Sun 27 Dec 2026, 20:07 (New York); unit C1 wrote the note of the one bind, the rows of its carve and the correction of four class rows on Sun 27 Dec 2026, 20:41 (New York); unit C2a wrote the rows of the emulated world's, the faults' and `Key`'s move on Sun 27 Dec 2026, 21:04 (New York); unit C2b wrote the rows of the kit's tests, of the one `emulated_bind`, of the requirements module's change and of the two renamed ids, the classification of the emulated world's tests and the two requirement rows on Sun 27 Dec 2026, 21:33 (New York); unit C3a wrote the rows of the seat views' code, of their figures' generator and of their importers, the seven test-id rows and the note of the moved code on Sun 27 Dec 2026, 22:01 (New York); unit C3b wrote the rows of the seat views' tests, of the record's note and of the figures' header, the eighteen test-id rows, the classification of the seat views' tests, the prose sweep and the requirement commits on Sun 27 Dec 2026, 22:16 (New York); unit C4a wrote the rows of the verbose setting in the functional and logical specifications, in the tests and in the game's analysis data, the forty-three test-id rows and the section on the setting on Sun 27 Dec 2026, 22:47 (New York); unit C4b wrote the rows of the requirements' wording, of the 65 re-labelled test ids and of the game's hookup datum, the 73 test-id rows, the commit cells of eight requirements and the section on the records of the setting on Sun 27 Dec 2026, 23:11 (New York); unit C5a wrote the rows of the functional records, the search table of their set, the two test-id rows and the section on them on Sun 27 Dec 2026, 23:30 (New York); unit C5b wrote the rows of the logical records, the search table of their set and the section on them on Mon 28 Dec 2026, 00:20 (New York); unit C5c wrote the rows of the crew-stations record and the logical glossary, the classes of the architecture folder's design files, the search table of their set and the section on them on Mon 28 Dec 2026, 00:24 (New York); and units C5d, C5e and C6 add the rows of their carves. The list holds no row for a carve that has not happened.
 
 Reference commit Q: `aa7fbbf82ba81202be643bfc1ff82bf084ab2115`, the `dev` head the carve branched from: the last state of the specification, tests and records before the carve.
 
@@ -75,6 +75,9 @@ The first mission's engine (R-16): `b19acf7acd0160bd306f2b196932e102cd6e3462` (`
 | Placement: the emulated world as test support | `notes/mission-2/logical/placement.md:11`; `notes/mission-2/logical/placement.md:119` | reworded: the policies are run over an emulated world named as test support, and the binding note says the test's emulated world holds no clock variable; line 117 is as it was | `e772016d973e9cb1652ffbcfb7a34d3a421ef5a3` | LR-41 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/logical/placement.md` |
 | The logical README: the index, the crew stations, the seat views and the cited code and tests | `notes/mission-2/logical/README.md:3`; `notes/mission-2/logical/README.md:9`; `notes/mission-2/logical/README.md:13`; `notes/mission-2/logical/README.md:30`; `notes/mission-2/logical/README.md:41`; `notes/mission-2/logical/README.md:44`; `notes/mission-2/logical/README.md:46`; `notes/mission-2/logical/README.md:47` | reworded: the index says the crew stations and the seat views are documentation, made by generators in `tests/support/`, and that `tests/support/` holds the emulated world, its faults and the seat views; a paragraph at the head of the case table reads the two rows that speak of a simulator or a mode as one binding over whatever fills the slots; the code the rows cite is `support.world.*`, `support.seats.*` and `support.harness.emulated_bind` and the tests they cite are the seven ids that moved or were replaced (the section on the logical records); the custodian's fittings say the persisting hookup | `e772016d973e9cb1652ffbcfb7a34d3a421ef5a3` | LR-40, LR-41, LR-33 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/logical/README.md` |
 | The functional glossary's symbol for the predicate, and its rendering | `notes/mission-2/functional/glossary.yaml:1317`; `notes/mission-2/functional/glossary.md:189` | reworded: the entry `verbose-mode` (term `persisting hookup bound`) has no symbol and no comment, because the logical records no longer write chi; `glossary.md` is generated again from the yaml (its `--check` passes); the store's symbol is as it was | `e772016d973e9cb1652ffbcfb7a34d3a421ef5a3` | FR-35 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/functional/glossary.yaml` |
+| The crew-stations record: simulator and flight, the frame, the loop, the checks | `notes/mission-2/logical/crew-stations.md:6`; `notes/mission-2/logical/crew-stations.md:15`; `notes/mission-2/logical/crew-stations.md:24`; `notes/mission-2/logical/crew-stations.md:90`; `notes/mission-2/logical/crew-stations.md:116`; `notes/mission-2/logical/crew-stations.md:214-216`; `notes/mission-2/logical/crew-stations.md:398-413`; `notes/mission-2/logical/crew-stations.md:419`; `notes/mission-2/logical/crew-stations.md:425`; `notes/mission-2/logical/crew-stations.md:428`; `notes/mission-2/logical/crew-stations.md:431-436` | reworded: section 8 is "One binding, whatever fills the slots": one `bind`, no mode and no seal, a table whose columns are what fills the slots (an emulated world in the examples and the tests, a real system at a fieldsite), the emulated world a tool of the tests and of the examples, and two consequences (the same class bound over a second source gives the same seat view; an example's fillings rebind with the class unchanged); the frame keeps the flight-simulator analogy and says it pictures the documentation's seat views; the loop, section 1's note and the header row say the analysis and the examples' runs and one binding where they said simulator mode and simulator against flight; section 5's "verbose mode" and items 7 and 10 say a persisting hookup bound; item 15 is "One view over a second source (R-10)"; items 1 and 18 name the generators in `tests/support/`; 7.4 names the command of the check and that the script's `seats.py` is a scratch file; the seat table, the script and the numbers of the items are as they were | `462a931617b76715329be3927ec87a789c8696de` | LR-33, LR-40, LR-41 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/logical/crew-stations.md` |
+| The logical glossary: the simulator binding, the emulated world, the battery, the seat view | `notes/mission-2/logical/glossary.yaml:365-372`; `notes/mission-2/logical/glossary.yaml:382-388`; `notes/mission-2/logical/glossary.yaml:398-404`; `notes/mission-2/logical/glossary.yaml:406-412` | reworded: the entry with the id `simulator-binding` is "binding over an emulated world", the one binding over the fillings an emulated world supplies and not a kind of binding (its aka keeps the rulings' names "simulator binding" and "simulator mode"; overlaps `world`, distinct); `emulated-world` is a tool of the tests and of the examples, not a component of byoo, supplying sensors and actuators with dynamics and faults; `battery` says runs bound over an emulated world; `seat-view` says it is documentation made by a generator in `tests/support/`; no key removed, no other entry changed | `5ccda99086634ffaaa6f0c737ebeaae03e7bc1c8` | LR-40, LR-41 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/logical/glossary.yaml` |
+| The logical glossary's rendering | `notes/mission-2/logical/glossary.md:72`; `notes/mission-2/logical/glossary.md:79`; `notes/mission-2/logical/glossary.md:81-82` | reworded: generated again from `glossary.yaml` by `spec/logical/glossary.py` (its `--check` passes); not edited by hand | `5ccda99086634ffaaa6f0c737ebeaae03e7bc1c8` | LR-40, LR-41 | `git show aa7fbbf82ba81202be643bfc1ff82bf084ab2115:notes/mission-2/logical/glossary.md` |
 
 ## Test ids
 
@@ -770,6 +773,167 @@ The shape claims are as they were: twenty blocks, 47 functional and 49 logical w
 **The hand-off rows (commits).** The rows of "Hand-off to the documentation" are kept as they are; the commit that rewords each passage is `e772016d973e9cb1652ffbcfb7a34d3a421ef5a3`: `boundaries.md:44` (concepts 1 and 10), `:102-103` (concept 5), `:317` and `:333` (concept 1), `README.md:41` and `:44` (concepts 1, 3 and 10), `README.md:9` and `:13` (concept 3), `board.md:80-81` (concept 1). `placement.md:117-119` (concept 10): line 117 kept, line 119 reworded in the same commit. The row of concept 1 that names `crew-stations.md` and `functional/README.md:58` is C5c's and C5a's.
 
 **Reuse (R-16).** Nothing in the first mission's engine (`b19acf7a`) fits: this unit rewords records and removes one symbol; it adds no mechanism.
+
+## The design set: the crew-stations record, the logical glossary and the architecture folder (unit C5c)
+
+Unit C5c wrote this section and its rows on Mon 28 Dec 2026, 00:24 (New York). Its set is `notes/mission-2/logical/crew-stations.md`; the logical glossary `notes/mission-2/logical/glossary.yaml` and its generated `glossary.md` (generator `spec/logical/glossary.py`: the yaml was edited and `glossary.md` regenerated); and the architecture folder's design files, `notes/mission-2/architecture/{glossary.md, README.md}` and `architecture/contracts/{README.md, bindings.md, couplings.md, parts.md, surface.md}`. Not touched: the functional records (C5a), the other logical records (C5b), the physical records (C5d, C5e), the requirements (C4b) and every history record of the architecture folder. The code is as it was: no test needed a new assertion, and no test reads a phrase that changed (the one test that reads `crew-stations.md` by phrase, `tests/support/test_support_seats.py::test_the_record_keeps_its_script_and_names_the_test_as_the_check`, looks for the path `tests/support/test_support_seats.py` in section 7.4 and for the script's import line, both as they were).
+
+**The classes of the doubtful architecture files, read by their own status lines.** All seven are design; none is a dated review or history, and none is edited, because no line of any of them states a retired thing (the search table below: every hit is another sense of the word).
+
+| File | Status line (the 5th line of each) | Class | Edited |
+|---|---|---|---|
+| `architecture/README.md` | "A proposal for the chief engineer's architecture review at M5 ... Nothing here is decided": the index of the D-2 record | design (C0b's class kept: WP13 accepted 26 Dec) | no; no line matches the pattern (the `\bPlant\b` hit the brief expected is not there) |
+| `architecture/glossary.md` | "WP14b, deliverable D-4 (`work-packages/WP14b-scope-of-work.md`, amended 26 Dec 09:40)": the canonical glossary, not a draft | design | no; its hits are the control-theory plant and a case's discrete mode |
+| `architecture/contracts/README.md` | "WP14 unit U1 (deliverable D-1 ...) ... a proposal for the chief engineer's architecture review at M5"; an interface contract | design | no; no line matches |
+| `architecture/contracts/bindings.md` | "WP14 unit U3 (deliverable D-4 ...) ... a proposal for the chief engineer's architecture review at M5"; the contract of the four outside bindings (adapter, oracle, log store, identity) | design | no (below) |
+| `architecture/contracts/couplings.md` | "WP14 unit U2 (deliverable D-3 ...) ... a proposal ..."; the six couplings | design | no; the hits are the verb "plant" of the test forms |
+| `architecture/contracts/parts.md` | "WP14 unit U1 (deliverable D-2 ...) ... a proposal ..."; the five parts | design | no; the same verb |
+| `architecture/contracts/surface.md` | "WP14 unit U4 (deliverable D-5 ...) ... a proposal ..."; the MCP surface | design | no; the same verb |
+
+A status line that says "a proposal for the review at M5" would make a file a review record if the file were only that; these are the interface contracts of the architecture (WP14, accepted), which the physical records and the trace cite by id, so C0b's class stands. The class does not decide the outcome: with no retired thing stated, no class would edit them. `contracts/bindings.md` is the contract of the outside bindings (a part's drop-in interface to one kind of outside system, "a binding is a part's drop-in interface", its section "How to read it"), not of the class's `bind`: it states no mode, no seal, no simulator and no flight (the search below finds none), and its "seal" is a log store's sealed partition (C-B3.12). So there is no commit for the architecture folder (the brief's commit C), and the order of commits is A, B, D.
+
+**What was reworded, old to new (short).**
+
+| Place | Old | New |
+|---|---|---|
+| `crew-stations.md` header table, "What it is" | "...; simulator against flight" | "...; one binding, whatever fills the slots" |
+| `crew-stations.md` 1, the frame | "A crewed flight simulator has seats; ... (18:13). In byoo the crew operates the class's SOP." | the same sentence, then: "The analogy pictures the seat views, which are documentation (the note at the head of this record); it names no mode of byoo. A class is bound once, over whatever fills its slots (section 8)." (the heading and the analogy stay: hand-off concept 3) |
+| `crew-stations.md` 1, after the table | "or a scripted strategy in simulator mode" | "or a scripted strategy in a run of an example or a test" |
+| `crew-stations.md` 4, the loop | "In operation the crew closes the loop, and in simulator mode modelled strategies and a modelled world do" | "... and in the analysis and in the examples' runs modelled strategies and an emulated world do" (the words of `spec.md` 5.2, C5a) |
+| `crew-stations.md` 5, the several results | "through W-55 and a logging rule or the verbose mode (CON-20; 18:35)" | "... or verbose persistence, a persisting hookup bound (CON-20; 18:35)" |
+| `crew-stations.md` 7.4, the check today and the script | the generator and its test named, no command; "with the script saved as `seats.py` in a scratch directory" | the command of the check, `uv run --frozen pytest -q tests/support/test_support_seats.py`, from the repository root; the scratch `seats.py` "a file of its own, not the generator `tests/support/seats.py`". The script, its docstring (`PYTHONPATH=spec uv run --frozen python seats.py [crew-stations.md]`) and its output are as they were; run saved as a scratch file from the repository root it prints the 25 and 7 matching rows and the five per-example counts. The seat table is not changed |
+| `crew-stations.md` 8 | "Simulator and flight": a two-column table, simulator against flight, with two consequences (a crew trained in the simulator meets the same knobs in flight; every battery binding is marked simulator) | "One binding, whatever fills the slots": see the table below |
+| `crew-stations.md` 9, items 1, 7, 10, 13, 15, 18 | "the generator produces"; "or in verbose mode" (7); "or verbose mode" (10); "over a simulator-bound run" (13); "One view in both modes (R-10) ... every battery binding is marked simulator" (15); "generated from the same derivation" (18) | the generator is `tests/support/seats.py` and `tests/support/test_support_seats.py` checks the table (1); "or while a persisting hookup is bound" (7, 10); "over a run bound to an emulated world" (13); "One view over a second source (R-10) ... the same class bound over a second source gives the same seat view. No binding carries a mode or a seal (LR-40)" (15); "documentation, by `tests/support/seat_figures.py`" (18). The numbers of the items are as they were |
+| `glossary.yaml` `simulator-binding` (key kept) | term "simulator binding": "A binding of the slots to an emulated world: the plant supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. Every battery binding is marked simulator."; aka "simulator mode" | term "binding over an emulated world": "The one binding, `bind`, over the fillings that an emulated world supplies: the world supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. It is not a kind of binding: over a real system the class and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal."; aka "simulator binding", "simulator mode" (the rulings' names, 17:46 and 18:13, as the aka); overlaps "world", distinct (the logical glossary's own check asks it: the new term contains the functional term `world`) |
+| `glossary.yaml` `emulated-world` (key kept) | "The plant a test binds in place of the real systems: the true state with a token per record, supplying the outside change apart from the sensors. The battery's emulated world (`emulated_world`) drifts and departs from the declared writes by default; the plain plant is exact." | "A tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo: the true state of the world with a token per record, supplying sensors and actuators with dynamics and faults, and the outside change apart from the sensors. It fills the binding's slots like any other filling. The test support's `emulated_world` drifts and departs from the declared writes by default; with neither it is exact." |
+| `glossary.yaml` `battery` (key kept) | "A set of simulator-bound runs of one class over an emulated world ..." | "A set of runs of one class bound over an emulated world ..." |
+| `glossary.yaml` `seat-view` (key kept) | "... an actor holding several roles has the union of its roles' views." | the same, then "It is documentation, not a part of the architecture: a generator in `tests/support/` makes it." |
+| `glossary.md` | rows 79, 81, 82, 72 | generated again from the yaml by `spec/logical/glossary.py` (its `--check` passes); not edited by hand |
+
+**Section 8, old and new.** The class is one object; one `bind(decl, sensors, actuators, custodian, *, processors=None, afforded=None)` binds it, and `bind` checks no filling's type or origin. The table's columns are what fills the slots (an emulated world in the examples and the tests; a real system at a fieldsite), not two bindings:
+
+| Row | Old (Simulator (every test) / Flight (operation)) | New (An emulated world (the examples and the tests) / A real system (a fieldsite)) |
+|---|---|---|
+| the class | the declarations / the same declarations | the same |
+| the binding | no row | "`bind`, over these fillings" in both columns |
+| sensors | "an emulated world: the plant, supplying the outside change, with the sensors bound apart ..., as the battery's emulated world (`emulated_world`) does (D-4)" / real sensors | "an emulated world: the world, supplying the outside change, with the sensors bound apart ..., as `support.world.emulated_world` does (D-4)" / real sensors |
+| actuators, processors, operators, identity and storage, the seat's view, panel values | as they were | the same cells; the seat's view "identical" |
+| after the table | "The class is one object; only its binding differs. A seat's view is a function of the class, so it is the same in both modes." | "... one `bind` binds it ... there is no mode and no seal. What fills a slot is the filling's own ... A seat's view is a function of the class (section 2), so it is the same under either filling."; and a sentence: the emulated world is a tool of the tests and of the examples, not a component of byoo; the seat views are documentation |
+| consequence 1 | "a crew trained and tested in the simulator meets the same knobs, panels and procedures in flight: the only change is the source of the numbers on the instruments" | "a crew trained and tested over an emulated world meets the same knobs, panels and procedures over a real system: the same class bound over a second source gives the same seat view (R-10), and the only change is the source of the numbers on the instruments" |
+| consequence 2 | "every battery binding is marked simulator (R-10), and an example's sensors and actuators rebind to a second source with the class unchanged" | "an example's sensors and actuators rebind to a second source with the class unchanged (R-10), and the binding is the same call over either" (the marking is gone with the mode: C1) |
+
+**The search (R-8)** over exactly the set's files (the eleven above), the widened pattern of the common brief (rule 7 and 7b), in the form of C5a's and C5b's script (below): it lists every line that matches. At the base (`29da3017`) it matched `crew-stations.md` 26 lines, `glossary.yaml` 22, `glossary.md` 12, the architecture folder's `glossary.md` 5, `contracts/bindings.md` 4, `couplings.md` 13, `parts.md` 5 and `surface.md` 1 (`README.md` and `contracts/README.md` 0); at head it matches the lines below. "Q" in the lines column of an edited row means the line numbers at `aa7fbbf8` (no commit touched these records between Q and the base but C3b's note at `crew-stations.md` line 3 and its 7.4 paragraph, which the rows say); the lines of a kept row are those at head, which the script reads. The pattern over-matches (the English words `plant`, `mode`, `seal`), and the rows say which sense.
+
+| file | lines | edited or kept | old phrase to new phrase, or the reason kept |
+|---|---|---|---|
+| `logical/crew-stations.md` | Q 6, 15, 24, 90, 116 | edited | "simulator against flight"; the analogy's paragraph (three sentences added); "scripted strategy in simulator mode"; "in simulator mode modelled strategies and a modelled world"; "or the verbose mode": see the table above |
+| `logical/crew-stations.md` | Q 214, 216 | edited | the command of the check and the scratch script's name (the table above); the paragraph is C3b's, kept in place |
+| `logical/crew-stations.md` | Q 398-413 | edited | section 8 and its table, its two consequences (the second table above) |
+| `logical/crew-stations.md` | Q 419, 425, 428, 431, 433, 436 | edited | items 1, 7, 10, 13, 15 and 18 of section 9 (the table above) |
+| `logical/crew-stations.md` | 1 | kept | the title "Crew stations": the record's name, which stays (ruling 3) |
+| `logical/crew-stations.md` | 3 | kept | C3b's note: the seat views of this picture are documentation |
+| `logical/crew-stations.md` | 15, 17 | kept | section 1's heading and its paragraph: the flight-simulator analogy is the design's own metaphor for the crew picture (hand-off concept 3), now said to picture the documentation's seat views; "it names no mode of byoo" says what is absent; "the world is the plant" is the functional plant |
+| `logical/crew-stations.md` | 92 | kept | "an emulated world" in the reworded loop sentence: what closes the loop in the examples' runs |
+| `logical/crew-stations.md` | 218, 223, 388, 389 | kept | the file's name `crew-stations.md` in the script's paragraph, its docstring and its output lines |
+| `logical/crew-stations.md` | 356 | kept | "print mode", a comment of the record's script: another sense of `mode` (the script prints the rows when it is given no file) |
+| `logical/crew-stations.md` | 402, 404, 408, 409, 412, 414, 416, 418 | kept | section 8 as it now reads: "there is no mode and no seal" (the retired names, said to be absent); the table's header and cells, which name an emulated world, emulated systems, emulated fittings and emulated sensors as what fills the slots in the examples and the tests; the sentence that the emulated world is a tool of the tests and of the examples and the seat views are documentation; the first consequence |
+| `logical/crew-stations.md` | 424, 441 | kept | the titles of items 1 and 18 ("Seat view generated", "Seat views drawn") and the clause that the figure is documentation made by `tests/support/seat_figures.py` |
+| `logical/crew-stations.md` | 436, 438 | kept | items 13 and 15: "a drifting emulated world", "a run bound to an emulated world" (the words of T-17 in FA-1, C5b); item 15's "first emulated binding", "second emulated source" (the test `test_a_seats_view_is_identical_under_a_second_emulated_source` is named so), "the same seat view" (R-10's property) and "no binding carries a mode or a seal" (LR-40, the retired names said to be absent) |
+| `logical/glossary.yaml` | 13, 308 | kept | the section title "The crew stations" and the comment above it: the record's name |
+| `logical/glossary.yaml` | 314, 322, 330, 338, 346, 354, 362, 370, 387, 403, 411 | kept | the sources cells that cite `crew-stations.md` and a section: the file's name |
+| `logical/glossary.yaml` | 366 | kept | the term `seat view` of the entry `seat-view`: its meaning now says it is documentation |
+| `logical/glossary.yaml` | 382, 398 | kept | the ids `simulator-binding` and `emulated-world`: entry keys are ids and are unchanged (ruling 6) |
+| `logical/glossary.yaml` | 383, 385, 399, 401, 409 | kept | the reworded meanings: an emulated world as the filling of the one binding and as a tool of the tests and the examples; "neither a mode nor a seal" says what a binding does not carry |
+| `logical/glossary.yaml` | 386 | kept | the aka "simulator binding", "simulator mode": the retired names of the chief engineer's rulings (17:46, 18:13), quoted, so that a reader of a ruling finds the entry (as C5a kept the aka of `verbose-mode`) |
+| `logical/glossary.md` | 61 | kept | the section heading "The crew stations" |
+| `logical/glossary.md` | 65-71 | kept | the sources cells that cite `crew-stations.md` |
+| `logical/glossary.md` | 72 | kept | the row `seat view` (its term and its source's file name); generated from the yaml |
+| `logical/glossary.md` | 79, 81, 82 | kept | the rows of `simulator-binding`, `emulated-world` and `battery` as the yaml now holds them: generated, with the reasons of the yaml's rows above |
+| `architecture/glossary.md` | 33, 44, 85, 123 | kept | the control-theory plant ("actual players and plant"; the entry `Plant`: "What is controlled"; "not a plant historian"; "the controller meets the plant"): the functional plant (ruling 2) |
+| `architecture/glossary.md` | 48 | kept | "Discrete mode": a case's position in its lifecycle, as in a hybrid system: another sense of `mode` |
+| `architecture/contracts/bindings.md` | 65 | kept | "One stub with three modes": the oracle stub's behaviours in a test form: another sense of `mode` |
+| `architecture/contracts/bindings.md` | 94, 114, 181 | kept | "seal a closed partition", "whole sealed partitions", "seal (a partition)": the log store's retention, another sense of `seal`; the binding's seal is not named |
+| `architecture/contracts/couplings.md` | 18, 36, 39, 63, 92, 95, 119, 147, 150, 152, 174, 177, 216 | kept | the verb "Plant" of the test forms ("Plant a role name ... in turn": put a fault in): another sense of `plant` |
+| `architecture/contracts/parts.md` | 26, 53, 85, 109, 135 | kept | the same verb of the test forms |
+| `architecture/contracts/surface.md` | 36 | kept | the same verb of a test form |
+
+The script of the proof (it reads the kept rows above and the files at head, prints each remaining hit and asserts that a kept row covers it; run from the repository root):
+
+```python
+import re
+from pathlib import Path
+
+PATTERN = re.compile(
+    r"simulator|flight|\bPlant\b|emulated|\bseal(ed)?\b|verbose (mode|switch|setting)|\bchi\b|χ"
+    r"|seat view|crew.station|real source|callable form|\bmode\b"
+    r"|\bswitch(es)?\b|turned off|is off\b|\bon by default|set by the instance",
+    re.IGNORECASE,
+)
+FOLDER = Path("notes/mission-2")
+FILES = [
+    "logical/crew-stations.md",
+    "logical/glossary.yaml",
+    "logical/glossary.md",
+    "architecture/glossary.md",
+    "architecture/README.md",
+    "architecture/contracts/README.md",
+    "architecture/contracts/bindings.md",
+    "architecture/contracts/couplings.md",
+    "architecture/contracts/parts.md",
+    "architecture/contracts/surface.md",
+]
+LIST = Path("work-packages/WP19-carve-list.md").read_text(encoding="utf-8")
+SECTION = LIST.split(
+    "## The design set: the crew-stations record, the logical glossary and the architecture folder (unit C5c)"
+)[1].split("\n## ")[0]
+
+kept = {}
+for row in SECTION.splitlines():
+    cells = [c.strip() for c in row.strip().strip("|").split("|")]
+    if len(cells) == 4 and cells[2] == "kept":
+        for name in re.findall(r"`([^`]+)`", cells[0]):
+            for part in cells[1].split(", "):
+                if part[0].isdigit():
+                    low, _, high = part.partition("-")
+                    kept.setdefault(name, set()).update(range(int(low), int(high or low) + 1))
+
+hits, uncovered = 0, []
+for name in FILES:
+    path = FOLDER / name
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if PATTERN.search(line):
+            hits += 1
+            print(name, number, PATTERN.search(line).group(0))
+            if number not in kept.get(name, set()):
+                uncovered.append((name, number))
+assert not uncovered, uncovered
+print(hits, "hits, every one a kept row")
+```
+
+**The proof run** (head, after the edits): see the unit's report; the script prints 84 hits, in `crew-stations.md` (22), `glossary.yaml` (22), `glossary.md` (12), the architecture folder's `glossary.md` (5), `contracts/bindings.md` (4), `couplings.md` (13), `parts.md` (5) and `surface.md` (1), and the assertion holds.
+
+**The statements against the code and the requirements.** Each reworded passage beside what the code does:
+
+| Passage | The record now says | The code and the requirement |
+|---|---|---|
+| Section 8, the binding | one `bind(decl, sensors, actuators, custodian, *, processors=None, afforded=None)` binds the class; no filling's type or origin is checked; no mode and no seal | `spec/logical/binding.py`: `def bind(decl, sensors, actuators, custodian, *, processors=None, afforded=None) -> Bound`; its module docstring: "any object that offers what the slot's contract asks of it is bound"; LR-40 and its test `tests/logical/test_logical_binding.py::test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal` |
+| Section 8, consequence 1 and item 15 | the same class bound over a second source gives the same seat view (R-10) | `tests/support/test_support_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source`; LR-40's `test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged` |
+| Section 8, the sensors cell; glossary `emulated-world` | the emulated world supplies the outside change apart from the sensors, drifts and departs by default, and is exact with neither; it is a tool of the tests and the examples | `tests/support/world.py`: `emulated_world(..., drift=True, depart=True)` ("Both options are ON unless turned off") returns a `Plant` with dynamics and deviation, and `Plant()` itself is exact; LR-41: "The emulated world of the examples and the tests shall supply the disturbance apart from the sensors, so that one sensor can be faulted alone" |
+| Glossary `simulator-binding` | the one binding over the fillings of an emulated world; not a kind of binding | `tests/support/harness.py::emulated_bind` binds over the kit's own fillings with the same `bind` (`test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own`); no field of `Bound` names a mode |
+| Crew-stations 7.4 | the check is `uv run --frozen pytest -q tests/support/test_support_seats.py`; the script is the record's own derivation | the test exists and its 25 and 7 row counts are asserted there; the script, saved as a scratch `seats.py` and run from the repository root with `PYTHONPATH=spec`, prints "25 seat rows ... matches the declarations" and "7 measurement rows ..." |
+| Items 7 and 10, section 5 | "while a persisting hookup is bound" | `spec.md` 4.5 and FR-35 as C4b and C5a worded them: verbose persistence leaves the step while no persisting hookup is bound |
+
+The shape claims are as they were: the seat table is not changed and the script's run is as above; twenty blocks and 47 functional and 49 logical wires (`tests/logical/test_logical_core.py` and `test_logical_records.py` pass with no assertion edited).
+
+**Flags (outside the unit's zone, or for the PM; not fixed).**
+
+1. The glossary entry `simulator-binding` defines, after the carve, only a retired thing: there is no simulator binding, only the one binding over whatever fills the slots. It is reworded to what remains (the one binding over an emulated world, not a kind of binding) and keeps its key, its aka and its sources. Proposal for the PM or WP20: either keep it as the glossary's pointer from the retired names (the entry now says so), or merge it into `emulated-world` and drop the key at WP20 (a key is an id: not dropped here).
+2. `crew-stations.md` still says "operator" for the crew's role-bearer (sections 1 to 4) and `seat`, `knob` and the rest are unchanged: they are not retired names, so WP20's.
+3. The script in section 7.4 reads `functional.examples`, as it did: the record's own derivation, no longer the check (C3b's note); it still runs, as the row above shows.
+
+**The hand-off rows (commits).** The rows of "Hand-off to the documentation" are kept as they are; the commit that rewords each passage is `462a931617b76715329be3927ec87a789c8696de` for the crew-stations record and `5ccda99086634ffaaa6f0c737ebeaae03e7bc1c8` for the glossary: concept 1: `crew-stations.md:13-24` (the frame: the analogy kept, said to picture the documentation, no mode), `:88-90` (the loop), `:398-414` (section 8, restated as one binding) and `:431-433` (flagged items 13 and 15 of section 9; the brief called them flagged, they are items of section 9's list); concept 3: `crew-stations.md:1-451` (the record stays in place, its seat views documentation) and `glossary.yaml:333-372` (the entry `seat-view` says documentation; `instrument`, `panel`, `procedure` and `interlock` are unchanged: they describe what a seat is given and have no retired word); concept 5: `crew-stations.md:407-409` (hosting and storage fittings: the cells of the identity-and-storage row are the same, now columns of fillings); concept 10: `glossary.yaml:382-412` (`simulator-binding`, `declared-reads` (unchanged: no retired word), `emulated-world`, `battery`) and `crew-stations.md:405-411` and `:431`.
+
+**Reuse (R-16).** Nothing in the first mission's engine (`b19acf7a`) fits: this unit rewords records.
 
 ## Records: design or history
 
