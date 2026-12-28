@@ -38,7 +38,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data) |
 | `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
-| `P-4` | boundaries.md section 7, P-4: jobs of the hosted processors (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side |
+| `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side |
 | `K-5` | boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
 | `C-6` | boundaries.md section 4, C-6: a redeclaration takes effect only as a new version, and a past entry keeps its version | carried | WP17 | boundaries.md marks it custodian-owned, physical level, as K-5 (section 7's metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check |
 | `LR-17` | requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
@@ -116,7 +116,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-2` | 7.3-row-9, 7.3-row-5, 7.3-row-8, LR-2, LR-25 |
 | `PD-3` | 7.3-row-5 |
 | `PD-4` | verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
-| `PD-5` | held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
+| `PD-5` | held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
 | `PD-6` | LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4 |
 | `PD-7` | LR-9, LR-10, LR-16, K-3, C-B4.6, WP13-D3, authority_state, identify.credential, identify.actor, identify.verdict |
 | `PD-8` | LB12, LB3, CN-34, logical.md section 5.1, MISSION-2.md R-12, WP15 scope |
@@ -151,7 +151,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:s-held-state` | held_state |
 | `map:s-world-state` | world_state |
 | `map:s-authority-state` | authority_state |
-| `map:s-processor-jobs` | processor_jobs |
+| `map:s-oracle-jobs` | oracle_jobs |
 | `map:f-clock-sensor` | clock sensor |
 | `map:a-w54` | W-54 |
 | `map:a-w55` | W-55 |
@@ -286,7 +286,7 @@ trace:
     pd: PD-6
     reason: 'the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption'
   - id: P-4
-    source: 'boundaries.md section 7, P-4: jobs of the hosted processors (tickets)'
+    source: 'boundaries.md section 7, P-4: jobs of the hosted oracles (tickets)'
     disposition: settled
     pd: PD-5
     reason: '`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side'
@@ -648,7 +648,7 @@ trace:
   - id: PD-5
     traces:
     - held_state
-    - processor_jobs
+    - oracle_jobs
     - LR-13
     - K-4
     - P-4
@@ -845,11 +845,11 @@ trace:
     logical: authority_state
     traces:
     - authority_state
-  - id: map:s-processor-jobs
+  - id: map:s-oracle-jobs
     pd: PD-5
-    logical: processor_jobs
+    logical: oracle_jobs
     traces:
-    - processor_jobs
+    - oracle_jobs
   - id: map:f-clock-sensor
     pd: PD-6
     logical: clock sensor

@@ -60,7 +60,7 @@ PD-1 settles only that the command line is a separate in-process adapter over th
 |---|---|---|---|---|
 | `verbose_store`, each of `logging_stores` | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; `<root>/<store>/retention.jsonl` | `/var/lib/byoo/log` | one owning process per root; `O_APPEND` line writes, `fsync` | PD-4 |
 | `held_state` | `held.db` (`held(key, value, ver)`, keys `sigma:<case>`, `y`, `n`) | `/var/lib/byoo/state` | one process; every step writes `n`, which serialises steps | PD-5 |
-| `processor_jobs` | `jobs.db` beside `held.db` | `/var/lib/byoo/state` | the server process, where the `Jobs` hooks run | PD-5 |
+| `oracle_jobs` | `jobs.db` beside `held.db` | `/var/lib/byoo/state` | the server process, where the `Jobs` hooks run | PD-5 |
 | `authority_state` | the stand-in file, read only | not named (gap 9) | none: never written | PD-7 |
 | `world_state` | the system owner's | outside byoo | not byoo's: no column, trigger or log table added | PD-6 (F-I3) |
 
@@ -87,7 +87,7 @@ Credentials for a world system are the caller's, passed in; byoo stores none (PD
 
 - **Definition** (PD-9): a container file under `deploy/`, two stages, local build only. Builder `python:3.13-slim-trixie` with `uv` from `ghcr.io/astral-sh/uv:0.14.0`; final `gcr.io/distroless/python3-debian13:nonroot`, uid 65532, no shell, exec-form entrypoint, Python as PID 1 (PD-9 also asks for an init: gap 17).
 - **Build command** (PD-9): `uv sync --frozen --no-default-groups --no-editable --compile-bytecode`, with `--package` for the surface and the class's packages and `--extra rdf` or `--extra mongo` where the class needs one. `--no-default-groups` is required. The venv's `python` links are repointed to `/usr/bin/python3`. The `docker build` or compose line is **carried: to phase 4**; digests are recorded by whoever builds (PD-9).
-- **Run** (PD-9): `--read-only`, `tmpfs` on `/tmp`, `cap_drop: ALL`, `no-new-privileges`, an init so a processor job's children are reaped (gap 17). Volumes `/var/lib/byoo/state` and `/var/lib/byoo/log`, owned by 65532.
+- **Run** (PD-9): `--read-only`, `tmpfs` on `/tmp`, `cap_drop: ALL`, `no-new-privileges`, an init so an oracle job's children are reaped (gap 17). Volumes `/var/lib/byoo/state` and `/var/lib/byoo/log`, owned by 65532.
 - **Health check:** exec-form Python against `/healthz`, HTTP only (PD-9).
 
 ### Environment names
@@ -138,7 +138,7 @@ Lives behind the image and the volumes: authority, storage, processor host, cloc
 14. **Credentials for world systems and the stdio credential** have no secret-delivery decision (PD-6, PD-7).
 15. **The `rdf` extra's weight.** PD-6 notes `byoo[rdf]` pulls pyshacl for an adapter that does not need it; PD-8 takes that cost.
 16. **Clock source.** The clock sensor stamps the log (PD-4) and the job expiry (PD-5), and any class may bind it; no record says what supplies it in a container (the host clock, a time service, a class's own binding).
-17. **PID 1 and the init.** PD-9 says the exec-form entrypoint makes Python PID 1, and also asks for an init so a processor job's children are reaped. Either the entrypoint runs under the init or Python is PID 1 and orphaned children are not reaped; the record says both.
+17. **PID 1 and the init.** PD-9 says the exec-form entrypoint makes Python PID 1, and also asks for an init so an oracle job's children are reaped. Either the entrypoint runs under the init or Python is PID 1 and orphaned children are not reaped; the record says both.
 18. **The command line in a distroless image.** The final stage has no shell and one exec-form entrypoint (PD-9), so no record says how the command line is started in it: a second entrypoint, a second image, or `docker exec` into a running container. The `docker exec` case is a second process on `held.db` and the log (gap 3). Mission R-2 requires the command line to run each example from the image.
 19. **Two instances and the volumes.** Mission R-14 requires two instances of one class side by side with separate state, cases and logs, and PD-9 says two instances are two containers. Each needs its own pair of volumes, and instances must never share a volume: that would be two writers on one root (PD-4, PD-5). No record states the rule, and nothing checks it.
 20. **The surface's git store against the final stage.** PD-9 says a surface that keeps `byoo_surface/stores/git.py` cannot be built on a distroless final stage (no `git` binary), so the fallback applies; PD-8 says `stores/git.py` imports `byoo.records`, which its move changes. A decision on whether the git store stays is needed before phase 4, and PD-9's reopening says to re-run the spike if it does.

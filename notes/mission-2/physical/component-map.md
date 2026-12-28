@@ -26,7 +26,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-measure-calls` | measure calls | via `s-processor-jobs` | core | PD-5 |  |
+| `b-measure-calls` | measure calls | via `s-oracle-jobs` | core | PD-5 |  |
 | `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -43,7 +43,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
 | `s-world-state` | world_state | via `adapter_protocol` | core | PD-6 |  |
 | `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
-| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | hookup | PD-5 | none |
+| `s-oracle-jobs` | oracle_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | hookup | PD-5 | none |
 | `f-clock-sensor` | clock sensor | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
 | `a-w54` | W-54 | via `surface_seam` | surface | PD-1 |  |
 | `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
@@ -268,8 +268,8 @@ component_map:
     location: core
     pd: PD-5
     realised_by:
-    - s-processor-jobs
-    note: The processor itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table
+    - s-oracle-jobs
+    note: The oracle itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table
   - id: b-loss-evaluation
     logical: loss evaluation
     basis: block
@@ -457,14 +457,14 @@ component_map:
     - identify.actor
     - identify.verdict
     note: PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are role_policy_core
-  - id: s-processor-jobs
-    logical: processor_jobs
+  - id: s-oracle-jobs
+    logical: oracle_jobs
     basis: store
     kind: stdlib
     library: sqlite3 (standard library)
     range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
-    reason: 'A separate `jobs.db`: the processor''s data has its own lifecycle (S5)'
+    reason: 'A separate `jobs.db`: the oracle''s data has its own lifecycle (S5)'
     why_not_import: The import is the standard library's; the lines are the jobs table, ticket issue, lookup, expiry
       and purge
     hookup_lines: 35
@@ -473,9 +473,9 @@ component_map:
     dependency:
     - sqlite3
     serves:
-    - processor_jobs
-    note: The SQLite hookup of the processor jobs, outside the base, with the held state's hookup (the helper is
-      counted once, there)
+    - oracle_jobs
+    note: The SQLite hookup of the oracle jobs, outside the base, with the held state's hookup (the helper is counted
+      once, there)
   - id: f-clock-sensor
     logical: clock sensor
     basis: fitting
@@ -598,7 +598,7 @@ component_map:
     pd: PD-3
     realised_by:
     - canonical_hash
-    note: The hooks' callables are fingerprinted as `ref` tags; the hosted processor is the adopter's
+    note: The hooks' callables are fingerprinted as `ref` tags; the hosted oracle is the adopter's
   - id: surface_seam
     logical: LR-7
     basis: cross
@@ -1056,7 +1056,7 @@ component_map:
     modules: []
     note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_protocol
       (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
-  - component: s-processor-jobs
+  - component: s-oracle-jobs
     pd: PD-5
     adds_core: 35
     modules: []

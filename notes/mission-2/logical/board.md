@@ -200,7 +200,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
 - block: measure calls
   tier: bound
   classification: slot
-  kind: processor
+  kind: oracle
 - block: loss evaluation
   tier: concrete
   classification: slot

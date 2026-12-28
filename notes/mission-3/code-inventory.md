@@ -166,7 +166,7 @@ Read-only inventory of 27 Dec 2026, 15:41, at `a7d64bc4` on `dev`, against the d
 | **R-17** | No logging hookup. The custodian's logs exist only as the specification's "verbose persistence" and the surface's bounded log line | `spec/logical/components.py` (`Custodian`), `mcp/lines.py` |
 | **R-7** | Conditions are three-valued, but no coupling declares schemas for its inputs and output, and couplings are six named couplings (C-K1 to C-K6), not an optional slot | `spec/logical/declarations.py` (`Condition`) |
 | **R-13** | No test runs a game from a temporary folder or two deployments side by side | `layer/discover.py`, `layer/session.py` |
-| **R-8** | No envelope check as such: losses are measured against tolerances, and the potential is computed only in the examples (`tuning`, `game`) | `spec/logical/processors.py`, `spec/functional/base.py` (`Measurement`) |
+| **R-8** | No envelope check as such: losses are measured against tolerances, and the potential is computed only in the examples (`tuning`, `game`) | `spec/logical/oracles.py`, `spec/functional/base.py` (`Measurement`) |
 | **R-9** | No reconstruction of the version in force per move; `Envelope.versions` records it, nothing reads it back | `spec/functional/base.py` (`Envelope`) |
 
 R-1, R-2, R-3, R-10, R-12, R-15 and R-16 have a start; R-15 and R-16 are practice, not code.

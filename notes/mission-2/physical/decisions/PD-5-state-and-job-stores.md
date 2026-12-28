@@ -1,6 +1,6 @@
 # PD-5: Held state and processor jobs in SQLite via the standard library, in two files
 
-**Call.** Behind the store interface for `held_state` and `processor_jobs`, the base ships an in-memory implementation, the default (it is also the test double); byoo writes, as a concrete hookup outside the base (`.py` under `src/byoo/stores/`), an adapter on stdlib `sqlite3` for the same two stores. What follows describes the SQLite hookup; what the in-memory default does beyond the store interface is not specified here. SQLite minimum 3.8.8 (`data_version`), probed on 3.50.4 under Python 3.12.12; public domain.
+**Call.** Behind the store interface for `held_state` and `oracle_jobs`, the base ships an in-memory implementation, the default (it is also the test double); byoo writes, as a concrete hookup outside the base (`.py` under `src/byoo/stores/`), an adapter on stdlib `sqlite3` for the same two stores. What follows describes the SQLite hookup; what the in-memory default does beyond the store interface is not specified here. SQLite minimum 3.8.8 (`data_version`), probed on 3.50.4 under Python 3.12.12; public domain.
 
 *The shared helper, `byoo/stores/_sqlite.py` (50 lines, counted once, here).* Its contract, which PD-6's adapter adopts and refers to: `open(path, mode)` with `mode` `rw` or `ro`; `rw` pre-creates the main file `0600` (so `-wal` and `-shm` follow), sets `journal_mode=WAL`, `synchronous=FULL`, `isolation_level=None` and a `busy_timeout` (default 5 s); `ro` opens by URI `file:...?mode=ro` and sets none of those; `begin_immediate(conn)`; `cas(conn, sql, params)`, an `UPDATE ... WHERE ver=?` that returns whether `rowcount` was 1; `data_version(conn)`; and the mapping of `sqlite3.OperationalError` ("database is locked") to `cannot_be_determined`. PD-6 must use `open(..., "ro")`, `data_version` and the error mapping, and must not carry its own copy.
 
@@ -12,13 +12,13 @@
 
 **Losing options.** One file for both: 0.15 behind, ahead on code (150 against 155 lines) and behind on ownership (2 against 4); the two-file call is a near call and **one file is the cheap swap**. JSON file snapshot: no compare-and-set or change signal.
 
-**What reopens it.** More than one process or host sharing the held state (a remote store behind the same interface; WAL is local only); concurrent steps across cases, which `n` serialises; a hosted processor with its own job store (then `processor_jobs` is its adapter); a power-loss test showing `synchronous=FULL` insufficient (macOS needs `fullfsync`, not enabled); the spec stating the `n` off-by-one differently; the `private` flag, owned by WP17's internals, changing the jobs key.
+**What reopens it.** More than one process or host sharing the held state (a remote store behind the same interface; WAL is local only); concurrent steps across cases, which `n` serialises; a hosted processor with its own job store (then `oracle_jobs` is its adapter); a power-loss test showing `synchronous=FULL` insufficient (macOS needs `fullfsync`, not enabled); the spec stating the `n` off-by-one differently; the `private` flag, owned by WP17's internals, changing the jobs key.
 
 **Top-level `cannot_be_determined` causes this record adds** (for PD-1's list): a startup divergence between the log's `last_n()` and the held `n`, and a held-state read that fails (a locked or unreachable database) before the step's action, when nothing has landed. A failure after landing stays `permitted` with the answer on `entries`.
 
 **Traces.**
 logical: held_state
-logical: processor_jobs
+logical: oracle_jobs
 logical: LR-13
 logical: K-4
 handed-on: P-4
@@ -36,5 +36,5 @@ core_runtime_deps_added: []
 thin_code_lines: 0
 hookup_lines: 155
 surface_lines: 0
-serves: [held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11]
+serves: [held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11]
 ```

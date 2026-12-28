@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from functional import base as ex
 from functional.base import Act, Estimated, Who
-from logical.processors import Finding
+from logical.oracles import Finding
 
 
 def num(x: float) -> str:

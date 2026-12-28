@@ -107,7 +107,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 - *Identity.* The authority that verifies a credential and returns the actor with claims (`identify`; state: `authority_state`).
 - *Storage.* The adapters for the held state $(\sigma, y, n)$, `S_chi` and the logging policy's stores `S`; each holds its partition (row 7).
-- *Hosted processors.* The oracles $\ell_i$ and the execute processors (`measure calls`); a long-running processor holds its job, and a later execute asks it (18:35; `processor_jobs`). byoo stores no job result.
+- *Hosted processors.* The oracles $\ell_i$ and the execute processors (`measure calls`); a long-running processor holds its job, and a later execute asks it (18:35; `oracle_jobs`). byoo stores no job result.
 - *The clock sensor.* Available to every class, bound by the custodian (19:31). A class may declare several clocks, each a sensor with its own source; none is universal, and the custodian's clock stamps only the log (19:23, 19:28). It stamps the log envelope's time, ISO 8601 by default, and any class may bind it as a sensor read through observe, so time enters through the ontologies and byoo has no clock of its own (19:26, 19:28). It is a fitting, not a block, port or store.
 
 **Basic affordances.**
@@ -173,7 +173,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | held_state | store | custodian | $(\sigma, y, n)$ as the instance holds it |
 | world_state | store | world | $\xi$ as the systems hold it |
 | authority_state | store | custodian | the identity fitting's own state |
-| processor_jobs | store | custodian | a hosted processor's held job, by handle |
+| oracle_jobs | store | custodian | a hosted processor's held job, by handle |
 | listing evaluation | block | operators | the read's answer (the closed loop, spec 5.2) |
 | listing evaluation.held | port | operators | CL-1 |
 | listing evaluation.world | port | operators | CL-2 |
@@ -225,7 +225,7 @@ items:
   - {item: held_state, kind: store, boundary: custodian}
   - {item: world_state, kind: store, boundary: world}
   - {item: authority_state, kind: store, boundary: custodian}
-  - {item: processor_jobs, kind: store, boundary: custodian}
+  - {item: oracle_jobs, kind: store, boundary: custodian}
 closed_loop:
   - {item: listing evaluation, kind: block, boundary: operators}
   - {item: listing evaluation.held, kind: port, boundary: operators}
@@ -299,7 +299,7 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 
 Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14) and two physical level (rows 4, 5); none left open.
 
-**The logical data model of Listing rows and Processed findings (row 9).** Four values, the fields in the order the code gives them (`Row` and `Rows` of `logical.components`, `Finding` and `ProcessedResult` of `logical.processors`). Their encoding is physical level.
+**The logical data model of Listing rows and Processed findings (row 9).** Four values, the fields in the order the code gives them (`Row` and `Rows` of `logical.components`, `Finding` and `ProcessedResult` of `logical.oracles`). Their encoding is physical level.
 
 | Value | Meaning | Fields |
 |---|---|---|
