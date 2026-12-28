@@ -89,6 +89,28 @@ Four new names already exist at Q2 in a sense the row does not mean. The unit th
 | `emulated` (row `plant`, lower case) | A class `Emulated`, a clock stand-in (`tests/logical/test_logical_binding.py:377`, three lines), and ten files with `emulated_bind` names | `emulated` 9 lines in 6 files of `spec/`, 48 in 20 of `tests/`; `Emulated` 3 in 1; `emulated_bind` 30 in 10 | Take `emulated` only where it shadows neither the class nor a local; otherwise name the thing by sense and say which |
 | `measure` (row `oracle`) | `MEASURE`, `measure` and `measure_ids` in test support and the tests (`tests/support/seats.py` and others) | `measure` 3 lines in 3 files of `spec/`, 31 in 8 of `tests/`; `MEASURE` 77 in 9 of `tests/`; `measure_ids` 4 in 1 | Sort each hit by sense: an oracle for a metric's loss functions becomes `measure`; an existing `measure` keeps its meaning, and a collision is renamed by sense in the unit |
 
+## How to apply a unit
+
+The tools are `scripts/rename_identifiers.py` (names, files, yaml keys, test-id rows, id collection) and `scripts/check_rename_equivalence.py` (the body proof); their module notes say how each rule works. A unit runs, from the repository root:
+
+1. `rename_identifiers.py --map old=new ... --dry-run --report FILE`, then the same without `--dry-run`. A collision is refused until it is named with `--allow-collision FILE:NAME` and a reason in the commit. An inflected form of a map's term (`steps`, `observed`) is refused until the maps give it an entry: `--map steps=keep` (the plain suffix on the new name reads right: `resolves`) or `--map observed=seen`. The forms the tree holds at this unit: `step`: `steps` (87 tokens); `land`: `landed`, `landing`, `lands`; `observe`: `observed`, `observes`; `processor`: `processors`; `pairing`: `pairings`; `plant`, `outcome` and `tolerance`: none (`planted` and `planting` are allowed names).
+2. `rename_identifiers.py --collect DIR OUT` on the old tree and on the new, then `--rows OLD NEW UNIT --map ...` with every map of the unit: the rows go into 'Test ids'. It refuses without a map.
+3. `check_rename_equivalence.py --old-tree REV --new-tree DIR --map ... [--string-map ...]` with the same maps and entries: it must pass, and the strings and docstrings it lists are the unit's 'differs in a listed way'. The renamer and the proof share their classification, so the gate of a unit is the proof and `scripts/check.sh --full` together.
+
+## String references a rename will not follow
+
+The renamer changes names, not strings. These are strings and data the applying unit edits by sense (an entry in the unit's commit for each); a stale one fails silently or by a test.
+
+- The slot checker's allow-lists: `spec/logical/slots.py:54` (`"processors"`), `:65` (`"logical.processors"`), `:69` (`"Step"`), `:71` (`"step"`), `:77` and `:80` (`"ClassDecl"`). If one goes stale, the checker stops banning or allowing the new name without a failure.
+- Source text in strings: `tests/logical/test_logical_slots.py:42-43` (`"from logical.step import ..."`), `tests/functional/test_diagram.py:22` (`"step"`), `tests/logical/test_logical_one_binding.py:91` and `:466` (`'Plant'`), `:528-537` (test names as strings), `tests/logical/test_logical_binding.py:882` (`"processors"`).
+- Test names as strings: `tests/logical/test_logical_records.py:85-148`.
+- File names and keys of data: `spec/functional/figures.py:154` and `tests/functional/test_functional_figure_cross_wires.py:25` (`step.mmd`, a file under `notes/mission-2/functional/figures`); `spec/logical/figures.py:90` (`'slot_processor'`); `spec/physical/component_map.py:237` and `:249` (`'processor_jobs'`); `spec/logical/board.py:19` (`"processor"`); `spec/logical/requirements.py:238` (a test file under `tests/logical/` must be named `test_logical_*`: keep the prefix).
+- Block and port names (`'land'`, `'observe'`, `'land.answer'`, `'observe.reports'`: about 210 lines) are data.
+- Id strings in files outside the roots: `notes/mission-2/functional/requirements.yaml` and its neighbours name `tests/functional/test_byoo_step.py::...` (54 lines in that file for `step` alone), and `scripts/vocabulary-allow.txt` keys its rows by path.
+- Keywords are renamed on purpose, including those of outside calls: `dataclasses.replace(..., logging=...)` and `SimpleNamespace(land=...)` build byoo's own fields.
+- The `logging` map has no kind filter: it also renames `logging_pipeline`, `logging_rules` and the standard-library sense `_logging_and_warnings_state_given_back_after_the_module` (`tests/conftest.py:23`); the unit reads its report and keeps the outside sense.
+- `f"{step=}"` would change the printed text with the name; none exists in the tree.
+
 ## Calls for the ACE
 
 Put by unit W0 and decided by the ACE (`WP20-decisions.md`, 'W0's fourteen calls decided', Mon 28 Dec 2026, 03:17, with call 3 amended at 03:30). Counts are whole-word lines at Q2 in `spec/`, `tests/` and the design set; the options are what was weighed.

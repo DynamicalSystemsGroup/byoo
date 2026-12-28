@@ -15,8 +15,17 @@ untouched (the names in an f-string's braces are code, and are renamed). A name 
 vocabulary check reads it (`check_vocabulary.name_words`), and a run of words that a map matches by the check's
 own rule (`_runs`: the last word of the old term or its `s`, `es`, `ed`, `ing` forms, a final `e` dropped before
 `ed` and `ing`) is replaced; the form is kept (`land_step`, `LandStep`, `LAND_STEP` under `land=actuate` and
-`step=resolve`), and so is the inflection (`steps` becomes `resolves`). The names the terms file lists under
-`[allowed]` are not renamed, nor are `__dunder__` names. A file or folder under the roots whose name holds the run
+`step=resolve`). The names the terms file lists under
+`[allowed]` are not renamed, nor are `__dunder__` names.
+
+Inflected forms fail closed. A name that holds the term only in an inflected form (`steps`, `observed`, `observing`;
+the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped) is refused (exit 1, nothing written, like a collision)
+unless the maps give that exact form an entry: `--map observed=seen` renames that form to the given name, and
+`--map steps=keep` says that the plain suffix on the new name reads right (`resolves`). The summary names every
+refused name (file:line) and lists the forms that still need an entry. A name that holds only the base form is
+renamed as before. Where two entries match the same words the longest run wins (`ClassDecl` under `class` and
+`class decl`), then a form's own entry over a base map's inflection, then the entry listed first: the order of
+the maps does not matter between a form and its base. A file or folder under the roots whose name holds the run
 is moved (`git mv`, or a plain move where git does not track it) and the import paths follow, being names. The
 keys of a `.yaml` file are renamed by a loader walk that edits the key's text at its position, not its value.
 
@@ -35,9 +44,10 @@ that exists) is reported and the run refuses (exit 1) unless the pair is named w
 docstrings that hold a renamed term, which the caller edits by sense and lists.
 
 The rows. `--rows` reads two files of collected ids, in collection order, and prints the `Test ids` rows of the
-rename list for each id that differs. It fails when the lists differ in length, when an id's file is not mapped
-to one file and one file only (and back), and, given the maps, when an old id with the maps applied is not the
-new id (before its parameters): a collection that a renamed file reordered would pair the wrong ids.
+rename list for each id that differs. It needs every `--map` of the unit (exit 2 without one: ids paired by
+position can be wrong when a renamed file reorders the collection). It fails when the lists differ in length, when
+an id's file is not mapped to one file and one file only (and back), and when an old id with the maps applied is
+not the new id (before its parameters).
 `--collect` writes the ids that `pytest --collect-only -q tests` collects in a tree, less the ids of this
 package's own checkers (`--exclude`, repeatable, replaces the default prefixes).
 
@@ -82,18 +92,21 @@ class Rule:
     new: tuple[str, ...]
 
 
-def parse_maps(specs: list[str]) -> list[Rule]:
-    """The rules of `old=new` texts; both sides are read as words."""
-    rules = []
+def parse_maps(specs: list[str]) -> tuple[list[Rule], frozenset[tuple[str, ...]]]:
+    """The rules of `old=new` texts, both sides read as words, and the forms marked `old=keep`."""
+    rules, keeps = [], set()
     for spec in specs:
         old, eq, new = spec.partition("=")
         rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)))
         if not (eq and rule.old and rule.new):
             die(f"a map is old=new, not {spec!r}")
-        rules.append(rule)
+        if new == "keep":
+            keeps.add(rule.old)
+        else:
+            rules.append(rule)
     if len({r.old for r in rules}) != len(rules):
         die("a term is mapped twice: run one sense at a time")
-    return rules
+    return rules, frozenset(keeps)
 
 
 def _suffix(word: str, base: str) -> str:
@@ -118,17 +131,26 @@ def _case(word: str) -> str:
 class Namer:
     """The new text of a name (or any text) under the rules: the matched runs replaced, the form kept."""
 
-    def __init__(self, rules: list[Rule], allowed: list[str] = ()):
-        self.rules, self.allowed, self._seen = rules, list(allowed), {}
+    def __init__(self, rules: list[Rule], allowed: list[str] = (), keeps=frozenset()):
+        self.rules, self.allowed, self.keeps, self._seen = rules, list(allowed), keeps, {}
+        self.refusals: dict[str, list[str]] = {}  # name -> the inflected forms no entry covers
 
     def __call__(self, text: str) -> str:
+        """The new name; an inflected form without an entry is noted in `refusals`."""
+        out, refused = self.get(text)
+        if refused:
+            self.refusals[text] = refused
+        return out
+
+    def get(self, text: str) -> tuple[str, list[str]]:
+        """The new text and the inflected forms in it that no entry covers (a string asks this, not the call)."""
         if text not in self._seen:
             self._seen[text] = self._rename(text)
         return self._seen[text]
 
-    def _rename(self, text: str) -> str:
+    def _rename(self, text: str) -> tuple[str, list[str]]:
         if text.startswith("__") and text.endswith("__"):
-            return text
+            return text, []
         spans = list(cv._WORD.finditer(text))
         words = [m.group().lower() for m in spans]
         free = set(range(len(words)))
@@ -137,30 +159,35 @@ class Namer:
                 free -= set(run)
         hits = sorted(
             (
-                (run.start, run.stop, rule)
+                (run.start, run.stop, rule, words[run.stop - 1] != rule.old[-1])
                 for rule in self.rules
                 for run in cv._runs(words, list(rule.old), True)
                 if set(run) <= free
             ),
-            key=lambda h: (h[0] - h[1], h[0]),  # the longest run first, then the leftmost
+            # the longest run, then a form's own entry before a base map's inflection, then the
+            # leftmost, then the entry listed first
+            key=lambda h: (h[0] - h[1], h[3], h[0]),
         )
         taken: set[int] = set()
         chosen = []
-        for start, stop, rule in hits:
+        for start, stop, rule, _ in hits:
             if not taken & set(range(start, stop)):
                 taken |= set(range(start, stop))
                 chosen.append((start, stop, rule))
-        out, at = [], 0
+        out, at, refused = [], 0, []
         for start, stop, rule in sorted(chosen, key=lambda h: h[0]):
             first, last = spans[start].start(), spans[stop - 1].end()
-            out += [text[at:first], self._form(text[first:last], spans[start:stop], rule)]
+            suffix = _suffix(words[stop - 1], rule.old[-1])
+            if suffix and tuple(words[start:stop]) not in self.keeps:
+                refused.append(" ".join(words[start:stop]))
+            out += [text[at:first], self._form(text[first:last], spans[start:stop], rule, suffix)]
             at = last
-        return "".join(out) + text[at:]
+        return "".join(out) + text[at:], refused
 
     @staticmethod
-    def _form(old_text: str, old: list[re.Match], rule: Rule) -> str:
+    def _form(old_text: str, old: list[re.Match], rule: Rule, suffix: str) -> str:
         new = list(rule.new)
-        new[-1] = _inflect(new[-1], _suffix(old[-1].group().lower(), rule.old[-1]))
+        new[-1] = _inflect(new[-1], suffix)
         cases = [_case(m.group()) for m in old]
         cased = []
         for i, word in enumerate(new):
@@ -244,10 +271,9 @@ def analyse(text: str, tree: ast.Module, inside: set[str]) -> Skips:
 class Result:
     text: str
     renames: Counter = field(default_factory=Counter)  # (old, new) -> tokens
-    names: set[str] = field(default_factory=set)
-    skipped: list[tuple[int, str]] = field(
-        default_factory=list
-    )  # outside attributes a map would rename
+    names: dict[str, list[tuple[int, str]]] = field(default_factory=dict)  # name -> (line, kind)
+    refusals: list[tuple[int, str, str]] = field(default_factory=list)  # line, name, form
+    skipped: list[tuple[int, str]] = field(default_factory=list)  # outside attributes
     strings: int = 0
     docstrings: int = 0
 
@@ -256,11 +282,14 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
     tree = ast.parse(text)
     skips = analyse(text, tree, inside)
     res = Result(text)
-    edits = []
+    edits, prev = [], ""
     for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+        before, prev = prev, prev if tok.type in (tokenize.NL, tokenize.COMMENT) else tok.string
         if tok.type != tokenize.NAME or keyword.iskeyword(tok.string):
             continue
-        res.names.add(tok.string)
+        res.names.setdefault(tok.string, []).append(
+            (tok.start[0], "attribute" if before == "." else "name")
+        )
         new = namer(tok.string)
         if new == tok.string:
             continue
@@ -271,6 +300,7 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
         ):
             edits.append((tok.start, tok.string, new))
             res.renames[(tok.string, new)] += 1
+            res.refusals += [(tok.start[0], tok.string, f) for f in namer.get(tok.string)[1]]
     rows = text.split("\n")
     for (row, at), old, new in sorted(edits, reverse=True):
         rows[row - 1] = rows[row - 1][:at] + new + rows[row - 1][at + len(old) :]
@@ -284,7 +314,11 @@ def rewrite_python(text: str, namer: Namer, inside: set[str]) -> Result:
         and isinstance(n.body[0].value, ast.Constant)
     }
     for n in ast.walk(tree):
-        if isinstance(n, ast.Constant) and isinstance(n.value, str) and namer(n.value) != n.value:
+        if (
+            isinstance(n, ast.Constant)
+            and isinstance(n.value, str)
+            and namer.get(n.value)[0] != n.value
+        ):
             res.docstrings += id(n) in docs
             res.strings += id(n) not in docs
     return res
@@ -300,13 +334,15 @@ def rewrite_yaml(text: str, namer: Namer) -> Result:
         if isinstance(node, yaml.MappingNode):
             for key, value in node.value:
                 if isinstance(key, yaml.ScalarNode):
-                    res.names.add(key.value)
+                    res.names.setdefault(key.value, []).append((key.start_mark.line + 1, "key"))
                     new = namer(key.value)
                     start, end = key.start_mark.index, key.end_mark.index
                     quote = text[start] if text[start + 1 : end - 1] == key.value else ""
                     if new != key.value and text[start:end] == quote + key.value + quote:
                         edits.append((start, end, quote + new + quote))
                         res.renames[(key.value, new)] += 1
+                        line = key.start_mark.line + 1
+                        res.refusals += [(line, key.value, f) for f in namer.get(key.value)[1]]
                     elif new != key.value:
                         die(
                             f"cannot edit the yaml key {key.value!r} at line {key.start_mark.line + 1}"
@@ -332,6 +368,8 @@ class Plan:
     results: dict[Path, Result] = field(default_factory=dict)
     moves: list[tuple[Path, Path]] = field(default_factory=list)
     collisions: list[str] = field(default_factory=list)
+    refusals: list[str] = field(default_factory=list)  # `path:line name`, one per inflected form
+    forms: set[str] = field(default_factory=set)  # the forms that need an entry
     scanned: int = 0
 
 
@@ -342,8 +380,7 @@ def _walk(root: Path) -> list[Path]:
     return sorted(
         p
         for p in root.rglob("*")
-        if not any(x == "__pycache__" or x.startswith(".") for x in p.relative_to(root).parts)
-        and p.suffix not in {".pyc", ".pyo"}
+        if "__pycache__" not in p.relative_to(root).parts and p.suffix not in {".pyc", ".pyo"}
     )
 
 
@@ -371,12 +408,19 @@ def build_plan(roots: list[Path], inside: list[Path], namer: Namer, allow: set[s
         except (SyntaxError, UnicodeDecodeError, yaml.YAMLError) as exc:
             die(f"cannot read {path}: {exc}")
         plan.results[path] = res
+        for line, name, form in res.refusals:
+            plan.refusals.append(f"{path}:{line} {name}")
+            plan.forms.add(form)
         news: dict[str, set[str]] = {}
         for old, new in res.renames:
             news.setdefault(new, set()).add(old)
         for new, olds in sorted(news.items()):
             if (new in res.names or len(olds) > 1) and f"{path}:{new}" not in allow:
-                plan.collisions.append(f"collision: {path}: {new} (from {', '.join(sorted(olds))})")
+                where = ", ".join(f"{n} ({k})" for n, k in res.names.get(new, []))
+                plan.collisions.append(
+                    f"collision: {path}: {new} (from {', '.join(sorted(olds))})"
+                    + (f" exists at {where}" if where else "")
+                )
     targets: Counter = Counter()
     below = {p for root in roots if root.is_dir() for p in _walk(root)}
     for path in sorted(
@@ -385,6 +429,9 @@ def build_plan(roots: list[Path], inside: list[Path], namer: Namer, allow: set[s
         stem = path.stem if path.is_file() else path.name
         new = namer(stem)
         if new != stem:
+            for form in namer.get(stem)[1]:
+                plan.refusals.append(f"{path} {stem}")
+                plan.forms.add(form)
             target = path.with_name(new + (path.suffix if path.is_file() else ""))
             targets[target] += 1
             if target.exists() or targets[target] > 1:
@@ -427,8 +474,11 @@ def summary(plan: Plan) -> tuple[str, str]:
             f"outside-module attributes skipped: {len(skipped)}",
             f"strings holding a renamed term, left to the caller: {strings} (docstrings: {docs})",
             f"collisions: {len(plan.collisions)}",
+            f"inflected forms without an entry: {len(plan.refusals)}",
             *skipped,
             *(f"  {c}" for c in plan.collisions),
+            *(f"  {r}" for r in plan.refusals),
+            *([f"forms needing an entry: {', '.join(sorted(plan.forms))}"] if plan.forms else []),
         ]
     )
     detail = []
@@ -501,11 +551,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.collect:
         collect(*args.collect, tuple(args.exclude or OWN))
         return 0
-    rules = parse_maps(args.map)
-    namer = Namer(rules, cv.read_identifier_terms(args.terms)[1] if args.terms.is_file() else [])
+    rules, keeps = parse_maps(args.map)
+    allowed = cv.read_identifier_terms(args.terms)[1] if args.terms.is_file() else []
+    namer = Namer(rules, allowed, keeps)
     if args.rows:
+        if not rules:
+            die("--rows needs every --map of the unit: ids paired by position alone can be wrong")
         old, new = read_ids(args.rows[0]), read_ids(args.rows[1])
-        for row in id_rows(old, new, args.rows[2], namer if rules else None):
+        for row in id_rows(old, new, args.rows[2], namer):
             print(row)
         return 0
     if not rules or not all(r.exists() for r in args.roots):
@@ -515,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     print(shown)
     if args.report:
         args.report.write_text(report)
-    if plan.collisions:
+    if plan.collisions or plan.refusals:
         print("refused: nothing was written", file=sys.stderr)
         return 1
     if not args.dry_run:
