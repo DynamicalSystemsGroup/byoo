@@ -289,7 +289,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_list.py` | `step` | 58 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W3 | `tests/scripts/test_rename_tools.py` | `step` | 75 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_rename_tools.py` | `step` | 83 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 36 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2

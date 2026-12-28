@@ -93,7 +93,7 @@ Read-only inventory of 27 Dec 2026, 15:41, at `a7d64bc4` on `dev`, against the d
 | `functional/examples/` | 2,662 | Six worked games with hand-written block bodies | G8 | learn from | Superseded by `logical/examples`; `game.py` is the only potential game with better reply, a seed for E8 | `land`, answer, `Outcome`, oracle, queries, [policy] |
 | `logical/declarations.py` | 529 | `ClassDecl`: one frozen declaration of a game, with optional roles, metric and logging parts and three-valued conditions | G4, R-4, R-7, D-6 | learn from | Regroup into one contract per slot, add the world-model slot, playbooks and couplings | `observe`, [policy] |
 | `logical/components.py` | 489 | The base's blocks computed from a game's declarations: intake, role check, state check, losses, rule check, advance, events, logging rules, reply | G5, R-5, R-8, R-10, D-7 | reuse | The machinery; rename and re-key by slot | `step`, answer, oracle, queries, `land` |
-| `logical/step.py` | 271 | The FA-1 step: read, write and execute | G5, R-5, D-7 | reuse | The three actions | `step`, oracle |
+| `logical/resolution.py` | 271 | The FA-1 step: read, write and execute | G5, R-5, D-7 | reuse | The three actions | `step`, oracle |
 | `logical/listing.py` | 212 | The listing: what a player may do now, with what it needs to see | R-5, D-7 | reuse | A query that changes nothing | `step`, `observe` |
 | `logical/processors.py` (less `Jobs`) | 409 | The execute and the expected-loss estimate; a move must not worsen the potential | R-5, R-8, D-7 | reuse | The potential is the game's core | oracle, queries |
 | `logical/processors.py`, `Jobs` | 35 | Long-running jobs behind an execute | G8 (E6) | move (examples) | Hosting is the hookup's | oracle |
