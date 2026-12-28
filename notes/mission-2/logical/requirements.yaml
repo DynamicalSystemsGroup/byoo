@@ -599,9 +599,9 @@ requirements:
     serves: [R-10]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_binding.py::test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm
-      - tests/logical/test_logical_fa1_crew_loop.py::test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves
-      - tests/logical/test_logical_fa1_crew_loop.py::test_the_run_is_bound_over_the_emulated_world_and_landed_writes_depart_from_the_declared_ones
+      - tests/support/test_support_faults.py::test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth
+      - tests/support/test_support_world.py::test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift
+      - tests/support/test_support_world.py::test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact
     status: tested
   - id: LR-42
     statement: >-
