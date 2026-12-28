@@ -41,7 +41,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 ## 3. The world's boundary
 
-**Who and where.** The plant: the systems, sensors and actuators. byoo reads it through sensors and acts on it through actuators, bound to an emulated world in simulator mode and to real fittings in operation (G4, R-10). The world is owned by whoever runs the plant.
+**Who and where.** The plant: the systems, sensors and actuators. byoo reads it through sensors and acts on it through actuators, bound to whatever fills the slots: an emulated world in the examples and the tests, a real system at a fieldsite (G4, R-10). The class and the binding are the same either way; only the filling differs. The world is owned by whoever runs the plant.
 
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
@@ -55,7 +55,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 1. Sense: observe the variables the declarations name, with token, source and time. A clock read is a sensor, ISO 8601 canonical by default (19:29).
 2. Act: land a permitted write, declined, deferred, staged or compensated as its declared outcome says.
 3. Report an outside change with its declared domain event kind.
-4. Rebind: a second source of sensors and actuators with the class unchanged (R-10), the plant bound apart from the sensors so one can be faulted alone (D-4).
+4. Rebind: a second source of sensors and actuators with the class unchanged (R-10); an emulated world supplies the disturbance apart from the sensors, so that one sensor can be faulted alone (D-4; the emulated world is a tool of the tests and of the examples, not a component of byoo).
 
 **What may never cross.**
 
@@ -100,7 +100,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 |---|---|---|
 | In | Policies: a class's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the instance's binding |
 | Out | Bound fittings (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, verbose persistence, logging pipeline |
-| Out | The verbose-mode logs: `S_chi` while $\chi = \top$; $\chi$ is the instance's setting (row 13) | `verbose persistence` |
+| Out | The persisting hookup's entries to the verbose store, `S_chi`, while a persisting hookup is bound; whether one is bound is read off the instance's binding (row 13) | `verbose persistence` |
 | Out | Versions in force, in each envelope | `logging pipeline`, `verbose persistence` |
 
 **The bound fittings.**
@@ -114,7 +114,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 1. Publish and fingerprint a policy version; refuse to run an undeclared version of a class.
 2. Bind and rebind fittings to a slot without changing the class (R-10).
-3. Set $\chi$; persist and partition the log.
+3. Persist the raw events whole through the persisting hookup, while one is bound; persist and partition the log.
 4. Stamp each envelope with the time, the versions in force and an id from content.
 5. Host a processor and its jobs; return its result on the processor's reply.
 
@@ -162,7 +162,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | land.held | port | world | positions for the stale test |
 | land.world | port | world | the systems' state in and out, by handle |
 | land.answer | port | world | the actuators' answer |
-| verbose persistence | block | custodian | the storage fitting, verbose mode |
+| verbose persistence | block | custodian | the storage fitting, the persisting hookup |
 | verbose persistence.events | port | custodian | the raw events |
 | verbose persistence.entries | port | custodian | the append outcome |
 | logging pipeline | block | custodian | the storage fitting, logging policy |
@@ -294,7 +294,7 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 | 10 | "the form of World on W-47 and W-48: a value, or a handle" | settled here (default): a handle to the systems' shared state. byoo carries no copy of $\xi$, and only `observe` and `land` dereference it (rule 7). |
 | 11 | "observe's read set for each proposal and across cases" | settled here: derived from the declarations, and only from them: the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name for the proposal's case and any case a declaration names; observe reads nothing a declaration does not name. Batching and caching are physical level. |
 | 12 | "the source of the metric's version" | settled here: the metric vector declares its own version, as the metric version above says. |
-| 13 | "whether the reduced step is the class's alone or the class's with its instance's settings, such as $\chi$" | settled here: the class with its instance's settings, which are the binding's, as `Binding` is. $\chi$ is a custodian setting at its boundary, not a declaration. |
+| 13 | "whether the reduced step is the class's alone or the class's with its instance's settings, such as whether a persisting hookup is bound" | settled here: the class with its instance's settings, which are the binding's, as `Binding` is. Whether a persisting hookup is bound is the binding's entry for `verbose persistence`, a custodian's fitting at its boundary, not a declaration. |
 | 14 | "how the surface gathers the result and the entries for the caller" | settled here: a pair, the Result and the Entries of this step's own events (spec 4.5, DEP-12), returned together on the operators' boundary. *(default)* Entries beyond the step's own are not in the pair; a read reaches the rest, if granted. |
 
 Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14) and two physical level (rows 4, 5); none left open.
@@ -314,7 +314,7 @@ Each field is the one named by FA-1's and the specification's types: `verdict` i
 
 - **P-1. Clock-reading guards and the stale test.** The actuator leaves clock-claimed variables out of its stale test (the clock is no record of the world; see placement.md section 4), so a permit whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at landing. A guard monotone in time is safe in one direction only: `MUST check_up_due` is safe, `MUST NOT past_deadline` is unsafe (the tank's `open_valve` permit formed at 119 s lands at 129 s as `no write`, while a serial check at 129 s refuses it). *Remedy, for WP15:* re-check clock-reading guards at landing, or declare a staleness bound on clock reads.
 - **P-2. Tolerance-based staleness for continuous variables.** An inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every step an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record; the logical run applies drift between rounds, on the interval's read (the drift condition is stated in crew-stations.md section 9, item 13). *Remedy, for WP15:* a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only.
-- **P-3. Listing reads of a stateful source.** A simulator listing reads through a fresh copy of the sensors per row (`apart`), so it changes no state; the plant, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A flight fill has no copy and is called once per afforded row before the step's own read, so a source that keeps state or counts reads (a clock sensor's token counts reads) is advanced by each. *For WP15:* the sensor fitting's contract for a read that starts nothing.
+- **P-3. Listing reads of a stateful source.** A listing reads through a fresh copy of the sensors per row (`apart`) when every sensor offers a copy of its own (`apart()` is optional on a sensor, and `observe` offers `apart` only when every sensor does), so it changes no state; the world, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A binding with a sensor that offers no copy has no `apart`: its listing reads the filling as given (`logical.listing._reading`), once per afforded row before the step's own read, so a source that keeps state or counts reads (a token that counts reads) is advanced by each. *For WP15:* the sensor fitting's contract for a read that starts nothing.
 - **P-4. Jobs of the hosted processors.** Tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
 
 ## 8. Flagged
@@ -322,7 +322,7 @@ Each field is the one named by FA-1's and the specification's types: `verdict` i
 Items for the chief engineer or the ACE, not settled by a default here.
 
 1. **Rows 1 and 2 of 7.3** are neither a boundary matter nor physical: they are the record revisions D-9 proposes. They are marked settled here only in that they are carried; a reviewer may prefer a third disposition.
-2. **Row 14.** Whether the caller receives the Entries whole (as spec 4.5 reads) or only the append outcome. Whole entries carry the step's own events with their full payload in verbose mode; the default keeps spec 4.5's reading.
+2. **Row 14.** Whether the caller receives the Entries whole (as spec 4.5 reads) or only the append outcome. Whole entries carry the step's own events with their full payload while a persisting hookup is bound; the default keeps spec 4.5's reading.
 3. **`listing evaluation` at the operators' boundary** is the ACE's reading: it is bound (spec 5.2), composes the step's checks on the held and world state, and answers an operator. It reads the world through the same adapters; a reviewer may place it at the world's.
 4. **The held state `held_state`** is assigned to the custodian's storage fitting. spec 4.4 calls it "the instance's"; the custodian is the instance's keeper (19:16), but `observe` and `land` read it, which is a world-side crossing. If the held state should be the engine's own and outside every boundary, the coverage yaml drops that store.
 5. **Command's views** read the stores and positions through readers (spec 2.4). The stores are the custodian's; the reader, which no block fills, is not specified here, as the narrow cut of 19:13 requires. The access path (a read action by a command role, or a reporting pipeline on the stores) is open to the physical level.
@@ -330,4 +330,4 @@ Items for the chief engineer or the ACE, not settled by a default here.
 7. **The clock sensor** is neither a block, a port nor a store; it is listed as a fitting and not in the yaml. FA-1's additions list does not name a port for it: it is bound through observe like any sensor.
 8. **The clock-guard exception (P-1).** A permit whose guard reads a clock is outside the staleness proposition, so a clock-guarded write may land that a serial check would refuse. Recorded here and in placement.md section 4; the remedy is the physical level's.
 9. **Tolerance staleness (P-2).** Whether continuous variables take a staleness tolerance (or inform-only estimate reads leave the stale test) decides whether a write under drift at every step can land; the physical level owns the choice.
-10. **Listing reads of a stateful source (P-3).** A flight source that keeps state or counts reads is advanced by every row of a listing evaluation as well as by the step's own read; the simulator's copies avoid it, a real source cannot be copied. The physical level owns the fitting's contract for a read that starts nothing.
+10. **Listing reads of a stateful source (P-3).** Where a binding's sensors do not all offer a copy of their own (`apart`), a source that keeps state or counts reads is advanced by every row of a listing evaluation as well as by the step's own read; where every sensor offers one, the listing reads through copies and avoids it. The first case is a sensor that offers no `apart`, one over a real system that cannot be copied for example. The physical level owns the fitting's contract for a read that starts nothing.
