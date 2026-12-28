@@ -8,9 +8,9 @@ Reference commit Q2: `5637f533c1948453c9b321489eddae00529d74fc`, the `dev` head 
 
 **How to read old code.** Everything the renaming changes is at Q2: `git show Q2:<path>` prints a file (read it with the full hash above in place of `Q2`), `git ls-tree -r --name-only Q2 -- <folder>` lists a folder, and `git grep -w -F -c <term> Q2` counts a term's lines per file.
 
-**The baseline.** `WP20-baseline-ids.txt` holds the 2,191 test ids that `uv run --frozen pytest --collect-only -q tests` collects at Q2 (the whole `tests/` tree), one per line, in collection order. It is read through the rows of 'Test ids'; the ids of this package's own checker, `tests/scripts/test_rename_list.py`, are outside the comparison.
+**The baseline.** `WP20-baseline-ids.txt` holds the 2,191 test ids that `uv run --frozen pytest --collect-only -q tests` collects at Q2 (the whole `tests/` tree), one per line, in collection order. It is read through the rows of 'Test ids'; the ids of this package's own checker, `tests/scripts/test_rename_list.py`, are outside the comparison, and so are the ids of the whole test files that other packages created after Q2, which the checker's exemption table names by file with the package that made each (`test_documentation_scope.py`: the documentation scope record, WP21; `test_vocabulary_identifiers.py`: unit W1; `test_rename_tools.py`: unit W2), each of which still faces the vocabulary check; the baseline is never refreshed.
 
-**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests. The check that the ids collected equal the baseline as the rows map it is skipped while the marker line `RENAME IN PROGRESS` stands in this header; the last unit removes the line and the check runs.
+**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests. The check that the ids collected equal the baseline as the rows map it is skipped while the marker line `RENAME IN PROGRESS` stands in this header; the last unit removes the line and the check runs. The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`).
 
 **How a row is written.**
 
@@ -18,6 +18,7 @@ Reference commit Q2: `5637f533c1948453c9b321489eddae00529d74fc`, the `dev` head 
 - Calls for the ACE: the call's id, the question, each option with its count of whole-word lines at Q2 in `spec/`, `tests/` and the design set, in that order, as `` `word` spec/tests/design `` (the options and counts stay as the record of what was weighed), and the decision, written `DECIDED`, the time and the file that records it, then the decision.
 - Files: each tracked file at Q2 matches exactly one rule (a glob: `**` any run, `*` a run inside one folder); the design rules are the design set, listed by path from the previous carve list's table 'Records: design or history'.
 - Census: for each term, its role (`retired`, `avoid`, or `replacement` for a new name), and the whole-word lines in the four groups, the names in the syntax trees of the `.py` files of `spec/` and `tests/` (a name is read as lower-case words split at underscores, digits and case changes; a term hits a name when its words are a run of the name's words; a file's name counts once), and the baseline ids that name it. Line counts are case-sensitive and names are not, so `Plant` and `plant` have one names column.
+- Kept hits: one row per (file, term) of a term that a unit lists: the unit, the file, the term, the count of whole-word lines left in the file, and the reason in words.
 - Test ids: one row per id that is re-id'd, the old id (in the baseline) and the new id (collected now) in backticks, and the unit that did it.
 
 ## Rename table
@@ -260,6 +261,13 @@ Every tracked file at Q2 (460) is sorted by exactly one of these rules. `code` i
 | `NOTICE` | other | project configuration or licence: no vocabulary |
 | `uv.lock` | generated | the lock file, written by `uv lock` |
 
+## Kept hits
+
+What stays after a unit renames a term, in any form: ordinary English in strings, docstrings and comments, the retired word quoted as the subject, test names held as data until edited, and a name that the vocabulary check's allow table keeps. One row for each (file, term): Unit, the unit that lists it; File, the tracked file of `spec/` or `tests/` in backticks; Term, the term in backticks; Count, every line of the file that holds the term as a whole word, case-sensitive (`git grep -c -w -F -I`, as the census counts), identifiers, strings, docstrings and comments alike, as the tree stands after the unit (a line that keeps an identifier under the allow table is a hit too, and its row says so); Reason, one of the kinds table's reasons, in words (for example `ordinary English in prose`, `the retired word quoted as the subject`). A term that has at least one row is checked over the tracked files of `spec/` and `tests/`: each file's lines equal its row, a hit with no row, a row with the wrong count and a row for a file with no hit are each a fault. A term with no row is not checked: the units add their terms one by one, the first by-name unit adds `step`'s rows, and the last unit checks every term of the rename table's every-sense rows and the one-sense words, as R-2 says, so that every hit of a retired word that stays is a kept row. A unit runs `uv run python tests/scripts/rename_list_checks.py`, which prints `N hits, every one a kept row` for the terms that have rows, or each fault. `git grep` reads the tracked files of the working tree, so `git add` a new file before running the command.
+
+| Unit | File | Term | Count | Reason |
+|---|---|---|---|---|
+
 ## Census at Q2
 
 Each cell is recomputed by the checker from the tree at Q2 (lines by `git grep -c -w -F -I`, names by the syntax trees, ids from the baseline file). Lines count the whole word only: `landed`, `observed`, `steps` and `Plants` are not hits of `land`, `observe`, `step` and `Plant`, a limit of the census and not of the renaming, which the units sort by sense. The design lines are the 51 design files; other lines are every other tracked file.
@@ -375,10 +383,33 @@ Each cell is recomputed by the checker from the tree at Q2 (lines by `git grep -
 
 ## Test ids
 
-No row yet: the units that rename a test add one row per id they re-id, from the collection before and after.
+The units that rename a test add one row per id they re-id, from the collection before and after (`rename_identifiers.py --collect`, then `--rows`). The `added` rows below are the ids that other units of this package and the carve list's end-state freeze added inside files that exist at Q2, found by comparing a collection now with the baseline and the rows (old id a dash, the unit that added it); a unit that renames one of these tests writes the new id in its row. The test files that others created whole after Q2 have no rows: the checker's exemption table names them (below), by file.
 
 | Unit | Disposition | Old id | New id |
 |---|---|---|---|
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_listed` |
+| W1 | added | - | `tests/logical/test_logical_one_binding.py::test_the_files_whose_subject_is_the_retired_words_are_listed_with_their_reason` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_every_file_of_the_subject_table_exists_and_names_a_retired_word_even_in_a_string` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_an_entry_whose_file_holds_no_retired_word_even_in_a_string_is_stale` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-def zz(verbose=True, mode="simulator"):\n    return 1\n-names0]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-f(verbose=True)\n-names1]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-x.verbose\n-names2]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-import os as verbose\n-names3]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-from os import path as verbose\n-names4]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/rename_list_checks.py-match 1:\n    case {**verbose}:\n        pass\n-names5]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/test_rename_list.py-def with_verbose():\n    return 1\n-names6]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/test_rename_list.py-f(verbose=True)\n-names7]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments[tests/scripts/test_rename_list.py-x.mode\n-names8]` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_the_comments_and_strings_of_a_listed_file_are_not_read_and_its_code_is` |
+| W0 | added | - | `tests/logical/test_logical_one_binding.py::test_a_line_break_inside_a_string_or_comment_does_not_move_the_blanking` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_the_final_ids_are_well_formed` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_the_final_ids_equal_a_fresh_collection_when_this_checkout_is_the_frozen_commit` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_rows_that_carry_the_baseline_to_the_final_ids_exactly_have_no_problem` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_a_final_id_that_no_row_and_no_baseline_entry_carries_is_found` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_a_row_whose_new_id_is_not_a_final_id_is_found` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_a_removed_row_whose_old_id_is_still_a_final_id_is_found` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_a_baseline_id_missing_from_the_final_ids_without_a_row_is_found` |
+| W0a | added | - | `tests/scripts/test_carve_list.py::test_a_final_id_listed_twice_is_found` |
 
 ## Hand-over
 
