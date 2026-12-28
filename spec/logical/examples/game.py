@@ -4,7 +4,7 @@ The functional example (:mod:`functional.examples.game`) hand-writes a body for 
 Here the class declares the same domain and process and nothing else: the four actions with their parameters,
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
-losses with their tolerances; the directional rule of every action with the weights nu. The base components
+losses with their acceptable ranges; the directional rule of every action with the weights nu. The base components
 compute every block from them, and :func:`board` assembles the binding. The instance's slots (authority,
 adapters, systems, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
 slots; the measures are the same counts on the base's loss-input form, a mapping of each loss's inputs by case.

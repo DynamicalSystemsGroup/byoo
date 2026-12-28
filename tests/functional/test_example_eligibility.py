@@ -19,9 +19,9 @@ SUBMIT = ("ivy", "submit", "p1")
 PASS = ("ivy", "review", "p1", {"verdict": "pass"})  # the author reviews their own amendment
 FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
 RELEASE = ("ivy", "release", "p1")
-MEASURE = ("oto", "a_y", None)
-UNDETERMINED = ("state check", ("cannot be determined",), ("within_tolerance",))
-OVER = ("state check", ("not permitted",), ("within_tolerance",))
+TAKE_READING = ("oto", "a_y", None)
+UNDETERMINED = ("state check", ("cannot be determined",), ("within_acceptable_range",))
+OVER = ("state check", ("not permitted",), ("within_acceptable_range",))
 
 
 def ask(who, action, case, params=None):
@@ -69,7 +69,7 @@ def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(
 
 
 def test_an_amendment_moves_through_review_and_a_measurement_to_release():
-    r = play(Board(), [AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE])
+    r = play(Board(), [AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE])
     assert [x["held"].sigma["p1"] for x in r.trajectory] == [
         None, Pos("amend"), Pos("review"), Pos("review", status="approved"),
         Pos("review", status="approved"), Pos("review", status="approved"),
@@ -102,7 +102,7 @@ def test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_wri
 
 def test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none():
     board = Board()
-    r = play(board, [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT])
+    r = play(board, [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT])
     by = {z.env.actor.subject: z.env.roles for z in board.store if z.env.actor}
     assert by == {"ivy": frozenset({"none"}), "oto": frozenset({"none"})}  # claims or none
     assert board.tokens["tok-ivy"].claims and not board.tokens["tok-oto"].claims
@@ -117,7 +117,7 @@ def test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unv
 
 def test_the_author_may_review_and_release_their_own_amendment():
     board = Board()
-    r = play(board, [AMEND, SUBMIT, PASS, MEASURE, RELEASE])
+    r = play(board, [AMEND, SUBMIT, PASS, TAKE_READING, RELEASE])
     assert all(isinstance(decision(o), Permit) for o in r.outputs)
     actuations = [z for z in board.store if z.env.kind == "actuation"]
     actuated = {z.payload["position"]: z.env.actor.subject for z in actuations}
@@ -125,10 +125,10 @@ def test_the_author_may_review_and_release_their_own_amendment():
     assert actuated[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
 
 
-def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance():
+def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range():
     inform = Board(Eligibility(rules={"amend": "inform only"}))
-    moves = [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS, MEASURE, RELEASE]
-    moves += [FAIL, AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE]
+    moves = [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS, TAKE_READING, RELEASE]
+    moves += [FAIL, AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE]
     r = play(inform, moves)
     assert r.trajectory[4]["held"].y == ((1.0,), 3)
     assert refusals(r.outputs[4]) == (OVER,)  # one unexpected change, against ε = 0
@@ -140,7 +140,7 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tole
     assert decision(r.outputs[11]).reads["tokens"] == {}  # the guard reads y alone, no variable
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
     later, _ = ev.resolve(
-        x, ask(*MEASURE)
+        x, ask(*TAKE_READING)
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert (
@@ -168,7 +168,7 @@ def test_the_loss_reads_every_held_case_not_only_the_proposal_s():
     world[("p2", "draft")] = (BAD, 2)  # a second, unstarted case: one unexpected change
     x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
     board = Board()
-    r = play(board, [AMEND, MEASURE], x0)
+    r = play(board, [AMEND, TAKE_READING], x0)
     estimate = next(z.payload["estimate"] for z in board.store if z.env.kind == "decision")
     assert estimate.l_hat == (1.0,) and estimate.delta == (0.0,)  # p2's change counts for p1's
     assert r.trajectory[-1]["held"].y == ((1.0,), 1)
@@ -203,7 +203,7 @@ def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
 def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates():
     ev, x = Evaluator(Board().binding(), **BASE), initial()
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment actuates between the checks and actuation
-    _, values = ev.resolve(x, ask(*MEASURE), late=later)
+    _, values = ev.resolve(x, ask(*TAKE_READING), late=later)
     assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
     assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
@@ -211,7 +211,7 @@ def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_i
 def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
     board = Board()
     ev, x = Evaluator(board.binding(), **BASE), initial()
-    for m in [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
+    for m in [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
         x, values = ev.resolve(x, ask(*m))
         events, entries = values["raise events.events"], values["verbose persistence.entries"]
         assert [(z.env.kind, z.env.n, z.payload) for z in entries] == [

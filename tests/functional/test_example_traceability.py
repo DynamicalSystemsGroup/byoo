@@ -33,7 +33,7 @@ TO_ATTEST = [
     ("ivy", "pass", "c1"),
 ]
 ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
-MEASURE = ("eli", "a_y", None)
+TAKE_READING = ("eli", "a_y", None)
 REOPEN = ("eli", "reopen", "c1")
 NO_ROLE = ("role check", ("not permitted to the role",), ("attest",))
 
@@ -87,7 +87,7 @@ def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_b
 
 
 def test_a_requirement_set_moves_from_analysis_to_closed():
-    r = play(Office(), [*TO_ATTEST, ATTEST, MEASURE])
+    r = play(Office(), [*TO_ATTEST, ATTEST, TAKE_READING])
     assert [x["held"].sigma["c1"] for x in r.trajectory] == [
         None, Pos("analyse"), Pos("analyse"), Pos("review"), Pos("attest"),
         Pos("closed", status="closed"), Pos("closed", status="closed"),
@@ -189,7 +189,7 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     assert env.actor is env.roles is None and env.versions == VERSION
     assert z.payload == {"rerun": ("R1",)}  # Log reads ξ̂ through C-K6: what to re-run
     quiet = Office()
-    play(quiet, [*TO_ATTEST, ATTEST, MEASURE])  # no outside change, nothing to re-run
+    play(quiet, [*TO_ATTEST, ATTEST, TAKE_READING])  # no outside change, nothing to re-run
     assert quiet.stores["rerun records"] == []
     twice = Office()  # one change, read by two later resolutions, is reported once
     play(twice, [*stale_attest(), ATTEST, REOPEN])
@@ -223,7 +223,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 
 def test_the_measurement_actuates_y_over_every_case():
     office = Office()
-    moves = [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE]
+    moves = [TAKE_READING, *TO_ATTEST, TAKE_READING, *stale_attest()[4:], TAKE_READING]
     bound = with_persisting_hookup(office.binding(), office.persist)
     r = run(bound, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
@@ -235,7 +235,7 @@ def test_the_measurement_actuates_y_over_every_case():
     assert kinds == [("measurement", "actuated")] * 3 and "tok-" not in repr(office.store)
     assert all(z.env.versions == VERSION for z in office.store)
     moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before actuation
-    stale = play(Office(), [ask(*MEASURE, shock=moved)], x0=r.trajectory[6])
+    stale = play(Office(), [ask(*TAKE_READING, shock=moved)], x0=r.trajectory[6])
     assert move_result_kinds(stale) == ["stale"] and stale.trajectory[-1]["held"].y == (
         (0.0, 1.0),
         5,
@@ -243,9 +243,9 @@ def test_the_measurement_actuates_y_over_every_case():
     new = Shock(
         {("c2", "requirements"): REQS}
     )  # a record absent when read, created before actuation
-    assert move_result_kinds(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == [
-        "stale"
-    ]
+    assert move_result_kinds(
+        play(Office(), [ask(*TAKE_READING, shock=new)], x0=r.trajectory[6])
+    ) == ["stale"]
 
 
 def test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():

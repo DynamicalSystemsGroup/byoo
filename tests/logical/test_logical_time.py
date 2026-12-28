@@ -146,7 +146,7 @@ class Run:
     def start(self, deadline=120, interval=60):
         return self.do("start", params={"deadline": self.iso(deadline), "interval": interval})
 
-    def measure(self):
+    def take_reading(self):
         return self.do("a_y", case=None)["loss evaluation.losses"].values[0]
 
 
@@ -388,7 +388,7 @@ def test_the_time_to_threshold_loss_is_measured_and_changes_with_the_rate():
         run = Run(inflow=inflow)
         run.start()
         run.elapse(60)
-        losses[inflow] = run.measure()
+        losses[inflow] = run.take_reading()
     # level 34 at 0.4/s: 165 s to overflow, 135 s short of the 300 s required; level 64 at 0.9/s: 40 s
     assert losses[0.5] == pytest.approx(135.0)
     assert losses[1.0] == pytest.approx(260.0)
@@ -399,17 +399,17 @@ def test_the_loss_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow(
     run = Run()
     run.start()
     run.elapse(30)
-    first = run.measure()
+    first = run.take_reading()
     run.elapse(60)
-    assert run.measure() > first  # time passes, the level rises, the margin shrinks
+    assert run.take_reading() > first  # time passes, the level rises, the margin shrinks
     drained = Run(inflow=0.1, outflow=0.5)
     drained.start()
     drained.elapse(30)
-    assert drained.measure() == 0.0  # the tank is emptying: no overflow, no shortfall
+    assert drained.take_reading() == 0.0  # the tank is emptying: no overflow, no shortfall
     level = Run(inflow=0.3, outflow=0.3)  # balanced: the level holds, and holds no shortfall
     level.start()
     level.elapse(30)
-    assert level.measure() == 0.0 and level.emulated.values()[(CASE, "level")] == 10.0
+    assert level.take_reading() == 0.0 and level.emulated.values()[(CASE, "level")] == 10.0
 
 
 def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_control_action():
@@ -417,15 +417,15 @@ def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_contro
     run = Run()  # filling at 0.5, draining at 0.1: the margin shrinks
     run.start(deadline=120)
     run.elapse(30)
-    before = run.measure()
+    before = run.take_reading()
     assert before > 0.0
     v = run.do("open_valve", params={"outflow": 0.9})
     assert permitted(v) and v["actuate.move_result"].kind == "actuated"
     assert v["actuate.move_result"].written == ("outflow",)
     assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
-    assert run.measure() < before  # the loss changed with the action: the tank is now emptying
-    assert run.measure() == 0.0
+    assert run.take_reading() < before  # the loss changed with the action: the tank is now emptying
+    assert run.take_reading() == 0.0
 
 
 @pytest.mark.parametrize("bad", ["x", -1.0, True, None, float("nan")])

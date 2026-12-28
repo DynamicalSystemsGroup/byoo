@@ -3,7 +3,7 @@
 The functional example (:mod:`functional.examples.traceability`) hand-writes a body for each concrete block.
 Here the class declares the same domain and process and nothing else: the actions with their parameters,
 afforded positions, declared writes, guards and the two inform-only rules; the stages' write scopes; the
-position map tau; the two named conditions; the role map and grants; the two losses with their tolerances;
+position map tau; the two named conditions; the role map and grants; the two losses with their acceptable ranges;
 E_P's ``attested`` kind; and the three logging rules, with the one class function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
 them, and :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, measures,
@@ -46,7 +46,7 @@ SCOPE = {"analyse": {"evidence"}, "review": set(), "attest": {"attestation"}, "c
 BETA = ("requirements", "evidence")
 """Each loss's input names, each bound to the variable of its name (C-K3)."""
 EPS = {"untraced": 0.0, "shortfall": 0.5}
-"""The tolerances."""
+"""The acceptable ranges."""
 STORES = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}
 """The named kinds, each with its store."""
 
@@ -131,7 +131,7 @@ def trace(
         conditions,
         roles=Roles(MU, frozenset(grants)),
         metric=Metric(tuple(Loss(n, BETA, as_real, e) for n, e in EPS.items())),
-        logging=(
+        ledger=(
             LogRule("attested", STORES["attested"], sigma=True),
             LogRule("refusal", STORES["refusal"], fields=("decision", "move_result")),
             LogRule("changed outside", STORES["changed outside"], fields=(), derive=rerun),

@@ -43,7 +43,7 @@ The class, :class:`Trace`, declares:
   for each (C-K3), and each cond_i reads a non-negative number as a real:
   - untraced: the requirements with no evidence for their current revision;
   - shortfall: how far current evidence falls below each floor, summed;
-- the tolerances and rules: ε = (0, 0.5). Inform-only rules on ``record`` and ``attest``, so their
+- the acceptable ranges and rules: ε = (0, 0.5). Inform-only rules on ``record`` and ``attest``, so their
   estimates are shown and never gate; there is no ν;
 - E_P: ``attested``, raised on attest's actuation, with the attestation and its estimate;
 - E_D: ``changed outside``, raised by the adapters' report of a change to a requirements record
@@ -185,7 +185,7 @@ LOSSES = ("untraced", "shortfall")
 BETA = {"untraced": ("requirements", "evidence"), "shortfall": ("requirements", "evidence")}
 """β_i: each loss's input names, each bound to the variable of its name (C-K3 only)."""
 EPS = (0.0, 0.5)
-"""The tolerances ε."""
+"""The acceptable ranges ε."""
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule (C-K4): both estimates are shown, and neither gates."""
 LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}

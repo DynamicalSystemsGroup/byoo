@@ -76,8 +76,8 @@ MOVES = {"accept": "monitoring", "flag": "corroborating", "confirm": "monitoring
 MOVES["reject"] = "monitoring"
 WR = {"accept": {"accepted"}, "confirm": {"accepted"}}
 SCOPE = {"monitoring": {"accepted"}, "corroborating": {"accepted"}}
-PLAUSIBLE, TOLERANCE = 5.0, 1.0
-"""The largest plausible change from the accepted value, and the corroboration tolerance."""
+PLAUSIBLE, ACCEPTABLE_RANGE = 5.0, 1.0
+"""The largest plausible change from the accepted value, and the corroboration's acceptable range."""
 
 
 def _values(x: ex.Belief, *keys: str) -> tuple | None:
@@ -92,13 +92,13 @@ def anomalous(x: ex.Belief) -> bool | None:
 
 
 def corroborated(x: ex.Belief) -> bool | None:
-    """reading_b lies within the tolerance of reading_a."""
+    """reading_b lies within the acceptable range of reading_a."""
     v = _values(x, "reading_a", "reading_b")
-    return None if v is None else abs(v[0] - v[1]) <= TOLERANCE
+    return None if v is None else abs(v[0] - v[1]) <= ACCEPTABLE_RANGE
 
 
 def contradicted(x: ex.Belief) -> bool | None:
-    """reading_b lies outside the tolerance of reading_a."""
+    """reading_b lies outside the acceptable range of reading_a."""
     v = corroborated(x)
     return None if v is None else not v
 

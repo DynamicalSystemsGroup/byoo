@@ -127,7 +127,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         (Condition("measured_ok", measured_ok, y=True),),
         roles=Roles(mu, grants),
         metric=Metric((Loss("severity", ("severity",), eps=3), Loss("backlog", ("σ",)))),
-        logging=(
+        ledger=(
             LogRule("decision", "decisions", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
             LogRule("severity set", "case log", observation_variables=("title",)),
@@ -233,10 +233,10 @@ NOT_ROLE = "not permitted to the role"
 OPEN = ("ana", "open", "c1", {"title": "Printer", "severity": 3})
 HOLD = ("ana", "triage", "c1", {"severity": 3})  # triaged, severity unchanged
 LOWER = ("ana", "triage", "c1", {"severity": 2})
-MEASURE = ("lee", "a_y", None)
+TAKE_READING = ("lee", "a_y", None)
 CLOSE = ("lee", "close", "c1")
 REOPEN0 = ("lee", "reopen", "c1", {"severity": 0})
-CLOSED = [OPEN, HOLD, MEASURE, CLOSE]  # severity 3 within tolerance 3, then closed
+CLOSED = [OPEN, HOLD, TAKE_READING, CLOSE]  # severity 3 within acceptable range 3, then closed
 
 
 def fresh(**kw):
@@ -250,7 +250,7 @@ def fresh(**kw):
 @pytest.mark.parametrize("who", ["dee", "eve"])
 def test_a_role_is_the_union_over_every_claim_whatever_their_order(who):
     out, _ = play(
-        fresh(), [OPEN, (who, "triage", "c1", {"severity": 3}), MEASURE, (who, "close", "c1")]
+        fresh(), [OPEN, (who, "triage", "c1", {"severity": 3}), TAKE_READING, (who, "close", "c1")]
     )
     assert out[1]["role assignment.roles"] == frozenset({"agent", "approver"})
     assert refused(out[1]) == [] and refused(out[3]) == []  # an agent's grant and an approver's
@@ -297,7 +297,7 @@ def test_a_grant_is_for_a_stage_and_a_star_is_for_every_stage():
             }
         )
     )
-    out, _ = play(desk, [OPEN, HOLD, MEASURE, CLOSE])
+    out, _ = play(desk, [OPEN, HOLD, TAKE_READING, CLOSE])
     assert refused(out[3]) == []
 
 
@@ -308,7 +308,7 @@ def test_a_grant_for_another_action_is_not_a_permit_to_this_one():
 
 
 def test_the_measurement_is_granted_at_no_case_and_its_role_check_reads_no_position():
-    out, _ = play(fresh(), [OPEN, MEASURE, ("ana", "a_y", None), HOLD])
+    out, _ = play(fresh(), [OPEN, TAKE_READING, ("ana", "a_y", None), HOLD])
     assert refused(out[1]) == [] and out[1]["role check.verdict"].reads == {}
     assert refused(out[2], "role check") == [("role check", (NOT_ROLE,), ("a_y",))]
     assert out[3]["role check.verdict"].reads == {"positions": {"c1": Pos("new")}}
@@ -343,7 +343,7 @@ def test_an_action_is_afforded_by_its_position_and_by_the_systems():
 
 
 def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_reads_its_index():
-    out, x = play(fresh(), [OPEN, HOLD, CLOSE, MEASURE, CLOSE])
+    out, x = play(fresh(), [OPEN, HOLD, CLOSE, TAKE_READING, CLOSE])
     assert refused(out[2], "state check") == [
         ("state check", ("cannot be determined",), ("measured_ok",))
     ]
@@ -357,7 +357,8 @@ def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_rea
 
 def test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted():
     out, _ = play(
-        fresh(), [OPEN, HOLD, ("ana", "open", "c2", {"title": "U", "severity": 2}), MEASURE, CLOSE]
+        fresh(),
+        [OPEN, HOLD, ("ana", "open", "c2", {"title": "U", "severity": 2}), TAKE_READING, CLOSE],
     )
     assert out[3]["loss evaluation.losses"].values == (5, 2)
     assert refused(out[4]) == [("state check", ("not permitted",), ("measured_ok",))]
@@ -458,17 +459,17 @@ def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rul
     assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each loss
 
 
-def test_the_measurement_is_within_each_tolerance_inclusive_and_actuates_with_its_index():
-    out, x = play(fresh(), [OPEN, LOWER, MEASURE])
+def test_the_measurement_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
+    out, x = play(fresh(), [OPEN, LOWER, TAKE_READING])
     m = out[2]["loss evaluation.losses"]
     assert m.values == (2, 1) and m.within == (True, False)  # severity 2 <= 3; backlog 1 > 0
     assert x["held"].y == ((2, 1), 2)
-    out, _ = play(fresh(), [OPEN, MEASURE])
+    out, _ = play(fresh(), [OPEN, TAKE_READING])
     assert out[1]["loss evaluation.losses"].values == (3, 1)
     assert out[1]["loss evaluation.losses"].within == (
         True,
         False,
-    )  # severity at the tolerance: within
+    )  # severity at the acceptable range: within
     assert kinds(out[1]) == ["decision", "measurement"]
 
 
@@ -499,7 +500,7 @@ def kinds(v):
 
 
 def test_events_follow_their_triggers_a_variable_only_when_it_was_written():
-    out, _ = play(fresh(), [OPEN, HOLD, MEASURE, CLOSE])
+    out, _ = play(fresh(), [OPEN, HOLD, TAKE_READING, CLOSE])
     assert kinds(out[0]) == ["decision", "actuation", "stage entered", "severity set"]
     assert kinds(out[1]) == ["decision", "actuation", "stage entered", "severity set"]
     assert kinds(out[3]) == [
@@ -543,7 +544,7 @@ def test_a_reported_outside_change_is_an_event_without_actor_or_roles():
 
 def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
     desk = fresh()
-    out, _ = play(desk, [OPEN, LOWER, MEASURE, CLOSE])
+    out, _ = play(desk, [OPEN, LOWER, TAKE_READING, CLOSE])
     pay = [{e.kind: p for e, p, _ in v["logging rules.payloads"]} for v in out]
     assert set(pay[0]) == {
         "decision",
@@ -587,5 +588,5 @@ def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
     assert "title" in d.reads()
     assert "title" in replace(
-        d, logging=(LogRule("decision", "s", observation_variables=("title",)),)
+        d, ledger=(LogRule("decision", "s", observation_variables=("title",)),)
     ).reads("a_y")

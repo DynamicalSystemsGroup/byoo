@@ -269,11 +269,15 @@ TO_SIGNING = [
     ("dov", "finish", "c1"),
 ]
 SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
-MEASURE = ("sol", "a_y", None)
+TAKE_READING = ("sol", "a_y", None)
 SCRIPTS = {
-    "to sent": [*TO_SIGNING, SIGN, MEASURE, ("sol", "send", "c1")],
-    "send blocked until measured": [*TO_SIGNING, ("sol", "send", "c1"), SIGN, MEASURE],
-    "outside change": [*TO_SIGNING, MEASURE, (*MEASURE, {}, Shock({("c1", "request"): "Amended"}))],
+    "to sent": [*TO_SIGNING, SIGN, TAKE_READING, ("sol", "send", "c1")],
+    "send blocked until measured": [*TO_SIGNING, ("sol", "send", "c1"), SIGN, TAKE_READING],
+    "outside change": [
+        *TO_SIGNING,
+        TAKE_READING,
+        (*TAKE_READING, {}, Shock({("c1", "request"): "Amended"})),
+    ],
     "a stale actuation": [
         *TO_SIGNING[:3],
         ("dov", "finish", "c1", {}, Shock({("c1", "draft"): {}})),

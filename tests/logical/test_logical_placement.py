@@ -41,7 +41,7 @@ class Rig:
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
         sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
         act = Actuator(decl, self.world, supply=supply)
-        pipe = self.pipeline if decl.logging is not None else None
+        pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
@@ -254,7 +254,7 @@ def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     assert rig.value("accepted") == 12.0
 
 
-# Budgets and quality targets: a loss with its tolerance, read through C-K4's condition.
+# Budgets and quality targets: a loss with its acceptable range, read through C-K4's condition.
 
 
 def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
@@ -276,16 +276,18 @@ def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_me
 
 def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them():
     rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, measures=[total])
-    measure = lambda: rig.resolve("qua", "a_y", case=None)
+    take_reading = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
-    assert measure() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]
+    assert take_reading() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]
     assert rig.resolve("qua", "rework", params={"defects": 7.0}) == (
         (("rule check", "improvement rule broken"),),
         None,
     )
     assert rig.resolve("qua", "rework", params={"defects": 1.0}) == ACTUATED
     assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
-    assert measure() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
+    assert (
+        take_reading() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
+    )
 
 
 # Audit trails: a logging rule persists exactly the named kinds.
@@ -418,7 +420,7 @@ def parts_of(d):
     parts += (
         ["role"] * bool(d.roles)
         + ["metric"] * bool(d.metric)
-        + ["logging"] * (d.logging is not None)
+        + ["logging"] * (d.ledger is not None)
     )
     k = (
         ["C-K1"] * bool(d.roles)
@@ -426,8 +428,8 @@ def parts_of(d):
         + ["C-K3"] * bool(d.metric)
     )
     k += ["C-K4"] * bool(any(c.y for c in d.conditions) or any(a.rule for a in d.actions))
-    k += ["C-K5"] * bool(d.logging and any(r.sigma for r in d.logging))
-    k += ["C-K6"] * bool(d.logging and any(r.observation_variables for r in d.logging))
+    k += ["C-K5"] * bool(d.ledger and any(r.sigma for r in d.ledger))
+    k += ["C-K6"] * bool(d.ledger and any(r.observation_variables for r in d.ledger))
     return parts, k
 
 

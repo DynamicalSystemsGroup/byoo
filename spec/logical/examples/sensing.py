@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.sensing import PLAUSIBLE, TOLERANCE, Post
+from functional.examples.sensing import ACCEPTABLE_RANGE, PLAUSIBLE, Post
 
 from logical import components
 from logical.declarations import (
@@ -58,15 +58,15 @@ def anomalous(x: ex.Belief) -> bool | None:
 
 
 def corroborated(x: ex.Belief) -> bool | None:
-    """reading_b lies within the tolerance of reading_a."""
+    """reading_b lies within the acceptable range of reading_a."""
     v = [(r := x.observation.get((x.case, k))) and r.value for k in ("reading_a", "reading_b")]
-    return None if None in v else abs(v[0] - v[1]) <= TOLERANCE
+    return None if None in v else abs(v[0] - v[1]) <= ACCEPTABLE_RANGE
 
 
 def contradicted(x: ex.Belief) -> bool | None:
-    """reading_b lies outside the tolerance of reading_a."""
+    """reading_b lies outside the acceptable range of reading_a."""
     v = [(r := x.observation.get((x.case, k))) and r.value for k in ("reading_a", "reading_b")]
-    return None if None in v else abs(v[0] - v[1]) > TOLERANCE
+    return None if None in v else abs(v[0] - v[1]) > ACCEPTABLE_RANGE
 
 
 GUARDS = {
@@ -111,7 +111,7 @@ def watch() -> GameDeclaration:
         SCOPE,
         conditions,
         roles=Roles(MU, GRANTS),
-        logging=(
+        ledger=(
             LogRule("decision", "watch log", fields=("proposal",)),
             LogRule("flagged", "watch log", fields=(), sigma=True),
             LogRule("reading reported", "watch log", fields=(), derive=reads_logged),

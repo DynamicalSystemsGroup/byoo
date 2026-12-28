@@ -20,7 +20,7 @@ TO_SIGNING = [
     ("dov", "finish", "c1"),
 ]
 SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
-MEASURE = ("sol", "a_y", None)
+TAKE_READING = ("sol", "a_y", None)
 SEND = ("sol", "send", "c1")
 NO_ROLE = ("role check", ("not permitted to the role",), ("sign",))
 
@@ -71,7 +71,7 @@ def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(
 
 
 def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
-    r = play(Office(), [*TO_SIGNING, SIGN, MEASURE, SEND])
+    r = play(Office(), [*TO_SIGNING, SIGN, TAKE_READING, SEND])
     assert [x["held"].sigma["c1"] for x in r.trajectory] == [
         None, Pos("intake"), Pos("drafting"), Pos("drafting"), Pos("signing"), Pos("signing"),
         Pos("signing"), Pos("sent", status="closed"),
@@ -113,16 +113,24 @@ def test_the_signer_may_sign_only_at_the_signing_stage():
 
 
 def test_a_loss_reading_positions_changes_as_the_case_moves():
-    moves = [MEASURE, TO_SIGNING[0], MEASURE, TO_SIGNING[1], MEASURE, *TO_SIGNING[2:], MEASURE]
-    moves += [SIGN, MEASURE, SEND, MEASURE]
+    moves = [
+        TAKE_READING,
+        TO_SIGNING[0],
+        TAKE_READING,
+        TO_SIGNING[1],
+        TAKE_READING,
+        *TO_SIGNING[2:],
+        TAKE_READING,
+    ]
+    moves += [SIGN, TAKE_READING, SEND, TAKE_READING]
     r = play(Office(), moves)
-    measured = [x["held"].y[0] for x, m in zip(r.trajectory[1:], moves) if m == MEASURE]
+    measured = [x["held"].y[0] for x, m in zip(r.trajectory[1:], moves) if m == TAKE_READING]
     assert measured == [(0, 8), (4, 7), (4, 6), (1, 5), (0, 5), (0, 4)]  # (missing parts, to go)
 
 
 def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     office = Office()
-    r = play(office, [*TO_SIGNING, MEASURE])
+    r = play(office, [*TO_SIGNING, TAKE_READING])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
     assert isinstance(out.decision, Permit) and out.decision.losses.values == (1.0, 5.0)
     assert out.move_result.kind == "actuated" and out.move_result.written == ()
@@ -135,13 +143,13 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     by_drafter = play(Office(), [("dov", "a_y", None)])  # the drafter's grant at every stage
     assert isinstance(decision(by_drafter.outputs[0]), Permit)
     amend = Shock({("c1", "request"): "An amended request"})  # outside change to a read input
-    stale = run(Office().binding(), before, [ask(*MEASURE, shock=amend)], **BASE)
+    stale = run(Office().binding(), before, [ask(*TAKE_READING, shock=amend)], **BASE)
     assert stale.outputs[0]["reply.result"].move_result.kind == "stale"
     assert stale.trajectory[-1]["held"].y is None
 
 
 def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero():
-    r = play(Office(), [*TO_SIGNING, SEND, MEASURE, SEND, SIGN, MEASURE, SEND])
+    r = play(Office(), [*TO_SIGNING, SEND, TAKE_READING, SEND, SIGN, TAKE_READING, SEND])
     undetermined = ("state check", ("cannot be determined",), ("measured_complete",))
     assert refusals(r.outputs[4]) == (undetermined,)  # nothing measured yet
     assert refusals(r.outputs[6]) == (("state check", ("not permitted",), ("measured_complete",)),)
@@ -151,7 +159,7 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     office = Office()
     ev, x = Evaluator(office.binding(), **BASE), r.trajectory[9]
     later, _ = ev.resolve(
-        x, ask(*MEASURE)
+        x, ask(*TAKE_READING)
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert (
@@ -208,7 +216,7 @@ def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, permit
 
 def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
     negative = Office(measures=(lambda cases: -3, lambda cases: 0))
-    r = play(negative, [MEASURE])
+    r = play(negative, [TAKE_READING])
     malformed = ("malformed measure output",)
     assert refusals(r.outputs[0]) == (("loss evaluation", malformed, ("missing parts",)),)
     assert r.trajectory[-1]["held"].y is None  # no y outside the non-negative reals
@@ -219,7 +227,7 @@ def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
 
 
 def test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest():
-    moves = [*TO_SIGNING, SIGN, MEASURE, SEND, ("zed", "open", "c2", {"request": "x"})]
+    moves = [*TO_SIGNING, SIGN, TAKE_READING, SEND, ("zed", "open", "c2", {"request": "x"})]
     quiet, loud = Office(Letters(rules={})), Office(Letters(rules={}))
     run(with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)
     play(loud, moves)
@@ -256,7 +264,7 @@ def test_events_carry_the_actor_and_its_roles():
 def test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs():
     nobody = {("auditor", "send", "signing")}
     game = Letters(grants=GRANTS - {("signer", "send", "signing")} | nobody)
-    r = play(Office(game), [*TO_SIGNING, SIGN, MEASURE, SEND, SEND])
+    r = play(Office(game), [*TO_SIGNING, SIGN, TAKE_READING, SEND, SEND])
     send = ("role check", ("not permitted to the role",), ("send",))
     assert refusals(r.outputs[-1]) == refusals(r.outputs[-2]) == (send,)
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("signing")  # a deadlock, never a refusal

@@ -1,6 +1,6 @@
 """EX-2 (test design 5.2): an amendment that must change nothing it does not intend.
 
-``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_tolerance`` that reads the
+``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_acceptable_range`` that reads the
 last measurement ``y``, so the release permit reads the measurement index. Bound over an emulated world, the rule refuses an
 amendment whose forecast raises the loss, and a release whose measurement has since been replaced actuates as stale.
 """
@@ -106,7 +106,7 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     unmeasured = released_after_measuring(run)
     # the guard reads y (C-K4's condition read): with no measurement it cannot be determined
     assert kit.refusals(unmeasured) == (
-        ("state check", ("cannot be determined",), ("within_tolerance",)),
+        ("state check", ("cannot be determined",), ("within_acceptable_range",)),
     )
     measured = run.x
     permitted = run.resolve("ivy", "release", CASE)

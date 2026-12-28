@@ -32,19 +32,19 @@ SUBMIT = ("ivy", "submit", "p1")
 PASS = ("ivy", "review", "p1", {"verdict": "pass"})
 FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
 RELEASE = ("ivy", "release", "p1")
-MEASURE = ("oto", "a_y", None)
+TAKE_READING = ("oto", "a_y", None)
 SCRIPTS = {
-    "to release": [AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "to release": [AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE],
     "no-op amendment, a warning": [("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
     "forced derived write": [("ivy", "amend", "p1", {"draft": V2, "changed": frozenset()})],
-    "unverified and unrelated": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT],
-    "own review and release": [AMEND, SUBMIT, PASS, MEASURE, RELEASE],
-    "release guard over tolerance": [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS]
-    + [MEASURE, RELEASE, FAIL, AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "unverified and unrelated": [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT],
+    "own review and release": [AMEND, SUBMIT, PASS, TAKE_READING, RELEASE],
+    "release guard over acceptable range": [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS]
+    + [TAKE_READING, RELEASE, FAIL, AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE],
     "rule refuses a rise": [AMEND, ("ivy", "amend", "p1", {"draft": BAD})],
     "bad draft first": [("ivy", "amend", "p1", {"draft": BAD})],
     "re-amendment": [AMEND, ("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
-    "events and persistence": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE],
+    "events and persistence": [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE],
     "afforded and stage refusals": [
         ("ivy", "amend", "p1"),
         ("ivy", "release", "p1"),
@@ -140,7 +140,7 @@ def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
 @pytest.mark.parametrize("name", MEASURES)
 def test_malformed_measure_outputs_refuse_the_same_way(name):
     old, ob, new, nb = pair(measure=MEASURES[name])
-    drive(ob, nb, [MEASURE, AMEND, SUBMIT])
+    drive(ob, nb, [TAKE_READING, AMEND, SUBMIT])
     assert new.store == old.store
 
 
@@ -163,7 +163,7 @@ def test_the_loss_reads_every_held_case_on_both():
     world[("p2", "draft")] = (BAD, 2)
     x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
     old, ob, new, nb = pair()
-    drive(ob, nb, [AMEND, MEASURE, ("ivy", "amend", "p2", {"draft": V2}), MEASURE], x0)
+    drive(ob, nb, [AMEND, TAKE_READING, ("ivy", "amend", "p2", {"draft": V2}), TAKE_READING], x0)
     assert new.store == old.store
 
 
@@ -171,14 +171,14 @@ def test_a_late_change_makes_the_permit_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [AMEND])
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
-    for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (MEASURE, AMEND)):
+    for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (TAKE_READING, AMEND)):
         later, _ = a.resolve(x, ask(*other))
         _, vx = a.resolve(x, ask(*move), late=later)
         _, vy = b.resolve(x, ask(*move), late=later)
         same(vx, vy, f"late {move}")
         assert vy["actuate.move_result"].kind == "stale"
-    y = drive(ob, nb, [SUBMIT, PASS, MEASURE], x)
-    later, _ = a.resolve(y, ask(*MEASURE))
+    y = drive(ob, nb, [SUBMIT, PASS, TAKE_READING], x)
+    later, _ = a.resolve(y, ask(*TAKE_READING))
     _, vx = a.resolve(y, ask(*RELEASE), late=later)
     _, vy = b.resolve(y, ask(*RELEASE), late=later)
     same(vx, vy, "late release")

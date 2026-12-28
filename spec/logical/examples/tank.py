@@ -159,7 +159,7 @@ def tank() -> GameDeclaration:
         ),
         roles=Roles(MU, GRANTS),
         metric=Metric((Loss("time short", ("level", "inflow", "outflow"), as_real),)),
-        logging=(
+        ledger=(
             LogRule("decision", "tank log", fields=("proposal",)),
             LogRule("stage entered", "tank log", fields=("stage",), sigma=True),
         ),

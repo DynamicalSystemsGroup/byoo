@@ -4,7 +4,7 @@ The functional example (:mod:`functional.examples.eligibility`) hand-writes a bo
 Here the class declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
-the empty role policy with its grants; the one loss and its tolerance; the rule on ``amend``; E_P's one kind.
+the empty role policy with its grants; the one loss and its acceptable range; the rule on ``amend``; E_P's one kind.
 No logging part is declared, so none is built. The instance's slots (authority, adapters, systems, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
@@ -44,8 +44,8 @@ RULES = {"amend": "elementwise"}
 """rule (C-K4) by action: no amendment may raise the loss."""
 FORMS = {"elementwise", "inform only"}
 """The rule forms this class supports."""
-TOLERANCE = 0.0
-"""The tolerance epsilon of the one loss."""
+ACCEPTABLE_RANGE = 0.0
+"""The acceptable range epsilon of the one loss."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -74,9 +74,9 @@ def changes_something(x: ex.Belief) -> bool | None:
     return None if r is None or r.value is None else bool(r.value)
 
 
-def within_tolerance(x: ex.Belief) -> bool | None:
+def within_acceptable_range(x: ex.Belief) -> bool | None:
     """The last measured unexpected changes are within epsilon; cannot be determined before one."""
-    return None if x.measured is None else x.measured[0][0] <= TOLERANCE
+    return None if x.measured is None else x.measured[0][0] <= ACCEPTABLE_RANGE
 
 
 def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
@@ -115,7 +115,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
             frozenset(),
             (approved,),
             wr=frozenset({"released"}),
-            guards=(("MUST", "within_tolerance"),),
+            guards=(("MUST", "within_acceptable_range"),),
             rule=rule.get("release"),
         ),
     )
@@ -126,11 +126,11 @@ def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
         SCOPE,
         (
             Condition("changes_something", changes_something, frozenset({"changed"})),
-            Condition("within_tolerance", within_tolerance, y=True),
+            Condition("within_acceptable_range", within_acceptable_range, y=True),
         ),
         roles=Roles(None, GRANTS),
         metric=Metric(
-            (Loss("unexpected changes", ("draft", "released", "cases"), as_real, TOLERANCE),)
+            (Loss("unexpected changes", ("draft", "released", "cases"), as_real, ACCEPTABLE_RANGE),)
         ),
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
     )

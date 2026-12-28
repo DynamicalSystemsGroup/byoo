@@ -3,7 +3,7 @@
 The first mission's word lists (SCAT, ANT, agentic, glossary) and the reading of `packages/*` for them are
 dropped, so the check runs on a tree without `src/`, `packages/` or `docs/`. What stays is shown here on
 synthetic bases built in the test, by planted failures: a word of a term file is a hit in prose or in code,
-an ordinary English word is a hit in code only, and an import of a pairing is a hit. With no files to scan the
+an ordinary English word is a hit in code only, and an import of a world model and rules package is a hit. With no files to scan the
 check passes and says so.
 """
 
@@ -390,7 +390,7 @@ def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(bas
 # ---- the import rule ----
 
 
-def test_imports_of_a_pairing_or_of_the_domain_from_the_process_are_hits(base):
+def test_imports_of_a_world_model_and_rules_or_of_the_domain_from_the_process_are_hits(base):
     plant(base, "import scat_tools", "process/port.py")
     plant(base, "from byoo.domain import conform", "process/guard.py")
     plant(base, "from scat_tools.process import instance", "domain/conform.py")
@@ -412,7 +412,7 @@ def test_the_domain_may_import_the_domain(base):
 @pytest.mark.parametrize(
     "name", ["scat_tools", "ant_entry", "agentic_entry", "glossary_entry", "byoo_registry"]
 )
-def test_the_base_imports_none_of_the_pairings_or_entries(base, name):
+def test_the_base_imports_none_of_the_world_models_and_rules_or_entries(base, name):
     plant(base, f"import {name}", "process/port.py")
     plant(base, f"from {name}.x import y", "domain/conform.py")
     got = run("--imports", base=base)

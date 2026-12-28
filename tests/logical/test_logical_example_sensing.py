@@ -40,8 +40,11 @@ CASES = {
         x0(a=30.0, b=11.0),
         [("flag", Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})), "flag"],
     ),
-    "corroboration exactly at the tolerance": (x0(a=30.0, b=29.0), ["flag", "reject", "confirm"]),
-    "just outside the tolerance": (x0(a=30.0, b=28.9), ["flag", "confirm", "reject"]),
+    "corroboration exactly at the acceptable range": (
+        x0(a=30.0, b=29.0),
+        ["flag", "reject", "confirm"],
+    ),
+    "just outside the acceptable range": (x0(a=30.0, b=28.9), ["flag", "confirm", "reject"]),
     "anomaly exactly at the plausible change": (x0(a=15.0), ["accept", "flag"]),
     "refusals": (
         x0(),

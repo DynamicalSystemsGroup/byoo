@@ -271,7 +271,7 @@ def loss_inputs(d: GameDeclaration) -> Fill:
 
 
 def loss_evaluation(d: GameDeclaration) -> Fill:
-    """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta.
+    """cond_i and epsilon: the measurement L(x) with each loss against its acceptable range, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
     ``estimate`` nor ``losses`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
@@ -390,7 +390,7 @@ def _field(ctx: Mapping, name: str) -> object:
 
 def logging_rules(d: GameDeclaration) -> Fill:
     """T(e) and Log: for each event of a named kind, its payload and store."""
-    rules = {r.kind: r for r in d.logging or ()}
+    rules = {r.kind: r for r in d.ledger or ()}
 
     def fill(i: Mapping) -> dict:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
@@ -432,7 +432,7 @@ def filling(d: GameDeclaration) -> Filling:
     )  # with an execute the loss blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p
-        for p, part in (("role", d.roles), ("metric", d.metric), ("logging", d.logging))
+        for p, part in (("role", d.roles), ("metric", d.metric), ("logging", d.ledger))
         if part is None and not (p == "metric" and hooked)
     ]
     cut = d.off
@@ -446,7 +446,7 @@ def filling(d: GameDeclaration) -> Filling:
         fills |= {"loss inputs": loss_inputs(d), "loss evaluation": loss_evaluation(d)}
     if d.metric:
         fills |= {"rule check": rule_check(d)}
-    if d.logging is not None:
+    if d.ledger is not None:
         fills["logging rules"] = logging_rules(d)
     return Filling(resolution.RESOLUTION, d.name, fills, tuple(null), cut)
 
@@ -477,9 +477,9 @@ def board(
     Declared
         The binding (a :class:`LoopBinding`), whose reduced resolution is the class's; it keeps ``decl``.
     """
-    if d.logging is not None and custodian.pipeline is None:
+    if d.ledger is not None and custodian.pipeline is None:
         raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")
-    if d.logging is None and custodian.pipeline is not None:
+    if d.ledger is None and custodian.pipeline is not None:
         raise ValueError(
             f"{d.name!r} declares no logging: a bound logging pipeline has nothing to run (drop it, or declare logging rules)"
         )
