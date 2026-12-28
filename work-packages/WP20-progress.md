@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 09:40: W6 (Outcome, answer) merged; W7 (ClassDecl) building
+
+- **Merged:** W6 `447b9878`: a move's result is `MoveResult` / `move_result` (the class `Outcome`, the datum type `Answer`, `Reply.answer`, the port and wires, 108 event-payload and dict keys, by sense). On the ACE's calls the disposition value `"answer"` (the ordinary verb) and the world's and the custodian's `outcome` are kept with kept rows, payload keys are judged by sense (storage is no reason to keep a retired word), and an entry in any mapping whose value is a slot's filling takes the slot's key (`plant["actuate"]`). Fresh review PASS; the delta round (two kind-string names, one prose line) had a fresh delta review PASS; `ci/` green; dev CI green at `94ac90a7`.
+- **Remaining by-name units (ACE call, in order):** W7 `ClassDecl` to `game_declaration`; W8 `processor` to `oracle` with `Finding` to `answer`; W9 `Plant` to `EmulatedWorld` (split by folder only if hand-edited lines pass about 600); W10 the tail, reviewed once: `.logging`, `tolerance`, `verbose`, `pairing`, the last `step` and `event log` hits. Then the records by folder, glossaries and status lines, and the last unit.
+- **Rework:** W6 (1 round). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 08:48: W4 (land) and W5 (observe) merged; the id-coverage check runs live; W6 (Outcome) next
 
 - **Merged:** W4 `9e2e6026`: `land` is `actuate` (65 rows, 5 merged with W3's as `W3, W4`; variables holding an actuator are `actuator`). On the ACE's call the rename list's id-coverage test now runs live, with planted-removal tests for a re-id'd row and an `added` row, so a dropped row is found at the first merge that drops it (it found W3's missing row). A retired-name test guards the frozen trials' table. W5 `225fac14`: `observe` is `observation` (105 tokens in two runs, 20 id rows of which 4 chained `W4, W5`, 259 kept hits). On the ACE's calls a function that is a slot's filling takes its slot's key wherever held (function, parameter, local, `binds` entry), so the ten fillings keep `observation`; `LogRule.observed` is `observation_variables`; the provenance value `"observed"` is kept as ledger data. Both units had a fresh review, a fresh delta review of the fix round (the ACE's rule for every fix round), and a green `ci/`.

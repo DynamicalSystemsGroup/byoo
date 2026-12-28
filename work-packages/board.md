@@ -42,3 +42,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W3 | Python developer | WP20-W3 | merged | | step to resolution everywhere in spec/ and tests/; 4 rounds, 2 tool fixes |
 | WP20-W4 | Python developer | WP20-W4 | merged | done | land to actuate (actuation, actuated by sense); `9e2e6026` |
 | WP20-W5 | Python developer | WP20-W5 | merged | done | observe to observation (slot fillings keep the key); `225fac14` |
+| WP20-W6 | Python developer | WP20-W6 | merged | done | Outcome and answer (a move's result) to MoveResult / move_result; `447b9878` |
+| WP20-W7 | Python developer | WP20-W7 | active | build | ClassDecl to game_declaration |
