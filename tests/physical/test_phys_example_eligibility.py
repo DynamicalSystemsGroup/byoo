@@ -31,15 +31,13 @@ class Policies(EmulatedWorld):
 
 
 def desk(rules=None):
-    emulated = Policies(
-        {(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None}
-    )
+    world = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    actuator = Actuator(decl, emulated, supply=release)
+    actuator = Actuator(decl, world, supply=release)
     return kit.Run(
         decl,
-        emulated,
+        world,
         None,
         fx.TOKENS,
         {CASE: None},
@@ -60,7 +58,7 @@ def desk(rules=None):
 )
 def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
     run = desk()
-    before = run.emulated.snapshot()
+    before = run.world.snapshot()
     refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
     assert [(c, k, n) for c, k, n in kit.refusals(refused)] == [
         ("rule check", ("improvement rule broken",), ("amend",))
@@ -69,14 +67,14 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
         1.0,
     )  # the loss, read from the domain, would rise
     assert (
-        run.emulated.snapshot() == before and kit.actuated(refused) is None
+        run.world.snapshot() == before and kit.actuated(refused) is None
     )  # a refused draft writes nothing
     accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     assert accepted["loss evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.actuated(accepted) == "actuated" and run.emulated.values()[(CASE, "draft")] == GOOD
-    assert run.emulated.values()[(CASE, "changed")] == frozenset(
+    assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
+    assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind actuate
     # the metric's reads are the loss's own variables: the permit relies on their records
@@ -119,10 +117,10 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     assert index == {"y": measured["held"].y[1]}
     # the same release, its actuation meeting a state in which the measurement has been taken again
     run.x = measured
-    run.emulated.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
+    run.world.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
     run.resolve("oto", "a_y")
     later = run.x
     run.x = measured
     stale = run.resolve("ivy", "release", CASE, late=later)
     assert kit.permitted(stale) and kit.actuated(stale) == "stale"
-    assert run.emulated.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing
+    assert run.world.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing

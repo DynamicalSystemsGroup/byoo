@@ -78,7 +78,7 @@ class Run:
     ----------
     decl
         The class's declarations.
-    emulated
+    world
         The emulated world (a :class:`support.world.EmulatedWorld` or a subclass of it).
     sensors
         The sensors; none reads every record of the emulated world through one sensor named ``world``.
@@ -87,7 +87,7 @@ class Run:
     cases
         The held cases' first positions, by case.
     actuator
-        The actuate slot; by default the kit's, over ``decl`` and ``emulated``.
+        The actuate slot; by default the kit's, over ``decl`` and ``world``.
     measures, processes
         The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
@@ -99,7 +99,7 @@ class Run:
     def __init__(
         self,
         decl: GameDeclaration,
-        emulated: EmulatedWorld,
+        world: EmulatedWorld,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
         cases: Mapping[str, ex.Pos | None],
@@ -111,12 +111,12 @@ class Run:
         log: bool = False,
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
-        self.decl, self.emulated, self.store = decl, emulated, Store()
-        self.sensors = [Sensor("world", emulated)] if sensors is None else list(sensors)
+        self.decl, self.world, self.store = decl, world, Store()
+        self.sensors = [Sensor("world", world)] if sensors is None else list(sensors)
         self.binding = emulated_bind(
             decl,
             self.sensors,
-            actuator or Actuator(decl, emulated),
+            actuator or Actuator(decl, world),
             components.Custodian(
                 authority(tokens),
                 self.store.persist if persist else None,
@@ -128,7 +128,7 @@ class Run:
             afforded=afforded,
         )
         self.ev = Evaluator(self.binding, **BASE)
-        self.x: dict[str, object] = {"world": emulated.snapshot(), "held": HeldState(dict(cases))}
+        self.x: dict[str, object] = {"world": world.snapshot(), "held": HeldState(dict(cases))}
         self.resolutions: list[tuple[Act, dict[str, object]]] = []
 
     @property
@@ -152,7 +152,7 @@ class Run:
         """The resolution's inputs: the actor's credential and draft, and the world's disturbance."""
         draft = Act(action, case, dict(params or {}))
         shock = (
-            self.emulated.disturbance(outside=outside, disposition=disposition)
+            self.world.disturbance(outside=outside, disposition=disposition)
             if draw
             else ex.Shock(dict(outside or {}), disposition)
         )

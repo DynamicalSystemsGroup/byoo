@@ -68,7 +68,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
         "c3": "review",
     }
     run.resolve("ana", "fix", "c2", {"defects": 0})
-    assert run.emulated.values() == {
+    assert run.world.values() == {
         **DEFECTS,
         ("c2", "defects"): 0,
     }  # the write reached its own case's record
@@ -85,7 +85,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 @kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "emulated_bound")
 def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
     run = floor()
-    before = run.emulated.snapshot()
+    before = run.world.snapshot()
     worse = run.resolve(
         "ana", "fix", "c2", {"defects": 5}
     )  # c2 has one: five defects raise the loss
@@ -93,7 +93,7 @@ def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_
     nu = lg.LAMBDA
     delta = worse["loss evaluation.estimate"].delta
     assert sum(n * d for n, d in zip(nu, delta, strict=True)) > 0  # the weighted loss the rule read
-    assert run.emulated.snapshot() == before and kit.actuated(worse) is None
+    assert run.world.snapshot() == before and kit.actuated(worse) is None
     better = run.resolve("ana", "fix", "c2", {"defects": 0})  # none lowers it
     assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
-    assert kit.actuated(better) == "actuated" and run.emulated.values()[("c2", "defects")] == 0
+    assert kit.actuated(better) == "actuated" and run.world.values()[("c2", "defects")] == 0

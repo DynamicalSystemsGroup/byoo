@@ -25,8 +25,8 @@ def _custodian():
 
 
 def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
-    decl, emulated = ls.watch(), EmulatedWorld({("c1", "level"): 1.0})
-    sensor, actuator = Sensor("s", emulated), Actuator(decl, emulated)
+    decl, world = ls.watch(), EmulatedWorld({("c1", "level"): 1.0})
+    sensor, actuator = Sensor("s", world), Actuator(decl, world)
     assert isinstance(kit.emulated_bind(decl, [sensor], actuator, _custodian()), bd.Bound)
     stand_in_sensor = SimpleNamespace(
         name="x",
@@ -47,8 +47,8 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
     for sensors, filling in (
         ([stand_in_sensor], actuator),
         ([sensor], stand_in_actuator),
-        ([Faking("s", emulated)], actuator),  # a subclass of the kit's sensor
-        ([sensor], Overriding(decl, emulated)),  # an actuate method that is not the kit's
+        ([Faking("s", world)], actuator),  # a subclass of the kit's sensor
+        ([sensor], Overriding(decl, world)),  # an actuate method that is not the kit's
     ):
         with pytest.raises(AssertionError):
             kit.emulated_bind(decl, sensors, filling, _custodian())

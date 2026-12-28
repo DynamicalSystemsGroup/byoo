@@ -53,13 +53,13 @@ def tank_case():
 
 
 def tuning_case():
-    binding, x, token, sensors = tuning_kept(lambda emulated: Sensor("rig gauge", emulated))
+    binding, x, token, sensors = tuning_kept(lambda world: Sensor("rig gauge", world))
     return binding, x, token, sensors
 
 
 def faulted(fault):
     def case():
-        return tuning_kept(lambda emulated: Sensor("rig gauge", emulated).faulted(fault()))
+        return tuning_kept(lambda world: Sensor("rig gauge", world).faulted(fault()))
 
     return case
 
@@ -87,11 +87,11 @@ def test_listing_evaluation_leaves_every_sensors_memory_as_it_found_it(case):
 def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_through_it(fault):
     """The fault's memory (a freeze, a generator) is the resolution's: evaluating twice gives one answer, no draw consumed."""
     binding, x, credential, _ = tuning_kept(
-        lambda emulated: Sensor("rig gauge", emulated).faulted(fault())
+        lambda world: Sensor("rig gauge", world).faulted(fault())
     )
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
-    plain = tuning_kept(lambda emulated: Sensor("rig gauge", emulated).faulted(fault()))
+    plain = tuning_kept(lambda world: Sensor("rig gauge", world).faulted(fault()))
     # the resolution after a listing takes the same observation as a resolution with no listing before it
     _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
@@ -108,7 +108,7 @@ def test_every_row_reads_as_the_resolution_s_own_look_does_whatever_the_rows_bef
     """Each row starts from the sensors' original state: its rel and verdict are the resolution's on that proposal."""
 
     def twin():
-        return tuning_kept(lambda emulated: Sensor("rig gauge", emulated).faulted(fault()))
+        return tuning_kept(lambda world: Sensor("rig gauge", world).faulted(fault()))
 
     binding, x, credential, _ = twin()
     rows = listing.evaluate(binding, x, credential).rows

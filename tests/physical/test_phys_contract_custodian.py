@@ -26,8 +26,8 @@ ANA = {"tok-ana": Who("ana", ())}
 
 
 def desk(**kw) -> kit.Run:
-    emulated = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
-    return kit.Run(minimal.review(), emulated, None, ANA, {CASE: None}, **kw)
+    world = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
+    return kit.Run(minimal.review(), world, None, ANA, {CASE: None}, **kw)
 
 
 SCRIPT = [
@@ -60,7 +60,7 @@ def test_a_store_that_declines_every_append_changes_no_decision_move_result_worl
         ):
             assert a[port] == b[port], port
     assert [kit.actuated(v) for v in other] == ["actuated", "no write", "actuated", None]
-    assert declining.emulated.values() == kept.emulated.values() and declining.held == kept.held
+    assert declining.world.values() == kept.world.values() and declining.held == kept.held
     assert declining.position(CASE) == Pos("accepted", status="closed")
 
 
@@ -76,7 +76,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     assert v["verbose persistence.entries"] == () and run.store.entries == []
     reply = v["reply.result"]
     assert reply.move_result.kind == "actuated" and reply.decision == v["decide.decision"]
-    assert run.emulated.values()[(CASE, "text")] == "a line"
+    assert run.world.values()[(CASE, "text")] == "a line"
 
 
 # CT-CU-2
@@ -85,23 +85,23 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
 def looked(reads: list):
     """A sensor view that lists every record the sensor looks up (actuate and the snapshot read the emulated world apart)."""
 
-    def view(emulated, key):
+    def view(world, key):
         reads.append(key)
-        return emulated.record(key)
+        return world.record(key)
 
     return view
 
 
 def watched() -> tuple[kit.Run, EmulatedWorld, list]:
     reads: list = []
-    emulated = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
-    sensors = [Sensor("world", emulated, view=looked(reads))]
-    return kit.Run(minimal.review(), emulated, sensors, ANA, {CASE: None}), emulated, reads
+    world = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
+    sensors = [Sensor("world", world, view=looked(reads))]
+    return kit.Run(minimal.review(), world, sensors, ANA, {CASE: None}), world, reads
 
 
 def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothing_and_actuate_writes_nothing():
-    run, emulated, reads = watched()
-    before = emulated.snapshot()
+    run, world, reads = watched()
+    before = world.snapshot()
     reads.clear()
     v = run.resolve("eve", "write", CASE, {"text": "a line"}, outside={(CASE, "note"): "theirs"})
     assert kit.refusals(v) == (("identify", ("credential not verified",), ("credential",)),)
@@ -111,7 +111,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
     ] == [None] * 5
     assert reads == []  # no sensor looked at the world
     assert v["actuate.move_result"] is None and kit.actuated(v) is None
-    assert emulated.values() == {
+    assert world.values() == {
         **{k: x for k, (x, _) in before.items()},
         (CASE, "note"): "theirs",
     }  # w alone

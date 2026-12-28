@@ -43,8 +43,8 @@ class LedgerEmulatedWorld(EmulatedWorld):
         return tuple(dict.fromkeys(k for k, _ in self.ledger))
 
 
-def run_on(emulated, decl=None):
-    return kit.Run(decl or minimal.review(), emulated, None, TOKENS, {CASE: None})
+def run_on(world, decl=None):
+    return kit.Run(decl or minimal.review(), world, None, TOKENS, {CASE: None})
 
 
 def play(run):
@@ -61,8 +61,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
         kit.refusals(first)[0][1][0] == "not afforded"
     )  # the process: decide has no draft to decide
     assert (
-        kit.actuated(written) == "actuated"
-        and run.emulated.values()[(CASE, "text")] == "a first line"
+        kit.actuated(written) == "actuated" and run.world.values()[(CASE, "text")] == "a first line"
     )
     assert run.position(CASE) == Pos("accepted", status="closed")  # the chain of three actuations
     assert kit.actuated(submitted) == "no write" and kit.actuated(decided) == "actuated"
@@ -81,15 +80,15 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
 def test_the_same_drafts_give_the_same_verdicts_and_move_results_over_a_second_source_with_the_class_unchanged():
     decl = minimal.review()
     one, two = run_on(EmulatedWorld(START), decl), run_on(LedgerEmulatedWorld(START), decl)
-    assert one.decl is two.decl is decl and type(two.emulated) is not type(one.emulated)
+    assert one.decl is two.decl is decl and type(two.world) is not type(one.world)
     resolutions = list(zip(play(one), play(two), strict=True))
     for a, b in resolutions:
         assert {p: kit.untoken(a[p]) for p in a if p != "actuate.world"} == {
             p: kit.untoken(b[p]) for p in b if p != "actuate.world"
         }
-    assert one.emulated.values() == two.emulated.values() and one.held == two.held
+    assert one.world.values() == two.world.values() and one.held == two.held
     assert [kit.untoken(z) for z in one.store.entries] == [
         kit.untoken(z) for z in two.store.entries
     ]
-    token = lambda run: run.emulated.record((CASE, "text"))[1]
+    token = lambda run: run.world.record((CASE, "text"))[1]
     assert token(one) != token(two)  # it is another source: it numbers its records otherwise

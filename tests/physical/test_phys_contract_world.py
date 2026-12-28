@@ -28,8 +28,8 @@ ANA = {"tok-ana": Who("ana", ())}
 
 
 def desk() -> kit.Run:
-    emulated = EmulatedWorld({(D1, "text"): "first", (D1, "note"): "n0"})
-    return kit.Run(minimal.review(), emulated, None, ANA, {D1: Pos("drafting")})
+    world = EmulatedWorld({(D1, "text"): "first", (D1, "note"): "n0"})
+    return kit.Run(minimal.review(), world, None, ANA, {D1: Pos("drafting")})
 
 
 def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands():
@@ -37,11 +37,11 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_s
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     assert kit.permitted(v)  # the check at the time of check permits
     assert kit.actuated(v) == "stale" and v["actuate.move_result"].written == ()
-    assert run.emulated.values() == {
+    assert run.world.values() == {
         (D1, "text"): "theirs",
         (D1, "note"): "n0",
     }  # nothing of byoo's was written
-    assert run.emulated.record((D1, "text"))[1] == 2  # the token is the outside change's alone
+    assert run.world.record((D1, "text"))[1] == 2  # the token is the outside change's alone
     assert run.position(D1) == Pos("drafting")
     assert kit.event_kinds(v) == [
         "decision",
@@ -53,20 +53,20 @@ def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_
     run = desk()
     run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     retried = run.resolve("ana", "write", D1, {"text": "mine"})
-    assert kit.actuated(retried) == "actuated" and run.emulated.values()[(D1, "text")] == "mine"
+    assert kit.actuated(retried) == "actuated" and run.world.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
     assert kit.actuated(v) == "actuated"
-    assert run.emulated.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
+    assert run.world.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 
 def test_an_outside_rewrite_of_the_same_value_moves_the_token_and_so_stales_the_write():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "first"})
-    assert kit.actuated(v) == "stale" and run.emulated.values()[(D1, "text")] == "first"
+    assert kit.actuated(v) == "stale" and run.world.values()[(D1, "text")] == "first"
 
 
 # CT-WO-2
@@ -75,20 +75,20 @@ CASE = "c1"
 
 
 def watch() -> tuple[kit.Run, Sensor, Sensor]:
-    emulated = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = Sensor("sensor a", emulated, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", emulated, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", emulated, {"accepted": "accepted"})
+    world = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
+    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", world, {"accepted": "accepted"})
     decl = sensing.watch()
     actuator = Actuator(
         decl,
-        emulated,
+        world,
         alias={"reading_a": "level", "reading_b": "level"},
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     run = kit.Run(
         decl,
-        emulated,
+        world,
         [a, b, record],
         fx.TOKENS,
         {CASE: Pos("monitoring")},
@@ -112,7 +112,7 @@ def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_e
     run.resolve(
         "wes", "flag", CASE
     )  # the sensors look once, so each holds its memory of the readings
-    run.emulated.put((CASE, "level"), 30.0)  # an outside change no resolution has yet seen
+    run.world.put((CASE, "level"), 30.0)  # an outside change no resolution has yet seen
     memory = [dict(s.seen) for s in (a, b)]
     first, again, third = (run.rows("wes") for _ in range(3))
     assert first == again == third and first.rows
@@ -126,7 +126,7 @@ def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_e
 def test_the_news_of_an_outside_change_is_the_resolutions_alone_and_a_resolution_consumes_it_once():
     run, a, b = watch()
     run.resolve("wes", "flag", CASE)
-    run.emulated.put((CASE, "level"), 30.0)
+    run.world.put((CASE, "level"), 30.0)
     run.rows("wes")
     run.rows("wes")
     reported = run.resolve("wes", "flag", CASE)["observation.reports"]
@@ -145,14 +145,14 @@ START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
 
 def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_reads_the_same_instant():
     now = [START]
-    emulated = EmulatedWorld({("t1", "level"): 10.0, ("t1", "inflow"): 0.5, ("t1", "outflow"): 0.1})
+    world = EmulatedWorld({("t1", "level"): 10.0, ("t1", "inflow"): 0.5, ("t1", "outflow"): 0.1})
     clock = bd.clock_sensor(lambda: now[0], "now")
-    gauge = Sensor("gauge", emulated, {v: v for v in tank.WORLD_VARIABLES})
+    gauge = Sensor("gauge", world, {v: v for v in tank.WORLD_VARIABLES})
     decl = tank.tank()
     supply = lambda p, case, action, params: {"entered_at": clock.instant()}
     run = kit.Run(
-        decl, emulated, [gauge, clock], {"tok-ops": Who("ops", ("ops",))}, {"t1": None},
-        actuator=Actuator(decl, emulated, supply=supply), measures=tank.MEASURES, log=True,
+        decl, world, [gauge, clock], {"tok-ops": Who("ops", ("ops",))}, {"t1": None},
+        actuator=Actuator(decl, world, supply=supply), measures=tank.MEASURES, log=True,
     )  # fmt: skip
     deadline = (START + timedelta(seconds=120)).isoformat()
     run.resolve("ops", "start", "t1", {"deadline": deadline, "interval": 60})

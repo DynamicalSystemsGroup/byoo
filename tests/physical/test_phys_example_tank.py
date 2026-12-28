@@ -27,14 +27,14 @@ class Yard:
     def __init__(self):
         self.now = START
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
-        self.emulated = EmulatedWorld(state)
+        self.world = EmulatedWorld(state)
         self.clock = bd.clock_sensor(lambda: self.now, "now")
-        gauge = Sensor("gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor("gauge", self.world, {v: v for v in tk.WORLD_VARIABLES})
         decl = tk.tank()
-        supply = lambda emulated, case, action, params: {"entered_at": self.clock.instant()}
+        supply = lambda world, case, action, params: {"entered_at": self.clock.instant()}
         self.run = kit.Run(
-            decl, self.emulated, [gauge, self.clock], TOKENS, {CASE: None},
-            actuator=Actuator(decl, self.emulated, supply=supply), measures=tk.MEASURES, log=True,
+            decl, self.world, [gauge, self.clock], TOKENS, {CASE: None},
+            actuator=Actuator(decl, self.world, supply=supply), measures=tk.MEASURES, log=True,
         )  # fmt: skip
 
     def started(self):
@@ -59,7 +59,7 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_clas
     assert datetime.fromisoformat(now.value).utcoffset() == timedelta(
         hours=-5
     )  # an instant with its offset
-    assert (CASE, "now") not in yard.emulated.values()  # the emulated world holds no such record
+    assert (CASE, "now") not in yard.world.values()  # the emulated world holds no such record
     decl = yard.run.decl
     assert {a.name for a in decl.actions} == {
         "start",
@@ -91,7 +91,7 @@ def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_i
     after = Yard().started().at(DEADLINE + 1)
     refused = after.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not permitted",), ("past_deadline",)),)
-    assert after.emulated.values()[(CASE, "outflow")] == 0.1  # nothing was written
+    assert after.world.values()[(CASE, "outflow")] == 0.1  # nothing was written
     assert after.run.position(CASE).stage == "filling"
 
 

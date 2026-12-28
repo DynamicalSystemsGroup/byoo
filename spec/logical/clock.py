@@ -38,7 +38,7 @@ class ClockSensor:
     source: Callable[[], datetime]
     variable: str = "clock"
     name: str = "clock"
-    emulated: None = None
+    world: None = None
     reports: None = None
     count: int = 0
 

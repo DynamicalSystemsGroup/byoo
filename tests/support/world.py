@@ -138,8 +138,8 @@ def emulated_world(
 # Sensors, bound apart from the emulated world.
 
 
-def _record(emulated: EmulatedWorld, key: Key) -> tuple[object, int] | None:
-    return emulated.record(key)
+def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
+    return world.record(key)
 
 
 @dataclass(frozen=True)
@@ -150,13 +150,13 @@ class Sensor:
     ----------
     name
         The record's source.
-    emulated
+    world
         The emulated world it reads.
     reads
         The variables it gives, as the class declares them, each to the variable of the emulated world it reads; none: every
         variable, as itself. Two sensors may read one variable of the emulated world under different declared names.
     view
-        ``view(emulated, key) -> (value, token) | None``: how it looks at the emulated world; by default its record.
+        ``view(world, key) -> (value, token) | None``: how it looks at the emulated world; by default its record.
     reports
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
@@ -164,7 +164,7 @@ class Sensor:
     """
 
     name: str
-    emulated: EmulatedWorld
+    world: EmulatedWorld
     reads: Mapping[str, str] | None = None
     view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
@@ -189,7 +189,7 @@ class Sensor:
         if self.reads is not None and var not in self.reads:
             return None
         got = (self.view or _record)(
-            self.emulated, (case, var if self.reads is None else self.reads[var])
+            self.world, (case, var if self.reads is None else self.reads[var])
         )
         if got is None:
             return None
@@ -225,7 +225,7 @@ class Sensor:
     def news(self, n: int) -> list[Key]:
         """The declared records whose reading changed since the sensor last looked (a first look is no change)."""
         out: list[Key] = []
-        for case, pvar in self.emulated.held():
+        for case, pvar in self.world.held():
             for var in (v for v, p in (self.reads or {}).items() if p == pvar):
                 if (r := self.read((case, var), n)) is None:
                     continue
@@ -249,7 +249,7 @@ class Actuator:
     emulated
         The emulated world it writes.
     alias
-        Each declared variable's variable in the emulated world where they differ (the readings' variable); identity by default.
+        The variable of the emulated world that each declared variable reads, where they differ; identity by default.
     supply
         ``supply(emulated, case, action, params) -> values``: the values of the variables an action writes where the
         systems, not the parameters, supply them (the declarations name the variables, not the values).
