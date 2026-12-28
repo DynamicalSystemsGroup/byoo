@@ -42,4 +42,4 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 14d | The logical architecture candidate (phase 2, inside M5; carries FA-1) | accepted by the chief engineer 2026-12-27 16:27, through A-14 | 98c57ebc | | `WP14d-scope-of-work.md`, `WP14d-decisions.md` |
 | 15 | The physical architecture (phase 3, recast 23:27) | accepted by the chief engineer 2026-12-27 16:27, through A-14, with `WP15-review.md`'s gaps noted | | | `WP15-scope-of-work.md`, `WP15-decisions.md` |
 | Mission 3 | The byoo base, in the glossary's vocabulary | approved 2026-12-27 16:27 (verbal); phase 0 opening (WP18 to WP21, scoped one at a time) | — | — | `MISSION-3.md`, `MISSION-3-decisions.md` |
-| 18 | The pruning: everything off mission leaves the tree (Mission 3, phase 0) | approved by the ACE 2026-12-27 16:35; in execution | | | `WP18-scope-of-work.md`, `WP18-decisions.md`, `WP18-pruning-list.md` |
+| 18 | The pruning: everything off mission leaves the tree (Mission 3, phase 0) | accepted by the ACE 2026-12-27 19:07; dev green at 0b65cec6 | | 3cf7f9d9 | `WP18-scope-of-work.md`, `WP18-decisions.md`, `WP18-pruning-list.md` |
