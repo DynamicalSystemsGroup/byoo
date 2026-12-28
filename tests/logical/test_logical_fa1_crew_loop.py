@@ -1,6 +1,6 @@
 """The crew in the loop (WP14d-U12, R-16, T-17; D-4's drifting, departing emulated world).
 
-A scripted operator strategy runs over a simulator-bound run of the tuning rig (``logical.examples.tuning``): a class
+A scripted operator strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a class
 with re-entry and no terminal stage, two conflicting losses, and an emulated world that drifts and departs from
 declared writes. Each round the strategy
 
@@ -36,6 +36,7 @@ from logical import components, listing
 from logical.declarations import A_Y
 from logical.examples import tuning as tu
 from logical.slots import fills_only_slots
+from logical_emulated_bind import emulated_bind
 
 SOURCE = Path(tu.__file__)
 KEY = (tu.CASE, "setting")
@@ -77,22 +78,20 @@ def potential(losses):
 
 
 class Run:
-    """One simulator-bound run: the state, the steps taken, and what each of CL-3 to CL-5 carried."""
+    """One run over the emulated world: the state, the steps taken, and what each of CL-3 to CL-5 carried."""
 
     def __init__(self, plant, decl=None, monkeypatch=None):
         self.plant = plant
         self.decl = decl or tu.tuning()
         self.actuator = bd.Actuator(self.decl, plant)
         self.answers = []
-        self.binding = bd.bind(
+        self.binding = emulated_bind(
             self.decl,
-            plant,
             [bd.Sensor("rig gauge", plant)],
             self.actuator,
             components.Custodian(Rig().identify),
             processors=components.oracle_calls(tu.ORACLES),
         )
-        bd.assert_simulator(self.binding)
         self.x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
         self.steps, self.listings, self.replies, self.processed = [], [], [], []
         if monkeypatch:
@@ -308,8 +307,6 @@ def test_departing_is_bounded_seeded_and_leaves_what_is_not_a_number_as_declared
 
 def test_the_run_is_simulator_bound_and_landed_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    bd.assert_simulator(run.binding)
-    assert run.binding.mode == "simulator" and run.binding.real_source is None
     landed = [a for a in run.answers if a == "landed"]
     assert landed  # the strategy did land adjustments
     assert any(c is not None for c in strategy.chosen)

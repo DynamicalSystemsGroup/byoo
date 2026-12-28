@@ -1,19 +1,30 @@
-"""The binding seam: one class, bound to an emulated world in testing and to real sensors and actuators (WP14d-U9, G4, D-4).
+"""The binding seam: one class, bound to whatever fills its sensor and actuator slots (D-4).
 
-A class's declarations are unchanged by what they are bound to. In testing the instance's slots are filled by
+A class's declarations are the same whatever they are bound to. :func:`bind` assembles
+:func:`logical.components.board` from the declarations, the sensors, the actuators and the custodian, builds the
+:func:`observe` filling over the sensors and takes the actuator's ``land`` as land's; it checks no filling's type or
+origin, so any object that offers what the slot's contract asks of it is bound.
 
-- a :class:`Plant`, the emulated world: it holds the true state of the domain's variables (each with a token),
-  steps by a declared dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
+A sensor offers ``claims`` (the declared variables it gives, none for every variable), ``name``, ``news(n)``,
+``sense(key, n)`` and ``reports`` (the E_D kind it reports a change as, or none); an actuator offers ``land(i)``.
+Two capabilities are optional, and a filling without one is bound as it is:
+
+- ``apart()`` on a sensor returns an independent copy of it with its own memory. :func:`observe` offers its own
+  ``apart`` when every sensor does, and the listing then reads through it, so that looking leaves every memory
+  as it was; with no ``apart`` the listing reads the filling as given (:mod:`logical.listing`).
+- ``clocks`` on an actuator names the variables whose tokens count reads and so take no part in its stale test:
+  :func:`bind` sets it, on a copy, from the claims of the :class:`ClockSensor` objects.
+
+The emulated world below is a test aid, bound like any other filling:
+
+- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), steps by a declared
+  dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies landed writes as declared, or, by option,
   departs from them;
 - :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
   records observe asks for. A fault (:mod:`logical.faults`) is put on one sensor alone; the others keep reading
   the truth. Two sensors may read one plant variable from different sources;
 - an :class:`Actuator`: land, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
-
-:func:`bind` assembles :func:`logical.components.board` with them and marks the binding ``simulator`` with a seal only
-:func:`bind` holds, which :func:`assert_simulator` checks; a binding of ``flight`` is constructible only with an
-explicit mode and a :class:`RealSource` marker, and takes real fillings.
 
 :class:`Plant` itself is exact (still, and landing writes as declared), as the R-2 equivalence runs need it.
 :func:`emulated_world` is the emulated world of the battery: a plant that drifts (a seeded dynamics) and whose
@@ -30,7 +41,6 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import Final
 
 from functional import base as ex
 from functional.base import HeldState, Outcome, Permit, Read, Shock
@@ -67,12 +77,10 @@ __all__ = [
     "Key",
     "Noise",
     "Plant",
-    "RealSource",
     "Sensor",
     "Stamper",
     "Stuck",
     "TimedEnvelope",
-    "assert_simulator",
     "bind",
     "clock_sensor",
     "departing",
@@ -256,6 +264,26 @@ class Sensor:
         """This sensor with a fault: a copy, so no other sensor and not this one is changed."""
         return replace(self, fault=fault, seen=dict(self.seen))
 
+    def apart(self) -> Sensor:
+        """An independent copy with its own memory (seen, fault state); the plant and the view are shared.
+
+        The optional capability that lets a listing read apart: :func:`observe` offers its own ``apart`` when every
+        sensor has one.
+
+        Raises
+        ------
+        ValueError
+            For a fault that cannot be deep-copied.
+        """
+        try:
+            fault = copy.deepcopy(self.fault)
+        except Exception as err:
+            raise ValueError(
+                f"sensor {self.name!r}: its fault cannot be deep-copied ({err}); a listing reads through a"
+                " copy of the sensor, so a fault must hold nothing that cannot be copied (a lock, a generator)"
+            ) from err
+        return replace(self, seen=dict(self.seen), fault=fault)
+
     def news(self, n: int) -> list[Key]:
         """The declared records whose reading changed since the sensor last looked (a first look is no change)."""
         out: list[Key] = []
@@ -357,52 +385,8 @@ class Actuator:
 # The seam.
 
 
-@dataclass(frozen=True)
-class RealSource:
-    """The marker of real sensors and actuators: what they are (a plant, a station), named by the caller."""
-
-    name: str
-
-
-@dataclass(frozen=True)
 class Bound(components.Declared):
-    """A declared binding with its mode: ``simulator`` (emulated fittings) or ``flight`` (real ones, marked)."""
-
-    mode: str = "simulator"
-    real_source: RealSource | None = None
-    seal: object = field(default=None, init=False, repr=False, compare=False)
-    """The mark only :func:`bind` puts on a simulator binding: no init field, so a constructor or
-    :func:`dataclasses.replace` (fillings swapped, say) yields a binding with none."""
-
-
-MODES = ("simulator", "flight")
-
-
-_SEAL: Final = object()
-"""The token :func:`bind` seals a simulator binding with: a label alone (mode, a copy, a namespace) is no mark.
-
-The seal guards against accidental and in-library forgery, not a caller who reads ``bd._SEAL`` or ``sim.seal``
-and calls ``object.__setattr__``."""
-
-
-def assert_simulator(binding: object) -> None:
-    """Raise AssertionError unless :func:`bind` made the binding as a simulator, with no real source.
-
-    A :class:`Bound` built by hand, a copy of one with its mode changed, and any other object are all refused:
-    the mode is a label, and the seal is what :func:`bind` alone puts on a simulator. The seal is no init field,
-    so a replace (of the fillings, say) drops it; ``land`` of a sealed binding is the kit's own, as bind checked.
-    The seal guards against accidental and in-library forgery, not a caller who reads ``bd._SEAL`` or
-    ``sim.seal`` and calls ``object.__setattr__``.
-    """
-    if not (
-        type(binding) is Bound
-        and binding.seal is _SEAL
-        and binding.mode == "simulator"
-        and binding.real_source is None
-    ):
-        raise AssertionError(
-            f"not a simulator binding made by bind: mode {getattr(binding, 'mode', None)!r}"
-        )
+    """A declared binding: the board of a class's declarations with its sensors, actuators and custodian filled."""
 
 
 def observe(
@@ -428,7 +412,7 @@ def observe(
 
     def apart() -> Fill:
         """An equivalent observe fill over copies of the sensors: reading it changes no memory of the originals."""
-        return observe(decl, [_copy_of(s) for s in sensors], afforded)
+        return observe(decl, [s.apart() for s in sensors], afforded)
 
     def fill(i: Mapping[str, object]) -> dict:
         u, held = i["proposal"], i["held"]
@@ -448,88 +432,47 @@ def observe(
             "reports": reports,
         }
 
-    fill.apart = apart
+    if all(callable(getattr(s, "apart", None)) for s in sensors):
+        fill.apart = apart  # the optional capability: offered only when every sensor has it
     return fill
-
-
-def _copy_of(sensor: object) -> object:
-    """A copy of a kit sensor with its own memory (seen, fault state, count); the plant, view and source are shared."""
-    if type(sensor) is Sensor:
-        return replace(sensor, seen=dict(sensor.seen), fault=copy.deepcopy(sensor.fault))
-    if type(sensor) is ClockSensor:
-        return replace(sensor)
-    raise TypeError(f"no copy is made of {type(sensor).__name__}: a simulator binds kit sensors")
 
 
 def bind(
     decl: ClassDecl,
-    plant: Plant | None,
-    sensors: Iterable | Fill,
-    actuators: Actuator | Fill,
+    sensors: Iterable,
+    actuators: object,
     custodian: components.Custodian,
-    mode: str = "simulator",
     *,
-    real_source: RealSource | None = None,
     processors: Fill | None = None,
     afforded: Callable[[ex.Act], bool] | None = None,
 ) -> Bound:
-    """The class's declarations bound to a world: the board with its sensors, actuators and custodian, marked.
+    """The class's declarations bound to a world: the board with its sensors, actuators and custodian.
 
-    In ``simulator`` (the default, and every battery binding) ``sensors`` are :class:`Sensor` or
-    :class:`ClockSensor` objects (exactly those) and ``actuators`` an :class:`Actuator` whose ``land`` is
-    the kit's own (a subclass that overrides it could write to a real plant, so it is refused; count outcomes
-    by wrapping the bound filling), all of the one ``plant`` (an :func:`emulated_world` serves); ``afforded`` is
-    the systems' Aff_S, which observe reports. In ``flight``, which needs ``mode="flight"`` and a ``real_source``
-    marker, there is no plant and ``sensors`` and ``actuators`` are the real fillings of observe and land.
+    ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
+    (see the module's docstring); ``actuators`` is any object that offers ``land``. No filling's type or origin is
+    checked: the claim checks of :func:`observe` are about the declarations. ``afforded`` is the systems' Aff_S,
+    which observe reports.
+
+    The clock exclusion is set from the sensors' claims: when the actuator has a ``clocks`` attribute, ``bind``
+    sets it, on a copy so that the caller's actuator keeps its own, to the variables the :class:`ClockSensor`
+    objects claim. An actuator without one is neither copied nor touched.
 
     Raises
     ------
     ValueError
-        For a mode that is neither, a flight with no marker or with a plant, a marker in a simulator, a
-        simulator given real fillings, other sensors, a fitting of another plant, and
-        two sensors that claim a variable.
+        For a sensor that claims every variable beside another sensor, and two sensors that claim a variable.
     """
-    if mode not in MODES:
-        raise ValueError(f"mode {mode!r} is not one of {MODES}")
-    if mode == "flight":
-        if real_source is None:
-            raise ValueError("a flight binding names its real source: pass a RealSource marker")
-        if plant is not None:
-            raise ValueError("a flight binding has no plant: the world is real")
-        observing, landing = sensors, actuators
-    else:
-        if real_source is not None:
-            raise ValueError("a real source marks a flight binding, and this is a simulator")
-        if callable(sensors) or not isinstance(actuators, Actuator):
-            raise ValueError(
-                "a simulator binds emulated sensors and an actuator, not real fillings"
-            )
-        if type(actuators).land is not Actuator.land:
-            raise ValueError("a simulator binds the kit's own land: an overridden land is refused")
-        sensors = tuple(sensors)
-        if not all(type(s) in (Sensor, ClockSensor) for s in sensors):
-            raise ValueError("a simulator binds Sensor or ClockSensor objects, not other sensors")
-        for s in sensors:
-            try:
-                copy.deepcopy(getattr(s, "fault", None))
-            except Exception as err:
-                raise ValueError(
-                    f"sensor {s.name!r}: its fault cannot be deep-copied ({err}); a listing reads through a"
-                    " copy of the sensor, so a fault must hold nothing that cannot be copied (a lock, a generator)"
-                ) from err
-        if any(getattr(s, "plant", plant) not in (plant, None) for s in (*sensors, actuators)):
-            raise ValueError(
-                "a simulator's sensors and actuator read and write one plant, not another plant"
-            )
+    sensors = tuple(sensors)
+    if hasattr(actuators, "clocks"):
         actuators = copy.copy(actuators)  # the caller's actuator keeps its own clocks
         actuators.clocks = frozenset().union(
             *(s.claims for s in sensors if isinstance(s, ClockSensor))
         )
-        observing, landing = observe(decl, sensors, afforded), actuators.land
     b = components.board(
-        decl, sensors=observing, actuators=landing, processors=processors, custodian=custodian
+        decl,
+        sensors=observe(decl, sensors, afforded),
+        actuators=actuators.land,  # type: ignore[attr-defined]
+        processors=processors,
+        custodian=custodian,
     )
-    bound = Bound(b.filling, b.by, b.binds, decl=b.decl, mode=mode, real_source=real_source)
-    if mode == "simulator":
-        object.__setattr__(bound, "seal", _SEAL)
-    return bound
+    return Bound(b.filling, b.by, b.binds, decl=b.decl)

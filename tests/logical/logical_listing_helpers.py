@@ -17,6 +17,7 @@ from logical import components
 from logical.components import BASE
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
+from logical_emulated_bind import emulated_bind
 from test_logical_binding import JUMP, ask
 from test_logical_fa1_crew_loop import Rig
 from test_logical_fa1_crew_loop import world as tuning_world
@@ -62,7 +63,7 @@ def sensing_kept():
     post = sx.Post()
     custodian = components.Custodian(post.identify, None, post.logging_pipeline)
     sensors = [a, b, record]
-    return plant, bd.bind(decl, plant, sensors, act, custodian), sensors
+    return plant, emulated_bind(decl, sensors, act, custodian), sensors
 
 
 def sensing_to_flag():
@@ -85,9 +86,8 @@ def tuning_kept(*make):
     plant = tuning_world(seed=3)
     sensors = [m(plant) for m in make]
     decl = tu.tuning()
-    binding = bd.bind(
+    binding = emulated_bind(
         decl,
-        plant,
         sensors,
         bd.Actuator(decl, plant),
         components.Custodian(Rig().identify),

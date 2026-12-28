@@ -48,8 +48,8 @@ RETIRED: tuple[Retired, ...] = (
     # R-2: the mode, the seal, the real-source marker, the simulator assertion and the battery helper.
     Retired(
         "mode",
-        "a binding's mode, as a keyword, an attribute or a parameter",
-        r"\bmode\s*=(?!=)|\.mode\b|\bmode\s*:\s*str\b",
+        "a binding's mode: a keyword or default, an attribute, or a parameter or field named so, annotated or not",
+        r"\bmode\s*=(?!=)|\.mode\b|\bdef\b.*[(,]\s*mode\s*(?::|,|\))|^\s*mode\s*(?::|,|\)|$)",
     ),
     Retired("MODES", "the tuple of the two modes", r"\bMODES\b"),
     Retired("seal", "the seal on a simulator binding, as a field or in prose", r"\bseal(?:ed)?\b"),
@@ -91,7 +91,11 @@ IMPORT_RULE = (
 )
 
 # (file, line) -> (name, reason): a line where a retired name has another sense.
+_FILE_MODE = "a file's permission bits (`chmod`), the parameter of a test of unreadable folders: no binding's mode"
 EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
+    ("tests/scripts/test_count_core.py", 310): ("mode", _FILE_MODE),
+    ("tests/scripts/test_count_core.py", 319): ("mode", _FILE_MODE),
+    ("tests/scripts/test_count_core.py", 341): ("mode", _FILE_MODE),
     ("spec/physical/component_map.py", 471): (
         "mode",
         "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
@@ -111,23 +115,7 @@ DEBT: dict[str, frozenset[str]] = {
     "spec/functional/examples/minimal.py": frozenset({".verbose", "verbose:"}),
     "spec/functional/examples/sensing.py": frozenset({".verbose", "verbose:"}),
     "spec/functional/examples/traceability.py": frozenset({".verbose", "verbose:"}),
-    "spec/logical/binding.py": frozenset(
-        {
-            "'flight'",
-            "'simulator'",
-            "Actuator",
-            "MODES",
-            "Plant",
-            "RealSource",
-            "Sensor",
-            "_SEAL",
-            "assert_simulator",
-            "emulated_world",
-            "mode",
-            "real_source",
-            "seal",
-        }
-    ),
+    "spec/logical/binding.py": frozenset({"Actuator", "Plant", "Sensor", "emulated_world"}),
     "spec/logical/examples/eligibility.py": frozenset({".verbose"}),
     "spec/logical/examples/game.py": frozenset({".verbose"}),
     "spec/logical/examples/letters.py": frozenset({".verbose"}),
@@ -147,37 +135,17 @@ DEBT: dict[str, frozenset[str]] = {
     "tests/functional/test_functional_base.py": frozenset({"verbose="}),
     "tests/functional/test_game_instance.py": frozenset({"chi"}),
     "tests/functional/test_influence_map.py": frozenset({"verbose="}),
-    "tests/logical/conftest.py": frozenset({"assert_simulator", "simulator_bind"}),
-    "tests/logical/test_logical_binding.py": frozenset(
-        {
-            "'flight'",
-            "'simulator'",
-            "RealSource",
-            "_SEAL",
-            "assert_simulator",
-            "mode",
-            "real_source",
-            "seal",
-            "simulator_bind",
-            "verbose=",
-        }
-    ),
+    "tests/logical/test_logical_binding.py": frozenset({"verbose="}),
     "tests/logical/test_logical_components.py": frozenset({"verbose="}),
     "tests/logical/test_logical_example_eligibility.py": frozenset({"verbose="}),
     "tests/logical/test_logical_example_game.py": frozenset({"chi"}),
     "tests/logical/test_logical_example_letters.py": frozenset({"verbose="}),
     "tests/logical/test_logical_example_sensing.py": frozenset({"verbose="}),
     "tests/logical/test_logical_example_traceability.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_fa1_crew_loop.py": frozenset(
-        {"'simulator'", "assert_simulator", "mode", "real_source"}
-    ),
     "tests/logical/test_logical_fa1_expected_loss.py": frozenset({"verbose="}),
     "tests/logical/test_logical_fa1_invariants.py": frozenset({"verbose:", "verbose="}),
-    "tests/logical/test_logical_placement.py": frozenset({"assert_simulator"}),
     "tests/logical/test_logical_seats.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_time.py": frozenset({"assert_simulator", "verbose:"}),
-    "tests/physical/phys_kit.py": frozenset({"assert_simulator", "simulator_bind"}),
-    "tests/physical/test_phys_example_minimal.py": frozenset({"assert_simulator"}),
+    "tests/logical/test_logical_time.py": frozenset({"verbose:"}),
 }
 
 
@@ -313,6 +281,38 @@ def test_a_planted_mode_flag_is_found(tmp_path):
     assert any("spec/logical/b.py" in text for text in problems(tmp_path, {}, {}))
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        'def bind(decl, mode: Literal["a", "b"] = "a"):\n    return decl\n',
+        "def bind(decl, mode: int):\n    return decl\n",
+        "def bind(decl, mode):\n    return decl\n",
+        "def bind(mode, decl):\n    return decl\n",
+        "def bind(\n    decl,\n    mode,\n):\n    return decl\n",
+        'class Bound:\n    mode: Literal["a", "b"] = "a"\n',
+        "class Bound:\n    mode: str\n",
+        "bound = bind(decl, mode=kind)\n",
+        "bound.mode\n",
+    ],
+    ids=[
+        "literal annotation",
+        "plain annotation",
+        "bare last parameter",
+        "bare first parameter",
+        "bare parameter on its own line",
+        "annotated field",
+        "field with a plain annotation",
+        "keyword",
+        "attribute",
+    ],
+)
+def test_a_planted_parameter_or_field_named_mode_is_found_with_any_annotation_or_none(
+    tmp_path, source
+):
+    write(tmp_path, "spec/logical/m.py", source)
+    assert scan(tmp_path, {}) == {"spec/logical/m.py": {"mode"}}
+
+
 def test_a_planted_emulated_world_class_in_the_specification_is_found(tmp_path):
     write(tmp_path, "spec/logical/w.py", "class Plant:\n    pass\n")
     assert scan(tmp_path, {}) == {"spec/logical/w.py": {"Plant"}}
@@ -383,6 +383,8 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
     [
         "x = 'simulation'\nmodel = 1\nsmode = 2\nsealing = 3\n",
         "mode_of = 1\nif x == mode:\n    pass\n",
+        "import os\nos.chmod(path, mode)\n",
+        "def f(modes, model, submode=None):\n    return modes\n",
         "class Sensors:\n    pass\n\nclass Planter:\n    pass\n",
         "def verbosity(verbose_level=1):\n    return 1\n",
         "d = {'chic': 1}\nchi_squared = 2\n",

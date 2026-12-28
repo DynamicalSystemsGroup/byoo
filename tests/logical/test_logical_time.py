@@ -3,8 +3,8 @@
 The tank class (:mod:`logical.examples.tank`) declares time as domain variables: ``now`` (a clock read),
 ``entered_at`` (written by the entering action), ``deadline`` and ``interval`` (written at entry, so each run
 varies them), and the physical ones, ``level``, ``inflow`` and ``outflow``. Its guards are named conditions over
-the clock variable, its loss is on the time to overflow, and it holds no clock. Everything below runs in
-simulator mode: the emulated world supplies the dynamics and the clock's source, the clock is a bound sensor
+the clock variable, its loss is on the time to overflow, and it holds no clock. Everything below runs over
+the emulated world: it supplies the dynamics and the clock's source, the clock is a bound sensor
 read through observe, and the custodian's clock sensor stamps the log. LR-43's binding-level test (the clock
 sensor and the stamper on the letters class) is ``test_logical_binding.py``'s
 ``test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians``; here the same is shown on
@@ -29,6 +29,7 @@ from logical import components
 from logical.components import BASE
 from logical.examples import tank as tk
 from logical.slots import fills_only_slots
+from logical_emulated_bind import emulated_bind
 
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
@@ -113,9 +114,8 @@ class Run:
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
         gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
-        self.binding = bd.bind(
+        self.binding = emulated_bind(
             self.decl,
-            self.plant,
             [gauge, self.clock] if observe_clock else [gauge],
             bd.Actuator(
                 self.decl,
@@ -166,7 +166,6 @@ def permitted(v):
 def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_a_check_up_after_a_set_time():
     """LR-42, in one run: the clock advances, the level rises, the check-up and the deadline guard bite."""
     run = Run()
-    bd.assert_simulator(run.binding)
     v = run.start(deadline=120, interval=60)
     assert v["land.answer"].kind == "landed"
     assert v["land.answer"].written == ("deadline", "entered_at", "interval")

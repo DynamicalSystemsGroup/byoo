@@ -12,13 +12,15 @@ from types import SimpleNamespace
 import phys_kit as kit
 import pytest
 from functional.base import Read
+from functional.examples import sensing as sx
 from logical import binding as bd
 from logical import components
 from logical.examples import sensing as ls
 
 
 def _custodian():
-    return components.Custodian(lambda i: {"actor": None, "verdict": None})
+    post = sx.Post()
+    return components.Custodian(post.identify, None, post.logging_pipeline)
 
 
 def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():

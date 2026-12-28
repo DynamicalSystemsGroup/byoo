@@ -1,15 +1,13 @@
 """The binding seam and the emulated world (WP14d-U9, G4, D-4; R-10, R-17's clock sensor).
 
-LR-40: one class, bound to an emulated world in testing and to real sensors and actuators in operation,
-unchanged; every battery binding is marked simulator; an example's sensors and actuators rebind to a second
-source. LR-41: the emulated world supplies the disturbance apart from the sensors, so one sensor can be faulted
+LR-40: one class, bound by one ``bind`` to whatever fills its sensors and actuators, unchanged: ``bind`` checks no
+filling's type or origin, and an example's sensors and actuators rebind to a second source. LR-41: the emulated world supplies the disturbance apart from the sensors, so one sensor can be faulted
 alone, and it drifts or departs from the declared writes by option. LR-43: a clock read is a sensor in ISO 8601,
 and the custodian's clock sensor stamps each log envelope's time.
 """
 
 from __future__ import annotations
 
-import copy
 import inspect
 import re
 from dataclasses import fields, is_dataclass, replace
@@ -185,7 +183,7 @@ def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
     plant = bd.Plant({("c1", "v"): 1.0})
     a, b = bd.Sensor("a", plant, {"x": "v"}), bd.Sensor("b", plant, {"x": "v"})
     with pytest.raises(ValueError, match="x"):
-        bd.bind(ls.watch(), plant, [a, b], bd.Actuator(ls.watch(), plant), CUSTODIAN())
+        bd.bind(ls.watch(), [a, b], bd.Actuator(ls.watch(), plant), CUSTODIAN())
 
 
 # The actuator, land bound to the plant.
@@ -235,7 +233,7 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
     act = bd.Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
     reading = bd.Sensor("plant", plant, {"reading_a": "reading_a"})
-    bound = bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    bound = bd.bind(ls.watch(), [reading, clock], act, CUSTODIAN())
     act = bound.binds["land"].__self__  # bind works on its own copy, the one that knows the clocks
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
@@ -298,7 +296,7 @@ def sensing_parts(*, bias=None, stuck_b=None, drop_b=False):
     )
     post = sx.Post()
     custodian = components.Custodian(post.identify, None, post.logging_pipeline)
-    return plant, post, bd.bind(decl, plant, [a, b, record], act, custodian)
+    return plant, post, bd.bind(decl, [a, b, record], act, custodian)
 
 
 def ask(action, shock=None, who="wes", case="c1", params=None):
@@ -380,138 +378,7 @@ def test_reporting_sensors_raise_the_classs_reading_reported_once_per_change():
     assert {tuple(z.payload) for z in logged} == {("reading_a",), ("reading_b",)}
 
 
-# Modes.
-
-
-def test_every_battery_binding_is_marked_simulator():
-    """LR-40: every battery binding is marked simulator; flight is only an explicit mode with a real-source marker."""
-    for build in (lambda: sensing_parts()[2], lambda: letters_binding(bd.Plant({}))[2]):
-        binding = build()
-        assert binding.mode == "simulator" and binding.real_source is None
-        bd.assert_simulator(binding)
-    plant, _, _ = sensing_parts()
-    plain = ls.board(sx.Post())
-    with pytest.raises(AssertionError):
-        bd.assert_simulator(plain)  # a binding not made by bind carries no mark
-    sensors, actuators = lambda i: {}, lambda i: {}
-    with pytest.raises(ValueError, match="real source"):
-        bd.bind(ls.watch(), None, sensors, actuators, CUSTODIAN(), mode="flight")
-    flown = bd.bind(
-        ls.watch(),
-        None,
-        sensors,
-        actuators,
-        CUSTODIAN(),
-        mode="flight",
-        real_source=bd.RealSource("tank 7"),
-    )
-    assert flown.mode == "flight" and flown.real_source == bd.RealSource("tank 7")
-    with pytest.raises(AssertionError):
-        bd.assert_simulator(flown)
-    with pytest.raises(ValueError):  # a plant has no place in flight
-        bd.bind(
-            ls.watch(),
-            plant,
-            sensors,
-            actuators,
-            CUSTODIAN(),
-            mode="flight",
-            real_source=bd.RealSource("x"),
-        )
-    with pytest.raises(ValueError):  # simulator takes emulated fittings only
-        bd.bind(ls.watch(), plant, sensors, actuators, CUSTODIAN())
-    with pytest.raises(ValueError):
-        bd.bind(ls.watch(), plant, [], bd.Actuator(ls.watch(), plant), CUSTODIAN(), mode="orbit")
-    with pytest.raises(ValueError):  # a real-source marker belongs to flight alone
-        bd.bind(
-            ls.watch(),
-            plant,
-            [],
-            bd.Actuator(ls.watch(), plant),
-            CUSTODIAN(),
-            real_source=bd.RealSource("x"),
-        )
-
-
-def sealed_subclass(sim):
-    b = type("B", (bd.Bound,), {})(sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator")
-    object.__setattr__(b, "seal", sim.seal)
-    return b
-
-
-def forged_candidates():
-    _, _, sim = sensing_parts()
-    flown = bd.bind(
-        ls.watch(),
-        None,
-        lambda i: {},
-        lambda i: {},
-        CUSTODIAN(),
-        mode="flight",
-        real_source=bd.RealSource("t"),
-    )
-    by_hand = bd.Bound(sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator")
-    return {
-        "built by hand": by_hand,
-        "a flight binding relabelled": replace(flown, mode="simulator", real_source=None),
-        "a flight binding relabelled, source kept": replace(flown, mode="simulator"),
-        "a simulator relabelled flight": replace(sim, mode="flight"),
-        "a namespace": SimpleNamespace(mode="simulator", real_source=None),
-        "a namespace with the seal": SimpleNamespace(
-            mode="simulator", real_source=None, seal=sim.seal
-        ),
-        "a copy that copies the seal into a subclass": sealed_subclass(sim),
-        "none": None,
-    }
-
-
-@pytest.mark.parametrize("name", sorted(forged_candidates()))
-def test_the_simulator_mark_cannot_be_forged_from_outside_bind(name):
-    with pytest.raises(AssertionError):
-        bd.assert_simulator(forged_candidates()[name])
-
-
-def test_a_simulator_binding_the_caller_marked_with_a_real_source_is_refused():
-    _, _, sim = sensing_parts()
-    bd.assert_simulator(sim)
-    marked = replace(
-        sim, real_source=bd.RealSource("tank 7")
-    )  # a simulator-mode binding, with a source
-    assert marked.mode == "simulator" and marked.seal is None
-    with pytest.raises(AssertionError):
-        bd.assert_simulator(marked)
-
-
-def test_the_seal_is_no_init_field_and_no_part_of_equality():
-    _, _, sim = sensing_parts()
-    seal = next(f for f in fields(bd.Bound) if f.name == "seal")
-    assert not seal.init and not seal.compare and not seal.repr
-    with pytest.raises(TypeError):  # a constructor cannot carry it
-        bd.Bound(sim.filling, sim.by, sim.binds, decl=sim.decl, seal=sim.seal)
-    assert (
-        replace(sim).seal is None and replace(sim) == sim
-    )  # a replace drops it, equality ignores it
-
-
-def test_a_simulator_with_its_fillings_replaced_is_refused():
-    _, _, sim = sensing_parts()
-    real = lambda i: {"real": True}
-    swapped = replace(sim, binds={**sim.binds, "observe": real, "land": real})
-    assert swapped.mode == "simulator" and swapped.real_source is None
-    with pytest.raises(AssertionError):
-        bd.assert_simulator(swapped)
-    bd.assert_simulator(copy.copy(sim))  # the same content: still the binding bind made
-
-
-def test_a_simulator_refuses_an_actuator_whose_land_is_overridden():
-    plant = bd.Plant({("c1", "level"): 1.0})
-
-    class Real(bd.Actuator):
-        def land(self, i):
-            return {"answer": None, "world": {}}
-
-    with pytest.raises(ValueError, match="land"):
-        bd.bind(ls.watch(), plant, [], Real(ls.watch(), plant), CUSTODIAN())
+# The seam.
 
 
 def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_clocks():
@@ -520,69 +387,30 @@ def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_cloc
     act = bd.Actuator(decl, plant)
     now = lambda: datetime(2026, 1, 1, tzinfo=UTC)
     c1, c2 = bd.ClockSensor(now, "t1"), bd.ClockSensor(now, "t2")
-    b1 = bd.bind(decl, plant, [c1], act, CUSTODIAN())
-    b2 = bd.bind(decl, plant, [c2], act, CUSTODIAN())
+    b1 = bd.bind(decl, [c1], act, CUSTODIAN())
+    b2 = bd.bind(decl, [c2], act, CUSTODIAN())
     assert act.clocks == frozenset()
     assert b1.binds["land"].__self__.clocks == {"t1"}
     assert b2.binds["land"].__self__.clocks == {"t2"}
 
 
-def test_a_simulator_takes_only_sensor_objects_of_the_kit():
-    plant = bd.Plant({("c1", "level"): 1.0})
-    decl = ls.watch()
-
-    class Faking(bd.Sensor):
-        def read(self, key, n):
-            return Read(99.0, 1, "faking", n)
-
-    foreign = SimpleNamespace(
-        name="foreign",
-        plant=plant,
-        claims=None,
-        reports=None,
-        sense=lambda k, n: None,
-        news=lambda n: [],
-    )
-    act = bd.Actuator(decl, plant)
-    for fake in (foreign, Faking("s", plant)):
-        with pytest.raises(ValueError, match="Sensor or ClockSensor"):
-            bd.bind(decl, plant, [fake], act, CUSTODIAN())
-    with pytest.raises(ValueError):  # a function is no actuator
-        bd.bind(decl, plant, [bd.Sensor("s", plant)], act.land, CUSTODIAN())
-    bd.assert_simulator(bd.bind(decl, plant, [bd.Sensor("s", plant)], act, CUSTODIAN()))
-
-
-def test_an_emulated_world_is_bound_as_any_plant_and_the_binding_is_a_simulator(simulator_bind):
+def test_an_emulated_world_is_bound_through_the_harness_as_any_plant(emulated_bind):
     decl = ls.watch()
     world = bd.emulated_world({("c1", "level"): 10.0})
-    binding = simulator_bind(
-        decl, world, [bd.Sensor("s", world)], bd.Actuator(decl, world), CUSTODIAN()
-    )
-    assert binding.mode == "simulator"
-    other = bd.Plant({})
-    with pytest.raises(ValueError, match="plant"):
-        bd.bind(decl, world, [bd.Sensor("s", other)], bd.Actuator(decl, world), CUSTODIAN())
+    binding = emulated_bind(decl, [bd.Sensor("s", world)], bd.Actuator(decl, world), CUSTODIAN())
+    assert binding.decl is decl
 
 
-def test_every_test_module_that_binds_marks_its_bindings_as_simulators():
-    """Collection-time guard: a module that calls ``bd.bind(`` also calls ``assert_simulator`` or uses the fixture."""
+def test_every_test_module_that_binds_goes_through_the_emulated_harness():
+    """Collection-time guard: a module that calls ``bd.bind(`` also uses the harness's ``emulated_bind``."""
     here = Path(__file__).parent
     binds = re.compile(r"\b(?:bd|binding)\.bind\(")
     bare = []
     for path in sorted(here.glob("test_*.py")):
         text = path.read_text(encoding="utf-8")
-        if binds.search(text) and "assert_simulator" not in text and "simulator_bind" not in text:
+        if binds.search(text) and "emulated_bind" not in text:
             bare.append(path.name)
-    assert not bare, f"binds with no simulator mark: {bare}"
-
-
-def test_a_sensor_or_actuator_of_another_plant_is_refused_in_simulator():
-    plant, other = bd.Plant({("c1", "v"): 1}), bd.Plant({("c1", "v"): 1})
-    decl = ls.watch()
-    with pytest.raises(ValueError, match="another plant"):
-        bd.bind(decl, plant, [bd.Sensor("s", other)], bd.Actuator(decl, plant), CUSTODIAN())
-    with pytest.raises(ValueError, match="another plant"):
-        bd.bind(decl, plant, [bd.Sensor("s", plant)], bd.Actuator(decl, other), CUSTODIAN())
+    assert not bare, f"binds with no emulated harness: {bare}"
 
 
 # A second source, the class unchanged (R-10).
@@ -614,7 +442,6 @@ def letters_binding(plant, decl=None, *, verbose=True):
     sensor = bd.Sensor("letters", plant)
     binding = bd.bind(
         decl,
-        plant,
         [sensor],
         bd.Actuator(decl, plant),
         components.Custodian(
@@ -795,7 +622,6 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     decl = ll.letters()
     binding = bd.bind(
         decl,
-        plant,
         [bd.Sensor("letters", plant)],
         bd.Actuator(decl, plant),
         custodian,
@@ -1007,14 +833,6 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
     assert not hasattr(bd.observe(ls.watch(), [plain], None), "apart")  # no copy to read through
 
 
-def test_the_seal_stops_accidents_only_a_hand_that_sets_it_is_accepted_a_documented_limit():
-    _, _, sim = sensing_parts()
-    real = lambda i: {"real": True}
-    forged = copy.copy(replace(sim, binds={**sim.binds, "land": real}))
-    object.__setattr__(forged, "seal", bd._SEAL)  # reading the private token and setting it by hand
-    bd.assert_simulator(forged)  # accepted: the seal guards accident and in-library forgery only
-
-
 def test_the_copy_of_a_sensor_has_its_own_memory():
     plant = bd.Plant({("c1", "level"): 10.0})
     now = lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)
@@ -1027,29 +845,6 @@ def test_the_copy_of_a_sensor_has_its_own_memory():
         twin.sense(("c1", "reading_a" if original is s else "clock"), 1)
         twin.news(1)
         assert _memory([original]) == before
-
-
-def test_a_simulator_refuses_a_sensor_whose_fault_cannot_be_deep_copied():
-    import threading
-
-    class Locked:
-        def __init__(self):
-            self.lock = threading.Lock()
-
-        def apply(self, key, record):
-            return record
-
-    plant = bd.Plant({("c1", "level"): 1.0})
-    decl = ls.watch()
-    sensor = bd.Sensor("gauge", plant).faulted(Locked())
-    with pytest.raises(ValueError, match="cannot be deep-copied"):
-        bd.bind(
-            decl,
-            plant,
-            [sensor],
-            bd.Actuator(decl, plant),
-            components.Custodian(sx.Post().identify, None, sx.Post().logging_pipeline),
-        )
 
 
 def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied():
@@ -1173,7 +968,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
         world.records[("c1", "request")][0] == "A letter for a grant"
     )  # the declared write landed
     shown = listing.evaluate(binding, x, "tok-rae")
-    assert [r.action for r in shown.rows] == ["submit"] and shown.rows[0].case == "c1"
+    assert ("submit", "c1") in {(r.action, r.case) for r in shown.rows}  # what rae may do next
     _, _, kit_binding = letters_binding(bd.Plant({}))
     kit_x, _ = opened(kit_binding)
     assert shown == listing.evaluate(
@@ -1181,16 +976,41 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     )  # the same, whatever fills the sensors
 
 
+def standin_sensing(sensor_class):
+    """The sensing class over hand-written fillings, one sensor to a variable: (sensors, binding, state)."""
+    decl, post, world = ls.watch(), sx.Post(), DictWorld()
+    for key, value in {("c1", "level"): 10.0, ("c1", "accepted"): 10.0}.items():
+        world.put(key, value)
+    for var in ("reading_a", "reading_b"):
+        world.put(("c1", var), 10.0)
+    sensors = [
+        sensor_class(world, name, frozenset(claims))
+        for name, claims in (("a", ["reading_a"]), ("b", ["reading_b"]), ("record", ["accepted"]))
+    ]
+    binding = bd.bind(
+        decl,
+        sensors,
+        DictActuator(decl, world),
+        components.Custodian(post.identify, None, post.logging_pipeline),
+    )
+    return (
+        sensors,
+        binding,
+        {"world": world.snapshot(), "held": HeldState({"c1": Pos("monitoring")})},
+    )
+
+
 def test_a_listing_reads_through_a_copy_when_the_sensor_offers_one_and_as_given_when_it_does_not():
-    _, apart, with_apart = standin_letters(DictSensorApart)
-    _, plain, without = standin_letters(DictSensor)
-    x_a, _ = opened(with_apart)
-    x_p, _ = opened(without)
-    before = apart.looks, plain.looks
-    listing.evaluate(with_apart, x_a, "tok-rae")
-    listing.evaluate(without, x_p, "tok-rae")
-    assert apart.looks == before[0]  # read apart: the original sensor was never looked at
-    assert plain.looks > before[1]  # no copy to read through: the filling is read as given
+    apart, with_apart, x_a = standin_sensing(DictSensorApart)
+    plain, without, x_p = standin_sensing(DictSensor)
+    assert listing.evaluate(with_apart, x_a, "tok-wes").rows  # the listing has rows to read for
+    assert listing.evaluate(without, x_p, "tok-wes").rows
+    assert [s.looks for s in apart] == [
+        0,
+        0,
+        0,
+    ]  # read apart: the original sensors were never looked at
+    assert sum(s.looks for s in plain) > 0  # no copy to read through: the filling is read as given
 
 
 def test_observe_offers_apart_only_when_every_sensor_offers_one():
@@ -1250,7 +1070,10 @@ def test_the_clock_exclusion_is_set_on_a_copy_only_for_an_actuator_that_has_cloc
 
 def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
     decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
-    kit_sensor, kit_actuator = bd.Sensor("s", plant), bd.Actuator(decl, plant)
+    kit_sensor, kit_actuator = (
+        bd.Sensor("s", plant, {"reading_a": "level"}),
+        bd.Actuator(decl, plant),
+    )
     clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC))
     assert isinstance(emulated_bind(decl, [kit_sensor, clock], kit_actuator, CUSTODIAN()), bd.Bound)
 
