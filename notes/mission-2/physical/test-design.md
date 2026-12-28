@@ -90,9 +90,9 @@ The base suite is PD-6's "contract and shared helpers" (about 80 lines): written
 | CT-AD-7 | base; PD-6 clause 1 | A read issues only reads: SQLite opens `mode=ro` under an authorizer denying all but SELECT, READ, FUNCTION and the `data_version` pragma; HTTP requests of a read are all GET (stub records methods); MongoDB's command listener sees only `find` and `getMore`; RDF file mtime and digest unchanged | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-8 | base; clause 3 | A read moves no change signal: SQLite `data_version`, SysML head and etag, MongoDB documents, RDF digest equal before and after | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-9 | base; clause 5 | A read leaves the adapter's own memory (cursor, report memory) unchanged; `changed` alone advances it, once per step | `test_phys_contract_adapter_reads.py` | planned (surface) |
-| CT-AD-10 | base; clause 6 | The flight observe's `apart` reads and consumes nothing: a listing then a step equals the step alone, reports included. The simulator's `apart` today is CT-WO-2 | `test_phys_contract_adapter_reads.py` | planned (surface) |
+| CT-AD-10 | base; clause 6 | A listing over an adapter's sensor consumes nothing: its `apart` copy has its own cursor and report memory, so a listing then a step equals the step alone, reports included. The kit sensors' `apart` today is CT-WO-2 | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-11 | base; clause 7 | `volatile` exempts a sensor from clauses 2 and 4 only; a non-volatile sensor whose repeated read differs or whose token counts reads fails | `test_phys_contract_adapter_reads.py` | planned (surface) |
-| CT-AD-12 | base; clause 10 | The flight land filling returns the same outcomes as `Actuator.land` for the same permits (landed, no write, stale, cannot_be_determined) | `test_phys_contract_adapter_land.py` | planned (surface) |
+| CT-AD-12 | base; clause 10 | An adapter's `land` returns the same outcomes as the kit's `Actuator.land` for the same permits (landed, no write, stale, cannot_be_determined) | `test_phys_contract_adapter_land.py` | planned (surface) |
 
 ## 4. Scenario cases beyond the examples
 
@@ -269,9 +269,9 @@ cases:
   - {id: CT-AD-7, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 1 a read issues only reads", status: planned}
   - {id: CT-AD-8, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 3 a read moves no change signal", status: planned}
   - {id: CT-AD-9, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 5 a read leaves adapter memory unchanged; changed alone advances it", status: planned}
-  - {id: CT-AD-10, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 6 flight apart consumes nothing; listing then step equals step alone", status: planned}
+  - {id: CT-AD-10, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 6 an adapter sensor's apart consumes nothing; listing then step equals step alone", status: planned}
   - {id: CT-AD-11, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 7 volatile exempts clauses 2 and 4 only", status: planned}
-  - {id: CT-AD-12, level: contract, file: tests/physical/test_phys_contract_adapter_land.py, checks: "PD-6 clause 10 flight land filling matches Actuator.land outcomes", status: planned}
+  - {id: CT-AD-12, level: contract, file: tests/physical/test_phys_contract_adapter_land.py, checks: "PD-6 clause 10 an adapter's land matches the kit Actuator.land outcomes", status: planned}
   - {id: SC-1, level: scenario, file: tests/physical/test_phys_scenario_rebind_sqlite.py, checks: "R-10 EX-1 gives the same verdicts on the SQLite adapter as on the plant", status: planned}
   - {id: SC-2, level: scenario, file: tests/physical/test_phys_scenario_letters_log.py, checks: "letters logs to JSON Lines; hashes verify; torn line repaired", status: planned}
   - {id: SC-3, level: scenario, file: tests/physical/test_phys_scenario_two_instances.py, checks: "two instances of one class hold separate state and logs", status: planned}
