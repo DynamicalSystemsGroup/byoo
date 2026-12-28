@@ -1,0 +1,654 @@
+"""The checks of the rename list, as functions of a list text and a repository.
+
+`test_rename_list.py` runs them on the real list and, on a small repository and small data, shows that
+each fails on the fault it is for. A cell that a script generates (the census, the option counts) is
+recomputed here from the tree at Q2 by git; nothing is taken from the code that renames.
+
+Reading a name: an identifier is split into words at underscores, digits and case changes
+(`ClassDecl` and `class_decl` are the words class, decl), lower-cased, and a term hits it when the
+term's words are a run of its words. A line hit is a whole-word line of `git grep -F -w`, so it is
+case-sensitive.
+"""
+
+from __future__ import annotations
+
+import ast
+import io
+import os
+import re
+import subprocess
+import tarfile
+from collections import Counter
+from dataclasses import dataclass
+from functools import cache
+from pathlib import Path
+
+MARKER = "RENAME IN PROGRESS"
+HEX40 = re.compile(r"[0-9a-f]{40}")
+TICKED = re.compile(r"`([^`]+)`")
+COUNTED = re.compile(r"`([^`]+)` (\d+)/(\d+)/(\d+)")
+NEW = re.compile(r"[a-z][a-z0-9_]*")
+CALL = re.compile(r"\d+[a-z]?")
+WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
+NO_FORM = re.compile(r"^Avoid-list words with no code form at Q2:([^.]*)\.", re.MULTILINE)
+
+TABLE = "Rename table"
+CALLS = "Calls for the ACE"
+FILES = "Files"
+CENSUS = "Census at Q2"
+IDS = "Test ids"
+HAND = "Hand-over"
+HEADERS = {
+    TABLE: ["old", "new", "glossary row", "kind", "kept senses", "call"],
+    CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "default"],
+    FILES: ["pattern", "disposition", "reason"],
+    CENSUS: [
+        "term",
+        "role",
+        "spec/ lines",
+        "spec/ names",
+        "tests/ lines",
+        "tests/ names",
+        "tests/ ids",
+        "design lines",
+        "other lines",
+    ],
+    IDS: ["unit", "disposition", "old id", "new id"],
+    HAND: ["item", "what the previous package hands over", "the check that closes it"],
+}
+KINDS = ("every sense", "one sense", "avoid", "picture", "verbose")
+DISPOSITIONS = ("code", "design", "history", "deferred", "generated", "not text", "other")
+ROLES = ("retired", "avoid", "replacement")
+
+
+# What the scope's kinds table and the glossary's sections 8 and 9 say, word by word.
+def _words(text: str) -> tuple[str, ...]:
+    return tuple(text.split("|"))
+
+
+EVERY = _words(
+    "step|land|observe|ClassDecl|pairing|waiver|tolerance|processor|tracking|plant|Plant|Outcome"
+    "|domain ontology|process ontology|event log"
+)
+ONE = _words(
+    "answer|outcome|oracle|query|queries|class|instance|logging|loss|surface|permit|finding"
+    "|proposal|tier"
+)
+PICTURE = _words("seat|knob|panel|instrument|interlock")
+AVOID_WORDS = _words(
+    "cause|effect|policy|ontology|protocol|control|institution|operator|socket|port|measurement"
+    "|skill|model|system|cooperative|optimise|maximise|win|score|gamify|autonomous"
+    "|game form|simulation mode|production mode"
+)
+EXPECTED_KIND: dict[str, str] = {
+    **dict.fromkeys(EVERY, "every sense"),
+    **dict.fromkeys(ONE, "one sense"),
+    **dict.fromkeys(PICTURE, "picture"),
+    **dict.fromkeys((*AVOID_WORDS, "Port"), "avoid"),
+    "verbose": "verbose",
+}
+
+
+# --- reading the list ---------------------------------------------------------------------------
+
+
+@dataclass
+class Doc:
+    header: list[str]
+    sections: dict[str, list[str]]
+
+
+def parse(text: str) -> Doc:
+    header: list[str] = []
+    sections: dict[str, list[str]] = {}
+    current = header
+    for line in text.splitlines():
+        if line.startswith("## "):
+            current = sections.setdefault(line[3:].strip(), [])
+        else:
+            current.append(line)
+    return Doc(header, sections)
+
+
+def table_lines(lines: list[str]) -> list[list[str]]:
+    return [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in lines
+        if line.lstrip().startswith("|")
+    ]
+
+
+def table_rows(lines: list[str]) -> list[list[str]]:
+    return table_lines(lines)[2:]
+
+
+def table_header(lines: list[str]) -> list[str]:
+    rows = table_lines(lines)
+    return [cell.lower() for cell in rows[0]] if rows else []
+
+
+def ticked(cell: str) -> list[str]:
+    return TICKED.findall(cell)
+
+
+def bare(cell: str) -> str:
+    """A cell without its backticks (a term, a pattern or a path in code form)."""
+    cell = cell.strip()
+    return cell[1:-1] if len(cell) > 2 and cell[0] == cell[-1] == "`" else cell
+
+
+def in_progress(doc: Doc) -> bool:
+    return any(line.strip() == MARKER for line in doc.header)
+
+
+def q_commit(doc: Doc) -> str:
+    for line in doc.header:
+        if line.startswith("Reference commit Q2"):
+            found = HEX40.findall(line)
+            return found[0] if found else ""
+    return ""
+
+
+def section_problems(doc: Doc) -> list[str]:
+    problems = [f"missing section: {name}" for name in HEADERS if name not in doc.sections]
+    for name, columns in HEADERS.items():
+        if name in doc.sections and table_header(doc.sections[name]) != columns:
+            problems.append(f"{name}: the table header is not {columns}")
+    return problems
+
+
+# --- git ----------------------------------------------------------------------------------------
+
+
+def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", "-c", "core.quotepath=off", *args],
+        cwd=repo,
+        check=False,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "LC_ALL": "C"},
+    )
+
+
+def has_commit(repo: Path, ref: str) -> bool:
+    return git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}").returncode == 0
+
+
+def is_ancestor(repo: Path, ancestor: str, descendant: str) -> bool:
+    return git(repo, "merge-base", "--is-ancestor", ancestor, descendant).returncode == 0
+
+
+def reads_at(repo: Path, commit: str, path: str) -> bool:
+    return git(repo, "cat-file", "-e", f"{commit}:{path}").returncode == 0
+
+
+@cache
+def tracked(repo: Path, q: str) -> tuple[str, ...]:
+    done = git(repo, "ls-tree", "-r", "--name-only", "-z", q)
+    assert done.returncode == 0, done.stderr
+    return tuple(name for name in done.stdout.split("\0") if name)
+
+
+def header_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    q = q_commit(doc)
+    text = "\n".join(doc.header)
+    problems = [
+        f"the header lacks {needed!r}"
+        for needed in ("How to read old code", "How a row is written", "git show Q2:<path>")
+        if needed not in text
+    ]
+    if not HEX40.fullmatch(q):
+        return [*problems, "the header must give Q2, the reference commit, as a full hash"]
+    if not has_commit(repo, q):
+        return [*problems, f"Q2 ({q}) is not a commit of this repository"]
+    if not is_ancestor(repo, q, head):
+        problems.append(f"Q2 ({q}) is not an ancestor of {head}")
+    return problems
+
+
+# --- the rename table and the calls -------------------------------------------------------------
+
+
+def call_ids(doc: Doc) -> set[str]:
+    return {bare(cells[0]) for cells in table_rows(doc.sections.get(CALLS, []))}
+
+
+def table_problems(doc: Doc, expected: dict[str, str] | None = None) -> list[str]:
+    """The form of each row of the rename table, and that every glossary word has its row."""
+    expected = EXPECTED_KIND if expected is None else expected
+    lines = doc.sections.get(TABLE, [])
+    calls = call_ids(doc)
+    problems: list[str] = []
+    seen: set[str] = set()
+    for cells in table_rows(lines):
+        old = bare(cells[0])
+        if len(cells) != 6 or not old:
+            problems.append(f"{old or cells}: {len(cells)} cells, 6 expected, with an old name")
+            continue
+        new, kind, call = bare(cells[1]), cells[3], cells[5]
+        if old in seen:
+            problems.append(f"{old}: two rows")
+        seen.add(old)
+        if kind not in KINDS:
+            problems.append(f"{old}: the kind {kind!r} is not one of {KINDS}")
+        elif old in expected and expected[old] != kind:
+            problems.append(f"{old}: the kind is {kind}, the scope's table says {expected[old]}")
+        if not cells[2] or not cells[4]:
+            problems.append(f"{old}: the glossary row and the kept senses need a cell each")
+        if new == "-":
+            if call == "-":
+                problems.append(f"{old}: no new name and no call")
+        elif new == "retired":
+            if kind != "verbose":
+                problems.append(f"{old}: only the verbose row is retired with no new name")
+        elif not NEW.fullmatch(new):
+            problems.append(f"{old}: {new!r} is not a name in snake_case")
+        if call != "-":
+            for each in (c.strip() for c in call.split(",")):
+                if each not in calls:
+                    problems.append(f"{old}: the call {each!r} is not a call of the calls table")
+    listed = [w for found in NO_FORM.findall("\n".join(lines)) for w in ticked(found)]
+    problems += [
+        f"{w}: has a row and is listed as having no code form" for w in listed if w in seen
+    ]
+    problems += [
+        f"{w}: no row, and not listed as having no code form"
+        for w in expected
+        if w not in seen and w not in listed
+    ]
+    problems += [
+        f"{w}: listed as having no code form, not an avoid-list word"
+        for w in listed
+        if w not in AVOID_WORDS
+    ]
+    return problems
+
+
+def calls_problems(doc: Doc, repo: Path, q: str) -> list[str]:
+    """Each call has its question, options with counts (recomputed here) and a default."""
+    rules, _ = rules_of(doc)
+    problems: list[str] = []
+    seen: set[str] = set()
+    for cells in table_rows(doc.sections.get(CALLS, [])):
+        call = bare(cells[0])
+        if len(cells) != 4 or not CALL.fullmatch(call):
+            problems.append(f"{call}: a call row has 4 cells and an id like 3 or 5a")
+            continue
+        if call in seen:
+            problems.append(f"{call}: two rows")
+        seen.add(call)
+        if not cells[1] or not cells[3]:
+            problems.append(f"call {call}: it needs a question and a default")
+        options = COUNTED.findall(cells[2])
+        if len(options) < 2:
+            problems.append(f"call {call}: fewer than two options with counts")
+        for word, *counted in options:
+            got = list(lines_by_group(repo, q, word, rules).values())[:3]
+            if [int(n) for n in counted] != got:
+                problems.append(f"call {call}: `{word}` counts {counted}, recomputed {got}")
+    named = {
+        c.strip()
+        for cells in table_rows(doc.sections.get(TABLE, []))
+        if len(cells) == 6
+        for c in cells[5].split(",")
+    }
+    problems += [f"call {c}: no row of the rename table names it" for c in sorted(seen - named)]
+    return problems
+
+
+# --- the files ----------------------------------------------------------------------------------
+
+
+@dataclass
+class Rule:
+    pattern: str
+    disposition: str
+    reason: str
+    rx: re.Pattern
+
+    def matches(self, path: str) -> bool:
+        return self.rx.match(path) is not None
+
+
+def glob_regex(pattern: str) -> re.Pattern:
+    """`**` is any run of characters, `*` any run but a slash, `?` one character but a slash."""
+    out, i = [], 0
+    while i < len(pattern):
+        if pattern.startswith("**", i):
+            out.append(".*")
+            i += 2
+            continue
+        out.append({"*": "[^/]*", "?": "[^/]"}.get(pattern[i]) or re.escape(pattern[i]))
+        i += 1
+    return re.compile("".join(out) + r"\Z")
+
+
+def rules_of(doc: Doc) -> tuple[list[Rule], list[str]]:
+    rules: list[Rule] = []
+    problems: list[str] = []
+    for cells in table_rows(doc.sections.get(FILES, [])):
+        if len(cells) != 3 or not bare(cells[0]):
+            problems.append(f"{cells[0]}: a rule has 3 cells and a pattern")
+            continue
+        pattern, disposition, reason = bare(cells[0]), cells[1], cells[2]
+        if disposition not in DISPOSITIONS:
+            problems.append(f"{pattern}: {disposition!r} is not one of {DISPOSITIONS}")
+        if not reason:
+            problems.append(f"{pattern}: no reason")
+        rules.append(Rule(pattern, disposition, reason, glob_regex(pattern)))
+    return rules, problems
+
+
+def carve_classes(text: str) -> dict[str, str]:
+    """The path -> class of the previous carve list's table 'Records: design or history'."""
+    doc = parse(text)
+    return {
+        bare(cells[0]): cells[1]
+        for cells in table_rows(doc.sections.get("Records: design or history", []))
+        if len(cells) == 3
+    }
+
+
+def file_problems(doc: Doc, repo: Path, q: str, carve_text: str) -> list[str]:
+    rules, problems = rules_of(doc)
+    files = tracked(repo, q)
+    for path in files:
+        hit = [r.pattern for r in rules if r.matches(path)]
+        if not hit:
+            problems.append(f"{path}: no rule matches it")
+        elif len(hit) > 1:
+            problems.append(f"{path}: {len(hit)} rules match it: {hit}")
+    problems += [
+        f"{r.pattern}: matches no file at Q2" for r in rules if not any(r.matches(p) for p in files)
+    ]
+    carve = carve_classes(carve_text)
+    design = {r.pattern for r in rules if r.disposition == "design"}
+    wanted = {p for p, c in carve.items() if c == "design"}
+    problems += [f"{p}: design in the carve list, no design rule" for p in sorted(wanted - design)]
+    problems += [
+        f"{p}: a design rule, not design in the carve list" for p in sorted(design - wanted)
+    ]
+    problems += [f"{p}: a design file that is not at Q2" for p in sorted(design) if p not in files]
+    for path, kind in carve.items():
+        if kind == "history" and path in files:
+            got = [r.disposition for r in rules if r.matches(path)]
+            if got != ["history"]:
+                problems.append(f"{path}: history in the carve list, {got} here")
+    return problems
+
+
+def group_of(path: str, rules: list[Rule]) -> str:
+    if path.startswith("spec/"):
+        return "spec"
+    if path.startswith("tests/"):
+        return "tests"
+    return (
+        "design" if any(r.matches(path) and r.disposition == "design" for r in rules) else "other"
+    )
+
+
+# --- the census ---------------------------------------------------------------------------------
+
+
+def words(text: str) -> tuple[str, ...]:
+    return tuple(w.lower() for w in WORD.findall(text))
+
+
+def has_run(found: tuple[str, ...], wanted: tuple[str, ...]) -> bool:
+    n = len(wanted)
+    return bool(wanted) and any(found[i : i + n] == wanted for i in range(len(found) - n + 1))
+
+
+def lines_by_group(repo: Path, q: str, term: str, rules: list[Rule]) -> Counter:
+    """The lines of each group at Q2 holding `term` as a whole word, in the order spec, tests, design, other."""
+    done = git(repo, "grep", "-c", "-w", "-F", "-I", "-e", term, q)
+    counts: Counter = Counter(dict.fromkeys(("spec", "tests", "design", "other"), 0))
+    for line in done.stdout.splitlines():
+        path, _, count = line.removeprefix(q + ":").rpartition(":")
+        counts[group_of(path, rules)] += int(count)
+    return counts
+
+
+def identifiers(tree: ast.AST):
+    """Each occurrence of a name in a syntax tree: definitions, parameters, attributes, keyword
+    arguments, variables and constants, imports (module and alias), globals and exception names."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            yield node.name
+        elif isinstance(node, ast.arg):
+            yield node.arg
+        elif isinstance(node, ast.Attribute):
+            yield node.attr
+        elif isinstance(node, ast.keyword) and node.arg:
+            yield node.arg
+        elif isinstance(node, ast.Name):
+            yield node.id
+        elif isinstance(node, ast.alias):
+            yield node.name
+            if node.asname:
+                yield node.asname
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            yield node.module
+        elif isinstance(node, ast.Global | ast.Nonlocal):
+            yield from node.names
+        elif isinstance(node, ast.ExceptHandler) and node.name:
+            yield node.name
+
+
+@cache
+def name_words(repo: Path, q: str) -> dict[str, Counter]:
+    """For spec and tests, the words of every name in the `.py` files at Q2 (and of each file's name)."""
+    done = subprocess.run(
+        ["git", "archive", "--format=tar", q, "spec", "tests"],
+        cwd=repo,
+        check=False,
+        capture_output=True,
+    )
+    found: dict[str, Counter] = {"spec": Counter(), "tests": Counter()}
+    if done.returncode != 0:
+        return found
+    with tarfile.open(fileobj=io.BytesIO(done.stdout)) as tar:
+        for member in tar:
+            if not (member.isfile() and member.name.endswith(".py")):
+                continue
+            group = member.name.split("/")[0]
+            source = tar.extractfile(member).read()  # type: ignore[union-attr]
+            try:
+                tree = ast.parse(source)
+            except SyntaxError:
+                continue
+            found[group][words(Path(member.name).stem)] += 1
+            for name in identifiers(tree):
+                found[group][words(name)] += 1
+    return found
+
+
+def census_cells(
+    repo: Path, q: str, term: str, rules: list[Rule], baseline: list[str]
+) -> list[int]:
+    wanted = words(term)
+    lines = lines_by_group(repo, q, term, rules)
+    names = name_words(repo, q)
+    hits = [sum(n for w, n in names[g].items() if has_run(w, wanted)) for g in ("spec", "tests")]
+    ids = sum(1 for each in baseline if has_run(words(each), wanted))
+    return [
+        lines["spec"],
+        hits[0],
+        lines["tests"],
+        hits[1],
+        ids,
+        lines["design"],
+        lines["other"],
+    ]
+
+
+def census_rows(doc: Doc) -> list[tuple[str, str, list[str]]]:
+    return [
+        (bare(c[0]), c[1], c[2:])
+        for c in table_rows(doc.sections.get(CENSUS, []))
+        if len(c) == len(HEADERS[CENSUS])
+    ]
+
+
+def census_problems(doc: Doc, repo: Path, q: str, baseline: list[str]) -> list[str]:
+    rules, _ = rules_of(doc)
+    problems: list[str] = []
+    seen: set[str] = set()
+    columns = HEADERS[CENSUS][2:]
+    for term, role, cells in census_rows(doc):
+        if term in seen:
+            problems.append(f"{term}: two rows")
+        seen.add(term)
+        if role not in ROLES:
+            problems.append(f"{term}: the role {role!r} is not one of {ROLES}")
+        if not all(c.isdigit() for c in cells):
+            problems.append(f"{term}: a cell is not a count: {cells}")
+            continue
+        got = census_cells(repo, q, term, rules, baseline)
+        problems += [
+            f"{term}: {column} is {cell}, recomputed {want}"
+            for column, cell, want in zip(columns, cells, got, strict=True)
+            if int(cell) != want
+        ]
+    return problems
+
+
+def cross_problems(doc: Doc) -> list[str]:
+    """The census holds what the table names: each old name and no-code-form word, each new name."""
+    census = {term: role for term, role, _ in census_rows(doc)}
+    zero = {term: cells[1] == cells[3] == "0" for term, _, cells in census_rows(doc)}
+    problems: list[str] = []
+    olds: set[str] = set()
+    news: set[str] = set()
+    for cells in table_rows(doc.sections.get(TABLE, [])):
+        if len(cells) == 6:
+            olds.add(bare(cells[0]))
+            new = bare(cells[1]).replace("_", " ")
+            if new not in ("-", "retired"):
+                news.add(new)
+    listed = {
+        w
+        for found in NO_FORM.findall("\n".join(doc.sections.get(TABLE, [])))
+        for w in ticked(found)
+    }
+    for word in sorted(olds | listed):
+        if word not in census:
+            problems.append(f"{word}: a name of the table, no census row")
+    for word in sorted(listed):
+        if word in census and not zero[word]:
+            problems.append(f"{word}: listed as having no code form, yet a name in spec/ or tests/")
+    for word in sorted(news - set(census)):
+        problems.append(f"{word}: a new name, no census row")
+    for term, role in census.items():
+        if role == "replacement" and term not in news:
+            problems.append(f"{term}: a replacement that no row has as its new name")
+        if role != "replacement" and term not in olds | listed:
+            problems.append(f"{term}: a {role} word that no row of the table names")
+    return problems
+
+
+# --- the baseline, the test ids and the hand-over -----------------------------------------------
+
+
+def baseline_problems(baseline: list[str]) -> list[str]:
+    problems = [f"no '::' in the line {line!r}" for line in baseline if "::" not in line]
+    problems += [
+        f"the id is in the baseline twice: {i}" for i, n in Counter(baseline).items() if n > 1
+    ]
+    return problems
+
+
+@dataclass
+class IdRow:
+    unit: str
+    old: str
+    new: str
+
+
+def parse_id(cell: str) -> str:
+    return bare(cell)
+
+
+def id_rows(doc: Doc) -> tuple[list[IdRow], list[str]]:
+    rows: list[IdRow] = []
+    problems: list[str] = []
+    for cells in table_rows(doc.sections.get(IDS, [])):
+        label = " | ".join(cells)
+        if len(cells) != 4:
+            problems.append(f"test id row has {len(cells)} cells, 4 expected: {label}")
+            continue
+        unit, disposition, old, new = cells[0], cells[1], parse_id(cells[2]), parse_id(cells[3])
+        if disposition != "re-id'd":
+            problems.append(f"{disposition!r} is not re-id'd: {label}")
+        elif not unit or unit == "-":
+            problems.append(f"no unit named: {label}")
+        elif any("::" not in x or "|" in x for x in (old, new)):
+            problems.append(f"not a test id (a path::name, no pipe): {label}")
+        elif old == new:
+            problems.append(f"the new id equals the old: {old}")
+        else:
+            rows.append(IdRow(unit, old, new))
+    return rows, problems
+
+
+def id_problems(doc: Doc, baseline: list[str], collected: list[str], own: str) -> list[str]:
+    rows, problems = id_rows(doc)
+    in_baseline, now = set(baseline), set(collected)
+    for kind, ids in (("old", [r.old for r in rows]), ("new", [r.new for r in rows])):
+        problems += [
+            f"{i} is listed twice as a {kind} id" for i, n in Counter(ids).items() if n > 1
+        ]
+    for row in rows:
+        if row.old not in in_baseline:
+            problems.append(f"re-id'd: {row.old} is not in the baseline")
+        if row.new not in now:
+            problems.append(f"re-id'd: {row.new} is not collected now")
+        problems += [
+            f"{i} is this checker's own id, outside the rows"
+            for i in (row.old, row.new)
+            if i.startswith(own)
+        ]
+    return problems
+
+
+def coverage_problems(doc: Doc, baseline: list[str], collected: list[str]) -> list[str]:
+    """The ids collected now against the baseline as the rows map it, exactly."""
+    rows, _ = id_rows(doc)
+    expected = (set(baseline) - {r.old for r in rows}) | {r.new for r in rows}
+    now, counts = set(collected), Counter(collected)
+    problems = [f"collected twice: {i}" for i in sorted(i for i in counts if counts[i] > 1)]
+    problems += [f"expected by the list, not collected: {i}" for i in sorted(expected - now)]
+    problems += [f"collected, not named by the list: {i}" for i in sorted(now - expected)]
+    return problems
+
+
+STATUS_FILES = (
+    "notes/mission-2/functional/spec.md",
+    "notes/mission-2/logical/board.md",
+    "notes/mission-2/logical/FA-1.md",
+    "notes/mission-2/logical/placement.md",
+    "notes/mission-2/logical/crew-stations.md",
+    "notes/mission-2/physical/test-design.md",
+)
+HANDED = ("binding", "status line", "moved code", "crew-stations.md")
+
+
+def handover_problems(
+    doc: Doc, repo: Path, q: str, status_files: tuple[str, ...] = STATUS_FILES
+) -> list[str]:
+    rows = table_rows(doc.sections.get(HAND, []))
+    problems = [
+        f"{c[0] or c}: a row has 3 cells, all filled" for c in rows if len(c) != 3 or not all(c)
+    ]
+    firsts = " ".join(c[0].lower() for c in rows)
+    problems += [f"no row for {need!r}" for need in HANDED if need not in firsts]
+    text = "\n".join("|".join(c) for c in rows)
+    for path in status_files:
+        shown = git(repo, "show", f"{q}:{path}")
+        status = [ln for ln in shown.stdout.splitlines()[:12] if "**Status**" in ln]
+        if shown.returncode != 0 or not any("Draft" in ln for ln in status):
+            problems.append(f"{path}: no status line reading 'Draft' at Q2")
+        if path not in text:
+            problems.append(f"{path}: the hand-over names no row for it")
+    return problems
