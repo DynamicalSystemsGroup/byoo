@@ -302,7 +302,7 @@ requirements:
       wires: [W-42 to W-46]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
-      - tests/functional/test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
+      - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
       - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
@@ -541,7 +541,7 @@ requirements:
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
-      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - "inspection: spec.md 2.4, item 1, for the list of the base's kinds"
@@ -576,8 +576,8 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
       - tests/functional/test_byoo_step.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
-      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
-      - tests/functional/test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
       - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
     tier: bound
@@ -596,8 +596,8 @@ requirements:
       wires: [W-43, W-44, W-45, W-46]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - tests/functional/test_example_letters.py::test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest
-      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off
+      - tests/functional/test_example_letters.py::test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest
+      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_an_entry_is_its_envelope_and_payload_with_a_content_hash
@@ -661,9 +661,9 @@ requirements:
       wires: [W-12]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
-      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off
+      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
     dep: []
     tier: bound
   - id: FR-41

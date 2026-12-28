@@ -147,7 +147,7 @@ def test_logical_fa1_a_rule_naming_the_landing_kind_records_it():
     assert office.store == []  # no persisting hookup bound, so nothing else is persisted
 
 
-def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_the_verbose_mode_is_off():
+def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_no_persisting_hookup_is_bound():
     x = play(TO_SIGNING)
     other = (LogRule("stage entered", "case log", ("stage",)),)
     for rules in ((), other):
@@ -156,7 +156,7 @@ def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_the_
         assert not any(office.stores.values())
 
 
-def test_logical_fa1_the_verbose_mode_records_a_reads_landing_whether_or_not_a_rule_names_it():
+def test_logical_fa1_a_persisting_hookup_records_a_reads_landing_whether_or_not_a_rule_names_it():
     x = play(TO_SIGNING)
     office, *_ = read(x, "sol", decl=reading(logging=()), bind=keep)
     assert len(landings(office.store)) == 1
@@ -638,7 +638,7 @@ def processed_of_step(values):
 # T-4
 
 
-def test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose():
+def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
     x = play(TO_DRAFTING)
     named = (LogRule("decision", "case log", ("proposal", "processed")),)
     office, _, v = run_execute(x, decl=thinking(logging=named), bind=drop)
