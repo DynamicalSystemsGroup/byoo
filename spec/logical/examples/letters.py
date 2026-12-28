@@ -3,7 +3,7 @@
 The functional example (:mod:`functional.examples.letters`) hand-writes a body for each concrete block. Here the
 class declares the same domain and process and nothing else: the seven actions with their parameters, where
 they are afforded, what they write, their guards and rules; the stages' write scopes; the position map tau;
-the two named conditions; the roles with mu and the grants; the two losses with their cond and tolerances;
+the two named conditions; the roles with mu and the grants; the two losses with their cond and acceptable ranges;
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
 :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, measures, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
@@ -132,7 +132,7 @@ def letters(
                 Loss("stages to go", ("σ",), as_real),
             )
         ),
-        logging=(
+        ledger=(
             LogRule("decision", "justifications", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
             LogRule("draft written", "case log", observation_variables=("request",)),

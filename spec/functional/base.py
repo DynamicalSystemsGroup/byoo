@@ -113,7 +113,7 @@ class Estimated(NamedTuple):
 
 
 class Measurement(NamedTuple):
-    """Losses: L(x̂), each loss against its tolerance, with the reads."""
+    """Losses: L(x̂), each loss against its acceptable range, with the reads."""
 
     values: tuple
     within: tuple

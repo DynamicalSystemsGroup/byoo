@@ -243,8 +243,8 @@ class GameDeclaration:
         Sc by stage: the variables a stage lets be written (C-K2).
     conditions
         The named conditions the guards use, each with K_phi.
-    roles, metric, logging
-        The optional parts; None is null. ``logging`` is the tuple of log rules.
+    roles, metric, ledger
+        The optional parts; None is null. ``ledger`` is the tuple of log rules.
     events
         E_P and E_D, in the order they are raised.
     off
@@ -277,7 +277,7 @@ class GameDeclaration:
     conditions: tuple[Condition, ...] = ()
     roles: Roles | None = None
     metric: Metric | None = None
-    logging: tuple[LogRule, ...] | None = None
+    ledger: tuple[LogRule, ...] | None = None
     events: tuple[EventKind, ...] = ()
     off: tuple[str, ...] = ()
     sigma_reads: str = "all"
@@ -405,7 +405,7 @@ class GameDeclaration:
         """
         kinds = {k.kind: k for k in self.events}
         out: set[str] = set()
-        for r in self.logging or ():
+        for r in self.ledger or ():
             if (k := kinds.get(r.kind)) is None:
                 out |= set(r.observation_variables)
             elif action is None:
@@ -439,7 +439,7 @@ class GameDeclaration:
             out |= set(self.metric.variables)
         out |= {k for a in acts for k in self.scope_reads(a)}
         if action is None:
-            out |= {k for r in self.logging or () for k in r.observation_variables}
+            out |= {k for r in self.ledger or () for k in r.observation_variables}
         else:
             out |= self._observation_variables(one, params)
         if action is None or one:

@@ -30,13 +30,13 @@ TO_SIGNING = [
     ("dov", "finish", "c1"),
 ]
 SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
-MEASURE = ("sol", "a_y", None)
+TAKE_READING = ("sol", "a_y", None)
 SEND = ("sol", "send", "c1")
 OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})
 OTHER = ("zed", "open", "c2", {"request": "x"})
 AMEND = Shock({("c1", "request"): "An amended request"})
 SCRIPTS = {
-    "to sent": [*TO_SIGNING, SIGN, MEASURE, SEND],
+    "to sent": [*TO_SIGNING, SIGN, TAKE_READING, SEND],
     "returned to drafting, then finished": [
         *TO_SIGNING,
         ("sol", "return", "c1"),
@@ -44,11 +44,32 @@ SCRIPTS = {
     ],
     "sign too early": [*TO_SIGNING[:3], SIGN],
     "drafter signs": [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})],
-    "positions loss": [MEASURE, OPEN, MEASURE, TO_SIGNING[1], MEASURE, *TO_SIGNING[2:], MEASURE]
-    + [SIGN, MEASURE, SEND, MEASURE],
-    "drafter measures": [*TO_SIGNING, ("dov", "a_y", None), MEASURE],
-    "measure, then outside change": [*TO_SIGNING, MEASURE, (*MEASURE, {}, AMEND), MEASURE],
-    "send blocked until measured": [*TO_SIGNING, SEND, MEASURE, SEND, SIGN, MEASURE, SEND],
+    "positions loss": [
+        TAKE_READING,
+        OPEN,
+        TAKE_READING,
+        TO_SIGNING[1],
+        TAKE_READING,
+        *TO_SIGNING[2:],
+        TAKE_READING,
+    ]
+    + [SIGN, TAKE_READING, SEND, TAKE_READING],
+    "drafter measures": [*TO_SIGNING, ("dov", "a_y", None), TAKE_READING],
+    "measure, then outside change": [
+        *TO_SIGNING,
+        TAKE_READING,
+        (*TAKE_READING, {}, AMEND),
+        TAKE_READING,
+    ],
+    "send blocked until measured": [
+        *TO_SIGNING,
+        SEND,
+        TAKE_READING,
+        SEND,
+        SIGN,
+        TAKE_READING,
+        SEND,
+    ],
     "inform only estimate": [*TO_SIGNING, SIGN],
     "directional refuses a shorter draft": [
         *TO_SIGNING[:3],
@@ -58,9 +79,9 @@ SCRIPTS = {
     ],
     "write at intake, no estimate": [TO_SIGNING[0], TO_SIGNING[2]],
     "empty request": [("rae", "open", "c1", {"request": ""})],
-    "logging kinds and a stranger": [*TO_SIGNING, SIGN, MEASURE, SEND, OTHER],
+    "logging kinds and a stranger": [*TO_SIGNING, SIGN, TAKE_READING, SEND, OTHER],
     "a letter on a second case": [OPEN, OTHER, ("rae", "open", "c2", {"request": "y"})]
-    + [("rae", "submit", "c2"), MEASURE, ("dov", "write", "c2", {"draft": FULL})],
+    + [("rae", "submit", "c2"), TAKE_READING, ("dov", "write", "c2", {"draft": FULL})],
     "intake refusals": [
         ("rae", "open", "c9", {"request": "R"}),
         ("rae", "publish", "c1"),
@@ -177,7 +198,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
 @pytest.mark.parametrize("name", SHOCKS)
 def test_outside_change_and_silent_systems_give_the_same_values(name):
     old, ob, new, nb = pair()
-    moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, MEASURE]
+    moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, TAKE_READING]
     drive(ob, nb, moves)
     agree(old, new)
 
@@ -185,7 +206,7 @@ def test_outside_change_and_silent_systems_give_the_same_values(name):
 @pytest.mark.parametrize("name", MEASURES)
 def test_malformed_measure_outputs_refuse_the_same_way(name):
     old, ob, new, nb = pair(measures=MEASURES[name])
-    drive(ob, nb, [MEASURE, *TO_SIGNING[:3], SIGN])
+    drive(ob, nb, [TAKE_READING, *TO_SIGNING[:3], SIGN])
     agree(old, new)
 
 
@@ -200,9 +221,9 @@ def late(ob, nb, x, move, other):
 
 def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
     _, ob, _, nb = pair()
-    x = drive(ob, nb, [*TO_SIGNING, SIGN, MEASURE])
+    x = drive(ob, nb, [*TO_SIGNING, SIGN, TAKE_READING])
     a = Evaluator(ob, **BASE_OLD)
-    other, _ = a.resolve(x, ask(*MEASURE))
+    other, _ = a.resolve(x, ask(*TAKE_READING))
     values = late(ob, nb, x, SEND, other)
     assert values["actuate.move_result"].kind == "stale"
 
@@ -213,7 +234,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
     # a late state in which the request changed: the measurement read it
-    values = late(ob, nb, x, MEASURE, other)
+    values = late(ob, nb, x, TAKE_READING, other)
     assert values["actuate.move_result"].kind == "stale"
 
 

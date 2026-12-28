@@ -28,7 +28,7 @@ The class, :class:`WorkQueue`, declares:
     (C-K4's binding);
   - waiting: the cases at review. β binds σ (C-K4's binding);
   - defects: the open defects. β binds defects (C-K3);
-- the tolerances, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
+- the acceptable ranges, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
   ν = λ = (2, 1, 2) (C-K4's rule);
 - E_P: none declared, and none raised. E_D: no kind is declared, and no write raises one. An
   outside change the adapters reported would raise one event, but they report none. Nothing is
@@ -108,7 +108,7 @@ MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
 LOSSES = ("remaining", "waiting", "defects")
 EPS = (0, 0, 0)
-"""The tolerances ε (spec 2.3)."""
+"""The acceptable ranges ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
 """The analysis's weights λ (6.3): each step of the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)

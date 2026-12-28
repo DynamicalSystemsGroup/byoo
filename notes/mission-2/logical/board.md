@@ -134,7 +134,7 @@ In the order of the user's workflow: declare the five parts, then fill the three
 2. **Process** (policy declarations, a part): $S$, $S_0$, $Q$, $\Theta$, $A$, $P_a$, $\mathrm{Aff}_P$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$, $E_P$; and the two class-written maps, the **named conditions $\varphi$** (state check) and the **position maps $\tau_a$** (advance). FA-1 adds each action's $\mathrm{Rel}_a$, its kind (write, read or execute) and each execute's hooks (F-5). Drives intake, state check, advance, raise events.
 3. **Roles** (a part, optional): $R$ and $\mu$; with C-K1, the grants $\Gamma$. Drives role assignment and role check.
 4. **Metrics** (a part, optional): $m$, $\mathrm{In}_i$, $\beta_i$, the **conditioning maps $\mathrm{cond}_i$**, $\varepsilon$, the version; with C-K4, $\mathrm{rule}$ and $\nu$, and the conditions on $y$. Drives loss inputs, loss evaluation and rule check.
-5. **Logging** (a part, optional): $\mathcal S$, $N_B$, $\mathrm{Log}$; with C-K5 and C-K6, $N_P$ and $N_D$. Drives logging rules.
+5. **Logging** (a part, optional; the declarations' field `ledger`): $\mathcal S$, $N_B$, $\mathrm{Log}$; with C-K5 and C-K6, $N_P$ and $N_D$. Drives logging rules.
 6. **The couplings** C-K1 to C-K6, each declared only where its two parts are present: the declarations that read across parts (grants, $K_\varphi$, $\mathrm{Sc}$, $\mathrm{Wr}$, $\beta_i$ bindings, conditions on $y$, the logging fields).
 7. **Sensors** (observe): adapters that read the variables the declarations name and report outside change; a clock read is a sensor (19:29).
 8. **Actuators** (land): the systems that apply the writes, answer, and decline.

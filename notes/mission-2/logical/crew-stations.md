@@ -169,7 +169,7 @@ The table gives, for the examples that declare roles, each role at each position
 | eligibility | none | ∅ | amend, release, review, submit | amend | none | changed, draft, released, y, σ |
 | eligibility | none | amend/open | amend, release, review, submit | amend, submit | submit: SHOULD changes_something | changed, draft, released, y, σ |
 | eligibility | none | review/open | amend, release, review, submit | review | none | changed, draft, released, y, σ |
-| eligibility | none | review/approved | amend, release, review, submit | release, review | release: MUST within_tolerance | changed, draft, released, y, σ |
+| eligibility | none | review/approved | amend, release, review, submit | release, review | release: MUST within_acceptable_range | changed, draft, released, y, σ |
 | eligibility | none | released/closed | amend, release, review, submit | none | none | changed, draft, released, y, σ |
 | traceability | engineer | ∅ | reopen | none | none | evidence, requirements, σ |
 | traceability | operator | ∅ | open, reopen | open | none | evidence, requirements, σ |
@@ -205,7 +205,7 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 ### 7.3 Reading the table
 
 - **letters** (requester, drafter, signer). A baton pass: each role holds one or two stages, and each seat has live knobs only there. The signer's panel is `signature, y, σ`: it carries $y$ because `send`'s guard reads the measured missing parts, and carries no draft. The drafter's carries `draft` because `finish` is guarded by `has_draft`. The measurement is the drafter's and the signer's.
-- **eligibility** (the one role `none`). The empty role policy gives one seat holding every action at every stage (spec 2.5), so the knobs and the panel are the same in every row, and only the live set and the interlocks change with the position and status: `release` is live only at (review, approved) and is interlocked by `within_tolerance`. A seat's panel does not narrow when the grants do not.
+- **eligibility** (the one role `none`). The empty role policy gives one seat holding every action at every stage (spec 2.5), so the knobs and the panel are the same in every row, and only the live set and the interlocks change with the position and status: `release` is live only at (review, approved) and is interlocked by `within_acceptable_range`. A seat's panel does not narrow when the grants do not.
 - **traceability** (operator, reviewer, engineer). The re-entry is `reopen`: it is granted at every stage but afforded only at attest and closed, so rows at analyse and review show it as a knob that is not live. The engineer alone attests, with two interlocks. The reviewer's panel at review is `σ` alone, because `pass` and `redirect` write nothing and have no guard (flagged, section 9).
 - **game** (worker, reviewer). Two seats and a shared queue. The worker's panel at doing has `defects`, read by the guard on `submit`; the reviewer's at review has it for `approve`.
 - **sensing** (the one role `watch officer`). Granted every action at every stage, live two at a time: `accept` and `flag` while monitoring, `confirm` and `reject` while corroborating. Its panel reads both sensors and the accepted value. There is no metric part, so no measurement.

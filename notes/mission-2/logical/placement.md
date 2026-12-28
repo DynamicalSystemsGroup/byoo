@@ -230,7 +230,7 @@ def within_budget(x: ex.Belief) -> bool | None:
 
 
 def budget() -> GameDeclaration:
-    """A budget is a loss on a consumed resource, its tolerance the cap, and a guard that reads the measurement."""
+    """A budget is a loss on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
     return GameDeclaration(
         "budget",
         (
@@ -262,7 +262,7 @@ def meets_target(x: ex.Belief) -> bool | None:
 
 
 def quality() -> GameDeclaration:
-    """A quality target is a loss with its tolerance, a gate on it, and a rule that rework does not worsen it."""
+    """A quality target is a loss with its acceptable range, a gate on it, and a rule that rework does not worsen it."""
     return GameDeclaration(
         "quality target",
         (
@@ -299,7 +299,7 @@ def audit_trail() -> GameDeclaration:
         ),
         lambda a, at, p: Pos({"file": "filed", "close": "closed"}[a]),
         {"new": {"note"}},
-        logging=(
+        ledger=(
             LogRule("decision", "audit", ("proposal",)),
             LogRule("refusal", "audit", ("proposal",)),
             LogRule("stage entered", "audit", ("stage",), sigma=True),

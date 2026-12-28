@@ -37,7 +37,7 @@ The class, :class:`Letters`, declares:
     request, draft and signature (C-K3);
   - stages to go: 4 at ∅, then 3, 2, 1 and 0 at sent, summed over held cases. β binds σ (C-K4's
     binding);
-- the tolerances, rules and weights: ε = (0, 0). Rules (C-K4): directional on ``write`` with
+- the acceptable ranges, rules and weights: ε = (0, 0). Rules (C-K4): directional on ``write`` with
   ν = (1, 1), elementwise on ``finish``, inform only on ``sign``;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage;
 - E_D: ``draft written``, raised by an actuated write of ``draft`` (by ``write``) and logged to the
@@ -151,7 +151,7 @@ LOSSES = ("missing parts", "stages to go")
 BETA = {"missing parts": ("request", "draft", "signature"), "stages to go": ("σ",)}
 """β_i: each loss's input names, each bound to the variable of its name or to σ (C-K3, C-K4)."""
 EPS = (0.0, 0.0)
-"""The tolerances ε."""
+"""The acceptable ranges ε."""
 RULES = {"write": "directional", "finish": "elementwise", "sign": "inform only"}
 """rule (C-K4): a write may not raise the weighted loss, nor finish any loss; a signature's
 estimate is only shown."""

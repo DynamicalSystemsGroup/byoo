@@ -56,7 +56,7 @@ def test_logical_fa1_the_default_rel_is_guards_reads_writes_and_positions_with_y
 
 def test_logical_fa1_the_default_rel_of_a_system_written_action_uses_its_fixed_wr():
     d = eligibility_ex.eligibility()
-    assert d.rel("release") == {"released", "y", S}  # wr fixed; within_tolerance reads y
+    assert d.rel("release") == {"released", "y", S}  # wr fixed; within_acceptable_range reads y
     assert d.rel("submit") == {"changed", S}  # SHOULD changes_something reads changed
     assert d.rel("review") == {S}
 
@@ -121,7 +121,7 @@ def test_logical_fa1_the_null_role_policy_grants_every_action_the_process_declar
     for stage in (None, "intake", "drafting", "signing", "sent"):
         assert panel(bare, "none", stage) == every
     # without a metric part there is no measurement to hold
-    plain = replace(bare, metric=None, logging=None)
+    plain = replace(bare, metric=None, ledger=None)
     with pytest.raises(KeyError):
         plain.rel(A_Y)
     assert panel(plain, "none", "drafting") == every - set()  # y stays: send's guard reads it

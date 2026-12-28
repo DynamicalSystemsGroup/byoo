@@ -17,8 +17,8 @@ Drift moves a record between a resolution's observation and its actuation, so a 
 The interval therefore passes in a read, whose permit relies on no record; a test shows the actuation that does not.
 Drift acts between rounds in this run, never on the actuation's own resolution: an inform-only rule's estimate reads enter the
 permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
-index would stale every actuation, a livelock of the actuator path. The physical level owns that remedy (a staleness
-tolerance for continuous variables, or estimate reads kept out of the stale test for inform-only).
+index would stale every actuation, a livelock of the actuator path. The physical level owns that remedy (an acceptable range
+for staleness in continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ TOKEN = "tok-operator"
 START = 2.0
 DRIFT = -0.6
 CANDIDATE_INCREMENTS = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
-TOLERANCE = 0.05
+ACCEPTABLE_RANGE = 0.05
 """How far a round's measured J may exceed the last round's: the departure's bound (5%) at the optimum, and the drift."""
 
 
@@ -145,7 +145,7 @@ class Run:
     def adjust(self, setting, *, tick=False):
         return self.resolve("adjust", {"setting": setting}, tick=tick)
 
-    def measure(self):
+    def take_reading(self):
         v = self.resolve(A_Y, case=None)
         assert isinstance(v["decide.decision"], Permit)
         return v["decide.decision"].losses.values
@@ -186,7 +186,7 @@ class Strategy:
         self.chosen.append(choice)
         if choice is not None:
             run.adjust(choice)  # (d) actuate
-        self.measured.append(potential(run.measure()))  # (e) the loss after it
+        self.measured.append(potential(run.take_reading()))  # (e) the loss after it
         self.left.append(run.world.values()[KEY])
 
 
@@ -272,7 +272,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     series = []
     for _ in range(3):  # a crew that does nothing but look and measure (before the floor at 0)
         run.interval()
-        series.append(run.measure())
+        series.append(run.take_reading())
     shortfall, wear = zip(*series, strict=True)
     assert list(shortfall) == sorted(shortfall) and len(set(shortfall)) == len(shortfall)  # rising
     assert list(wear) == sorted(wear, reverse=True) and len(set(wear)) == len(wear)  # falling
@@ -323,7 +323,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
 def test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result():
     _, mine = play(ROUNDS, follow=True)
     j = mine.measured
-    assert all(b <= a + TOLERANCE for a, b in itertools.pairwise(j)), j
+    assert all(b <= a + ACCEPTABLE_RANGE for a, b in itertools.pairwise(j)), j
     assert (
         j[-1]
         < potential(
@@ -350,7 +350,7 @@ def test_a_strategy_that_ignores_the_considering_result_does_worse_than_one_that
     _, control = play(ROUNDS, follow=False, seed=seed)
     assert sum(control.measured) / ROUNDS > sum(mine.measured) / ROUNDS + 0.3
     assert control.chosen != mine.chosen  # the choice differs from the one made with the result
-    assert max(b - a for a, b in itertools.pairwise(control.measured)) > TOLERANCE
+    assert max(b - a for a, b in itertools.pairwise(control.measured)) > ACCEPTABLE_RANGE
     assert control.measured[-1] > mine.measured[-1]
 
 
@@ -413,15 +413,15 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert (
         run.move_result_kinds.count("actuated") == adjusted + 5
     )  # the adjustments, and each measurement
-    measures = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
-    assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
+    take_reading_indexes = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
+    assert len(take_reading_indexes) == 5 and run.x["held"].y[1] == take_reading_indexes[-1]
     assert run.x["held"].y[0] is not None
     # the next round's listing reflects the new held state: the last measurement, the position, the setting
     before = run.world.record(KEY)
     run.interval()
     rows = run.listings[-1].rows
     y_row = next(r for r in rows if r.action == A_Y)
-    assert y_row.rel["y"] == run.x["held"].y and y_row.rel["y"][1] == measures[-1]
+    assert y_row.rel["y"] == run.x["held"].y and y_row.rel["y"][1] == take_reading_indexes[-1]
     seen = next(r for r in rows if r.action == "inspect").rel["setting"]
     assert (
         seen.value,

@@ -42,7 +42,7 @@ TO_ATTEST = [
     ("ivy", "pass", "c1"),
 ]
 ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
-MEASURE = ("eli", "a_y", None)
+TAKE_READING = ("eli", "a_y", None)
 REOPEN = ("eli", "reopen", "c1")
 MOVED = Shock({("c1", "requirements"): REVISED})
 STALE_ATTEST = [*TO_ATTEST, (*ATTEST, MOVED)]
@@ -55,7 +55,7 @@ BARE = [
     (*ATTEST[:2], "c2", ATTEST[3]),
 ]
 SCRIPTS = {
-    "to closed and measured": [*TO_ATTEST, ATTEST, MEASURE],
+    "to closed and measured": [*TO_ATTEST, ATTEST, TAKE_READING],
     "wrong roles and stages": [
         *TO_ATTEST,
         ("ash", *ATTEST[1:]),
@@ -80,15 +80,15 @@ SCRIPTS = {
         *TO_ATTEST[2:],
         ATTEST,
     ],
-    "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
+    "no change, then measurement": [*TO_ATTEST, ATTEST, TAKE_READING],
     "reported once over two resolutions": [*STALE_ATTEST, ATTEST, REOPEN],
     "unverified request ends the resolution": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
     "reported on a resolution about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
-    "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
+    "measurements": [TAKE_READING, *TO_ATTEST, TAKE_READING, (*ATTEST, MOVED), TAKE_READING],
     "measurement stale on a changed record": [
         *TO_ATTEST,
-        (*MEASURE, MOVED),
-        (*MEASURE, Shock({("c2", "requirements"): REQS})),
+        (*TAKE_READING, MOVED),
+        (*TAKE_READING, Shock({("c2", "requirements"): REQS})),
     ],
     "malformed drafts": [
         ("ash", "open", "c1", {"x": 1}),
@@ -132,17 +132,17 @@ def counted(cases):
 
 
 def at_epsilon(cases):
-    """A measure that gives exactly the shortfall's tolerance (0.5): not over it."""
+    """A measure that gives exactly the shortfall's acceptable range (0.5): not over it."""
     return 0.5
 
 
 def tiny(cases):
-    """A measure that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
+    """A measure that gives a value in (0, 0.1], over the untraced acceptable range (0) and under the shortfall's."""
     return 0.05
 
 
 MEASURES = {
-    "exactly the tolerance": (at_epsilon, at_epsilon),
+    "exactly the acceptable range": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
     "a malformed output": (untraced, malformed),
@@ -211,7 +211,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
 @pytest.mark.parametrize("script", OVER_EPSILON)
 @pytest.mark.parametrize("measures", MEASURES)
 def test_other_measures_give_the_same_values_on_every_port(measures, script):
-    """The measures are bound slots: the losses' conditions and tolerances read their outputs alike."""
+    """The measures are bound slots: the losses' conditions and acceptable ranges read their outputs alike."""
     old, ob, new, nb = pair(measures=MEASURES[measures])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)

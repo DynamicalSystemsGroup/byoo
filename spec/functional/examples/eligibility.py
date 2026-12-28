@@ -27,7 +27,7 @@ The class, :class:`Eligibility`, declares:
 - the write scopes: amend {draft}, review {released}, released ∅;
 - the guards:
   - ``submit`` SHOULD ``changes_something``, that the ``changed`` reading is not empty (C-K2);
-  - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
+  - ``release`` MUST ``within_acceptable_range``, that y's last loss is within ε (C-K4's condition read,
     the ruling of 12:29). It also reads idx(y);
 - the role part, present with an empty role policy (Δ-2):
   - μ maps no claim, so every verified actor holds the one role none;
@@ -38,7 +38,7 @@ The class, :class:`Eligibility`, declares:
   list as intended, found by replaying the case set through the calculation under the draft and
   under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond
   reads a non-negative count as a real;
-- the tolerance and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
+- the acceptable range and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
   raises the loss is refused; there is no ν. Constructing the class with a rule of any form but
   elementwise or inform only raises an error;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
@@ -156,16 +156,19 @@ def changes_something(x: ex.Belief) -> bool | None:
     return None if r is None or r.value is None else bool(r.value)
 
 
-def within_tolerance(x: ex.Belief) -> bool | None:
+def within_acceptable_range(x: ex.Belief) -> bool | None:
     """The last measured unexpected changes are within ε; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= EPS[0]
 
 
-GUARDS = {"submit": (("SHOULD", changes_something),), "release": (("MUST", within_tolerance),)}
+GUARDS = {
+    "submit": (("SHOULD", changes_something),),
+    "release": (("MUST", within_acceptable_range),),
+}
 """guard(a): pairs of a strength and a condition."""
-K_PHI = {"changes_something": {"changed"}, "within_tolerance": set()}
+K_PHI = {"changes_something": {"changed"}, "within_acceptable_range": set()}
 """The variables each condition reads (C-K2)."""
-READS_Y = {"within_tolerance"}
+READS_Y = {"within_acceptable_range"}
 """The conditions that read the values in y (C-K4's condition read)."""
 GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
 """Γ under the empty role policy: none, granted every name at every stage (spec 2.5)."""
@@ -173,7 +176,7 @@ LOSS = "unexpected changes"
 BETA = ("draft", "released", "cases")
 """β: the loss's input names, each bound to the variable of its name (C-K3); none to σ."""
 EPS = (0.0,)
-"""The tolerance ε."""
+"""The acceptable range ε."""
 RULES = {"amend": "elementwise"}
 """rule (C-K4): no amendment may raise the loss."""
 FORMS = {"elementwise", "inform only"}
