@@ -1007,6 +1007,93 @@ def test_a_longer_word_another_word_and_a_split_term_are_not_hits(tmp_path, sour
     assert hits_in(tmp_path, source, term) == 0
 
 
+# The keyword `class` and the docstring role `:class:` are syntax, not the word: the search blanks them
+# (the keyword by its token, the role by its marker) before it reads the line.
+SYNTAX_CASES = {
+    "the keyword alone": ("class Foo:\n    pass\n", "class", 0, "spec/x.py"),
+    "the keyword of a nested class": (
+        "def f():\n    class Bias:\n        pass\n",
+        "class",
+        0,
+        "spec/x.py",
+    ),
+    "the keyword and a word in a comment": (
+        "class Foo:  # a class of states\n    pass\n",
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "the keyword and a word in a docstring": (
+        'class Foo:\n    """A class of states."""\n',
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "a docstring line that starts with the word": (
+        'X = """\nclass declares the domain\n"""\n',
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "the word in a string": ('KIND = "class"\n', "class", 1, "spec/x.py"),
+    "the keyword quoted in a string": ('S = "class Foo:\\n    pass"\n', "class", 1, "spec/x.py"),
+    "the keyword and a name that holds the word": (
+        "class ClassDecl:\n    pass\n",
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "a name that holds the word and a word": ("x: ClassVar = 1\n", "class", 1, "spec/x.py"),
+    "a dunder name": ("x = type(y).__class__\n", "class", 1, "spec/x.py"),
+    "the keyword is no part of a run of words": (
+        "class Decl:\n    pass\n",
+        "class decl",
+        0,
+        "spec/x.py",
+    ),
+    "isinstance and issubclass": (
+        "isinstance(x, Foo)\nissubclass(a, b)\n",
+        "instance",
+        0,
+        "spec/x.py",
+    ),
+    "issubclass is no hit of class": ("issubclass(a, b)\n", "class", 0, "spec/x.py"),
+    "a file that does not tokenise is read whole": ("class Foo(:\n", "class", 1, "spec/x.py"),
+    "a data file has no keyword": ("class: 1\n", "class", 1, "tests/data.yaml"),
+    "the role alone in a docstring": ('"""See :class:`Foo`."""\n', "class", 0, "spec/x.py"),
+    "the role and the word on one line": (
+        '"""A class of states, see :class:`Foo`."""\n',
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "the role with its prefix": ('"""See :py:class:`Foo`."""\n', "class", 0, "spec/x.py"),
+    "the role in a comment": ("# see :class:`Foo`\n", "class", 0, "spec/x.py"),
+    "the role in a string": ('X = ":class:`Foo`"\n', "class", 0, "spec/x.py"),
+    "the role in a data file": ("see: :class:`Foo`\n", "class", 0, "tests/data.yaml"),
+    "the role and the keyword": ("class Foo:  # the :class:`Bar`\n", "class", 0, "spec/x.py"),
+    "two roles on a line": ("# :class:`A` and :py:class:`B`\n", "class", 0, "spec/x.py"),
+    "a role whose target holds the word": ("# :class:`ClassDecl`\n", "class", 1, "spec/x.py"),
+    "the role's name in capitals is no role": ("# :CLASS:`Foo`\n", "class", 1, "spec/x.py"),
+    "the role's name without a target is the word": (
+        "# the :class: role\n",
+        "class",
+        1,
+        "spec/x.py",
+    ),
+    "another role is read as before": ("# :func:`class_of`\n", "class", 1, "spec/x.py"),
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "term", "lines", "name"), SYNTAX_CASES.values(), ids=list(SYNTAX_CASES)
+)
+def test_the_keyword_and_the_docstring_role_are_syntax_and_the_word_beside_them_is_a_hit(
+    tmp_path, source, term, lines, name
+):
+    assert hits_in(tmp_path, source, term, name) == lines
+
+
 NAMES = [
     "step",
     "steps",
