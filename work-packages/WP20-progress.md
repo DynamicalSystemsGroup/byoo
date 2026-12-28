@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 11:45: W8 under its delta round; items booked for later units
+
+- **W8** (processor to oracle, old oracle to measure, Finding to answer): mechanics review PASS (four proofs reproduced, 40 id rows exact, 485 kept hits, generators and gates green, `ci/` green at `b82f0463`); senses review FAIL on five small fixes (a docstring, two slot-key locals, the old `f` shorthand on an Answer at 14 sites, two records), with the builder as one delta round that gets its own fresh look. ACE calls on W8: the block stays `oracle calls` (the glossary's sense; the keyword and the filling are `oracle_calls`); the loss-function type is `MeasureInputs` and the logical hook input `OracleInputs` keeps its name; size accepted.
+- **Booked for W9 (first commit):** the slot checker's ban list: a planted source such as `from logical import oracles; x = oracles.Jobs` must be a finding, shown red with the entry removed, and every other entry of that ban list gets the same check in the same commit (ACE: cover, do not cut; found because the `logical.oracles` entry guarded nothing).
+- **Booked for the tail unit (W10):** the measurement MOVE `MEASURE`/`measure()` (9 test files; `Run.measure()`) becomes `TAKE_READING`/`take_reading()`, with variables holding its kind (ACE: one word for two meanings is what the pass removes; a read is a query, not a move, so not `READ`); plus `.logging`, `tolerance`, `verbose`, `pairing`, the last `step` and `event log` hits. The `query`/`queries` wire (`queries_for`) stays for the later `query` row.
+- **Rework:** W8 (1 round in progress). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 10:25: W7 (ClassDecl) merged; W8 (processor to oracle) building
 
 - **Merged:** W7 `c39769cf`: `ClassDecl` is `GameDeclaration` (135 tokens in 25 files, no collision, test ids unchanged so no rows; the slot checker's allow-lists and docstrings follow, with a red-then-green fault test). Fresh review PASS (independent node pairing 0 differing of 4,989 definitions; mutations in the slot checker fail); `ci/` green.
