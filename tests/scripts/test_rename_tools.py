@@ -223,6 +223,22 @@ def test_the_renamer_refuses_an_inflected_form_that_no_entry_covers(tmp_path):
     assert (tree / "src/a.py").read_text() == source
 
 
+def test_the_renamer_refuses_a_doubled_form_that_no_entry_covers_and_keep_gives_the_plain_suffix(
+    tmp_path,
+):
+    source = "stepped = stepping = step\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert res.returncode == 1
+    for form in ("stepped", "stepping"):
+        assert f"src/a.py:1 {form}" in res.stdout
+    assert (tree / "src/a.py").read_text() == source
+    res, tree = rename(
+        tmp_path / "b", {"a.py": source}, "step=resolve", "stepped=keep", "stepping=resolving"
+    )
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "resolved = resolving = resolve\n"
+
+
 FORMS = ["observed=seen", "observing=seeing", "observes=keep", "observe=observation"]
 
 

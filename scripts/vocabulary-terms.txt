@@ -8,7 +8,8 @@
 #
 # The last word of a term also matches its inflections: `s`, `es`, `ed`, `ing`, and with a final `e` dropped `ed`
 # and `ing` (`step` holds `steps`; `processor` holds `processors`; `land` holds `landed`, `landing`; `observe`
-# holds `observed`, `observing`; `pairing` holds `pairings`). Another word that only begins with a term is not a
+# holds `observed`, `observing`; `pairing` holds `pairings`; a doubled final consonant before `ed` and `ing` too:
+# `step` holds `stepped`, `stepping`; `permit` holds `permitted`; `heat`, `park` and `show` do not double). Another word that only begins with a term is not a
 # hit (`landscape`, `steppe`, `Stepford`, `stepwise`, `landlord`), and a term of several words is a run of words, so
 # `classdecl` and `DOMAINONTOLOGY` (one word each) are not `class decl` and `domain ontology`: write
 # `ClassDecl` and `DOMAIN_ONTOLOGY` and they are.

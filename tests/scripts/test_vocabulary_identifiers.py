@@ -261,6 +261,107 @@ def test_a_term_hits_a_whole_word_of_a_name_and_its_inflections(tmp_path, name, 
     assert f"'{term}' (identifier) in name: {name}" in got.stdout
 
 
+DOUBLED = [
+    ("permitted", "permit"),
+    ("permitting", "permit"),
+    ("stepped", "step"),
+    ("stepping", "step"),
+    ("planned", "plan"),
+    ("planning", "plan"),
+    ("shipped", "ship"),
+    ("logged", "log"),
+    ("logging", "log"),
+]
+# a word whose last vowel is single and whose end is a consonant that is not w, x or y may double it before
+# `ed` or `ing`; spelling alone cannot tell the stress, so the undoubled spelling is a form too (accepted: the
+# quirk `openned` and `visitted` shares with `lossed`), and the doubled one of `open` and `visit` is accepted
+# the same way
+UNDOUBLED = [
+    ("opened", "open"),
+    ("opening", "open"),
+    ("visited", "visit"),
+    ("visiting", "visit"),
+    ("heated", "heat"),
+    ("heating", "heat"),
+    ("parked", "park"),
+    ("parking", "park"),
+    ("lasted", "last"),
+    ("lasting", "last"),
+    ("showed", "show"),
+    ("relaxed", "relax"),
+    ("relaxing", "relax"),
+    ("played", "play"),
+    ("playing", "play"),
+    ("permited", "permit"),
+    ("steping", "step"),
+    ("landed", "land"),
+    ("observed", "observe"),
+    ("observing", "observe"),
+]
+ACCEPTED_QUIRKS = [
+    ("openned", "open"),
+    ("openning", "open"),
+    ("visitted", "visit"),
+    ("lossed", "loss"),
+]
+NOT_FORMS = [
+    ("showwed", "show"),
+    ("showwing", "show"),
+    ("relaxxed", "relax"),
+    ("playyed", "play"),
+    ("playying", "play"),
+    ("heatted", "heat"),
+    ("heatting", "heat"),
+    ("parkked", "park"),
+    ("lastted", "last"),
+    ("lastting", "last"),
+    ("steppe", "step"),
+    ("steppes", "step"),
+    ("stepper", "step"),
+    ("stepwise", "step"),
+    ("permitts", "permit"),
+    ("permittted", "permit"),
+]
+
+
+@pytest.mark.parametrize(("word", "base"), DOUBLED + UNDOUBLED + ACCEPTED_QUIRKS)
+def test_a_form_of_a_term_is_the_term_with_s_es_ed_or_ing_the_final_e_dropped_or_the_final_consonant_doubled(
+    word, base
+):
+    assert MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize(("word", "base"), NOT_FORMS)
+def test_a_word_that_doubles_where_the_rule_does_not_or_only_begins_with_the_term_is_no_form(
+    word, base
+):
+    assert not MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize(("name", "term"), [*DOUBLED, ("get_permitted_ids", "permit")])
+def test_a_term_hits_a_name_that_holds_it_with_the_final_consonant_doubled(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, f"{term}\n")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert f"'{term}' (identifier) in name: {name}" in got.stdout
+
+
+@pytest.mark.parametrize(
+    ("name", "term"), [("opened", "open"), ("visiting", "visit"), ("heated", "heat")]
+)
+def test_a_term_still_hits_an_undoubled_form(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, f"{term}\n")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert f"'{term}' (identifier) in name: {name}" in got.stdout
+
+
+@pytest.mark.parametrize(
+    ("name", "term"), [("heatted", "heat"), ("parkked", "park"), ("showwed", "show")]
+)
+def test_a_doubled_non_form_is_no_hit(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, f"{term}\n")
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
 def test_a_clean_planted_tree_passes(tmp_path):
     got = check(tmp_path, {"spec/a.py": "def run(): pass\n", "spec/a.yaml": "ok: 1\n"})
     assert got.returncode == 0, got.stdout + got.stderr

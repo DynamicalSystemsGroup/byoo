@@ -19,7 +19,7 @@ own rule (`_runs`: the last word of the old term or its `s`, `es`, `ed`, `ing` f
 `[allowed]` are not renamed, nor are `__dunder__` names.
 
 Inflected forms fail closed. A name that holds the term only in an inflected form (`steps`, `observed`, `observing`;
-the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped) is refused (exit 1, nothing written, like a collision)
+the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped, a final consonant doubled: `permitted`, `stepping`) is refused (exit 1, nothing written, like a collision)
 unless the maps give that exact form an entry: `--map observed=seen` renames that form to the given name, and
 `--map steps=keep` says that the plain suffix on the new name reads right (`resolves`). The summary names every
 refused name (file:line) and lists the forms that still need an entry. A name that holds only the base form is
@@ -215,6 +215,9 @@ def _scoped(spec: str, old: str, rest: str) -> Scoped:
 def _suffix(word: str, base: str) -> str:
     for suffix in ("", "s", "es", "ed", "ing"):
         if word == base + suffix:
+            return suffix
+    for suffix in ("ed", "ing"):  # the final consonant doubled: `permitted`, `stepping`
+        if cv._doubles(base) and word == base + base[-1] + suffix:
             return suffix
     return word[len(base) - 1 :]  # the base's final `e` dropped before `ed` or `ing`
 

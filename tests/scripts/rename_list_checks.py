@@ -18,8 +18,8 @@ the line, each token (a maximal run of letters, digits and underscores) is read 
 term's words are a run of the words of one token, or of tokens that only spaces or tabs separate
 (prose: `the Event Log`), in any case, its last word in the forms above. `RawLosses`, `LOSSES`,
 `loss_inputs` and `class Loss:` hit `loss` (and `RawLosses` hits `losses`, a term in the plural, as
-itself); `glossary`, `lost`, `lossy` and `closure` are no hits of `loss`, `stepwise` and `stepping` none
-of `step`, `events_log` none of `event log` (only the last word is inflected), and `event, log` none
+itself); `glossary`, `lost`, `lossy` and `closure` are no hits of `loss`, `stepwise` none
+of `step` (`stepping` and `permitted` are forms: a doubled final consonant is read), `events_log` none of `event log` (only the last word is inflected), and `event, log` none
 either. A line with two hits counts once, and a term's rows are one term's whatever the case they are
 written in (a second row of the same file is a fault).
 
@@ -823,7 +823,7 @@ def segments(line: str) -> list[tuple[str, ...]]:
 
 def hits_term(line: str, term: tuple[str, ...]) -> bool:
     """Whether the term's words are a run of the words of a name or of the prose on the line, its last word
-    in any of the forms the identifier check reads (`inflects`: `s`, `es`, `ed`, `ing`)."""
+    in any of the forms the identifier check reads (`inflects`: `s`, `es`, `ed`, `ing`, a doubled final consonant)."""
     return any(has_run(run, term, True) for run in segments(line))
 
 
