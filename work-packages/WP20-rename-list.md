@@ -1381,7 +1381,21 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias board from an allowed module]` |
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias Custodian from an allowed module]` |
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias oracle_calls from an allowed module]` |
-| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_bare_type_is_not_a_structural_name` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_direct_call_of_type_is_one_finding_of_its_own_kind_and_no_name` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_the_call_through_an_alias_of_type_needs_no_finding_of_its_own` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type aliased]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type passed as an argument]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type passed to map]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type in a list]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type as the first argument of isinstance]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[type returned]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[an attribute]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[a keyword argument]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[a parameter]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[a local that is assigned]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[isinstance]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[isinstance of a tuple]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[issubclass]` |
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_a_measure_passed_straight_to_oracle_calls_is_placed` |
 | W10 | re-id'd | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance` | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range` |
 | W10 | re-id'd | `tests/test_check_vocabulary.py::test_imports_of_a_pairing_or_of_the_domain_from_the_process_are_hits` | `tests/test_check_vocabulary.py::test_imports_of_a_world_model_and_rules_or_of_the_domain_from_the_process_are_hits` |
