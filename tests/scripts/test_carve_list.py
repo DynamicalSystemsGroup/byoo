@@ -6,9 +6,11 @@ each carved item's removing commit is reachable from HEAD and touches the item's
 reads at Q (the commit the carve started from), and a "moved to" path exists at HEAD; each test id row
 parses, and its ids are where its disposition says (in the baseline at Q, collected now). They also check
 that the list names Q and the first mission's engine (b19acf7a), that Q is an ancestor of HEAD, that the
-baseline file is well formed, and, once the last unit removes the marker line, that the ids collected now
-equal the baseline less the ids that went, moved or were re-id'd, plus those that moved in, were added or
-were re-id'd, exactly.
+baseline file is well formed, and, once the last unit removes the marker line, that the baseline less
+the ids that went, moved or were re-id'd, plus those that moved in, were added or were re-id'd, is
+exactly the final ids (`WP19-final-ids.txt`, the ids collected at the commit that accepted the carve).
+The end state is frozen there: the carve is closed, and a later change of the tests proves its own ids
+against its own list; the live tree is compared with the final ids only when it is that commit.
 
 The ids of this file are outside the comparison: it is the checker, added before the carve, and its own
 tests are not carve rows (a row naming one of its ids is untrue).
@@ -34,6 +36,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "work-packages" / "WP19-carve-list.md"
 BASELINE = ROOT / "work-packages" / "WP19-baseline-ids.txt"
+FINAL = ROOT / "work-packages" / "WP19-final-ids.txt"
+# The commit that accepted the carve: the end state the list is checked against is the ids collected there.
+FROZEN = "7c6aaec2bbc8cf77e86e476cbda649306e7932ee"
 ENGINE = "b19acf7a"  # the first mission's engine, the reference for R-16
 MARKER = "CARVE IN PROGRESS"
 HEX40 = re.compile(r"[0-9a-f]{40}")
@@ -384,6 +389,16 @@ def coverage_problems(doc: Doc, baseline: list[str], collected: list[str]) -> li
     return problems
 
 
+def end_state_problems(doc: Doc, baseline: list[str], final: list[str]) -> list[str]:
+    """The final ids against the baseline as the rows change it: the same set, no id twice."""
+    expected, now = expected_ids(doc, baseline), set(final)
+    counts = Counter(final)
+    problems = [f"the id is in the final ids twice: {i}" for i in sorted(counts) if counts[i] > 1]
+    problems += [f"carried by the list, not in the final ids: {i}" for i in sorted(expected - now)]
+    problems += [f"in the final ids, not carried by the list: {i}" for i in sorted(now - expected)]
+    return problems
+
+
 def header_problems(doc: Doc) -> list[str]:
     """The sections and their table headers."""
     problems: list[str] = []
@@ -428,6 +443,11 @@ def collected_now() -> tuple[str, ...]:
 def baseline_ids() -> list[str]:
     assert BASELINE.is_file(), f"the baseline is missing: {BASELINE.relative_to(ROOT)}"
     return BASELINE.read_text(encoding="utf-8").splitlines()
+
+
+def final_ids() -> list[str]:
+    assert FINAL.is_file(), f"the final ids are missing: {FINAL.relative_to(ROOT)}"
+    return FINAL.read_text(encoding="utf-8").splitlines()
 
 
 # --- the real list, on this checkout ------------------------------------------------------------
@@ -506,7 +526,7 @@ def test_every_test_id_row_is_true():
     doc = load()
     q = q_here()
     needs_history(q)
-    assert id_problems(doc, baseline_ids(), list(collected_now())) == []
+    assert id_problems(doc, baseline_ids(), final_ids()) == []
 
 
 def test_every_test_id_row_names_a_carved_item():
@@ -519,9 +539,18 @@ def test_the_ids_collected_equal_the_baseline_as_the_list_changes_it():
         pytest.skip(
             f"the list is marked {MARKER}: the last unit removes the marker and starts this check"
         )
-    q = q_here()
-    needs_history(q)
-    assert coverage_problems(doc, baseline_ids(), list(collected_now())) == []
+    assert end_state_problems(doc, baseline_ids(), final_ids()) == []
+
+
+def test_the_final_ids_are_well_formed():
+    assert baseline_problems(final_ids()) == []
+
+
+def test_the_final_ids_equal_a_fresh_collection_when_this_checkout_is_the_frozen_commit():
+    head = git(ROOT, "rev-parse", "HEAD").stdout.strip()
+    if head != FROZEN:
+        pytest.skip("this checkout is not the commit that accepted the carve")
+    assert list(collected_now()) == final_ids()
 
 
 # --- the checks, run on a small repository and small data ---------------------------------------
@@ -919,3 +948,49 @@ def test_a_row_that_removes_an_id_still_collected_is_found(small):
     row = f"| `{BASELINE_IDS[0]}` | removed | - | Item A |"
     problems = coverage_problems(id_doc(small, row), BASELINE_IDS, BASELINE_IDS)
     assert problems == [f"collected, not named by the list: {BASELINE_IDS[0]}"]
+
+
+# The end state, frozen: the rows carry the baseline exactly to the final ids.
+
+
+def test_rows_that_carry_the_baseline_to_the_final_ids_exactly_have_no_problem(small):
+    new_moved = "tests/support/test_a.py::test_one"
+    added = "tests/logical/test_b.py::test_new"
+    doc = id_doc(
+        small,
+        f"| `{BASELINE_IDS[0]}` | moved | `{new_moved}` | Item A |",
+        f"| `{BASELINE_IDS[1]}` | removed | - | Item A |",
+        f"| - | added | `{added}` | Item A |",
+    )
+    final = [BASELINE_IDS[2], new_moved, added]
+    assert end_state_problems(doc, BASELINE_IDS, final) == []
+
+
+def test_a_final_id_that_no_row_and_no_baseline_entry_carries_is_found(small):
+    stray = "tests/logical/test_b.py::test_stray"
+    problems = end_state_problems(id_doc(small), BASELINE_IDS, [*BASELINE_IDS, stray])
+    assert problems == [f"in the final ids, not carried by the list: {stray}"]
+
+
+def test_a_row_whose_new_id_is_not_a_final_id_is_found(small):
+    added = "tests/logical/test_b.py::test_new"
+    doc = id_doc(small, f"| - | added | `{added}` | Item A |")
+    problems = end_state_problems(doc, BASELINE_IDS, BASELINE_IDS)
+    assert problems == [f"carried by the list, not in the final ids: {added}"]
+
+
+def test_a_removed_row_whose_old_id_is_still_a_final_id_is_found(small):
+    doc = id_doc(small, f"| `{BASELINE_IDS[0]}` | removed | - | Item A |")
+    problems = end_state_problems(doc, BASELINE_IDS, BASELINE_IDS)
+    assert problems == [f"in the final ids, not carried by the list: {BASELINE_IDS[0]}"]
+
+
+def test_a_baseline_id_missing_from_the_final_ids_without_a_row_is_found(small):
+    problems = end_state_problems(id_doc(small), BASELINE_IDS, BASELINE_IDS[1:])
+    assert problems == [f"carried by the list, not in the final ids: {BASELINE_IDS[0]}"]
+
+
+def test_a_final_id_listed_twice_is_found(small):
+    final = [*BASELINE_IDS, BASELINE_IDS[0]]
+    problems = end_state_problems(id_doc(small), BASELINE_IDS, final)
+    assert problems == [f"the id is in the final ids twice: {BASELINE_IDS[0]}"]
