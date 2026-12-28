@@ -78,6 +78,17 @@ Avoid-list words with no code form at Q2: `ontology`, `institution`, `socket`, `
 
 Three notes on the rows. (1) `answer`, `Outcome` and `outcome` all go to 'result' in the glossary, where `Result` and `result` exist already: call 5a decides `move_result`. (2) `processor` takes `oracle`, the word that the row `oracle` retires for a metric's loss functions: a unit sorts each hit by sense before it renames either. (3) The census's `replacement` rows give the count of each new name at Q2, so that a collision (`fault`, `result`, `game`, `world`, `move`, `metric`, `slot`) is visible before a unit applies it.
 
+## Collisions the applying units will meet
+
+Four new names already exist at Q2 in a sense the row does not mean. The unit that meets each says in its commit how it resolved it. Counts are whole-word lines and files at Q2 (`git grep -w -F -I`, `spec/` then `tests/`).
+
+| New name | What already exists at Q2 | Counts at Q2 | What the unit does |
+|---|---|---|---|
+| `observation` (row `observe`) | The datum type `Observation` (`spec/functional/byoo.py:62`, in `TYPES` and the `"observation"` role of the types table), and the block's port named `observation`: the wires `observe.observation` (`spec/functional/byoo.py:224,231,250`) would read `observation.observation` | `observation` 99 lines in 23 files of `spec/`, 37 in 22 of `tests/`; `observe` 104 in 24 and 110 in 30 | Decide the block's name by sense: the seam is `observation`, and the port stays the datum; the wire names are renamed with the block |
+| `resolve` (row `step`) | `Path.resolve`, used in `spec/` (for example `spec/functional/figures.py:26`, `Path(__file__).resolve()`), which is the standard library's method | `resolve` 12 lines in 9 files of `spec/`, 26 in 23 of `tests/`; `.resolve(` calls in 9 files of `spec/` | Rename only the retired sense (resolving a move); never the `Path` method, an outside interface's name |
+| `emulated` (row `plant`, lower case) | A class `Emulated`, a clock stand-in (`tests/logical/test_logical_binding.py:377`, three lines), and ten files with `emulated_bind` names | `emulated` 9 lines in 6 files of `spec/`, 48 in 20 of `tests/`; `Emulated` 3 in 1; `emulated_bind` 30 in 10 | Take `emulated` only where it shadows neither the class nor a local; otherwise name the thing by sense and say which |
+| `measure` (row `oracle`) | `MEASURE`, `measure` and `measure_ids` in test support and the tests (`tests/support/seats.py` and others) | `measure` 3 lines in 3 files of `spec/`, 31 in 8 of `tests/`; `MEASURE` 77 in 9 of `tests/`; `measure_ids` 4 in 1 | Sort each hit by sense: an oracle for a metric's loss functions becomes `measure`; an existing `measure` keeps its meaning, and a collision is renamed by sense in the unit |
+
 ## Calls for the ACE
 
 Put by unit W0 and decided by the ACE (`WP20-decisions.md`, 'W0's fourteen calls decided', Mon 28 Dec 2026, 03:17, with call 3 amended at 03:30). Counts are whole-word lines at Q2 in `spec/`, `tests/` and the design set; the options are what was weighed.

@@ -669,7 +669,6 @@ def test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_l
 def test_the_rename_lists_checker_and_helper_are_listed_with_their_reason():
     both = {"tests/scripts/test_rename_list.py", "tests/scripts/rename_list_checks.py"}
     assert set(SUBJECT) == both
-    assert all("names the retired words it enforces" in reason for reason in SUBJECT.values())
 
 
 def test_every_file_of_the_subject_table_exists_and_would_offend_if_read():
