@@ -31,7 +31,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP19-C5e | Python developer | WP19-C5e | merged | | hookup rows, row rename, the reckoning, the exclusions; review PASS |
 | WP19-C6 | test engineer | WP19-C6 | merged | | the list closed: ids, final searches, totals, hand-off; matrix column; R-13 fix round; review PASS |
 | WP19-C7 | test engineer | WP19-C7 | merged | | the seven test names that still spoke the verbose switch, re-id'd; the one-binding check reads names and labels; review PASS |
-| WP20-W0 | Python developer | WP20-W0 | active | fix round | Q2, baseline ids, rename table, census, file rules, the rename list's skeleton and its checker |
+| WP20-W0 | Python developer | WP20-W0 | merged | | Q2, baseline ids, rename table, census, file rules, the rename list's skeleton and its checker |
 | WP21-U0 | technical writer | WP21-U0 | merged | | the documentation scope record's audiences, tree, page table and first release; the checker; two reviews PASS; size accepted |
 | WP20-W0a | Python developer | WP20-W0a | merged | | the carve list's end-state check frozen at WP19's acceptance; review PASS |
-| WP21-U1 | technical writer | WP21-U1 | active | build | the concept map, what is generated, the sources that move, and their checks |
+| WP21-U1 | technical writer | WP21-U1 | merged | | the concept map, what is generated, the sources that move, and their checks |
+| WP21-U2 | technical writer | WP21-U2 | merged | | the build checks, the sprint's questions, the vocabulary pass of the record |
+| WP20-W1 | Python developer | WP20-W1 | active | build | the vocabulary check: identifier extractor, terms file, allow table, check.sh step |

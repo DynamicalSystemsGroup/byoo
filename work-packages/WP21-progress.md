@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 04:24: U1 and U2 merged; U3 (the move) waits for WP20's acceptance
+
+- **Merged:** U1 `d6a3dff8` (the concept map: the closing plan's 18 concepts and the carve list's 4 hand-off rows each to pages; section 7's generated pages; section 9's moves; their checks, cut to one fault case per way a check fails) and U2 `ee8a3d44` (section 8's eight build checks; section 10's 14 questions for phase 6's opening sprint; the whole record's vocabulary pass by sense: one retired-sense use, 'seat views', fixed). Reviews: U1 FAIL on small record defects then fixed; U2 PASS with five small defects, fixed. The test file is 1,000 lines for one planning record; the ACE's rule held it to one case per way a check fails.
+- **R-5 by command, now:** no `mkdocs.yml`; `pyproject.toml` has no docs group; `git ls-files docs` is the three figures. To be run once more at acceptance.
+- **Remaining:** U3 (the move of the glossary and crosswalk), after WP20's acceptance; then the package check and review, and acceptance by the ACE.
+- **Rework:** U0 (2 rounds), U1 (1), U2 (1). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 03:37: U0 merged; U1 building
 
 - **Merged:** U0 `c37e5b38`: the scope record's audiences, tree, page table (59 pages, 32 in the first release) and first release, with its checker (65 tests; every check killed by a mutation; each mission requirement tied to its pages by a required-pages map). Two reviews: PASS with defects (wrong sources for ten pages, requirement coverage not tied to pages, six surviving mutations; all fixed), then PASS. CA/CP and CI/CD follow the ACE's direction (CI/CD the custodian's; CA/CP the other stakeholders' common operating picture, for validation). The ACE accepted the test file's size (664 lines).

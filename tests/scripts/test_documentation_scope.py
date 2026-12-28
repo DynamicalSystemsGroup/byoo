@@ -14,6 +14,12 @@ are rows of the table or a reason. The generated table (section 7) equals the ta
 `Exists now` cell true to the checkout. The table of sources that move (section 9) lists exactly the table's rows that
 name a path the move takes, with its destination and the pages that name it.
 
+Two more are read as prose with a fixed form. The table of the checks the build must pass (section 8) fails on other
+columns, an empty cell, a phase that is not `phase N` with N from 1 to 6, and a missing row for any of the five checks
+the scope names. The questions for phase 6's sprint (section 10) fail when not numbered Q1.. in turn, when one has no
+`Recommendation:` line, or when fewer than eight are asked. Nothing here asserts that `mkdocs.yml` or a `docs`
+dependency group is absent: the package's acceptance checks that once, and phase 6 adds them.
+
 The checks are functions of a text and a repository, so that the last block of tests runs each on a small text and a
 small repository and shows that it fails on the fault it is for. The real tests run them on this checkout.
 """
@@ -73,6 +79,12 @@ MOVED = (
     ("notes/mission-2/glossary-draft.md", "docs/vocabulary/glossary.md"),
     ("notes/mission-2/crosswalk/", "docs/vocabulary/crosswalk/"),
 )
+# The checks the build must pass (section 8), as the scope's G5 names them, found by the words a row's first cell holds.
+BUILD = "build must pass"
+BUILD_COLUMNS = ["check", "what it does", "runs where", "needs", "phase that adds it"]
+BUILD_NAMED = ("strict build", "docstring lint", "guides' code", "link check", "currency")
+QUESTIONS = "questions for phase"  # section 10's numbered questions, `**Q1. title.**`, each with a `Recommendation:` line
+MIN_QUESTIONS = 8
 
 PATH_IN_TEXT = re.compile(r"[\w.\-]+(?:/[\w.\-]+)+\.(?:py|md|yaml|sh|ttl)")
 GENERATOR = re.compile(r"^generator:\s*(?P<gen>.+?);\s*check:\s*(?P<check>\S.*)$")
@@ -499,6 +511,45 @@ def moved_problems(doc: Doc, pages: list[Page], moved=MOVED) -> list[str]:
     ]
 
 
+def build_problems(doc: Doc) -> list[str]:
+    """The checks the build must pass: exact columns, every cell filled, a phase as `phase N` (N 1 to 6), the five named."""
+    rows, found = read_table(doc, BUILD, BUILD_COLUMNS, "checks the build must pass")
+    for row in rows:
+        found += [
+            f"{row[0]}: {label} is empty"
+            for label, cell in zip(BUILD_COLUMNS[1:], row[1:])
+            if not cell
+        ]
+        phase = re.fullmatch(r"phase (\d+)", row[-1])
+        if row[-1] and not (phase and int(phase[1]) in PHASES):
+            found.append(f"{row[0]}: phase '{row[-1]}' is not `phase N` with N from 1 to 6")
+    names = " ".join(row[0].lower() for row in rows)
+    return found + [f"the checks leave out the {name}" for name in BUILD_NAMED if name not in names]
+
+
+def question_problems(doc: Doc, minimum: int = MIN_QUESTIONS) -> list[str]:
+    """The questions are `**Q1. title.**`, `**Q2. ...` in turn, each with a `Recommendation:` line, and at least `minimum`."""
+    lines = section(doc, QUESTIONS)
+    if lines is None:
+        return ["missing section: the questions for phase 6's opening sprint"]
+    numbers: list[int] = []
+    recommended: list[bool] = []
+    for line in lines:
+        asked = re.match(r"\*\*Q(\d+)\.", line)
+        if asked:
+            numbers.append(int(asked[1]))
+            recommended.append(False)
+        elif line.startswith("Recommendation:") and recommended:
+            recommended[-1] = True
+    found = []
+    if numbers != list(range(1, len(numbers) + 1)):
+        found.append(f"the questions are not numbered Q1.. consecutively: {numbers}")
+    found += [f"Q{n}: no recommendation" for n, ok in zip(numbers, recommended) if not ok]
+    if len(numbers) < minimum:
+        found.append(f"{len(numbers)} questions: at least {minimum} questions are asked")
+    return found
+
+
 # --- the real record --------------------------------------------------------------------------------
 
 
@@ -536,6 +587,12 @@ def test_the_generated_table_and_the_sources_that_move_pass_on_this_checkout():
     doc, pages = real_parts()
     assert generated_table_problems(doc, pages, ROOT) == []
     assert moved_problems(doc, pages) == []
+
+
+def test_the_build_checks_and_the_questions_pass_on_this_checkout():
+    doc, _ = real_parts()
+    assert build_problems(doc) == []
+    assert question_problems(doc) == []
 
 
 @pytest.mark.parametrize(
@@ -965,3 +1022,62 @@ def test_a_table_with_other_columns_or_no_section_is_found(small, key, heading, 
     doc, pages = with_tables()
     doc.sections.pop(heading)
     assert f"missing section: the {label}" in run(doc, pages)
+
+
+# --- the build checks and the questions ----------------------------------------------------------------
+
+
+def build_doc_rows() -> list[list[str]]:
+    return [[f"The {name}", "does it", "check.sh", "a tool", "phase 6"] for name in BUILD_NAMED]
+
+
+def build_doc(rows=None, head=None) -> Doc:
+    rows = build_doc_rows() if rows is None else rows
+    head = head or [c.capitalize() for c in BUILD_COLUMNS]
+    lines = ["## 8. The checks the build must pass", "", row_text(head), row_text(["---"] * 5)]
+    return parse("\n".join([*lines, *map(row_text, rows)]))
+
+
+def questions_doc(numbers=(1, 2, 3), skip=0) -> Doc:
+    lines = ["## 10. The questions for phase 6's opening sprint", ""]
+    for n in numbers:
+        lines += [f"**Q{n}. A question.** Why it matters.", ""]
+        lines += [] if n == skip else ["Recommendation: do it.", ""]
+    return parse("\n".join(lines))
+
+
+def build_edit(index: int, column: int, value: str) -> list[list[str]]:
+    rows = [list(row) for row in build_doc_rows()]
+    rows[index][column] = value
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("rows", "head", "expected"),
+    [
+        (build_doc_rows()[:3] + build_doc_rows()[4:], None, "the checks leave out the link check"),
+        (build_edit(1, 3, ""), None, "The docstring lint: needs is empty"),
+        (build_edit(2, 4, "phase 7"), None, "phase 'phase 7' is not `phase N` with N from 1 to 6"),
+        (build_edit(2, 4, "nightly"), None, "phase 'nightly' is not `phase N` with N from 1 to 6"),
+        (
+            None,
+            ["Check", "What", "Runs where", "Needs", "Phase that adds it"],
+            "exactly the columns",
+        ),
+    ],
+)
+def test_a_build_checks_table_that_lacks_a_check_a_cell_or_a_phase_is_found(rows, head, expected):
+    assert any(expected in t for t in build_problems(build_doc(rows, head)))
+
+
+@pytest.mark.parametrize(
+    ("doc", "expected"),
+    [
+        (parse("# nothing"), "missing section"),
+        (questions_doc((1, 3, 4)), "not numbered Q1.. consecutively"),
+        (questions_doc(skip=2), "Q2: no recommendation"),
+        (questions_doc((1, 2)), "at least 3 questions"),
+    ],
+)
+def test_questions_that_skip_a_number_a_recommendation_or_fall_short_are_found(doc, expected):
+    assert any(expected in t for t in question_problems(doc, 3))
