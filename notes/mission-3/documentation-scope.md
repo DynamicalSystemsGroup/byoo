@@ -1,12 +1,12 @@
 # The documentation site's scope: audiences, pages and first release
 
-A design input to Mission 3's phase 6, written in the approved glossary's words (`notes/mission-2/glossary-draft.md`). It is read by `tests/scripts/test_documentation_scope.py`, which fails on the faults named in section 4. Its form is fixed: the tree of section 3, the page table of section 4 and the list and coverage table of section 6 are read by that test, and the other sections are prose.
+A design input to Mission 3's phase 6, written in the approved glossary's words (`notes/mission-2/glossary-draft.md`). It is read by `tests/scripts/test_documentation_scope.py`, which fails on the faults named in section 4. Its form is fixed: the tree of section 3, the page table of section 4, the concept map of section 5, the list and coverage table of section 6, the generated table of section 7 and the table of section 9 are read by that test, and the other sections are prose.
 
 ## 1. Purpose and status
 
 This record is the input to phase 6's opening sprint. It lays out the documentation site's information architecture for the four audiences of mission goal G9 (designers, players, governance and the custodian): which pages there are, in which of the four quadrants (tutorial, how-to guide, explanation, reference), what feeds each, which are generated, in which phase each is written, and which belong to the first release. The sprint's own design is recorded in the mission's D-6 and D-12, extended; this record is not that design. It configures nothing, writes no page and no generator, and chooses no tool beyond the mission's MkDocs, Material and mkdocstrings (R-14): any other tool is a trade study of the sprint (R-18).
 
-Status: sections 1 to 4 and 6 are written. Sections 5 and 7 to 10 are placeholders, headed and marked U1, for the concept map, what is generated and from what, the build checks, the sources that move and the sprint's questions. The pages and their sources stand at the repository as it is today: Mission 3's own records (the corrected contracts, the base, the examples) do not exist yet, so a source that does not exist is named by the phase that writes it, `phase 3` to `phase 6`, and the test checks that a path named does exist.
+Status: sections 1 to 7 and 9 are written. Sections 8 and 10 are placeholders, headed and marked U1, for the build checks and the sprint's questions. The pages and their sources stand at the repository as it is today: Mission 3's own records (the corrected contracts, the base, the examples) do not exist yet, so a source that does not exist is named by the phase that writes it, `phase 3` to `phase 6`, and the test checks that a path named does exist.
 
 **What it was read from.**
 - `MISSION-3.md` (G9, D-4, D-9, R-11, R-14, R-18 to R-21, D-13); `work-packages/WP21-scope-of-work.md` and its defaults.
@@ -185,13 +185,44 @@ Each audience has a tutorial or how-to page and an explanation page of its own, 
 | Reference: the API | designer | reference | phase 4 | generator: phase 6; check: mkdocs build --strict (phase 6) and ruff check with the D rules (phase 4) | phase 6 | yes |
 | Reference: the command line and the MCP tools | player | reference | phase 4 | generator: phase 6; check: a phase 6 test that the page equals the served game's description | phase 6 | yes |
 | Reference: the glossary | all | reference | `notes/mission-2/glossary-draft.md` | - | phase 6 | yes |
-| Reference: the crosswalk | all | reference | `notes/mission-2/crosswalk/crosswalk.ttl`; `notes/mission-2/crosswalk/sources.md` | generator: `notes/mission-2/crosswalk/build.py`; check: uv run python notes/mission-2/crosswalk/build.py --check | phase 6 | yes |
+| Reference: the crosswalk | all | reference | `notes/mission-2/crosswalk/crosswalk.ttl`; `notes/mission-2/crosswalk/sources.md` | generator: `notes/mission-2/crosswalk/build.py`; check: uv run python notes/mission-2/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | phase 6 | yes |
 | Reference: the requirements trace | designer | reference | `notes/mission-2/physical/trace.md`; `notes/mission-2/logical/requirements.yaml`; phase 4 | generator: `spec/physical/trace.py`, phase 6; check: tests/physical/test_physical_generators.py and a phase 6 test of the new trace | phase 6 | later |
 | Reference: the standards map | designer | reference | `notes/mission-2/physical/interface-standards.md` | - | phase 6 | later |
 
-## 5. The concept map (U1)
+## 5. The concept map
 
-To be written by U1: the closing plan's 18 concepts and the four hand-off rows of the carve list, each to a page of the table or to a reason that it is not documentation.
+Each of the closing plan's 18 concepts (`work-packages/MISSION-2-closing-plan.md`, section 1; rows `C1` to `C18`) and each of the four rows of the carve list's "Hand-off to the documentation" (`work-packages/WP19-carve-list.md`; rows `H1` to `H4`, in the order of its table: the closing plan's concepts 1, 3, 5 and 10) is placed here, on the pages of section 4 that carry it, or with the reason that it is not documentation. The names are the closing plan's, so that the checker can compare them with its table; where a name uses a word the glossary retires (socket, policy, command, model), the pages use the glossary's (slot, rule, governance, world model). Where several pages serve a concept the principal ones are named. A concept that is design only, or the business of the examples and the tests, would carry a reason in the last column and `-` in the one before; none of the 22 does.
+
+| Concept | Source | Page(s) | Reason it is not documentation |
+|---|---|---|---|
+| C1 Contexts of use | closing plan section 1 | Contexts of use; The examples gallery and the table of their games | - |
+| C2 The chip-and-socket picture | closing plan section 1 | The slots, the hookups and their contracts | - |
+| C3 The crew-station picture | closing plan section 1 | Players, agents, roles and the listing; How to read the listing and its playbook; How to read the common operating picture as a player | - |
+| C4 Command's accountability | closing plan section 1 | Governance and the outer loop; How to set goals, acceptable ranges and resources; How to read reporting and the common operating picture; How to adopt a revision and adjudicate an outcome | - |
+| C5 The custodian's duties | closing plan section 1 | How to deploy a game and build its image; How to keep the logs, the stores and the keys; How to put an adopted version into use and calibrate hookups; The facilities: what the custodian provides; Guide: the template game's CI/CD; Reference: the sensor hookup; Reference: the actuator hookup; Reference: the oracle hookup | - |
+| C6 Agents as players | closing plan section 1 | Players, agents, roles and the listing; How to bring an agent to a game as a player; How to read the common operating picture as a player | - |
+| C7 Person-level separation of duty and human sign-off | closing plan section 1 | How to add roles and players' identity; How to add couplings and place a rule held in common | - |
+| C8 Player models and the game theory | closing plan section 1 | Shared goals and potential games | - |
+| C9 Validation and calibration practice | closing plan section 1 | How to test, validate and calibrate a game; How to put an adopted version into use and calibrate hookups; Guide: the template game's CA/CP; A game as a live application: CI/CD and CA/CP | - |
+| C10 Building an emulated world | closing plan section 1 | How to build an emulated world and its faults; The examples gallery and the table of their games | - |
+| C11 Where a common policy goes | closing plan section 1 | How to add couplings and place a rule held in common | - |
+| C12 Long-running work | closing plan section 1 | How to ask an oracle, including long-running work | - |
+| C13 Reconfiguring a game | closing plan section 1 | Tutorial 3: revise a game and compare two deployments; How to run two deployments side by side; How to adopt a revision and adjudicate an outcome | - |
+| C14 Using the interface standards | closing plan section 1 | Reference: the standards map; How to hook up sensors, actuators and oracles; How to add metrics and acceptable ranges; How to add roles and players' identity | - |
+| C15 The levels of architecture | closing plan section 1 | The levels of architecture; The design records | - |
+| C16 The name | closing plan section 1 | Home; Governance and the outer loop | - |
+| C17 Two principles for every game | closing plan section 1 | Home; Tutorial 1: your first game | - |
+| C18 What a game must, should and may have, and its game profile | closing plan section 1 | What a game must, should and may have; Home; Tutorial 2: a full game with roles, metrics, a ledger and playbooks | - |
+| H1 Contexts of use | carve list hand-off | Contexts of use | - |
+| H2 The crew-station picture | carve list hand-off | Players, agents, roles and the listing; How to read the listing and its playbook; How to build an emulated world and its faults | - |
+| H3 The custodian's duties | carve list hand-off | How to deploy a game and build its image; How to keep the logs, the stores and the keys; How to put an adopted version into use and calibrate hookups; The facilities: what the custodian provides; Guide: the template game's CI/CD | - |
+| H4 Building an emulated world | carve list hand-off | How to build an emulated world and its faults; The examples gallery and the table of their games | - |
+
+**The two halves of a game's lifecycle.** CI/CD serves the custodian, who puts each adopted version into use, and is essentially verification: its guide is a custodian page, named in C5 and H3. CA/CP serves the other stakeholders as their common operating picture of how play is going, and supports validation: its guide is named in C9, together with the explanation of a game as a live application that shows the two halves side by side, and each of governance, designers and players reads the common operating picture on its own page (C4 for governance; C3 and C6 for players).
+
+**Retired code names.** The board of code names, the glossary's section 9 with each retired name and its replacement, is documented on "Reference: the glossary", which includes the approved glossary as it is, and on the reference to the crosswalk for the field's words.
+
+**Seat views and fixtures.** The purpose of the seat views, what a role is given at a stage as its listing, drawn from the declarations, appears on the players' pages named in C3 and H2: the explanation "Players, agents, roles and the listing", which carries the figure its generator draws, and "How to read the listing and its playbook". The purpose of the fixtures, the emulated world and its faults, which are test support and are never shipped with byoo, appears in "How to build an emulated world and its faults" and, for the contexts they let a game be tried in, in "Contexts of use". The tree has no page called a reference to the emulated world: that how-to is its reference until the sprint decides otherwise (a question for section 10).
 
 ## 6. The first release
 
@@ -241,17 +272,49 @@ The coverage table names, for each of the four requirements, the first-release p
 
 Three calls are the record's own and are open to the sprint. The template game's two guides and the explanation of a game as a live application are first-release pages, though no requirement above names them, because they are written in phase 5 with the template and G11, CI/CD for the custodian and CA/CP for the other stakeholders, is the mission's spine; with them each of governance, designers and players has its reading of the common operating picture in the first release. The contract pages of the two required slots and of the three hookups are first-release pages, and those of the five optional slots are later, so a full game's roles, metrics, ledger, playbooks and couplings are first documented in their how-to pages and the API reference. The explanation of what a game must, should and may have is later, because Home carries it in short.
 
-## 7. What is generated and from what (U1)
+## 7. What is generated and from what
 
-To be written by U1.
+A generated page is a page that equals the output of a generator, kept current by a check: the page is never edited, the generator is, and the check fails when the two differ. The table is derived from the generated rows of the page table (section 4), and the test reads both and fails when they differ either way: each generated row appears, with the same sources, generator and check, and `Exists now` is `yes` only when every generator path exists at this commit and `no (phase N)` when the generator is still to be written in phase N. It reads `no (phase N)` whenever the generator cell names a phase, even where an existing generator is part of it (the requirements trace: `spec/physical/trace.py` exists, and the new trace is written in phase 6).
+
+| Page | Source | Generator | Check | Exists now |
+|---|---|---|---|---|
+| Players, agents, roles and the listing | `notes/mission-2/logical/crew-stations.md`; `tests/support/seats.py`; `notes/mission-2/logical/figures/seat-view-game.mmd` | `tests/support/seat_figures.py` | `tests/support/test_support_seat_figures.py` | yes |
+| Shared goals and potential games | `notes/mission-2/functional/spec.md`; `notes/mission-2/architecture/math-spec.md`; `notes/mission-2/functional/figures/step.mmd` | `spec/functional/figures.py` | `tests/functional/test_functional_figures.py` | yes |
+| The design records | `notes/mission-2/functional/glossary.yaml`; `notes/mission-2/logical/glossary.yaml`; `notes/mission-2/functional/requirements.yaml`; `notes/mission-2/logical/requirements.yaml`; `notes/mission-2/physical/component-map.md`; `notes/mission-2/logical/figures/stage-view.mmd` | `spec/functional/glossary.py`, `spec/logical/glossary.py`, `spec/functional/requirements.py`, `spec/logical/requirements.py`, `spec/logical/figures.py`, `spec/physical/component_map.py` | tests/functional/test_functional_glossary.py and tests/logical/test_logical_requirements_glossary.py and tests/functional/test_functional_requirements.py and tests/logical/test_logical_figures.py and tests/physical/test_physical_generators.py | yes |
+| The examples gallery and the table of their games | `spec/logical/examples/tank.py`; `spec/logical/examples/tuning.py`; `tests/physical/test_phys_example_matrix.py`; `notes/mission-2/physical/test-design.md`; `work-packages/MISSION-2-closing-plan.md`; phase 5 | phase 6 | a phase 6 test that the page equals its render of the examples | no (phase 6) |
+| Reference: the world model slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the rules slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the roles slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the metrics slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the ledger slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the playbooks slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the couplings slot | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/physical/component-map.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the sensor hookup | `spec/logical/binding.py`; `notes/mission-2/logical/boundaries.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the actuator hookup | `spec/logical/binding.py`; `notes/mission-2/logical/boundaries.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the oracle hookup | `spec/logical/binding.py`; `notes/mission-2/logical/boundaries.md`; phase 3 | phase 6 | a phase 6 test that each page equals its render of the contract | no (phase 6) |
+| Reference: the API | phase 4 | phase 6 | mkdocs build --strict (phase 6) and ruff check with the D rules (phase 4) | no (phase 6) |
+| Reference: the command line and the MCP tools | phase 4 | phase 6 | a phase 6 test that the page equals the served game's description | no (phase 6) |
+| Reference: the crosswalk | `notes/mission-2/crosswalk/crosswalk.ttl`; `notes/mission-2/crosswalk/sources.md` | `notes/mission-2/crosswalk/build.py` | uv run python notes/mission-2/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | yes |
+| Reference: the requirements trace | `notes/mission-2/physical/trace.md`; `notes/mission-2/logical/requirements.yaml`; phase 4 | `spec/physical/trace.py`, phase 6 | tests/physical/test_physical_generators.py and a phase 6 test of the new trace | no (phase 6) |
+
+The generators that exist now are the glossary renderers (`spec/functional/glossary.py`, `spec/logical/glossary.py`), the requirements renderers (`spec/functional/requirements.py`, `spec/logical/requirements.py`), the figures (`spec/functional/figures.py`, `spec/logical/figures.py`), the component map (`spec/physical/component_map.py`), the requirements trace (`spec/physical/trace.py`, which the new trace extends), the crosswalk build (`notes/mission-2/crosswalk/build.py`) and the seat views' figure generator (`tests/support/seat_figures.py`). Each keeps its own currency check, named in its row, and none is changed by this package; the move unit only relocates the crosswalk build with its source. The glossary is included as it is, not generated, and its Generated cell is `-`: a test of phase 6 checks that the page equals `notes/mission-2/glossary-draft.md` (at its new path after the move). The crosswalk page is the file the build writes (`crosswalk.md`, beside its Turtle source), kept current by the build's `--check`, and included as it is; a phase 6 test checks that the page equals that file, and it is named in the page's Check cell here and in section 4.
 
 ## 8. The checks the build must pass (U1)
 
 To be written by U1.
 
-## 9. The sources that move (U1)
+## 9. The sources that move
 
-To be written by U1. Note for U1: the move unit rewrites the rows that name `notes/mission-2/glossary-draft.md` and the crosswalk folder's `build.py`, `crosswalk.ttl` and `sources.md`, so that the checker stays green at the move.
+At the package's last unit, after WP20's acceptance, the approved glossary moves to `docs/vocabulary/glossary.md` and the crosswalk folder to `docs/vocabulary/crosswalk/`, by `git mv` and with their history. The destinations avoid the paths the first mission's pruning deleted (`work-packages/WP18-pruning-list.md`: `docs/reference/` and `docs/glossary/`), and the glossary's one relative link to the crosswalk stays valid because the two keep their relative places. A one-line pointer stays at the glossary's old path and a `README.md` in the old crosswalk folder, because the history records cite them. The table lists each moved path that a row of section 4 names, with the pages that name it (the glossary: 9 pages; each of the three crosswalk paths: the one page of the crosswalk). The crosswalk folder's other file, `crosswalk.md`, which the build writes, moves with the folder and is named by no row, so it has no row here. The test reads the table against the page table both ways: a row of section 4 that names a moved path and is not listed here fails, and so does a row here whose path no row of section 4 names.
+
+| Moves from | Moves to | Rows of this record that name the old path |
+|---|---|---|
+| `notes/mission-2/glossary-draft.md` | `docs/vocabulary/glossary.md` | Home; How to keep a ledger and write playbooks; How to bring an agent to a game as a player; How to set goals, acceptable ranges and resources; How to adopt a revision and adjudicate an outcome; What a game must, should and may have; Contexts of use; Governance and the outer loop; Reference: the glossary |
+| `notes/mission-2/crosswalk/crosswalk.ttl` | `docs/vocabulary/crosswalk/crosswalk.ttl` | Reference: the crosswalk |
+| `notes/mission-2/crosswalk/sources.md` | `docs/vocabulary/crosswalk/sources.md` | Reference: the crosswalk |
+| `notes/mission-2/crosswalk/build.py` | `docs/vocabulary/crosswalk/build.py` | Reference: the crosswalk |
+
+Note for the move unit: it rewrites the rows of section 4 that name `notes/mission-2/glossary-draft.md` and the crosswalk folder's `build.py`, `crosswalk.ttl` and `sources.md`, and this table with them, so that the checker stays green at the move. It also rewrites section 7's row for the crosswalk page, which names the three old crosswalk paths, and the prose of this record that names the old glossary path, the crosswalk folder or its `build.py`: the line under the title, the list of sources in section 1, the paragraph before section 4's page table, the last paragraph of section 7 and this section. R-6 requires every tracked file outside the history set to name the new paths, so the move unit finds them with a search of this file rather than by this list.
 
 ## 10. The questions for phase 6's opening sprint (U1)
 
