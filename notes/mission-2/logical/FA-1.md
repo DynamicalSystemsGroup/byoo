@@ -92,7 +92,7 @@ No processor result is written as a measurement or observation, and only $a_y$ w
 ### I-5. The operators' loop is the system's: `spec/logical/` runs listing evaluation, so a granted read returns its rows; only section 4's step, one slice of that loop, null-fills `reply.listing` (FR-48)
 
 - T-11 `test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run`: in the logical run (step with listing evaluation and CL-5), a granted read returns the rows, with $\mathrm{Rel}_a$'s values.
-- T-12 `test_logical_fa1_section4_resolve_alone_null_fills_the_listing_port`: built as section 4's step alone, `reply.listing` is null-filled and the step builds (FR-48's third case); with CL-5 it is fed.
+- T-12 `test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port`: built as section 4's step alone, `reply.listing` is null-filled and the step builds (FR-48's third case); with CL-5 it is fed.
 
 ### The remaining items of the amendment
 

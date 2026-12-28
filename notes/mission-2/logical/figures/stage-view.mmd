@@ -74,9 +74,9 @@ flowchart TB
     b13 -- "Answer" --> s8
     b14 -- "Held" --> s8
     b5 -- "Positions, Observation, Reports" --> s8
-    subgraph prev ["resolve n−1"]
-        p0["land<br/>previous resolve"]
-        p1["advance<br/>previous resolve"]
+    subgraph prev ["resolution n−1"]
+        p0["land<br/>previous resolution"]
+        p1["advance<br/>previous resolution"]
     end
     p0 -. "world: world → world: World" .-> b5
     p0 -. "world: world → world: World" .-> b13

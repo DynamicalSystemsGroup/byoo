@@ -31,10 +31,10 @@ flowchart TB
     subgraph loss ["loss plate, i = 1, …, m"]
         N27{"N-27 · L_i(ex(x_{n+1}))<br/>loss evaluation of slice n+1"}
     end
-    subgraph prev ["resolve n−1"]
-        p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous resolve"]
-        p1["N-20 · ξ_{n+1}<br/>previous resolve"]
-        p2["N-26 · the result<br/>previous resolve"]
+    subgraph prev ["resolution n−1"]
+        p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous resolution"]
+        p1["N-20 · ξ_{n+1}<br/>previous resolution"]
+        p2["N-26 · the result<br/>previous resolution"]
     end
     p0 -. "CL-1, from n−1" .-> N5
     p1 -. "CL-2, from n−1" .-> N5

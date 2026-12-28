@@ -69,7 +69,7 @@ requirements:
     serves: [R-2]
     records: [board.md]
     verified_by:
-      - tests/logical/test_logical_components.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
+      - tests/logical/test_logical_components.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
       - tests/logical/test_logical_components.py::test_outside_change_and_silent_systems_give_the_same_values
       - tests/logical/test_logical_components.py::test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one
     status: tested
@@ -82,11 +82,11 @@ requirements:
     serves: [R-2]
     records: [board.md]
     verified_by:
-      - tests/logical/test_logical_example_letters.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
-      - tests/logical/test_logical_example_eligibility.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
-      - tests/logical/test_logical_example_traceability.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
-      - tests/logical/test_logical_example_game.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
-      - tests/logical/test_logical_example_sensing.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve
+      - tests/logical/test_logical_example_letters.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
+      - tests/logical/test_logical_example_eligibility.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
+      - tests/logical/test_logical_example_traceability.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
+      - tests/logical/test_logical_example_game.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
+      - tests/logical/test_logical_example_sensing.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution
     status: tested
   - id: LR-4
     statement: >-
@@ -134,7 +134,7 @@ requirements:
     serves: [R-4]
     records: [board.md, FA-1.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_the_resolve_has_exactly_the_functional_blocks
+      - tests/logical/test_logical_core.py::test_the_resolution_has_exactly_the_functional_blocks
       - tests/logical/test_logical_core.py::test_the_wires_are_the_functional_ones_plus_w54_and_w55_and_w25_w26_uncoupled
       - tests/logical/test_logical_core.py::test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1
       - tests/logical/test_logical_core.py::test_the_types_are_the_functional_ones_plus_the_new_and_the_widened
@@ -149,7 +149,7 @@ requirements:
     serves: [R-4, R-12]
     records: [FA-1.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_the_fa1_resolve_passes_gds_core
+      - tests/logical/test_logical_core.py::test_the_fa1_resolution_passes_gds_core
     status: tested
   - id: LR-6c
     statement: >-
@@ -250,7 +250,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
-      - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_resolve_is_a_command_port_and_no_mandate_enters_a_resolve
+      - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution
       - tests/logical/test_logical_records.py::test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role
       - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the step, so no test of the logical level can show it"
     status: tested
@@ -264,7 +264,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
-      - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_operators_see_is_the_resolves_own_entries_and_nothing_takes_entries_in
+      - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
       - "inspection: the operators read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
   - id: LR-16
@@ -391,9 +391,9 @@ requirements:
     records: [FA-1.md, board.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_cl5_is_a_closed_loop_link_from_listing_evaluation_to_reply_at_the_same_index
-      - tests/logical/test_logical_core.py::test_the_full_class_reduces_to_the_resolve_and_reply_listing_is_loop_fed
+      - tests/logical/test_logical_core.py::test_the_full_class_reduces_to_the_resolution_and_reply_listing_is_loop_fed
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_section4_resolve_alone_null_fills_the_listing_port
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port
     status: tested
   - id: LR-26
     statement: >-
@@ -464,7 +464,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_game_what_if_gives_the_estimates_of_crew_stations_section_5
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_one_candidate_returns_its_estimate_alone
-      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_equals_the_resolves_own_when_a_rule_is_declared
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_equals_the_resolutions_own_when_a_rule_is_declared
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_without_a_rule_the_estimate_follows_the_formula_of_spec_2_3
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55
     status: tested
@@ -696,12 +696,12 @@ requirements:
     records: [board.md]
     verified_by:
       - tests/logical/test_logical_figures.py::test_no_stage_view_wire_is_a_self_loop_or_dangles
-      - tests/logical/test_logical_figures.py::test_each_cross_resolve_wire_appears_once_from_a_previous_resolve_node
-      - tests/logical/test_logical_figures.py::test_the_loop_shows_the_operators_the_resolve_and_the_world
+      - tests/logical/test_logical_figures.py::test_each_cross_resolution_wire_appears_once_from_a_previous_resolution_node
+      - tests/logical/test_logical_figures.py::test_the_loop_shows_the_operators_the_resolution_and_the_world
       - tests/functional/test_functional_figure_cross_wires.py::test_no_self_loop_and_no_dangling_edge
-      - tests/functional/test_functional_figure_cross_wires.py::test_each_cross_wire_once_from_previous_resolve_to_consumer
+      - tests/functional/test_functional_figure_cross_wires.py::test_each_cross_wire_once_from_previous_resolution_to_consumer
       - tests/functional/test_functional_figure_cross_wires.py::test_influence_no_self_loop_and_no_dangling_edge
-      - tests/functional/test_functional_figure_cross_wires.py::test_influence_lagged_arcs_drawn_from_a_previous_resolve_stub
+      - tests/functional/test_functional_figure_cross_wires.py::test_influence_lagged_arcs_drawn_from_a_previous_resolution_stub
     status: tested
   - id: LR-48
     statement: >-

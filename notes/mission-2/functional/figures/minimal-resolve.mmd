@@ -37,9 +37,9 @@ flowchart LR
     b8 -- "held → held_after: Held" --> b9
     b9 -- "events → events: Events" --> b10
     b4 -- "reports → reports: Reports" --> b9
-    subgraph prev ["resolve n−1"]
-        p0["land<br/>previous resolve"]
-        p1["advance<br/>previous resolve"]
+    subgraph prev ["resolution n−1"]
+        p0["land<br/>previous resolution"]
+        p1["advance<br/>previous resolution"]
     end
     p0 -. "world: world → world: World" .-> b4
     p0 -. "world: world → world: World" .-> b7
