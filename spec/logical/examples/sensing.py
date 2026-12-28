@@ -23,7 +23,7 @@ from functional.examples.sensing import PLAUSIBLE, TOLERANCE, Post
 from logical import components
 from logical.declarations import (
     Action,
-    ClassDecl,
+    GameDeclaration,
     Condition,
     DeclaredReads,
     EventKind,
@@ -88,7 +88,7 @@ def reads_logged(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, obj
     }
 
 
-def watch() -> ClassDecl:
+def watch() -> GameDeclaration:
     """The class's declarations: the process, the role and the logging policy; the metric null."""
     conditions = (
         Condition("anomalous", anomalous, K_PHI["anomalous"]),
@@ -104,7 +104,7 @@ def watch() -> ClassDecl:
         )
         for name, at in AT.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "sensing",
         actions,
         tau,
@@ -122,7 +122,7 @@ def watch() -> ClassDecl:
     )
 
 
-def board(post: Post, decl: ClassDecl | None = None) -> components.LoopBinding:
+def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBinding:
     """The post's slots on the board of the declarations in :func:`watch` (or of ``decl``, a variation).
 
     The adapters' reads are the declarations' (:meth:`~logical.declarations.ClassDecl.records`), so an action the

@@ -23,7 +23,7 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
+    GameDeclaration,
     Condition,
     EventKind,
     Loss,
@@ -79,7 +79,7 @@ def within_tolerance(x: ex.Belief) -> bool | None:
     return None if x.measured is None else x.measured[0][0] <= TOLERANCE
 
 
-def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
+def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
     """The class's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
     rules = RULES if rules is None else rules
     if unsupported := sorted(set(rules.values()) - FORMS):
@@ -119,7 +119,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
             rule=rule.get("release"),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "policy amendment",
         actions,
         tau,
@@ -136,7 +136,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
     )
 
 
-def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
+def board(office: Board, decl: GameDeclaration) -> components.LoopBinding:
     """The board's slots on the board of the declarations ``decl``; its adapter reads for the rules named."""
     named = {a.name: a.rule.form for a in decl.actions if a.rule}
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))

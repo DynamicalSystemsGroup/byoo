@@ -22,7 +22,7 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
+    GameDeclaration,
     Condition,
     Loss,
     Metric,
@@ -93,7 +93,7 @@ ORACLES = (stages_to_go, at_review, open_defects)
 
 def work_queue(
     nu: Mapping[str, tuple[float, ...]] = NU, grants: frozenset = frozenset(GRANTS)
-) -> ClassDecl:
+) -> GameDeclaration:
     """The class's declarations; its grants and weights (by action; absent: no rule) may be varied."""
     rules = {a: Rule("directional", w) for a, w in nu.items()}
     actions = tuple(
@@ -107,7 +107,7 @@ def work_queue(
         )
         for a, (frm, _) in TAU.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "work queue",
         actions,
         tau,
@@ -130,7 +130,7 @@ def work_queue(
     )
 
 
-def board(floor: Floor, decl: ClassDecl) -> components.LoopBinding:
+def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
     """The floor's slots on the board of the declarations ``decl``."""
     return components.board(
         decl,

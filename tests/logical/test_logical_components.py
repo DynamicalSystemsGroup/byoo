@@ -17,7 +17,7 @@ from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
 from logical.components import BASE
-from logical.declarations import Action, ClassDecl, EventKind, LogRule, Loss, Metric, Rule, nonneg
+from logical.declarations import Action, GameDeclaration, EventKind, LogRule, Loss, Metric, Rule, nonneg
 from logical.examples import minimal as lx
 from logical.slots import fills_only_slots
 from support.hookup import drop, keep
@@ -238,7 +238,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
 
 def test_the_class_wide_token_read_is_declared_and_the_default_is_per_action():
     assert lx.review().token_reads == "class"
-    assert ClassDecl("c", (), lx.tau).token_reads == "action"
+    assert GameDeclaration("c", (), lx.tau).token_reads == "action"
 
 
 def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():

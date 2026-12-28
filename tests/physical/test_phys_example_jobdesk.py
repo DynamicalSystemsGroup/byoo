@@ -17,7 +17,7 @@ import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
 from logical import processors
-from logical.declarations import Action, ClassDecl, Roles, declares
+from logical.declarations import Action, GameDeclaration, Roles, declares
 from support import seats
 from support.world import Plant
 
@@ -37,7 +37,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("done", status="closed") if action == "accept" else Pos("queued")
 
 
-def jobdesk() -> ClassDecl:
+def jobdesk() -> GameDeclaration:
     """The class: four actions over two stages and two roles; no metric and no logging."""
     actions = (
         Action("open", frozenset({"title"}), (None,), declares("title")),
@@ -50,7 +50,7 @@ def jobdesk() -> ClassDecl:
     roles = Roles(
         {"requests": frozenset({"requester"}), "approves": frozenset({"approver"})}, GRANTS
     )
-    return ClassDecl("job desk", actions, tau, {"queued": {"title"}}, roles=roles)
+    return GameDeclaration("job desk", actions, tau, {"queued": {"title"}}, roles=roles)
 
 
 # end declarations

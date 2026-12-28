@@ -15,13 +15,13 @@ from functional.examples import game as game_fx
 from functional.examples.letters import Office
 from logical import listing, processors
 from logical.components import BASE
-from logical.declarations import SIGMA, Action, ClassDecl
+from logical.declarations import SIGMA, Action, GameDeclaration
 from logical.examples import game, letters
 from support import seats
 from support.hookup import drop
 
 
-def with_rel(decl: ClassDecl, name: str, rel: frozenset[str] | None) -> ClassDecl:
+def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> GameDeclaration:
     return replace(
         decl, actions=tuple(replace(a, rel=rel) if a.name == name else a for a in decl.actions)
     )
@@ -62,7 +62,7 @@ STAGES = ("intake", "drafting", "signing", "sent")
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
 
 
-def reading(at: tuple[str, ...] = STAGES) -> ClassDecl:
+def reading(at: tuple[str, ...] = STAGES) -> GameDeclaration:
     """Letters with ``view``, a read of the draft and the request, granted to the drafter and the signer."""
     grants = letters.GRANTS | {("drafter", "view", "*"), ("signer", "view", "*")}
     base = letters.letters(grants=grants)

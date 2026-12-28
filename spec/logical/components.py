@@ -18,7 +18,7 @@ from functional.base import PERMIT, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import processors, resolution
-from logical.declarations import A_Y, ClassDecl, EventKind
+from logical.declarations import A_Y, GameDeclaration, EventKind
 
 LoopBinding = resolution.LoopBinding
 
@@ -27,7 +27,7 @@ LoopBinding = resolution.LoopBinding
 class Declared(LoopBinding):
     """A board's binding with the declarations it was built from, which listing evaluation reads (FA-1, I-5)."""
 
-    decl: ClassDecl | None = None
+    decl: GameDeclaration | None = None
 
 
 ACTUATED = ("actuated", "no write")
@@ -150,7 +150,7 @@ def oracle_calls(
     return fill
 
 
-def intake(d: ClassDecl) -> Fill:
+def intake(d: GameDeclaration) -> Fill:
     """A, P_a and X_k: checks the draft's name, parameters and case, and returns the proposal."""
 
     def fill(i: Mapping) -> dict:
@@ -170,7 +170,7 @@ def intake(d: ClassDecl) -> Fill:
     return fill
 
 
-def role_assignment(d: ClassDecl) -> Fill:
+def role_assignment(d: GameDeclaration) -> Fill:
     """rho(alpha), the union of mu over the actor's claims (the one role none under an empty policy)."""
     mu = d.roles.mu if d.roles else None
 
@@ -183,7 +183,7 @@ def role_assignment(d: ClassDecl) -> Fill:
     return fill
 
 
-def role_check(d: ClassDecl) -> Fill:
+def role_check(d: GameDeclaration) -> Fill:
     """Gamma: permits if a held role has a grant of the name at the case's stage (or at every stage)."""
     grants = d.roles.grants if d.roles else frozenset()
 
@@ -202,7 +202,7 @@ def role_check(d: ClassDecl) -> Fill:
     return fill
 
 
-def state_check(d: ClassDecl) -> Fill:
+def state_check(d: GameDeclaration) -> Fill:
     """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permit relied on."""
 
     def fill(i: Mapping) -> dict:
@@ -247,7 +247,7 @@ def state_check(d: ClassDecl) -> Fill:
     return fill
 
 
-def loss_inputs(d: ClassDecl) -> Fill:
+def loss_inputs(d: GameDeclaration) -> Fill:
     """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values).
 
     For an execute it is the scope hook's: what the processor is given (FA-1 item 3), computed after the first
@@ -269,7 +269,7 @@ def loss_inputs(d: ClassDecl) -> Fill:
     return fill
 
 
-def loss_evaluation(d: ClassDecl) -> Fill:
+def loss_evaluation(d: GameDeclaration) -> Fill:
     """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
@@ -294,7 +294,7 @@ def loss_evaluation(d: ClassDecl) -> Fill:
     return fill
 
 
-def rule_check(d: ClassDecl) -> Fill:
+def rule_check(d: GameDeclaration) -> Fill:
     """rule(a) in its form: elementwise, directional with nu, or inform only."""
 
     def fill(i: Mapping) -> dict:
@@ -312,7 +312,7 @@ def rule_check(d: ClassDecl) -> Fill:
     return fill
 
 
-def advance(d: ClassDecl) -> Fill:
+def advance(d: GameDeclaration) -> Fill:
     """Applies tau_a at an actuation (or y at the measurement's) and increments n."""
 
     def fill(i: Mapping) -> dict:
@@ -344,7 +344,7 @@ def _fires(
     return u.action == k.action if k.action else k.variable in o.written
 
 
-def raise_events(d: ClassDecl) -> Fill:
+def raise_events(d: GameDeclaration) -> Fill:
     """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
@@ -387,7 +387,7 @@ def _field(ctx: Mapping, name: str) -> object:
     return ctx.get(name) if name == "processed" else ctx[name]
 
 
-def logging_rules(d: ClassDecl) -> Fill:
+def logging_rules(d: GameDeclaration) -> Fill:
     """T(e) and Log: for each event of a named kind, its payload and store."""
     rules = {r.kind: r for r in d.logging or ()}
 
@@ -417,7 +417,7 @@ class Custodian(NamedTuple):
     pipeline: Fill | None = None
 
 
-def filling(d: ClassDecl) -> Filling:
+def filling(d: GameDeclaration) -> Filling:
     """The class's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
     fills: dict[str, object] = {
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
@@ -451,7 +451,7 @@ def filling(d: ClassDecl) -> Filling:
 
 
 def board(
-    d: ClassDecl,
+    d: GameDeclaration,
     *,
     sensors: Fill,
     actuators: Fill,

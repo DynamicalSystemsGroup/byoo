@@ -23,7 +23,7 @@ from functional.base import Act, HeldState, Who
 from functional.evaluate import Evaluator
 from logical import components, listing
 from logical.components import BASE
-from logical.declarations import ClassDecl
+from logical.declarations import GameDeclaration
 from support.harness import emulated_bind
 from support.world import Actuator, Plant, Sensor
 
@@ -98,7 +98,7 @@ class Run:
 
     def __init__(
         self,
-        decl: ClassDecl,
+        decl: GameDeclaration,
         plant: Plant,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
@@ -293,7 +293,7 @@ def declaration_lines(path: Path) -> int:
     return len(code)
 
 
-def declared_shape(decl: ClassDecl) -> dict[str, int]:
+def declared_shape(decl: GameDeclaration) -> dict[str, int]:
     """The stages, actions and roles a class declares, by introspection (the design's bound of 5.1)."""
     stages = {
         s if isinstance(s, str) else s[0] for a in decl.actions for s in a.at if s is not None

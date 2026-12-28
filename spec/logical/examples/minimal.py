@@ -17,7 +17,7 @@ from functional.base import Pos
 from functional.examples.minimal import Desk
 
 from logical import components
-from logical.declarations import Action, ClassDecl, Condition, EventKind
+from logical.declarations import Action, GameDeclaration, Condition, EventKind
 
 K_PHI = {"has_text": frozenset({"text"}), "too_long": frozenset({"text"})}
 """The variables each condition reads (C-K2)."""
@@ -59,7 +59,7 @@ GUARDS = {"decide": (("MUST", has_text),), "write": (("SHOULD NOT", too_long),)}
 """guard(a): pairs of a strength and a condition."""
 
 
-def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
+def review(guards: Mapping | None = None, coupled: bool = True) -> GameDeclaration:
     """The class's declarations; guards default to :data:`GUARDS`, and to none when not ``coupled``."""
     guards = (GUARDS if coupled else {}) if guards is None else guards
     named = {phi.__name__: phi for g in guards.values() for _, phi in g}
@@ -82,7 +82,7 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
             guards=guarded.get("decide", ()),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "document review",
         actions,
         tau,

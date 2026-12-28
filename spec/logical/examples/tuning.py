@@ -32,7 +32,7 @@ from logical.declarations import (
     A_Y,
     SIGMA,
     Action,
-    ClassDecl,
+    GameDeclaration,
     Loss,
     Metric,
     Roles,
@@ -87,7 +87,7 @@ ORACLES = (speed_shortfall, wear)
 """The instance's oracles on each loss's inputs by case."""
 
 
-def tuning(*, gated: bool = False) -> ClassDecl:
+def tuning(*, gated: bool = False) -> GameDeclaration:
     """The class's declarations. ``gated`` declares the rule on ``adjust`` as directional, not inform only."""
     rule = Rule("directional", NU) if gated else Rule("inform only")
     actions = (
@@ -108,7 +108,7 @@ def tuning(*, gated: bool = False) -> ClassDecl:
         ),
         processors.consider(at=(None,)),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "tuning rig",
         actions,
         tau,

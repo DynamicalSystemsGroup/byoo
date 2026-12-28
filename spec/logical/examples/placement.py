@@ -16,7 +16,7 @@ from functional.base import Pos
 
 from logical.declarations import (
     Action,
-    ClassDecl,
+    GameDeclaration,
     Condition,
     EventKind,
     LogRule,
@@ -35,9 +35,9 @@ def consistent(x: ex.Belief) -> bool | None:
     return None if r is None else bool(r.value)
 
 
-def verification(validator: str) -> ClassDecl:
+def verification(validator: str) -> GameDeclaration:
     """Machines verify with a guard; who validates is one grant, to the role ``validator``."""
-    return ClassDecl(
+    return GameDeclaration(
         "verification and validation",
         (
             Action("verify", at=("prepared",), wr=frozenset(), guards=(("MUST", "consistent"),)),
@@ -52,9 +52,9 @@ def verification(validator: str) -> ClassDecl:
     )
 
 
-def concerns() -> ClassDecl:
+def concerns() -> GameDeclaration:
     """Separation of concerns: each role holds the one action of its own stage."""
-    return ClassDecl(
+    return GameDeclaration(
         "separation of concerns",
         (
             Action("draft", at=("drafting",), wr=frozenset()),
@@ -77,9 +77,9 @@ def concerns() -> ClassDecl:
     )
 
 
-def four_eyes() -> ClassDecl:
+def four_eyes() -> GameDeclaration:
     """Four eyes between roles: no role holds both prepare and approve."""
-    return ClassDecl(
+    return GameDeclaration(
         "four eyes",
         (
             Action("prepare", at=("new",), wr=frozenset()),
@@ -114,9 +114,9 @@ def checkup_due(x: ex.Belief) -> bool | None:
     return None if gap is None else gap >= timedelta(days=1)
 
 
-def deadline() -> ClassDecl:
+def deadline() -> GameDeclaration:
     """A deadline and a check-up, each a guard over a clock read; the clock is a sensor, not a declaration."""
-    return ClassDecl(
+    return GameDeclaration(
         "deadline and check-ups",
         (
             Action("complete", at=("open",), wr=frozenset(), guards=(("MUST NOT", "overdue"),)),
@@ -149,9 +149,9 @@ def corroborated(x: ex.Belief) -> bool | None:
     return None if a is None or b is None else abs(a.value - b.value) <= 1
 
 
-def corroboration() -> ClassDecl:
+def corroboration() -> GameDeclaration:
     """A surprise is flagged, and accepted only once a second sensor corroborates it."""
-    return ClassDecl(
+    return GameDeclaration(
         "corroborating a surprise",
         (
             Action(
@@ -190,9 +190,9 @@ def within_budget(x: ex.Belief) -> bool | None:
     return None if x.measured is None else x.measured[0][0] <= CAP
 
 
-def budget() -> ClassDecl:
+def budget() -> GameDeclaration:
     """A budget is a loss on a consumed resource, its tolerance the cap, and a guard that reads the measurement."""
-    return ClassDecl(
+    return GameDeclaration(
         "budget",
         (
             Action(
@@ -219,9 +219,9 @@ def meets_target(x: ex.Belief) -> bool | None:
     return None if x.measured is None else x.measured[0][0] <= TARGET
 
 
-def quality() -> ClassDecl:
+def quality() -> GameDeclaration:
     """A quality target is a loss with its tolerance, a gate on it, and a rule that rework does not worsen it."""
-    return ClassDecl(
+    return GameDeclaration(
         "quality target",
         (
             Action(
@@ -240,9 +240,9 @@ def quality() -> ClassDecl:
     )
 
 
-def audit_trail() -> ClassDecl:
+def audit_trail() -> GameDeclaration:
     """An audit trail: log rules name the kinds that persist; 'actuation' and 'noted' are raised and not named."""
-    return ClassDecl(
+    return GameDeclaration(
         "audit trail",
         (
             Action("file", frozenset({"note"}), ("new",), declares("note")),
@@ -268,9 +268,9 @@ def cleared(x: ex.Belief) -> bool | None:
     return None if r is None else not r.value
 
 
-def quarantine() -> ClassDecl:
+def quarantine() -> GameDeclaration:
     """Quarantine: from 'quarantined' only release leads back, a reviewer's, and only once the cause is cleared."""
-    return ClassDecl(
+    return GameDeclaration(
         "quarantine with re-entry",
         (
             Action("work", frozenset({"output"}), ("active",), declares("output")),

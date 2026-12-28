@@ -75,8 +75,8 @@ class Hooks:
     scope reads the metric part's variables; ``reads`` names other variables of K it reads.
     """
 
-    scope: Callable[[ClassDecl, object], object]
-    interpret: Callable[[ClassDecl, object], object]
+    scope: Callable[[GameDeclaration, object], object]
+    interpret: Callable[[GameDeclaration, object], object]
     latency: str = "immediate"
     metric: bool = False
     reads: frozenset[str] = frozenset()
@@ -228,7 +228,7 @@ class LogRule:
 
 
 @dataclass(frozen=True)
-class ClassDecl:
+class GameDeclaration:
     """A class's declarations: the process and domain, and the optional parts.
 
     Attributes
@@ -505,7 +505,7 @@ class DeclaredReads:
     the records of a proposal, whatever its action (a read or an execute included).
     """
 
-    decl: ClassDecl
+    decl: GameDeclaration
 
     def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
         """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the losses'."""
@@ -513,7 +513,7 @@ class DeclaredReads:
 
 
 def with_declared_reads(
-    observation: Callable[[Mapping], dict], decl: ClassDecl, source: str
+    observation: Callable[[Mapping], dict], decl: GameDeclaration, source: str
 ) -> Callable[[Mapping], dict]:
     """A sensor that also reads what the declarations name: the instance's ``observation`` plus ``decl.records``.
 

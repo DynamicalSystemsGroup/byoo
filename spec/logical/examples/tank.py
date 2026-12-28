@@ -41,7 +41,7 @@ from functional.base import Pos
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
+    GameDeclaration,
     Condition,
     EventKind,
     LogRule,
@@ -128,7 +128,7 @@ ORACLES = (time_short,)
 """The instance's oracle, one per loss."""
 
 
-def tank() -> ClassDecl:
+def tank() -> GameDeclaration:
     """The class's declarations: the process, the role, the loss on the time to overflow and the logging policy."""
     actions = (
         Action(
@@ -148,7 +148,7 @@ def tank() -> ClassDecl:
             guards=(("MUST NOT", "past_deadline"),),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "tank",
         actions,
         tau,

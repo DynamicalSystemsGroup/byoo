@@ -35,7 +35,7 @@ from logical.clock import (
     duration_iso,
     parse_duration,
 )
-from logical.declarations import ClassDecl
+from logical.declarations import GameDeclaration
 
 __all__ = [
     "Bound",
@@ -59,7 +59,7 @@ class Bound(components.Declared):
 
 
 def observation(
-    decl: ClassDecl, sensors: Collection, afforded: Callable[[ex.Act], bool] | None
+    decl: GameDeclaration, sensors: Collection, afforded: Callable[[ex.Act], bool] | None
 ) -> Fill:
     """observation's filling over the sensors: each record of ``decl.records`` from the sensor that claims its variable."""
     free = [s for s in sensors if s.claims is None]
@@ -107,7 +107,7 @@ def observation(
 
 
 def bind(
-    decl: ClassDecl,
+    decl: GameDeclaration,
     sensors: Iterable,
     actuators: object,
     custodian: components.Custodian,
