@@ -237,3 +237,23 @@ for key in t.POLICIES:
         guide = guide[: m.start(2)] + new + guide[m.end(2):]
 t.GUIDE.write_text(guide, encoding="utf-8")
 print("blocks changed:", n)
+
+================================================================================================================
+REPRODUCED WITH THE STOCK TOOL (added by the unit that gave the tools exact renames limited by place, Mon Dec 28 2026; the record above is unchanged)
+================================================================================================================
+The driver above is no longer needed. The stock tools read `OLD=NEW@PATH[::UNIT][@PATH[::UNIT]...]` as an exact name (case-exact, whole) renamed only inside the named files or units (the renamer's docstring gives the syntax);
+the renamer, the row generator and the proof read it through the same `parse_maps`. Trees (scratch): the old tree `git archive 1cc4579a | tar -x -C OLD`, the new tree `git archive 921fc31e | tar -x -C NEW`.
+The move's name (the driver's EXACT_ALL and EXACT_FILE) is two limited entries, `MEASURE` in the nine files that define it and `measure` in the four files whose every `measure` is the move; the loss function's `measure`, `measures`,
+`MEASURES` and `MeasureInputs` are elsewhere untouched:
+    MAPS = --map logging=ledger --map "logging pipeline=logging pipeline" --map "logging rules=logging rules" --map "logging and warnings=logging and warnings" --map "metric logging=metric logging"
+           --map "with logging=with logging" --map "null logging=null logging" --map "while logging=while logging" --map tolerance=acceptable_range --map pairing=world_model_and_rules --map pairings=world_models_and_rules
+           --map "MEASURE=TAKE_READING@tests/functional/test_example_eligibility.py@tests/functional/test_example_letters.py@tests/functional/test_example_traceability.py@tests/logical/test_logical_binding.py@tests/logical/test_logical_example_eligibility.py@tests/logical/test_logical_example_letters.py@tests/logical/test_logical_example_traceability.py@tests/logical/test_logical_fa1_invariants.py@tests/logical/test_logical_roles_metric_logging.py"
+           --map "measure=take_reading@tests/logical/test_logical_fa1_crew_loop.py@tests/logical/test_logical_time.py@tests/logical/test_logical_placement.py@tests/physical/test_phys_example_tank.py"
+    HAND = --map "measure=take_reading_rows@tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run"
+           --map "measures=take_reading_indexes@tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back"
+    uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD --new-tree NEW MAPS --string-map within_tolerance=within_acceptable_range
+       exit 1: compared 2899, differ 2 (the two functions whose local was named by hand: the invariants test and the crew-loop test), missing 0, added 0, docstrings changed 23, unmapped string changes 13: the record's numbers, the two deviations and nothing else.
+    uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD --new-tree NEW MAPS HAND --string-map within_tolerance=within_acceptable_range
+       exit 0: compared 2899, differ 0, missing 0, added 0, docstrings changed 23, unmapped string changes 13: the two hand renames, now entries by file::function, are proved too.
+Also, the renamer run on a copy of OLD with MAPS HAND and `--allow-collision tests/physical/test_phys_example_minimal.py:ledger`: 27 files changed, 194 tokens, 0 moves, 0 collisions, 0 inflected forms without an entry, and the proof of OLD against that copy: compared 2899, differ 0, docstrings 0, strings 0
+(the renamer and the proof agree on every name).

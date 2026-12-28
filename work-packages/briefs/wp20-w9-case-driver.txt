@@ -236,3 +236,14 @@ if __name__=="__main__":
                 assert b[col:col+8]==b"emulated",(f,ln,col,b)
                 lines[ln-1]=(b[:col]+b"world"+b[col+8:]).decode()
             Path(f).write_text("\n".join(lines))
+
+================================================================================================================
+THE STOCK TOOL AND THIS UNIT (added by the unit that gave the tools exact renames limited by place, Mon Dec 28 2026; the record above is unchanged)
+================================================================================================================
+Not reproduced with stock maps, and no change was made: the limited entry (`OLD=NEW@PATH[::UNIT]`: one exact name, in the named files or units, nothing else touched) can state each single choice of this unit but not the unit's rule, for these reasons.
+ 1. The choice for the bare `plant` was a default with exceptions: `world` everywhere, except `emulated` in a scope that holds another `world` (run 2's rule, over the functions, classes and attributes of 30 files). The tools refuse overlapping
+    entries (a name is renamed by one entry only), so 'world, except here' cannot be said: each of the 190 units (file, function or class) that hold a token of the word at the old tree (`git archive eefb68ea`: 482 tokens of the word `plant` in 30 files) would need its own entry, `plant=world@FILE::UNIT` or `plant=emulated@FILE::UNIT`, generated from the result: a list that restates it.
+ 2. The old tree holds 15 exact names of the word (`plant` 366 tokens, `Plant` 93, `PLANT_VARIABLES`, `LedgerPlant`, `TestReferencePlant`, `plant_text` (kept), and nine long test names): each name takes its own entry, and the case of the word inside a compound
+    name (`LedgerPlant` -> `LedgerEmulatedWorld`) is a rename of that name, not of its word: so the words rows `plant -> world` / `Plant -> EmulatedWorld` cannot be given to the stock tools at all (one term in the stock reading).
+ 3. Runs 3 and 4 renamed locals named `world` by hand (a snapshot of the world's state is `world_state`): each is expressible as one entry `world=world_state@FILE::FUNCTION`.
+So the unit's proof stays as its record says (the case driver); a generated enumeration would be the only stock-tool form, and it is not made here.
