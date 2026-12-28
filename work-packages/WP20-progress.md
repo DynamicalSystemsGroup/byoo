@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 07:38: W3a and W3 merged (the first by-name rename: step is resolution); W4 (land) building
+
+- **Merged:** W3a `954e2c08` (the rename list's end-state exemption by file and its 'Kept hits' check). W3 `11cb348c`: `step` renamed everywhere in `spec/` and `tests/` (895 tokens in 74 files, 3 file moves, 584 test-id rows, 224 kept-hit lines), after three review rounds and the ACE's calls: nouns read as 'resolution' (class `Resolve` became `Resolution`; the verb `resolve` is kept for the function that does the resolving), the world 'advances' by its own dynamics (prose only), the slot checker keeps its incidental ban on a `.resolve` call, and every live pointer to a moved file was fixed repo-wide. Two tool defects the reviews found were fixed in the unit: the row generator's pairing (wrong rows silently) and the proof's import-order false positive.
+- **In flight:** W4: `land` to `actuate` (with `actuation`, `actuated` by sense). Then observe, Outcome, ClassDecl, Plant and the emulated world, `.logging`, the other every-sense names, the one-sense words by sense, the picture words; then the records by folder, the glossaries and status lines, and the last unit.
+- **Rework:** W3 (4 rounds, including two tool fixes). **Blockers:** none. **Deferrals:** none. Lessons from W3 are written into the by-name procedure (`briefs/wp20-byname-common.txt`).
+
 ## Mon 28 Dec 2026, 05:52: W1 and W2 merged (the check and the renaming tools); W3a building
 
 - **Merged:** W1 `9944139c` (the vocabulary check; a third round closed the inflection gap: a term's last word also matches its `s`, `es`, `ed`, `ing` forms, so `steps`, `processors`, `landed` and the file `processors.py` are caught; allow table now 279 rows, 2,091 hits). W2 `13d97245` (the renamer, the row generator and the body-equivalence proof; two fresh reviews, a delta review, a last tiny round; size accepted at about 1,430 lines: scaffold). The renamer **fails closed** on an inflected form that has no entry of its own (ACE call), and `--rows` refuses without its maps.
