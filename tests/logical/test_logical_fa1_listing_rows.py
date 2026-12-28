@@ -16,7 +16,7 @@ from functional.base import PERMIT, Act, Estimated, Permit, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import eligibility as fe
 from functional.examples import game as fg
-from logical import listing, processors
+from logical import listing, oracles
 from logical.components import BASE
 from logical.examples import eligibility as le
 from test_logical_example_eligibility import AMEND as E_AMEND
@@ -214,7 +214,7 @@ def test_every_row_the_resolution_does_not_refuse_at_intake_gives_the_resolution
     assert checked >= 20
 
 
-def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
+def test_an_estimate_equals_the_value_of_the_oracles_queries_and_estimate():
     seen = 0
     for _, binding, x, cred, row in ROWS:
         if row.estimate is None:
@@ -224,9 +224,9 @@ def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
         sensed = listing._reading(binding.binds["observation"])(
             {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
         )
-        q = processors.queries_for(d, sensed["positions"], sensed["observation"], u)
+        q = oracles.queries_for(d, sensed["positions"], sensed["observation"], u)
         raw = binding.binds["oracle calls"]({"queries": q})["raw"]
-        assert row.estimate == processors.estimate(d, raw.now, raw.as_if, raw.reads)
+        assert row.estimate == oracles.estimate(d, raw.now, raw.as_if, raw.reads)
         seen += 1
     assert seen
 

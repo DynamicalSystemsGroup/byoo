@@ -20,7 +20,7 @@ flowchart TB
     end
     subgraph s5 ["5 · Estimate"]
         b8("loss inputs<br/>component")
-        b9{{"oracle calls<br/>slot · processor<br/>boundary: custodian"}}
+        b9{{"oracle calls<br/>slot · oracle<br/>boundary: custodian"}}
         b10{{"loss evaluation<br/>slot · policy"}}
         b11("rule check<br/>component")
     end
@@ -59,8 +59,8 @@ flowchart TB
     b5 -- "Positions" --> b6
     b5 -- "Positions, Observation, Measured, Affordance" --> b7
     b5 -- "Positions, Observation" --> b8
-    b8 -- "ProcessorInputs" --> b9
-    b9 -- "ProcessorOutput" --> b10
+    b8 -- "OracleInputs" --> b9
+    b9 -- "OracleOutput" --> b10
     b10 -- "Estimate" --> b11
     b10 -- "Losses" --> b12
     b12 -- "Decision" --> b13
@@ -92,7 +92,7 @@ flowchart TB
     classDef slot_policy fill:#f6eedd,stroke:#97652b,stroke-width:2px
     classDef slot_sensor fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px
     classDef slot_actuator fill:#f9e0e0,stroke:#a33,stroke-width:2px
-    classDef slot_processor fill:#efe2f6,stroke:#7a2b97,stroke-width:2px
+    classDef slot_oracle fill:#efe2f6,stroke:#7a2b97,stroke-width:2px
     classDef slot_custodian fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px
     classDef slot_unassigned fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2
     class b12,b19 soldered
@@ -100,6 +100,6 @@ flowchart TB
     class b7,b10,b14 slot_policy
     class b5 slot_sensor
     class b13 slot_actuator
-    class b9 slot_processor
+    class b9 slot_oracle
     class b3,b16,b18 slot_custodian
     class b0,b1 slot_unassigned

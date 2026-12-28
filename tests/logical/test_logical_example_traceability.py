@@ -117,31 +117,31 @@ VARIANTS = {
 
 
 def scaled(cases):
-    """A shortfall oracle whose values fall between epsilon 0.5 and 0.6."""
+    """A shortfall measure whose values fall between epsilon 0.5 and 0.6."""
     return 0.55 * shortfall(cases)
 
 
 def malformed(cases):
-    """An oracle whose output is none of a non-negative number: refused (F-B29)."""
+    """A measure whose output is none of a non-negative number: refused (F-B29)."""
     return -1
 
 
 def counted(cases):
-    """An oracle that gives an integer where a real is read."""
+    """A measure that gives an integer where a real is read."""
     return int(shortfall(cases))
 
 
 def at_epsilon(cases):
-    """An oracle that gives exactly the shortfall's tolerance (0.5): not over it."""
+    """A measure that gives exactly the shortfall's tolerance (0.5): not over it."""
     return 0.5
 
 
 def tiny(cases):
-    """An oracle that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
+    """A measure that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
     return 0.05
 
 
-ORACLES = {
+MEASURES = {
     "exactly the tolerance": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
@@ -159,13 +159,13 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(bind=own, oracles=None, **kw):
+def pair(bind=own, measures=None, **kw):
     """The functional office and the reduced one over the same instance slots.
 
     A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
     Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
-    extra = {} if oracles is None else {"oracles": oracles}
+    extra = {} if measures is None else {"measures": measures}
     old = Office(Trace(**kw), **extra)
     new = Office(Trace(**kw), **extra)
     reduced = lx.board(new, lx.trace(**kw) if kw else None)
@@ -209,10 +209,10 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)
-@pytest.mark.parametrize("oracles", ORACLES)
-def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
-    """The oracles are bound slots: the losses' conditions and tolerances read their outputs alike."""
-    old, ob, new, nb = pair(oracles=ORACLES[oracles])
+@pytest.mark.parametrize("measures", MEASURES)
+def test_other_measures_give_the_same_values_on_every_port(measures, script):
+    """The measures are bound slots: the losses' conditions and tolerances read their outputs alike."""
+    old, ob, new, nb = pair(measures=MEASURES[measures])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
 

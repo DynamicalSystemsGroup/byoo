@@ -2,7 +2,7 @@
 
 It is built from :mod:`functional.byoo` without editing it. The twenty blocks keep their names and tiers.
 FA-1 adds no block. It adds the types :class:`Processed` and :class:`Listing`, widens three types by subtype
-(:class:`ProcessorInputs`, :class:`ProcessorOutput`, :class:`ReplyResult`, swapped on the ports that carried the
+(:class:`OracleInputs`, :class:`OracleOutput`, :class:`ReplyResult`, swapped on the ports that carried the
 functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their coupling: with an execute they
 exist even where C-K3 and C-K4's binding are null. CL-5 joins ``listing evaluation``, a block of the closed loop
 and not of the resolution, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
@@ -36,18 +36,18 @@ from functional.model import (
 
 
 class Processed(DataType):
-    """An interpreted result, a ruling, or none (FA-1): the processor pattern's output."""
+    """An interpreted result, a ruling, or none (FA-1): the oracle pattern's output."""
 
 
 class Listing(DataType):
     """One actor's listing, its rows carrying the values of the relevant information (FA-1)."""
 
 
-class ProcessorInputs(byoo.OracleInputs):
-    """The pattern's generic input to the process hook, with the scoped context (widens OracleInputs)."""
+class OracleInputs(byoo.MeasureInputs):
+    """The pattern's generic input to the process hook, with the scoped context (widens MeasureInputs)."""
 
 
-class ProcessorOutput(byoo.RawLosses):
+class OracleOutput(byoo.RawLosses):
     """The process hook's raw output with the scoped context, concrete (widens RawLosses)."""
 
 
@@ -55,12 +55,12 @@ class ReplyResult(byoo.Result):
     """The decision with the move result and, on a permit, the listing or `processed`, filtered (widens Result)."""
 
 
-NEW_TYPES = (Processed, Listing, ProcessorInputs, ProcessorOutput, ReplyResult)
+NEW_TYPES = (Processed, Listing, OracleInputs, OracleOutput, ReplyResult)
 """The types FA-1 adds, the widened ones last."""
 
 WIDENED = {
-    byoo.OracleInputs: ProcessorInputs,
-    byoo.RawLosses: ProcessorOutput,
+    byoo.MeasureInputs: OracleInputs,
+    byoo.RawLosses: OracleOutput,
     byoo.Result: ReplyResult,
 }
 """Each widened functional type and the subtype that replaces it on the ports."""

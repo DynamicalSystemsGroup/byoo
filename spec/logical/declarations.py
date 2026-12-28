@@ -25,7 +25,7 @@ FORMS = ("elementwise", "directional", "inform only")
 KINDS = ("write", "read", "execute")
 """The three kinds of action (FA-1 item 2)."""
 LATENCIES = ("immediate", "later")
-"""When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the processor."""
+"""When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the oracle."""
 SIGMA = "σ"
 """The positions, a member of Rel_a beside the variables of K and ``y``."""
 _PROBE = object()
@@ -62,16 +62,16 @@ class Rule:
 
 @dataclass(frozen=True)
 class Hooks:
-    """An execute's hooks, the processor pattern of FA-1 item 3, and the latency it declares.
+    """An execute's hooks, the oracle pattern of FA-1 item 3, and the latency it declares.
 
     *when* is the action's own ``at``, ``guards`` and grants (the existing checks). ``scope`` is
-    ``(decl, context) -> Scoped``: what the processor is given, from the domain and the process state
-    (:class:`logical.processors.Context`), read through loss inputs. ``interpret`` is
-    ``(decl, raw) -> Processed result``: the processor's output in that context, computed by loss evaluation.
-    *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.oracle_calls`).
+    ``(decl, context) -> Scoped``: what the oracle is given, from the domain and the process state
+    (:class:`logical.oracles.Context`), read through loss inputs. ``interpret`` is
+    ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by loss evaluation.
+    *process*, the oracle call, is bound: the instance's oracles (:func:`logical.components.oracle_calls`).
 
-    ``latency`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
-    custodian-hosted processor so that a later execute asks it (byoo stores no job results). ``metric`` says the
+    ``latency`` is ``"immediate"``, or ``"later"`` for a long-running oracle, which holds its job in the
+    custodian-hosted oracle so that a later execute asks it (byoo stores no job results). ``metric`` says the
     scope reads the metric part's variables; ``reads`` names other variables of K it reads.
     """
 
@@ -98,7 +98,7 @@ class Action:
 
     ``kind`` is one of :data:`KINDS` (FA-1): ``"write"`` (the default) is today's action; ``"read"`` is a
     lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
-    and no rule. ``"execute"`` kicks off a processor's run: it declares ``hooks`` and no write either (I-2).
+    and no rule. ``"execute"`` kicks off an oracle's run: it declares ``hooks`` and no write either (I-2).
     ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
     relevant to taking the action; None takes the default (:meth:`GameDeclaration.rel`), and a declared one
     replaces it whole.

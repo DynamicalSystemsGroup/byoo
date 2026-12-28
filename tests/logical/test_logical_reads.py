@@ -13,7 +13,7 @@ from functional.base import Act, HeldState, Permit, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as game_fx
 from functional.examples.letters import Office
-from logical import listing, processors
+from logical import listing, oracles
 from logical.components import BASE
 from logical.declarations import SIGMA, Action, GameDeclaration
 from logical.examples import game, letters
@@ -146,7 +146,7 @@ def test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_actio
 
 def machine(consider_at, grants):
     base = game.work_queue(grants=frozenset(game_fx.GRANTS) | grants)
-    decl = replace(base, actions=(*base.actions, processors.consider(at=consider_at)))
+    decl = replace(base, actions=(*base.actions, oracles.consider(at=consider_at)))
     floor = game_fx.Floor()
     floor.effect = lambda u: {} if u.action == "consider" else game_fx.Floor.effect(floor, u)
     return decl, Evaluator(drop(game.board(floor, decl)), **BASE)

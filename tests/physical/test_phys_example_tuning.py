@@ -26,7 +26,7 @@ def rig(gated=False):
         None,
         TOKENS,
         {CASE: Pos("holding")},
-        oracles=tu.ORACLES,
+        measures=tu.MEASURES,
     )
 
 
@@ -69,11 +69,11 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     asked = candidates(5.0, 9.0)
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
     assert kit.permitted(considered) and kit.actuated(considered) == "no write"
-    findings = considered["reply.result"].processed.findings
-    assert [f.act for f in findings] == list(asked)  # one finding per candidate, in order
+    answers = considered["reply.result"].processed.answers
+    assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
     # the loss responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
-    assert [f.value.l_hat for f in findings] == [(5.0, 2.5), (1.0, 8.1)]
-    assert findings[0].value.delta == (-3.0, 2.1)
+    assert [answer.value.l_hat for answer in answers] == [(5.0, 2.5), (1.0, 8.1)]
+    assert answers[0].value.delta == (-3.0, 2.1)
     assert (
         run.plant.snapshot() == world and run.held.sigma == held.sigma
     )  # nothing written, no case moved
@@ -85,9 +85,9 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     worse = 9.0  # forecast: the speed shortfall falls by 7 and the wear rises by 7.7, so nu^T delta is positive
     run = rig()
     considered = run.resolve("operator", "consider", None, {"candidates": candidates(worse)})
-    (finding,) = considered["reply.result"].processed.findings
-    assert sum(n * d for n, d in zip(tu.NU, finding.value.delta, strict=True)) > 0
-    assert finding.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
+    (answer,) = considered["reply.result"].processed.answers
+    assert sum(n * d for n, d in zip(tu.NU, answer.value.delta, strict=True)) > 0
+    assert answer.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
     actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
     assert kit.permitted(actuated) and kit.actuated(actuated) == "actuated"
     assert run.plant.values()[(CASE, "setting")] == worse

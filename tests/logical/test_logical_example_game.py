@@ -3,8 +3,8 @@
 ``logical.examples.game`` is declarations and slot content only. The scripts of the functional game tests are
 replayed through both bindings, each on the evaluator, and at every resolution every port the functional resolution has
 must hold the same value, except ``loss inputs.queries``, whose form is the base's (a mapping of each loss's
-inputs by case, where the functional example's is its own ``stages`` and ``defects``); the oracles of the
-reduced example read that form, and the functional oracles stay as they are. The ports FA-1 adds are not
+inputs by case, where the functional example's is its own ``stages`` and ``defects``); the measures of the
+reduced example read that form, and the functional measures stay as they are. The ports FA-1 adds are not
 compared. The world, the held state and the persisted entries are compared too. The game's analysis helpers
 (``windows``, ``diagnose``, the potential and the expected reduction, the listings) are then run over the
 reduced binding's own trajectory and must give the same results.
@@ -188,7 +188,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
     assert bool(old.store) == (variant != "quiet")
 
 
-def test_the_reduced_queries_carry_the_base_form_and_the_same_oracle_values():
+def test_the_reduced_queries_carry_the_base_form_and_the_same_measure_values():
     _, new = make()
     ev = Evaluator(new.binding(), **BASE)
     _, v = ev.resolve(g.x0(), ask("ana", "take", "c1"))

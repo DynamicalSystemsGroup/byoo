@@ -39,7 +39,7 @@ replaces:
   modules: []
   note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_protocol (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held
     store).
-- component: s-processor-jobs
+- component: s-oracle-jobs
   pd: PD-5
   adds_core: 35
   modules: []

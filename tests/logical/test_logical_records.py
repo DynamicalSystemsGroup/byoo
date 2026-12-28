@@ -18,7 +18,7 @@ from functional.base import Act, HeldState
 from functional.evaluate import Evaluator
 from functional.examples import letters as fl
 from functional.examples import minimal as fm
-from logical import board, components, processors, resolution
+from logical import board, components, oracles, resolution
 from logical import requirements as rq
 from logical.components import BASE
 from logical.examples import letters as ll
@@ -150,7 +150,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
         EXPECTED
-        + "test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it",
+        + "test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it",
     ],
     "K-5": [
         HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions",
@@ -349,10 +349,10 @@ def test_the_physical_rows_are_the_link_of_an_entry_and_the_schema_version_and_n
     assert "none left open" in sections()["7"]
 
 
-def test_the_logical_data_model_of_listing_rows_and_processed_findings_names_the_code_s_fields():
-    """Row 9: the fields of a listing's rows and a processed result's findings are settled; the encoding is not."""
+def test_the_logical_data_model_of_listing_rows_and_processed_answers_names_the_code_s_fields():
+    """Row 9: the fields of a listing's rows and a processed result's answers are settled; the encoding is not."""
     body = sections()["7"]
-    for cls in (components.Row, components.Rows, processors.Finding, processors.ProcessedResult):
+    for cls in (components.Row, components.Rows, oracles.Answer, oracles.ProcessedResult):
         fields = [f.name for f in dataclasses.fields(cls)]
         line = next(ln for ln in body.splitlines() if ln.startswith(f"| `{cls.__name__}` |"))
         cell = line.strip("|").split("|")[-1]

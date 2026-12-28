@@ -19,7 +19,7 @@ Elapsed time is not a variable: it is derived, by a named condition, from two in
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
 entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The loss ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the readings, bound as the instance's oracle. The metric has no rule: the measurement
+pure function over the readings, bound as the instance's measure. The metric has no rule: the measurement
 reports it.
 
 The instance's slots (authority, stores, the gauge and clock sensors, the plant) are bound slots, assembled by
@@ -124,8 +124,8 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
     return worst
 
 
-ORACLES = (time_short,)
-"""The instance's oracle, one per loss."""
+MEASURES = (time_short,)
+"""The instance's measure, one per loss."""
 
 
 def tank() -> GameDeclaration:

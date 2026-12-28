@@ -88,8 +88,8 @@ class Run:
         The held cases' first positions, by case.
     actuator
         The actuate slot; by default the kit's, over ``decl`` and ``plant``.
-    oracles, processes
-        The instance's oracles and its processor hooks (:func:`logical.components.oracle_calls`).
+    measures, processes
+        The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
         Whether the custodian persists every event, and whether it runs the logging pipeline.
     afforded
@@ -105,7 +105,7 @@ class Run:
         cases: Mapping[str, ex.Pos | None],
         *,
         actuator: Actuator | None = None,
-        oracles: tuple = (),
+        measures: tuple = (),
         processes: Mapping[str, Callable] | None = None,
         persist: bool = True,
         log: bool = False,
@@ -122,8 +122,8 @@ class Run:
                 self.store.persist if persist else None,
                 self.store.pipeline if log else None,
             ),
-            processors=components.oracle_calls(oracles, processes)
-            if oracles or processes
+            oracle_calls=components.oracle_calls(measures, processes)
+            if measures or processes
             else None,
             afforded=afforded,
         )

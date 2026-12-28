@@ -4,7 +4,7 @@
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
 at every resolution every port the functional resolution has must hold the same value (the queries and raw values included:
 the base's loss-input form is the example's own), and so must the world, the held state and the persisted
-entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed oracle outputs.
+entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed measure outputs.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ VARIANTS = {
     "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
 }
-ORACLES = {
+MEASURES = {
     "negative": lambda cases: -2,
     "unreadable": lambda cases: "n/a",
     "a bool": lambda cases: False,
@@ -137,9 +137,9 @@ def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
     assert new.store == old.store
 
 
-@pytest.mark.parametrize("name", ORACLES)
-def test_malformed_oracle_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(oracle=ORACLES[name])
+@pytest.mark.parametrize("name", MEASURES)
+def test_malformed_measure_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(measure=MEASURES[name])
     drive(ob, nb, [MEASURE, AMEND, SUBMIT])
     assert new.store == old.store
 

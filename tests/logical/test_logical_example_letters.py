@@ -109,7 +109,7 @@ VARIANTS = {
 }
 FA1_PORTS = {"loss evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
-ORACLES = {
+MEASURES = {
     "negative count": (lambda cases: -3, lambda cases: 0),
     "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
     "a bool": (lambda cases: True, lambda cases: 0),
@@ -182,9 +182,9 @@ def test_outside_change_and_silent_systems_give_the_same_values(name):
     agree(old, new)
 
 
-@pytest.mark.parametrize("name", ORACLES)
-def test_malformed_oracle_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(oracles=ORACLES[name])
+@pytest.mark.parametrize("name", MEASURES)
+def test_malformed_measure_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(measures=MEASURES[name])
     drive(ob, nb, [MEASURE, *TO_SIGNING[:3], SIGN])
     agree(old, new)
 

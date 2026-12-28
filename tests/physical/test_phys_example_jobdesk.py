@@ -1,8 +1,8 @@
 """EX-7 (test design 5.2): the job desk, a long-running execute.
 
-The one new example case, built here from :func:`logical.processors.execute` and :class:`logical.processors.Jobs`: a
+The one new example case, built here from :func:`logical.oracles.execute` and :class:`logical.oracles.Jobs`: a
 requester opens a case, starts a job (an execute with latency ``later``) and is given a ticket; a second execute
-collects the result by the ticket. The hosted processor holds each job: byoo's held state, world and entries hold
+collects the result by the ticket. The hosted oracle holds each job: byoo's held state, world and entries hold
 neither a job nor its result, before or after. A ticket of another case, an unknown one and a malformed one answer
 ``unknown job`` or are refused, never a crash, and a refused collect carries no result.
 
@@ -16,7 +16,7 @@ from collections.abc import Mapping
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
-from logical import processors
+from logical import oracles
 from logical.declarations import Action, GameDeclaration, Roles, declares
 from support import seats
 from support.world import Plant
@@ -41,10 +41,8 @@ def jobdesk() -> GameDeclaration:
     """The class: four actions over two stages and two roles; no metric and no logging."""
     actions = (
         Action("open", frozenset({"title"}), (None,), declares("title")),
-        processors.execute(
-            "start_job", at=("queued",), params=frozenset({"size"}), latency="later"
-        ),
-        processors.execute("collect", at=("queued",), params=frozenset({"job"})),
+        oracles.execute("start_job", at=("queued",), params=frozenset({"size"}), latency="later"),
+        oracles.execute("collect", at=("queued",), params=frozenset({"job"})),
         Action("accept", at=("queued",)),
     )
     roles = Roles(
@@ -60,20 +58,20 @@ CASES = {"j1": Pos("queued"), "j2": Pos("queued"), "j3": None}
 
 
 def work(params: Mapping[str, object]) -> tuple[str, int]:
-    """The processor's long-running work, on the parameters a job was started with."""
+    """The oracle's long-running work, on the parameters a job was started with."""
     return ("analysis", 7 * params["size"])
 
 
 def desk():
-    jobs = processors.Jobs(work)
+    jobs = oracles.Jobs(work)
     plant = Plant({("j1", "title"): "one", ("j2", "title"): "two"})
     hooks = {"processes": {"start_job": jobs.start, "collect": jobs.ask}}
     run = kit.Run(jobdesk(), plant, None, TOKENS, CASES, **hooks)
     return jobs, run
 
 
-def finding(v):
-    (found,) = processed(v).findings
+def answer(v):
+    (found,) = processed(v).answers
     return found.value
 
 
@@ -134,13 +132,13 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     assert run.decl.action("start_job").hooks.latency == "later"
     world = run.plant.snapshot()
     started = run.resolve("rae", "start_job", "j1", {"size": 3})
-    ticket = finding(started)
+    ticket = answer(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
-    assert len(jobs.held) == 1  # the hosted processor holds the job
+    assert len(jobs.held) == 1  # the hosted oracle holds the job
     assert kit.actuated(started) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
-    assert finding(collected) == work({"size": 3})  # the result is on the reply to the asker
+    assert answer(collected) == work({"size": 3})  # the result is on the reply to the asker
     assert kit.actuated(collected) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
@@ -152,15 +150,15 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
 )
 def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malformed_one_is_refused():
     jobs, run = desk()
-    ticket = finding(run.resolve("rae", "start_job", "j1", {"size": 2}))
+    ticket = answer(run.resolve("rae", "start_job", "j1", {"size": 2}))
     other = run.resolve("rae", "collect", "j2", {"job": ticket})  # j1's ticket, asked for j2
     unknown = run.resolve("rae", "collect", "j1", {"job": "job-none"})
     scalar = run.resolve("rae", "collect", "j1", {"job": 3})
     assert (
-        finding(other) == finding(unknown) == finding(scalar) == "unknown job"
+        answer(other) == answer(unknown) == answer(scalar) == "unknown job"
     )  # no oracle on which exist
     result = work({"size": 2})
-    assert all(result != finding(v) for v in (other, unknown, scalar))
+    assert all(result != answer(v) for v in (other, unknown, scalar))
     for bad in (
         [ticket],
         {"job": ticket},
@@ -183,7 +181,7 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
 @pytest.mark.parametrize("bad", [["job-0"], {"job": "job-0"}, ("job-0",)])
 def test_ask_itself_answers_unknown_job_to_an_unhashable_ticket_instead_of_crashing(bad):
     """``Jobs.ask`` guards its own input: intake refuses a malformed ticket first, so only a direct call reaches it."""
-    jobs = processors.Jobs(work)
+    jobs = oracles.Jobs(work)
     jobs.held["job-0"] = (None, work({"size": 1}))
-    item = processors.Item(None, None, {"job": bad})
-    assert jobs.ask(processors.Scoped("collect", (item,), {})) == ("unknown job",)
+    item = oracles.Item(None, None, {"job": bad})
+    assert jobs.ask(oracles.Scoped("collect", (item,), {})) == ("unknown job",)

@@ -254,7 +254,7 @@ def letters_binding(plant, decl=None):
         [sensor],
         Actuator(decl, plant),
         components.Custodian(office.identify, office.persist, office.logging_pipeline),
-        processors=components.oracle_calls(office.oracles),
+        oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
     return office, decl, binding
@@ -435,7 +435,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
         [Sensor("letters", plant)],
         Actuator(decl, plant),
         custodian,
-        processors=components.oracle_calls(office.oracles),
+        oracle_calls=components.oracle_calls(office.measures),
     )
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -795,7 +795,7 @@ def standin_letters(sensor_class):
         [sensor],
         DictActuator(decl, world),
         components.Custodian(office.identify, office.persist, office.logging_pipeline),
-        processors=components.oracle_calls(office.oracles),
+        oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
     return world, sensor, binding
@@ -906,7 +906,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
 def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
     parameters = list(inspect.signature(bd.bind).parameters)
-    assert parameters == ["decl", "sensors", "actuators", "custodian", "processors", "afforded"]
+    assert parameters == ["decl", "sensors", "actuators", "custodian", "oracle_calls", "afforded"]
     assert {f.name for f in fields(bd.Bound)} == {f.name for f in fields(components.Declared)}
 
 

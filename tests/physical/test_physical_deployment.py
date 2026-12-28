@@ -287,7 +287,7 @@ CARRIED_FROM_THE_RECORDS = [
     (5, "until the custodian reconciles it", 10, "reconcil"),
     (6, "writable directory or an existing `-shm`", 13, "-shm"),
     (6, "`byoo[rdf]`", 15, "pyshacl"),
-    (9, "an init so a processor job's children are reaped", 17, "init"),
+    (9, "an init so an oracle job's children are reaped", 17, "init"),
     (9, "keeps its git store", 20, "git"),
     (8, "`byoo.records`", 20, "byoo.records"),
     (5, "`user_version`", 22, "user_version"),

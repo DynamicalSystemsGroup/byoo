@@ -62,7 +62,7 @@ The instance, :class:`Board`, binds:
     reads as none with token 0;
   - Aff_S: the systems do not afford an ``amend`` without a draft, and observation reports that;
   - actuate stale-tests the positions, tokens and measurement index read;
-- the oracle;
+- the measure;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
 
@@ -181,7 +181,7 @@ FORMS = {"elementwise", "inform only"}
 
 
 class Raw(NamedTuple):
-    """RawLosses: the oracle's output on x̂ and, for an estimate, on x̃; the reads."""
+    """RawLosses: the measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -192,7 +192,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
     if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):
         return tuple(float(v) for v in raw)
-    return ex.refused([("malformed oracle output", LOSS)])
+    return ex.refused([("malformed measure output", LOSS)])
 
 
 @dataclass(frozen=True)
@@ -297,7 +297,7 @@ class Eligibility:
             return {"verdict": ex.SKIPPED}
         if (form := self.rules.get(u.action)) is None:
             return {"verdict": PERMIT}
-        if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
+        if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
@@ -392,11 +392,11 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
 
 @dataclass
 class Board:
-    """The instance: an authority, adapters, systems and an oracle in memory, and the persisting hookup."""
+    """The instance: an authority, adapters, systems and a measure in memory, and the persisting hookup."""
 
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    oracle: Callable[[Mapping], object] = unexpected_changes
+    measure: Callable[[Mapping], object] = unexpected_changes
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ, the only record."""
 
@@ -424,8 +424,8 @@ class Board:
         q = i["queries"]
         if q is None:
             return {"raw": None}
-        as_if = None if q.as_if is None else (self.oracle(q.as_if[0]),)
-        return {"raw": Raw((self.oracle(q.now[0]),), as_if, q.reads)}
+        as_if = None if q.as_if is None else (self.measure(q.as_if[0]),)
+        return {"raw": Raw((self.measure(q.now[0]),), as_if, q.reads)}
 
     def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])

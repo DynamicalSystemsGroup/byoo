@@ -139,7 +139,7 @@ def test_the_types_are_the_functional_ones_plus_the_new_and_the_widened():
     for wide, narrow in resolution.WIDENED.items():
         assert issubclass(narrow, wide) and narrow.tier is wide.tier
     assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
-    assert resolution.ProcessorOutput.tier is Tier.CONCRETE
+    assert resolution.OracleOutput.tier is Tier.CONCRETE
     assert set(resolution.TYPES) == new
 
 
@@ -217,7 +217,7 @@ def test_each_classification_is_consistent_with_the_blocks_tier():
 
 
 def test_the_kinds_are_the_boards_six():
-    assert board.KINDS == ("policy", "sensor", "actuator", "processor", "custodian", "unassigned")
+    assert board.KINDS == ("policy", "sensor", "actuator", "oracle", "custodian", "unassigned")
     assert Counter(e.classification for e in board.BOARD.values()) == {
         "slot": 11,
         "component": 7,
@@ -264,7 +264,7 @@ BOUND_KINDS = {
     "disturbance input": "unassigned",
     "observation": "sensor",
     "actuate": "actuator",
-    "oracle calls": "processor",
+    "oracle calls": "oracle",
     "identify": "custodian",
     "verbose persistence": "custodian",
     "logging pipeline": "custodian",

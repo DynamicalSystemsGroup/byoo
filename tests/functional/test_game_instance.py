@@ -34,7 +34,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert value == g.x0()["world"][key][0] + 1 and shock.disposition == "answer"
     assert data["weights"] == g.LAMBDA and all(nu == g.LAMBDA for nu in g.NU.values())
     q = {"stages": {"c1": "review"}, "defects": {"c1": 2}}
-    assert [o(q) for o in data["oracle behaviour"]] == [1, 1, 2]  # functions of their inputs
+    assert [o(q) for o in data["measure behaviour"]] == [1, 1, 2]  # functions of their inputs
     assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
     assert data["initial state"] == g.x0() and g.potential(g.ex_losses(g.x0())) == 22
     assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}

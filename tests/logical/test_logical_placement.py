@@ -34,9 +34,9 @@ CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
 
 class Rig:
-    """A class bound over the emulated world: people with claims, one plant, and optional oracles, supply, sensors."""
+    """A class bound over the emulated world: people with claims, one plant, and optional measures, supply, sensors."""
 
-    def __init__(self, decl, state, stage, people, *, oracles=(), supply=None, sensors=None):
+    def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.plant, self.stores = decl, Plant(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
         sensing = sensors(self.plant) if sensors else [Sensor("plant", self.plant)]
@@ -45,8 +45,8 @@ class Rig:
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
-        processors = components.oracle_calls(tuple(oracles)) if decl.metric else None
-        self.binding = emulated_bind(decl, sensing, act, custodian, processors=processors)
+        oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
+        self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
 
@@ -89,7 +89,7 @@ class Rig:
 
 
 def total(cases):
-    """The instance's oracle: the first bound variable's value, summed over the held cases."""
+    """The instance's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 
@@ -258,7 +258,7 @@ def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
 
 
 def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
-    rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, oracles=[total])
+    rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, measures=[total])
     spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(
         "spend"
@@ -275,7 +275,7 @@ def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_me
 
 
 def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them():
-    rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, oracles=[total])
+    rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, measures=[total])
     measure = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
     assert measure() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]

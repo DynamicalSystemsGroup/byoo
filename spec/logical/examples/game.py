@@ -7,7 +7,7 @@ where they are afforded and what ``fix`` writes; the stage write scope; the posi
 losses with their tolerances; the directional rule of every action with the weights nu. The base components
 compute every block from them, and :func:`board` assembles the binding. The instance's slots (authority,
 adapters, systems, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
-slots; the oracles are the same counts on the base's loss-input form, a mapping of each loss's inputs by case.
+slots; the measures are the same counts on the base's loss-input form, a mapping of each loss's inputs by case.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def no_defects(x: ex.Belief) -> bool | None:
 
 
 def count(raw: object) -> object:
-    """cond_i: the identity on the oracles' counts."""
+    """cond_i: the identity on the measures' counts."""
     return raw
 
 
@@ -87,8 +87,8 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
     return sum(v["defects"] or 0 for v in cases.values())
 
 
-ORACLES = (stages_to_go, at_review, open_defects)
-"""The instance's oracles on each loss's inputs by case."""
+MEASURES = (stages_to_go, at_review, open_defects)
+"""The instance's measures on each loss's inputs by case."""
 
 
 def work_queue(
@@ -136,6 +136,6 @@ def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
         decl,
         sensors=floor.observation,
         actuators=floor.actuate,
-        processors=components.oracle_calls(ORACLES),
+        oracle_calls=components.oracle_calls(MEASURES),
         custodian=components.Custodian(floor.identify, floor.persist),
     )

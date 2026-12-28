@@ -88,7 +88,7 @@ def backlog(cases):
 
 
 SEEN: list[str] = []
-"""The oracles' calls, to show none is made for a refused proposal."""
+"""The measures' calls, to show none is made for a refused proposal."""
 
 
 def ticket_desk(grants=GRANTS, mu=MU):
@@ -142,7 +142,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
 
 
 class Desk:
-    """The tests' own slots: authority, adapters, systems, oracles and stores in memory."""
+    """The tests' own slots: authority, adapters, systems, measures and stores in memory."""
 
     def __init__(self, decl, reports=(), afforded=True):
         self.decl, self.reports, self.afforded = decl, reports, afforded
@@ -199,7 +199,7 @@ class Desk:
                 self.decl,
                 sensors=self.observation,
                 actuators=self.actuate,
-                processors=components.oracle_calls((total_severity, backlog)),
+                oracle_calls=components.oracle_calls((total_severity, backlog)),
                 custodian=cust,
             ),
             **BASE,
@@ -442,7 +442,7 @@ def test_an_inform_only_rule_always_permits_with_the_estimate_shown():
     assert refused(out[2]) == [] and out[2]["rule check.verdict"].status == "permit"
 
 
-def test_no_oracle_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated():
+def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated():
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert SEEN == []  # open has no rule; the refused triage asked for no estimate
     v = out[1]
@@ -472,14 +472,14 @@ def test_the_measurement_is_within_each_tolerance_inclusive_and_actuates_with_it
     assert kinds(out[1]) == ["decision", "measurement"]
 
 
-def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
+def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
     desk = fresh()
     ev = Evaluator(
         components.board(
             desk.decl,
             sensors=desk.observation,
             actuators=desk.actuate,
-            processors=components.oracle_calls((lambda cases: -1, backlog)),
+            oracle_calls=components.oracle_calls((lambda cases: -1, backlog)),
             custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
         ),
         **BASE,
@@ -487,7 +487,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
     x = {"world": {}, "held": HeldState({"c1": None})}
     x, v = ev.resolve(x, ask(*OPEN))
     x, v = ev.resolve(x, ask(*HOLD))
-    assert refused(v) == [("rule check", ("malformed oracle output",), ("severity",))]
+    assert refused(v) == [("rule check", ("malformed measure output",), ("severity",))]
     assert x["held"].sigma["c1"] == Pos("new")  # nothing actuated
 
 

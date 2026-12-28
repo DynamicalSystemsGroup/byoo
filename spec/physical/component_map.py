@@ -107,8 +107,8 @@ row(
     "via",
     "core",
     "PD-5",
-    realised_by=["s-processor-jobs"],
-    note="The processor itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table",
+    realised_by=["s-oracle-jobs"],
+    note="The oracle itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table",
 )
 engine("b-loss-evaluation", "loss evaluation")
 engine(
@@ -235,8 +235,8 @@ row(
     note="PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are role_policy_core",
 )
 row(
-    "s-processor-jobs",
-    "processor_jobs",
+    "s-oracle-jobs",
+    "oracle_jobs",
     "store",
     "stdlib",
     "hookup",
@@ -244,12 +244,12 @@ row(
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="A separate `jobs.db`: the processor's data has its own lifecycle (S5)",
+    reason="A separate `jobs.db`: the oracle's data has its own lifecycle (S5)",
     hookup_lines=35,
     why_not_import="The import is the standard library's; the lines are the jobs table, ticket issue, lookup, expiry and purge",
     dependency=["sqlite3"],
-    serves=["processor_jobs"],
-    note="The SQLite hookup of the processor jobs, outside the base, with the held state's hookup (the helper is counted once, there)",
+    serves=["oracle_jobs"],
+    note="The SQLite hookup of the oracle jobs, outside the base, with the held state's hookup (the helper is counted once, there)",
 )
 row(
     "f-clock-sensor",
@@ -309,8 +309,8 @@ row(
 row("a-processed", "Processed", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row("a-listing", "Listing", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row(
-    "a-oracleinputs",
-    "OracleInputs, widened",
+    "a-measureinputs",
+    "MeasureInputs, widened",
     "fa1",
     "via",
     "core",
@@ -363,7 +363,7 @@ row(
     "core",
     "PD-3",
     realised_by=["canonical_hash"],
-    note="The hooks' callables are fingerprinted as `ref` tags; the hosted processor is the adopter's",
+    note="The hooks' callables are fingerprinted as `ref` tags; the hosted oracle is the adopter's",
 )
 
 # ---- physical items with no board id: they trace to a requirement or a handed-on item ----

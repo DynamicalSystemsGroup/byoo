@@ -417,7 +417,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
-      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_eligibility.py::test_the_loss_reads_every_held_case_not_only_the_proposal_s
       - tests/functional/test_example_traceability.py::test_the_measurement_actuates_y_over_every_case
       - "inspection: spec.md 2.3, the loss and its object table, for a loss with neither binding"
@@ -435,8 +435,8 @@ requirements:
       blocks: [oracle calls, loss evaluation, rule check, decide]
       wires: [W-28, W-29, W-30]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses
-      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_functional_requirements.py::test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses
+      - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_functional_base.py::test_decide_refuses_on_a_losses_refusal_last_in_the_order
       - "inspection: spec.md 4.2 and 4.7, for cannot be determined and code failure, which no worked example's oracle gives"
     dep: []
@@ -848,7 +848,7 @@ requirements:
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
-      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
       - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the instance cannot establish, and loss evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []

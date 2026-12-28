@@ -5,7 +5,7 @@ class declares the same domain and process and nothing else: the seven actions w
 they are afforded, what they write, their guards and rules; the stages' write scopes; the position map tau;
 the two named conditions; the roles with mu and the grants; the two losses with their cond and tolerances;
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
-:func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles, stores) are
+:func:`board` assembles the binding. The instance's slots (authority, adapters, systems, measures, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
 reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional class.
 """
@@ -153,6 +153,6 @@ def board(office: Office, decl: GameDeclaration) -> components.LoopBinding:
         decl,
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
-        processors=components.oracle_calls(office.oracles),
+        oracle_calls=components.oracle_calls(office.measures),
         custodian=components.Custodian(office.identify, office.persist, office.logging_pipeline),
     )

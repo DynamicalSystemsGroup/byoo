@@ -20,7 +20,7 @@ from functional.examples import game as game_fx
 from functional.examples import minimal as desk_fx
 from functional.model import Tier
 from logical import board as board_of
-from logical import components, processors, resolution
+from logical import components, oracles, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, Condition, GameDeclaration, Hooks, Roles
 from logical.examples import eligibility as eligibility_ex
@@ -174,7 +174,7 @@ def test_logical_fa1_a_condition_reading_y_puts_y_into_the_default_rel():
 
 # Executes (WP14d-U8b): T-14 and T-15.
 
-PEEK = processors.execute("peek", at=(None,))
+PEEK = oracles.execute("peek", at=(None,))
 WIRES = ("W-25", "W-26", "W-54", "W-55")
 
 
@@ -186,8 +186,8 @@ def desk_with(executes: bool):
     binding = minimal_ex.board(desk_fx.Desk(decl))
     if executes:
         process = {"peek": lambda sc: tuple("seen" for _ in sc.items)}
-        oracles = components.oracle_calls((), process)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+        oracle_calls = components.oracle_calls((), process)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     return decl, binding
 
 
@@ -221,7 +221,7 @@ def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
 
 
 def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
-    decl = replace(game_ex.work_queue(), actions=(*game_ex.work_queue().actions, processors.consider(at=(None,))))  # fmt: skip
+    decl = replace(game_ex.work_queue(), actions=(*game_ex.work_queue().actions, oracles.consider(at=(None,))))  # fmt: skip
     binding = components.board(decl, sensors=lambda i: {}, actuators=lambda i: {}, custodian=components.Custodian(lambda i: {}))  # fmt: skip
     assert present(binding) == set(WIRES)
     assert binding.filling.nulls == frozenset({"logging rules"})  # the loss blocks are filled
@@ -248,8 +248,8 @@ def desk_game_floor():
 
 def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check():
     assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
-    assert resolution.ProcessorInputs.tier is byoo.OracleInputs.tier is Tier.ABSTRACT
-    assert resolution.ProcessorOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
+    assert resolution.OracleInputs.tier is byoo.MeasureInputs.tier is Tier.ABSTRACT
+    assert resolution.OracleOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
     assert resolution.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
     for b in resolution.BLOCKS:  # a block uses no type of a tier farther out than its own
         for p in (*b.inputs, *b.outputs):
@@ -262,7 +262,7 @@ def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_chec
 
 
 def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound():
-    act = processors.consider(at=(None,))
+    act = oracles.consider(at=(None,))
     assert isinstance(act.hooks, Hooks) and callable(act.hooks.scope) and callable(act.hooks.interpret)  # fmt: skip
     # scope is computed by loss inputs and interpret by loss evaluation: concrete blocks; process is oracle calls
     entries = board_of.BOARD
@@ -273,11 +273,11 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
     assert entries["oracle calls"].tier == "bound"
     by = {b.name: b for b in resolution.BLOCKS}
     assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
-    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's processor
+    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's oracle
     # and the latency is part of the declaration, one of two
-    assert processors.consider(at=(None,), latency="later").hooks.latency == "later"
+    assert oracles.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):
-        processors.consider(at=(None,), latency="sometime")
+        oracles.consider(at=(None,), latency="sometime")
     # the declarations build and run: every port's type is checked per tier by the evaluator on the first resolution
     _, binding = desk_with(True)
     ev = Evaluator(binding, **BASE)
@@ -289,4 +289,4 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
             "disturbance input": {"disturbance": Shock()},
         },
     )
-    assert v["loss evaluation.processed"].findings[0].value == "seen"
+    assert v["loss evaluation.processed"].answers[0].value == "seen"

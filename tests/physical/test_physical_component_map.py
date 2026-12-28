@@ -40,7 +40,7 @@ HOOKUP_ROWS = {
     "adapter_sqlite": 100,
     "adapter_sysml": 400,
     "s-held-state": 120,
-    "s-processor-jobs": 35,
+    "s-oracle-jobs": 35,
 }
 KINDS = {"import", "stdlib", "thin", "via"}
 SCOPES = {"core", "surface", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}

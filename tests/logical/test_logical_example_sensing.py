@@ -16,7 +16,7 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, HeldState, Pos, Shock
 from functional.evaluate import Evaluator
 from functional.examples.sensing import Post, x0
-from logical import components, processors
+from logical import components, oracles
 from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import sensing as lx
@@ -162,12 +162,12 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
 
 
 def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_the_positions():
-    consider = processors.execute("consider", at=("monitoring", "corroborating"))
+    consider = oracles.execute("consider", at=("monitoring", "corroborating"))
     post = Post()
     binding = lx.board(post, reading(consider))
     process = {"consider": lambda scoped: tuple(("seen", it.now) for it in scoped.items)}
-    oracles = components.oracle_calls((), process)
-    binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    oracle_calls = components.oracle_calls((), process)
+    binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     ev = Evaluator(binding, **BASE)
     x = x0(a=30.0)
     for before in (x, ev.resolve(x, ask("flag"))[0]):

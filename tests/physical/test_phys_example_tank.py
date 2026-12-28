@@ -34,7 +34,7 @@ class Yard:
         supply = lambda plant, case, action, params: {"entered_at": self.clock.instant()}
         self.run = kit.Run(
             decl, self.plant, [gauge, self.clock], TOKENS, {CASE: None},
-            actuator=Actuator(decl, self.plant, supply=supply), oracles=tk.ORACLES, log=True,
+            actuator=Actuator(decl, self.plant, supply=supply), measures=tk.MEASURES, log=True,
         )  # fmt: skip
 
     def started(self):

@@ -28,9 +28,11 @@ def checks(**given):
 
 
 def test_decide_refuses_on_a_losses_refusal_last_in_the_order():
-    bad = ex.refused([("malformed oracle output", "missing parts")])  # planted: a malformed output
+    bad = ex.refused([("malformed measure output", "missing parts")])  # planted: a malformed output
     d = ex.decide(checks(losses=bad))["decision"]
-    assert d == Refusal(U, (("loss evaluation", ("malformed oracle output",), ("missing parts",)),))
+    assert d == Refusal(
+        U, (("loss evaluation", ("malformed measure output",), ("missing parts",)),)
+    )
     state = ex.refused([("not permitted", "has_text")])
     d = ex.decide(checks(state=state, losses=bad))["decision"]
     assert [c for c, _, _ in d.refusals] == ["state check", "loss evaluation"]
@@ -72,7 +74,7 @@ def test_entries_are_tuples_of_entries(value, ok):
 
 
 def test_a_losses_refusal_after_an_ended_action_is_not_evaluated():
-    bad = ex.refused([("malformed oracle output", "missing parts")])
+    bad = ex.refused([("malformed measure output", "missing parts")])
     d = ex.decide(checks(intake=ex.refused([("malformed draft", "write")]), losses=bad))["decision"]
     assert [c for c, _, _ in d.refusals] == ["intake"]
     assert d.skipped[-1] == ("loss evaluation", "an earlier stage ended the action")

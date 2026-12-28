@@ -1,19 +1,19 @@
-"""The processor pattern and the expected-loss execute (WP14d-U8b, FA-1 item 3, I-1).
+"""The oracle pattern and the expected-loss execute (WP14d-U8b, FA-1 item 3, I-1).
 
-An execute is a tool call that kicks off a processor's run, writes nothing to the domain and moves no case
+An execute is a tool call that kicks off an oracle's run, writes nothing to the domain and moves no case
 (I-2). Its four hooks are read in the board's existing blocks, so no block is added:
 
 ======== ================================================== =========================================
 Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
-scope    what the processor is given                        loss inputs: :class:`Context` to :class:`Scoped`
+scope    what the oracle is given                           loss inputs: :class:`Context` to :class:`Scoped`
 process  the oracle's run                                   oracle calls: a bound slot, ``Scoped`` to output
-interpret the output in context                             loss evaluation: :class:`ProcessorRaw` to ``processed``
+interpret the output in context                             loss evaluation: :class:`OracleRaw` to ``processed``
 ======== ================================================== =========================================
 
 ``processed`` (type :class:`logical.resolution.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
-events on W-55 and no other block: no processor result is written as a measurement or an observation, and only
+events on W-55 and no other block: no oracle result is written as a measurement or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 
 The metric is one filling of the pattern, and :func:`expected_loss` is the first example: for each candidate
@@ -45,9 +45,9 @@ class Context(NamedTuple):
 
 
 class Item(NamedTuple):
-    """One thing the processor is asked: a candidate (``act``) or the call's own parameters.
+    """One thing the oracle is asked: a candidate (``act``) or the call's own parameters.
 
-    ``now`` is the oracle inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
+    ``now`` is the measure inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
     belief as if the candidate had actuated. ``refusal`` is set where the scope could not form the item.
     """
 
@@ -66,7 +66,7 @@ class Scoped(NamedTuple):
     reads: Mapping
 
 
-class ProcessorRaw(NamedTuple):
+class OracleRaw(NamedTuple):
     """RawLosses of an execute: the process hook's output, one entry per item, with the scoped context."""
 
     action: str
@@ -75,7 +75,7 @@ class ProcessorRaw(NamedTuple):
 
 
 @dataclass(frozen=True)
-class Finding:
+class Answer:
     """One item's result: its candidate (None for another execute), its case, the value and the ruling.
 
     The value is an :class:`functional.base.Estimated` for the expected-loss execute. The ruling is the rule's
@@ -90,24 +90,24 @@ class Finding:
 
 @dataclass(frozen=True)
 class ProcessedResult:
-    """A value of Processed: an execute's interpreted result, one finding per item."""
+    """A value of Processed: an execute's interpreted result, one answer per item."""
 
     action: str
-    findings: tuple[Finding, ...] = ()
+    answers: tuple[Answer, ...] = ()
 
     def filtered(self, proposal: Act) -> ProcessedResult:
-        """The findings of the proposal (I-3): its candidates, or else those of its case and of no case."""
+        """The answers of the proposal (I-3): its candidates, or else those of its case and of no case."""
         named = proposal.params.get("candidates")
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
 
-        def kept(f: Finding) -> bool:
-            if named is not None and f.act is not None:
-                return f.act in named
-            return f.case in (None, proposal.case)
+        def kept(answer: Answer) -> bool:
+            if named is not None and answer.act is not None:
+                return answer.act in named
+            return answer.case in (None, proposal.case)
 
-        keep = tuple(f for f in self.findings if kept(f))
-        return replace(self, findings=keep)
+        keep = tuple(answer for answer in self.answers if kept(answer))
+        return replace(self, answers=keep)
 
 
 # The metric's computations, shared with the resolution's loss blocks.
@@ -156,11 +156,11 @@ def queries_for(d: GameDeclaration, positions: Mapping, observation: Mapping, u:
 
 
 def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
-    """cond_i on each oracle's output: the losses, or the refusal of a malformed one."""
+    """cond_i on each measure's output: the losses, or the refusal of a malformed one."""
     assert d.metric is not None
     vals = [loss.cond(v) for loss, v in zip(d.metric.losses, raw, strict=True)]
     bad = [
-        ("malformed oracle output", loss.name)
+        ("malformed measure output", loss.name)
         for loss, v in zip(d.metric.losses, vals, strict=True)
         if v is None
     ]
@@ -170,7 +170,7 @@ def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
 def estimate(
     d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping
 ) -> ex.Estimated | ex.Ruling:
-    """L-hat and Delta from the oracles' outputs on the belief and the as-if belief, or the refusal."""
+    """L-hat and Delta from the measures' outputs on the belief and the as-if belief, or the refusal."""
     l_now = losses_of(d, now)
     l_hat = losses_of(d, as_if)
     if isinstance(failed := l_now if isinstance(l_now, ex.Ruling) else l_hat, ex.Ruling):
@@ -223,7 +223,7 @@ def candidates(p: Act) -> tuple:
 
 
 def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
-    """scope: for each candidate, the oracle inputs on the belief and on the as-if belief (loss inputs)."""
+    """scope: for each candidate, the measure inputs on the belief and on the as-if belief (loss inputs)."""
     items = []
     for c in candidates(ctx.proposal):
         if why := _unfit(d, ctx.positions, c):
@@ -237,11 +237,11 @@ def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     return Scoped(ctx.proposal.action, tuple(items), reads)
 
 
-def metric_process(oracles: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
-    """process: the metric's oracles ell_i on each item's inputs, now and as if (oracle calls)."""
+def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
+    """process: the metric's measures ell_i on each item's inputs, now and as if (oracle calls)."""
 
     def ell(given: tuple) -> tuple:
-        return tuple(f(v) for f, v in zip(oracles, given, strict=True))
+        return tuple(f(v) for f, v in zip(measures, given, strict=True))
 
     def run(s: Scoped) -> tuple:
         return tuple(
@@ -252,7 +252,7 @@ def metric_process(oracles: Collection[Callable[[Mapping], object]]) -> Callable
     return run
 
 
-def expected_loss_interpret(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
+def expected_loss_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
     """interpret: cond_i and epsilon on each item's outputs, giving its L-hat and Delta, and its ruling.
 
     The ruling is the rule's verdict on Delta where a rule is declared for the candidate's action.
@@ -260,20 +260,20 @@ def expected_loss_interpret(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedR
     found = []
     for it, out in zip(raw.scoped.items, raw.output, strict=True):
         if it.refusal:
-            found.append(Finding(it.act, it.case, None, it.refusal))
+            found.append(Answer(it.act, it.case, None, it.refusal))
             continue
         est = estimate(d, out[0], out[1], raw.scoped.reads)
         if isinstance(est, ex.Ruling):
-            found.append(Finding(it.act, it.case, None, est))
+            found.append(Answer(it.act, it.case, None, est))
             continue
         a = d.action(it.act.action)
-        found.append(Finding(it.act, it.case, est, rule_verdict(d, a, est) if a.rule else None))
+        found.append(Answer(it.act, it.case, est, rule_verdict(d, a, est) if a.rule else None))
     return ProcessedResult(raw.action, tuple(found))
 
 
 def expected_loss(
     d: GameDeclaration,
-    oracles: Collection[Callable[[Mapping], object]],
+    measures: Collection[Callable[[Mapping], object]],
     positions: Mapping,
     observation: Mapping,
     proposals: Collection[Act] | Act,
@@ -281,15 +281,15 @@ def expected_loss(
     """The expected-loss execute: L-hat and Delta of one candidate action or several.
 
     For an action under a rule the values are those the resolution computes; for any other (and for every candidate
-    independently of its affordance) they follow spec 2.3's formula: the oracles on the belief with the
+    independently of its affordance) they follow spec 2.3's formula: the measures on the belief with the
     candidate's declared writes and tau_a applied, and the difference to the current losses. Nothing is written.
 
     Parameters
     ----------
     d
         A game declaration with a metric part.
-    oracles
-        The instance's oracles ell_i, as :func:`metric_process` takes them.
+    measures
+        The instance's measures ell_i, as :func:`metric_process` takes them.
     positions, observation
         The belief: every case's position, and the observation's records.
     proposals
@@ -298,7 +298,7 @@ def expected_loss(
     Returns
     -------
     ProcessedResult
-        One finding per candidate, in order: its estimate and, where a rule is declared, its ruling; or a refusal
+        One answer per candidate, in order: its estimate and, where a rule is declared, its ruling; or a refusal
         in the row of a candidate that has no estimate (undeclared, the measurement, a read or an execute,
         malformed, or of a case not held).
     """
@@ -308,7 +308,7 @@ def expected_loss(
     ctx = Context(Act("consider", None, {"candidates": cands}), positions, observation)
     scoped = expected_loss_scope(d, ctx)
     return expected_loss_interpret(
-        d, ProcessorRaw(scoped.action, scoped, metric_process(oracles)(scoped))
+        d, OracleRaw(scoped.action, scoped, metric_process(measures)(scoped))
     )
 
 
@@ -353,12 +353,12 @@ def params_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     return Scoped(p.action, (Item(None, p.case, dict(p.params)),), {})
 
 
-def passthrough(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
-    """interpret: each item's output, as a finding of its own."""
+def passthrough(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
+    """interpret: each item's output, as an answer of its own."""
     return ProcessedResult(
         raw.action,
         tuple(
-            Finding(it.act, it.case, None if it.refusal else out, it.refusal)
+            Answer(it.act, it.case, None if it.refusal else out, it.refusal)
             for it, out in zip(raw.scoped.items, raw.output, strict=True)
         ),
     )
@@ -384,7 +384,7 @@ def execute(
     guards: tuple[tuple[str, str], ...] = (),
     latency: str = "immediate",
     scope: Callable[[GameDeclaration, Context], Scoped] = params_scope,
-    interpret: Callable[[GameDeclaration, ProcessorRaw], object] = passthrough,
+    interpret: Callable[[GameDeclaration, OracleRaw], object] = passthrough,
     reads: frozenset[str] = frozenset(),
     rel: frozenset[str] | None = None,
     valid: Callable[[Mapping[str, object]], bool] | None = None,
@@ -410,9 +410,9 @@ _UNKNOWN = object()
 
 
 class Jobs:
-    """The custodian-hosted processor of a long-running run: it holds each job, and a later execute asks it.
+    """The custodian-hosted oracle of a long-running run: it holds each job, and a later execute asks it.
 
-    ``run`` is the processor's work on the parameters it was started with. :meth:`start` and :meth:`ask` are
+    ``run`` is the oracle's work on the parameters it was started with. :meth:`start` and :meth:`ask` are
     ``process`` hooks (they take the :class:`Scoped` items); byoo's state holds no job and no job result (18:35).
     """
 
@@ -429,7 +429,7 @@ class Jobs:
         return tuple(tickets)
 
     def ask(self, s: Scoped) -> tuple:
-        """Execute 2: ask the processor for each item's job (``job`` is the ticket) or say it is unknown.
+        """Execute 2: ask the oracle for each item's job (``job`` is the ticket) or say it is unknown.
 
         A job is bound to the case it was started for (``None`` for a case-less item): collecting it is a read and
         stays inside the asker's scope. A ticket of another case answers as a ticket that does not exist.

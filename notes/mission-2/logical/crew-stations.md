@@ -399,7 +399,7 @@ AssertionError: (' seat rows', [... drafter | drafting | ... | σ |], [... draft
 
 ## 8. One binding, whatever fills the slots
 
-The class is one object, and one `bind(decl, sensors, actuators, custodian, *, processors=None, afforded=None)` binds it (18:13; G4, R-10; LR-40). `bind` checks no filling's type or origin: any object that offers what the slot's contract asks of it is bound, and nothing in the binding says what filled it, so there is no mode and no seal. What fills a slot is the filling's own: in the examples and the tests an emulated world, at a fieldsite a real system. A seat's view is a function of the class (section 2), so it is the same under either filling.
+The class is one object, and one `bind(decl, sensors, actuators, custodian, *, oracle_calls=None, afforded=None)` binds it (18:13; G4, R-10; LR-40). `bind` checks no filling's type or origin: any object that offers what the slot's contract asks of it is bound, and nothing in the binding says what filled it, so there is no mode and no seal. What fills a slot is the filling's own: in the examples and the tests an emulated world, at a fieldsite a real system. A seat's view is a function of the class (section 2), so it is the same under either filling.
 
 | | An emulated world (the examples and the tests) | A real system (a fieldsite) |
 |---|---|---|

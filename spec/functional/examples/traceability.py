@@ -72,7 +72,7 @@ The instance, :class:`Office`, binds:
     that;
   - an absent record is read as none with token 0;
   - actuate stale-tests the positions and tokens read;
-- the two oracles;
+- the two measures;
 - the logging pipeline's stores;
 - verbose persistence, its hookup left unbound by default. Each entry's versions in force map
   ``traceability`` to ``1``.
@@ -193,7 +193,7 @@ LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "re
 
 
 class Pair(NamedTuple):
-    """RawLosses: each oracle's output on x̂ and, for an estimate, on x̃; the reads."""
+    """RawLosses: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -203,7 +203,7 @@ class Pair(NamedTuple):
 def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond_i: a non-negative number read as a real; anything else is malformed (F-B29)."""
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
-    bad = [("malformed oracle output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
+    bad = [("malformed measure output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
     return ex.refused(bad) if bad else tuple(float(v) for v in raw)
 
 
@@ -413,11 +413,11 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, oracles and stores in memory; no persisting hookup bound."""
+    """The instance: an authority, adapters, systems, measures and stores in memory; no persisting hookup bound."""
 
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    oracles: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
+    measures: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
@@ -456,7 +456,7 @@ class Office:
             return {"raw": None}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(self.oracles, inputs, strict=True))
+            return tuple(f(v) for f, v in zip(self.measures, inputs, strict=True))
 
         return {"raw": Pair(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 

@@ -18,7 +18,7 @@ from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Refus
 from functional.evaluate import Evaluator
 from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
-from logical import components, listing, processors, resolution
+from logical import components, listing, oracles, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
@@ -440,14 +440,14 @@ CONSIDER_GRANTS = frozenset(
 )
 FINISH_ACT = Act("finish", "c1")
 WRITE_ACT = Act("write", "c1", {"draft": FULL})
-PEEK = processors.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
+PEEK = oracles.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
 PROCESSES = {"peek": lambda sc: tuple(("seen", dict(it.now)) for it in sc.items)}
 
 
 def thinking(logging=None, events=()) -> GameDeclaration:
     """Letters with the executes ``consider`` and ``peek`` granted to drafters and signers."""
     base = lx.letters(grants=lx.GRANTS | CONSIDER_GRANTS)
-    acts = (*base.actions, processors.consider(at=(None, *STAGES)), PEEK)
+    acts = (*base.actions, oracles.consider(at=(None, *STAGES)), PEEK)
     return replace(
         base,
         actions=acts,
@@ -460,8 +460,8 @@ def thinker(decl=None, bind=keep):
     """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
     office = Office()
     binding = bind(lx.board(office, decl or thinking()), office)
-    oracles = components.oracle_calls(office.oracles, PROCESSES)
-    return office, replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    oracle_calls = components.oracle_calls(office.measures, PROCESSES)
+    return office, replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
 
 def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, bind=keep):
@@ -551,9 +551,9 @@ def _example(name):
     from logical.examples import minimal as ex_min
     from logical.examples import traceability as ex_tr
 
-    def bind(binding, oracles=()):
-        calls = components.oracle_calls(oracles, PROCESSES)
-        return replace(binding, binds={**binding.binds, "oracle calls": calls})
+    def bind(binding, measures=()):
+        oracle_calls = components.oracle_calls(measures, PROCESSES)
+        return replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
     if name == "minimal":
         decl = replace(ex_min.review(), actions=(*ex_min.review().actions, PEEK))
@@ -569,7 +569,7 @@ def _example(name):
         script = [("ivy", "amend", "p1", {"draft": v2}), ("ivy", "submit", "p1")]
         script += [("ivy", "review", "p1", {"verdict": "pass"}), ("oto", "a_y", None)]
         script += [("ivy", "release", "p1")]
-        return bind(board, (office.oracle,)), efx.initial(), script, "ivy"
+        return bind(board, (office.measure,)), efx.initial(), script, "ivy"
     office, decl = tfx.Office(), ex_tr.trace()
     reqs = {"R1": tfx.Req(0.9, 1), "R2": tfx.Req(5.0, 1)}
     ev = {"R1": tfx.Ev("ev-1", 0.97, 1), "R2": tfx.Ev("ev-2", 4.0, 1)}
@@ -578,7 +578,7 @@ def _example(name):
     script += [("ash", "submit", "c1"), ("ivy", "pass", "c1"), ("eli", "a_y", None)]
     script += [("eli", "attest", "c1", {"attestation": "Meets intent"})]
     board = ex_tr.board(office, _with_peek(decl, "operator", "operator"))
-    return bind(board, office.oracles), x0, script, "ash"
+    return bind(board, office.measures), x0, script, "ash"
 
 
 @pytest.mark.parametrize("name", ["minimal", "eligibility", "traceability"])
@@ -628,7 +628,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check()
         assert isinstance(alone["decide.decision"], verdict)  # the rule's check, or none
         assert isinstance(then["decide.decision"], verdict)  # the same with the result in hand
         # the result is in hand, and says what the rule will: Delta is positive either way
-        assert processed_of_resolution(shown).findings[0].value.delta[0] > 0
+        assert processed_of_resolution(shown).answers[0].value.delta[0] > 0
         assert then["rule check.verdict"] == alone["rule check.verdict"]
         assert then["loss evaluation.estimate"] == alone["loss evaluation.estimate"]
 
@@ -646,7 +646,7 @@ def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting
     office, _, v = run_execute(x, decl=thinking(logging=named), bind=drop)
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
-    assert z.payload["processed"].findings[0].act == FINISH_ACT
+    assert z.payload["processed"].answers[0].act == FINISH_ACT
     assert office.store == []
     # without the field the decision is recorded and the result is not
     unnamed = (LogRule("decision", "case log", ("proposal", "estimate")),)
@@ -730,23 +730,21 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
 # T-9 (considering half)
 
 FAMILY = (
-    processors.Finding(FINISH_ACT, "c1", "kept", None),
-    processors.Finding(
-        WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))
-    ),
-    processors.Finding(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
-    processors.Finding(Act("write", "c2"), "c2", "the other case's", None),
+    oracles.Answer(FINISH_ACT, "c1", "kept", None),
+    oracles.Answer(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
+    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    oracles.Answer(Act("write", "c2"), "c2", "the other case's", None),
 )
 
 
 def family_execute():
-    """An execute whose processor holds a family of results, beyond what a call asks for."""
-    return processors.execute(
+    """An execute whose oracle holds a family of results, beyond what a call asks for."""
+    return oracles.execute(
         "family",
         at=(None, *STAGES),
         params=frozenset({"candidates"}),
         valid=lambda p: set(p) == {"candidates"},  # structured parameters: not the scalar default
-        interpret=lambda d, raw: processors.ProcessedResult(raw.action, FAMILY),
+        interpret=lambda d, raw: oracles.ProcessedResult(raw.action, FAMILY),
     )
 
 
@@ -768,26 +766,28 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
     ev, x = Evaluator(binding, **BASE), play(TO_DRAFTING)
     asked = (FINISH_ACT, Act("sign", "c1", {"signature": "S"}))
     _, v = ev.resolve(x, ask("dov", "family", "c1", {"candidates": asked}))
-    assert processed_of_resolution(v).findings == FAMILY  # the processor held four
+    assert processed_of_resolution(v).answers == FAMILY  # the oracle held four
     shown = processed_of(v)
-    assert [f.act for f in shown.findings] == list(asked)  # the permit's proposal names two
-    assert [f.ruling for f in shown.findings] == [None, Ruling("permit")]
+    assert [answer.act for answer in shown.answers] == list(
+        asked
+    )  # the permit's proposal names two
+    assert [answer.ruling for answer in shown.answers] == [None, Ruling("permit")]
     both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
     _, w = ev.resolve(x, ask("dov", "family", "c1", {"candidates": both}))
-    assert [f.ruling for f in processed_of(w).findings] == [None, FAMILY[1].ruling]
+    assert [answer.ruling for answer in processed_of(w).answers] == [None, FAMILY[1].ruling]
     # a refused proposal returns no result at all (I-3)
     _, r = ev.resolve(x, ask("rae", "family", "c1", {"candidates": asked}))
     assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
 
 
 def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case():
-    done = processors.ProcessedResult(
+    done = oracles.ProcessedResult(
         "x",
         (
-            processors.Finding(None, "c1", 1),
-            processors.Finding(None, "c2", 2),
-            processors.Finding(None, None, 3),
+            oracles.Answer(None, "c1", 1),
+            oracles.Answer(None, "c2", 2),
+            oracles.Answer(None, None, 3),
         ),
     )
-    assert [f.value for f in done.filtered(Act("x", "c1")).findings] == [1, 3]
-    assert [f.value for f in done.filtered(Act("x", None)).findings] == [3]
+    assert [answer.value for answer in done.filtered(Act("x", "c1")).answers] == [1, 3]
+    assert [answer.value for answer in done.filtered(Act("x", None)).answers] == [3]

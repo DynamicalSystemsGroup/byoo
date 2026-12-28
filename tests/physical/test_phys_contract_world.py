@@ -152,7 +152,7 @@ def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_r
     supply = lambda p, case, action, params: {"entered_at": clock.instant()}
     run = kit.Run(
         decl, plant, [gauge, clock], {"tok-ops": Who("ops", ("ops",))}, {"t1": None},
-        actuator=Actuator(decl, plant, supply=supply), oracles=tank.ORACLES, log=True,
+        actuator=Actuator(decl, plant, supply=supply), measures=tank.MEASURES, log=True,
     )  # fmt: skip
     deadline = (START + timedelta(seconds=120)).isoformat()
     run.resolve("ops", "start", "t1", {"deadline": deadline, "interval": 60})

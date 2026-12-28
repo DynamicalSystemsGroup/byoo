@@ -27,7 +27,7 @@ from collections.abc import Mapping
 
 from functional.base import Pos
 
-from logical import processors
+from logical import oracles
 from logical.declarations import (
     A_Y,
     SIGMA,
@@ -83,8 +83,8 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
     return sum(WEAR * (v["setting"] or 0.0) ** 2 for v in cases.values())
 
 
-ORACLES = (speed_shortfall, wear)
-"""The instance's oracles on each loss's inputs by case."""
+MEASURES = (speed_shortfall, wear)
+"""The instance's measures on each loss's inputs by case."""
 
 
 def tuning(*, gated: bool = False) -> GameDeclaration:
@@ -106,7 +106,7 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
             kind="read",
             rel=frozenset({SIGMA, "setting"}),
         ),
-        processors.consider(at=(None,)),
+        oracles.consider(at=(None,)),
     )
     return GameDeclaration(
         "tuning rig",

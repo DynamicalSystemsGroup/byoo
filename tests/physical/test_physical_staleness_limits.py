@@ -68,7 +68,7 @@ class Tank:
             [gauge, self.clock],
             self.actuator,
             components.Custodian(self._identify, self._persist, self._pipeline),
-            processors=components.oracle_calls(tk.ORACLES),
+            oracle_calls=components.oracle_calls(tk.MEASURES),
         )
         self.x = {"world": {}, "held": HeldState({CASE: None})}
 
@@ -204,7 +204,7 @@ class Rig:
             [Sensor("rig gauge", self.plant)],
             Actuator(self.decl, self.plant),
             components.Custodian(self._identify),
-            processors=components.oracle_calls(tu.ORACLES),
+            oracle_calls=components.oracle_calls(tu.MEASURES),
         )
         self.x = {"world": self.plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
 
@@ -312,7 +312,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
 
 
 def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
-    """B2: the oracle's success may depend on the read value; a serial check at actuation would not permit the write."""
+    """B2: the measure's success may depend on the read value; a serial check at actuation would not permit the write."""
     rig = Rig(drift=False)
     permit, held = permit_for_adjust(rig)
     assert isinstance(permit, Permit)

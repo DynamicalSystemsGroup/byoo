@@ -23,7 +23,7 @@ The class, :class:`WorkQueue`, declares:
   - worker: take, fix and submit, each at its stage;
   - reviewer: approve at review;
   - ``a_y``: both roles, at every stage;
-- three losses, each cond_i the identity on the oracles' counts:
+- three losses, each cond_i the identity on the measures' counts:
   - remaining: the stages each case has still to pass (3 at queued down to 0 at done). β binds σ
     (C-K4's binding);
   - waiting: the cases at review. β binds σ (C-K4's binding);
@@ -49,7 +49,7 @@ The instance, :class:`Floor`, binds:
   - Aff_S: the systems do not afford the actions in ``down``, none by default, and observation reports
     that;
   - actuate stale-tests the positions and tokens read;
-- the exact oracles;
+- the exact measures;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
@@ -115,12 +115,12 @@ NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
 ACTUATED = ("actuated", "no write")
-ORACLES = (
+MEASURES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
 )
-"""The instance's oracles ℓ_i, on each loss's inputs: the stages (β to σ) or the defects (β to ξ)."""
+"""The instance's measures ℓ_i, on each loss's inputs: the stages (β to σ) or the defects (β to ξ)."""
 
 
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
@@ -181,7 +181,7 @@ class WorkQueue:
     def loss_inputs(self, i: Mapping) -> dict:
         u, sigma, obs = i["proposal"], i["positions"], i["observation"]
         if u is None or i["after"].status != "permit" or u.action not in {*self.nu, A_Y}:
-            return {"queries": None}  # W-24: no oracle for a proposal the first stage refused
+            return {"queries": None}  # W-24: no measure for a proposal the first stage refused
         here = {"stages": {c: p.stage for c, p in sigma.items()}}
         here["defects"] = {c: r.value for (c, _), r in obs.items()}
         reads = {"positions": dict(sigma), "tokens": {k: r.token for k, r in obs.items()}}
@@ -195,7 +195,7 @@ class WorkQueue:
     def loss_evaluation(self, i: Mapping) -> dict:
         if i["raw"] is None:
             return {"estimate": None, "losses": None}
-        now, then, reads = i["raw"]  # cond_i is the identity on the oracles' counts
+        now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
         if then is None:
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
             return {"estimate": None, "losses": ex.Measurement(now, within, reads)}
@@ -257,7 +257,7 @@ TOKENS = {f"tok-{a}": ex.Who(a, (r,)) for a, r in zip(ACTORS, ("worker", "worker
 DEFECTS = {"c1": 1, "c2": 0, "c3": 1}
 K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
-ANALYSIS_DATA = ("players", "strategies", "plant dynamics", "weights", "oracle behaviour")
+ANALYSIS_DATA = ("players", "strategies", "plant dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
 ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""
@@ -284,7 +284,7 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The instance: an authority, exact adapters and oracles, systems in memory, the persisting hookup, and play's data.
+    """The instance: an authority, exact adapters and measures, systems in memory, the persisting hookup, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
@@ -340,8 +340,8 @@ class Floor:
         if (q := i["queries"]) is None:
             return {"raw": None}
         here, asif, reads = q
-        then = None if asif is None else tuple(o(asif) for o in ORACLES)
-        return {"raw": (tuple(o(here) for o in ORACLES), then, reads)}
+        then = None if asif is None else tuple(o(asif) for o in MEASURES)
+        return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
         """The systems: outside change, the stale test, then δ_{a,p} and the move result ans."""
@@ -392,7 +392,7 @@ class Floor:
         plant |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observation, self.down)
+        data += (plant, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)
@@ -534,7 +534,7 @@ def ex_losses(x: Mapping) -> tuple[int, ...]:
     """L(ex(x)): the losses on the exact belief, reading ξ and σ directly; byoo never computes it."""
     q = {"stages": {c: at.stage for c, at in x["held"].sigma.items()}}
     q["defects"] = {c: v for (c, _), (v, _) in x["world"].items()}
-    return tuple(o(q) for o in ORACLES)
+    return tuple(o(q) for o in MEASURES)
 
 
 def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
