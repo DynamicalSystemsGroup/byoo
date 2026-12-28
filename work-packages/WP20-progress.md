@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 22:10: W11-K merged; W11b building
+
+- **Merged:** WP20-K `a3a93429` (the tooling unit the ACE added after W11a's review): (1) the kept-hits search matches in any case, in identifier parts, and with the identifier check's inflections on the last word (s, es, ed, ing), by one shared rule loaded from `scripts/check_vocabulary.py`; it found 158 new lines for rowed terms in any case and 294 more with inflections, all sorted into kept rows (no retired-sense hit; the `answers`/`findings` missed-rename calls were conditional and the builder and the fresh reviewer both read none), 1320 hits, every one a kept row; (2) the rename tools take exact keeps (`SURFACE=SURFACE`) and exact renames limited by place (`OLD=NEW@PATH[::UNIT]`), the most specific entry winning, a same-rank clash an error; (3) W9, W10 and W11a proofs now reproduce from the repository with the stock tool (W9: 2897 compared, 0 differ, with 22 entries); every later proof runs from the repository, no scratch driver (`wp20-byname-common.txt`). One fresh review (PASS, 2 small defects), two delta reviews (PASS; one surviving mutation covered); `ci/` green.
+- **Rework:** W9 (3), W10 (1), W9c (2), W11a (1), K (3 rounds, by ACE calls adding parts). **Blockers:** none. **Deferrals:** none.
+- **In flight:** W11b (`loss`: `Metric`/`Metrics`/`MetricVector`, `Measures`, the expected-metric execute, the two block names; Phase B replay with the stock tool). **Queue:** W12 `class`/`instance`, W13 `permit`/`proposal`, W14 `tier`/`finding`, W15-W16 the avoid list, W17 the picture's words; then the records units by folder. Section B counts (any case + inflections, lines): loss 176 more, port 85, system 80, class 37, tier 35, operator 32, seat 31, knob 24, permit 19, instance 15, proposal 11.
+
 ## Mon 28 Dec 2026, 19:40: W11a merged; W11-K building; W11b next
 
 - **Merged:** W11a `8a574aeb`: `query`/`queries` are `question`/`questions` (an oracle's inputs: `Questions`, `questions_for`, the port, "no question"), `surface` is `adapter` (the MCP and command-line adapter: `adapter_lines`, `adapter_seam`, the scope and location value); the retired port name `queries` is read through `RETIRED_PORTS`; first review PASS, one fix commit (a stale key in three decision records, two wordings) with a fresh delta review PASS; `ci/` green. Hand-edited: 1 line; 47 files.
