@@ -2,7 +2,7 @@
 
 An adapter is another representation of the world: it replaces a plant's ``record``, ``put`` and ``held`` and nothing
 else. The cases are written once, over :class:`AdapterContract`, whose ``make`` gives a world over a state. They run now
-on the spec's reference :class:`~logical.binding.Plant` and on a second representation of another kind (an append-only
+on the spec's reference :class:`~support.world.Plant` and on a second representation of another kind (an append-only
 ledger), so that nothing here depends on the reference's own numbering; each adapter file of phase 4 subclasses the
 contract and binds ``make`` to its store.
 
@@ -17,8 +17,8 @@ from __future__ import annotations
 
 import pytest
 from functional.base import Act, HeldState, Permit, Shock
-from logical import binding as bd
 from logical.examples import minimal
+from support.world import Actuator, Plant, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
@@ -29,23 +29,23 @@ ACCEPTED = {"landed", "stale", "cannot be determined", "no write"}
 class AdapterContract:
     """The base cases. A subclass sets :attr:`make`: a world holding the given state, as the adapter's store."""
 
-    def make(self, state: dict) -> bd.Plant:
+    def make(self, state: dict) -> Plant:
         raise NotImplementedError
 
     @pytest.fixture
-    def world(self) -> bd.Plant:
+    def world(self) -> Plant:
         return self.make({TEXT: "first", NOTE: "n0"})
 
     @staticmethod
-    def sensor(world: bd.Plant, name: str = "world") -> bd.Sensor:
-        return bd.Sensor(name, world)
+    def sensor(world: Plant, name: str = "world") -> Sensor:
+        return Sensor(name, world)
 
     @staticmethod
-    def write(world: bd.Plant, token: int, text: str = "mine", **shock: object) -> str:
+    def write(world: Plant, token: int, text: str = "mine", **shock: object) -> str:
         """Land a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
-        out = bd.Actuator(decl, world).land(
+        out = Actuator(decl, world).land(
             {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
         )
         return out["answer"].kind
@@ -119,10 +119,10 @@ class AdapterContract:
 
 class TestReferencePlant(AdapterContract):
     def make(self, state):
-        return bd.Plant(state)
+        return Plant(state)
 
 
-class Ledger(bd.Plant):
+class Ledger(Plant):
     """Another representation of the world: an append-only ledger, a record's token its entry's position in it."""
 
     def __init__(self, state=None, **kw):

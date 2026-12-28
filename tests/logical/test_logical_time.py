@@ -30,6 +30,7 @@ from logical.components import BASE
 from logical.examples import tank as tk
 from logical.slots import fills_only_slots
 from logical_emulated_bind import emulated_bind
+from support.world import Actuator, Plant, Sensor
 
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
@@ -99,7 +100,7 @@ class World:
     def plant(self):
         level, inflow, outflow = self.start
         state = {(CASE, "level"): level, (CASE, "inflow"): inflow, (CASE, "outflow"): outflow}
-        return bd.Plant(state, dynamics=self.dynamics)
+        return Plant(state, dynamics=self.dynamics)
 
 
 class Run:
@@ -113,11 +114,11 @@ class Run:
         # the custodian's own clock sensor, apart from the one observe reads: the same instant, another offset
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
-        gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.binding = emulated_bind(
             self.decl,
             [gauge, self.clock] if observe_clock else [gauge],
-            bd.Actuator(
+            Actuator(
                 self.decl,
                 self.plant,
                 supply=lambda plant, case, action, params: {"entered_at": self.clock.instant()},

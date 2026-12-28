@@ -19,6 +19,7 @@ from functional.base import Pos, Who
 from functional.examples import sensing as fx
 from logical import binding as bd
 from logical.examples import minimal, sensing, tank
+from support.world import Actuator, Plant, Sensor
 
 # CT-WO-1
 
@@ -27,7 +28,7 @@ ANA = {"tok-ana": Who("ana", ())}
 
 
 def desk() -> kit.Run:
-    plant = bd.Plant({(D1, "text"): "first", (D1, "note"): "n0"})
+    plant = Plant({(D1, "text"): "first", (D1, "note"): "n0"})
     return kit.Run(minimal.review(), plant, None, ANA, {D1: Pos("drafting")})
 
 
@@ -73,13 +74,13 @@ def test_an_outside_rewrite_of_the_same_value_moves_the_token_and_so_stales_the_
 CASE = "c1"
 
 
-def watch() -> tuple[kit.Run, bd.Sensor, bd.Sensor]:
-    plant = bd.Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = bd.Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = bd.Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = bd.Sensor("watch record", plant, {"accepted": "accepted"})
+def watch() -> tuple[kit.Run, Sensor, Sensor]:
+    plant = Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
+    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = sensing.watch()
-    land = bd.Actuator(
+    land = Actuator(
         decl,
         plant,
         alias={"reading_a": "level", "reading_b": "level"},
@@ -136,14 +137,14 @@ START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
 
 def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_reads_the_same_instant():
     now = [START]
-    plant = bd.Plant({("t1", "level"): 10.0, ("t1", "inflow"): 0.5, ("t1", "outflow"): 0.1})
+    plant = Plant({("t1", "level"): 10.0, ("t1", "inflow"): 0.5, ("t1", "outflow"): 0.1})
     clock = bd.clock_sensor(lambda: now[0], "now")
-    gauge = bd.Sensor("gauge", plant, {v: v for v in tank.PLANT_VARIABLES})
+    gauge = Sensor("gauge", plant, {v: v for v in tank.PLANT_VARIABLES})
     decl = tank.tank()
     supply = lambda p, case, action, params: {"entered_at": clock.instant()}
     run = kit.Run(
         decl, plant, [gauge, clock], {"tok-ops": Who("ops", ("ops",))}, {"t1": None},
-        actuator=bd.Actuator(decl, plant, supply=supply), oracles=tank.ORACLES, log=True,
+        actuator=Actuator(decl, plant, supply=supply), oracles=tank.ORACLES, log=True,
     )  # fmt: skip
     deadline = (START + timedelta(seconds=120)).isoformat()
     run.step("ops", "start", "t1", {"deadline": deadline, "interval": 60})

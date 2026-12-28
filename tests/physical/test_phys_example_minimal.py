@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import phys_kit as kit
 from functional.base import Pos, Who
-from logical import binding as bd
 from logical.examples import minimal
+from support.world import Plant
 
 TOKENS = {"tok-ana": Who("ana", ("author",)), "tok-ben": Who("ben", ("reviewer",))}
 CASE = "d1"
@@ -23,7 +23,7 @@ SCRIPT = [
 ]
 
 
-class LedgerPlant(bd.Plant):
+class LedgerPlant(Plant):
     """A second source of another representation: an append-only ledger, a record's token its entry's number."""
 
     def __init__(self, state=None, **kw):
@@ -55,7 +55,7 @@ def play(run):
 def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_simulator():
     decl = minimal.review()
     assert (decl.roles, decl.metric, decl.logging) == (None, None, None)  # every other part is null
-    run = run_on(bd.Plant(START), decl)
+    run = run_on(Plant(START), decl)
     first, written, submitted, decided = play(run)
     assert (
         kit.refusals(first)[0][1][0] == "not afforded"
@@ -69,7 +69,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_si
     }  # no role part: one role, none
     assert not run.store.logs  # no logging part: nothing is logged
     # the domain-process coupling (C-K2): the condition reads the domain, and the stage scopes the writes
-    bare = run_on(bd.Plant(START))
+    bare = run_on(Plant(START))
     refused = bare.step("ben", "decide", CASE, {"verdict": "accept"})  # a draft with no text
     assert {"has_text"} <= {n for _, _, names in kit.refusals(refused) for n in names}
 
@@ -77,7 +77,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_si
 @kit.covers("sim_bound", "rebound")
 def test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source_with_the_class_unchanged():
     decl = minimal.review()
-    one, two = run_on(bd.Plant(START), decl), run_on(LedgerPlant(START), decl)
+    one, two = run_on(Plant(START), decl), run_on(LedgerPlant(START), decl)
     assert one.decl is two.decl is decl and type(two.plant) is not type(one.plant)
     steps = list(zip(play(one), play(two), strict=True))
     for a, b in steps:

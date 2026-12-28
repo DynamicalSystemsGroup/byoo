@@ -16,6 +16,7 @@ from functional.examples import sensing as sx
 from logical import binding as bd
 from logical import components
 from logical.examples import sensing as ls
+from support.world import Actuator, Plant, Sensor
 
 
 def _custodian():
@@ -24,8 +25,8 @@ def _custodian():
 
 
 def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
-    decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
-    sensor, actuator = bd.Sensor("s", plant), bd.Actuator(decl, plant)
+    decl, plant = ls.watch(), Plant({("c1", "level"): 1.0})
+    sensor, actuator = Sensor("s", plant), Actuator(decl, plant)
     assert isinstance(kit.emulated_bind(decl, [sensor], actuator, _custodian()), bd.Bound)
     stand_in_sensor = SimpleNamespace(
         name="x",

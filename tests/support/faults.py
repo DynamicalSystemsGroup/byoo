@@ -2,7 +2,7 @@
 
 A fault (:class:`Stuck`, :class:`Bias`, :class:`Dropout`, :class:`Noise`) is put on one sensor alone, so the
 others keep reading the truth. :func:`drifting` is a seeded dynamics for a plant, and :func:`departing` a seeded,
-bounded deviation of landed writes from the declared ones: :func:`logical.binding.emulated_world` has both on by
+bounded deviation of landed writes from the declared ones: :func:`support.world.emulated_world` has both on by
 default.
 """
 
@@ -14,9 +14,7 @@ from dataclasses import dataclass, field, replace
 from typing import Protocol
 
 from functional.base import Read
-
-Key = tuple[str, str]
-"""A record's key: the case and the variable."""
+from logical.declarations import Key
 
 # Ready-made options of the emulated world: drift and departure (D-4).
 
@@ -98,7 +96,7 @@ class Fault(Protocol):
     """A fault of one sensor: what it makes of a record it read, or none for no read.
 
     A fault must be deep-copyable: a listing reads through a copy of each sensor, fault state included, so that
-    it changes no state (``bind`` refuses a simulator sensor whose fault cannot be copied).
+    it changes no state (:meth:`support.world.Sensor.apart` refuses a fault that cannot be copied).
     """
 
     def apply(self, key: Key, record: Read) -> Read | None: ...

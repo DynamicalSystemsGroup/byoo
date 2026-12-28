@@ -12,12 +12,12 @@ from random import Random
 from functional.base import HeldState, Pos
 from functional.evaluate import Evaluator
 from functional.examples import sensing as sx
-from logical import binding as bd
 from logical import components
 from logical.components import BASE
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
 from logical_emulated_bind import emulated_bind
+from support.world import Actuator, Plant, Sensor
 from test_logical_binding import JUMP, ask
 from test_logical_fa1_crew_loop import Rig
 from test_logical_fa1_crew_loop import world as tuning_world
@@ -49,12 +49,12 @@ def memory(obj, _seen=None):
 
 def sensing_kept():
     """The sensing class bound over sensors the test keeps: (plant, binding, sensors)."""
-    plant = bd.Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
-    a = bd.Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = bd.Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = bd.Sensor("watch record", plant, {"accepted": "accepted"})
+    plant = Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = ls.watch()
-    act = bd.Actuator(
+    act = Actuator(
         decl,
         plant,
         alias={"reading_a": "level", "reading_b": "level"},
@@ -89,7 +89,7 @@ def tuning_kept(*make):
     binding = emulated_bind(
         decl,
         sensors,
-        bd.Actuator(decl, plant),
+        Actuator(decl, plant),
         components.Custodian(Rig().identify),
         processors=components.oracle_calls(tu.ORACLES),
     )

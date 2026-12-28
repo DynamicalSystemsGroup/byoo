@@ -11,8 +11,9 @@ from __future__ import annotations
 import phys_kit as kit
 from functional.base import Pos
 from functional.examples import sensing as fx
-from logical import binding as bd
 from logical.examples import sensing as ls
+from support.faults import Bias, Stuck
+from support.world import Actuator, Plant, Sensor
 
 CASE = "c1"
 JUMP = {(CASE, "level"): 30.0}
@@ -21,12 +22,12 @@ ALIAS = {"reading_a": "level", "reading_b": "level"}
 
 def post(fault=None):
     """The class over two sensors of one level, the second faulted if ``fault`` is given."""
-    plant = bd.Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = bd.Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = bd.Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = bd.Sensor("watch record", plant, {"accepted": "accepted"})
+    plant = Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
+    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = ls.watch()
-    land = bd.Actuator(
+    land = Actuator(
         decl,
         plant,
         alias=ALIAS,
@@ -50,8 +51,8 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
     seen = {}
     for name, fault in {
         "both true": None,
-        "one biased": bd.Bias(3.0),
-        "one stuck": bd.Stuck(at=10.0),
+        "one biased": Bias(3.0),
+        "one stuck": Stuck(at=10.0),
     }.items():
         run = post(fault)
         verdicts = to_corroborating(run)

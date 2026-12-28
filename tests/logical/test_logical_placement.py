@@ -2,7 +2,7 @@
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
 declarations alone (ClassDecl: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
-world (:class:`~logical.binding.Plant`, sensors, an actuator), and run through the board to show the
+world (:class:`~support.world.Plant`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
 """
@@ -24,6 +24,7 @@ from logical.components import BASE
 from logical.examples import placement as px
 from logical.slots import fills_only_slots
 from logical_emulated_bind import emulated_bind
+from support.world import Actuator, Plant, Sensor
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
@@ -36,10 +37,10 @@ class Rig:
     """A class bound over the emulated world: people with claims, one plant, and optional oracles, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, oracles=(), supply=None, sensors=None):
-        self.decl, self.plant, self.stores = decl, bd.Plant(state), {}
+        self.decl, self.plant, self.stores = decl, Plant(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.plant) if sensors else [bd.Sensor("plant", self.plant)]
-        act = bd.Actuator(decl, self.plant, supply=supply)
+        sensing = sensors(self.plant) if sensors else [Sensor("plant", self.plant)]
+        act = Actuator(decl, self.plant, supply=supply)
         pipe = self.pipeline if decl.logging is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
@@ -197,7 +198,7 @@ def clocked(now=EARLY):
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
     sensors = lambda plant: [
         clock,
-        bd.Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
+        Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
     ]
     supply = lambda plant, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
@@ -229,9 +230,9 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
 def corroborating(a, b, accepted=10.0):
     state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
     sensors = lambda plant: [
-        bd.Sensor("sensor a", plant, {"reading_a": "reading_a"}),
-        bd.Sensor("sensor b", plant, {"reading_b": "reading_b"}),
-        bd.Sensor("record", plant, {"accepted": "accepted"}),
+        Sensor("sensor a", plant, {"reading_a": "reading_a"}),
+        Sensor("sensor b", plant, {"reading_b": "reading_b"}),
+        Sensor("record", plant, {"accepted": "accepted"}),
     ]
     return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
 

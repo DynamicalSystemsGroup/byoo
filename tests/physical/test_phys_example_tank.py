@@ -13,6 +13,7 @@ import phys_kit as kit
 from functional.base import Who
 from logical import binding as bd
 from logical.examples import tank as tk
+from support.world import Actuator, Plant, Sensor
 
 CASE = "t1"
 START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
@@ -26,14 +27,14 @@ class Yard:
     def __init__(self):
         self.now = START
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
-        self.plant = bd.Plant(state)
+        self.plant = Plant(state)
         self.clock = bd.clock_sensor(lambda: self.now, "now")
-        gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         decl = tk.tank()
         supply = lambda plant, case, action, params: {"entered_at": self.clock.instant()}
         self.run = kit.Run(
             decl, self.plant, [gauge, self.clock], TOKENS, {CASE: None},
-            actuator=bd.Actuator(decl, self.plant, supply=supply), oracles=tk.ORACLES, log=True,
+            actuator=Actuator(decl, self.plant, supply=supply), oracles=tk.ORACLES, log=True,
         )  # fmt: skip
 
     def started(self):

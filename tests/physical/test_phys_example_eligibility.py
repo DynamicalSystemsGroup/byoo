@@ -9,15 +9,15 @@ from __future__ import annotations
 
 import phys_kit as kit
 from functional.examples import eligibility as fx
-from logical import binding as bd
 from logical.examples import eligibility as le
+from support.world import Actuator, Plant
 
 CASE = "p1"
 GOOD = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
-class Policies(bd.Plant):
+class Policies(Plant):
     """The systems' ``changed``, derived behind every change of its inputs (the class declares it, no action writes it)."""
 
     def put(self, key, value):
@@ -34,7 +34,7 @@ def desk(rules=None):
     plant = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    land = bd.Actuator(decl, plant, supply=release)
+    land = Actuator(decl, plant, supply=release)
     return kit.Run(
         decl, plant, None, fx.TOKENS, {CASE: None}, actuator=land, oracles=(fx.unexpected_changes,)
     )

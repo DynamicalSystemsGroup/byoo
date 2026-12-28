@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import phys_kit as kit
 from functional.base import Act, Pos, Who
-from logical import binding as bd
 from logical.declarations import SIGMA
 from logical.examples import tuning as tu
+from support.world import Plant
 
 CASE = tu.CASE
 TOKENS = {"tok-operator": Who("op-1", (tu.ROLE,)), "tok-guest": Who("guest")}
@@ -22,7 +22,7 @@ START = {(CASE, "setting"): 2.0}
 def rig(gated=False):
     return kit.Run(
         tu.tuning(gated=gated),
-        bd.Plant(START),
+        Plant(START),
         None,
         TOKENS,
         {CASE: Pos("holding")},

@@ -13,8 +13,8 @@ import phys_kit as kit
 import pytest
 from functional import base as ex
 from functional.base import Who
-from logical import binding as bd
 from logical.examples import minimal
+from support.world import Plant
 
 CLASS = "document review"
 CASE = "d1"
@@ -27,7 +27,7 @@ def versioned(monkeypatch):
 
 
 def desk(decl, version: str) -> kit.Run:
-    run = kit.Run(decl, bd.Plant({(CASE, "text"): "", (CASE, "note"): ""}), None, ANA, {CASE: None})
+    run = kit.Run(decl, Plant({(CASE, "text"): "", (CASE, "note"): ""}), None, ANA, {CASE: None})
     run.store.versions[CLASS] = version
     return run
 

@@ -16,9 +16,9 @@ from collections.abc import Mapping
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
-from logical import binding as bd
 from logical import processors, seats
 from logical.declarations import Action, ClassDecl, Roles, declares
+from support.world import Plant
 
 # declarations
 GRANTS = frozenset(
@@ -65,7 +65,7 @@ def work(params: Mapping[str, object]) -> tuple[str, int]:
 
 def desk():
     jobs = processors.Jobs(work)
-    plant = bd.Plant({("j1", "title"): "one", ("j2", "title"): "two"})
+    plant = Plant({("j1", "title"): "one", ("j2", "title"): "two"})
     hooks = {"processes": {"start_job": jobs.start, "collect": jobs.ask}}
     run = kit.Run(jobdesk(), plant, None, TOKENS, CASES, **hooks)
     return jobs, run

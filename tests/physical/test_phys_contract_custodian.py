@@ -18,15 +18,15 @@ from __future__ import annotations
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
-from logical import binding as bd
 from logical.examples import minimal
+from support.world import Plant, Sensor
 
 CASE = "d1"
 ANA = {"tok-ana": Who("ana", ())}
 
 
 def desk(**kw) -> kit.Run:
-    plant = bd.Plant({(CASE, "text"): "", (CASE, "note"): ""})
+    plant = Plant({(CASE, "text"): "", (CASE, "note"): ""})
     return kit.Run(minimal.review(), plant, None, ANA, {CASE: None}, **kw)
 
 
@@ -92,10 +92,10 @@ def looked(reads: list):
     return view
 
 
-def watched() -> tuple[kit.Run, bd.Plant, list]:
+def watched() -> tuple[kit.Run, Plant, list]:
     reads: list = []
-    plant = bd.Plant({(CASE, "text"): "", (CASE, "note"): ""})
-    sensors = [bd.Sensor("world", plant, view=looked(reads))]
+    plant = Plant({(CASE, "text"): "", (CASE, "note"): ""})
+    sensors = [Sensor("world", plant, view=looked(reads))]
     return kit.Run(minimal.review(), plant, sensors, ANA, {CASE: None}), plant, reads
 
 

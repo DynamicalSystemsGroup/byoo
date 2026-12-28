@@ -592,9 +592,9 @@ requirements:
     status: tested
   - id: LR-41
     statement: >-
-      The emulated world shall supply the disturbance apart from the sensors, so that one sensor can be
-      faulted alone; the battery's emulated world (`emulated_world`) shall drift and depart from the
-      declared writes by default, the plain plant staying exact.
+      The emulated world of the examples and the tests shall supply the disturbance apart from the sensors,
+      so that one sensor can be faulted alone; the battery's emulated world (`emulated_world`) shall drift and
+      depart from the declared writes by default, the plain plant staying exact.
     traces_to: [FR-4, FR-62, "17:36", "18:13"]
     serves: [R-10]
     records: [crew-stations.md]

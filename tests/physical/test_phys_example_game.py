@@ -11,9 +11,9 @@ from __future__ import annotations
 import phys_kit as kit
 from functional.base import Pos
 from functional.examples import game as fx
-from logical import binding as bd
 from logical import seats
 from logical.examples import game as lg
+from support.world import Plant
 
 HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}
 DEFECTS = {("c1", "defects"): 1, ("c2", "defects"): 1, ("c3", "defects"): 0}
@@ -21,7 +21,7 @@ SEATS = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gi
 
 
 def floor():
-    return kit.Run(lg.work_queue(), bd.Plant(DEFECTS), None, fx.TOKENS, HELD, oracles=lg.ORACLES)
+    return kit.Run(lg.work_queue(), Plant(DEFECTS), None, fx.TOKENS, HELD, oracles=lg.ORACLES)
 
 
 @kit.covers(
