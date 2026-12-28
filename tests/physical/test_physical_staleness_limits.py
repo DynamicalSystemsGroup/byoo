@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import datetime, timedelta
 
+import phys_kit as kit
 import pytest
 from functional import base as ex
 from functional.base import Act, HeldState, Permit, Pos, Shock, Who
@@ -61,9 +62,8 @@ class Tank:
         self.land = bd.Actuator(
             self.decl, self.plant, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
-        self.binding = bd.bind(
+        self.binding = kit.emulated_bind(
             self.decl,
-            self.plant,
             [gauge, self.clock],
             self.land,
             components.Custodian(self._identify, self._persist, self._pipeline),
@@ -192,9 +192,8 @@ class Rig:
             {KEY: 2.0}, drift=drift, depart=False, rates={KEY: -0.6}, noise=0.2, seed=7, lo=0.0
         )
         self.decl = decl or tu.tuning(gated=gated)
-        self.binding = bd.bind(
+        self.binding = kit.emulated_bind(
             self.decl,
-            self.plant,
             [bd.Sensor("rig gauge", self.plant)],
             bd.Actuator(self.decl, self.plant),
             components.Custodian(self._identify),

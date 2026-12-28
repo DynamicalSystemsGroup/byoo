@@ -1,7 +1,7 @@
 """EX-1 (test design 5.2): the smallest class, a draft is written and then decided.
 
 ``logical.examples.minimal`` declares the domain and the process and nothing else, so every other part is null,
-yet the class runs on a simulator binding (R-1). The same declarations, bound over a second source of another
+yet the class runs over the emulated world (R-1). The same declarations, bound over a second source of another
 representation (an append-only ledger in place of the plant's table), give the same verdicts and answers (R-10).
 """
 
@@ -56,7 +56,6 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_si
     decl = minimal.review()
     assert (decl.roles, decl.metric, decl.logging) == (None, None, None)  # every other part is null
     run = run_on(bd.Plant(START), decl)
-    bd.assert_simulator(run.binding)
     first, written, submitted, decided = play(run)
     assert (
         kit.refusals(first)[0][1][0] == "not afforded"

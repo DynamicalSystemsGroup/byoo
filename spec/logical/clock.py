@@ -65,6 +65,10 @@ class ClockSensor:
     def news(self, n: int) -> list[Key]:
         return []
 
+    def apart(self) -> ClockSensor:
+        """An independent copy with its own count; the source is shared, never copied."""
+        return replace(self)
+
 
 def clock_sensor(source: Callable[[], datetime], variable: str = "clock") -> ClockSensor:
     """The clock sensor over ``source``, which the caller must give."""

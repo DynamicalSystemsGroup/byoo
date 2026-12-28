@@ -468,9 +468,8 @@ requirements:
     status: tested
   - id: LR-31b
     statement: >-
-      A battery of at least two simulator-bound runs shall return analysis data, directly and
-      through a later execute that asks the processor holding the job, with no job result stored by
-      byoo.
+      A battery of at least two runs shall return analysis data, directly and through a later
+      execute that asks the processor holding the job, with no job result stored by byoo.
     traces_to: [FA-1 item 2, FR-63, "18:20", "18:25", "18:35"]
     serves: [R-9]
     records: [FA-1.md, boundaries.md]
@@ -529,13 +528,15 @@ requirements:
     status: tested
   - id: LR-36
     statement: >-
-      A seat's view shall be the same in simulator and in flight, and under a second source of
-      sensors and actuators: a function of the class, with only the source of the numbers changed.
+      The listing of what a player may do now, and why, shall be the same whatever fills the
+      sensors and actuators: a function of the class and the state, with only the source of the
+      numbers changed.
     traces_to: [FA-1 item 1, "18:13"]
     serves: [R-7, R-10]
     records: [crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source
+      - tests/logical/test_logical_binding.py::test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads
     status: tested
   - id: LR-37
     statement: >-
@@ -550,9 +551,9 @@ requirements:
   - id: LR-38
     statement: >-
       On a class with re-entry and no terminal stage, a drifting world and conflicting losses, a
-      scripted operator shall read, consider alternatives, choose and land over a simulator-bound
-      run, the choice differing from the one without the considering result, and the measured loss
-      shall follow, exercising CL-3 to CL-5.
+      scripted operator shall read, consider alternatives, choose and land over a run bound to the
+      example's emulated world, the choice differing from the one without the considering result,
+      and the measured loss shall follow, exercising CL-3 to CL-5.
     traces_to: [FA-1 item 2, FR-59, FR-63, "18:13", "18:37", "18:38", "18:40"]
     serves: [R-16]
     records: [crew-stations.md, FA-1.md]
@@ -573,20 +574,21 @@ requirements:
     verified_by:
       - "inspection: no block of the board takes or returns a strategy; request has no input inside the step"
     status: inspection
-  # Simulator and flight; time; placement (D-4, D-11; R-10, R-17, R-18)
+  # One binding; time; placement (D-4, D-11; R-10, R-17, R-18)
   - id: LR-40
     statement: >-
-      One class shall be bound to an emulated world in testing and to real sensors and actuators in
-      operation, unchanged; every battery binding shall be marked simulator, and an example's
-      sensors and actuators shall rebind to a second source. The bindings made by `board()` are the
-      equivalence fittings (emulated, the functional examples' own) and lie outside the simulator
-      mark's scope; the mark is carried by `bind`.
+      One class shall be bound by one `bind`, whatever fills its sensors and actuators, with its
+      declarations unchanged: `bind` shall check no filling's type or origin, and an example's
+      sensors and actuators shall rebind to a second source. The bindings made by `board()` are
+      the equivalence fittings, the functional examples' own.
     traces_to: [FR-62, "17:46", "18:13"]
     serves: [R-10]
     records: [crew-stations.md, boundaries.md]
     verified_by:
       - tests/logical/test_logical_binding.py::test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged
-      - tests/logical/test_logical_binding.py::test_every_battery_binding_is_marked_simulator
+      - tests/logical/test_logical_binding.py::test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads
+      - tests/logical/test_logical_binding.py::test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land
+      - tests/logical/test_logical_binding.py::test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal
     status: tested
   - id: LR-41
     statement: >-

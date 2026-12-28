@@ -1,0 +1,40 @@
+"""The physical kit's ``emulated_bind`` binds the kit's own fillings and refuses any other.
+
+``bind`` checks no filling's type or origin, so the guarantee that no case reaches a real system lives in the
+kit's helper: it asserts every sensor is the kit's ``Sensor`` or ``ClockSensor`` and the actuator the kit's
+``Actuator`` with its own ``land``.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import phys_kit as kit
+import pytest
+from functional.base import Read
+from functional.examples import sensing as sx
+from logical import binding as bd
+from logical import components
+from logical.examples import sensing as ls
+
+
+def _custodian():
+    post = sx.Post()
+    return components.Custodian(post.identify, None, post.logging_pipeline)
+
+
+def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
+    decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
+    sensor, actuator = bd.Sensor("s", plant), bd.Actuator(decl, plant)
+    assert isinstance(kit.emulated_bind(decl, [sensor], actuator, _custodian()), bd.Bound)
+    stand_in_sensor = SimpleNamespace(
+        name="x",
+        claims=None,
+        reports=None,
+        sense=lambda k, n: Read(1, 1, "x", n),
+        news=lambda n: [],
+    )
+    stand_in_actuator = SimpleNamespace(land=lambda i: {"answer": None, "world": {}})
+    for sensors, land in (([stand_in_sensor], actuator), ([sensor], stand_in_actuator)):
+        with pytest.raises(AssertionError):
+            kit.emulated_bind(decl, sensors, land, _custodian())

@@ -2,7 +2,7 @@
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
 declarations alone (ClassDecl: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
-world (:class:`~logical.binding.Plant`, sensors, an actuator) as a simulator, and run through the board to show the
+world (:class:`~logical.binding.Plant`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
 """
@@ -23,6 +23,7 @@ from logical import components
 from logical.components import BASE
 from logical.examples import placement as px
 from logical.slots import fills_only_slots
+from logical_emulated_bind import emulated_bind
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
@@ -32,7 +33,7 @@ CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
 
 class Rig:
-    """A class bound as a simulator: people with claims, one plant, and optional oracles, supply, sensors."""
+    """A class bound over the emulated world: people with claims, one plant, and optional oracles, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, oracles=(), supply=None, sensors=None):
         self.decl, self.plant, self.stores = decl, bd.Plant(state), {}
@@ -44,8 +45,7 @@ class Rig:
         custodian = components.Custodian(self.identify, None, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
         processors = components.oracle_calls(tuple(oracles)) if decl.metric else None
-        self.binding = bd.bind(decl, self.plant, sensing, act, custodian, processors=processors)
-        bd.assert_simulator(self.binding)
+        self.binding = emulated_bind(decl, sensing, act, custodian, processors=processors)
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
 
