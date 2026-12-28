@@ -267,6 +267,30 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
+| W3 | `spec/functional/base.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/evaluate.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/eligibility.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/game.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/letters.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/minimal.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/sensing.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/traceability.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/eligibility.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/letters.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/minimal.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/sensing.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/traceability.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/physical/component_map.py` | `step` | 2 | a first-mission module path and the first mission's step lock, quoted as the record's subject |
+| W3 | `spec/physical/replaces.yaml` | `step` | 14 | a first-mission module path, quoted as the record's subject: the removed `step/` package of the first mission (`step/state.py`, `step/judge.py`, ...) |
+| W3 | `spec/physical/trace.py` | `step` | 2 | ordinary English (`a build step`) and the first mission's step lock, quoted as the record's subject |
+| W3 | `tests/functional/test_byoo_resolve.py` | `step` | 2 | a pattern matched against the functional specification's prose (`spec.md`), which the records unit renames: the retired word quoted until then |
+| W3 | `tests/functional/test_derivation_trials.py` | `step` | 2 | text read from the frozen trial records (`(next step)`, `in-step`): the retired word quoted as read, since the records are not edited |
+| W3 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 1 | a term of the records' glossary (`execute-declared step`) read as data; the records unit renames it with the glossary |
+| W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
+| W3 | `tests/scripts/rename_list_checks.py` | `step` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_rename_list.py` | `step` | 58 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_rename_tools.py` | `step` | 68 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 36 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2
 
