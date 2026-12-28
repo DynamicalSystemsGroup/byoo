@@ -113,7 +113,9 @@ RETIRED: tuple[Retired, ...] = (
     Retired(
         "verbose in a name",
         "a function's name or a parametrised id label that states the verbose switch or mode "
-        "(the block's own names, `verbose store` and `verbose persistence`, are not it)",
+        "(the block's own names, `verbose store` and `verbose persistence`, are not it); in the two files "
+        "whose subject is the retired words, also any code name (a Name, argument, keyword, attribute or "
+        "alias) that is or contains the word as its own word",
         named=VERBOSE_SWITCH,
     ),
 )
@@ -223,7 +225,7 @@ def modules_of_the_tests(root: Path) -> set[str]:
 
 def code_view(text: str) -> str:
     """The text with its string literals and comments blanked (positions kept): what is left is the code."""
-    lines = text.splitlines()
+    lines = text.split("\n")  # as the tokenizer counts rows: only \n ends one
     try:
         for token in tokenize.generate_tokens(io.StringIO(text).readline):
             if token.type not in (tokenize.STRING, tokenize.COMMENT, *_FSTRING_TEXT):
@@ -240,7 +242,7 @@ def code_view(text: str) -> str:
 def code_names(tree: ast.AST):
     """Each name the code of a tree gives or uses, with its line."""
     for node in ast.walk(tree):
-        for field in ("id", "arg", "attr", "name"):
+        for field in ("id", "arg", "attr", "name", "asname", "rest"):
             if isinstance(name := getattr(node, field, None), str):
                 yield node.lineno, name
 
@@ -738,6 +740,9 @@ PLANTED = {
         ('def zz(verbose=True, mode="simulator"):\n    return 1\n', {"verbose=", "mode"}),
         ("f(verbose=True)\n", {"verbose="}),
         ("x.verbose\n", {".verbose"}),
+        ("import os as verbose\n", {"verbose in a name"}),
+        ("from os import path as verbose\n", {"verbose in a name"}),
+        ("match 1:\n    case {**verbose}:\n        pass\n", {"verbose in a name"}),
     ],
     "tests/scripts/test_rename_list.py": [
         ("def with_verbose():\n    return 1\n", {"verbose in a name"}),
@@ -771,6 +776,17 @@ def test_the_comments_and_strings_of_a_listed_file_are_not_read_and_its_code_is(
     assert scan(tmp_path, {}, {"tests/scripts/a.py": "r"}) == {
         "tests/scripts/a.py": {"verbose=", "verbose in a name"}
     }
+
+
+def test_a_line_break_inside_a_string_or_comment_does_not_move_the_blanking(tmp_path):
+    listed = {"tests/scripts/a.py": "r"}
+    for odd in ("\u2028", "\x0c", "\x1c", "\x85"):
+        write(tmp_path, "tests/scripts/a.py", f'x = "a{odd}b"  # c{odd}d\nrun(verbose=1)\n')
+        assert scan(tmp_path, {}, listed) == {
+            "tests/scripts/a.py": {"verbose=", "verbose in a name"}
+        }, repr(odd)
+        write(tmp_path, "tests/scripts/a.py", f'x = "a{odd}verbose=1"  # c{odd}d\nrun(1)\n')
+        assert scan(tmp_path, {}, listed) == {}, repr(odd)
 
 
 def test_the_scan_reads_the_real_tree():
