@@ -24,7 +24,10 @@ two old units that map to one new unit (exit 2).
 
 The maps are the renamer's, read by its `parse_maps`: an exact name kept beside the rename of its words
 (`--map surface=adapter --map SURFACE=SURFACE`) is a keep, so a new tree that renamed `surface` and kept
-`SURFACE` is equivalent and one that renamed `SURFACE` too differs; a real double mapping is exit 2.
+`SURFACE` is equivalent and one that renamed `SURFACE` too differs; a real double mapping is exit 2. A limited
+entry (`--map MEASURE=TAKE_READING@tests/logical/test_logical_time.py::Run`: the renamer's docstring gives the
+syntax) is read in the unit being compared, so a name renamed where it is named and left elsewhere is equivalent,
+and one renamed outside the place differs; overlapping entries are exit 2.
 
 The names the renamer leaves alone (those an outside import binds, and their attributes)
 are left alone here by the renamer's own analysis, so an outside attribute renamed in the new tree is a difference.
@@ -179,7 +182,18 @@ def parse(path: str, text: str) -> ast.Module:
 
 
 def rename_path(namer: ri.Namer, text: str, sep: str) -> str:
+    namer.at(None)
     return sep.join(namer(part) for part in text.split(sep))
+
+
+def rename_qual(namer: ri.Namer, path: str, qual: str) -> str:
+    """A unit's qualified name with each part read as the name of its own unit (`Run`, then `Run.measure`)."""
+    parts, out = qual.split("."), []
+    for i, part in enumerate(parts):
+        namer.at(path, ".".join(p.split("#")[0] for p in parts[: i + 1]))
+        out.append(namer(part))
+    namer.at(None)
+    return ".".join(out)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -213,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
         tree = parse(path, text)
         skips = ri.analyse(text, tree, inside)
         for qual, node in units(tree).items():
-            key = (rename_path(namer, path, "/"), rename_path(namer, qual, "."))
+            key = (rename_path(namer, path, "/"), rename_qual(namer, path, qual))
             if key not in new_units:
                 counts["missing"] += 1
                 out.append(f"missing: {path}::{qual} (expected {key[0]}::{key[1]})")
@@ -222,7 +236,9 @@ def main(argv: list[str] | None = None) -> int:
                 ri.die(f"{owner[key]} and {path}::{qual} both map to {key[0]}::{key[1]}")
             owner[key] = f"{path}::{qual}"
             counts["compared"] += 1
+            namer.at(path, qual.split("#")[0])  # a limited entry reads names where it names them
             old, old_strings, old_doc = prepare(node, namer, skips, strmap)
+            namer.at(None)
             new, new_strings, new_doc = prepare(new_units[key], None, None, ri.Namer([]))
             mapped = None if old_doc is None else strmap.get(old_doc)[0]
             if mapped != new_doc:
