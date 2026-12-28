@@ -17,7 +17,7 @@ A class wires nothing. The board is pre-soldered: every block is either filled b
   - **policy**: a concrete block whose declaration carries a computation the base cannot fix, because the spec gives no form for it and it ranges over a form the class chooses. The user declares the function: a named condition, a loss's conditioning map, a position map.
   - **sensor**: observe (it observes).
   - **actuator**: land (it lands).
-  - **processor**: any oracle (oracle calls). The custodian hosts it.
+  - **processor**: any oracle (measure calls). The custodian hosts it.
   - **custodian**: the custodian's fittings, identity and the storage adapters.
 
 The test for a component against a policy slot, derived from the spec and used throughout: **a concrete block is a base component when the spec gives the declaration a base form, and a policy slot when the declared object is a map whose body the class writes.** The spec gives a base form for grants (a set of triples, 2.5), the claim map (a mapping, 2.5), the names and parameter names of actions (a set, 1.4), the bindings $\beta_i$ (names to variables, 2.3), the rule forms (three, with weights $\nu$, 2.3), the event kinds (each with what raises it and its payload, 2.4) and the log (named kinds and stores, 2.4). It gives no base form for a named condition $\varphi$ (a map $\hat X \times C \to \mathbb B_?$, 1.4; only its kinds $K_\varphi$ are declared), for $\mathrm{cond}_i$ (a map from a raw output in "the domain of $\mathrm{cond}_i$: its form is the class's" to $\mathbb R_{\ge 0}$, 2.3; the docstring of `RawLosses` in `spec/functional/byoo.py`), or for $\tau_a$ (a map $\Sigma_\varnothing \times P_a \to \Sigma$ over the action's parameters, 1.4). Those three are the policy slots. ("Policy slot" here means a slot of kind policy, declared maps the class writes; it is distinct from the glossary's policy-map, role policy and logging policy.) Section 4 states it again with the evidence, and section 6 flags what the spec leaves open about it.
@@ -44,7 +44,7 @@ Ports are in the spec's 4.2, whose types are the data standard here; the logical
 | intake | Policy | process: $A$, $P_a$, the entry actions $S_0$, the relaxation places $\mathrm{Pl}$. The held case ids $C$ are the instance's, read from `held`. No coupling | Checks the draft's action name, parameter names, place and case against those declarations and the held ids, and returns the `proposal: Proposal` (an ordinary one, a relaxation, or the measurement $a_y$ when the metric part is not null) with its `verdict: Verdict`, a conformance finding ending the action (4.7) |
 | role assignment | Policy | role: $R$ and the claim map $\mu$. No coupling | Returns $\rho(\alpha) = \bigcup_\gamma \mu(\gamma)$, the union over the actor's claims, as `roles: RoleSet` (2.5) |
 | role check | Policy | role and process, through C-K1: the grants $\Gamma$, each $(r, \iota(u), s)$ with a stage or $\ast$ | Permits when a role the actor holds has a grant of the proposal's name at the case's stage (the measurement's at $\varnothing$), else refuses as not permitted to the role (2.5) |
-| loss inputs | Policy | metric: the input names $\mathrm{In}_i$ and their bindings $\beta_i$; domain, through C-K3 (the variables read); process, through C-K4's binding (positions, W-25); for the as-if belief $\tilde x$, the declared write values and $\tau_a$ (2.3) | Forms, for the proposal's case and the held cases, each oracle's input values from the observation and the positions, on the belief and on the as-if belief $\tilde x(\hat x, u)$, and returns them with their tokens as `queries: OracleInputs` |
+| loss inputs | Policy | metric: the input names $\mathrm{In}_i$ and their bindings $\beta_i$; domain, through C-K3 (the variables read); process, through C-K4's binding (positions, W-25); for the as-if belief $\tilde x$, the declared write values and $\tau_a$ (2.3) | Forms, for the proposal's case and the held cases, each oracle's input values from the observation and the positions, on the belief and on the as-if belief $\tilde x(\hat x, u)$, and returns them with their tokens as `queries: MeasureInputs` |
 | rule check | Policy | process and metric, through C-K4's rule: $\mathrm{rule}(a)$ per action in one of three forms (elementwise, directional with weights $\nu$, inform only) | Holds when $\Delta_i \le 0$ for every $i$ (elementwise), $\nu^{\top}\Delta \le 0$ (directional), or always with the estimate shown (inform only), for an action in $\operatorname{dom}(\mathrm{rule})$, else permits; refuses as the rule broken, or on the estimate's refusal (2.3; C-B5.10) |
 | raise events | ControlAction | process: $E_P$, domain: $E_D$, each kind with what raises it and its payload; the variables whose landed write raises each $E_D$ kind. The base's $E_B$ is its own. No coupling | Raises the base's events always, the process's from a landing (a stage entry, or a named action landed), the domain's from the declared landed writes and from observation's reports (W-53), each carrying the actor and roles, as `events: Events` (2.4) |
 | logging rules | ControlAction | logging: the stores $\mathcal S$, the named kinds $N_B$ and the log map $\mathrm{Log}$; process, through C-K5 ($N_P$, the positions); domain, through C-K6 ($N_D$, the `observation_variables`) | Triggers on $\mathrm{kind}(e) \in N_P \cup N_D \cup N_B$ and returns for each triggered event its payload and stores from the event, and from $\sigma$ and $\hat\xi$ only where C-K5 or C-K6 names the kind, as `payloads: Payloads` (2.4) |
@@ -81,17 +81,17 @@ Each bound block is filled by an instance's systems or settings, not by a declar
 | disturbance input | BoundaryAction | unassigned (flagged F-1) | none | `disturbance: Disturbance` | world | The world's outside change $w$ and the answering systems' dispositions $\omega$; in a run of an example or a test, the emulated world (test support, not a part of byoo) | Never null |
 | identify | Policy | custodian (identity) | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | custodian | The instance's authority: verifies the credential and returns the actor with its claims | Never null: verification applies whatever the role policy |
 | observation | Policy | sensor | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The instance's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the class's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
-| oracle calls | Policy | processor | `queries: OracleInputs` | `raw: RawLosses` | custodian (it hosts the processor) | The instance's oracles $\ell_i$, any processor; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
+| measure calls | Policy | processor | `queries: MeasureInputs` | `raw: RawLosses` | custodian (it hosts the processor) | The instance's oracles $\ell_i$, any processor; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
 | actuate | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | world | The instance's systems: the effect $\delta_{a,p}$ and the answer $\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) | Never null |
 | verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The instance's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
 | logging pipeline | ControlAction | custodian (storage adapter) | `payloads: Payloads` | `entries: Entries` | custodian | The instance's stores $\mathcal S$, bound to backends, under the base's envelope $\mathrm{Env}$ and hash $H$ | Dropped with the logging policy |
 
 ## 3. FA-1 on the board
 
-FA-1 adds no block (its additions list: wires W-54 and W-55 from `loss evaluation.processed` to `reply.processed` and `raise events.processed`, W-25 and W-26 present for an execute even where C-K3 and C-K4 are null, CL-5 from `listing evaluation.listing` to `reply.listing`; the type Processed and the listing; the widened OracleInputs, RawLosses and Result; declarations $\mathrm{Rel}_a$, each action's kind and each execute's hooks). On the board:
+FA-1 adds no block (its additions list: wires W-54 and W-55 from `loss evaluation.processed` to `reply.processed` and `raise events.processed`, W-25 and W-26 present for an execute even where C-K3 and C-K4 are null, CL-5 from `listing evaluation.listing` to `reply.listing`; the type Processed and the listing; the widened MeasureInputs, RawLosses and Result; declarations $\mathrm{Rel}_a$, each action's kind and each execute's hooks). On the board:
 
-- A **processor** is the oracle calls' kind: any oracle, whether the expected-loss impact, a forecast or another. It is hosted by the custodian.
-- The **processor pattern** is named by its hooks, and the board places them on the blocks the spec already has: *when* (stage, affordance, grants and guards) is the state check and the role check; *scope* is loss inputs, which attaches the scoped context (the board, not the user's processor, as the scope's default has it); *process* is oracle calls, the processor slot; *interpret* is loss evaluation, a policy slot.
+- A **processor** is the measure calls' kind: any oracle, whether the expected-loss impact, a forecast or another. It is hosted by the custodian.
+- The **processor pattern** is named by its hooks, and the board places them on the blocks the spec already has: *when* (stage, affordance, grants and guards) is the state check and the role check; *scope* is loss inputs, which attaches the scoped context (the board, not the user's processor, as the scope's default has it); *process* is measure calls, the processor slot; *interpret* is loss evaluation, a policy slot.
 - The hooks are declarations on no new block. Where they are declared is flagged (F-5).
 - The listing evaluation of the operators' loop is not one of the twenty blocks of section 4's step. Spec 1.1 tiers it bound, filled by the instance's systems, and I-5 has `spec/logical/` run it. This record does not classify it (F-4).
 
@@ -110,7 +110,7 @@ The rule: an abstract block is soldered by the base; a concrete block is a base 
 | role check | concrete | base component | none | $\Gamma$ is a set of triples (2.5) |
 | state check | concrete | slot | policy | The named conditions $\varphi$ are the class's maps with no base form (1.4) |
 | loss inputs | concrete | base component | none | $\beta_i$ bind names to variables; the as-if belief applies declared values and $\tau_a$ (2.3) |
-| oracle calls | bound | slot | processor | Any oracle; the custodian hosts it (G1; FA-1) |
+| measure calls | bound | slot | processor | Any oracle; the custodian hosts it (G1; FA-1) |
 | loss evaluation | concrete | slot | policy | $\mathrm{cond}_i$ is a class's map over a class-formed raw output (2.3; `RawLosses` in `spec/functional/byoo.py`) |
 | rule check | concrete | base component | none | The rule has three base forms and weights $\nu$ (2.3) |
 | decide | abstract | soldered | none | The base alone fills it |
@@ -138,7 +138,7 @@ In the order of the user's workflow: declare the five parts, then fill the three
 6. **The couplings** C-K1 to C-K6, each declared only where its two parts are present: the declarations that read across parts (grants, $K_\varphi$, $\mathrm{Sc}$, $\mathrm{Wr}$, $\beta_i$ bindings, conditions on $y$, the logging fields).
 7. **Sensors** (observe): adapters that read the variables the declarations name and report outside change; a clock read is a sensor (19:29).
 8. **Actuators** (land): the systems that apply the writes, answer, and decline.
-9. **Processors** (oracle calls): any oracle, hosted by the custodian, one per loss and any others an execute calls.
+9. **Processors** (measure calls): any oracle, hosted by the custodian, one per loss and any others an execute calls.
 10. **The custodian's fittings**: the authority (identify), the stores and the persisting hookup (verbose persistence, logging pipeline), and the clock sensor (19:31), which is a fitting and no block.
 
 The policy kind, in the board's sense, is items 1 to 5's declarations and the three class-written maps among them. An instance fills 7 to 10 and, with the agent and the world, request and disturbance input (F-1).
@@ -154,7 +154,7 @@ Left undetermined by the spec, as this classification needs it. None is decided 
 - **F-5. The home of FA-1's declarations (resolved: the process ontology, 26 Dec 21:35 (7)).** $\mathrm{Rel}_a$, each action's kind and each execute's hooks are declared with no block. The board puts them with the process (items of the action), by the scope's *(default)*, but the part is not stated.
 - **F-6. Null filling of `processed` (resolved: the hooks fill the loss blocks, `step.minimal(execute=True)`).** FA-1 adds `loss evaluation.processed` and keeps W-25 and W-26 for an execute where C-K3 and C-K4 are null, but states no null filling for the new port when the metric part is null and an execute is declared (FR-48's third case covers only the closed-loop port).
 - **F-7. Boundary of the policy slots (resolved).** The three policy slots have boundary "none (inside the engine)"; their declarations arrive as command's versioned mandate through the custodian's medium (`boundaries.md` 4, 5).
-- **F-8. Oracle calls on the custodian boundary (open).** G1 has the custodian host the processors, while the oracle's own domain system is the world's; the board names custodian as the boundary of the slot.
+- **F-8. Measure calls on the custodian boundary (open).** G1 has the custodian host the processors, while the oracle's own domain system is the world's; the board names custodian as the boundary of the slot.
 
 ## 7. The table for the test
 
@@ -197,7 +197,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: concrete
   classification: component
   kind: none
-- block: oracle calls
+- block: measure calls
   tier: bound
   classification: slot
   kind: processor

@@ -24,9 +24,10 @@ BLOCKS = {b.name: b for b in byoo.BLOCKS}
 RETIRED = {
     "land": "actuate",
     "observe": "observation",
+    "oracle calls": "measure calls",
 }  # the frozen trial records are not edited: they name the block as it was called
 RETIRED_PORTS = {"answer": "move_result"}  # a port, and a type, as the trials called them
-RETIRED_TYPES = {"Answer": "MoveResult"}
+RETIRED_TYPES = {"Answer": "MoveResult", "OracleInputs": "MeasureInputs"}
 
 
 def current(name: str) -> str:
@@ -112,7 +113,9 @@ def misread(rows) -> list[str]:
     for ids, cells in rows:
         for i in ids:
             w = ALL[i]
-            kind = RETIRED_TYPES.get(cells[2], cells[2])
+            kind = cells[2]
+            for was, now in RETIRED_TYPES.items():  # a cell may list several types
+                kind = kind.replace(was, now)
             if not (cells[2].startswith("as in") or w.source_type.__name__ in kind):
                 issues.append(f"{i}: type {cells[2]!r}")
             got = mark(cells[3])

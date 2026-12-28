@@ -134,7 +134,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-role-check` | role check |
 | `map:b-state-check` | state check |
 | `map:b-loss-inputs` | loss inputs |
-| `map:b-oracle-calls` | oracle calls |
+| `map:b-measure-calls` | measure calls |
 | `map:b-loss-evaluation` | loss evaluation |
 | `map:b-rule-check` | rule check |
 | `map:b-decide` | decide |
@@ -159,7 +159,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:a-w25-w26` | W-25, W-26 (existing) |
 | `map:a-processed` | Processed |
 | `map:a-listing` | Listing |
-| `map:a-oracleinputs` | OracleInputs, widened |
+| `map:a-measureinputs` | MeasureInputs, widened |
 | `map:a-rawlosses` | RawLosses, widened |
 | `map:a-listing-rows` | Listing's rows, widened |
 | `map:a-result` | Result, widened |
@@ -753,11 +753,11 @@ trace:
     traces:
     - loss inputs
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-oracle-calls
+  - id: map:b-measure-calls
     pd: PD-5
-    logical: oracle calls
+    logical: measure calls
     traces:
-    - oracle calls
+    - measure calls
   - id: map:b-loss-evaluation
     pd: default
     logical: loss evaluation
@@ -887,11 +887,11 @@ trace:
     logical: Listing
     traces:
     - Listing
-  - id: map:a-oracleinputs
+  - id: map:a-measureinputs
     pd: PD-2
-    logical: OracleInputs, widened
+    logical: MeasureInputs, widened
     traces:
-    - OracleInputs, widened
+    - MeasureInputs, widened
   - id: map:a-rawlosses
     pd: PD-2
     logical: RawLosses, widened

@@ -26,7 +26,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-oracle-calls` | oracle calls | via `s-processor-jobs` | core | PD-5 |  |
+| `b-measure-calls` | measure calls | via `s-processor-jobs` | core | PD-5 |  |
 | `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -51,7 +51,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `a-w25-w26` | W-25, W-26 (existing) | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
 | `a-processed` | Processed | via `wire_codec` | core | PD-2 |  |
 | `a-listing` | Listing | via `wire_codec` | core | PD-2 |  |
-| `a-oracleinputs` | OracleInputs, widened | via `wire_codec` | core | PD-2 |  |
+| `a-measureinputs` | MeasureInputs, widened | via `wire_codec` | core | PD-2 |  |
 | `a-rawlosses` | RawLosses, widened | via `wire_codec` | core | PD-2 |  |
 | `a-listing-rows` | Listing's rows, widened | via `wire_codec` | core | PD-2 |  |
 | `a-result` | Result, widened | via `wire_codec`, `surface_seam` | core | PD-2 |  |
@@ -261,8 +261,8 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: b-oracle-calls
-    logical: oracle calls
+  - id: b-measure-calls
+    logical: measure calls
     basis: block
     kind: via
     location: core
@@ -540,8 +540,8 @@ component_map:
     pd: PD-2
     realised_by:
     - wire_codec
-  - id: a-oracleinputs
-    logical: OracleInputs, widened
+  - id: a-measureinputs
+    logical: MeasureInputs, widened
     basis: fa1
     kind: via
     location: core

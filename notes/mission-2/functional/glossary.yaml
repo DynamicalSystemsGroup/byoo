@@ -1649,8 +1649,8 @@ terms:
     section: '4.2'
     aka: []
     sources: ['C-K3', 'C-K4', 'CON-16']
-  - id: 'block-oracle-calls'
-    term: 'oracle calls'
+  - id: 'block-measure-calls'
+    term: 'measure calls'
     symbol: ''
     type: 'block: Policy, bound'
     meaning: 'The instance''s oracles, answering each query with a raw output.'
@@ -1782,7 +1782,7 @@ terms:
     meaning: 'What the oracles are asked: each loss''s input values on the belief, and on the predicted belief for an estimate.'
     tier: 'abstract'
     section: '4.3'
-    aka: [{name: 'OracleInputs', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'MeasureInputs', in: 'executable specification (spec/functional)'}]
     sources: ['C-B2', 'C-K3.6']
   - id: 'raw-oracle-output'
     term: 'raw oracle output'
