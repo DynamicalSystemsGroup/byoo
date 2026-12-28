@@ -16,7 +16,7 @@ from logical import components
 from logical.components import BASE
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
-from logical_emulated_bind import emulated_bind
+from support.harness import emulated_bind
 from support.world import Actuator, Plant, Sensor
 from test_logical_binding import JUMP, ask
 from test_logical_fa1_crew_loop import Rig

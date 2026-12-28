@@ -23,7 +23,7 @@ from logical import components
 from logical.components import BASE
 from logical.examples import placement as px
 from logical.slots import fills_only_slots
-from logical_emulated_bind import emulated_bind
+from support.harness import emulated_bind
 from support.world import Actuator, Plant, Sensor
 
 ROOT = Path(__file__).resolve().parents[2]

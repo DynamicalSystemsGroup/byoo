@@ -116,6 +116,34 @@ def test_a_requirement_marked_tested_names_only_existing_tests(data):
     assert any("LR-1: marked tested, but no test" in p for p in problems)
 
 
+SUPPORT_TEST = "tests/support/test_support_world.py::test_the_fault_kinds_are_not_here"
+
+
+def test_a_requirement_may_cite_a_test_of_the_emulated_world_under_tests_support(data):
+    existing = "tests/support/test_support_faults.py::test_the_fault_kinds"
+    assert existing in rq.test_nodes()
+    assert rq.check(mutated(data, "LR-1", verified_by=[existing])) == []
+    problems = rq.check(mutated(data, "LR-1", verified_by=[SUPPORT_TEST]))
+    assert any("LR-1: marked tested, but no test" in p and SUPPORT_TEST in p for p in problems)
+
+
+@pytest.mark.parametrize(
+    "outside",
+    [
+        "tests/physical/test_phys_unit_emulated_bind.py::test_x",
+        "tests/scripts/test_carve_list.py::test_x",
+        "tests/other/test_support_world.py::test_x",
+    ],
+)
+def test_a_test_under_any_other_folder_is_refused_and_the_message_names_the_three_places(
+    data, outside
+):
+    problems = rq.check(mutated(data, "LR-1", verified_by=[outside], status="planned"))
+    assert any(
+        outside in p and "tests/logical, tests/functional or tests/support" in p for p in problems
+    ), problems
+
+
 def test_a_planned_requirement_may_name_a_test_that_does_not_exist_yet(data):
     ghost = ["tests/logical/test_logical_core.py::test_no_such_test"]
     assert rq.check(mutated(data, "LR-1", verified_by=ghost, status="planned")) == []

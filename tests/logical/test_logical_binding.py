@@ -29,154 +29,10 @@ from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
-from support.world import NOT_WRITTEN, Actuator, Plant, Sensor, emulated_world
+from support.harness import land, permit
+from support.world import Actuator, Plant, Sensor, emulated_world
 
-# The emulated world.
-
-
-def test_the_plant_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change():
-    plant = Plant({("c1", "level"): 10.0})
-    assert plant.record(("c1", "level")) == (10.0, 1)
-    assert plant.record(("c1", "absent")) is None
-    plant.put(("c1", "level"), 11.0)
-    plant.put(("c2", "level"), 1.0)
-    assert plant.record(("c1", "level")) == (11.0, 2) and plant.record(("c2", "level")) == (1.0, 1)
-    assert plant.snapshot() == {("c1", "level"): (11.0, 2), ("c2", "level"): (1.0, 1)}
-    assert plant.values() == {("c1", "level"): 11.0, ("c2", "level"): 1.0}
-    plant.put(("c1", "level"), 11.0)  # a rewrite of the same value is a change of the record
-    assert plant.record(("c1", "level"))[1] == 3
-
-
-def test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift():
-    plant = Plant({("c1", "level"): 10.0})
-    quiet = plant.disturbance()
-    assert quiet == Shock({}, "answer")
-    loud = plant.disturbance(outside={("c1", "level"): 12.0}, disposition="no answer")
-    assert loud == Shock({("c1", "level"): 12.0}, "no answer")
-    assert plant.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
-
-
-def test_the_plant_steps_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
-    seen = []
-
-    def drift(values, t):
-        seen.append(t)
-        return {("c1", "level"): values[("c1", "level")] - 1.0}
-
-    plant = Plant({("c1", "level"): 10.0}, dynamics=drift)
-    first = plant.disturbance()
-    assert first.change == {("c1", "level"): 9.0}
-    plant.apply(first)
-    second = plant.disturbance()
-    assert second.change == {("c1", "level"): 8.0} and seen == [1, 2]
-    over = plant.disturbance(outside={("c1", "level"): 50.0})
-    assert over.change == {("c1", "level"): 50.0}
-
-
-def test_writes_land_as_declared_by_default_and_a_deviation_departs_from_them():
-    plant = Plant({("c1", "x"): 1})
-    plant.write("c1", {"x": 2, "y": 3})
-    assert plant.values() == {("c1", "x"): 2, ("c1", "y"): 3}
-    off = Plant(
-        {("c1", "x"): 1},
-        deviation=lambda key, declared, current: declared + 100 if key[1] == "x" else declared,
-    )
-    off.write("c1", {"x": 2, "y": 3})
-    assert off.values() == {("c1", "x"): 102, ("c1", "y"): 3}
-    lost = Plant({("c1", "x"): 1}, deviation=lambda key, declared, current: NOT_WRITTEN)
-    before = lost.record(("c1", "x"))
-    lost.write("c1", {"x": 2})
-    assert lost.record(("c1", "x")) == before  # a write that never reached the plant moves no token
-
-
-# Sensors apart from the plant.
-
-
-def test_a_sensor_reads_the_plant_through_a_view_and_returns_read_records():
-    plant = Plant({("c1", "level"): 10.0})
-    sensor = Sensor("gauge", plant)
-    assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4)
-    assert sensor.read(("c1", "absent"), 4) is None
-    scaled = Sensor("gauge", plant, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
-    assert scaled.read(("c1", "level"), 0).value == 20.0
-    assert Sensor("g", plant, {"a": "level"}).read(("c1", "other"), 0) is None  # not its variable
-
-
-def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default():
-    """LR-41: one sensor faulted, the others keep the truth; the emulated world moves and departs by itself."""
-    world = emulated_world({("c1", "level"): 10.0, ("c1", "mark"): "five"}, seed=3)
-    a = Sensor("sensor a", world, {"reading_a": "level"})
-    b = Sensor("sensor b", world, {"reading_b": "level"}).faulted(Bias(2.0))
-    values = [world.values()[("c1", "level")]]
-    for _ in range(4):
-        world.apply(world.disturbance())  # no outside change: only the world's own drift
-        values.append(world.values()[("c1", "level")])
-    assert len(set(values)) == len(values)  # it moved between steps, with nothing written
-    assert world.values()[("c1", "mark")] == "five"  # a record that is not a number does not move
-    truth = values[-1]
-    assert a.read(("c1", "reading_a"), 0).value == truth  # the others keep the truth
-    assert b.read(("c1", "reading_b"), 0).value == truth + 2.0  # the faulted one alone is off
-    world.write("c1", {"level": 50.0})  # the declared write: landed as another number
-    assert world.values()[("c1", "level")] != 50.0
-    assert abs(world.values()[("c1", "level")] - 50.0) <= 50.0 * 0.05
-    still = Plant({("c1", "level"): 10.0})  # Plant itself stays exact
-    still.apply(still.disturbance())
-    still.write("c1", {"level": 50.0})
-    assert still.values()[("c1", "level")] == 50.0
-
-
-def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
-    plant = Plant({("c1", "level"): 10.0}, dynamics=lambda v, t: {("c1", "level"): 10.0 + t})
-    a = Sensor("sensor a", plant, {"reading_a": "level"})
-    b = Sensor("sensor b", plant, {"reading_b": "level"})
-    bad = b.faulted(Bias(3.0))
-    assert b.fault is None and bad.fault is not None  # the fault is a copy: b is not changed
-    for _ in range(3):
-        plant.apply(plant.disturbance())  # the plant drifts on its own
-    truth = plant.values()[("c1", "level")]
-    assert truth == 13.0
-    assert a.read(("c1", "reading_a"), 1).value == truth
-    assert bad.read(("c1", "reading_b"), 1).value == truth + 3.0
-    assert (
-        b.read(("c1", "reading_b"), 1).value == truth
-    )  # the unfaulted original still reads the truth
-    assert plant.values()[("c1", "level")] == truth  # a sensor's fault never reaches the plant
-    # two sensors read one plant variable from different sources, and each keeps its own source
-    assert a.read(("c1", "reading_a"), 1).source == "sensor a"
-    assert bad.read(("c1", "reading_b"), 1).source == "sensor b"
-
-
-def test_the_fault_kinds():
-    plant = Plant({("c1", "v"): 1.0})
-    key = ("c1", "v")
-    fixed = Sensor("s", plant).faulted(Stuck())
-    assert fixed.read(key, 0).value == 1.0
-    plant.put(key, 5.0)
-    held = fixed.read(key, 1)
-    assert (
-        held.value == 1.0 and held.token == 1
-    )  # a stuck sensor keeps its old record, token and all
-    pinned = Sensor("s", plant).faulted(Stuck(at=7.0))
-    assert pinned.read(key, 2).value == 7.0
-    assert Sensor("s", plant).faulted(Dropout()).read(key, 0) is None
-    assert Sensor("s", plant).faulted(Dropout(rate=0.0)).read(key, 0).value == 5.0
-    with pytest.raises(ValueError):
-        Dropout(rate=1.5)
-    with pytest.raises(TypeError):
-        Sensor("s", Plant({key: "text"})).faulted(Bias(1.0)).read(key, 0)
-
-
-def test_noise_is_seeded_and_reproducible():
-    plant = Plant({("c1", "v"): 1.0})
-    key = ("c1", "v")
-
-    def draws(seed):
-        s = Sensor("s", plant).faulted(Noise(0.5, seed=seed))
-        return [s.read(key, n).value for n in range(4)]
-
-    assert draws(3) == draws(3) and draws(3) != draws(4)
-    assert all(v != 1.0 for v in draws(3))
-    assert Noise(0.0, seed=1).apply(key, Read(2.0, 1, "s", 0)).value == 2.0
+# The seam: a variable two sensors claim, and the clock in the actuator's stale test.
 
 
 def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
@@ -186,45 +42,9 @@ def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
         bd.bind(ls.watch(), [a, b], Actuator(ls.watch(), plant), CUSTODIAN())
 
 
-# The actuator, land bound to the plant.
-
-
 def CUSTODIAN():
     post = sx.Post()
     return components.Custodian(post.identify, None, post.logging_pipeline)
-
-
-def land(actuator, decision, held=None, shock=None, world=None):
-    return actuator.land(
-        {
-            "decision": decision,
-            "held": held or HeldState({"c1": Pos("monitoring")}),
-            "disturbance": shock or Shock(),
-            "world": world or {},
-        }
-    )
-
-
-def permit(action="accept", case="c1", tokens=None, positions=None, index=None):
-    reads = {"positions": positions or {case: Pos("monitoring")}, "tokens": tokens or {}}
-    if index is not None:
-        reads["index"] = index
-    return Permit(Act(action, case, {}), reads)
-
-
-def test_land_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
-    plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
-    act = Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
-    ok = land(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert ok["answer"] == Outcome("landed", ("accepted",))
-    assert plant.values()[("c1", "accepted")] == 12.0
-    stale = land(act, permit(tokens={("c1", "reading_a"): 9}))
-    assert stale["answer"] == Outcome("stale")
-    moved = land(act, permit(positions={"c1": Pos("corroborating")}))
-    assert moved["answer"] == Outcome("stale")
-    indexed = land(act, permit(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5))
-    assert indexed["answer"] == Outcome("stale")
-    assert land(act, permit("flag"))["answer"] == Outcome("no write")  # flag writes nothing
 
 
 def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_still_does():
@@ -243,33 +63,6 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     assert land(act, permit(tokens=held))["answer"] == Outcome("stale")
     only_clock = {("c1", "clock"): clock.count}
     assert land(act, permit(tokens=only_clock))["answer"] == Outcome("landed", ("accepted",))
-
-
-def test_land_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
-    plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
-    act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
-    out = land(
-        act, permit(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
-    )
-    assert out["answer"] == Outcome("stale")  # the change moved the token the permit relied on
-    assert out["world"] == plant.snapshot() and plant.values()[("c1", "reading_a")] == 40.0
-    nope = land(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
-    assert nope["answer"] == Outcome("cannot be determined")
-    assert (
-        plant.values()[("c1", "accepted")] == 1.0
-    )  # outside change lands even when the systems are silent
-    assert land(act, ex.Refusal(None, ()))["answer"] is None
-
-
-def test_the_actuator_reports_landed_while_a_departing_plant_holds_another_value():
-    plant = Plant(
-        {("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0},
-        deviation=lambda key, declared, current: current,  # the plant never takes the write
-    )
-    act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
-    out = land(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert out["answer"] == Outcome("landed", ("accepted",))
-    assert plant.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
 
 
 # The seam.
@@ -798,7 +591,7 @@ def _observe_inputs():
     }
 
 
-def test_every_simulator_binds_an_observe_with_an_apart_fill():
+def test_a_binding_over_the_kits_sensors_binds_an_observe_with_an_apart_fill():
     _, _, sim = sensing_parts()
     assert callable(sim.binds["observe"].apart)
 
@@ -871,6 +664,34 @@ def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied
         sensor.apart()
     with pytest.raises(ValueError, match="cannot be deep-copied"):
         bd.observe(ls.watch(), [sensor], None).apart()
+
+
+def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_moves_no_memory():
+    """The refusal is at the listing's first read, not at ``bind``: the binding is made, the listing is not."""
+    import threading
+
+    class Locked:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def apply(self, key, record):
+            return record
+
+    plant = Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    sensors = [
+        Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported").faulted(
+            Locked()
+        ),
+        Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported"),
+        Sensor("watch record", plant, {"accepted": "accepted"}),
+    ]
+    decl = ls.watch()
+    binding = bd.bind(decl, sensors, Actuator(decl, plant), CUSTODIAN())  # no refusal here
+    x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
+    before = _memory(sensors)
+    with pytest.raises(ValueError, match="cannot be deep-copied"):
+        listing.evaluate(binding, x, "tok-wes")
+    assert _memory(sensors) == before
 
 
 # One binding: any filling that offers what observe and land use.

@@ -36,6 +36,19 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
         news=lambda n: [],
     )
     stand_in_actuator = SimpleNamespace(land=lambda i: {"answer": None, "world": {}})
-    for sensors, land in (([stand_in_sensor], actuator), ([sensor], stand_in_actuator)):
+
+    class Faking(Sensor):
+        pass
+
+    class Overriding(Actuator):
+        def land(self, i):
+            return {"answer": None, "world": {}}
+
+    for sensors, land in (
+        ([stand_in_sensor], actuator),
+        ([sensor], stand_in_actuator),
+        ([Faking("s", plant)], actuator),  # a subclass of the kit's sensor
+        ([sensor], Overriding(decl, plant)),  # a land that is not the kit's
+    ):
         with pytest.raises(AssertionError):
             kit.emulated_bind(decl, sensors, land, _custodian())
