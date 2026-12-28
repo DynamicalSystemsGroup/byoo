@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 08:48: W4 (land) and W5 (observe) merged; the id-coverage check runs live; W6 (Outcome) next
+
+- **Merged:** W4 `9e2e6026`: `land` is `actuate` (65 rows, 5 merged with W3's as `W3, W4`; variables holding an actuator are `actuator`). On the ACE's call the rename list's id-coverage test now runs live, with planted-removal tests for a re-id'd row and an `added` row, so a dropped row is found at the first merge that drops it (it found W3's missing row). A retired-name test guards the frozen trials' table. W5 `225fac14`: `observe` is `observation` (105 tokens in two runs, 20 id rows of which 4 chained `W4, W5`, 259 kept hits). On the ACE's calls a function that is a slot's filling takes its slot's key wherever held (function, parameter, local, `binds` entry), so the ten fillings keep `observation`; `LogRule.observed` is `observation_variables`; the provenance value `"observed"` is kept as ledger data. Both units had a fresh review, a fresh delta review of the fix round (the ACE's rule for every fix round), and a green `ci/`.
+- **In flight:** W6 (`Outcome`, `outcome`, `answer` to `move_result`). Then ClassDecl, Plant and the emulated world, `.logging`, the other every-sense names, the one-sense words, the picture words, the records by folder, glossaries and status lines, and the last unit.
+- **Rework:** W4 (1 round), W5 (1 round, prose). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 07:38: W3a and W3 merged (the first by-name rename: step is resolution); W4 (land) building
 
 - **Merged:** W3a `954e2c08` (the rename list's end-state exemption by file and its 'Kept hits' check). W3 `11cb348c`: `step` renamed everywhere in `spec/` and `tests/` (895 tokens in 74 files, 3 file moves, 584 test-id rows, 224 kept-hit lines), after three review rounds and the ACE's calls: nouns read as 'resolution' (class `Resolve` became `Resolution`; the verb `resolve` is kept for the function that does the resolving), the world 'advances' by its own dynamics (prose only), the slot checker keeps its incidental ban on a `.resolve` call, and every live pointer to a moved file was fixed repo-wide. Two tool defects the reviews found were fixed in the unit: the row generator's pairing (wrong rows silently) and the proof's import-order false positive.

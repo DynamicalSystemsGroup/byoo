@@ -40,4 +40,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W2 | Python developer | WP20-W2 | merged | | the renaming tools: renamer (fails closed on inflected forms), row generator, equivalence proof; 2 reviews + delta PASS |
 | WP20-W3a | Python developer | WP20-W3a | merged | | the list's end-state exemption by file; the 'Kept hits' section and its check; review PASS |
 | WP20-W3 | Python developer | WP20-W3 | merged | | step to resolution everywhere in spec/ and tests/; 4 rounds, 2 tool fixes |
-| WP20-W4 | Python developer | WP20-W4 | active | build | land to actuate (actuation, actuated by sense) |
+| WP20-W4 | Python developer | WP20-W4 | merged | done | land to actuate (actuation, actuated by sense); `9e2e6026` |
+| WP20-W5 | Python developer | WP20-W5 | merged | done | observe to observation (slot fillings keep the key); `225fac14` |
