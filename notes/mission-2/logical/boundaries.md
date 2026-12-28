@@ -299,14 +299,14 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 
 Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14) and two physical level (rows 4, 5); none left open.
 
-**The logical data model of Listing rows and Processed findings (row 9).** Four values, the fields in the order the code gives them (`Row` and `Rows` of `logical.components`, `Finding` and `ProcessedResult` of `logical.oracles`). Their encoding is physical level.
+**The logical data model of Listing rows and Processed findings (row 9).** Four values, the fields in the order the code gives them (`Row` and `Rows` of `logical.components`, `Answer` and `ProcessedResult` of `logical.oracles`). Their encoding is physical level.
 
 | Value | Meaning | Fields |
 |---|---|---|
 | `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values, the step's verdict on it, its warnings and its estimate | `action` (str), `case` (str or none), `params` (tuple of str), `rel` (map of variable to value), `verdict` (Permit or Refusal), `warnings` (tuple of (kind, guard name) pairs), `estimate` (Estimated or none), `unevaluated` (tuple of check names, empty by default) |
 | `Rows` | Listing's value: the actor's rows at index $n$, the actor none where unverified | `actor`, `n`, `rows` |
-| `Finding` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
-| `ProcessedResult` | Processed's value: an execute's interpreted result, one finding per item | `action`, `findings` |
+| `Answer` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
+| `ProcessedResult` | Processed's value: an execute's interpreted result, one finding per item | `action`, `answers` |
 
 Each field is the one named by FA-1's and the specification's types: `verdict` is the step's decision on the action proposed with no parameter values (G-11), a permit or a refusal with its reasons, reflecting Aff_S, which observe computes for that proposal and the state check reads; `warnings` are the state check's, as (kind, guard name) pairs; `estimate` is the rule's estimate (`Estimated`) where the action has a rule and the check reached it, else none, and none for a write whose declared values come from its parameters (tuning's `adjust`, the game's `fix`, the letters' `write`), because a row has no parameter values and would forecast nothing written (the parameterised listing form is the physical refinement of row 3); `unevaluated` names the checks the verdict did not evaluate, `("rule check",)` for such a write that declares a rule and empty otherwise, so that `verdict` is the step's decision except for that write, where the rule is not evaluated and the verdict covers the grant, the identity and the guards; `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-loss execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
 
