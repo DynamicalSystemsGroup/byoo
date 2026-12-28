@@ -219,7 +219,7 @@ def test_the_module_says_what_a_syntactic_check_cannot():
 
 # One planted source per entry of the table of attributes an example may read off an allowed module: it reads
 # an attribute that is not in the entry's set, so the entry alone makes it a finding.
-MODULE_ATTR_PLANTS = {
+MODULE_ATTR_SOURCES = {
     "functional.base": "from functional import base\nx = base.Jobs\n",
     "logical.components": "from logical import components\nx = components.Jobs\n",
     "logical.declarations": "from logical import declarations\nx = declarations.Jobs\n",
@@ -230,10 +230,10 @@ MODULE_ATTR_PLANTS = {
 def test_each_module_attribute_entry_has_a_planted_source():
     from logical import slots
 
-    assert set(MODULE_ATTR_PLANTS) == set(slots.MODULE_ATTRS)
+    assert set(MODULE_ATTR_SOURCES) == set(slots.MODULE_ATTRS)
 
 
-@pytest.mark.parametrize("module", MODULE_ATTR_PLANTS)
+@pytest.mark.parametrize("module", MODULE_ATTR_SOURCES)
 def test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught(module):
-    found = fills_only_slots(BASE + "\n" + MODULE_ATTR_PLANTS[module])
+    found = fills_only_slots(BASE + "\n" + MODULE_ATTR_SOURCES[module])
     assert any(f"an attribute of {module} no example uses: Jobs" in f for f in found), found
