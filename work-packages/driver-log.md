@@ -731,3 +731,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Plan:** W11-K merge, W11b (`loss`), W12 to W17 in sequence, the records units by folder in parallel, the glossaries and status lines, the last unit, WP20's acceptance, WP21-U3, M6. The estimate given at 08:28 (the M6 PR tomorrow morning) holds, with less margin than at 13:13.
 - **Stale state:** none. One live worktree (WP20-K); no merged local branches; no processes of mine.
 - **PM rotation:** not at a quiet point (W11-K in review); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 17:13
+
+- **Measured (two hours):** two merges into `dev`: W11-K (15:46, the gate tooling: case-blind, inflected kept-hits search; exact keeps and scoped renames in the proof) and W11b (16:35, `loss` to metric and measure, one fix round, the seat table's header now guarded). W12 (`class`, `instance`) built and in its fix round: the senses review passed with three items; the ACE revised its D3 (`instance_process` becomes `deployment_process`); the mechanics review is running. CI on `dev` and on `ci/WP20-W12` green. No package accepted.
+- **Burn-down:** WP20 units, by the git log: 19 merged, 12 left (W12 to W17, four records units, the glossaries, the last unit). (An earlier step-back's "20" counted one unit twice; the count is from the merge commits.) Remaining work goes down, one unit per 40 to 50 minutes this window.
+- **Strategy:** on track. Design before code holds: renames and checker fixes only, no behaviour added (R-18). Lean stack: no dependency added; the gds-proof demonstration ran outside the repository and is recorded as future work. The spine is unchanged. Rework this window: W11b's and W12's one fix round each, both found by fresh reviews, sized to the delta.
+- **Stale state:** none of mine. One live worktree (WP20-W12); no merged local branches; the pytest processes running belong to the PM's W12 reviewer. The remote `milestone/m1` to `m5` branches are milestone records, left as they are.
+- **PM rotation:** not at a quiet point (W12 in its fix round); next boundary M6.
