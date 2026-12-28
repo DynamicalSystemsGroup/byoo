@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 16:10: W9b and W10 merged; W10b building
+
+- **Merged:** W9b `1cc4579a`: every entry of the slot checker's sibling tables guards something (a planted source per forbidding entry; one dead allowance cut; permit sides of `DECLARING` and `BINDING` stay whole by the ACE's call). W10 `921fc31e` (the tail): `.logging` is `ledger`, `tolerance` is `acceptable_range`, `pairing` is spelt out, the measurement move is `take_reading`; all 25 transitional allow rows are gone. One fresh review (FAIL on two small defects: a left-over move-sense local and a clobbered header line), one fix commit, a fresh delta review PASS; `ci/` green; hand-edited about 130 lines.
+- **Calls from the ACE this stretch:** the ledger part's name follows to `ledger` and so do the blocks `logging rules`/`logging pipeline` (W10b, size accepted past about 600); W9c for the slot checker's last leftovers (plants for four live clauses, two dead clauses cut with a before/after proof, the comment nit; the slot-checker thread ends there); W11 to W17 approved as grouped; the records units run in parallel by folder after W17.
+- **In flight:** W10b (builder running). **Queue:** W9c, W11 query/loss/surface, W12 class/instance, W13 permit/proposal, W14 tier/finding, W15 and W16 the avoid list, W17 the picture's words; then the records units.
+- **Rework:** W9 (3 delta commits), W10 (1). **Blockers:** none. **Deferrals:** none; the leftover verb prose `measure` beside `take_reading` and the seat-table names (`MEASURE_HEAD`, `measure_ids`, `measuring`) go to the avoid-word and picture units.
+
 ## Mon 28 Dec 2026, 14:40: the plan after W10 takes the ACE's call: one-sense words, the avoid list and the picture's words come before the records units
 
 - **Plan (units W11 on, each in spec/ and tests/, each reviewed fresh; sizes are whole-word hit lines in spec/ + tests/ at dev today, mostly to be sorted into kept rows, not renamed):** W11 `query`/`queries`, `loss`, `surface` (about 390); W12 `class`, `instance` (about 760, mostly the Python keyword and `isinstance`: a sort); W13 `permit`, `proposal` (about 370); W14 `tier` as certainty, `finding` as fault (about 190); W15 the avoid list, first half: `operator`, `measurement`, `cause`/`effect`, `protocol`, `socket`, `mode`, `system`, `control` (about 440); W16 the avoid list, second half: `policy`, `model`, `port` (about 260); W17 the picture's words `seat`, `knob`, `panel`, `instrument`, `interlock` (about 180). Then the records units carry the same rows into the design set.
