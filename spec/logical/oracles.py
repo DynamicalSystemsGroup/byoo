@@ -7,7 +7,7 @@ An execute is a tool call that kicks off an oracle's run, writes nothing to the 
 Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
-scope    what the oracle is given                        loss inputs: :class:`Context` to :class:`Scoped`
+scope    what the oracle is given                           loss inputs: :class:`Context` to :class:`Scoped`
 process  the oracle's run                                   oracle calls: a bound slot, ``Scoped`` to output
 interpret the output in context                             loss evaluation: :class:`OracleRaw` to ``processed``
 ======== ================================================== =========================================
@@ -59,7 +59,7 @@ class Item(NamedTuple):
 
 
 class Scoped(NamedTuple):
-    """MeasureInputs of an execute: the items for the process hook, with the reads the permit relies on."""
+    """OracleInputs of an execute: the items for the process hook, with the reads the permit relies on."""
 
     action: str
     items: tuple[Item, ...]
@@ -101,12 +101,12 @@ class ProcessedResult:
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
 
-        def kept(f: Answer) -> bool:
-            if named is not None and f.act is not None:
-                return f.act in named
-            return f.case in (None, proposal.case)
+        def kept(answer: Answer) -> bool:
+            if named is not None and answer.act is not None:
+                return answer.act in named
+            return answer.case in (None, proposal.case)
 
-        keep = tuple(f for f in self.answers if kept(f))
+        keep = tuple(answer for answer in self.answers if kept(answer))
         return replace(self, answers=keep)
 
 

@@ -552,8 +552,8 @@ def _example(name):
     from logical.examples import traceability as ex_tr
 
     def bind(binding, measures=()):
-        calls = components.oracle_calls(measures, PROCESSES)
-        return replace(binding, binds={**binding.binds, "oracle calls": calls})
+        oracle_calls = components.oracle_calls(measures, PROCESSES)
+        return replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
     if name == "minimal":
         decl = replace(ex_min.review(), actions=(*ex_min.review().actions, PEEK))
@@ -768,11 +768,13 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
     _, v = ev.resolve(x, ask("dov", "family", "c1", {"candidates": asked}))
     assert processed_of_resolution(v).answers == FAMILY  # the oracle held four
     shown = processed_of(v)
-    assert [f.act for f in shown.answers] == list(asked)  # the permit's proposal names two
-    assert [f.ruling for f in shown.answers] == [None, Ruling("permit")]
+    assert [answer.act for answer in shown.answers] == list(
+        asked
+    )  # the permit's proposal names two
+    assert [answer.ruling for answer in shown.answers] == [None, Ruling("permit")]
     both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
     _, w = ev.resolve(x, ask("dov", "family", "c1", {"candidates": both}))
-    assert [f.ruling for f in processed_of(w).answers] == [None, FAMILY[1].ruling]
+    assert [answer.ruling for answer in processed_of(w).answers] == [None, FAMILY[1].ruling]
     # a refused proposal returns no result at all (I-3)
     _, r = ev.resolve(x, ask("rae", "family", "c1", {"candidates": asked}))
     assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
@@ -787,5 +789,5 @@ def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals
             oracles.Answer(None, None, 3),
         ),
     )
-    assert [f.value for f in done.filtered(Act("x", "c1")).answers] == [1, 3]
-    assert [f.value for f in done.filtered(Act("x", None)).answers] == [3]
+    assert [answer.value for answer in done.filtered(Act("x", "c1")).answers] == [1, 3]
+    assert [answer.value for answer in done.filtered(Act("x", None)).answers] == [3]

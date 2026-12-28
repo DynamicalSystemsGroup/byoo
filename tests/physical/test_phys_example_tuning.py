@@ -70,9 +70,9 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
     assert kit.permitted(considered) and kit.actuated(considered) == "no write"
     answers = considered["reply.result"].processed.answers
-    assert [f.act for f in answers] == list(asked)  # one answer per candidate, in order
+    assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
     # the loss responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
-    assert [f.value.l_hat for f in answers] == [(5.0, 2.5), (1.0, 8.1)]
+    assert [answer.value.l_hat for answer in answers] == [(5.0, 2.5), (1.0, 8.1)]
     assert answers[0].value.delta == (-3.0, 2.1)
     assert (
         run.plant.snapshot() == world and run.held.sigma == held.sigma

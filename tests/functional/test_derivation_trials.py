@@ -26,7 +26,10 @@ RETIRED = {
     "observe": "observation",
 }  # the frozen trial records are not edited: they name the block as it was called
 RETIRED_PORTS = {"answer": "move_result"}  # a port, and a type, as the trials called them
-RETIRED_TYPES = {"Answer": "MoveResult", "OracleInputs": "MeasureInputs"}
+RETIRED_TYPES = {
+    "Answer": "MoveResult",
+    "OracleInputs": "MeasureInputs",
+}  # the trials' `Answer` is a byoo type, not the per-item `Answer` of `logical.oracles`
 
 
 def current(name: str) -> str:

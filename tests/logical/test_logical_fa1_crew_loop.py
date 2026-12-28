@@ -436,16 +436,16 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
 def test_the_considering_result_names_each_alternative_and_equals_the_formula():
     run = Run(world(depart=False, drift=False))
     answers = run.consider([4.0, 5.0, 8.0])
-    for f in answers:
-        s = f.act.params["setting"]
+    for answer in answers:
+        s = answer.act.params["setting"]
         now = {tu.CASE: {"setting": START}}
         then = {tu.CASE: {"setting": s}}
         want = (
             tu.speed_shortfall(then) - tu.speed_shortfall(now),
             tu.wear(then) - tu.wear(now),
         )
-        assert f.value.delta == pytest.approx(want)
-        assert f.ruling.status == "permit"  # inform only: the rule reads Delta and permits
+        assert answer.value.delta == pytest.approx(want)
+        assert answer.ruling.status == "permit"  # inform only: the rule reads Delta and permits
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.plant.values()[KEY] == START  # considering writes nothing to the world

@@ -123,14 +123,16 @@ def test_logical_fa1_considering_several_returns_one_answer_per_candidate_in_ord
     x = at_what_if(ev)
     asked = (TAKE_C2, SUBMIT_C1, FIX_C1, TAKE_C2)
     _, v = consider(ev, x, *asked)
-    assert [f.act for f in processed(v).answers] == list(asked)  # also a repeated candidate
+    assert [answer.act for answer in processed(v).answers] == list(
+        asked
+    )  # also a repeated candidate
 
 
 def test_logical_fa1_a_single_act_as_the_candidates_is_one_candidate():
     _, _, _, ev = machine()
     x = at_what_if(ev)
     _, v = ev.resolve(x, g.ask("ana", Act("consider", None, {"candidates": SUBMIT_C1})))
-    assert [f.act for f in processed(v).answers] == [SUBMIT_C1]
+    assert [answer.act for answer in processed(v).answers] == [SUBMIT_C1]
 
 
 # equal to the resolution's own estimate where a rule is declared
@@ -225,8 +227,8 @@ def test_logical_fa1_an_unfit_candidate_is_refused_in_its_row_and_the_rest_are_c
     _, v = consider(ev, x, *bad.values(), TAKE_C2)
     *refused, good = processed(v).answers
     assert good.value.delta == (-1, 0, 0)
-    assert [f.value for f in refused] == [None] * len(bad)
-    assert [f.ruling.kinds[0] for f in refused] == [
+    assert [answer.value for answer in refused] == [None] * len(bad)
+    assert [answer.ruling.kinds[0] for answer in refused] == [
         "undeclared action",
         "not a write action",
         "case not held",
@@ -242,8 +244,8 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
     direct = oracles.expected_loss(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
-    assert [(f.act, f.value.l_hat, f.value.delta) for f in direct.answers] == [
-        (f.act, f.value.l_hat, f.value.delta) for f in processed(v).answers
+    assert [(answer.act, answer.value.l_hat, answer.value.delta) for answer in direct.answers] == [
+        (answer.act, answer.value.l_hat, answer.value.delta) for answer in processed(v).answers
     ]
 
 
@@ -502,10 +504,10 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
 
 
 def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so():
-    ask_it = components.oracle_calls((), {})
+    oracle_calls = components.oracle_calls((), {})
     q = oracles.Scoped("peek", (oracles.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
-        ask_it({"queries": q})
+        oracle_calls({"queries": q})
 
 
 def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_carries_no_rule():
