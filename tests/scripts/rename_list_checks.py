@@ -17,6 +17,7 @@ import io
 import os
 import re
 import subprocess
+import sys
 import tarfile
 from collections import Counter
 from dataclasses import dataclass
@@ -27,7 +28,12 @@ MARKER = "RENAME IN PROGRESS"
 HEX40 = re.compile(r"[0-9a-f]{40}")
 TICKED = re.compile(r"`([^`]+)`")
 COUNTED = re.compile(r"`([^`]+)` (\d+)/(\d+)/(\d+)")
-NEW = re.compile(r"[a-z][a-z0-9_]*")
+ITEM = (
+    r"`[a-z][a-z0-9_]*`(?: \([^)]*\))?"  # a new name, in backticks, with its sense in parentheses
+)
+NEW_CELL = re.compile(rf"{ITEM}(?:; {ITEM})*")
+NEW_NAME = re.compile(r"`([a-z][a-z0-9_]*)`(?: \([^)]*\))?")
+DECIDED = re.compile(r"DECIDED (\w{3} \d{1,2} \w{3} \d{4}, \d\d:\d\d) \(`[^`]+`")
 CALL = re.compile(r"\d+[a-z]?")
 WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 NO_FORM = re.compile(r"^Avoid-list words with no code form at Q2:([^.]*)\.", re.MULTILINE)
@@ -40,7 +46,7 @@ IDS = "Test ids"
 HAND = "Hand-over"
 HEADERS = {
     TABLE: ["old", "new", "glossary row", "kind", "kept senses", "call"],
-    CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "default"],
+    CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
     FILES: ["pattern", "disposition", "reason"],
     CENSUS: [
         "term",
@@ -179,10 +185,6 @@ def is_ancestor(repo: Path, ancestor: str, descendant: str) -> bool:
     return git(repo, "merge-base", "--is-ancestor", ancestor, descendant).returncode == 0
 
 
-def reads_at(repo: Path, commit: str, path: str) -> bool:
-    return git(repo, "cat-file", "-e", f"{commit}:{path}").returncode == 0
-
-
 @cache
 def tracked(repo: Path, q: str) -> tuple[str, ...]:
     done = git(repo, "ls-tree", "-r", "--name-only", "-z", q)
@@ -226,7 +228,7 @@ def table_problems(doc: Doc, expected: dict[str, str] | None = None) -> list[str
         if len(cells) != 6 or not old:
             problems.append(f"{old or cells}: {len(cells)} cells, 6 expected, with an old name")
             continue
-        new, kind, call = bare(cells[1]), cells[3], cells[5]
+        new, kind, call = cells[1], cells[3], cells[5]
         if old in seen:
             problems.append(f"{old}: two rows")
         seen.add(old)
@@ -237,13 +239,15 @@ def table_problems(doc: Doc, expected: dict[str, str] | None = None) -> list[str
         if not cells[2] or not cells[4]:
             problems.append(f"{old}: the glossary row and the kept senses need a cell each")
         if new == "-":
-            if call == "-":
-                problems.append(f"{old}: no new name and no call")
+            problems.append(f"{old}: the new name is a dash: every row is decided")
         elif new == "retired":
             if kind != "verbose":
                 problems.append(f"{old}: only the verbose row is retired with no new name")
-        elif not NEW.fullmatch(new):
-            problems.append(f"{old}: {new!r} is not a name in snake_case")
+        elif not NEW_CELL.fullmatch(new):
+            problems.append(
+                f"{old}: the new name {new!r} is not a name in snake_case, in backticks, "
+                "or a list of them by sense, `name` (sense); `name` (sense)"
+            )
         if call != "-":
             for each in (c.strip() for c in call.split(",")):
                 if each not in calls:
@@ -265,8 +269,10 @@ def table_problems(doc: Doc, expected: dict[str, str] | None = None) -> list[str
     return problems
 
 
-def calls_problems(doc: Doc, repo: Path, q: str) -> list[str]:
-    """Each call has its question, options with counts (recomputed here) and a default."""
+def calls_problems(doc: Doc, repo: Path, q: str, decisions: str | None = None) -> list[str]:
+    """Each call has its question, options with counts (recomputed here) and a decision with its time.
+
+    When the text of the decisions file is given, the time must be one it records."""
     rules, _ = rules_of(doc)
     problems: list[str] = []
     seen: set[str] = set()
@@ -279,7 +285,11 @@ def calls_problems(doc: Doc, repo: Path, q: str) -> list[str]:
             problems.append(f"{call}: two rows")
         seen.add(call)
         if not cells[1] or not cells[3]:
-            problems.append(f"call {call}: it needs a question and a default")
+            problems.append(f"call {call}: it needs a question and a decision")
+        elif not (decided := DECIDED.match(cells[3])):
+            problems.append(f"call {call}: not DECIDED, with a time and a reference")
+        elif decisions is not None and decided[1] not in decisions:
+            problems.append(f"call {call}: {decided[1]} is not a time of the decisions file")
         options = COUNTED.findall(cells[2])
         if len(options) < 2:
             problems.append(f"call {call}: fewer than two options with counts")
@@ -445,19 +455,18 @@ def name_words(repo: Path, q: str) -> dict[str, Counter]:
         check=False,
         capture_output=True,
     )
+    assert done.returncode == 0, done.stderr.decode()
+    require_python(sys.version_info)
     found: dict[str, Counter] = {"spec": Counter(), "tests": Counter()}
-    if done.returncode != 0:
-        return found
     with tarfile.open(fileobj=io.BytesIO(done.stdout)) as tar:
         for member in tar:
             if not (member.isfile() and member.name.endswith(".py")):
                 continue
             group = member.name.split("/")[0]
             source = tar.extractfile(member).read()  # type: ignore[union-attr]
-            try:
-                tree = ast.parse(source)
-            except SyntaxError:
-                continue
+            tree = ast.parse(
+                source
+            )  # a file that does not parse stops the census, never undercounts
             found[group][words(Path(member.name).stem)] += 1
             for name in identifiers(tree):
                 found[group][words(name)] += 1
@@ -524,9 +533,7 @@ def cross_problems(doc: Doc) -> list[str]:
     for cells in table_rows(doc.sections.get(TABLE, [])):
         if len(cells) == 6:
             olds.add(bare(cells[0]))
-            new = bare(cells[1]).replace("_", " ")
-            if new not in ("-", "retired"):
-                news.add(new)
+            news |= {n.replace("_", " ") for n in new_names(cells[1])}
     listed = {
         w
         for found in NO_FORM.findall("\n".join(doc.sections.get(TABLE, [])))
@@ -562,15 +569,19 @@ def baseline_problems(baseline: list[str]) -> list[str]:
 @dataclass
 class IdRow:
     unit: str
-    old: str
+    disposition: str
+    old: str | None
     new: str
 
 
-def parse_id(cell: str) -> str:
-    return bare(cell)
+def parse_id(cell: str) -> str | None:
+    """The id of a cell between its first and last backtick, or None for a dash."""
+    return None if cell.strip() == "-" else bare(cell)
 
 
 def id_rows(doc: Doc) -> tuple[list[IdRow], list[str]]:
+    """The rows of the test-id table: `re-id'd` (an id in the baseline, its new id) and `added` (a dash,
+    then an id that is not in the baseline). No test is deleted, so there is no `removed` row."""
     rows: list[IdRow] = []
     problems: list[str] = []
     for cells in table_rows(doc.sections.get(IDS, [])):
@@ -579,41 +590,51 @@ def id_rows(doc: Doc) -> tuple[list[IdRow], list[str]]:
             problems.append(f"test id row has {len(cells)} cells, 4 expected: {label}")
             continue
         unit, disposition, old, new = cells[0], cells[1], parse_id(cells[2]), parse_id(cells[3])
-        if disposition != "re-id'd":
-            problems.append(f"{disposition!r} is not re-id'd: {label}")
+        bad = [x for x in (old, new) if x is not None and ("::" not in x or "|" in x)]
+        if disposition == "removed":
+            problems.append(f"no test is deleted, so there is no removed row: {label}")
+        elif disposition not in ("re-id'd", "added"):
+            problems.append(f"{disposition!r} is not one of re-id'd, added: {label}")
         elif not unit or unit == "-":
             problems.append(f"no unit named: {label}")
-        elif any("::" not in x or "|" in x for x in (old, new)):
+        elif disposition == "added" and old is not None:
+            problems.append(f"an added row has a dash for the old id: {label}")
+        elif new is None or bad or (disposition == "re-id'd" and old is None):
             problems.append(f"not a test id (a path::name, no pipe): {label}")
         elif old == new:
             problems.append(f"the new id equals the old: {old}")
         else:
-            rows.append(IdRow(unit, old, new))
+            rows.append(IdRow(unit, disposition, old, new))
     return rows, problems
 
 
 def id_problems(doc: Doc, baseline: list[str], collected: list[str], own: str) -> list[str]:
     rows, problems = id_rows(doc)
     in_baseline, now = set(baseline), set(collected)
-    for kind, ids in (("old", [r.old for r in rows]), ("new", [r.new for r in rows])):
+    for kind, ids in (
+        ("old", [r.old for r in rows if r.old]),
+        ("new", [r.new for r in rows]),
+    ):
         problems += [
             f"{i} is listed twice as a {kind} id" for i, n in Counter(ids).items() if n > 1
         ]
     for row in rows:
-        if row.old not in in_baseline:
-            problems.append(f"re-id'd: {row.old} is not in the baseline")
+        if row.old is not None and row.old not in in_baseline:
+            problems.append(f"{row.disposition}: {row.old} is not in the baseline")
+        if row.disposition == "added" and row.new in in_baseline:
+            problems.append(f"added: {row.new} is already in the baseline")
         if row.new not in now:
-            problems.append(f"re-id'd: {row.new} is not collected now")
+            problems.append(f"{row.disposition}: {row.new} is not collected now")
         problems += [
             f"{i} is this checker's own id, outside the rows"
             for i in (row.old, row.new)
-            if i.startswith(own)
+            if i is not None and i.startswith(own)
         ]
     return problems
 
 
 def coverage_problems(doc: Doc, baseline: list[str], collected: list[str]) -> list[str]:
-    """The ids collected now against the baseline as the rows map it, exactly."""
+    """The ids collected now against the baseline as the rows map it, exactly: a test is added only by a row."""
     rows, _ = id_rows(doc)
     expected = (set(baseline) - {r.old for r in rows}) | {r.new for r in rows}
     now, counts = set(collected), Counter(collected)
@@ -652,3 +673,41 @@ def handover_problems(
         if path not in text:
             problems.append(f"{path}: the hand-over names no row for it")
     return problems
+
+
+def new_names(cell: str) -> list[str]:
+    """The names of a New cell: one, or one for each sense (a sense may quote other names)."""
+    if not NEW_CELL.fullmatch(cell):
+        return []
+    names: list[str] = []
+    position = 0
+    while position < len(cell):
+        item = NEW_NAME.match(cell, position)
+        assert item is not None
+        names.append(item[1])
+        position = item.end() + 2  # past "; "
+    return names
+
+
+def glossary_words(text: str) -> list[str]:
+    """The words in the first column of the glossary's section 8 (words to avoid) and section 9 (code names):
+    each cell is split at commas; a piece that starts with 'for' and a bracketed remark are not words."""
+    found: list[str] = []
+    for heading in ("## 8. Words to avoid", "## 9. Code names to change"):
+        if heading not in text:
+            continue
+        body = text.split(heading, 1)[1].split("\n## ", 1)[0]
+        for cells in table_rows(body.splitlines()):
+            for piece in cells[0].split(","):
+                word = re.sub(r"\s*\(.*?\)", "", piece.strip().strip("`")).strip().strip("`")
+                if word and not word.startswith("for "):
+                    found.append(word)
+    return found
+
+
+def require_python(version: tuple[int, ...]) -> None:
+    """The census parses the specification, which is written for Python 3.12 and later."""
+    assert tuple(version[:2]) >= (3, 12), (
+        f"the census reads the tree with Python 3.12 or later, not {version[:2]}: an older parser would "
+        "stop at the newer syntax or undercount; run it with `uv run`"
+    )
