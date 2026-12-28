@@ -56,10 +56,7 @@ HEADERS = {
     IDS: ["unit", "disposition", "old id", "new id"],
     HAND: ["item", "what the previous package hands over", "the check that closes it"],
 }
-# The retired switch's name, spelt in two parts: the check of one binding scans `tests/` for it quoted and
-# does not read a file of its own kind, and this list names it as a kind of row.
-VERBOSE = "ver" + "bose"
-KINDS = ("every sense", "one sense", "avoid", "picture", VERBOSE)
+KINDS = ("every sense", "one sense", "avoid", "picture", "verbose")
 DISPOSITIONS = ("code", "design", "history", "deferred", "generated", "not text", "other")
 ROLES = ("retired", "avoid", "replacement")
 
@@ -88,7 +85,7 @@ EXPECTED_KIND: dict[str, str] = {
     **dict.fromkeys(ONE, "one sense"),
     **dict.fromkeys(PICTURE, "picture"),
     **dict.fromkeys((*AVOID_WORDS, "Port"), "avoid"),
-    VERBOSE: VERBOSE,
+    "verbose": "verbose",
 }
 
 
@@ -243,7 +240,7 @@ def table_problems(doc: Doc, expected: dict[str, str] | None = None) -> list[str
             if call == "-":
                 problems.append(f"{old}: no new name and no call")
         elif new == "retired":
-            if kind != VERBOSE:
+            if kind != "verbose":
                 problems.append(f"{old}: only the verbose row is retired with no new name")
         elif not NEW.fullmatch(new):
             problems.append(f"{old}: {new!r} is not a name in snake_case")

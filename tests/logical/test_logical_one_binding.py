@@ -125,18 +125,26 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
     ),
 }
 
+# file -> reason: the files whose subject is the retired words. Like this file, they name them to enforce them,
+# and are not read; every entry is still a file that would offend if it were read.
+SUBJECT: dict[str, str] = {
+    "tests/scripts/test_rename_list.py": "the rename list's checker names the retired words it enforces",
+    "tests/scripts/rename_list_checks.py": "the rename list's checker names the retired words it enforces",
+}
+
 # file -> its names: the files that offend today (none now: each unit of the carve shrank it).
 DEBT: dict[str, frozenset[str]] = {}
 
 
-def files(root: Path):
-    """Every file the check reads, as (path relative to the root, path): under spec/ and tests/, but for itself."""
+def files(root: Path, subject: Mapping[str, str] = SUBJECT):
+    """Every file the check reads, as (path relative to the root, path): under spec/ and tests/, but for itself
+    and the files whose subject is the retired words."""
     for base in ("spec", "tests"):
         for path in sorted((root / base).rglob("*")):
             if path.suffix not in SUFFIXES or "__pycache__" in path.parts or not path.is_file():
                 continue
             relative = path.relative_to(root).as_posix()
-            if relative != OWN:
+            if relative != OWN and relative not in subject:
                 yield relative, path
 
 
@@ -205,14 +213,18 @@ def modules_of_the_tests(root: Path) -> set[str]:
     return {"support", "tests"} | stems
 
 
-def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED):
+def hits(
+    root: Path,
+    excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED,
+    subject: Mapping[str, str] = SUBJECT,
+):
     """Every use of a retired name: ``(file, line, name)``; the line is 0 for a name found in a syntax tree."""
     text_rows = [r for r in RETIRED if r.pattern]
     world = {r.name: r for r in RETIRED if r.defined}
     named = [r for r in RETIRED if r.named]
     forbidden = modules_of_the_tests(root)
     found: list[tuple[str, int, str]] = []
-    for relative, path in files(root):
+    for relative, path in files(root, subject):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for row in text_rows:
                 if (
@@ -247,18 +259,22 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
 
 
 def scan(
-    root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED
+    root: Path,
+    excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED,
+    subject: Mapping[str, str] = SUBJECT,
 ) -> dict[str, set[str]]:
     """The retired names each file of spec/ and tests/ uses, by path relative to the root."""
     out: dict[str, set[str]] = {}
-    for relative, _, name in hits(root, excluded):
+    for relative, _, name in hits(root, excluded, subject):
         out.setdefault(relative, set()).add(name)
     return out
 
 
-def problems(root: Path, debt: Mapping[str, frozenset[str]], excluded=EXCLUDED) -> list[str]:
+def problems(
+    root: Path, debt: Mapping[str, frozenset[str]], excluded=EXCLUDED, subject=SUBJECT
+) -> list[str]:
     """The scan against the debt: a new offender, a listed file that is clean, a listed file with other names."""
-    found = scan(root, excluded)
+    found = scan(root, excluded, subject)
     out = [
         f"{f}: a new offender, it uses {sorted(found[f])}"
         for f in sorted(found.keys() - debt.keys())
@@ -636,6 +652,31 @@ def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argu
         assert "verbose" not in {f.name for f in fields(cls)}, cls
     for constructor in (byoo.minimal, step.minimal):
         assert "verbose" not in inspect.signature(constructor).parameters, constructor
+
+
+def test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_listed(tmp_path):
+    quoted = 'KINDS = ("verbose",)\n'
+    write(tmp_path, "tests/scripts/checker.py", quoted)
+    write(tmp_path, "tests/scripts/other.py", quoted)
+    listed = {"tests/scripts/checker.py": "the checker names the retired words it enforces"}
+    assert scan(tmp_path, {}, {}) == {
+        "tests/scripts/checker.py": {"verbose:"},
+        "tests/scripts/other.py": {"verbose:"},
+    }
+    assert scan(tmp_path, {}, listed) == {"tests/scripts/other.py": {"verbose:"}}
+
+
+def test_the_rename_lists_checker_and_helper_are_listed_with_their_reason():
+    both = {"tests/scripts/test_rename_list.py", "tests/scripts/rename_list_checks.py"}
+    assert set(SUBJECT) == both
+    assert all("names the retired words it enforces" in reason for reason in SUBJECT.values())
+
+
+def test_every_file_of_the_subject_table_exists_and_would_offend_if_read():
+    offending = {relative for relative, _, _ in hits(ROOT, EXCLUDED, {})}
+    for relative in SUBJECT:
+        assert (ROOT / relative).is_file(), relative
+        assert relative in offending, f"{relative} names no retired word: remove its entry"
 
 
 def test_the_scan_reads_the_real_tree():
