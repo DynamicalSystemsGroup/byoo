@@ -26,14 +26,19 @@ RETIRED = {
     "observe": "observation",
     "logging rules": "ledger rules",
     "logging pipeline": "ledger pipeline",
+    "loss inputs": "measure inputs",
+    "loss evaluation": "metric evaluation",
 }  # the frozen trial records are not edited: they name the block as it was called
 RETIRED_PORTS = {
     "answer": "move_result",
     "queries": "questions",
+    "losses": "metrics",
 }  # a port, and a type, as the trials called them
 RETIRED_TYPES = {
     "Answer": "MoveResult",
     "OracleInputs": "MeasureInputs",
+    "RawLosses": "Measures",
+    "Losses": "MetricVector",
 }  # the trials' `Answer` is a byoo type, not the per-item `Answer` of `logical.oracles`
 
 

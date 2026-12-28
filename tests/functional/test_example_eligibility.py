@@ -125,7 +125,7 @@ def test_the_author_may_review_and_release_their_own_amendment():
     assert actuated[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
 
 
-def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range():
+def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range():
     inform = Board(Eligibility(rules={"amend": "inform only"}))
     moves = [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS, TAKE_READING, RELEASE]
     moves += [FAIL, AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE]
@@ -149,7 +149,7 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acce
     )
 
 
-def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss():
+def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric():
     board = Board()
     r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": BAD})])
     estimates = [z.payload["estimate"] for z in board.store if z.env.kind == "decision"]
@@ -162,7 +162,7 @@ def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss():
     assert r.trajectory[-1]["held"].y is None  # an estimate is never written to X
 
 
-def test_the_loss_reads_every_held_case_not_only_the_proposal_s():
+def test_the_metric_reads_every_held_case_not_only_the_proposal_s():
     x = initial()
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
     world[("p2", "draft")] = (BAD, 2)  # a second, unstarted case: one unexpected change
@@ -204,7 +204,9 @@ def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     ev, x = Evaluator(Board().binding(), **BASE), initial()
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*TAKE_READING), late=later)
-    assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
+    assert ("p1", "draft") in values["decide.decision"].reads[
+        "tokens"
+    ]  # the metric's reads, merged
     assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 

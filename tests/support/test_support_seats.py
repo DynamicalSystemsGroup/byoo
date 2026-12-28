@@ -148,7 +148,7 @@ def test_the_view_reads_the_class_alone():
 
 
 def declared_names(decl: GameDeclaration) -> set[str]:
-    """K: what the class's conditions, scopes, parameters and losses name."""
+    """K: what the class's conditions, scopes, parameters and metrics name."""
     k = {v for c in decl.conditions for v in c.reads} | {v for s in decl.scope.values() for v in s}
     k |= {p for a in decl.actions for p in a.params if p != "candidates"}
     k |= {v for a in decl.actions for v in decl.phi_reads(a)}

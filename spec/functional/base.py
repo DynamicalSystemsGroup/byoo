@@ -5,7 +5,7 @@ class. Each data type of :mod:`functional.byoo` has a run-time form and a predic
 (:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
 blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
 is what a later block receives where a stage that ended the action would have given its output
-(spec 4.1). A refusal on the ``losses`` or ``estimate`` port is a :class:`Ruling` that refuses or
+(spec 4.1). A refusal on the ``metrics`` or ``estimate`` port is a :class:`Ruling` that refuses or
 was not evaluated, never a permit.
 """
 
@@ -97,7 +97,7 @@ class Belief:
 
 
 class Questions(NamedTuple):
-    """MeasureInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
+    """MeasureInputs: each metric's input values on x̂ and, for an estimate, on x̃; the reads."""
 
     now: object
     as_if: object | None
@@ -113,7 +113,7 @@ class Estimated(NamedTuple):
 
 
 class Measurement(NamedTuple):
-    """Losses: L(x̂), each loss against its acceptable range, with the reads."""
+    """MetricVector: L(x̂), each metric against its acceptable range, with the reads."""
 
     values: tuple
     within: tuple
@@ -122,12 +122,12 @@ class Measurement(NamedTuple):
 
 @dataclass(frozen=True)
 class Permit:
-    """A permit: the proposal, the reads its checks relied on, the warnings, and any losses."""
+    """A permit: the proposal, the reads its checks relied on, the warnings, and any metrics."""
 
     proposal: Act
     reads: Mapping[str, Mapping[object, object]]
     warnings: tuple[tuple[str, str], ...] = ()
-    losses: object = None
+    metrics: object = None
 
 
 @dataclass(frozen=True)
@@ -347,8 +347,8 @@ CONFORMS = {
     b.Positions: _is(Mapping, none=True), b.Observation: _reads,
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
     b.Reports: lambda v: v is None or _all(Report)(v),
-    b.MeasureInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
-    b.Estimate: _refusal_or(tuple), b.Losses: _refusal_or(tuple),
+    b.MeasureInputs: _is(tuple, none=True), b.Measures: _is(tuple, none=True),
+    b.Estimate: _refusal_or(tuple), b.MetricVector: _refusal_or(tuple),
     b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
     b.Held: _is(HeldState), b.MoveResult: _is(MoveResult, none=True), b.Result: _is(Reply),
     b.Events: _all(Event), b.Payloads: _is(tuple), b.Entries: _all(Entry),
@@ -367,26 +367,26 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
     """The base's decide: a permit if every check permits, else the refusals in the fixed order.
 
     The order is intake, identify, role check, state check, rule check, then a refusal on
-    ``losses``, raised by loss evaluation. When intake or identify ends the action, every later
+    ``metrics``, raised by metric evaluation. When intake or identify ends the action, every later
     check is reported not evaluated, a null-filled one included, whatever constant it gives. A
     permit carries the reads of every verdict, the rule check's (and so the estimate's) included,
-    and of the losses where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
+    and of the metrics where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
     """
     rulings = [(check, i[port]) for port, check in _CHECKS.items()]
-    if isinstance(losses := i["losses"], Ruling):
-        if losses.status == "permit":
-            raise TypeError("a permit is not a value of the losses port")
-        rulings.append(("loss evaluation", losses))
+    if isinstance(metrics := i["metrics"], Ruling):
+        if metrics.status == "permit":
+            raise TypeError("a permit is not a value of the metrics port")
+        rulings.append(("metric evaluation", metrics))
     end = next((k for k, (_, r) in enumerate(rulings[:2]) if r.status != "permit"), None)
     if end is not None:  # intake (0) or identify (1) ended the action
         rulings = [(c, r if k <= end else SKIPPED) for k, (c, r) in enumerate(rulings)]
     if all(r.status == "permit" for _, r in rulings):
         reads: dict[str, dict] = {}
-        for r in [r.reads for _, r in rulings] + [getattr(losses, "reads", {})]:
+        for r in [r.reads for _, r in rulings] + [getattr(metrics, "reads", {})]:
             for key, value in r.items():
                 reads.setdefault(key, {}).update(value)
         warnings = tuple(w for _, r in rulings for w in r.warnings)
-        return {"decision": Permit(i["proposal"], reads, warnings, losses)}
+        return {"decision": Permit(i["proposal"], reads, warnings, metrics)}
     found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
     skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
     return {"decision": Refusal(i["proposal"], found, skipped)}

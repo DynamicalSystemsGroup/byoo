@@ -58,10 +58,10 @@ def test_the_wires_are_the_functional_ones_plus_w54_and_w55_and_w25_w26_uncouple
     freed = {k: ends(byoo.WIRES[k]) for k in resolution.EXECUTE_WIRES}
     assert new - old == {*added.values(), *(e[:4] + (None,) for e in freed.values())}
     assert old - new == set(freed.values())
-    assert added["W-54"] == ("loss evaluation", "processed", "reply", "processed", None)
-    assert added["W-55"] == ("loss evaluation", "processed", "raise events", "processed", None)
-    assert freed["W-25"][:4] == ("observation", "positions", "loss inputs", "positions")
-    assert freed["W-26"][:4] == ("observation", "observation", "loss inputs", "observation")
+    assert added["W-54"] == ("metric evaluation", "processed", "reply", "processed", None)
+    assert added["W-55"] == ("metric evaluation", "processed", "raise events", "processed", None)
+    assert freed["W-25"][:4] == ("observation", "positions", "measure inputs", "positions")
+    assert freed["W-26"][:4] == ("observation", "observation", "measure inputs", "observation")
     assert [ends(w) for w in RESOLUTION.cross] == [ends(w) for w in byoo.RESOLUTION.cross]
     assert len(RESOLUTION.wires) == len(byoo.RESOLUTION.wires) + 2
 
@@ -89,9 +89,16 @@ def test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1():
         if k in ("W-54", "W-55", "CL-5")
     }
     assert got == {
-        "W-54": ("loss evaluation", "processed", "reply", "processed", "Processed", influence.SAME),
+        "W-54": (
+            "metric evaluation",
+            "processed",
+            "reply",
+            "processed",
+            "Processed",
+            influence.SAME,
+        ),
         "W-55": (
-            "loss evaluation",
+            "metric evaluation",
             "processed",
             "raise events",
             "processed",
@@ -149,15 +156,15 @@ def test_the_new_ports_are_those_of_fa1_and_no_others():
 
     gained = named(RESOLUTION) - named(byoo.RESOLUTION)
     assert {(b, p) for b, p, _ in gained if p in ("processed", "listing")} == {
-        ("loss evaluation", "processed"),
+        ("metric evaluation", "processed"),
         ("raise events", "processed"),
         ("reply", "processed"),
         ("reply", "listing"),
     }
     assert {b for b, _, _ in gained} == {
-        "loss inputs",
+        "measure inputs",
         "oracle calls",
-        "loss evaluation",
+        "metric evaluation",
         "raise events",
         "reply",
     }
@@ -269,7 +276,7 @@ BOUND_KINDS = {
     "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
-POLICY_SLOTS = {"state check", "loss evaluation", "advance"}
+POLICY_SLOTS = {"state check", "metric evaluation", "advance"}
 
 
 def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_operators():
@@ -347,11 +354,11 @@ def test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify(
     ]
 
 
-def test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_processed():
+def test_o5_reply_processed_is_fed_by_metric_evaluation_alone_and_decide_takes_no_processed():
     fed = [ends(w)[:4] for w in into("reply") if w.target_port == "processed"]
-    assert fed == [("loss evaluation", "processed", "reply", "processed")]
+    assert fed == [("metric evaluation", "processed", "reply", "processed")]
     assert "decide" not in holders(resolution.Processed)
-    assert holders(resolution.Processed) == {"loss evaluation", "raise events", "reply"}
+    assert holders(resolution.Processed) == {"metric evaluation", "raise events", "reply"}
 
 
 def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
@@ -361,10 +368,10 @@ def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_a
     assert not [
         w
         for w in RESOLUTION.wires
-        if w.source.name in {"loss evaluation", "oracle calls"}
+        if w.source.name in {"metric evaluation", "oracle calls"}
         and w.target.name in {"observation", "actuate"}
     ]
-    assert {w.target.name for w in out_of("loss evaluation")} == {
+    assert {w.target.name for w in out_of("metric evaluation")} == {
         "rule check",
         "decide",
         "raise events",
@@ -409,17 +416,17 @@ def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_fe
     for w in (*RESOLUTION.wires, *RESOLUTION.cross):
         if roles[w.source.name] is Role.CONTROL:
             assert roles[w.target.name] is Role.CONTROL, ends(w)
-    assert {w.source.name for w in into("reply")} == {"decide", "actuate", "loss evaluation"}
+    assert {w.source.name for w in into("reply")} == {"decide", "actuate", "metric evaluation"}
     for b in RESOLUTION.blocks:
         assert not any(p.type is byoo.Entries for p in b.inputs)
 
 
-def test_k1_decide_is_fed_by_the_checks_and_the_losses_alone():
+def test_k1_decide_is_fed_by_the_checks_and_the_metrics_alone():
     assert {w.source.name for w in into("decide")} == {
         "intake",
         "identify",
         "role check",
         "state check",
         "rule check",
-        "loss evaluation",
+        "metric evaluation",
     }

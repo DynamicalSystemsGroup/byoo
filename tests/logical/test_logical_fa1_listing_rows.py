@@ -2,7 +2,7 @@
 
 A row is computed by the act's own blocks, intake to rule check, and stops before decide (spec 4.10). Rows are
 for the actor's parameters unknown (G-11), so a row's verdict is the resolution's decision on the action proposed with no
-parameter values, on the same state; its estimate is the one the resolution's loss blocks give for it. Twenty rows, drawn
+parameter values, on the same state; its estimate is the one the resolution's measure and metric blocks give for it. Twenty rows, drawn
 at random over letters, eligibility, the game and tuning, are each compared with the real resolution run on that
 proposal.
 """
@@ -101,7 +101,7 @@ def without_the_rule(v, row):
             "role": v["role check.verdict"],
             "state": v["state check.verdict"],
             "rule": PERMIT,
-            "losses": None,
+            "metrics": None,
         }
     )["decision"]
 
@@ -171,7 +171,7 @@ def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
         ("letters", "finish"),
     }
     for n, b, x, cred, r in exact:
-        est = proposed(b, x, cred, r)["loss evaluation.estimate"]
+        est = proposed(b, x, cred, r)["metric evaluation.estimate"]
         assert isinstance(r.estimate, Estimated) and r.estimate == est, (n, r.action, r.case)
 
 
@@ -191,7 +191,7 @@ def test_a_row_s_verdict_is_the_decision_the_real_resolution_gives_when_the_acti
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
             assert row.verdict.refusals, (name, row.action)  # the reasons
-        est = v["loss evaluation.estimate"]
+        est = v["metric evaluation.estimate"]
         if has_values(binding, row):
             assert row.estimate is None, (name, row.action)
         else:
@@ -238,7 +238,7 @@ def test_an_action_not_granted_to_the_actor_is_still_absent_from_the_listing():
 
 
 def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_by_grant_and_guards():
-    """The game's ``fix c1`` row: the rule is not run (so no Permit is claimed from it), nor are its loss inputs."""
+    """The game's ``fix c1`` row: the rule is not run (so no Permit is claimed from it), nor are its measure inputs."""
     binding, x, who = next(t for t in game() if t[2] == "ana")
     fills, spied = dict(binding.filling.fills), []
 
@@ -248,7 +248,7 @@ def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_b
             1
         ]
 
-    for block in ("rule check", "loss inputs"):
+    for block in ("rule check", "measure inputs"):
         spy(block)
     spied_binding = replace(binding, filling=replace(binding.filling, fills=fills))
     rows = listing.evaluate(spied_binding, x, f"tok-{who}").rows

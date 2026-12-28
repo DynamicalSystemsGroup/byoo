@@ -75,10 +75,10 @@ def _checked(
     """The resolution's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
     Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
-    check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check,
+    check, then for a write with a rule the measure inputs, the oracle calls, the metric evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
-    verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no loss block is run. An execute is not run, since a
-    run is the oracle's. The measurement's losses go to the decision, as in the resolution. The proposal has no
+    verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no measure or metric block is run. An execute is not run, since a
+    run is the oracle's. The measurement's metrics go to the decision, as in the resolution. The proposal has no
     parameter values (G-11), so intake, which checks them, is not run; the resolution's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl
@@ -92,13 +92,15 @@ def _checked(
     state = run("state check", {**sensed, "proposal": u}, {"verdict": PERMIT})["verdict"]
     after = ex.ended(role, state) or PERMIT
     a = d.action(u.action)
-    estimate = rule = losses = None
+    estimate = rule = metrics = None
     parameterised = a is not None and a.kind == "write" and bool(a.values)
     if u.action == A_Y or (a is not None and a.kind == "write" and a.rule and not parameterised):
-        q = run("loss inputs", {**ins, "after": after, **sensed}, {"questions": None})["questions"]
+        q = run("measure inputs", {**ins, "after": after, **sensed}, {"questions": None})[
+            "questions"
+        ]
         raw = binding.binds["oracle calls"]({"questions": q})["raw"]
-        out = run("loss evaluation", {"raw": raw}, {"estimate": None, "losses": None})
-        estimate, losses = out["estimate"], out["losses"]
+        out = run("metric evaluation", {"raw": raw}, {"estimate": None, "metrics": None})
+        estimate, metrics = out["estimate"], out["metrics"]
         if u.action != A_Y:
             rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": PERMIT})
             rule = rule["verdict"]
@@ -110,7 +112,7 @@ def _checked(
             "role": role,
             "state": state,
             "rule": PERMIT if rule is None else rule,
-            "losses": losses,
+            "metrics": metrics,
         }
     )["decision"]
     unevaluated = ("rule check",) if parameterised and a.rule else ()

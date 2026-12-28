@@ -160,7 +160,7 @@ def test_the_wiring_rules_hold():
     role_check = {k for k, w in byoo.WIRES.items() if w.target.name == "role check"}
     assert role_check == wire_ids("W-6, W-15, W-17")  # rule 4
     assert {t for t, _ in carrying(byoo.Estimate)} == {"rule check", "raise events"}  # rule 6
-    assert {t for t, _ in carrying(byoo.Losses)} == {"decide"}
+    assert {t for t, _ in carrying(byoo.MetricVector)} == {"decide"}
     assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
     assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
     assert carrying(byoo.Disturbance) == {("actuate", "disturbance")}  # rule 7
@@ -253,9 +253,9 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
     assert minimal.folded == {
         "role assignment",
         "role check",
-        "loss inputs",
+        "measure inputs",
         "oracle calls",
-        "loss evaluation",
+        "metric evaluation",
         "rule check",
     }
 
@@ -274,8 +274,10 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
         filling(role_null)
     with pytest.raises(m.NullPartError, match="'role check' is filled, its owner 'C-K1' null"):
         filling(role_null, parts=("role",))
-    metric_null = {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
-    with pytest.raises(m.NullPartError, match="'loss inputs' is null, its owner 'metric' present"):
+    metric_null = {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
+    with pytest.raises(
+        m.NullPartError, match="'measure inputs' is null, its owner 'metric' present"
+    ):
         filling(metric_null)
     with pytest.raises(m.NullPartError, match="'rule check' is filled, its owner 'C-K4:rule' null"):
         filling(metric_null, parts=("metric",))
@@ -328,14 +330,14 @@ def test_a_bad_game_builds_and_verifies():
 
     At block level a fill is opaque, so the useless declarations stand as the fills of their slots:
     a state check whose guard can never be satisfied, a role check that grants only to a role no
-    actor holds, and a loss evaluation whose loss is unrelated to any goal. The class fills, binds,
+    actor holds, and a metric evaluation whose metric is unrelated to any goal. The class fills, binds,
     reduces to the whole resolution and verifies with the expected warnings only.
     """
     useless = {
         "state check": "guard: MUST (x and not x) before any action",
         "role assignment": "every claim to {clerk}",
         "role check": "Gamma = {(auditor, *, *)}: no actor holds auditor",
-        "loss evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
+        "metric evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
     }
     bad = m.Binding(filling(useless), "bad game instance", byoo.full().binds)
     resolution = bad.reduce()

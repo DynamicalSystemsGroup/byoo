@@ -39,7 +39,7 @@ The class, :class:`Trace`, declares:
   - engineer: record and submit at analyse, attest at attest, reopen at every stage;
   - ``a_y``: the reviewer and the engineer, at ∅, which the measurement reads. Only the engineer
     attests, and the operator may neither attest nor measure;
-- two losses read from the domain alone, over every held case. β binds requirements and evidence
+- two metrics read from the domain alone, over every held case. β binds requirements and evidence
   for each (C-K3), and each cond_i reads a non-negative number as a real:
   - untraced: the requirements with no evidence for their current revision;
   - shortfall: how far current evidence falls below each floor, summed;
@@ -57,7 +57,7 @@ The class, :class:`Trace`, declares:
   - changed outside (N_D; Log reads ξ̂, C-K6), to the re-run records, as the requirements revised
     after their evidence;
 - couplings: C-K1, C-K2, C-K3, C-K4's rule only, C-K5 and C-K6. C-K4's binding and condition read
-  are null, since no loss reads σ and the process never gates on a loss.
+  are null, since no metric reads σ and the process never gates on a metric.
 
 The instance, :class:`Office`, binds:
 
@@ -181,9 +181,9 @@ GRANTS = frozenset(
     | {("reviewer", A_Y, None), ("engineer", A_Y, None)}
 )
 """Γ (C-K1): role, name and stage, None for no case and ``"*"`` for every stage."""
-LOSSES = ("untraced", "shortfall")
+METRICS = ("untraced", "shortfall")
 BETA = {"untraced": ("requirements", "evidence"), "shortfall": ("requirements", "evidence")}
-"""β_i: each loss's input names, each bound to the variable of its name (C-K3 only)."""
+"""β_i: each metric's input names, each bound to the variable of its name (C-K3 only)."""
 EPS = (0.0, 0.5)
 """The acceptable ranges ε."""
 RULES = {"record": "inform only", "attest": "inform only"}
@@ -193,7 +193,7 @@ LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "re
 
 
 class Pair(NamedTuple):
-    """RawLosses: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
+    """Measures: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -203,14 +203,14 @@ class Pair(NamedTuple):
 def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond_i: a non-negative number read as a real; anything else is malformed (F-B29)."""
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
-    bad = [("malformed measure output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
+    bad = [("malformed measure output", n) for n, good in zip(METRICS, ok, strict=True) if not good]
     return ex.refused(bad) if bad else tuple(float(v) for v in raw)
 
 
 def _inputs(values: Mapping) -> tuple:
-    """Each loss's input values, by case, for every case in the observation (no position is read)."""
+    """Each metric's input values, by case, for every case in the observation (no position is read)."""
     cases = sorted({c for c, _ in values})
-    return tuple({c: {k: values.get((c, k)) for k in BETA[n]} for c in cases} for n in LOSSES)
+    return tuple({c: {k: values.get((c, k)) for k in BETA[n]} for c in cases} for n in METRICS)
 
 
 @dataclass(frozen=True)
@@ -226,7 +226,7 @@ class Trace:
         are added by the adapters for each case they report a change to."""
         guards = self.guards.get(u.action, ())
         keys = {(u.case, k) for _, phi in guards for k in K_PHI[phi.__name__]}
-        if u.action == A_Y or u.action in self.rules:  # the losses read every held case
+        if u.action == A_Y or u.action in self.rules:  # the metrics read every held case
             keys |= {(c, k) for c in cases for k in ("requirements", "evidence")}
         return sorted(keys)
 
@@ -284,7 +284,7 @@ class Trace:
         kw = {"warnings": tuple(warn), "reads": reads}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
 
-    def loss_inputs(self, i: Mapping) -> dict:
+    def measure_inputs(self, i: Mapping) -> dict:
         u, after = i["proposal"], i["after"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
             return {"questions": None}
@@ -295,21 +295,21 @@ class Trace:
         reads = {"tokens": {key: r.token for key, r in obs.items()}}
         return {"questions": ex.Questions(_inputs(now), as_if, reads)}
 
-    def loss_evaluation(self, i: Mapping) -> dict:
+    def metric_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
         if raw is None:
-            return {"estimate": None, "losses": None}
+            return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
         if raw.as_if is None:
             if isinstance(now, ex.Ruling):
-                return {"estimate": None, "losses": now}
+                return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
+            return {"estimate": None, "metrics": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
-            return {"estimate": failed, "losses": None}
+            return {"estimate": failed, "metrics": None}
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -331,7 +331,7 @@ class Trace:
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
-                y = (d.losses.values, held.n)
+                y = (d.metrics.values, held.n)
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}
@@ -386,7 +386,7 @@ def untraced(cases: Mapping) -> int:
 
 
 def shortfall(cases: Mapping) -> float:
-    """ℓ_2, the margin loss: how far current evidence falls below each floor, summed."""
+    """ℓ_2, the margin measure: how far current evidence falls below each floor, summed."""
     return sum(
         max(0.0, q.floor - ev[r].value)
         for v in cases.values()

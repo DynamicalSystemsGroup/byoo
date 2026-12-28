@@ -2,7 +2,7 @@
 
 ``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_acceptable_range`` that reads the
 last measurement ``y``, so the release permit reads the measurement index. Bound over an emulated world, the rule refuses an
-amendment whose forecast raises the loss, and a release whose measurement has since been replaced actuates as stale.
+amendment whose forecast raises the metric, and a release whose measurement has since been replaced actuates as stale.
 """
 
 from __future__ import annotations
@@ -56,28 +56,28 @@ def desk(rules=None):
     "kind_write",
     "emulated_bound",
 )
-def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
+def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_permits_one_that_does_not():
     run = desk()
     before = run.world.snapshot()
     refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
     assert [(c, k, n) for c, k, n in kit.refusals(refused)] == [
         ("rule check", ("improvement rule broken",), ("amend",))
     ]
-    assert refused["loss evaluation.estimate"].delta == (
+    assert refused["metric evaluation.estimate"].delta == (
         1.0,
-    )  # the loss, read from the domain, would rise
+    )  # the metric, read from the domain, would rise
     assert (
         run.world.snapshot() == before and kit.actuated(refused) is None
     )  # a refused draft writes nothing
     accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
-    assert accepted["loss evaluation.estimate"].delta == (
+    assert accepted["metric evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
     assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind actuate
-    # the metric's reads are the loss's own variables: the permit relies on their records
+    # the metric's reads are the metric's own variables: the permit relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 
 

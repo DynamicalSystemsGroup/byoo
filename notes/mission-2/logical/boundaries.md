@@ -7,7 +7,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 ## 1. Conventions
 
 - A crossing is written *what (Type, version, owner)*. **Type** is a spec 4.3 type, FA-1's Processed or Listing, or a declaration (a class's declarations, spec 2.1). **Version** is the version in force that the envelope records (spec 2.4): the class's declaration version, the policy version, the metric version, the schema version. A runtime value has no version of its own; its type's schema does. **Owner** is the party that may change it.
-- A block, port or store belongs to the boundary where it meets an outside. A port of an inner block that surfaces at a boundary belongs to it, and a port of a bound block belongs to its block's boundary. The concrete and abstract blocks are inside the engine and belong to no boundary; only their wires reach one. The three policy slots (state check, loss evaluation, advance) are such blocks: their boundary is none (inside the engine), and their declarations arrive as command's versioned mandate through the custodian's medium (sections 4, 5).
+- A block, port or store belongs to the boundary where it meets an outside. A port of an inner block that surfaces at a boundary belongs to it, and a port of a bound block belongs to its block's boundary. The concrete and abstract blocks are inside the engine and belong to no boundary; only their wires reach one. The three policy slots (state check, metric evaluation, advance) are such blocks: their boundary is none (inside the engine), and their declarations arrive as command's versioned mandate through the custodian's medium (sections 4, 5).
 - "Never crosses" statements are written to be tested: each names its boundary, the thing and the structural fact (a wire that does not exist, or a type a port does not take), so a test can read the step (`functional.byoo.STEP`) and the declarations.
 - Dispositions of spec 7.3 and the two named open items are in section 7.
 
@@ -35,7 +35,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 - O-2. Permission never reads who the actor is: the role check's only input ports are `proposal`, `roles` and `positions` (W-6, W-15, W-17), none of type Actor.
 - O-3. No operator reaches the world's state: no wire joins `request` to `land.world` or `observation.world`; a write reaches the world only on a permit through `land`.
 - O-4. An operator never receives another actor's listing: `listing evaluation` outputs the listing of the actor whose credential it holds (I-4).
-- O-5. A processor result, an execute's included, leaves only on a permit, filtered to the permit's proposal (I-3): `reply.processed` is fed by `loss evaluation.processed` alone, and decide has no Processed-typed port.
+- O-5. A processor result, an execute's included, leaves only on a permit, filtered to the permit's proposal (I-3): `reply.processed` is fed by `metric evaluation.processed` alone, and decide has no Processed-typed port.
 - O-6. No wire carries a prediction (Estimate or Processed) to `decide`, `land` or `advance` as a measurement, and no operator request writes $y$: only the measurement action $a_y$ writes $y$ (I-1).
 - O-7. The operators never receive the raw event log, `S_chi`'s or `S`'s contents, beyond the step's own entries; the record is read through a read action or by command's views, not a request channel into a store.
 
@@ -62,7 +62,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 - WB-1. No block other than `observation` and `land` has a port of type World (spec 4.3, rule 7); no check or decide reads $\xi$.
 - WB-2. The disturbance enters `land` alone: the only wire out of `disturbance input` is W-37 (DST-001).
 - WB-3. An actuator is reached only by a Decision that permits: `land`'s only upstream decision wire is W-33.
-- WB-4. No Estimate, Processed or Losses value is written to the world as observation: no wire from `loss evaluation` or `oracle calls` reaches `observation` or `land`.
+- WB-4. No Estimate, Processed or MetricVector value is written to the world as observation: no wire from `metric evaluation` or `oracle calls` reaches `observation` or `land`.
 - WB-5. A sensor's value is never written to $y$: `observation.last` carries $\mathrm{idx}(y)$ and held values only; only `advance` writes $y$.
 - WB-6. The world never sees the credential, the actor or the roles: no wire from `request` or `identify` reaches `land`.
 
@@ -120,7 +120,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 **What may never cross.**
 
-- K-1. The custodian reaches no decision: the only custodian-boundary outputs that lead to `decide` are `identify.verdict` (W-14) and, through `loss evaluation`, the oracles' losses; `verbose persistence` and `logging pipeline` have no wire to any Policy or Mechanism, and no custodian state rides on a wire into `decide`.
+- K-1. The custodian reaches no decision: the only custodian-boundary outputs that lead to `decide` are `identify.verdict` (W-14) and, through `metric evaluation`, the oracles' losses; `verbose persistence` and `logging pipeline` have no wire to any Policy or Mechanism, and no custodian state rides on a wire into `decide`.
 - K-2. No check reads a store: no wire from `S_chi`'s or `S`'s `entries` outputs reaches any check or the update (C-P4.6; rule 8).
 - K-3. The credential is never kept, in a store, event, refusal or the log (spec 2.5).
 - K-4. A hosted processor's result is never written as a measurement or an observation, and byoo stores no job result (I-1; 18:35).
@@ -181,7 +181,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | reply.processed | port | operators | FA-1, W-54: surfaces at the operators |
 | reply.listing | port | operators | FA-1, CL-5: surfaces at the operators |
 
-The FA-1 ports `loss evaluation.processed` (W-54, W-55's source) and `raise events.processed` (W-55) lie on concrete blocks and cross no boundary. The clock sensor is a fitting of the custodian and bound by a class through observe; it is none of a block, port or store. The authority and the systems each reach byoo through their one fitting.
+The FA-1 ports `metric evaluation.processed` (W-54, W-55's source) and `raise events.processed` (W-55) lie on concrete blocks and cross no boundary. The clock sensor is a fitting of the custodian and bound by a class through observe; it is none of a block, port or store. The authority and the systems each reach byoo through their one fitting.
 
 ```yaml
 items:

@@ -27,7 +27,7 @@ The class, :class:`Watch`, declares:
   confirm and reject cannot be determined, and the case waits at corroborating;
 - the role watch officer, with μ mapping the claim ``watch`` to it, granted every action at every
   stage (C-K1);
-- the metric part null: no losses, no measurement ``a_y`` and no rules, so C-K3 and C-K4 are null;
+- the metric part null: no metrics, no measurement ``a_y`` and no rules, so C-K3 and C-K4 are null;
 - E_P: ``flagged``, raised on flag's actuation. E_D: ``reading reported``, raised by each adapter's
   report of a changed reading (W-53), one event per report, provenance observed. No write raises an
   E_D kind;
@@ -198,8 +198,8 @@ class Watch:
         """The class's filling of byoo's resolution: the metric part null."""
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
-        fills |= {"ledger rules": self.ledger_rules, "loss inputs": NullFill("no question")}
-        fills |= {"loss evaluation": NullFill("none"), "rule check": NullFill("permit")}
+        fills |= {"ledger rules": self.ledger_rules, "measure inputs": NullFill("no question")}
+        fills |= {"metric evaluation": NullFill("none"), "rule check": NullFill("permit")}
         return Filling(b.RESOLUTION, "sensing", fills, ("metric",))
 
 

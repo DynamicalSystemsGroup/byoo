@@ -1,14 +1,14 @@
 """The crew in the loop (WP14d-U12, R-16, T-17; D-4's drifting, departing emulated world).
 
 A scripted operator strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a class
-with re-entry and no terminal stage, two conflicting losses, and an emulated world that drifts and departs from
+with re-entry and no terminal stage, two conflicting metrics, and an emulated world that drifts and departs from
 declared writes. Each round the strategy
 
 1. lets an interval pass (a read that carries the world's drift),
 2. reads: the listing of its seat, which is its panel's values (CL-5, CL-3),
-3. considers several alternative adjustments: the expected-loss execute, whose result returns on reply (W-54, CL-4),
+3. considers several alternative adjustments: the expected-metric execute, whose result returns on reply (W-54, CL-4),
 4. chooses the one whose forecast nu^T Delta is least, and actuates it as a write,
-5. measures: ``a_y`` writes y, the loss after the actuation.
+5. measures: ``a_y`` writes y, the metric after the actuation.
 
 The measured potential J = nu^T L follows the choice: it does not rise over the rounds for the strategy that follows
 the considering result, and it does for a control that considers and then chooses at random, with a fixed seed.
@@ -73,8 +73,8 @@ def world(*, drift=True, depart=True, seed=7, state=None):
     )
 
 
-def potential(losses):
-    return sum(n * v for n, v in zip(tu.NU, losses, strict=True))
+def potential(metrics):
+    return sum(n * v for n, v in zip(tu.NU, metrics, strict=True))
 
 
 class Run:
@@ -148,7 +148,7 @@ class Run:
     def take_reading(self):
         v = self.resolve(A_Y, case=None)
         assert isinstance(v["decide.decision"], Permit)
-        return v["decide.decision"].losses.values
+        return v["decide.decision"].metrics.values
 
 
 def forecast(answer):
@@ -186,7 +186,7 @@ class Strategy:
         self.chosen.append(choice)
         if choice is not None:
             run.adjust(choice)  # (d) actuate
-        self.measured.append(potential(run.take_reading()))  # (e) the loss after it
+        self.measured.append(potential(run.take_reading()))  # (e) the metric after it
         self.left.append(run.world.values()[KEY])
 
 
@@ -203,7 +203,7 @@ ROUNDS = 12
 # The class and the world.
 
 
-def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_losses():
+def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_metrics():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
     decl = tu.tuning()
     assert {a.name: a.kind for a in decl.actions} == {
@@ -226,7 +226,7 @@ def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_loss
     )  # re-entry: adjust loops back
     assert decl.tau("hold", Pos("adjusting"), {}).stage == "holding"
     assert decl.tau("adjust", Pos("holding"), {}).stage == "adjusting"
-    # the losses conflict: a higher setting lowers one and raises the other
+    # the metrics conflict: a higher setting lowers one and raises the other
     low, high = [{tu.CASE: {"setting": s}} for s in (3.0, 6.0)]
     assert tu.speed_shortfall(high) < tu.speed_shortfall(low)
     assert tu.wear(high) > tu.wear(low)
@@ -267,7 +267,7 @@ def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_fro
     assert emulated.values()[KEY] != 5.0 and abs(emulated.values()[KEY] - 5.0) <= 0.25
 
 
-def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves():
+def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_metric_moves():
     run = Run(world())
     series = []
     for _ in range(3):  # a crew that does nothing but look and measure (before the floor at 0)
@@ -317,7 +317,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     assert open_.move_result_kinds[-1] == "actuated"
 
 
-# The measured loss follows the choice.
+# The measured metric follows the choice.
 
 
 def test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result():
@@ -367,7 +367,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
     ungated = play(ROUNDS, follow=False, seed=1)[1].measured
     assert sum(j) < sum(
         ungated
-    )  # the same choices, less loss: the gate stopped the harmful actuations
+    )  # the same choices, a lower metric: the gate stopped the harmful actuations
 
 
 # CL-3 to CL-5 are exercised.

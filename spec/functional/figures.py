@@ -39,7 +39,7 @@ STYLES = {
     inf.Kind.DETERMINISTIC: "fill:#eeeeee,stroke:#555555",
     inf.Kind.UTILITY: "fill:#e2f3e2,stroke:#2b7a2b",
 }
-PLATES = {"actor": "actor plate, over the actors", "loss": "loss plate, i = 1, …, m"}
+PLATES = {"actor": "actor plate, over the actors", "metric": "metric plate, i = 1, …, m"}
 GREEK = {r"\hat x": "x̂", r"\hat L": "L̂", r"\mathcal E": "ℰ", r"\Lambda": "Λ", r"\alpha": "α",
          r"\omega": "ω", r"\psi": "ψ", r"\rho": "ρ", r"\Delta": "Δ", r"\xi": "ξ",
          r"\sigma": "σ"}  # fmt: skip

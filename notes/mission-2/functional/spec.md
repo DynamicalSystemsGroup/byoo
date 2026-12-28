@@ -235,7 +235,7 @@ $$
 L_i(\hat x) = \mathrm{cond}_i\big(\ell_i(\hat x \circ \beta_i)\big) \in \mathbb R_{\ge 0},
 $$
 
-where the oracle $\ell_i$ (C-B2) receives each input name's value: $\hat\xi$ at the variable it is bound to, or $\sigma$. Read $\hat x \circ \beta_i$ per case, as $c \mapsto \hat\xi_{c,k}$, with $k$ the variable the name is bound to, or $\sigma$. $L$, $\hat L$ and $\Delta$ are partial maps: undefined where they refuse, on an unobserved input or a malformed or missing oracle output; $\tilde x$ is defined on $\mathcal U \setminus \{a_y\}$. $L = (L_1, \ldots, L_m)$ reads $\hat\xi$ and $\sigma$, never $y$. With C-K4's binding null (W-25 absent), the losses read the held cases only through the observation, which observe forms over the held set it reads on W-50. Each $L_i$ is reported against its tolerance $\varepsilon_i$ (C-P3.3): loss evaluation, whose fill takes $\varepsilon$, puts with each measured value whether it lies within $\varepsilon_i$, and the decision carries it into its event. The landing writes the values and the index only, so $y$ holds no flag. A malformed oracle output, or one outside $\mathbb R_{\ge 0}$, refuses as malformed; an oracle that cannot evaluate refuses as cannot be determined (F-B29; C-B5.10).
+where the oracle $\ell_i$ (C-B2) receives each input name's value: $\hat\xi$ at the variable it is bound to, or $\sigma$. Read $\hat x \circ \beta_i$ per case, as $c \mapsto \hat\xi_{c,k}$, with $k$ the variable the name is bound to, or $\sigma$. $L$, $\hat L$ and $\Delta$ are partial maps: undefined where they refuse, on an unobserved input or a malformed or missing oracle output; $\tilde x$ is defined on $\mathcal U \setminus \{a_y\}$. $L = (L_1, \ldots, L_m)$ reads $\hat\xi$ and $\sigma$, never $y$. With C-K4's binding null (W-25 absent), the losses read the held cases only through the observation, which observe forms over the held set it reads on W-50. Each $L_i$ is reported against its tolerance $\varepsilon_i$ (C-P3.3): metric evaluation, whose fill takes $\varepsilon$, puts with each measured value whether it lies within $\varepsilon_i$, and the decision carries it into its event. The landing writes the values and the index only, so $y$ holds no flag. A malformed oracle output, or one outside $\mathbb R_{\ge 0}$, refuses as malformed; an oracle that cannot evaluate refuses as cannot be determined (F-B29; C-B5.10).
 
 Departure DEP-5. The records let a loss read domain kinds only (C-K3; C-P3.7). By the ruling on OD3 (10:23, Δ-3), it may read the case positions too.
 
@@ -336,8 +336,8 @@ Section 2.2 gives each coupling's declarations and its null. Read as a dependenc
 |---|---|---|---|---|
 | C-K1 role–process | $U_R$ reads names in $A \cup \mathrm{Pl} \cup \{a_y\}$ and the stage $\mathrm{stg}(\sigma_c)$ | role check | W-17 | $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$ (DEP-4) |
 | C-K2 process–domain | $U_P^{1}$ reads $\hat\xi$ on $K_\varphi$; writes are named by $\mathrm{Wr}$ and bounded by $\mathrm{Sc}$ | state check; observation | W-19 | the state check reads no domain variable, and no action writes |
-| C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | loss inputs; observation | W-26 | $L$ reads no domain variable |
-| C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ and, where declared, the values in $y$ and whether each lies within its tolerance (DEP-6) | rule check; loss inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
+| C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | measure inputs; observation | W-26 | $L$ reads no domain variable |
+| C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ and, where declared, the values in $y$ and whether each lies within its tolerance (DEP-6) | rule check; measure inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
 | C-K5 process–ledger | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | ledger rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
 | C-K6 domain–ledger | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | ledger rules; observation | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
 
@@ -381,7 +381,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 | 2. Identify | identify, role assignment | the credential, then the claims | yes | C-B5.2; C-B4 |
 | 3. Observation | observation | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$, $\mathrm{Aff}_S$ and the outside changes they report, through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
 | 4. Two checks, in either order | role check; state check, the first stage | section 4.2 | no | C-B5.7, C-B5.8 |
-| 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
+| 5. Estimate, the second stage | measure inputs, oracle calls, metric evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
 | 7. Actuate | actuate, advance | the permit, the disturbances and the state | refuses only as stale or cannot be determined | C-B5.14 to C-B5.16 |
 | 8. Record | raise events, verbose persistence, ledger rules, ledger pipeline, reply | the step's outcome | not a check | section 2.4; DEP-12 |
@@ -412,11 +412,11 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | observation | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant permit for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
 | state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
-| loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
-| oracle calls | Policy | bound | `questions: MeasureInputs` | `raw: RawLosses` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
-| loss evaluation | Policy | concrete | `raw: RawLosses` | `estimate: Estimate`; `losses: Losses` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `losses` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
+| measure inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
+| oracle calls | Policy | bound | `questions: MeasureInputs` | `raw: Measures` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
+| metric evaluation | Policy | concrete | `raw: Measures` | `estimate: Estimate`; `metrics: MetricVector` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `metrics` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
 | rule check | Policy | concrete | `proposal: Proposal`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
-| decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
+| decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `metrics: MetricVector` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
 | actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
 | advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
 | raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `move_result: MoveResult`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
@@ -425,17 +425,17 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | ledger pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
 | reply | ControlAction | abstract | `decision: Decision`; `move_result: MoveResult` | `result: Result` | the base | never null | CON-8; C-B5.11 |
 
-Loss inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port loss evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `losses`, decide does.
+Measure inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port metric evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `metrics`, decide does.
 
 Of the twenty blocks, two are abstract, ten concrete and eight bound. By GDS role, two are BoundaryActions, eleven Policies, two Mechanisms and five ControlActions. Only decide and reply are the base's alone. Every other slot needs a class's declaration or an instance's system: the base fixes the form of what fills it, not the fill.
 
-Departure DEP-15. `terms.md` maps the metric vector to GDS's `StateMetric`, and gives Mechanism only to a declared write landed through an adapter (Δ-15). Here the losses are computed in Policy blocks, loss inputs, oracle calls and loss evaluation, because they feed decide; and advance, which applies $\tau_a$, is a Mechanism beside land. Δ-15 is settled here with Δ-12, by the scope's default.
+Departure DEP-15. `terms.md` maps the metric vector to GDS's `StateMetric`, and gives Mechanism only to a declared write landed through an adapter (Δ-15). Here the losses are computed in Policy blocks, measure inputs, oracle calls and metric evaluation, because they feed decide; and advance, which applies $\tau_a$, is a Mechanism beside land. Δ-15 is settled here with Δ-12, by the scope's default.
 
 Departure DEP-16. `terms.md` maps GDS's exogenous signal and BoundaryAction to an observation or an outside change, and its disturbance to outside change only (Δ-17). Here the request is the BoundaryAction; the observation is read inside $g$, by observe, a Policy; and the disturbances are outside change and the answering systems' dispositions, entering through disturbance input (section 1.4). Δ-17 is settled in the glossary (D-3) by the scope's default.
 
 ### 4.3 The data types and the wires
 
-A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. A class does not narrow a port's type: the step's ports and their types are the base's, and a filling changes neither (`model.Filling`). What an abstract type carries is drawn from the class's declared sets, such as $X_k$ and $P_a$; a per-class data standard for each wire is left to the logical level (section 7.3). Three types of the step are not abstract. Credential is bound: its form is the authority's, so, by the tier order of section 4.2, only bound blocks pass it. RawLosses and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
+A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. A class does not narrow a port's type: the step's ports and their types are the base's, and a filling changes neither (`model.Filling`). What an abstract type carries is drawn from the class's declared sets, such as $X_k$ and $P_a$; a per-class data standard for each wire is left to the logical level (section 7.3). Three types of the step are not abstract. Credential is bound: its form is the authority's, so, by the tier order of section 4.2, only bound blocks pass it. Measures and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
 
 | Type | Tier | Carries | Section |
 |---|---|---|---|
@@ -451,9 +451,9 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | Affordance | abstract | $\mathrm{Aff}_S(a, p) \in \mathbb B$ | 1.5 |
 | Reports | abstract | the outside changes the adapters report with this observation, each with its kind in $E_D$, its case and the change | 1.3 |
 | MeasureInputs | abstract | each loss's input values on $\hat x$, and on $\tilde x$ for an estimate, with their tokens | 2.3 |
-| RawLosses | concrete | each oracle's raw output, in the domain of $\mathrm{cond}_i$ | 2.3 |
+| Measures | concrete | each oracle's raw output, in the domain of $\mathrm{cond}_i$ | 2.3 |
 | Estimate | abstract | $\hat L$ and $\Delta$ with the reads; a refusal; or none | 2.3 |
-| Losses | abstract | $L(\hat x) \in \mathbb R_{\ge 0}^{m}$, each value with whether it lies within $\varepsilon_i$, with the reads; a refusal; or none | 2.3 |
+| MetricVector | abstract | $L(\hat x) \in \mathbb R_{\ge 0}^{m}$, each value with whether it lies within $\varepsilon_i$, with the reads; a refusal; or none | 2.3 |
 | Decision | abstract | $d \in \mathcal D$ | 1.4 |
 | Disturbance | abstract | $(w, \omega) \in W$ | 1.4 |
 | World | abstract | $\xi \in X_D$, as the systems hold it | 1.1 |
@@ -486,7 +486,7 @@ The wiring rules:
 | W-5 | `intake.proposal` | `observation.proposal` | Proposal | always |
 | W-6 | `intake.proposal` | `role check.proposal` | Proposal | always |
 | W-7 | `intake.proposal` | `state check.proposal` | Proposal | always |
-| W-8 | `intake.proposal` | `loss inputs.proposal` | Proposal | always |
+| W-8 | `intake.proposal` | `measure inputs.proposal` | Proposal | always |
 | W-9 | `intake.proposal` | `rule check.proposal` | Proposal | always |
 | W-10 | `intake.proposal` | `decide.proposal` | Proposal | always |
 | W-11 | `identify.actor` | `role assignment.actor` | Actor | always |
@@ -502,14 +502,14 @@ The wiring rules:
 | W-21 | `observation.afforded` | `state check.afforded` | Affordance | always |
 | W-22 | `role check.verdict` | `decide.role` | Verdict | always |
 | W-23 | `state check.verdict` | `decide.state` | Verdict | always |
-| W-24 | `state check.verdict` | `loss inputs.after` | Verdict | always |
-| W-25 | `observation.positions` | `loss inputs.positions` | Positions | C-K4, a binding to $\sigma$ |
-| W-26 | `observation.observation` | `loss inputs.observation` | Observation | C-K3 |
-| W-27 | `loss inputs.questions` | `oracle calls.questions` | MeasureInputs | always |
-| W-28 | `oracle calls.raw` | `loss evaluation.raw` | RawLosses | always |
-| W-29 | `loss evaluation.estimate` | `rule check.estimate` | Estimate | C-K4, a rule |
-| W-30 | `loss evaluation.losses` | `decide.losses` | Losses | always |
-| W-31 | `loss evaluation.estimate` | `raise events.estimate` | Estimate | always |
+| W-24 | `state check.verdict` | `measure inputs.after` | Verdict | always |
+| W-25 | `observation.positions` | `measure inputs.positions` | Positions | C-K4, a binding to $\sigma$ |
+| W-26 | `observation.observation` | `measure inputs.observation` | Observation | C-K3 |
+| W-27 | `measure inputs.questions` | `oracle calls.questions` | MeasureInputs | always |
+| W-28 | `oracle calls.raw` | `metric evaluation.raw` | Measures | always |
+| W-29 | `metric evaluation.estimate` | `rule check.estimate` | Estimate | C-K4, a rule |
+| W-30 | `metric evaluation.metrics` | `decide.metrics` | MetricVector | always |
+| W-31 | `metric evaluation.estimate` | `raise events.estimate` | Estimate | always |
 | W-32 | `rule check.verdict` | `decide.rule` | Verdict | always |
 | W-33 | `decide.decision` | `actuate.decision` | Decision | always |
 | W-34 | `decide.decision` | `advance.decision` | Decision | always |
@@ -569,8 +569,8 @@ The measurement $a_y$ is a proposal like any other (section 2.3). It takes the s
 | role check | needs a grant of $a_y$ at $\varnothing$ or $\ast$ |
 | observation | reads the oracle inputs' variables, with their tokens; the affordance is $\top$, since it writes no system |
 | state check | permits: $a_y \in U_P^{1}(\hat x)$ always (section 1.5) |
-| loss inputs | queries on $\hat x$ only; no as-if belief |
-| oracle calls, loss evaluation | $L(\hat x)$ on `losses`, or malformed oracle output, or cannot be determined, which decide reports; none on `estimate` |
+| measure inputs | queries on $\hat x$ only; no as-if belief |
+| oracle calls, metric evaluation | $L(\hat x)$ on `metrics`, or malformed oracle output, or cannot be determined, which decide reports; none on `estimate` |
 | rule check | permits, since $a_y \notin \operatorname{dom}(\mathrm{rule})$ |
 | decide | the permit carries $L(\hat x)$ and the reads |
 | actuate | the stale test on those reads; no write, so $\xi^{+} = w(\xi)$; the answer is landed |
@@ -590,7 +590,7 @@ Departure DEP-20. Mission R-9, F-B32 and C-B3.7 partition every logged event by 
 | not permitted to the role | role check | no | C-B5.8 |
 | not afforded; not permitted, by a MUST or MUST NOT guard or a write beyond the scope; cannot be determined, including a position the instance cannot establish | state check | no | C-B5.9, C-B5.12, C-B5.16 |
 | improvement rule broken | rule check | no | C-B5.10 |
-| malformed oracle output; cannot be determined; code failure | loss evaluation, from the oracle calls | no | C-B5.10; F-B29 |
+| malformed oracle output; cannot be determined; code failure | metric evaluation, from the oracle calls | no | C-B5.10; F-B29 |
 | stale; cannot be determined; writes already landed stand (1.4, 4.9) | actuate | after the decision | C-B5.14 |
 
 Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order intake, identify, role check, state check, rule check, then the losses' refusal, with each stage that did not run named as not evaluated, with the reason, a folded constant check included, and a rule check whose estimate never arrived because an earlier check refused (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$, with any writes already landed standing (sections 1.4 and 4.9). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
@@ -603,7 +603,7 @@ Departure DEP-17. The records refuse at assembly some classes that are well form
 
 The minimal class declares only the domain, the process and C-K2 (section 2.1). Its step is the step of section 4.2 with:
 - dropped: logging rules and the logging pipeline, and verbose persistence while no persisting hookup is bound;
-- null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); loss inputs, oracle calls and loss evaluation (none, since $m = 0$); rule check (permit);
+- null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); measure inputs, oracle calls and metric evaluation (none, since $m = 0$); rule check (permit);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; W-43 to W-46, with the dropped logging blocks; and W-42 while no persisting hookup is bound.
 
 No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced step: request, disturbance input, intake, identify, observation, state check, decide, actuate, advance, raise events and reply, with verbose persistence while a persisting hookup is bound. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while a persisting hookup is bound, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
@@ -665,10 +665,10 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
-| N-13 | the measure questions | deterministic | | loss inputs | `questions` |
+| N-13 | the measure questions | deterministic | | measure inputs | `questions` |
 | N-14 | the raw measure outputs | deterministic; chance if an oracle is not a function of its inputs | | oracle calls | `raw` |
-| N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic | | loss evaluation | `estimate` |
-| N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic | | loss evaluation | `losses` |
+| N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic | | metric evaluation | `estimate` |
+| N-16 | the metrics $L(\hat x_n)$, for the measurement | deterministic | | metric evaluation | `metrics` |
 | N-17 | the rule verdict | deterministic | | rule check | `verdict` |
 | N-18 | $d_n$ | deterministic | | decide | `decision` |
 | N-19 | $o_n$ | deterministic | | actuate | `move_result` |
@@ -679,11 +679,11 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-24 | the log payloads | deterministic | | ledger rules | `payloads` |
 | N-25 | the log entries $z_e$ | deterministic | | ledger pipeline | `entries` |
 | N-26 | the result | deterministic | | reply | `result` |
-| N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | loss | loss evaluation of slice $n+1$ | `losses` |
+| N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | metric | metric evaluation of slice $n+1$ | `metrics` |
 
 A slice has $23 + 2|\mathcal A| + m$ nodes: 3 chance, $|\mathcal A|$ decision, $20 + |\mathcal A|$ deterministic and $m$ utility nodes; slice 0 adds N-1. Without plates, that is 26 node templates per slice and N-1.
 
-The utility node of slice $n$ maps to the loss evaluation of slice $n+1$. That is the block a measurement of $x_{n+1}$ passes through (section 4.6). The map is structural: the block computes the value only when the next proposal is the measurement. It then computes $L(\hat x_{n+1})$, which equals the utility $L(\mathrm{ex}(x_{n+1}))$ when the observer is faithful on the losses' inputs (section 6.5).
+The utility node of slice $n$ maps to the metric evaluation of slice $n+1$. That is the block a measurement of $x_{n+1}$ passes through (section 4.6). The map is structural: the block computes the value only when the next proposal is the measurement. It then computes $L(\hat x_{n+1})$, which equals the utility $L(\mathrm{ex}(x_{n+1}))$ when the observer is faithful on the losses' inputs (section 6.5).
 
 ### 5.2 Information arcs and the closed loop
 
@@ -771,10 +771,10 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 | N-25 | N-24 | W-46 | with the logging policy |
 | N-26 | N-18 | W-36 | |
 | N-26 | N-19 | W-40 | |
-| N-27 | N-20 | W-47 → W-26 [C-K3] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
-| N-27 | N-21 | W-50 → W-25 [C-K4:binding] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
+| N-27 | N-20 | W-47 → W-26 [C-K3] → W-27 → W-28 | the target's block is metric evaluation of slice $n+1$ |
+| N-27 | N-21 | W-50 → W-25 [C-K4:binding] → W-27 → W-28 | the target's block is metric evaluation of slice $n+1$ |
 
-The table is complete, and holds no other arc. Each wire from a node's port into a block gives an arc, at the wire's lag, to each node of that block, other than a chance node or N-27; N-27's arcs follow its chains, below. So the arrival order N-4, on request, has no parent. An arc's single-wire paths are every wire that runs from the source's ports to the target's block at the arc's lag. Only N-27's paths are chains, since only N-27's block lies in another slice than its node, apart from N-1, which has no arc of its own. The losses read $\sigma$ through observe's port `positions` and $\xi$ through its port `observation`. So a chain of N-27 carries its parent's variable into observe, leaves observe by the port the losses read that variable through, runs straight into loss inputs, and reaches loss evaluation by the queries and the raw outputs (W-27, W-28). No other route carries the losses' inputs: not one through the state check's verdict (W-24), through intake (W-49 → W-8) or through the agents (CL-1 → CL-3), nor one with the ports crossed (W-47 → W-25, W-50 → W-26).
+The table is complete, and holds no other arc. Each wire from a node's port into a block gives an arc, at the wire's lag, to each node of that block, other than a chance node or N-27; N-27's arcs follow its chains, below. So the arrival order N-4, on request, has no parent. An arc's single-wire paths are every wire that runs from the source's ports to the target's block at the arc's lag. Only N-27's paths are chains, since only N-27's block lies in another slice than its node, apart from N-1, which has no arc of its own. The losses read $\sigma$ through observe's port `positions` and $\xi$ through its port `observation`. So a chain of N-27 carries its parent's variable into observe, leaves observe by the port the losses read that variable through, runs straight into measure inputs, and reaches metric evaluation by the queries and the raw outputs (W-27, W-28). No other route carries the losses' inputs: not one through the state check's verdict (W-24), through intake (W-49 → W-8) or through the agents (CL-1 → CL-3), nor one with the ports crossed (W-47 → W-25, W-50 → W-26).
 
 There are 61 arc templates. No arc joins two nodes of one block at one index.
 
@@ -1025,7 +1025,7 @@ What this spec leaves to the logical level, by the scope's non-goals.
 | the refusal type for a store that declines an append | `contracts/bindings.md`, gaps; 4.5 |
 | the partition of the measurement's event, and of a refused measurement's refusal event, both of which belong to no case (DEP-20) | 4.6; `contracts/bindings.md`, gaps |
 | the interface by which a class's declarations reach a bound fill, such as $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ for observation; the executable specification hands the class to the instance's objects | 4.2 |
-| the data standard of each wire's type: the fields and encoding of the abstract types, and of the concrete Payloads and RawLosses a class's $\mathrm{Log}$ and $\mathrm{cond}_i$ fix (CON-28; G-12) | 4.3 |
+| the data standard of each wire's type: the fields and encoding of the abstract types, and of the concrete Payloads and Measures a class's $\mathrm{Log}$ and $\mathrm{cond}_i$ fix (CON-28; G-12) | 4.3 |
 | the form of World on W-47 and W-48: a value, or a handle to the systems' shared state | 4.4 |
 | observation's read set for each proposal and across cases: which conditions' $K_\varphi$, which held cases for $\beta_i$, and which records for $\mathrm{Log}$ | 4.2 |
 | the source of the metric's version, which the envelope carries among the versions in force | 2.1; 2.4 |

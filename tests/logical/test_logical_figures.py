@@ -103,7 +103,7 @@ def test_the_stage_graph_is_an_acyclic_chain():
 
 def test_the_rule_check_is_placed_with_the_estimate_it_reads():
     stage = figures.stage_of()
-    assert stage["rule check"] == stage["loss evaluation"] == stage["loss inputs"]
+    assert stage["rule check"] == stage["metric evaluation"] == stage["measure inputs"]
     assert stage["state check"] == stage["role check"] < stage["rule check"] < stage["decide"]
 
 

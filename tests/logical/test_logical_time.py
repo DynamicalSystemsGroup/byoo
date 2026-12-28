@@ -3,7 +3,7 @@
 The tank class (:mod:`logical.examples.tank`) declares time as domain variables: ``now`` (a clock read),
 ``entered_at`` (written by the entering action), ``deadline`` and ``interval`` (written at entry, so each run
 varies them), and the physical ones, ``level``, ``inflow`` and ``outflow``. Its guards are named conditions over
-the clock variable, its loss is on the time to overflow, and it holds no clock. Everything below runs over
+the clock variable, its metric is on the time to overflow, and it holds no clock. Everything below runs over
 the emulated world: it supplies the dynamics and the clock's source, the clock is a bound sensor
 read through observation, and the custodian's clock sensor stamps the log. LR-43's binding-level test (the clock
 sensor and the stamper on the letters class) is ``test_logical_binding.py``'s
@@ -147,7 +147,7 @@ class Run:
         return self.do("start", params={"deadline": self.iso(deadline), "interval": interval})
 
     def take_reading(self):
-        return self.do("a_y", case=None)["loss evaluation.losses"].values[0]
+        return self.do("a_y", case=None)["metric evaluation.metrics"].values[0]
 
 
 def refusal(v):
@@ -379,23 +379,23 @@ def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_
     assert len(reads) == 2 and legacy.env.time and ex.intact(legacy) and len(stamper.entries) == 2
 
 
-# LR-42: the loss on time to the threshold.
+# LR-42: the metric on time to the threshold.
 
 
-def test_the_time_to_threshold_loss_is_measured_and_changes_with_the_rate():
-    losses = {}
+def test_the_time_to_threshold_metric_is_measured_and_changes_with_the_rate():
+    metrics = {}
     for inflow in (0.5, 1.0):
         run = Run(inflow=inflow)
         run.start()
         run.elapse(60)
-        losses[inflow] = run.take_reading()
+        metrics[inflow] = run.take_reading()
     # level 34 at 0.4/s: 165 s to overflow, 135 s short of the 300 s required; level 64 at 0.9/s: 40 s
-    assert losses[0.5] == pytest.approx(135.0)
-    assert losses[1.0] == pytest.approx(260.0)
-    assert losses[1.0] > losses[0.5]
+    assert metrics[0.5] == pytest.approx(135.0)
+    assert metrics[1.0] == pytest.approx(260.0)
+    assert metrics[1.0] > metrics[0.5]
 
 
-def test_the_loss_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow():
+def test_the_metric_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow():
     run = Run()
     run.start()
     run.elapse(30)
@@ -412,7 +412,7 @@ def test_the_loss_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow(
     assert level.take_reading() == 0.0 and level.emulated.values()[(CASE, "level")] == 10.0
 
 
-def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_control_action():
+def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_control_action():
     """MINOR 5: the tank drains by the operator's action; without it J is constant in every action."""
     run = Run()  # filling at 0.5, draining at 0.1: the margin shrinks
     run.start(deadline=120)
@@ -424,7 +424,9 @@ def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_contro
     assert v["actuate.move_result"].written == ("outflow",)
     assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
-    assert run.take_reading() < before  # the loss changed with the action: the tank is now emptying
+    assert (
+        run.take_reading() < before
+    )  # the metric changed with the action: the tank is now emptying
     assert run.take_reading() == 0.0
 
 
@@ -447,7 +449,7 @@ def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     assert permitted(v) and v["actuate.move_result"].kind == "no write"
 
 
-def test_the_loss_measure_is_a_pure_function_over_readings():
+def test_the_metric_measure_is_a_pure_function_over_readings():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
     assert tk.time_short({CASE: case}) == tk.time_short({CASE: dict(case)})

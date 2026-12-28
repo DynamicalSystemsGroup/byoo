@@ -99,7 +99,7 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unc
 
 def test_the_counts_are_the_spec_s():
     assert len(inf.NODES) == 27 and len(inf.ARCS) == 61
-    graph = inf.unroll(inf.ARCS, slices=3, actors=2, losses=4)
+    graph = inf.unroll(inf.ARCS, slices=3, actors=2, metrics=4)
     per_slice = Counter(k for _, k, _ in graph)
     assert per_slice == {0: 23 + 2 * 2 + 4 + 1, 1: 23 + 2 * 2 + 4, 2: 23 + 2 * 2 + 4}
     kinds = Counter(inf.NODES[n].kind for n, k, _ in graph if k == 1)
@@ -112,7 +112,7 @@ def test_proposition_4a_every_arc_s_paths_are_chains_of_wires_between_its_blocks
 
 
 def test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability():
-    g = inf.unroll(inf.ARCS, slices=3, actors=2, losses=2)
+    g = inf.unroll(inf.ARCS, slices=3, actors=2, metrics=2)
     h = inf.unroll_h(slices=4)
     below: dict[tuple[str, int], set[tuple[str, int]]] = {}
     for v in graphlib.TopologicalSorter(h).static_order():
@@ -193,7 +193,7 @@ def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_r
 
 
 def test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic():
-    graphlib.TopologicalSorter(inf.unroll(inf.ARCS, slices=4, actors=3, losses=2)).prepare()
+    graphlib.TopologicalSorter(inf.unroll(inf.ARCS, slices=4, actors=3, metrics=2)).prepare()
     graphlib.TopologicalSorter(inf.unroll_h(slices=4)).prepare()
 
 
@@ -266,8 +266,8 @@ def test_the_path_check_names_each_planted_fault(nodes, arcs, named):
     assert any(named in p for p in found), found
 
 
-def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
-    """Every chain of up to six wires from a node's ports to loss evaluation one index on."""
+def _routes_to_metrics(source: inf.Node) -> set[tuple[str, ...]]:
+    """Every chain of up to six wires from a node's ports to metric evaluation one index on."""
     found = set()
 
     def go(path: tuple[str, ...], at: str, lag: inf.Lag) -> None:
@@ -292,7 +292,7 @@ def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
 )
 def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, excluded):
     (arc,) = [a for a in inf.ARCS if (a.source, a.target) == (source, "N-27")]
-    listed, routes = {p.wires for p in arc.paths}, _routes_to_losses(inf.NODES[source])
+    listed, routes = {p.wires for p in arc.paths}, _routes_to_metrics(inf.NODES[source])
     assert listed == inf.chains(inf.NODES[source], inf.NODES["N-27"]) and len(listed) == 1
     assert listed | excluded < routes
     for r in routes - listed:
@@ -302,8 +302,8 @@ def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, exc
             assert any(p.startswith(f"{source} -> N-27: chains") for p in found), r
 
 
-def test_a_direct_wire_into_the_next_slice_s_loss_evaluation_keeps_the_tables_valid():
-    """A correct change to section 4: actuate.world wired straight to loss evaluation at lag 1."""
+def test_a_direct_wire_into_the_next_slice_s_metric_evaluation_keeps_the_tables_valid():
+    """A correct change to section 4: actuate.world wired straight to metric evaluation at lag 1."""
     links = {
         **inf.WIRING,
         "W-99": inf.Link("actuate", "world", inf.LE, "world", "World", inf.BEFORE),
@@ -328,4 +328,4 @@ def test_n1_carries_every_port_an_arc_from_the_slice_before_leaves_by():
 def test_an_added_cycle_is_caught():
     arcs = (*inf.ARCS, inf.Arc("N-18", "N-7", (inf.Path(("W-10",)),)))
     with pytest.raises(graphlib.CycleError):
-        graphlib.TopologicalSorter(inf.unroll(arcs, slices=2, actors=1, losses=1)).prepare()
+        graphlib.TopologicalSorter(inf.unroll(arcs, slices=2, actors=1, metrics=1)).prepare()

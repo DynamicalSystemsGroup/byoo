@@ -1,6 +1,6 @@
-"""The expected-loss execute (WP14d-U8b; T-16 and R-9 of ``notes/mission-2/logical/FA-1.md``).
+"""The expected-metric execute (T-16 and R-9 of ``notes/mission-2/logical/FA-1.md``).
 
-``logical.oracles.expected_loss`` is the base oracle of FA-1 item 3, filled by the metric: for one
+``logical.oracles.expected_metric`` is the base oracle of FA-1 item 3, filled by the metric: for one
 candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A class declares the execute
 ``consider`` (``oracles.consider``) and the hooks default to it. The class is the reduced work queue
@@ -143,7 +143,7 @@ def test_logical_fa1_the_estimate_equals_the_resolutions_own_when_a_rule_is_decl
     _, _, _, ev = machine()
     x = at_what_if(ev)
     _, own = ev.resolve(x, g.ask("ana", act))  # the write driven through the evaluator
-    resolution_estimate = own["loss evaluation.estimate"]
+    resolution_estimate = own["metric evaluation.estimate"]
     assert resolution_estimate is not None  # a rule is declared for it
     _, v = consider(ev, x, act)
     (found,) = processed(v).answers
@@ -166,7 +166,7 @@ def test_logical_fa1_the_estimate_equals_the_resolutions_own_on_a_state_with_out
     moved = 0
     for act in (Act("take", "c2"), Act("fix", "c1", {"defects": 0})):
         _, own = ev.resolve(x, g.ask("ana", act))
-        resolution_estimate = own["loss evaluation.estimate"]
+        resolution_estimate = own["metric evaluation.estimate"]
         assert resolution_estimate is not None  # a rule is declared and the act is not refused
         _, v = consider(ev, x, act)
         assert processed(v).answers[0].value == resolution_estimate
@@ -183,7 +183,7 @@ def test_logical_fa1_without_a_rule_the_estimate_follows_the_formula_of_spec_2_3
     x = at_what_if(ev)
     _, own = ev.resolve(x, g.ask("ana", SUBMIT_C1))
     assert (
-        own["loss evaluation.estimate"] is None
+        own["metric evaluation.estimate"] is None
     )  # the resolution computes none for an action under no rule
     asked = (SUBMIT_C1, TAKE_C2, FIX_C1)
     _, v = consider(ev, x, *asked)
@@ -243,13 +243,13 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
-    direct = oracles.expected_loss(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
+    direct = oracles.expected_metric(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
     assert [(answer.act, answer.value.l_hat, answer.value.delta) for answer in direct.answers] == [
         (answer.act, answer.value.l_hat, answer.value.delta) for answer in processed(v).answers
     ]
 
 
-def test_logical_fa1_the_expected_loss_needs_a_metric_part():
+def test_logical_fa1_the_expected_metric_needs_a_metric_part():
     base = lx.work_queue()
     with pytest.raises(ValueError, match="metric"):
         replace(base, metric=None, actions=(*base.actions, oracles.consider(at=(None,))))
@@ -263,11 +263,11 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     x = at_what_if(ev)
     floor.store.clear()
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
-    assert processed(v) == v["loss evaluation.processed"]  # W-54: the value reaches reply
+    assert processed(v) == v["metric evaluation.processed"]  # W-54: the value reaches reply
     assert (
-        v["loss evaluation.estimate"] is None
+        v["metric evaluation.estimate"] is None
     )  # no estimate on W-24's port: the resolution computes none
-    assert v["loss evaluation.losses"] is None
+    assert v["metric evaluation.metrics"] is None
     (decision,) = [z for z in floor.store if z.env.kind == "decision"]
     assert decision.payload["processed"] == processed(
         v
@@ -294,7 +294,7 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
             continue
         assert isinstance(v["decide.decision"], Refusal), (who, params)
         assert getattr(v["reply.result"], "processed", None) is None
-        assert v["loss evaluation.processed"] is None
+        assert v["metric evaluation.processed"] is None
     assert len(ran) == 1  # only the permitted execute ran the oracle
 
 

@@ -133,9 +133,9 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-observation` | observation |
 | `map:b-role-check` | role check |
 | `map:b-state-check` | state check |
-| `map:b-loss-inputs` | loss inputs |
+| `map:b-measure-inputs` | measure inputs |
 | `map:b-oracle-calls` | oracle calls |
-| `map:b-loss-evaluation` | loss evaluation |
+| `map:b-metric-evaluation` | metric evaluation |
 | `map:b-rule-check` | rule check |
 | `map:b-decide` | decide |
 | `map:b-actuate` | actuate |
@@ -160,7 +160,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:a-processed` | Processed |
 | `map:a-listing` | Listing |
 | `map:a-measureinputs` | MeasureInputs, widened |
-| `map:a-rawlosses` | RawLosses, widened |
+| `map:a-measures` | Measures, widened |
 | `map:a-listing-rows` | Listing's rows, widened |
 | `map:a-result` | Result, widened |
 | `map:a-rel` | $\mathrm{Rel}_a$ |
@@ -747,22 +747,22 @@ trace:
     traces:
     - state check
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-loss-inputs
+  - id: map:b-measure-inputs
     pd: default
-    logical: loss inputs
+    logical: measure inputs
     traces:
-    - loss inputs
+    - measure inputs
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
   - id: map:b-oracle-calls
     pd: PD-5
     logical: oracle calls
     traces:
     - oracle calls
-  - id: map:b-loss-evaluation
+  - id: map:b-metric-evaluation
     pd: default
-    logical: loss evaluation
+    logical: metric evaluation
     traces:
-    - loss evaluation
+    - metric evaluation
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
   - id: map:b-rule-check
     pd: default
@@ -892,11 +892,11 @@ trace:
     logical: MeasureInputs, widened
     traces:
     - MeasureInputs, widened
-  - id: map:a-rawlosses
+  - id: map:a-measures
     pd: PD-2
-    logical: RawLosses, widened
+    logical: Measures, widened
     traces:
-    - RawLosses, widened
+    - Measures, widened
   - id: map:a-listing-rows
     pd: PD-2
     logical: Listing's rows, widened

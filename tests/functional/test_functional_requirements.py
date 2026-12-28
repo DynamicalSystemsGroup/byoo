@@ -210,30 +210,30 @@ def _reach(source: str) -> set[str]:
 def test_no_path_joins_the_role_check_and_the_state_check():  # Proposition 2
     assert "state check" not in _reach("role check")
     assert "role check" not in _reach("state check")
-    assert "loss inputs" not in _reach("role check")  # the estimate need not wait for it
+    assert "measure inputs" not in _reach("role check")  # the estimate need not wait for it
 
 
 def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
     for wid, (src, tgt) in {
         "W-3": ("intake", "identify"),
         "W-13": ("identify", "observation"),
-        "W-24": ("state check", "loss inputs"),
+        "W-24": ("state check", "measure inputs"),
     }.items():
         w = byoo.WIRES[wid]
         assert (w.source.name, w.target.name, w.source_type) == (src, tgt, byoo.Verdict), wid
-    assert {"observation", "state check", "loss inputs", "oracle calls"} <= _reach("identify")
+    assert {"observation", "state check", "measure inputs", "oracle calls"} <= _reach("identify")
     assert "oracle calls" in _reach("state check")
 
 
-def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
+def test_measured_metric_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     held = {w.target.name for w in every if w.source_type is byoo.Held}
     assert held == {"intake", "observation", "actuate", "advance", "raise events"}
     measured = {k: w for k, w in byoo.WIRES.items() if w.source_type is byoo.Measured}
     assert list(measured) == ["W-20"] and measured["W-20"].coupling == "C-K4:condition"
     assert measured["W-20"].target.name == "state check"
-    checks = {"role check", "state check", "rule check", "loss inputs", "ledger rules"}
-    assert not {w.target.name for w in every if w.source_type is byoo.Losses} & checks
+    checks = {"role check", "state check", "rule check", "measure inputs", "ledger rules"}
+    assert not {w.target.name for w in every if w.source_type is byoo.MetricVector} & checks
 
 
 def _feeds(block: str, port: str | None = None) -> set[str]:
@@ -261,10 +261,10 @@ def test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on()
     }
 
 
-def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses():  # FR-27
-    assert _feeds("oracle calls") == {"loss evaluation"}
-    assert _feeds("loss evaluation", "estimate") == {"rule check", "raise events"}
-    assert _feeds("loss evaluation", "losses") == {"decide"}
+def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_metrics():  # FR-27
+    assert _feeds("oracle calls") == {"metric evaluation"}
+    assert _feeds("metric evaluation", "estimate") == {"rule check", "raise events"}
+    assert _feeds("metric evaluation", "metrics") == {"decide"}
 
 
 def test_reply_runs_beside_the_persisting_blocks():  # FR-39
@@ -281,7 +281,7 @@ def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_cha
 
 def test_intake_feeds_every_check_and_decide():  # FR-53
     assert _fed_by("intake") == {"draft": "request", "held": "advance"}
-    checks = {"observation", "role check", "state check", "loss inputs", "rule check", "decide"}
+    checks = {"observation", "role check", "state check", "measure inputs", "rule check", "decide"}
     assert _feeds("intake", "proposal") == checks
     assert _feeds("intake", "verdict") == {"identify", "decide"}
 
@@ -292,7 +292,7 @@ def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():
     assert _feeds("observation") == {
         "role check",
         "state check",
-        "loss inputs",
+        "measure inputs",
         "ledger rules",
     } | {
         "raise events"  # the outside changes the adapters report, on W-53
@@ -308,7 +308,7 @@ def test_decide_reads_every_verdict_and_feeds_the_update_and_the_record():  # FR
         "role": "role check",
         "state": "state check",
         "rule": "rule check",
-        "losses": "loss evaluation",
+        "metrics": "metric evaluation",
     }
     assert _feeds("decide") == {"actuate", "advance", "raise events", "reply"}
 

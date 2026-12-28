@@ -1,4 +1,4 @@
-"""The oracle pattern and the expected-loss execute (WP14d-U8b, FA-1 item 3, I-1).
+"""The oracle pattern and the expected-metric execute (FA-1 item 3, I-1).
 
 An execute is a tool call that kicks off an oracle's run, writes nothing to the domain and moves no case
 (I-2). Its four hooks are read in the board's existing blocks, so no block is added:
@@ -7,16 +7,16 @@ An execute is a tool call that kicks off an oracle's run, writes nothing to the 
 Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
-scope    what the oracle is given                           loss inputs: :class:`Context` to :class:`Scoped`
+scope    what the oracle is given                           measure inputs: :class:`Context` to :class:`Scoped`
 process  the oracle's run                                   oracle calls: a bound slot, ``Scoped`` to output
-interpret the output in context                             loss evaluation: :class:`OracleRaw` to ``processed``
+interpret the output in context                             metric evaluation: :class:`OracleRaw` to ``processed``
 ======== ================================================== =========================================
 
-``processed`` (type :class:`logical.resolution.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
+``processed`` (type :class:`logical.resolution.Processed`) is metric evaluation's port. It reaches reply on W-54 and raise
 events on W-55 and no other block: no oracle result is written as a measurement or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 
-The metric is one filling of the pattern, and :func:`expected_loss` is the first example: for each candidate
+The metric is one filling of the pattern, and :func:`expected_metric` is the first example: for each candidate
 action it returns L-hat and Delta (spec 2.3). The resolution computes the same numbers for an action under a rule, with
 this module's functions (:func:`questions_for`, :func:`estimate`, :func:`rule_verdict`), so the two cannot differ.
 Any class with a metric declares the execute by :func:`consider`, whose hooks default to it.
@@ -67,7 +67,7 @@ class Scoped(NamedTuple):
 
 
 class OracleRaw(NamedTuple):
-    """RawLosses of an execute: the process hook's output, one entry per item, with the scoped context."""
+    """Measures of an execute: the process hook's output, one entry per item, with the scoped context."""
 
     action: str
     scoped: Scoped
@@ -78,7 +78,7 @@ class OracleRaw(NamedTuple):
 class Answer:
     """One item's result: its candidate (None for another execute), its case, the value and the ruling.
 
-    The value is an :class:`functional.base.Estimated` for the expected-loss execute. The ruling is the rule's
+    The value is an :class:`functional.base.Estimated` for the expected-metric execute. The ruling is the rule's
     verdict on Delta where a rule is declared for the candidate's action, or the refusal the item met.
     """
 
@@ -110,23 +110,23 @@ class ProcessedResult:
         return replace(self, answers=keep)
 
 
-# The metric's computations, shared with the resolution's loss blocks.
+# The metric's computations, shared with the resolution's measure and metric blocks.
 
 
 def inputs(d: GameDeclaration, positions: Mapping, values: Mapping) -> tuple:
-    """Each loss's input values, by case: its bound variables, or the position for ``σ``."""
+    """Each metric's input values, by case: its bound variables, or the position for ``σ``."""
 
     def one(c: str, k: str) -> object:
         return positions[c] if k == "σ" else values.get((c, k))
 
     assert d.metric is not None
     return tuple(
-        {c: {k: one(c, k) for k in loss.beta} for c in positions} for loss in d.metric.losses
+        {c: {k: one(c, k) for k in metric.beta} for c in positions} for metric in d.metric.metrics
     )
 
 
 def base_reads(d: GameDeclaration, positions: Mapping, observation: Mapping) -> dict:
-    """The reads an evaluation of the losses relies on: each record's token, and the positions if a loss reads them."""
+    """The reads an evaluation of the metrics relies on: each record's token, and the positions if a metric reads them."""
     assert d.metric is not None
     tokens = {
         (c, k): r.token if (r := observation.get((c, k))) else 0
@@ -157,13 +157,13 @@ def questions_for(
     return ex.Questions(inputs(d, positions, now), as_if, base_reads(d, positions, observation))
 
 
-def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
-    """cond_i on each measure's output: the losses, or the refusal of a malformed one."""
+def metrics_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
+    """cond_i on each measure's output: the metrics, or the refusal of a malformed one."""
     assert d.metric is not None
-    vals = [loss.cond(v) for loss, v in zip(d.metric.losses, raw, strict=True)]
+    vals = [metric.cond(v) for metric, v in zip(d.metric.metrics, raw, strict=True)]
     bad = [
-        ("malformed measure output", loss.name)
-        for loss, v in zip(d.metric.losses, vals, strict=True)
+        ("malformed measure output", metric.name)
+        for metric, v in zip(d.metric.metrics, vals, strict=True)
         if v is None
     ]
     return ex.refused(bad) if bad else tuple(vals)
@@ -173,8 +173,8 @@ def estimate(
     d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping
 ) -> ex.Estimated | ex.Ruling:
     """L-hat and Delta from the measures' outputs on the belief and the as-if belief, or the refusal."""
-    l_now = losses_of(d, now)
-    l_hat = losses_of(d, as_if)
+    l_now = metrics_of(d, now)
+    l_hat = metrics_of(d, as_if)
     if isinstance(failed := l_now if isinstance(l_now, ex.Ruling) else l_hat, ex.Ruling):
         return failed
     return ex.Estimated(l_hat, tuple(a - b for a, b in zip(l_hat, l_now, strict=True)), reads)
@@ -198,7 +198,7 @@ def rule_verdict(d: GameDeclaration, a: Action, est: ex.Estimated) -> ex.Ruling:
     return ex.refused([("improvement rule broken", a.name)], reads=reads)
 
 
-# The expected-loss execute.
+# The expected-metric execute.
 
 
 def _unfit(d: GameDeclaration, positions: Mapping, c: object) -> tuple[str, str] | None:
@@ -224,8 +224,8 @@ def candidates(p: Act) -> tuple:
     return (c,) if isinstance(c, Act) else tuple(c)
 
 
-def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
-    """scope: for each candidate, the measure inputs on the belief and on the as-if belief (loss inputs)."""
+def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
+    """scope: for each candidate, the measure inputs on the belief and on the as-if belief (measure inputs)."""
     items = []
     for c in candidates(ctx.proposal):
         if why := _unfit(d, ctx.positions, c):
@@ -254,7 +254,7 @@ def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callabl
     return run
 
 
-def expected_loss_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
+def expected_metric_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
     """interpret: cond_i and epsilon on each item's outputs, giving its L-hat and Delta, and its ruling.
 
     The ruling is the rule's verdict on Delta where a rule is declared for the candidate's action.
@@ -273,18 +273,18 @@ def expected_loss_interpret(d: GameDeclaration, raw: OracleRaw) -> ProcessedResu
     return ProcessedResult(raw.action, tuple(found))
 
 
-def expected_loss(
+def expected_metric(
     d: GameDeclaration,
     measures: Collection[Callable[[Mapping], object]],
     positions: Mapping,
     observation: Mapping,
     proposals: Collection[Act] | Act,
 ) -> ProcessedResult:
-    """The expected-loss execute: L-hat and Delta of one candidate action or several.
+    """The expected-metric execute: L-hat and Delta of one candidate action or several.
 
     For an action under a rule the values are those the resolution computes; for any other (and for every candidate
     independently of its affordance) they follow spec 2.3's formula: the measures on the belief with the
-    candidate's declared writes and tau_a applied, and the difference to the current losses. Nothing is written.
+    candidate's declared writes and tau_a applied, and the difference to the current metrics. Nothing is written.
 
     Parameters
     ----------
@@ -305,11 +305,11 @@ def expected_loss(
         malformed, or of a case not held).
     """
     if d.metric is None:
-        raise ValueError(f"{d.name!r} declares no metric part: no expected loss")
+        raise ValueError(f"{d.name!r} declares no metric part: no expected metric")
     cands = (proposals,) if isinstance(proposals, Act) else tuple(proposals)
     ctx = Context(Act("consider", None, {"candidates": cands}), positions, observation)
-    scoped = expected_loss_scope(d, ctx)
-    return expected_loss_interpret(
+    scoped = expected_metric_scope(d, ctx)
+    return expected_metric_interpret(
         d, OracleRaw(scoped.action, scoped, metric_process(measures)(scoped))
     )
 
@@ -331,12 +331,12 @@ def consider(
     latency: str = "immediate",
     rel: frozenset[str] | None = None,
 ) -> Action:
-    """The execute that considers alternatives, its hooks defaulting to :func:`expected_loss`.
+    """The execute that considers alternatives, its hooks defaulting to :func:`expected_metric`.
 
     Its parameter ``candidates`` carries the candidate acts (one or several) in the draft's payload; no new type.
     ``at`` is where it is afforded (``None`` in it for no case); the class grants it by role like any action.
     """
-    hooks = Hooks(expected_loss_scope, expected_loss_interpret, latency, metric=True)
+    hooks = Hooks(expected_metric_scope, expected_metric_interpret, latency, metric=True)
     return Action(
         name,
         frozenset({"candidates"}),

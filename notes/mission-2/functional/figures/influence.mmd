@@ -10,10 +10,10 @@ flowchart TB
     N10("N-10 · x̂_n, with Aff_S; last carries idx(y), and the measured values under a C-K4 condition read (12:29); reports, the outside changes the adapters report<br/>observation")
     N11("N-11 · the role verdict<br/>role check")
     N12("N-12 · the first stage's verdict, with Warn<br/>state check")
-    N13("N-13 · the measure questions<br/>loss inputs")
+    N13("N-13 · the measure questions<br/>measure inputs")
     N14("N-14 · the raw measure outputs<br/>oracle calls")
-    N15("N-15 · the estimate L̂ and Δ(x̂_n, u_n)<br/>loss evaluation")
-    N16("N-16 · the losses L(x̂_n), for the measurement<br/>loss evaluation")
+    N15("N-15 · the estimate L̂ and Δ(x̂_n, u_n)<br/>metric evaluation")
+    N16("N-16 · the metrics L(x̂_n), for the measurement<br/>metric evaluation")
     N17("N-17 · the rule verdict<br/>rule check")
     N18("N-18 · d_n<br/>decide")
     N19("N-19 · o_n<br/>actuate")
@@ -28,8 +28,8 @@ flowchart TB
         N5("N-5 · Λ_n^α, the listing<br/>listing evaluation")
         N6["N-6 · u_n^α, the actor's proposal<br/>request"]
     end
-    subgraph loss ["loss plate, i = 1, …, m"]
-        N27{"N-27 · L_i(ex(x_{n+1}))<br/>loss evaluation of slice n+1"}
+    subgraph metric ["metric plate, i = 1, …, m"]
+        N27{"N-27 · L_i(ex(x_{n+1}))<br/>metric evaluation of slice n+1"}
     end
     subgraph prev ["resolution n−1"]
         p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous resolution"]

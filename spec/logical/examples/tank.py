@@ -1,7 +1,7 @@
 """The tank class, in which time is salient (WP14d-U11, R-17): declarations and slot content only.
 
 A tank fills and drains in the emulated world: it fills at ``inflow``, and the operator's ``open_valve`` writes the
-``outflow`` (a declared write, the parameter of that name), so the loss responds to the control action. Given no
+``outflow`` (a declared write, the parameter of that name), so the metric responds to the control action. Given no
 outflow the action writes nothing. The class declares time and the rates as domain variables and
 holds no clock of its own: byoo bakes in no temporal concept, and the ontologies declare what they need.
 
@@ -17,7 +17,7 @@ Variable   Is                                           Comes from
 
 Elapsed time is not a variable: it is derived, by a named condition, from two instants (``now - entered_at``).
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
-entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The loss ``time
+entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The metric ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
 pure function over the readings, bound as the instance's measure. The metric has no rule: the measurement
 reports it.
@@ -26,7 +26,7 @@ The instance's slots (authority, stores, the gauge and clock sensors, the world)
 :func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the class is bound
 to, not to the class.
 
-The emulated world does not clamp the level at capacity: past it the level keeps rising, and the loss stays at
+The emulated world does not clamp the level at capacity: past it the level keeps rising, and the metric stays at
 ``T_required`` (time to overflow is zero). The class declares no such limit; the world would.
 """
 
@@ -45,8 +45,8 @@ from logical.declarations import (
     EventKind,
     GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     as_real,
     declares,
@@ -108,7 +108,7 @@ def past_deadline(x: ex.Belief) -> bool | None:
 
 
 def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
-    """The loss: ``max(0, T_required - time_to_overflow)``, the worst over the cases; none if a value is unobserved.
+    """The measure: ``max(0, T_required - time_to_overflow)``, the worst over the cases; none if a value is unobserved.
 
     Time to overflow is ``(capacity - level) / (inflow - outflow)`` while the net rate is positive; a tank that
     is not filling never overflows and has no shortfall.
@@ -125,11 +125,11 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 
 
 MEASURES = (time_short,)
-"""The instance's measure, one per loss."""
+"""The instance's measure, one per metric."""
 
 
 def tank() -> GameDeclaration:
-    """The class's declarations: the process, the role, the loss on the time to overflow and the ledger policy."""
+    """The class's declarations: the process, the role, the metric on the time to overflow and the ledger policy."""
     actions = (
         Action(
             "start",
@@ -158,7 +158,7 @@ def tank() -> GameDeclaration:
             Condition("past_deadline", past_deadline, K_PHI["past_deadline"]),
         ),
         roles=Roles(MU, GRANTS),
-        metric=Metric((Loss("time short", ("level", "inflow", "outflow"), as_real),)),
+        metric=Metrics((Metric("time short", ("level", "inflow", "outflow"), as_real),)),
         ledger=(
             LogRule("decision", "tank log", fields=("proposal",)),
             LogRule("stage entered", "tank log", fields=("stage",), sigma=True),

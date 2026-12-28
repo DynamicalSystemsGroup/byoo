@@ -25,9 +25,9 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `b-observation` | observation | via `adapter_protocol` | core | PD-6 |  |
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-measure-inputs` | measure inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-oracle-calls` | oracle calls | via `s-oracle-jobs` | core | PD-5 |  |
-| `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-metric-evaluation` | metric evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-actuate` | actuate | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
@@ -52,7 +52,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `a-processed` | Processed | via `wire_codec` | core | PD-2 |  |
 | `a-listing` | Listing | via `wire_codec` | core | PD-2 |  |
 | `a-measureinputs` | MeasureInputs, widened | via `wire_codec` | core | PD-2 |  |
-| `a-rawlosses` | RawLosses, widened | via `wire_codec` | core | PD-2 |  |
+| `a-measures` | Measures, widened | via `wire_codec` | core | PD-2 |  |
 | `a-listing-rows` | Listing's rows, widened | via `wire_codec` | core | PD-2 |  |
 | `a-result` | Result, widened | via `wire_codec`, `adapter_seam` | core | PD-2 |  |
 | `a-rel` | $\mathrm{Rel}_a$ | via `canonical_hash` | core | PD-3 |  |
@@ -251,8 +251,8 @@ component_map:
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
     note: PD-10's permit data and actuation re-check are their own row (staleness_recheck)
-  - id: b-loss-inputs
-    logical: loss inputs
+  - id: b-measure-inputs
+    logical: measure inputs
     basis: block
     kind: thin
     why_not_import: 'The base''s own computation (board.md section 2); no library implements a byoo block. No decision
@@ -270,8 +270,8 @@ component_map:
     realised_by:
     - s-oracle-jobs
     note: The oracle itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table
-  - id: b-loss-evaluation
-    logical: loss evaluation
+  - id: b-metric-evaluation
+    logical: metric evaluation
     basis: block
     kind: thin
     why_not_import: 'The base''s own computation (board.md section 2); no library implements a byoo block. No decision
@@ -495,7 +495,7 @@ component_map:
     pd: PD-1
     realised_by:
     - adapter_seam
-    note: '`loss evaluation.processed` to `reply.processed`: the envelope''s `processed`'
+    note: '`metric evaluation.processed` to `reply.processed`: the envelope''s `processed`'
   - id: a-w55
     logical: W-55
     basis: fa1
@@ -548,8 +548,8 @@ component_map:
     pd: PD-2
     realised_by:
     - wire_codec
-  - id: a-rawlosses
-    logical: RawLosses, widened
+  - id: a-measures
+    logical: Measures, widened
     basis: fa1
     kind: via
     location: core

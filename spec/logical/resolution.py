@@ -47,8 +47,8 @@ class OracleInputs(byoo.MeasureInputs):
     """The pattern's generic input to the process hook, with the scoped context (widens MeasureInputs)."""
 
 
-class OracleOutput(byoo.RawLosses):
-    """The process hook's raw output with the scoped context, concrete (widens RawLosses)."""
+class OracleOutput(byoo.Measures):
+    """The process hook's raw output with the scoped context, concrete (widens Measures)."""
 
 
 class ReplyResult(byoo.Result):
@@ -60,7 +60,7 @@ NEW_TYPES = (Processed, Listing, OracleInputs, OracleOutput, ReplyResult)
 
 WIDENED = {
     byoo.MeasureInputs: OracleInputs,
-    byoo.RawLosses: OracleOutput,
+    byoo.Measures: OracleOutput,
     byoo.Result: ReplyResult,
 }
 """Each widened functional type and the subtype that replaces it on the ports."""
@@ -71,7 +71,7 @@ TYPES = tuple(WIDENED.get(t, t) for t in byoo.TYPES) + (Processed, Listing)
 # The blocks: the same twenty, by name, with FA-1's ports.
 
 _ADDED = {
-    "loss evaluation": ((), (Port("processed", Processed),)),
+    "metric evaluation": ((), (Port("processed", Processed),)),
     "raise events": ((Port("processed", Processed),), ()),
     "reply": ((Port("processed", Processed), Port("listing", Listing)), ()),
 }
@@ -108,8 +108,8 @@ EXECUTE_WIRES = ("W-25", "W-26")
 WIRES = MappingProxyType(
     {k: _carry(w, None if k in EXECUTE_WIRES else w.coupling) for k, w in byoo.WIRES.items()}
     | {
-        "W-54": Wire(*_end("loss evaluation.processed"), *_end("reply.processed")),
-        "W-55": Wire(*_end("loss evaluation.processed"), *_end("raise events.processed")),
+        "W-54": Wire(*_end("metric evaluation.processed"), *_end("reply.processed")),
+        "W-55": Wire(*_end("metric evaluation.processed"), *_end("raise events.processed")),
     }
 )
 """The wires inside the resolution by spec id: the functional ones, W-25 and W-26 uncoupled, and W-54 and W-55."""
@@ -146,9 +146,9 @@ CL5 = influence.Link("listing evaluation", "listing", "reply", "listing", "Listi
 LINKS = MappingProxyType(
     {
         **influence.WIRING,
-        "W-54": influence.Link("loss evaluation", "processed", "reply", "processed", "Processed"),
+        "W-54": influence.Link("metric evaluation", "processed", "reply", "processed", "Processed"),
         "W-55": influence.Link(
-            "loss evaluation", "processed", "raise events", "processed", "Processed"
+            "metric evaluation", "processed", "raise events", "processed", "Processed"
         ),
         "CL-5": CL5,
     }
@@ -240,8 +240,8 @@ def full() -> LoopBinding:
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
     """Section 4.8's minimal class, with or without an execute declared.
 
-    Without one it is the functional class's: the metric part is null, so the loss blocks and their wires,
-    W-25 and W-26, W-54 and W-55 among them, leave. With one, the loss blocks are filled by the hooks, not
+    Without one it is the functional class's: the metric part is null, so the measure and metric blocks and their wires,
+    W-25 and W-26, W-54 and W-55 among them, leave. With one, the measure and metric blocks are filled by the hooks, not
     null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its instance binds the persisting hookup by default; a caller
     leaves it unbound by setting the binding's ``verbose persistence`` entry to None.
 
@@ -263,7 +263,7 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
     if execute:
         parts, cut = ("role", "ledger"), ("C-K3", "C-K4", *null_couplings)
     else:
-        fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
+        fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "ledger"), null_couplings
     return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)

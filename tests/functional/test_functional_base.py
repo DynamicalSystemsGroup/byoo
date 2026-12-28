@@ -1,4 +1,4 @@
-"""byoo's base at run time: decide on the losses and their reads, the persisted entry (E4e), and the
+"""byoo's base at run time: decide on the metrics and their reads, the persisted entry (E4e), and the
 domain events raised from observation's reports (S5)."""
 
 from dataclasses import dataclass, field, replace
@@ -18,33 +18,33 @@ U = Act("write", "c1", {"text": "t"})
 
 
 class Measured(tuple):
-    """A class's losses value, which carries the reads it relied on."""
+    """A class's metrics value, which carries the reads it relied on."""
 
     reads: ClassVar = {"tokens": {("c2", "text"): 4}, "positions": {"c2": None}}
 
 
 def checks(**given):
-    return {"proposal": U, "losses": None} | {p: PERMIT for p in ex._CHECKS} | given
+    return {"proposal": U, "metrics": None} | {p: PERMIT for p in ex._CHECKS} | given
 
 
-def test_decide_refuses_on_a_losses_refusal_last_in_the_order():
+def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
     bad = ex.refused([("malformed measure output", "missing parts")])  # planted: a malformed output
-    d = ex.decide(checks(losses=bad))["decision"]
+    d = ex.decide(checks(metrics=bad))["decision"]
     assert d == Refusal(
-        U, (("loss evaluation", ("malformed measure output",), ("missing parts",)),)
+        U, (("metric evaluation", ("malformed measure output",), ("missing parts",)),)
     )
     state = ex.refused([("not permitted", "has_text")])
-    d = ex.decide(checks(state=state, losses=bad))["decision"]
-    assert [c for c, _, _ in d.refusals] == ["state check", "loss evaluation"]
+    d = ex.decide(checks(state=state, metrics=bad))["decision"]
+    assert [c for c, _, _ in d.refusals] == ["state check", "metric evaluation"]
 
 
-def test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit():
+def test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit():
     state = Ruling("permit", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
     rule = Ruling(
         "permit", reads={"tokens": {("c1", "note"): 2}}
     )  # the estimate's, via its verdict
-    d = ex.decide(checks(state=state, rule=rule, losses=Measured((1.0,))))["decision"]
-    assert isinstance(d, Permit) and d.losses == (1.0,)
+    d = ex.decide(checks(state=state, rule=rule, metrics=Measured((1.0,))))["decision"]
+    assert isinstance(d, Permit) and d.metrics == (1.0,)
     assert d.reads == {
         "positions": {"c1": None, "c2": None},
         "tokens": {("c1", "text"): 0, ("c1", "note"): 2, ("c2", "text"): 4},
@@ -73,17 +73,19 @@ def test_entries_are_tuples_of_entries(value, ok):
     assert ex.CONFORMS[byoo.Entries](value) is ok
 
 
-def test_a_losses_refusal_after_an_ended_action_is_not_evaluated():
+def test_a_metrics_refusal_after_an_ended_action_is_not_evaluated():
     bad = ex.refused([("malformed measure output", "missing parts")])
-    d = ex.decide(checks(intake=ex.refused([("malformed draft", "write")]), losses=bad))["decision"]
+    d = ex.decide(checks(intake=ex.refused([("malformed draft", "write")]), metrics=bad))[
+        "decision"
+    ]
     assert [c for c, _, _ in d.refusals] == ["intake"]
-    assert d.skipped[-1] == ("loss evaluation", "an earlier stage ended the action")
+    assert d.skipped[-1] == ("metric evaluation", "an earlier stage ended the action")
 
 
-def test_the_losses_port_never_takes_a_permit():
-    with pytest.raises(TypeError, match="permit"):  # planted: a permit on the losses port
-        ex.decide(checks(losses=PERMIT))
-    for t in (byoo.Losses, byoo.Estimate):
+def test_the_metrics_port_never_takes_a_permit():
+    with pytest.raises(TypeError, match="permit"):  # planted: a permit on the metrics port
+        ex.decide(checks(metrics=PERMIT))
+    for t in (byoo.MetricVector, byoo.Estimate):
         assert not ex.CONFORMS[t](PERMIT) and ex.CONFORMS[t](ex.SKIPPED)
 
 

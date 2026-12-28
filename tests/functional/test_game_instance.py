@@ -36,7 +36,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     q = {"stages": {"c1": "review"}, "defects": {"c1": 2}}
     assert [o(q) for o in data["measure behaviour"]] == [1, 1, 2]  # functions of their inputs
     assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
-    assert data["initial state"] == g.x0() and g.potential(g.ex_losses(g.x0())) == 22
+    assert data["initial state"] == g.x0() and g.potential(g.ex_metrics(g.x0())) == 22
     assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}
     _, out = Evaluator(floor.binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     seen = {k: (r.value, r.token) for k, r in out["observation.observation"].items()}
@@ -97,7 +97,7 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert len(p.floor.store) == sum(
         len(v["raise events.events"]) for v in p.resolutions
     )  # listings: none
-    assert g.potential(g.ex_losses(p.trajectory[-1])) == 0  # here also global; not claimed
+    assert g.potential(g.ex_metrics(p.trajectory[-1])) == 0  # here also global; not claimed
 
 
 def test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium():
@@ -155,18 +155,18 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
         if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
-            gains.add(g.potential(out["loss evaluation.estimate"][1]))
-            assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
+            gains.add(g.potential(out["metric evaluation.estimate"][1]))
+            assert g.potential(out["metric evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
 
 
 def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them():
     ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y)))
-    d, losses = out["decide.decision"], out["loss evaluation.losses"]
-    assert isinstance(d, Permit) and losses.within == (False, True, False)  # none waits: ε = 0
-    assert set(losses.reads["tokens"]) == set(x["world"])  # the measurement read every record
-    for key, value in losses.reads.items():  # DEP-11: the permit carries them, so they persist
+    d, metrics = out["decide.decision"], out["metric evaluation.metrics"]
+    assert isinstance(d, Permit) and metrics.within == (False, True, False)  # none waits: ε = 0
+    assert set(metrics.reads["tokens"]) == set(x["world"])  # the measurement read every record
+    for key, value in metrics.reads.items():  # DEP-11: the permit carries them, so they persist
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))

@@ -99,7 +99,7 @@ engine(
     "state check",
     note="PD-10's permit data and actuation re-check are their own row (staleness_recheck)",
 )
-engine("b-loss-inputs", "loss inputs")
+engine("b-measure-inputs", "measure inputs")
 row(
     "b-oracle-calls",
     "oracle calls",
@@ -110,7 +110,7 @@ row(
     realised_by=["s-oracle-jobs"],
     note="The oracle itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table",
 )
-engine("b-loss-evaluation", "loss evaluation")
+engine("b-metric-evaluation", "metric evaluation")
 engine(
     "b-rule-check",
     "rule check",
@@ -271,7 +271,7 @@ row(
     "adapter",
     "PD-1",
     realised_by=["adapter_seam"],
-    note="`loss evaluation.processed` to `reply.processed`: the envelope's `processed`",
+    note="`metric evaluation.processed` to `reply.processed`: the envelope's `processed`",
 )
 row(
     "a-w55",
@@ -317,7 +317,7 @@ row(
     "PD-2",
     realised_by=["wire_codec"],
 )
-row("a-rawlosses", "RawLosses, widened", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
+row("a-measures", "Measures, widened", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row(
     "a-listing-rows",
     "Listing's rows, widened",

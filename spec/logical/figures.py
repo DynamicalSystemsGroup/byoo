@@ -58,7 +58,7 @@ STAGES = {
     2: ("identify", "role assignment"),
     3: ("observation",),
     4: ("role check", "state check"),
-    5: ("loss inputs", "oracle calls", "loss evaluation", "rule check"),
+    5: ("measure inputs", "oracle calls", "metric evaluation", "rule check"),
     6: ("decide",),
     7: ("actuate", "advance"),
     8: ("raise events", "verbose persistence", "ledger rules", "ledger pipeline", "reply"),
@@ -221,8 +221,8 @@ def loop() -> str:
     lines.append("    " + node(by_name["identify"], ids["identify"]))
     lines.append("    " + node(by_name["observation"], ids["observation"]))
     lines.append(
-        '    checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>'
-        'oracle calls · loss evaluation · rule check"]'
+        '    checks["checks, stages 4 and 5<br/>role check · state check · measure inputs<br/>'
+        'oracle calls · metric evaluation · rule check"]'
     )
     lines.append("    " + node(by_name["decide"], ids["decide"]))
     lines.append("    " + node(by_name["actuate"], ids["actuate"]))
@@ -240,7 +240,7 @@ def loop() -> str:
         'intake -- "verdict, proposal" --> ident',
         'ident -- "verdict, actor" --> obs',
         'obs -- "positions, observation" --> checks',
-        'checks -- "verdicts, losses" --> dec',
+        'checks -- "verdicts, metrics" --> dec',
         'dec -- "decision: Decision (W-33)" --> actuate',
         'dec -- "decision (W-34)" --> adv',
         'actuate -- "move_result (W-38)" --> adv',

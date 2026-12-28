@@ -2,7 +2,7 @@
 
 ``logical.examples.tank`` declares time as domain variables and holds no clock of its own: the clock is a sensor read
 through observation, in ISO 8601, over a source the world injects. The deadline guard permits ``open_valve`` before the
-deadline and refuses it after; the time-to-threshold loss responds to the written ``outflow``.
+deadline and refuses it after; the time-to-threshold metric responds to the written ``outflow``.
 """
 
 from __future__ import annotations
@@ -98,9 +98,9 @@ def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_i
 @kit.covers(
     "part_metric", "part_ledger", "c_k3", "c_k5", "kind_write", "emulated_bound", "time_salient"
 )
-def test_the_time_to_threshold_loss_responds_to_the_written_outflow_and_the_decision_is_logged():
+def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)
-    take_reading = lambda: yard.run.resolve("ops", "a_y")["decide.decision"].losses.values
+    take_reading = lambda: yard.run.resolve("ops", "a_y")["decide.decision"].metrics.values
     # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
     assert take_reading() == (75.0,)
     yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})  # the net rate falls to nothing

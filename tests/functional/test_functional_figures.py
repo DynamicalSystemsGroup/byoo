@@ -50,7 +50,7 @@ def test_the_influence_figure_draws_every_node_by_kind_and_every_arc():
         opened, _ = figures.SHAPES[node.kind]
         assert re.search(rf"^ +{figures.node_id(nid)}{re.escape(opened)}", text, re.MULTILINE), nid
     assert text.count(" --> ") + text.count(" .-> ") == len(inf.ARCS)
-    assert "loss evaluation of slice n+1" in text
+    assert "metric evaluation of slice n+1" in text
 
 
 def test_the_mapping_table_lists_every_node_and_arc():
