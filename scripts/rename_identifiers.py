@@ -84,8 +84,9 @@ back). `--pairs FILE` (lines `old<TAB>new`) gives the pairs of tests renamed by 
 package's own checkers (`--exclude`, repeatable, replaces the default prefixes).
 
 Exit status: 0 done, 1 a collision or a refusal, 2 a usage, a read or a write error. The run plans every file before
-it writes any, and the files are written all or none (a file that cannot be written leaves the tree as it was); the
-interpreter floor (Python 3.12 or later) is said first, as in the proof and the rule-table applier.
+it writes any, and the files and the moves are done all or none (a file that cannot be written, a `git mv` that
+fails or an interrupt leaves the tree as it was: the moves made are made back and the files put back; if that fails
+too the run says the tree is half applied); the interpreter floor (Python 3.12 or later) is said first, as in the proof and the rule-table applier.
 """
 
 from __future__ import annotations
@@ -609,19 +610,48 @@ def _tracked(path: Path) -> bool:
     return bool(done.stdout.strip())
 
 
-def apply(plan: Plan) -> None:
-    """Write the changed files, all or none (`scaffold_safety.write_all`), then make the moves.
+def _move(old: Path, new: Path) -> None:
+    """Move a file or folder: `git mv` when git tracks it, else a rename."""
+    if _tracked(old):
+        subprocess.run(["git", "mv", str(old), str(new)], check=True, capture_output=True)
+    else:
+        old.rename(new)
 
-    The moves were checked in the plan (a target that exists is a collision), so they are not undone if one fails.
+
+def apply(plan: Plan) -> None:
+    """Write the changed files and make the moves, all or none.
+
+    The files go through `scaffold_safety.write_all`. If a move then fails (a `git mv` that cannot take the index,
+    an interrupt), the moves already made are made back, in reverse, and the files are put back as they were read
+    through `write_all` again, and the failure is raised again with the tree as it was. If the undoing itself
+    fails the tree is half applied: that is said, naming what could not be undone, and no file is called unchanged.
     """
-    scaffold_safety.write_all(
-        {path: res.text.encode() for path, res in plan.results.items() if res.renames}
-    )
-    for old, new in plan.moves:
-        if _tracked(old):
-            subprocess.run(["git", "mv", str(old), str(new)], check=True, capture_output=True)
-        else:
-            old.rename(new)
+    files = {path: res.text.encode() for path, res in plan.results.items() if res.renames}
+    before = {path: path.read_bytes() for path in files}
+    scaffold_safety.write_all(files)
+    made: list[tuple[Path, Path]] = []
+    try:
+        for old, new in plan.moves:
+            _move(old, new)
+            made.append((old, new))
+    except BaseException:
+        stuck = []
+        for old, new in reversed(made):
+            try:
+                _move(new, old)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                stuck.append(f"{new} -> {old}: {exc}")
+        try:
+            scaffold_safety.write_all(before)
+        except OSError as exc:
+            stuck.append(f"the files: {exc}")
+        if stuck:
+            raise Unfinished("; ".join(stuck)) from None
+        raise
+
+
+class Unfinished(Exception):
+    """A move failed and the undoing failed too: the tree is half applied."""
 
 
 def summary(plan: Plan) -> tuple[str, str]:
@@ -807,8 +837,16 @@ def main(argv: list[str] | None = None) -> int:
     if not args.dry_run:
         try:
             apply(plan)
-        except OSError as exc:
-            die(f"cannot write: {exc}; no file was changed")
+        except Unfinished as exc:
+            die(
+                f"cannot write or move, and cannot undo: {exc}; the tree is half applied: git status shows it"
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            if isinstance(exc, subprocess.CalledProcessError):
+                detail = f"{' '.join(exc.cmd)}: {exc.stderr.decode().strip()}"
+            else:
+                detail = str(exc)
+            die(f"cannot write or move: {detail}; no file was changed")
     return 0
 
 

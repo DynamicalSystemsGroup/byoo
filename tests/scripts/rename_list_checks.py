@@ -436,6 +436,16 @@ def _vocabulary():
     return module
 
 
+def _safety():
+    """The scaffold's floor and writing module, read from the checkout (the tools' own `require`)."""
+    path = Path(__file__).resolve().parents[2] / "scripts" / "scaffold_safety.py"
+    spec = importlib.util.spec_from_file_location("scaffold_safety", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+SAFETY = _safety()
 VOCABULARY = _vocabulary()
 inflects = VOCABULARY._inflects
 
@@ -793,11 +803,9 @@ def glossary_words(text: str) -> list[str]:
 
 
 def require_python(version: tuple[int, ...]) -> None:
-    """The census parses the specification, which is written for Python 3.12 and later."""
-    assert tuple(version[:2]) >= (3, 12), (
-        f"the census reads the tree with Python 3.12 or later, not {version[:2]}: an older parser would "
-        "stop at the newer syntax or undercount; run it with `uv run`"
-    )
+    """The census parses the specification, which is written for Python 3.12 and later: the tools' floor,
+    `scaffold_safety.require` (exit 2 with its message under an older interpreter)."""
+    SAFETY.require(version)
 
 
 # --- the kept hits -------------------------------------------------------------------------------

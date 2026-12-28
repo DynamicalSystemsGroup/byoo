@@ -521,6 +521,19 @@ def test_the_proof_takes_the_old_tree_from_a_git_revision(tmp_path):
     assert res.returncode == 0, res.stdout + res.stderr
 
 
+def test_the_proof_reads_a_file_of_a_git_revision_whose_name_git_would_quote(tmp_path):
+    write(tmp_path / "old", {"tests/test_\u00e9_step.py": OLD_SRC})
+    git(tmp_path / "old", "init", "-q")
+    git(tmp_path / "old", "add", "tests")
+    git(tmp_path / "old", "commit", "-q", "-m", "x")
+    write(tmp_path / "new", {"tests/test_\u00e9_resolve.py": NEW_SRC})
+    (tmp_path / "terms.txt").write_text(TERMS)
+    args = ["--old-tree", "HEAD", "--new-tree", str(tmp_path / "new"), "--map", "step=resolve"]
+    res = run(PROOF, *args, "--terms", str(tmp_path / "terms.txt"), cwd=tmp_path / "old")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "compared: 4" in res.stdout
+
+
 CHANGES = {
     "an altered literal": ("x + 1", "x + 2"),
     "an extra statement": ("    return total\n", "    print(total)\n    return total\n"),

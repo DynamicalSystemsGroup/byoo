@@ -100,7 +100,7 @@ def read_tree(where: str, roots: list[str], repo: Path) -> dict[str, str]:
             except UnicodeDecodeError as exc:
                 ri.die(f"cannot read {p}: {exc}")
         return found
-    names = git(repo, "ls-tree", "-r", "--name-only", where, "--", *roots).splitlines()
+    names = git(repo, "ls-tree", "-r", "--name-only", "-z", where, "--", *roots).split("\0")
     return {n: git(repo, "show", f"{where}:{n}") for n in names if n.endswith(".py")}
 
 

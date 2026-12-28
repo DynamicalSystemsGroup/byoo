@@ -19,14 +19,17 @@ The rule file is a Python file of the unit (its record lists it): it is run, and
   PLANTED    optional: a regex masked, like PROTECTED, in a string that is not a docstring (planted source text).
   AFTER      optional: `(regex, replacement)` rules applied to a line only when RULES changed it.
 
-Nothing is written unless everything can be written. The interpreter floor is said at the start (`python_floor`).
-Every file is read, rewritten in memory and checked before any file is written: the file must decode, tokenize and
-parse before the rules; after them it must parse, and its other tokens (names, numbers, operators) must be the
-tokens it had; a kept line must hold a string or a comment; each file to be written must be writable. A path that EXCLUDED,
-MERMAID or KEEP_LINES names and that is no listed file is a stale rule file: exit 2 before any file is read. One fault in one file is named and changes no file
-(exit 1). Then each new text goes to a temporary file beside its file, and only when every temporary file is
-written are they moved into place, so a failed write leaves the tree as it was. The rule file is read first: an
-unreadable or ill-formed one, or a name it does not know, is exit 2 and touches nothing.
+Nothing is written unless everything can be written. The interpreter floor is said at the start
+(`scaffold_safety.require`). Every file is read, rewritten in memory and checked before any file is written:
+the file must decode, tokenize and parse before the rules (a file that begins with a byte-order mark does not,
+and is refused, not edited); after them it must parse, and its other tokens (names, numbers, operators) must be
+the tokens it had; a kept line must hold a string or a comment; each file to be written must be writable. A
+tracked symbolic link is refused (a link is not rewritten, and its target is listed on its own). A path that
+EXCLUDED, MERMAID or KEEP_LINES names and that is no listed file is a stale rule file: exit 2 before any file is
+read. One fault in one file is named and changes no file (exit 1). Then each new text goes to a temporary file
+beside its file, and only when every temporary file is written are they moved into place, so a failed write, or
+an interrupt, leaves the tree as it was. The rule file is read first: an unreadable or ill-formed one, or a name
+it does not know, is exit 2 and touches nothing.
 
 Exit status: 0 done, 1 a file failed a check or cannot be written (nothing written), 2 a usage or rule-file error
 (and a name in EXCLUDED, MERMAID or KEEP_LINES that is no listed file).
@@ -219,12 +222,14 @@ def rewrite(table: Table, path: str, text: str) -> tuple[str, int]:
 
 
 def listed(roots: list[str]) -> list[str]:
+    """The tracked `.py` files under the roots, as `git ls-files -z` gives them (a name with a character git would
+    quote, a non-ASCII one or one with a quote, is listed as it is spelt)."""
     done = subprocess.run(
-        ["git", "ls-files", "--", *roots], check=False, capture_output=True, text=True
+        ["git", "ls-files", "-z", "--", *roots], check=False, capture_output=True, text=True
     )
     if done.returncode:
         die(f"git ls-files failed: {done.stderr.strip()}")
-    return [f for f in done.stdout.split("\n") if f.endswith(".py")]
+    return [f for f in done.stdout.split("\0") if f.endswith(".py")]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -245,6 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     total = 0
     for f in files:
         if is_excluded(table, f):
+            continue
+        if Path(f).is_symlink():
+            faults.append(
+                f"{f}: is a symbolic link: not edited (name it in EXCLUDED, or edit its target)"
+            )
             continue
         try:
             text = Path(f).read_bytes().decode("utf-8")

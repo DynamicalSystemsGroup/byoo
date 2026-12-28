@@ -461,7 +461,6 @@ def _doubles(base: str) -> bool:
     """
     return (
         len(base) >= 2
-        and base[-1].isalpha()
         and base[-1] not in "aeiouwxy"
         and base[-2] in "aeiou"
         and (len(base) == 2 or base[-3] not in "aeiou")

@@ -37,11 +37,11 @@ def require(version=None, floor=FLOOR):
 
 
 def write_all(files):
-    """Write `{path: bytes}` so that every file is written or none is; raise OSError, tree as it was, otherwise.
+    """Write `{path: bytes}` so that every file is written or none is; raise, tree as it was, otherwise.
 
     Each file goes to a temporary file beside it first (a read-only file or folder, a full disk or a bad name
-    fails here, with nothing changed); only when all are written are they moved into place, and a move that fails
-    puts back the files already moved.
+    fails here, with nothing changed); only when all are written are they moved into place, and whatever stops
+    that (an `OSError`, an interrupt) puts back the files already moved and is raised again.
     """
     temps = {}
     done = {}
@@ -56,7 +56,7 @@ def write_all(files):
         for path, temp in temps.items():
             done[path] = path.read_bytes()
             os.replace(temp, path)
-    except OSError:
+    except BaseException:  # an interrupt too: a half-written tree is the fault
         for path, before in done.items():
             path.write_bytes(before)
         raise

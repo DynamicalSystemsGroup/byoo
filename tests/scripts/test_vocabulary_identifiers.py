@@ -271,6 +271,8 @@ DOUBLED = [
     ("shipped", "ship"),
     ("logged", "log"),
     ("logging", "log"),
+    ("upped", "up"),
+    ("upping", "up"),
 ]
 # a word whose last vowel is single and whose end is a consonant that is not w, x or y may double it before
 # `ed` or `ing`; spelling alone cannot tell the stress, so the undoubled spelling is a form too (accepted: the
@@ -321,6 +323,12 @@ NOT_FORMS = [
     ("stepwise", "step"),
     ("permitts", "permit"),
     ("permittted", "permit"),
+    ("worldded", "world"),
+    ("worldding", "world"),
+    ("firstted", "first"),
+    ("firstting", "first"),
+    ("gotted", "go"),
+    ("bb", "b"),
 ]
 
 
@@ -329,6 +337,13 @@ def test_a_form_of_a_term_is_the_term_with_s_es_ed_or_ing_the_final_e_dropped_or
     word, base
 ):
     assert MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize("base", ["b", "a", "up", "go", "x", "e", "2", "42"])
+def test_a_term_of_one_or_two_letters_or_digits_is_read_without_error(base):
+    assert MOD._inflects(base, base)
+    assert MOD._inflects(base + "s", base)
+    assert not MOD._inflects("zzzz", base)
 
 
 @pytest.mark.parametrize(("word", "base"), NOT_FORMS)

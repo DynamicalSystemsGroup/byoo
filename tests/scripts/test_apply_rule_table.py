@@ -34,7 +34,15 @@ OLD_PYTHON = next(
         for name in ("python3", "python3.9", "python3.10", "python3.11", "python")
         if (found := shutil.which(name))
         and subprocess.run(
-            [found, "-c", "import sys; sys.exit(sys.version_info < (3, 12))"], check=False
+            [
+                found,
+                "-c",
+                (
+                    f"import sys; sys.path.insert(0, {str(SCRIPTS)!r}); import scaffold_safety;"
+                    " sys.exit(1 if scaffold_safety.problem() else 0)"
+                ),
+            ],
+            check=False,
         ).returncode
         == 1
     ),
@@ -155,6 +163,27 @@ def test_the_applier_under_an_older_interpreter_reads_and_writes_nothing_of_a_tr
     assert done.returncode == 2
     assert "needs Python 3.12 or later" in done.stderr
     assert snapshot(tree) == before
+
+
+@pytest.mark.parametrize("script", [APPLIER, RENAMER, PROOF], ids=lambda p: p.name)
+def test_each_tool_states_the_floor_before_it_imports_or_reads_anything_here_too(
+    monkeypatch, capsys, script
+):
+    # the same plant without an older interpreter (a CI image has none): the version is patched, and the tool
+    # must stop at its first lines, before it imports what an older Python could not parse
+    for name in ("check_vocabulary", "rename_identifiers"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    monkeypatch.setattr(sys, "version_info", (3, 11, 4, "final", 0))
+    spec = importlib.util.spec_from_file_location("tool_under_the_floor", script)
+    module = importlib.util.module_from_spec(spec)
+    with pytest.raises(SystemExit) as stop:
+        spec.loader.exec_module(module)
+    assert stop.value.code == 2
+    err = capsys.readouterr().err
+    assert "Python 3.12 or later (this is 3.11.4)" in err
+    assert "nothing was read or written" in err
+    assert "check_vocabulary" not in sys.modules
+    assert "rename_identifiers" not in sys.modules
 
 
 # (b) the applier writes nothing unless it can write everything
@@ -513,3 +542,126 @@ def test_the_renamer_plans_before_it_writes_and_a_file_it_cannot_read_stops_the_
     assert done.returncode == 2
     assert "src/z.py" in done.stderr
     assert snapshot(tree) == before
+
+
+# (e) a move that fails, an interrupt, a name that git quotes, a link, a byte-order mark
+
+
+def run_renamer(tree: Path, terms: Path, *extra: str):
+    cmd = [sys.executable, str(RENAMER), "--map=red=blue", "--roots", "src", "--terms", str(terms)]
+    return subprocess.run(
+        [*cmd, *extra], cwd=tree, check=False, capture_output=True, text=True, timeout=HANG
+    )
+
+
+def status(tree: Path) -> str:
+    return subprocess.run(
+        ["git", "status", "--porcelain", "-uall"],
+        cwd=tree,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+
+
+def test_the_renamer_changes_no_file_when_git_cannot_move_one(tmp_path):
+    files = {"src/red_x.py": "def red_x():\n    pass\n", "src/b.py": "from red_x import red_x\n"}
+    tree = make_tree(tmp_path, files)
+    (tmp_path / "terms.txt").write_text("red\n")
+    (tree / ".git" / "index.lock").write_text("")  # git mv cannot take the index
+    before = snapshot(tree)
+    done = run_renamer(tree, tmp_path / "terms.txt")
+    assert snapshot(tree) == before, "the tree was changed: " + done.stdout + done.stderr
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert "no file was changed" in done.stderr
+    assert "src/red_x.py" in done.stderr
+    assert "Traceback" not in done.stderr
+
+
+def load_renamer(monkeypatch):
+    spec = importlib.util.spec_from_file_location("rename_identifiers", RENAMER)
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, "rename_identifiers", module)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_moves_already_made_are_undone_when_a_later_one_fails(tmp_path, monkeypatch):
+    files = {
+        "src/red_a.py": "x = 1\n",
+        "src/red_b.py": "y = 1\n",
+        "src/c.py": "import red_a\nimport red_b\n",
+    }
+    tree = make_tree(tmp_path, files)
+    (tmp_path / "terms.txt").write_text("red\n")
+    before, listed = snapshot(tree), status(tree)
+    module = load_renamer(monkeypatch)
+    real, moves = subprocess.run, []
+
+    def fail_the_second_move(cmd, *args, **kwargs):
+        if list(cmd[:2]) == ["git", "mv"]:
+            moves.append(list(cmd))
+            if len(moves) == 2:
+                raise subprocess.CalledProcessError(128, cmd, stderr=b"fatal: planted")
+        return real(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(module.subprocess, "run", fail_the_second_move)
+    monkeypatch.chdir(tree)
+    argv = ["--map=red=blue", "--roots", "src", "--terms", str(tmp_path / "terms.txt")]
+    with pytest.raises(SystemExit) as stop:
+        module.main(argv)
+    assert stop.value.code == 2
+    assert len(moves) >= 3, moves  # the first move, the failed one, and the first one undone
+    assert snapshot(tree) == before
+    assert status(tree) == listed
+
+
+def test_an_interrupt_while_the_files_are_moved_into_place_puts_every_file_back(
+    tmp_path, monkeypatch
+):
+    safety = load_safety()
+    paths = [tmp_path / name for name in ("a.txt", "b.txt", "c.txt")]
+    for path in paths:
+        path.write_bytes(b"old")
+    real, calls = os.replace, []
+
+    def interrupt_the_second(src, dst):
+        calls.append(dst)
+        if len(calls) == 2:
+            raise KeyboardInterrupt
+        real(src, dst)
+
+    monkeypatch.setattr(safety.os, "replace", interrupt_the_second)
+    with pytest.raises(KeyboardInterrupt):
+        safety.write_all({path: b"new" for path in paths})
+    assert [path.read_bytes() for path in paths] == [b"old"] * 3
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.txt", "b.txt", "c.txt"]
+
+
+@pytest.mark.parametrize("name", ["spec/\u00e9.py", 'spec/q"uote.py', "spec/tab\there.py"])
+def test_a_tracked_file_whose_name_git_quotes_is_listed_and_edited(tmp_path, name):
+    tree = make_tree(tmp_path, {"spec/a.py": "x = 1\n", name: 'x = "red"\n'})
+    done = apply(tree)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.startswith("1 tokens edited in 1 files")
+    assert (tree / name).read_text() == 'x = "blue"\n'
+
+
+def test_a_tracked_link_to_a_python_file_is_refused_and_nothing_is_edited_twice(tmp_path):
+    tree = make_tree(tmp_path, {"spec/a.py": 'x = "red"\n'})
+    (tree / "spec" / "link.py").symlink_to("a.py")
+    git(tree, "add", "--", "spec/link.py")
+    before = snapshot(tree)
+    done = apply(tree)
+    refused(tree, before, done, "spec/link.py")
+    assert "symbolic link" in done.stderr
+    assert (tree / "spec" / "link.py").is_symlink()
+
+
+def test_a_file_with_a_byte_order_mark_is_refused_not_edited(tmp_path):
+    tree = make_tree(
+        tmp_path, {"spec/a.py": b'\xef\xbb\xbfx = "red"\n', "spec/b.py": 'y = "red"\n'}
+    )
+    before = snapshot(tree)
+    done = apply(tree)
+    refused(tree, before, done, "spec/a.py")
