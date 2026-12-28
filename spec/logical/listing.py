@@ -53,11 +53,11 @@ def _reading(observe: Callable) -> Callable:
     """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
 
     A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
-    froze or draws from its generator. The simulator's observe (:func:`logical.binding.observe`) offers ``apart``:
-    an equivalent filling over copies of its sensors, which share the plant they read and keep their memory
-    apart, so the originals are never looked at. Each row takes its own reading, so each starts from the sensors'
-    state the step finds (a seeded generator is not advanced by the row before). A filling with no ``apart`` (a flight binding's own, over a real
-    source) is the caller's and is read as given.
+    froze or draws from its generator. The binding's observe (:func:`logical.binding.observe`) offers ``apart``
+    when every sensor offers a copy of its own: an equivalent filling over copies of its sensors, which share the
+    world they read and keep their memory apart, so the originals are never looked at. Each row takes its own
+    reading, so each starts from the sensors' state the step finds (a seeded generator is not advanced by the row
+    before). A filling with no ``apart`` (one whose sensors offer no copy) is the caller's and is read as given.
     """
     apart = getattr(observe, "apart", None)
     return apart() if callable(apart) else observe

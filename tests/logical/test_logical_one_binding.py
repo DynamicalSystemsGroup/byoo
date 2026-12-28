@@ -140,8 +140,9 @@ DEBT: dict[str, frozenset[str]] = {
     "tests/logical/test_logical_example_traceability.py": frozenset({"verbose="}),
     "tests/logical/test_logical_fa1_expected_loss.py": frozenset({"verbose="}),
     "tests/logical/test_logical_fa1_invariants.py": frozenset({"verbose:", "verbose="}),
-    "tests/logical/test_logical_seats.py": frozenset({"verbose="}),
+    "tests/logical/test_logical_reads.py": frozenset({"verbose="}),
     "tests/logical/test_logical_time.py": frozenset({"verbose:"}),
+    "tests/support/test_support_seats.py": frozenset({"verbose="}),
 }
 
 
