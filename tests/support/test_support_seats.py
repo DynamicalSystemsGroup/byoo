@@ -250,6 +250,6 @@ def test_the_seat_figure_per_role_bearing_example_regenerates_unchanged():
 def test_the_record_keeps_its_script_and_names_the_test_as_the_check():
     """LR-33: crew-stations.md's section 7.4 script stays, and the note names this file as the check."""
     text = RECORD.read_text(encoding="utf-8")
-    assert "tests/logical/test_logical_seats.py" in text.split("### 7.4")[1].split("## 8.")[0]
+    assert "tests/support/test_support_seats.py" in text.split("### 7.4")[1].split("## 8.")[0]
     assert "from functional.examples import eligibility, game, letters" in text
     assert fx and game_fx  # the functional modules the record's script reads exist
