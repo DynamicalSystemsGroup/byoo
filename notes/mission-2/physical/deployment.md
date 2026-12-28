@@ -31,7 +31,7 @@ One instance is one process in one container; one image serves one class; two in
 | MCP SDK `mcp>=2.4.1,<3` and its tree (starlette, uvicorn among it) | the instance process | the surface package only; the core imports none | none | PD-1 |
 | Command line | carried: in the instance process's container, or a process with stores of its own (gap 3) | carried (package and entry point not named) | none | PD-1 |
 | Log store (JSON Lines) | the instance process | `byoo` core, `byoo/stores/` | none | PD-4 |
-| Held-state and job stores, shared SQLite helper | the instance process | `byoo` core, `byoo/stores/` | none | PD-5 |
+| Held-state and job stores: the in-memory default (the base) and the SQLite hookup with its shared helper | the instance process | `byoo`: the default in the base; the SQLite hookup under `byoo/stores/`, outside it | none (stdlib) | PD-5 |
 | RDF adapter, RDF representation (loader, conformance runner, Turtle view) | the instance process | `byoo`, `byoo.adapters.rdf` and RDF modules | `rdf` (rdflib, pyshacl) | PD-6, PD-8 |
 | SQLite world adapter | the instance process | `byoo`, `byoo.adapters.sqlite` | none (stdlib) | PD-6 |
 | SysML v2 adapter | the instance process | `byoo`, `byoo.adapters.sysml` | none (stdlib `urllib.request`) | PD-6 |

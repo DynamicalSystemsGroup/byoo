@@ -38,7 +38,7 @@
 3. The permit gains the clock-reading guards' names and the values they read (`functional/base.py` Permit; `state_check` in `logical/components.py`); effect on the PD-3 hash and the PD-4 line as in the Call.
 4. Consequences of P-2 the logical records do not yet list: (a) the decision event logs the estimate as justification (spec section 4, CON-20); with its reads outside the test the log can record an estimate from reads the landing no longer matches, which the log names from the permit's reads; the loss-estimate residual (Proposition 7a, section 6.6) gains this source. (b) The effect's coverage (spec 1.4, "the stale test covers them only where a check of the action read them") was given incidentally by an inform-only action's estimate reads and shrinks to what checks read; revise spec 4.9, 4.10, Proposition 7 and section 6.6.
 5. `placement.md` section 4 and `boundaries.md` section 7, P-1 and P-2: the exception is closed by this record; row 8 of the physical-level list is struck.
-6. `spec/logical/binding.py` `Actuator._stale` / `land` and the permit's data: the executable spec follows, and the tests in `tests/physical/test_physical_staleness_limits.py` become logical tests.
+6. The emulated world's `Actuator._stale` / `land` (`tests/support/world.py`, test support that writes out spec 4.2's land for the tests) and the permit's data: the test support follows, and the tests in `tests/physical/test_physical_staleness_limits.py` become logical tests.
 7. Boundaries row 10 stated for the clock: land's one read of the bound clock sensor, at landing, is the dereference row 10 allows; no wire is added.
 
 **Traces.**

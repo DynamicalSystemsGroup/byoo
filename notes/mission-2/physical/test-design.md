@@ -13,7 +13,7 @@
 
 - **Unit.** One function or small component, in isolation, with a stdlib fixture (a temporary directory, a byte string). Unit cases hold the decisions that are about bytes: the codec (PD-2), the hash (PD-3), the log files (PD-4), the held-state and job tables (PD-5), the role lookup (PD-7), the envelope (PD-1), the image definition (PD-9).
 - **Contract.** One suite per boundary of `notes/mission-2/logical/boundaries.md` (operators, world, command, custodian) and one per adapter of PD-6 (rdf, sqlite, sysml, mongo), plus a base suite every adapter also passes. A contract case states a "never crosses" item or a basic affordance of the boundary, or a clause of PD-6's contract for a read that starts nothing (boundaries.md P-3), as something a caller can observe. It is written against a small kit (`tests/physical/phys_kit.py`, not a test file) that gives the case a class, a binding and a run; D-6 binds the kit to `spec/logical/`, and phase 4 binds it to `src/byoo`, so the same case checks both. Structural never-cross items (a wire that does not exist) are already read from the step by `tests/logical/test_logical_core.py`; the contract suites take only the observable ones, so nothing is copied.
-- **Scenario.** A simulator-bound run of a class over several steps. The example cases (section 5) are the scenarios of the matrix; section 4 adds the runs that need real stores or the MCP surface and so are planned.
+- **Scenario.** A run of a class over several steps, bound over an emulated world. The example cases (section 5) are the scenarios of the matrix; section 4 adds the runs that need real stores or the MCP surface and so are planned.
 
 **Case ids and files.** `UT-n` unit, `CT-<suite>-n` contract, `SC-n` scenario that is not an example case, `EX-n` example case. Every test file is under `tests/physical/`, is named `test_phys_<level>_<topic>.py`, and has a basename found nowhere else in `tests/` (the `test_example_*` names are taken by the logical battery, hence the `phys` prefix). A case that cites a decision cites its id (PD-n) and the stable fact, never a line.
 
@@ -77,12 +77,12 @@ A suite carries the cases of one boundary or adapter. Each runs against the kit,
 
 ### 3.2 The adapters
 
-The base suite is PD-6's "contract and shared helpers" (about 80 lines): written once, run on the spec's reference `Plant` now, and by each adapter later. Each adapter file imports the base cases and adds its own.
+The base suite is PD-6's "contract and shared helpers" (about 80 lines): written once, run on the emulated world's `Plant` (`support.world.Plant`, `tests/support/world.py`) now, and by each adapter later. Each adapter file imports the base cases and adds its own.
 
 | Id | Suite | What it checks | File | Status |
 |---|---|---|---|---|
 | CT-AD-1 | base; P-3 | A sensor's `read`, repeated with no outside change, returns the same value and the same token; it starts no job, writes nothing, and its token is derived from the store and never from a count of reads. This holds for record sensors; a `ClockSensor`'s token counts reads and is covered by CT-WO-2. The built suite is the `AdapterContract` base class of `test_phys_contract_adapter_base.py`, not collected itself; each adapter file subclasses it | `test_phys_contract_adapter_base.py` | executable |
-| CT-AD-2 | base; outside change, clauses 8 and 9 | An outside change moves the record's token (a rewrite of the same value included, as the reference plant does); a write through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted answer where a store gives no signal | `test_phys_contract_adapter_base.py` | executable |
+| CT-AD-2 | base; outside change, clauses 8 and 9 | An outside change moves the record's token (a rewrite of the same value included, as the emulated world's plant does); a write through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted answer where a store gives no signal | `test_phys_contract_adapter_base.py` | executable |
 | CT-AD-3 | rdf | The token is the SHA-256 of the subject's canonical concise bounded description (isomorphic graphs with different blank-node labels give one token); the precheck is the file digest; a write replaces the whole file (temp plus `os.replace`) or sends a SPARQL update, and a changed digest refuses it. Installs the extra `rdf` | `test_phys_contract_adapter_rdf.py` | planned |
 | CT-AD-4 | sqlite | The sensor's connection is `mode=ro`; the precheck is `PRAGMA data_version`; the token is the declared version column, else a row digest; a write is `UPDATE ... WHERE key=? AND ver=?` and `rowcount 0` is the stale refusal; byoo adds no trigger to a system it does not own | `test_phys_contract_adapter_sqlite.py` | planned |
 | CT-AD-5 | sysml | Against a local stdlib stub of the OMG Systems Modeling API: the signal is the branch's `head`; a read is pinned to one commit and is immutable; an element's token is the digest of its canonical JSON; a write is a client head check followed by one `POST .../commits`, and a 409 or 412 answer is `Refused`; `If-Match` is used only where Flexo is the store, which takes no `previousCommit`; no credential is stored | `test_phys_contract_adapter_sysml.py` | planned |
@@ -90,9 +90,9 @@ The base suite is PD-6's "contract and shared helpers" (about 80 lines): written
 | CT-AD-7 | base; PD-6 clause 1 | A read issues only reads: SQLite opens `mode=ro` under an authorizer denying all but SELECT, READ, FUNCTION and the `data_version` pragma; HTTP requests of a read are all GET (stub records methods); MongoDB's command listener sees only `find` and `getMore`; RDF file mtime and digest unchanged | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-8 | base; clause 3 | A read moves no change signal: SQLite `data_version`, SysML head and etag, MongoDB documents, RDF digest equal before and after | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-9 | base; clause 5 | A read leaves the adapter's own memory (cursor, report memory) unchanged; `changed` alone advances it, once per step | `test_phys_contract_adapter_reads.py` | planned (surface) |
-| CT-AD-10 | base; clause 6 | The flight observe's `apart` reads and consumes nothing: a listing then a step equals the step alone, reports included. The simulator's `apart` today is CT-WO-2 | `test_phys_contract_adapter_reads.py` | planned (surface) |
+| CT-AD-10 | base; clause 6 | A listing over an adapter's sensor consumes nothing: its `apart` copy has its own cursor and report memory, so a listing then a step equals the step alone, reports included. The kit sensors' `apart` today is CT-WO-2 | `test_phys_contract_adapter_reads.py` | planned (surface) |
 | CT-AD-11 | base; clause 7 | `volatile` exempts a sensor from clauses 2 and 4 only; a non-volatile sensor whose repeated read differs or whose token counts reads fails | `test_phys_contract_adapter_reads.py` | planned (surface) |
-| CT-AD-12 | base; clause 10 | The flight land filling returns the same outcomes as `Actuator.land` for the same permits (landed, no write, stale, cannot_be_determined) | `test_phys_contract_adapter_land.py` | planned (surface) |
+| CT-AD-12 | base; clause 10 | An adapter's `land` returns the same outcomes as the kit's `Actuator.land` for the same permits (landed, no write, stale, cannot_be_determined) | `test_phys_contract_adapter_land.py` | planned (surface) |
 
 ## 4. Scenario cases beyond the examples
 
@@ -100,7 +100,7 @@ These need a real store, a real adapter or the surface, so they are planned. The
 
 | Id | What it runs | What it checks | File | Status |
 |---|---|---|---|---|
-| SC-1 | EX-1 rebound from the spec's plant to the SQLite adapter | The class unchanged; the same drafts give the same verdicts and answers on both (R-10) | `test_phys_scenario_rebind_sqlite.py` | planned |
+| SC-1 | EX-1 rebound from the emulated world's `support.world.Plant` to the SQLite adapter | The class unchanged; the same drafts give the same verdicts and answers on both (R-10) | `test_phys_scenario_rebind_sqlite.py` | planned |
 | SC-2 | `letters` (7 actions, over the example-case bound, so a scenario only) to the JSON Lines store | The three logging rules write entries to their stores; each entry's hash verifies from its line; a torn line is repaired on reopen | `test_phys_scenario_letters_log.py` | planned |
 | SC-3 | Two instances of one class, each with its own held state and log store | A step on one changes nothing the other holds; the two logs partition apart (mission R-1, "two instances side by side") | `test_phys_scenario_two_instances.py` | planned |
 | SC-4 | The tuning crew loop of `tests/logical/test_logical_fa1_crew_loop.py` on the SQLite held state | The measured potential does not rise for the strategy that follows the considering result; the held state survives a restart between rounds | `test_phys_scenario_crew_sqlite.py` | planned |
@@ -135,7 +135,7 @@ Seven example cases result, six reused and one new. The new one is proposed beca
 
 | Id | Case | Source | What it checks (the distinct things) | Status |
 |---|---|---|---|---|
-| EX-1 | The smallest class: a draft is written, then decided | `minimal`, rebound | Only the domain and process parts are declared and every other part is null, yet the class runs (R-1); the same drafts give the same verdicts and answers on a second source, a test-local `Plant` subclass that stores records as an append-only ledger, class unchanged (R-10) | executable |
+| EX-1 | The smallest class: a draft is written, then decided | `minimal`, rebound | Only the domain and process parts are declared and every other part is null, yet the class runs (R-1); the same drafts give the same verdicts and answers on a second source, a test-local subclass of `support.world.Plant` that stores records as an append-only ledger, class unchanged (R-10) | executable |
 | EX-2 | Eligibility: an amendment that must change something | `eligibility` | The rule on `amend` and the guard `within_tolerance`, which reads `y`, so its permit reads the measurement index (C-K4's condition read); a stale measurement index refuses the landing | executable |
 | EX-3 | The work queue: two roles, several cases at once | `game` | `worker` and `reviewer` each see only their granted actions (C-K1); three cases at different stages in one run (R-3); the directional rule with weights refuses a write that raises the weighted loss | executable |
 | EX-4 | Two sensors and an anomaly | `sensing` | One sensor faulted alone (a stuck one, a biased one) changes which of `confirm` and `reject` the class affords; a change in the world is reported on the next step, and the process event `flagged` logs a payload of `{"from": the position left}` (C-K5, C-K6) | executable |
@@ -149,7 +149,7 @@ Seven example cases result, six reused and one new. The new one is proposed beca
 
 ### 5.3 The matrix
 
-Columns, nineteen: the five parts (domain, process, metric vector, logging policy, role policy); the couplings C-K1 role-process, C-K2 domain-process, C-K3 domain-metric, C-K4 process-metric, C-K5 process-logging, C-K6 domain-logging; the kinds write, read, execute, considering and long-running job; simulator binding and a rebinding; time salience. A cell is true where the case exercises the column, not where the class merely declares it (EX-6 declares no rule, so its C-K4 cell is false).
+Columns, nineteen: the five parts (domain, process, metric vector, logging policy, role policy); the couplings C-K1 role-process, C-K2 domain-process, C-K3 domain-metric, C-K4 process-metric, C-K5 process-logging, C-K6 domain-logging; the kinds write, read, execute, considering and long-running job; binding over an emulated world (the column `sim_bound`, its id kept: the example tests name it) and a rebinding; time salience. A cell is true where the case exercises the column, not where the class merely declares it (EX-6 declares no rule, so its C-K4 cell is false).
 
 | Case | domain | process | metric | logging | role | C-K1 | C-K2 | C-K3 | C-K4 | C-K5 | C-K6 | write | read | execute | consider | job | sim | rebind | time |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -191,10 +191,10 @@ The held state's stale refusal (PD-5), the ticket binding (PD-5, P-4), the adapt
 
 ## 8. Flags
 
-1. **The kit.** `tests/physical/phys_kit.py` (a helper, not a test) is needed by the contract cases and EX cases: a class and binding builder over `spec/logical/` (the `simulator_bind` fixture of `tests/logical/conftest.py` is not importable from `tests/physical/`, and a second `conftest` copy is not wanted). D-6 writes it, small, and phase 4 adds the `src/byoo` binding.
+1. **The kit.** `tests/physical/phys_kit.py` (a helper, not a test) is needed by the contract cases and EX cases: a class and binding builder over `spec/logical/` that takes the one binding helper of the tests, `emulated_bind` of `tests/support/harness.py` (a second copy is not wanted). D-6 writes it, small, and phase 4 adds the `src/byoo` binding.
 2. **P-1 and P-2 are PD-10's.** The staleness limits are built and pass as built; the remedy tests are `xfail(strict=True)` until phase 4 builds PD-10's remedy (R-L), and the permit's added clock data is UT-20, planned.
 3. **Counter tickets in the spec.** `logical.processors.Jobs` issues `job-0`, `job-1`: counters, against P-4 and PD-5. EX-7 checks the case binding only; UT-14 holds the unguessable ticket for the SQLite store. The spec is not changed here.
-4. **CT-WO-2 in flight.** The case holds in the simulator, where a listing reads through a fresh copy of each sensor (`apart`). A flight fill has no copy; PD-6's mechanism is the flight filling's `apart` attribute, which reads and never calls `changed` (`listing._reading` already uses it), so a listing consumes nothing. An explicit listing-mode flag is only the alternative PD-6 names. The suite's flight half is planned with the adapters.
+4. **CT-WO-2 over an adapter.** The case holds over the emulated world, where a listing reads through a fresh copy of each sensor (`apart`, which `bind`'s `observe` offers when every sensor offers one). An adapter's sensor offers its own `apart` (PD-6, clause 6): a copy with its own cursor and report memory, so a listing consumes nothing (`listing._reading` already reads through it); with none, `listing._reading` reads the filling as given and the listing advances that sensor's cursor, so the adapter fails CT-AD-10 unless its reads consume nothing. An explicit listing-mode flag is only the alternative PD-6 names. The suite's adapter half is planned with the adapters.
 5. **EX-4's C-K6.** The `reading reported` kind and its logged tuple (`reads_logged`) are the domain–logging coupling's case in the spec, flagged F-3 there; if the review reads that kind as a process event, C-K6 has no case in the set and a seventh example is owed (the traceability class's `changed outside` kind is the other case, over the bound).
 6. **Declaration line counts.** The example modules run 104 to 172 lines in all, docstrings and slot content included; the declarations alone are within about 100 for each reused module, but D-6 should count them with a script before the bound is called met.
 7. **Backends.** CT-AD-6 needs `mongod`; CT-AD-5 a stub server written in the standard library (about 60 lines of test code); both stay planned until phase 5.
@@ -269,16 +269,16 @@ cases:
   - {id: CT-AD-7, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 1 a read issues only reads", status: planned}
   - {id: CT-AD-8, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 3 a read moves no change signal", status: planned}
   - {id: CT-AD-9, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 5 a read leaves adapter memory unchanged; changed alone advances it", status: planned}
-  - {id: CT-AD-10, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 6 flight apart consumes nothing; listing then step equals step alone", status: planned}
+  - {id: CT-AD-10, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 6 an adapter sensor's apart consumes nothing; listing then step equals step alone", status: planned}
   - {id: CT-AD-11, level: contract, file: tests/physical/test_phys_contract_adapter_reads.py, checks: "PD-6 clause 7 volatile exempts clauses 2 and 4 only", status: planned}
-  - {id: CT-AD-12, level: contract, file: tests/physical/test_phys_contract_adapter_land.py, checks: "PD-6 clause 10 flight land filling matches Actuator.land outcomes", status: planned}
-  - {id: SC-1, level: scenario, file: tests/physical/test_phys_scenario_rebind_sqlite.py, checks: "R-10 EX-1 gives the same verdicts on the SQLite adapter as on the plant", status: planned}
+  - {id: CT-AD-12, level: contract, file: tests/physical/test_phys_contract_adapter_land.py, checks: "PD-6 clause 10 an adapter's land matches the kit Actuator.land outcomes", status: planned}
+  - {id: SC-1, level: scenario, file: tests/physical/test_phys_scenario_rebind_sqlite.py, checks: "R-10 EX-1 gives the same verdicts on the SQLite adapter as on the emulated world's plant", status: planned}
   - {id: SC-2, level: scenario, file: tests/physical/test_phys_scenario_letters_log.py, checks: "letters logs to JSON Lines; hashes verify; torn line repaired", status: planned}
   - {id: SC-3, level: scenario, file: tests/physical/test_phys_scenario_two_instances.py, checks: "two instances of one class hold separate state and logs", status: planned}
   - {id: SC-4, level: scenario, file: tests/physical/test_phys_scenario_crew_sqlite.py, checks: "tuning crew loop on SQLite held state across a restart", status: planned}
   - {id: SC-5, level: scenario, file: tests/physical/test_phys_scenario_mcp_stdio.py, checks: "EX-7 over stdio MCP: role-filtered catalogue, ticket across two calls", status: planned}
   - {id: SC-6, level: scenario, file: tests/physical/test_phys_scenario_image.py, checks: "PD-9 EX-1 image builds, runs read-only as the nonroot uid 65532, serves a listing", status: planned}
-  - {id: EX-1, level: scenario, file: tests/physical/test_phys_example_minimal.py, checks: "minimal class runs with every other part null; rebinds to a second plant unchanged", status: executable}
+  - {id: EX-1, level: scenario, file: tests/physical/test_phys_example_minimal.py, checks: "minimal class runs with every other part null; rebinds to a second source unchanged", status: executable}
   - {id: EX-2, level: scenario, file: tests/physical/test_phys_example_eligibility.py, checks: "eligibility rule on amend and y-reading guard; stale measurement index refuses", status: executable}
   - {id: EX-3, level: scenario, file: tests/physical/test_phys_example_game.py, checks: "game two roles see their own actions; three cases at once; directional rule refuses", status: executable}
   - {id: EX-4, level: scenario, file: tests/physical/test_phys_example_sensing.py, checks: "sensing one sensor faulted alone changes the affordance; domain and process events logged", status: executable}
