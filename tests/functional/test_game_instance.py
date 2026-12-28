@@ -12,6 +12,7 @@ import pytest
 from functional.base import BASE, Act, Permit
 from functional.evaluate import Evaluator
 from functional.examples import game as g
+from support.hookup import drop, keep, own
 
 ZERO = (0, 0, 0)
 WORKER, REVIEWER = frozenset({"worker"}), frozenset({"reviewer"})
@@ -41,6 +42,19 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     seen = {k: (r.value, r.token) for k, r in out["observe.observation"].items()}
     assert data["observer's fidelity"] == floor.observe and seen == g.x0()["world"]  # exact
     assert out["observe.afforded"] is True
+
+
+@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
+def test_the_persisting_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
+    floor = g.Floor()
+    data = floor.analysis_data(bind(floor.binding(), floor))
+    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
+    assert tuple(data) == g.ANALYSIS_DATA
+
+
+def test_a_default_call_of_the_analysis_data_equals_one_with_the_floor_s_own_binding():
+    floor = g.Floor()
+    assert floor.analysis_data() == floor.analysis_data(floor.binding())
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2])

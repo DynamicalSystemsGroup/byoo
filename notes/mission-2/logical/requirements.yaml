@@ -337,7 +337,8 @@ requirements:
   - id: LR-21
     statement: >-
       A processed result that informed an action shall be recorded exactly when a logging rule names
-      the decision kind or the verbose mode is on, and otherwise nothing shall be persisted.
+      the decision kind or verbose persistence is on (a persisting hookup is bound), and otherwise
+      nothing shall be persisted.
     traces_to: [FA-1 I-1, FR-33, FR-38, FR-35, "18:35"]
     serves: [R-8]
     records: [FA-1.md]
@@ -398,7 +399,7 @@ requirements:
     statement: >-
       Reads and executes shall be refused like any action, as not permitted to the role, not
       afforded or broken by a rule, and a read or execute shall be recorded exactly when a rule names
-      its kind or the verbose mode is on.
+      its kind or verbose persistence is on (a persisting hookup is bound).
     traces_to: [FA-1 item 2, "18:17", "19:39", FR-52a, FR-8]
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]

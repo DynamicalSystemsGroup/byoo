@@ -25,7 +25,7 @@ from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
+from support.hookup import drop, keep, own
 
 FA1_PORTS = {"loss evaluation.processed"}
 """The ports the reduced step adds to the functional one's (FA-1)."""
@@ -317,6 +317,19 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
         data["observer's fidelity"] == new.observe
         and data["persistence"]["persisting hookup bound"] is True
     )
+
+
+@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
+def test_the_reduced_instance_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
+    new = Reduced()
+    data = new.analysis_data(bind(new.binding(), new))
+    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
+    assert tuple(data) == g.ANALYSIS_DATA
+
+
+def test_a_default_call_of_the_reduced_instance_s_analysis_data_equals_one_with_its_own_binding():
+    new = Reduced()
+    assert new.analysis_data() == new.analysis_data(new.binding())
 
 
 def test_the_class_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():

@@ -366,14 +366,20 @@ class Floor:
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
-    def analysis_data(self) -> dict[str, object]:
-        """Section 6.5's data: each the object that acts, where it acts."""
+    def analysis_data(self, binding: Binding | None = None) -> dict[str, object]:
+        """Section 6.5's data: each the object that acts, where it acts.
+
+        ``binding`` is the binding the evaluation uses (a functional ``Binding``, a ``LoopBinding`` or a logical
+        ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
+        left unbound in it. The default is the instance's own, ``self.binding()``.
+        """
         plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
         plant |= {"answers": self.land, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
-        bound = self.binding().binds["verbose persistence"] is not None
+        used = self.binding() if binding is None else binding
+        bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
