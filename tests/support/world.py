@@ -25,7 +25,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 
 from functional import base as ex
-from functional.base import HeldState, Outcome, Permit, Read, Shock
+from functional.base import HeldState, MoveResult, Permit, Read, Shock
 from logical.declarations import A_Y, ClassDecl, Key
 
 from support.faults import Fault, departing, drifting
@@ -294,9 +294,9 @@ class Actuator:
         if not isinstance(d, Permit):
             return {"answer": None, **world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), **world}
+            return {"answer": MoveResult("cannot be determined"), **world}
         if self._stale(d.reads, held):
-            return {"answer": Outcome("stale"), **world}
+            return {"answer": MoveResult("stale"), **world}
         u = d.proposal
         names = self._written(u)
         if names:
@@ -313,7 +313,7 @@ class Actuator:
                 values |= {k: supplied[k] for k in missing}
             self.plant.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
         kind = "actuated" if names or u.action == A_Y else "no write"
-        return {"answer": Outcome(kind, tuple(sorted(names))), "world": self.plant.snapshot()}
+        return {"answer": MoveResult(kind, tuple(sorted(names))), "world": self.plant.snapshot()}
 
     def _written(self, u: ex.Act) -> frozenset[str]:
         a = self.decl.action(u.action)

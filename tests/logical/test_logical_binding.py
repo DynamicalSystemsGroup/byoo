@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 from functional import base as ex
-from functional.base import Act, HeldState, Outcome, Permit, Pos, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import letters as fx
 from functional.examples import sensing as sx
@@ -61,11 +61,11 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
-    assert actuate(act, permit(tokens=held))["answer"] == Outcome("actuated", ("accepted",))
+    assert actuate(act, permit(tokens=held))["answer"] == MoveResult("actuated", ("accepted",))
     plant.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
-    assert actuate(act, permit(tokens=held))["answer"] == Outcome("stale")
+    assert actuate(act, permit(tokens=held))["answer"] == MoveResult("stale")
     only_clock = {("c1", "clock"): clock.count}
-    assert actuate(act, permit(tokens=only_clock))["answer"] == Outcome("actuated", ("accepted",))
+    assert actuate(act, permit(tokens=only_clock))["answer"] == MoveResult("actuated", ("accepted",))
 
 
 # The seam.
@@ -128,7 +128,7 @@ def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
     assert (
         vs[1]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
     )
-    assert vs[2]["actuate.answer"] == Outcome("actuated", ("accepted",))
+    assert vs[2]["actuate.answer"] == MoveResult("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 30.0
 
 
@@ -771,7 +771,7 @@ class DictActuator:
         for name in sorted(names):
             self.world.put((u.case, name), values[name])
         kind = "actuated" if names or u.action == A_Y else "no write"
-        return {"answer": Outcome(kind, tuple(sorted(names))), "world": self.world.snapshot()}
+        return {"answer": MoveResult(kind, tuple(sorted(names))), "world": self.world.snapshot()}
 
 
 def standin_letters(sensor_class):
@@ -804,7 +804,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     assert not issubclass(sensor_class, Sensor | bd.ClockSensor)
     world, _, binding = standin_letters(sensor_class)
     x, v = opened(binding)
-    assert v["actuate.answer"] == Outcome("actuated", ("request",))
+    assert v["actuate.answer"] == MoveResult("actuated", ("request",))
     assert (
         world.records[("c1", "request")][0] == "A letter for a grant"
     )  # the declared write actuated

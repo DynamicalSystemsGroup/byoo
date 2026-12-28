@@ -63,7 +63,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
 VERSION = {"sensing": "1"}
@@ -255,14 +255,14 @@ class Post:
         if not isinstance(d, Permit):
             return {"answer": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"answer": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
-            return {"answer": Outcome("stale"), "world": world}
+            return {"answer": MoveResult("stale"), "world": world}
         u, written = d.proposal, tuple(sorted(WR.get(d.proposal.action, ())))
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
-        return {"answer": Outcome("actuated" if written else "no write", written), "world": world}
+        return {"answer": MoveResult("actuated" if written else "no write", written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])

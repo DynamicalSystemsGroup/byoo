@@ -84,7 +84,7 @@ class Run:
         self.plant = plant
         self.decl = decl or tu.tuning()
         self.actuator = Actuator(self.decl, plant)
-        self.answers = []
+        self.move_result_kinds = []
         self.binding = emulated_bind(
             self.decl,
             [Sensor("rig gauge", plant)],
@@ -116,7 +116,7 @@ class Run:
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.resolutions.append((draft, v))
         out = v["actuate.answer"]
-        self.answers.append(
+        self.move_result_kinds.append(
             out and out.kind
         )  # the outcomes are actuate's answers, read off the resolution's port
         return v
@@ -257,7 +257,7 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
 
 def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    actuated = [a for a in run.answers if a == "actuated"]
+    actuated = [a for a in run.move_result_kinds if a == "actuated"]
     assert actuated  # the strategy did actuate adjustments
     assert any(c is not None for c in strategy.chosen)
     # the plant took the declared setting only within the bound: re-run the last actuation alone
@@ -291,11 +291,11 @@ def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_i
     run = Run(world(depart=False))
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates
-    assert run.answers[-1] == "stale"
+    assert run.move_result_kinds[-1] == "stale"
     assert isinstance(v["decide.decision"], Permit)
     assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet resolution the same actuation goes through
-    assert run.answers[-1] == "actuated" and run.plant.values()[KEY] == 5.0
+    assert run.move_result_kinds[-1] == "actuated" and run.plant.values()[KEY] == 5.0
 
 
 def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
@@ -305,7 +305,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     assert v["decide.decision"].reads["tokens"] == {
         KEY: 1
     }  # the estimate reads the setting's record
-    assert ruled.answers[-1] == "stale"
+    assert ruled.move_result_kinds[-1] == "stale"
     bare = tu.tuning()
     bare = replace(
         bare,
@@ -314,7 +314,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     open_ = Run(world(depart=False), bare)
     v = open_.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
-    assert open_.answers[-1] == "actuated"
+    assert open_.move_result_kinds[-1] == "actuated"
 
 
 # The measured loss follows the choice.
@@ -410,7 +410,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     )
     # the actuated action and the measurement fed back
     adjusted = sum(c is not None for c in mine.chosen)
-    assert run.answers.count("actuated") == adjusted + 5  # the adjustments, and each measurement
+    assert run.move_result_kinds.count("actuated") == adjusted + 5  # the adjustments, and each measurement
     measures = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None

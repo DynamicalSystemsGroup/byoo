@@ -110,7 +110,7 @@ class Held(DataType):
     holds them."""
 
 
-class Answer(DataType):
+class MoveResult(DataType):
     """An adapter's answer o."""
 
 
@@ -134,7 +134,7 @@ class Entries(DataType):
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
 TYPES += (Measured, Affordance, Reports, OracleInputs, RawLosses, Estimate, Losses, Decision)
-TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
+TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
 # Section 4.2: the blocks. Each port's type is fixed by its name; the last column is "disturbance",
@@ -146,7 +146,7 @@ _PORT_TYPES = {
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
     "afforded": Affordance, "reports": Reports, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
-    "held": Held, "held_after": Held, "answer": Answer, "result": Result, "events": Events,
+    "held": Held, "held_after": Held, "answer": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
 }  # fmt: skip
 _PORT_TYPES |= dict.fromkeys(

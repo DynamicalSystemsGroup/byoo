@@ -75,7 +75,7 @@ from itertools import pairwise
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import BASE, PERMIT, Act, Event, HeldState, Outcome, Permit, Pos, Read, Shock
+from functional.base import BASE, PERMIT, Act, Event, HeldState, MoveResult, Permit, Pos, Read, Shock
 from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
 
@@ -339,17 +339,17 @@ class Floor:
         if not isinstance(d, Permit):
             return {"answer": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"answer": MoveResult("cannot be determined"), "world": world}
         moved = d.reads.get("positions", {})  # the checks' and the measurement's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
-            return {"answer": Outcome("stale"), "world": world}
+            return {"answer": MoveResult("stale"), "world": world}
         u, writes = d.proposal, self.effect(d.proposal)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
-            "answer": Outcome("actuated" if actuated else "no write", tuple(writes)),
+            "answer": MoveResult("actuated" if actuated else "no write", tuple(writes)),
             "world": world,
         }
 
@@ -535,7 +535,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     """The same, from the replies to the measurements, each at the index its resolution processed."""
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
-        d, o = v["reply.result"].decision, v["reply.result"].answer
+        d, o = v["reply.result"].decision, v["reply.result"].move_result
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in ACTUATED:
             out.append((d.losses.values, x["held"].n))
     return out

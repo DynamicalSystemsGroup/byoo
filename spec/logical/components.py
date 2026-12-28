@@ -92,13 +92,13 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
     ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolution alone (FR-48), where reply
     gives the decision with the answer only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
     """
-    dec, answer, shown = i["decision"], i["answer"], i.get("listing")
+    dec, move_result, shown = i["decision"], i["answer"], i.get("listing")
     done = i.get("processed")
     if not isinstance(dec, ex.Permit) or (shown is None and done is None):
-        return {"result": ex.Reply(dec, answer)}
+        return {"result": ex.Reply(dec, move_result)}
     rows = None if shown is None else shown.filtered(dec.proposal)
     result = None if done is None else done.filtered(dec.proposal)
-    return {"result": Replied(dec, answer, rows, result)}
+    return {"result": Replied(dec, move_result, rows, result)}
 
 
 BASE = {
@@ -330,7 +330,7 @@ def advance(d: ClassDecl) -> Fill:
 
 
 def _fires(
-    k: EventKind, u: ex.Act, o: ex.Outcome, before: Pos | None, now: Pos | None, read: bool = False
+    k: EventKind, u: ex.Act, o: ex.MoveResult, before: Pos | None, now: Pos | None, read: bool = False
 ) -> bool:
     if read:  # a read moves no case and writes no variable: only an action trigger can name it
         return k.action == u.action

@@ -124,7 +124,7 @@ def actuate_of(rig):
     return rig.binding.binds["actuate"]
 
 
-def late_answer(seconds):
+def late_move_result(seconds):
     rig, permit, held = permit_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
@@ -145,25 +145,25 @@ def serial_refusal(seconds):
 
 
 def test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
-    assert late_answer(LATE) == "no write"  # the limit: the permit actuates, past the deadline
+    assert late_move_result(LATE) == "no write"  # the limit: the permit actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
 def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
     assert (
-        late_answer(10_000) == "no write"
+        late_move_result(10_000) == "no write"
     )  # a delay of hours changes nothing: no bound on a clock read
 
 
 @PHASE_4
 def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
-    assert late_answer(LATE) == "stale"
+    assert late_move_result(LATE) == "stale"
 
 
 def test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates():
     assert (
-        late_answer(DEADLINE) == "no write"
+        late_move_result(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
 
 
@@ -228,8 +228,8 @@ def under_drift(rounds=ROUNDS, **kw):
 
 
 def test_current_p2_under_drift_at_every_resolution_no_write_ever_actuates():
-    answers, rig = under_drift()
-    assert answers == ["stale"] * ROUNDS  # the livelock: every actuation is stale
+    move_result_kinds, rig = under_drift()
+    assert move_result_kinds == ["stale"] * ROUNDS  # the livelock: every actuation is stale
     assert rig.plant.values()[KEY] != 5.0  # only the drift moved the world
 
 
@@ -248,15 +248,15 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
 
 @PHASE_4
 def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates():
-    answers, rig = under_drift()
-    assert answers == ["actuated"] * ROUNDS
+    move_result_kinds, rig = under_drift()
+    assert move_result_kinds == ["actuated"] * ROUNDS
     assert rig.plant.values()[KEY] == 5.0
 
 
 def test_guard_p2_a_directional_rule_s_estimate_still_decides_so_its_read_still_stales():
     """The remedy leaves the estimate in the stale test where the rule refuses on it."""
-    answers, _ = under_drift(rounds=3, gated=True)
-    assert answers == ["stale"] * 3
+    move_result_kinds, _ = under_drift(rounds=3, gated=True)
+    assert move_result_kinds == ["stale"] * 3
 
 
 def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_changes_after_the_check():

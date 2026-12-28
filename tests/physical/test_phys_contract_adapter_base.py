@@ -106,11 +106,11 @@ class AdapterContract:
         assert self.write(world, token) == "actuated"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
-    def test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing(self, world):
+    def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         before = world.snapshot()
-        answer = self.write(world, token, disposition="cannot say")
-        assert answer == "cannot be determined" and answer in ACCEPTED
+        move_result = self.write(world, token, disposition="cannot say")
+        assert move_result == "cannot be determined" and move_result in ACCEPTED
         assert world.snapshot() == before
         assert (
             self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"

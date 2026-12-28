@@ -57,7 +57,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
@@ -248,15 +248,15 @@ class Desk:
         if not isinstance(d, Permit):
             return {"answer": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"answer": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items()):
-            return {"answer": Outcome("stale"), "world": world}
+            return {"answer": MoveResult("stale"), "world": world}
         u = d.proposal
         for k, value in (writes := self.review.writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        answer = Outcome("actuated" if writes else "no write", tuple(sorted(writes)))
-        return {"answer": answer, "world": world}
+        move_result = MoveResult("actuated" if writes else "no write", tuple(sorted(writes)))
+        return {"answer": move_result, "world": world}
 
     def persist(self, i: Mapping) -> dict:
         entries = tuple(ex.entry(e, versions={"document review": VERSION}) for e in i["events"])

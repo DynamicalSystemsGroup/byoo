@@ -173,7 +173,7 @@ def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stal
     assert out["actuate.answer"].kind == "stale"
 
 
-def test_an_actuation_event_carries_the_answer_and_the_case_s_new_position():
+def test_an_actuation_event_carries_the_move_result_and_the_case_s_new_position():
     x, out = Evaluator(g.Floor().binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     actuation = [e for e in out["raise events.events"] if e.kind == "actuation"]
     assert [e.payload for e in actuation] == [

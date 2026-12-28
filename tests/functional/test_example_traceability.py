@@ -58,8 +58,8 @@ def refusals(out):
     return d.refusals if isinstance(d, Refusal) else ()
 
 
-def answers(r):
-    return [o["reply.result"].answer and o["reply.result"].answer.kind for o in r.outputs]
+def move_result_kinds(r):
+    return [o["reply.result"].move_result and o["reply.result"].move_result.kind for o in r.outputs]
 
 
 def stale_attest():
@@ -92,7 +92,7 @@ def test_a_requirement_set_moves_from_analysis_to_closed():
         None, Pos("analyse"), Pos("analyse"), Pos("review"), Pos("attest"),
         Pos("closed", status="closed"), Pos("closed", status="closed"),
     ]  # fmt: skip
-    assert answers(r) == ["no write", "actuated", "no write", "no write", "actuated", "actuated"]
+    assert move_result_kinds(r) == ["no write", "actuated", "no write", "no write", "actuated", "actuated"]
     world = {k: v for k, (v, _) in r.trajectory[-1]["world"].items()}
     assert world == {
         ("c1", "requirements"): REQS,
@@ -111,9 +111,9 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
     assert NO_ROLE in refusals(early.outputs[-1])  # the engineer's grant names the attest stage
     assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permit)
     assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
-    assert answers(play(Office(), [("ivy", "a_y", None)])) == ["actuated"]  # the reviewer measures
+    assert move_result_kinds(play(Office(), [("ivy", "a_y", None)])) == ["actuated"]  # the reviewer measures
     engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
-    assert answers(play(Office(), engineer)) == ["no write", "actuated", "no write"]
+    assert move_result_kinds(play(Office(), engineer)) == ["no write", "actuated", "no write"]
     operator = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
     assert operator.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
     unheld = play(Office(), [("ash", "open", "c9")])
@@ -141,7 +141,7 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
 def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     r = play(Office(), stale_attest())
     out = r.outputs[-1]["reply.result"]
-    assert isinstance(out.decision, Permit) and out.answer.kind == "stale"  # checked on the old
+    assert isinstance(out.decision, Permit) and out.move_result.kind == "stale"  # checked on the old
     after = r.trajectory[-1]
     assert after["world"][("c1", "requirements")] == (REVISED, 2)  # the outside value is kept
     assert ("c1", "attestation") not in after["world"]
@@ -150,7 +150,7 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     outdated = (("state check", ("not permitted",), ("outdated",)),)
     assert refusals(again.outputs[0]) == outdated
     ruleless = play(Office(Trace(rules={})), stale_attest())  # the state check's reads alone
-    assert answers(ruleless)[-1] == "stale"
+    assert move_result_kinds(ruleless)[-1] == "stale"
     unchanged = play(Office(), [*TO_ATTEST, ATTEST, REOPEN])  # re-entry needs a change
     assert refusals(unchanged.outputs[-1]) == outdated
     ev, x = Evaluator(Office().binding(), **BASE), play(Office(), TO_ATTEST[:3]).trajectory[-1]
@@ -225,11 +225,11 @@ def test_the_measurement_actuates_y_over_every_case():
     assert all(z.env.versions == VERSION for z in office.store)
     moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before actuation
     stale = play(Office(), [ask(*MEASURE, shock=moved)], x0=r.trajectory[6])
-    assert answers(stale) == ["stale"] and stale.trajectory[-1]["held"].y == ((0.0, 1.0), 5)
+    assert move_result_kinds(stale) == ["stale"] and stale.trajectory[-1]["held"].y == ((0.0, 1.0), 5)
     new = Shock(
         {("c2", "requirements"): REQS}
     )  # a record absent when read, created before actuation
-    assert answers(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == ["stale"]
+    assert move_result_kinds(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == ["stale"]
 
 
 def test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, HeldState, Outcome, Permit, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permit, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
@@ -185,7 +185,7 @@ def measured(decl):
     def actuate(i):  # the systems' answer to the measurement: it actuates and writes nothing
         d = i["decision"]
         if isinstance(d, Permit) and d.proposal.action == "a_y":
-            return {"answer": Outcome("actuated"), "world": i["world"]}
+            return {"answer": MoveResult("actuated"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case

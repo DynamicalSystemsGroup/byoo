@@ -69,7 +69,7 @@ def test_a_case_moves_through_its_stages_and_actuates_its_writes():
         ("c1", "text"): "A first draft",
         ("c1", "note"): "Fine",
     }
-    assert [o["reply.result"].answer.kind for o in r.outputs] == ["actuated"] * 3
+    assert [o["reply.result"].move_result.kind for o in r.outputs] == ["actuated"] * 3
     assert all(x["held"].sigma["c2"] is None for x in r.trajectory)  # no other case moves
 
 
@@ -80,7 +80,7 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].answer.kind == "no write"  # the warned proposal actuated
+    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned proposal actuated
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -125,7 +125,7 @@ def test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
     y = run(Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, edit)], **BASE)
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.answer.kind == "stale"
+    assert isinstance(out.decision, Permit) and out.move_result.kind == "stale"
     assert last["held"].sigma == x["held"].sigma
     assert last["world"][("c1", "text")][0] == "Changed outside"  # w(ξ), never overwritten
 
@@ -134,7 +134,7 @@ def test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_a
     create = Shock({("c1", "text"): "Made outside"})
     r = run(Desk().binding(), X0, [ask("ana", "write", "c1", {"text": "Mine"}, create)], **BASE)
     assert decision(r.outputs[0]).reads["tokens"] == {("c1", "text"): 0}
-    assert r.outputs[0]["reply.result"].answer.kind == "stale"
+    assert r.outputs[0]["reply.result"].move_result.kind == "stale"
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
@@ -145,7 +145,7 @@ def test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_n
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.answer.kind == "cannot be determined"
+    assert isinstance(out.decision, Permit) and out.move_result.kind == "cannot be determined"
     assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
 
 
@@ -245,7 +245,7 @@ def test_the_positions_only_variant_runs_and_no_action_writes():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("accepted", status="closed")
     assert r.trajectory[-1]["world"] == {}
-    assert {o["reply.result"].answer.kind for o in r.outputs} == {"no write"}
+    assert {o["reply.result"].move_result.kind for o in r.outputs} == {"no write"}
     assert "observation" not in {w.target_port for w in desk.binding().reduce().wires}
 
 

@@ -42,7 +42,7 @@ def play(run: kit.Run) -> list[dict]:
     return [run.resolve("ana", a, CASE, p) for a, p in SCRIPT]
 
 
-def test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_held_state(
+def test_a_store_that_declines_every_append_changes_no_decision_move_result_world_or_held_state(
     monkeypatch,
 ):
     kept = desk()
@@ -75,7 +75,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     )  # every event was offered to the store
     assert v["verbose persistence.entries"] == () and run.store.entries == []
     reply = v["reply.result"]
-    assert reply.answer.kind == "actuated" and reply.decision == v["decide.decision"]
+    assert reply.move_result.kind == "actuated" and reply.decision == v["decide.decision"]
     assert run.plant.values()[(CASE, "text")] == "a line"
 
 

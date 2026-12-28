@@ -76,7 +76,7 @@ def test_an_amendment_moves_through_review_and_a_measurement_to_release():
         Pos("released", status="closed"),
     ]  # fmt: skip
     assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no measurement yet
-    kinds = [o and o.kind for o in (out["reply.result"].answer for out in r.outputs)]
+    kinds = [o and o.kind for o in (out["reply.result"].move_result for out in r.outputs)]
     assert kinds == ["actuated", "no write", "no write", None, "actuated", "actuated"]
     assert r.trajectory[5]["held"].y == ((0.0,), 4)
     last = r.trajectory[-1]
@@ -177,7 +177,7 @@ def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submi
     board = Board()
     r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": SAME})])
     assert [z.env.kind for z in board.store if z.env.n == 1] == ["decision", "actuation"]
-    assert [o["reply.result"].answer.written for o in r.outputs] == [("draft",)] * 2
+    assert [o["reply.result"].move_result.written for o in r.outputs] == [("draft",)] * 2
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
     _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
     assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}

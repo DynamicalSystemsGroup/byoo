@@ -88,7 +88,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -467,15 +467,15 @@ class Office:
         if not isinstance(d, Permit):
             return {"answer": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"answer": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads.get("positions", {}).items())
         if moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items()):
-            return {"answer": Outcome("stale"), "world": world}
+            return {"answer": MoveResult("stale"), "world": world}
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"
-        return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
+        return {"answer": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])
