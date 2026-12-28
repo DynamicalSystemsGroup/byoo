@@ -31,7 +31,7 @@ from logical.declarations import A_Y, ClassDecl, Key
 from support.faults import Fault, departing, drifting
 
 NOT_WRITTEN = object()
-"""A deviation's answer for a write that never reached the plant."""
+"""A deviation's move result for a write that never reached the plant."""
 
 # The emulated world.
 
@@ -287,16 +287,16 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permit, answer: cannot be determined, stale, or actuated."""
+        """Apply the outside change, then, on a permit, give the move result: cannot be determined, stale, or actuated."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.plant.apply(shock)  # w: outside change, never overwritten
         world = {"world": self.plant.snapshot()}
         if not isinstance(d, Permit):
-            return {"answer": None, **world}
+            return {"move_result": None, **world}
         if shock.disposition != "answer":
-            return {"answer": MoveResult("cannot be determined"), **world}
+            return {"move_result": MoveResult("cannot be determined"), **world}
         if self._stale(d.reads, held):
-            return {"answer": MoveResult("stale"), **world}
+            return {"move_result": MoveResult("stale"), **world}
         u = d.proposal
         names = self._written(u)
         if names:
@@ -313,7 +313,10 @@ class Actuator:
                 values |= {k: supplied[k] for k in missing}
             self.plant.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
         kind = "actuated" if names or u.action == A_Y else "no write"
-        return {"answer": MoveResult(kind, tuple(sorted(names))), "world": self.plant.snapshot()}
+        return {
+            "move_result": MoveResult(kind, tuple(sorted(names))),
+            "world": self.plant.snapshot(),
+        }
 
     def _written(self, u: ex.Act) -> frozenset[str]:
         a = self.decl.action(u.action)

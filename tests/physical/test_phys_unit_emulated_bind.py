@@ -35,14 +35,14 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
         sense=lambda k, n: Read(1, 1, "x", n),
         news=lambda n: [],
     )
-    stand_in_actuator = SimpleNamespace(actuate=lambda i: {"answer": None, "world": {}})
+    stand_in_actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})
 
     class Faking(Sensor):
         pass
 
     class Overriding(Actuator):
         def actuate(self, i):
-            return {"answer": None, "world": {}}
+            return {"move_result": None, "world": {}}
 
     for sensors, filling in (
         ([stand_in_sensor], actuator),

@@ -252,10 +252,10 @@ MEASURERS = {
 def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
     instance, x0, who = MEASURERS[name]
     after, out = Evaluator(instance().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
-    events, o = out["raise events.events"], out["actuate.answer"]
+    events, o = out["raise events.events"], out["actuate.move_result"]
     assert [e.kind for e in events] == ["decision", "measurement"]  # no actuation event (spec 2.4)
     (m,) = events[1:]
-    assert m.case is None and m.payload == {"answer": o, "y": after["held"].y}  # y⁺
+    assert m.case is None and m.payload == {"move_result": o, "y": after["held"].y}  # y⁺
 
 
 @pytest.mark.parametrize(

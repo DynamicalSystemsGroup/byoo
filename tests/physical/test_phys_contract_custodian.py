@@ -1,7 +1,7 @@
 """CT-CU-1 and CT-CU-2 (test design 3.1): the custodian's boundary, as the spec can run it today.
 
 * CT-CU-1 (7.3 row 6, K-1): a store that declines an append changes no decision. The result says the write actuated, the
-  decision, the answer, the world and the held state are those of a store that accepts, and the entries are what the
+  decision, the move result, the world and the held state are those of a store that accepts, and the entries are what the
   store kept. The other half of the case (the decline told as ``cannot be determined`` on the entries, naming the store)
   needs the append's outcome as a value, which the spec's ``Entries`` port cannot hold: it is a phase-4 case.
 * CT-CU-2 (identify): an unverified credential gives the refusal "credential not verified"; observation reads nothing and
@@ -53,7 +53,7 @@ def test_a_store_that_declines_every_append_changes_no_decision_move_result_worl
     for a, b in zip(resolutions, other, strict=True):
         for port in (
             "decide.decision",
-            "actuate.answer",
+            "actuate.move_result",
             "actuate.world",
             "advance.held",
             "reply.result",
@@ -110,7 +110,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
         v[f"observation.{p}"] for p in ("positions", "observation", "last", "afforded", "reports")
     ] == [None] * 5
     assert reads == []  # no sensor looked at the world
-    assert v["actuate.answer"] is None and kit.actuated(v) is None
+    assert v["actuate.move_result"] is None and kit.actuated(v) is None
     assert plant.values() == {
         **{k: x for k, (x, _) in before.items()},
         (CASE, "note"): "theirs",
@@ -141,4 +141,4 @@ def test_every_draft_under_an_unverified_credential_is_refused_at_identify_whate
         assert first[0] == "intake"
     else:
         assert first[:2] == ("identify", ("credential not verified",))
-    assert v["observation.observation"] is None and v["actuate.answer"] is None
+    assert v["observation.observation"] is None and v["actuate.move_result"] is None

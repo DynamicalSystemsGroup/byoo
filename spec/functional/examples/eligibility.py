@@ -306,7 +306,7 @@ class Eligibility:
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
@@ -317,20 +317,20 @@ class Eligibility:
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
-            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
@@ -433,11 +433,11 @@ class Board:
             _put(world, key, value)
         derive(world)
         if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         if _stale(d.reads, held, world):  # decide merged the losses' reads into d's
-            return {"answer": MoveResult("stale"), "world": world}
+            return {"move_result": MoveResult("stale"), "world": world}
         u = d.proposal
         if u.action == "amend":
             _put(world, (u.case, "draft"), u.params["draft"])
@@ -446,7 +446,7 @@ class Board:
         derive(world)  # the derived variable, behind actuate
         written = tuple(sorted(WR.get(u.action, ())))
         kind = "actuated" if written or u.action == A_Y else "no write"
-        return {"answer": MoveResult(kind, written), "world": world}
+        return {"move_result": MoveResult(kind, written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions={"policy amendment": VERSION}) for e in i["events"])

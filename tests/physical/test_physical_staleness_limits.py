@@ -130,7 +130,7 @@ def late_move_result(seconds):
     out = actuate_of(rig)(
         {"decision": permit, "held": held, "disturbance": rig.plant.disturbance()}
     )
-    return out["answer"].kind
+    return out["move_result"].kind
 
 
 def serial_refusal(seconds):
@@ -179,7 +179,7 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     out = actuate_of(rig)(
         {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
     )
-    assert out["answer"].kind == "no write"
+    assert out["move_result"].kind == "no write"
 
 
 # P-2.
@@ -219,7 +219,7 @@ class Rig:
         shock = self.plant.disturbance() if drifting else Shock()
         draft = Act("adjust", tu.CASE, {"setting": setting})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
-        return v["actuate.answer"].kind
+        return v["actuate.move_result"].kind
 
 
 def under_drift(rounds=ROUNDS, **kw):
@@ -270,7 +270,7 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
     out = actuate_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
-    assert out["answer"].kind == "stale"
+    assert out["move_result"].kind == "stale"
 
 
 # More guards of the remedy's edges (B2, B6).
@@ -306,7 +306,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
     assert isinstance(permit, Permit)
     rig.plant.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
-    assert out["answer"].kind == "stale"
+    assert out["move_result"].kind == "stale"
 
 
 def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
@@ -317,7 +317,7 @@ def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_
     rig.plant._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
-        out["answer"].kind == "stale"
+        out["move_result"].kind == "stale"
     )  # a missing record is stale, as PD-10 defines it, now and after
 
 
@@ -327,7 +327,7 @@ def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarde
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
     out = actuate_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
-        out["answer"].kind == "cannot be determined"
+        out["move_result"].kind == "cannot be determined"
     )  # as actuate answers for a source it cannot reach
 
 
@@ -363,7 +363,7 @@ def actuation_after(decl, seconds):
     serial.start()
     serial.to(seconds)
     again = serial.do("open_valve")["decide.decision"]
-    return out["answer"].kind, permit, again
+    return out["move_result"].kind, permit, again
 
 
 @PHASE_4

@@ -80,7 +80,9 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned proposal actuated
+    assert (
+        r.outputs[-1]["reply.result"].move_result.kind == "no write"
+    )  # the warned proposal actuated
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -160,7 +162,9 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
         x2, ana, late=x3
     )  # ana's checks read x2; her actuation meets x3 (DEP-11)
     assert isinstance(values["decide.decision"], Permit)
-    assert values["actuate.answer"].kind == "stale" and same(x4, x3)  # as the serial run of ben's
+    assert values["actuate.move_result"].kind == "stale" and same(
+        x4, x3
+    )  # as the serial run of ben's
     _, serial = ev.resolve(x3, ana)  # the same proposal on the current state: its own checks refuse
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
@@ -178,7 +182,7 @@ def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_ac
     xb, b = ev.resolve(
         x, ben, late=xr
     )  # ben's checks read x, before ana actuated; his actuation meets xr
-    assert a["actuate.answer"].kind == b["actuate.answer"].kind == "actuated"
+    assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "actuated"
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the actuated, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
@@ -197,7 +201,7 @@ def test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
     x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
     _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_the_measurement_does_not_exist_with_a_null_metric():
@@ -221,7 +225,7 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persi
     assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
     assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
     store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
-    actuated = sum(v["actuate.answer"] is not None for v in outs)
+    actuated = sum(v["actuate.move_result"] is not None for v in outs)
     assert [e.kind for e in store].count("actuation") == actuated == 2
     assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
     verified = [e for e in store if e.actor]

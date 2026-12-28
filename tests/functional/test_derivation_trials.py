@@ -25,12 +25,14 @@ RETIRED = {
     "land": "actuate",
     "observe": "observation",
 }  # the frozen trial records are not edited: they name the block as it was called
+RETIRED_PORTS = {"answer": "move_result"}  # a port, and a type, as the trials called them
+RETIRED_TYPES = {"Answer": "MoveResult"}
 
 
 def current(name: str) -> str:
     """A block name, or a ``block.port`` end, as a frozen trial wrote it, in the code's words."""
     block, dot, port = name.partition(".")
-    return RETIRED.get(block, block) + dot + port
+    return RETIRED.get(block, block) + dot + RETIRED_PORTS.get(port, port)
 
 
 def bound(instance):
@@ -110,7 +112,8 @@ def misread(rows) -> list[str]:
     for ids, cells in rows:
         for i in ids:
             w = ALL[i]
-            if not (cells[2].startswith("as in") or w.source_type.__name__ in cells[2]):
+            kind = RETIRED_TYPES.get(cells[2], cells[2])
+            if not (cells[2].startswith("as in") or w.source_type.__name__ in kind):
                 issues.append(f"{i}: type {cells[2]!r}")
             got = mark(cells[3])
             if (got not in ("cross", None)) if i in CROSS else got != w.coupling:
@@ -231,3 +234,13 @@ def test_each_retired_name_is_still_read_in_the_frozen_trials_and_is_no_block_of
     for old, new in RETIRED.items():
         assert any(re.search(rf"\| {old} \|", text(t)) for t in "ABCD"), f"{old}: a stale entry"
         assert old not in BLOCKS and new in BLOCKS, old
+    ports = {
+        p.name for b in byoo.BLOCKS for p in (*b.inputs, *b.outputs)
+    }  # and each retired port and type
+    types = {t.__name__ for t in byoo.TYPES}
+    for old, new in RETIRED_PORTS.items():
+        assert any(re.search(rf"\.{old}\b", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in ports and new in ports, old
+    for old, new in RETIRED_TYPES.items():
+        assert any(re.search(rf"\| {old} \|", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in types and new in types, old

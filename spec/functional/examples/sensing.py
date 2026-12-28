@@ -161,24 +161,24 @@ class Watch:
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             sigma[d.proposal.case] = Pos(MOVES[d.proposal.action])
         return {"held": HeldState(sigma, held.y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
-            actuation = {"answer": o, "position": after.sigma[case]}
+            actuation = {"move_result": o, "position": after.sigma[case]}
             events.append(Event("actuation", case, *who, actuation))
             if u.action == "flag":  # E_P
                 events.append(Event("flagged", case, *who, {"decision": d}))
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         return {"events": (*events, *ex.reported(i["reports"], after.n - 1))}  # E_D, from W-53
 
     def logging_rules(self, i: Mapping) -> dict:
@@ -253,16 +253,19 @@ class Post:
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
         if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
-            return {"answer": MoveResult("stale"), "world": world}
+            return {"move_result": MoveResult("stale"), "world": world}
         u, written = d.proposal, tuple(sorted(WR.get(d.proposal.action, ())))
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
-        return {"answer": MoveResult("actuated" if written else "no write", written), "world": world}
+        return {
+            "move_result": MoveResult("actuated" if written else "no write", written),
+            "world": world,
+        }
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])

@@ -186,7 +186,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-16": Node(r"the losses $L(\hat x_n)$, for the measurement", D, LE, ("losses",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
-    "N-19": Node(r"$o_n$", D, "actuate", ("answer",)),
+    "N-19": Node(r"$o_n$", D, "actuate", ("move_result",)),
     "N-20": Node(r"$\xi_{n+1}$", D, "actuate", ("world",)),
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),

@@ -155,7 +155,8 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit) and values["actuate.answer"].kind == "stale"
+        isinstance(values["decide.decision"], Permit)
+        and values["actuate.move_result"].kind == "stale"
     )
 
 

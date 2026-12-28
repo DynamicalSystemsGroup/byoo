@@ -326,7 +326,7 @@ class Trace:
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
@@ -337,22 +337,22 @@ class Trace:
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
             if u.action == A_Y:
-                events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+                events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
             else:
                 at = after.sigma[case]
-                events.append(Event("actuation", case, *who, {"answer": o, "position": at}))
+                events.append(Event("actuation", case, *who, {"move_result": o, "position": at}))
             if u.action == "attest":  # E_P, with the estimate as its justification
                 payload = {"attestation": u.params["attestation"], "estimate": i["estimate"]}
                 events.append(Event("attested", case, *who, payload))
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
@@ -465,17 +465,17 @@ class Office:
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
         if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads.get("positions", {}).items())
         if moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items()):
-            return {"answer": MoveResult("stale"), "world": world}
+            return {"move_result": MoveResult("stale"), "world": world}
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"
-        return {"answer": MoveResult(kind, tuple(sorted(writes))), "world": world}
+        return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])

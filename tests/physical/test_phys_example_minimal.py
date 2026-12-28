@@ -2,7 +2,7 @@
 
 ``logical.examples.minimal`` declares the domain and the process and nothing else, so every other part is null,
 yet the class runs over the emulated world (R-1). The same declarations, bound over a second source of another
-representation (an append-only ledger in place of the plant's table), give the same verdicts and answers (R-10).
+representation (an append-only ledger in place of the plant's table), give the same verdicts and move results (R-10).
 """
 
 from __future__ import annotations

@@ -61,11 +61,13 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
-    assert actuate(act, permit(tokens=held))["answer"] == MoveResult("actuated", ("accepted",))
+    assert actuate(act, permit(tokens=held))["move_result"] == MoveResult("actuated", ("accepted",))
     plant.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
-    assert actuate(act, permit(tokens=held))["answer"] == MoveResult("stale")
+    assert actuate(act, permit(tokens=held))["move_result"] == MoveResult("stale")
     only_clock = {("c1", "clock"): clock.count}
-    assert actuate(act, permit(tokens=only_clock))["answer"] == MoveResult("actuated", ("accepted",))
+    assert actuate(act, permit(tokens=only_clock))["move_result"] == MoveResult(
+        "actuated", ("accepted",)
+    )
 
 
 # The seam.
@@ -124,23 +126,27 @@ def kinds(v):
 def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
     plant, _, b = sensing_parts()
     x, vs = run(b, plant, ANOMALY)
-    assert vs[0]["actuate.answer"].kind == "stale"  # the jump arrives while accept is actuating
     assert (
-        vs[1]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
+        vs[0]["actuate.move_result"].kind == "stale"
+    )  # the jump arrives while accept is actuating
+    assert (
+        vs[1]["actuate.move_result"].kind == "no write"
+        and x["held"].sigma["c1"].stage == "monitoring"
     )
-    assert vs[2]["actuate.answer"] == MoveResult("actuated", ("accepted",))
+    assert vs[2]["actuate.move_result"] == MoveResult("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 30.0
 
 
 def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm():
     plant, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, plant, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
-    assert vs[1]["actuate.answer"].kind == "no write"
+    assert vs[1]["actuate.move_result"].kind == "no write"
     assert vs[2]["decide.decision"].refusals[0][1] == ("not permitted",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
-    assert vs[2]["actuate.answer"] is None and plant.values()[("c1", "accepted")] == 10.0
+    assert vs[2]["actuate.move_result"] is None and plant.values()[("c1", "accepted")] == 10.0
     assert (
-        vs[3]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
+        vs[3]["actuate.move_result"].kind == "no write"
+        and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permit)
     seen = vs[2]["observation.observation"]
@@ -156,7 +162,10 @@ def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_class
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     # reject is permitted on the contradiction, but the stuck sensor's record keeps its old token, so the
     # systems' stale test refuses the actuation: the case waits at corroborating
-    assert isinstance(vs[3]["decide.decision"], Permit) and vs[3]["actuate.answer"].kind == "stale"
+    assert (
+        isinstance(vs[3]["decide.decision"], Permit)
+        and vs[3]["actuate.move_result"].kind == "stale"
+    )
     assert x["held"].sigma["c1"].stage == "corroborating"
 
 
@@ -360,7 +369,7 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_cl
         assert [e.kind for e in vx["raise events.events"]] == [
             e.kind for e in vy["raise events.events"]
         ]
-        assert vx["actuate.answer"] == vy["actuate.answer"]
+        assert vx["actuate.move_result"] == vy["actuate.move_result"]
     assert len(office.store) == len(ref.store) and len(office.store) > 0
     assert [untoken(z.payload) for z in office.store] == [untoken(z.payload) for z in ref.store]
     assert [z.env.kind for z in office.store] == [z.env.kind for z in ref.store]
@@ -763,7 +772,7 @@ class DictActuator:
         for key, value in shock.change.items():
             self.world.put(key, value)
         if not isinstance(d, Permit):
-            return {"answer": None, "world": self.world.snapshot()}
+            return {"move_result": None, "world": self.world.snapshot()}
         u = d.proposal
         a = self.decl.action(u.action)
         names = a.written(u.params) if a and self.decl.coupled else frozenset()
@@ -771,7 +780,10 @@ class DictActuator:
         for name in sorted(names):
             self.world.put((u.case, name), values[name])
         kind = "actuated" if names or u.action == A_Y else "no write"
-        return {"answer": MoveResult(kind, tuple(sorted(names))), "world": self.world.snapshot()}
+        return {
+            "move_result": MoveResult(kind, tuple(sorted(names))),
+            "world": self.world.snapshot(),
+        }
 
 
 def standin_letters(sensor_class):
@@ -804,7 +816,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     assert not issubclass(sensor_class, Sensor | bd.ClockSensor)
     world, _, binding = standin_letters(sensor_class)
     x, v = opened(binding)
-    assert v["actuate.answer"] == MoveResult("actuated", ("request",))
+    assert v["actuate.move_result"] == MoveResult("actuated", ("request",))
     assert (
         world.records[("c1", "request")][0] == "A letter for a grant"
     )  # the declared write actuated
@@ -876,7 +888,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
     class Overriding(Actuator):  # an overridden actuate: not refused
         def actuate(self, i):
-            return {"answer": None, "world": {}}
+            return {"move_result": None, "world": {}}
 
     assert isinstance(
         bd.bind(decl, [Faking("s", plant)], Overriding(decl, plant), CUSTODIAN()), bd.Bound
@@ -884,7 +896,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
     foreign = SimpleNamespace(
         name="foreign", claims=None, reports=None, sense=lambda k, n: None, news=lambda n: []
     )
-    actuator = SimpleNamespace(actuate=lambda i: {"answer": None, "world": {}})
+    actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})
     bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())
     assert bound.binds["actuate"] is actuator.actuate
     assert (
@@ -925,7 +937,7 @@ def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
 
     class Overriding(Actuator):
         def actuate(self, i):
-            return {"answer": None, "world": {}}
+            return {"move_result": None, "world": {}}
 
     world = DictWorld()
     refused = [

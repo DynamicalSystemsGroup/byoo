@@ -115,10 +115,10 @@ class Run:
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.resolutions.append((draft, v))
-        out = v["actuate.answer"]
+        out = v["actuate.move_result"]
         self.move_result_kinds.append(
             out and out.kind
-        )  # the outcomes are actuate's answers, read off the resolution's port
+        )  # the kinds are actuate's move results, read off the resolution's port
         return v
 
     # the operator's instruments and knobs
@@ -410,7 +410,9 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     )
     # the actuated action and the measurement fed back
     adjusted = sum(c is not None for c in mine.chosen)
-    assert run.move_result_kinds.count("actuated") == adjusted + 5  # the adjustments, and each measurement
+    assert (
+        run.move_result_kinds.count("actuated") == adjusted + 5
+    )  # the adjustments, and each measurement
     measures = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None

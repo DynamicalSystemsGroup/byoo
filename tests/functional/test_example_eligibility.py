@@ -144,7 +144,8 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tole
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit) and values["actuate.answer"].kind == "stale"
+        isinstance(values["decide.decision"], Permit)
+        and values["actuate.move_result"].kind == "stale"
     )
 
 
@@ -181,7 +182,7 @@ def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submi
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
     _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
     assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 @pytest.mark.parametrize(
@@ -204,7 +205,7 @@ def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*MEASURE), late=later)
     assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
-    assert values["actuate.answer"].kind == "stale" and values["advance.held"].y is None
+    assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 
 def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():

@@ -27,7 +27,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert data["strategies"] is g.better_replies
     plant = data["plant dynamics"]  # each datum is the object that acts in the run
     assert plant["outside change"] == floor.law and plant["K_ext"] == g.K == ("defects",)
-    assert plant["effects"] == floor.effect and plant["answers"] == floor.actuate
+    assert plant["effects"] == floor.effect and plant["actuate"] == floor.actuate
     assert plant["dispositions"] == "answer" and data["affordance"] == frozenset()
     shock = g.Floor(outside=1).law(g.x0()["world"], random.Random(0))
     ((key, value),) = shock.change.items()  # one more defect on one record, within K_ext
@@ -154,7 +154,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
-        if out["actuate.answer"] and out["actuate.answer"].kind in g.ACTUATED:
+        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
             gains.add(g.potential(out["loss evaluation.estimate"][1]))
             assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
@@ -170,14 +170,17 @@ def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stal
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
-    assert out["actuate.answer"].kind == "stale"
+    assert out["actuate.move_result"].kind == "stale"
 
 
 def test_an_actuation_event_carries_the_move_result_and_the_case_s_new_position():
     x, out = Evaluator(g.Floor().binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     actuation = [e for e in out["raise events.events"] if e.kind == "actuation"]
     assert [e.payload for e in actuation] == [
-        {"answer": out["actuate.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
+        {
+            "move_result": out["actuate.move_result"],
+            "position": x["held"].sigma["c1"],
+        }  # σ⁺_c (spec 2.4)
     ]
     assert x["held"].sigma["c1"].stage == "doing"
 

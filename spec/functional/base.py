@@ -158,7 +158,7 @@ class HeldState:
 
 @dataclass(frozen=True)
 class MoveResult:
-    """The systems' answer: actuated, no write, stale or cannot be determined; the variables written."""
+    """A move's result: actuated, no write, stale or cannot be determined; the variables written."""
 
     kind: str
     written: tuple[str, ...] = ()
@@ -166,7 +166,7 @@ class MoveResult:
 
 @dataclass(frozen=True)
 class Reply:
-    """Reply's result: the decision with the answer."""
+    """Reply's result: the decision with the move result."""
 
     decision: Permit | Refusal
     move_result: MoveResult | None
@@ -393,8 +393,8 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's reply: the decision with the answer."""
-    return {"result": Reply(i["decision"], i["answer"])}
+    """The base's reply: the decision with the move result."""
+    return {"result": Reply(i["decision"], i["move_result"])}
 
 
 BASE = {"base": {"decide": decide, "reply": reply}, "constants": CONSTANTS, "conforms": CONFORMS}

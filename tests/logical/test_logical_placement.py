@@ -71,7 +71,7 @@ class Rig:
         shock = self.plant.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
-        d, move_result = v["decide.decision"], v["actuate.answer"]
+        d, move_result = v["decide.decision"], v["actuate.move_result"]
         refusals = () if isinstance(d, Permit) else d.refusals
         verdict = (
             "permit"
