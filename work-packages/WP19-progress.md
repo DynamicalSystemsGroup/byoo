@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 02:25: C6 merged; the package review found one residue (C7)
+
+- **Merged:** C6 `7eaafa5e` (the list closed: the marker gone, the end-state id check running, 56 rows for the check of one binding, the final searches over `spec/`, `tests/` and the whole design set, the Totals from commands, the hand-off commits, the matrix column `emulated_bound`, the leftover 'simulator' words, the seat/knob note corrected). Review PASS except R-13 (ids in source, mine to find across units): fixed in a round, rechecked on the delta, green. dev green.
+- **Package check at `7eaafa5e`:** R-1 to R-13 each met by the fresh package review (ids recomputed to the row: 2,027; AST comparison of moved definitions; plants of every R-3 offence turn the check red; `--full` rc 0, 2,160 passed).
+- **One residue, fixed as C7 (not carried):** seven test function names still say 'verbose on/off/mode' (the switch's words); the searches matched `verbose=`, not a function name. C7 renames them as re-id rows, re-points FR-33's cited id, and extends the search to names. Then the package goes to the ACE for acceptance.
+- **Rework this window:** C5d (2), C5e (2 rounds), C6 (R-13). Blockers: none. Deferrals: none. WP20 and WP21 scopes are approved; their work waits for WP19's acceptance.
+
 ## Mon 28 Dec 2026, 01:31: C5d and C5e merged; C6 (closing the list and the final searches) building
 
 - **Merged, each with a fresh review PASS, fix rounds where the review found a defect, a green `ci/` run and a green `dev`:** C5d `24d48f80` (PD-6's premises to the one bind, PD-5 and PD-8 core against hookup and extra, PD-10, test-design, deployment; every PD still `proposed`, no tool, version, score or estimate changed), C5e `3ebc0eb2` (a new map location `hookup` for the four SQLite and SysML rows, the row `adapter_flight` renamed `adapter_protocol`, the reckoning restated with core 1,010, hookups 655 and extras apart, the totals unchanged because both readings count the hookups; the generators' retired words gone; the one-binding table's exclusions re-keyed).

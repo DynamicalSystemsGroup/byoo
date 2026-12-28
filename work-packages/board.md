@@ -12,7 +12,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP18-U4 | release engineer | WP18-U4 | merged | | scat-tools, baselines, the SCAT tier and CI job, NOTICE; merged with U3 as one gate; review PASS, CI green |
 | WP18-U5 | technical writer | WP18-U5 | merged | | docs (but images), spikes, MISSION.md, root glossary.yaml, amendments; contracts step; temporary isort setting; review PASS, CI green |
 | WP18-U6 | technical writer | WP18-U6 | merged | | first-mission work-package records and briefs; pointers; list totals, marker removed; R-12 search |
-| WP19 | PM10 (ACE accepts) | dev | active | C6, package check | scope approved by the ACE with all defaults, OD1 (a) (`WP19-decisions.md`) |
+| WP19 | PM10 (ACE accepts) | dev | active | C7, package check | scope approved by the ACE with all defaults, OD1 (a) (`WP19-decisions.md`) |
 | WP19-C0a | test engineer | WP19-C0a | merged | | list skeleton, baseline ids, checker; review PASS |
 | WP19-C0b | test engineer | WP19-C0b | merged | | the inventory and the check of one binding; review PASS |
 | WP19-C1 | Python developer | WP19-C1 | merged | | one `bind`, `apart()`, `emulated_bind`, four requirements reworded; review PASS, CI green |
@@ -27,5 +27,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP19-C5c | technical writer | WP19-C5c | merged | | crew stations, logical glossary, architecture; review PASS |
 | WP19-C5d | technical writer | WP19-C5d | merged | | physical decision records, test design, deployment; review PASS |
 | WP19-C5e | Python developer | WP19-C5e | merged | | hookup rows, row rename, the reckoning, the exclusions; review PASS |
-| WP19-C6 | test engineer | WP19-C6 | active | build | close the list: ids, marker, totals, hand-off, the final searches |
+| WP19-C6 | test engineer | WP19-C6 | merged | | the list closed: ids, final searches, totals, hand-off; matrix column; R-13 fix round; review PASS |
+| WP19-C7 | test engineer | WP19-C7 | active | build | the seven test names that still speak the verbose switch (found by the package review) |
 
