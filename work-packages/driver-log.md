@@ -686,3 +686,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Stale state:** none. One live worktree (WP20-W2); no merged branches left; no processes of mine.
 - **PM rotation:** not at a quiet point (W2 in flight); next boundary M6.
 - **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 07:13
+
+- **Measured (two hours):** two unit merges to dev: WP20-W2 (the renaming tools) and W3a (the end-state exemption by file and the Kept hits check). No package accepted. CI green on dev at 06427c01. In flight: WP20-W3 (`step` to `resolve`), third round.
+- **Strategy:** on track against MISSION-3.md; design before code holds (WP20 renames, it adds no behaviour). Lean stack: the tools use the standard library and leave with the scaffold. The tools now fail closed in three places a review found silent wrong output (inflected forms, row pairing by position, row pairing by sorted position). W3 is the first by-name unit and carries the reading calls the rest reuse: nouns become *resolution*, the emulated world *advances*, `class Resolve` becomes `Resolution`.
+- **Remaining work:** flat in this window, by the measure set at the last step-back (allow table 279 rows, 2,091 hits, until W3 merges). That is the cost of the first by-name unit settling the method. **Watch:** if the next by-name unit (`land`) also needs more than one fix round, batch the small names (`observe`, `pairing`, `outcome`, `tolerance`) into one unit with one review, since their trees are small and their reading calls are now set.
+- **Stale state:** none. One live worktree (WP20-W3); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W3 in a round); next boundary M6.
+- **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
