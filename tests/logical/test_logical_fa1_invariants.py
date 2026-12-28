@@ -20,7 +20,7 @@ from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
 from logical import components, listing, processors, resolution
 from logical.components import BASE
-from logical.declarations import A_Y, Action, GameDeclaration, EventKind, LogRule, Rule
+from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
 from logical_listing_helpers import memory, sensing_case
 from support.hookup import drop, keep

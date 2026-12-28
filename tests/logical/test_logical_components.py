@@ -17,7 +17,16 @@ from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
 from logical.components import BASE
-from logical.declarations import Action, GameDeclaration, EventKind, LogRule, Loss, Metric, Rule, nonneg
+from logical.declarations import (
+    Action,
+    EventKind,
+    GameDeclaration,
+    LogRule,
+    Loss,
+    Metric,
+    Rule,
+    nonneg,
+)
 from logical.examples import minimal as lx
 from logical.slots import fills_only_slots
 from support.hookup import drop, keep

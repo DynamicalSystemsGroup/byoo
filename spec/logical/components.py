@@ -1,6 +1,6 @@
 """The board's base components: each block computed from a class's declarations alone (WP14d, D-1, D-4).
 
-:func:`board` takes a :class:`~logical.declarations.ClassDecl` and the bound slots' fillings and returns
+:func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
 the binding, so that a class wires nothing. Seven blocks are components (intake, role assignment, role
 check, loss inputs, rule check, raise events, logging rules); three are policy slots whose body here is
 the base's fixed glue around the class's content (state check over the named conditions, advance over
@@ -18,7 +18,7 @@ from functional.base import PERMIT, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import processors, resolution
-from logical.declarations import A_Y, GameDeclaration, EventKind
+from logical.declarations import A_Y, EventKind, GameDeclaration
 
 LoopBinding = resolution.LoopBinding
 

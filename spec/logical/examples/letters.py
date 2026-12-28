@@ -7,7 +7,7 @@ the two named conditions; the roles with mu and the grants; the two losses with 
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
 :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
-reads come from the declarations (:meth:`~logical.declarations.ClassDecl.records`), not from the functional class.
+reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional class.
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    GameDeclaration,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,

@@ -20,12 +20,12 @@ body instead of declaring what the base components compute from:
   of the enclosing function, or a local built from them) or to imported objects, or calls on them, and never a
   module-level function, lambda or table; ``oracle_calls`` alone takes the example's own oracle functions. No
   ``*`` or ``**`` splat goes into a binding call;
-- a function that assembles (calls ``ClassDecl`` or ``board``) is only ever called; any other module-level
+- a function that assembles (calls ``GameDeclaration`` or ``board``) is only ever called; any other module-level
   function is only ever placed (never called, never aliased, never read through a name), as follows:
 - every module-level function either appears only as an argument of a declaration constructor (``Action``,
-  ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``ClassDecl``, ``Metric``, ``Roles``, ``LogRule``) or of a
+  ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``GameDeclaration``, ``Metric``, ``Roles``, ``LogRule``) or of a
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
-  tuple, list or set of names), or is an assembly function, one that itself calls ``ClassDecl`` or ``board``.
+  tuple, list or set of names), or is an assembly function, one that itself calls ``GameDeclaration`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
 
 The allow-list (``ALLOWED_MODULES``, ``ALLOWED_NAMES``): ``__future__``, ``collections.abc``,
@@ -54,7 +54,7 @@ ALLOWED_NAMES = {
     "logical": frozenset({"components", "declarations", "processors"}),
     "functional.base": frozenset({"Pos"}),
     "logical.declarations": frozenset(
-        {"A_Y", "Action", "ClassDecl", "Condition", "DeclaredReads", "EventKind", "LogRule"}
+        {"A_Y", "Action", "GameDeclaration", "Condition", "DeclaredReads", "EventKind", "LogRule"}
         | {"Loss", "Metric", "Roles", "Rule", "SIGMA", "as_real", "declares", "with_declared_reads"}
     ),
 }
@@ -82,10 +82,20 @@ REFLECTION = frozenset(
 )
 BANNED_CALLS = frozenset({"type", "make_dataclass", "__import__", "new_class"}) | REFLECTION
 DECLARING = frozenset(
-    {"Action", "Condition", "Loss", "Rule", "EventKind", "ClassDecl", "Metric", "Roles", "LogRule"}
+    {
+        "Action",
+        "Condition",
+        "Loss",
+        "Rule",
+        "EventKind",
+        "GameDeclaration",
+        "Metric",
+        "Roles",
+        "LogRule",
+    }
 )
 BINDING = frozenset({"board", "Custodian", "oracle_calls"})
-ASSEMBLING = frozenset({"ClassDecl", "board"})
+ASSEMBLING = frozenset({"GameDeclaration", "board"})
 TABLE = (ast.Dict, ast.Tuple, ast.List, ast.Set, ast.Starred)
 ASSIGNING = (ast.Assign, ast.AnnAssign, ast.AugAssign)
 

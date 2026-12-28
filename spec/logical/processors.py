@@ -167,7 +167,9 @@ def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
     return ex.refused(bad) if bad else tuple(vals)
 
 
-def estimate(d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping) -> ex.Estimated | ex.Ruling:
+def estimate(
+    d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping
+) -> ex.Estimated | ex.Ruling:
     """L-hat and Delta from the oracles' outputs on the belief and the as-if belief, or the refusal."""
     l_now = losses_of(d, now)
     l_hat = losses_of(d, as_if)
@@ -285,7 +287,7 @@ def expected_loss(
     Parameters
     ----------
     d
-        A class declaration with a metric part.
+        A game declaration with a metric part.
     oracles
         The instance's oracles ell_i, as :func:`metric_process` takes them.
     positions, observation

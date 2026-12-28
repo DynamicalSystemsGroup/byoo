@@ -17,7 +17,7 @@ from functional.base import Pos
 from functional.examples.minimal import Desk
 
 from logical import components
-from logical.declarations import Action, GameDeclaration, Condition, EventKind
+from logical.declarations import Action, Condition, EventKind, GameDeclaration
 
 K_PHI = {"has_text": frozenset({"text"}), "too_long": frozenset({"text"})}
 """The variables each condition reads (C-K2)."""

@@ -19,9 +19,9 @@ from logical import components
 from logical.components import BASE
 from logical.declarations import (
     Action,
-    GameDeclaration,
     Condition,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,

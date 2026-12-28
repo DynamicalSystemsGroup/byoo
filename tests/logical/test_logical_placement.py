@@ -1,7 +1,7 @@
 """R-18 on the placement guide (WP14d-U16, D-11, LR-44): each common policy is a class that fills only its slots.
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
-declarations alone (ClassDecl: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
+declarations alone (GameDeclaration: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
 world (:class:`~support.world.Plant`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
@@ -413,7 +413,7 @@ def source(key):
 
 
 def parts_of(d):
-    """The parts and couplings a class's declarations fill: the guide's columns, read off the ClassDecl."""
+    """The parts and couplings a class's declarations fill: the guide's columns, read off the GameDeclaration."""
     parts = ["process"] + ["domain"] * bool(d.conditions or d.scope)
     parts += (
         ["role"] * bool(d.roles)

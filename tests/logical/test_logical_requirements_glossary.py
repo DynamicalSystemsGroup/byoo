@@ -445,7 +445,7 @@ def test_every_public_declaration_field_is_named_in_the_records() -> None:
     unnamed = [
         f"{cls}.{f.name}"
         for cls in (
-            "ClassDecl",
+            "GameDeclaration",
             "Action",
             "Hooks",
             "Condition",

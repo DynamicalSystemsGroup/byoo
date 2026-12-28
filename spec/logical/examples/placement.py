@@ -16,9 +16,9 @@ from functional.base import Pos
 
 from logical.declarations import (
     Action,
-    GameDeclaration,
     Condition,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,

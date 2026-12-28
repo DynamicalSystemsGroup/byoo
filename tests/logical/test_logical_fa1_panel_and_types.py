@@ -2,7 +2,7 @@
 
 ``Action.rel`` declares Rel_a; undeclared, it is what the action's guards read (K_phi, and y where a condition
 reads it), its writes and the positions, and for the measurement y and the positions. A declared Rel_a replaces
-the default whole. ``ClassDecl.panel(role, stage)`` is the union of Rel_a over the actions the role is granted
+the default whole. ``GameDeclaration.panel(role, stage)`` is the union of Rel_a over the actions the role is granted
 there (the measurement through its stage-free grant). The three reduced examples with roles give the derivation
 of ``notes/mission-2/logical/crew-stations.md`` section 7.1. The execute's tests (T-14 and T-15, WP14d-U8b) are at
 the end.
@@ -22,7 +22,7 @@ from functional.model import Tier
 from logical import board as board_of
 from logical import components, processors, resolution
 from logical.components import BASE
-from logical.declarations import A_Y, Action, GameDeclaration, Condition, Hooks, Roles
+from logical.declarations import A_Y, Action, Condition, GameDeclaration, Hooks, Roles
 from logical.examples import eligibility as eligibility_ex
 from logical.examples import game as game_ex
 from logical.examples import letters as letters_ex

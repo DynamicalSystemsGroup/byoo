@@ -1,6 +1,6 @@
 """What a class declares, in the forms the board fixes (WP14d, D-1, G1).
 
-A class supplies one frozen :class:`ClassDecl` and wires nothing: :mod:`logical.components` computes the
+A class supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
 blocks of the board from it alone. Each declaration is a table, a binding of names, a list of kinds, a choice
 among the spec's forms, or the content of a policy slot: a named condition, a position map, a conditioning
 map. A part left ``None`` is null, and its blocks take their null fillings (spec 2.1, 4.8).
@@ -100,7 +100,7 @@ class Action:
     lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
     and no rule. ``"execute"`` kicks off a processor's run: it declares ``hooks`` and no write either (I-2).
     ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
-    relevant to taking the action; None takes the default (:meth:`ClassDecl.rel`), and a declared one
+    relevant to taking the action; None takes the default (:meth:`GameDeclaration.rel`), and a declared one
     replaces it whole.
     """
 
@@ -499,7 +499,7 @@ def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]
 
 @dataclass(frozen=True)
 class DeclaredReads:
-    """An adapter's reads, taken from a class's declarations (:meth:`ClassDecl.records`), not its own tables.
+    """An adapter's reads, taken from a class's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
     It stands in for an instance's class object where the instance's sensor asks it what to read: ``reads`` gives
     the records of a proposal, whatever its action (a read or an execute included).

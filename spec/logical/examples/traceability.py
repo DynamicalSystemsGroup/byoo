@@ -23,10 +23,10 @@ from functional.examples.traceability import Office, changed
 from logical import components
 from logical.declarations import (
     Action,
-    GameDeclaration,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,

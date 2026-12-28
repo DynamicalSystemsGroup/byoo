@@ -15,7 +15,7 @@ panel
 considering
     the executes among the knobs, and the live ones among them.
 
-Nothing here knows an example: the input is one :class:`~logical.declarations.ClassDecl`, and the view is a
+Nothing here knows an example: the input is one :class:`~logical.declarations.GameDeclaration`, and the view is a
 function of the class (D-3, section 2), so it does not change with the instance that fills the slots.
 :func:`seat_table` and :func:`measurement_table` render the view as the markdown tables of
 ``notes/mission-2/logical/crew-stations.md`` section 7, in a deterministic order: positions in the order the
@@ -206,7 +206,7 @@ def seat_view(decl: GameDeclaration) -> SeatView:
     Parameters
     ----------
     decl
-        The class's declarations (:class:`~logical.declarations.ClassDecl`); nothing else is read.
+        The class's declarations (:class:`~logical.declarations.GameDeclaration`); nothing else is read.
 
     Returns
     -------

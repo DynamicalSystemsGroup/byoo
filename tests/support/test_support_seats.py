@@ -1,6 +1,6 @@
 """The seat views, generated from declarations (WP14d-U10; LR-33, LR-35 to LR-37; D-3 sections 7 and 9).
 
-``support.seats.seat_view`` derives, from one ``ClassDecl`` and nothing else, each role's knobs (with their
+``support.seats.seat_view`` derives, from one ``GameDeclaration`` and nothing else, each role's knobs (with their
 kind), live knobs, procedures, panel and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no seat sees a
 variable outside the Rel_a of the actions it holds; and the view does not change with the instance that fills

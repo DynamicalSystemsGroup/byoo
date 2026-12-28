@@ -23,10 +23,10 @@ from functional.examples.sensing import PLAUSIBLE, TOLERANCE, Post
 from logical import components
 from logical.declarations import (
     Action,
-    GameDeclaration,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Roles,
 )
@@ -125,7 +125,7 @@ def watch() -> GameDeclaration:
 def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBinding:
     """The post's slots on the board of the declarations in :func:`watch` (or of ``decl``, a variation).
 
-    The adapters' reads are the declarations' (:meth:`~logical.declarations.ClassDecl.records`), so an action the
+    The adapters' reads are the declarations' (:meth:`~logical.declarations.GameDeclaration.records`), so an action the
     class adds, a read or an execute, is read for as it declares.
     """
     decl = decl or watch()

@@ -22,8 +22,8 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    GameDeclaration,
     Condition,
+    GameDeclaration,
     Loss,
     Metric,
     Roles,

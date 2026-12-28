@@ -357,7 +357,7 @@ def test_the_default_plant_gives_the_functional_instances_every_value(name):
 
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged(name):
-    """LR-40: a second, differently represented source; the same ClassDecl object; the same results."""
+    """LR-40: a second, differently represented source; the same GameDeclaration object; the same results."""
     decl = ll.letters()
     ref = fx.Office()
     plant = LedgerPlant()
