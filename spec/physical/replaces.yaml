@@ -392,7 +392,9 @@ kept_unreplaced:
 summary:
   baseline: 15029
   limit: 14998
-  added_core: 1665
+  # the sum of `adds_core` over all components: the lines added to `src/byoo`, the core's own 1,010 and the hookups' 655
+  # (the map's "core lines added" counts the core apart from the hookups)
+  added_src_lines: 1665
   new_extras: 290
   moved_to_extra: 1045
   removed_lines_by_certainty:
