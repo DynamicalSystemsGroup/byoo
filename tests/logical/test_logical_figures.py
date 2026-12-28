@@ -214,19 +214,6 @@ def test_the_translation_keeps_every_block_and_wire():
     assert drawn == {(a.replace(" ", "_"), b.replace(" ", "_")) for a, b in pairs}
 
 
-# The seat views (WP14d-U10).
-
-
-def test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal():
-    names = sorted(n for n in TEXT if n.startswith("seat-view-"))
-    assert names == [
-        f"seat-view-{x}.mmd"
-        for x in ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
-    ]
-    for n in names:
-        assert TEXT[n].startswith("---\ntitle:") and "flowchart LR" in TEXT[n]
-
-
 def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_frame():
     loop = TEXT["loop.mmd"]
     assert "credential: Credential<br/>(W-1)" in loop

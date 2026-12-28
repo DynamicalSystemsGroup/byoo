@@ -20,10 +20,11 @@ from functional.base import Act, HeldState, Permit, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as game_fx
 from functional.examples.letters import Office
-from logical import figures, listing, processors, seats
+from logical import listing, processors
 from logical.components import BASE
 from logical.declarations import A_Y, SIGMA, Action, ClassDecl, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
+from support import seat_figures, seats
 
 RECORD = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/crew-stations.md"
 EXAMPLES = {
@@ -365,7 +366,7 @@ def test_a_seats_view_is_identical_under_a_second_emulated_source():
     for make in EXAMPLES.values():
         assert seats.seat_table(make()) == seats.seat_table(make())
     code = (
-        "import logical.seats as s, logical.examples.game as g; print(s.seat_table(g.work_queue()))"
+        "import support.seats as s, logical.examples.game as g; print(s.seat_table(g.work_queue()))"
     )
     out = {
         subprocess.run(
@@ -385,11 +386,11 @@ def test_a_seats_view_is_identical_under_a_second_emulated_source():
 
 def test_the_seat_figure_per_role_bearing_example_regenerates_unchanged():
     """LR-37: one ``seat-view-<example>.mmd`` per role-bearing example, generated and checked."""
-    shown = figures.render()
+    shown = seat_figures.render()
     for name in EXAMPLES:
         assert f"seat-view-{name}.mmd" in shown
     assert "seat-view-minimal.mmd" not in shown  # minimal declares no roles
-    assert figures.main(["--check"]) == 0
+    assert seat_figures.main(["--check"]) == 0
     for name, make in EXAMPLES.items():  # every figure names each of its roles
         text = shown[f"seat-view-{name}.mmd"]
         for s in seats.seat_view(make()).seats:

@@ -16,8 +16,9 @@ from collections.abc import Mapping
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
-from logical import processors, seats
+from logical import processors
 from logical.declarations import Action, ClassDecl, Roles, declares
+from support import seats
 from support.world import Plant
 
 # declarations
