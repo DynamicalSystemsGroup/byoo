@@ -1,6 +1,6 @@
 # PD-5: Held state and processor jobs in SQLite via the standard library, in two files
 
-**Call.** byoo writes, in the core package (`.py` under `src/byoo/stores/`), an adapter on stdlib `sqlite3` for `held_state` and `processor_jobs` behind the store interface (an in-memory implementation is the test double). SQLite minimum 3.8.8 (`data_version`), probed on 3.50.4 under Python 3.12.12; public domain.
+**Call.** Behind the store interface for `held_state` and `processor_jobs`, the base ships an in-memory implementation, the default (it is also the test double); byoo writes, as a concrete hookup outside the base (`.py` under `src/byoo/stores/`), an adapter on stdlib `sqlite3` for the same two stores. What follows describes the SQLite hookup; what the in-memory default does beyond the store interface is not specified here. SQLite minimum 3.8.8 (`data_version`), probed on 3.50.4 under Python 3.12.12; public domain.
 
 *The shared helper, `byoo/stores/_sqlite.py` (50 lines, counted once, here).* Its contract, which PD-6's adapter adopts and refers to: `open(path, mode)` with `mode` `rw` or `ro`; `rw` pre-creates the main file `0600` (so `-wal` and `-shm` follow), sets `journal_mode=WAL`, `synchronous=FULL`, `isolation_level=None` and a `busy_timeout` (default 5 s); `ro` opens by URI `file:...?mode=ro` and sets none of those; `begin_immediate(conn)`; `cas(conn, sql, params)`, an `UPDATE ... WHERE ver=?` that returns whether `rowcount` was 1; `data_version(conn)`; and the mapping of `sqlite3.OperationalError` ("database is locked") to `cannot_be_determined`. PD-6 must use `open(..., "ro")`, `data_version` and the error mapping, and must not carry its own copy.
 
@@ -25,9 +25,9 @@ handed-on: P-4
 handed-on: 7.3-row-6 (a refused or unreachable held-state commit after landing: `cannot_be_determined` on `entries`)
 handed-on: 7.3-row-11 (held-state side; the sensor side is PD-6's)
 
-**Dependency effect.** Core runtime: none. Extras: none. Test groups: none.
+**Dependency effect.** Core runtime: none. Extras: none (the SQLite hookup is code outside the base, not a pip extra: `sqlite3` is in the standard library). Test groups: none.
 
-**Code estimate.** 155 lines in the core, counted under mission R-12's code limit (`.py` under `src/byoo`, as `scripts/count_core.py` counts it): the shared helper (50, counted once here); held read (whole `sigma`), the kept version map, commit and creation (25); the step lock, the order and the startup guard (30); jobs table, ticket issue, lookup, expiry and purge (35); batched read and error mapping (15). `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 155 are counted on top, and the store is core, not an extra. No import does it: the standard library's `sqlite3` is the import; the first mission's whole-file store has no conditional write. `surface_lines` is 0.
+**Code estimate.** 155 lines of the SQLite hookup, counted under mission R-12's code limit (`.py` under `src/byoo`, as `scripts/count_core.py` counts it): the shared helper (50, counted once here); held read (whole `sigma`), the kept version map, commit and creation (25); the step lock, the order and the startup guard (30); jobs table, ticket issue, lookup, expiry and purge (35); batched read and error mapping (15). `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 155 are counted on top, as the reckoning counts them: the SQLite hookup is outside the base, but its modules sit under `src/byoo`, which the count script counts (the reading PD-8 gives the extras' modules). The estimate is not revisited in WP19: the reckoning counts it as stated; this record gives no line estimate for the in-memory default, and does not say how its parts divide between the base and the hookup. No import does it: the standard library's `sqlite3` is the import; the first mission's whole-file store has no conditional write. `surface_lines` is 0.
 
 ```yaml
 decision: PD-5
