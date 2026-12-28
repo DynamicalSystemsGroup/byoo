@@ -51,6 +51,8 @@ VERBOSE_SWITCH = (
     r"|(?<![a-z])(?:or|and|when)[ _]verbose(?![a-z])(?![ _](?:store|persistence))"
 )
 
+LABEL = 60  # the longest string read as a label (a case's key, a parametrised id) beside a function's name
+
 SUPPORT = r"tests/support/"
 EXAMPLES = r"spec/[^/]+/examples/"
 _WORLD = (SUPPORT, EXAMPLES)  # where the emulated world may be defined
@@ -139,20 +141,23 @@ def files(root: Path):
 
 
 def labels_of(tree: ast.AST):
-    """The id labels a tree gives its parametrised tests: each string of an ``ids=`` list and each ``id=``."""
+    """The labels a tree gives its tests: each string of an ``ids=`` list, each ``id=``, and any short string
+    (a case's key in a table of cases, a label compared with it): at most :data:`LABEL` characters, one line."""
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        for keyword in node.keywords:
-            if keyword.arg == "id":
-                values = [keyword.value]
-            elif keyword.arg == "ids" and isinstance(keyword.value, ast.List | ast.Tuple):
-                values = keyword.value.elts
-            else:
-                continue
-            for value in values:
-                if isinstance(value, ast.Constant) and isinstance(value.value, str):
-                    yield value.lineno, value.value
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if len(node.value) <= LABEL and "\n" not in node.value:
+                yield node.lineno, node.value
+        elif isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg == "id":
+                    values = [keyword.value]
+                elif keyword.arg == "ids" and isinstance(keyword.value, ast.List | ast.Tuple):
+                    values = keyword.value.elts
+                else:
+                    continue
+                for value in values:
+                    if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                        yield value.lineno, value.value
 
 
 def tree_of(path: Path) -> ast.AST | None:
@@ -230,7 +235,7 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
                 ]
         found += [
             (relative, number, row.name)
-            for number, label in labels_of(tree)
+            for number, label in sorted(set(labels_of(tree)))
             for row in named
             if re.search(row.named, label)
         ]
@@ -442,6 +447,7 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
         "def test_verbose_persistence_is_droppable():\n    pass\n",
         "def test_a_planted_parameter_named_verbose_is_found():\n    pass\n",
         "def test_with_a_persisting_hookup_bound_every_event_is_persisted():\n    pass\n",
+        "CASES = {'hookup bound': {}, 'minimal, hookup unbound': {}}\n",
         "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose persistence'])\ndef f(x):\n    pass\n",
         "d = {'chic': 1}\nchi_squared = 2\n",
     ],
@@ -486,10 +492,21 @@ def test_a_planted_test_name_that_states_the_verbose_switch_is_found(tmp_path, n
         "@pytest.mark.parametrize('x', [1], ids=('the verbose mode',))\ndef f(x):\n    pass\n",
         "cases = [pytest.param(1, id='verbose_off')]\n",
         "cases = [pytest.param(1, id='when verbose')]\n",
+        "CASES = {'verbose on': {}, 'verbose off': {'x': 1}}\n",
+        "CASES = {'minimal, verbose off': {}}\n",
+        "assert variant not in ('verbose off', 'inform only, quiet')\n",
     ],
-    ids=["ids list", "ids tuple", "param id with an underscore", "param id with a conjunction"],
+    ids=[
+        "ids list",
+        "ids tuple",
+        "param id with an underscore",
+        "param id with a conjunction",
+        "keys of a table of cases",
+        "a key with a prefix",
+        "a label compared with the key",
+    ],
 )
-def test_a_planted_parametrised_label_that_states_the_verbose_switch_is_found(tmp_path, source):
+def test_a_planted_label_that_states_the_verbose_switch_is_found(tmp_path, source):
     write(tmp_path, "tests/logical/test_l.py", source)
     assert scan(tmp_path, {}) == {"tests/logical/test_l.py": {"verbose in a name"}}
 
