@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Sun 27 Dec 2026, 19:04: all units merged; dev green; the package is with the ACE for acceptance
+
+- **U0 to U4 merged** as `77b5b364` (U3 and U4 as one gate, accepted by the ACE); **U5** merged as `cf4932e1` (review PASS, `ci/WP18-U5` green); **U6** merged as `0b65cec6` (commits A to E: A deletions, B pointers, C list rows, D the ACE's three calls on the physical trace pin, `gate.md` and the history set, E three defects the package review found: licence line, baseline paragraph, brief template). `dev`'s own run on `0b65cec6`: `tests` and `checks` green; `origin/dev..origin/main` is 0.
+- **Package review** (fresh reviewer, whole package at D, plus my recount at E): R-1 to R-13 PASS; the list recounted from git (2,196 files and 385,040 lines deleted, 417 files and 71,295 lines of text kept, 1,899 collected ids in the kept battery, differences named); no kept file deleted; no dead markdown link; the attribution check bites (planted lines caught).
+- **U6 findings fixed forward in E:** README licence line; the list's baseline paragraph (1,899 ids, D's added trace test named); the brief template's first-mission standing rules.
+- Open for the ACE: `work-packages/board.md` and a few prose mentions in kept Mission 2 records name deleted paths (history, by the ACE's call on the history set); `.claude/agents/pm.md` was updated by the ACE.
+- Blockers: none. Rework: U1 once (vacuous guard), U6 once (three defects). Deferrals: none.
+
 ## Sun 27 Dec 2026, 18:23: U3a merged; U3 reviewed PASS; U4 running; combined U0-U2 in CI
 
 - **U3a merged** into `dev` (cf524d4a) after its `ci/` run passed all nine jobs; `tests/close/` is gone.
