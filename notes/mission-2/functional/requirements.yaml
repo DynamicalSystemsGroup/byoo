@@ -402,7 +402,7 @@ requirements:
     dep: [DEP-5, DEP-6]
     tier: concrete
 
-  # MetricVector, the estimate and the measurement (spec sections 2.3 and 4.6)
+  # Metrics, the estimate and the measurement (spec sections 2.3 and 4.6)
   - id: FR-26
     statement: >-
       Each loss shall be L_i(x̂) = cond_i(ℓ_i(x̂ ∘ β_i)), a non-negative real surrogate whose inputs

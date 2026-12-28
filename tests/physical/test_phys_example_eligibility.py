@@ -77,7 +77,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind actuate
-    # the metric's reads are the metric's own variables: the permit relies on their records
+    # the metric part's reads are its metrics' own variables: the permit relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 
 

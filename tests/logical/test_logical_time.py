@@ -449,7 +449,7 @@ def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     assert permitted(v) and v["actuate.move_result"].kind == "no write"
 
 
-def test_the_metric_measure_is_a_pure_function_over_readings():
+def test_the_measure_is_a_pure_function_over_readings():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
     assert tk.time_short({CASE: case}) == tk.time_short({CASE: dict(case)})

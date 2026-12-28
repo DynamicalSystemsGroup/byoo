@@ -27,7 +27,7 @@ The class, :class:`Review`, declares:
   verdict and reads travel in the decision's payload d, and no separate check event is raised;
 - null parts:
   - roles: role assignment gives {none}, and role check permits;
-  - metric: no metrics, no measurement ``a_y``, no rules;
+  - the metric part: no metrics, no measurement ``a_y``, no rules;
   - ledger: ledger rules and the pipeline are dropped;
 - couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
   is the positions-only variant, with C-K2 null too: no reads, writes or scopes. By default it also

@@ -128,3 +128,29 @@ add(p, '("losss", "an actions name")', '("metrics", "an actions name")')
 add("spec/logical/examples/tuning.py", "for the crew in the loop (WP14d-U12, R-16).", "for the crew in the loop (R-16).")
 add("spec/logical/oracles.py", "the expected-metric execute (WP14d-U8b, FA-1 item 3, I-1).", "the expected-metric execute (FA-1 item 3, I-1).")
 add("tests/logical/test_logical_fa1_expected_metric.py", "The expected-metric execute (WP14d-U8b; T-16 and R-9 of", "The expected-metric execute (T-16 and R-9 of")
+
+================================================================================================================
+FIX ROUND (after the fresh reviews of e68183cc; new commits on top, no amend)
+================================================================================================================
+D1 (the measure's test): the map list gains one exact scoped entry, beside the others and in the same list for the renamer, the rows and the proof:
+    --map "test_the_loss_measure_is_a_pure_function_over_readings=test_the_measure_is_a_pure_function_over_readings@tests/logical/test_logical_time.py"
+  (the test calls the measure `time_short`, so the blind words rule's `test_the_metric_measure_...` read as the metric part: the exact name, in its file, takes the new name). The id row 'W5, W8, W11b' for this id carries the new id (the rows
+  generator reproduces it from the list: the other 72 rows are unchanged); testnames.tsv, which the rule table reads for the test names held as strings, is regenerated from the renamer's report (pipeline.sh does it).
+D2 and doubts, by hand (hand.py, listed): tests/physical/test_phys_example_eligibility.py comment 'the metric's reads are the metric's own variables' -> 'the metric part's reads are its metrics' own variables'; spec/functional/examples/minimal.py
+  docstring '- metric: no metrics' -> '- the metric part: no metrics'; tests/functional/test_functional_glossary.py docstring example 'losss' -> 'bosss' (a word the check's regex `\b\w+sss\b` still catches; the check is unchanged).
+(c): the comment '# MetricVector, the estimate and the measurement' of notes/mission-2/functional/requirements.yaml is a yaml comment, which neither the generator nor a test reads (requirements.md does not hold it): changed by a literal rule of rec.py
+  to '# Metrics, the estimate and the measurement'.
+The whole unit still reproduces from the old tree (pipeline.sh, then `diff -r` of spec/, tests/, notes/ and scripts/ against the worktree was empty before the next item).
+THE HEADER OF THE MEASUREMENT TABLE (the ACE's call): W11b's rename made seats.py's MEASURE_HEAD read 'Measure inputs read' while notes/mission-2/logical/crew-stations.md:195 said 'Loss inputs read', and no test saw it:
+  tests/support/test_support_seats.py compared the data rows only (`table_rows` finds a table by the prefix of its header and returns the rows below it). RED first, then GREEN:
+    new test test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell (helper `table_head`: the whole header line, every cell) asserts the record's header equals seats.SEAT_HEAD and seats.MEASURE_HEAD.
+    RED, against the record as it stood: assert '| Example | Role | Measurement panel | Measure inputs read, not in the default panel |' == '... | Loss inputs read, not in the default panel |' (1 failed, 11 passed).
+  The repair is the header line only (hand edit, one line): crew-stations.md:195 now reads 'Measure inputs read'. GREEN: tests/support 35 passed. Mutation: 'Knobs (granted)' -> 'Knobs (granted!)' in the seat table's header of the record -> the new test fails (1 failed, 11 passed); restored.
+  The two tables of crew-stations.md section 7 are the only generated tables that a test compares with the record (git grep of the tests for the file); the rule line ('|---|' against '| --- |') is the hand-written file's own form and is not compared.
+  A new id row ('W11b | added') names the test.
+PROOF (the same maps plus the entry above; the stock tool):
+  run 1, old = a3a93429: exit 1, compared 2935, differ 1 (tests/functional/test_derivation_trials.py::<module>), added 2 (the new test and its helper `table_head` in tests/support/test_support_seats.py), missing 0, docstrings changed 88, unmapped string changes 234.
+  run 2, old = a3a93429 with tests/functional/test_derivation_trials.py and tests/support/test_support_seats.py replaced by the new files: exit 0, compared 2937, differ 0, missing 0, added 0, docstrings changed 87, unmapped string changes 234
+  (the one fewer docstring is the `declared_names` docstring of test_support_seats.py, loss -> metrics, which run 1 lists).
+  String pairing (pairs.py): 313 changed strings, 308 by the table, 5 listed: the `Losses: L(x̂)` docstring (the table writes it on the source text), the minimal.py docstring and the glossary test's example (hand edits above), and two docstrings that lost an inherited unit id.
+GATE: scripts/check.sh --full (2710 passed, 4 skipped, 6 xfailed) and --checks, ruff check, ruff format --check ., tests/scripts (565 passed), rename_list_checks (1363 hits, every one a kept row), the eight generators' --check: all pass.
