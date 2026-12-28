@@ -635,3 +635,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Remaining work:** going down. Phase 0 has 1 of 4 packages accepted; WP19 is being scoped, then WP20 and WP21, then M6.
 - **Stale state:** cleared ignored caches the deleted code left in the main checkout. One worktree; local branches dev and main. The remote milestone branches are his to delete. Scratch is 8.7 MB. No processes of mine running.
 - **PM rotation:** not due; PM10's context is still workable, and the next boundary is M6.
+
+## Step-back, Sun 27 Dec 2026, 21:13
+
+- **Measured, last two hours:** 28 commits and 3 merges to dev (WP19's C0a, C0b and C1). WP19's scope approved with its 12 defaults and OD1 decided (a). No package accepted in the window. In flight: C2a (the emulated world and faults to `tests/support/`), in a fix round for one test.
+- **CI:** of the last 20 runs on dev, 18 passed and 2 were cancelled; none failed. Batched records pushes are working.
+- **Rework:** C2a's one red test, from WP18's list naming the old `tests/support/` as a folder; fixed forward by listing its 23 files, checker unchanged. Each unit's reviewer found small gaps; all were fixed or carried, by name, into a later unit's brief.
+- **Strategy:** on track. Phase 0 still adds no base code; WP19 carves the specification (one `bind`, test support), which mission G2 and R-2 require before phase 1's research. Calls kept within the mandate: OD1 (a) keeps his OD6 standing; anything that would reverse a ruling of his goes to him.
+- **Remaining work:** going down. Phase 0: WP18 accepted; WP19 3 of about 8 units merged; WP20 and WP21 to scope.
+- **Stale state:** none. Two worktrees (main and C2a, live). No processes of mine. Scratch unchanged.
+- **PM rotation:** not due; PM10 is working well and the next boundary is M6.
