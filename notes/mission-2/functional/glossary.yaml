@@ -1563,7 +1563,7 @@ terms:
     term: 'dropped block'
     symbol: ''
     type: 'concept'
-    meaning: 'A block that leaves the step, with its wires, when its part is null or its switch is off. Only a block whose outputs reach droppable blocks and stores alone may be dropped.'
+    meaning: 'A block that leaves the step, with its wires, when its part is null or its hookup is unbound. Only a block whose outputs reach droppable blocks and stores alone may be dropped.'
     tier: 'abstract'
     section: '4.2'
     aka: [{name: 'nullable block', in: 'executable specification (spec/functional)'}]
