@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 12:20: W8 merged; W9 (Plant) building
+
+- **Merged:** W8 `eefb68ea`: `processor` is `oracle` (module `oracles.py`), the old `oracle` (a loss function) is `measure`, `Finding` is `Answer`; the block stays `oracle calls` (ACE call: the glossary's sense), its filling and keyword are `oracle_calls` at the 20 sites (module alias in `components.board` so the parameter shadows nothing); `MeasureInputs` (functional, loss-function inputs) and `OracleInputs` (logical, the process hook's input) each say what they are. Reviews: mechanics PASS (four proofs reproduced, 40 id rows exact, 485 then 507 kept hits), senses FAIL on five small fixes, fixed in a delta round that had its own fresh delta review PASS; size accepted by the ACE; `ci/` and dev green.
+- **In flight:** W9 `Plant` to `EmulatedWorld` / `plant` to `world` or `emulated` by file; its first commit covers the slot checker's attribute table (the `logical.oracles` entry guarded nothing; every entry gets a planted-source check shown red).
+- **Then:** W10 the tail (`.logging`, `tolerance`, `verbose`, `pairing`, the last `step` and `event log`, and the measurement move `MEASURE`/`measure()` to `TAKE_READING`/`take_reading()`); the records by folder, glossaries and status lines; the last unit.
+- **Rework:** W8 (2 rounds). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 11:45: W8 under its delta round; items booked for later units
 
 - **W8** (processor to oracle, old oracle to measure, Finding to answer): mechanics review PASS (four proofs reproduced, 40 id rows exact, 485 kept hits, generators and gates green, `ci/` green at `b82f0463`); senses review FAIL on five small fixes (a docstring, two slot-key locals, the old `f` shorthand on an Answer at 14 sites, two records), with the builder as one delta round that gets its own fresh look. ACE calls on W8: the block stays `oracle calls` (the glossary's sense; the keyword and the filling are `oracle_calls`); the loss-function type is `MeasureInputs` and the logical hook input `OracleInputs` keeps its name; size accepted.

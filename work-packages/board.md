@@ -44,4 +44,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W5 | Python developer | WP20-W5 | merged | done | observe to observation (slot fillings keep the key); `225fac14` |
 | WP20-W6 | Python developer | WP20-W6 | merged | done | Outcome and answer (a move's result) to MoveResult / move_result; `447b9878` |
 | WP20-W7 | Python developer | WP20-W7 | merged | done | ClassDecl to GameDeclaration; `c39769cf` |
-| WP20-W8 | Python developer | WP20-W8 | active | build | processor to oracle, Finding to answer, old oracle to measure |
+| WP20-W8 | Python developer | WP20-W8 | merged | done | processor to oracle, Finding to answer, old oracle to measure; `eefb68ea` |
+| WP20-W9 | Python developer | WP20-W9 | active | build | Plant and plant to EmulatedWorld / world / emulated; the slot checker's attribute-table coverage first |
