@@ -29,6 +29,14 @@ the maps does not matter between a form and its base. A file or folder under the
 is moved (`git mv`, or a plain move where git does not track it) and the import paths follow, being names. The
 keys of a `.yaml` file are renamed by a loader walk that edits the key's text at its position, not its value.
 
+An exact name is kept beside the rename of its words by an entry whose two sides are that one name, with a capital
+(`--map surface=adapter --map SURFACE=SURFACE --map SURFACE_CONFTEST=SURFACE_CONFTEST`): the name as written and
+whole is left alone, and `surface`, `Surface` and `SURFACE_LAST` are renamed. An entry that matches no name does
+nothing. The same name given a keep and a rename (`SURFACE=SURFACE` with `SURFACE=ADAPTER`), or two renames of one
+term, is `a term is mapped twice` (exit 2). The proof and the row generator read the maps through the same
+`parse_maps`, so they treat the entries alike. An equal-sided entry of words, or of a name with no capital
+(`"logging pipeline=logging pipeline"`), is an ordinary rule: the longest run wins and the words stay.
+
 What it leaves alone, by a rule that a reviewer can state. A name bound by an import of a module that is not in
 the scanned tree (the standard library, a third party: the module's top-level name is no file or folder under
 the roots or `--inside`, except a standard-library name that no root holds at its top) is kept wherever it is
@@ -93,21 +101,37 @@ def die(message: str, code: int = 2) -> None:
 class Rule:
     old: tuple[str, ...]
     new: tuple[str, ...]
+    spelled: str = ""  # the old side as written, for the check against an exact keep
 
 
-def parse_maps(specs: list[str]) -> tuple[list[Rule], frozenset[tuple[str, ...]]]:
-    """The rules of `old=new` texts, both sides read as words, and the forms marked `old=keep`."""
+EXACT = re.compile(
+    r"(?=\w*[A-Z])[A-Za-z_]\w*"
+)  # one name with a capital: `SURFACE`, `SURFACE_CONFTEST`
+
+
+def parse_maps(specs: list[str]) -> tuple[list[Rule], frozenset]:
+    """The rules of `old=new` texts, both sides read as words, and what is kept.
+
+    The kept are the forms marked `old=keep` (as word tuples) and the exact names: an entry whose two sides are
+    the same one name with a capital (`SURFACE=SURFACE`) keeps that name, as written and whole, beside a rename of
+    its words (`surface=adapter`); the set holds each exact name as a string.
+    """
     rules, keeps = [], set()
     for spec in specs:
         old, eq, new = spec.partition("=")
-        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)))
+        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old)
         if not (eq and rule.old and rule.new):
             die(f"a map is old=new, not {spec!r}")
         if new == "keep":
             keeps.add(rule.old)
+        elif old == new and EXACT.fullmatch(old):
+            keeps.add(old)
         else:
             rules.append(rule)
-    if len({r.old for r in rules}) != len(rules):
+    spelled = {r.spelled for r in rules}
+    if len({r.old for r in rules}) != len(rules) or spelled & {
+        k for k in keeps if isinstance(k, str)
+    }:
         die("a term is mapped twice: run one sense at a time")
     return rules, frozenset(keeps)
 
@@ -136,6 +160,9 @@ class Namer:
 
     def __init__(self, rules: list[Rule], allowed: list[str] = (), keeps=frozenset()):
         self.rules, self.allowed, self.keeps, self._seen = rules, list(allowed), keeps, {}
+        self.exact = frozenset(
+            k for k in keeps if isinstance(k, str)
+        )  # names kept whole, as written
         self.refusals: dict[str, list[str]] = {}  # name -> the inflected forms no entry covers
 
     def __call__(self, text: str) -> str:
@@ -152,7 +179,7 @@ class Namer:
         return self._seen[text]
 
     def _rename(self, text: str) -> tuple[str, list[str]]:
-        if text.startswith("__") and text.endswith("__"):
+        if (text.startswith("__") and text.endswith("__")) or text in self.exact:
             return text, []
         spans = list(cv._WORD.finditer(text))
         words = [m.group().lower() for m in spans]

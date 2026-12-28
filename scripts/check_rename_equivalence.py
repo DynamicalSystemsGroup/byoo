@@ -22,6 +22,10 @@ and a unit of the new tree that no old unit maps to (added) fail too, as does an
 that the maps give no entry (`steps=keep`, `observed=seen`: the renamer's rule, shared through `Namer`), and
 two old units that map to one new unit (exit 2).
 
+The maps are the renamer's, read by its `parse_maps`: an exact name kept beside the rename of its words
+(`--map surface=adapter --map SURFACE=SURFACE`) is a keep, so a new tree that renamed `surface` and kept
+`SURFACE` is equivalent and one that renamed `SURFACE` too differs; a real double mapping is exit 2.
+
 The names the renamer leaves alone (those an outside import binds, and their attributes)
 are left alone here by the renamer's own analysis, so an outside attribute renamed in the new tree is a difference.
 

@@ -685,3 +685,85 @@ def test_the_longest_run_wins_whatever_the_order_of_the_maps(tmp_path):
         tmp_path, {"a.py": "ClassDecl = 1\n"}, "class=game", "class decl=game_declaration"
     )
     assert (tree / "src/a.py").read_text() == "GameDeclaration = 1\n"
+
+
+# An exact name kept beside the rename of its words (`SURFACE=SURFACE` beside `surface=adapter`).
+
+KEEP = ("surface=adapter", "SURFACE=SURFACE", "SURFACE_CONFTEST=SURFACE_CONFTEST")
+SURFACE_OLD = (
+    "SURFACE = 1\nSURFACE_CONFTEST = 2\nSURFACE_LAST = 3\n\n\n"
+    "def surface_lines():\n    return SURFACE\n"
+)
+SURFACE_NEW = (
+    "SURFACE = 1\nSURFACE_CONFTEST = 2\nADAPTER_LAST = 3\n\n\n"
+    "def adapter_lines():\n    return SURFACE\n"
+)
+
+
+def test_the_renamer_keeps_an_exact_name_beside_the_rename_of_its_words(tmp_path):
+    res, tree = rename(tmp_path, {"a.py": SURFACE_OLD}, *KEEP)
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == SURFACE_NEW
+    _, tree = rename(tmp_path / "b", {"a.py": SURFACE_OLD}, "surface=adapter")
+    assert (tree / "src/a.py").read_text().startswith("ADAPTER = 1\nADAPTER_CONFTEST = 2\n")
+
+
+def test_the_exact_keep_holds_for_the_whole_name_and_by_case(tmp_path):
+    mod = load(RENAMER)
+    rules, keeps = mod.parse_maps(["surface=adapter", "SURFACE=SURFACE"])
+    namer = mod.Namer(rules, [], keeps)
+    assert namer("SURFACE") == "SURFACE"
+    names = ("surface", "Surface", "SURFACE_X", "surface_lines")
+    assert [namer(n) for n in names] == ["adapter", "Adapter", "ADAPTER_X", "adapter_lines"]
+
+
+def test_the_proof_passes_an_exact_name_kept_and_fails_one_renamed_with_its_words(tmp_path):
+    flags = [f"--map={m}" for m in KEEP]
+    old = {"tests/t.py": SURFACE_OLD}
+    res = proof(tmp_path, old, {"tests/t.py": SURFACE_NEW}, *flags)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "differ: 0" in res.stdout
+    renamed = SURFACE_NEW.replace("SURFACE = 1", "ADAPTER = 1")
+    res = proof(tmp_path / "b", old, {"tests/t.py": renamed}, *flags)
+    assert res.returncode == 1
+    assert "differs: tests/t.py::<module>" in res.stdout
+    res = proof(tmp_path / "c", old, {"tests/t.py": SURFACE_NEW}, "--map=surface=adapter")
+    assert res.returncode == 1  # without the keep, SURFACE is renamed and the new tree differs
+
+
+@pytest.mark.parametrize(
+    "maps",
+    [
+        ("surface=adapter", "surface=area"),
+        ("SURFACE=SURFACE", "SURFACE=ADAPTER"),
+        ("SURFACE=ADAPTER", "SURFACE=SURFACE", "surface=area"),
+    ],
+    ids=["two renames", "a keep and a rename of the same name", "all three"],
+)
+def test_a_real_double_mapping_is_still_refused_by_both_tools(tmp_path, maps):
+    res, _ = rename(tmp_path, {"a.py": SURFACE_OLD}, *maps)
+    assert res.returncode == 2
+    assert "mapped twice" in res.stderr
+    new = {"tests/t.py": SURFACE_OLD}
+    res = proof(tmp_path / "b", new, new, *(f"--map={m}" for m in maps))
+    assert res.returncode == 2
+    assert "mapped twice" in res.stderr
+
+
+def test_an_exact_keep_that_matches_no_name_is_not_an_error(tmp_path):
+    res, tree = rename(tmp_path, {"a.py": "surface = 1\n"}, "surface=adapter", "NOWHERE=NOWHERE")
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == "adapter = 1\n"
+    old, new = {"tests/t.py": "surface = 1\n"}, {"tests/t.py": "adapter = 1\n"}
+    res = proof(tmp_path / "b", old, new, "--map=surface=adapter", "--map=NOWHERE=NOWHERE")
+    assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_the_row_generator_reads_the_exact_keep_as_the_renamer_does(tmp_path):
+    (tmp_path / "old.txt").write_text("t/a.py::SURFACE::test_x\nt/a.py::surface_y::test_x\n")
+    (tmp_path / "new.txt").write_text("t/a.py::SURFACE::test_x\nt/a.py::adapter_y::test_x\n")
+    maps = [f"--map={m}" for m in ("surface=adapter", "SURFACE=SURFACE")]
+    res = run(RENAMER, "--rows", "old.txt", "new.txt", "U", *maps, cwd=tmp_path)
+    assert res.returncode == 0, res.stderr
+    assert "surface_y" in res.stdout
+    assert "::SURFACE::" not in res.stdout
