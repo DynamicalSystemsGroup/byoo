@@ -677,3 +677,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Stale state:** none; three live unit worktrees. No processes of mine.
 - **PM rotation:** not at a quiet point (three units in flight); next boundary M6.
 - **For the chief engineer, later:** WP20's proposal of a `binding` term for the approved glossary; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 05:13
+
+- **Measured (two hours):** five unit merges to dev: WP20-W0a, W0 and W1; WP21-U0, U1 and U2. No package accepted. CI green on dev at 4b553ce3. In flight: WP20-W2 (the renaming tools).
+- **Strategy:** on track, and design before code holds: no base code; WP20 renames, it adds no behaviour; WP21 records the site's structure. Lean stack: W1 and W2 use the standard library only, and W2's tools are a scaffold removed at WP20's last unit. Two calls held tests to proportion: one fault case per way a check fails; no standing test that encodes "not yet". W0's review rounds were capped at four, its last edge cases handed to W1's check.
+- **Remaining work:** going down. WP21's record units are all merged; only U3 (the move) remains, after WP20's acceptance. WP20: W0 and W1 done; W2, then the by-name units (about 14, starting with `step` and `plant`), then records, glossaries and status lines. The vocabulary check's allow table (279 rows, 2,091 hits, inflections counted) is the burn-down measure for WP20 from here.
+- **Stale state:** none. One live worktree (WP20-W2); no merged branches left; no processes of mine.
+- **PM rotation:** not at a quiet point (W2 in flight); next boundary M6.
+- **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
