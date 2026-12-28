@@ -4,7 +4,7 @@ The class is the tests' own (a ticket desk), made of declarations and test-only 
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
 grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,
-a condition reading y, the logging rules (sigma, observed) and the sensor's reads are each held in place.
+a condition reading y, the logging rules (sigma, observation_variables) and the sensor's reads are each held in place.
 """
 
 from __future__ import annotations
@@ -130,7 +130,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         logging=(
             LogRule("decision", "decisions", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
-            LogRule("severity set", "case log", observed=("title",)),
+            LogRule("severity set", "case log", observation_variables=("title",)),
             LogRule("closed out", "case log", ("position",)),
         ),
         events=(
@@ -155,7 +155,7 @@ class Desk:
         verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i):
+    def observation(self, i):
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -197,7 +197,7 @@ class Desk:
         return Evaluator(
             components.board(
                 self.decl,
-                sensors=self.observe,
+                sensors=self.observation,
                 actuators=self.actuate,
                 processors=components.oracle_calls((total_severity, backlog)),
                 custodian=cust,
@@ -477,7 +477,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
     ev = Evaluator(
         components.board(
             desk.decl,
-            sensors=desk.observe,
+            sensors=desk.observation,
             actuators=desk.actuate,
             processors=components.oracle_calls((lambda cases: -1, backlog)),
             custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
@@ -541,7 +541,7 @@ def test_a_reported_outside_change_is_an_event_without_actor_or_roles():
     ]
 
 
-def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_value():
+def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
     desk = fresh()
     out, _ = play(desk, [OPEN, LOWER, MEASURE, CLOSE])
     pay = [{e.kind: p for e, p, _ in v["logging rules.payloads"]} for v in out]
@@ -577,7 +577,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_val
     ]
 
 
-def test_the_sensor_reads_what_a_log_rule_observes_only_where_its_event_can_fire():
+def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     d = ticket_desk()
     assert "title" in d.reads("open", {"title": "T", "severity": 1})
     assert "title" in d.reads("triage", {"severity": 1}) and "title" in d.reads("triage")
@@ -586,6 +586,6 @@ def test_the_sensor_reads_what_a_log_rule_observes_only_where_its_event_can_fire
     )  # writes nothing: its variable-triggered event cannot fire
     assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
     assert "title" in d.reads()
-    assert "title" in replace(d, logging=(LogRule("decision", "s", observed=("title",)),)).reads(
-        "a_y"
-    )
+    assert "title" in replace(
+        d, logging=(LogRule("decision", "s", observation_variables=("title",)),)
+    ).reads("a_y")

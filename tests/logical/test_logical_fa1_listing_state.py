@@ -1,7 +1,7 @@
 """Listing evaluation changes no state (FA-1, I-5; WP14d-U25).
 
 The listing is evaluated before the resolution on CL-5, so a read of the sensors that consumed their news (W-53) or
-advanced any other memory of theirs would take from the resolution what it observes: the outside-change events and the
+advanced any other memory of theirs would take from the resolution what its observation takes in: the outside-change events and the
 logging rules on them. The listing reads the records and leaves every sensor's memory as it found it.
 """
 
@@ -42,7 +42,7 @@ def test_the_listing_fed_resolution_raises_the_same_events_as_the_resolution_alo
     )
     assert events(fed) == events(alone)
     assert events(alone).count("reading reported") == 2
-    assert fed["observe.reports"] == alone["observe.reports"]
+    assert fed["observation.reports"] == alone["observation.reports"]
 
 
 def tank_case():
@@ -92,10 +92,10 @@ def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_th
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
-    # the resolution after a listing observes what a resolution with no listing before it observes
+    # the resolution after a listing takes the same observation as a resolution with no listing before it
     _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
-    assert a["observe.observation"] == b["observe.observation"]
+    assert a["observation.observation"] == b["observation.observation"]
 
 
 STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
@@ -121,7 +121,7 @@ def test_every_row_reads_as_the_resolution_s_own_look_does_whatever_the_rows_bef
         if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
             continue
         assert row.verdict == resolution_says, (row.action, row.case)
-        seen = v["observe.observation"] or {}
+        seen = v["observation.observation"] or {}
         for k, got in row.rel.items():
             if k not in ("y", SIGMA):
                 assert got == seen.get((row.case, k)), (row.action, k)
@@ -145,18 +145,18 @@ def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():
     assert memory(run.clock) == before and run.clock.count == before[1]["count"]
 
 
-def test_an_observe_fill_without_apart_is_read_as_given():
+def test_an_observation_fill_without_apart_is_read_as_given():
     """A binding's own fill, with no ``apart``, has no copy to read through: the listing reads it as it is, and so looks at it."""
     binding, x, credential, _ = tuning_case()
     seen = []
-    inner = binding.binds["observe"]
+    inner = binding.binds["observation"]
 
     def wrapper(i):
         seen.append(i["proposal"])
         return inner(i)
 
     assert not hasattr(wrapper, "apart")
-    own = replace(binding, binds={**binding.binds, "observe": wrapper})
+    own = replace(binding, binds={**binding.binds, "observation": wrapper})
     shown = listing.evaluate(own, x, credential)
     assert shown.rows and len(seen) >= len(shown.rows)
     plain = listing.evaluate(binding, x, credential)

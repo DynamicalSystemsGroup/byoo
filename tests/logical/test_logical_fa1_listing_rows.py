@@ -221,7 +221,7 @@ def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
             continue
         assert not has_values(binding, row)
         d, u = binding.decl, Act(row.action, row.case, {})
-        sensed = listing._reading(binding.binds["observe"])(
+        sensed = listing._reading(binding.binds["observation"])(
             {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
         )
         q = processors.queries_for(d, sensed["positions"], sensed["observation"], u)

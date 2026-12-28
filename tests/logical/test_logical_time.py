@@ -5,7 +5,7 @@ The tank class (:mod:`logical.examples.tank`) declares time as domain variables:
 varies them), and the physical ones, ``level``, ``inflow`` and ``outflow``. Its guards are named conditions over
 the clock variable, its loss is on the time to overflow, and it holds no clock. Everything below runs over
 the emulated world: it supplies the dynamics and the clock's source, the clock is a bound sensor
-read through observe, and the custodian's clock sensor stamps the log. LR-43's binding-level test (the clock
+read through observation, and the custodian's clock sensor stamps the log. LR-43's binding-level test (the clock
 sensor and the stamper on the letters class) is ``test_logical_binding.py``'s
 ``test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians``; here the same is shown on
 the tank.
@@ -105,18 +105,18 @@ class World:
 class Run:
     """One run: a world, the class bound to it, and the operator's resolutions."""
 
-    def __init__(self, decl=None, *, observe_clock=True, **world):
+    def __init__(self, decl=None, *, read_clock=True, **world):
         self.world = World(**world)
         self.plant = self.world.plant()
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(self.world.clock, "now")
-        # the custodian's own clock sensor, apart from the one observe reads: the same instant, another offset
+        # the custodian's own clock sensor, apart from the one observation reads: the same instant, another offset
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
         gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.binding = emulated_bind(
             self.decl,
-            [gauge, self.clock] if observe_clock else [gauge],
+            [gauge, self.clock] if read_clock else [gauge],
             Actuator(
                 self.decl,
                 self.plant,
@@ -173,7 +173,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"
 
     run.elapse(59)  # 59 s in the stage: not yet due
-    seen = run.do("check_up")["observe.observation"]
+    seen = run.do("check_up")["observation.observation"]
     assert seen[(CASE, "now")].value == run.iso(59)
     assert refusal(run.do("check_up")) == ((("not permitted",), ("check_up_due",)),)
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
@@ -255,21 +255,21 @@ def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
 # The clock is a sensor: the class declares none.
 
 
-def test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form():
+def test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form():
     run = Run()
     run.start()
     reads = []
     for seconds in (7, 11, 13):
         run.elapse(seconds)
-        reads.append(run.do("check_up")["observe.observation"][(CASE, "now")])
-    assert [r.source for r in reads] == ["clock"] * 3  # a sensor of observe, like the gauge
+        reads.append(run.do("check_up")["observation.observation"][(CASE, "now")])
+    assert [r.source for r in reads] == ["clock"] * 3  # a sensor of observation, like the gauge
     assert [r.token for r in reads] == sorted({r.token for r in reads})  # each read a new record
     for r, seconds in zip(reads, (7, 18, 31), strict=True):
         at = datetime.fromisoformat(r.value)
         assert at.utcoffset() is not None  # an instant with its offset
         assert at.isoformat() == r.value  # and in the canonical spelling
         assert r.value == run.iso(seconds)
-    assert {r.source for r in run.do("check_up")["observe.observation"].values()} >= {
+    assert {r.source for r in run.do("check_up")["observation.observation"].values()} >= {
         "clock",
         "gauge",
     }
@@ -300,8 +300,8 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
         assert ex.intact(z)
     for z in entries:
         assert z in stored(run)
-    # the time is the custodian's clock sensor's (+09:00), not the observe clock's (-05:00)
-    seen = v["observe.observation"][(CASE, "now")].value
+    # the time is the custodian's clock sensor's (+09:00), not the observation clock's (-05:00)
+    seen = v["observation.observation"][(CASE, "now")].value
     assert seen.endswith("-05:00")
     last = max(stored(run), key=lambda z: datetime.fromisoformat(z.env.time))
     assert last.env.time.endswith("+09:00")
@@ -316,12 +316,12 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
 
 
 def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted():
-    run = Run(observe_clock=False)
+    run = Run(read_clock=False)
     run.start()
     run.elapse(600)  # long past any interval
     v = run.do("check_up")
     assert not permitted(v)
-    assert (CASE, "now") not in v["observe.observation"]
+    assert (CASE, "now") not in v["observation.observation"]
     assert refusal(v) and all(kinds == ("cannot be determined",) for kinds, _ in refusal(v)), (
         refusal(v)
     )
@@ -445,7 +445,7 @@ def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     assert permitted(v) and v["actuate.answer"].kind == "no write"
 
 
-def test_the_loss_oracle_is_a_pure_function_over_observed_values():
+def test_the_loss_oracle_is_a_pure_function_over_readings():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
     assert tk.time_short({CASE: case}) == tk.time_short({CASE: dict(case)})

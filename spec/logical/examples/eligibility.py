@@ -69,7 +69,7 @@ def in_x_draft(p: Mapping[str, object]) -> bool:
 
 
 def changes_something(x: ex.Belief) -> bool | None:
-    """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
+    """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
     return None if r is None or r.value is None else bool(r.value)
 
@@ -142,7 +142,7 @@ def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))
     return components.board(
         decl,
-        sensors=with_declared_reads(partial(Board.observe, shim), decl, "policies"),
+        sensors=with_declared_reads(partial(Board.observation, shim), decl, "policies"),
         actuators=office.actuate,
         processors=components.oracle_calls((office.oracle,)),
         custodian=components.Custodian(office.identify, office.persist),

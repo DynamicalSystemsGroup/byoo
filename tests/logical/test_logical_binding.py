@@ -143,7 +143,7 @@ def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_c
         vs[3]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permit)
-    seen = vs[2]["observe.observation"]
+    seen = vs[2]["observation.observation"]
     assert seen[("c1", "reading_a")].value == 30.0  # sensor a kept reading the truth
     assert (
         seen[("c1", "reading_b")].value == 33.0 and seen[("c1", "reading_b")].source == "sensor b"
@@ -165,7 +165,7 @@ def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_class
     _, vs = run(b, plant, [*ANOMALY[:2], ("confirm", None)])
     refusal = vs[2]["decide.decision"].refusals[0]
     assert refusal[1] == ("cannot be determined",) and refusal[2] == ("corroborated",)
-    assert ("c1", "reading_b") not in vs[2]["observe.observation"]
+    assert ("c1", "reading_b") not in vs[2]["observation.observation"]
 
 
 def test_reporting_sensors_raise_the_classs_reading_reported_once_per_change():
@@ -593,7 +593,7 @@ def _state_of(obj):
     }
 
 
-def _observe_inputs():
+def _observation_inputs():
     return {
         "proposal": Act("accept", "c1", {}),
         "held": HeldState({"c1": Pos("holding")}),
@@ -601,9 +601,9 @@ def _observe_inputs():
     }
 
 
-def test_a_binding_over_the_kits_sensors_binds_an_observe_with_an_apart_fill():
+def test_a_binding_over_the_kits_sensors_binds_an_observation_with_an_apart_fill():
     _, _, b = sensing_parts()
-    assert callable(b.binds["observe"].apart)
+    assert callable(b.binds["observation"].apart)
 
 
 def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouched():
@@ -612,17 +612,17 @@ def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouche
     decl = ls.watch()
     for fault in (Stuck(), Bias(1.0), Dropout(0.5, seed=3), Noise(0.5, seed=4)):
         s = Sensor("s", plant, {"reading_a": "level"}).faulted(fault)
-        fill = bd.observe(decl, [s], None)
+        fill = bd.observation(decl, [s], None)
         before = _memory([s])
         twin = fill.apart()
-        got = [twin(_observe_inputs()) for _ in range(3)]
+        got = [twin(_observation_inputs()) for _ in range(3)]
         assert _memory([s]) == before, type(fault).__name__
-        again = [fill(_observe_inputs()) for _ in range(3)]
+        again = [fill(_observation_inputs()) for _ in range(3)]
         assert got == again, type(fault).__name__  # same values, so the copies began equal
     clock = bd.clock_sensor(now, "clock")
-    fill = bd.observe(decl, [Sensor("s", plant, {"reading_a": "level"}), clock], None)
+    fill = bd.observation(decl, [Sensor("s", plant, {"reading_a": "level"}), clock], None)
     before = _memory([clock])
-    fill.apart()(_observe_inputs())
+    fill.apart()(_observation_inputs())
     assert _memory([clock]) == before and clock.count == 0
     assert callable(fill.apart().apart)  # an apart fill has its own apart
 
@@ -638,10 +638,12 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
             return datetime(2026, 12, 26, 9, tzinfo=UTC)
 
     clock = bd.clock_sensor(Source().now, "clock")
-    twin = bd.observe(ls.watch(), [clock], None).apart()
+    twin = bd.observation(ls.watch(), [clock], None).apart()
     assert callable(twin)
     plain = SimpleNamespace(name="x", claims=None, news=lambda n: [])
-    assert not hasattr(bd.observe(ls.watch(), [plain], None), "apart")  # no copy to read through
+    assert not hasattr(
+        bd.observation(ls.watch(), [plain], None), "apart"
+    )  # no copy to read through
 
 
 def test_the_copy_of_a_sensor_has_its_own_memory():
@@ -673,7 +675,7 @@ def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied
     with pytest.raises(ValueError, match="cannot be deep-copied"):
         sensor.apart()
     with pytest.raises(ValueError, match="cannot be deep-copied"):
-        bd.observe(ls.watch(), [sensor], None).apart()
+        bd.observation(ls.watch(), [sensor], None).apart()
 
 
 def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_moves_no_memory():
@@ -704,7 +706,7 @@ def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_move
     assert _memory(sensors) == before
 
 
-# One binding: any filling that offers what observe and actuate use.
+# One binding: any filling that offers what observation and actuate use.
 
 
 class DictWorld:
@@ -721,7 +723,7 @@ class DictWorld:
 
 
 class DictSensor:
-    """A hand-written sensor: it offers what observe uses (claims, name, news, sense, reports) and no copy."""
+    """A hand-written sensor: it offers what observation uses (claims, name, news, sense, reports) and no copy."""
 
     reports = None
 
@@ -852,17 +854,17 @@ def test_a_listing_reads_through_a_copy_when_the_sensor_offers_one_and_as_given_
     assert sum(s.looks for s in plain) > 0  # no copy to read through: the filling is read as given
 
 
-def test_observe_offers_apart_only_when_every_sensor_offers_one():
+def test_observation_offers_apart_only_when_every_sensor_offers_one():
     decl, world = ls.watch(), DictWorld()
     only_a, only_b = frozenset({"reading_a"}), frozenset({"reading_b"})
-    assert not hasattr(bd.observe(decl, [DictSensor(world)], None), "apart")
-    assert callable(bd.observe(decl, [DictSensorApart(world)], None).apart)
+    assert not hasattr(bd.observation(decl, [DictSensor(world)], None), "apart")
+    assert callable(bd.observation(decl, [DictSensorApart(world)], None).apart)
     both = [DictSensorApart(world, "a", only_a), DictSensorApart(world, "b", only_b)]
-    assert callable(bd.observe(decl, both, None).apart)
+    assert callable(bd.observation(decl, both, None).apart)
     mixed = [DictSensorApart(world, "a", only_a), DictSensor(world, "b", only_b)]
-    assert not hasattr(bd.observe(decl, mixed, None), "apart")
+    assert not hasattr(bd.observation(decl, mixed, None), "apart")
     kit = Sensor("k", Plant({}), {"reading_a": "level"})
-    assert not hasattr(bd.observe(decl, [kit, DictSensor(world, "b", only_b)], None), "apart")
+    assert not hasattr(bd.observation(decl, [kit, DictSensor(world, "b", only_b)], None), "apart")
 
 
 def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_actuate():

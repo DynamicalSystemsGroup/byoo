@@ -144,7 +144,7 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
     assert new.store == old.store
 
 
-def test_a_changed_that_was_never_observed_cannot_be_determined_on_both():
+def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
     """No case set, so the systems derive no ``changed``: submit's SHOULD condition cannot be determined."""
     x = initial()
     world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
@@ -212,7 +212,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(fx.Board(), reading()), **BASE)
     x, _ = ev.resolve(initial(), ask(*AMEND))
     nxt, v = ev.resolve(x, ask("ivy", "view", "p1"))
-    seen = v["observe.observation"]
+    seen = v["observation.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
     assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]

@@ -22,7 +22,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
 | `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |  |
-| `b-observe` | observe | via `adapter_protocol` | core | PD-6 |  |
+| `b-observation` | observation | via `adapter_protocol` | core | PD-6 |  |
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -224,8 +224,8 @@ component_map:
     pd: PD-7
     realised_by:
     - role_policy_core
-  - id: b-observe
-    logical: observe
+  - id: b-observation
+    logical: observation
     basis: block
     kind: via
     location: core
@@ -440,7 +440,7 @@ component_map:
     pd: PD-6
     realised_by:
     - adapter_protocol
-    note: byoo carries no copy of the systems' state; only observe and actuate dereference the handle
+    note: byoo carries no copy of the systems' state; only observation and actuate dereference the handle
   - id: s-authority-state
     logical: authority_state
     basis: store
@@ -485,8 +485,8 @@ component_map:
     realised_by:
     - adapter_protocol
     - staleness_recheck
-    note: 'A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6),
-      and the actuation re-read (PD-10)'
+    note: 'A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry
+      (PD-6), and the actuation re-read (PD-10)'
   - id: a-w54
     logical: W-54
     basis: fa1
@@ -701,9 +701,9 @@ component_map:
     why_not_import: 'No library supplies what stays an adapter''s beyond the protocol: the claims, name and key
       map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable outcomes, the `world`
       answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit''s copying cannot
-      be reused (S6). `bind` supplies `observe`''s body and the clock sensor''s entry, so the adapter keeps neither.
-      The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one
-      `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing'
+      be reused (S6). `bind` supplies `observation`''s body and the clock sensor''s entry, so the adapter keeps
+      neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into
+      the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing'
     lines: 330
     location: core
     pd: PD-6

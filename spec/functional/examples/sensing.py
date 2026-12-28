@@ -17,13 +17,13 @@ The class, :class:`Watch`, declares:
   - ``confirm``, at corroborating: to monitoring. It writes ``accepted``, which δ sets to reading_a;
   - ``reject``, at corroborating: to monitoring, writing nothing, so the last accepted value stands;
 - the write scopes: monitoring and corroborating, {accepted};
-- the conditions, on the case's observed records (C-K2):
+- the conditions, on the case's records in the observation (C-K2):
   - ``anomalous``: reading_a differs from accepted by more than the plausible change, 5;
   - ``corroborated``: reading_b lies within 1 of reading_a;
   - ``contradicted``: reading_b does not;
 - the guards: ``accept`` MUST NOT anomalous; ``flag`` MUST anomalous; ``confirm`` MUST corroborated;
   ``reject`` MUST contradicted. A surprising reading thus refuses acceptance and affords
-  corroboration, and the position moves only when an action actuates. Until sensor b is observed,
+  corroboration, and the position moves only when an action actuates. Until sensor b gives a reading,
   confirm and reject cannot be determined, and the case waits at corroborating;
 - the role watch officer, with μ mapping the claim ``watch`` to it, granted every action at every
   stage (C-K1);
@@ -43,11 +43,11 @@ The instance, :class:`Post`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - sensor a and sensor b are each reading's source. The adapters remember each reading's token,
     and report a change as ``reading reported`` the first time they see it;
-  - observe reads what K_φ names for the proposal's case, and each reported reading for Log;
-  - Aff_S: the systems afford every action, and observe reports that;
+  - observation reads what K_φ names for the proposal's case, and each reported reading for Log;
+  - Aff_S: the systems afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
 - the watch log;
@@ -235,7 +235,7 @@ class Post:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -280,7 +280,11 @@ class Post:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None

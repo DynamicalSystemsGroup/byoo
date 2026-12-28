@@ -63,7 +63,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def has_draft(x: ex.Belief) -> bool | None:
-    """The case's draft is not empty; cannot be determined if it was not observed."""
+    """The case's draft is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 
@@ -135,7 +135,7 @@ def letters(
         logging=(
             LogRule("decision", "justifications", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
-            LogRule("draft written", "case log", observed=("request",)),
+            LogRule("draft written", "case log", observation_variables=("request",)),
         ),
         events=(
             EventKind("stage entered", stage=True, fields=("stage",)),
@@ -151,7 +151,7 @@ def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
     own = SimpleNamespace(letters=DeclaredReads(decl))
     return components.board(
         decl,
-        sensors=partial(Office.observe, own),
+        sensors=partial(Office.observation, own),
         actuators=office.actuate,
         processors=components.oracle_calls(office.oracles),
         custodian=components.Custodian(office.identify, office.persist, office.logging_pipeline),

@@ -7,7 +7,7 @@ A test aid, bound like any other filling (:func:`logical.binding.bind` checks no
   :class:`~functional.base.Shock`) to the disturbance input, and applies actuated writes as declared, or, by option,
   departs from them;
 - :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
-  records observe asks for. A fault (:mod:`support.faults`) is put on one sensor alone; the others keep reading
+  records observation asks for. A fault (:mod:`support.faults`) is put on one sensor alone; the others keep reading
   the truth. Two sensors may read one plant variable from different sources;
 - an :class:`Actuator`: actuate, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
 
@@ -144,7 +144,7 @@ def _record(plant: Plant, key: Key) -> tuple[object, int] | None:
 
 @dataclass(frozen=True)
 class Sensor:
-    """A sensor: it reads the plant through a view and returns the records observe asks for.
+    """A sensor: it reads the plant through a view and returns the records observation asks for.
 
     Parameters
     ----------
@@ -205,7 +205,7 @@ class Sensor:
     def apart(self) -> Sensor:
         """An independent copy with its own memory (seen, fault state); the plant and the view are shared.
 
-        The optional capability that lets a listing read apart: :func:`observe` offers its own ``apart`` when every
+        The optional capability that lets a listing read apart: :func:`observation` offers its own ``apart`` when every
         sensor has one.
 
         Raises

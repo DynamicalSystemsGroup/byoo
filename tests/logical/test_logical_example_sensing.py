@@ -154,7 +154,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(post, reading()), **BASE)
     x = x0(a=12.0, b=11.5)
     nxt, v = ev.resolve(x, ask("view"))
-    seen = v["observe.observation"]
+    seen = v["observation.observation"]
     assert seen[("c1", "reading_a")].value == 12.0 and seen[("c1", "reading_b")].value == 11.5
     assert seen[("c1", "reading_a")].source == "sensor a"
     assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]

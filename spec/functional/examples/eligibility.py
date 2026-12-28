@@ -26,7 +26,7 @@ The class, :class:`Eligibility`, declares:
     to the draft's value;
 - the write scopes: amend {draft}, review {released}, released ∅;
 - the guards:
-  - ``submit`` SHOULD ``changes_something``, that the observed ``changed`` is not empty (C-K2);
+  - ``submit`` SHOULD ``changes_something``, that the ``changed`` reading is not empty (C-K2);
   - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
     the ruling of 12:29). It also reads idx(y);
 - the role part, present with an empty role policy (Δ-2):
@@ -56,11 +56,11 @@ The instance, :class:`Board`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
   oto, with none;
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the systems recompute ``changed`` behind actuate;
-  - observe reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
+  - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
     reads as none with token 0;
-  - Aff_S: the systems do not afford an ``amend`` without a draft, and observe reports that;
+  - Aff_S: the systems do not afford an ``amend`` without a draft, and observation reports that;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the oracle;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -151,7 +151,7 @@ def unexpected_changes(by_case: Mapping) -> int:
 
 
 def changes_something(x: ex.Belief) -> bool | None:
-    """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
+    """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
     return None if r is None or r.value is None else bool(r.value)
 
@@ -259,7 +259,7 @@ class Eligibility:
 
     def loss_inputs(self, i: Mapping) -> dict:
         """The queries: with C-K4's binding null there is no positions input, and the held cases
-        are those observe read; x̃ takes the declared draft (the loss reads no position)."""
+        are those observation read; x̃ takes the declared draft (the loss reads no position)."""
         u, after, obs = i["proposal"], i["after"], i["observation"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
             return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
@@ -407,7 +407,7 @@ class Board:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         """The reads K_φ and β name; an absent record is read as none with token 0."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
@@ -456,7 +456,11 @@ class Board:
     def binding(self) -> Binding:
         """The instance's binding: no logging pipeline, since the class has no logging part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

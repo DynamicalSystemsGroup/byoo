@@ -22,7 +22,7 @@ def bound(args: str, before: str = "") -> str:
 
 
 SNEAKY = "def sneaky(inputs):\n    return {'x': inputs['a']}\n"
-SLOTS = "sensors=desk.observe, actuators=desk.actuate"
+SLOTS = "sensors=desk.observation, actuators=desk.actuate"
 
 BYPASSES = {
     "block body, parameter i": "def body(i):\n    return {'verdict': None}\n",
@@ -54,7 +54,7 @@ BYPASSES = {
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
     "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
-    "    return components.board(desk.review, sensors=desk.observe, actuators=desk.actuate, processors=body)\n",
+    "    return components.board(desk.review, sensors=desk.observation, actuators=desk.actuate, processors=body)\n",
     "a nested function with a parameter not named i": "def make(desk):\n    def body(m):\n        return m\n    return 1\n",
     "a module lambda assigned, then passed as sensors": bound(
         "sensors=body, actuators=desk.actuate", "body = lambda m: {}\n"
@@ -63,7 +63,7 @@ BYPASSES = {
         "sensors=sneaky, actuators=desk.actuate", SNEAKY
     ),
     "a module function passed to board under another parameter name": bound(
-        "sensors=desk.observe, actuators=sneaky", SNEAKY
+        "sensors=desk.observation, actuators=sneaky", SNEAKY
     ),
     "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.actuate"),
     "an inline lambda in oracle_calls": bound(
@@ -80,7 +80,7 @@ BYPASSES = {
     "a ** table splat into board": bound(
         "actuators=desk.actuate, **TABLE", SNEAKY + "TABLE = {'sensors': sneaky}\n"
     ),
-    "a ** call splat into board": bound("actuators=desk.actuate, **dict(sensors=desk.observe)"),
+    "a ** call splat into board": bound("actuators=desk.actuate, **dict(sensors=desk.observation)"),
     "a * splat into board": bound("*desk.slots"),
     "a module table passed to board": bound(
         "sensors=TABLE['s'], actuators=desk.actuate", SNEAKY + "TABLE = {'s': sneaky}\n"
@@ -174,7 +174,7 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
 def test_slots_of_the_instance_and_its_imports_are_clean():
     ok = bound(f"{SLOTS}, processors=components.oracle_calls((desk.oracle,))")
     assert fills_only_slots(BASE + ok) == []
-    ok = bound("sensors=partial(Desk.observe, desk), actuators=desk.actuate")
+    ok = bound("sensors=partial(Desk.observation, desk), actuators=desk.actuate")
     assert fills_only_slots(BASE + ok) == []
 
 

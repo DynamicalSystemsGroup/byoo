@@ -2,7 +2,7 @@
 
 What each test asserts is of ``support.world`` alone (the plant's records and tokens, the disturbance it supplies,
 a sensor reading through a view, ``actuate`` against the plant, a plant that departs from the declared writes, and the
-world's drift and departure by default). No test here binds, observes or lists: those are the seam's, in
+world's drift and departure by default). No test here binds, takes an observation or lists: those are the seam's, in
 ``tests/logical/test_logical_binding.py``.
 """
 

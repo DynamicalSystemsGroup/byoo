@@ -33,7 +33,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 - O-1. No wire carries a Credential out of identify: `Credential` is bound, so only `request`, `identify` and `listing evaluation` have a port of that type (spec 4.3), and no Result, Events, Payloads or Entries type carries one (C-B4.4).
 - O-2. Permission never reads who the actor is: the role check's only input ports are `proposal`, `roles` and `positions` (W-6, W-15, W-17), none of type Actor.
-- O-3. No operator reaches the world's state: no wire joins `request` to `land.world` or `observe.world`; a write reaches the world only on a permit through `land`.
+- O-3. No operator reaches the world's state: no wire joins `request` to `land.world` or `observation.world`; a write reaches the world only on a permit through `land`.
 - O-4. An operator never receives another actor's listing: `listing evaluation` outputs the listing of the actor whose credential it holds (I-4).
 - O-5. A processor result, an execute's included, leaves only on a permit, filtered to the permit's proposal (I-3): `reply.processed` is fed by `loss evaluation.processed` alone, and decide has no Processed-typed port.
 - O-6. No wire carries a prediction (Estimate or Processed) to `decide`, `land` or `advance` as a measurement, and no operator request writes $y$: only the measurement action $a_y$ writes $y$ (I-1).
@@ -45,10 +45,10 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
-| In | Observation $\hat\xi$ (each value with token, source and time; base schema; owner: the sensors, as the world reports it), Reports (outside changes, each with its kind in $E_D$) | `observe` (sensors, W-53) |
+| In | Observation $\hat\xi$ (each value with token, source and time; base schema; owner: the sensors, as the world reports it), Reports (outside changes, each with its kind in $E_D$) | `observation` (sensors, W-53) |
 | In | Disturbance $(w, \omega)$ (the outside change and the systems' dispositions) | `disturbance input.disturbance` (W-37) |
 | Out | the permitted writes $\delta_{a,p}$ (declared writes of a Decision; owner: the class's declarations), answered by an Answer $o$ | `land` (actuators) |
-| Carried | World, the form of $\xi$ as the systems hold it, a handle (row 10, section 7) | `land.world`, `observe.world` (W-47, W-48) |
+| Carried | World, the form of $\xi$ as the systems hold it, a handle (row 10, section 7) | `land.world`, `observation.world` (W-47, W-48) |
 
 **Basic affordances.**
 
@@ -59,11 +59,11 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 **What may never cross.**
 
-- WB-1. No block other than `observe` and `land` has a port of type World (spec 4.3, rule 7); no check or decide reads $\xi$.
+- WB-1. No block other than `observation` and `land` has a port of type World (spec 4.3, rule 7); no check or decide reads $\xi$.
 - WB-2. The disturbance enters `land` alone: the only wire out of `disturbance input` is W-37 (DST-001).
 - WB-3. An actuator is reached only by a Decision that permits: `land`'s only upstream decision wire is W-33.
-- WB-4. No Estimate, Processed or Losses value is written to the world as observation: no wire from `loss evaluation` or `oracle calls` reaches `observe` or `land`.
-- WB-5. A sensor's value is never written to $y$: `observe.last` carries $\mathrm{idx}(y)$ and held values only; only `advance` writes $y$.
+- WB-4. No Estimate, Processed or Losses value is written to the world as observation: no wire from `loss evaluation` or `oracle calls` reaches `observation` or `land`.
+- WB-5. A sensor's value is never written to $y$: `observation.last` carries $\mathrm{idx}(y)$ and held values only; only `advance` writes $y$.
 - WB-6. The world never sees the credential, the actor or the roles: no wire from `request` or `identify` reaches `land`.
 
 ## 4. Command's boundary
@@ -143,16 +143,16 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | identify.after | port | custodian | the intake verdict, ordering only |
 | identify.actor | port | custodian | the verified actor out |
 | identify.verdict | port | custodian | permit or refusal |
-| observe | block | world | the sensors |
-| observe.proposal | port | world | the proposal that names what to read |
-| observe.after | port | world | the identify verdict, ordering only |
-| observe.held | port | world | $\sigma$ and $\mathrm{idx}(y)$, from the held state |
-| observe.world | port | world | the systems' state, by handle |
-| observe.positions | port | world | $\sigma$ as observed |
-| observe.observation | port | world | $\hat\xi$ with token, source, time |
-| observe.last | port | world | $\mathrm{idx}(y)$ and held values |
-| observe.afforded | port | world | the system affordance |
-| observe.reports | port | world | outside changes reported |
+| observation | block | world | the sensors |
+| observation.proposal | port | world | the proposal that names what to read |
+| observation.after | port | world | the identify verdict, ordering only |
+| observation.held | port | world | $\sigma$ and $\mathrm{idx}(y)$, from the held state |
+| observation.world | port | world | the systems' state, by handle |
+| observation.positions | port | world | $\sigma$ as observed |
+| observation.observation | port | world | $\hat\xi$ with token, source, time |
+| observation.last | port | world | $\mathrm{idx}(y)$ and held values |
+| observation.afforded | port | world | the system affordance |
+| observation.reports | port | world | outside changes reported |
 | oracle calls | block | custodian | the hosted processors |
 | oracle calls.queries | port | custodian | the inputs to the oracles |
 | oracle calls.raw | port | custodian | each oracle's raw output |
@@ -195,16 +195,16 @@ items:
   - {item: identify.after, kind: port, boundary: custodian}
   - {item: identify.actor, kind: port, boundary: custodian}
   - {item: identify.verdict, kind: port, boundary: custodian}
-  - {item: observe, kind: block, boundary: world}
-  - {item: observe.proposal, kind: port, boundary: world}
-  - {item: observe.after, kind: port, boundary: world}
-  - {item: observe.held, kind: port, boundary: world}
-  - {item: observe.world, kind: port, boundary: world}
-  - {item: observe.positions, kind: port, boundary: world}
-  - {item: observe.observation, kind: port, boundary: world}
-  - {item: observe.last, kind: port, boundary: world}
-  - {item: observe.afforded, kind: port, boundary: world}
-  - {item: observe.reports, kind: port, boundary: world}
+  - {item: observation, kind: block, boundary: world}
+  - {item: observation.proposal, kind: port, boundary: world}
+  - {item: observation.after, kind: port, boundary: world}
+  - {item: observation.held, kind: port, boundary: world}
+  - {item: observation.world, kind: port, boundary: world}
+  - {item: observation.positions, kind: port, boundary: world}
+  - {item: observation.observation, kind: port, boundary: world}
+  - {item: observation.last, kind: port, boundary: world}
+  - {item: observation.afforded, kind: port, boundary: world}
+  - {item: observation.reports, kind: port, boundary: world}
   - {item: oracle calls, kind: block, boundary: custodian}
   - {item: oracle calls.queries, kind: port, boundary: custodian}
   - {item: oracle calls.raw, kind: port, boundary: custodian}
@@ -289,10 +289,10 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 | 5 | "the schema version of C-B3's table, which versions the hash's byte form" | physical level: the schema version is declared, not exercised: no logical test reads it, and an envelope names only the versions it is given. It is the custodian's storage fitting's, with the byte form it versions, an encoding. |
 | 6 | "the refusal type for a store that declines an append" | settled here: no new type. Entries carries the append's outcome; a store that declines or cannot be reached gives cannot be determined on its entries, naming the store, beside a result that says the action landed (spec 4.5). |
 | 7 | "the partition of the measurement's event, and of a refused measurement's refusal event" | settled here (default): the "no case" partition by time, in each store the event goes to (see the log's partition). |
-| 8 | "the interface by which a class's declarations reach a bound fill" | settled here: the contract is a read-only, versioned view of the declarations the fill reads (K$_\varphi$, $\beta_i$, $\mathrm{Log}$ for observe), handed at binding by the custodian's policy medium; a fill cannot alter it. The transport is physical level: the server's mechanism. |
+| 8 | "the interface by which a class's declarations reach a bound fill" | settled here: the contract is a read-only, versioned view of the declarations the fill reads (K$_\varphi$, $\beta_i$, $\mathrm{Log}$ for observation), handed at binding by the custodian's policy medium; a fill cannot alter it. The transport is physical level: the server's mechanism. |
 | 9 | "the data standard of each wire's type: fields and encoding" | settled here: the logical data model of the two FA-1 types that cross at the operators, Listing's rows and Processed's findings, in the table below; for every type that crosses a boundary D-2 fixes its name, version and owner (sections 2 to 5). Only the encoding, the server's wire format, is physical level. For a write whose values come from parameters the rule is not evaluated: the row's verdict covers the grant, the identity and the guards, and `unevaluated` says so; the parameterised listing form (row 3) is physical. |
-| 10 | "the form of World on W-47 and W-48: a value, or a handle" | settled here (default): a handle to the systems' shared state. byoo carries no copy of $\xi$, and only `observe` and `land` dereference it (rule 7). |
-| 11 | "observe's read set for each proposal and across cases" | settled here: derived from the declarations, and only from them: the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name for the proposal's case and any case a declaration names; observe reads nothing a declaration does not name. Batching and caching are physical level. |
+| 10 | "the form of World on W-47 and W-48: a value, or a handle" | settled here (default): a handle to the systems' shared state. byoo carries no copy of $\xi$, and only `observation` and `land` dereference it (rule 7). |
+| 11 | "observation's read set for each proposal and across cases" | settled here: derived from the declarations, and only from them: the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name for the proposal's case and any case a declaration names; observation reads nothing a declaration does not name. Batching and caching are physical level. |
 | 12 | "the source of the metric's version" | settled here: the metric vector declares its own version, as the metric version above says. |
 | 13 | "whether the reduced step is the class's alone or the class's with its instance's settings, such as whether a persisting hookup is bound" | settled here: the class with its instance's settings, which are the binding's, as `Binding` is. Whether a persisting hookup is bound is the binding's entry for `verbose persistence`, a custodian's fitting at its boundary, not a declaration. |
 | 14 | "how the surface gathers the result and the entries for the caller" | settled here: a pair, the Result and the Entries of this step's own events (spec 4.5, DEP-12), returned together on the operators' boundary. *(default)* Entries beyond the step's own are not in the pair; a read reaches the rest, if granted. |
@@ -314,7 +314,7 @@ Each field is the one named by FA-1's and the specification's types: `verdict` i
 
 - **P-1. Clock-reading guards and the stale test.** The actuator leaves clock-claimed variables out of its stale test (the clock is no record of the world; see placement.md section 4), so a permit whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at landing. A guard monotone in time is safe in one direction only: `MUST check_up_due` is safe, `MUST NOT past_deadline` is unsafe (the tank's `open_valve` permit formed at 119 s lands at 129 s as `no write`, while a serial check at 129 s refuses it). *Remedy, for WP15:* re-check clock-reading guards at landing, or declare a staleness bound on clock reads.
 - **P-2. Tolerance-based staleness for continuous variables.** An inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every step an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record; the logical run applies drift between rounds, on the interval's read (the drift condition is stated in crew-stations.md section 9, item 13). *Remedy, for WP15:* a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only.
-- **P-3. Listing reads of a stateful source.** A listing reads through a fresh copy of the sensors per row (`apart`) when every sensor offers a copy of its own (`apart()` is optional on a sensor, and `observe` offers `apart` only when every sensor does), so it changes no state; the world, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A binding with a sensor that offers no copy has no `apart`: its listing reads the filling as given (`logical.listing._reading`), once per afforded row before the step's own read, so a source that keeps state or counts reads (a token that counts reads) is advanced by each. *For WP15:* the sensor fitting's contract for a read that starts nothing.
+- **P-3. Listing reads of a stateful source.** A listing reads through a fresh copy of the sensors per row (`apart`) when every sensor offers a copy of its own (`apart()` is optional on a sensor, and `observation` offers `apart` only when every sensor does), so it changes no state; the world, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A binding with a sensor that offers no copy has no `apart`: its listing reads the filling as given (`logical.listing._reading`), once per afforded row before the step's own read, so a source that keeps state or counts reads (a token that counts reads) is advanced by each. *For WP15:* the sensor fitting's contract for a read that starts nothing.
 - **P-4. Jobs of the hosted processors.** Tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
 
 ## 8. Flagged
@@ -324,7 +324,7 @@ Items for the chief engineer or the ACE, not settled by a default here.
 1. **Rows 1 and 2 of 7.3** are neither a boundary matter nor physical: they are the record revisions D-9 proposes. They are marked settled here only in that they are carried; a reviewer may prefer a third disposition.
 2. **Row 14.** Whether the caller receives the Entries whole (as spec 4.5 reads) or only the append outcome. Whole entries carry the step's own events with their full payload while a persisting hookup is bound; the default keeps spec 4.5's reading.
 3. **`listing evaluation` at the operators' boundary** is the ACE's reading: it is bound (spec 5.2), composes the step's checks on the held and world state, and answers an operator. It reads the world through the same adapters; a reviewer may place it at the world's.
-4. **The held state `held_state`** is assigned to the custodian's storage fitting. spec 4.4 calls it "the instance's"; the custodian is the instance's keeper (19:16), but `observe` and `land` read it, which is a world-side crossing. If the held state should be the engine's own and outside every boundary, the coverage yaml drops that store.
+4. **The held state `held_state`** is assigned to the custodian's storage fitting. spec 4.4 calls it "the instance's"; the custodian is the instance's keeper (19:16), but `observation` and `land` read it, which is a world-side crossing. If the held state should be the engine's own and outside every boundary, the coverage yaml drops that store.
 5. **Command's views** read the stores and positions through readers (spec 2.4). The stores are the custodian's; the reader, which no block fills, is not specified here, as the narrow cut of 19:13 requires. The access path (a read action by a command role, or a reporting pipeline on the stores) is open to the physical level.
 6. **`land.world` names two ports** (an input and an output) in `byoo.py`; the yaml has one item for the two, and a later test that counts ports by name must treat it so (the check above counts 27 names).
 7. **The clock sensor** is neither a block, a port nor a store; it is listed as a fitting and not in the yaml. FA-1's additions list does not name a port for it: it is bound through observe like any sensor.

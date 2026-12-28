@@ -46,8 +46,8 @@ Ports are in the spec's 4.2, whose types are the data standard here; the logical
 | role check | Policy | role and process, through C-K1: the grants $\Gamma$, each $(r, \iota(u), s)$ with a stage or $\ast$ | Permits when a role the actor holds has a grant of the proposal's name at the case's stage (the measurement's at $\varnothing$), else refuses as not permitted to the role (2.5) |
 | loss inputs | Policy | metric: the input names $\mathrm{In}_i$ and their bindings $\beta_i$; domain, through C-K3 (the variables read); process, through C-K4's binding (positions, W-25); for the as-if belief $\tilde x$, the declared write values and $\tau_a$ (2.3) | Forms, for the proposal's case and the held cases, each oracle's input values from the observation and the positions, on the belief and on the as-if belief $\tilde x(\hat x, u)$, and returns them with their tokens as `queries: OracleInputs` |
 | rule check | Policy | process and metric, through C-K4's rule: $\mathrm{rule}(a)$ per action in one of three forms (elementwise, directional with weights $\nu$, inform only) | Holds when $\Delta_i \le 0$ for every $i$ (elementwise), $\nu^{\top}\Delta \le 0$ (directional), or always with the estimate shown (inform only), for an action in $\operatorname{dom}(\mathrm{rule})$, else permits; refuses as the rule broken, or on the estimate's refusal (2.3; C-B5.10) |
-| raise events | ControlAction | process: $E_P$, domain: $E_D$, each kind with what raises it and its payload; the variables whose landed write raises each $E_D$ kind. The base's $E_B$ is its own. No coupling | Raises the base's events always, the process's from a landing (a stage entry, or a named action landed), the domain's from the declared landed writes and from observe's reports (W-53), each carrying the actor and roles, as `events: Events` (2.4) |
-| logging rules | ControlAction | logging: the stores $\mathcal S$, the named kinds $N_B$ and the log map $\mathrm{Log}$; process, through C-K5 ($N_P$, the positions); domain, through C-K6 ($N_D$, the observed variables) | Triggers on $\mathrm{kind}(e) \in N_P \cup N_D \cup N_B$ and returns for each triggered event its payload and stores from the event, and from $\sigma$ and $\hat\xi$ only where C-K5 or C-K6 names the kind, as `payloads: Payloads` (2.4) |
+| raise events | ControlAction | process: $E_P$, domain: $E_D$, each kind with what raises it and its payload; the variables whose landed write raises each $E_D$ kind. The base's $E_B$ is its own. No coupling | Raises the base's events always, the process's from a landing (a stage entry, or a named action landed), the domain's from the declared landed writes and from observation's reports (W-53), each carrying the actor and roles, as `events: Events` (2.4) |
+| logging rules | ControlAction | logging: the stores $\mathcal S$, the named kinds $N_B$ and the log map $\mathrm{Log}$; process, through C-K5 ($N_P$, the positions); domain, through C-K6 ($N_D$, the `observation_variables`) | Triggers on $\mathrm{kind}(e) \in N_P \cup N_D \cup N_B$ and returns for each triggered event its payload and stores from the event, and from $\sigma$ and $\hat\xi$ only where C-K5 or C-K6 names the kind, as `payloads: Payloads` (2.4) |
 
 **Null fillings of the components.**
 
@@ -80,7 +80,7 @@ Each bound block is filled by an instance's systems or settings, not by a declar
 | request | BoundaryAction | unassigned (flagged F-1) | none | `credential: Credential`; `draft: Draft` | operators | The agent, once per action: the credential and the draft; in a run of an example or a test, a scripted stand-in for the crew | Never null |
 | disturbance input | BoundaryAction | unassigned (flagged F-1) | none | `disturbance: Disturbance` | world | The world's outside change $w$ and the answering systems' dispositions $\omega$; in a run of an example or a test, the emulated world (test support, not a part of byoo) | Never null |
 | identify | Policy | custodian (identity) | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | custodian | The instance's authority: verifies the credential and returns the actor with its claims | Never null: verification applies whatever the role policy |
-| observe | Policy | sensor | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The instance's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the class's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
+| observation | Policy | sensor | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The instance's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the class's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
 | oracle calls | Policy | processor | `queries: OracleInputs` | `raw: RawLosses` | custodian (it hosts the processor) | The instance's oracles $\ell_i$, any processor; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
 | actuate | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | world | The instance's systems: the effect $\delta_{a,p}$ and the answer $\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) | Never null |
 | verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The instance's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
@@ -106,7 +106,7 @@ The rule: an abstract block is soldered by the base; a concrete block is a base 
 | intake | concrete | base component | none | Declarations $A$, $P_a$ are sets of names; the check is fixed |
 | identify | bound | slot | custodian | Identity is the custodian's fitting (G1) |
 | role assignment | concrete | base component | none | $\mu$ is a mapping from claims to a subset of $R$ (2.5) |
-| observe | bound | slot | sensor | It observes (G1) |
+| observation | bound | slot | sensor | It observes (G1) |
 | role check | concrete | base component | none | $\Gamma$ is a set of triples (2.5) |
 | state check | concrete | slot | policy | The named conditions $\varphi$ are the class's maps with no base form (1.4) |
 | loss inputs | concrete | base component | none | $\beta_i$ bind names to variables; the as-if belief applies declared values and $\tau_a$ (2.3) |
@@ -181,7 +181,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: concrete
   classification: component
   kind: none
-- block: observe
+- block: observation
   tier: bound
   classification: slot
   kind: sensor

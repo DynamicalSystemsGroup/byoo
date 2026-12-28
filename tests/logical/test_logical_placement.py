@@ -427,7 +427,7 @@ def parts_of(d):
     )
     k += ["C-K4"] * bool(any(c.y for c in d.conditions) or any(a.rule for a in d.actions))
     k += ["C-K5"] * bool(d.logging and any(r.sigma for r in d.logging))
-    k += ["C-K6"] * bool(d.logging and any(r.observed for r in d.logging))
+    k += ["C-K6"] * bool(d.logging and any(r.observation_variables for r in d.logging))
     return parts, k
 
 

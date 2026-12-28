@@ -129,15 +129,15 @@ def test_the_news_of_an_outside_change_is_the_resolutions_alone_and_a_resolution
     run.plant.put((CASE, "level"), 30.0)
     run.rows("wes")
     run.rows("wes")
-    reported = run.resolve("wes", "flag", CASE)["observe.reports"]
+    reported = run.resolve("wes", "flag", CASE)["observation.reports"]
     assert [(r.kind, r.change) for r in reported] == [
         ("reading reported", {"reading_a": 30.0}),
         ("reading reported", {"reading_b": 30.0}),
     ]
     assert a.seen[(CASE, "reading_a")] == b.seen[(CASE, "reading_b")] == 2
-    assert run.resolve("wes", "flag", CASE)["observe.reports"] == ()  # reported once
+    assert run.resolve("wes", "flag", CASE)["observation.reports"] == ()  # reported once
     run.rows("wes")
-    assert run.resolve("wes", "flag", CASE)["observe.reports"] == ()
+    assert run.resolve("wes", "flag", CASE)["observation.reports"] == ()
 
 
 START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")

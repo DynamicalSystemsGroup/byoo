@@ -312,7 +312,7 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
     decl = reading(rel=frozenset({"request"}))
     x = play(TO_DRAFTING, decl)
     *_, v = read(x, "dov", "view", decl=decl)
-    seen = {k for k in v["observe.observation"] or {}}
+    seen = {k for k in v["observation.observation"] or {}}
     assert seen == {("c1", "request")}  # view's own Rel_a; write's draft is not read for it
     assert decl.rel_reads(decl.action("view")) == {"request"}
     assert decl.rel_reads(decl.action("write")) == {"draft"}
@@ -360,8 +360,10 @@ def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after
     assert by["view"].rel.keys() == {"draft", "request", "y"}  # replaces the default whole
     assert by["view"].rel["request"].value == REQUEST
     assert by["view"].rel["y"] == x["held"].y and by["view"].rel["y"][1] == 3  # (values, idx)
-    obs = v["observe.observation"]
-    assert by["view"].rel["draft"] == obs[("c1", "draft")]  # the read observed its own Rel_a
+    obs = v["observation.observation"]
+    assert (
+        by["view"].rel["draft"] == obs[("c1", "draft")]
+    )  # the read's observation held its own Rel_a
 
 
 def test_logical_fa1_a_row_exists_only_for_an_action_afforded_and_granted_to_the_actor():

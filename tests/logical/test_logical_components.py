@@ -189,7 +189,7 @@ def measured(decl):
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
-        out, u, held = desk.observe(i), i["proposal"], i["held"]
+        out, u, held = desk.observation(i), i["proposal"], i["held"]
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
@@ -254,32 +254,34 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
     assert v["actuate.answer"].kind == "stale"
 
 
-# C-K6: a log rule's observed variables are read by the sensor.
+# C-K6: a log rule's observation variables are read by the sensor.
 
 
 def logging_class():
     base = lx.review()
     open_ = Action("open", frozenset({"request"}), (None,), lambda p: {"request": p["request"]})
-    log = (LogRule("request made", "case log", ("position",), observed=("request",)),)
+    log = (LogRule("request made", "case log", ("position",), observation_variables=("request",)),)
     events = (EventKind("request made", variable="request", fields=("position",)),)
     return replace(
         base, actions=(open_, *base.actions), logging=log, events=(*base.events, *events)
     )
 
 
-def test_a_sensor_reads_the_variables_a_log_rule_observes_for_the_actions_that_raise_its_event():
+def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_raise_its_event():
     d = logging_class()
     assert "request" in d.reads("open")  # the variable trigger: open writes request
     assert "request" in d.reads("open", {"request": "R"})
     assert "request" not in d.reads("write", {"text": "t"})  # write's Wr is text
     assert "request" in d.reads("write")  # without parameters Wr is unknown: read it
     assert "request" in d.reads()  # every action's
-    stage = replace(d, logging=(LogRule("stage entered", "l", observed=("note",)),))
+    stage = replace(d, logging=(LogRule("stage entered", "l", observation_variables=("note",)),))
     assert "note" in stage.reads("decide")  # a stage trigger can fire on any actuation
     action = EventKind("closed", action="decide", fields=("position",))
-    by_action = replace(d, events=(action,), logging=(LogRule("closed", "l", observed=("n",)),))
+    by_action = replace(
+        d, events=(action,), logging=(LogRule("closed", "l", observation_variables=("n",)),)
+    )
     assert "n" in by_action.reads("decide") and "n" not in by_action.reads("write")
-    base = replace(d, logging=(LogRule("actuation", "l", observed=("m",)),))
+    base = replace(d, logging=(LogRule("actuation", "l", observation_variables=("m",)),))
     assert "m" in base.reads("write")  # an E_B kind is raised by any action
 
 
@@ -298,7 +300,7 @@ def metric_board(decl):
     return Evaluator(
         components.board(
             decl,
-            sensors=desk.observe,
+            sensors=desk.observation,
             actuators=desk.actuate,
             processors=components.oracle_calls((shortfall,)),
             custodian=components.Custodian(desk.identify, desk.persist),
@@ -351,7 +353,9 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
     desk = fx.Desk(lx.review())
     cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no logging: a bound logging pipeline"):
-        components.board(desk.review, sensors=desk.observe, actuators=desk.actuate, custodian=cust)
+        components.board(
+            desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust
+        )
 
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():

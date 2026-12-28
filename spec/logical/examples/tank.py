@@ -8,7 +8,7 @@ holds no clock of its own: byoo bakes in no temporal concept, and the ontologies
 ========== ============================================ =====================================================
 Variable   Is                                           Comes from
 ========== ============================================ =====================================================
-``now``    the clock, an ISO 8601 instant with offset   a bound clock sensor, read through observe
+``now``    the clock, an ISO 8601 instant with offset   a bound clock sensor, read through observation
 ``entered_at`` the instant the stage was entered       the entering action's declared write (``start``)
 ``deadline`` the instant after which the valve must not be opened  written at entry, so a run varies it
 ``interval`` seconds after entry at which a check-up is due        written at entry, so a run varies it
@@ -19,7 +19,7 @@ Elapsed time is not a variable: it is derived, by a named condition, from two in
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
 entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The loss ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the observed values, bound as the instance's oracle. The metric has no rule: the measurement
+pure function over the readings, bound as the instance's oracle. The metric has no rule: the measurement
 reports it.
 
 The instance's slots (authority, stores, the gauge and clock sensors, the plant) are bound slots, assembled by

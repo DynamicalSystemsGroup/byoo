@@ -216,19 +216,19 @@ def test_no_path_joins_the_role_check_and_the_state_check():  # Proposition 2
 def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
     for wid, (src, tgt) in {
         "W-3": ("intake", "identify"),
-        "W-13": ("identify", "observe"),
+        "W-13": ("identify", "observation"),
         "W-24": ("state check", "loss inputs"),
     }.items():
         w = byoo.WIRES[wid]
         assert (w.source.name, w.target.name, w.source_type) == (src, tgt, byoo.Verdict), wid
-    assert {"observe", "state check", "loss inputs", "oracle calls"} <= _reach("identify")
+    assert {"observation", "state check", "loss inputs", "oracle calls"} <= _reach("identify")
     assert "oracle calls" in _reach("state check")
 
 
 def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     held = {w.target.name for w in every if w.source_type is byoo.Held}
-    assert held == {"intake", "observe", "actuate", "advance", "raise events"}
+    assert held == {"intake", "observation", "actuate", "advance", "raise events"}
     measured = {k: w for k, w in byoo.WIRES.items() if w.source_type is byoo.Measured}
     assert list(measured) == ["W-20"] and measured["W-20"].coupling == "C-K4:condition"
     assert measured["W-20"].target.name == "state check"
@@ -275,21 +275,26 @@ def test_reply_runs_beside_the_persisting_blocks():  # FR-39
 def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains():  # FR-33
     fed = _fed_by("raise events")
     assert (fed["actor"], fed["roles"]) == ("identify", "role assignment")
-    assert fed["reports"] == "observe"  # E_D, from the outside changes the adapters report
+    assert fed["reports"] == "observation"  # E_D, from the outside changes the adapters report
     assert _feeds("raise events") == {"verbose persistence", "logging rules"}
 
 
 def test_intake_feeds_every_check_and_decide():  # FR-53
     assert _fed_by("intake") == {"draft": "request", "held": "advance"}
-    checks = {"observe", "role check", "state check", "loss inputs", "rule check", "decide"}
+    checks = {"observation", "role check", "state check", "loss inputs", "rule check", "decide"}
     assert _feeds("intake", "proposal") == checks
     assert _feeds("intake", "verdict") == {"identify", "decide"}
 
 
-def test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
-    observe = next(b for b in byoo.BLOCKS if b.name == "observe")
-    assert byoo.Verdict not in {p.type for p in observe.outputs}
-    assert _feeds("observe") == {"role check", "state check", "loss inputs", "logging rules"} | {
+def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
+    observation = next(b for b in byoo.BLOCKS if b.name == "observation")
+    assert byoo.Verdict not in {p.type for p in observation.outputs}
+    assert _feeds("observation") == {
+        "role check",
+        "state check",
+        "loss inputs",
+        "logging rules",
+    } | {
         "raise events"  # the outside changes the adapters report, on W-53
     }
 

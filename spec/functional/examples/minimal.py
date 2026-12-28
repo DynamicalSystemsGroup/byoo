@@ -16,9 +16,9 @@ The class, :class:`Review`, declares:
   - ``decide`` (verdict, note, edit), at review. On ``verdict = "accept"`` it goes to (accepted,
     closed), and to drafting otherwise. It writes ``note``, and ``text`` to the value of ``edit``;
 - the write scopes: drafting {text}, review {note}, accepted ∅. An edit at review is refused;
-- the guards, each reading the case's observed ``text`` (C-K2):
+- the guards, each reading the case's ``text`` from the observation (C-K2):
   - ``decide`` MUST ``has_text``, that the text is not empty;
-  - ``write`` SHOULD NOT ``too_long``, that the text observed before the write is over 280 chars;
+  - ``write`` SHOULD NOT ``too_long``, that the text read before the write is over 280 chars;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one; an outside change the adapters reported would raise one event, but they
   report none. No E_D kind is logged;
@@ -38,10 +38,10 @@ The instance, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
   for the systems:
   - the adapters read the variables the guards read;
-  - Aff_S: the systems afford every action, and observe reports that;
+  - Aff_S: the systems afford every action, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions and tokens read;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -88,7 +88,7 @@ def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
 
 
 def has_text(x: ex.Belief) -> bool | None:
-    """The case's text is not empty; cannot be determined if it was not observed."""
+    """The case's text is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else bool(r.value)
 
@@ -126,7 +126,7 @@ class Review:
         return effect(action, p) if self.coupled else {}
 
     def reads(self) -> set[str]:
-        """The variables the conditions read, which observe reads; none with C-K2 null."""
+        """The variables the conditions read, which observation reads; none with C-K2 null."""
         named = {phi.__name__ for g in self.guards.values() for _, phi in g}
         return {k for n in named for k in K_PHI.get(n, ())} if self.coupled else set()
 
@@ -231,7 +231,7 @@ class Desk:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -266,7 +266,11 @@ class Desk:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

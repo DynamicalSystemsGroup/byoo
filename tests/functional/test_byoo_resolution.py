@@ -167,7 +167,7 @@ def test_the_wiring_rules_hold():
     world = {
         (w.target.name, w.target.tier) for w in resolution.cross if w.source_type is byoo.World
     }
-    assert world == {("observe", Tier.BOUND), ("actuate", Tier.BOUND)}
+    assert world == {("observation", Tier.BOUND), ("actuate", Tier.BOUND)}
     assert all(w.target.role is Role.CONTROL for w in wires if w.source.role is Role.CONTROL)  # 8
 
 

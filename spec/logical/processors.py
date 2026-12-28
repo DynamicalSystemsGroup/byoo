@@ -289,7 +289,7 @@ def expected_loss(
     oracles
         The instance's oracles ell_i, as :func:`metric_process` takes them.
     positions, observation
-        The belief: every case's position, and the observed records.
+        The belief: every case's position, and the observation's records.
     proposals
         The candidate or candidates, each an :class:`functional.base.Act`.
 

@@ -7,13 +7,13 @@ same index and for the actor processed (I-4).
 :func:`evaluate` is listing evaluation: from the held state and the world carried in and the actor's credential
 it computes the actor's rows, one for each case's action that is afforded (Aff_P) and granted to the actor's
 roles (Gamma), and for the measurement where the actor holds it, each with its parameters' names and the values
-of its Rel_a: the seat's panel values. It reads through the instance's sensor (the one observe is bound to) and
+of its Rel_a: the seat's panel values. It reads through the instance's sensor (the one observation is bound to) and
 writes nothing. :func:`run_with_listing` is one slice of the loop, the resolution with CL-5 fed, and :func:`run_read`
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
 the resolution's, and a refusal returns no listing (I-3).
 
 Rows are for the actor's parameters unknown (G-11): a row is the resolution's check of the action proposed with no
-parameter values. Aff_S, which observe computes for that proposal, feeds its state check, so a row's verdict
+parameter values. Aff_S, which observation computes for that proposal, feeds its state check, so a row's verdict
 reflects it. For a write whose values come from its parameters the rule is not evaluated: the row has no
 values to forecast, so it has no estimate, its ``unevaluated`` names the rule check, and its verdict covers the grant and the guards only (the
 parameterised listing form, boundaries row 3, is physical); the resolution's own check of a real proposal still decides.
@@ -49,18 +49,18 @@ def _value(
     return held.y if k == "y" else seen.get((case, k))
 
 
-def _reading(observe: Callable) -> Callable:
-    """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
+def _reading(observation: Callable) -> Callable:
+    """The filling of observation that a listing reads through, leaving every sensor's memory as it is (I-5).
 
     A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
-    froze or draws from its generator. The binding's observe (:func:`logical.binding.observe`) offers ``apart``
+    froze or draws from its generator. The binding's observation (:func:`logical.binding.observation`) offers ``apart``
     when every sensor offers a copy of its own: an equivalent filling over copies of its sensors, which share the
     world they read and keep their memory apart, so the originals are never looked at. Each row takes its own
     reading, so each starts from the sensors' state the resolution finds (a seeded generator is not advanced by the row
     before). A filling with no ``apart`` (one whose sensors offer no copy) is the caller's and is read as given.
     """
-    apart = getattr(observe, "apart", None)
-    return apart() if callable(apart) else observe
+    apart = getattr(observation, "apart", None)
+    return apart() if callable(apart) else observation
 
 
 def _checked(
@@ -129,7 +129,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     ----------
     binding
         A board's binding (:func:`logical.components.board`), which keeps the class's declarations and
-        the bound identify and observe slots.
+        the bound identify and observation slots.
     state
         The loop's state: ``held`` (sigma, y, n) and ``world``.
     credential
@@ -145,14 +145,14 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if who["verdict"].status != "permit":
         return Rows(None, held.n, ())
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
-    observe, rows = binding.binds["observe"], []
+    observation, rows = binding.binds["observation"], []
     for case in sorted(held.sigma):
         at = held.sigma[case]
         stage = at.stage if at else None
         for a in d.actions:
             if not (d.holds(roles, a.name, stage) and a.afforded_at(at)):
                 continue
-            sensed = _reading(observe)(
+            sensed = _reading(observation)(
                 {"proposal": Act(a.name, case), "after": PERMIT, "held": held, "world": world}
             )
             seen = sensed["observation"] or {}
@@ -166,7 +166,9 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
         u = Act(A_Y, None)
-        sensed = _reading(observe)({"proposal": u, "after": PERMIT, "held": held, "world": world})
+        sensed = _reading(observation)(
+            {"proposal": u, "after": PERMIT, "held": held, "world": world}
+        )
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))
     return Rows(who["actor"], held.n, tuple(rows))

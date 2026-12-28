@@ -62,7 +62,7 @@ defects_value = declares("defects")
 
 
 def no_defects(x: ex.Belief) -> bool | None:
-    """The case's observed defects are zero; cannot be determined if they were not observed."""
+    """The case's defects, as read, are zero; cannot be determined if they were not read."""
     r = x.observation.get((x.case, "defects"))
     return None if r is None else r.value == 0
 
@@ -83,7 +83,7 @@ def at_review(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
-    """ell_defects: the open defects, from the observed values."""
+    """ell_defects: the open defects, from the readings."""
     return sum(v["defects"] or 0 for v in cases.values())
 
 
@@ -134,7 +134,7 @@ def board(floor: Floor, decl: ClassDecl) -> components.LoopBinding:
     """The floor's slots on the board of the declarations ``decl``."""
     return components.board(
         decl,
-        sensors=floor.observe,
+        sensors=floor.observation,
         actuators=floor.actuate,
         processors=components.oracle_calls(ORACLES),
         custodian=components.Custodian(floor.identify, floor.persist),

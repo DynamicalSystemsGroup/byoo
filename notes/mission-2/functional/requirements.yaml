@@ -54,7 +54,7 @@ requirements:
     traces_to: [CON-5, CON-6, CON-8, mission R-6]
     realised_by:
       sections: ["1.1", "1.2", "4.3"]
-      blocks: [observe, actuate]
+      blocks: [observation, actuate]
       wires: [W-47, W-48]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -165,7 +165,7 @@ requirements:
     traces_to: [CON-9, CON-10, mission R-4, mission R-5]
     realised_by:
       sections: ["1.5", "4.2"]
-      blocks: [state check, observe]
+      blocks: [state check, observation]
       wires: [W-7, W-18, W-21, W-23]
     verified_by:
       - tests/functional/test_example_minimal.py::test_a_false_guard_refuses_as_not_permitted
@@ -240,7 +240,7 @@ requirements:
     traces_to: [CON-3, CON-23, mission R-1]
     realised_by:
       sections: ["2.1", "4.8"]
-      blocks: [request, disturbance input, intake, identify, observe, state check, decide, actuate, advance, raise events, verbose persistence, reply]
+      blocks: [request, disturbance input, intake, identify, observation, state check, decide, actuate, advance, raise events, verbose persistence, reply]
       wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
@@ -333,7 +333,7 @@ requirements:
     traces_to: [CON-22, CON-23]
     realised_by:
       sections: ["2.2"]
-      blocks: [state check, observe]
+      blocks: [state check, observation]
       wires: [W-19]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_a_coupling_that_touches_a_null_part_is_null
@@ -369,7 +369,7 @@ requirements:
     traces_to: [CON-9, CON-22]
     realised_by:
       sections: ["2.2", "3"]
-      blocks: [observe, state check]
+      blocks: [observation, state check]
       wires: [W-19]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
@@ -412,7 +412,7 @@ requirements:
     traces_to: [CON-15, CON-30, mission R-7]
     realised_by:
       sections: ["2.3", "3"]
-      blocks: [observe, loss inputs, oracle calls, loss evaluation]
+      blocks: [observation, loss inputs, oracle calls, loss evaluation]
       wires: [W-25, W-26, W-27, W-28]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
@@ -493,7 +493,7 @@ requirements:
     traces_to: [CON-16, mission R-7]
     realised_by:
       sections: ["2.3", "4.6"]
-      blocks: [intake, role check, observe, loss inputs, oracle calls, loss evaluation, decide, actuate, advance, raise events]
+      blocks: [intake, role check, observation, loss inputs, oracle calls, loss evaluation, decide, actuate, advance, raise events]
       wires: [W-30, W-34, W-41]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -512,7 +512,7 @@ requirements:
     traces_to: [CON-13, CON-16, "12:29"]
     realised_by:
       sections: ["2.3", "4.3", "4.5"]
-      blocks: [observe, state check, role check, loss inputs, logging rules]
+      blocks: [observation, state check, role check, loss inputs, logging rules]
       wires: [W-20, W-50]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read
@@ -536,10 +536,10 @@ requirements:
       blocks: [identify, role assignment, raise events, logging pipeline]
       wires: [W-12, W-16, W-35, W-39, W-41, W-53]
     verified_by:
-      - tests/functional/test_example_sensing.py::test_reports_are_logged_observed_with_each_source_and_never_move_a_position
+      - tests/functional/test_example_sensing.py::test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_never_move_a_position
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
-      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
       - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
@@ -592,14 +592,14 @@ requirements:
     traces_to: [CON-19, CON-21, CON-22, mission R-8, mission R-9]
     realised_by:
       sections: ["2.4", "3", "4.5"]
-      blocks: [observe, logging rules, logging pipeline]
+      blocks: [observation, logging rules, logging pipeline]
       wires: [W-43, W-44, W-45, W-46]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest
       - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
-      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_an_entry_is_its_envelope_and_payload_with_a_content_hash
       - "inspection: spec.md 2.4, items 3 and 4, for the partition of each store by case and time"
     dep: [DEP-9]
@@ -693,7 +693,7 @@ requirements:
     traces_to: [CON-11, CON-13, CON-22, mission R-16]
     realised_by:
       sections: ["2.2", "2.5", "3"]
-      blocks: [observe, role assignment, role check]
+      blocks: [observation, role assignment, role check]
       wires: [W-6, W-15, W-17, W-22]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -726,7 +726,7 @@ requirements:
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4", "4.2", "4.3", "4.4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
@@ -743,7 +743,7 @@ requirements:
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
       sections: ["4.2", "4.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: []
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_types_and_their_tiers_are_the_spec_s_table
@@ -787,7 +787,7 @@ requirements:
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4.3", "4.4", "4.9"]
-      blocks: [intake, observe, actuate, advance]
+      blocks: [intake, observation, actuate, advance]
       wires: [W-47 to W-52]
     verified_by:
       - tests/functional/test_model.py::test_a_cycle_inside_a_resolution_is_refused
@@ -805,7 +805,7 @@ requirements:
     traces_to: [CON-12, CON-25, mission R-16]
     realised_by:
       sections: ["4.1"]
-      blocks: [intake, identify, observe, state check, loss inputs]
+      blocks: [intake, identify, observation, state check, loss inputs]
       wires: [W-3, W-13, W-24]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_three_verdict_only_wires_fix_the_order_of_the_checks
@@ -913,13 +913,13 @@ requirements:
     traces_to: [CON-6, CON-8, mission R-6]
     realised_by:
       sections: ["4.1", "4.2"]
-      blocks: [observe]
+      blocks: [observation]
       wires: [W-5, W-13, W-18, W-21, W-47, W-50, W-53]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log
+      - tests/functional/test_functional_requirements.py::test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log
       - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
       - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
-      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - "inspection: spec.md 4.1, stage 3, for what observe cannot read, which no worked example's adapters fail on"
     dep: []
@@ -1014,7 +1014,7 @@ requirements:
     traces_to: [CON-1, CON-8, mission R-4]
     realised_by:
       sections: ["4.10", "5.2"]
-      blocks: [intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check]
+      blocks: [intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check]
       wires: []
     verified_by:
       - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the game instance's listings run the base's blocks on a copy that persists nothing, but go on through decide and land"
@@ -1049,7 +1049,7 @@ requirements:
     realised_by:
       sections: ["6.5"]
       blocks:
-        [request, disturbance input, identify, role assignment, observe, oracle calls, actuate,
+        [request, disturbance input, identify, role assignment, observation, oracle calls, actuate,
          verbose persistence, logging rules]
       wires: [W-37]
     verified_by:
@@ -1085,7 +1085,7 @@ requirements:
     traces_to: [CON-25, CON-27]
     realised_by:
       sections: ["5", "5.1", "5.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_influence_map.py::test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability
@@ -1120,7 +1120,7 @@ requirements:
     traces_to: [CON-27]
     realised_by:
       sections: ["4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification

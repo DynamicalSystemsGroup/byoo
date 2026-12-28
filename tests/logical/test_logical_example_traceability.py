@@ -266,7 +266,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     for move in TO_ATTEST[:2]:
         x, _ = ev.resolve(x, ask(*move))
     nxt, v = ev.resolve(x, ask("eli", "view", "c1"))
-    seen = v["observe.observation"]
+    seen = v["observation.observation"]
     assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
     assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]
 

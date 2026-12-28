@@ -44,7 +44,7 @@ def decide_values(p: Mapping[str, object]) -> dict[str, object]:
 
 
 def has_text(x: ex.Belief) -> bool | None:
-    """The case's text is not empty; cannot be determined if it was not observed."""
+    """The case's text is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else bool(r.value)
 
@@ -98,7 +98,7 @@ def board(desk: Desk) -> components.LoopBinding:
     """The desk's slots on the board of the declarations in ``desk.review``."""
     return components.board(
         desk.review,
-        sensors=desk.observe,
+        sensors=desk.observation,
         actuators=desk.actuate,
         custodian=components.Custodian(desk.identify, desk.persist),
     )

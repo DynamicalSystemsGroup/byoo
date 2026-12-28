@@ -2,7 +2,7 @@
 
 What each test asserts is of ``support.faults`` read through a kit sensor (a stuck, biased, dropped-out or noisy
 reading, and that a seed makes a run reproducible), and of the two functions that make a plant drift and depart from
-the declared writes. No test here binds, observes or lists.
+the declared writes. No test here binds, takes an observation or lists.
 """
 
 from __future__ import annotations

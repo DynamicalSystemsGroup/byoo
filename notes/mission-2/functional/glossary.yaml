@@ -1613,8 +1613,8 @@ terms:
     section: '4.2'
     aka: [{name: 'user assignment', in: 'access control'}]
     sources: ['C-P5.2', 'CON-11']
-  - id: 'block-observe'
-    term: 'observe'
+  - id: 'block-observation'
+    term: 'observation block'
     symbol: ''
     type: 'block: Policy, bound'
     meaning: 'Reads the positions and measurement index the instance holds, and through the adapters the observation and system affordance a proposal''s checks need, with the outside changes the adapters report.'

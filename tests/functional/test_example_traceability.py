@@ -128,7 +128,7 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
     warned = decision(r.outputs[2]).warnings  # submit's SHOULD on the same condition only warns
     assert warned == (("not met", "all_evidenced"),)
     none = play(Office(), [TO_ATTEST[0], *TO_ATTEST[2:], ATTEST])  # no evidence record at all
-    assert refusals(none.outputs[-1]) == refusals(r.outputs[-1])  # observed absent, not unknown
+    assert refusals(none.outputs[-1]) == refusals(r.outputs[-1])  # read absent, not unknown
     bare = [(w, a, "c2", *p) for w, a, _, *p in [*TO_ATTEST[:1], *TO_ATTEST[2:], ATTEST]]
     no_reqs = play(Office(), bare)  # c2 has no requirements record: nothing is evidenced
     assert refusals(no_reqs.outputs[-1]) == refusals(r.outputs[-1])
@@ -180,7 +180,7 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     quiet = Office()
     play(quiet, [*TO_ATTEST, ATTEST, MEASURE])  # no outside change, nothing to re-run
     assert quiet.stores["rerun records"] == []
-    twice = Office()  # one change, observed by two later resolutions, is reported once
+    twice = Office()  # one change, read by two later resolutions, is reported once
     play(twice, [*stale_attest(), ATTEST, REOPEN])
     assert [z.env.n for z in twice.stores["rerun records"]] == [5]
     ended = Office()  # an unverified request ends the action: no system is read, nothing reported
@@ -263,8 +263,8 @@ def test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs():
 
 def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
     f, binds = Trace().filling(), Office().binding().binds
-    with pytest.raises(WrongTierError, match="'observe' is bound, not concrete"):
-        Filling(f.base, f.by, {**f.fills, "observe": Office().observe})
+    with pytest.raises(WrongTierError, match="'observation' is bound, not concrete"):
+        Filling(f.base, f.by, {**f.fills, "observation": Office().observation})
     with pytest.raises(WrongTierError, match="'rule check' is concrete, not bound"):
         Binding(f, "office", {**binds, "rule check": Trace().rule_check})
     with pytest.raises(NullPartError, match="'rule check' is filled"):

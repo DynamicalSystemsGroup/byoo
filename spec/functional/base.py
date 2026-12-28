@@ -76,7 +76,7 @@ class Pos:
 
 @dataclass(frozen=True)
 class Read:
-    """An observed value with its record's token, its source and its time (spec 1.1): the system the
+    """A reading: a value with its record's token, its source and its time (spec 1.1): the system the
     adapter read it from, and the index n of the resolution that read it."""
 
     value: object
@@ -200,7 +200,7 @@ class Report:
 
 
 def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
-    """The E_D events raise events raises from observe's reports at index n, one per report.
+    """The E_D events raise events raises from observation's reports at index n, one per report.
 
     No actor made an outside change, so its event carries neither actor nor roles (spec 2.4). Each
     is marked reported, so that :func:`entry` persists it with provenance ``"observed"``: an

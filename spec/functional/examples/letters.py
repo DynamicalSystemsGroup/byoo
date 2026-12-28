@@ -22,7 +22,7 @@ The class, :class:`Letters`, declares:
     - send goes to (sent, closed);
 - the write scopes: intake {request}, drafting {draft}, signing {signature}, sent ∅;
 - the guards:
-  - ``finish`` MUST ``has_draft``, that the observed draft is not empty (C-K2);
+  - ``finish`` MUST ``has_draft``, that the draft, as read, is not empty (C-K2);
   - ``send`` MUST ``measured_complete``, that y's last missing parts are zero (C-K4's condition
     read). It also reads idx(y), which actuate stale-tests. The component covers every requested
     letter, so one case's gate would need a component of its own (spec 2.3);
@@ -48,7 +48,7 @@ The class, :class:`Letters`, declares:
 - logging, with three named kinds:
   - decision (N_B), with its proposal and estimate, to the justifications store;
   - stage entered (N_P; Log reads σ, C-K5), to the case log;
-  - draft written (N_D; Log reads the observed request, C-K6), to the case log;
+  - draft written (N_D; Log reads the request from the observation, C-K6), to the case log;
 - couplings: all of them, C-K1 to C-K6, with C-K4's rule, binding and condition read.
 
 The instance, :class:`Office`, binds:
@@ -56,10 +56,10 @@ The instance, :class:`Office`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
-  - observe reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+  - observation reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
     variables;
-  - Aff_S: the systems do not afford an ``open`` with an empty request, and observe reports that;
+  - Aff_S: the systems do not afford an ``open`` with an empty request, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the two oracles;
@@ -121,7 +121,7 @@ def upsilon(before: Mapping, after: Mapping) -> bool:
 
 
 def has_draft(x: ex.Belief) -> bool | None:
-    """The case's draft is not empty; cannot be determined if it was not observed."""
+    """The case's draft is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 
@@ -177,7 +177,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 
 def _inputs(positions: Mapping, values: Mapping) -> tuple:
-    """Each loss's input values, by case, from the positions and the observed values."""
+    """Each loss's input values, by case, from the positions and the readings."""
 
     def one(c: str, k: str) -> object:
         return positions[c] if k == "σ" else values.get((c, k))
@@ -194,7 +194,7 @@ class Letters:
     nu: tuple[float, ...] = NU
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
-        """The variables observe reads for a proposal: those K_φ, β_i and Log name."""
+        """The variables observation reads for a proposal: those K_φ, β_i and Log name."""
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if u.action == A_Y or u.action in self.rules:  # the losses read every held case
             keys |= {(c, k) for c in cases for k in K}
@@ -420,7 +420,7 @@ class Office:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -473,7 +473,11 @@ class Office:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

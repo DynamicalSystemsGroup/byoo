@@ -16,7 +16,7 @@ The class, :class:`WorkQueue`, declares:
   - ``submit``, at doing: to review;
   - ``approve``, at review: to (done, closed);
 - the write scopes: doing {defects}; every other stage ∅;
-- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's observed defects are
+- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's defects, as read, are
   zero (C-K2);
 - the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage, or
   every stage (C-K1):
@@ -44,9 +44,9 @@ The instance, :class:`Floor`, binds:
 
 - request, to the agents, and the disturbance input, to the world and the systems;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
-- observe and actuate, to exact adapters and systems in memory, a ``(value, token)`` record per case:
-  - observe reads every held case's defects;
-  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observe reports
+- observation and actuate, to exact adapters and systems in memory, a ``(value, token)`` record per case:
+  - observation reads every held case's defects;
+  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observation reports
     that;
   - actuate stale-tests the positions and tokens read;
 - the exact oracles;
@@ -311,7 +311,7 @@ class Floor:
         no = ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": PERMIT if who else no}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
@@ -361,7 +361,11 @@ class Floor:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
@@ -377,7 +381,7 @@ class Floor:
         plant |= {"answers": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
+        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)
@@ -563,7 +567,7 @@ def windows(store: list[ex.Entry]) -> list[Window]:
 
 @dataclass(frozen=True)
 class Diagnosis:
-    """Section 6.7's conditions observed on one run, what followed, and what weakened the reading.
+    """Section 6.7's conditions as they held on one run, what followed, and what weakened the reading.
 
     A diagnostic, never a guarantee of the class and never an admission rule.
     """

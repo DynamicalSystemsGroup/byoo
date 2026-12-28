@@ -1,7 +1,7 @@
 """The sensor-anomaly class, reduced to declarations and slot content (WP14d-U7b, R-2, R-3).
 
 A surprising reading is handled by the process declarations alone: the conditions ``anomalous``,
-``corroborated`` and ``contradicted`` over the case's observed records, the guards that use them, the
+``corroborated`` and ``contradicted`` over the observation's records, the guards that use them, the
 affordances (accept and flag at monitoring, confirm and reject at corroborating) and the position map. No
 anomaly machinery is added: ``flag`` is afforded where a reading is anomalous, ``confirm`` and ``reject``
 where a second sensor corroborates or contradicts it, and E_P's ``flagged`` and the logged per-read tuples
@@ -132,7 +132,7 @@ def board(post: Post, decl: ClassDecl | None = None) -> components.LoopBinding:
     own = SimpleNamespace(watch=DeclaredReads(decl), seen=post.seen)
     return components.board(
         decl,
-        sensors=partial(Post.observe, own),
+        sensors=partial(Post.observation, own),
         actuators=post.actuate,
         # no persisting hookup is bound by default, as in the functional instance's binding
         custodian=components.Custodian(post.identify, None, post.logging_pipeline),
