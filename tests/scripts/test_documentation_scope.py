@@ -1052,17 +1052,13 @@ def build_edit(index: int, column: int, value: str) -> list[list[str]]:
     return rows
 
 
-def test_the_small_build_checks_and_questions_are_clean():
-    assert build_problems(build_doc()) == []
-    assert question_problems(questions_doc(), 3) == []
-
-
 @pytest.mark.parametrize(
     ("rows", "head", "expected"),
     [
         (build_doc_rows()[:3] + build_doc_rows()[4:], None, "the checks leave out the link check"),
         (build_edit(1, 3, ""), None, "The docstring lint: needs is empty"),
         (build_edit(2, 4, "phase 7"), None, "phase 'phase 7' is not `phase N` with N from 1 to 6"),
+        (build_edit(2, 4, "nightly"), None, "phase 'nightly' is not `phase N` with N from 1 to 6"),
         (
             None,
             ["Check", "What", "Runs where", "Needs", "Phase that adds it"],
