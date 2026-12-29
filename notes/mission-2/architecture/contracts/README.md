@@ -15,24 +15,24 @@ Sixteen contracts, one per clause of mission D-3 (WP14 R-1). The ids are fixed h
 
 | Id | Contract | File | Unit |
 |---|---|---|---|
-| C-P1 | The base with the domain ontology | `parts.md` | U1 |
-| C-P2 | The base with the process ontology | `parts.md` | U1 |
+| C-P1 | The base with the world model | `parts.md` | U1 |
+| C-P2 | The base with the rules | `parts.md` | U1 |
 | C-P3 | The base with the metric vector | `parts.md` | U1 |
-| C-P4 | The base with the logging policy | `parts.md` | U1 |
-| C-P5 | The base with the role policy | `parts.md` | U1 |
+| C-P4 | The base with the ledger slot | `parts.md` | U1 |
+| C-P5 | The base with the roles slot | `parts.md` | U1 |
 | C-K1 | Role–process coupling | `couplings.md` | U2 |
 | C-K2 | Process–domain coupling, with what each stage and step may write | `couplings.md` | U2 |
 | C-K3 | Domain–metric coupling | `couplings.md` | U2 |
 | C-K4 | Process–metric coupling | `couplings.md` | U2 |
-| C-K5 | Process–logging coupling | `couplings.md` | U2 |
-| C-K6 | Domain–logging coupling | `couplings.md` | U2 |
+| C-K5 | Process–ledger coupling | `couplings.md` | U2 |
+| C-K6 | Domain–ledger coupling | `couplings.md` | U2 |
 | C-B1 | Domain adapter | `bindings.md` | U3 |
 | C-B2 | Oracle | `bindings.md` | U3 |
 | C-B3 | Log store, with the event schema | `bindings.md` | U3 |
 | C-B4 | Identity and role authority | `bindings.md` | U3 |
-| C-B5 | MCP surface: the operations interface (LB13) and the action contract it exposes | `surface.md` | U4 |
+| C-B5 | MCP and command-line adapter: the operations interface (LB13) and the action contract it exposes | `surface.md` | U4 |
 
-The parts run in the mission's order (domain ontology, process ontology, metric vector, logging policy, role policy); the couplings in the order of `coupling-analysis.md` 2.1 and `logical.md` 1.3. The class-level matrix is U2's, in `couplings.md`. An invariant's id is its contract's id and a number: C-P3.2.
+The parts run in the mission's order (world model, rules, metric vector, ledger slot, roles slot); the couplings in the order of `coupling-analysis.md` 2.1 and `logical.md` 1.3. The game-level matrix is U2's, in `couplings.md`. An invariant's id is its contract's id and a number: C-P3.2.
 
 ## 2. The contract form
 
@@ -41,7 +41,7 @@ Every contract has a heading `## C-xn Name` and these five labelled fields, each
 | Field | What it holds |
 |---|---|
 | **Interface.** | What is declared or offered across the boundary, what the base requires and what it offers, at the functional or logical level, and what is left to another contract by id. |
-| **Invariants.** | A table: id, the invariant, its trace, its test form. Each invariant is one sentence that is true of every conforming class or instance. |
+| **Invariants.** | A table: id, the invariant, its trace, its test form. Each invariant is one sentence that is true of every conforming game or deployment. |
 | **Version.** | `major.minor` (section 3). |
 | **Rests on.** | The F-, LB, OB, LR and CA- ids, the recommendations (rec n) and items (a) to (d) the contract depends on, so that a change at M5 finds it (section 4). |
 | **Refusals.** | The refusal types (section 5) the contract can produce, each with where it arises: assembly or run time. |
@@ -72,22 +72,22 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Type | What it is | Arises |
 |---|---|---|
 | Conformance finding | A declaration or state does not meet a rule; never mistaken for a bug (F-B8). It names the check, the kind and the declared names involved, never the offending value (LR-6) | Assembly mostly; also a malformed intake |
-| Not permitted | A MUST or MUST NOT broken, including a write beyond the stage and step (F-B17) | Run time, the state check |
+| Not admissible | A MUST or MUST NOT broken, including a write beyond the stage and step (F-B17) | Run time, the state check |
 | Not afforded | The action's affordance does not hold | Run time, the state check |
-| Stale | The state a check read has changed since, at landing (F-B19) | Run time, landing |
+| Stale | The state a check read has changed since, at actuation (F-B19) | Run time, actuation |
 | Improvement rule broken | The estimate fails the declared rule (F-B18) | Run time, the estimate |
-| Malformed oracle output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
-| Cannot be determined | An oracle, a system or the authority cannot say; apart from a finding and from malformed output (F-B29, F-I7) | Run time |
+| Malformed measure output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
+| Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a finding and from malformed output (F-B29, F-I7) | Run time |
 | Code failure | A fault in code, never a finding (F-B8) | Run time |
-| Not permitted to the role | The role policy does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
+| Not permissible to the role | The roles slot does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
 | Credential not verified | The authority does not verify the credential | Run time, identification |
 | Authority unreachable | The authority cannot be reached: cannot be determined | Run time, identification |
-| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action lands with it (F-B15) | Run time, the state check |
+| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action is actuated with it (F-B15) | Run time, the state check |
 
 **Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gap known now, for the unit that meets it: a log store that definitively declines or errors on an append (named for M5 in C-B3). The kind of a malformed intake is settled: a conformance finding (C-B5.6; the table above).
 
 ## 6. Holds for every contract
 
 - A part refers to no other part and no coupling; a coupling refers to its two parts and to nothing else (F-B2, mission R-17). A contract that would break this is wrong.
-- Each part and class declaration carries a label, a name and a version, read once at assembly (LB1), and the versions in force are recorded with what runs under them (F-B35).
-- Nothing in a contract assumes a representation, a surface or a local store (F-B4, F-B27, mission G1).
+- Each part and game declaration carries a label, a name and a version, read once at assembly (LB1), and the versions in force are recorded with what runs under them (F-B35).
+- Nothing in a contract assumes a representation, an MCP adapter or a local store (F-B4, F-B27, mission G1).
