@@ -616,3 +616,344 @@ $PY $R/merge_rows.py && $PY $R/kept.py | tail -1 && $PY $R/table.py
 END OF PHASE B (WP20-W16)
 
 Replay (replay.sh, a fresh git archive of d3a1d469, the files of this section only): the renamer, ruff format, the four rule passes, ruff format, rec.py, rec_ids.py, regen.sh, seat_figures, the rows; then merge_rows, kept, table: `diff -rq` of spec/, tests/ and notes/ against the worktree at 483aa6ce: EMPTY (rc 0 for each); the rename list: identical (diff -q); ids_old.txt and rows.txt: identical. The replay's applier lines: 24/14, 12/3, 3/2, 6/2 tokens/files, 'chained 8 appended 10', '121 kept rows; port 56, policy 24, model 41'.
+
+================================================================================================================
+PHASE B FIX ROUND (WP20-W16), after the ACE's redecision of D5 (the board's slot kind), commit 0911495f; base 0627cb49
+================================================================================================================
+THE FACT AND THE CALL (the coordinator's message): `advance` is a Mechanism, and 8 of the 10 Policy-role blocks are no policy slot, so the board's kind `policy` is not a mirror of `Role.POLICY`; board.md section 1 and the logical glossary define it as a slot whose content is a map the game writes (phi, cond_i, tau_a): the game's own computation. RENAME: the kind is `function` and the term 'policy slot' is 'function slot'. `Role.POLICY` stays. The six D5 kept rows and the table cell's claim go; the proposal of a glossary row is withdrawn.
+The readers of the kind, all found by `git grep -n -i 'policy.slot\|policy_slot\|slot_policy\|POLICY_SLOTS\|"policy"\|kind: policy'` over spec/, tests/ and notes/ (research, audits, architecture and the frozen proposals left): spec/logical/board.py (KINDS), spec/logical/figures.py (the figure class `slot_policy`, which the generated loop.mmd and stage-view.mmd carry; the node marker 'slot · function' is derived from the kind), components.py and declarations.py (docstrings), tests/logical/test_logical_core.py (POLICY_SLOTS and the three assertions on the kind and on KINDS), tests/logical/test_logical_requirements_glossary.py (the term, read by name), notes/mission-2/logical/board.md (the yaml kind of the three slots), glossary.yaml (the term, its id and three sentences) with the generated glossary.md, requirements.yaml (LR-1 and LR-5a) with the generated requirements.md, FA-1.md (the one row of section 5 that the glossary test reads).
+RED (the renamer's two new entries and the rule files only, on a copy of 0627cb49, before the records and the generators; `uv run --frozen pytest -q tests`):
+FAILED tests/functional/test_functional_requirements.py::test_the_source_passes_every_check
+FAILED tests/functional/test_functional_requirements.py::test_every_verified_by_names_an_existing_test_or_what_to_inspect
+FAILED tests/functional/test_functional_requirements.py::test_check_mode_compares_with_the_file_on_disk
+FAILED tests/functional/test_functional_requirements.py::test_the_module_runs_as_a_script_path
+FAILED tests/logical/test_logical_core.py::test_every_block_is_classified_exactly_once
+FAILED tests/logical/test_logical_core.py::test_each_classification_is_consistent_with_the_blocks_tier
+FAILED tests/logical/test_logical_core.py::test_the_boards_kinds_are_the_expected_ones_block_by_block
+FAILED tests/logical/test_logical_figures.py::test_the_figures_regenerate_with_no_difference
+FAILED tests/logical/test_logical_figures.py::test_slot_markers_equal_the_boards_classification
+FAILED tests/logical/test_logical_requirements_glossary.py::test_a_word_shared_with_a_functional_term_is_disambiguated
+FAILED tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[function slot]
+FAILED tests/physical/test_physical_component_map.py::test_todays_core_dependencies_are_accounted_for
+FAILED tests/physical/test_physical_component_map.py::test_replaces_data_names_real_files_with_real_line_counts
+FAILED tests/physical/test_physical_component_map.py::test_replaced_plus_kept_is_the_core_as_the_script_counts_it
+FAILED tests/physical/test_physical_component_map.py::test_the_generator_check_passes
+FAILED tests/physical/test_physical_component_map.py::test_the_engine_checks_hold_with_the_working_tree_engine_unreadable
+FAILED tests/physical/test_physical_component_map.py::test_the_generator_needs_neither_src_nor_packages
+FAILED tests/physical/test_physical_generators.py::test_the_record_on_disk_is_what_the_generator_writes[physical.component_map]
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+19 failed, 2913 passed, 24 skipped, 6 xfailed in 98.30s (0:01:38)
+(the board reads kind `policy` from board.md's yaml and refuses it, so the board tests, the figures, the component-map generator and the requirements checks go red by assertion; the glossary tests read the records' term.)
+New passes: maps.txt (two entries: `POLICY_SLOTS=FUNCTION_SLOTS@tests/logical/test_logical_core.py`, and the whole name of the test that refuses a disturbance into a Policy-role block, `..._into_a_policy` -> `..._into_a_policy_role_block`; it says what it tests); pairs.txt (that pair); rules_function.py (the kind string `"policy"` -> `"function"` in board.py and test_logical_core.py, the figure class, three docstring phrases: 9 tokens in 5 files, second run 0), rules_wordings.py (3 tokens in 3 files: 'the Policy-role blocks read one state' in evaluate.py, 'the roles-slot core' in component_map.py's cross-rows sentence, and quotation marks round the frozen trial's 'the empty role policy', with 'of trial A'), rules_term.py (the term in the glossary test: 4 tokens in 1 file), hand.py (one edit: the glossary test's check that a term sharing a word with a functional term must say how it overlaps ran on the term that held `policy`; *function slot* shares no word with the functional glossary, so the same check runs on *base component*, which shares `component`), rec_fix.py (9 + 1 records edits: board.md's three `kind: policy`, the glossary term and id and three sentences, LR-1 and LR-5a, FA-1.md's row, replaces.yaml's '50-line roles-slot core' and the two 'the first mission's state port's implementations' that mark the audit's quotation), rec_ids.py (the new pair in the functional requirements.yaml and README.md).
+Regenerated by their generators (`--check` of all eight and the seat figures `--check` pass): requirements.md of the logical records (LR-1, LR-5a), glossary.md, figures/loop.mmd and figures/stage-view.mmd (the figure class and the 'slot · function' marker), component-map.md (the 'roles-slot core'), functional/requirements.md. No sha256 digest of tests/support/test_support_seat_figures.py changed: the seat figures are not the loop figures and the test passes unchanged.
+Id rows: 20 now (the 18 of the first pass, the test above, and the parametrised label `[policy slot]` -> `[function slot]` of test_each_term_the_units_reported_is_a_term_or_a_name_of_one); the list is rebuilt from d3a1d469's by the replay's own tail (merge_rows: chained 9, appended 11).
+Kept rows (kept.py, final): 116 (port 56, policy 19, model 41); the 17 lines of the board kind and `policy slot` are gone (14 of them were hits of `policy`; the board's kind is no kept sense), policy is now 63 lines in 19 files: Role.POLICY and the Policy-role blocks (byoo.py 11, model.py, diagram.py, evaluate.py, influence.py, test_byoo_resolution.py, test_diagram.py, test_evaluate_resolution.py, test_gds_bridge.py, test_model.py), the records' words (trace.py, test_physical_trace.py, replaces.yaml, the glossary test's overlap key `policy` and the words 'role policy' and 'logging policy' of the term's meaning, the placement header, the frozen trial's quoted words), pycasbin's 'second policy format', and the tools' lists. The table's `policy` cell (table.py) no longer says the kind is kept: it says the kind is `function`. rename_list_checks: 2941 hits, every one a kept row.
+PROOF (stock tool, from the worktree; MAPS = maps.txt as --map; no --string-map):
+  whole unit, old tree d3a1d469: exit 0:
+     compared: 3010
+     differ: 0
+     missing: 0
+     added: 0
+     docstrings changed: 22
+     unmapped string changes: 36
+  the fix round alone, old tree 0627cb49, the two new maps: exit 0:
+     compared: 3010
+     differ: 0
+     missing: 0
+     added: 0
+     docstrings changed: 5
+     unmapped string changes: 12
+  run 2 is not needed: no deviation (differ 0, missing 0, added 0). The string changes of the round are the kind 'policy' -> 'function' (board.py, test_logical_core.py x4), 'slot_policy' -> 'slot_function', and the glossary test's term strings; its docstring changes are the three docstrings, the evaluator's and the frozen trial's.
+GATES: `scripts/check.sh --full` exit 0 (2952 passed, 4 skipped, 6 xfailed), `--checks` passed, ruff check and format --check clean.
+LINES LEFT (not edited; the records units' items): notes/mission-2/logical/board.md prose: lines 23, 64, 66, 72, 94, 100, 125, 127, 144, 151, 152, 156 ('policy slot', 'Policy slots', 'policy kind', 'a policy slot', 'three policy slots', F-2, F-7), the table header 'Policy kind: what the class declares' (line 66) and the 'GDS role | Policy' column, which is the standard's role and stays; notes/mission-2/logical/boundaries.md:10; notes/mission-2/logical/FA-1.md:202 beyond the term and the kind (the rest of the definition: 'distinct from the glossary's policy-map, role policy and logging policy'); glossary.yaml/.md: the overlap `distinct policy` and the sentence 'Distinct from the functional glossary's policy (...), role policy and logging policy' of the term *function slot*, which the glossary test reads (the two words 'role policy' and 'logging policy' and the overlap key `policy`); the loop and stage-view figures' legend text, if any prose, is generated. Mission 2's research, audits, architecture and the terminology proposal are not touched.
+
+================================================================================================================
+PHASE B FIX ROUND: THE FILES THAT CHANGED OR ARE NEW (the last occurrence of a name wins; unpack from the first 'PHASE B' section as above, in file order)
+================================================================================================================
+================== rules/maps.txt
+role policy=roles slot
+POLICIES=COMMON_RULES@tests/logical/test_logical_placement.py
+Policies=Catalogue@tests/physical/test_phys_example_eligibility.py
+test_the_null_and_empty_role_policies_have_the_one_seat_none=test_the_null_and_empty_roles_slots_have_the_one_seat_none
+test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason=test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
+test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions=test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions
+POLICY_SLOTS=FUNCTION_SLOTS@tests/logical/test_logical_core.py
+test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy=test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy_role_block
+================== rules/pairs.txt
+test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason -> test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
+test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions -> test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions
+test_logical_fa1_the_null_role_policy_grants_every_action_the_process_declares -> test_logical_fa1_the_null_roles_slot_grants_every_action_the_process_declares
+test_the_null_and_empty_role_policies_have_the_one_seat_none -> test_the_null_and_empty_roles_slots_have_the_one_seat_none
+test_under_the_empty_role_policy_every_actor_holds_the_one_role_none -> test_under_the_empty_roles_slot_every_actor_holds_the_one_role_none
+test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none -> test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none
+test_under_the_null_role_policy_every_verified_actor_holds_the_one_role_none -> test_under_the_null_roles_slot_every_verified_actor_holds_the_one_role_none
+test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy -> test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy_role_block
+================== rules/rules_function.py
+"""The rule table of the fix round for the board's slot kind (the ACE's redecision of the kind): the slots whose content is a
+map the game writes (the named conditions, the conditioning maps, the position maps) are the *function slots*, kind `function`;
+the standard's block role `Role.POLICY` stays and is not touched (no rule reads `Role.POLICY`, `POLICY = "Policy"` or the
+types table's `Policy`). Run with `--roots` of the five files that name the kind or the term, after the renamer (which
+renames the constant `POLICY_SLOTS` by its exact entry)."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+
+RULES = [
+    # the kind is a string of its own in the five files (KINDS, the kind of a slot, the assertions on it); no other "policy" string is in them
+    (re.compile(r'^"policy"$'), '"function"'),
+    (re.compile(r'"slot_policy"'), '"slot_function"'),
+    (re.compile(r"\bthree are policy slots\b"), "three are function slots"),
+    (re.compile(r"\bthe content of a policy slot\b"), "the content of a function slot"),
+    (re.compile(r"\ba policy slot's content\b"), "a function slot's content"),
+]
+================== rules/rules_wordings.py
+"""The rule table of the fix round for four wordings: the Policy-role blocks are named as such where the standard's role is
+meant (the evaluator's `late` docstring, the name of the test that refuses a disturbance into a block of that role: the name
+itself is the renamer's whole-name entry), the roles-slot component is the 'roles-slot core' where a count of lines is said,
+and the frozen trial's words are quoted. Run with `--roots` of the four files."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+
+RULES = [
+    (re.compile(r"which the policies read one state"), "which the Policy-role blocks read one state"),
+    (re.compile(r"the adapters, the roles slot and the rest"), "the adapters, the roles-slot core and the rest"),
+    (re.compile(r"C-K1 under the empty role policy, settled at 14:11"), 'C-K1 under "the empty role policy" of trial A, settled at 14:11'),
+]
+================== rules/rules_term.py
+"""The rule table of the fix round for the logical glossary's term (the ACE's redecision of the board's slot kind): the term
+`policy slot` is `function slot`. The test reads the record's glossary by that term; its other strings (the overlap key
+"policy", the words 'role policy' and 'logging policy' of the term's meaning) are the records' words and stay. Run with
+`--roots tests/logical/test_logical_requirements_glossary.py`."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+
+RULES = [
+    (re.compile(r'^"policy slot"$'), '"function slot"'),
+]
+================== rules/hand.py
+"""The fix round's hand edits (run from the repository's top, after the rule passes): each an exact replacement with its expected
+count. The glossary test's check that a term sharing a word with a functional term must say how it overlaps ran on the
+term that held `policy`; the term *function slot* shares no word with the functional glossary's terms, so the same check runs
+on *base component*, which shares `component`."""
+import sys
+from pathlib import Path
+
+T = "tests/logical/test_logical_requirements_glossary.py"
+EDITS = [
+    (
+        T,
+        'next(t for t in broken["terms"] if t["term"] == "function slot")["overlaps"] = []\n'
+        '    assert any("policy" in p and "overlaps" in p for p in lg.check(broken))',
+        'next(t for t in broken["terms"] if t["term"] == "base component")["overlaps"] = []\n'
+        '    assert any("component" in p and "overlaps" in p for p in lg.check(broken))',
+        1,
+    ),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/rec_fix.py
+"""The fix round's records by script (run from the repository's top, after the renamer and the rule passes, before the generators):
+the board's slot kind `function` in the machine-read yaml of board.md (its prose is the records unit's), the logical glossary's
+term and the sentences of the yaml that name it, the two requirements that name it, and the component-map data's wordings.
+Each edit is an exact replacement with its expected count."""
+import sys
+from pathlib import Path
+
+BOARD = "notes/mission-2/logical/board.md"
+GLOSS = "notes/mission-2/logical/glossary.yaml"
+REQ = "notes/mission-2/logical/requirements.yaml"
+R = "spec/physical/replaces.yaml"
+FA1 = "notes/mission-2/logical/FA-1.md"
+
+EDITS = [
+    (BOARD, "  classification: slot\n  kind: policy\n", "  classification: slot\n  kind: function\n", 3),
+    (GLOSS, "  - id: 'policy-slot'\n    term: 'policy slot'\n", "  - id: 'function-slot'\n    term: 'function slot'\n", 1),
+    (GLOSS, "meaning: 'A slot of kind policy: a concrete block", "meaning: 'A slot of kind function: a concrete block", 1),
+    (GLOSS, "or as the content of a policy slot;", "or as the content of a function slot;", 1),
+    (GLOSS, "The function a class writes for a policy slot:", "The function a class writes for a function slot:", 1),
+    (REQ, "components or policy slots, bound blocks", "components or function slots, bound blocks", 1),
+    (REQ, "      policy slot.\n", "      function slot.\n", 1),
+    # the one row of FA-1 section 5 that a test reads (the new terms are looked up in the glossary): the term and the kind its definition names
+    (FA1, "| policy slot | | a slot of kind policy: a concrete block", "| function slot | | a slot of kind function: a concrete block", 1),
+    (R, "PD-7''s 50-line roles slot is not a drop-in", "PD-7''s 50-line roles-slot core is not a drop-in", 1),
+    (R, "the state port's implementations", "the first mission's state port's implementations", 2),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/run_rules.sh
+#!/bin/bash
+# the unit's rule passes, by the stock applier, from the repository's top; $1 = extra flags (--dry-run --counts)
+cd /Users/z/Documents/GitHub/byoo-wt/WP20-W16
+R=/private/tmp/claude-501/s/139381849355/scratchpad/w16b/rules
+A="uv run --frozen python scripts/apply_rule_table.py"
+$A $R/rules_roles.py $1
+$A $R/rules_eligibility.py --roots spec/functional/examples/eligibility.py spec/logical/examples/eligibility.py tests/functional/test_example_eligibility.py $1
+$A $R/rules_placement.py --roots spec/logical/examples/placement.py tests/logical/test_logical_placement.py $1
+$A $R/rules_versions.py --roots tests/logical/test_logical_records.py tests/physical/test_phys_unit_entry_intact.py $1
+$A $R/rules_function.py --roots spec/logical/board.py spec/logical/figures.py spec/logical/components.py spec/logical/declarations.py tests/logical/test_logical_core.py $1
+$A $R/rules_wordings.py --roots spec/functional/evaluate.py spec/physical/component_map.py tests/functional/test_derivation_trials.py $1
+$A $R/rules_term.py --roots tests/logical/test_logical_requirements_glossary.py $1
+================== rules/kept.py
+"""The unit's kept rows (`port`, `policy`, `model`) in the rename list's 'Kept hits' (scratch; run from the repository's top, after
+merge_rows.py). The counts come from the checker's own search (left_TERM.txt: the lines `rename_list_checks.hits_term` finds in
+the tree, one file:line per line)."""
+import collections
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w16b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+
+TOOL = "the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests"
+TOOL_FILES = {"tests/scripts/rename_list_checks.py", "tests/scripts/test_rename_list.py", "tests/scripts/test_vocabulary_identifiers.py"}
+
+PORT = "a block's typed connection point (D1): the class `Port`, `source_port` and `target_port` of the wires, the ports of a resolution, the names the specification gives them; no interface to a store and no network port is meant here, so nothing becomes `slot`"
+POLICY_ROLE = "the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing"
+MODEL = "the module `functional.model` (D2): the typed model of the specification's blocks, ports and wires, its name and the imports and docstrings that say it; not the world model"
+
+REASONS = {
+    ("port", "spec/physical/replaces.yaml"): "the first mission's own words, quoted (D1): the module paths of its deleted engine (`step/records_port.py`, `process/port.py`, `records/port.py`), its class `TrialPort`, and the concept audit's `state port` (CN-54, CN-55), the retired sense in the audit's words; the rows are the machine-read subject of the component-map test and the audit's words are compared with the audit",
+    ("port", "tests/physical/test_physical_component_map.py"): "the first mission's module path `step/records_port.py` (D1), the file list the map's paths are compared with",
+    ("port", "tests/test_check_vocabulary.py"): "a planted path of the first mission's layout, `process/port.py`, the subject of the import rule (D1)",
+    ("port", "tests/physical/test_physical_deployment.py"): "the network port of the container, an outside interface: the deployment record's kind `ports`, `mcp_http` with its `number`, 'a port number' and the HTTP port that carries `/healthz`",
+    ("port", "spec/physical/trace.py"): "the records' own titles, quoted: boundaries.md section 6 and section 8 (the credential, actor and verdict ports of identify and the two ports of `actuate.world`: block connection points) and deployment.md gap 4, 'ports and environment names' (the container's network port); the records units that edit those records rename them together",
+    ("port", "tests/logical/test_logical_records.py"): PORT + "; and the ids of tests that name the board's ports (`credential port`, `world port`, `command port`), which the records' `verified_by` strings cite",
+    ("port", "spec/logical/slots.py"): "the slot check's list of structural names a reduced game may not define: `Port`, the block's connection point type (D1)",
+    ("port", "tests/logical/test_logical_slots.py"): "the slot check's plants and its list of structural names: source text that defines a `Port` type, which the check refuses (D1)",
+    ("port", "tests/logical/test_logical_placement.py"): "the name of a test that checks the examples define no 'port type', the block's connection point type (D1)",
+    ("port", "tests/scripts/test_rename_list.py"): TOOL + " (the word list of the avoid-words, the planted `ports_of`, `ported` and `portal` cases and the table row `Port`)",
+    ("port", "tests/scripts/rename_list_checks.py"): TOOL,
+    ("port", "tests/scripts/test_vocabulary_identifiers.py"): "the term list of the vocabulary check's own test: 'port' is not an entry of the term list",
+    ("policy", "spec/functional/byoo.py"): POLICY_ROLE + "; here the types table's role column of the byoo game's blocks",
+    ("policy", "spec/functional/diagram.py"): POLICY_ROLE + "; here the figure's role label",
+    ("policy", "spec/functional/model.py"): POLICY_ROLE + "; here its definition, `POLICY = \"Policy\"`",
+    ("policy", "spec/functional/evaluate.py"): POLICY_ROLE + "; here the docstring's 'the Policy-role blocks read one state', the blocks of that role",
+    ("policy", "spec/functional/influence.py"): POLICY_ROLE + "; here 'refilled there as a Policy', a block of that role",
+    ("policy", "tests/functional/test_byoo_resolution.py"): POLICY_ROLE + "; here the blocks the test builds and the name of a test that refuses a disturbance into a Policy-role block",
+    ("policy", "tests/functional/test_diagram.py"): POLICY_ROLE + "; here the rendered label 'Policy · concrete' and the role of a block the test builds",
+    ("policy", "tests/functional/test_evaluate_resolution.py"): POLICY_ROLE + "; here the blocks the test builds and a comment that says 'a Policy reads x'",
+    ("policy", "tests/functional/test_gds_bridge.py"): POLICY_ROLE + "; here the blocks the test builds",
+    ("policy", "tests/functional/test_model.py"): POLICY_ROLE + "; here the model's own tests of the role",
+    ("policy", "tests/logical/test_logical_requirements_glossary.py"): "the records' own logical glossary text that the test reads: the overlap key `policy` (the term *function slot* is distinct from the functional glossary's *policy*, a player's way of choosing) and the words 'role policy' and 'logging policy' of the term's meaning: the records unit that edits the glossary renames them with these strings",
+    ("policy", "tests/logical/test_logical_placement.py"): "the first cell of the placement record's table header, `Policy`, that the test reads to skip the header row (D4): the records unit that edits placement.md renames both",
+    ("policy", "spec/physical/component_map.py"): "pycasbin's own word, 'a second policy format': an outside tool's name for its rule file format",
+    ("policy", "spec/physical/replaces.yaml"): "the concept audit's verdict 'moved out (coupling policies)', quoted in its own words (CN-46): the first mission's disposition string, compared with the audit",
+    ("policy", "spec/physical/trace.py"): "the records' own words, quoted (D7): the titles of K-5, LR-17 and deployment.md gap 12 ('policy versions'), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together",
+    ("policy", "tests/physical/test_physical_trace.py"): "the records' own words, quoted (D7): the titles of K-5, LR-17, C-6 ('policy versions: ...') and the regex that reads a decisions record's ruling 'Policy versions (...)', a history record; the records units rename them together",
+    ("policy", "tests/functional/test_derivation_trials.py"): "the frozen trial's own words, quoted in marks (D7): \"the empty role policy\" of trial A, a record not rewritten",
+    ("policy", "tests/scripts/rename_list_checks.py"): TOOL,
+    ("policy", "tests/scripts/test_rename_list.py"): TOOL,
+    ("model", "spec/functional/examples/game.py"): MODEL + "; and 'modelled players' (lines 58 and 411), ordinary English for the players a run stands in for",
+    ("model", "spec/functional/influence.py"): MODEL + "; and 'modelled' in the opening docstring (the players the section 5.2 loop stands in for), ordinary English",
+    ("model", "spec/physical/component_map.py"): "an outside standard's title, 'OMG Systems Modeling API 1.0' (the licence of a row), and 'the graph-free model' (PD-8's words for the RDF adapter's data lines): ordinary English",
+    ("model", "spec/physical/replaces.yaml"): "ordinary English quoted from PD-8: 'the graph-free model' that stays in core",
+    ("model", "spec/logical/slots.py"): "the slot check's list of banned module names: `model`, the module `functional.model` (D2), which a reduced game may not reach",
+    ("model", "tests/logical/test_logical_slots.py"): "the slot check's plants and attributes: source text that imports `functional.model`, which the check refuses (D2)",
+    ("model", "tests/logical/test_logical_one_binding.py"): "the one-binding check's planted word: `def f(modes, model, submode=None)`, 'a word of another form is not a hit'",
+    ("model", "tests/logical/test_logical_records.py"): MODEL + " ('the model's own checks' of a declaration); and 'the logical data model of listing rows' (the name of a test and the record's section: a data model in the database sense)",
+    ("model", "tests/physical/test_physical_component_map.py"): "an outside standard's title, 'OMG Systems Modeling API 1.0', in the assertions about a row's licence",
+    ("model", "tests/test_check_vocabulary.py"): "the glossary's own term *world model* (the test names and the docstring on 'a world model and rules' package): the search finds `model` inside it",
+    ("model", "tests/scripts/rename_list_checks.py"): TOOL,
+}
+DEFAULTS = {"port": PORT, "policy": None, "model": MODEL}
+
+rows = []
+for term in ("port", "policy", "model"):
+    count = collections.Counter(l.split(":")[0] for l in (S / f"left_{term}.txt").read_text().splitlines() if l)
+    for f in sorted(count):
+        reason = REASONS.get((term, f)) or (TOOL if f in TOOL_FILES else DEFAULTS[term])
+        assert reason, (term, f)
+        rows.append((f, term, count[f], reason))
+
+start = lines.index("## Kept hits")
+end = lines.index("## Census at Q2")
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = [f"| W16 | `{f}` | `{t}` | {c} | {r} |" for f, t, c, r in rows]
+p.write_text("\n".join(lines), encoding="utf-8")
+print(len(rows), "kept rows;", dict(collections.Counter(t for _, t, _, _ in rows)))
+================== rules/table.py
+"""The unit's changes to the rename list's table: the kept-senses cells of `Port`, `port`, `policy` and `model`, the sorted result
+(scratch; run from the repository's top, after kept.py)."""
+from pathlib import Path
+
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+
+CELLS = {
+    "Port": "a block's typed connection point is kept (`Port`, `source_port`, `target_port`, `WrongPortError`): 389 lines, with a reason per file; no byoo interface to a store and no byoo network port exists, so no name became `slot`",
+    "port": "a block's connection point (D1: kept, with a reason per file); the first mission's own words (its module paths, its class `TrialPort` and the audit's `state port`) are quoted; the container's HTTP port is an outside interface; nothing became `slot`",
+    "policy": "the standard's block role `Role.POLICY`, an outside interface's name (with its value `Policy`); the records' own words, quoted; 'what a participant holds' is `roles slot`, the board's slot kind of a computation the game writes is `function` (the function slot), 'the rules a game declares' is a rules version or a common rule, and the eligibility example says 'eligibility amendment' and its read label 'catalogue'",
+    "model": "the module `functional.model` (D2: kept, the typed model of blocks, ports and wires), 'modelled' and 'data model' as ordinary English, an outside standard's title; *world model* is the glossary's own term",
+}
+for term, new in CELLS.items():
+    idx = [i for i, l in enumerate(lines) if l.startswith(f"| `{term}` | ") and "| avoid |" in l and not l.startswith(f"| `{term}` | avoid |")]
+    assert len(idx) == 1, (term, idx)
+    cells = lines[idx[0]].split(" | ")
+    assert len(cells) == 6, (term, len(cells))
+    cells[4] = new
+    lines[idx[0]] = " | ".join(cells)
+p.write_text("\n".join(lines), encoding="utf-8")
+print("ok")
+================== rules/replay.sh
+#!/bin/bash
+# the whole unit from the commit before it, from the record's own files: replay.sh DIR
+# S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w16b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W16
+PY=$W/.venv/bin/python
+D=$1
+R=$S/rules
+rm -rf $D && mkdir $D && (cd $W && git archive d3a1d469 | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
+export UV_PROJECT_ENVIRONMENT=$W/.venv
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_old.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py $(bash $R/margs.sh $R/maps.txt) --report $S/replay_report.txt" | tail -3
+$PY -m ruff format spec tests | tail -1
+A="$PY $W/scripts/apply_rule_table.py"
+$A $R/rules_roles.py | tail -1
+$A $R/rules_eligibility.py --roots spec/functional/examples/eligibility.py spec/logical/examples/eligibility.py tests/functional/test_example_eligibility.py | tail -1
+$A $R/rules_placement.py --roots spec/logical/examples/placement.py tests/logical/test_logical_placement.py | tail -1
+$A $R/rules_versions.py --roots tests/logical/test_logical_records.py tests/physical/test_phys_unit_entry_intact.py | tail -1
+$A $R/rules_function.py --roots spec/logical/board.py spec/logical/figures.py spec/logical/components.py spec/logical/declarations.py tests/logical/test_logical_core.py | tail -1
+$A $R/rules_wordings.py --roots spec/functional/evaluate.py spec/physical/component_map.py tests/functional/test_derivation_trials.py | tail -1
+$A $R/rules_term.py --roots tests/logical/test_logical_requirements_glossary.py | tail -1
+$PY -m ruff format spec tests | tail -1
+$PY $R/hand.py | tail -1
+$PY -m ruff format spec tests | tail -1
+$PY $R/rec.py | tail -1
+$PY $R/rec_fix.py | tail -1
+$PY $R/rec_ids.py | tail -1
+sh $R/regen.sh
+PYTHONPATH=spec:tests $PY -m support.seat_figures
+# the rows, the kept-hit lines (the checker's own search, run in the new tree; git sees the moved file once it is added), the list
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_new.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_old.txt $S/ids_new.txt W16 $(bash $R/margs.sh $R/maps.txt)" > $S/rows.txt
+for t in port policy model; do $PY $R/left.py $t > $S/left_$t.txt 2>/dev/null; done
+$PY $R/merge_rows.py && $PY $R/kept.py | tail -1 && $PY $R/table.py
+================================================================================================================
+END OF THE FIX ROUND
+
+REPLAY OF THE WHOLE UNIT FROM THIS RECORD ALONE (after the fix round): the files of the two sections unpacked (the last occurrence of a name wins; the S= lines re-pointed), `bash S/rules/replay.sh DIR` on a fresh git archive of d3a1d469: the applier lines 24/14, 12/3, 3/2, 6/2, 9/5, 3/3, 4/1 (tokens/files), hand.py 1 replaced, rec.py/rec_fix.py/rec_ids.py, 'chained 9 appended 11', '116 kept rows; port 56, policy 19, model 41'. `diff -rq` of spec/, tests/ and notes/ against the worktree at 0911495f: EMPTY (rc 0 for each); the rename list: identical; rows.txt: identical. This section supersedes the first pass's kept.py, table.py, run_rules.sh, replay.sh, maps.txt and pairs.txt.
