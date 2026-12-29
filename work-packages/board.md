@@ -59,3 +59,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W14 | Python developer | WP20-W14 | merged | done | `tier` and `finding`; `25e437ff` |
 | WP20-W15 | Python developer | WP20-W15 | merged | done | the avoid list, first half; `f2e68c5c` |
 | WP20-W16 | Python developer | WP20-W16 | merged | done | `policy`, `model`, `port`; `3292e6ba` |
+| WP20-W17 | Python developer | WP20-W17 | active | Phase B | the picture's words |
+| WP20-R0 | Python developer | WP20-R0 | active | building | the kept-hits search reads the design set |
+| WP20-RF | Python developer | WP20-RF | active | census | functional records, Phase A |
+| WP20-RP | Python developer | WP20-RP | active | census | physical records, Phase A |
+| WP20-RA | Python developer | WP20-RA | active | census | architecture records, Phase A |

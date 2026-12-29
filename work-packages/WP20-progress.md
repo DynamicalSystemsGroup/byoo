@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 23:19: W17 Phase B; R0 and three records units' Phase A started
+
+- **State:** W17 (the picture's words) is in Phase B with the ACE's nine answers (`RoleAtStage`, `Listings`, `listed_variables`; `score` and `waiver` kept; the five picture words join the vocabulary terms). The ACE decided that the kept-hits search must read the design set (R-2): unit **R0** (a small tool unit, the freeze's exception: a roots argument, a second rename-list table 'Kept hits (records)', plants first, one fresh reviewer) is building. The three records units that W17 does not touch, **functional, physical, architecture**, run Phase A (census, sense tables, calls, no edits) in parallel, each in its own worktree; their Phase B starts from dev after R0 merges. The logical records unit waits for W17's merge. Common brief: `work-packages/briefs/wp20-records-common.txt`.
+- **Rework:** none now. **Blockers:** none. **Deferrals:** none.
+- **Queue:** R0; the three records units' calls to the ACE; W17's review and merge; the logical records unit; the glossaries and status lines; the last unit; WP20's acceptance; WP21-U3.
+
 ## Mon 28 Dec 2026, 23:05: W16 merged; W17 census next
 
 - **Merged:** WP20-W16 `3292e6ba`: the avoid list's second half by sense. `policy` renamed where the retired sense was meant: 'role policy' is 'roles slot' (`roles_slot_core`, `test_phys_unit_roles_slot.py`), 'ledger policy' is 'ledger slot', the eligibility example's 'policy amendment' family and the placement guide's 'common policy' take what they hold ('eligibility amendment', `Catalogue`; 'common rule', `COMMON_RULES`), 'policy version' is 'rules version', and the board's slot kind `policy` is `function` ('function slot'; the ACE redecided D5 after the senses review showed the first reason false). `port` (426 lines) and `model` (65) are all kept rows: a block's typed connection point, the first mission's words, the container's HTTP port, `functional.model`; nothing became `slot`. `Role.POLICY` stays. 116 kept rows (kept hits 2941); 20 id rows; spec/ and tests/ 30 files, 93 lines in, 92 out. **A tool fix under the freeze (ACE):** the shared inflection rule now reads y to ies/ied (`policies`), tests first; new hits reported (`query` +1, `certainty` +5, `ontology` +3, none unreported).
