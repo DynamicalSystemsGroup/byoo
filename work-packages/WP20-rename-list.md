@@ -1307,38 +1307,38 @@ Finished folders:
 | RF | `notes/mission-2/functional/figures/influence.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept); a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
 | RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
 | RF | `notes/mission-2/functional/figures/resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
-| RL1 | `notes/mission-2/logical/README.md` | `Outcome` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `Outcome` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `Port` | 5 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/README.md` | `answer` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
+| RL1 | `notes/mission-2/logical/README.md` | `answer` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
 | RL1 | `notes/mission-2/logical/README.md` | `cause` | 1 | ordinary English (a corpus audit's root causes) |
-| RL1 | `notes/mission-2/logical/README.md` | `control` | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the GDS `ControlAction` type, in a test name |
-| RL1 | `notes/mission-2/logical/README.md` | `cooperative` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `domain ontology` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `control` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the GDS `ControlAction` type, in a test name |
+| RL1 | `notes/mission-2/logical/README.md` | `cooperative` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `domain ontology` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `effect` | 1 | ordinary English |
 | RL1 | `notes/mission-2/logical/README.md` | `finding` | 2 | ordinary English (the corpus audit's findings) |
-| RL1 | `notes/mission-2/logical/README.md` | `instance` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `instrument` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `knob` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `logging` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `loss` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `instance` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `instrument` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `knob` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `logging` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `loss` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `measurement` | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
 | RL1 | `notes/mission-2/logical/README.md` | `mode` | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
-| RL1 | `notes/mission-2/logical/README.md` | `model` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `ontology` | 10 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `operator` | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `model` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `ontology` | 10 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `operator` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `oracle` | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
-| RL1 | `notes/mission-2/logical/README.md` | `plant` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
-| RL1 | `notes/mission-2/logical/README.md` | `policy` | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `process ontology` | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `processor` | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `score` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `seat` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `plant` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
+| RL1 | `notes/mission-2/logical/README.md` | `policy` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `process ontology` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `processor` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `score` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `seat` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL1 | `notes/mission-2/logical/README.md` | `step` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `system` | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/README.md` | `step` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `system` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the phrase 'systems of record' (W15 D5) |
 | RL1 | `notes/mission-2/logical/README.md` | `tier` | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
 | RL1 | `notes/mission-2/logical/glossary.md` | `Port` | 4 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.md` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `mode` | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 12 | the glossary's word: a machine outside the game, and its pattern |
@@ -1350,7 +1350,7 @@ Finished folders:
 | RL1 | `notes/mission-2/logical/glossary.md` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `Port` | 4 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `mode` | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 15 | the glossary's word: a machine outside the game, and its pattern |

@@ -271,38 +271,38 @@ B6. THE TEST-ID ROWS WAITING (from --collect of the base and of the replay; 79 i
 | RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
 
 B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions, run from the worktree where R0 is merged; FULL PATHS as R0's check keys on them; one row per file and term, unit label RL1; as printed by `kept.py`, and as written into the rename list by `kept.py --write` at the rows commit B11: the 15 rows of the glossary test replace or add to the test's W rows in 'Kept hits', the other 54 are appended to 'Kept hits (records)'; the folder is NOT added to its Finished folders)
-| RL1 | `notes/mission-2/logical/README.md` | `Outcome` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `Outcome` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `Port` | 5 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/README.md` | `answer` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
+| RL1 | `notes/mission-2/logical/README.md` | `answer` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
 | RL1 | `notes/mission-2/logical/README.md` | `cause` | 1 | ordinary English (a corpus audit's root causes) |
-| RL1 | `notes/mission-2/logical/README.md` | `control` | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the GDS `ControlAction` type, in a test name |
-| RL1 | `notes/mission-2/logical/README.md` | `cooperative` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `domain ontology` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `control` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the GDS `ControlAction` type, in a test name |
+| RL1 | `notes/mission-2/logical/README.md` | `cooperative` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `domain ontology` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `effect` | 1 | ordinary English |
 | RL1 | `notes/mission-2/logical/README.md` | `finding` | 2 | ordinary English (the corpus audit's findings) |
-| RL1 | `notes/mission-2/logical/README.md` | `instance` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `instrument` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `knob` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `logging` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `loss` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `instance` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `instrument` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `knob` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `logging` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `loss` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `measurement` | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
 | RL1 | `notes/mission-2/logical/README.md` | `mode` | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
-| RL1 | `notes/mission-2/logical/README.md` | `model` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `ontology` | 10 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `operator` | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `model` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `ontology` | 10 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `operator` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `oracle` | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
-| RL1 | `notes/mission-2/logical/README.md` | `plant` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
-| RL1 | `notes/mission-2/logical/README.md` | `policy` | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `process ontology` | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `processor` | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `score` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `seat` | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `plant` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
+| RL1 | `notes/mission-2/logical/README.md` | `policy` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `process ontology` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `processor` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `score` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `seat` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
 | RL1 | `notes/mission-2/logical/README.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL1 | `notes/mission-2/logical/README.md` | `step` | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL1 | `notes/mission-2/logical/README.md` | `system` | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/README.md` | `step` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `system` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the phrase 'systems of record' (W15 D5) |
 | RL1 | `notes/mission-2/logical/README.md` | `tier` | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
 | RL1 | `notes/mission-2/logical/glossary.md` | `Port` | 4 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.md` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `mode` | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 12 | the glossary's word: a machine outside the game, and its pattern |
@@ -314,7 +314,7 @@ B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions, run from the
 | RL1 | `notes/mission-2/logical/glossary.md` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `Port` | 4 | a block's typed connection point (W0 call 1) |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `mode` | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 15 | the glossary's word: a machine outside the game, and its pattern |
@@ -343,20 +343,19 @@ B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions, run from the
 # the rows of the glossary test in the rename list now, against the tree (replace each W row by the RL1 row above; delete where 'gone')
 #   answer: now no row -> 2
 #   class: now [('W12', '2')] -> 2
-#   finding: now [('W8', '1')] -> 3
-#   instrument: now [('W17', '1')] -> 3
-#   interlock: now [('W17', '1')] -> 3
-#   knob: now [('W17', '2')] -> 3
-#   logging: now [('W10b', '1')] -> gone (delete)
+#   finding: now no row -> 3
+#   instrument: now no row -> 3
+#   interlock: now no row -> 3
+#   knob: now no row -> 3
 #   loss: now no row -> 3
 #   measurement: now [('W15', '1')] -> 1
 #   mode: now [('W15', '2')] -> 2
 #   oracle: now no row -> 4
-#   panel: now [('W17', '1')] -> 3
-#   policy: now [('W16', '2')] -> 1
+#   panel: now no row -> 3
+#   policy: now no row -> 1
 #   processor: now no row -> 8
-#   seat: now [('W17', '3')] -> 3
-#   step: now [('W3', '1')] -> 3
+#   seat: now no row -> 3
+#   step: now no row -> 3
 69 rows, 203 lines
 
 B8. FLAGS
@@ -372,6 +371,12 @@ B11. THE ROWS COMMIT (written Tue Dec 29 03:03:05 EST 2026, TZ=America/New_York 
  State after the merge: tests/logical and the glossary generator's --check are green against RF's real functional glossary (`answer` is gone from it, `move-result` is there: no clash). R0's check printed the 12 problems of B5.3 and the tests of B5 failed only on the rename list's rows.
  By `kept.py --write` (the record's script, run from the worktree; a second run changes nothing, shown by cmp): the glossary test's 15 rows in 'Kept hits' (class, measurement and mode keep their W rows, the count being the same and the reason still true; step, finding, policy, seat, knob, panel, instrument, interlock take RL1 rows with the reasons of B7; answer, processor, oracle, loss are added; the W10b `logging` row is deleted: 9 rows replaced or deleted); 54 rows of the three records files appended to 'Kept hits (records)'; and in 'Test ids' 11 rows appended, none chained (B6: the 8 re-id'd and the 3 added ids). `notes/mission-2/logical` is not in the Finished folders.
  Results: `uv run --frozen python tests/scripts/rename_list_checks.py` prints '5670 hits, every one a kept row'; tests/scripts/test_rename_list.py 232 passed, 1 skipped; `check.sh --full` at the committed head: see the report. Rows commit: the rename list and this record.
+
+B12. WORDING FIX AFTER THE ROWS REVIEW (written Tue Dec 29 03:12:33 EST 2026, TZ=America/New_York date; the rows' data, counts and id rows passed; only reasons and one README sentence change)
+ (1) The `answer` rows of glossary.md (2 lines) and glossary.yaml (4): the reason reads "the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps" ('and answer' is on no counted line); counts stay 2 and 4.
+ (2) Every README row whose hits lie in a Direction cell now reads "the Direction column keeps the words of its day, as the decisions files record them (ACE D2)" (the words are not all the chief engineer's: README :80 is the ACE's description and :69 the ACE's question, per WP14d-decisions.md). 20 rows, the same form for each; kept.py's QUOTE and its docstring carry it.
+ (3) README line 37, the lead sentence under the case table, outside every Direction cell (the cells stay byte-identical, checked by checks.py against the base): 'it is the chief engineer's own, quoted' -> 'it is the word of its day, quoted'. By recs.py's HAND list (the one rd entry).
+ (4) kept.py --write now writes an RL1 row again when its reason or count changed (before it only appended), so the reasons above reach the rename list; a second run changes nothing (cmp). R0's check: '5670 hits, every one a kept row'.
 
 B9. REPLAY (from this text alone)
 Unpack the files below (delimiters `================== rules/NAME`) into a folder DIR/rules, with DIR holding a copy of RF's diff as rf.patch (git diff --binary ddf233a8 13af2b43 of WP20-RF); W in replay.sh is a worktree of the branch (its .venv), BASE is 0083d8a0. Run `RFPATCH=DIR/rf.patch bash DIR/rules/replay.sh OUT` (recs.py twice, the generator of glossary.md, then `cmp` of each file against the worktree). replay.sh now exits 1 on any failed step or any differing file, and runs checks.py against a second archive of the base. Result at the unit's commit 938ec191 (the commit after it adds only this record): 'wrote 5 files', then 'wrote 0 files'; same: glossary.yaml, glossary.md, README.md, crew-stations.md, the glossary test; FA-1.md differs (so replay.sh exits 1 with RF applied: expected) only in the four lines that RF edits (:115, :116, :122, :123: '2.3 The metrics...', '2.4 The raw log', '4.5 ... the ledger pipeline', '4.8 The minimal game'), by diff of the two. checks.py after: 'every structure check holds'. The record's own file is not in the replay.
@@ -702,7 +707,7 @@ rd("A class wires nothing and writes no block body (LR-2, LR-5a); `placement.md`
    "A game wires nothing and writes no block body (LR-2, LR-5a); `placement.md` says which slot each common rule takes (LR-44).")
 rd(
     "The Direction column gives each direction in the words of its day. Two rows speak of",
-    "The Direction column gives each direction in the words of its day and keeps them: where a word there is one the glossary has retired, it is the chief engineer's own, quoted, and the other columns say the glossary's word. Two rows speak of",
+    "The Direction column gives each direction in the words of its day and keeps them: where a word there is one the glossary has retired, it is the word of its day, quoted, and the other columns say the glossary's word. Two rows speak of",
 )
 rd("or a real system at a fieldsite; no simulator", "or the real systems of record at a fieldsite; no simulator")
 rd("The seat views and the crew stations are documentation.", "The role's listings and the crew stations are documentation.")
@@ -991,7 +996,7 @@ row); the rows of the three records files are appended to 'Kept hits (records)' 
 Finished folders); the test ids of PAIRS are chained or appended to 'Test ids' (an old id that an earlier row has as its
 new id is chained onto that row). It writes nothing when a hit has no reason.
 
-A line of the README's case table whose hit lies in the Direction cell is the chief engineer's day, quoted (ACE D2); the
+A line of the README's case table whose hit lies in the Direction cell keeps the words of its day, as the decisions files record them (ACE D2); the
 reason of a file and term names that, and the other sense, where there is one. Exit status 1 when a hit has no reason."""
 import re
 import sys
@@ -1010,7 +1015,7 @@ L = "notes/mission-2/logical/"
 TEST = "tests/logical/test_logical_requirements_glossary.py"
 FILES = (L + "glossary.yaml", L + "glossary.md", L + "README.md", TEST)
 ROW = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)?(?: \([^)|]*\))? \| )(.*?)( \| )")
-QUOTE = "the Direction column quotes the chief engineer's words of the day (ACE D2)"
+QUOTE = "the Direction column keeps the words of its day, as the decisions files record them (ACE D2)"
 OTHER = {  # (term) -> the reason of the hits outside a Direction cell, where there are some
     "Port": "a block's typed connection point (W0 call 1)",
     "answer": "the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply)",
@@ -1031,7 +1036,7 @@ OTHER = {  # (term) -> the reason of the hits outside a Direction cell, where th
     "plant": "a quotation of the Direction column's words, in the sentence that explains them",
 }
 GLOSSARY = {  # the same, for the two glossary files
-    "answer": "the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps",
+    "answer": "the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps",
     "measurement": "the game's measurement a_y and L(x-hat), kept (W15)",
     "mode": "the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word",
     "processor": "the retired name, kept as the aka of `oracle pattern` (ACE D3)",
@@ -1144,6 +1149,11 @@ def write():
     b = lines.index("## Kept hits (records)")
     d = lines.index("## Census at Q2")
     have = {(cells(x)[1], cells(x)[2]) for x in lines[b:d] if x.startswith("| ") and len(cells(x)) == 5}
+    for i in range(b, d):  # a row of this unit is written again (its count or reason may have changed)
+        cc = cells(lines[i]) if lines[i].startswith("| ") else []
+        if len(cc) == 5 and cc[0] == UNIT and (cc[1].strip("`"), cc[2].strip("`")) in mine:
+            n, why = mine[(cc[1].strip("`"), cc[2].strip("`"))]
+            lines[i] = f"| {UNIT} | {cc[1]} | {cc[2]} | {n} | {why} |"
     new = [f"| {UNIT} | `{f}` | `{t}` | {n} | {why} |" for (f, t), (n, why) in sorted(mine.items()) if f != TEST and (f"`{f}`", f"`{t}`") not in have]
     last = max(i for i in range(b, d) if lines[i].startswith("| "))
     lines[last + 1 : last + 1] = new
