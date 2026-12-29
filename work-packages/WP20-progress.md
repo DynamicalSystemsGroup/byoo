@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 14:50: W15 merged; W16 census
+
+- **Merged:** WP20-W15 `f2e68c5c`: the avoid list's first half sorted by sense: the `operators` boundary is `players`; each example's role has its own job word from its prose (`preparer`, `tuner`, `valve_keeper`; no role is named `player`); `effect()` is `declared_writes`; the bare 'systems' are 'systems of record'; `adapter_protocol` is `adapter_contract`; `measurement` (the game's own measurement, not a sensor's output), `mode`, `cause` and the outside interfaces' names are kept rows (141 new rows; kept hits 2387); 64 files, about 260 sorted lines, 68 id rows. Fresh mechanics and senses reviews both PASS; a short fix round (a grammar defect, a stale comment, rename-list wording, a driver record that now replays from its own text) with a delta check PASS; `ci/` green.
+- **Rework:** one short round. **Blockers:** none. **Deferrals:** none; the records units carry the quotations at `trace.py:199` and `:359` (item added).
+- **In flight:** W16 Phase A (`policy`, `model`, `port`; `port` is the biggest and decides the size). **Queue:** W17 the picture's words (`seat`, `knob`, `panel`, `instrument`, `interlock`); the records units by folder; the last unit.
+
 ## Tue 29 Dec 2026, 10:20: W14 merged; W15 census
 
 - **Merged:** WP20-W14 `25e437ff`: `tier` becomes `certainty_counted` (`COUNTED_CERTAINTIES`, parameter `certainties`) where the component map's counting basis is meant: 24 name tokens, 8 strings, 2 docstrings, 6 generated lines; the level of abstraction (225 lines), the first mission's `tiers/` paths, check.sh's own fast and full tier and four smaller senses are 38 kept rows; `finding` needed no change (43 hits, all kept rows). One fresh review (mechanics and senses together) PASS, its one nit (a kept row naming 4 of 7 paths) fixed and delta-checked; `ci/` green; kept hits 1902.
