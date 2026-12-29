@@ -1291,6 +1291,29 @@ def test_a_design_file_is_missing_and_q2_cannot_be_read_says_so_and_no_more(mini
     assert rl.kept_hits(small(mini), repo)[1] == [fault]
 
 
+def test_a_design_file_renamed_and_much_changed_is_found_by_rename_detection(tmp_path):
+    repo = tmp_path / "moved"
+    repo.mkdir()
+    assert rl.git(repo, "init", "-q").returncode == 0
+    old = "".join(f"line {k} of a design record that is long enough\n" for k in range(10))
+    write(repo, "notes/a.md", old)
+    write(repo, "notes/b.md", old)
+    q = commit(repo, "q2")
+    some = "".join(old.splitlines(keepends=True)[:4])  # four of ten lines kept: about 40%
+    changed = "".join(f"new text {k} that has nothing to do with it\n" for k in range(6))
+    assert rl.git(repo, "mv", "notes/a.md", "notes/a2.md").returncode == 0
+    assert rl.git(repo, "mv", "notes/b.md", "notes/b2.md").returncode == 0
+    write(repo, "notes/a2.md", some + changed)
+    write(repo, "notes/b2.md", "".join(old.splitlines(keepends=True)[:1]) + changed * 2)
+    commit(repo, "renamed, and much changed")
+    found = rl.git(repo, "diff", "--cached", "-M", "--name-status", q).stdout
+    assert not any(line.startswith("R") for line in found.splitlines())  # git's default is 50%
+    rows = ("| `notes/a.md` | design | design |", "| `notes/b.md` | design | design |")
+    doc = rl.parse(list_text({"q": q}, tables={rl.FILES: rows}))
+    fault = "notes/b.md: a design file that is neither tracked nor renamed"
+    assert rl.design_files_now(doc, repo) == (["notes/a2.md", "notes/b.md"], [fault])
+
+
 # The search reads a name by its words and a line by its whole words, in any case.
 
 
