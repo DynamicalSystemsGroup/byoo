@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 10:20: W14 merged; W15 census
+
+- **Merged:** WP20-W14 `25e437ff`: `tier` becomes `certainty_counted` (`COUNTED_CERTAINTIES`, parameter `certainties`) where the component map's counting basis is meant: 24 name tokens, 8 strings, 2 docstrings, 6 generated lines; the level of abstraction (225 lines), the first mission's `tiers/` paths, check.sh's own fast and full tier and four smaller senses are 38 kept rows; `finding` needed no change (43 hits, all kept rows). One fresh review (mechanics and senses together) PASS, its one nit (a kept row naming 4 of 7 paths) fixed and delta-checked; `ci/` green; kept hits 1902.
+- **Rework:** one cell. **Blockers:** none. **Deferrals:** none; the reviewer's observation that `slots.py` uses 'finding' for a checker's violation stays a kept row unless the ACE reads it as the retired sense.
+- **In flight:** W15 Phase A (the avoid list, first half: `operator`, `measurement`, `cause`, `effect`, `protocol`, `socket`, `mode`, `system`, `control`; avoid-list units are sorts). **Queue:** W16 `policy`, `model`, `port`; W17 the picture's words; the records units; the last unit.
+
 ## Tue 29 Dec 2026, 08:05: W13b merged; W14 census
 
 - **Merged:** WP20-W13b `e2d8706d`: `permit` becomes `admissible`, `permissible` or `allowed` by sense (the ruling's status value is `allowed`, the decision class is `Permissible`, the role check refuses 'not permissible to the role', the state check 'not admissible'), `proposal` becomes `move`; 92 files, 591 sorted lines; the proof reproduced from the repository with the stock tool; a fix round after two reviews that failed it: the renamer had re-spelled twelve test names with digits (`fa1` became `fa_1`), a tool producing a wrong tree, so under the freeze's one exception it now keeps an entry's own digit joins (plants first, a natural `iso_8601` guarded), and one test name said a decision where it planted a ruling; delta review PASS; `ci/` green. **The canonical digest of every logged decision changes** (the hash reads the type and field names `Permissible` and `move`); no test or spec holds a stored digest.
