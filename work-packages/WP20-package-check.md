@@ -509,9 +509,36 @@ What is his to decide or merge; nothing here was edited by the package.
 
 What is true of the head at the acceptance, and what lies outside the package's radius, in one place.
 
-**(a) The evidence of the head.** `scripts/check.sh --full` at the unit's final content commit (a clean tree):
+**(a) The evidence of the head.** `scripts/check.sh --full` at the unit's final content commit, on a clean tree (the next commit adds this output and the unit's record, and changes nothing else):
 
-(the run is recorded in the unit's second commit)
+```text
+head: ce117d0228530a60d9b2cd14a4d2cd76bfb8a463
+$ scripts/check.sh --full
+==> tests
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: <worktree>
+configfile: pyproject.toml
+testpaths: tests
+collected 2995 items
+R-13: 52 tested, 0 planned (0 tests to write), 2 by inspection; planned and ready to flip: none
+============ 2986 passed, 3 skipped, 6 xfailed in 259.26s (0:04:19) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+exit 0
+```
 
 CI on the merged `dev` head: stated by the PM at the merge (this document does not claim a run it did not see).
 

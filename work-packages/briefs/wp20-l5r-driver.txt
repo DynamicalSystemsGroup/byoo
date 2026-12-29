@@ -1,0 +1,266 @@
+WP20-L5R, the records' last round: the builder's record.
+Written Tue Dec 29 14:59:24 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5R, branch WP20-L5R, cut from dev d7504a4c (the ACE's row :123 on the toolchain skip is in it). Pushed: nothing. No test or record weakened. The freeze (X = ea7592eb) is not touched: no file under spec/ or tests/ changed, and the one change under scripts/ is a comment.
+
+1. WHAT CHANGED (the thirteen items of the PM's message, with the item 5 change that the ACE's row :123 allows)
+ 1. package check, R-8: "R-8 does not reach them (the ACE, WP20-decisions.md:119)".
+ 2. rename list, Totals 'Outside this package': "WP21's U3 will name them ... (its Phase B waits for this package's acceptance)".
+ 3. package check, M6 list item 5: README.md and the three figures, README.md line 40 (a non-goal, carried by WP21's U3; not a deferral). One difference from the message: README.md says 'instance' on lines 5, 14, 16 and 18 (grep -n -i), not only 5 and 18; the text gives the four.
+ 4. package check, M6 list item 3: "L-5F is on dev (fb11a5ca); the milestone pull request may open after the acceptance and WP21's U3".
+ 5. package check, section 'L-5F: the freeze': the toolchain skip is "the ACE's refinement of row 122, WP20-decisions.md:123, under its own reason (no tax on later work)". Row 123 (2), row 118 (2) superseding row 114 D2: no action here.
+ 6. package check, section 'L-5F: the freeze': X is "the head after the reviews' three fix rounds, each read by a fresh delta review (the senses reviewers read 6545f786)".
+ 7. package check, R-9 table: "the 13 avoid rows of the rename table, plus the 13 no-code-form words".
+ 8. package check, after the Units replica: "L-5 (ea7592eb) and L-5F (fb11a5ca) are not Units rows by design ...".
+ 9. work-packages/INDEX.md, the WP20 row: "all units merged through L-5F (the freeze); mechanics and senses reviews passed; awaiting the ACE's acceptance; not yet accepted".
+10. rename list, the five picture rows: the clause "read by the glossary test until the records unit renames it" is dropped from the Kept-senses cell (the (D4) reference stays).
+11. scripts/check_vocabulary.py:310, a comment: "a later package adds the documentation's paths."
+12. package check, new closing section 'Held at acceptance': (a) the --full result at the final content commit, (b) the marker search, (c) no doubtful kind, (d) the out-of-radius list, (e) the item 13 evidence. "CI on the merged dev head: stated by the PM at the merge".
+13. sim_bound / simulator (D-1): sim_bound is in spec/tests once (an assertion that the matrix column is absent) and nowhere in the design set; simulator is in spec/tests only as the retired pattern's data and absence assertions, and in the design set only in the records' own words.
+
+2. THE CHECKS
+ scripts/check.sh --checks at the first commit (ce117d02): check passed.
+ uv run --frozen pytest -q tests/scripts at ce117d02: 829 passed, 3 skipped.
+ uv run --frozen python tests/scripts/rename_list_checks.py: 6081 hits, every one a kept row (unchanged).
+ ruff format --check work-packages scripts tests: formatted.
+ scripts/check.sh --full at ce117d02, a clean tree: 2986 passed, 3 skipped, 6 xfailed; the rest passed (the package check holds the lines).
+ The numbers do not move: no test, no count, no kept row changed.
+
+3. HAND LINES (git diff --numstat d7504a4c ce117d02; the second commit adds this record and the package check's pasted output)
+1	1	scripts/check_vocabulary.py
+1	1	work-packages/INDEX.md
+80	8	work-packages/WP20-package-check.md
+6	6	work-packages/WP20-rename-list.md
+
+4. THE REPLAY (replay.sh: a fresh clone with history at d7504a4c, which holds Q2 5637f533; proofs.sh, then l5r_edit.py; diff with the committed files)
+the clone holds Q2
+the proofs are the same as printed
+same: scripts/check_vocabulary.py
+same: work-packages/INDEX.md
+same: work-packages/WP20-package-check.md
+same: work-packages/WP20-rename-list.md
+ After the second commit's package check (the full-check output as the replay's argument), the same replay:
+ the clone holds Q2
+ the proofs are the same as printed
+ same: scripts/check_vocabulary.py
+ same: work-packages/INDEX.md
+ same: work-packages/WP20-package-check.md
+ same: work-packages/WP20-rename-list.md
+
+======================================================================
+5. SCRIPT, VERBATIM: l5r_edit.py
+======================================================================
+"""L-5R: the records edits of the last round. Usage: l5r_edit.py REPO PROOFS_OUT [FULL_TRIM]. Idempotent."""
+
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+proofs = Path(sys.argv[2]).read_text(encoding="utf-8").rstrip("\n")
+trim = Path(sys.argv[3]).read_text(encoding="utf-8").rstrip("\n") if len(sys.argv) > 3 else None
+
+
+def edit(path: str, pairs: list[tuple[str, str]]) -> None:
+    p = repo / path
+    text = p.read_text(encoding="utf-8")
+    for old, new in pairs:
+        if new in text:
+            continue
+        assert text.count(old) == 1, (path, old[:60], text.count(old))
+        text = text.replace(old, new)
+    p.write_text(text, encoding="utf-8")
+
+
+PC = "work-packages/WP20-package-check.md"
+LIST = "work-packages/WP20-rename-list.md"
+
+edit(
+    PC,
+    [
+        (
+            "file, as data a check compares; whether the rule 'no package or unit id in added source lines' reaches it is for the ACE.",
+            "file, as data a check compares; the rule 'no package or unit id in added source lines' does not reach them: R-8 does not reach them (the ACE, `WP20-decisions.md:119`).",
+        ),
+        (
+            "| Avoid list | 13 words as the scope counts them, with their forms |",
+            "| Avoid list | the 13 avoid rows of the rename table, plus the 13 no-code-form words, with their forms |",
+        ),
+        (
+            "one row for each of its 40 rows, and the test above equals the table to git.\n",
+            "one row for each of its 40 rows, and the test above equals the table to git.\n\n"
+            "L-5 (`ea7592eb`) and L-5F (`fb11a5ca`) are not Units rows by design: units after the last row with no labelled test ids may wait; "
+            "the freeze reads X.\n",
+        ),
+        (
+            "the head that the two whole-package reviews read.",
+            "the head after the reviews' three fix rounds, each read by a fresh delta review (the senses reviewers read `6545f786`).",
+        ),
+        (
+            "the one comparison that collects X's tests (it imports them) also skips, with its own reason, when the toolchain files differ from X's.",
+            "the one comparison that collects X's tests (it imports them) also skips, with its own reason, while the toolchain files (`uv.lock`, `pyproject.toml`, `.python-version`) differ from X's: "
+            "the ACE's refinement of row 122, `WP20-decisions.md:123`, under its own reason (no tax on later work).",
+        ),
+        (
+            "L-5F must therefore be on `dev` before the milestone pull request opens.",
+            "L-5F is on `dev` (`fb11a5ca`); the milestone pull request may open after the acceptance and WP21's U3.",
+        ),
+        (
+            "5. **Outside this package's scope**, carried by the documentation scope record's unit that owns the glossary move (WP21's U3) into the\n"
+            "   inputs of the front doors and the site (phases 6 and 7): the words 'logging policy' in `README.md` (line 12) and in three figures of\n"
+            "   `docs/images` (`abstraction-levels.svg`, `action-arena.svg`, `dependency-structure.svg`).",
+            "5. **Outside this package's scope** (a non-goal, not a deferral), carried by WP21's U3 into the phase 6 and 7 inputs of the front doors and the site\n"
+            "   (`work-packages/briefs/wp21-later-units-items.txt`): the words 'logging policy' in `README.md` (line 12) and in three figures of\n"
+            "   `docs/images` (`abstraction-levels.svg`, `action-arena.svg`, `dependency-structure.svg`); `README.md` still says 'operators' (lines 5, 16, 18),\n"
+            "   'instance' (5, 14, 16, 18), 'MCP surface' and 'pairings' (24); the same three figures carry 'Domain ontology', 'Process ontology',\n"
+            "   'Role policy', 'Operators' and 'instance'; and `README.md` line 40 names the checks without the identifiers step.",
+        ),
+    ],
+)
+
+held = f"""
+
+## Held at acceptance
+
+What is true of the head at the acceptance, and what lies outside the package's radius, in one place.
+
+**(a) The evidence of the head.** `scripts/check.sh --full` at the unit's final content commit, on a clean tree (the next commit adds this output and the unit's record, and changes nothing else):
+"""
+if trim is None:
+    held += "\n(the run is recorded in the unit's second commit)\n"
+else:
+    held += f"\n```text\n{trim}\n```\n"
+held += f"""
+CI on the merged `dev` head: stated by the PM at the merge (this document does not claim a run it did not see).
+
+**(b) to (e), the commands and their output at this head.**
+
+```text
+{proofs}
+```
+
+(b) No marker is left outside the records. (c) No kind in the rename table is doubtful: the list has no word 'doubtful', every one of the
+48 rows has one of the five kinds the checker allows, and the table has no problem. (e) The scope's D-1 asks for `sim_bound` and
+'simulator' if C6 leaves any: none remain as a use. `sim_bound` is in `spec/` and `tests/` once, in the assertion that the matrix has
+no such column, and nowhere in the design set; 'simulator' is in the tests only as the retired pattern's definition and its planted
+sources, the glossary's retired entry 'simulator binding' and the assertions that it is absent, and in the design set only in the
+records' own words (the picture's analogy, the rulings of their day and the glossary's retired entry), never as a name in code.
+
+**(d) Outside the package's radius.**
+
+- `MISSION-3.md` line 158 (item 2 of the chief engineer's list above).
+- The words of `README.md` and the three figures of `docs/images` (item 5 above), `README.md` line 40, and `AGENTS.md` line 3's
+  glossary path (`notes/mission-2/glossary-draft.md`): WP21's U3 owns them (`work-packages/briefs/wp21-later-units-items.txt`).
+- The status lines of PD-1 to PD-10 and of the architecture records: they wait for the chief engineer's architecture review, a non-goal of
+  the scope (`WP20-scope-of-work.md`, line 38).
+- The slot checker's two false-positive edges (a `type` annotation, and `type` inside an `isinstance` union): a hand-over candidate by
+  the ACE's decision, `WP20-decisions.md:50`, and recorded in the list's Totals, 'Outside this package'.
+- The renaming tools, removed by the package's last unit, are at `902f3d744086d1ec27a02082112cad686dc3265f` for any bulk rename that
+  a ruling on the chief engineer's list needs.
+"""
+p = repo / PC
+text = p.read_text(encoding="utf-8")
+if "## Held at acceptance" in text:
+    text = text[: text.index("\n## Held at acceptance")].rstrip("\n") + "\n"
+text = text.rstrip("\n") + "\n" + held
+p.write_text(text, encoding="utf-8")
+
+edit(
+    LIST,
+    [
+        (
+            "; the documentation scope record names them as vocabulary inputs for the site and the front doors.",
+            "; WP21's U3 will name them as vocabulary inputs for the site and the front doors (its Phase B waits for this package's acceptance).",
+        )
+    ],
+)
+lp = repo / LIST
+lt = lp.read_text(encoding="utf-8")
+lt = lt.replace(
+    "the records' own glossary term, read by the glossary test until the records unit renames it (D4), and the tools'",
+    "the records' own glossary term (D4), and the tools'",
+)
+lp.write_text(lt, encoding="utf-8")
+
+edit(
+    "work-packages/INDEX.md",
+    [
+        (
+            "all units merged through L-4; the closing unit L-5 (totals, hand-over closed, package check) built and awaiting the two whole-package reviews; the freeze of the live-tree checks follows them; not yet accepted",
+            "all units merged through L-5F (the freeze); mechanics and senses reviews passed; awaiting the ACE's acceptance; not yet accepted",
+        )
+    ],
+)
+edit(
+    "scripts/check_vocabulary.py",
+    [
+        (
+            "the documentation's paths are added when they exist.",
+            "a later package adds the documentation's paths.",
+        )
+    ],
+)
+
+======================================================================
+5. SCRIPT, VERBATIM: proofs.sh
+======================================================================
+#!/bin/bash
+# The evidence of the 'Held at acceptance' section: run at the root of a checkout, prints the blocks verbatim.
+cd "$1" || exit 1
+D=$2   # a scratch folder for the design-set list
+echo '== (b) the marker search'
+echo "\$ git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'"
+git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'
+echo "(exit $?: 1 means no hit)"
+echo '== (c) the kinds of the rename table'
+echo '$ git grep -n -i doubtful -- work-packages/WP20-rename-list.md'
+git grep -n -i doubtful -- work-packages/WP20-rename-list.md
+echo "(exit $?: 1 means no hit)"
+echo '$ the kind of each row of the rename table, against the five kinds the checker allows'
+uv run --quiet --frozen python -B - "$D" <<'PY'
+import sys
+from collections import Counter
+from pathlib import Path
+
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl
+
+doc = rl.parse(Path("work-packages/WP20-rename-list.md").read_text(encoding="utf-8"))
+kinds = Counter(cells[3] for cells in rl.table_rows(doc.sections[rl.TABLE]))
+print(dict(kinds), "rows:", sum(kinds.values()))
+print("kinds the checker allows:", rl.KINDS)
+print("a kind outside them:", sorted(set(kinds) - set(rl.KINDS)) or "none")
+print("problems of the table:", rl.table_problems(doc) or "none")
+now, lost = rl.design_files_now(doc, Path("."), rl.DESIGN_FILES)
+assert not lost, lost
+Path(sys.argv[1]).write_text("\n".join(now) + "\n", encoding="utf-8")
+PY
+echo '== (e) sim_bound and simulator'
+echo "\$ git grep -n -w 'sim_bound' -- spec tests"
+git grep -n -w 'sim_bound' -- spec tests
+echo "(exit $?)"
+echo "\$ the design set (51 files, the list's own resolution of its rules), searched for sim_bound"
+xargs git grep -n -w 'sim_bound' -- < "$D"
+echo "(exit $?: 1 means no hit)"
+echo "\$ the design set, searched for simulator (every hit: file and line)"
+xargs git grep -n -i 'simulator' -- < "$D" | cut -d: -f1,2
+echo "\$ git grep -c -i 'simulator' -- spec tests (the lines in each file)"
+git grep -c -i 'simulator' -- spec tests
+
+======================================================================
+5. SCRIPT, VERBATIM: replay.sh
+======================================================================
+#!/bin/bash
+# Replay of L-5R in a fresh clone WITH history at the unit's base: proofs, then the edit script, then diff with the committed files.
+W=<worktree>
+G=$(cd "$(dirname "$0")" && pwd)
+BASE=d7504a4c
+cd "$G" || exit 1
+rm -rf "$G/rp"
+git clone -q "$W" "$G/rp" && cd "$G/rp" || exit 1
+git checkout -q "$BASE" || exit 1
+git cat-file -e 5637f533c1948453c9b321489eddae00529d74fc^{commit} && echo "the clone holds Q2"
+bash "$G/proofs.sh" "$G/rp" "$G/rp-df.txt" > "$G/rp-proofs.out" 2>&1
+cmp "$G/rp-proofs.out" "$G/proofs.out" && echo "the proofs are the same as printed"
+python3 "$G/l5r_edit.py" "$G/rp" "$G/rp-proofs.out" ${1:+"$1"}
+for f in scripts/check_vocabulary.py work-packages/INDEX.md work-packages/WP20-package-check.md work-packages/WP20-rename-list.md; do
+  diff -q "$f" "$W/$f" && echo "same: $f"
+done
+
