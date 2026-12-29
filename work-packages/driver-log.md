@@ -774,3 +774,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **M6:** promised for the chief engineer's morning; the morning report says whether it is ready and, if not, why.
 - **Clean-up:** no processes of mine running; W17's worktree is gone; no merged local branch is left; the milestone branches are history, untouched.
 - **PM:** PM10 stays through M6 (a phase boundary), with seven units in flight it is not a quiet point.
+
+### Step-back, Tue 29 Dec 2026, 03:13 (ACE)
+
+- **Measured (two hours):** four merges: R0 (01:33), RA (02:27), RP (02:41), RF (02:52); the three records merges were the first through a separate gate worktree. No package accepted. CI green on every `dev` head. Load 4 to 17.
+- **Remaining:** 9 units at 01:13, now 5: RL-1 (built and reviewed, re-deriving its rows on the new `dev`), RL-2 and RL-3 (started 03:00 after RF), the glossaries unit (with the proposals note) and the last unit. Remaining is going down.
+- **Strategy:** WP20 stays phase 0's vocabulary pass before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen: every item since the last step-back was a review-found defect placed in an existing unit. Reason-only findings are now read by the PM without another review round; retired-sense hits and red gates still take a review.
+- **Rework:** review rounds on every records unit, chiefly kept-row reasons; R0 needed one more fix after its gate merge exposed the rename threshold on real figures.
+- **Clean-up:** no processes of mine; no merged worktree or branch left (only RL, RL2, RL3 are live).
+- **PM:** PM10 stays to M6 (the phase boundary).
+- **M6:** after WP20's last three logical units, the glossaries unit and the last unit, then WP21-U3. The morning report says where it stands.
