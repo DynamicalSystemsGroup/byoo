@@ -12,7 +12,7 @@
 
 **Interface.**
 
-- *C-B5 operations.* The core offers the operations interface (LB13), which is protocol-free: five operations and no other. They are: read the declarations; list what the actor's roles hold across every running case, with guidance and the reasons for any refusal (the listing, F-B21); act; read a case; read a deployment's state. The MCP server and the command line are each an adapter over these five (LR-7). Each call carries the actor's credential and the operation's own values.
+- *C-B5 operations.* The core offers the operations interface (LB13), which is free of any adapter's wire format: five operations and no other. They are: read the declarations; list what the actor's roles hold across every running case, with guidance and the reasons for any refusal (the listing, F-B21); act; read a case; read a deployment's state. The MCP server and the command line are each an adapter over these five (LR-7). Each call carries the actor's credential and the operation's own values.
 - *C-B5 action.* An act passes intake, identification, the role check, the state check (its first stage, then the estimate), the decision, actuation and logging, in the order of `coupling-analysis.md` 4. It returns a typed result or a typed refusal that SHOULD name every check that failed (F-B12; C-B5.11). What each check reads and refuses on belongs to C-P2, C-P5, C-K1, C-K2 and C-K4; the authority's interface is C-B4; the token, the conditional write and the refused-confirm outcome are C-B1's; the measure output checks are C-B2's; the event and its store are C-B3's.
 - *C-B5 adapters.* Each adapter binds to the deployment over the operations interface and to no part (CA-19). The core needs no MCP SDK; the MCP adapter reuses it as is behind one seam; there is one image per game and one process per deployment (rec 6).
 - The base requires from each adapter: the credential of each call, passed on unchanged to identification; no reach inside the core. The base offers: the five operations, each with typed results and typed refusals, and nothing that names an MCP or command-line adapter.
@@ -93,7 +93,7 @@
 
 - `coupling-analysis.md` 1.5 numbers the checks 1 to 5 (CA-29 "Step 4: land", CA-30 "Step 5: log"); section 4 numbers them 1 to 6 with "decide" as step 4 and "log" as step 6; 2.4 and CA-30 use both. This contract cites steps by name.
 - `terms.md` lacks intake, identification, listing, working state, not evaluated and "consistency scope"; all are used in WP13's records. They are used here in those records' sense and not defined.
-- `terms.md` defines "affordance" only as what a system declares byoo may read, write or call; the process's declaration of an action's write scope is also called its affordance (`coupling-analysis.md` 4). C-B5.12 holds both senses.
+- `terms.md` defines "affordance" only as what a system of record declares byoo may read, write or call; the process's declaration of an action's write scope is also called its affordance (`coupling-analysis.md` 4). C-B5.12 holds both senses.
 
 **Gaps, named and not filled.**
 

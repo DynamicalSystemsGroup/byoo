@@ -41,7 +41,7 @@
 | Observer; state estimator | What forms a belief about the world's state from readings, on which the game conditions its moves | $\hat\xi$ | the reads through domain adapters (C-B1) | — | — |
 | Belief | The observer's estimate of the state, possibly stale or wrong | $\hat\xi$ | observed state | — | — |
 | Domain dynamics | The changes the world admits, by byoo's writes or outside it | $\Upsilon_D$ | declared writes and domain event kinds (C-P1.3, C-P1.5); outside change undeclared (Δ-18) | — | arcs into $\xi_{n+1}$ |
-| Controlled world; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |
+| World; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |
 | State | The current value of everything the resolution map acts on: the domain facts and each case's position | $x = (\xi, \sigma)$ | domain state and case position | state $x$ (`glossary.md`) | the chance nodes of a slice |
 | State space | The set of states | $X = X_D \times \Sigma_\varnothing^{\,C}$ | "the state space" names the kinds of fact only (`terms.md`; `math-spec.md` Δ-5) | state space $X$ | — |
 | Domain state | The values of the kinds of fact | $\xi \in X_D$ | world model's kinds of fact | Entity variables, typed by TypeDef | chance nodes $\xi_k$ |
@@ -77,8 +77,8 @@
 | Staleness | An observation no longer matching the state, because the state moved after the read | $\mathrm{tok}$ | stale (C-B5.14) | — | — |
 | Information set | What an agent knows when it chooses | $\Lambda_n^\alpha$ | the listing; `terms.md`'s "admissible set" (F-B21; LB13) | — | the parents of a decision node |
 | Imperfect information | Agents choose on observations that may be out of date, without seeing one another's choices | | `math-spec.md` 4.6 | — | information arcs from a listing, of the same resolution or earlier |
-| Prediction | The expected effect of an action on the metrics | $\Delta(\hat\xi, u)$ | estimate | — | deterministic node $\Delta_n$ |
-| Realised outcome | What happened after the action, observed later | $L(\hat\xi_{n'}) - L(\hat\xi_n)$ | — (seen only through a later computation or the record) | — | — |
+| Prediction | The expected change in the metrics from an action | $\Delta(\hat\xi, u)$ | estimate | — | deterministic node $\Delta_n$ |
+| Realised change | What happened after the action, observed later | $L(\hat\xi_{n'}) - L(\hat\xi_n)$ | — (seen only through a later computation or the record) | — | — |
 | Output map | What a resolution emits apart from the state | $\mathrm{Ev}$, $T$, $\mathrm{Log}$ | the ledger slot | ControlAction (the output observable) | deterministic node $Z_{n+1}$ |
 | Raw log; raw event log | Every event a resolution raises: byoo's record of its own behaviour, before any filter | $\mathcal E_n$ | — (gap G-13) | — | — |
 | Event-triggered recording | Passing on only the events a declared trigger names, and every actuation | $T$ | trigger; ledger slot | — | — |
@@ -89,7 +89,7 @@
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
 | Metric; cost, loss | A non-negative measure of distance from the goal | $L_i \ge 0$ | metric; metric vector | `StateMetric` (`terms.md`); here computed inside a Policy (Δ-15) | deterministic node $L_n$ |
-| Measure; cost evaluator | What computes a metric's raw value from observed inputs | $\ell_i$ | oracle (C-B2) | — | — |
+| Measure; cost evaluator | What computes a metric's raw value from observed inputs | $\ell_i$ | measure (C-B2), computed by the oracle | — | — |
 | Performance specification | The band around zero within which a metric is good enough | $\varepsilon$ | acceptable range | — | — |
 | Descent condition | The requirement that an action not increase the objective, by its prediction | $\mathrm{rule}(a)$ | improvement rule (elementwise, directional, inform only) | — | — |
 | Potential function | A scalar that tracks every player's gain; with one shared cost, any declared weighting of the metrics | $J = \nu^{\top} L$ | the directional rule's weighting | — | — |
