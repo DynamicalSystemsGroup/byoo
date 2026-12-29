@@ -172,7 +172,7 @@ def intake(d: GameDeclaration) -> Fill:
 
 
 def role_assignment(d: GameDeclaration) -> Fill:
-    """rho(alpha), the union of mu over the actor's claims (the one role none under an empty policy)."""
+    """rho(alpha), the union of mu over the actor's claims (the one role none under an empty roles slot)."""
     mu = d.roles.mu if d.roles else None
 
     def fill(i: Mapping) -> dict:

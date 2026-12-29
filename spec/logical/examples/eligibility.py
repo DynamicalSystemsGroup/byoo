@@ -1,10 +1,10 @@
-"""The catalogue game, policy amendment, reduced to declarations and slot content.
+"""The catalogue game, eligibility amendment, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.eligibility`) hand-writes a body for each concrete block.
 Here the game declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the delta of the systems of record) and their guards; the stages' write scopes; the position map tau; the two named conditions;
-the empty role policy with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
+the empty roles slot with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
 No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems of record, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
@@ -39,7 +39,7 @@ SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
 """The write scope of each stage; no stage has an AICC step."""
 ACTIONS = ("amend", "submit", "review", "release")
 GRANTS = frozenset(("none", name, "*") for name in (*ACTIONS, A_Y))
-"""Gamma under the empty role policy: none, granted every name at every stage."""
+"""Gamma under the empty roles slot: none, granted every name at every stage."""
 RULES = {"amend": "elementwise"}
 """rule (C-K4) by action: no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
@@ -120,7 +120,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
         ),
     )
     return GameDeclaration(
-        "policy amendment",
+        "eligibility amendment",
         actions,
         tau,
         SCOPE,
@@ -146,7 +146,7 @@ def board(office: Board, decl: GameDeclaration) -> components.LoopBinding:
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))
     return components.board(
         decl,
-        sensors=with_declared_reads(partial(Board.observation, shim), decl, "policies"),
+        sensors=with_declared_reads(partial(Board.observation, shim), decl, "catalogue"),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls((office.measure,)),
         custodian=components.Custodian(office.identify, office.persist),

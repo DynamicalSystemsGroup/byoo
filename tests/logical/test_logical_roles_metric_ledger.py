@@ -314,7 +314,7 @@ def test_the_measurement_is_granted_at_no_case_and_its_role_check_reads_no_posit
     assert out[3]["role check.verdict"].reads == {"positions": {"c1": Pos("new")}}
 
 
-def test_under_the_empty_role_policy_every_actor_holds_the_one_role_none():
+def test_under_the_empty_roles_slot_every_actor_holds_the_one_role_none():
     desk = fresh(grants=frozenset({("none", "open", None)}), mu=None)
     out, _ = play(
         desk,

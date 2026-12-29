@@ -89,7 +89,7 @@ def reads_logged(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, obj
 
 
 def watch() -> GameDeclaration:
-    """The game's declarations: the process, the role and the ledger policy; the metric null."""
+    """The game's declarations: the process, the role and the ledger slot; the metric null."""
     conditions = (
         Condition("anomalous", anomalous, K_PHI["anomalous"]),
         Condition("corroborated", corroborated, K_PHI["corroborated"]),

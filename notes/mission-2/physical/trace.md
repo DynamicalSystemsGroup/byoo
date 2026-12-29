@@ -176,7 +176,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:adapter_sysml` | LB12 |
 | `map:adapter_rdf` | LB12 |
 | `map:adapter_mongo` | LB12 |
-| `map:role_policy_core` | LR-9 |
+| `map:roles_slot_core` | LR-9 |
 | `map:authority_http_wrapper` | LR-16 |
 | `map:core_import_split` | LB12 |
 | `map:rdf_representation` | CN-34 |
@@ -972,7 +972,7 @@ trace:
     logical: LB12
     traces:
     - LB12
-  - id: map:role_policy_core
+  - id: map:roles_slot_core
     pd: PD-7
     logical: LR-9
     traces:

@@ -1,4 +1,4 @@
-"""A catalogue game runs: policy amendment, with an empty role policy and no ledger part.
+"""A catalogue game runs: eligibility amendment, with an empty roles slot and no ledger part.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """
@@ -100,7 +100,7 @@ def test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_wri
     assert refusals(forced.outputs[0]) == (("intake", ("malformed draft",), ("amend",)),)
 
 
-def test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none():
+def test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none():
     board = Board()
     r = play(board, [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT])
     by = {z.env.actor.subject: z.env.roles for z in board.store if z.env.actor}
@@ -222,7 +222,7 @@ def test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_ar
     assert ev.outputs == ("verbose persistence.entries", "reply.result")  # no ledger pipeline
     kinds = {"decision", "actuation", "stage entered", "measurement", "refusal"}
     assert {z.env.kind for z in board.store} == kinds
-    assert all(intact(z) and z.env.versions == {"policy amendment": "1"} for z in board.store)
+    assert all(intact(z) and z.env.versions == {"eligibility amendment": "1"} for z in board.store)
     quiet = Board()
     r = run(
         with_persisting_hookup(quiet.binding(), None),

@@ -419,7 +419,7 @@ class Office:
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
-    """The ledger policy's stores."""
+    """The ledger slot's stores."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):

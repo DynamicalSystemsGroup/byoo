@@ -49,7 +49,7 @@ replaces:
   adds_core: 50
   modules: []
   note: File stand-in of verified claim sets; the first mission's oidc.py is in packages/byoo-surface (outside src/byoo) and PD-7 says it is not carried.
-- component: role_policy_core
+- component: roles_slot_core
   pd: PD-7
   adds_core: 50
   modules:
@@ -58,7 +58,7 @@ replaces:
     certainty: possible
     why: 'Docstring: ''may a role take an action'' (role, action, stage/status query, allow/deny); notes/mission-2/research/concept-audit.md CN-28 ''moved out'' to the role-process coupling, status/stage
       keys dropped; PD-7 builds that role check directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded from likely (WP15-Uf): CN-28 says ''moved
-      out'', not removed; kept process/status.py and tiers/waiver.py import it; PD-7''s 50-line role policy is not a drop-in'
+      out'', not removed; kept process/status.py and tiers/waiver.py import it; PD-7''s 50-line roles slot is not a drop-in'
 - component: wire_codec
   pd: PD-2
   adds_core: 130

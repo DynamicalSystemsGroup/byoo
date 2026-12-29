@@ -285,7 +285,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
-      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none
       - tests/functional/test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment
       - "inspection: spec.md 2.5 and 3, for roles declared with the role–process coupling null, which no worked example runs"
     dep: [DEP-4]
@@ -679,7 +679,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
-      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none
       - "inspection: spec.md 2.5, ρ(α) as the union of μ over the claims, for an actor with several claims"
     dep: []
     tier: concrete
@@ -825,7 +825,7 @@ requirements:
       wires: [W-4, W-14]
     verified_by:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none
       - tests/functional/test_functional_base.py::test_a_metrics_refusal_after_an_ended_action_is_not_evaluated
       - tests/functional/test_functional_base.py::test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []

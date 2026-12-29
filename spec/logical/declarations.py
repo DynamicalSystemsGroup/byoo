@@ -148,7 +148,7 @@ class Action:
 class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
-    ``mu`` None is the empty role policy: every verified actor holds the one role ``none``. A grant is
+    ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
     ``(role, name, stage)``, the stage None for no case yet (the measurement's) and ``"*"`` for every stage.
     """
 

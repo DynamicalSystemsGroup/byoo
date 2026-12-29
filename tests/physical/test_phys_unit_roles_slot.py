@@ -1,7 +1,7 @@
 """UT-7 (test design 2): PD-7's role lookup, on the base components' role assignment and role check.
 
 ``role_assignment`` is the union of the declared claim-to-role map over the actor's claims; a claim that maps to
-nothing gives no role, and the role check then refuses "not permissible to the role"; under the null role policy every
+nothing gives no role, and the role check then refuses "not permissible to the role"; under the null roles slot every
 verified actor holds the one role ``none``. A grant at a stage allows at that stage only, one at ``*`` at every stage.
 """
 
@@ -28,7 +28,7 @@ def tau(action, at, p):
 
 def decl(mu=MU, grants=GRANTS) -> GameDeclaration:
     actions = tuple(Action(n, at=("new", "triaged")) for n in ("triage", "close", "open"))
-    return GameDeclaration("policy desk", actions, tau, roles=Roles(mu, frozenset(grants)))
+    return GameDeclaration("roles desk", actions, tau, roles=Roles(mu, frozenset(grants)))
 
 
 def roles_of(*claims: str, d: GameDeclaration | None = None):
@@ -63,7 +63,7 @@ def test_no_actor_gives_no_roles_at_all():
     assert components.role_assignment(decl())({"actor": None})["roles"] is None
 
 
-def test_under_the_null_role_policy_every_verified_actor_holds_the_one_role_none():
+def test_under_the_null_roles_slot_every_verified_actor_holds_the_one_role_none():
     d = decl(mu=None, grants={("none", "triage", "new")})
     for claims in ((), ("staff",), ("staff", "ghost")):
         assert roles_of(*claims, d=d) == frozenset({"none"})
