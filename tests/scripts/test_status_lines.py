@@ -44,6 +44,7 @@ SAYS = {
 PACKAGE = re.compile(r"^\| \*\*Status\*\* \| (WP\d+[a-z]?),")
 SCOPE = re.compile(r"`(work-packages/WP\d+[a-z]?-scope-of-work\.md)`")
 DECISIONS = re.compile(r"`(work-packages/(WP\d+[a-z]?)-decisions\.md)`")
+VERDICT = re.compile(r"(?<!not )(?<!un)\baccepted\b", re.IGNORECASE)
 TIME = re.compile(r"(\d{1,2}) ([A-Z][a-z]{2}) (\d{4}) at (\d{2}:\d{2})")
 
 
@@ -53,14 +54,17 @@ def status_lines(text: str) -> list[str]:
 
 
 def row_with_time(decisions: str, when: str) -> str | None:
-    """The decisions row whose time cell is `when` ('26 Dec 2026 at 21:21'), which says accepted."""
+    """The decisions row whose time cell is `when` ('26 Dec 2026 at 21:21') and whose call cell says accepted.
+
+    The verdict is the word in the call cell (the second), not 'not accepted' and not 'unaccepted'."""
     match = TIME.fullmatch(when)
     if match is None:
         return None
     day, month, year, clock = match.groups()
     cell = re.compile(rf"^\| \w{{3}} {day} {month} {year}, {clock} \|")
     for row in decisions.splitlines():
-        if cell.match(row) and "accepted" in row.lower():
+        cells = row.split("|")
+        if cell.match(row) and len(cells) > 2 and VERDICT.search(cells[2]):
             return row
     return None
 
@@ -109,10 +113,14 @@ def status_files_of(source: str) -> tuple[str, ...]:
 
     The module holds caches, and a helper that two test files import may hold none (tests/test_no_state_at_import.py)."""
     for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "STATUS_FILES" for t in node.targets
-        ):
-            return tuple(ast.literal_eval(node.value))
+        if isinstance(node, ast.Assign):
+            targets, value = node.targets, node.value
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets, value = [node.target], node.value
+        else:
+            continue
+        if any(isinstance(t, ast.Name) and t.id == "STATUS_FILES" for t in targets):
+            return tuple(ast.literal_eval(value))
     raise AssertionError("STATUS_FILES is not assigned in the module")
 
 
@@ -184,6 +192,8 @@ def test_a_record_without_a_status_line_is_found(mini):
     only(line_problems(PATH, GOOD.replace("**Status**", "**State**"), mini), "0 status lines")
     late = "\n" * 12 + GOOD
     only(line_problems(PATH, late, mini), "0 status lines")
+    twice = GOOD.replace("| **What it is** | x |", GOOD.splitlines()[4])
+    only(line_problems(PATH, twice, mini), "2 status lines")
 
 
 def test_a_line_that_does_not_say_accepted_is_found(mini):
@@ -220,6 +230,16 @@ def test_a_row_at_the_time_that_does_not_say_accepted_is_found(mini):
         ROW.replace("Accepted", "Reviewed"), encoding="utf-8"
     )
     only(line_problems(PATH, GOOD, mini), "that says accepted")
+    # 'not accepted' and 'unaccepted' are no verdict of acceptance; nor is the word in another cell
+    for verdict in ("Not accepted", "not accepted yet", "Unaccepted"):
+        row = ROW.replace("Accepted (the chief engineer, through A-14)", verdict)
+        (mini / "work-packages" / "WP14d-decisions.md").write_text(row, encoding="utf-8")
+        only(line_problems(PATH, GOOD, mini), "that says accepted")
+    row = ROW.replace("Accepted (the chief engineer, through A-14)", "Reviewed").replace(
+        "| a |", "| accepted |"
+    )
+    (mini / "work-packages" / "WP14d-decisions.md").write_text(row, encoding="utf-8")
+    only(line_problems(PATH, GOOD, mini), "that says accepted")
 
 
 def test_a_scope_reference_that_has_gone_or_does_not_exist_is_found(mini):
@@ -253,3 +273,7 @@ def test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_w
     assert status_files_of('STATUS_FILES = (\n    "a.md",\n    "b.md",\n)\n') == ("a.md", "b.md")
     with pytest.raises(AssertionError, match="STATUS_FILES is not assigned"):
         status_files_of("OTHER = ('a.md',)\n")
+    annotated = 'STATUS_FILES: tuple[str, ...] = (\n    "a.md",\n)\n'
+    assert status_files_of(annotated) == ("a.md",)
+    with pytest.raises(AssertionError, match="STATUS_FILES is not assigned"):
+        status_files_of("STATUS_FILES: tuple[str, ...]\n")

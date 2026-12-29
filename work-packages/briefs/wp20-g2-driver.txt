@@ -1,5 +1,5 @@
 WP20-G2 DRIVER RECORD: the second glossaries unit (G-2): the six status lines (D-6) and the R-7 test. Builder. Branch WP20-G2, cut from dev e887e285 (records units R0, RA, RP, RF, RL-1 to RL-3 merged). G-1 (WP20-G) builds beside this unit and is not merged.
-Written Tue Dec 29 05:30:57 EST 2026 (from TZ=America/New_York date); first committed 9fc9d1f9, then fixed forward (5(c)).
+Written Tue Dec 29 05:44:04 EST 2026 (from TZ=America/New_York date); first committed 9fc9d1f9, then fixed forward (5(c)), then the review's small round (section 11).
 
 SCOPE (ACE call F): the six records' status lines restated from the decisions files (spec.md:5, board.md:5, FA-1.md:5, placement.md:5, crew-stations.md:7, test-design.md:5), the new test tests/scripts/test_status_lines.py (R-7), and the rows the new test's ids need in the rename list. Not touched: the tools (frozen), the approved glossary, G-1's files, R0's tests, every other line of the six files.
 
@@ -30,7 +30,7 @@ notes/mission-2/physical/test-design.md:5
   OLD | **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Draft for the fresh review |
   NEW | **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27, with the review's gaps noted (`work-packages/WP15-decisions.md`) |
 
-3. THE R-7 TEST (tests/scripts/test_status_lines.py, 255 lines, 26 collected ids; reads `STATUS_FILES` from the source of tests/scripts/rename_list_checks.py by `ast` and edits nothing of R0's; see 5(c)): `line_problems(path, text, root)` reads one record's status row (among the first 12 lines, exactly one) and fails when: it reads 'Draft'; it does not say 'Accepted'; it is not the line of the expected package; the scope reference has gone or the scope file does not exist; it does not say the expected time as 'DD Mon YYYY at HH:MM'; the file's own extra statement has gone (spec.md: 'supersedes `notes/mission-2/architecture/math-spec.md`'; test-design.md: 'with the review's gaps noted'); it names no decisions file, the file is another package's, or does not exist; or the decisions file has no row whose time cell is that day and time (weekday free) and whose text says accepted. `file_problems(files, expected)` fails on a file of STATUS_FILES with no expectation and on an expectation with no file in it; `status_files_of(source)` reads the tuple from a module's source and fails when it is not assigned. Real tests: the six files equal STATUS_FILES as the checks' source assigns it; each line passes (parametrised by file); no 'Draft' in the first 12 lines of any of the six. Fault cases (each on a small repository in tmp_path, each asserting exactly one problem): a 'Draft' left; no status line (the row renamed, and the row after line 12); not 'Accepted'; a decisions path missing (the file gone; the line naming none); a decisions file of another package; a time no row has (the line's time wrong; the row's time wrong); a row at the time that does not say accepted; a scope reference gone or its file gone; a line of another package; a supersession or a note gone; a file not in STATUS_FILES (and an expectation without one); the reader of the source (found, and not assigned).
+3. THE R-7 TEST (tests/scripts/test_status_lines.py, 279 lines, 26 collected ids; reads `STATUS_FILES` from the source of tests/scripts/rename_list_checks.py by `ast` and edits nothing of R0's; see 5(c)): `line_problems(path, text, root)` reads one record's status row (among the first 12 lines, exactly one) and fails when: it reads 'Draft'; it does not say 'Accepted'; it is not the line of the expected package; the scope reference has gone or the scope file does not exist; it does not say the expected time as 'DD Mon YYYY at HH:MM'; the file's own extra statement has gone (spec.md: 'supersedes `notes/mission-2/architecture/math-spec.md`'; test-design.md: 'with the review's gaps noted'); it names no decisions file, the file is another package's, or does not exist; or the decisions file has no row whose time cell is that day and time (weekday free) and whose text says accepted. `file_problems(files, expected)` fails on a file of STATUS_FILES with no expectation and on an expectation with no file in it; `status_files_of(source)` reads the tuple from a module's source and fails when it is not assigned. Real tests: the six files equal STATUS_FILES as the checks' source assigns it; each line passes (parametrised by file); no 'Draft' in the first 12 lines of any of the six. Fault cases (each on a small repository in tmp_path, each asserting exactly one problem): a 'Draft' left; no status line (the row renamed, and the row after line 12); not 'Accepted'; a decisions path missing (the file gone; the line naming none); a decisions file of another package; a time no row has (the line's time wrong; the row's time wrong); a row at the time that does not say accepted; a scope reference gone or its file gone; a line of another package; a supersession or a note gone; a file not in STATUS_FILES (and an expectation without one); the reader of the source (found, and not assigned).
    RED BEFORE: on the base with the test copied in (replay below): `12 failed, 14 passed` (the 6 real line tests and the 6 draft tests fail on the six Draft lines; the fault cases and the file-set test pass because they carry their own small data). GREEN AFTER: `26 passed`.
    MUTATIONS OF THE REAL RECORDS (mut.sh, run on a scratch mini-root holding the test, R0's module, the six files and the decisions and scope files; each shown, none touches the worktree): see section 6.
 
@@ -61,29 +61,44 @@ notes/mission-2/logical/FA-1.md: lines changed from the base: [3, 5], expected [
 status lines: 1 faults
 exit 1
 == R-7 on the unmutated mini-root
-26 passed in 0.48s
+26 passed in 0.04s
 == M5 'Draft' put back into placement.md:5
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/placement.md]
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/placement.md]
 2 failed, 24 passed in 0.06s
 == M6 a time no row has (test-design 16:27 -> 16:28)
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/physical/test-design.md]
-1 failed, 25 passed in 0.05s
+1 failed, 25 passed in 0.06s
 == M7 the accepted row taken out of WP14c-decisions.md
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/functional/spec.md]
-1 failed, 25 passed in 0.05s
+1 failed, 25 passed in 0.06s
 == M8 the status line deleted from crew-stations.md
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/crew-stations.md]
-1 failed, 25 passed in 0.05s
+1 failed, 25 passed in 0.06s
 == M9 the decisions path of FA-1.md names a file that is not there
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/FA-1.md]
-1 failed, 25 passed in 0.08s
+1 failed, 25 passed in 0.05s
 == M10 the supersession of spec.md taken out
 FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/functional/spec.md]
-1 failed, 25 passed in 0.05s
+1 failed, 25 passed in 0.06s
 == M11 a file taken out of R0's STATUS_FILES
 FAILED tests/scripts/test_status_lines.py::test_the_six_files_are_the_status_files_of_the_rename_list_checks
+1 failed, 25 passed in 0.06s
+== G1 two status rows allowed (len != 1 -> len < 1)
+FAILED tests/scripts/test_status_lines.py::test_a_record_without_a_status_line_is_found
+1 failed, 25 passed in 0.06s
+== G2a the verdict anywhere in the row (the old rule)
+FAILED tests/scripts/test_status_lines.py::test_a_row_at_the_time_that_does_not_say_accepted_is_found
 1 failed, 25 passed in 0.05s
+== G2b the verdict without 'not ' and 'un' before it
+FAILED tests/scripts/test_status_lines.py::test_a_row_at_the_time_that_does_not_say_accepted_is_found
+1 failed, 25 passed in 0.05s
+== G3a an annotated assignment ignored
+FAILED tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none
+1 failed, 25 passed in 0.06s
+== G3b a bare annotation read as a value
+FAILED tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none
+1 failed, 25 passed in 0.07s
 
 7. REPLAY (bash replay.sh OUT from a fresh clone WITH HISTORY of the base, exit 0). Output:
 == R-7 on the base (red: 12 failed, 14 passed; the six lines read Draft)
@@ -101,9 +116,9 @@ status lines: ok
 added 26 rows after line 2696
 0 rows missing
 == R-7 after the edit (green)
-26 passed in 0.05s
+26 passed in 0.04s
 == R0: hand-over and kept rows
-232 passed, 1 skipped in 56.22s
+232 passed, 1 skipped in 52.46s
 6275 hits, every one a kept row
 same: notes/mission-2/functional/spec.md
 same: notes/mission-2/logical/board.md
@@ -113,11 +128,13 @@ same: notes/mission-2/logical/crew-stations.md
 same: notes/mission-2/physical/test-design.md
 same: work-packages/WP20-rename-list.md
 
-8. SIZE: hand lines: test_status_lines.py 255; the six lines 6 (the diff is 6 lines changed in 6 files); the 26 rename-list rows are generated. Under 600.
+8. SIZE: hand lines: test_status_lines.py 279; the six lines 6 (the diff is 6 lines changed in 6 files); the 26 rename-list rows are generated. Under 600.
 
 9. READERS of the six lines: R0's hand-over check reads them at Q2 only (a `git show`), unaffected; no other test reads them (the full battery below).
 
 10. CHECKS: see the unit report (scripts/check.sh --full at the committed head).
+
+11. THE REVIEW'S SMALL ROUND (after G-2's reviews of 21de8aec; test, record and nothing of the six lines): (1) two status rows in the head are a fault case of their own (in test_a_record_without_a_status_line_is_found: a record whose second row is a copy of the status row is refused, '2 status lines'); (2) `row_with_time` now takes the verdict from the call cell (the second) with VERDICT = word 'accepted', not preceded by 'not ' or 'un', so 'Not accepted', 'not accepted yet', 'Unaccepted' and the word only in another cell are refused (fault cases in test_a_row_at_the_time_that_does_not_say_accepted_is_found); (3) `status_files_of` reads an annotated assignment (`STATUS_FILES: tuple[str, ...] = (...)`) and refuses a bare annotation with the same message 'is not assigned' (fault cases in the reader's test). The cases were folded into the existing tests, so the ids stay 26 and ids.py adds no row (0 rows missing). Each new guard disabled once goes red (section 6, G1 to G3b, in mut.sh), then undone.
 
 UNPACK CONVENTION: the files below (delimiters `================== rules/NAME`, up to the next delimiter or `================== end`) go into DIR/rules; the last copy of a name wins. The unit's worktree W holds the virtual environment (uv sync) and the branch; `bash DIR/rules/replay.sh OUT` replays the unit.
 ================== rules/recs.py
@@ -448,4 +465,15 @@ echo "== M10 the supersession of spec.md taken out"; rmini
 sed -i '' '5s/It supersedes `notes\/mission-2\/architecture\/math-spec.md`, //' $S/rroot/notes/mission-2/functional/spec.md; rtest
 echo "== M11 a file taken out of R0's STATUS_FILES"; rmini
 sed -i '' '/"notes\/mission-2\/logical\/board.md",$/d' $S/rroot/tests/scripts/rename_list_checks.py; rtest
+# the guards of the checks themselves (the fix round): each disabled once in a copy of the test, which must go red
+gmut() { # name, sed-expr on the copy of the test
+  rmini; sed -i '' "$2" $S/rroot/tests/scripts/test_status_lines.py
+  cmp -s $S/rroot/tests/scripts/test_status_lines.py $W/tests/scripts/test_status_lines.py && { echo "$1: MUTATION DID NOT CHANGE THE TEST"; return; }
+  echo "== $1"; rtest
+}
+gmut "G1 two status rows allowed (len != 1 -> len < 1)" 's/if len(lines) != 1:/if len(lines) < 1:/'
+gmut "G2a the verdict anywhere in the row (the old rule)" 's/if cell.match(row) and len(cells) > 2 and VERDICT.search(cells\[2\]):/if cell.match(row) and "accepted" in row.lower():/'
+gmut "G2b the verdict without 'not ' and 'un' before it" 's/(?<!not )(?<!un)//'
+gmut "G3a an annotated assignment ignored" 's/elif isinstance(node, ast.AnnAssign) and node.value is not None:/elif False:/'
+gmut "G3b a bare annotation read as a value" 's/elif isinstance(node, ast.AnnAssign) and node.value is not None:/elif isinstance(node, ast.AnnAssign):/'
 ================== end
