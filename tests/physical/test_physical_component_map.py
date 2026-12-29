@@ -518,7 +518,7 @@ def test_the_extras_are_rdf_and_mongo(table):
 
 # ---- R-12 net size (WP15-Ua) --------------------------------------------------------------------------------
 
-TIERS = {
+COUNTED_CERTAINTIES = {
     "firm": {"firm"},
     "firm_plus_likely": {"firm", "likely"},
     "all": {"firm", "likely", "possible"},
@@ -541,7 +541,7 @@ def test_replaces_data_names_real_files_with_real_line_counts(replaces):
     for entry, m in _modules(replaces):
         assert m["path"] in _engine(), f"{m['path']}: not under src/byoo at {REFERENCE}"
         assert m["lines"] == _wc_l(_engine()[m["path"]]), f"{m['path']}: stale line count"
-        assert m["certainty"] in TIERS["all"], f"{m['path']}: certainty {m['certainty']!r}"
+        assert m["certainty"] in COUNTED_CERTAINTIES["all"], f"{m['path']}: certainty {m['certainty']!r}"
     for k in replaces["kept_unreplaced"]:
         assert k["lines"] == _wc_l(_engine()[k["path"]]), f"{k['path']}: stale line count"
 
@@ -582,12 +582,12 @@ def test_every_replaces_component_is_a_row_of_the_map(replaces, rows):
         assert e["adds_core"] == added, f"{e['component']}: adds_core"
 
 
-def _removed(replaces: dict, tier: str) -> int:
+def _removed(replaces: dict, certainty_counted: str) -> int:
     """Lines the tier removes; a moved module's lines are moved, not removed, so they are left out."""
     return sum(
         m["lines"]
         for e, m in _modules(replaces)
-        if "moved" not in e and m["certainty"] in TIERS[tier]
+        if "moved" not in e and m["certainty"] in COUNTED_CERTAINTIES[certainty_counted]
     )
 
 
@@ -597,10 +597,10 @@ def _net(replaces: dict, pd_yaml: dict, rows: list[dict]) -> dict:
     hookups = sum(y.get("hookup_lines", 0) for y in pd_yaml.values())
     moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
     out = {}
-    for tier in TIERS:
-        rem = _removed(replaces, tier)
-        out[("extras_counted", tier)] = (BASELINE + core + hookups + (extra - moved) - rem, rem)
-        out[("extras_excluded", tier)] = (BASELINE - moved + core + hookups - rem, rem)
+    for certainty_counted in COUNTED_CERTAINTIES:
+        rem = _removed(replaces, certainty_counted)
+        out[("extras_counted", certainty_counted)] = (BASELINE + core + hookups + (extra - moved) - rem, rem)
+        out[("extras_excluded", certainty_counted)] = (BASELINE - moved + core + hookups - rem, rem)
     return out
 
 
@@ -633,8 +633,8 @@ def test_the_net_table_is_in_the_prose_and_does_not_hide_an_overrun(table, repla
     text = DOC.read_text()
     assert "## 4. R-12 net core size" in text
     section = text.split("## 4. R-12 net core size")[1].split("\n## ")[0]
-    for (reading, tier), (total, removed) in _net(replaces, pd_yaml, rows).items():
-        assert f"{total:,}" in section, f"the table does not state {reading}/{tier} total {total:,}"
+    for (reading, certainty_counted), (total, removed) in _net(replaces, pd_yaml, rows).items():
+        assert f"{total:,}" in section, f"the table does not state {reading}/{certainty_counted} total {total:,}"
         gap = total - LIMIT
         assert (f"+{gap:,}" if gap > 0 else f"{gap:,}".replace("-", "\u2212")) in section
         met = gap <= 0
