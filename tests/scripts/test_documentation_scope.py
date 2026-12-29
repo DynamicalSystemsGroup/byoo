@@ -929,6 +929,8 @@ def reading_with(audience: str, change) -> list[list[str]]:
             "'Goals' is listed under custodian, but the page table gives governance",
         ),
         (reading_rows()[:-1], "no row for audience 'all'"),
+        (reading_with("designer", lambda n: [*n, n[0]]), "'Learn it' is listed twice"),
+        ([*reading_rows(), reading_rows()[0]], "designer: the reading-order table lists it twice"),
         (
             reading_with("designer", lambda n: n[::-1]),
             "are out of reading order",
