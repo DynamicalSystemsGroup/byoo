@@ -1,5 +1,5 @@
 WP20-L5, the closing unit of WP20: the builder's record.
-Written Tue Dec 29 12:33:44 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5, branch WP20-L5, cut from dev 2076db40 (the merge of L-4).
+Written Tue Dec 29 12:41:00 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5, branch WP20-L5, cut from dev 2076db40 (the merge of L-4).
 Commits: 62827809 (totals, hand-over closed, Units rows), 772bcf61 (the Units check reads the merges in the history that leads to the head),
 21280560 (the package check, the index row and the driver log entry), and the commit that adds this record and the package check's full-check section.
 FIX ROUND 1 (the PM's consolidated round, with the ACE's rulings on the code review and the senses review): section 13; its commits are listed there. Sections 1 to 12
@@ -211,7 +211,7 @@ FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_o
       and that nothing else in the checks and tests is weakened.
   (i) THE UNITS CHECK FREEZES TOO (fix round 2, the ACE's ruling; it replaces the fallback to the second parent, which is cut): before the freeze `unit_problems` reads `git log --first-parent` from
       the head, as it did before this unit (`dev`'s own line). At L-5F it reads the first-parent line FROM THE FROZEN COMMIT X (a fixed point on `dev`'s line): a later commit, the merge to `main`,
-      the merge ref of a pull request and a squash cannot change what it reads. A shallow clone that lacks X skips, with its message (as the shallow skip does now). Its tests: a later commit on
+      the merge ref of a pull request and a squash cannot change what it reads. A shallow clone that lacks X skips, with its message (as the shallow skip does now). The ACE's decision is `WP20-decisions.md:121` (Tue 29 Dec 2026, 12:20), which supersedes the fallback of `:117`. L-5F must therefore be on `dev` before the milestone pull request opens (before the freeze the check is green only on `dev`'s own first-parent line). Its tests: a later commit on
       top, a merge-to-main shape and a squash: each green at the frozen read; a deleted row red; a unit's own commit as a row red.
  What does not change: totals_problems, closing_problems, the chain checks (they read git history, not the tree), the units table, the identifier check, the generators.
  What the tiny review should check (L-5L's list): the Units check reads first-parent from the frozen commit; plants: a later commit on top, a merge-to-main shape, a squash: all green at the frozen read; a deleted row red. And: that X is the reviewed head (`git diff X <reviewed head>` empty); each comparison passes at X and at Y; a plant at X is red for each; the static
@@ -1055,6 +1055,7 @@ cmp "$OUT/../rowedit.replay.log" "$R/rowedit.log" && echo "same: the rows' befor
  Base: 9b7bdd64, the merge of dev into this branch (only the ACE's and the PM's record commits came in; the one conflict, work-packages/driver-log.md, kept both entries).
  The ACE accepted the round's size in advance for the listed fixes and Part B's findings (WP20-decisions.md, the row of Tue 29 Dec 2026, 11:25). Nothing is pushed.
  The commits of the round (the head at the time of this record is the last of them; the commit of this record follows):
+   5bed9bf3 WP20: the closing unit's record, section 14 (L-5 fix round 2)
    26b3c901 WP20: the package check holds the full check at 3c9c4b6f (L-5 fix round 2)
    3c9c4b6f WP20: the package check regenerated at the cut of the fallback (L-5 fix round 2)
    c77e6872 WP20: the proposals note stamped at the last content commit (L-5 fix round 2)
@@ -1454,6 +1455,7 @@ same: the rows' before and after log
 14. FIX ROUND 2 (the PM's messages: the authority's replies, the proposals note's counts, then the cut of the Units fallback; the ACE's rulings)
 ======================================================================
  Base: a899c4d1 (the head of fix round 1). Nothing is pushed. The commits of the round (the commit of this record follows):
+   5bed9bf3 WP20: the closing unit's record, section 14 (L-5 fix round 2)
    26b3c901 WP20: the package check holds the full check at 3c9c4b6f (L-5 fix round 2)
    3c9c4b6f WP20: the package check regenerated at the cut of the fallback (L-5 fix round 2)
    c77e6872 WP20: the proposals note stamped at the last content commit (L-5 fix round 2)
@@ -1524,8 +1526,8 @@ all as wanted: True
  14.4 THE FREEZE SPEC AND L-5L'S LIST (section 8 (i) and its last paragraph, above): the Units check reads first-parent from the frozen commit; plants for L-5L: a later commit on top, a merge-to-main shape, a squash:
  all green at the frozen read; a deleted row red. A shallow clone without the frozen commit skips with its message.
 
- 14.5 THE PROSE: the list's Units sentence (the sentence of 2076db40 again); the package check's item 3 for the chief engineer (a merge commit for the glossary move's history, not because the check needs it; and what the
- freeze does); R-8's text did not name the fallback. The driver log's entry of the unit says the same.
+ 14.5 THE PROSE: the list's Units sentence (the sentence of 2076db40 again); the package check's item 3 for the chief engineer (a merge commit for the glossary move's history; before the freeze the check is red on `main` and on a
+ pull request's merge ref whatever the shape, from L-5F it reads the frozen commit, and L-5F must be on `dev` before the milestone pull request opens: round 3's wording); R-8's text did not name the fallback. The driver log's entry of the unit says the same.
 
  14.6 THE PROOFS, THE FULL CHECK AND THE REPLAY
  The proofs (18 commands, every exit 0) at c77e6872, in the package check (proofs4.out; the run at e1ce10c3, proofs3.out, is superseded by the cut). The nine generators' `--check`, `scripts/check.sh --checks`
@@ -1595,7 +1597,7 @@ Not counted: this record and the driver log's entry.
     and test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found). Kept: branch_unit, the own-commit plant (test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found: red from the head
     line) and the fake `Merge C:` made on a unit's branch (test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line: green); the shallow skip is in the tests that read the real repository, as before.
     The list's Units sentence is the sentence of 2076db40 again (l5rows.py: UNITS_NEW = UNITS_OLD, the two later wordings are replaced by it). The package check's item 3 for the chief engineer says what the ruling
-    says: a merge commit, not a squash, for the glossary move's history, and the check does not need it.
+    says: a merge commit, not a squash, for the glossary move's history, and the check does not depend on the merge shape once frozen (round 3 states the residual before the freeze).
  5. WHAT THIS LEAVES (for the PM and the ACE to hold until L-5F): before the freeze the Units check is red on any checkout whose head is not on `dev`'s own first-parent line after the last row: the merge of `dev`
     into `main`, the merge ref of a pull request, a commit on top of that merge, a squash. It is green on `dev` and on this branch (cut at 2076db40, the tip of `dev`, which holds every row on its own first-parent line). So the freeze L-5F
     (section 8 (i): the check reads the line from the frozen commit) must be on `dev` before the M6 pull request is opened, or its CI is red. The two reviewers' cases (a main with a later commit, dev merged into a

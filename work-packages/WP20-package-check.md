@@ -362,10 +362,10 @@ What is his to decide or merge; nothing here was edited by the package.
 2. **`MISSION-3.md`, line 158**: it reads "the emulated hookups, their faults and the listing views (`seats.py`) of Mission 2's
    design move to test support". The file `seats.py` is `tests/support/listings.py` since the picture's words were renamed, and the
    word is *listings*. The fix: "the listings (`tests/support/listings.py`)". Not edited here.
-3. **The merge of `dev` to `main` is a merge commit, not a squash, for the glossary move's history.** The Units check does not need
-   it: before the freeze it reads the first-parent line of the head it runs at (`dev`'s own line, as before the closing unit), and at
-   the freeze (L-5F) it reads that line from the frozen commit, a fixed point of `dev`'s line, so that a later commit, the merge into
-   `main`, the merge ref of a pull request or a squash cannot change what it reads.
+3. **The merge to `main` is a merge commit, not a squash, for the glossary move's history.** The Units check does not depend on the merge shape
+   once frozen: before the freeze it is green only on `dev`'s own first-parent line and is red on `main` after the merge (merge commit or squash)
+   and on a pull request's merge ref, because the unit merges are not on that line; from L-5F it reads the frozen commit, so no shape matters
+   (the ACE's decision, `WP20-decisions.md:121`, which supersedes the fallback of `:117`). L-5F must therefore be on `dev` before the milestone pull request opens.
 4. **The history records that name `contracts/surface.md`** stay as they are (the architecture review's records `fit-check.md`,
    `review-figures.md` and `review-package.md`, the records of WP14 and WP14d, and the carve list): they now point to a file that moved to
    `contracts/adapter.md`, and the list's section 'Kept hits (records)' says so once. A rewriting is his to ask for.
