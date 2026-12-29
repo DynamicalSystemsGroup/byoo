@@ -905,7 +905,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/README.md` | `step` | 2 | the AICC step of a lifecycle stage ('each stage and step', 'beyond the stage and step'): the AICC's own word |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 1 | 'the first mission's surface' (a name for that package, 10) |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `system` | 1 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 8 | an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) and the authority's one answer to a credential (129, 143) |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 6 | an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `finding` | 7 | the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `land` | 2 | 'read as if an action had landed' (23): LB12's own words in `logical.md`, a history record kept as its day wrote it (quoted); 'two cases land in two partitions' (109): ordinary English |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `logging` | 7 | the file name `logging-form.md` |
@@ -1210,7 +1210,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 237 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); an id of the glossary, kept (the persisting hookup bound; as the `mode` row of the file); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and what the oracles and the authority give to the same input (29); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and an oracle's answer: the same answer to the same input that the oracles and the authority give (29; the oracle is in the list); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.md` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/requirements.md` | `effect` | 2 | ordinary English: 'sharing no side effect' (FR-43) and the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
@@ -1226,7 +1226,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/requirements.md` | `system` | 15 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `tier` | 8 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `verbose` | 13 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
-| RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and what the oracles and the authority give to the same input (218); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and an oracle's answer: the same answer to the same input that the oracles and the authority give (218; the oracle is in the list); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 2 | ordinary English: 'sharing no side effect' (FR-43) and the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
@@ -1242,7 +1242,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/requirements.yaml` | `system` | 18 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `tier` | 80 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `verbose` | 24 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
-| RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what the authority, the adapters and the oracles answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), what the authority, the adapters and the oracles give to an input (619, 841) and a gap's one answer (627); an oracle's different answers to the same inputs (913) |
+| RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what two Policies, identify and observation, answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913) |
 | RF | `notes/mission-2/functional/spec.md` | `cause` | 1 | ordinary English |
 | RF | `notes/mission-2/functional/spec.md` | `class` | 3 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `control` | 11 | an outside name (access control, control theory, control input); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
@@ -2812,7 +2812,7 @@ The rows of 'Hand-over' stay as the record of what the previous package handed o
 
 Every count below is recomputed from the list's own tables by `totals_problems` (the baseline's from `WP20-baseline-ids.txt`), with no tree and no git, so each stays true after the checks against the live tree are frozen. A test id row counts for each unit its label names (`W3, W12` counts for W3 and for W12).
 
-**The final searches (R-2, over `spec/`, `tests/` and the 51 design files, every design folder asked for).** `uv run --frozen python tests/scripts/rename_list_checks.py` printed `6,083 hits, every one a kept row`; the checker reads this number against 'kept hits: both tables'. The run, with the commit it ran at and the output as printed, is pasted in `WP20-package-check.md` (R-2); records written after it change only files outside the searched set.
+**The final searches (R-2, over `spec/`, `tests/` and the 51 design files, every design folder asked for).** `uv run --frozen python tests/scripts/rename_list_checks.py` printed `6,081 hits, every one a kept row`; the checker reads this number against 'kept hits: both tables'. The run, with the commit it ran at and the output as printed, is pasted in `WP20-package-check.md` (R-2); records written after it change only files outside the searched set.
 
 **The derived nouns (-isation, -ization, -ification) of the no-code-form words.** `git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]'` over the 51 design files (the list of `design_files_now`) finds 0 hits. Outside the set it finds only history and the words' own tables, each kept: `notes/mission-2/glossary-frame.md` ('optimisation's objective': a history record, read by `tests/scripts/test_glossary_gaps.py`), `notes/directions/corpus-catalogue.md` (a note on future directions), the approved glossary's avoid list, the crosswalk and the game vernacular note, the earlier packages' records, and the checkers' own word lists and plants.
 
@@ -2839,8 +2839,8 @@ Every count below is recomputed from the list's own tables by `totals_problems` 
 | kept rows: code table | 605 | Kept hits |
 | kept hits: code table | 2,887 | Kept hits |
 | kept rows: records table | 566 | Kept hits (records) |
-| kept hits: records table | 3,196 | Kept hits (records) |
-| kept hits: both tables | 6,083 | Kept hits and Kept hits (records) |
+| kept hits: records table | 3,194 | Kept hits (records) |
+| kept hits: both tables | 6,081 | Kept hits and Kept hits (records) |
 | test id rows | 1,165 | Test ids |
 | test id rows: re-id'd | 1,015 | Test ids |
 | test id rows: added | 150 | Test ids |

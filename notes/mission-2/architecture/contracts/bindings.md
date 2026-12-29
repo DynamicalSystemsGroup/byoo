@@ -126,7 +126,7 @@
 
 **Interface.**
 
-- The authority is the upstream service that verifies a credential. The base offers it a credential, a plain value the actor presents, and gets exactly one answer (rec 7, `role-policy-authority.md` A):
+- The authority is the upstream service that verifies a credential. The base offers it a credential, a plain value the actor presents, and gets exactly one reply (rec 7, `role-policy-authority.md` A):
   - a **verified identity**: issuer and subject together, with claims or groups;
   - **not verified**;
   - **cannot be determined** (the authority cannot be reached or cannot say).
@@ -140,7 +140,7 @@
 
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
-| C-B4.1 | The authority gives exactly one of: a verified identity with claims or groups, not verified, cannot be determined. | rec 7; F-B36, F-B20; mission R-16 | A stub for each answer: the base continues, refuses credential not verified, refuses authority unreachable. An answer of any other shape is a code failure of the authority adapter. |
+| C-B4.1 | The authority gives exactly one of: a verified identity with claims or groups, not verified, cannot be determined. | rec 7; F-B36, F-B20; mission R-16 | A stub for each reply: the base continues, refuses credential not verified, refuses authority unreachable. A reply of any other shape is a code failure of the authority adapter. |
 | C-B4.2 | The two refusals are typed apart: an unreachable authority is never reported as not verified, nor the reverse. | F-B20, F-I7; mission R-5, R-16; `role-policy-authority.md` D | One stub that is down and one that rejects the credential: each gives its own type. |
 | C-B4.3 | The actor is the verified identity: issuer and subject together, never the subject alone. | `role-policy-authority.md` (users); mission R-16 | Two identities with one subject and two issuers: two actors, each bound to its own roles. |
 | C-B4.4 | The base keeps no identity, assignment, credential or session: each call asks the authority anew, and the credential is never held after the call nor appears in a refusal, event or log. | F-B36; C-P5.2; LR-6; mission G9, R-16 | Run calls under two identities: afterward the deployment holds neither. Search every refusal and event of the run for the credential: absent. |
