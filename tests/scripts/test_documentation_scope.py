@@ -61,6 +61,7 @@ REQUIRED: dict[str, Need] = {
     "R-21": (GAMES, ()),
 }
 COVERAGE = ["requirement", "what it asks", "pages"]
+READING = ["audience", "pages in reading order"]
 
 # Section headings are found by a word they hold, so that a heading's number or wording may move.
 TABLE = "page table"
@@ -74,7 +75,7 @@ CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
 MAP_COLUMNS = ["concept", "source", "page(s)", "reason it is not documentation"]
 SOURCES = {"C": "closing plan section 1", "H": "carve list hand-off"}
 GENERATED_COLUMNS = ["page", "source", "generator", "check", "exists now"]
-# The checks the build must pass (section 8), as the scope's G5 names them, found by the words a row's first cell holds.
+# The checks the build must pass (section 8), as the scope names them, found by the words a row's first cell holds.
 BUILD = "build must pass"
 BUILD_COLUMNS = ["check", "what it does", "runs where", "needs", "phase that adds it"]
 BUILD_NAMED = ("strict build", "docstring lint", "guides' code", "link check", "currency")
@@ -124,13 +125,22 @@ def section(doc: Doc, key: str) -> list[str] | None:
     return None
 
 
+def tables(lines: list[str]) -> list[list[list[str]]]:
+    """Each table in `lines` (a run of lines starting `|`) as its rows of cells: the header, the rule, then the body."""
+    found: list[list[list[str]]] = []
+    run = False
+    for line in lines:
+        if line.lstrip().startswith("|"):
+            if not run:
+                found.append([])
+            found[-1].append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        run = line.lstrip().startswith("|")
+    return found
+
+
 def table_lines(lines: list[str]) -> list[list[str]]:
-    """Every row of the table in `lines` as its cells: the header, the rule, then the body."""
-    return [
-        [cell.strip() for cell in line.strip().strip("|").split("|")]
-        for line in lines
-        if line.lstrip().startswith("|")
-    ]
+    """The rows of the first table in `lines`, or none."""
+    return tables(lines)[0] if tables(lines) else []
 
 
 def read_pages(doc: Doc) -> tuple[list[Page], list[str]]:
@@ -344,6 +354,60 @@ def release_list_problems(doc: Doc, pages: list[Page]) -> list[str]:
     return same_names("the first release", listed_names(lines), marked, "marked yes in the table")
 
 
+def reading_problems(doc: Doc, pages: list[Page]) -> list[str]:
+    """The reading-order table (in the first release's section) lists, for each audience, exactly the pages marked
+    `yes` for it, each page once, tutorials first, then how-tos, explanations and reference pages."""
+    lines = section(doc, RELEASE)
+    if lines is None:
+        return []  # the section's absence is reported by the coverage and list checks
+    found_tables = [t for t in tables(lines) if t[0][0].lower() == READING[0]]
+    if not found_tables or [cell.lower() for cell in found_tables[0][0]] != READING:
+        shape = f"exactly the columns {' | '.join(READING)}"
+        return [f"the first release has no table of the audiences and their pages, with {shape}"]
+    by_name = {page.name: page for page in pages}
+    found: list[str] = []
+    seen: set[str] = set()
+    for cells in found_tables[0][2:]:
+        if len(cells) != len(READING):
+            found.append(f"reading row '{cells[0]}': {len(cells)} cells, {len(READING)} expected")
+            continue
+        audience = cells[0].strip("` *")
+        if audience in seen:
+            found.append(f"{audience}: the reading-order table lists it twice")
+        seen.add(audience)
+        names = [n.strip().strip("`") for n in cells[1].split(";") if n.strip()]
+        wanted = [p.name for p in pages if p.first_release == "yes" and p.audience == audience]
+        for name in dict.fromkeys(names):
+            page = by_name.get(name)
+            if page is None:
+                found.append(f"{audience}: '{name}' is not a row of the page table")
+            elif page.first_release != "yes":
+                found.append(f"{audience}: '{name}' is not a first-release page")
+            elif page.audience != audience:
+                found.append(
+                    f"'{name}' is listed under {audience}, but the page table gives {page.audience}"
+                )
+        found += [
+            f"{audience}: the reading order leaves out '{n}'" for n in wanted if n not in names
+        ]
+        found += [
+            f"{audience}: '{n}' is listed twice" for n in dict.fromkeys(names) if names.count(n) > 1
+        ]
+        order = [
+            QUADRANTS.index(by_name[n].quadrant)
+            for n in names
+            if n in by_name and by_name[n].quadrant in QUADRANTS
+        ]
+        if order != sorted(order):
+            found.append(
+                f"{audience}: the pages are out of reading order (tutorials, how-tos, explanations, reference)"
+            )
+    found += [
+        f"the reading-order table has no row for audience '{a}'" for a in AUDIENCES if a not in seen
+    ]
+    return found
+
+
 def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> list[str]:
     """Everything wrong with a record's text, read against a repository."""
     doc = parse(text)
@@ -361,6 +425,7 @@ def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> lis
         *coverage_problems(doc, pages, required),
         *tree_problems(doc, pages),
         *release_list_problems(doc, pages),
+        *reading_problems(doc, pages),
     ]
 
 
@@ -605,7 +670,26 @@ def row_text(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def record_text(rows=None, header=None, tree=None, listed=None, coverage=None, cover_head=None):
+def reading_rows(rows=None) -> list[list[str]]:
+    """What the reading-order table says of `rows`: each audience's first-release pages, by quadrant."""
+    rows = GOOD if rows is None else rows
+    return [
+        [
+            audience,
+            "; ".join(
+                row[0]
+                for quadrant in QUADRANTS
+                for row in rows
+                if row[1] == audience and row[2] == quadrant and row[-1] == "yes"
+            ),
+        ]
+        for audience in AUDIENCES
+    ]
+
+
+def record_text(
+    rows=None, header=None, tree=None, listed=None, coverage=None, cover_head=None, reading=None
+):
     """A record of the shape the checks read; each argument replaces one part of the good one."""
     rows = GOOD if rows is None else rows
     tree = [row[0] for row in rows] if tree is None else tree
@@ -617,6 +701,10 @@ def record_text(rows=None, header=None, tree=None, listed=None, coverage=None, c
     lines += [row_text(head), row_text(["---"] * len(head))] + [row_text(row) for row in rows]
     lines += ["", "## 6. The first release", ""] + [f"- {name}" for name in listed] + [""]
     lines += [row_text(cover_head), row_text(["---"] * 3)] + [row_text(r) for r in coverage]
+    if reading is not False:
+        reading = reading_rows(rows) if reading is None else reading
+        lines += ["", row_text(["Audience", "Pages in reading order"]), row_text(["---"] * 2)]
+        lines += [row_text(r) for r in reading]
     return "\n".join(lines) + "\n"
 
 
@@ -811,6 +899,57 @@ def test_a_missing_page_table_or_first_release_section_is_found(small, heading, 
     assert found(text, small).count(expected) == times
 
 
+def reading_with(audience: str, change) -> list[list[str]]:
+    """The good reading-order rows with the cell of `audience` replaced by `change(its page names)`."""
+    return [
+        [name, "; ".join(change(cell.split("; ")))] if name == audience else [name, cell]
+        for name, cell in reading_rows()
+    ]
+
+
+@pytest.mark.parametrize(
+    ("reading", "expected"),
+    [
+        (reading_with("custodian", lambda n: n[:-1]), "leaves out 'Facilities'"),
+        (
+            reading_with("designer", lambda n: [*n, "Later page"]),
+            "'Later page' is not a first-release page",
+        ),
+        (
+            reading_with("designer", lambda n: [*n, "Invented"]),
+            "'Invented' is not a row of the page table",
+        ),
+        (
+            [
+                [a, c.replace("; Goals", "") if a == "governance" else c + "; Goals"]
+                if a in ("governance", "custodian")
+                else [a, c]
+                for a, c in reading_rows()
+            ],
+            "'Goals' is listed under custodian, but the page table gives governance",
+        ),
+        (reading_rows()[:-1], "no row for audience 'all'"),
+        (reading_with("designer", lambda n: [*n, n[0]]), "'Learn it' is listed twice"),
+        ([*reading_rows(), reading_rows()[0]], "designer: the reading-order table lists it twice"),
+        (
+            reading_with("designer", lambda n: n[::-1]),
+            "are out of reading order",
+        ),
+    ],
+)
+def test_a_reading_order_table_that_differs_from_the_first_release_rows_is_found(
+    small, reading, expected
+):
+    assert any(expected in t for t in found(record_text(reading=reading), small))
+
+
+def test_a_missing_reading_order_table_or_other_columns_are_found(small):
+    result = found(record_text(reading=False), small)
+    assert any("no table of the audiences and their pages" in t for t in result)
+    text = record_text().replace("| Audience | Pages in reading order |", "| Audience | Pages |")
+    assert any("no table of the audiences" in t for t in found(text, small))
+
+
 # --- the concept map and what is generated ------------------------------------
 
 PLAN = "## 1. User concepts\n\n| # | Concept |\n|---|---|\n| 1 | **Alpha one:** a | b |\n| 2 | **Beta.** c | d |\n"
@@ -979,14 +1118,14 @@ def test_questions_that_skip_a_number_a_recommendation_or_fall_short_are_found(d
     assert any(expected in t for t in question_problems(doc, 3))
 
 
-# --- the move of the approved glossary and its crosswalk (D-3, R-6) ---------------------------------
+# --- the move of the approved glossary and its crosswalk ---------------------------------
 
 NEW_GLOSSARY = "docs/vocabulary/glossary.md"
 NEW_CROSSWALK = "docs/vocabulary/crosswalk"
 CROSSWALK_FILES = ("build.py", "crosswalk.md", "crosswalk.ttl", "sources.md")
 OLD_GLOSSARY = "notes/mission-2/glossary-draft.md"
 OLD_CROSSWALK = "notes/mission-2/crosswalk"
-OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of R-6's search
+OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of the old-path search
 # The commit that created each moved file, which `git log --follow` must reach from the new path.
 CREATED = {
     NEW_GLOSSARY: "7ef6bfc9",
@@ -1014,7 +1153,7 @@ def git(*args: str, repo: Path = ROOT) -> str:
 
 
 def is_history(path: str) -> bool:
-    """The history set of R-6: the work packages, the first two missions' documents and the mission's."""
+    """The history set: the work packages, the first two missions' documents and the mission's."""
     name = path.split("/")[-1]
     return path.startswith("work-packages/") or (
         "/" not in path
@@ -1064,7 +1203,7 @@ def test_no_file_outside_the_records_of_history_names_an_old_path():
 
 @pytest.mark.parametrize(
     "old", ["glossary-draft", "mission-2/crosswalk"]
-)  # R-6's search, one name at a time
+)  # the old-path search, one name at a time
 def test_a_file_that_names_an_old_path_is_found(tmp_path, old):
     names = ["live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"]
     for name in names:
