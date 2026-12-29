@@ -958,7 +958,7 @@ def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
     hint = ""
     if any(path not in here for path in paths):
         done = git(repo, "diff", "--cached", "-M", "--name-status", q_commit(doc))
-        hint = "" if done.returncode == 0 else " (Q2 is not in this clone's history)"
+        hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
             if len(cells) == 3 and cells[0].startswith("R"):

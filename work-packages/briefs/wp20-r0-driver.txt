@@ -227,3 +227,11 @@ E   AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a d
      +  where False = any(<generator object only.<locals>.<genexpr> at 0x10ba95970>)
 /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
 The rows for test_rename_list.py: step 118 -> 119, plant 32 -> 34 (the tests' own lines).
+
+13. THE TINY DELTA (written Tue Dec 29 01:02:06 EST 2026). The hint of section 12 was set on any failed read of Q2 and claimed the history lacked it: wrong for an empty Q2 (the list's header without a hash) and for any other failure of the read (an unreadable index, ownership). Section 12's text '(Q2 is not in this clone's history)' is replaced by the hedged text '(Q2 could not be read in this clone)', true for every failure; the wider condition (cat-file on Q2) was not chosen: the hedge is as true and costs nothing.
+Plant (red against d33ffb62; the test now asserts the exact fault list: the absent Q2 and the empty Q2 give the hedged fault; a valid Q2 gives the fault with no hint):
+E   assert ["notes/desig...e's history)"] == ['notes/desig... this clone)']
+E     
+E     At index 0 diff: "notes/design.md: a design file that is neither tracked nor renamed (Q2 is not in this clone's history)" != 'notes/design.md: a design file that is neither tracked nor renamed (Q2 could not be read in this clone)'
+E     Use -v to get more diff
+1 failed, 231 deselected in 1.23s
