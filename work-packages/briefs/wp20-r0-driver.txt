@@ -235,3 +235,11 @@ E
 E     At index 0 diff: "notes/design.md: a design file that is neither tracked nor renamed (Q2 is not in this clone's history)" != 'notes/design.md: a design file that is neither tracked nor renamed (Q2 could not be read in this clone)'
 E     Use -v to get more diff
 1 failed, 231 deselected in 1.23s
+
+14. THE RENAME SIMILARITY (written Tue Dec 29 01:24:00 EST 2026; found in the gate merge into dev). W17 renamed the six seat-view figures of notes/mission-2/logical/figures to listing-*.mmd; git's default similarity of 50% found three (game, traceability, tuning at 50, 51, 52) and missed three (eligibility 38%, letters 48%, sensing 39%), so the real list gave 'a design file that is neither tracked nor renamed' for them. The call is now 'git diff --cached -M30% --name-status <Q2>' (checked: with -M30% and with -M10% all six resolve), the rest as it was, the hedged hint kept. The six seat-view rows of 'Files' stay the Q2 names.
+Plant (red against the default similarity): a design file renamed with four of its ten lines kept (R040) is read at its new path, and one with one of ten kept (below 30%) stays a fault; the test first asserts that git's default finds no rename for either. Red before:
+E   AssertionError: assert (['notes/a.md...nor renamed']) == (['notes/a2.m...nor renamed'])
+E     
+E     At index 0 diff: ['notes/a.md', 'notes/b.md'] != ['notes/a2.md', 'notes/b.md']
+E     Use -v to get more diff
+1 failed, 232 deselected in 7.92s

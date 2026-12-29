@@ -951,13 +951,14 @@ def design_files(doc: Doc) -> list[str]:
 def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
     """The design set where it is now: a path of the rules that is not tracked (the index, with what is
     staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
-    searched under its new name. A path that is neither tracked nor renamed is a fault."""
+    searched under its new name (a file much changed in the move still counts: the similarity asked
+    for is 30%, below git's default of 50%). A path that is neither tracked nor renamed is a fault."""
     paths = design_files(doc)
     here = set(git(repo, "ls-files").stdout.splitlines())
     moved: dict[str, str] = {}
     hint = ""
     if any(path not in here for path in paths):
-        done = git(repo, "diff", "--cached", "-M", "--name-status", q_commit(doc))
+        done = git(repo, "diff", "--cached", "-M30%", "--name-status", q_commit(doc))
         hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
