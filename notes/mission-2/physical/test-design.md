@@ -100,7 +100,7 @@ These need a real store, a real adapter or the MCP adapter, so they are planned.
 
 | Id | What it runs | What it checks | File | Status |
 |---|---|---|---|---|
-| SC-1 | EX-1 rebound from the emulated world's `support.world.EmulatedWorld` to the SQLite adapter | The game unchanged; the same drafts give the same verdicts and answers on both (R-10) | `test_phys_scenario_rebind_sqlite.py` | planned |
+| SC-1 | EX-1 rebound from the emulated world's `support.world.EmulatedWorld` to the SQLite adapter | The game unchanged; the same drafts give the same verdicts and move results on both (R-10) | `test_phys_scenario_rebind_sqlite.py` | planned |
 | SC-2 | `letters` (7 actions, over the example-case bound, so a scenario only) to the JSON Lines store | The three log rules write entries to their stores; each entry's hash verifies from its line; a torn line is repaired on reopen | `test_phys_scenario_letters_log.py` | planned |
 | SC-3 | Two deployments of one game, each with its own held state and log store | A resolution on one changes nothing the other holds; the two logs partition apart (mission R-14: two deployments side by side) | `test_phys_scenario_two_deployments.py` | planned |
 | SC-4 | The tuning crew loop of `tests/logical/test_logical_fa1_crew_loop.py` on the SQLite held state | The measured potential does not rise for the strategy that follows the considering result; the held state survives a restart between rounds | `test_phys_scenario_crew_sqlite.py` | planned |
@@ -135,7 +135,7 @@ Seven example cases result, six reused and one new. The new one is proposed beca
 
 | Id | Case | Source | What it checks (the distinct things) | Status |
 |---|---|---|---|---|
-| EX-1 | The smallest game: a draft is written, then decided | `minimal`, rebound | Only the domain and process parts are declared and every other part is null, yet the game runs (R-1); the same drafts give the same verdicts and answers on a second source, a test-local subclass of `support.world.EmulatedWorld` that stores records as an append-only ledger, game unchanged (R-10) | executable |
+| EX-1 | The smallest game: a draft is written, then decided | `minimal`, rebound | Only the domain and process parts are declared and every other part is null, yet the game runs (R-1); the same drafts give the same verdicts and move results on a second source, a test-local subclass of `support.world.EmulatedWorld` that stores records as an append-only ledger, game unchanged (R-10) | executable |
 | EX-2 | Eligibility: an amendment that must change something | `eligibility` | The rule on `amend` and the guard `within_acceptable_range`, which reads `y`, so its permissible decision reads the measurement index (C-K4's condition read); a stale measurement index refuses the actuation | executable |
 | EX-3 | The work queue: two roles, several cases at once | `game` | `worker` and `reviewer` each see only their granted actions (C-K1); three cases at different stages in one run (R-3); the directional rule with weights refuses a write that raises the weighted metric | executable |
 | EX-4 | Two sensors and an anomaly | `sensing` | One sensor faulted alone (a stuck one, a biased one) changes which of `confirm` and `reject` the game affords; a change in the world is reported on the next resolution, and the process event `flagged` logs a payload of `{"from": the position left}` (C-K5, C-K6) | executable |

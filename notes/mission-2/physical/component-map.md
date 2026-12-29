@@ -417,7 +417,7 @@ component_map:
     reason: 'Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20
       and 3.40)'
     why_not_import: The import is the standard library's; the lines are the shared helper (50, counted once, here),
-      the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)
+      the version map and commit (25), the resolution lock, order and startup guard (30), the batched read (15)
     hookup_lines: 120
     location: hookup
     pd: PD-5
