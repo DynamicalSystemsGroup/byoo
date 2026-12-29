@@ -304,7 +304,7 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
     assert any("clashes" in p for p in add(term="Listing Evaluation"))
     assert any("already bound" in p for p in add(symbol="n"))
     assert any("already bound" in p for p in add(symbol="\\Gamma^{\\ast}"))
-    assert any("already the name" in p for p in add(term="seat"))
+    assert any("already the name" in p for p in add(term="role at a stage"))
     assert any("overlaps the functional" in p for p in add(term="state machine"))
     assert any("no source" in p for p in add(sources=[]))
     assert any("not declared" in p for p in add(section="nowhere"))
@@ -323,7 +323,7 @@ def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     next(t for t in broken["terms"] if t["term"] == "base component")["overlaps"] = []
     assert any("component" in p and "overlaps" in p for p in lg.check(broken))
     meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["function slot"]
-    assert "role policy" in meaning and "logging policy" in meaning
+    assert "roles slot" in meaning and "ledger slot" in meaning
 
 
 def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
@@ -342,11 +342,12 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
     "name",
     [
         "declaration", "pre-soldered", "slot content", "assembly function", "widened type",
-        "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",
-        "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",
+        "execute-declared resolution", "LoopBinding", "boundary", "fitting", "role at a stage", "granted action",
+        "role's listing", "listed variables", "guard on a live action", "procedure", "live action", "consider",
+        "soldered", "base component", "oracle pattern", "processor",
         "function slot", "slot kinds",
         # FA-1 section 7's new terms for D-7, and the terms of the review round
-        "hooks", "scoped items", "finding", "candidate", "process hook", "latency",
+        "hooks", "scoped items", "answer", "candidate", "process hook", "latency",
         "emulated world", "battery", "board configuration option", "declared reads",
         "assembling function",
     ],
@@ -354,6 +355,21 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
 def test_each_term_the_units_reported_is_a_term_or_a_name_of_one(terms, name):
     mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
     assert lg.norm(name) in mine
+
+
+def test_the_retired_names_are_no_term_of_the_glossary(terms):
+    """seat, knob, instrument, panel, interlock, finding, processor pattern and the expected-loss and step
+    entries are named by the glossary's words; `processor` stays an aka of the oracle pattern, nothing else."""
+    terms_only = {lg.norm(t["term"]): t["id"] for t in terms["terms"]}
+    for gone in ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock",
+                 "finding", "processor", "processor pattern", "expected loss impact", "execute declared step"):  # fmt: skip
+        assert lg.norm(gone) not in terms_only, gone
+    pattern = next(t for t in terms["terms"] if t["term"] == "oracle pattern")
+    assert pattern["aka"] == ["processor"]
+    ids = {t["id"] for t in terms["terms"]}
+    assert not ids & {"seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view",
+                      "finding", "processor", "processor-pattern", "expected-loss-impact",
+                      "execute-declared-step"}  # fmt: skip
 
 
 def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
@@ -380,7 +396,7 @@ def test_the_glossary_markdown_equals_the_generated_text(terms):
 
 def test_a_stale_glossary_file_fails_the_check_mode(terms, tmp_path):
     stale = tmp_path / "glossary.md"
-    stale.write_text(lg.render(terms).replace("seat", "chair", 1), encoding="utf-8")
+    stale.write_text(lg.render(terms).replace("role at a stage", "chair", 1), encoding="utf-8")
     assert lg.main(["--check"], target=stale) == 1
     stale.write_text(lg.render(terms), encoding="utf-8")
     assert lg.main(["--check"], target=stale) == 0

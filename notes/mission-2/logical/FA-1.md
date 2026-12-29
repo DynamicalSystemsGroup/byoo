@@ -25,7 +25,7 @@ $$
 Every read of instance-held state (positions, versions, $y$, the listing) is a read action (18:17). A seat's panel at a stage is the union of $\mathrm{Rel}_a$ over the actions its role is granted there:
 
 $$
-\mathrm{Panel}(r, s) = \bigcup \{\, \mathrm{Rel}_a : (r, a, s) \in \Gamma^{\ast} \,\}, \qquad \mathrm{Panel}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} \mathrm{Panel}(r, s).
+\mathrm{Listed}(r, s) = \bigcup \{\, \mathrm{Rel}_a : (r, a, s) \in \Gamma^{\ast} \,\}, \qquad \mathrm{Listed}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} \mathrm{Listed}(r, s).
 $$
 
 Under the null role policy, with $\Gamma = \{\mathrm{none}\} \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$ (spec 2.5), the panel at every stage is the union of $\mathrm{Rel}_a$ over the granted actions, which are every action the process declares.
@@ -183,20 +183,20 @@ The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Conditio
 | Term | Symbol | Meaning |
 |---|---|---|
 | relevant information | $\mathrm{Rel}_a$ | the variables, among $K$, $\sigma$ and $y$, relevant to taking action $a$; declared beside its writes; by default its guards' reads (with $y$ where a condition reads it), its writes and the positions, and $y$ for $a_y$ |
-| panel | $\mathrm{Panel}$ | a seat's reads at a stage: the union of $\mathrm{Rel}_a$ over the actions the role is granted there |
+| listed variables | $\mathrm{Listed}$ | a seat's reads at a stage: the union of $\mathrm{Rel}_a$ over the actions the role is granted there |
 | action kind | | write, read or execute: what an action is expected to do; each is a tool call |
 | write action | | an action that changes the state: today's actions |
 | read action | | a lookup of what is held; starts nothing, returns at once, writes nothing; the listing is its query form |
 | execute action | | an action that kicks off a processor's run; its result comes at once or later, at a latency the class declares (the scope's "cost"; `Hooks.latency`); writes nothing to the domain |
 | considering | | an execute over one candidate action or several, returning each one's result to inform the choice |
 | processor | | the bound code a processor pattern runs, hosted by the custodian; any oracle |
-| processor pattern | | a processor named by its hooks, with generic types; the metric is one filling |
+| oracle pattern | | a processor named by its hooks, with generic types; the metric is one filling |
 | hook: when, scope, process, interpret | | when: stage, affordance, grants and guards; scope: what the processor is given, from the domain and the process state; process: the run; interpret: the processed result, in context |
 | scoped context | | what the board attaches to a processor's input from the domain and process state |
 | Processed | | the type of an interpreted result, a ruling, or none |
 | ruling | | a form a processed result may take: a judgement of a candidate action, not a measurement |
 | job | | the run a long-running processor holds, answered by a later execute that asks that processor |
-| expected-loss impact | | $\hat L$ and $\Delta$ of a considered action: the first execute example, in the glossary's "estimate" sense |
+| expected-metric impact | | $\hat L$ and $\Delta$ of a considered action: the first execute example, in the glossary's "estimate" sense |
 | soldered | | a block the base alone fills; its tier is abstract (the board, D-1) |
 | base component | | a block that is the base's fixed computation driven by a class's declarations in forms the base fixes; its tier is concrete |
 | function slot | | a slot of kind function: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map); distinct from the glossary's policy-map, role policy and logging policy |
@@ -219,7 +219,7 @@ Nothing below is added. Each carries its state: resolved or ruled (with the ruli
 - **F-8. Name of the new subsection (open: "4.6a" is a working name).** The scope says "a subsection beside 4.6"; "4.6a" is a working name here, and spec 4.6 itself is unchanged.
 - **F-9. Name clash (open).** `spec.md` 7.1 speaks of "the mission's amendments (D-10)" meaning WP14c's D-10; WP14d's D-10 is this record. No change is proposed; D-9 may rename one.
 - **F-10. Execute's landing without a case (resolved: section 7, "No case"; 26 Dec 21:35 (4)).** An execute of no case or of a placeless proposal at $\varnothing$ reads the stage $\varnothing$ for its grants, as the measurement does; the list gives no rule for this.
-- **F-11. Considering reveals the estimate for candidates beyond the actor's grants (ruled in section 7, accepted by the PM).** Because the expected-loss execute checks neither a candidate's affordance nor its grant (section 7), the actor's information set exceeds $\mathrm{Panel}(\alpha, s)$, which is $\mathrm{Rel}_a$ over the *granted* actions: a worker who considers `approve` learns its $\Delta$. This is an information-structure consequence, accepted. The actor's loss estimate of an ungranted candidate is its own view of the state and writes nothing (I-2, I-4); granting is unchanged. A seat that wants candidates filtered to its grants chooses them itself.
+- **F-11. Considering reveals the estimate for candidates beyond the actor's grants (ruled in section 7, accepted by the PM).** Because the expected-loss execute checks neither a candidate's affordance nor its grant (section 7), the actor's information set exceeds $\mathrm{Listed}(\alpha, s)$, which is $\mathrm{Rel}_a$ over the *granted* actions: a worker who considers `approve` learns its $\Delta$. This is an information-structure consequence, accepted. The actor's loss estimate of an ungranted candidate is its own view of the state and writes nothing (I-2, I-4); granting is unchanged. A seat that wants candidates filtered to its grants chooses them itself.
 
 ## 7. Decisions taken in implementation
 
@@ -243,7 +243,7 @@ Taken by WP14d-U8b (executes, `spec/logical/oracles.py`); each is inside the add
 - **No case.** An execute may name no case, as a read does: no partition, granted by the stage-free grants, and its observation records are those of the metric's variables on every held case.
 - **Long-running processors.** `oracles.Jobs` stands for the custodian-hosted processor: `start` (latency `later`) holds a job under a ticket and `ask`, a later execute's process hook, returns it. The held state keeps no ticket and no result.
 - **Flagged, not changed. F-12:** with a metric part and no execute, `step.py` gives W-54 and W-55 no coupling to cut, so they remain in the reduced step and carry none; T-14's "absent otherwise" holds for a class with neither a metric part nor an execute. **F-13:** a sensor bound to its own action table (the sensing example's `Watch.reads`) cannot serve an execute it does not know, so T-2 runs on the other reduced examples, with the minimal, eligibility and traceability examples given `peek`.
-- **New terms for D-7:** hooks (the declaration), scoped items, finding, candidate (of a considering), process hook (the instance's binding of an execute), latency (immediate or later; not the loss, whose functional alias is `cost`).
+- **New terms for D-7:** hooks (the declaration), scoped items, answer, candidate (of a considering), process hook (the instance's binding of an execute), latency (immediate or later; not the loss, whose functional alias is `cost`).
 
 Taken by WP14d-U8c2 (review findings); each is inside the additions list, and none adds a block, wire, type or tier.
 
