@@ -997,11 +997,11 @@ EDITS = [
     # a sentence that runs over a line break (the rules read one line)
     ("spec/functional/base.py", "its time (spec 1.1): the system the\n    adapter read it from", "its time (spec 1.1): the system of record the\n    adapter read it from", 1),
     ("tests/logical/test_logical_placement.py", "to show the\npolicy's effect. The guide's", "to show what the\npolicy does. The guide's", 1),
-    # the four statements ruff wrapped to carry a longer trailing comment: the comment on its own line
-    ("tests/functional/test_example_traceability.py", "    ended = (\n        Office()\n    )  # an unverified request ends the action: no system of record is read, nothing reported\n", "    # an unverified request ends the action: no system of record is read, nothing reported\n    ended = Office()\n", 1),
-    ("tests/functional/test_functional_base.py", "        if (\n            out[\"reports\"] is None\n        ):  # the action ended: no system of record is read (W-13); report next time\n", "        # the action ended: no system of record is read (W-13); report next time\n        if out[\"reports\"] is None:\n", 1),
-    ("tests/logical/test_logical_components.py", "    def actuate(\n        i,\n    ):  # the move result of the systems of record for the measurement: it actuates and writes nothing\n", "    # the move result of the systems of record for the measurement: it actuates and writes nothing\n    def actuate(i):\n", 1),
-    ("spec/functional/examples/traceability.py", "        if u is None or ex.ended(\n            i[\"after\"]\n        ):  # no system of record is read (W-13): report it next time\n", "        # no system of record is read (W-13): report it next time\n        if u is None or ex.ended(i[\"after\"]):\n", 1),
+    # the four statements whose trailing comment would make ruff wrap them: the comment on its own line (this pass runs before the second format)
+    ("tests/functional/test_example_traceability.py", "    ended = Office()  # an unverified request ends the action: no system of record is read, nothing reported\n", "    # an unverified request ends the action: no system of record is read, nothing reported\n    ended = Office()\n", 1),
+    ("tests/functional/test_functional_base.py", "        if out[\"reports\"] is None:  # the action ended: no system of record is read (W-13); report next time\n", "        # the action ended: no system of record is read (W-13); report next time\n        if out[\"reports\"] is None:\n", 1),
+    ("tests/logical/test_logical_components.py", "    def actuate(i):  # the move result of the systems of record for the measurement: it actuates and writes nothing\n", "    # the move result of the systems of record for the measurement: it actuates and writes nothing\n    def actuate(i):\n", 1),
+    ("spec/functional/examples/traceability.py", "        if u is None or ex.ended(i[\"after\"]):  # no system of record is read (W-13): report it next time\n", "        # no system of record is read (W-13): report it next time\n        if u is None or ex.ended(i[\"after\"]):\n", 1),
     # the digests' comment: two of them were recomputed
     ("tests/support/test_support_seat_figures.py", 'computed from the figures before the carve."""', 'computed from the figures before the carve; the traceability and tuning figures carry the role\'s name, so their two digests were recomputed from the regenerated figures."""', 1),
     # a possessive of the plural, by its words
@@ -1018,6 +1018,7 @@ for path, old, new, n in EDITS:
     p.write_text(t.replace(old, new), encoding="utf-8")
     print(f"{path}: {n} replaced")
 sys.exit(1 if bad else 0)
+
 ================== rules/kept.py
 """The unit's kept rows, the `mode` row of the rename table, and the changed kept-senses cells, in the rename list
 (scratch; run from the repository's top, after merge_rows.py). The counts come from the checker's own search (left_TERM.txt:
