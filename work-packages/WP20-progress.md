@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 04:58: all the records units merged; the glossaries unit G-1 builds
+
+- **Merged to dev (each through a separate gate worktree, `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** WP20-RA (`7a7655b1`), RP (`82967f20`), RF (`f886b8b3`), RL-1 (`3fe1b2d1`), RL-3 (`18d78df9`), RL-2 (`61e0a7e1`). The logical folder is finished: R0's check now verifies every hit of the 58 terms in all four records folders against a kept row. Three units took one fix round after their reviews (reason wording; one weak check; one missing fault case); none a design problem.
+- **State:** the glossaries unit's first part (G-1: both records glossaries, the proposals file for the chief engineer, the R-6 test, kept rows) builds on the ACE's calls; its second part (G-2: the six status lines and the R-7 test) follows. No other unit is in flight.
+- **Rework / blockers / deferrals:** none open.
+- **Queue:** G-1 reviews and gate; G-2; the last unit (totals, hand-over, final searches, derived-noun search, comparing `--check` for the functional glossary, terms pin, `ALL_FOLDERS`, the `adapter.md` move, scaffold removal, package check, whole-package review); WP20 to the ACE for acceptance; WP21 U3.
+
 ## Tue 29 Dec 2026, 02:59: RA, RP and RF merged; RL-1 writes its rows; RL-2 and RL-3 started
 
 - **Merged to dev (each through a separate gate worktree: `check.sh --full` green there, `ci/<unit>` green, then fast-forward and push; CI green on the pushed head):** WP20-R0 (`07090854`), WP20-RA (`7a7655b1`), WP20-RP (`82967f20`), WP20-RF (`f886b8b3`). Each records unit's rows commit went through a fresh delta review that read every kept reason against its hit lines; RA/RP/RF each needed one or two rounds of reason fixes, and RP/RF each had one retired-sense hit behind a row (fixed in the source: 'resolution lock', 'move results', 'Eligibility amendment', 'rules versions').
