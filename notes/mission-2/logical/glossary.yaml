@@ -138,7 +138,7 @@ terms:
   - id: 'answer'
     term: 'answer'
     symbol: ''
-    meaning: 'One item''s result in a processed result (the code''s `Answer`): its candidate (none for another execute), its case, the value and the ruling or the refusal the item met.'
+    meaning: 'An oracle''s answer to one scoped item, in a processed result (the code''s `Answer`): its candidate (none for another execute), its case, the value and the ruling or the refusal the item met.'
     aka: []
     sources: ['FA-1.md 7', 'boundaries.md 7']
     overlaps: []
@@ -325,7 +325,7 @@ terms:
   - id: 'listed-variables'
     term: 'listed variables'
     symbol: '\mathrm{Listed}'
-    meaning: 'A role at a stage''s reads: the union of the relevant information over the actions its role is granted there, the part of a listing to be seen.'
+    meaning: 'A role''s reads at a stage: the union of the relevant information over the actions its role is granted there, the variables its listing shows.'
     aka: []
     sources: ['FA-1.md 1.1', 'crew-stations.md 2.2', '18:16']
     overlaps: []
@@ -398,7 +398,7 @@ terms:
   - id: 'board-configuration-option'
     term: 'board configuration option'
     symbol: ''
-    meaning: 'A setting of a base component''s behaviour on the game declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` ("all" or "case": which positions the checks'' permissible decisions read; base behaviour "all"). It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
+    meaning: 'A setting of a base component''s behaviour on the game declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` ("all" or "case": which positions the checks read; base behaviour "all"). It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
     aka: ['board configuration options']
     sources: ['FA-1.md 7', '23:30', '00:10']
     overlaps: []

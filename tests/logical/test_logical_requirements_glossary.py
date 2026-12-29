@@ -358,18 +358,24 @@ def test_each_term_the_units_reported_is_a_term_or_a_name_of_one(terms, name):
 
 
 def test_the_retired_names_are_no_term_of_the_glossary(terms):
-    """seat, knob, instrument, panel, interlock, finding, processor pattern and the expected-loss and step
-    entries are named by the glossary's words; `processor` stays an aka of the oracle pattern, nothing else."""
+    """seat, seat view, knob, live knob, instrument, panel, interlock, finding, processor pattern and the
+    expected-loss and step entries are named by the glossary's words; `processor` stays an aka of the oracle
+    pattern, nothing else, and no retired name is an aka of another term."""
     terms_only = {lg.norm(t["term"]): t["id"] for t in terms["terms"]}
-    for gone in ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock",
-                 "finding", "processor", "processor pattern", "expected loss impact", "execute declared step"):  # fmt: skip
-        assert lg.norm(gone) not in terms_only, gone
+    gone = ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock", "finding", "processor",
+            "processor pattern", "expected loss impact", "execute declared step")  # fmt: skip
+    for name in gone:
+        assert lg.norm(name) not in terms_only, name
+    akas = {lg.norm(a): t["id"] for t in terms["terms"] for a in t["aka"]}
+    assert {a: i for a, i in akas.items() if a in set(map(lg.norm, gone)) - {"processor"}} == {}
     pattern = next(t for t in terms["terms"] if t["term"] == "oracle pattern")
     assert pattern["aka"] == ["processor"]
     ids = {t["id"] for t in terms["terms"]}
     assert not ids & {"seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view",
                       "finding", "processor", "processor-pattern", "expected-loss-impact",
                       "execute-declared-step"}  # fmt: skip
+    assert {"answer", "granted-action", "guard-on-live-action", "listed-variables", "live-action", "oracle-pattern",
+            "role-at-stage", "role-listing", "expected-metric-impact", "execute-declared-resolution"} <= ids  # fmt: skip
 
 
 def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
