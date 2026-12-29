@@ -56,4 +56,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W12 | Python developer | WP20-W12 | merged | done | `class` and `instance` by sense; `36949a02` |
 | WP20-W13 | Python developer | WP20-W13 | merged | done | the rule-table applier and the tools' safety; `4ba69b43` |
 | WP20-W13b | Python developer | WP20-W13b | merged | done | `permit` and `proposal`; `e2d8706d` |
-| WP20-W14 | Python developer | WP20-W14 | active | census | `tier` and `finding` (Phase A) |
+| WP20-W14 | Python developer | WP20-W14 | merged | done | `tier` and `finding`; `25e437ff` |
+| WP20-W15 | Python developer | WP20-W15 | active | census | the avoid list, first half (Phase A) |
