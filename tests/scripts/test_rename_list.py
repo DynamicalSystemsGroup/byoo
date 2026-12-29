@@ -1390,6 +1390,15 @@ def test_a_design_set_of_another_size_than_expected_is_found(tmp_path):
     assert len(rl.design_files_now(doc, repo, 1)[1]) == 1
 
 
+def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=True)
+    expected = "the design set resolves to 2 tracked files, 3 are expected: "
+    faults = rl.kept_hits(doc, repo, design_count=3)[1]
+    assert faults == [expected + "a rename was not found, or two files were matched to one path"]
+    assert rl.kept_hits(doc, repo, design_count=2)[1] == []
+    assert rl.kept_hits(doc, repo)[1] == []  # no count asked: none held
+
+
 def test_the_real_design_set_resolves_to_the_fixed_count():
     needs_history()
     assert len(rl.design_files(load())) == rl.DESIGN_FILES
