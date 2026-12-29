@@ -36,12 +36,11 @@
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| World | The full state, out in the world; byoo never holds it | — | the authoritative systems of record and what they record | — | — |
+| World; plant | What lies beyond the game at its fieldsite, which the game can only observe and actuate; byoo never holds it | — | the authoritative systems of record that byoo does not own and what they record; the domain and the cases moving through the process | the system | — |
 | World model; model | The game's representation of the world's state | $X_D$ | world model | state space (in part; Δ-5) | — |
 | Observer; state estimator | What forms a belief about the world's state from readings, on which the game conditions its moves | $\hat\xi$ | the reads through domain adapters (C-B1) | — | — |
 | Belief | The observer's estimate of the state, possibly stale or wrong | $\hat\xi$ | observed state | — | — |
 | Domain dynamics | The changes the world admits, by byoo's writes or outside it | $\Upsilon_D$ | declared writes and domain event kinds (C-P1.3, C-P1.5); outside change undeclared (Δ-18) | — | arcs into $\xi_{n+1}$ |
-| World; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |
 | State | The current value of everything the resolution map acts on: the domain facts and each case's position | $x = (\xi, \sigma)$ | domain state and case position | state $x$ (`glossary.md`) | the chance nodes of a slice |
 | State space | The set of states | $X = X_D \times \Sigma_\varnothing^{\,C}$ | "the state space" names the kinds of fact only (`terms.md`; `math-spec.md` Δ-5) | state space $X$ | — |
 | Domain state | The values of the kinds of fact | $\xi \in X_D$ | world model's kinds of fact | Entity variables, typed by TypeDef | chance nodes $\xi_k$ |

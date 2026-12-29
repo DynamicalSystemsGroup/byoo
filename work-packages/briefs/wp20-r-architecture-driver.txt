@@ -373,17 +373,20 @@ FILES = {
     "g": "glossary.md",
 }
 
-# term -> {file: lines}: the lines (of the old text) where the term is a kept sense and a rule would reach it.
+# term -> {file: lines}: the lines (of the old text; of the new text for glossary.md after its dropped row) where the term is a kept sense and a rule would reach it.
 # A hyphenated name (`logging-form.md`, `role-policy-authority.md`) is never reached: the rules' guards skip it.
 PROTECT = {
     "class": {"R": [11, 19, 29], "g": [30]},
     "instance": {"R": [11, 19, 30]},
-    "policy": {"R": [24, 27, 29], "g": [58, 91, 105, 113]},
+    "policy": {"R": [24, 27, 29], "g": [57, 90, 104, 112]},
     "land": {"b": [23, 109], "s": [44, 94]},
     "permit": {"R": [49]},
-    "loss": {"g": [91]},
+    "loss": {"g": [90]},
     "surface": {"cR": [10]},
 }
+
+# DELETE as a new string drops the whole line before the rules run: PROTECT's glossary lines after the dropped row count from the new text.
+DELETE = "@@DELETE-LINE@@"
 
 # (file, old, new, sense): old occurs exactly once in the file.
 HAND = [
@@ -475,15 +478,16 @@ HAND = [
     ("g", "| Instance of the game | One running game, with actual players and plant | deployed instance |",
      "| Deployment of the game | One running game, with actual players and the world | deployment |", "instance: deployment; plant: the world (D3)"),
     ("g", "## 3. The system and its state", "## 3. The world, the world model and the state", "section 3 holds the world, the world model, the observer, the state: heading by what it holds (fix round)"),
-    ("g", "the authoritative systems and what they record", "the authoritative systems of record and what they record", "system of record"),
+    ("g", "| World | The full state, out in the world; byoo never holds it | — | the authoritative systems and what they record | — | — |",
+     "| World; plant | What lies beyond the game at its fieldsite, which the game can only observe and actuate; byoo never holds it | — | the authoritative systems of record that byoo does not own and what they record; the domain and the cases moving through the process | the system | — |",
+     "one row for the one world (ACE): the glossary's words; plant an aka; system: systems of record (D3); Records and GDS cells keep both rows' content"),
     ("g", "| Model | The domain ontology's representation of the world's state |",
      "| World model; model | The game's representation of the world's state |", "model: world model (D3); domain ontology: world model"),
     ("g", "| Observer; state estimator | What forms a belief about the world's state from measurements, on which control conditions |",
      "| Observer; state estimator | What forms a belief about the world's state from readings, on which the game conditions its moves |",
      "measurement: reading; control: the game conditions its moves (D3)"),
-    ("g", "| Plant | What is controlled: the authoritative systems byoo does not own, and the cases moving through the process |",
-     "| World; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process |",
-     "plant: the world, led by the glossary's word with the aka plant (ACE); system: systems of record (D3)"),
+    ("g", "| Plant | What is controlled: the authoritative systems byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |",
+     DELETE, "merged into the World row above (ACE): the glossary has one world"),
     ("g", "The current value of everything the step map acts on", "The current value of everything the resolution map acts on", "step map: resolution map (D3)"),
     ("g", "| Step map | One full step: policy then update |", "| Resolution map; step map | One full resolution: policy then update |",
      "step map: resolution map (D3); 'policy' is the standard's Policy role (kept)"),
@@ -684,7 +688,7 @@ def process(name, text, hand, rules):
             problems.append(f"hand: {name}: {n} copies of {old[:60]!r}")
         else:
             text = text.replace(old, new, 1)
-    lines = text.split("\n")
+    lines = [l for l in text.split("\n") if l != DELETE]  # a deleted line is gone before the rules, so the line numbers are those of the new text
     counts = []
     for terms, rx, repl, exp, sense in rules:
         skip = set()
@@ -796,12 +800,18 @@ def old_of(f):
 
 
 OLD = {f: old_of(f) for f in FILES}
+# the one row merged into another (the glossary has one world): base line 44 "| Plant |" is dropped from the base lines,
+# so that the lines after it align; its words are in the merged row at :39 (checked by hand in the record)
+DROPPED = {ARCH + "glossary.md": 44}
+for f, n in DROPPED.items():
+    assert OLD[f][n - 1].startswith("| Plant |"), OLD[f][n - 1]
+    del OLD[f][n - 1]
 NEW = {f: (ROOT / f).read_text(encoding="utf-8").split("\n") for f in FILES}
 short = lambda f: f.replace(ARCH, "")
 
 # 1 line count, 2 table cells, 3 headings, 4 fences, 5 dollars
 bad = [f"{short(f)}: {len(OLD[f])} -> {len(NEW[f])}" for f in FILES if len(OLD[f]) != len(NEW[f])]
-show("line counts equal", bad)
+show("line counts equal (the glossary's merged row aside)", bad)
 bad, bh, bf, bd = [], [], [], []
 for f in FILES:
     for n, (o, w) in enumerate(zip(OLD[f], NEW[f]), 1):
@@ -864,6 +874,7 @@ RETIRED = ["land", "tolerance", "class", "instance", "loss", "surface", "permit"
            "logging", "event log", "measurement", "plant", "observe", "domain ontology", "process ontology", "loss vector"]
 EXPECT_ADDED = {  # the akas the glossary keeps once, in the same cell, as the sources' own names (D3)
     ("glossary.md", "plant"): 1,
+    ("glossary.md", "observe"): 1,  # glossary.md:39 "which the game can only observe and actuate": the approved glossary's own words for the world
     ("glossary.md", "measurement"): 1,  # "Reading; measurement, observation": the control-theory name kept once as an aka
     ("glossary.md", "policy"): 1,  # glossary.md:126 "the output of a Policy-role block": gds-core's own role name
     ("README.md", "policy"): 1,  # README.md:49, the file name `role-policy-authority.md`, moved inside the study's quoted words
@@ -1202,11 +1213,11 @@ REASONS = [
     ('glossary.md', 'class',
      "'abstract base classes': the Python class"),
     ('glossary.md', 'control',
-     "'control theory' and 'cooperative control' (6, 18), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names"),
+     "'control theory' and 'cooperative control' (6, 18), the aka 'control input' (59), 'the control sense' (69), gds-core's ControlAction (81) and 'Role-based access control' (108): the field's and the sources' own names"),
     ('glossary.md', 'cooperative',
      "'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own)"),
     ('glossary.md', 'event log',
-     "the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 83, 'Log; controller event log, audit trail' at 85)"),
+     "the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 82, 'Log; controller event log, audit trail' at 84)"),
     ('glossary.md', 'loss',
      "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Metric; cost, loss')"),
     ('glossary.md', 'measurement',
@@ -1214,7 +1225,7 @@ REASONS = [
     ('glossary.md', 'mode',
      "'Discrete mode': the hybrid system's own term"),
     ('glossary.md', 'model',
-     "the new phrase 'world model' (35, 40, 47), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world)"),
+     "the new phrase 'world model' (35, 40, 46), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world)"),
     ('glossary.md', 'observe',
      "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
     ('glossary.md', 'ontology',
@@ -1224,17 +1235,17 @@ REASONS = [
     ('glossary.md', 'oracle',
      'the outside machine'),
     ('glossary.md', 'outcome',
-     "'declared outcomes' (99): the world's outcome of a write"),
+     "'declared outcomes' (98): the world's outcome of a write"),
     ('glossary.md', 'plant',
      "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'World; plant')"),
     ('glossary.md', 'policy',
-     "gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted"),
+     "gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 57; 'a Policy' 90, 104; 'Feedback policy; decision rule' 112; 'Policy-role block' 125) in the source's column, in the control-theory term, or quoted"),
     ('glossary.md', 'port',
      "gds-core's 'port' in the GDS column"),
     ('glossary.md', 'step',
      "'checks each step' (a procedure's step), AICC step, the aka 'step map', 'a check or step of the order of checks'"),
     ('glossary.md', 'system',
-     "'discrete event system' and 'hybrid system' (21, 48: the formal field's term), the new phrase 'system of record' (22, 39, 44, 62, 63, 69) and the GDS column's 'the system' (44: gds-core's own name)"),
+     "'discrete event system' and 'hybrid system' (21, 47: the formal field's term), the new phrase 'system of record' (22, 39, 61, 62, 68) and the GDS column's 'the system' (39: gds-core's own name)"),
 ]
 
 
@@ -1335,3 +1346,12 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
 
  REPLAY after the delta (Tue 29 Dec 2026, 01:59): the command of section 13 is now `sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt f5734ac2 6b8bf5a1` (the script, printed above, puts the rename list back to the merge's and runs kept.py from this record twice at the rows commit): 91 rows, 389 lines, folder finished; 0 edited; WP20-rename-list.md identical to the rows commit's; 3436 hits, every one a kept row. replay.sh (the seven files, fresh archive of dev): 107 hand edits, 55 rules, 558 rule replacements; 0 edited; diff -rq empty. checks.py: all checks ok.
  GATES at the committed head b7e953f3 (the later commit changes only this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; tests/scripts/rename_list_checks.py: 3436 hits, every one a kept row.
+
+================================================================================================================
+15. THE ONE WORLD ROW (the ACE's call, recorded in WP20-decisions.md; written Tue 29 Dec 2026, 02:08)
+================================================================================================================
+ I1. The call. Item (4) of the five sense items left two rows for the one world (glossary.md :39 'World' and :44 'World; plant'); the approved glossary has ONE *world*. The two rows are now one, at :39: Term 'World; plant'; Meaning in the glossary's words ('What lies beyond the game at its fieldsite, which the game can only observe and actuate; byoo never holds it'); Records: 'the authoritative systems of record that byoo does not own and what they record; the domain and the cases moving through the process' (both rows' content); GDS 'the system'; Symbol and MAID '-' as the :39 row had them. The :44 row is gone, so glossary.md has 127 lines (dev: 128) and every line after the old :44 is one earlier.
+ I2. recs.py. Two counted hand entries (107 hand edits, 55 rules, 558 rule replacements, as before): the :39 row whole (it takes over the earlier hand entry for its Records cell) and the :44 row, whose new string is the sentinel DELETE; the engine drops a line equal to DELETE right after the hand edits and before the rules, so the rules and PROTECT count the lines of the new text. PROTECT's glossary lines after the dropped row move by one (policy 58, 91, 105, 113 -> 57, 90, 104, 112; loss 91 -> 90): the same numbering holds on the first and on the second run, which is what makes the second run 0. No rule count moved. Replay on a fresh `git archive dev`: `diff -rq` empty; a second run 0 edited (already applied).
+ I3. checks.py. The one dropped base line is named (DROPPED: glossary.md line 44, asserted to be the '| Plant |' row) and removed from the base lines, so the lines after it align; 'line counts equal' says so in its label. One added word: 'observe' once in glossary.md (:39, the approved glossary's own words 'observe and actuate'), listed in EXPECT_ADDED with its source. RET is unchanged. All checks ok.
+ I4. Tests and anchors. No test or spec reads either row, the table's row count or the line numbers (grep over tests/, spec/, scripts/ for the rows' words and for `architecture/glossary`: none). tests/physical/test_physical_trace.py and test_physical_component_map.py: see the gates line. One brief outside this unit names the dropped row's old place: `work-packages/briefs/wp20-later-units-items.txt` line 12 ('architecture/glossary.md:44' among the `Plant` mentions): a note of another unit, not edited; the mention is of the word, which the row still carries as the aka.
+ I5. The rows that moved (kept.py by R0's functions: 91 rows, 389 lines, as before): `glossary.md | observe` 5 -> 6 (:39 'observe and actuate', an ordinary use of the verb: the reason covers it); `glossary.md | system` 8 -> 7 (the old :44 line is gone: 'system' now hits 21, 22, 39, 47, 61, 62, 68); the reasons' line numbers after the old :44 moved by one (`control` 59, 69, 81, 108; `event log` 82, 84; `model` 35, 40, 46; `outcome` 98; `policy` 57, 90, 104, 112, 125; `system` 21, 47 / 22, 39, 61, 62, 68 / the GDS column's 'the system' at 39). `plant` stays 1 (at :39), `world` is not a term, `control` stays 6 and `outcome` 1. R0's check: 3436 hits, every one a kept row.

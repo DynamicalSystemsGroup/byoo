@@ -966,23 +966,23 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `system` | 13 | the new phrase 'system of record' and 'system-of-record stub'; line 96 says `terms.md`'s definition of affordance with the new phrase ('what a system of record declares') |
 | RA | `notes/mission-2/architecture/glossary.md` | `answer` | 1 | 'the answering systems of record': ordinary English |
 | RA | `notes/mission-2/architecture/glossary.md` | `class` | 1 | 'abstract base classes': the Python class |
-| RA | `notes/mission-2/architecture/glossary.md` | `control` | 6 | 'control theory' and 'cooperative control' (6, 18), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names |
+| RA | `notes/mission-2/architecture/glossary.md` | `control` | 6 | 'control theory' and 'cooperative control' (6, 18), the aka 'control input' (59), 'the control sense' (69), gds-core's ControlAction (81) and 'Role-based access control' (108): the field's and the sources' own names |
 | RA | `notes/mission-2/architecture/glossary.md` | `cooperative` | 2 | 'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own) |
-| RA | `notes/mission-2/architecture/glossary.md` | `event log` | 2 | the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 83, 'Log; controller event log, audit trail' at 85) |
+| RA | `notes/mission-2/architecture/glossary.md` | `event log` | 2 | the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 82, 'Log; controller event log, audit trail' at 84) |
 | RA | `notes/mission-2/architecture/glossary.md` | `loss` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Metric; cost, loss') |
 | RA | `notes/mission-2/architecture/glossary.md` | `measurement` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Reading; measurement, observation') |
 | RA | `notes/mission-2/architecture/glossary.md` | `mode` | 1 | 'Discrete mode': the hybrid system's own term |
-| RA | `notes/mission-2/architecture/glossary.md` | `model` | 4 | the new phrase 'world model' (35, 40, 47), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world) |
-| RA | `notes/mission-2/architecture/glossary.md` | `observe` | 5 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/glossary.md` | `model` | 4 | the new phrase 'world model' (35, 40, 46), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world) |
+| RA | `notes/mission-2/architecture/glossary.md` | `observe` | 6 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
 | RA | `notes/mission-2/architecture/glossary.md` | `ontology` | 1 | the name's sense: the ontology the user brings (the glossary keeps `ontology` in the name and in 'the ontology the user brings'; ACE). `ontology` is an avoid-list word with no code form, which R0's search takes from the table's note, so the row is required |
 | RA | `notes/mission-2/architecture/glossary.md` | `operator` | 1 | `terms.md`'s own name for the actor ('actor; operator (`terms.md`)') |
 | RA | `notes/mission-2/architecture/glossary.md` | `oracle` | 3 | the outside machine |
-| RA | `notes/mission-2/architecture/glossary.md` | `outcome` | 1 | 'declared outcomes' (99): the world's outcome of a write |
+| RA | `notes/mission-2/architecture/glossary.md` | `outcome` | 1 | 'declared outcomes' (98): the world's outcome of a write |
 | RA | `notes/mission-2/architecture/glossary.md` | `plant` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'World; plant') |
-| RA | `notes/mission-2/architecture/glossary.md` | `policy` | 8 | gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted |
+| RA | `notes/mission-2/architecture/glossary.md` | `policy` | 8 | gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 57; 'a Policy' 90, 104; 'Feedback policy; decision rule' 112; 'Policy-role block' 125) in the source's column, in the control-theory term, or quoted |
 | RA | `notes/mission-2/architecture/glossary.md` | `port` | 1 | gds-core's 'port' in the GDS column |
 | RA | `notes/mission-2/architecture/glossary.md` | `step` | 4 | 'checks each step' (a procedure's step), AICC step, the aka 'step map', 'a check or step of the order of checks' |
-| RA | `notes/mission-2/architecture/glossary.md` | `system` | 8 | 'discrete event system' and 'hybrid system' (21, 48: the formal field's term), the new phrase 'system of record' (22, 39, 44, 62, 63, 69) and the GDS column's 'the system' (44: gds-core's own name) |
+| RA | `notes/mission-2/architecture/glossary.md` | `system` | 7 | 'discrete event system' and 'hybrid system' (21, 47: the formal field's term), the new phrase 'system of record' (22, 39, 61, 62, 68) and the GDS column's 'the system' (39: gds-core's own name) |
 
 ## Census at Q2
 
