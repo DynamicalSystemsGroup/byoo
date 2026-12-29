@@ -1,30 +1,194 @@
-WP21: the package check's driver record (the builder of work-packages/WP21-package-check.md).
-Written Tue Dec 29 16:24:47 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP21-PC, branch WP21-PC, cut from dev at 71732cba (0159eb8d, the U3 merge, and the PM's records).
-Pushed: nothing. Every number in the package check is from a command run at 71732cbca50da88a32a3aaec692957e8adccda74 (a clean tree: the only files added since are this record
-and the package check, which change nothing under spec/, tests/, scripts/, docs/ or notes/).
+WP21: the package check's driver record (the builder of work-packages/WP21-package-check.md), first writing and refresh.
+Written Tue Dec 29 17:17:12 EST 2026 (TZ=America/New_York date; the refresh's runs began at 17:10). Worktree byoo-wt/WP21-PC, branch WP21-PC. First writing: cut from dev at 71732cbc, commands run there.
+Refresh: base dev fb5dceab (the R8 merge); commands run at ddc2d3ed (fb5dceab plus this check's two files and the PM's wording fix in WP21-progress.md; clean tree);
+origin/dev (24812d41, 8eb70c32: a row of WP21-decisions.md and the driver log) merged into the branch afterwards, which changes no output. Pushed: nothing.
 
 WHAT THIS RECORD HOLDS
-  1. The order in which the commands were run.
-  2. The scripts that produce the pasted outputs, printed in full (they were run from the repository root; the scratch directory held only their outputs).
-  3. The replay note.
+  1. The order of the runs.
+  2. The scripts that produce the pasted outputs, printed in full (they were run from the repository root; the scratch folder held only them and their outputs).
+  3. The citations: how the record:N and test:N lines were remapped, and 31 that were read against the file.
+  4. The replay note.
 
 ======================================================================
-1. THE ORDER OF THE RUNS
+1. THE ORDER OF THE RUNS (the refresh)
 ======================================================================
-  a. the counts the tests compute (pc_counts.py), the generators the record names (pc_generators.py), the plants in the real record (pc_mutations.py)
-  b. the tests by requirement (pc_runs.sh): one file of 'pytest -v -k' output for each of R-1 to R-6
-  c. R-4: the nine generators' --check and the crosswalk's, the seven test files that carry the other checks, and the ls of the ten generator paths
+  pc_refresh.sh runs the whole of it, from the repository root, writing one file for each pasted output:
+  a. pc_runs.sh: the pytest -v -k runs of each requirement (R-1 to R-6, and the questions); the whole check file (89 passed)
+  b. pc_counts.py, pc_release.py (the 17 + 15 of the first release and the reading-order table), pc_generators.py, pc_mutations.py (the plants in the real record), the coverage and reading-order tables
+  c. R-4: the ten generators' --check, the seven test files, ls and the --check count of the ten paths, the two figure pages' rows
   d. R-5: git ls-files, grep of pyproject.toml, the two CI jobs
-  e. R-6: git ls-files, the pointers, pc_misc.sh (follow and blame counts), the search for the old paths, the crosswalk check, test_pruning_list.py, scripts/check.sh --checks
-  f. R-7: the one-line search of the record, the record's own 'older words' script (lines 23 to 38 of section 1, extracted and run), the repository's vocabulary check
-  g. R-8: git log of the merges, the numstat of each merge, r8_added.sh (the added-line search), pc_misc.sh (attribution), git worktree list, git branch -a, gh run list --branch dev
-  h. the marker search; ruff format --check work-packages; scripts/check.sh --checks; the document assembled (assemble.py); a first commit; scripts/check.sh --full on that commit's
-     clean tree; a second commit that adds the result
+  e. R-6: git ls-files, the pointers, pc_misc.sh (follow and blame counts), the old-path search, the crosswalk check, test_pruning_list.py, scripts/check.sh --checks
+  f. R-7: the one-line search of the record, the older-words script (extracted from lines 23 to 38 of the record and run), the places record line 46 names, the first mission's paths at f2d8fcec
+  g. R-8: the merges, the worktrees and branches (git -C of the main checkout, read only; git ls-remote --heads), r8_added.sh (the added-line search of the six merges), pc_misc.sh (attribution), pc_ci.py (gh run list), the numstats and the sizes
+  h. the marker search; ruff format --check work-packages; scripts/check.sh --checks; the document assembled by assemble.py from template.md; a first commit; scripts/check.sh --full on that commit's clean
+     tree (in the background, the log under the scratch folder); a second commit that adds the result
 
 ======================================================================
 2. THE SCRIPTS
 ======================================================================
---- pc_counts.py (python3 -I; prints the counts the checker computes at this checkout) ---
+--- pc_refresh.sh (runs everything; S is the folder of these scripts, OUT the folder of the outputs) ---
+#!/bin/bash
+# WP21 package check, refresh: regenerate every pasted output of the document at the current checkout.
+# Run from the repository root, with S the folder of the scripts and OUT the folder for the outputs:  S=... OUT=... bash $S/pc_refresh.sh
+set -u
+mkdir -p "$OUT/runs"
+P="python3 -I"
+blk() { # blk <note-or-empty> <command...>: print "$ command   (note)", then its output
+  local note=$1; shift
+  if [ -n "$note" ]; then echo "\$ $*   ($note)"; else echo "\$ $*"; fi
+  bash -c "$*" 2>&1
+}
+
+# the tests of each requirement
+bash $S/pc_runs.sh "$OUT/runs"
+for r in r1 r2 r3 r4 r5q r6; do cp "$OUT/runs/$r.txt" "$OUT/$r.txt"; done
+cp "$OUT/runs/r5.txt" "$OUT/r5_tests.txt"
+uv run --frozen pytest tests/scripts/test_documentation_scope.py -q -p no:cacheprovider 2>&1 | tail -4 > "$OUT/whole.txt"
+
+# the counts the check computes, the release's arithmetic, the generators, the plants
+$P $S/pc_counts.py > "$OUT/counts.txt"
+$P $S/pc_release.py > "$OUT/release.txt"
+$P $S/pc_generators.py > "$OUT/r4_gen.txt"
+$P $S/pc_mutations.py > "$OUT/pc_mutations_out.txt"
+for n in 1 2 3 4 5; do
+  { echo "\$ uv run --frozen python -I pc_mutations.py   (the plants of R-$n)"; sed -n '1p' "$OUT/pc_mutations_out.txt"; grep -A1 "^\[R-$n\]" "$OUT/pc_mutations_out.txt" | grep -v '^--$'; } > "$OUT/mut_r$n.txt"
+done
+{ echo "\$ sed -n '295,300p' notes/mission-3/documentation-scope.md   (the record's coverage table, section 6)"; sed -n '295,300p' notes/mission-3/documentation-scope.md; } > "$OUT/cov.txt"
+{ echo "\$ sed -n '309,317p' notes/mission-3/documentation-scope.md | cut -c1-110   (the reading-order sentence and table, section 6)"; sed -n '309,317p' notes/mission-3/documentation-scope.md | cut -c1-110; } > "$OUT/reading.txt"
+
+# R-4
+GENS=$(grep '^  exists' "$OUT/r4_gen.txt" | awk '{print $2}' | head -10)
+{ echo '$ ls -l <the ten generator paths>'; ls -l $GENS | awk '{print $5, $9}'
+  echo '$ grep -c -e "--check" <each>'; for f in $GENS; do echo "$(grep -c -e '--check' $f) $f"; done; } > "$OUT/r4_ls.txt"
+{ echo "$GENS"; echo; echo "--- --check runs"
+  while IFS= read -r c; do echo "\$ $c"; bash -c "$c" > /dev/null 2>&1; echo "(exit $?)"; done <<'CMDS'
+env PYTHONPATH=spec:tests uv run --frozen python -m support.listing_figures --check
+env PYTHONPATH=spec uv run --frozen python -m functional.figures --check
+uv run --frozen python spec/functional/glossary.py --check
+env PYTHONPATH=spec uv run --frozen python -m logical.glossary --check
+uv run --frozen python spec/functional/requirements.py --check
+env PYTHONPATH=spec uv run --frozen python -m logical.requirements --check
+env PYTHONPATH=spec uv run --frozen python -m logical.figures --check
+env PYTHONPATH=spec uv run --frozen python -m physical.component_map --check
+env PYTHONPATH=spec uv run --frozen python -m physical.trace --check
+uv run --frozen python docs/vocabulary/crosswalk/build.py --check
+CMDS
+} > "$OUT/r4_checks.txt"
+T="tests/support/test_support_listing_figures.py tests/functional/test_functional_figures.py tests/functional/test_functional_glossary.py tests/logical/test_logical_requirements_glossary.py tests/functional/test_functional_requirements.py tests/logical/test_logical_figures.py tests/physical/test_physical_generators.py"
+{ echo "\$ uv run --frozen pytest -q -p no:cacheprovider $T"; uv run --frozen pytest -q -p no:cacheprovider $T 2>&1 | tail -8 | sed 's/ in [0-9.]*s$/ in <secs>s/'; } > "$OUT/r4_tests.txt"
+{ echo "\$ the two pages that carry a generated figure: their rows of the page table (page, audience, generated, first release) and of section 7 (page, generator, check, exists now)"
+  grep -n -E '^\| (Players, agents, roles and the listing|Shared goals and potential games) \|' notes/mission-3/documentation-scope.md | awk -F'|' 'NF>=8 {print $1 "|" $2 "|" $3 "|" $6 "|" $8} NF==7 {print $1 "|" $2 "|" $4 "|" $5 "|" $6}'; } > "$OUT/r4_fig.txt"
+
+# R-5
+{ echo '$ git ls-files | grep -i mkdocs'; git ls-files | grep -i mkdocs; echo "(grep exit $?: 1 means no match)"
+  echo '$ ls mkdocs.yml mkdocs.yaml'; ls mkdocs.yml mkdocs.yaml 2>&1
+  echo '$ grep -n "docs" pyproject.toml'; grep -n "docs" pyproject.toml; echo "(grep exit $?)"
+  echo '$ sed -n "/dependency-groups/,/^$/p" pyproject.toml'; sed -n "/dependency-groups/,/^$/p" pyproject.toml
+  echo '$ git ls-files docs'; git ls-files docs
+  echo '$ grep -n -i -E "mkdocs|material|mkdocstrings" pyproject.toml uv.lock .github/workflows/*.yml scripts/check.sh'; grep -n -i -E "mkdocs|material|mkdocstrings" pyproject.toml uv.lock .github/workflows/*.yml scripts/check.sh; echo "(grep exit $?)"
+  echo '$ git ls-files | grep -E "(^|/)(mkdocs|docs)[^/]*\.(yml|yaml|toml)$"'; git ls-files | grep -E "(^|/)(mkdocs|docs)[^/]*\.(yml|yaml|toml)$"; echo "(grep exit $?)"; } > "$OUT/r5.txt"
+{ echo '$ grep -n -E "^  [a-z]+:|run:|BYOO_FULL|name:" .github/workflows/ci.yml'; grep -n -E "^  [a-z]+:|run:|BYOO_FULL|name:" .github/workflows/ci.yml
+  echo '$ grep -n -E "select|\[tool.ruff" pyproject.toml'; grep -n -E "select|\[tool.ruff" pyproject.toml; echo "(exit $?)"; } > "$OUT/r5b.txt"
+
+# R-6
+{ echo '$ git ls-files docs/images'; git ls-files docs/images
+  echo '$ git ls-files docs/vocabulary'; git ls-files docs/vocabulary
+  echo '$ git ls-files notes/mission-2/crosswalk notes/mission-2/glossary-draft.md'; git ls-files notes/mission-2/crosswalk notes/mission-2/glossary-draft.md
+  echo '$ cat notes/mission-2/glossary-draft.md'; cat notes/mission-2/glossary-draft.md; echo "[wc -l: $(wc -l < notes/mission-2/glossary-draft.md)]"
+  echo '$ cat notes/mission-2/crosswalk/README.md'; cat notes/mission-2/crosswalk/README.md; echo "[wc -l: $(wc -l < notes/mission-2/crosswalk/README.md)]"
+  echo '$ git log --format="%h %s" --diff-filter=R -M --name-status -1 f3d63969   (the move commit)'; git log --format="%h %s" --diff-filter=R -M --name-status -1 f3d63969
+  echo '$ git show --stat -M --format=%h f3d63969 | tail -8'; git show --stat -M --format=%h f3d63969 | tail -8; } > "$OUT/r6a.txt"
+{ echo "\$ git grep -n -E 'glossary-draft|mission-2/crosswalk' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md' | cut -c1-150"
+  git grep -n -E 'glossary-draft|mission-2/crosswalk' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md' | cut -c1-150
+  echo '$ the same, the files with their counts'
+  git grep -c -E 'glossary-draft|mission-2/crosswalk' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md'
+  echo "\$ the other spellings: git grep -n -i -E 'glossary draft|draft glossary|glossary_draft' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md' | cut -c1-110"
+  git grep -n -i -E 'glossary draft|draft glossary|glossary_draft' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md' | cut -c1-110
+  echo "\$ git grep -n -E 'glossary-draft|mission-2/crosswalk' -- MISSION-3.md | cut -c1-120   (the history set: MISSION-3.md, approved, not edited)"
+  git grep -n -E 'glossary-draft|mission-2/crosswalk' -- MISSION-3.md | cut -c1-120; } > "$OUT/r6b.txt"
+{ echo "\$ git grep -l -E 'glossary-draft|mission-2/crosswalk' -- work-packages 'MISSION-2*.md' MISSION-3.md | wc -l   (the history set's files that cite an old path)"
+  git grep -l -E 'glossary-draft|mission-2/crosswalk' -- work-packages 'MISSION-2*.md' MISSION-3.md | wc -l | tr -d ' '
+  echo '$ uv run --frozen python docs/vocabulary/crosswalk/build.py --check'; uv run --frozen python docs/vocabulary/crosswalk/build.py --check >/dev/null 2>&1; echo "(exit $?)"
+  echo '$ uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py'; uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py 2>&1 | tail -3 | sed 's/ in [0-9.]*s$/ in <secs>s/'
+  echo '$ sed -n 72p work-packages/WP18-pruning-list.md | cut -c1-330   (the pruning list'"'"'s row for the four crosswalk paths)'; sed -n 72p work-packages/WP18-pruning-list.md | cut -c1-330
+  echo '$ git ls-files docs'; git ls-files docs
+  echo '$ git ls-files notes/mission-2/crosswalk notes/mission-2/glossary-draft.md'; git ls-files notes/mission-2/crosswalk notes/mission-2/glossary-draft.md; } > "$OUT/r6c.txt"
+{ echo "\$ git grep -n -E 'crosswalk|glossary' -- scripts/vocabulary-allow.txt | grep -v '^[^:]*:[0-9]*:#'   (an allow row that names a moved file)"
+  git grep -n -E 'crosswalk|glossary' -- scripts/vocabulary-allow.txt | grep -v '^[^:]*:[0-9]*:#'; echo "(exit $?; 1 means none)"
+  echo "\$ grep -n -E 'SCANNED =|default .spec/. and' scripts/check_vocabulary.py"; grep -n -E 'SCANNED =|default .spec/. and' scripts/check_vocabulary.py
+  echo "\$ git ls-files 'docs/*.py' 'docs/**/*.py'   (Python files under docs/, outside the roots of the identifier check)"; git ls-files 'docs/*.py' 'docs/**/*.py'; } > "$OUT/r6d.txt"
+bash $S/pc_misc.sh > "$OUT/misc_all.txt" 2>&1
+{ echo '$ bash pc_misc.sh   (the first half: the follow and blame counts of each moved file)'; sed -n '/== R-6/,/== R-8/p' "$OUT/misc_all.txt" | sed '1d;$d'; } > "$OUT/misc6.txt"
+{ echo '$ bash pc_misc.sh   (the second half: the attribution search over the WP21 commits)'; sed -n '/== R-8/,$p' "$OUT/misc_all.txt" | sed '1d'; } > "$OUT/misc8.txt"
+{ echo '$ scripts/check.sh --checks'; scripts/check.sh --checks 2>&1; echo "(exit $?)"; } > "$OUT/checks1.txt"
+
+# R-7
+{ echo "\$ git grep -n -i -w -E 'operators?|sockets?|instances?' -- notes/mission-3/documentation-scope.md | cut -c1-90"
+  git grep -n -i -w -E 'operators?|sockets?|instances?' -- notes/mission-3/documentation-scope.md | cut -c1-90
+  echo '--- with -o (the matching words, with line numbers)'
+  git grep -n -i -w -o -E 'operators?|sockets?|instances?' -- notes/mission-3/documentation-scope.md; } > "$OUT/r7a.txt"
+FIRSTP="docs/guide/README.md docs/guide/author.md docs/guide/user.md docs/guide/operator.md docs/reference/generate.py docs/reference/README.md docs/release/runbook.md docs/mechanics/shapes.md packages/scat-tools/tests/docs/docs_runner.py packages/scat-tools/tests/docs/test_docs.py packages/scat-tools/tests/docs/conftest.py"
+{ echo "\$ for p in $FIRSTP; do git cat-file -e f2d8fcec:\$p && echo \"exists at f2d8fcec\"; done | sort | uniq -c"
+  for p in $FIRSTP; do git cat-file -e f2d8fcec:$p && echo "exists at f2d8fcec"; done | sort | uniq -c
+  echo '$ git ls-files src packages docs/guide docs/reference docs/release docs/mechanics | wc -l'; git ls-files src packages docs/guide docs/reference docs/release docs/mechanics | wc -l
+  echo '$ git cat-file -t b19acf7a; git cat-file -t f2d8fcec'; git cat-file -t b19acf7a; git cat-file -t f2d8fcec; } > "$OUT/r7b.txt"
+sed -n 23,38p notes/mission-3/documentation-scope.md > "$OUT/older_words.py"
+{ echo '$ sed -n 23,38p notes/mission-3/documentation-scope.md > older_words.py; python3 -I older_words.py   (the record'"'"'s own script, extracted and run)'
+  python3 -I "$OUT/older_words.py" > "$OUT/older_words_out.txt" 2>&1
+  echo "hits: $(wc -l < "$OUT/older_words_out.txt" | tr -d ' ')"
+  cut -d: -f1 "$OUT/older_words_out.txt" | sort | uniq -c | sed 's/^ *//' | awk '{print "  " $2 ": " $1}'
+  echo "\$ grep -n -i -o -E 'systems?|command' README.md; grep -n -i -o 'outcomes to command' docs/images/action-arena.svg; grep -n -i -o 'abstract base class' README.md   (what record line 46 names as read by eye)"
+  grep -n -i -o -E 'systems?|command' README.md; grep -n -i -o 'outcomes to command' docs/images/action-arena.svg; grep -n -i -o 'abstract base class' README.md; } > "$OUT/r7c.txt"
+
+# R-8
+{ echo "\$ git log --first-parent --merges --format='%h %s' fb5dceab | grep 'Merge WP21-'   (dev's first-parent merges of the package's units)"; git log --first-parent --merges --format='%h %s' fb5dceab | grep 'Merge WP21-' | cut -c1-170; echo
+  echo "\$ git -C <the main checkout> worktree list   (the same repository's list)"; git -C /Users/z/Documents/GitHub/byoo worktree list
+  echo "\$ git -C <the main checkout> branch -a --merged origin/dev"; git -C /Users/z/Documents/GitHub/byoo branch -a --merged origin/dev | grep -v -E 'milestone/'
+  echo "\$ git -C <the main checkout> branch -a --no-merged origin/dev   (branches not in origin/dev)"; git -C /Users/z/Documents/GitHub/byoo branch -a --no-merged origin/dev; echo "(exit $?)"
+  echo "\$ git ls-remote --heads origin   (the remote's branches; refs only)"; git ls-remote --heads origin | awk '{print substr($1,1,8), $2}'
+  echo "\$ git branch -r | grep -E 'WP21|ci/'"; git branch -r | grep -E 'WP21|ci/'; echo "(exit $?; 1 means none)"; } > "$OUT/r8_units.txt"
+bash $S/r8_added.sh > "$OUT/r8_added_out.txt" 2>&1
+$P $S/pc_ci.py > "$OUT/r8_ci.txt" 2>&1
+{ echo '$ git rev-list --count origin/dev..origin/main   (commits on main that dev lacks)'; git rev-list --count origin/dev..origin/main
+  N=$(git rev-list --count 00c74d6b^..HEAD)
+  echo "\$ git log --format=%B 00c74d6b^..HEAD | grep -c -i -E \"co-authored|generated by\"   (the whole range, WP20 included: $N commits)"
+  git log --format=%B 00c74d6b^..HEAD | grep -c -i -E "co-authored|generated by"; } > "$OUT/r8_loop.txt"
+{ echo '$ git log --format=%h:%B 00c74d6b^..HEAD | grep -i -E "co-authored|generated by"   (the matches of the whole range, by commit)'
+  for c in $(git rev-list 00c74d6b^..HEAD); do git log -1 --format=%B $c | grep -i -E "co-authored|generated by" | sed "s/^/$(git rev-parse --short $c): /" | cut -c1-130; done; } > "$OUT/r8_range.txt"
+for m in bdc093bc fb5dceab; do echo "== $m"; git diff --numstat $m^1 $m | cat; done > "$OUT/r8_numstat_new.txt"
+for m in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do echo "== $m"; git diff --numstat $m^1 $m | cat; done > "$OUT/r8_numstat_old.txt"
+{ for m in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d bdc093bc fb5dceab; do echo "$m: test file $(git show $m:tests/scripts/test_documentation_scope.py | wc -l | tr -d ' ') lines; record $(git show $m:notes/mission-3/documentation-scope.md | wc -l | tr -d ' ') lines"; done; } > "$OUT/r8_sizes.txt"
+git rev-parse HEAD > "$OUT/head.txt"
+
+# markers, and the file sizes
+{ echo "\$ git grep -n -i -E 'TODO|FIXME|XXX|TBD|\\(U[0-3]\\)|placeholder|not yet written|RENAME IN PROGRESS' -- notes/mission-3/documentation-scope.md tests/scripts/test_documentation_scope.py docs notes/mission-2/crosswalk notes/mission-2/glossary-draft.md scripts/check.sh"
+  git grep -n -i -E 'TODO|FIXME|XXX|TBD|\(U[0-3]\)|placeholder|not yet written|RENAME IN PROGRESS' -- notes/mission-3/documentation-scope.md tests/scripts/test_documentation_scope.py docs notes/mission-2/crosswalk notes/mission-2/glossary-draft.md scripts/check.sh; echo "(exit $?; 1 means no hit)"
+  echo "\$ git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'"; git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'; echo "(exit $?; 1 means no hit)"
+  echo "\$ git grep -n -i -E 'open item|unresolved|none open' -- work-packages/WP21-scope-of-work.md work-packages/WP21-decisions.md work-packages/WP21-progress.md | cut -c1-130"
+  git grep -n -i -E 'open item|unresolved|none open' -- work-packages/WP21-scope-of-work.md work-packages/WP21-decisions.md work-packages/WP21-progress.md | cut -c1-130; } > "$OUT/marker.txt"
+{ echo '$ wc -l notes/mission-3/documentation-scope.md tests/scripts/test_documentation_scope.py'; wc -l notes/mission-3/documentation-scope.md tests/scripts/test_documentation_scope.py | sed 's/^ *//'
+  echo '$ grep -c "^def test_" tests/scripts/test_documentation_scope.py   (test functions; the run counts parametrised cases)'; grep -c '^def test_' tests/scripts/test_documentation_scope.py; } > "$OUT/sizes.txt"
+echo refresh done
+
+--- pc_runs.sh (the tests of each requirement) ---
+#!/bin/bash
+# WP21 package check: the pytest runs of each requirement, by test-function names (-k), the ids printed with -v.
+# Run from the repository root. Output: one file per requirement in the directory given as $1.
+OUT=$1; mkdir -p "$OUT"
+T=tests/scripts/test_documentation_scope.py
+run() { # run <requirement> <k-expression>
+  echo "\$ uv run --frozen pytest -v -p no:cacheprovider $T -k '$2'" > "$OUT/$1.txt"
+  uv run --frozen pytest -v -p no:cacheprovider $T -k "$2" 2>&1 | sed "s#$T::##" | grep -E ' (PASSED|FAILED|ERROR|SKIPPED)|passed|failed|error' >> "$OUT/$1.txt"
+}
+run r1 'the_record_has_the_sections or the_record_passes_every_check or the_small_record_is_clean or page_table_with_no_rows or cell_outside_its_set or fed_by_that_is_not or path_outside_the_repository or generated_page_without or audience_without or duplicate_page_name or table_with_other_columns_or_a_short_row or missing_tree or page_in_the_tree or missing_page_table_or_first_release'
+run r2 'the_record_passes_every_check or reading_order_table or the_real_record_fails_when or coverage_table_that_misses or required_page_the_table_lacks or coverage_table_with_other_columns or release_list_that_differs or missing_page_table_or_first_release or audience_without'
+run r3 'the_concept_map_holds or concepts_are_read_by_number or the_small_concept_map or concept_map_that_misses'
+run r4 'the_generated_table_passes or generated_table_that_differs or exists_now_is_yes or generated_page_without or the_small_concept_map_and_generated'
+run r5 'the_build_checks_and_the_questions_pass or build_checks_table_that_lacks'
+run r5q 'questions_that_skip'
+run r6 'the_glossary_and_the_crosswalk_are_at or each_old_path_is_a_pointer or no_file_outside_the_records or file_that_names_an_old_path or git_log_follows or figures_are_the_only_images'
+
+--- pc_counts.py (python3 -I; the counts the checker computes at this checkout) ---
 """WP21 package check: print the counts that tests/scripts/test_documentation_scope.py computes at this checkout."""
 import importlib.util
 import sys
@@ -93,6 +257,65 @@ print("question problems:", scope.question_problems(doc))
 import re
 qs = [m for line in scope.section(doc, scope.QUESTIONS) for m in re.findall(r"^\*\*(Q\d+)\.", line)]
 print("questions:", qs, len(qs))
+
+--- pc_release.py (R-2: the first release's 17 minimum pages and 15 additions, and the reading-order table) ---
+"""WP21 package check, R-2: the first release's 17 minimum pages and 15 additions, and the reading-order table, computed from the
+record and the check's own readers. Run from the repository root:  python3 -I pc_release.py"""
+import importlib.util
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("scope", root / "tests/scripts/test_documentation_scope.py")
+scope = importlib.util.module_from_spec(spec)
+sys.modules["scope"] = scope
+spec.loader.exec_module(scope)
+
+text = scope.RECORD.read_text(encoding="utf-8")
+doc = scope.parse(text)
+pages, _ = scope.read_pages(doc)
+first = [p.name for p in pages if p.first_release == "yes"]
+lines = scope.section(doc, scope.RELEASE)
+cov = scope.table_lines(lines)[2:]
+cov_pages = list(dict.fromkeys(n.strip() for r in cov for n in r[2].split(";")))
+print(f"first-release pages (rows marked yes): {len(first)} of {len(pages)}")
+print(f"pages of the coverage table (distinct): {len(cov_pages)}; all first-release: {all(n in first for n in cov_pages)}")
+
+# The record's four numbered calls, with the page count each states in its own text, and the pages each names (by the page table's names).
+calls = {
+    1: ["Guide: the template game's CA/CP", "Guide: the template game's CI/CD", "A game as a live application: CI/CD and CA/CP", "How to read the common operating picture as a player"],
+    2: ["Reference: the world model slot", "Reference: the rules slot", "Reference: the sensor hookup", "Reference: the actuator hookup", "Reference: the oracle hookup"],
+    3: ["Home", "How to run two deployments side by side"],
+    4: ["Tutorial 4: take your first turn", "Contexts of use", "How to fill the world model and the rules", "How to hook up sensors, actuators and oracles"],
+}
+stated = [int(m) for m in re.findall(r"^\d\. \*[^*]+\((\d+) pages?\)\.\*", "\n".join(lines), re.M)]
+stated.append(4 if re.search(r"^4\. \*Four pages with no stated reason", "\n".join(lines), re.M) else -1)  # call 4 says 'Four pages', in words
+print("the four calls state, in the record, pages (call 4 in words, 'Four pages'):", stated)
+additions = [n for c in calls.values() for n in c]
+for k, names in calls.items():
+    bad = [n for n in names if n not in first]
+    print(f"  call {k}: {len(names)} pages named here; not first-release rows: {bad}; stated count matches: {stated[k-1] == len(names)}")
+print(f"additions: {len(additions)} distinct: {len(set(additions))}; overlap with the coverage table's pages: {sorted(set(additions) & set(cov_pages))}")
+rest = [n for n in first if n not in cov_pages and n not in additions]
+print(f"first-release pages in neither the coverage table nor a call: {len(rest)}")
+for n in rest:
+    print("   ", n)
+print(f"minimum = coverage pages {len(cov_pages)} + these {len(rest)} = {len(cov_pages) + len(rest)}; additions {len(additions)}; total {len(cov_pages) + len(rest) + len(additions)}")
+by = {p.name: p for p in pages}
+print("the 5 of the minimum, by audience and quadrant:", sorted((by[n].audience, by[n].quadrant) for n in rest))
+
+# The reading-order table.
+rt = [t for t in scope.tables(lines) if t[0][0].lower() == "audience"]
+print(f"reading-order tables in section 6: {len(rt)}; rows: {len(rt[0]) - 2}; problems: {scope.reading_problems(doc, pages)}")
+total = 0
+for cells in rt[0][2:]:
+    names = [n.strip() for n in cells[1].split(";")]
+    total += len(names)
+    quads = [by[n].quadrant for n in names]
+    print(f"  {cells[0]:<10} {len(names):>2} pages; quadrants in order: {quads}")
+print("pages in the reading-order table:", total, "equal to the first release:", total == len(first))
 
 --- pc_generators.py (R-4) ---
 """WP21 package check, R-4: the generator paths and the check files that the record's generated rows name, and whether each exists here.
@@ -171,30 +394,23 @@ report("a Fed by path that does not exist (Tutorial 1's first source renamed)", 
 report("governance's only explanation page set to reference", "R-1", once("| Governance and the outer loop | governance | explanation |", "| Governance and the outer loop | governance | reference |"))
 report("the R-21 coverage row drops Guide B", "R-2", once("Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C |", "Guide: preconfigured game A; Guide: preconfigured game C |"))
 report("Reference: the glossary marked 'later' (it is a D-9 page)", "R-2", once("| Reference: the glossary | all | reference | `docs/vocabulary/glossary.md` | - | phase 6 | yes |", "| Reference: the glossary | all | reference | `docs/vocabulary/glossary.md` | - | phase 6 | later |"))
+def reading_row(audience):
+    return next(line for line in text.splitlines() if line.startswith(f"| {audience} | "))
+
+
+report("the custodian's reading-order row drops 'The facilities: what the custodian provides'", "R-2", text.replace(reading_row("custodian"), reading_row("custodian").replace("The facilities: what the custodian provides; ", "")))
+report("the designer's reading-order row starts with 'Reference: the API' (out of reading order)", "R-2", text.replace(reading_row("designer"), "| designer | Reference: the API; " + reading_row("designer").split("| ", 2)[2].replace("; Reference: the API", "")))
+report("the player's reading-order row deleted", "R-2", text.replace(reading_row("player") + "\n", ""))
+report("a page listed twice in one row: the governance reading-order row lists 'Governance and the outer loop' twice", "R-2", text.replace(reading_row("governance"), reading_row("governance").rstrip(" |") + "; Governance and the outer loop |"))
+report("the reading-order table's header renamed (columns other than the two)", "R-2", once("| Audience | Pages in reading order |", "| Audience | Pages |"))
 report("concept map row C5 deleted", "R-3", text.replace(row("| C5 The custodian's duties"), ""))
 report("concept map row H3 loses its pages and gives no reason", "R-3", text.replace(row("| H3 "), "| H3 The custodian's duties | carve list hand-off | - | - |"))
 report("a generated row's generator path is made up (crosswalk build.py)", "R-4", text.replace("generator: `docs/vocabulary/crosswalk/build.py`", "generator: `docs/vocabulary/crosswalk/make.py`"))
+report("the listing figure page's check path made up (a page that carries a generated figure)", "R-4", text.replace(row("| Players, agents, roles and the listing | player | explanation |"), row("| Players, agents, roles and the listing | player | explanation |").replace("tests/support/test_support_listing_figures.py", "tests/support/test_gone.py")))
+report("the listing figure page's generated cell emptied to `-` (the page then claims no generator)", "R-4", text.replace(row("| Players, agents, roles and the listing | player | explanation |"), row("| Players, agents, roles and the listing | player | explanation |").replace("generator: `tests/support/listing_figures.py`; check: `tests/support/test_support_listing_figures.py`", "-")))
 report("section 7's 'Exists now' for the crosswalk made 'no'", "R-4", text.replace("| `docs/vocabulary/crosswalk/build.py` | uv run python docs/vocabulary/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | yes |", "| `docs/vocabulary/crosswalk/build.py` | uv run python docs/vocabulary/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | no |"))
 report("the link check row of section 8 deleted", "R-5", text.replace(row("| The link check |"), ""))
 report("the strict build row's phase made 'phase 7'", "R-5", once("| MkDocs, Material and mkdocstrings in a `docs` dependency group (R-14) | phase 6 |", "| MkDocs, Material and mkdocstrings in a `docs` dependency group (R-14) | phase 7 |"))
-
---- pc_runs.sh (the tests of each requirement) ---
-#!/bin/bash
-# WP21 package check: the pytest runs of each requirement, by test-function names (-k), the ids printed with -v.
-# Run from the repository root. Output: one file per requirement in the directory given as $1.
-OUT=$1; mkdir -p "$OUT"
-T=tests/scripts/test_documentation_scope.py
-run() { # run <requirement> <k-expression>
-  echo "\$ uv run --frozen pytest -v -p no:cacheprovider $T -k '$2'" > "$OUT/$1.txt"
-  uv run --frozen pytest -v -p no:cacheprovider $T -k "$2" 2>&1 | sed "s#$T::##" | grep -E ' (PASSED|FAILED|ERROR|SKIPPED)|passed|failed|error' >> "$OUT/$1.txt"
-}
-run r1 'the_record_has_the_sections or the_record_passes_every_check or the_small_record_is_clean or page_table_with_no_rows or cell_outside_its_set or fed_by_that_is_not or path_outside_the_repository or generated_page_without or audience_without or duplicate_page_name or table_with_other_columns_or_a_short_row or missing_tree or page_in_the_tree or missing_page_table_or_first_release'
-run r2 'the_record_passes_every_check or the_real_record_fails_when or coverage_table_that_misses or required_page_the_table_lacks or coverage_table_with_other_columns or release_list_that_differs or missing_page_table_or_first_release or audience_without'
-run r3 'the_concept_map_holds or concepts_are_read_by_number or the_small_concept_map or concept_map_that_misses'
-run r4 'the_generated_table_passes or generated_table_that_differs or exists_now_is_yes or generated_page_without or the_small_concept_map_and_generated'
-run r5 'the_build_checks_and_the_questions_pass or build_checks_table_that_lacks'
-run r5q 'questions_that_skip'
-run r6 'the_glossary_and_the_crosswalk_are_at or each_old_path_is_a_pointer or no_file_outside_the_records or file_that_names_an_old_path or git_log_follows or figures_are_the_only_images'
 
 --- pc_misc.sh (the follow and blame counts; the attribution search) ---
 #!/bin/bash
@@ -210,8 +426,8 @@ for f in docs/vocabulary/glossary.md docs/vocabulary/crosswalk/build.py docs/voc
 done
 
 list=$(mktemp)
-echo '== R-8: the commits of WP21 (the four units, and every commit whose message names WP21), and the attribution search'
-{ for m in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do git rev-list "$m^1..$m"; done
+echo '== R-8: the commits of WP21 (the units, and every commit whose message names WP21), and the attribution search'
+{ for m in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d bdc093bc fb5dceab; do git rev-list "$m^1..$m"; done
   git log --format=%H --grep='WP21' 00c74d6b^..HEAD; } | sort -u > "$list"
 echo "commits: $(wc -l < "$list" | tr -d ' ')"
 for c in $(cat "$list"); do
@@ -228,7 +444,7 @@ echo "(none above = no match)"
 # WP21 package check, R-8: the lines each unit's merge adds under spec/, tests/ and scripts/ that hold an id pattern.
 # Run from the repository root. PAT is WP20's package check pattern (work-packages/briefs/wp20-l5-driver.txt).
 PAT='WP[0-9]|unit [A-Z]\b|R0\b|RL-[0-9]|\bW[0-9]+[a-z]?\b|(^|[^A-Za-z-])L-?[1-5]([^A-Za-z0-9-]|$)|\bR-[0-9]|\bD-[0-9]|\bU[0-9]\b'
-for M in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do
+for M in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d bdc093bc fb5dceab; do
   echo "== $M ($(git log -1 --format=%s $M | cut -c1-24)): files with added lines under spec tests scripts"
   git diff --numstat "$M^1" "$M" -- spec tests scripts | awk '{print "   +"$1" -"$2" "$3}'
   ADDED=$(git diff -U0 "$M^1" "$M" -- spec tests scripts | grep -E '^\+' | grep -v '^+++')
@@ -236,11 +452,81 @@ for M in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do
   echo "   added lines holding an id pattern: $(printf '%s\n' "$ADDED" | grep -c -E "$PAT")"
   printf '%s\n' "$ADDED" | grep -E "$PAT" | cut -c1-170 | sed 's/^/     /'
 done
-echo "== at the head: lines of the files the four units touched under spec tests scripts (grep -c on the files, not git grep)"
+echo "== at the head: lines of the files the units touched under spec tests scripts (grep -c on the files, not git grep)"
 for F in tests/scripts/test_documentation_scope.py tests/scripts/glossary_gaps.py tests/scripts/test_rename_list.py; do
   echo "   $F: lines holding an id pattern: $(grep -c -E "$PAT" $F)"
 done
-echo "   of the 28 lines of tests/scripts/test_documentation_scope.py: the path of a record (WP19-carve-list.md): $(grep -c -E 'WP[0-9]' tests/scripts/test_documentation_scope.py); citing R-6 or D-3: $(grep -c -E '\b(R-6|D-3)\b' tests/scripts/test_documentation_scope.py); the mission requirements D-9, R-11, R-14, R-21: $(grep -c -E '\b(D-9|R-11|R-14|R-21)\b' tests/scripts/test_documentation_scope.py)"
+echo "   of the lines of tests/scripts/test_documentation_scope.py holding the pattern: a path of a record (WP19-carve-list.md): $(grep -c -E 'WP[0-9]' tests/scripts/test_documentation_scope.py); citing R-6 or D-3: $(grep -c -E '\b(R-6|D-3)\b' tests/scripts/test_documentation_scope.py); the mission requirements D-9, R-11, R-14, R-21: $(grep -c -E '\b(D-9|R-11|R-14|R-21)\b' tests/scripts/test_documentation_scope.py); any other: $(grep -E "$PAT" tests/scripts/test_documentation_scope.py | grep -v -E 'WP[0-9]|\b(R-6|D-3|D-9|R-11|R-14|R-21)\b' | wc -l | tr -d ' ')"
+
+--- pc_ci.py (R-8's CI rows; reads GitHub) ---
+"""WP21 package check, R-8: the CI rows of `dev` for the commits the check names. Reads `gh run list` (GitHub; the rows are of the time of the run)."""
+import json
+import subprocess
+
+runs = json.loads(subprocess.run(["gh", "run", "list", "--branch", "dev", "--limit", "300", "--json", "headSha,conclusion,status,createdAt,workflowName"], capture_output=True, text=True, check=True).stdout)
+rows = [
+    ("c37e5b38", "U0 merge"), ("d6a3dff8", "U1 merge"), ("ee8a3d44", "U2 merge"), ("0159eb8d", "U3 merge"),
+    ("71732cbc", "the first writing's base (records)"), ("bdc093bc", "R7 merge"), ("fb5dceab", "R8 merge (the base of this refresh)"),
+]
+print("$ gh run list --branch dev --limit 300 --json headSha,conclusion,status,createdAt,workflowName   (the rows whose headSha is one of these commits)")
+for sha, label in rows:
+    found = [r for r in runs if r["headSha"].startswith(sha)]
+    for r in found or [{"workflowName": "-", "status": "no run listed", "conclusion": "", "createdAt": ""}]:
+        print(f"{sha}  {label:<38} workflow {r['workflowName']}  {r['status']}  {r['conclusion'] or '-'}  created {r['createdAt']}")
+
+--- remap.py (the citations: record:N and test:N moved from the lines of 71732cbc to the lines of HEAD by the hunks of git diff -U0) ---
+"""Remap `record:N` and `test:N` citations of the template from the commit they were made at to HEAD.
+python3 -I remap.py TEMPLATE_IN TEMPLATE_OUT   (run from the repository root)"""
+import re, subprocess, sys
+OLD = "71732cbc"
+FILES = {"record": "notes/mission-3/documentation-scope.md", "test": "tests/scripts/test_documentation_scope.py"}
+
+def git(*a):
+    return subprocess.run(["git", *a], capture_output=True, text=True, check=True).stdout
+
+def hunks(path):
+    out = git("diff", "-U0", OLD, "HEAD", "--", path)
+    res = []
+    for m in re.finditer(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", out, re.M):
+        os_, oc, ns, nc = int(m[1]), int(m[2] or 1), int(m[3]), int(m[4] or 1)
+        res.append((os_, oc, ns, nc))
+    return res
+
+H = {k: hunks(v) for k, v in FILES.items()}
+OLDTXT = {k: git("show", f"{OLD}:{v}").split("\n") for k, v in FILES.items()}
+NEWTXT = {k: open(v, encoding="utf-8").read().split("\n") for k, v in FILES.items()}
+
+def mapline(kind, n):
+    shift = 0
+    for os_, oc, ns, nc in H[kind]:
+        if oc == 0:       # pure insertion after old line os_
+            if n > os_:
+                shift += nc
+            continue
+        if n < os_:
+            break
+        if n < os_ + oc:  # inside a changed block
+            return (ns + (n - os_) if (n - os_) < nc else None), "changed"
+        shift += nc - oc
+    return n + shift, "same"
+
+report = []
+def sub(m):
+    kind, n = m[1], int(m[2])
+    new, how = mapline(kind, n)
+    o = OLDTXT[kind][n - 1][:70]
+    nw = NEWTXT[kind][new - 1][:70] if new else None
+    report.append((kind, n, new, how, o, nw))
+    return f"{kind}:{new}" if new else f"{kind}:?{n}"
+
+t = open(sys.argv[1]).read()
+t2 = re.sub(r"\b(record|test):(\d+)", sub, t)
+open(sys.argv[2], "w").write(t2)
+for kind, n, new, how, o, nw in report:
+    flag = "" if o == nw else "  <<< TEXT DIFFERS"
+    print(f"{kind}:{n} -> {new} [{how}]{flag}")
+    if flag:
+        print("     old:", o); print("     new:", nw)
 
 --- assemble.py (the package check is its template with the outputs pasted in) ---
 """Writes work-packages/WP21-package-check.md from the prose template and the pasted outputs of the runs.
@@ -280,14 +566,54 @@ text = re.sub(r"@@F (.+?)@@", whole, text)
 sys.stdout.write(text)
 
 ======================================================================
-3. THE REPLAY
+3. THE CITATIONS
 ======================================================================
-  The outputs are of a checkout at 71732cba. To replay a number: check out that commit (or any later commit that changes nothing under spec/, tests/, scripts/, docs/, notes/ and the
-  records the document cites), run each script from the repository root with 'uv run --frozen python -I <script>' (the python ones) or 'bash <script>', and compare. The line numbers
-  cited in the document for the progress and decisions files are those of that commit; those files are the PM's and the ACE's and grow, so a later line is not the same line.
+  The first writing cited lines of the record at 71732cbc and of the check at 71732cbc. remap.py maps each by the hunks of git diff -U0 71732cbc HEAD (a line inside a changed block maps to the same offset
+  in the new block, and is reported with its text; 13 of the 94 citations were in changed blocks, and the first 70 characters of the line differed for 4 of them: record:46 (twice) and record:9, which were
+  reworded in place and still say what is cited, and test:982, a comment of U3's whose citation was removed with the passage that used it). The assembled document was then printed with every citation and the text of the line it names (about 75 distinct),
+  and read. Thirty-one of them, spread over the document:
+  test:637   FILES = ("a/source.md", "a/more.md", "gen/make.py", "gen/test_make.py")
+  record:147   ## 4. The page table
+  test:411   def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> list[st
+  test:220   def fed_problems(page: Page, repo: Path) -> list[str]:
+  test:272   def audience_problems(pages: list[Page], where: str) -> list[str]:
+  test:738   def test_the_small_record_is_clean(small):
+  record:291   - Reference: the crosswalk
+  record:300   | R-21 | A guide for each of the three preconfigured games, run as a test | Guide: p
+  test:48    # and pages of which at least one must be. The names are those of the page table: a 
+  test:348   def release_list_problems(doc: Doc, pages: list[Page]) -> list[str]:
+  record:302   Of the 32 pages, 17 are what the requirements and the audiences' minimum need: the 1
+  record:307   4. *Four pages with no stated reason.* Tutorial 4, Contexts of use, and the designer
+  record:317   | all | Home; Contexts of use; A game as a live application: CI/CD and CA/CP; Refere
+  record:254   **The listings and fixtures.** The purpose of the listings, what a role is given at 
+  record:248   | H4 Building an emulated world | carve list hand-off | How to build an emulated wor
+  test:445   def plan_names(text: str) -> dict[int, str]:
+  record:223   Each of the closing plan's 18 concepts (`work-packages/MISSION-2-closing-plan.md`, s
+  test:992   def test_the_closing_plans_and_the_carve_lists_concepts_are_read_by_number_and_name(
+  record:196   | Players, agents, roles and the listing | player | explanation | `notes/mission-2/l
+  record:343   | Reference: the requirements trace | `notes/mission-2/physical/trace.md`; `notes/mi
+  test:494   def exists_now(generator: str, repo: Path) -> str:
+  record:322   A generated page is of one of two kinds. Most equal the output of a generator; two a
+  record:351   | Check | What it does | Runs where | Needs | Phase that adds it |
+  test:534   def build_problems(doc: Doc) -> list[str]:
+  record:349   These are the checks that the future site's build must pass. None is configured now:
+  test:1226  def test_the_figures_are_the_only_images_the_documentation_holds():
+  test:1216  def test_git_log_follows_each_moved_file_back_through_its_old_path(new):
+  record:14    - `notes/mission-2/audits/docs.md`, Mission 2's survey of the documentation and its 
+  record:33    extra = "operator instance class ontology polic(?:y|ies) oracle logging socket port 
+  record:228   | C2 The chip-and-socket picture | closing plan section 1 | The slots, the hookups a
+  record:50    **Designers.** Game designers write the game, calibrate its metrics, read the ledger
+
+  Lines cited by hand rather than as record:N or test:N (the old-path hits of R-6(d): documentation-scope.md:366, test_documentation_scope.py:1126, :1127, :1128, :1205) were taken from the search printed in the document.
+
+======================================================================
+4. THE REPLAY
+======================================================================
+  Check out the head named above (or a later commit that changes nothing under spec/, tests/, scripts/, docs/, notes/ and the records the document cites), and from the repository root run
+      S=<folder with the scripts of section 2 saved as files> OUT=<an empty folder> bash $S/pc_refresh.sh
+  Compare each output with the document's block. The line numbers cited for the progress and decisions files are those of this head; those files are the PM's and the ACE's and grow, so a later line is not the same line.
   The scripts import tests/scripts/test_documentation_scope.py by path and call its checks; nothing is written to the tree (pc_misc.sh writes a temporary file). Run them from a
-  directory that holds no file named re.py or json.py (the scratch directory of this session held a stray re.py, which shadowed the standard library until the scripts were moved into
-  their own folder and run with -I).
+  directory that holds no file named re.py or json.py (the scratch directory of this session held a stray re.py, which shadowed the standard library until the scripts were moved into their own folder and run with -I).
   The prose of the package check is a template with the places of the outputs marked; assemble.py replaces each mark by the file of that output (and the checkout's path by <worktree>).
-  The commands that are a single line (git grep, git ls-files, ruff, scripts/check.sh --checks and the like) are printed with their output in the document itself.
-  'gh run list' reads GitHub; its rows are of the time of the run (the document says which), and a later run of the replay can show newer rows.
+  'gh run list' reads GitHub; its rows are of the time of the run, and a later run can show newer rows.
+  The file sizes of the first writing (pc_misc.sh printed 48 commits; the head has 67), and the first writing's other numbers, are in the first commit's version of this record (git show 98668f98:work-packages/briefs/wp21-pc-driver.txt).
