@@ -430,7 +430,7 @@ PHASE B: UNIT G-1 (built Tue Dec 29 2026, 05:14 by `TZ=America/New_York date`; b
   F5. The rename list's hand-over rows 'binding and tier (D-5)' and 'The six status lines (D-6)' are R0's and stand; the last unit retires them (G-2 does the status lines).
   F6. In the proposals note section 6 the row of `mode` says the glossary avoids only simulation mode and production mode; that is the rename table's own reading of section 8's row.
 
-5. MUTATIONS (rules/mut.sh, each on a clone, each refused by the check named; the control passes; M16 to M23 are the fix round's). Output of the last run:
+5. MUTATIONS (rules/mut.sh, each on a clone, each refused by the check named; the control passes; M16 to M23 are the fix round's, M24 and M25 the last round's). Output of the last run:
 control: passes
 M1-an-old-text-absent: refused (  hand notes/mission-2/logical/glossary.yaml: the old text occurs 0 times, not once: '(the measure inputs, the)
 M2-an-old-text-twice: refused (  hand notes/mission-2/logical/glossary.yaml: the old text occurs 2 times, not once: '(the measure inputs, the)
@@ -444,16 +444,18 @@ M9-a-kept-count-wrong: refused (E       AssertionError: assert ['oracle: not... 
 M10-a-kept-row-with-no-reason: refused (PROBLEM: NO ROW AND NO REASON: notes/mission-2/logical/glossary.yaml seat (1))
 M11-a-no-entry-row-removed: refused (E       AssertionError: assert ['fault'] == [])
 M12-adapter-term-dropped-from-the-note-rows: refused (E       AssertionError: assert ['mcp'] == [])
-M13-an-entry-without-its-choice: refused (tests/scripts/test_glossary_gaps.py:81: AssertionError)
-M14-the-frame-line-moved: refused (tests/scripts/test_glossary_gaps.py:90: AssertionError)
+M13-an-entry-without-its-choice: refused (tests/scripts/test_glossary_gaps.py:82: AssertionError)
+M14-the-frame-line-moved: refused (tests/scripts/test_glossary_gaps.py:91: AssertionError)
 M15-the-test-asks-for-the-old-relation: refused (E       AssertionError: assert None == 'distinct')
-M16-the-name-check-disabled: refused (tests/scripts/test_glossary_gaps.py:168: AssertionError)
-M17-the-entries-fixed-to-the-five: refused (tests/scripts/test_glossary_gaps.py:131: AssertionError)
+M16-the-name-check-disabled: refused (tests/scripts/test_glossary_gaps.py:195: AssertionError)
+M17-the-entries-fixed-to-the-five: refused (tests/scripts/test_glossary_gaps.py:132: AssertionError)
 M18-the-citation-check-disabled: refused (E       AssertionError: assert [] == ['x: *potenti...ved glossary'])
-M19-the-frame-note-does-not-say-kept: refused (tests/scripts/test_glossary_gaps.py:90: AssertionError)
-M21-an-overlap-no-glossary-has: refused (tests/scripts/test_glossary_gaps.py:81: AssertionError)
+M19-the-frame-note-does-not-say-kept: refused (tests/scripts/test_glossary_gaps.py:91: AssertionError)
+M21-an-overlap-no-glossary-has: refused (tests/scripts/test_glossary_gaps.py:82: AssertionError)
 M22-a-reason-that-cites-a-missing-entry: refused (E       AssertionError: assert ['analysis: *...ved glossary'] == [])
-M23-a-choice-without-its-lean: refused (E       AssertionError: assert ['tier: the C...d the reason'] == [])
+M23-a-choice-without-its-lean: refused (E       AssertionError: assert ['tier: the C...and a reason'] == [])
+M24-a-section-found-by-its-number: refused (E       AssertionError: assert ('glossary-frame.md' in ''))
+M25-a-lean-with-any-words: refused (E           AssertionError: Lean: (a), x.)
 M20-bind-specialises-binding-again: refused (E       AssertionError: assert 'specialises' == 'distinct')
 exit=0
 
@@ -461,7 +463,7 @@ exit=0
   Unpack the files below (delimiters `================== rules/NAME`, up to `================== end`) into DIR/rules. The unit's worktree W holds the virtual environment (uv sync) and the branch.
     BASE=51de0850adff9e46c9fb9c594db20f4035da6a08 W=<worktree> bash DIR/rules/replay.sh OUT        (a clone with history of BASE; the hand files copied from W: the three tests and the note;
         recs.py twice, both generators, logical --check, kept.py twice, checks.py against a second clone of BASE, cmp of the five generated or edited files with W: all `same`)
-    BASE=... W=<worktree> bash DIR/rules/mut.sh WORK                                                (the control and M1 to M23)
+    BASE=... W=<worktree> bash DIR/rules/mut.sh WORK                                                (the control and M1 to M25)
   Last run (after the fix round): replay all five `same`; mut.sh exit 0.
 
 7. WHAT G-2 NEEDS FROM THIS UNIT: nothing is held. The two test files and the helper name no status line; R-7 will be new again (tests/scripts/test_status_lines.py, `rc.STATUS_FILES` imported through a
@@ -493,6 +495,19 @@ exit=0
      The assertion `{...} <= records` in test_binding_adapter_game_declaration_and_resolution_are_defined is left: it is not reached by the other two (it also covers the aka `game declaration`).
   D. THE ROWS: kept.py rewrites the rows of G1 in the order it writes them from the base (the replay equals the worktree, byte for byte, in the five files); 14 `added` test ids of G1 (three more tests); new rows for `finding` (the test cites section 9's row) and for the helper file.
   E. RESULTS at the committed head: see the report (head, `git diff --stat 67325050 HEAD`, hand-edited lines, check.sh --full, replay, mutations, R0's kept-hits check no fault).
+
+9. LAST ROUND (the delta review of 2237f262 passed; text and R-6 only; written Tue Dec 29 2026 from TZ=America/New_York date)
+  Proposals note: (1) `adapter`: the functional glossary uses the word undefined in six meanings (reported outside changes, move results, policy, affordance of the systems of record, observation block, result) and in five aka names
+     (verified at the tree: 'reads through domain adapters', 'observation; read through a domain adapter', 'how an adapter reports a change', 'adapter outcomes', 'read through domain adapters'); the three overlaps of the logical `adapter` are the three
+     aka names that contain the word whole (the other two have the plural). (2) `resolution`: *resolution map* is no functional term (its term is *state transition map*, id resolution-map): replaced by *one-resolution game*; the other four names
+     (*resolution index*, *reduced resolution*, *resolution DAG*, *cross-resolution wire*) are terms. (3) `tier`: 'sends `waiver` to a warning', in plain words. (4) `binding` aka: 'bind (the call that makes it, not the same thing)'.
+     (5) the binding sub-counts say 'about' for each and are my own recount with `hits_term` over the 151 design lines (113 / 29 / 4 / 5 = 151; the reviewer's reading gave 112 / 30 / 5 / 4: the readings differ by a few lines at the borders and the note says so);
+     the spec-and-tests count is 686 at this head ('nearly all'); the other counts are unchanged by the merge of dev.
+  R-6: (6) the sections of the note are found by title (`^## \d+\. Words without an entry`, `^## \d+\. Derived nouns`; `section_text` in glossary_gaps.py), not by number: the case renumbers them 7 and 8 around a sixth entry and the checks still pass (M24 reverts the regex to a fixed number: red);
+     (7) the lean must read 'Lean: (x), because ' with at least 16 characters after it, with cases for 'Lean: (a).', 'Lean: (a), x.' and 'Lean: (a), because it is.' (M25 reverts it: red).
+  Merge of dev (5e45ea71, G-2 merged): the rename list conflicted; taken from dev (`git checkout --theirs`) and kept.py run again (the 26 `| G2 | added |` rows and the hand-over rows untouched; G1: 16 `added` rows, the rows of the glossary files and the three test files as before). No hand resolution.
+  Replay re-verified with BASE=5e45ea71 (dev after the merge): all five files `same`. mut.sh: the control and M1 to M25 refused, exit 0 (output in section 5).
+  RESULTS at the committed head: in the report (check.sh --full, `git diff --stat 2237f262 HEAD`).
 
 ================== rules/recs.py
 """The record script of the glossaries unit G-1 (WP20): the two records' glossary sources, by exact text.
@@ -1076,6 +1091,9 @@ M = {
     "M21-an-overlap-no-glossary-has": lambda: sub(PROP, "overlaps: slot (a function slot is concrete", "overlaps: slot kind (a function slot is concrete"),
     "M22-a-reason-that-cites-a-missing-entry": lambda: sub(PROP, "ordinary English: the designer's analysis", "ordinary English, like the glossary's *potential game* entry: the designer's analysis"),
     "M23-a-choice-without-its-lean": lambda: sub(PROP, "Lean: (a), because it costs one", "It costs one"),
+    # the last round: each check reverted in the helper (the fault case that plants its fault must then fail)
+    "M24-a-section-found-by-its-number": lambda: sub(HELP, 'rf"^## \\d+\\. {re.escape(title)}\\s*$(.*?)(?=^## |\\Z)"', 'rf"^## 6\\. {re.escape(title)}\\s*$(.*?)(?=^## |\\Z)"'),
+    "M25-a-lean-with-any-words": lambda: sub(HELP, 'Lean: \\([abc]\\), because \\S.{15,}', 'Lean: \\([abc]\\)[.,] \\S'),
     "M15-the-test-asks-for-the-old-relation": lambda: sub(TEST, 'assert by["function slot"].get("computation slot") == "specialises"', 'assert by["function slot"].get("policy") == "distinct"'),
 }
 M[name]()
@@ -1122,7 +1140,7 @@ post M10-a-kept-row-with-no-reason $PY -B "$D/kept.py"
 for n in M11-a-no-entry-row-removed M12-adapter-term-dropped-from-the-note-rows M13-an-entry-without-its-choice M14-the-frame-line-moved; do
   post $n $PY -m pytest -q -p no:cacheprovider tests/scripts/test_glossary_gaps.py; done
 post M15-the-test-asks-for-the-old-relation $PY -m pytest -q -p no:cacheprovider tests/logical/test_logical_requirements_glossary.py
-for n in M16-the-name-check-disabled M17-the-entries-fixed-to-the-five M18-the-citation-check-disabled M19-the-frame-note-does-not-say-kept M21-an-overlap-no-glossary-has M22-a-reason-that-cites-a-missing-entry M23-a-choice-without-its-lean; do
+for n in M16-the-name-check-disabled M17-the-entries-fixed-to-the-five M18-the-citation-check-disabled M19-the-frame-note-does-not-say-kept M21-an-overlap-no-glossary-has M22-a-reason-that-cites-a-missing-entry M23-a-choice-without-its-lean M24-a-section-found-by-its-number M25-a-lean-with-any-words; do
   post $n $PY -m pytest -q -p no:cacheprovider tests/scripts/test_glossary_gaps.py; done
 post M20-bind-specialises-binding-again $PY -m pytest -q -p no:cacheprovider tests/logical/test_logical_requirements_glossary.py
 exit $fail
