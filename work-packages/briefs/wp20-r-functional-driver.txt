@@ -801,10 +801,56 @@ for f, old, new in EDITS:
     elif not (text.count(old) == 0 and text.count(new) == 1):
         raise SystemExit(f"{f}: {old!r} occurs {text.count(old)} times and the new text {text.count(new)}")
 print(f"{made} test strings edited")
+================== rules/logical_lines.py
+"""The logical folder's lines that a test or a live pointer reads and that the functional records' change makes stale.
+
+Each edit is (file, old text, new text), the old text exactly once; run again it finds them done and edits nothing. Nothing else
+in the folder is touched: the logical records unit rewrites the rest. Run from the repository's top, or give the root.
+"""
+
+import sys
+from pathlib import Path
+
+LOGICAL = "notes/mission-2/logical/"
+EDITS = [
+    # boundaries.md section 7, quoted briefs of rows 8, 13 and 14: tests/logical/test_logical_records.py compares the first 30
+    # normalised characters of each quote with the first cell of the same row of spec 7.3
+    (
+        "boundaries.md",
+        '"the interface by which a class\'s declarations reach a bound fill"',
+        '"the interface by which a game\'s declarations reach a bound fill"',
+    ),
+    (
+        "boundaries.md",
+        '"whether the reduced step is the class\'s alone or the class\'s with its instance\'s settings, such as whether a persisting hookup is bound"',
+        '"whether the reduced resolution is the game\'s alone or the game\'s with its deployment\'s settings, such as whether a persisting hookup is bound"',
+    ),
+    (
+        "boundaries.md",
+        '"how the surface gathers the result and the entries for the caller"',
+        '"how the adapter gathers the result and the entries for the caller"',
+    ),
+    # FA-1.md section 3's table: the first cell of a row names a heading of the functional spec (a pointer a reader follows)
+    ("FA-1.md", "| 2.3 The losses, the estimate and the measurement |", "| 2.3 The metrics, the estimate and the measurement |"),
+    ("FA-1.md", "| 4.5 Verbose persistence and the logging pipeline |", "| 4.5 Verbose persistence and the ledger pipeline |"),
+    ("FA-1.md", "| 4.8 The minimal class |", "| 4.8 The minimal game |"),
+]
+
+root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+made = 0
+for f, old, new in EDITS:
+    p = root / LOGICAL / f
+    text = p.read_text(encoding="utf-8")
+    if text.count(old) == 1:
+        p.write_text(text.replace(old, new), encoding="utf-8")
+        made += 1
+    elif not (text.count(old) == 0 and text.count(new) == 1):
+        raise SystemExit(f"{f}: {old!r} occurs {text.count(old)} times and the new text {text.count(new)}")
+print(f"{made} logical lines edited")
 ================== rules/replay.sh
 #!/bin/bash
 # Replay of the functional records unit from a fresh archive of the unit's base commit and this record alone.
-#   bash replay.sh OUT          (DIR beside this file holds recs.py, checks.py, tests_edit.py; W is the unit's worktree)
+#   bash replay.sh OUT          (DIR beside this file holds recs.py, checks.py, tests_edit.py, logical_lines.py; W is the unit's worktree)
 # OUT receives the archive; the script runs the record script, the two test strings and the generators in it, then
 # compares the folder and the two tests with the worktree's. `diff -rq` must print nothing.
 set -eu
@@ -819,13 +865,16 @@ cd "$OUT"
 "$PY" "$D/recs.py" .
 "$PY" "$D/recs.py" .
 "$PY" "$D/tests_edit.py" .
+"$PY" "$D/logical_lines.py" .
+"$PY" "$D/logical_lines.py" .
 "$PY" spec/functional/glossary.py
 "$PY" spec/functional/requirements.py
 PYTHONPATH=spec "$PY" -m functional.figures --check
 "$PY" spec/functional/glossary.py --check
 "$PY" spec/functional/requirements.py --check
-echo "--- diff -rq over the folder and the two tests (nothing below is a pass)"
+echo "--- diff -rq over the folder, the logical folder and the two tests (nothing below is a pass)"
 diff -rq "$OUT/notes/mission-2/functional" "$W/notes/mission-2/functional"
+diff -rq "$OUT/notes/mission-2/logical" "$W/notes/mission-2/logical"
 diff -q "$OUT/tests/functional/test_byoo_resolution.py" "$W/tests/functional/test_byoo_resolution.py"
 diff -q "$OUT/tests/functional/test_functional_glossary.py" "$W/tests/functional/test_functional_glossary.py"
 echo "--- end of diff"
@@ -1097,3 +1146,17 @@ F3 (kept rows): written only after R0 merges; the table of section 12 is the rec
 F4 (D-5/D-6 words): `tier`/`binding` entries and the 'Draft' status line (spec 5) untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone; no retired word seen.
 F5 (tools): none changed (the freeze holds). The record's six files are scratch scripts kept here; none is a tool of the repository.
 F6 (size): 1,832 changed lines against the 600-line guidance, one unit by the ACE's call; checks.py and the counted rules are what stand in for line review (the word-diff of every added word was read once in full, and the grammar defects it showed were fixed by rules or by hand edits before the replay).
+
+================================================================================================================
+15. THE LOGICAL FOLDER'S LINES (ACE call on flag F1; a new commit; PHASE B's second part)
+================================================================================================================
+The call: RF carries the lines of notes/mission-2/logical/ that a test or a live pointer reads and that RF's change makes stale, so that dev is green at every merge; nothing else of that folder is touched (the logical records unit rewrites the rest). Made by rules/logical_lines.py (six counted edits, each old text exactly once, idempotent: the second run prints "0 logical lines edited"), run by rules/replay.sh after tests_edit.py; the replay's diff -rq now also covers notes/mission-2/logical.
+The lines, each with its reader (six edits in two files, 3+3 lines; the old text is in git):
+  boundaries.md section 7, row 8 (line 292): the quote "the interface by which a class's declarations reach a bound fill" -> "... a game's ...". Reader: tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason, which compares the first 30 normalised characters of each quote with the first cell of the same row of spec 7.3 (the test was red on this row).
+  boundaries.md section 7, row 13 (line 297, the ACE's): the quote "whether the reduced step is the class's alone or the class's with its instance's settings, such as ..." -> "whether the reduced resolution is the game's alone or the game's with its deployment's settings, such as ...". Same reader (the test stops at the first row that differs, so this row was red behind row 8: found by running the test's two functions over all 14 rows, which showed rows 8, 13 and 14 differing).
+  boundaries.md section 7, row 14 (line 298): "how the surface gathers the result and the entries for the caller" -> "how the adapter gathers ...". Same reader, same row-by-row run.
+  FA-1.md:115, :122, :123 (the ACE's is 123): the first cell of three rows of section 3's table, each a heading of the functional spec that the row amends: '2.3 The losses, the estimate and the measurement' -> '2.3 The metrics, ...'; '4.5 Verbose persistence and the logging pipeline' -> '... the ledger pipeline'; '4.8 The minimal class' -> '4.8 The minimal game'. Reader: a live pointer (the reader follows the cell to the spec's heading; no test reads these cells: git grep of the three heading texts over spec/, tests/, scripts/ and notes/mission-2/{logical,physical} finds only FA-1.md). 115 and 122 are the same kind of pointer, in the same table, as the ACE's 123, and are included for that reason; if the PM holds that a pointer no test reads is the logical unit's, drop the two entries from logical_lines.py and the replay follows.
+Left to the logical unit (nothing of RF's text stale in it after this): FA-1.md:58 'oracle calls, metric evaluation' (the block names, kept, not stale); the rest of the cells of line 123 and of the rows 115 and 122 (prose of the logical level, not a quote or a pointer); every other line of the folder. A scan of every removed line of 25+ characters (the Phase B scan of section 14, F1) found in the logical folder only the six lines above and FA-1:58.
+Mutation of the reader: the row 8 quote put back to "a class's" in a copy of boundaries.md: test_logical_records.py FAILED (1 failed, 17 passed); the file restored (git status shows it as the committed edit). tests/logical: 1,301 passed.
+Replay (from the record alone, the seven files unpacked and each equal to the file the unit ran; BASE=785919e4): 1406 tokens edited ... / already applied: 0 / 3 test strings edited / 6 logical lines edited / 0 logical lines edited / diff -rq over the functional folder, the logical folder and the two tests: empty.
+F1 above is superseded for these lines: the logical unit need not update them.
