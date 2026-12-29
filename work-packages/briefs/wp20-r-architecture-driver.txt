@@ -1316,3 +1316,4 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
    WP20-rename-list.md: identical to the rows commit's
    3440 hits, every one a kept row
  and replay.sh (the seven files) again on a fresh `git archive dev` (dev at 07090854 and later): 103 hand edits, 55 rules, 559 rule replacements; 0 edited; diff -rq empty.
+ GATES at the committed head c1f76bb8 (the later commit changes only this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; tests/scripts/rename_list_checks.py: 3440 hits, every one a kept row, no fault.
