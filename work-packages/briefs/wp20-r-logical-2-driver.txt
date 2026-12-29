@@ -1,6 +1,6 @@
 WP20-RL2 DRIVER RECORD (the builder of the second logical-records unit, the records unit R-logical-2)
 Unit: WP20-RL2, branch WP20-RL2 in /Users/z/Documents/GitHub/byoo-wt/WP20-RL2, cut from dev f886b8b3, merged with dev 3fe1b2d1 (RL-1 merged) at 7ead8e8f.
-Written Tue Dec 29 03:32:26 EST 2026 (TZ=America/New_York date).
+Written Tue Dec 29 03:32:26 EST 2026 (TZ=America/New_York date); the fix round below written at the date given at its head.
 Scope (ACE call D11(a)): the prose of notes/mission-2/logical/{boundaries.md, FA-1.md, placement.md}; the strings of tests/logical/test_logical_records.py (:523) and tests/logical/test_logical_placement.py (:440, the table header the test skips); the quotations of these records in spec/physical/trace.py (:145 P-2 title, :199 flag 3, :229 flag 9) and the labels of tests/physical/test_physical_trace.py (:59-63, :66); the regenerated notes/mission-2/physical/trace.md (component-map.md did not change: `tier` and the anchor board.md#4-consistency-with-the-tier stay, D4); the rename list's rows of these files.
 Not this unit's: requirements.yaml/.md quotations (LR-17), board.md, crew-stations.md (RL-3); the glossary, README and the glossary test (RL-1, merged).
 
@@ -37,7 +37,21 @@ Choices of the unit (flags, with the lean taken; none needs a call):
 ================ CHECKS
  At the merge commit 7ead8e8f (committed head before this record): scripts/check.sh --full: `check passed` (tests, lint, format, lock, attribution, crosswalk, vocabulary, identifiers). Before the merge with RL-1 (at 951f1df9) the full test run had one red, tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree, on the `finding` row of FA-1.md versus RL-1's line :246; it is gone on dev with RL-1 (F6 kept both states green anyway), and it is what waited on RL-1. Generators --check (logical.requirements, logical.glossary, logical.figures, physical.trace, physical.component_map): clean. ruff check and ruff format --check: clean.
  Replay from a fresh CLONE WITH HISTORY (replay.sh; R0 reads Q2 from history): at dev 3fe1b2d1 every file is the worktree's (10 'same', 0 DIFF; the second recs.py run applies 0; the second kept.py run leaves the list as it was). At f886b8b3 (dev before RL-1): 9 of 10 files the same, FA-1.md and the rename list differ by RL-1's lines (as said), 6 lines waiting for RL-1. Merge of WP20-RL into f886b8b3 before the script: the script applies, the checks hold.
- Mutations (mutate.sh; each shown red and undone; the clone's files equal the worktree's after):
+
+================ FIX ROUND (the reviews of 95205e94: mechanics and senses pass; defects in the reasons and in checks.py); written Tue Dec 29 03:51:43 EST 2026 (TZ=America/New_York date)
+ Commits: 99f36946 (the reasons) and the commit of this record; dev is NOT merged (RL-3 merges first).
+ (A) Rename-list reasons, rewritten by kept.py --write (a second run changes nothing):
+   - the RL2 `tier` row of boundaries.md (5 lines: 3, 128, 132, 247, 253) says: a level of abstraction: abstract, concrete, bound (`tier` of the spec, and `functional.model.Tier` in the coverage check at :247 and :253; kept, D4). SENSES takes an optional file pattern as a fourth item for this. The FA-1 `tier` row had the same board.md words and no line of FA-1 is that heading: it now says 'the `tier` of spec 4.2's tier rule; kept, D4'.
+   - the RL2 `cause` row of placement.md (8 lines) now ends '; the quarantine example's own data variable `cause`, the recorded cause of a quarantine, in the embedded source (D6)' (lines 323, 333, 344, 345 are the embedded source's variable; 27, 317, 322, 328 are the ordinary English). Count stays 8.
+ (B) checks.py (the fixed file is in this record):
+   - W1: the FA-1 heading check compared a list with a list and then a length: dead. It now compares each heading's marker and number token (`h.split(" ", 2)[:2]`) before and after; a title may change (four are retitled), a marker or a number may not. The four headings the later checks index (### 3.1, ### 3.2, ## 4. New wires, ## 5. New terms) are named and a missing one is a message.
+   - W2: the section 6 table against the yaml compares `moved.get(item) != boundary` (the `want = "operators"` allowance is gone): a table cell reverted to `operators` is a fault (case B9).
+   - W3: faults.py (new, run by mutate.sh) holds 39 fault cases, each a way checks.py can fail, shown red on the applied tree and undone: the shape checks (lines, fences, cells, ids, functions, assertions), sections, 'What may never cross', statement numbering, the yaml keys, the four boundaries, table against yaml, the fourteen rows, the spec 7.3 quote, the count line, P-2, FA-1's headings, first cells, section 4 items, section 5's 19 cells, the D-7 list, placement's table, sections and code blocks, retired words taken in (a test line, trace.py), and the six kinds of pointer; with a positive control (a retitled FA-1 heading passes). Four checks are reached only through the shape check's id reading (statement numbers and section 4's items are ids); their cases say so.
+   - W4: the five crashes are early returns with a message: section 6 or 7 gone (B2, B3), the yaml's keys wrong or the yaml gone (B6), a FA-1 heading gone (F1, F2), `## Table` or `## 1.` gone (P1, P2). Each has a fault case that must print no Traceback.
+   - W5: a test name must be a real test's full name (Q1: a prefix fails now); a `module.attr` must be the module's own attribute (Q5: a GameDeclaration attribute named under oracles. fails now); `GameDeclaration.x` and the other classes keep their own check (Q6). The exemption of oracle, answer and model from the new-hit check on changed lines (:31 GLOSSARY_WORDS) is left as it is: those words are the glossary's own, and every line that holds them is read by kept.py's sense patterns (a hit with no kept sense is a fault there).
+ (C) Checks at this record's committed head: see the end of this section.
+ Replay re-verified from this record's text: the scripts were cut out of the record by extract.py (each file identical to the one run) and `bash replay.sh` run from them at dev 3fe1b2d1: 10 of 10 files the same as the worktree's.
+ Mutations (mutate.sh; each shown red and undone; the clone's files equal the worktree's after), re-run from the record's text:
 
 --- M1: rule 0 expects 4 matches, not 5 (run on the base's own tree)
 REFUSED, nothing written:
@@ -81,6 +95,49 @@ FAILED tests/logical/test_logical_records.py::test_the_physical_level_items_are_
 trace.md is stale: run without --check
 exit 1
 
+--- F: the fault cases of checks.py (each on the applied tree against the base's, undone after)
+ok  S1 a line added to boundaries.md: exit 1 | notes/mission-2/logical/boundaries.md: the number of lines changed (334 to 335)
+ok  S2 a code fence added: exit 1 | notes/mission-2/logical/boundaries.md: the number of lines changed (334 to 336)
+ok  S3 a table row loses a cell: exit 1 | notes/mission-2/logical/boundaries.md:150: the table row changed its cells
+ok  S4 a line names another id: exit 1 | notes/mission-2/logical/boundaries.md:63: the ids named by the line changed
+ok  S5 a test function renamed: exit 1 | tests/logical/test_logical_records.py: a function was added, removed or renamed
+ok  S6 an assertion taken out of a test: exit 1 | tests/logical/test_logical_records.py: the number of assertions changed
+ok  B1 section 8 heading goes: exit 1 | boundaries.md: sections ['1', '2', '3', '4', '5', '6', '7', '9']
+ok  B2 section 6 heading goes (early return, no crash): exit 1 | boundaries.md: sections ['1', '2', '3', '4', '5', '7', '8'] (+1 more)
+ok  B3 section 7 heading goes (early return, no crash): exit 1 | boundaries.md: sections ['1', '2', '3', '4', '5', '6', '8'] (+1 more)
+ok  B4 'What may never cross' goes from section 3: exit 1 | boundaries.md: section 2 lost 'What may never cross'
+ok  B5 a statement prefix skips a number (the ids of the line are read first): exit 1 | notes/mission-2/logical/boundaries.md:35: the ids named by the line changed
+ok  B6 the yaml key fa1_surface renamed (early return, no crash): exit 1 | boundaries.md: the yaml's keys ['closed_loop', 'fa1_surfaces', 'items']
+ok  B7 a yaml boundary is none of the four: exit 1 | boundaries.md: a boundary of the yaml is none of the four (+1 more)
+ok  B8 table and yaml name different items: exit 1 | boundaries.md: section 6's table and the yaml name different items (+1 more)
+ok  B9 a table cell goes back to the retired word: exit 1 | boundaries.md: request is operators in the table and players in the yaml
+ok  B10 row 14 numbered 15: exit 1 | boundaries.md: section 7 has no fourteen rows in order
+ok  B11 row 1 quotes spec 7.3 differently: exit 1 | boundaries.md: row 1 quotes spec 7.3 differently
+ok  B12 the count line goes: exit 1 | boundaries.md: the count line is gone
+ok  B13 P-2 loses its acceptable range: exit 1 | boundaries.md: P-2 no longer names an acceptable range
+ok  F1 a heading renumbered: exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not) (+1 more)
+ok  F2 section 4's heading goes (early return, no crash): exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not) (+1 more)
+ok  F3 a first cell of 3.1 changed: exit 1 | FA-1.md: a first cell of ### 3.1 changed
+ok  F4 an item of section 4 changed (the items are ids: the ids of the line are read first): exit 1 | notes/mission-2/logical/FA-1.md:163: the ids named by the line changed
+ok  F5 section 5 loses a cell: exit 1 | FA-1.md: section 5 has 18 cells, not 19
+ok  F6 the list of new terms for D-7 goes: exit 1 | FA-1.md: the list of new terms for D-7 is gone
+ok  F7 positive control: a heading retitled passes: exit 0 | checks: every structure check holds
+ok  P1 '## Table' goes (early return, no crash): exit 1 | placement.md: lost '## Table'
+ok  P2 '## 1.' goes: exit 1 | placement.md: lost '## 1.'
+ok  P3 a code block changed: exit 1 | placement.md: a code block changed, or there are not nine
+ok  P4 a cell the test reads changed: exit 1 | placement.md: a cell the test reads (Expressible, Game function, Parts, Couplings) changed
+ok  P5 a numbered section renumbered: exit 1 | placement.md: the numbered sections changed
+ok  R1 a retired word in a test line: exit 1 | tests/logical/test_logical_records.py:523: the line takes in ['seat']
+ok  R2 a retired word in trace.py: exit 1 | spec/physical/trace.py:229: the line takes in ['seat']
+ok  Q1 a test name that is only a prefix of a real test: exit 1 | FA-1.md: no test test_logical_fa1_considering_one_candidate_returns_its
+ok  Q2 a test file that does not exist: exit 1 | FA-1.md: no test file test_logical_fa1_invariantz.py
+ok  Q3 a path that does not exist: exit 1 | FA-1.md: no file spec/logicalx/
+ok  Q4 a module attribute that does not exist: exit 1 | FA-1.md: logical.oracles.Tickets does not exist
+ok  Q5 a module attribute that is only a GameDeclaration attribute: exit 1 | FA-1.md: logical.oracles.listed_variables does not exist
+ok  Q6 a class attribute that does not exist: exit 1 | FA-1.md: GameDeclaration.rule_readz does not exist
+39 cases, 0 not as expected
+faults.py exit 0
+
 --- M10: kept.py without the sense of 'takes effect' and 'side effects'
 FAULT notes/mission-2/logical/boundaries.md:91: effect: no kept sense: - C-6. A redeclaration takes effect only as a new
 FAULT notes/mission-2/logical/boundaries.md:317: effect: no kept sense: - **P-3. Listing reads of a stateful source.** A
@@ -97,6 +154,8 @@ same as the worktree: tests/logical/test_logical_placement.py
 same as the worktree: tests/logical/test_logical_records.py
 same as the worktree: tests/physical/test_physical_trace.py
 same as the worktree: work-packages/WP20-rename-list.md
+
+ (C) Checks: scripts/check.sh --full at the committed head of this record: `check passed` (the record is a .txt that no check reads, so the run holds for 99f36946 as well). R0's check (tests/scripts/test_rename_list.py): no fault. kept.py --write: second run changes nothing (replay). Generators --check clean.
 
 ================== rules/recs.py
 """The record script of the logical records unit RL-2 (WP20): boundaries.md, FA-1.md and placement.md of
@@ -297,6 +356,11 @@ def boundaries(text: str, spec: str | None) -> list[str]:
     if heads != [str(i) for i in range(1, 9)]:
         problems.append(f"boundaries.md: sections {heads}")
     secs = sections(text)
+    for n in ("6", "7"):
+        if n not in secs:
+            problems.append(f"boundaries.md: section {n} is gone")
+    if problems:
+        return problems
     for n, prefix in NEVER.items():
         body = secs.get(n, "")
         if "**What may never cross.**" not in body:
@@ -306,9 +370,11 @@ def boundaries(text: str, spec: str | None) -> list[str]:
             problems.append(f"boundaries.md: section {n}'s statements {ids}")
     import yaml
 
-    y = yaml.safe_load(re.search(r"```yaml\n(.*?)```", text, re.S).group(1))
-    if set(y) != {"items", "closed_loop", "fa1_surface"}:
-        problems.append(f"boundaries.md: the yaml's keys {sorted(y)}")
+    found = re.search(r"```yaml\n(.*?)```", text, re.S)
+    y = yaml.safe_load(found.group(1)) if found else None
+    if not isinstance(y, dict) or set(y) != {"items", "closed_loop", "fa1_surface"}:
+        problems.append(f"boundaries.md: the yaml's keys {sorted(y) if isinstance(y, dict) else y}")
+        return problems
     if {i["boundary"] for k in y for i in y[k]} - BOUNDARIES:
         problems.append("boundaries.md: a boundary of the yaml is none of the four")
     table = [c for c in re.findall(r"^\| ([^|]+?) \| (block|port|store) \| (\w+) \|", secs["6"], flags=re.M)]
@@ -317,9 +383,8 @@ def boundaries(text: str, spec: str | None) -> list[str]:
         problems.append("boundaries.md: section 6's table and the yaml name different items")
     moved = {n: bd for n, k, bd in table}
     for i in y["items"] + y["closed_loop"] + y["fa1_surface"]:
-        want = "operators" if i["boundary"] == "players" else i["boundary"]
-        if moved[i["item"]] not in (want, i["boundary"]):
-            problems.append(f"boundaries.md: {i['item']} is {moved[i['item']]} in the table and {i['boundary']} in the yaml")
+        if moved.get(i["item"]) != i["boundary"]:
+            problems.append(f"boundaries.md: {i['item']} is {moved.get(i['item'])} in the table and {i['boundary']} in the yaml")
     rows = re.findall(r"^\| (\d+) \| \"(.+?)\" \| (.+) \|$", secs["7"], flags=re.M)
     if [int(r[0]) for r in rows] != list(range(1, 15)):
         problems.append("boundaries.md: section 7 has no fourteen rows in order")
@@ -342,10 +407,14 @@ def boundaries(text: str, spec: str | None) -> list[str]:
 
 def fa1(b: str, a: str) -> list[str]:
     problems = []
-    if re.findall(r"^#+ .*", b, flags=re.M) != [h for h in re.findall(r"^#+ .*", a, flags=re.M)] and len(
-        re.findall(r"^#+ ", b, flags=re.M)
-    ) != len(re.findall(r"^#+ ", a, flags=re.M)):
-        problems.append("FA-1.md: a heading was added or removed")
+    heads = lambda t: [tuple(h.split(" ", 2)[:2]) for h in re.findall(r"^#+ .*", t, flags=re.M)]  # noqa: E731
+    if heads(b) != heads(a):
+        problems.append("FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not)")
+    for h in ("### 3.1", "### 3.2", "## 4. New wires", "## 5. New terms"):
+        if h not in a:
+            problems.append(f"FA-1.md: the heading {h!r} is gone")
+    if problems:
+        return problems
     sec = lambda t, s: t.split(s, 1)[1].split("\n## ", 1)[0]  # noqa: E731
     for s in ("### 3.1", "### 3.2"):
         fb = [ln.split(" | ")[0] for ln in sec(b, s).splitlines() if ln.startswith("| ")]
@@ -370,6 +439,8 @@ def placement(b: str, a: str) -> list[str]:
     for mark in ("\n## Table\n", "\n## 1."):
         if mark not in a:
             problems.append(f"placement.md: lost {mark.strip()!r}")
+    if problems:
+        return problems
     blocks = lambda t: re.findall(r"<!-- code: (\w+) -->\n```python\n(.*?)```", t, flags=re.S)  # noqa: E731
     if blocks(b) != blocks(a) or len(blocks(a)) != 9:
         problems.append("placement.md: a code block changed, or there are not nine")
@@ -417,7 +488,7 @@ def pointers(name: str, text: str, tests: set[str], root: Path) -> list[str]:
     """Every backticked test name, path and `module.attribute` of a record resolves."""
     problems = []
     for t in sorted(set(re.findall(r"`(test_[A-Za-z0-9_]+)(?!\.py)`", text)) | set(re.findall(r"::(test_[A-Za-z0-9_]+)", text))):
-        if t not in tests and not any(x.startswith(t) for x in tests):
+        if t not in tests:
             problems.append(f"{name}: no test {t}")
     for t in sorted(set(re.findall(r"`(test_[A-Za-z0-9_]+\.py)", text))):
         if not list((root / "tests").rglob(t)):
@@ -435,12 +506,12 @@ def pointers(name: str, text: str, tests: set[str], root: Path) -> list[str]:
             if not (root / "spec" / "logical" / f"{mod}.py").exists():
                 problems.append(f"{name}: no file spec/logical/{mod}.py")
             continue
-        if not hasattr(m, attr) and not hasattr(getattr(m, "GameDeclaration", object), attr):
+        if not hasattr(m, attr):
             problems.append(f"{name}: logical.{mod}.{attr} does not exist")
     for cls, attr in sorted(set(re.findall(r"`(GameDeclaration|Hooks|Action|Metric|Condition|EventKind|LogRule)\.([A-Za-z_]+)", text))):
         from logical import declarations as d
 
-        if not hasattr(getattr(d, cls), attr) and attr not in getattr(d, cls).__dataclass_fields__:
+        if not hasattr(getattr(d, cls), attr) and attr not in getattr(getattr(d, cls), "__dataclass_fields__", {}):
             problems.append(f"{name}: {cls}.{attr} does not exist")
     return problems
 
@@ -468,6 +539,119 @@ if __name__ == "__main__":
     found = after(root, base)
     print("\n".join(found) if found else "checks: every structure check holds")
     raise SystemExit(1 if found else 0)
+================== rules/faults.py
+"""Fault cases for checks.py: each way it can fail, on the applied tree CLONE against the base tree BASE.
+
+    python faults.py CLONE BASE CHECKS
+
+A case is (name, file, old, new, expected): the first occurrence of `old` in the file becomes `new`, checks.py runs, the file is
+restored. `expected` is a text the first line of the output must hold, or None for a positive control (the check must still pass).
+Cases with a function for `old` compute the text from the file. The exit status is 1 when a case does not behave as expected.
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+C, B, CH = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+L = "notes/mission-2/logical/"
+BD, FA, PL = L + "boundaries.md", L + "FA-1.md", L + "placement.md"
+RT, TR, TT = "tests/logical/test_logical_records.py", "spec/physical/trace.py", "tests/physical/test_physical_trace.py"
+
+
+def p2(text):
+    """P-2's line, and the line without its acceptable range."""
+    line = re.search(r"^- \*\*P-2\..*$", text, flags=re.M).group()
+    return line, line.replace("acceptable range", "range").replace("Acceptable-range", "Range")
+
+
+def item4(text):
+    """The first row of section 4's table, and the row with another item in its first cell."""
+    row = [x for x in text.split("## 4. New wires", 1)[1].split("\n## ", 1)[0].splitlines() if x.startswith("|")][2]
+    return row, row.replace(" |", "Z |", 1)
+
+
+def run():
+    p = subprocess.run([sys.executable, "-B", CH, str(C), str(B)], cwd=C, capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip().split("\n")
+
+
+CASES = [
+    # shape: lines, fences, cells, ids, functions, assertions
+    ("S1 a line added to boundaries.md", BD, "## 2. The players' boundary", "\n## 2. The players' boundary", "the number of lines changed"),
+    ("S2 a code fence added", BD, "```yaml\n", "```yaml\n```\n```yaml\n", "the number of lines changed"),
+    ("S3 a table row loses a cell", BD, "| observation.world | port | world | ", "| observation.world | port | ", "changed its cells"),
+    ("S4 a line names another id", BD, "the only wire out of `disturbance input` is W-37", "the only wire out of `disturbance input` is W-38", "ids named by the line"),
+    ("S5 a test function renamed", RT, "def test_the_physical_level_items_are_listed_by_id", "def test_the_physical_level_items_are_listed_by_ids", "a function was added, removed or renamed"),
+    ("S6 an assertion taken out of a test", RT, 'assert "acceptable range" in tol and', '"acceptable range" in tol and', "the number of assertions changed"),
+    # boundaries.md
+    ("B1 section 8 heading goes", BD, "\n## 8. ", "\n## 9. ", "sections"),
+    ("B2 section 6 heading goes (early return, no crash)", BD, "\n## 6. ", "\n## x. ", "section 6 is gone"),
+    ("B3 section 7 heading goes (early return, no crash)", BD, "\n## 7. ", "\n## x. ", "section 7 is gone"),
+    ("B4 'What may never cross' goes from section 3", BD, "**What may never cross.**", "**What can cross.**", "lost 'What may never cross'"),
+    ("B5 a statement prefix skips a number (the ids of the line are read first)", BD, "- O-2. Permission", "- O-3. Permission", "ids named by the line"),
+    ("B6 the yaml key fa1_surface renamed (early return, no crash)", BD, "fa1_surface:\n", "fa1_surfaces:\n", "the yaml's keys"),
+    ("B7 a yaml boundary is none of the four", BD, "{item: observation, kind: block, boundary: world}", "{item: observation, kind: block, boundary: wurld}", "none of the four"),
+    ("B8 table and yaml name different items", BD, "| observation.afforded | port |", "| observation.affordedx | port |", "different items"),
+    ("B9 a table cell goes back to the retired word", BD, "| request | block | players |", "| request | block | operators |", "in the table and"),
+    ("B10 row 14 numbered 15", BD, '| 14 | "how the adapter', '| 15 | "how the adapter', "fourteen rows"),
+    ("B11 row 1 quotes spec 7.3 differently", BD, '| 1 | "the revision', '| 1 | "a revision of nothing, as', "quotes spec 7.3 differently"),
+    ("B12 the count line goes", BD, "Count: fourteen rows", "Count: thirteen rows", "the count line"),
+    ("B13 P-2 loses its acceptable range", BD, p2, None, "P-2 no longer"),
+    # FA-1.md
+    ("F1 a heading renumbered", FA, "### 3.2 ", "### 3.9 ", "the heading '### 3.2' is gone"),
+    ("F2 section 4's heading goes (early return, no crash)", FA, "## 4. New wires", "## 4x New wires", "is gone"),
+    ("F3 a first cell of 3.1 changed", FA, "### 3.1 Sections of `spec.md`\n\n| ", "### 3.1 Sections of `spec.md`\n\n| x", "a first cell of ### 3.1 changed"),
+    ("F4 an item of section 4 changed (the items are ids: the ids of the line are read first)", FA, item4, None, "ids named by the line"),
+    ("F5 section 5 loses a cell", FA, "| oracle pattern |", "|  |", "section 5 has"),
+    ("F6 the list of new terms for D-7 goes", FA, "- **New terms for D-7:**", "- **New terms for D7:**", "for D-7 is gone"),
+    ("F7 positive control: a heading retitled passes", FA, "### 3.1 Sections of `spec.md`", "### 3.1 Sections of the spec, retitled", None),
+    # placement.md
+    ("P1 '## Table' goes (early return, no crash)", PL, "\n## Table\n", "\n## Tablex\n", "lost"),
+    ("P2 '## 1.' goes", PL, "\n## 1. ", "\n## 1x ", "lost"),
+    ("P3 a code block changed", PL, "<!-- code: budget -->", "<!-- code: budgets -->", "a code block changed"),
+    ("P4 a cell the test reads changed", PL, "| Quarantine with re-entry | yes |", "| Quarantine with re-entry | no |", "a cell the test reads"),
+    ("P5 a numbered section renumbered", PL, "\n## 2. ", "\n## 2b. ", "the numbered sections changed"),
+    # retired words taken in on a changed line
+    ("R1 a retired word in a test line", RT, '"acceptable range" in tol and', '"acceptable range" in tol and "seat" in tol and', "takes in"),
+    ("R2 a retired word in trace.py", TR, "acceptable-range staleness (P-2)", "seat staleness (P-2)", "takes in"),
+    # pointers
+    ("Q1 a test name that is only a prefix of a real test", FA, "`test_logical_fa1_considering_one_candidate_returns_its_estimate_alone`", "`test_logical_fa1_considering_one_candidate_returns_its`", "no test"),
+    ("Q2 a test file that does not exist", FA, "`test_logical_fa1_invariants.py", "`test_logical_fa1_invariantz.py", "no test file"),
+    ("Q3 a path that does not exist", FA, "`spec/logical/", "`spec/logicalx/", "no file"),
+    ("Q4 a module attribute that does not exist", FA, "oracles.Jobs", "oracles.Tickets", "does not exist"),
+    ("Q5 a module attribute that is only a GameDeclaration attribute", FA, "oracles.Jobs", "oracles.listed_variables", "does not exist"),
+    ("Q6 a class attribute that does not exist", FA, "`GameDeclaration.rule_reads`", "`GameDeclaration.rule_readz`", "does not exist"),
+]
+
+
+def main():
+    bad = 0
+    for name, f, old, new, expect in CASES:
+        path = C / f
+        text = path.read_text(encoding="utf-8")
+        if callable(old):
+            old, new = old(text)
+        if old not in text:
+            print(f"{name}: OLD TEXT ABSENT")
+            bad += 1
+            continue
+        try:
+            path.write_text(text.replace(old, new, 1), encoding="utf-8")
+            rc, out = run()
+        finally:
+            path.write_text(text, encoding="utf-8")
+        first = next((o for o in out if o.strip()), "")
+        ok = (rc == 0 and expect is None) or (rc == 1 and expect is not None and any(expect in o for o in out))
+        crash = any("Traceback" in o for o in out)
+        print(f"{'ok ' if ok and not crash else 'BAD'} {name}: exit {rc} | {first[:110]}" + (" (+%d more)" % (len(out) - 1) if len(out) > 1 else ""))
+        bad += 0 if ok and not crash else 1
+    print(f"{len(CASES)} cases, {bad} not as expected")
+    return 1 if bad else 0
+
+
+raise SystemExit(main())
 ================== rules/kept.py
 """The kept hits of the logical records RL-2 owns, for the rename list's table 'Kept hits (records)' (the records unit RL-2).
 
@@ -498,11 +682,13 @@ UNIT = "RL2"
 FOLDER = "notes/mission-2/logical"
 FILES = ("boundaries.md", "FA-1.md", "placement.md")
 
-# (terms in lower case, pattern on the line, reason); the whole-line `.` applies when no other rule of the term matched
+# (terms in lower case, pattern on the line, reason[, pattern of the file's name]); the whole-line `.` applies when no other rule of the term matched
 SENSES = [
     (["port"], ".", "a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1)"),
-    (["tier"], ".", "a level of abstraction: abstract, concrete, bound (the heading `4. Consistency with the tier` of board.md and its anchor, and `functional.model.Tier`; kept, D4)"),
+    (["tier"], ".", "a level of abstraction: abstract, concrete, bound (the `tier` of spec 4.2's tier rule; kept, D4)", r"^FA-1"),
+    (["tier"], ".", "a level of abstraction: abstract, concrete, bound (`tier` of the spec, and `functional.model.Tier` in the coverage check at :247 and :253; kept, D4)", r"^boundaries"),
     (["measurement"], ".", "the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15)"),
+    (["cause"], r"\(x\.case, \"cause\"\)|\{\"cause\"\}|declares\(\"cause\"\)|\"output\", \"cause\"", "the quarantine example's own data variable `cause`, the recorded cause of a quarantine, in the embedded source (D6)"),
     (["cause"], ".", "ordinary English: the cause an action records, and a cause that is required"),
     (["oracle"], ".", "an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3)"),
     (["verbose"], r"(?i:verbose persistence|verbose store)|verbose_store", "verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word)"),
@@ -578,7 +764,7 @@ def main(argv: list[str]) -> int:
                     waiting.append(f"{path}:{n}: {term}")
                     continue
                 counts[(file, term)] = counts.get((file, term), 0) + 1
-                here = [(pat, why) for keys, pat, why in SENSES if term.lower() in keys]
+                here = [(pat, why) for keys, pat, why, *only in SENSES if term.lower() in keys and (not only or re.search(only[0], file))]
                 specific = [why for pat, why in here if pat != "." and re.search(pat, line)]
                 general = [why for pat, why in here if pat == "."]
                 new = specific or general
@@ -738,6 +924,10 @@ open(p, "w", encoding="utf-8").write(s.replace(m.group(), line))
 (cd "$C" && PYTHONPATH=spec "$PY" -B -m pytest -q tests/logical/test_logical_records.py -x -q 2>&1 | tail -3); undo $L/boundaries.md
 mut "M9: trace.py quotes P-2 by its old title" spec/physical/trace.py "P-2: acceptable-range staleness" "P-2: tolerance-based staleness"
 (cd "$C" && PYTHONPATH=spec "$PY" -B -m physical.trace --check; echo "exit $?"); undo spec/physical/trace.py
+# the fault cases of checks.py (faults.py): shape, boundaries, FA-1, placement, retired words, pointers
+say "F: the fault cases of checks.py (each on the applied tree against the base's, undone after)"
+"$PY" -B "$D/faults.py" "$C" "$B" "$D/checks.py"
+echo "faults.py exit $?"
 # kept.py: a hit with no kept sense is a fault
 cp -r "$D" "$T/r3"; sub "$T/r3/kept.py" '(["effect"], r"takes effect|side effects",' '(["effect"], r"takes effectx|side effectsx",'
 say "M10: kept.py without the sense of 'takes effect' and 'side effects'"
