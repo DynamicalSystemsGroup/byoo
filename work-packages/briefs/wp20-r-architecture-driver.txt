@@ -962,101 +962,7 @@ all checks ok
 
  TESTS AND LINT (after the fix round): uv run --frozen pytest tests/physical/test_physical_trace.py tests/physical/test_physical_component_map.py -q -> 53 passed (the only test that reads the folder, `_logical_exists`, looks up ids with rglob and no id changed: check 6); no test string needed a change. ruff format --check over notes/mission-2/architecture and work-packages/briefs: 32 files already formatted; ruff check: All checks passed. The gates at the committed head are in section 11.
 
- KEPT HITS (a table; the rows go into WP20-rename-list.md's 'Kept hits (records)' after R0 merges, one per file and term, each reason below true as written). Counts are lines. 'The new phrase' hits: a line whose renamed text holds the old word as part of the approved phrase ('system of record', 'world model') is listed once per file and term as 'new phrase'.
- file | term | lines | reason
- README.md | class | 3 (11, 19, 29) | the mission's own words of its clause (D-2 and the clause's 'class level'), quoted in the clause column (D7)
- README.md | control | 4 (27, 47, 77, 85) | 'access control' (an outside standard's name, 27, 47, 77) and 'control theory', 'cooperative control' (the glossary's field names, 85)
- README.md | cooperative | 2 (84, 85) | 'a cooperative game' and 'cooperative control': the formal field's own names (the `control` rows cover the same lines; `cooperative` has its own)
- README.md | finding | 2 (63, 89) | a review's finding (the architecture review's and the unit reviews'): ordinary English, not the conformance finding
- README.md | instance | 3 (11, 19, 30) | the same quoted clause words
- README.md | logging | 4 (24, 44, 49, 72) | the study's title (24) and the file name `logging-form.md` (44, 49, 72)
- README.md | model | 1 (27) | 'The NIST core model', an outside standard's title
- README.md | observe | 1 (41) | 'an observed-state guard': the provenance kind and the verb
- README.md | oracle | 4 (23, 41, 43, 75) | the outside machine (D2: oracle stays)
- README.md | Outcome | 1 (42) | the declared refused-confirm outcome of a write (the world's outcome)
- README.md | permit | 1 (49) | the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role'
- README.md | policy | 9 (24, 27, 28, 29, 47, 49, 58, 69, 77) | a study's title ('the logging policy's form', 'the role policy against role-based access control standards': 24, 27), the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77) and the mission's clause 'the coupling policy that joins each pair' (29)
- README.md | proposal | 2 (5, 89) | 'a proposal for the chief engineer's architecture review': ordinary English
- README.md | step | 1 (84) | the file name `f9-step-dag.svg`
- README.md | system | 1 (84) | 'multi-agent dynamical system': the formal field's term
- contracts/README.md | finding | 4 (74, 80, 81, 87) | the conformance finding (D6) and the review's finding
- contracts/README.md | model | 2 (18, 35) | new phrase 'world model'
- contracts/README.md | oracle | 2 (30, 80) | the outside machine
- contracts/README.md | proposal | 1 (5) | 'a proposal for the chief engineer's architecture review'
- contracts/README.md | step | 2 (24, 75) | 'each stage and step' (AICC step) and 'a step' of the order of checks
- contracts/README.md | surface | 2 (10, 33) | 'the first mission's surface' (a name for that package, 10) and the file name `surface.md` (33; D5, the last unit moves it)
- contracts/README.md | system | 1 (80) | new phrase 'system of record'
- contracts/bindings.md | answer | 12 (19, 20, 32, 35, 38, 45, 54, 61, 66, 115, 129, 143) | the answer of an oracle, an adapter, a stub or the authority (a reply; the glossary keeps 'answer')
- contracts/bindings.md | finding | 7 (45, 63, 73, 103, 110, 123, 156) | the conformance finding (D6)
- contracts/bindings.md | land | 2 (23, 109) | 'read as if an action had landed' (23): LB12's own words in `logical.md`, quoted (the logical records unit renames them later); 'two cases land in two partitions' (109): ordinary English
- contracts/bindings.md | logging | 7 (80, 85, 86, 94, 107, 110, 116) | the file name `logging-form.md`
- contracts/bindings.md | mode | 1 (65) | 'three modes' of a stub: ordinary English
- contracts/bindings.md | model | 3 (15, 36, 91) | the new phrase 'world model' (15, 36, 91)
- contracts/bindings.md | observe | 4 (33, 85, 89, 104) | the provenance kind 'observed' and the verb
- contracts/bindings.md | oracle | 17 (6, 9, 47, 51, 52, 53, 54, 55, 61, 62, 63, 65, 66, 67, 71, 168, 176) | the outside machine
- contracts/bindings.md | Outcome | 9 (19, 22, 34, 35, 45, 115, 123, 175, 179) | the world's outcome of a write and the declared refused-confirm outcome (the glossary's outcome), and the append's outcome
- contracts/bindings.md | policy | 4 (129, 144, 145, 162) | the file name `role-policy-authority.md`
- contracts/bindings.md | proposal | 1 (5) | 'a proposal for the chief engineer's architecture review' (the Status line): ordinary English
- contracts/bindings.md | protocol | 1 (150) | 'no provider, protocol or credential form': ordinary English
- contracts/bindings.md | surface | 1 (7) | the file name `surface.md` (D5)
- contracts/bindings.md | system | 13 (9, 15, 21, 33, 34, 35, 36, 37, 38, 45, 93, 167, 175) | new phrase 'system of record'
- contracts/couplings.md | control | 1 (47) | 'access control'
- contracts/couplings.md | finding | 9 (9, 18, 49, 78, 98, 105, 133, 160, 187) | the conformance finding (D6)
- contracts/couplings.md | logging | 2 (158, 185) | 'the logging form': the name of recommendation 5 of the trade study
- contracts/couplings.md | model | 15 (55, 63, 65, 68, 84, 92, 174, 176, 177, 179, 191, 195, 196, 197, 198) | new phrase 'world model'
- contracts/couplings.md | observe | 11 (39, 55, 57, 65, 66, 70, 71, 98, 168, 179, 195) | the verb (what a condition observes) and the provenance kind 'observed'
- contracts/couplings.md | oracle | 11 (19, 84, 86, 96, 97, 98, 103, 105, 123, 125, 196) | the outside machine
- contracts/couplings.md | plant | 16 (18, 36, 38, 39, 63, 71, 92, 95, 119, 122, 147, 150, 152, 174, 177, 216) | the verb 'plant' (a test plants a name in a declaration)
- contracts/couplings.md | proposal | 1 (5) | 'a proposal for the chief engineer's architecture review'
- contracts/couplings.md | step | 17 (6, 28, 39, 41, 47, 49, 51, 55, 67, 68, 69, 71, 76, 78, 150, 195, 206) | 'each stage and each step' (AICC step) and a step of the order of checks
- contracts/couplings.md | surface | 1 (7) | the file name `surface.md` (D5)
- contracts/couplings.md | system | 5 (70, 78, 86, 96, 179) | new phrase 'system of record'
- contracts/couplings.md | tier | 3 (65, 71, 103) | 'a tier's derived kind', 'one metric per tier': the example's data word
- contracts/parts.md | control | 1 (139) | 'access control'
- contracts/parts.md | finding | 6 (9, 36, 65, 91, 116, 141) | the conformance finding (D6)
- contracts/parts.md | logging | 2 (107, 114) | the file name `logging-form.md` (107) and 'the logging form' (114: the name of recommendation 5)
- contracts/parts.md | model | 9 (6, 11, 16, 23, 26, 27, 28, 29, 36) | new phrase 'world model'
- contracts/parts.md | observe | 5 (17, 30, 44, 51, 55) | the verb and the provenance kind
- contracts/parts.md | oracle | 7 (71, 73, 79, 82, 84, 89, 91) | the outside machine
- contracts/parts.md | Outcome | 3 (25, 34, 36) | the declared refused-confirm outcome of a write
- contracts/parts.md | plant | 7 (26, 53, 85, 108, 109, 134, 135) | the verb 'plant'
- contracts/parts.md | proposal | 1 (5) | 'a proposal for the chief engineer's architecture review'
- contracts/parts.md | step | 9 (42, 43, 44, 50, 51, 52, 55, 59, 65) | AICC step (42-44, 50-52, 55, 59, 65)
- contracts/parts.md | surface | 1 (7) | the file name `surface.md` (D5)
- contracts/parts.md | system | 3 (16, 23, 30) | new phrase 'system of record'
- contracts/surface.md | answer | 6 (27, 44, 46, 70, 71, 72) | the answer of an oracle, a stub or an adapter
- contracts/surface.md | cause | 1 (45) | 'an outcome the authority caused': ordinary English
- contracts/surface.md | finding | 7 (36, 47, 64, 73, 76, 82, 89) | the conformance finding (D6)
- contracts/surface.md | land | 2 (44, 94) | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94)
- contracts/surface.md | logging | 3 (9, 16, 48) | the act of logging, in the order 'checks, actuation, logging'
- contracts/surface.md | observe | 4 (39, 44, 47, 88) | the verb and the provenance kind
- contracts/surface.md | oracle | 4 (7, 40, 62, 74) | the outside machine
- contracts/surface.md | Outcome | 7 (16, 45, 48, 62, 64, 87, 101) | the declared refused-confirm outcome and the world's outcome
- contracts/surface.md | plant | 2 (36, 40) | the verb 'plant'
- contracts/surface.md | proposal | 1 (5) | 'a proposal for the chief engineer's architecture review'
- contracts/surface.md | protocol | 1 (15) | 'protocol-free': ordinary English
- contracts/surface.md | step | 6 (37, 39, 42, 46, 48, 94) | the last step on every path (ordinary English), AICC step, 'Step 4' quoted
- contracts/surface.md | system | 13 (27, 30, 36, 37, 39, 42, 44, 45, 47, 71, 73, 77, 96) | new phrase 'system of record' and 'system-of-record stub'
- glossary.md | answer | 1 (69) | 'the answering systems of record': ordinary English
- glossary.md | class | 1 (30) | 'abstract base classes': the Python class
- glossary.md | control | 7 (6, 18, 44, 60, 70, 82, 109) | 'control theory' and 'cooperative control' (6, 18), 'Controlled world' (44), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names
- glossary.md | cooperative | 2 (6, 18) | 'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own)
- glossary.md | effect | 1 (80) | 'the expected effect': ordinary English
- glossary.md | event log | 2 (83, 85) | the control-theory name kept once in the cell with the canonical term (D3 a: 'Raw log; raw event log', 'Log; controller event log, audit trail')
- glossary.md | loss | 1 (91) | the same: 'Metric; cost, loss'
- glossary.md | measurement | 1 (76) | the same: 'Reading; measurement, observation'
- glossary.md | mode | 1 (48) | 'Discrete mode': the hybrid system's own term
- glossary.md | model | 4 (22, 35, 40, 47) | the new phrase 'world model' (35, 40, 47) and the aka 'model' (22, 40)
- glossary.md | observe | 5 (22, 42, 81, 85, 92) | the verb ('the state byoo observes', 'observed inputs')
- glossary.md | operator | 1 (105) | `terms.md`'s own name for the actor ('actor; operator (`terms.md`)')
- glossary.md | oracle | 3 (92, 99, 123) | the outside machine
- glossary.md | Outcome | 2 (81, 99) | 'Realised outcome' (what happened in the world) and 'declared outcomes' (the world's outcome of a write)
- glossary.md | plant | 1 (44) | the same: 'Controlled world; plant' (RF-D5)
- glossary.md | policy | 8 (10, 18, 32, 58, 91, 105, 113, 126) | gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted
- glossary.md | Port | 1 (125) | gds-core's 'port' in the GDS column
- glossary.md | step | 4 (16, 48, 58, 124) | 'checks each step' (a procedure's step), AICC step, the aka 'step map', 'a check or step of the order of checks'
- glossary.md | system | 8 (21, 22, 39, 44, 48, 62, 63, 69) | 'discrete event system' and 'hybrid system' (21, 48: the formal field's term), the new phrase 'system of record' (22, 39, 44, 62, 63, 69) and the GDS column's 'the system' (44: gds-core's own name)
- glossary.md | ontology | 1 (30) | the name's sense: the ontology the user brings (the glossary keeps `ontology` in the name and in 'the ontology the user brings'; ACE). `ontology` is an avoid-list word with no code form, which R0's search takes from the table's note, so the row is required
+ KEPT HITS: the table that stood here (the rows were first listed before R0 merged) is superseded: the final rows, 93 rows and 393 lines, are in work-packages/WP20-rename-list.md, 'Kept hits (records)', written by kept.py (section 13), whose REASONS list holds each reason beside its file and term.
 
  THE FIRST MISSION'S ENGINE (b19acf7a): nothing in it is relevant to a rename of these records; it is not read by any of the seven files and none quotes it.
  FLAGS (outside my list; nothing needs a change in this unit): the history records in section 8 still quote the old headings and words (stale pointers, not edited); `notes/mission-2/functional/spec.md` 279, 970, 1025, 1026 and `notes/mission-3/documentation-scope.md` 165 point at `contracts/surface.md` and stay valid until the last unit's move to `contracts/adapter.md`; the matrix in `coupling-analysis.md` keeps the retired part names of its day (couplings.md section 2 says so). WHAT I LEFT: no defect: every remaining hit is a kept row above (one per file and term, to be written into the rename list after R0 merges) and every rename is counted in recs.py.
@@ -1099,3 +1005,308 @@ all checks ok
    diff -rq over notes/mission-2/architecture: empty
  recs.py, checks.py and replay.sh cut out of this record are byte-identical to the ones run; checks.py: all checks ok (the output of section 10 is unchanged).
  GATES at the committed head 524fb210 (the seven files are the same at every later commit of this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; pytest test_physical_trace.py and test_physical_component_map.py: 53 passed.
+
+================================================================================================================
+13. THE KEPT ROWS (written Tue 29 Dec 2026, 01:41; R0 is merged into dev at 07090854 and dev into this branch at 6b8bf5a1)
+================================================================================================================
+ The rows are derived by R0's own checker (`search_terms`, `tree_hits`, `hits_term`, `blank_syntax`: the 58 terms of the rename table and its note) over the seven design files, one row for each file and term, counts in lines, written by kept.py into 'Kept hits (records)' with the unit label RA, and the folder `notes/mission-2/architecture` is added to 'Finished folders:' in the same commit (9ff03a6c). Result: 93 rows, 393 lines, 0 faults.
+ Before writing, each reason was read against its hit lines (a script printed each row beside its lines). Reasons made true of every line they cover: README `finding` (the judge's findings at 63, the unit reviews' at 89: not the conformance finding); bindings `finding` (the conformance finding at 45, 63, 73, 103, 123, 156; 'RS4 finding 10' at 110, a study's finding); surface `finding` (the conformance finding at 36, 64, 76; the ordinary word at 47, 73, 82, 89); `step` (the AICC step; surface 37 and 48 the ordinary 'last step', 94 quoted); `observe` (the verb and the participle, and the provenance kind); surface `outcome` (the declared refused-confirm outcome, the world's outcome, an append of unknown outcome); glossary `model` (22: 'a model of the systems of record'); the akas (`event log`, `loss`, `measurement`, `plant`: each reason stands alone, no 'the same'). No retired-sense hit hides behind a row: every renamed word is gone from the lines, and a line that holds a kept word beside a renamed one is named in its row.
+ COMMANDS (from the top of the WP20-RA worktree; kept.py needs Python 3.10 or later, so `uv run --frozen python -I`):
+   uv run --frozen python -I kept.py .        -> 93 rows, 393 lines, folder notes/mission-2/architecture finished     (a second run: 0 edited (already applied))
+   uv run --frozen python -I tests/scripts/rename_list_checks.py   -> 3440 hits, every one a kept row
+   sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt 9ff03a6c
+ kept.py and replay_kept.sh are printed verbatim between the markers; replay_kept.sh cuts kept.py out of this record.
+
+=== kept.py ===
+#!/usr/bin/env python3
+"""kept.py: WP20-RA's kept rows, written into work-packages/WP20-rename-list.md.
+
+    uv run --frozen python -I kept.py [ROOT]      ROOT: the repository's top (default: the current folder)
+
+Derives the hits of the seven design files of notes/mission-2/architecture with R0's own checker
+(`search_terms`, `tree_hits`, `hits_term`, `blank_syntax` of tests/scripts/rename_list_checks.py: the 58 terms
+of the rename table and its note), one row for each file and term, the count in lines, the reason from
+REASONS below; and adds the folder to the 'Finished folders:' list of 'Kept hits (records)'. Exact and
+all-or-nothing: a hit with no reason, or a reason with no hit, writes nothing and exits 1. Idempotent: the
+rows of unit RA are replaced, and the folder is added once.
+"""
+import sys
+from pathlib import Path
+
+ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(ROOT / "tests" / "scripts"))
+import rename_list_checks as R  # noqa: E402
+
+UNIT = "RA"
+FOLDER = "notes/mission-2/architecture"
+FILES = ["README.md", "contracts/README.md", "contracts/bindings.md", "contracts/couplings.md",
+         "contracts/parts.md", "contracts/surface.md", "glossary.md"]
+
+# (file, term, reason): one row for each file and term; the reason is true of every line the row covers.
+REASONS = [
+    ('README.md', 'class',
+     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at class level' (29)"),
+    ('README.md', 'control',
+     "'access control' (an outside standard's name, 27, 47, 77) and 'control theory', 'cooperative control' (the glossary's field names, 85)"),
+    ('README.md', 'cooperative',
+     "'a cooperative game' and 'cooperative control': the formal field's own names (the `control` rows cover the same lines; `cooperative` has its own)"),
+    ('README.md', 'finding',
+     "a finding in ordinary English, not the conformance finding: the pipeline judge's findings (63) and the unit reviews' findings (89)"),
+    ('README.md', 'instance',
+     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at instance level' (30)"),
+    ('README.md', 'logging',
+     "the study's title (24) and the file name `logging-form.md` (44, 49, 72)"),
+    ('README.md', 'model',
+     "'The NIST core model', an outside standard's title"),
+    ('README.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('README.md', 'oracle',
+     'the outside machine (D2: oracle stays)'),
+    ('README.md', 'outcome',
+     "the declared refused-confirm outcome of a write (the world's outcome)"),
+    ('README.md', 'permit',
+     "the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role'"),
+    ('README.md', 'policy',
+     "a study's title ('the logging policy's form', 'the role policy against role-based access control standards': 24, 27), the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77) and the mission's clause 'the coupling policy that joins each pair' (29)"),
+    ('README.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review': ordinary English"),
+    ('README.md', 'step',
+     'the file name `f9-step-dag.svg`'),
+    ('README.md', 'system',
+     "'multi-agent dynamical system': the formal field's term"),
+    ('contracts/README.md', 'finding',
+     "the conformance finding (D6) and the review's finding"),
+    ('contracts/README.md', 'model',
+     "new phrase 'world model'"),
+    ('contracts/README.md', 'oracle',
+     'the outside machine'),
+    ('contracts/README.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review'"),
+    ('contracts/README.md', 'step',
+     "the AICC step of a lifecycle stage ('each stage and step', 'beyond the stage and step'): the AICC's own word"),
+    ('contracts/README.md', 'surface',
+     "'the first mission's surface' (a name for that package, 10) and the file name `surface.md` (33; D5, the last unit moves it)"),
+    ('contracts/README.md', 'system',
+     "new phrase 'system of record'"),
+    ('contracts/bindings.md', 'answer',
+     "the answer of an oracle, an adapter, a stub or the authority (a reply; the glossary keeps 'answer')"),
+    ('contracts/bindings.md', 'finding',
+     "the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it"),
+    ('contracts/bindings.md', 'land',
+     "'read as if an action had landed' (23): LB12's own words in `logical.md`, quoted (the logical records unit renames them later); 'two cases land in two partitions' (109): ordinary English"),
+    ('contracts/bindings.md', 'logging',
+     'the file name `logging-form.md`'),
+    ('contracts/bindings.md', 'mode',
+     "'three modes' of a stub: ordinary English"),
+    ('contracts/bindings.md', 'model',
+     "the new phrase 'world model' (15, 36, 91)"),
+    ('contracts/bindings.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('contracts/bindings.md', 'oracle',
+     'the outside machine'),
+    ('contracts/bindings.md', 'outcome',
+     "the world's outcome of a write and the declared refused-confirm outcome (the glossary's outcome), and the append's outcome"),
+    ('contracts/bindings.md', 'policy',
+     'the file name `role-policy-authority.md`'),
+    ('contracts/bindings.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review' (the Status line): ordinary English"),
+    ('contracts/bindings.md', 'protocol',
+     "'no provider, protocol or credential form': ordinary English"),
+    ('contracts/bindings.md', 'surface',
+     'the file name `surface.md` (D5)'),
+    ('contracts/bindings.md', 'system',
+     "new phrase 'system of record'"),
+    ('contracts/couplings.md', 'control',
+     "'access control'"),
+    ('contracts/couplings.md', 'finding',
+     'the conformance finding (D6)'),
+    ('contracts/couplings.md', 'logging',
+     "'the logging form': the name of recommendation 5 of the trade study"),
+    ('contracts/couplings.md', 'model',
+     "new phrase 'world model'"),
+    ('contracts/couplings.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('contracts/couplings.md', 'oracle',
+     'the outside machine'),
+    ('contracts/couplings.md', 'plant',
+     "the verb 'plant' (a test plants a name in a declaration)"),
+    ('contracts/couplings.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review'"),
+    ('contracts/couplings.md', 'step',
+     "the AICC step of a lifecycle stage ('each stage and step', 'the confirm step of an AICC loop'): the AICC's own word"),
+    ('contracts/couplings.md', 'surface',
+     'the file name `surface.md` (D5)'),
+    ('contracts/couplings.md', 'system',
+     "new phrase 'system of record'"),
+    ('contracts/couplings.md', 'tier',
+     "'a tier's derived kind', 'one metric per tier': the example's data word"),
+    ('contracts/parts.md', 'control',
+     "'access control'"),
+    ('contracts/parts.md', 'finding',
+     'the conformance finding (D6)'),
+    ('contracts/parts.md', 'logging',
+     "the file name `logging-form.md` (107) and 'the logging form' (114: the name of recommendation 5)"),
+    ('contracts/parts.md', 'model',
+     "new phrase 'world model'"),
+    ('contracts/parts.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('contracts/parts.md', 'oracle',
+     'the outside machine'),
+    ('contracts/parts.md', 'outcome',
+     'the declared refused-confirm outcome of a write'),
+    ('contracts/parts.md', 'plant',
+     "the verb 'plant'"),
+    ('contracts/parts.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review'"),
+    ('contracts/parts.md', 'step',
+     "the AICC step of a lifecycle stage ('loops of steps inside stages', 'a stage and, inside it, a step'): the AICC's own word"),
+    ('contracts/parts.md', 'surface',
+     'the file name `surface.md` (D5)'),
+    ('contracts/parts.md', 'system',
+     "new phrase 'system of record'"),
+    ('contracts/surface.md', 'answer',
+     'the answer of an oracle, a stub or an adapter'),
+    ('contracts/surface.md', 'cause',
+     "'an outcome the authority caused': ordinary English"),
+    ('contracts/surface.md', 'finding',
+     "the conformance finding (D6) at 36, 64 and 76; a finding in ordinary English at 47 ('a finding already present in a system of record', which no guard names), 73 (the judge refusing 'findings an action introduced'), 82 and 89 (the unit's findings for the ACE)"),
+    ('contracts/surface.md', 'land',
+     "quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94)"),
+    ('contracts/surface.md', 'logging',
+     "the act of logging, in the order 'checks, actuation, logging'"),
+    ('contracts/surface.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('contracts/surface.md', 'oracle',
+     'the outside machine'),
+    ('contracts/surface.md', 'outcome',
+     "the declared refused-confirm outcome of a write and the world's outcome (16, 45, 62, 64, 87), and an append of unknown outcome (48, 101)"),
+    ('contracts/surface.md', 'plant',
+     "the verb 'plant'"),
+    ('contracts/surface.md', 'proposal',
+     "'a proposal for the chief engineer's architecture review'"),
+    ('contracts/surface.md', 'protocol',
+     "'protocol-free': ordinary English"),
+    ('contracts/surface.md', 'step',
+     "the last step on every path (ordinary English), AICC step, 'Step 4' quoted"),
+    ('contracts/surface.md', 'system',
+     "new phrase 'system of record' and 'system-of-record stub'"),
+    ('glossary.md', 'answer',
+     "'the answering systems of record': ordinary English"),
+    ('glossary.md', 'class',
+     "'abstract base classes': the Python class"),
+    ('glossary.md', 'control',
+     "'control theory' and 'cooperative control' (6, 18), 'Controlled world' (44), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names"),
+    ('glossary.md', 'cooperative',
+     "'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own)"),
+    ('glossary.md', 'effect',
+     "'the expected effect': ordinary English"),
+    ('glossary.md', 'event log',
+     "the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 83, 'Log; controller event log, audit trail' at 85)"),
+    ('glossary.md', 'loss',
+     "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Metric; cost, loss')"),
+    ('glossary.md', 'measurement',
+     "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Reading; measurement, observation')"),
+    ('glossary.md', 'mode',
+     "'Discrete mode': the hybrid system's own term"),
+    ('glossary.md', 'model',
+     "the new phrase 'world model' (35, 40, 47), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world)"),
+    ('glossary.md', 'observe',
+     "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
+    ('glossary.md', 'ontology',
+     "the name's sense: the ontology the user brings (the glossary keeps `ontology` in the name and in 'the ontology the user brings'; ACE). `ontology` is an avoid-list word with no code form, which R0's search takes from the table's note, so the row is required"),
+    ('glossary.md', 'operator',
+     "`terms.md`'s own name for the actor ('actor; operator (`terms.md`)')"),
+    ('glossary.md', 'oracle',
+     'the outside machine'),
+    ('glossary.md', 'outcome',
+     "'Realised outcome' (what happened in the world) and 'declared outcomes' (the world's outcome of a write)"),
+    ('glossary.md', 'plant',
+     "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'Controlled world; plant')"),
+    ('glossary.md', 'policy',
+     "gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted"),
+    ('glossary.md', 'port',
+     "gds-core's 'port' in the GDS column"),
+    ('glossary.md', 'step',
+     "'checks each step' (a procedure's step), AICC step, the aka 'step map', 'a check or step of the order of checks'"),
+    ('glossary.md', 'system',
+     "'discrete event system' and 'hybrid system' (21, 48: the formal field's term), the new phrase 'system of record' (22, 39, 44, 62, 63, 69) and the GDS column's 'the system' (44: gds-core's own name)"),
+]
+
+
+def main():
+    path = ROOT / "work-packages" / "WP20-rename-list.md"
+    text = path.read_text(encoding="utf-8")
+    doc = R.parse(text)
+    design, faults = R.design_files_now(doc, ROOT)
+    paths = tuple(f"{FOLDER}/{f}" for f in FILES)
+    problems = [f"{p} is not a design file" for p in paths if p not in design]
+    terms = R.search_terms(doc)
+    hits = R.tree_hits(ROOT, terms, paths)
+    found = {}
+    for term, files in hits.items():
+        for file, count in files.items():
+            found[(file[len(FOLDER) + 1:], " ".join(R.words(term)))] = count
+    reasons = {(f, " ".join(R.words(t))): r for f, t, r in REASONS}
+    for key in sorted(found.keys() - reasons.keys()):
+        problems.append(f"a hit with no reason: {key}")
+    for key in sorted(reasons.keys() - found.keys()):
+        problems.append(f"a reason with no hit: {key}")
+    if len(reasons) != len(REASONS):
+        problems.append("a file and term twice in REASONS")
+    if problems:
+        print("\n".join(problems))
+        print("nothing written")
+        return 1
+    new_rows = []
+    for f, t, r in REASONS:
+        count = found[(f, " ".join(R.words(t)))]
+        new_rows.append(f"| {UNIT} | `{FOLDER}/{f}` | `{t}` | {count} | {r} |")
+    lines = text.split("\n")
+    start = lines.index("## Kept hits (records)")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    head = lines.index("|---|---|---|---|---|", start)
+    body = [l for l in lines[head + 1:end] if not l.startswith(f"| {UNIT} |")]
+    # the rows of the other units stay where they are; ours come first after the header
+    out = lines[:head + 1] + new_rows + body + lines[end:]
+    # the folder: a line "- `folder`" under "Finished folders:"
+    item = f"- `{FOLDER}`"
+    if item not in out[start:]:
+        k = out.index("Finished folders:", start)
+        items = [i for i in range(k + 1, len(out)) if out[i].startswith("- `")]
+        if items:
+            out.insert(items[-1] + 1, item)
+        else:
+            out[k + 2:k + 2] = [item, ""]
+    result = "\n".join(out)
+    if result == text:
+        print("0 edited (already applied)")
+        return 0
+    path.write_text(result, encoding="utf-8")
+    n = sum(found.values())
+    print(f"{len(new_rows)} rows, {n} lines, folder {FOLDER} finished")
+    return 0
+
+
+sys.exit(main())
+=== end kept.py ===
+
+=== replay_kept.sh ===
+#!/bin/sh
+# replay_kept.sh: the replay of the kept rows, from the driver record alone.  Run from the top of the WP20-RA worktree:
+#     sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt 9ff03a6c
+# 9ff03a6c is the rows commit; its parent is the state the rows were written on.  kept.py is cut out of the record,
+# run twice in a fresh clone checked out at that parent, and the rename list is compared with the rows commit's.
+set -eu
+REC=$1
+ROWS=$2
+T=$(mktemp -d)
+trap 'rm -rf "$T"' EXIT
+awk '/^=== kept.py ===$/{f=1;next} /^=== end kept.py ===$/{f=0} f' "$REC" > "$T/kept.py"
+git clone -q . "$T/c"
+git -C "$T/c" checkout -q "$ROWS~1"
+(cd "$T/c" && uv run --frozen python -I "$T/kept.py" . && uv run --frozen python -I "$T/kept.py" .)
+git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packages/WP20-rename-list.md" && echo "WP20-rename-list.md: identical to the rows commit's"
+(cd "$T/c" && uv run --frozen python -I tests/scripts/rename_list_checks.py | tail -3)
+=== end replay_kept.sh ===
+
