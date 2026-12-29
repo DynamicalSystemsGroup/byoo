@@ -1,0 +1,101 @@
+WP20-L3: the functional glossary's generator gets --check (item 5 of the last unit; section 2.5 of the Phase A record)
+Built Tue 29 Dec 2026, 07:04 EST, in worktree WP20-L3 (branch WP20-L3, cut from dev 0f8dae72).
+
+FILES
+  spec/functional/glossary.py                   main(argv=None, target=TARGET) -> int with --check; docstring names the command; __main__ calls sys.exit(main())
+  tests/functional/test_functional_glossary.py  five tests beside the staleness test
+  work-packages/WP20-rename-list.md             five 'added' rows (unit L3), written by script (below); no tool edited
+
+RED (before the code; the function took no arguments, so the failure is a TypeError, not the assertion the record expected)
+tests/functional/test_functional_glossary.py:81: TypeError
+E       TypeError: main() got an unexpected keyword argument 'target'
+tests/functional/test_functional_glossary.py:87: TypeError
+E       TypeError: main() got an unexpected keyword argument 'target'
+tests/functional/test_functional_glossary.py:93: TypeError
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_passes_on_the_real_files
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_finds_a_drifted_copy_and_leaves_it_as_it_was
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_finds_a_missing_copy_and_does_not_create_it
+FAILED tests/functional/test_functional_glossary.py::test_without_check_the_copy_is_written_and_then_passes
+4 failed, 32 passed in 2.31s
+  The subprocess test (--check on the script) passes before the code too: the old main ignored the argument and rewrote identical bytes.
+  It is a regression guard for the script path and for exit status; the mutations below are what show the other four bite.
+
+GREEN
+36 passed in 1.39s  (tests/functional/test_functional_glossary.py; the file had 31 tests)
+
+MUTATIONS (the plant is the mutation; code restored after each)
+  A  --check writes the file instead of comparing:  2 failed, 34 passed in 0.91s
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_missing_copy_and_does_not_create_it
+  B  --check always returns 0:                      2 failed, 34 passed in 0.90s
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_missing_copy_and_does_not_create_it
+
+READERS
+  Nothing calls the script's main: git grep over the tree finds only the tests' imports of ROOT/load/render and the logical glossary's use of the module's functions.
+  scripts/check.sh runs one generator's --check (notes/mission-2/crosswalk/build.py --check); it does not run this one, and nothing else does.
+  The staleness test (test_glossary_md_is_the_rendering_of_the_yaml) already makes the full test tier fail on a stale glossary.md, and its message
+  names the write command, which stays true. check.sh is not changed.
+
+RENAME LIST
+  The new test names must carry none of the table's old words (R0 read 'check_mode' as the term 'mode' and printed a fault: the names were reworded).
+  Five 'added' rows, unit L3, appended by a script that takes the ids from pytest's collection (as G2's ids.py did); a second run adds nothing.
+  uv run --frozen python tests/scripts/rename_list_checks.py: 6313 hits, every one a kept row; no fault.
+
+SIZE: code 38 lines changed in glossary.py (about 26 of them the function and its docstring), tests 37 lines; under 600.
+
+ROUND 2 (the mechanics review of 14e24f3f: two test-strength gaps, closed in a new commit)
+  Date: Tue 29 Dec 2026, 07:14 EST
+  G  `sys.exit(main())` replaced by `main()` was not caught: the script-path test ran only the passing path.
+     New test test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was: a mini tree in tmp_path (the script and glossary.yaml copied,
+     a drifted glossary.md beside the yaml; the script computes ROOT from __file__), run with env={}: returncode 1, stderr says 'stale',
+     the .md bytes unchanged.
+     Mutation (sys.exit(main()) -> main()): 1 failed, 38 passed in 1.51s; red: test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was
+  J  A comparison that ignored leading and trailing whitespace was not caught: the drift was a whole appended line.
+     The drift test is now parametrised: one trailing space, one trailing newline, one changed character mid-file.
+     Mutation (.strip() on both sides of the comparison): 3 failed, 36 passed in 1.49s
+       test_check_finds_a_drifted_copy_and_leaves_it_as_it_was[trailing space]
+       test_check_finds_a_drifted_copy_and_leaves_it_as_it_was[trailing newline]
+       test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was
+     The code was restored after each mutation.
+  READER CLAIM CORRECTED: scripts/check.sh runs one generator's check, notes/mission-2/crosswalk/build.py --check, and not this glossary's.
+     The existing test test_glossary_md_is_the_rendering_of_the_yaml already turns the full test tier red on a stale glossary.md,
+     so no check.sh step is added.
+  RENAME LIST: the unit's rows are rebuilt from pytest's collection by the script below (a second run changes nothing); the parametrised drift test
+     is three ids now, so the one row it had is replaced by three; eight L3 rows in all.  R0's checks: 6313 hits, every one a kept row; no fault.
+  THE ROW SCRIPT (verbatim; run as: uv run --frozen python ids.py [REPO]; keep it outside the repository's own folders, since a file named re.py
+     beside it would shadow the standard library)
+    """Write the L3 `added` rows of the functional glossary's test file: the rows are rebuilt from pytest's collection,
+    so a second run changes nothing.  Usage: python ids.py [REPO]"""
+    import subprocess
+    import sys
+    from pathlib import Path
+    
+    UNIT = "L3"
+    FILE = "tests/functional/test_functional_glossary.py"
+    LIST = "work-packages/WP20-rename-list.md"
+    NEW = (
+        "test_check_passes_on_the_real_files",
+        "test_check_finds_a_drifted_copy_and_leaves_it_as_it_was",
+        "test_check_finds_a_missing_copy_and_does_not_create_it",
+        "test_without_check_the_copy_is_written_and_then_passes",
+        "test_the_module_runs_as_a_script_path_with_check",
+        "test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was",
+    )
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    out = subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", FILE],
+        cwd=root, capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
+    ids = [i for i in out if i.startswith(FILE + "::") and i.split("::")[1].split("[")[0] in NEW]
+    assert {i.split("::")[1].split("[")[0] for i in ids} == set(NEW)
+    path = root / LIST
+    lines = open(path, encoding="utf-8", newline="").read().split("\n")
+    mine = f"| {UNIT} | added | - | "
+    lines = [ln for ln in lines if not ln.startswith(mine)]
+    start = lines.index("## Test ids")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    last = max(i for i in range(start, end) if lines[i].startswith("| "))
+    lines[last + 1 : last + 1] = [f"{mine}`{i}` |" for i in ids]
+    open(path, "w", encoding="utf-8", newline="").write("\n".join(lines))
+    print(len(ids), "rows")
