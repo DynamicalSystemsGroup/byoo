@@ -755,3 +755,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** on track. Design before code holds (renames and checker fixes only; R-18). No dependency added. The spine unchanged. The freeze held: one tool change since, and it was the exception (a wrong tree). M6 proposals to the chief engineer now: `binding`, `tier`, and a glossary row for 'measurement' (the metrics against their ranges, W15 D4).
 - **Stale state:** none of mine. One live worktree (WP20-W15); no merged local branches.
 - **PM rotation:** not at a quiet point (W15 building); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 23:14
+
+- **Measured (two hours):** two merges into `dev`: W15 (21:45, the avoid list's first nine words by sense) and W16 (23:00, `policy` by sense, the board's kind `function`; `port` and `model` all kept; the shared rule's `y` to `ies` under the freeze's exception). W16's senses review overturned my D5 on its evidence (the kind is the game's own function, not the standard's role); redecided and fixed in the unit. W17 (the picture's words) in census. CI on `dev` green on every merge. No package accepted.
+- **Burn-down:** 24 merged, 7 left (W17, four records units, the glossaries, the last unit). Pace about one unit an hour.
+- **Strategy:** on track. Renames and checker fixes only (R-18); no dependency; the spine unchanged. The freeze held: both tool changes since were its exceptions. M6 proposals to the chief engineer: `binding`, `tier`, 'measurement' (the `policy slot` proposal withdrawn by the rename). **Critical-path call (recorded in WP20-decisions.md):** the four records units may start as soon as W17's census names its files, for every folder W17 does not touch, instead of after W17 merges; serial, the seven units run past the morning. Each applies every decided call, W17's included.
+- **Record times:** the PM's items file dates several entries '29 Dec' by hand (it is 28 Dec); the PM corrects them from the commits, as it did the progress headings.
+- **Stale state:** none of mine. One live worktree (WP20-W17); no merged local branches.
+- **PM rotation:** not at a quiet point; next boundary M6.
