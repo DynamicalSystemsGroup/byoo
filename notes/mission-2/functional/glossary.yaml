@@ -124,7 +124,7 @@ terms:
     term: 'reference architecture'
     symbol: ''
     type: 'concept'
-    meaning: 'The canonical form byoo encodes: the types, the order of checks, the resolution map and the wirings that may exist. A game is one game in it.'
+    meaning: 'The canonical form byoo encodes: the types, the order of checks, the resolution map and the wirings that may exist. A game is one way of filling it.'
     tier: 'abstract'
     section: 'front'
     aka: [{name: 'the base; abstract base class', in: 'byoo records (terms.md)'}, {name: 'the GDS framework', in: 'gds-core (glossary.md)'}]
@@ -207,7 +207,7 @@ terms:
     term: 'world model'
     symbol: ''
     type: 'concept'
-    meaning: 'The representation of the world''s state. It is never mistaken for the world.'
+    meaning: 'The game''s representation of the world''s state. It is never mistaken for the world.'
     tier: 'concrete'
     section: '1.1'
     aka: [{name: 'domain ontology', in: 'byoo records (terms.md)'}, {name: 'plant model', in: 'control theory'}]
@@ -335,7 +335,7 @@ terms:
     term: 'measured-metric values'
     symbol: 'Y'
     type: '$\mathbb R_{\ge 0}^{m} \times \mathbb N$'
-    meaning: 'Metric values with the index at which they actuated, Y = R≥0^m × N.'
+    meaning: 'Metric values with the index at which they were actuated, Y = R≥0^m × N.'
     tier: 'abstract'
     section: '1.2'
     aka: [{name: 'output space Y', in: 'gds-core (gds-framework)'}]
@@ -447,7 +447,7 @@ terms:
     term: 'laws of motion'
     symbol: ''
     type: 'concept'
-    meaning: 'The role of the rules: which actions exist, where they are possible and where they lead.'
+    meaning: 'What the rules do: which actions exist, where they are possible and where they lead.'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'process ontology', in: 'byoo records (terms.md)'}, {name: 'plant automaton', in: 'discrete event systems'}, {name: 'state def with transitions', in: 'SysML v2'}]
@@ -784,7 +784,7 @@ terms:
     term: 'move result map'
     symbol: '\mathrm{ans}'
     type: 'map to $O$'
-    meaning: 'The systems of record''s response, o = ans(d, w, ξ, ω).'
+    meaning: 'The response of the systems of record, o = ans(d, w, ξ, ω).'
     tier: 'bound'
     section: '1.4'
     aka: []
@@ -968,7 +968,7 @@ terms:
     term: 'measure input names'
     symbol: '\mathrm{In}'
     type: 'for each $i$, a finite set of names'
-    meaning: 'In_i is metric i''s input names.'
+    meaning: 'In_i is measure i''s input names.'
     tier: 'concrete'
     section: '2.1'
     aka: []
@@ -1114,7 +1114,7 @@ terms:
     term: 'measure input bindings'
     symbol: '\beta'
     type: '$\mathrm{In}_i \to K \cup \{\sigma\}$'
-    meaning: 'β_i binds metric i''s input names to state variables (domain–metric) or to the case positions (process–metric, Departure DEP-5).'
+    meaning: 'β_i binds measure i''s input names to state variables (domain–metric) or to the case positions (process–metric, Departure DEP-5).'
     tier: 'concrete'
     section: '2.2'
     aka: [{name: 'oracle input bindings', in: 'byoo records (contracts)'}]
@@ -1170,7 +1170,7 @@ terms:
     term: 'measure'
     symbol: '\ell'
     type: 'input values to a raw output'
-    meaning: 'ℓ_i, the measure of metric i, computed by an oracle: its raw value.'
+    meaning: 'ℓ_i, metric i''s measure: the map an oracle computes from the input values to a raw value.'
     tier: 'bound'
     section: '2.3'
     aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
@@ -1298,7 +1298,7 @@ terms:
     term: 'raw log'
     symbol: '\mathcal E'
     type: 'for each $n$, a finite subset of $\mathfrak E$'
-    meaning: 'E_n is every event resolution n raises, byoo''s record of its own behaviour before any filter. Always raised.'
+    meaning: 'E_n is every event that resolution n raises, byoo''s record of its own behaviour before any filter. Always raised.'
     tier: 'bound'
     section: '2.4'
     aka: [{name: 'raw event logs (09:53)', in: 'chief engineer''s rulings'}, {name: 'controller event stream', in: 'control theory'}, {name: 'Events', in: 'executable specification (spec/functional)'}]
@@ -1698,7 +1698,7 @@ terms:
     term: 'raise events'
     symbol: ''
     type: 'block: ControlAction, concrete'
-    meaning: 'Raises the resolution''s raw events on every path, whatever the game declares, the domain''s among them from the outside changes observation reports.'
+    meaning: 'Raises the resolution''s raw events on every path, whatever the game declares, the domain''s among them from the outside changes that observation reports.'
     tier: 'concrete'
     section: '4.2'
     aka: [{name: 'raw event log', in: 'WP14b (math-spec.md)'}]
@@ -1770,7 +1770,7 @@ terms:
     term: 'measure input values'
     symbol: ''
     type: 'input values with tokens, per metric and belief'
-    meaning: 'What each measure is computed from, and so what the oracles are asked: each metric''s input values on the belief, and on the predicted belief for an estimate.'
+    meaning: 'What each measure is computed from, and so what the oracles are asked: each measure''s input values on the belief, and on the predicted belief for an estimate.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'MeasureInputs', in: 'executable specification (spec/functional)'}]
@@ -2016,7 +2016,7 @@ terms:
     term: 'strategy'
     symbol: '\pi'
     type: 'histories of listings and results to $\mathcal U \cup \{\varnothing\}$'
-    meaning: 'An actor''s policy, from its history of listings and results to a move or none. The players hold their strategies and byoo never holds one; the analysis and the examples'' runs world model them.'
+    meaning: 'An actor''s policy, from its history of listings and results to a move or none. The players hold their strategies and byoo never holds one; the analysis and the examples'' runs model them.'
     tier: 'n/a'
     section: '6.2'
     aka: [{name: 'strategy', in: 'game theory'}, {name: 'decision rule', in: 'influence diagrams'}, {name: 'agent policy', in: 'control theory'}]

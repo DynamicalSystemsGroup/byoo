@@ -738,7 +738,7 @@ requirements:
   - id: FR-47
     statement: >-
       Every block, port and data type shall have a tier, abstract, concrete or bound, ordered from
-      the base outward; a block shall use no type of a tier farther from the base than its own; a game shall fill every concrete slot and an
+      the base outward; a block shall use no type of a tier farther from the base than its own; a game shall fill every concrete slot and a
       deployment bind every bound one, and neither shall fill an abstract one.
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
@@ -1041,9 +1041,9 @@ requirements:
     statement: >-
       The game reading shall state what a deployment must supply before any stability or convergence
       analysis: the players with their claims; the strategies; the world dynamics, meaning outside
-      change, the effects of the systems of record and move results, and the dispositions; the weights; the oracle
-      behaviour; the interleaving; the initial state; the observer's fidelity; the systems of record'
-      affordance Aff_S; and the persistence settings, N_B, the kinds the ledger rules name, with
+      change, the effects of the systems of record, and move results, and the dispositions; the weights; the oracle
+      behaviour; the interleaving; the initial state; the observer's fidelity; the affordance of the systems of record
+      Aff_S; and the persistence settings, N_B, the kinds the ledger rules name, with
       whether a persisting hookup is bound.
     traces_to: [CON-17]
     realised_by:
@@ -1138,7 +1138,7 @@ requirements:
     statement: >-
       The base shall prespecify the typed fields a game fills: Boolean-valued judgements (named
       conditions, valued in the Booleans with cannot be determined; the affordance of the systems of record; the
-      ledger trigger) and real-valued metrics, which with a domain and rules suffice to
+      ledger trigger) and real-valued metrics, which with a world model and rules suffice to
       instantiate the game.
     traces_to: [CON-30]
     realised_by:

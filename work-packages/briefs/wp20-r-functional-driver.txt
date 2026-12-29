@@ -106,11 +106,10 @@ RF-2 and RF-3 are independent after RF-1.
 
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
-
-################################################################################################################
-PHASE B (the records applied). Written Tue Dec 29 00:07:36 EST 2026.
-################################################################################################################
-Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only.
+##############################################################################################################
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 00:46:49 EST 2026.
+##############################################################################################################
+Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
 ================================================================================================================
 8. THE ACE'S CALLS ON PHASE A, AS APPLIED (ACE D1 to D12; the numbers are the ACE's, not section 5's)
@@ -131,20 +130,20 @@ Judgement calls of mine (not in the ACE's list; the PM may reverse any): `effect
 ================================================================================================================
 9. THE RULE TABLE (counts by sense section and file; every rule has its own expected count per file in recs.py; a count off by one refuses the whole run)
 ================================================================================================================
-@@RULECOUNTS@@
-Total edited tokens 1406 in 5 files (1272 by 114 rules, 134 hand edits); the second run prints "already applied: 0 tokens edited in 0 files".
-Diff of the committed state, git diff --stat dev...HEAD (the whole branch; the unit's commit and this record):
-  notes/mission-2/functional/README.md         36 (18+, 18-)
-  notes/mission-2/functional/conceptual.md     46 (23+, 23-)
-  notes/mission-2/functional/glossary.md      299 (149+, 150-)   generated
-  notes/mission-2/functional/glossary.yaml    433 (212+, 221-)
-  notes/mission-2/functional/requirements.md  120 (60+, 60-)     generated
-  notes/mission-2/functional/requirements.yaml 284 (142+, 142-)
-  notes/mission-2/functional/spec.md          608 (304+, 304-)
-  tests/functional/test_byoo_resolution.py      4 (2+, 2-)
-  tests/functional/test_functional_glossary.py  2 (1+, 1-)
-  (and work-packages/briefs/wp20-r-functional-driver.txt, this record)
-The size is over 600 changed lines in one unit, as the ACE's call D12 (ONE UNIT) accepts: 1,832 changed lines in all, of which 419 are the generated mirrors, and the unit is mechanical (a counted rule table and a short hand list, checked by checks.py), not reviewed line by line.
+  169  step: one resolution (the retired noun); the AICC step of a stage stays:  README 3, conceptual 1, glossary 50, requirements 22, spec 93
+  230  land -> actuate, actuation, actuated; observe -> observation:  README 3, conceptual 1, glossary 28, requirements 35, spec 163
+   10  tolerance -> acceptable range:  glossary 3, requirements 1, spec 6
+   74  ontology, model, plant -> world model, rules, world:  conceptual 13, glossary 21, requirements 7, spec 33
+   16  event log -> log:  README 1, conceptual 2, glossary 5, requirements 1, spec 7
+  215  class -> game, instance -> deployment:  README 3, conceptual 8, glossary 49, requirements 22, spec 133
+   79  logging -> ledger:  README 6, conceptual 4, glossary 9, requirements 20, spec 40
+  180  oracle, loss -> measure, metric:  README 3, conceptual 8, glossary 55, requirements 26, spec 88
+  140  proposal -> move; answer -> move result; permit -> permissible, allow:  README 1, glossary 41, requirements 19, spec 79
+   58  role policy -> roles slot; protocol -> rules; operator -> player:  README 1, conceptual 3, glossary 10, requirements 6, spec 38
+  100  the systems that hold the world -> systems of record (W15 D5):  README 4, conceptual 3, glossary 22, requirements 16, spec 55
+ 1271  all rules (114 rules):  README 25, conceptual 43, glossary 293, requirements 175, spec 735
+  162  hand edits (162):  README 6, conceptual 18, glossary 45, requirements 14, spec 79
+Total edited tokens 1433 tokens in 5 files: 1271 by 114 rules, 162 hand edits; the second run prints "already applied: 0 tokens edited in 0 files". A hand edit whose old text is another hand edit's new text is not allowed (a second run would not find the first's result): the fix round merged four such chains into the earlier entry.
 
 ================================================================================================================
 10. THE RECORD'S FILES (the unpack convention: a file starts at a line "================== name" and runs to the next line that starts with "====="; the last copy of a name wins; unpack into one folder `rules/`, and run from the repository's top)
@@ -304,7 +303,7 @@ RULES = [
     ('*', '\\bprocess ontologies\\b', 'rules', None, {'conceptual.md': 2}),
     ('*', '\\bprocess ontology\\b', 'rules', None, {'conceptual.md': 2, 'glossary.yaml': 1, 'requirements.yaml': 1, 'spec.md': 1}),
     ('*', '\\bdomain model\\b', 'world model', None, {'glossary.yaml': 2, 'requirements.yaml': 2, 'spec.md': 2}),
-    ('*', '(?<!world[ -])\\bmodel\\b(?![.\\-])', 'world model', 'model-reference|closed-loop model|plant model|data model|programs or models|useful models', {'conceptual.md': 5, 'glossary.yaml': 16, 'requirements.yaml': 3, 'spec.md': 25}),
+    ('*', '(?<!world[ -])\\bmodel\\b(?![.\\-])', 'world model', 'model-reference|closed-loop model|plant model|data model|programs or models|useful models|runs model them', {'conceptual.md': 5, 'glossary.yaml': 15, 'requirements.yaml': 3, 'spec.md': 25}),
     ('*', '\\bplant dynamics\\b', 'world dynamics', None, {'conceptual.md': 1, 'glossary.yaml': 1, 'requirements.yaml': 1, 'spec.md': 2}),
     # event log -> log
     ('*', '\\braw event log\\b', 'raw log', None, {'README.md': 1, 'conceptual.md': 2, 'glossary.yaml': 3, 'spec.md': 5}),
@@ -391,14 +390,14 @@ HAND = [
     ('README.md', 'seat views and crew stations are documentation', 'role listings and crew stations are documentation'),
     ('README.md', '`byoo.STEP`', '`byoo.RESOLUTION`'),
     ('conceptual.md', 'The system is hierarchical.', 'The organisation is hierarchical.'),
-    ('conceptual.md', '(the domain and rules and the other policies)', '(the domain and rules and the other components)'),
+    ('conceptual.md', '(the domain and rules and the other policies)', '(the world model and rules and the other components)'),
     ('conceptual.md', 'A user brings their own ontologies and fills in typed policies to make a game', 'A user brings their own world model and rules and fills in typed components to make a game'),
     ('conceptual.md', 'A game assembles only if its policies type-check', 'A game assembles only if its components type-check'),
     ('conceptual.md', "Surprise is the ontologies' to handle.", 'Surprise is for the world model and the rules to handle.'),
     ('conceptual.md', 'The protocol (the SOP, a set of policy functions that byoo executes and enforces) restricts them further.', 'The rules (the SOP, a set of functions that byoo executes and enforces) restrict them further.'),
     ('conceptual.md', 'must not creep into the rest of the system.', 'must not creep into the rest of the game.'),
     ('conceptual.md', 'without the specific policies and world dynamics', 'without the specific components and world dynamics'),
-    ('conceptual.md', "Ledger is the system's record of its own behaviour. It is not a record of the system the world model describes.", "Ledger is the game's record of its own behaviour. It is not a record of the world the world model describes."),
+    ('conceptual.md', "Ledger is the system's record of its own behaviour. It is not a record of the system the world model describes.", "The ledger is the game's record of its own behaviour. It is not a record of the world the world model describes."),
     ('conceptual.md', 'The parts are independent policies. Couplings are optional cross terms, layered on once the primary policies are in place', 'The parts are independent components. Couplings are optional cross terms, layered on once the primary components are in place'),
     ('conceptual.md', 'as a real system needs them', 'as a real game needs them'),
     ('conceptual.md', 'modularises the policies,', 'modularises the components,'),
@@ -410,14 +409,14 @@ HAND = [
     ('glossary.yaml', "    meaning: 'Where the full state is. byoo never holds it; the systems of record record it.'", "    meaning: 'Where the full state is, and what is controlled: the systems of record, which byoo does not own and never holds, and the cases moving through the process.'"),
     ('glossary.yaml', "    aka: [{name: 'the authoritative systems', in: 'byoo records (contracts)'}, {name: 'the true plant', in: 'control theory'}]\n    sources: ['CON-5']\n", "    aka: [{name: 'the authoritative systems', in: 'byoo records (contracts)'}, {name: 'the true plant', in: 'control theory'}, {name: 'plant', in: 'control theory'}, {name: 'the domain and the cases', in: 'WP14b (math-spec.md)'}]\n    sources: ['CON-5', 'CON-9']\n"),
     ('glossary.yaml', "  - id: 'plant'\n    term: 'plant'\n    symbol: ''\n    type: 'concept'\n    meaning: 'What is controlled: the world''s systems of record byoo does not own, and the cases moving through the process.'\n    tier: 'n/a'\n    section: '1.1'\n    aka: [{name: 'the domain and the cases', in: 'WP14b (math-spec.md)'}]\n    sources: ['CON-5', 'CON-9']\n", ''),
-    ('glossary.yaml', "  - id: 'world model'\n    term: 'world model'\n    symbol: ''\n    type: 'concept'\n    meaning: 'The world model''s representation of the world''s state.", "  - id: 'world-model'\n    term: 'world model'\n    symbol: ''\n    type: 'concept'\n    meaning: 'The representation of the world''s state."),
+    ('glossary.yaml', "  - id: 'world model'\n    term: 'world model'\n    symbol: ''\n    type: 'concept'\n    meaning: 'The world model''s representation of the world''s state.", "  - id: 'world-model'\n    term: 'world model'\n    symbol: ''\n    type: 'concept'\n    meaning: 'The game''s representation of the world''s state."),
     ('glossary.yaml', 'the plant with the process as its one check.', 'the domain with the process as its one check.'),
     ('glossary.yaml', "  - id: 'answers'\n", "  - id: 'move-results'\n"),
     ('glossary.yaml', "An adapter''s answer to a write, actuated, a declared outcome, stale, cannot be determined, or no write. The measurement''s answer is actuated, with nothing written.", "An adapter''s result for a write: actuated, a declared outcome, stale, cannot be determined, or no write. The measurement''s result is actuated, with nothing written."),
     ('glossary.yaml', "  - id: 'answer'\n", "  - id: 'move-result'\n"),
     ('glossary.yaml', "The answer one resolution''s writes receive;", "The result one resolution''s writes receive;"),
     ('glossary.yaml', "  - id: 'answer-map'\n", "  - id: 'move-result-map'\n"),
-    ('glossary.yaml', "The answering systems of record''s response, o =", "The systems of record''s response, o ="),
+    ('glossary.yaml', "The answering systems of record''s response, o =", 'The response of the systems of record, o ='),
     ('glossary.yaml', 'Gives the answer and the next domain state.', 'Gives the move result and the next domain state.'),
     ('glossary.yaml', 'The decision with its answer, or with none', 'The decision with its move result, or with none'),
     ('glossary.yaml', "One check''s outcome, with", "One check''s result, with"),
@@ -432,10 +431,10 @@ HAND = [
     ('glossary.yaml', "    term: 'cost'\n    symbol: 'L'", "    term: 'metric'\n    symbol: 'L'"),
     ('glossary.yaml', "{name: 'MetricVector', in: 'executable specification (spec/functional)'}]\n    sources: ['CON-15', '10:23']", "{name: 'MetricVector', in: 'executable specification (spec/functional)'}, {name: 'cost', in: 'control theory'}, {name: 'loss', in: 'control theory'}]\n    sources: ['CON-15', '10:23']"),
     ('glossary.yaml', "  - id: 'oracle'\n    term: 'cost evaluator'", "  - id: 'measure'\n    term: 'measure'"),
-    ('glossary.yaml', "ℓ_i, the oracle computing metric i''s raw value.", 'ℓ_i, the measure of metric i, computed by an oracle: its raw value.'),
+    ('glossary.yaml', "ℓ_i, the oracle computing metric i''s raw value.", "ℓ_i, metric i''s measure: the map an oracle computes from the input values to a raw value."),
     ('glossary.yaml', "cond_i turns oracle i''s raw output into metric i.", "cond_i turns measure i''s raw output into metric i."),
     ('glossary.yaml', "  - id: 'oracle-query'\n    term: 'oracle query'", "  - id: 'measure-input-values'\n    term: 'measure input values'"),
-    ('glossary.yaml', "What the oracles are asked: each metric''s input values on the belief, and on the predicted belief for an estimate.", "What each measure is computed from, and so what the oracles are asked: each metric''s input values on the belief, and on the predicted belief for an estimate."),
+    ('glossary.yaml', "What the oracles are asked: each metric''s input values on the belief, and on the predicted belief for an estimate.", "What each measure is computed from, and so what the oracles are asked: each measure''s input values on the belief, and on the predicted belief for an estimate."),
     ('glossary.yaml', "  - id: 'raw-oracle-output'\n", "  - id: 'raw-measure-output'\n"),
     ('glossary.yaml', "  - id: 'raw-event-log'\n", "  - id: 'raw-log'\n"),
     ('glossary.yaml', "The deployment''s oracles, answering each query with a raw output.", "The deployment''s oracles, each answering its measure input values with a raw output."),
@@ -447,7 +446,7 @@ HAND = [
     ('requirements.yaml', "(a\n      permit's merged reads,", "(a\n      permissible decision's merged reads,"),
     ('requirements.yaml', 'every check that ran permits;', 'every check that ran allows;'),
     ('requirements.yaml', 'return the decision with the answer.', 'return the decision with the move result.'),
-    ('requirements.yaml', 'the effects of the systems of record and answers, and', 'the effects of the systems of record and move results, and'),
+    ('requirements.yaml', 'the effects of the systems of record and answers, and', 'the effects of the systems of record, and move results, and'),
     ('requirements.yaml', 'The system shall move at events:', 'The game shall move at events:'),
     ('spec.md', '## 1. The plant and the world model', '## 1. The world and the world model'),
     ('spec.md', 'whatever the outcome,', 'whatever the result,'),
@@ -515,11 +514,39 @@ HAND = [
     ('spec.md', "are the systems of record': bound, and observed", 'are those of the systems of record: bound, and observed'),
     ('spec.md', "The world loop is the systems of record', and only bound", 'The world loop is that of the systems of record, and only bound'),
     ('requirements.yaml', "the game deployment's listings run", "the deployment's listings run"),
-    ('glossary.yaml', "'The rules''s role: which actions exist,", "'The role of the rules: which actions exist,"),
+    ('glossary.yaml', "'The rules''s role: which actions exist,", "'What the rules do: which actions exist,"),
     ('spec.md', 'The rules gives the laws of motion:', 'The rules give the laws of motion:'),
-    ('requirements.yaml', 'which with a domain and a rules suffice to', 'which with a domain and rules suffice to'),
+    ('requirements.yaml', 'which with a domain and a rules suffice to', 'which with a world model and rules suffice to'),
     ('glossary.yaml', "as the systems of record record it.'", "as the systems of record hold it.'"),
     ('spec.md', "a form of the surface's query (C-B5.3)", "a form of the adapter's listing question (C-B5.3)"),
+    ('glossary.yaml', "A game is one game in it.'", "A game is one way of filling it.'"),
+    ('glossary.yaml', 'with the index at which they actuated, Y', 'with the index at which they were actuated, Y'),
+    ('glossary.yaml', "'In_i is metric i''s input names.'", "'In_i is measure i''s input names.'"),
+    ('glossary.yaml', "'β_i binds metric i''s input names to state variables", "'β_i binds measure i''s input names to state variables"),
+    ('glossary.yaml', "'E_n is every event resolution n raises,", "'E_n is every event that resolution n raises,"),
+    ('glossary.yaml', "the outside changes observation reports.'", "the outside changes that observation reports.'"),
+    ('spec.md', 'The world model is a world model of it: state variables', "The world model is the game's simplified picture of it: state variables"),
+    ('spec.md', '| not afforded; not permissible, by a MUST', '| not afforded; not admissible, by a MUST'),
+    ('spec.md', 'types a write beyond the stage and step as not permissible, as it types', 'types a write beyond the stage and step as not admissible, as it types'),
+    ('spec.md', 'of the action that were actuated.', 'of the action that was actuated.'),
+    ('spec.md', '| Part | Declares (concrete) | Its policy | When null |', '| Part | Declares (concrete) | What it gives | When null |'),
+    ('spec.md', 'it is the empty policy, filled concretely', 'it is the empty roles slot (2.5), filled concretely'),
+    ('spec.md', 'not clock ticks: the system is a discrete event system (CON-24).', 'not clock ticks: the game is a discrete event system (CON-24).'),
+    ('spec.md', 'roles, metrics and logs are layered in as a real game needs them', 'roles, metrics and a ledger are layered in as a real game needs them'),
+    ('spec.md', "and by the systems of record's $\\mathrm{Aff}_S$ through observation", 'and by the affordance $\\mathrm{Aff}_S$ of the systems of record through observation'),
+    ('spec.md', "an exception to the proposition, the systems of record's and not byoo's.", 'an exception to the proposition that belongs to the systems of record and not to byoo.'),
+    ('spec.md', "The authority's, the adapters' and the systems of record's state belong to the bound fills", 'The state of the authority, of the adapters and of the systems of record belongs to the bound fills'),
+    ('spec.md', "(the ruling's words; read as verbose persistence,", "(the ruling's sense; read as verbose persistence,"),
+    ('spec.md', 'the checks, the update, the metrics and the logs. Each is', "the checks, the update, the metrics and the ledger's payloads and entries. Each is"),
+    ('spec.md', 'the estimate is a one-resolution prediction conditioned on an action', 'the estimate is a prediction one resolution ahead, conditioned on an action'),
+    ('conceptual.md', "The world model is a world model of the world's state: it gives the state space.", "The world model represents the world's state: it gives the state space."),
+    ('conceptual.md', 'Roles, metrics and logs are layered in as a real game needs them, never forced.', 'Roles, metrics and a ledger are layered in as a real game needs them, never forced.'),
+    ('conceptual.md', '| CON-24 | The system is a discrete event system:', '| CON-24 | A game is a discrete event system:'),
+    ('conceptual.md', 'and so the change in metric conditioned on that action', 'and so the change in a metric conditioned on that action'),
+    ('requirements.yaml', 'a game shall fill every concrete slot and an\n      deployment bind', 'a game shall fill every concrete slot and a\n      deployment bind'),
+    ('requirements.yaml', "the systems of record'\n      affordance Aff_S;", 'the affordance of the systems of record\n      Aff_S;'),
+    ('README.md', '`resolution.mmd`: losses into decide', '`resolution.mmd`: metrics into decide'),
+    ('README.md', 'the minimal class and the examples bind the hookup', 'the minimal game and the examples bind the hookup'),
 ]
 
 
@@ -830,8 +857,14 @@ EDITS = [
         '"how the surface gathers the result and the entries for the caller"',
         '"how the adapter gathers the result and the entries for the caller"',
     ),
+    (
+        "boundaries.md",
+        '"observation\'s read set for each proposal and across cases"',
+        '"observation\'s read set for each move and across cases"',
+    ),
     # FA-1.md section 3's table: the first cell of a row names a heading of the functional spec (a pointer a reader follows)
     ("FA-1.md", "| 2.3 The losses, the estimate and the measurement |", "| 2.3 The metrics, the estimate and the measurement |"),
+    ("FA-1.md", "| 2.4 The raw event log |", "| 2.4 The raw log |"),
     ("FA-1.md", "| 4.5 Verbose persistence and the logging pipeline |", "| 4.5 Verbose persistence and the ledger pipeline |"),
     ("FA-1.md", "| 4.8 The minimal class |", "| 4.8 The minimal game |"),
 ]
@@ -847,6 +880,273 @@ for f, old, new in EDITS:
     elif not (text.count(old) == 0 and text.count(new) == 1):
         raise SystemExit(f"{f}: {old!r} occurs {text.count(old)} times and the new text {text.count(new)}")
 print(f"{made} logical lines edited")
+================== rules/scan_logical.py
+"""Mechanical scan: every heading of the functional spec and every first cell of the rows of spec 7.3 that the records unit changed,
+against every tracked file of notes/mission-2/logical and notes/mission-2/physical, spec/ and tests/ (old text: the base commit).
+A shingle is five consecutive words of the old text that the new text lacks; a file line holding one is a candidate.
+Also every requirement statement of requirements.yaml (old and new text read from OLD_REQ and NEW_REQ when given).
+Usage: scan_logical.py OLD_SPEC NEW_SPEC [OLD_REQ NEW_REQ]  (run from the repository's top)"""
+import re, subprocess, sys
+old_t, new_t = (open(p, encoding="utf-8").read() for p in sys.argv[1:3])
+
+def items(t):
+    out = [l.lstrip("#").strip() for l in t.split("\n") if l.startswith("#")]
+    body = t.split("### 7.3", 1)[1]
+    for l in body.split("\n"):
+        if l.startswith("| ") and not l.startswith("| ---") and not l.startswith("| Brief"):
+            out.append(l.strip("|").split("|")[0].strip())
+        elif out and l.startswith("#"):
+            break
+    return out
+
+def reqs(path):
+    import yaml
+    d = yaml.safe_load(open(path, encoding="utf-8"))
+    out = []
+    def walk(x):
+        if isinstance(x, dict):
+            if "id" in x and "statement" in x:
+                out.append((x["id"], " ".join(str(x["statement"]).split())))
+            for v in x.values(): walk(v)
+        elif isinstance(x, list):
+            for v in x: walk(v)
+    walk(d)
+    return dict(out)
+
+def norm(s): return re.sub(r"[^a-z0-9$\\]+", " ", s.lower()).strip().split()
+old_items, new_items = items(old_t), items(new_t)
+new_text = " ".join(norm(new_t))
+cands = []
+for o in old_items:
+    w = norm(o)
+    sh = [" ".join(w[i:i + 5]) for i in range(max(1, len(w) - 4))]
+    sh = [s for s in sh if len(s.split()) == 5 and s not in new_text]
+    if sh: cands.append((o, sh))
+if len(sys.argv) > 4:
+    ro, rn = reqs(sys.argv[3]), reqs(sys.argv[4])
+    for k, o in ro.items():
+        if o != rn.get(k):
+            w = norm(o)
+            nt = " ".join(norm(rn.get(k, "")))
+            sh = [" ".join(w[i:i + 5]) for i in range(max(1, len(w) - 4))]
+            sh = [x for x in sh if len(x.split()) == 5 and x not in nt]
+            if sh: cands.append((k + " " + o, sh))
+files = [f for f in subprocess.run(["git", "ls-files", "notes/mission-2/logical", "notes/mission-2/physical", "spec", "tests", "scripts"], capture_output=True, text=True).stdout.split() if f.endswith((".md", ".py", ".yaml", ".txt", ".sh"))]
+print(f"{len(old_items)} headings and 7.3 first cells, {len(cands)} changed; {len(files)} files")
+found = 0
+for f in files:
+    for n, line in enumerate(open(f, encoding="utf-8", errors="ignore"), 1):
+        nl = " ".join(norm(line))
+        for o, sh in cands:
+            if any(s in nl for s in sh):
+                found += 1
+                print(f"{f}:{n}: [{o[:70]}] | {line.strip()[:150]}")
+                break
+print(f"{found} candidate lines")
+================== rules/kept.py
+"""The kept hits of the functional folder, for the rename list's table 'Kept hits (records)' (the records unit RF).
+
+For every design file of notes/mission-2/functional (as the rename list's 'Files' marks them, at their current names) and every
+term of R0's `search_terms`, it reads the lines the repository's reading counts (R0's `hits_term` over `blank_syntax`: a line with two
+hits counts once; the totals are checked against R0's `tree_hits`), and gives each hit line its kept sense:
+  - by where the hit sits: an aka name of the glossary (its source says which), a ruling's cell of the README, or a quoted title
+    in the first cell of a row of spec 7.2 (quoted words, kept: D1, D2);
+  - by the words round it: the rules of SENSES, in order, all that match the line with those spans taken out; the whole-line rule
+    `.` of a term applies only when no other rule of the term matched.
+A hit line with no kept sense is a fault (the script exits 1 and lists it): the unit left no changed term behind.
+One row for each file and term, the reasons joined in the order of SENSES.
+
+  kept.py REPO R0_CHECKS            print the rows (and the counts checked against tree_hits)
+  kept.py REPO R0_CHECKS --write    put the rows and the finished folder into REPO's work-packages/WP20-rename-list.md
+REPO is a checkout holding the rename list (R0's) and the folder; R0_CHECKS is R0's tests/scripts/rename_list_checks.py.
+"""
+
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+UNIT = "RF"
+FOLDER = "notes/mission-2/functional"
+AKA = re.compile(r"\{name: '((?:[^']|'')*)', in: '((?:[^']|'')*)'\}")
+RULING = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)? \| )(.*?)( \| )")
+R_RULING = "a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one)"
+R_AKA = "an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as')"
+R_TEST = "a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names"
+TESTID = re.compile(r"(?:[\w/.-]+\.py::)?\btest_[A-Za-z0-9_]+(?:\.py)?(?:::test_[A-Za-z0-9_]+)?")
+R_TITLE = "a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2"
+
+# (terms, pattern on the line with the spans taken out, reason); the terms are R0's, in lower case
+SENSES = [
+    (['step'], 'computation DAG of one step|improvement step', "an outside name (WP14b's 'the step index', 'computation DAG of one step'; game theory's improvement step)"),
+    (['step'], 'checks each step|last step of every path', "ordinary English ('checks each step', 'the last step of every path')"),
+    (['step'], "AICC|\\ba step \\$q|a step of it|stage and step|stages and steps|stage has no step|confirm step|names no step|holds the step|with a step|a step, Sc|term: 'step'|id: 'steps?'|step statuses|\\bsteps, statuses|One AICC", 'an AICC step of a stage (lifecycle step)'),
+    (['observe'], '\\bobserves\\b|\\bobserved\\b', "the verb or the provenance value 'observed' (glossary's own verb; W5 kept)"),
+    (['outcome'], 'declared outcomes?|refused[- ]confirm outcome|a refused confirm leaves|outcome a refused', "the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent)"),
+    (['outcome'], "append's outcome|log outcome", "the custodian's append outcome / log outcome"),
+    (['outcome'], 'not an outcome|real outcome|reviews outcomes|toward an outcome|expecting one outcome|outcomes?\\b.*world', 'ordinary English (an outcome in the real world; not an outcome; one outcome)'),
+    (['outcome'], "as the outcome says|outcome's three values|once the outcome resolves|compensated outcome|(?:declared|declined) write(?:''|')s outcome|models no declared outcome", "the world's outcome: a declared write's outcome (D11)"),
+    (['domain ontology', 'process ontology', 'ontology'], 'terms\\.md`, the Domain ontology row|2\\.1 The domain ontology \\||2\\.2 The process ontology \\|', "an outside record's own title (WP14b's math-spec section titles; terms.md row)"),
+    (['ontology'], 'their own ontology|bring their own|own ontology', "the ontology the user brings (kept: glossary 'The name')"),
+    (['answer'], "answering|answered|\\banswers the|same answer|answer to the same|different answers|answer for|\\banswer\\b in the state|raw answer|gap G-9 has one answer|each oracle's raw|answer\\b.*oracle", "the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for')"),
+    (['answer'], 'what they answer|answers of the authority', 'the ordinary verb: what a machine answers (the authority, the adapters, the oracles)'),
+    (['oracle'], "oracle calls|oracle behaviour|instance's oracles|The instance''s oracles|oracles, answering|an oracle that|oracles and stores|the oracles, the authority|the oracles where|oracle is not|oracle recomputes|oracle's inconsistency|an oracle scores|the oracle\\b.*observer|the oracle \\||oracle and the observer|Oracle calls|id: 'block-oracle-calls'", "the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour)"),
+    (['oracle'], '.', 'an oracle: the machine outside the game that computes a measure (D3)'),
+    (['query', 'queries'], "surface's query", "the surface's query (a read in the logical level: kept, W11a)"),
+    (['surface'], "contracts/surface\\.md|surface's query", "a quoted record: the file contracts/surface.md or the contracts record's own words (C-B5.3)"),
+    (['finding'], '.', 'conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept)'),
+    (['measurement'], '.', "the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)"),
+    (['cause'], '.', 'ordinary English'),
+    (['effect'], 'side effect|in effect', "ordinary English ('side effect', 'in effect')"),
+    (['effect'], '.', "the effect of a write on the world: ordinary English (the glossary's actuation names the act)"),
+    (['policy'], '(?-i:Policies|Policy\\b)|block: Policy|Policy blocks?|Policy \\||\\| Policy|BoundaryAction, Policy|Policy in|\\bPolicy, ', "the standard's block role Policy (kept: outside interface)"),
+    (['policy'], "An actor's policy|actor''s policy|as a policy\\.|a policy on the actor|a policy with an input|strategy.*policy", "a player's policy, the strategy (kept: glossary's own)"),
+    (['policy'], "policy-map|term: 'policy'|bypasses the policy|the update map; the policy|never the policy|policy \\$g|policy g", "the standard's policy map g and the GDS block (kept: policy-map, W16)"),
+    (['control'], "access control|control theory|control system|cooperative control|cooperative-control|control engineer|control frame|supervisor''s control|control terms|in control,|control problem", 'an outside name (access control, control theory, control input)'),
+    (['control'], 'controlled|controller|control input|\\bcontrols\\b', 'controller / controlled input / control input (gds-core names)'),
+    (['model'], 'world[ -]model', "the glossary's own world model"),
+    (['model'], '`model\\.|` model\\.|\\bmodel\\.(?:Block|Wire|Filling|Tier|Step|NullFill|NullFeedError|SpecError|binding)', 'the module functional.model (kept, D2)'),
+    (['model'], 'modelled|useful models|model-reference|closed-loop model data|plant model|programs or models|data model', "ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'"),
+    (['model'], 'models no declared|runs model them', 'the verb (the executable specification models no declared outcome; the runs model the strategies)'),
+    (['system'], 'systems? of record', 'systems of record (W15 D5)'),
+    (['system'], 'discrete-event-system|A system whose state|system identification|discrete event system', 'a systems concept (discrete event system, system identification: kept)'),
+    (['system'], 'discrete[- ]event system|dynamical system|hybrid system|control system|discrete event system', 'a control / dynamical / discrete event / hybrid system (kept: systems concepts)'),
+    (['system'], "id: 'affordance-of-systems-of-record'", 'an id of the glossary built from systems of record'),
+    (['mode'], "id: 'verbose-mode'", "an id of the glossary: the persisting hookup bound (the ruling's word kept in the id)"),
+    (['mode'], 'verbose mode|debug mode|simulator mode|\\bA mode that|a mode that|\\ba mode\\b|the mode is|supports a mode', "the ruling's own words (verbose mode, debug mode, simulator mode)"),
+    (['mode'], 'discrete mode', 'discrete mode(s) of a hybrid system (kept: control theory)'),
+    (['score'], '.', 'ordinary English (an oracle scores; scored under)'),
+    (['cooperative'], '.', 'cooperative control / cooperative potential game (technical term kept, D10)'),
+    (['port'], '.', "a block's typed connection point (kept, D1)"),
+    (['tier'], '.', 'a level of abstraction (kept; defined here)'),
+    (['verbose'], '.', 'verbose persistence / verbose store (the block: kept)'),
+    (['class'], 'abstract base class|a class of them such as|part def specialising', "the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)"),
+    (['instance'], 'for instance|synthetic instance|executable SOP; deployed instance|part usage|instantiat', "ordinary English ('for instance'), or the words of WP14c's R-10 quoted ('the synthetic instance')"),
+    (['logging'], "makes logging the last step|logging rules \\(10:43\\)|Logging is the system's|logging pipeline', in|\\ba logging\\b.*\\bbound\\b", "the contracts record C-B5.18's own words, quoted ('makes logging the last step of every path')"),
+    (['loss'], 'delta loss conditioned|estimated change in V|trades/T2-measured-losses', "a record's own file name, quoted: `trades/T2-measured-losses.md`"),
+    (['proposal'], "id: 'proposals?'", "an outside name (aka 'proposal; action', WP14b)"),
+]
+
+# hits that the repository's reading counts and no occurrence of the old term is behind
+SENSES += [
+    (["land"], r"\\land\b", "the LaTeX connective \\land (logical and), not the word"),
+    (["control"], r"ControlAction", "the standard's block role ControlAction (kept: outside interface)"),
+    (["plant"], r"planted_fault", "the test name `..._planted_fault`: a fault planted in a fixture (ordinary English)"),
+    (["ontology", "domain ontology", "process ontology"], r"terms\.md`, the Domain ontology row|Domain ontology row", "the title of a row of the first mission's terms.md, quoted as the record names it"),
+    (["class"], r"^\s*classDef |^\s*class [A-Za-z0-9_,]+ ", "Mermaid's own statement `class` / `classDef` in a figure's source", r"\.mmd$"),
+    (["system", "measurement", "oracle", "verbose", "port"], r"\| (?:disturbance input|oracle calls|verbose persistence|metric evaluation)|<br/>(?:oracle calls|verbose persistence)", "a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action)", r"\.mmd$|^influence-to-resolution\.md$"),
+]
+
+
+def load(path: str):
+    spec = importlib.util.spec_from_file_location("rename_list_checks", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True
+    sys.path[:0] = [str(Path(path).resolve().parents[2] / "scripts"), str(Path(path).resolve().parent)]
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def spans_of(rc, file: str, n: int, line: str, in72: bool, sources: list[str]):
+    """The spans taken out of a line, each with its reason: (start, end, reason)."""
+    out = []
+    if file.endswith(".yaml"):
+        for m in AKA.finditer(line):
+            out.append((m.start(), m.end(), R_RULING if m.group(2) == "chief engineer''s rulings" else R_AKA))
+    elif file == "glossary.md" and line.startswith("| ") and line.count(" | ") == 6:
+        cells = line.split(" | ")
+        start = len(" | ".join(cells[:5])) + 3
+        end = start + len(cells[5])
+        cell = line[start:end]
+        # an entry is `name (source)`, the source one of those the yaml's aka names give
+        for m in re.finditer(r"(.*?) \((" + "|".join(re.escape(s) for s in sources) + r")\)(?:; |$)", cell):
+            out.append((start + m.start(), start + m.end(), R_RULING if m.group(2) == "chief engineer's rulings" else R_AKA))
+    out += [(m.start(), m.end(), R_TEST) for m in TESTID.finditer(line)]
+    if file == "README.md" and (m := RULING.match(line)):
+        out.append((m.end(1), m.start(3), R_RULING))
+    if file == "spec.md" and in72 and line.startswith("| ") and not line.startswith(("| `math-spec.md`", "|---")):
+        e = line.find(" | ", 2)
+        out.append((2, e if e > 0 else len(line), R_TITLE))
+    return out
+
+
+def main(argv: list[str]) -> int:
+    repo, rc_path = Path(argv[0]).resolve(), argv[1]
+    rc = load(rc_path)
+    doc = rc.parse((repo / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+    terms = rc.search_terms(doc)
+    design, lost = rc.design_files_now(doc, repo)
+    design = [p for p in design if p.startswith(FOLDER + "/")]
+    sources = sorted({m.group(2).replace("''", "'") for m in AKA.finditer((repo / FOLDER / "glossary.yaml").read_text(encoding="utf-8"))}, key=len, reverse=True)
+    wanted = {t: rc.words(t) for t in terms}
+    reasons: dict[tuple[str, str], list[str]] = {}
+    counts: dict[tuple[str, str], int] = {}
+    faults: list[str] = list(lost)
+    for path in design:
+        file = path[len(FOLDER) + 1:]
+        in72 = False
+        for n, line in enumerate((repo / path).read_text(encoding="utf-8").split("\n"), 1):
+            if file == "spec.md":
+                in72 = line.startswith("### 7.2") or (in72 and not line.startswith("### 7.3"))
+            text = rc.blank_syntax(line, [])
+            spans = spans_of(rc, file, n, line, in72, sources)
+            rest = line
+            for a, b, _ in sorted(spans, reverse=True):
+                rest = rest[:a] + " " * (b - a) + rest[b:]
+            for term, w in wanted.items():
+                if not rc.hits_term(text, w):
+                    continue
+                counts[(file, term)] = counts.get((file, term), 0) + 1
+                found: list[str] = []
+                for a, b, why in spans:
+                    if rc.hits_term(rc.blank_syntax(line[a:b], []), w) and why not in found:
+                        found.append(why)
+                if rc.hits_term(rc.blank_syntax(rest, []), w):
+                    here = [(pat, why) for keys, pat, why, *only in SENSES if term.lower() in keys and (not only or re.search(only[0], file))]
+                    specific = [why for pat, why in here if pat != "." and re.search(pat, rest, re.I)]
+                    general = [why for pat, why in here if pat == "."]
+                    new = specific or general
+                    if not new:
+                        faults.append(f"{path}:{n}: {term}: no kept sense: {line.strip()[:110]}")
+                    found += [w2 for w2 in new if w2 not in found]
+                reasons.setdefault((file, term), [])
+                for why in found:
+                    if why not in reasons.setdefault((file, term), []):
+                        reasons[(file, term)].append(why)
+    tree = rc.tree_hits(repo, terms, tuple(design))
+    for term in terms:
+        for path, n in tree[term].items():
+            file = path[len(FOLDER) + 1:]
+            if counts.get((file, term), 0) != n:
+                faults.append(f"{file}: {term}: the lines read here {counts.get((file, term), 0)}, tree_hits {n}")
+    order = [Path(p).name for p in design]
+    rows = []
+    for (file, term), n in sorted(counts.items(), key=lambda kv: (order.index(kv[0][0]) if kv[0][0] in order else 99, kv[0][1].lower())):
+        rows.append(f"| {UNIT} | `{FOLDER}/{file}` | `{term}` | {n} | {'; '.join(reasons[(file, term)])} |")
+    for f in faults:
+        print("FAULT", f)
+    print(f"{len(rows)} rows, {sum(counts.values())} lines, {len(faults)} faults")
+    if "--write" in argv[2:] and not faults:
+        path = repo / "work-packages" / "WP20-rename-list.md"
+        text = path.read_text(encoding="utf-8")
+        head, _, rest_text = text.partition("\n## Kept hits (records)\n")
+        body, sep, tail = rest_text.partition("\n## Census at Q2")
+        old = [ln for ln in body.split("\n") if not ln.startswith(f"| {UNIT} | `{FOLDER}/")]
+        old = [ln for ln in old if ln != f"- `{FOLDER}`"]
+        i = max(i for i, ln in enumerate(old) if ln.startswith("| ") or ln.startswith("|---")) + 1
+        folders = [i for i, ln in enumerate(old) if ln.startswith("Finished folders:")]
+        out = old[:folders[0] + 1] + ["", f"- `{FOLDER}`"] + old[folders[0] + 1:] if folders else old
+        j = max(k for k, ln in enumerate(out) if ln.startswith("|")) + 1
+        out[j:j] = rows
+        path.write_text(head + "\n## Kept hits (records)\n" + "\n".join(out) + sep + tail, encoding="utf-8")
+    elif "--write" not in argv[2:]:
+        print("\n".join(rows))
+    return 1 if faults else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
 ================== rules/replay.sh
 #!/bin/bash
 # Replay of the functional records unit from a fresh archive of the unit's base commit and this record alone.
@@ -886,12 +1186,14 @@ uv run --frozen python spec/functional/requirements.py --check && uv run --froze
 """Mutations of the structure checks and of the record script: each must be refused."""
 import sys, re, shutil, subprocess, tempfile
 from pathlib import Path
-sys.path.insert(0, "/private/tmp/claude-501/s/139381849355/scratchpad/rf/final")
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # checks.py is in the same folder
 import checks
 
+import os
+BASE = os.environ.get("BASE", "785919e4")  # the commit the record script was applied to (the merge base ddf233a8 gives the same old text)
 root = Path.cwd()
 F = checks.FILES
-old = {f: subprocess.run(["git", "show", f"HEAD:{checks.FOLDER}/{f}"], capture_output=True, text=True, check=True).stdout for f in F}
+old = {f: subprocess.run(["git", "show", f"{BASE}:{checks.FOLDER}/{f}"], capture_output=True, text=True, check=True).stdout for f in F}
 new = {f: (root / checks.FOLDER / f).read_text(encoding="utf-8") for f in F}
 print("baseline:", checks.after(old, new, root) or "ok")
 
@@ -912,7 +1214,8 @@ mut("a heading level changed", "spec.md", lambda t: t.replace("## 1. The world a
 mut("a fence line appears", "spec.md", lambda t: t.replace("\n## 2. Parts and null parts", "\n```## 2. Parts and null parts", 1))
 mut("a line added", "README.md", lambda t: t + "\nextra line\n")
 mut("glossary: a symbol changed", "glossary.yaml", lambda t: t.replace("symbol: 'L'", "symbol: 'M'", 1))
-mut("glossary: a term lost", "glossary.yaml", lambda t: t.replace("  - id: 'observer'\n", "  - id: 'observer'\n", 1).replace("  - id: 'world-model'\n    term: 'world model'", "  - id: 'world'\n    term: 'world model'", 1))
+mut("glossary: a term lost", "glossary.yaml", lambda t: re.sub(r"  - id: 'laws-of-motion'\n.*?(?=  - id: )", "", t, count=1, flags=re.S))
+mut("glossary: an id duplicated", "glossary.yaml", lambda t: t.replace("  - id: 'world-model'\n    term: 'world model'", "  - id: 'world'\n    term: 'world model'", 1))
 mut("glossary: an aka name lost", "glossary.yaml", lambda t: t.replace(", {name: 'plant model', in: 'control theory'}", "", 1))
 mut("glossary: a source changed", "glossary.yaml", lambda t: t.replace("sources: ['CON-6']", "sources: ['CON-7']", 1))
 mut("requirements: a test id changed", "requirements.yaml", lambda t: re.sub(r"(tests/functional/test_\w+\.py::)test_", r"\1tset_", t, count=1))
@@ -920,7 +1223,7 @@ mut("requirements: not yaml", "requirements.yaml", lambda t: t.replace("statemen
 mut("a pointer that does not resolve", "README.md", lambda t: t.replace("`spec.md`: the world", "`spec2.md`: the world", 1))
 mut("a code name that does not exist", "README.md", lambda t: t.replace("`byoo.RESOLUTION`", "`byoo.RESOLUTIONS`", 1))
 ================================================================================================================
-11. THE CHECKS' OWN MUTATIONS (mutate_checks.py: each mutation of the applied text must be REFUSED by checks.after; "baseline: ok" first)
+11. THE CHECKS' OWN MUTATIONS (rules/mutate_checks.py, run from the repository's top with the unpacked record: BASE=785919e4, the merge base ddf233a8 gives the same old text; each mutation of the applied text must be REFUSED by checks.after, for its own reason; "baseline: ok" first)
 ================================================================================================================
 baseline: ok
 REFUSED: a table cell lost: spec.md:408: a table row's cells changed (9 to 8)
@@ -931,7 +1234,8 @@ REFUSED: a heading level changed: spec.md:16: a heading's level changed
 REFUSED: a fence line appears: spec.md:175: a fence line changed
 REFUSED: a line added: README.md: 99 lines became 101
 REFUSED: glossary: a symbol changed: glossary.yaml: loss: its symbol changed
-REFUSED: glossary: a term lost: glossary.yaml: an id or a term is not unique
+REFUSED: glossary: a term lost: glossary.yaml: 230 terms became 228; only plant may go, merged into world
+REFUSED: glossary: an id duplicated: glossary.yaml: an id or a term is not unique
 REFUSED: glossary: an aka name lost: glossary.yaml: model: an aka name was lost or edited
 REFUSED: glossary: a source changed: glossary.yaml: model: its sources changed
 REFUSED: requirements: a test id changed: requirements.yaml: FR-1a: a test id changed
@@ -940,223 +1244,264 @@ REFUSED: requirements: not yaml: requirements.yaml: does not parse (while scanni
 
 REFUSED: a pointer that does not resolve: README.md: the pointer `spec2.md` does not resolve
 REFUSED: a code name that does not exist: README.md: `byoo.RESOLUTIONS` is not defined in spec/functional/byoo.py
-
 Test strings (the two readers changed; each mutated in a copy of the tree and restored, the file compared with its saved copy after):
   tests/functional/test_functional_glossary.py:86 (test_no_word_lost_its_apostrophe), `\bthe deployments (?:authority|measures|stores)\b` (was `\bthe instances ...`): mutation: the glossary's "the deployment''s stores" written "the deployments stores": FAILED as it must (1 failed); restored; passes.
-  tests/functional/test_byoo_resolution.py:189-191 (test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution[True]), `gives the reduced resolution: (.+?)` and `and the six cross-resolution wires\.` (were `reduced step` and `cross-step wires`): mutations: the spec sentence written "reduced step": FAILED; written "cross-step wires": FAILED; one block dropped from its list: FAILED; each restored (the folder equals the saved copy; tests/functional 384 passed). No assertion was weakened: only the words the two patterns search for changed, to the words the records now have; the sentences they pin are the same.
+  tests/functional/test_byoo_resolution.py:189-191 (test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution[True]), `gives the reduced resolution: (.+?)` and `and the six cross-resolution wires\.` (were `reduced step` and `cross-step wires`): mutations: the spec sentence written "reduced step": FAILED; written "cross-step wires": FAILED; one block dropped from its list: FAILED; each restored (tests/functional 384 passed). No assertion was weakened: only the words the two patterns search for changed, to the words the records now have; the sentences they pin are the same.
+The logical quote reader: the row 8 quote of boundaries.md put back to "a class's": test_logical_records.py FAILED (1 failed, 17 passed); restored.
 
 ================================================================================================================
-12. THE KEPT HITS (records): the rows to be generated after R0 merges (file, term, count, reason). One row per file, term and reason; the counts are the whole-word hits left in the five source files (the generated mirrors are the yaml's), the reasons are true of every hit in the row (the classifier of Phase A, classify.py, over the final tree: 1,272 hits in 167 rows, no hit of another treatment left). The rows go into the rename list by its generator, never by hand; until then this table is the record.
+12. THE KEPT HITS (records): the rows of the rename list's 'Kept hits (records)', one row for each file and term, as the repository reads them
 ================================================================================================================
-file	term	count	reason
-README.md	answer	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	autonomous	1	a ruling quoted in the words of its day (README column 2; D1)
-README.md	cause	1	ordinary English
-README.md	class	5	a ruling quoted in the words of its day (README column 2; D1)
-README.md	control	7	a ruling quoted in the words of its day (README column 2; D1)
-README.md	cooperative	4	a ruling quoted in the words of its day (README column 2; D1)
-README.md	cooperative	1	cooperative control / cooperative potential game (technical term kept, D10)
-README.md	domain/process ontology	3	a ruling quoted in the words of its day (README column 2; D1)
-README.md	event log	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	instance	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	instrument	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	land	4	a ruling quoted in the words of its day (README column 2; D1)
-README.md	logging	4	a ruling quoted in the words of its day (README column 2; D1)
-README.md	loss	3	a record's own file name, quoted: `trades/T2-measured-losses.md`
-README.md	loss	8	a ruling quoted in the words of its day (README column 2; D1)
-README.md	measurement	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	measurement	2	the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)
-README.md	mode	5	a ruling quoted in the words of its day (README column 2; D1)
-README.md	mode	5	the ruling's own words (verbose mode, debug mode, simulator mode)
-README.md	model	6	a ruling quoted in the words of its day (README column 2; D1)
-README.md	model	11	the module functional.model (kept, D2)
-README.md	observe	1	the verb or the provenance value 'observed' (glossary's own verb; W5 kept)
-README.md	ontology (bare)	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	operator	6	a ruling quoted in the words of its day (README column 2; D1)
-README.md	outcome	2	a ruling quoted in the words of its day (README column 2; D1)
-README.md	permit	1	a ruling quoted in the words of its day (README column 2; D1)
-README.md	policy	5	a ruling quoted in the words of its day (README column 2; D1)
-README.md	policy	1	the standard's block role Policy (kept: outside interface)
-README.md	port	2	a block's typed connection point (kept, D1)
-README.md	processor	3	a ruling quoted in the words of its day (README column 2; D1)
-README.md	protocol	1	a ruling quoted in the words of its day (README column 2; D1)
-README.md	seat	1	a ruling quoted in the words of its day (README column 2; D1)
-README.md	step	1	a ruling quoted in the words of its day (README column 2; D1)
-README.md	system	9	a ruling quoted in the words of its day (README column 2; D1)
-README.md	system	4	systems of record (W15 D5)
-README.md	tier	5	a level of abstraction (kept; defined here)
-README.md	verbose	3	a ruling quoted in the words of its day (README column 2; D1)
-README.md	verbose	9	verbose persistence / verbose store (the block: kept)
-conceptual.md	class	1	the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)
-conceptual.md	control	4	an outside name (access control, control theory, control input)
-conceptual.md	control	1	controller / controlled input / control input (gds-core names)
-conceptual.md	cooperative	5	cooperative control / cooperative potential game (technical term kept, D10)
-conceptual.md	measurement	1	the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)
-conceptual.md	mode	1	the ruling's own words (verbose mode, debug mode, simulator mode)
-conceptual.md	model	2	ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'
-conceptual.md	model	11	the glossary's own world model
-conceptual.md	observe	2	the verb or the provenance value 'observed' (glossary's own verb; W5 kept)
-conceptual.md	ontology (bare)	1	the ontology the user brings (kept: glossary 'The name')
-conceptual.md	outcome	2	ordinary English (an outcome in the real world; not an outcome; one outcome)
-conceptual.md	step	1	ordinary English ('checks each step', 'the last step of every path')
-conceptual.md	system	1	a control / dynamical / discrete event / hybrid system (kept: systems concepts)
-conceptual.md	system	2	a systems concept (discrete event system, system identification: kept)
-conceptual.md	system	3	systems of record (W15 D5)
-conceptual.md	verbose	1	verbose persistence / verbose store (the block: kept)
-glossary.yaml	answer	2	the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for')
-glossary.yaml	class	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	class	1	the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)
-glossary.yaml	control	6	an outside name (access control, control theory, control input)
-glossary.yaml	control	38	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	control	9	controller / controlled input / control input (gds-core names)
-glossary.yaml	cooperative	5	cooperative control / cooperative potential game (technical term kept, D10)
-glossary.yaml	domain/process ontology	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	effect	3	the effect of a write on the world: ordinary English (the glossary's actuation names the act)
-glossary.yaml	event log	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	instance	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	land	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	logging	4	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	loss	4	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	measurement	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	measurement	29	the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)
-glossary.yaml	mode	1	an id of the glossary: the persisting hookup bound (the ruling's word kept in the id)
-glossary.yaml	mode	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	mode	3	discrete mode(s) of a hybrid system (kept: control theory)
-glossary.yaml	model	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	model	1	ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'
-glossary.yaml	model	20	the glossary's own world model
-glossary.yaml	observe	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	observe	2	the verb or the provenance value 'observed' (glossary's own verb; W5 kept)
-glossary.yaml	ontology (bare)	1	the ontology the user brings (kept: glossary 'The name')
-glossary.yaml	operator	1	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	oracle	4	an oracle: the machine outside the game that computes a measure (D3)
-glossary.yaml	oracle	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	oracle	5	the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour)
-glossary.yaml	outcome	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	outcome	3	the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent)
-glossary.yaml	permit	1	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	plant	6	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	policy	8	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	policy	17	the standard's block role Policy (kept: outside interface)
-glossary.yaml	policy	3	the standard's policy map g and the GDS block (kept: policy-map, W16)
-glossary.yaml	port	1	a block's typed connection point (kept, D1)
-glossary.yaml	port	2	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	proposal	3	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	score	1	ordinary English (an oracle scores; scored under)
-glossary.yaml	step	10	an AICC step of a stage (lifecycle step)
-glossary.yaml	step	5	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	step	1	ordinary English ('checks each step', 'the last step of every path')
-glossary.yaml	system	4	a systems concept (discrete event system, system identification: kept)
-glossary.yaml	system	1	an id of the glossary built from systems of record
-glossary.yaml	system	11	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	system	22	systems of record (W15 D5)
-glossary.yaml	tier	235	a level of abstraction (kept; defined here)
-glossary.yaml	tolerance	1	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	verbose	1	an outside name: an aka whose source is outside byoo (D2)
-glossary.yaml	verbose	12	verbose persistence / verbose store (the block: kept)
-requirements.yaml	answer	2	the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for')
-requirements.yaml	class	1	the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)
-requirements.yaml	effect	1	ordinary English ('side effect', 'in effect')
-requirements.yaml	effect	4	the effect of a write on the world: ordinary English (the glossary's actuation names the act)
-requirements.yaml	finding	3	conformance finding (FND-n kind of record: kept)
-requirements.yaml	measurement	14	the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)
-requirements.yaml	model	5	the glossary's own world model
-requirements.yaml	oracle	4	an oracle: the machine outside the game that computes a measure (D3)
-requirements.yaml	oracle	12	the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour)
-requirements.yaml	outcome	2	the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent)
-requirements.yaml	policy	2	the standard's block role Policy (kept: outside interface)
-requirements.yaml	port	8	a block's typed connection point (kept, D1)
-requirements.yaml	step	2	an AICC step of a stage (lifecycle step)
-requirements.yaml	system	15	systems of record (W15 D5)
-requirements.yaml	tier	72	a level of abstraction (kept; defined here)
-requirements.yaml	verbose	21	verbose persistence / verbose store (the block: kept)
-spec.md	answer	5	the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for')
-spec.md	answer	2	the ordinary verb: what a machine answers (the authority, the adapters, the oracles)
-spec.md	cause	1	ordinary English
-spec.md	class	2	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	class	1	the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)
-spec.md	control	2	an outside name (access control, control theory, control input)
-spec.md	control	1	controller / controlled input / control input (gds-core names)
-spec.md	cooperative	1	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	cooperative	3	cooperative control / cooperative potential game (technical term kept, D10)
-spec.md	domain/process ontology	2	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	domain/process ontology	2	an outside record's own title (WP14b's math-spec section titles; terms.md row)
-spec.md	effect	3	ordinary English ('side effect', 'in effect')
-spec.md	effect	10	the effect of a write on the world: ordinary English (the glossary's actuation names the act)
-spec.md	finding	1	conformance finding (FND-n kind of record: kept)
-spec.md	instance	3	ordinary English ('for instance'), or the words of WP14c's R-10 quoted ('the synthetic instance')
-spec.md	logging	1	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	logging	1	the contracts record C-B5.18's own words, quoted ('makes logging the last step of every path')
-spec.md	loss	1	a record's own file name, quoted: `trades/T2-measured-losses.md`
-spec.md	measurement	70	the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary)
-spec.md	mode	2	the ruling's own words (verbose mode, debug mode, simulator mode)
-spec.md	model	6	ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'
-spec.md	model	32	the glossary's own world model
-spec.md	model	3	the module functional.model (kept, D2)
-spec.md	model	1	the verb (the executable specification models no declared outcome)
-spec.md	observe	13	the verb or the provenance value 'observed' (glossary's own verb; W5 kept)
-spec.md	oracle	8	an oracle: the machine outside the game that computes a measure (D3)
-spec.md	oracle	22	the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour)
-spec.md	outcome	1	ordinary English (an outcome in the real world; not an outcome; one outcome)
-spec.md	outcome	4	the custodian's append outcome / log outcome
-spec.md	outcome	6	the world's outcome: a declared write's outcome (D11)
-spec.md	outcome	20	the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent)
-spec.md	permit	1	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	policy	2	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	policy	27	the standard's block role Policy (kept: outside interface)
-spec.md	policy	2	the standard's policy map g and the GDS block (kept: policy-map, W16)
-spec.md	port	26	a block's typed connection point (kept, D1)
-spec.md	protocol	1	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	score	2	ordinary English (an oracle scores; scored under)
-spec.md	step	2	a title of the first mission's math-spec.md, quoted in the 7.2 table
-spec.md	step	13	an AICC step of a stage (lifecycle step)
-spec.md	step	1	ordinary English ('checks each step', 'the last step of every path')
-spec.md	surface	2	a quoted record: the file contracts/surface.md or the contracts record's own words (C-B5.3)
-spec.md	system	5	a systems concept (discrete event system, system identification: kept)
-spec.md	system	50	systems of record (W15 D5)
-spec.md	tier	27	a level of abstraction (kept; defined here)
-spec.md	verbose	24	verbose persistence / verbose store (the block: kept)
+Generated, never written by hand, by rules/kept.py (section 10) from R0's own functions: `search_terms` (the 58 terms: the rename table's old names and the avoid-list words that have no code form), `design_files_now` (the design files of the rename list's 'Files', at their current names: the seven files and the four figures of this folder), `hits_term` and `blank_syntax` (a line that holds the term counts once), the totals checked against `tree_hits`. A hit gets its sense from where it sits (an aka name of the glossary, by its source; the README's column of rulings; the quoted titles of spec 7.2; a test id) and from the words round it (the SENSES table of kept.py, read by whole lines with those spans taken out); a hit line with no kept sense is a fault and the script exits 1, so the table cannot hide a changed term. The rows are the table of the replay below: R0 is not on dev yet; the check was made in a scratch clone of this branch with R0's head 0fa58f4e merged:
+    git clone --no-hardlinks <the unit's worktree> SCRATCH; cd SCRATCH; git checkout -b scratch WP20-RF; git merge 0fa58f4e   (the working tree of the folder copied over, as it is uncommitted)
+    python rules/kept.py . tests/scripts/rename_list_checks.py            -> "186 rows, 1615 lines, 0 faults"
+    python rules/kept.py . tests/scripts/rename_list_checks.py --write   (rows and the finished-folder line into work-packages/WP20-rename-list.md)
+    R0's kept_hits(doc, repo): 4615 hits, 2 faults: the rows of the two code tests the unit changed (W3 `step` of tests/functional/test_byoo_resolution.py and W12 `instance` of tests/functional/test_functional_glossary.py: "has a row, and no hit in the tree"), and none for the functional folder (the folder is on the finished list and every hit line of its eleven design files has a row).
+    Mutation: the word `operator` put into a spec line of the scratch tree: kept.py printed "FAULT ...spec.md:20: operator: no kept sense" and exited 1; restored: 0 faults.
+After R0 merges: git merge dev; run kept.py --write in the worktree; drop the two stale code rows (the generator of the code table is R0's; they are the rows of this unit's test strings); run the search.
+The rows (186 rows, 1,615 lines):
+| RF | `notes/mission-2/functional/README.md` | `answer` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `autonomous` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `cause` | 1 | ordinary English |
+| RF | `notes/mission-2/functional/README.md` | `class` | 4 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `control` | 6 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/README.md` | `cooperative` | 4 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); cooperative control / cooperative potential game (technical term kept, D10) |
+| RF | `notes/mission-2/functional/README.md` | `domain ontology` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `event log` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `instance` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `instrument` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `land` | 4 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `logging` | 4 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `loss` | 8 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); a record's own file name, quoted: `trades/T2-measured-losses.md` |
+| RF | `notes/mission-2/functional/README.md` | `measurement` | 4 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/README.md` | `mode` | 5 | the ruling's own words (verbose mode, debug mode, simulator mode); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `model` | 10 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the module functional.model (kept, D2); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `observe` | 1 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
+| RF | `notes/mission-2/functional/README.md` | `ontology` | 5 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `operator` | 6 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `Outcome` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `permit` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `policy` | 7 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/README.md` | `Port` | 2 | a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/README.md` | `process ontology` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `processor` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `protocol` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `seat` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `step` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `system` | 12 | systems of record (W15 D5); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `tier` | 4 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a level of abstraction (kept; defined here) |
+| RF | `notes/mission-2/functional/README.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/conceptual.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
+| RF | `notes/mission-2/functional/conceptual.md` | `control` | 3 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names) |
+| RF | `notes/mission-2/functional/conceptual.md` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
+| RF | `notes/mission-2/functional/conceptual.md` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/conceptual.md` | `mode` | 1 | the ruling's own words (verbose mode, debug mode, simulator mode) |
+| RF | `notes/mission-2/functional/conceptual.md` | `model` | 10 | ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the glossary's own world model |
+| RF | `notes/mission-2/functional/conceptual.md` | `observe` | 2 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
+| RF | `notes/mission-2/functional/conceptual.md` | `ontology` | 1 | the ontology the user brings (kept: glossary 'The name') |
+| RF | `notes/mission-2/functional/conceptual.md` | `Outcome` | 2 | ordinary English (an outcome in the real world; not an outcome; one outcome) |
+| RF | `notes/mission-2/functional/conceptual.md` | `step` | 1 | ordinary English ('checks each step', 'the last step of every path') |
+| RF | `notes/mission-2/functional/conceptual.md` | `system` | 5 | a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); a systems concept (discrete event system, system identification: kept) |
+| RF | `notes/mission-2/functional/conceptual.md` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/glossary.md` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/glossary.md` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
+| RF | `notes/mission-2/functional/glossary.md` | `control` | 44 | an outside name (access control, control theory, control input); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); controller / controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/glossary.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10) |
+| RF | `notes/mission-2/functional/glossary.md` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `effect` | 1 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
+| RF | `notes/mission-2/functional/glossary.md` | `event log` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `instance` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `land` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `logging` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `loss` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `measurement` | 22 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.md` | `mode` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); discrete mode(s) of a hybrid system (kept: control theory); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.md` | `model` | 17 | the glossary's own world model; an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the verb (the executable specification models no declared outcome; the runs model the strategies) |
+| RF | `notes/mission-2/functional/glossary.md` | `observe` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
+| RF | `notes/mission-2/functional/glossary.md` | `ontology` | 3 | the ontology the user brings (kept: glossary 'The name'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `operator` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `oracle` | 8 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an oracle: the machine outside the game that computes a measure (D3) |
+| RF | `notes/mission-2/functional/glossary.md` | `Outcome` | 3 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `permit` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `plant` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `policy` | 24 | the standard's policy map g and the GDS block (kept: policy-map, W16); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the standard's block role Policy (kept: outside interface); a player's policy, the strategy (kept: glossary's own) |
+| RF | `notes/mission-2/functional/glossary.md` | `Port` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/glossary.md` | `process ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `proposal` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `score` | 1 | ordinary English (an oracle scores; scored under) |
+| RF | `notes/mission-2/functional/glossary.md` | `step` | 9 | ordinary English ('checks each step', 'the last step of every path'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an AICC step of a stage (lifecycle step) |
+| RF | `notes/mission-2/functional/glossary.md` | `system` | 26 | systems of record (W15 D5); a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `tier` | 37 | a level of abstraction (kept; defined here) |
+| RF | `notes/mission-2/functional/glossary.md` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `control` | 52 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `effect` | 3 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `event log` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `instance` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `land` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `logging` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `loss` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `measurement` | 30 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `mode` | 6 | discrete mode(s) of a hybrid system (kept: control theory); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an id of the glossary: the persisting hookup bound (the ruling's word kept in the id); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `model` | 20 | the glossary's own world model; an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the verb (the executable specification models no declared outcome; the runs model the strategies) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `observe` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `ontology` | 3 | the ontology the user brings (kept: glossary 'The name'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `operator` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `oracle` | 12 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an oracle: the machine outside the game that computes a measure (D3) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `Outcome` | 5 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `permit` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `plant` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `policy` | 28 | the standard's policy map g and the GDS block (kept: policy-map, W16); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the standard's block role Policy (kept: outside interface); a player's policy, the strategy (kept: glossary's own) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `Port` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `process ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `proposal` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `score` | 1 | ordinary English (an oracle scores; scored under) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `step` | 16 | ordinary English ('checks each step', 'the last step of every path'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an AICC step of a stage (lifecycle step) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `system` | 36 | a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an id of the glossary built from systems of record |
+| RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 235 | a level of abstraction (kept; defined here) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
+| RF | `notes/mission-2/functional/requirements.md` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/requirements.md` | `effect` | 4 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
+| RF | `notes/mission-2/functional/requirements.md` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
+| RF | `notes/mission-2/functional/requirements.md` | `measurement` | 17 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/requirements.md` | `model` | 3 | the glossary's own world model |
+| RF | `notes/mission-2/functional/requirements.md` | `oracle` | 10 | an oracle: the machine outside the game that computes a measure (D3); the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
+| RF | `notes/mission-2/functional/requirements.md` | `Outcome` | 1 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent) |
+| RF | `notes/mission-2/functional/requirements.md` | `plant` | 1 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `policy` | 3 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/requirements.md` | `Port` | 8 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/requirements.md` | `step` | 2 | an AICC step of a stage (lifecycle step) |
+| RF | `notes/mission-2/functional/requirements.md` | `system` | 15 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `tier` | 8 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `verbose` | 13 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 5 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
+| RF | `notes/mission-2/functional/requirements.yaml` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `measurement` | 29 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `model` | 18 | the glossary's own world model; a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `oracle` | 16 | an oracle: the machine outside the game that computes a measure (D3); the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `Outcome` | 2 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `plant` | 1 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `policy` | 4 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `Port` | 13 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `step` | 2 | an AICC step of a stage (lifecycle step) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `system` | 18 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `tier` | 80 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `verbose` | 24 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | the ordinary verb: what a machine answers (the authority, the adapters, the oracles); the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/spec.md` | `cause` | 1 | ordinary English |
+| RF | `notes/mission-2/functional/spec.md` | `class` | 3 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `control` | 11 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/spec.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `domain ontology` | 3 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `effect` | 11 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
+| RF | `notes/mission-2/functional/spec.md` | `finding` | 1 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
+| RF | `notes/mission-2/functional/spec.md` | `instance` | 3 | ordinary English ('for instance'), or the words of WP14c's R-10 quoted ('the synthetic instance') |
+| RF | `notes/mission-2/functional/spec.md` | `land` | 2 | the LaTeX connective \land (logical and), not the word |
+| RF | `notes/mission-2/functional/spec.md` | `logging` | 2 | the contracts record C-B5.18's own words, quoted ('makes logging the last step of every path'); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `loss` | 1 | a record's own file name, quoted: `trades/T2-measured-losses.md` |
+| RF | `notes/mission-2/functional/spec.md` | `measurement` | 57 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/spec.md` | `mode` | 2 | the ruling's own words (verbose mode, debug mode, simulator mode) |
+| RF | `notes/mission-2/functional/spec.md` | `model` | 32 | the glossary's own world model; ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the verb (the executable specification models no declared outcome; the runs model the strategies); the module functional.model (kept, D2) |
+| RF | `notes/mission-2/functional/spec.md` | `observe` | 13 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
+| RF | `notes/mission-2/functional/spec.md` | `ontology` | 4 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `oracle` | 23 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an oracle: the machine outside the game that computes a measure (D3) |
+| RF | `notes/mission-2/functional/spec.md` | `Outcome` | 21 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); the world's outcome: a declared write's outcome (D11); ordinary English (an outcome in the real world; not an outcome; one outcome); the custodian's append outcome / log outcome |
+| RF | `notes/mission-2/functional/spec.md` | `permit` | 1 | a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `policy` | 25 | the standard's policy map g and the GDS block (kept: policy-map, W16); the standard's block role Policy (kept: outside interface); a player's policy, the strategy (kept: glossary's own); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `Port` | 13 | a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/spec.md` | `process ontology` | 1 | a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `protocol` | 1 | a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `score` | 2 | ordinary English (an oracle scores; scored under) |
+| RF | `notes/mission-2/functional/spec.md` | `step` | 12 | an AICC step of a stage (lifecycle step); ordinary English ('checks each step', 'the last step of every path'); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
+| RF | `notes/mission-2/functional/spec.md` | `surface` | 2 | a quoted record: the file contracts/surface.md or the contracts record's own words (C-B5.3) |
+| RF | `notes/mission-2/functional/spec.md` | `system` | 44 | systems of record (W15 D5); a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts) |
+| RF | `notes/mission-2/functional/spec.md` | `tier` | 18 | a level of abstraction (kept; defined here) |
+| RF | `notes/mission-2/functional/spec.md` | `verbose` | 21 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `class` | 10 | Mermaid's own statement `class` / `classDef` in a figure's source |
+| RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `class` | 8 | Mermaid's own statement `class` / `classDef` in a figure's source |
+| RF | `notes/mission-2/functional/figures/resolution.mmd` | `class` | 8 | Mermaid's own statement `class` / `classDef` in a figure's source |
+| RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `control` | 3 | the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/figures/resolution.mmd` | `control` | 5 | the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
+| RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `oracle` | 1 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `oracle` | 1 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
+| RF | `notes/mission-2/functional/figures/resolution.mmd` | `oracle` | 1 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
+| RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `policy` | 5 | the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/figures/resolution.mmd` | `policy` | 11 | the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `Port` | 1 | a block's typed connection point (kept, D1) |
+| RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `system` | 1 | systems of record (W15 D5) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `system` | 1 | systems of record (W15 D5) |
+| RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `verbose` | 1 | a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
+| RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/figures/resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
 
 ================================================================================================================
 13. THE REPLAY (from this record alone) AND THE GATES
 ================================================================================================================
-Unpacked the six files above by the stated convention into a folder `rules/` (each equal to the file the unit ran: cmp), then `bash rules/replay.sh OUT` (BASE=785919e4, W the unit's worktree for its virtualenv and the comparison): git archive of the base into OUT; recs.py twice; tests_edit.py; the two generators; the figures, glossary and requirements --check; then diff -rq of OUT's notes/mission-2/functional and the two tests against the worktree's. Output:
-  1406 tokens edited in 5 files: 1272 by 114 rules, 134 hand edits
+Unpacked the seven files of section 10 by the stated convention into `rules/` (each equal to the file the unit ran: cmp), then `bash rules/replay.sh OUT` (BASE=785919e4, W the unit's worktree for its virtualenv and the comparison): git archive of the base into OUT; recs.py twice; tests_edit.py; logical_lines.py twice; the two generators; the figures, glossary and requirements --check; then diff -rq of OUT's notes/mission-2/functional and notes/mission-2/logical, and the two tests, against the worktree's. Output:
+  1433 tokens edited in 5 files: 1271 by 114 rules, 162 hand edits
   already applied: 0 tokens edited in 0 files
   3 test strings edited
-  --- diff -rq over the folder and the two tests (nothing below is a pass)
+  8 logical lines edited
+  0 logical lines edited
+  --- diff -rq over the folder, the logical folder and the two tests (nothing below is a pass)
   --- end of diff
-(the diff is empty: the worktree's folder and two tests are byte-equal to the replay).
-The eight generators' --check (rules/check_gen.sh): exit 0. functional.figures --check: exit 0 (the four figures are unchanged). The listing figures of tests/support (seat_figures.py, the module this tree still has under that name): `PYTHONPATH=tests:spec python -m support.seat_figures --check`: exit 0, no output.
-scripts/check.sh --checks (lint, format 222 files, lock, attribution, crosswalk, vocabulary, identifiers): `check passed`, exit 0.
-scripts/check.sh --full, last lines (tests: 2,950 passed, 2 failed, 4 skipped, 6 xfailed in 158 s), the two failures being the cross-unit items of the flags:
-FAILED tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason
-FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
-======= 2 failed, 2950 passed, 4 skipped, 6 xfailed in 158.12s (0:02:38) =======
-FAILED: tests
-EXIT 1
-  (E assert 'the interfac...which a class' == 'the interfac...which a game ' in tests/logical/test_logical_records.py:330; and test_the_kept_hits_equal_the_tree: 'step: tests/functional/test_byoo_resolution.py has a row, and no hit in the tree' and the same for `instance` in tests/functional/test_functional_glossary.py)
+(the diff is empty: the worktree's folder, the logical folder and two tests are byte-equal to the replay).
+The eight generators' --check (rules/check_gen.sh): exit 0; functional.figures --check: exit 0 (the four figures are unchanged); `PYTHONPATH=tests:spec python -m support.seat_figures --check`: exit 0, no output. Caution: spec/functional/glossary.py's `--check` rewrites glossary.md (flag F4); the proof that glossary.md is current is the regeneration followed by a clean diff (the replay's diff -rq) and test_glossary_md_is_the_rendering_of_the_yaml, which passes.
+scripts/check.sh --checks (lint, format 222 files, lock, attribution, crosswalk, vocabulary, identifiers): `check passed`, exit 0. ruff check: All checks passed; ruff format --check: 222 files already formatted.
+scripts/check.sh --full on the tree of the fix round, last lines (1 failed, 2,951 passed, 4 skipped, 6 xfailed in 163 s; the one failure is the known cross-unit one of the flags, F2):
+  FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+  ======= 1 failed, 2951 passed, 4 skipped, 6 xfailed in 162.90s (0:02:42) =======
+  (E: 'step: tests/functional/test_byoo_resolution.py has a row, and no hit in the tree' and the same for `instance` in tests/functional/test_functional_glossary.py)
+tests/logical, with test_logical_records.py: 1,301 passed.
 
 ================================================================================================================
-14. FLAGS (nothing here is a defect left in the unit)
+14. FLAGS (nothing here is a defect of this unit left in it)
 ================================================================================================================
-F1 (cross-unit, the logical records unit; ACE D12): the logical records quote functional headings and rows. Updated by that unit, not here: notes/mission-2/logical/boundaries.md:297 and FA-1.md:123 (the ACE's two), AND the quote of the brief's row 8 in boundaries.md section 7, which tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason compares with spec 7.3 row 8 over its first 30 normalised characters ("the interface by which a class" there; "the interface by which a game" here). Until the logical unit changes it, that one test is red on this branch: merge the logical unit with this one or straight after it, or dev is red between. Other quotes of my removed text outside the zone, found by a scan of every removed line of 25+ characters and every table cell and heading in the tracked .md, .py, .yaml, .txt files: notes/mission-2/logical/FA-1.md (four headings and one cell: '4.5 Verbose persistence and the logging pipeline', '2.3 The losses, the estimate and the measurement', '4.8 The minimal class', 'oracle calls, metric evaluation'), notes/mission-2/logical/boundaries.md (two phrases: 'how the surface gathers the result and the entries for the caller', 'whether the reduced step is the class's alone or the class's with its instance's settings'), and the first mission's records and work-package history (notes/mission-2/architecture/*, work-packages/WP14c-review.md, WP14c-trials, WP19-carve-list.md): history, quoted as it was; the logical unit decides which are live pointers.
-F2 (rename list, after R0): work-packages/WP20-rename-list.md has two kept rows with no hit in the tree now, tests/functional/test_byoo_resolution.py `step` (W3) and tests/functional/test_functional_glossary.py `instance` (W12), because the two test strings were changed in this unit as ordered; tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree is red on this branch until they are dropped. They are regenerated by the generator after R0 merges (git merge dev, then the kept rows of this unit, one per file and term, regenerated, never by hand), and the same step carries the table of section 12. The rename list's "Files" section is stale for this folder (outside the zone).
-F3 (kept rows): written only after R0 merges; the table of section 12 is the record until then.
-F4 (D-5/D-6 words): `tier`/`binding` entries and the 'Draft' status line (spec 5) untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone; no retired word seen.
-F5 (tools): none changed (the freeze holds). The record's six files are scratch scripts kept here; none is a tool of the repository.
-F6 (size): 1,832 changed lines against the 600-line guidance, one unit by the ACE's call; checks.py and the counted rules are what stand in for line review (the word-diff of every added word was read once in full, and the grammar defects it showed were fixed by rules or by hand edits before the replay).
+F1 (the logical records unit's census, after the lines this unit carries): sections 15 and 16 list the lines of notes/mission-2/logical that a test or a live pointer reads and that this unit's change made stale (rows 8, 11, 13 and 14 of boundaries.md section 7; the three heading cells and the '2.4 The raw log' cell of FA-1.md section 3), carried here by rules/logical_lines.py. Left to the logical unit: FA-1.md section 3.2, whose column 'Current text, in brief' paraphrases the functional requirements (lines 137, 138, 144, 149 and the other FR rows) in the old words, FA-1.md:39 and :127-:150, and every other line of the folder; no test reads them and no pointer follows a paraphrase (a first cell, FR-nn, is the pointer, and it did not change). Outside the folder, in RP's unit: notes/mission-2/physical/sprints/S1-mcp-sdk.md:7 and S4-log-store.md:5 quote an old row and an old heading, and physical/test-design.md quotes 'not permitted to the role'; and history records quote text as it was (the first mission's records, WP14c, WP19).
+F2 (rename list, after R0): work-packages/WP20-rename-list.md has two kept rows with no hit in the tree now, tests/functional/test_byoo_resolution.py `step` (W3) and tests/functional/test_functional_glossary.py `instance` (W12), because the two test strings were changed in this unit as ordered; tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree is red on this branch until they are dropped, and that is the one red left. The rename list's "Files" section still names the old `*-step.*` figures (R0's fix resolves the three renamed design files).
+F3 (kept rows): section 12; the generator writes them into the rename list after R0 merges.
+F4 (the last unit's): spec/functional/glossary.py `--check` rewrites glossary.md instead of comparing (a defect of the tool, frozen here): the last unit adds a `--check` that compares and never writes, test first (it is in the items file). Currency of glossary.md is guarded by tests/functional/test_functional_glossary.py::test_glossary_md_is_the_rendering_of_the_yaml, and this unit's proof is: regenerate, then a clean diff against what the replay produced. D-5/D-6 words (`tier`/`binding` entries and the 'Draft' status line of spec 5) untouched. The header text of the two generators is out of the zone; no retired word seen.
+F5 (tools): none changed (the freeze holds). The record's scripts are scratch scripts kept here; none is a tool of the repository.
+F6 (size): 1,832 changed lines in the first commit against the 600-line guidance, one unit by the ACE's call; checks.py and the counted rules stand in for line review (the word-diff of every added word was read once in full, and the grammar defects it showed were fixed by rules or by hand edits before the replay).
 
 ================================================================================================================
-15. THE LOGICAL FOLDER'S LINES (ACE call on flag F1; a new commit; PHASE B's second part)
+15. THE LOGICAL FOLDER'S LINES (the ACE's call on the first flag, and its extension in the fix round; new commits)
 ================================================================================================================
-The call: RF carries the lines of notes/mission-2/logical/ that a test or a live pointer reads and that RF's change makes stale, so that dev is green at every merge; nothing else of that folder is touched (the logical records unit rewrites the rest). Made by rules/logical_lines.py (six counted edits, each old text exactly once, idempotent: the second run prints "0 logical lines edited"), run by rules/replay.sh after tests_edit.py; the replay's diff -rq now also covers notes/mission-2/logical.
-The lines, each with its reader (six edits in two files, 3+3 lines; the old text is in git):
-  boundaries.md section 7, row 8 (line 292): the quote "the interface by which a class's declarations reach a bound fill" -> "... a game's ...". Reader: tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason, which compares the first 30 normalised characters of each quote with the first cell of the same row of spec 7.3 (the test was red on this row).
-  boundaries.md section 7, row 13 (line 297, the ACE's): the quote "whether the reduced step is the class's alone or the class's with its instance's settings, such as ..." -> "whether the reduced resolution is the game's alone or the game's with its deployment's settings, such as ...". Same reader (the test stops at the first row that differs, so this row was red behind row 8: found by running the test's two functions over all 14 rows, which showed rows 8, 13 and 14 differing).
-  boundaries.md section 7, row 14 (line 298): "how the surface gathers the result and the entries for the caller" -> "how the adapter gathers ...". Same reader, same row-by-row run.
-  FA-1.md:115, :122, :123 (the ACE's is 123): the first cell of three rows of section 3's table, each a heading of the functional spec that the row amends: '2.3 The losses, the estimate and the measurement' -> '2.3 The metrics, ...'; '4.5 Verbose persistence and the logging pipeline' -> '... the ledger pipeline'; '4.8 The minimal class' -> '4.8 The minimal game'. Reader: a live pointer (the reader follows the cell to the spec's heading; no test reads these cells: git grep of the three heading texts over spec/, tests/, scripts/ and notes/mission-2/{logical,physical} finds only FA-1.md). 115 and 122 are the same kind of pointer, in the same table, as the ACE's 123, and are included for that reason; if the PM holds that a pointer no test reads is the logical unit's, drop the two entries from logical_lines.py and the replay follows.
-Left to the logical unit (nothing of RF's text stale in it after this): FA-1.md:58 'oracle calls, metric evaluation' (the block names, kept, not stale); the rest of the cells of line 123 and of the rows 115 and 122 (prose of the logical level, not a quote or a pointer); every other line of the folder. A scan of every removed line of 25+ characters (the Phase B scan of section 14, F1) found in the logical folder only the six lines above and FA-1:58.
-Mutation of the reader: the row 8 quote put back to "a class's" in a copy of boundaries.md: test_logical_records.py FAILED (1 failed, 17 passed); the file restored (git status shows it as the committed edit). tests/logical: 1,301 passed.
-Replay (from the record alone, the seven files unpacked and each equal to the file the unit ran; BASE=785919e4): 1406 tokens edited ... / already applied: 0 / 3 test strings edited / 6 logical lines edited / 0 logical lines edited / diff -rq over the functional folder, the logical folder and the two tests: empty.
-F1 above is superseded for these lines: the logical unit need not update them.
+The call: this unit carries the lines of notes/mission-2/logical/ that a test or a live pointer reads and that this unit's change makes stale, so that dev is green at every merge; nothing else of that folder is touched (the logical records unit rewrites the rest). Made by rules/logical_lines.py (eight counted edits, each old text exactly once, idempotent: the second run prints "0 logical lines edited"), run by rules/replay.sh after tests_edit.py; the replay's diff -rq also covers notes/mission-2/logical.
+The lines, each with its reader:
+  boundaries.md section 7, row 8 (line 292): the quote "the interface by which a class's declarations reach a bound fill" -> "... a game's ...". Reader: tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason, which compares the first 30 normalised characters of each quote with the first cell of the same row of spec 7.3. The test stops at the first row that differs; running its two functions over all 14 rows showed rows 8, 13 AND 14 differing (the first flag said row 8 only: corrected).
+  boundaries.md row 13 (line 297): "whether the reduced step is the class's alone ..." -> "whether the reduced resolution is the game's alone or the game's with its deployment's settings, ...". Same reader.
+  boundaries.md row 14 (line 298): "how the surface gathers the result ..." -> "how the adapter gathers ...". Same reader.
+  boundaries.md row 11 (line 295): "observation's read set for each proposal and across cases" -> "... for each move ...". Not read by a test (the first 30 characters did not change); a quote that a reader compares with spec 7.3 row 11: a live pointer.
+  FA-1.md:115, :122, :123, :116: the first cell of four rows of section 3's table, each a heading of the functional spec that the row amends: '2.3 The losses, ...' -> '2.3 The metrics, ...'; '4.5 ... the logging pipeline' -> '4.5 ... the ledger pipeline'; '4.8 The minimal class' -> '4.8 The minimal game'; '2.4 The raw event log' -> '2.4 The raw log'. Reader: a live pointer (the reader follows the cell to the spec's heading); no test reads these cells (git grep of the heading texts over spec/, tests/, scripts/ and notes/mission-2/{logical,physical} finds only FA-1.md).
+THE SCAN (rules/scan_logical.py OLD_SPEC NEW_SPEC OLD_REQ NEW_REQ, from the repository's top; old texts from the base commit): every heading of the functional spec and every first cell of the rows of spec 7.3 (56 in all, 70 items changed with the requirement statements) and every changed requirement statement of requirements.yaml, as five-word runs that the new text lacks, against the tracked .md, .py, .yaml, .txt and .sh files of notes/mission-2/logical, notes/mission-2/physical, spec, tests and scripts. 35 candidate lines (the first run, by headings and cells only, found 7; the extension adds the requirement statements). By what the line is:
+  fixed above: boundaries.md:295, FA-1.md:116 (the two the first scan missed: its comparison was by whole cell, and these quote a prefix of it), :115, :122, :123, and rows 8, 13, 14.
+  paraphrase, the logical unit's: FA-1.md section 3.2's table, column 'Current text, in brief' (lines 135-150: FR-28, FR-68, FR-12, FR-27, FR-33, FR-38, FR-46, FR-55, FR-59 and the others of the table: the reviewer's :137, :138, :144, :149 among them); FA-1.md:39 and :127 (prose of the amendment table); :128 (column 2 of the amendment table, describing the old row). The cells in the first column (FR-nn, a heading) are the pointers; they did not change but the headings above.
+  the same words in the logical record's own statements, not quotes: board.md:37, :38, :46, :81; boundaries.md:21; crew-stations.md:430; requirements.md:34, :45, :59; requirements.yaml:260, :400, :578; boundaries.md:294 (row 10's quote is a prefix of the new row and unchanged).
+  outside the folder (RP's unit): physical/sprints/S1-mcp-sdk.md:7, S4-log-store.md:5, and the sprints S7, PD-7, test-design.md lines that use the words of FR-52a.
+Mutation of the reader: the row 8 quote put back to "a class's" in a copy of boundaries.md: test_logical_records.py FAILED (1 failed, 17 passed); the file restored. tests/logical: 1,301 passed.
+
+================================================================================================================
+16. THE FIX ROUND (the senses reviews: groups A, B, C; the mechanics review: D1 to D4; the ACE's calls on them)
+================================================================================================================
+All made by the record script (rules/recs.py: its hand list is now 162 entries, and one guard of the rule for a bare `model`: the strategies' `runs model them` is a verb and keeps its word), the generated files regenerated by their generators, the logical lines by rules/logical_lines.py. Each edit is a counted hand entry; the commit that carries this section made them.
+GROUP A (glossary.yaml): A1 `reference-architecture` 'A game is one game in it.' -> 'A game is one way of filling it.'; A2 `measured-metric-space` 'the index at which they actuated' -> '... they were actuated'; A3 `strategy` 'the analysis and the examples' runs world model them' (a bare verb `model` taken for the noun by the rule for `model`): no hand entry, the rule's guard keeps the verb ('runs model them'); A4 `measure` 'ℓ_i, the measure of metric i, computed by an oracle: its raw value.' -> 'ℓ_i, metric i's measure: the map an oracle computes from the input values to a raw value.'; wording: `measure-input-names`, `measure-input-bindings` and `measure-input-values`: 'metric i's input names' -> 'measure i's input names' (as the line of `cond_i` says), 'each metric's input values' -> 'each measure's input values'; `laws-of-motion` 'The role of the rules' -> 'What the rules do'; `move-result-map` 'The systems of record's response' -> 'The response of the systems of record'; `raw-log` 'every event resolution n raises' -> 'every event that resolution n raises'; `block-raise-events` 'the outside changes observation reports' -> '... that observation reports'; `world-model` 'The representation of ...' -> 'The game's representation of the world's state'.
+GROUP B (spec.md): B1 1.1 'The world model is a world model of it' -> 'The world model is the game's simplified picture of it'; B2 the state-check row 'not permissible' -> 'not admissible' (admissibility depends on state, permissibility on role; the role-check row keeps 'not permissible to the role'), and 'Mission R-5 types a write ... as not permissible' -> 'as not admissible'; B3 'of the action that were actuated' -> 'that was actuated' (every other `were actuated` of the five files checked: the subject is plural there); B4 the column head 'Its policy' -> 'What it gives', 'the empty policy, filled concretely' -> 'the empty roles slot (2.5), filled concretely'; B5 'the system is a discrete event system' -> 'the game is a discrete event system' (conceptual CON-24 likewise: C6); B6 'roles, metrics and logs are layered in' -> 'roles, metrics and a ledger are layered in' (CON-23 likewise: C5; requirements.yaml does not hold the sentence); wording: 'the systems of record's Aff_S' -> 'the affordance Aff_S of the systems of record', 'the systems of record's and not byoo's' -> 'that belongs to the systems of record and not to byoo', 'The authority's, the adapters' and the systems of record's state belong' -> 'The state of the authority, of the adapters and of the systems of record belongs'; 2.4 item 'the ruling's words' -> 'the ruling's sense' (the words quoted are 'raw event log'; the README's ruling cells keep the day's words); 'the metrics and the logs' (deterministic nodes N-24, N-25) -> 'the metrics and the ledger's payloads and entries'; 'a one-resolution prediction' -> 'a prediction one resolution ahead'. DEP-9's third cell ('the verbose mode persists the raw log ...') states the departure in the records' words and has no 'the ruling's words': unchanged. B7 the two stale pointers of the logical folder: section 15.
+GROUP C: C1 FR-47 'and an deployment' -> 'and a deployment'; C2 FR-62 'the systems of record' affordance Aff_S' -> 'the affordance of the systems of record Aff_S'; C3 CON-6 'The world model is a world model of the world's state' -> 'The world model represents the world's state'; C4 CON-18 'Ledger is' -> 'The ledger is'; C5, C6 as B6, B5; C7 README row 10:26, the Drawn cell 'losses into decide' -> 'metrics into decide' (the figure labels that edge metrics); C8 README row 10:48, the README's own gloss inside the ruling cell 'the minimal class and the examples bind the hookup' -> 'the minimal game ...' (the rest of the cell is the quotation); wording: FR-62 'the effects of the systems of record and move results' -> '..., and move results'; CON-34 and FR-67 'a domain and rules' -> 'a world model and rules'; CON-16 'the change in metric' -> 'the change in a metric'; README:16 'a mode that persists the raw log' left (the ruling's own words are at the README's row 10:47).
+CON-34 'The organisation is hierarchical' stands (the ACE: it names the unit under command).
+Flags of the reviews, not edits: spec.md:279 (DEP-9) and DEP-3 restate first-mission and history clauses in the new words, where the cited files say 'logging policy' (R-9), 'role policy' (R-1) and 'landing'; the cited files are history and keep their words.
+The mechanics review's four defects: D1 the placeholder of section 9 (the builder did not fill it in the part before the files): filled; D2 mutate_checks.py read the old text at `HEAD` and the builder's scratch path: it reads BASE=785919e4 and its own folder, and section 11 is a re-run of the unpacked record; D3 the kept table: section 12 (the first table counted occurrences by a classifier of my own; R0 counts lines, one row for each file and term, `ontology`, `domain ontology` and `process ontology` as the rename table has them, rows for the generated mirrors and the figures, and for the words with no code form: that table is dropped, and the script is in the record); D4 the flag F1 and the list of stale quotes: section 14, F1, and the mechanical scan of section 15.
+The fix round, git diff --stat 51e16a64 over notes/: 9 files, 56 insertions, 56 deletions (the record is the tenth file).
