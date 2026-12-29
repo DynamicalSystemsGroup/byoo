@@ -1,0 +1,4 @@
+ITEMS CARRIED INTO WP21'S LATER UNITS' BRIEFS (PM10; kept current as the ACE's calls arrive).
+
+U3 (the move, after WP20's acceptance):
+ 1. Vocabulary inputs for the site and the front doors (ACE, 29 Dec 2026, from WP20's last-unit Phase A; outside WP20's scope, since they belong to D-11 and the site): the words 'logging policy' stand in README.md:12 (the list of a game's parts) and in two images' text, docs/images/abstraction-levels.svg and docs/images/dependency-structure.svg (the ACE named three images; the search at dev c9200448 finds two: the U3 builder searches again). The approved glossary's words for the part are the ledger pipeline and rules (renamed in the code at W10b). U3 owns notes/mission-3/documentation-scope.md and names these places there as vocabulary inputs for the site and the front doors, so nothing is lost; they are not edited by WP20.
