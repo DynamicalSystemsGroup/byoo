@@ -193,9 +193,8 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    def actuate(
-        i,
-    ):  # the move result of the systems of record for the measurement: it actuates and writes nothing
+    # the move result of the systems of record for the measurement: it actuates and writes nothing
+    def actuate(i):
         d = i["decision"]
         if isinstance(d, Permissible) and d.move.action == "a_y":
             return {"move_result": MoveResult("actuated"), "world": i["world"]}

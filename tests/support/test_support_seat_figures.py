@@ -29,7 +29,7 @@ PICTURES = {
     "seat-view-traceability.mmd": "347e1ce63fdabaa403e0cb3e2e346cdb8df2348e1e204b80682bff01f1e73bc5",
     "seat-view-tuning.mmd": "cc0c4cd15e22c01bb940d40dbe68aecbded2766c4fefc1d60ee5ddc5e45ce8a2",
 }
-"""The sha256 of each figure with its provenance line removed, computed from the figures before the carve."""
+"""The sha256 of each figure with its provenance line removed, computed from the figures before the carve; the traceability and tuning figures carry the role's name, so their two digests were recomputed from the regenerated figures."""
 
 
 def header_of(text: str) -> str:

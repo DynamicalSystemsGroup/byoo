@@ -193,7 +193,7 @@ component_map:
     pd: PD-6
     realised_by:
     - adapter_contract
-    note: 'byoo ships no source of outside change: the own change signal of the systems of record is the adapter''s
+    note: 'byoo ships no source of outside change: the change signal of the systems of record is the adapter''s
       `changed`; the emulated world of the tests and the examples is test support, not a component of byoo'
   - id: b-intake
     logical: intake

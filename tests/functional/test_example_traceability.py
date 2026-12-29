@@ -194,9 +194,8 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     twice = Office()  # one change, read by two later resolutions, is reported once
     play(twice, [*stale_attest(), ATTEST, REOPEN])
     assert [z.env.n for z in twice.stores["rerun records"]] == [5]
-    ended = (
-        Office()
-    )  # an unverified request ends the action: no system of record is read, nothing reported
+    # an unverified request ends the action: no system of record is read, nothing reported
+    ended = Office()
     play(ended, [*stale_attest(), ("zed", "open", "c2"), REOPEN])
     assert [z.env.n for z in ended.stores["rerun records"]] == [6]
     aside = (

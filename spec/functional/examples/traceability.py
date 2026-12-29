@@ -445,9 +445,8 @@ class Office:
 
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
-        if u is None or ex.ended(
-            i["after"]
-        ):  # no system of record is read (W-13): report it next time
+        # no system of record is read (W-13): report it next time
+        if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
         news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
