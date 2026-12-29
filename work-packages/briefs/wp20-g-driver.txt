@@ -430,8 +430,7 @@ PHASE B: UNIT G-1 (built Tue Dec 29 2026, 05:14 by `TZ=America/New_York date`; b
   F5. The rename list's hand-over rows 'binding and tier (D-5)' and 'The six status lines (D-6)' are R0's and stand; the last unit retires them (G-2 does the status lines).
   F6. In the proposals note section 6 the row of `mode` says the glossary avoids only simulation mode and production mode; that is the rename table's own reading of section 8's row.
 
-5. MUTATIONS (rules/mut.sh, each on a clone, each refused by the check named; the control passes). Output of the run:
-
+5. MUTATIONS (rules/mut.sh, each on a clone, each refused by the check named; the control passes; M16 to M23 are the fix round's). Output of the last run:
 control: passes
 M1-an-old-text-absent: refused (  hand notes/mission-2/logical/glossary.yaml: the old text occurs 0 times, not once: '(the measure inputs, the)
 M2-an-old-text-twice: refused (  hand notes/mission-2/logical/glossary.yaml: the old text occurs 2 times, not once: '(the measure inputs, the)
@@ -445,21 +444,55 @@ M9-a-kept-count-wrong: refused (E       AssertionError: assert ['oracle: not... 
 M10-a-kept-row-with-no-reason: refused (PROBLEM: NO ROW AND NO REASON: notes/mission-2/logical/glossary.yaml seat (1))
 M11-a-no-entry-row-removed: refused (E       AssertionError: assert ['fault'] == [])
 M12-adapter-term-dropped-from-the-note-rows: refused (E       AssertionError: assert ['mcp'] == [])
-M13-an-entry-without-its-choice: refused (tests/scripts/test_glossary_gaps.py:80: AssertionError)
-M14-the-frame-line-moved: refused (tests/scripts/test_glossary_gaps.py:85: AssertionError)
+M13-an-entry-without-its-choice: refused (tests/scripts/test_glossary_gaps.py:81: AssertionError)
+M14-the-frame-line-moved: refused (tests/scripts/test_glossary_gaps.py:90: AssertionError)
 M15-the-test-asks-for-the-old-relation: refused (E       AssertionError: assert None == 'distinct')
+M16-the-name-check-disabled: refused (tests/scripts/test_glossary_gaps.py:168: AssertionError)
+M17-the-entries-fixed-to-the-five: refused (tests/scripts/test_glossary_gaps.py:131: AssertionError)
+M18-the-citation-check-disabled: refused (E       AssertionError: assert [] == ['x: *potenti...ved glossary'])
+M19-the-frame-note-does-not-say-kept: refused (tests/scripts/test_glossary_gaps.py:90: AssertionError)
+M21-an-overlap-no-glossary-has: refused (tests/scripts/test_glossary_gaps.py:81: AssertionError)
+M22-a-reason-that-cites-a-missing-entry: refused (E       AssertionError: assert ['analysis: *...ved glossary'] == [])
+M23-a-choice-without-its-lean: refused (E       AssertionError: assert ['tier: the C...d the reason'] == [])
+M20-bind-specialises-binding-again: refused (E       AssertionError: assert 'specialises' == 'distinct')
 exit=0
-
 
 6. HOW TO REPLAY (from this text alone)
   Unpack the files below (delimiters `================== rules/NAME`, up to `================== end`) into DIR/rules. The unit's worktree W holds the virtual environment (uv sync) and the branch.
     BASE=51de0850adff9e46c9fb9c594db20f4035da6a08 W=<worktree> bash DIR/rules/replay.sh OUT        (a clone with history of BASE; the hand files copied from W: the three tests and the note;
         recs.py twice, both generators, logical --check, kept.py twice, checks.py against a second clone of BASE, cmp of the five generated or edited files with W: all `same`)
-    BASE=... W=<worktree> bash DIR/rules/mut.sh WORK                                                (the control and M1 to M15)
-  Last run: replay all five `same`; mut.sh exit 0.
+    BASE=... W=<worktree> bash DIR/rules/mut.sh WORK                                                (the control and M1 to M23)
+  Last run (after the fix round): replay all five `same`; mut.sh exit 0.
 
 7. WHAT G-2 NEEDS FROM THIS UNIT: nothing is held. The two test files and the helper name no status line; R-7 will be new again (tests/scripts/test_status_lines.py, `rc.STATUS_FILES` imported through a
   helper for the same reason as F1). Phase A's section 2.7 holds the six lines' exact new text.
+
+8. FIX ROUND (the reviews of 67325050: mechanics passed; the glossaries' senses and the proposals note's senses failed; written Tue Dec 29 2026 from TZ=America/New_York date, after 05:14)
+  A. GLOSSARIES (rules/recs.py: `fix()` edits chained after the first-round edits, so a fresh tree gets both in order and the committed tree counts both as done)
+     D1 the rename list's `policy` reasons of the logical glossary (.md, .yaml) no longer say 'in an overlap with it': 'named as that term in the meaning of `function slot`, which is distinct from it' (kept.py REASON_EDITS).
+     D2 logical `slot`: "the functional glossary's computation slot is any place a block fills, whether the base, a game or a deployment fills it".
+     D3 functional `binding` starts "The deployment's binding of a game: how its slots are filled, its hookups bound, by `bind`; ..." (the default-9 words kept).
+     D4 logical `bind` overlaps `binding` as `distinct` (the call that makes a binding is no kind of binding); the glossary test asserts it (`by["bind"].get("binding") == "distinct"`), M20 shows it refuse.
+     Optional: functional `resolution` takes the aka 'Resolution' (executable specification), as `block`, `wire` and `binding` do.
+  B. THE PROPOSALS NOTE, the 14 defects (the note was rewritten; the counts recounted with R0's `hits_term` at the head of this round, before the note is committed: binding 151 lines in 29 design files and 684 in 83 of the
+     specification and tests; tier 491/17 and 254/40; measurement 240/27 and 204/46; adapter 442/35 and 251/41; resolution 467/34 and 896/85. The sub-counts of binding by a keyword reading of the 151 design lines: about 105 the deployment's
+     binding and the architecture contracts' outside bindings, 39 the measure input bindings, about 4 the glossary's own binding of a term to a symbol, 3 outside uses: the 'about 75' and 'about 37' of the first draft were wrong and are gone.)
+     1 resolution's Evidence rewritten (section 9 renames `step` to "resolving a move", in code `resolve`; the noun has no entry); 2 the entry reads "an action (a move, or the game's own measurement) ... resolves each once", `measurement` joins its overlaps;
+     3 `analysis` no longer cites a potential game entry; 4 `case_state` is the second of the two things section 9's `tracking` row names, the first being the *ledger*; 5 `emulated` is a local name for *emulated world* where `world` would clash;
+     6 `mode` names the outside interface's mode, the check tool's `--check` run mode and the one-binding check's subject, without the word 'flag'; 7 `fault` quotes section 9 right ("the fault a refusal names") and adds the sensor's fault of test support;
+     8 `tier` overlaps: slot (a function slot is concrete, the other slots bound), game, deployment; 9 'only records written before the glossary still use it' and 'decided kept in the logical records unit';
+     10 Choice (a) of `tier` shows the proposed row `| tier (for a guard's strength), waiver | none: a guard's strength (MUST, SHOULD) and a warning |`; 11 each Choice ends with 'Lean: (x), because ...';
+     12 the counts as above, described as the head of the unit; 13 the approved entry is *goals*; 14 the note says, in its second paragraph, that the aka and overlaps of an entry follow the approved glossary's own words and differ on purpose from the records' glossaries'
+     (`bind` is a separate logical term there; `adapter` has no aka and three `distinct` overlaps there), and the `adapter` Evidence says it.
+  C. R-6's checks (tests/scripts/glossary_gaps.py and test_glossary_gaps.py; each with a fault case that plants its fault, and each shown by M16 to M23 to be what refuses it: disabling the check makes the case fail)
+     C1 the derived-noun cell test also requires the note to say the cell is `kept` (M19).
+     C2 the names of an entry's overlaps line must be entries of the approved glossary or of the note; the names of its aka line a name of a glossary, a word of the approved text or of its sections 8 and 9, or marked '(new' (cases: 'slot kind' in `tier`'s overlaps, 'zzzz' in `binding`'s aka; M16, M21).
+     C3 the entries are read from the note (every `## n. word` before 'Words without an entry'), the five are the floor: a sixth entry without a Choice is refused (case 'gizmo'; M17); each Choice must carry 'Lean: (a), because ...' (case; M23).
+     C4 the reasons of 'Words without an entry' are held to what a machine can hold them to: a sentence of at least 40 characters; a cited section exists in the approved glossary; "section N's `word` row" names a word of that section's first column; a *cited* word is
+        an entry of the approved glossary or a records' term, and a *word* entry must be an approved entry (the plant 'potential game entry' is refused); a "quoted phrase" of 8 or more characters is in the approved text (cases for each; M18, M22).
+     The assertion `{...} <= records` in test_binding_adapter_game_declaration_and_resolution_are_defined is left: it is not reached by the other two (it also covers the aka `game declaration`).
+  D. THE ROWS: kept.py rewrites the rows of G1 in the order it writes them from the base (the replay equals the worktree, byte for byte, in the five files); 14 `added` test ids of G1 (three more tests); new rows for `finding` (the test cites section 9's row) and for the helper file.
+  E. RESULTS at the committed head: see the report (head, `git diff --stat 67325050 HEAD`, hand-edited lines, check.sh --full, replay, mutations, R0's kept-hits check no fault).
 
 ================== rules/recs.py
 """The record script of the glossaries unit G-1 (WP20): the two records' glossary sources, by exact text.
@@ -485,9 +518,22 @@ import checks  # noqa: E402
 FY, LY = checks.FY, checks.LY
 FILES = [FY, LY]
 HAND: list[tuple[str, str, str]] = []
+LATER: dict[int, str] = {}  # index of an edit -> the new text of the fix-round edit that supersedes it
 
 
 def edit(path: str, old: str, new: str) -> None:
+    HAND.append((path, old, new))
+
+
+def fix(path: str, old: str, new: str) -> None:
+    """A fix-round edit: `old` is a piece of the new text of an earlier edit (found by its text), `new` its replacement. The earlier
+    edit stays, so that a fresh tree gets both in order, and counts as done on a tree that has either."""
+    for i, (p, _, n) in enumerate(HAND):
+        if p == path and old in n:
+            LATER[i] = new
+            break
+    else:
+        raise SystemExit(f"fix: no earlier edit has this new text: {old[:60]!r}")
     HAND.append((path, old, new))
 
 
@@ -602,13 +648,43 @@ edit(
 )
 
 
+# ---- the fix round (the reviews of 67325050): the glossaries' senses ------------------------------------------------
+# D3: the binding is the deployment's, said first
+fix(
+    FY,
+    "meaning: 'How a game''s slots are filled: its hookups bound, by `bind`;",
+    "meaning: 'The deployment''s binding of a game: how its slots are filled, its hookups bound, by `bind`;",
+)
+# the glossary's own pattern: the class of the executable specification is an aka (as `block`, `wire`, `binding`)
+fix(
+    FY,
+    "    tier: 'abstract'\n    section: '4'\n    aka: []\n    sources: ['CON-25']\n  - id: 'resolution-map'\n",
+    "    tier: 'abstract'\n    section: '4'\n    aka: [{name: 'Resolution', in: 'executable specification (spec/functional)'}]\n    sources: ['CON-25']\n  - id: 'resolution-map'\n",
+)
+# D2: the functional computation slot is any place a block fills, whoever fills it
+fix(
+    LY,
+    "The functional glossary''s computation slot is any place a block fills, in the base or in a game; its data-flow slot,",
+    "The functional glossary''s computation slot is any place a block fills, whether the base, a game or a deployment fills it; its data-flow slot,",
+)
+# D4: `bind` is the call that makes a binding, not a kind of binding
+fix(
+    LY,
+    "    sources: ['crew-stations.md 8', 'spec/logical/binding.py']\n    overlaps: [{with: 'binding', how: 'specialises'}]",
+    "    sources: ['crew-stations.md 8', 'spec/logical/binding.py']\n    overlaps: [{with: 'binding', how: 'distinct'}]",
+)
+
+
 def apply(texts: dict[str, str]):
     """Return (new texts, problems, report)."""
     out, problems, report = dict(texts), [], []
-    for path, old, new in HAND:
+    for i, (path, old, new) in enumerate(HAND):
         n = out[path].count(old)
         name = path.rsplit("/", 2)[-2] + "/" + path.rsplit("/", 1)[-1]
-        if (n == 0 and out[path].count(new) == 1) or (old in new and out[path].count(new) == 1):
+        later = LATER.get(i)
+        if later is not None and out[path].count(later) == 1:
+            report.append(f"hand {name}: superseded and done {old[:50]!r}")
+        elif (n == 0 and out[path].count(new) == 1) or (old in new and out[path].count(new) == 1):
             report.append(f"hand {name}: already done {old[:50]!r}")
         elif n == 1:
             out[path] = out[path].replace(old, new)
@@ -724,7 +800,7 @@ def before(root: Path, a: dict[str, str], b: dict[str, str]) -> list[str]:
         if set(was) - set(now):
             problems.append(f"{name}: a term was lost: {sorted(set(was) - set(now))}")
         for i in set(was) & set(now):
-            if was[i] != now[i] and i not in edit:
+            if was[i] != now[i] and i not in edit and i not in new:
                 problems.append(f"{name}: term {i} changed and is not on the unit's list")
     fterms, lterms = _by_id(fb), _by_id(lb)
     for i, want in (("binding", ("bound", "front")), ("resolution", ("abstract", "4"))):
@@ -820,6 +896,7 @@ NEW_ROWS: dict[tuple[str, str], str] = {
     (HELPER, "proposal"): "ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal",
     (HELPER, "tier"): "a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer",
     (HELPER, "measurement"): "the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer",
+    (GAPS_TEST, "finding"): QUOTED + "section 9's row `finding` of the approved glossary, which the note's `fault` reason cites and the test cites in a small case",
     (GAPS_TEST, "proposal"): "ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal",
     (GAPS_TEST, "tier"): "a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer",
     (GAPS_TEST, "measurement"): "the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer",
@@ -827,7 +904,11 @@ NEW_ROWS: dict[tuple[str, str], str] = {
     (N + "logical/glossary.yaml", "Outcome"): OUTCOME,
 }
 # the rows whose reason named D-5 as this unit's: now it is done
+POLICY_OLD = "the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it"
+POLICY_NEW = "the functional glossary's own term `policy` (the base's checks), named as that term in the meaning of `function slot`, which is distinct from it"
 REASON_EDITS = {
+    (N + "logical/glossary.md", "policy"): (POLICY_OLD, POLICY_NEW),
+    (N + "logical/glossary.yaml", "policy"): (POLICY_OLD, POLICY_NEW),
     (LOGICAL_TEST, "step"): ("(`execute declared step`, `execute-declared-step`)", "(`execute declared step`, `execute-declared-step`), and the overlap key `step` that `execute-declared resolution` no longer carries"),
     (LOGICAL_TEST, "policy"): ("the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`)", "the overlap key `policy` (the term `function slot` no longer carries it: it specialises the computation slot)"),
     (N + "logical/glossary.md", "tier"): ("a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's", "a level of abstraction (abstract, concrete, bound), defined in the functional glossary (D-5)"),
@@ -958,6 +1039,7 @@ LMD = root / (N + "logical/glossary.md")
 LIST = root / "work-packages/WP20-rename-list.md"
 PROP = root / "work-packages/WP20-glossary-proposals.md"
 TEST = root / "tests/logical/test_logical_requirements_glossary.py"
+HELP = root / "tests/scripts/glossary_gaps.py"
 
 
 def sub(path, old, new, count=1):
@@ -985,6 +1067,15 @@ M = {
     "M13-an-entry-without-its-choice": lambda: sub(PROP, "Choice. (a) Add *tier*", "Pick. (a) Add *tier*"),
     "M14-the-frame-line-moved": lambda: sub(PROP, "line 58", "line 59"),
     # the function slot relation's test
+    # the fix round's checks, each disabled in the helper (the fault case that plants its fault must then fail), or its fault planted in the note
+    "M16-the-name-check-disabled": lambda: sub(HELP, "            if not ok:", "            if False:"),
+    "M17-the-entries-fixed-to-the-five": lambda: sub(HELP, 'words = re.findall(r"^## \\d+\\. (\\S+)\\s*$", before, flags=re.MULTILINE)', "words = list(MINIMUM)"),
+    "M18-the-citation-check-disabled": lambda: sub(HELP, "            if not known:", "            if False:"),
+    "M19-the-frame-note-does-not-say-kept": lambda: sub(PROP, "so it is kept.", "so it stays."),
+    "M20-bind-specialises-binding-again": lambda: sub(LY, "sources: ['crew-stations.md 8', 'spec/logical/binding.py']\n    overlaps: [{with: 'binding', how: 'distinct'}]", "sources: ['crew-stations.md 8', 'spec/logical/binding.py']\n    overlaps: [{with: 'binding', how: 'specialises'}]"),
+    "M21-an-overlap-no-glossary-has": lambda: sub(PROP, "overlaps: slot (a function slot is concrete", "overlaps: slot kind (a function slot is concrete"),
+    "M22-a-reason-that-cites-a-missing-entry": lambda: sub(PROP, "ordinary English: the designer's analysis", "ordinary English, like the glossary's *potential game* entry: the designer's analysis"),
+    "M23-a-choice-without-its-lean": lambda: sub(PROP, "Lean: (a), because it costs one", "It costs one"),
     "M15-the-test-asks-for-the-old-relation": lambda: sub(TEST, 'assert by["function slot"].get("computation slot") == "specialises"', 'assert by["function slot"].get("policy") == "distinct"'),
 }
 M[name]()
@@ -1031,6 +1122,9 @@ post M10-a-kept-row-with-no-reason $PY -B "$D/kept.py"
 for n in M11-a-no-entry-row-removed M12-adapter-term-dropped-from-the-note-rows M13-an-entry-without-its-choice M14-the-frame-line-moved; do
   post $n $PY -m pytest -q -p no:cacheprovider tests/scripts/test_glossary_gaps.py; done
 post M15-the-test-asks-for-the-old-relation $PY -m pytest -q -p no:cacheprovider tests/logical/test_logical_requirements_glossary.py
+for n in M16-the-name-check-disabled M17-the-entries-fixed-to-the-five M18-the-citation-check-disabled M19-the-frame-note-does-not-say-kept M21-an-overlap-no-glossary-has M22-a-reason-that-cites-a-missing-entry M23-a-choice-without-its-lean; do
+  post $n $PY -m pytest -q -p no:cacheprovider tests/scripts/test_glossary_gaps.py; done
+post M20-bind-specialises-binding-again $PY -m pytest -q -p no:cacheprovider tests/logical/test_logical_requirements_glossary.py
 exit $fail
 
 ================== end
