@@ -876,12 +876,12 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | G1 | `tests/logical/test_logical_requirements_glossary.py` | `Outcome` | 1 | an outside name: the functional glossary's aka 'adapter outcomes', the overlap the test asks of the term `adapter` |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `step` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`step` to `resolve`) |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `surface` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`surface` to `adapter`) |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `finding` | 1 | the retired word quoted as the subject: section 9's row `finding` of the approved glossary, which the note's `fault` reason cites and the test cites in a small case |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 13 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `tier` | 2 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `proposal` | 7 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `measurement` | 1 | the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer |
-| G1 | `tests/scripts/test_glossary_gaps.py` | `finding` | 1 | the retired word quoted as the subject: section 9's row `finding` of the approved glossary, which the note's `fault` reason cites and the test cites in a small case |
 
 ## Kept hits (records)
 
