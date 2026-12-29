@@ -163,7 +163,7 @@ H = {
         ),
     ),
     "K-5": (
-        "boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared",
+        "boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared",
         C(
             "WP17",
             "custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design",
