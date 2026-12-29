@@ -8,9 +8,9 @@ words in byoo's sense, so the choice is only whether the approved glossary says 
 
 Counts are lines that hit the word, counted with the rename list's own reading of a line (`tree_hits` of
 `tests/scripts/rename_list_checks.py`): the design records (the files the rename list marks `design`) and the specification and
-its tests (`spec/`, `tests/`). They include the glossaries' new entries. They were counted at the head of the unit that wrote
-this note (G-1) and counted again at `86dc91ef`, the head of the closing unit's fix round (L-5), the head that the figures
-below state; the later commits of that unit change no file under `spec/`, `tests/` or the design records.
+its tests (`spec/`, `tests/`). They include the glossaries' new entries. Every figure below was
+measured once, at `e91514c1` (the last commit of the closing unit's fix round that changes a file under `spec/`, `tests/` or
+the design records, and the commit before this note's last edit); later edits do not reopen the counts.
 
 The aka and overlaps of an entry here are in the approved glossary's own words: an overlap names an entry of that glossary
 or of this note, and an aka names a word of its text or of its sections 8 and 9. They differ on purpose from the aka and
@@ -59,12 +59,12 @@ tests, and a definition in the functional glossary. The approved glossary's sect
 (MUST, SHOULD) and sends `waiver` to a warning; that was the first mission's sense, and only records written before the
 glossary still use it. Three other uses are not byoo's and stay out of the entry: `scripts/check.sh`'s fast and full
 tiers, the first mission's SCAT tier, and the component map's firm, likely and possible, which is now called `certainty`.
-Renaming the records' word would touch 491 lines, the board's `tier` column and the anchor of a heading (decided kept in
+Renaming the records' word would touch 488 lines, the board's `tier` column and the anchor of a heading (decided kept in
 the logical records unit).
 
 Choice. (a) Add *tier* as above and narrow section 9's row from `| tier, waiver | none: a guard's strength (MUST, SHOULD)
 and a warning |` to `| tier (for a guard's strength), waiver | none: a guard's strength (MUST, SHOULD) and a warning |`.
-(b) Give the records another word for the level (a rename of 491 design lines and the code). (c) Leave both as they
+(b) Give the records another word for the level (a rename of 488 design lines and the code). (c) Leave both as they
 stand: the glossary then tells a reader that a word the records use throughout is retired. Lean: (a), because it costs one
 entry and one reworded row, where (b) costs the whole corpus and (c) leaves a contradiction.
 
@@ -109,7 +109,7 @@ change*, *read through a domain adapter*): the overlaps are the ones its checker
 the approved glossary's own words.
 
 Choice. (a) Add the entry as above. (b) Keep the phrase "the MCP and command-line adapter" and leave the shorter word
-to the records. (c) Choose another word for the part (a rename of 442 design lines and the code). Lean: (a), because the
+to the records. (c) Choose another word for the part (a rename of 445 design lines and the code). Lean: (a), because the
 code and the records already say `adapter` throughout and the phrase is five words long.
 
 ## 5. resolution
