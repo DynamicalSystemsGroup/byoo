@@ -7,7 +7,7 @@ the decisions file that records it. These tests fail when a line still reads 'Dr
 does not say accepted, when its package or its time is not the one the decisions files record, when the decisions
 file it names does not exist or has no row for that time that says accepted, when the scope reference it began
 with has gone, when the specification no longer says what it supersedes, and when the six files are not the six
-that `rename_list_checks.STATUS_FILES` names.
+that `STATUS_FILES` of `rename_list_checks.py` names (read from the module's source, not imported).
 
 The checks are functions of a record's text and a repository, so that the last block of tests runs each on a small
 text and shows that it fails on the fault it is for. The real tests run them on this checkout.
@@ -15,13 +15,14 @@ text and shows that it fails on the fault it is for. The real tests run them on 
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 
 import pytest
-import rename_list_checks as rc
 
 ROOT = Path(__file__).resolve().parents[2]
+CHECKS = ROOT / "tests" / "scripts" / "rename_list_checks.py"
 
 # file -> (the package that delivered the record, its acceptance as the status line writes it)
 EXPECTED = {
@@ -103,6 +104,18 @@ def line_problems(path: str, text: str, root: Path) -> list[str]:
     return problems
 
 
+def status_files_of(source: str) -> tuple[str, ...]:
+    """The tuple `STATUS_FILES` that a module's source assigns, read without importing the module.
+
+    The module holds caches, and a helper that two test files import may hold none (tests/test_no_state_at_import.py)."""
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id == "STATUS_FILES" for t in node.targets
+        ):
+            return tuple(ast.literal_eval(node.value))
+    raise AssertionError("STATUS_FILES is not assigned in the module")
+
+
 def file_problems(files: tuple[str, ...], expected: dict[str, tuple[str, str]]) -> list[str]:
     """The files the checker names (R0's `STATUS_FILES`) against the files this test expects."""
     problems = [f"{p}: a status file without an expected line" for p in files if p not in expected]
@@ -114,8 +127,9 @@ def file_problems(files: tuple[str, ...], expected: dict[str, tuple[str, str]]) 
 
 
 def test_the_six_files_are_the_status_files_of_the_rename_list_checks():
-    assert file_problems(rc.STATUS_FILES, EXPECTED) == []
-    assert len(rc.STATUS_FILES) == 6
+    files = status_files_of(CHECKS.read_text(encoding="utf-8"))
+    assert file_problems(files, EXPECTED) == []
+    assert len(files) == 6
 
 
 @pytest.mark.parametrize("path", sorted(EXPECTED))
@@ -233,3 +247,9 @@ def test_a_file_that_is_not_in_the_status_files_is_found():
     six = tuple(EXPECTED)
     only(file_problems(tuple(p for p in six if "board" not in p), EXPECTED), "not a status file")
     only(file_problems((*six, "notes/other.md"), EXPECTED), "without an expected line")
+
+
+def test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none():
+    assert status_files_of('STATUS_FILES = (\n    "a.md",\n    "b.md",\n)\n') == ("a.md", "b.md")
+    with pytest.raises(AssertionError, match="STATUS_FILES is not assigned"):
+        status_files_of("OTHER = ('a.md',)\n")

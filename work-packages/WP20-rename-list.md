@@ -2719,6 +2719,7 @@ The units that rename a test add one row per id they re-id, from the collection 
 | G2 | added | - | `tests/scripts/test_status_lines.py::test_a_line_of_another_package_is_found` |
 | G2 | added | - | `tests/scripts/test_status_lines.py::test_a_supersession_or_a_note_that_has_gone_is_found` |
 | G2 | added | - | `tests/scripts/test_status_lines.py::test_a_file_that_is_not_in_the_status_files_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none` |
 
 ## Hand-over
 
