@@ -1098,3 +1098,4 @@ all checks ok
    0 edited (already applied)
    diff -rq over notes/mission-2/architecture: empty
  recs.py, checks.py and replay.sh cut out of this record are byte-identical to the ones run; checks.py: all checks ok (the output of section 10 is unchanged).
+ GATES at the committed head 524fb210 (the seven files are the same at every later commit of this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; pytest test_physical_trace.py and test_physical_component_map.py: 53 passed.
