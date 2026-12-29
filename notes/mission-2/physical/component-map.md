@@ -250,7 +250,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: PD-10's permit data and actuation re-check are their own row (staleness_recheck)
+    note: PD-10's permissible-decision data and actuation re-check are their own row (staleness_recheck)
   - id: b-measure-inputs
     logical: measure inputs
     basis: block
@@ -301,7 +301,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: 'PD-10 adds the permit''s clock-guard data, counted in '
+    note: 'PD-10: permissible decisions'' clock-guard data, counted in '
   - id: b-actuate
     logical: actuate
     basis: block
@@ -1175,8 +1175,8 @@ component_map:
     pd: PD-10
     adds_core: 65
     modules: []
-    note: PD-10 adds permit data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED,
-      TrialPort.version, CN-52 'kept') stays.
+    note: PD-10 adds permissible-decision data and an actuation re-check; the first mission's stale test (step/step.py
+      STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
   - component: adapter_seam
     pd: PD-1
     adds_core: 0

@@ -97,7 +97,7 @@ row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["
 engine(
     "b-state-check",
     "state check",
-    note="PD-10's permit data and actuation re-check are their own row (staleness_recheck)",
+    note="PD-10's permissible-decision data and actuation re-check are their own row (staleness_recheck)",
 )
 engine("b-measure-inputs", "measure inputs")
 row(
@@ -116,7 +116,7 @@ engine(
     "rule check",
     note="PD-10's compared and uncompared reads are in staleness_recheck",
 )
-engine("b-decide", "decide", note="PD-10 adds the permit's clock-guard data, counted in ")
+engine("b-decide", "decide", note="PD-10: permissible decisions' clock-guard data, counted in ")
 row(
     "b-actuate",
     "actuate",

@@ -283,7 +283,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `spec/logical/examples/traceability.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/physical/component_map.py` | `step` | 2 | a first-mission module path and the first mission's step lock, quoted as the record's subject |
 | W3 | `spec/physical/replaces.yaml` | `step` | 14 | a first-mission module path, quoted as the record's subject: the removed `step/` package of the first mission (`step/state.py`, `step/judge.py`, ...) |
-| W3 | `spec/physical/trace.py` | `step` | 2 | ordinary English (`a build step`) and the first mission's step lock, quoted as the record's subject |
+| W3 | `spec/physical/trace.py` | `step` | 1 | ordinary English (`a build step`) |
 | W3 | `tests/functional/test_byoo_resolution.py` | `step` | 2 | a pattern matched against the functional specification's prose (`spec.md`), which the records unit renames: the retired word quoted until then |
 | W3 | `tests/functional/test_derivation_trials.py` | `step` | 2 | text read from the frozen trial records (`(next step)`, `in-step`): the retired word quoted as read, since the records are not edited |
 | W3 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 1 | a term of the records' glossary (`execute-declared step`) read as data; the records unit renames it with the glossary |
@@ -341,7 +341,6 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W6 | `spec/physical/trace.py` | `outcome` | 2 | the custodian's own word: the key `outcome` of PD-1's JSON envelope and the append's outcome, data of the physical record |
 | W6 | `tests/physical/phys_kit.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
 | W6 | `tests/physical/test_phys_contract_custodian.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
-| W6 | `tests/physical/test_physical_deployment.py` | `outcome` | 1 | text read from a record's prose (PD-6, `outcome stale`), quoted as read: the records unit renames it with the record |
 | W6 | `tests/scripts/rename_list_checks.py` | `outcome` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/scripts/test_rename_list.py` | `outcome` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/scripts/test_vocabulary_identifiers.py` | `outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
@@ -548,15 +547,12 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W12 | `tests/test_check_vocabulary.py` | `class` | 5 | Python source planted as text: the checkers' cases and their ids |
 | W12 | `tests/test_no_state_at_import.py` | `class` | 2 | a Python class in prose: 'a module's body and of its class bodies'; and Python source planted as text: `class C:` |
 | W12 | `spec/functional/influence.py` | `instance` | 6 | ordinary English: an instance of a node of the unrolled influence graph (`Instance`, the parameter of `blk`), not a game's deployment |
-| W12 | `spec/physical/trace.py` | `instance` | 2 | the physical records' words, quoted: the title of gap 19 of deployment.md ('two instances and the volumes') and PD-9's 'two instances are two containers', and gap 19's body ('instances must never share a volume'), which restate R-14 of the frozen MISSION-2.md; the records units rename them |
 | W12 | `tests/functional/test_functional_glossary.py` | `instance` | 1 | the retired word quoted as the subject: the pattern of the possessive typo that guards the records' text until the records units rename it |
 | W12 | `tests/physical/test_physical_deployment.py` | `instance` | 1 | the frozen mission's words: the test reads 'two instances' in MISSION-2.md (R-14), which stays as it is |
 | W12 | `tests/scripts/rename_list_checks.py` | `instance` | 1 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests, and an outside module path |
 | W12 | `tests/scripts/test_count_core.py` | `instance` | 1 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests, and an outside module path |
 | W12 | `tests/scripts/test_rename_list.py` | `instance` | 5 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests, and an outside module path |
 | W12 | `tests/test_check_vocabulary.py` | `instance` | 1 | an outside name: the module `instance` of scat-tools |
-| W13b | `spec/physical/component_map.py` | `permit` | 2 | PD-10's own quoted words, kept as a record's text (D5) |
-| W13b | `spec/physical/replaces.yaml` | `permit` | 1 | PD-10's own quoted words, kept as a record's text (D5) |
 | W13b | `spec/physical/trace.py` | `permit` | 2 | the id `d8-permit-clock-data`, a record's id (D5) |
 | W13b | `tests/scripts/rename_list_checks.py` | `permit` | 2 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
 | W13b | `tests/scripts/test_rename_list.py` | `permit` | 8 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
@@ -705,7 +701,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W15 | `spec/logical/examples/traceability.py` | `system` | 1 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests |
 | W15 | `spec/logical/figures.py` | `system` | 2 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests |
 | W15 | `spec/physical/component_map.py` | `system` | 6 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests; and the standard's title 'OMG Systems Modeling API', an outside interface's name |
-| W15 | `spec/physical/trace.py` | `system` | 1 | the title of deployment.md gap 14, 'secret delivery for world systems', quoted in its own words (D8): the records unit that edits that record renames both |
+| W15 | `spec/physical/trace.py` | `system` | 1 | the precise term the glossary asks for: 'systems of record' (D5), in the title of deployment.md gap 14, quoted in its own words |
 | W15 | `tests/functional/test_example_minimal.py` | `system` | 1 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests |
 | W15 | `tests/functional/test_example_traceability.py` | `system` | 1 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests |
 | W15 | `tests/functional/test_functional_base.py` | `system` | 1 | the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests |
@@ -807,7 +803,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `spec/functional/model.py` | `policy` | 1 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here its definition, `POLICY = "Policy"` |
 | W16 | `spec/physical/component_map.py` | `policy` | 1 | pycasbin's own word, 'a second policy format': an outside tool's name for its rule file format |
 | W16 | `spec/physical/replaces.yaml` | `policy` | 4 | the concept audit's verdict 'moved out (coupling policies)', quoted in its own words (CN-46): the first mission's disposition string, compared with the audit |
-| W16 | `spec/physical/trace.py` | `policy` | 5 | the records' own words, quoted (D7): the titles of K-5, LR-17 and deployment.md gap 12 ('policy versions'), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together |
+| W16 | `spec/physical/trace.py` | `policy` | 4 | the records' own words, quoted (D7): the titles of K-5 and LR-17 ('policy versions'), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together |
 | W16 | `tests/functional/test_byoo_resolution.py` | `policy` | 3 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds and the name of a test that refuses a disturbance into a Policy-role block |
 | W16 | `tests/functional/test_derivation_trials.py` | `policy` | 1 | the frozen trial's own words, quoted in marks (D7): "the empty role policy" of trial A, a record not rewritten |
 | W16 | `tests/functional/test_diagram.py` | `policy` | 2 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the rendered label 'Policy · concrete' and the role of a block the test builds |
