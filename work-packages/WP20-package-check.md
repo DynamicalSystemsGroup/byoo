@@ -108,7 +108,27 @@ tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_th
 
 The full check at the unit's committed head:
 
-Run at the committed head of the unit; its last lines are pasted in the unit's driver record (`briefs/wp20-l5-driver.txt`).
+```text
+head: 21280560aefa1c27ed1bda93b14897f90b25c3de
+$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
+==> tests
+============ 2948 passed, 3 skipped, 6 xfailed in 233.66s (0:03:53) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 9ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+```
 
 
 ## R-4: the records agree with the code

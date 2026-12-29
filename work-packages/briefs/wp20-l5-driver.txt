@@ -1,0 +1,718 @@
+WP20-L5, the closing unit of WP20: the builder's record.
+Written Tue 29 Dec 2026, 11:06 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5, branch WP20-L5, cut from dev 2076db40 (the merge of L-4).
+Commits: 62827809 (totals, hand-over closed, Units rows), 772bcf61 (the Units check reads the merges in the history that leads to the head),
+21280560 (the package check, the index row and the driver log entry), and the commit that adds this record and the package check's full-check section.
+Pushed: nothing. No test or record weakened. No test-id row is added and none is labelled L5 (the new tests are in tests/scripts/test_rename_list.py, the
+checker's own file, whose ids are outside the comparison), so the Units table needs no row for this unit and the gate needs no regenerated row.
+
+======================================================================
+1. WHAT WAS BUILT (the items of the brief)
+======================================================================
+ (1) Totals.        rename_list_checks.py: `totals(doc, baseline)` (every count, from the list's own tables and the baseline file: no tree, no git) and
+                    `totals_problems(doc, baseline)` (one fault per wrong cell, missing row, duplicate, unknown count and non-number; the note's
+                    'N hits, every one a kept row' must equal 'kept hits: both tables'). The section 'Totals' has 53 rows: rename table rows (total, five kinds), calls,
+                    Files rules (total, seven dispositions, one of them 0), census rows, kept rows and kept hits per table and together, test id rows (total, two
+                    dispositions, 25 units that a label names), baseline ids, hand-over rows, closing rows, units (40). 'Totals' and 'Hand-over closed' are in HEADERS,
+                    so in section_problems. Real list: green. A wrong cell is red per row: 30 plants of the small list (parametrised by count) and 12 plants of the real
+                    list (section 6a).
+ (2) Hand-over      `closing_problems(doc, repo, head)`: each row of 'Hand-over' has exactly one closing row; each closing row names, in backticks, tests
+     closed         (`path::function`: the function exists by ast in the checkout AND in the file at the commit) or records (`path`: the file exists, in the
+                    checkout and at the commit), and a full commit hash that is a commit and an ancestor of the head. The four rows and what closes them:
+                      binding and tier (D-5):   test_glossary_gaps.py::test_every_replacement_name_has_a_home and ::test_binding_adapter_game_declaration_and_resolution_are_defined,
+                                                the proposals note; commit 013f91b0 (G1's merge: the test file stands from there)
+                      six status lines (D-6):   test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where and
+                                                ::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record; commit b082dd22 (G2's merge)
+                      moved code (tests/support): test_vocabulary_identifiers.py::test_the_check_passes_this_checkout and scripts/check_vocabulary.py; commit 9f0e415c
+                                                (W17, the last unit that renamed tests/support; I ran the identifier check on a `git archive` of that commit:
+                                                'no retired name ... (21 terms, 36 allowed hits)')
+                      operator, seat, knob in crew-stations.md: test_rename_list.py::test_the_kept_hits_equal_the_tree, the record and the list (the kept rows: seat 3,
+                                                knob 2; operator has no hit and no row); commit 18d78df9 (RL3's merge: the kept rows of that file)
+                    The section's prose names 902f3d74 (the commit before L-4) as the place the renaming tools stay (C4); 'The renaming tools' names it too.
+ (3) Derived nouns  section 4: 0 hits in the 51 design files at this head; the Totals note says so, with the hits outside it and their reasons.
+ (4) Final search   section 5: 6112 hits, every one a kept row, ALL_FOLDERS true, at 772bcf61 (the unit's work commit; the commits after it change only records outside the
+                    searched set); the same number is in the note of 'Totals', where the checker reads it against the kept hits.
+ (5) Package check  work-packages/WP20-package-check.md (a separate document), R-1..R-9 with the output pasted; R-3's evidence table (the line of each 'differ 0' in the 10 driver
+                    records, the merge messages and progress lines for W3..W9c, W13 part 0 and W15 in other words) and R-8's table of the 40 units. R-9 stays 'pending the fresh
+                    senses review', with its method; 'the review's table is added by the PM before acceptance'.
+ (6) Units table    units.py (L-1's, extracted from wp20-l1-driver.txt, run with --until 2076db40): 38 -> 40 rows: L1 (902f3d74) and L4 (2076db40) join; no row for this unit.
+ (7) Index, log     work-packages/INDEX.md: the row of package 20 ('not yet accepted'); work-packages/driver-log.md: the entry for the ACE's re-entry. WP20-progress.md and
+                    board.md are the PM's: not touched.
+ (8) The M6 list    the last section of WP20-package-check.md ('For the chief engineer (M6)'), worded as the ACE ruled: the README and docs/images words are OUTSIDE WP20's
+                    scope, carried by WP21's U3 into the phase 6 and 7 inputs; they are called that in the list's 'Totals' note, the document and here.
+ (9) R-8            no package or unit id in a line I added under spec/ tests/ scripts/: the only hits of the search are the fixtures' 'U1' and 'U2' (the file's existing
+                    convention) and the one path string of the list's earlier unit (section 7).
+
+
+======================================================================
+2. A DEFECT FOUND AND FIXED (not in the brief): the Units check was red on `main` and on a pull request's merge ref
+======================================================================
+ Running the chain check on a simulated merge of the unit line into a branch cut at Q2 (a scratch clone, `git merge --no-ff`) showed that `unit_problems` read
+ `git log --first-parent`: after the milestone merge to main, and on the merge ref that CI runs for a pull request (`on: pull_request: branches: [main]`), the first-parent
+ line is main's, the unit merges are on the second parent, and all 40 rows were refused ('is not on the first-parent line of HEAD'). The M6 pull request would have been
+ red. A check refusing something valid is a defect of the checker, fixed in this unit, test first:
+ new test test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history (a small repository: a branch cut at the base, a commit on it, a
+ `merge --no-ff` of the unit line; the chain check green; two rows swapped: 'not in merge order'); the assertion 'is not on the first-parent line' became 'is not among the
+ commits that lead to'. The fix: `git log --topo-order` in place of `--first-parent` (a one-argument change, the message and the docstring); each row is still checked in
+ ancestry order and each merge named for a unit is still a row. The list's Units prose says so (l5rows.py, one counted replacement).
+ Red, before the fix (red2):
+E         Left contains 2 more items, first extra item: 'A: f938543340399c5ed4a78d72bc5f7619db3bebd6 is not on the first-parent line of HEAD'
+E         Use -v to get more diff
+
+tests/scripts/test_rename_list.py:968: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found
+FAILED tests/scripts/test_rename_list.py::test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history
+2 failed, 1 passed, 315 deselected in 1.62s
+ Green after: those two tests, and the real list (test_every_chained_label_names_the_units_that_renamed_the_test: green in the full run). On the simulated main (a clone, the
+ branch cut at Q2, `git merge --no-ff` of 62827809, the fixed checker copied in): `chain_problems` = [] (40 faults before the fix).
+ A squash merge to main would still be red (the unit merges would not be in the history): hence the 'merge commit, not a squash' line of the M6 list.
+
+
+======================================================================
+3. RED AND GREEN (test first)
+======================================================================
+ The tests of the new checks were written before the functions existed. Red (the first run of the selection: the helper list_text names rl.CLOSED, which did not exist;
+ 44 failed, 1 passed, each failure an AttributeError on a missing name):
+FAILED tests/scripts/test_rename_list.py::test_a_wrong_cell_of_the_totals_is_found_for_each_count[baseline ids]
+FAILED tests/scripts/test_rename_list.py::test_a_wrong_cell_of_the_totals_is_found_for_each_count[hand-over rows]
+FAILED tests/scripts/test_rename_list.py::test_a_wrong_cell_of_the_totals_is_found_for_each_count[hand-over closing rows]
+FAILED tests/scripts/test_rename_list.py::test_a_wrong_cell_of_the_totals_is_found_for_each_count[units]
+FAILED tests/scripts/test_rename_list.py::test_a_total_that_the_list_does_not_state_or_states_twice_or_does_not_count_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_table_the_counts_read_that_changes_makes_its_total_wrong
+44 failed, 1 passed, 270 deselected in 10.48s
+ Green, the same selection after the code (and two slips of my tests fixed: a row picked by position and a cut of a blank line):
+   uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k 'closed or closing or totals or total or hand_over or true_small'
+   45 passed, 270 deselected
+ tests/scripts as a whole at 772bcf61: 790 passed, 3 skipped. scripts/check.sh --full at 21280560: section 9.
+ The new tests, by name (all in test_rename_list.py; none needs a row): test_a_hand_over_closed_by_a_test_that_exists_at_its_commit_has_no_problem,
+ test_a_hand_over_row_with_no_closing_row_or_with_two_is_found, test_a_closing_row_for_an_item_that_the_hand_over_does_not_have_is_found,
+ test_a_closing_row_of_the_wrong_width_or_naming_nothing_in_backticks_is_found, test_a_test_or_record_that_is_not_there_is_found[4],
+ test_a_test_that_the_commit_does_not_yet_hold_is_found, test_a_closing_commit_that_is_not_a_commit_is_found[2],
+ test_a_closing_commit_that_is_not_an_ancestor_of_the_head_is_found, test_the_totals_are_counted_from_the_tables_of_the_list,
+ test_totals_that_state_every_count_have_no_problem, test_a_wrong_cell_of_the_totals_is_found_for_each_count[30],
+ test_a_total_that_the_list_does_not_state_or_states_twice_or_does_not_count_is_found, test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found,
+ test_a_table_the_counts_read_that_changes_makes_its_total_wrong, test_the_final_search_the_note_quotes_is_the_kept_hits_of_the_list,
+ test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit (real list), test_every_total_of_the_list_is_what_its_tables_give (real list),
+ test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history.
+ The existing hand-over test (test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2) passes unchanged.
+
+
+======================================================================
+4. THE DERIVED-NOUN SEARCH (item 4), run at this head (derived.sh, section 12)
+======================================================================
+ $ bash derived.sh <worktree>
+ 51
+ (exit 1: no hit in the 51 files; the first line is the size of the design set, from R0's design_files_now)
+ A positive control: the same pattern over notes/ and the proposals note finds hits only in files that are not in the design set (notes/directions/corpus-catalogue.md,
+ notes/mission-2/crosswalk/crosswalk.md and .ttl, notes/mission-2/game-vernacular.md, notes/mission-2/glossary-draft.md, the glossary frame); `git grep -l ... -- notes |
+ grep -F -x -f design-files.txt | wc -l` printed 0. The 'Totals' note records the same, with the reasons of the hits outside the set.
+
+
+======================================================================
+5. THE FINAL SEARCH (item 4), pasted from the run at 772bcf61 (proofs.out)
+======================================================================
+ $ uv run --frozen python tests/scripts/rename_list_checks.py
+ 6112 hits, every one a kept row
+ (exit 0)   ALL_FOLDERS is True; the code table 605 rows / 2,885 hits, the records table 570 rows / 3,227 hits (the 'Totals' rows).
+
+
+======================================================================
+6. MUTATIONS (each new check; the plant is the mutation)
+======================================================================
+ 6a. Plants in the REAL list, in memory (mut.py, section 12): each red; the real list green.
+the real list (green is the right answer): GREEN (not caught)  0 faults
+totals: 'kept hits: both tables' 6,112 -> 6,113: red  1 faults; kept hits: both tables: the list says 6113, its tables give 6112
+totals: 'files rules' 121 -> 120: red  1 faults; files rules: the list says 120, its tables give 121
+totals: 'baseline ids' 2,191 -> 2,190: red  1 faults; baseline ids: the list says 2190, its tables give 2191
+totals: a unit's row removed: red  1 faults; test id rows: unit W5: no row
+totals: a row deleted from the Units table (units 40 -> 39 stated): red  1 faults; units: the list says 40, its tables give 39
+totals: a rename-table row deleted: red  2 faults; rename table rows: the list says 48, its tables give 47
+totals: the note's 6,112 -> 6,111: red  1 faults; the note quotes 6111 hits, but the tables hold 6112
+closing: a hand-over row's closing row deleted: red  1 faults; The six status lines (D-6): 0 closing rows, one expected
+closing: a test name that does not exist: red  2 faults; `binding` and `tier` (D-5): test_every_replacement_name_has_a_house is not defined in tests/scripts/test_glossary_gaps.py
+closing: a file that does not exist: red  2 faults; The six status lines (D-6): tests/scripts/test_status_line.py is not a file
+closing: a commit before the test existed (G1's test at W17's commit): red  3 faults; `binding` and `tier` (D-5): tests/scripts/test_glossary_gaps.py is not a file at 9f0e415c
+closing: a commit that is no commit: red  1 faults; The six status lines (D-6): 1111111111111111111111111111111111111111 is not a commit of this repository
+mutations not caught: 0 ; real list green: True
+ 6b. Faults planted in the checker's source in a scratch clone of 21280560 (mutcode.sh, section 12): each makes the named test red (M8's many failures: the small lists
+     hold one baseline id, and the constant is 2191).
+== M0 the head: green
+...............................................                          [100%]
+47 passed, 271 deselected in 11.03s
+== M1 the kind counts read the wrong cell
+FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found
+33 failed, 285 deselected in 6.36s
+== M2 a closing commit need not be an ancestor of the head
+FAILED tests/scripts/test_rename_list.py::test_a_closing_commit_that_is_not_an_ancestor_of_the_head_is_found
+1 failed, 6 passed, 311 deselected in 2.40s
+== M3 the named tests are not read at the commit
+FAILED tests/scripts/test_rename_list.py::test_a_test_that_the_commit_does_not_yet_hold_is_found
+1 failed, 2 passed, 315 deselected in 1.85s
+== M4 a hand-over row may have any number of closing rows
+FAILED tests/scripts/test_rename_list.py::test_a_hand_over_row_with_no_closing_row_or_with_two_is_found
+1 failed, 8 passed, 309 deselected in 3.66s
+== M5 the note's count of hits is not read
+FAILED tests/scripts/test_rename_list.py::test_the_final_search_the_note_quotes_is_the_kept_hits_of_the_list
+1 failed, 33 passed, 284 deselected in 5.68s
+== M6 a total that is not a count passes
+FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found
+1 failed, 32 passed, 285 deselected in 5.17s
+== M7 the Units table is read on the first-parent line again
+FAILED tests/scripts/test_rename_list.py::test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history
+1 failed, 317 deselected in 0.80s
+== M8 a baseline row is not compared
+FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found
+33 failed, 285 deselected in 6.43s
+
+
+======================================================================
+7. R-8 AND THE ADDED LINES
+======================================================================
+ $ git diff 2076db40 HEAD -U0 -- spec tests scripts | grep '^+' | grep -E "WP[0-9]|\bW[0-9]+|\bR-[0-9]|\bD-[0-9]|\bL-?[1-5]\b|\bU[0-9]\b"
+   only the fixtures' 'U1' and 'U2' (re_id(..., "U1"), the Units rows of the small list): the file's existing convention for a unit name that is no package's.
+ The brief's whole-set search (proofs.out, the end): one line, tests/scripts/test_rename_list.py:318, a path string naming WP20-decisions.md (the exception).
+
+
+======================================================================
+8. WHAT L-5F WILL ADD (the spec of its tiny review)
+======================================================================
+ L-5F is made after the two whole-package reviews pass, so that the reviewed tree and the frozen tree are the same tree. Nothing of it is built here; the code of this unit
+ makes it small. Let X be the reviewed head (the last commit of L-5 as merged, the commit before the freeze commit Y). Y adds only:
+  (a) the DATA FILE work-packages/WP20-final-ids.txt: the ids that `uv run --frozen pytest --collect-only -q tests` collects at X, one per line in collection order, less this
+      checker's own ids (the prefix tests/scripts/test_rename_list.py::); about 2,350 lines (the baseline's 2,191, the 150 'added' rows, the ids of the two exempt files; no test is
+      deleted). Made by one command, printed in L-5F's record and replayed from a fresh clone with history.
+  (b) the CONSTANT FROZEN = "<X>" in tests/scripts/test_rename_list.py, with the reader final_ids() (as test_carve_list.py has FROZEN and final_ids()).
+  (c) the STATIC readings: the four tests that read the live collection today (test_every_test_id_row_is_true, test_the_ids_collected_equal_the_baseline_as_the_list_maps_it,
+      test_a_live_re_id_row_taken_away_is_found_on_the_real_collection, test_a_live_added_row_taken_away_is_found_on_the_real_collection) read final_ids() in place of
+      collected_now(): id_problems and coverage_problems run against the saved ids on any checkout, with no collection and no skip.
+  (d) the THREE TREE COMPARISONS and their SKIP RULE. The tests that read the live tree and cannot stay true once later phases edit it:
+        1. test_the_saved_final_ids_equal_a_fresh_collection (new: list(collected_now()) == final_ids())
+        2. test_the_kept_hits_equal_the_tree (kept_hits(load(), ROOT), the default folders: the 51 design files, spec/ and tests/)
+        3. test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count and test_the_real_design_set_resolves_to_the_fixed_count (the 51-file size)
+      They run only when the checked tree is the frozen tree and are skipped otherwise, with the reason 'this checkout is not the frozen tree (<X>)'. My lean for the rule
+      (Y's own test file cannot hold Y's hash): run when HEAD is X or HEAD's parent is X (that is, at the reviewed head and at the freeze commit), so a plant at either goes red.
+      The alternative: run when the tree equals X's under spec/ tests/ notes/ and the list, test_rename_list.py excepted (runs on any later commit that leaves those alone).
+      The PM or the ACE chooses; either needs its tests: (i) at the frozen commit each comparison runs and passes, (ii) one commit later with a changed design file the three are
+      skipped with the reason, (iii) a plant at the frozen commit (a test added with no row, a kept hit added to a design file, a design file removed) is red for each,
+      (iv) the static readings still catch a plant on a row at any commit.
+  (e) the sentences: the list's header paragraph and 'What checks the list' name WP20-final-ids.txt and the frozen commit; the 'Totals' note records X; the package check's R-3
+      says the id checks are frozen at X, and its R-2 pastes the final search at X.
+  (f) optionally one 'Totals' row, 'test ids at the frozen commit', recomputed as the lines of WP20-final-ids.txt (totals_problems then takes that file as it takes the baseline).
+ What does not change: totals_problems, closing_problems, the chain checks (they read git history, not the tree), the units table, the identifier check, the generators.
+ What the tiny review should check: that X is the reviewed head (`git diff X <reviewed head>` empty); each comparison passes at X and at Y; a plant at X is red for each; the static
+ readings catch a plant on a row; nothing else in tests/scripts is weakened (`git diff X Y -- tests scripts` shows the constant, the reader, the changed tests and the new test only).
+
+
+======================================================================
+9. THE FULL CHECK AT THE COMMITTED HEAD
+======================================================================
+ At 21280560aefa1c27ed1bda93b14897f90b25c3de, clean tree, in the worktree, `scripts/check.sh --full` (background; log full.out in the scratchpad):
+head: 21280560aefa1c27ed1bda93b14897f90b25c3de
+$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
+==> tests
+============ 2948 passed, 3 skipped, 6 xfailed in 233.66s (0:03:53) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 9ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+ The commit that adds this record and the package check's section of this run changes only those two documents (`git diff --stat 21280560 HEAD` names them).
+
+
+======================================================================
+10. THE REPLAY (replay.sh, section 12): a fresh clone WITH HISTORY at the base, hand files copied, scripts run, diff -rq
+======================================================================
+Q2 is in the clone: 6691 commits, at 2076db40
+wrote the section: 40 rows
+wrote the sections
+0 changes
+wrote work-packages/WP20-package-check.md
+same: tests/scripts
+same: work-packages/WP20-rename-list.md
+same: work-packages/WP20-package-check.md
+ (the package check's input is the saved output of the run, proofs.out and full.trim, since the run's timings are not replayable; everything else is made by the scripts)
+
+
+======================================================================
+11. CALLS MADE BY THE BUILDER (defaults)
+======================================================================
+ a. The closing commits of 'Hand-over closed': the merge in which the named tests first stood and the thing was true (G1, G2, W17, RL3), read by the checker at the commit and at the
+    head. The third column is data if the ACE wants others.
+ b. 'Test id rows by unit' counts a chained row once for every unit its label names (`W3, W12` for W3 and for W12): 25 rows.
+ c. The final search's commit is in the package check (R-2) and this record, not in the list's note: a commit cannot name itself, and the note says where it is pasted.
+ d. The Units table gets L1 and L4 only; this unit has no row (no label names it).
+ e. The chain check's repair (section 2) is in this unit: the checker's own file, a defect found by the package check, and the milestone merge needs it.
+ SIZE (hand lines): rename_list_checks.py +160 -4 and test_rename_list.py +264 -1 (the chain repair is 6 and 22 of these): about 420 net lines of code and tests; the package check's own
+ text (pc_body.md and the two tables of pc.py: about 160 of the document's 329 lines, the rest pasted output); INDEX +1, driver log +6: about 590 in all, under the ~600 mark (no acceptance
+ asked). The list's 81 changed lines are made by l5rows.py and units.py (counted).
+
+
+======================================================================
+12. SCRIPTS, VERBATIM
+======================================================================
+================== units.py: L-1's, unchanged (wp20-l1-driver.txt, section 7); run as `python units.py . --until 2076db40` (it printed 'wrote the section: 40 rows', then '0 changes')
+================== l5rows.py
+"""The closing unit's edits of the rename list: the sections 'Hand-over closed' and 'Totals' (the totals generated
+by the checker's own `totals`), and one sentence of the header prose. Run from the repository root:
+
+    python l5rows.py [--commit HASH]     write (a second run changes nothing)
+
+--commit names the commit at which the final search ran; it adds the line that says so to the note.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl  # noqa: E402
+
+LIST = Path("work-packages/WP20-rename-list.md")
+SENTENCE = (
+    " The section 'Totals' states every count of the list, and `totals_problems` recomputes each one from the "
+    "list's own tables (no tree, no git); 'Hand-over closed' names, for each row of 'Hand-over', the tests or "
+    "records that closed it and the commit, and `closing_problems` reads each name in the checkout and at that commit."
+)
+AFTER = "(`uv run python tests/scripts/rename_list_checks.py`)."
+UNITS_OLD = "the commits are on the first-parent line after Q2 in this order, "
+UNITS_NEW = (
+    "the commits lie among those from Q2 to the head in this order (ancestry order: on the first-parent line of `dev`, and "
+    "on the second parent of the merge of `dev` into the main branch or of a pull request's merge ref), "
+)
+
+GLOSSARY_TESTS = "tests/scripts/test_glossary_gaps.py"
+STATUS_TESTS = "tests/scripts/test_status_lines.py"
+CLOSED_ROWS = [
+    (
+        "`binding` and `tier` (D-5)",
+        f"the replacement terms of the rename table each have a home in the approved glossary, a records' glossary or the "
+        f"proposals note (R-6), and binding is defined: `{GLOSSARY_TESTS}::test_every_replacement_name_has_a_home`; "
+        f"`{GLOSSARY_TESTS}::test_binding_adapter_game_declaration_and_resolution_are_defined`; "
+        "`work-packages/WP20-glossary-proposals.md`",
+        "013f91b059f92b896fc1e1c262bc542f11f97df2",
+    ),
+    (
+        "The six status lines (D-6)",
+        f"each of the six status lines says accepted, by which package, when and where, and none reads 'Draft' (R-7): "
+        f"`{STATUS_TESTS}::test_a_status_line_says_accepted_by_which_package_when_and_where`; "
+        f"`{STATUS_TESTS}::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record`",
+        "b082dd22f8f42f8c73940f59eb944f6b67edb612",
+    ),
+    (
+        "Moved code that kept its names",
+        "the identifier check reads the whole of spec/ and tests/, tests/support/ included, and finds no retired "
+        "name (R-1); the picture's words of the seat figures were the last of it: "
+        "`tests/scripts/test_vocabulary_identifiers.py::test_the_check_passes_this_checkout`; "
+        "`scripts/check_vocabulary.py`",
+        "9f0e415cf63013196d3b45dfe3a9325cc47140ff",
+    ),
+    (
+        "`operator`, `seat` and `knob` in `crew-stations.md`",
+        "the sorted search over the design files finds every hit of those words in the record and each one that "
+        "stays is a row of 'Kept hits (records)' with its reason (seat 3, knob 2, the picture's analogy; operator "
+        "has no hit left) (R-2): `tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree`; "
+        "`notes/mission-2/logical/crew-stations.md`; `work-packages/WP20-rename-list.md`",
+        "18d78df9d6df512c2f548656405bf593a6ac8915",
+    ),
+]
+CLOSED_INTRO = (
+    "The rows of 'Hand-over' stay as the record of what the previous package handed over (`handover_problems` reads them "
+    "against Q2, where the six records read 'Draft'). This section says what closed each one: the tests (`path::function`) "
+    "and records (`path`) that hold it closed, and the commit at which they stood. Each is read in the checkout and at that "
+    "commit (`closing_problems`), and each row of 'Hand-over' has exactly one row here. The renaming tools that applied the "
+    "by-name units are not a closing check: they are kept at `902f3d744086d1ec27a02082112cad686dc3265f`, the commit before "
+    "the removal, as 'The renaming tools' says."
+)
+FROM = {
+    "rename table rows": "Rename table",
+    "calls": "Calls for the ACE",
+    "files rules": "Files",
+    "census rows": "Census at Q2",
+    "kept rows: code": "Kept hits",
+    "kept hits: code": "Kept hits",
+    "kept rows: records": "Kept hits (records)",
+    "kept hits: records": "Kept hits (records)",
+    "kept hits: both": "Kept hits and Kept hits (records)",
+    "test id rows": "Test ids",
+    "baseline ids": "WP20-baseline-ids.txt",
+    "hand-over rows": "Hand-over",
+    "hand-over closing rows": "Hand-over closed",
+    "units": "Units",
+}
+
+
+def source(name: str) -> str:
+    return next(v for k, v in FROM.items() if name.startswith(k))
+
+
+def totals_section(doc: rl.Doc, baseline: list[str], hits: int, commit: str | None) -> str:
+    where = ""
+    note = [
+        "Every count below is recomputed from the list's own tables by `totals_problems` (the baseline's from "
+        "`WP20-baseline-ids.txt`), with no tree and no git, so each stays true after the checks against the live tree "
+        "are frozen. A test id row counts for each unit its label names (`W3, W12` counts for W3 and for W12).",
+        "",
+        "**The final searches (R-2, over `spec/`, `tests/` and the 51 design files, every design folder asked for).** "
+        f"`uv run --frozen python tests/scripts/rename_list_checks.py` printed `{hits:,} hits, every one a kept row`{where}; "
+        "the checker reads this number against 'kept hits: both tables'. The run, with the commit it ran at and the "
+        "output as printed, is pasted in `WP20-package-check.md` (R-2); records written after it change only files "
+        "outside the searched set.",
+        "",
+        "**The derived nouns (-isation, -ization, -ification) of the no-code-form words.** "
+        "`git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]'` over "
+        "the 51 design files (the list of `design_files_now`) finds 0 hits. Outside the set it finds only history and "
+        "the words' own tables, each kept: `notes/mission-2/glossary-frame.md` ('optimisation's objective': a history "
+        "record, read by `tests/scripts/test_glossary_gaps.py`), `notes/directions/corpus-catalogue.md` (a note on future "
+        "directions), the approved glossary's avoid list, the crosswalk and the game vernacular note, the earlier "
+        "packages' records, and the checkers' own word lists and plants.",
+        "",
+        "**Outside this package.** The words 'logging policy' in `README.md` and in three figures of `docs/images` are "
+        "outside the scope of this package (the front doors and the site's figures are other packages'); the "
+        "documentation scope record names them as vocabulary inputs for the site and the front doors. Two edges of the "
+        "slot checker (a `type` annotation and `type` inside an `isinstance` union read as a false finding) stay hand-over "
+        "candidates, as the ACE decided.",
+        "",
+    ]
+    head = "| " + " | ".join(["Count", "Total", "Counted from"]) + " |\n|---|---|---|\n"
+    body = "".join(
+        f"| {k} | {v:,} | {source(k)} |\n" for k, v in rl.totals(doc, baseline).items()
+    )
+    return "## Totals\n\n" + "\n".join(note) + "\n" + head + body + "\n"
+
+
+def closed_section() -> str:
+    head = "| Item | Closed by | Commit |\n|---|---|---|\n"
+    body = "".join(f"| {i} | {by} | `{c}` |\n" for i, by, c in CLOSED_ROWS)
+    return f"## Hand-over closed\n\n{CLOSED_INTRO}\n\n{head}{body}\n"
+
+
+def cut(text: str, heading: str) -> str:
+    start = text.find(f"\n{heading}\n")
+    if start < 0:
+        return text
+    end = text.find("\n## ", start + 2)
+    return text[: start + 1] + (text[end + 1 :] if end >= 0 else "")
+
+
+def main(argv: list[str]) -> int:
+    commit = argv[argv.index("--commit") + 1] if "--commit" in argv else None
+    text = LIST.read_text(encoding="utf-8")
+    if SENTENCE not in text:
+        assert text.count(AFTER) == 1, "the sentence it follows is not there exactly once"
+        text = text.replace(AFTER, AFTER + SENTENCE)
+    if UNITS_OLD in text:
+        assert text.count(UNITS_OLD) == 1
+        text = text.replace(UNITS_OLD, UNITS_NEW)
+    text = cut(cut(text, "## Totals"), "## Hand-over closed").rstrip("\n") + "\n\n"
+    text += closed_section()
+    doc = rl.parse(text)
+    baseline = Path("work-packages/WP20-baseline-ids.txt").read_text(encoding="utf-8").splitlines()
+    hits = rl.kept_hits(doc, Path("."), design_count=rl.DESIGN_FILES)
+    assert hits[1] == [], hits[1][:3]
+    out = text + totals_section(doc, baseline, hits[0], commit)
+    out = out.rstrip("\n") + "\n"
+    if out != LIST.read_text(encoding="utf-8"):
+        LIST.write_text(out, encoding="utf-8")
+        print("wrote the sections")
+    else:
+        print("0 changes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== mut.py
+"""Plants in the real list (in memory): each must make the totals or the hand-over closing check red. Run from the root."""
+import re, sys
+from pathlib import Path
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl
+
+text = Path("work-packages/WP20-rename-list.md").read_text(encoding="utf-8")
+base = Path("work-packages/WP20-baseline-ids.txt").read_text(encoding="utf-8").splitlines()
+repo = Path(".")
+
+def total(doc): return rl.totals_problems(doc, base)
+def close(doc): return rl.closing_problems(doc, repo)
+def show(name, check, new):
+    problems = check(rl.parse(new))
+    print(f"{name}: {'red' if problems else 'GREEN (not caught)'}  {len(problems)} faults" + (f"; {problems[0][:150]}" if problems else ""))
+    return bool(problems)
+
+def sub(old, new, count=1):
+    """Replace in the section 'Hand-over closed' and 'Totals' only (the earlier tables name the same ids)."""
+    head, mark, tail = text.partition("\n## Hand-over closed\n")
+    assert tail.count(old) >= 1, old
+    return head + mark + tail.replace(old, new, count)
+
+caught = [
+ show("the real list (green is the right answer)", lambda d: total(d) + close(d), text) is False,
+ show("totals: 'kept hits: both tables' 6,112 -> 6,113", total, sub("| kept hits: both tables | 6,112 |", "| kept hits: both tables | 6,113 |")),
+ show("totals: 'files rules' 121 -> 120", total, sub("| files rules | 121 |", "| files rules | 120 |")),
+ show("totals: 'baseline ids' 2,191 -> 2,190", total, sub("| baseline ids | 2,191 |", "| baseline ids | 2,190 |")),
+ show("totals: a unit's row removed", total, re.sub(r"\| test id rows: unit W5 \|[^\n]*\n", "", text)),
+ show("totals: a row deleted from the Units table (units 40 -> 39 stated)", total, re.sub(r"\| L4 \| `\w{40}` \| L4 \| merge \|\n", "", text)),
+ show("totals: a rename-table row deleted", total, re.sub(r"\n\| `loss` \|[^\n]*", "", text, count=1)),
+ show("totals: the note's 6,112 -> 6,111", total, sub("`6,112 hits, every one a kept row`", "`6,111 hits, every one a kept row`")),
+ show("closing: a hand-over row's closing row deleted", close, re.sub(r"\n\| The six status lines \(D-6\) \| each of[^\n]*", "", text)),
+ show("closing: a test name that does not exist", close, sub("test_every_replacement_name_has_a_home", "test_every_replacement_name_has_a_house")),
+ show("closing: a file that does not exist", close, sub("tests/scripts/test_status_lines.py::test_a_status_line_says", "tests/scripts/test_status_line.py::test_a_status_line_says")),
+ show("closing: a commit before the test existed (G1's test at W17's commit)", close, sub("`013f91b059f92b896fc1e1c262bc542f11f97df2`", "`9f0e415cf63013196d3b45dfe3a9325cc47140ff`")),
+ show("closing: a commit that is no commit", close, sub("`b082dd22f8f42f8c73940f59eb944f6b67edb612`", "`" + "1" * 40 + "`")),
+]
+print("mutations not caught:", sum(1 for c in caught[1:] if not c), "; real list green:", caught[0])
+================== mutcode.sh
+#!/bin/bash
+# Plants one fault in the checker's source (a scratch clone of the unit's head) and shows which of the new tests go red.
+cd "$1" || exit 1
+F=tests/scripts/rename_list_checks.py
+R() { uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k "$1" 2>&1 | tail -${TAIL:-2}; }
+mut() { # name, old, new, -k
+  python3 - "$2" "$3" <<'PY'
+import sys
+from pathlib import Path
+p = Path("tests/scripts/rename_list_checks.py"); t = p.read_text(); old, new = sys.argv[1], sys.argv[2]
+assert t.count(old) == 1, old
+p.write_text(t.replace(old, new))
+PY
+  echo "== $1"; R "$4"; git checkout -q -- .
+}
+echo "== M0 the head: green"; R 'closed or closing or total or merged_into_another or not_a_commit_or_not_an_ancestor'
+mut "M1 the kind counts read the wrong cell" 'sum(1 for c in table if c[3:4] == [kind])' 'sum(1 for c in table if c[2:3] == [kind])' 'totals'
+mut "M2 a closing commit need not be an ancestor of the head" 'elif not is_ancestor(repo, commit, head):' 'elif False:' 'closing'
+mut "M3 the named tests are not read at the commit" 'problems += entry_problems(item, entry, source, f" at {commit[:8]}")' 'pass' 'test_a_test_that_the_commit_does_not_yet_hold or closed'
+mut "M4 a hand-over row may have any number of closing rows" 'if given[item] != 1' 'if False' 'closing or closed'
+mut "M5 the note's count of hits is not read" 'for n in quoted
+        if count_of(n) != want["kept hits: both tables"]' 'for n in quoted
+        if False' 'final_search or totals'
+mut "M6 a total that is not a count passes" 'elif value is None:' 'elif False:' 'totals'
+mut "M7 the Units table is read on the first-parent line again" '"--topo-order"' '"--first-parent"' 'merged_into_another'
+mut "M8 a baseline row is not compared" 'counts["baseline ids"] = len(baseline)' 'counts["baseline ids"] = 2191' 'totals'
+================== derived.sh
+#!/bin/bash
+# The derived-noun search over the 51 design files (the list is R0's design_files_now), at the checked-out head.
+cd "$1" || exit 1
+uv run --frozen python -B - <<'PY' > /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
+import sys
+from pathlib import Path
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl
+doc = rl.parse(Path("work-packages/WP20-rename-list.md").read_text(encoding="utf-8"))
+now, lost = rl.design_files_now(doc, Path("."), rl.DESIGN_FILES)
+assert not lost, lost
+print("\n".join(now))
+PY
+wc -l < /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
+xargs git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]' -- < /private/tmp/claude-501/s/139381849355/scratchpad/l5/design-files.txt
+echo "(exit $?: 1 means no hit)"
+================== proofs.sh
+#!/bin/bash
+# Every command of the package check, run at the checked-out head; each command is echoed, then its output as printed.
+cd "$1" || exit 1
+run() { echo; echo "\$ $*"; "$@" 2>&1 | grep -v '^$' ; echo "(exit ${PIPESTATUS[0]})"; }
+echo "head: $(git rev-parse HEAD)"; git status --short | head -3
+echo "== R-1"
+run scripts/check.sh --checks
+run uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_vocabulary_identifiers.py::test_the_check_passes_this_checkout tests/scripts/test_vocabulary_identifiers.py::test_no_transitional_entry_remains_when_the_renaming_is_done tests/scripts/test_vocabulary_identifiers.py::test_the_terms_file_is_what_the_rename_table_and_the_decisions_say tests/scripts/test_vocabulary_identifiers.py::test_a_term_deleted_from_the_file_is_found_for_every_term_of_the_file "tests/scripts/test_vocabulary_identifiers.py::test_a_stale_entry_fails_the_check"
+echo "== R-2"
+run uv run --frozen python tests/scripts/rename_list_checks.py
+echo "== R-3"
+run uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_every_test_id_row_is_true tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_the_list_maps_it tests/scripts/test_rename_list.py::test_every_chained_label_names_the_units_that_renamed_the_test tests/scripts/test_rename_list.py::test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it
+echo "== R-4"
+G="uv run --frozen"
+run $G python spec/functional/requirements.py --check
+run $G python spec/functional/glossary.py --check
+run env PYTHONPATH=spec $G python -m logical.requirements --check
+run env PYTHONPATH=spec $G python -m logical.glossary --check
+run env PYTHONPATH=spec $G python -m functional.figures --check
+run env PYTHONPATH=spec $G python -m logical.figures --check
+run env PYTHONPATH=spec $G python -m physical.component_map --check
+run env PYTHONPATH=spec $G python -m physical.trace --check
+run env PYTHONPATH=spec:tests $G python -m support.listing_figures --check
+run $G pytest -q -p no:cacheprovider tests/scripts/test_record_pointers.py
+echo "== R-5"
+run $G pytest -v -p no:cacheprovider "tests/scripts/test_vocabulary_identifiers.py::test_a_planted_retired_identifier_of_each_kind_fails_the_check"
+echo "== R-6"
+run $G pytest -v -p no:cacheprovider tests/scripts/test_glossary_gaps.py
+echo "== R-7"
+run $G pytest -v -p no:cacheprovider tests/scripts/test_status_lines.py
+echo "== R-8"
+run $G pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit
+echo; echo "\$ R-8 added-line search"
+(git diff -M --diff-filter=A --name-only 5637f533 HEAD -- spec tests scripts; echo scripts/check_vocabulary.py) | xargs git grep -n -E "WP[0-9]|unit [A-Z]\b|R0\b|RL-[0-9]|\bW[0-9]+[a-z]?\b|(^|[^A-Za-z-])L-?[1-5]([^A-Za-z0-9-]|$)|\bR-[0-9]|\bD-[0-9]" -- | grep -v 'work-packages/WP\|work-packages" / "WP\|test_status_lines.py:\(29\|3[0-4]\|15\|16\|2[0-9][0-9]\)\|tests/support/'
+echo "(exit ${PIPESTATUS[2]})"
+================== pc.py (the package check's generator; pc_body.md is the document's own prose, which the document prints)
+"""Writes work-packages/WP20-package-check.md: the package check R-1 to R-9, with the output of the run pasted
+(proofs.out, made by proofs.sh at the work commit) and the two generated tables (R-3's evidence, R-8's units).
+
+    python pc.py PROOFS_OUT [--full FULL_OUT]      run from the repository root; a second run changes nothing
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl  # noqa: E402
+
+OUT = Path("work-packages/WP20-package-check.md")
+WORKTREE = "<worktree>"
+NOISE = re.compile(r"^(platform |rootdir:|configfile:|collecting \.\.\.|=+ test session starts)")
+
+
+def sections(path: str) -> tuple[str, dict[str, str]]:
+    text = Path(path).read_text(encoding="utf-8").replace(WORKTREE, "<worktree>")
+    head, *parts = re.split(r"^== (R-\d)\n", text, flags=re.MULTILINE)
+    found = dict(zip(parts[::2], parts[1::2], strict=True))
+    clean = {k: "\n".join(ln for ln in v.splitlines() if ln.strip() and not NOISE.match(ln)) for k, v in found.items()}
+    return head.strip(), clean
+
+
+# R-3: the body proof's last run of each by-name unit, as its record says it (file:line at this head).
+BODY = [
+    ("W3", "merge message, `WP20-progress.md:170`", "the proof's one listed deviation (slots.py bans both resolution and resolve); three review rounds"),
+    ("W4", "merge message, `WP20-progress.md:164`", "the proof's five listed deviations (variables holding an actuator); review and delta PASS"),
+    ("W5", "merge message, `WP20-progress.md:164`", "the proof's two listed deviations; review and delta PASS"),
+    ("W6", "merge message, `WP20-progress.md:158`", "the proof's one listed deviation; review and delta PASS"),
+    ("W7", "`WP20-progress.md:151`", "the fresh review's independent node pairing: 0 differing of 4,989 definitions"),
+    ("W8", "`WP20-progress.md:137`, `:144`", "the mechanics review reproduced the four proofs"),
+    ("W9", "`wp20-w9-case-driver.txt:286`; `wp20-wk-driver.txt:219`", "reproduced with the stock tool: exit 0, compared 2897, differ 0"),
+    ("W9b", "`WP20-progress.md:118`", "a test-only unit (a planted source for each entry of the slot checker's sibling tables): no name renamed, no body proof"),
+    ("W9c", "`WP20-progress.md:111`", "the slot checker's last leftovers, no name renamed: the two dead allowances cut with an identical-findings proof over about 1,600 sources"),
+    ("W10", "`wp20-w10-driver.txt:257`", "exit 0: compared 2899, differ 0, missing 0, added 0"),
+    ("W10b", "`wp20-w10b-driver.txt:42`", "exit 0: compared 2899, differ 0, missing 0, added 0"),
+    ("W11a", "`wp20-w11a-driver.txt:44`, `:106`", "exit 0: compared 2906, differ 0, missing 0, added 0"),
+    ("K", "`wp20-wk-driver.txt:169`, `:172`, `:219`-`:221`", "a tool unit: the W11a, W10b and W9 reproductions, each exit 0, differ 0, under the new rule"),
+    ("W11b", "`wp20-w11b-driver.txt:50`, `:153`", "exit 0: compared 2935 and 2937, differ 0, missing 0, added 0"),
+    ("W12", "`wp20-w12-driver.txt:321`, `:690`", "exit 0: compared 2940, differ 0, missing 0, added 0"),
+    ("W13 (part 0)", "`wp20-w13-driver.txt:8`-`:15`", "a tool unit that renames no name: equivalence with the first form, the diff of the two diffs empty (stated in other words)"),
+    ("W13b", "`wp20-w13b-driver.txt:110`, `:525`", "exit 0: compared 3000 and 3003, differ 0, missing 0, added 0"),
+    ("W14", "`wp20-w14-driver.txt:170`", "exit 0: compared 3003, differ 0, missing 0, added 0"),
+    ("W15", "`wp20-w15-driver.txt:754`-`:760`", "exit 0, the tool's count lines: compared 3003, differ 0, missing 0, added 0 (stated line by line)"),
+    ("W16", "`wp20-w16-driver.txt:221`, `:666`", "run 1 and the fix round: differ 0, missing 0, added 0"),
+    ("W17", "`wp20-w17-driver.txt:808`-`:809`", "the one listed hand edit differs; run 2 with it put back: exit 0, differ 0"),
+]
+
+# R-8: what the progress and decisions files say of each unit's reviews and gate.
+P, D = "WP20-progress.md", "WP20-decisions.md"
+VERDICT = {
+    "W0a": (f"review PASS; `ci/` green", f"{P}:188"),
+    "W0": ("reviews FAIL narrowly, PASS, PASS; size accepted; `ci/` green", f"{P}:182"),
+    "W1": ("two fresh reviews, a delta review, a last tiny round; size accepted; `ci/` green", f"{P}:176"),
+    "W2": ("two fresh reviews, delta PASS; size accepted; `ci/` green", f"{P}:176"),
+    "W3a": ("review PASS; `ci/` green", "merge message"),
+    "W3": ("three review rounds; `ci/` green", f"{P}:170"),
+    "W4": ("review PASS, delta PASS; `ci/` green", f"{P}:164"),
+    "W5": ("review PASS, delta PASS; `ci/` green", f"{P}:164"),
+    "W6": ("review PASS, delta PASS; `ci/` green; dev CI green at `94ac90a7`", f"{P}:158"),
+    "W7": ("review PASS; `ci/` green", f"{P}:151"),
+    "W8": ("mechanics PASS; senses FAIL on five small fixes; delta PASS; `ci/` and dev green", f"{P}:137"),
+    "W9": ("mechanics PASS; senses PASS with one defect; delta PASS; `ci/` and dev green", f"{P}:130"),
+    "W9b": ("review FAIL on two small defects; one fix commit; delta PASS; `ci/` green", f"{P}:118"),
+    "W10": ("the same entry as W9b: review FAIL on two small defects, one fix commit, delta PASS; `ci/` green", f"{P}:118"),
+    "W10b": ("review PASS; `ci/` green", f"{P}:111"),
+    "W9c": ("review PASS, two delta reviews PASS; `ci/` green", f"{P}:111"),
+    "W11a": ("first review PASS, one fix commit, delta PASS; `ci/` green", f"{P}:103"),
+    "K": ("one fresh review PASS with two small defects, two delta reviews PASS; `ci/` green", f"{P}:97"),
+    "W11b": ("mechanics and senses reviews, a fix round, a delta review; `ci/` green", f"{P}:91"),
+    "W12": ("mechanics and senses PASS, a fix round of six items with a delta review, a records commit with a delta check; `ci/` green", f"{P}:85"),
+    "W13": ("review FAIL on six defects, fixed; delta PASS; a coverage gap covered with a second delta PASS; `ci/` green", f"{P}:79"),
+    "W13b": ("two reviews failed it; a fix round; delta PASS; `ci/` green", f"{P}:73"),
+    "W14": ("one fresh review (mechanics and senses) PASS with one nit; `ci/` green", f"{P}:67"),
+    "W15": ("mechanics and senses PASS; a delta check PASS; `ci/` green", f"{P}:61"),
+    "W16": ("mechanics PASS (20 mutations red); senses FAIL once (a false reason), delta PASS; a wording round, delta PASS; `ci/` green", f"{P}:55"),
+    "W17": ("mechanics review found the red gate (history lists, terms pin); fix round at `91077c54`, delta review; `ci/WP20-W17` pushed", f"{D}:88, {P}:41"),
+    "R0": ("first review failed on two defects (design-set scope, files renamed by W3 never searched), fixed; then three small rounds (design-set scope, rename threshold, hint wording)", f"{P}:34, :41"),
+    "RA": ("mechanics and senses reviews, one or two rounds of reason fixes, a delta review of the rows commit; gate `check.sh --full` and `ci/` green", f"{P}:20, :27"),
+    "RP": ("as RA", f"{P}:20, :27"),
+    "RF": ("as RA; two rounds", f"{P}:20, :27, :36"),
+    "RL1": ("reviews, a fix round, a delta review of the rows; gate green", f"{P}:20, :35"),
+    "RL3": ("reviews, a fix round, a delta review of the rows; gate green", f"{P}:20"),
+    "RL2": ("reviews, a fix round, a delta review of the rows; gate green", f"{P}:20"),
+    "G2": ("review; gate `check.sh --full` and `ci/` green", f"{P}:13"),
+    "G1": ("reviews, two fix rounds (14 text defects, then three false claims and two overstatements); size accepted at 714 hand lines; gate green", f"{P}:13, {D}:106-107"),
+    "L3": ("reviews, a second round; gate green", f"{P}:7"),
+    "L2": ("reviews, a second round; gate green", f"{P}:7"),
+    "L1": ("reviews, three fix rounds; size accepted at 694 hand lines; gate green", f"{P}:7, {D}:110-112"),
+    "L4": ("the progress file has no entry for this merge at this head (the PM writes it); the unit's record is `briefs/wp20-l4-driver.txt`", "-"),
+}
+
+
+def units_table(doc: rl.Doc) -> str:
+    units, _ = rl.unit_rows(doc)
+    body = ""
+    for u in units:
+        verdict, source = VERDICT[u.name]
+        body += f"| {u.name} | `{u.commit[:8]}` | {verdict} | {source} |\n"
+    return "| Unit | Merge commit | Reviews and gate | Where it says so |\n|---|---|---|---|\n" + body
+
+
+def paste(block: str) -> str:
+    return "```text\n" + block.strip("\n") + "\n```\n"
+
+
+def main(argv: list[str]) -> int:
+    head, sec = sections(argv[0])
+    full = Path(argv[argv.index("--full") + 1]).read_text(encoding="utf-8").replace(WORKTREE, "<worktree>") if "--full" in argv else None
+    doc = rl.parse(Path("work-packages/WP20-rename-list.md").read_text(encoding="utf-8"))
+    n_units = len(rl.unit_rows(doc)[0])
+    assert n_units == 40 and {u.name for u in rl.unit_rows(doc)[0]} == set(VERDICT), n_units
+    body = BODY_TEXT.format(
+        head=head.splitlines()[0].replace("head: ", ""),
+        r1=paste(sec["R-1"]), r2=paste(sec["R-2"]), r3=paste(sec["R-3"]), r4=paste(sec["R-4"]), r5=paste(sec["R-5"]),
+        r6=paste(sec["R-6"]), r7=paste(sec["R-7"]), r8=paste(sec["R-8"]),
+        evidence="| Unit | Where the proof's output or its statement is | What it says |\n|---|---|---|\n"
+        + "".join(f"| {u} | {w} | {s} |\n" for u, w, s in BODY),
+        units=units_table(doc),
+        full=paste(full) if full else "Run at the committed head of the unit; its last lines are pasted in the unit's driver record (`briefs/wp20-l5-driver.txt`).\n",
+    )
+    if not OUT.exists() or OUT.read_text(encoding="utf-8") != body:
+        OUT.write_text(body, encoding="utf-8")
+        print("wrote", OUT)
+    else:
+        print("0 changes")
+    return 0
+
+
+BODY_TEXT = Path(__file__).with_name("pc_body.md").read_text(encoding="utf-8")
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== replay.sh
+#!/bin/bash
+# The closing unit's generated files, replayed from a fresh clone WITH HISTORY at the base (the merge of the last tool unit):
+# the hand-written files are copied from the unit's head; units.py, l5rows.py (twice) and pc.py make the rest; then diff -rq.
+#   bash replay.sh OUT          (SCRIPTS = the folder holding units.py, l5rows.py, pc.py, pc_body.md, proofs.out and full.trim)
+W=<worktree>
+BASE=2076db409d721ab2cdb6eadf9bf15244c2f95266
+Q2=5637f533c1948453c9b321489eddae00529d74fc
+R=$(cd "$(dirname "$0")" && pwd)
+OUT=$1
+rm -rf "$OUT"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q $BASE || exit 1
+cd "$OUT" || exit 1
+git cat-file -e $Q2 && echo "Q2 is in the clone: $(git rev-list --count HEAD) commits, at $(git rev-parse --short HEAD)"
+for f in tests/scripts/rename_list_checks.py tests/scripts/test_rename_list.py; do git -C "$W" show HEAD:$f > $f; done   # the hand-written files
+uv run --frozen python -B "$R/units.py" . --until $BASE                       # the Units table (L1 and L4 join)
+uv run --frozen python -B "$R/l5rows.py"                                       # the two sections, the sentences
+uv run --frozen python -B "$R/l5rows.py"                                       # the second run
+uv run --frozen python -B "$R/pc.py" "$R/proofs.out" --full "$R/full.trim"     # the package check
+for p in tests/scripts work-packages/WP20-rename-list.md work-packages/WP20-package-check.md; do
+  diff -rq -x __pycache__ -x .venv "$OUT/$p" "$W/$p" && echo "same: $p"
+done
+
+
