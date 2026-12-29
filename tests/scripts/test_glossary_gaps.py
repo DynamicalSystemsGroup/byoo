@@ -8,7 +8,7 @@ Each such row names a replacement name that has no other home, and the note has 
 glossary's form, for each word it proposes. `binding` is defined in the functional glossary, `adapter` and
 `game declaration` in the logical one, and the noun `resolution` in the functional one.
 
-The checks are functions of texts, so that the plants at the end run them on small data and show that each fails on
+The checks are functions of texts, so that the cases at the end run them on small data and show that each fails on
 the fault it is for. The real tests read the live files. R0's functions (`rename_list_checks`) are imported and
 never edited.
 """
@@ -160,7 +160,7 @@ def test_the_derived_noun_cell_of_the_frame_is_where_the_note_says():
     assert "optimisation" in FRAME.read_text(encoding="utf-8").splitlines()[57]
 
 
-# ---- plants: each check fails on the fault it is for --------------------------------------------------------
+# ---- faults: each check fails on the fault it is for --------------------------------------------------------
 
 APPROVED_SMALL = "## 4. Between\n| **hookup** | a connection | How a game reaches outside itself | narrower |\n## 8. Words to avoid\nx\n"
 LIST_SMALL = (

@@ -285,7 +285,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `spec/physical/replaces.yaml` | `step` | 14 | a first-mission module path, quoted as the record's subject: the removed `step/` package of the first mission (`step/state.py`, `step/judge.py`, ...) |
 | W3 | `spec/physical/trace.py` | `step` | 1 | ordinary English (`a build step`) |
 | W3 | `tests/functional/test_derivation_trials.py` | `step` | 2 | text read from the frozen trial records (`(next step)`, `in-step`): the retired word quoted as read, since the records are not edited |
-| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`execute declared step`, `execute-declared-step`) |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 4 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`execute declared step`, `execute-declared-step`), and the overlap key `step` that `execute-declared resolution` no longer carries |
 | W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_list.py` | `step` | 119 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
@@ -803,7 +803,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/functional/test_evaluate_resolution.py` | `policy` | 6 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds and a comment that says 'a Policy reads x' |
 | W16 | `tests/functional/test_gds_bridge.py` | `policy` | 4 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds |
 | W16 | `tests/functional/test_model.py` | `policy` | 9 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the model's own tests of the role |
-| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `policy` | 1 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`) |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `policy` | 1 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` no longer carries it: it specialises the computation slot) |
 | W16 | `tests/physical/test_physical_trace.py` | `policy` | 2 | the regex that reads a decisions record's ruling 'Policy versions (...)' (a history record, WP14d-decisions.md, which cannot change) and the line that names it |
 | W16 | `tests/scripts/rename_list_checks.py` | `policy` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/scripts/test_rename_list.py` | `policy` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
@@ -873,6 +873,12 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `loss` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`expected loss impact`, `expected-loss-impact`) |
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `oracle` | 4 | the new term `oracle pattern` and its id, read as data, and the sentence that names them |
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `processor` | 8 | the retired word quoted as the subject: the test refuses it as a term or an id, requires it as a name of a term (the parametrised list) and asserts it is the aka of `oracle pattern` alone |
+| G1 | `tests/logical/test_logical_requirements_glossary.py` | `Outcome` | 1 | an outside name: the functional glossary's aka 'adapter outcomes', the overlap the test asks of the term `adapter` |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `step` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`step` to `resolve`) |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `surface` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`surface` to `adapter`) |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 17 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `tier` | 2 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `measurement` | 1 | the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer |
 
 ## Kept hits (records)
 
@@ -1217,7 +1223,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.yaml` | `score` | 1 | ordinary English (an oracle scores; scored under) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `step` | 16 | ordinary English ('checks each step', 'the last step of every path'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an AICC step of a stage (lifecycle step) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `system` | 36 | a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an id of the glossary built from systems of record |
-| RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 235 | a level of abstraction (kept; defined here) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 237 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); an id of the glossary, kept (the persisting hookup bound; as the `mode` row of the file); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
@@ -1335,26 +1341,24 @@ Finished folders:
 | RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.md` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `mode` | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
-| RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 12 | the glossary's word: a machine outside the game, and its pattern |
+| RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 13 | the glossary's word: a machine outside the game, and its pattern |
 | RL1 | `notes/mission-2/logical/glossary.md` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
 | RL1 | `notes/mission-2/logical/glossary.md` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `query` | 1 | a lookup inside the game, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL1 | `notes/mission-2/logical/glossary.md` | `step` | 1 | the term `step` of the functional glossary, named in an overlap with it |
-| RL1 | `notes/mission-2/logical/glossary.md` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
-| RL1 | `notes/mission-2/logical/glossary.md` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL1 | `notes/mission-2/logical/glossary.md` | `system` | 4 | the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `tier` | 4 | a level of abstraction (abstract, concrete, bound), defined in the functional glossary (D-5) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `Port` | 4 | a block's typed connection point (W0 call 1) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `mode` | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 15 | the glossary's word: a machine outside the game, and its pattern |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `policy` | 2 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 16 | the glossary's word: a machine outside the game, and its pattern |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `query` | 1 | a lookup inside the game, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `step` | 1 | the term `step` of the functional glossary, named in an overlap with it |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `system` | 4 | the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `tier` | 4 | a level of abstraction (abstract, concrete, bound), defined in the functional glossary (D-5) |
 | RL-3 | `notes/mission-2/logical/board.md` | observe | 1 | ordinary English: the verb 'observes' ('a variable it observes'); the block is `observation` |
 | RL-3 | `notes/mission-2/logical/board.md` | Outcome | 1 | the specification's own term, ordinary English: 'a declared outcome' (spec 1.4) |
 | RL-3 | `notes/mission-2/logical/board.md` | answer | 3 | ordinary English: the verbs 'answers a question' (an oracle), 'the answering systems of record' and 'answer, and decline' (the actuators) |
@@ -1461,6 +1465,8 @@ Finished folders:
 | RL2 | `notes/mission-2/logical/placement.md` | `observe` | 1 | the verb 'observe' and the provenance value 'observed' (the glossary's own verb; W5 kept) |
 | RL2 | `notes/mission-2/logical/placement.md` | `oracle` | 1 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
 | RL2 | `notes/mission-2/logical/placement.md` | `verbose` | 1 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
+| G1 | `notes/mission-2/logical/glossary.md` | `Outcome` | 1 | an outside name: the functional glossary's aka 'adapter outcomes', named as written in the overlaps of the term `adapter` (it names another glossary's term) |
+| G1 | `notes/mission-2/logical/glossary.yaml` | `Outcome` | 1 | an outside name: the functional glossary's aka 'adapter outcomes', named as written in the overlaps of the term `adapter` (it names another glossary's term) |
 
 ## Census at Q2
 
@@ -2694,6 +2700,17 @@ The units that rename a test add one row per id they re-id, from the collection 
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[oracle pattern]` |
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[processor]` |
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
+| G1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_a_stale_citation_of_the_functional_wording_is_corrected` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_rename_table_has_replacement_names` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_every_replacement_name_has_a_home` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_every_row_without_an_entry_names_a_replacement_name_with_no_other_home` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_binding_adapter_game_declaration_and_resolution_are_defined` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_note_has_an_entry_in_the_glossarys_form_for_each_word_it_proposes` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_derived_noun_cell_of_the_frame_is_where_the_note_says` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_replacement_name_with_no_home_is_reported` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_for_a_word_that_has_a_home_or_is_no_replacement_name_is_reported` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_with_no_reason_does_not_count` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_an_entry_that_lacks_its_parts_is_reported` |
 
 ## Hand-over
 
