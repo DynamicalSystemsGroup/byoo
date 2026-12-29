@@ -27,7 +27,7 @@
 |---|---|---|---|---|
 | Functional architecture | What byoo must do and refuse, as mathematics, block diagrams and influence diagrams | `functional.md`; `math-spec.md` | a GDSSpec and its canonical form | the diagram of a game |
 | Logical architecture | The modules and the typed wires between them: any implementation works if it meets its data standard and every wire's types match | `logical.md`; the contracts | blocks and wiring | — |
-| Physical architecture | The package: abstract base classes, and worked examples showing a user can bring their own ontology | Mission 2's package; the catalogue examples | — | — |
+| Physical architecture | The package: abstract base classes, and worked examples showing a user can bring their own world model and rules | Mission 2's package; the catalogue examples | — | — |
 | Reference architecture | The canonical form: the types, the order of checks, the resolution map and the wirings that may exist | byoo, the base | the GDS framework | — |
 | Game | Players with admissible actions, shared dynamics and one shared objective | a concrete game, with a deployment's actors | a GDSSpec with agents as Policies (reading 2) | a multi-agent influence diagram |
 | Deployment of the game | One running game, with actual players and the world | deployment | — | — |
