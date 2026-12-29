@@ -71,6 +71,8 @@ CENSUS = "Census at Q2"
 UNITS = "Units"
 IDS = "Test ids"
 HAND = "Hand-over"
+CLOSED = "Hand-over closed"
+TOTALS = "Totals"
 HEADERS = {
     TABLE: ["old", "new", "glossary row", "kind", "kept senses", "call"],
     CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
@@ -91,6 +93,8 @@ HEADERS = {
     UNITS: ["unit", "merge commit", "label", "joined"],
     IDS: ["unit", "disposition", "old id", "new id"],
     HAND: ["item", "what the previous package hands over", "the check that closes it"],
+    CLOSED: ["item", "closed by", "commit"],
+    TOTALS: ["count", "total", "counted from"],
 }
 KINDS = ("every sense", "one sense", "avoid", "picture", "verbose")
 DISPOSITIONS = ("code", "design", "history", "deferred", "generated", "not text", "other")
@@ -1081,6 +1085,156 @@ def handover_problems(
             problems.append(f"{path}: no status line reading 'Draft' at Q2")
         if path not in text:
             problems.append(f"{path}: the hand-over names no row for it")
+    return problems
+
+
+def defined_names(source: str) -> set[str]:
+    """The names of the functions a Python source defines, at any depth (a test method is its function's name)."""
+    return {
+        node.name
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+
+
+def entry_problems(item: str, entry: str, source: str | None, where: str) -> list[str]:
+    """The faults of one thing a closing row names (`path` or `path::function`) in the file `source`, which is
+    None when there is no such file; `where` says where it was read (the checkout, or a commit)."""
+    path, _, name = entry.partition("::")
+    if source is None:
+        return [f"{item}: {path} is not a file{where}"]
+    if not name:
+        return []
+    if not path.endswith(".py"):
+        return [f"{item}: {entry} is not a Python file, so it names no function"]
+    try:
+        found = defined_names(source)
+    except SyntaxError:
+        return [f"{item}: {path}{where} does not parse"]
+    return [] if name in found else [f"{item}: {name} is not defined in {path}{where}"]
+
+
+def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    """Each row of 'Hand-over' has exactly one row of 'Hand-over closed', and each closing row names, in backticks,
+    tests (`path::function`) or records (`path`) that exist in the checkout and at the commit it gives, a commit that
+    is an ancestor of `head`."""
+    closing = [cells for cells in table_rows(doc.sections.get(CLOSED, [])) if cells]
+    items = [cells[0] for cells in table_rows(doc.sections.get(HAND, [])) if cells]
+    given = Counter(cells[0] for cells in closing)
+    problems = [
+        f"{item}: {given[item]} closing rows, one expected" for item in items if given[item] != 1
+    ]
+    problems += [f"{item}: closes no row of 'Hand-over'" for item in given if item not in items]
+    for cells in closing:
+        if len(cells) != 3 or not all(cells):
+            problems.append(f"a closing row has 3 cells, all filled: {' | '.join(cells)}")
+            continue
+        item, entries, commit = cells[0], ticked(cells[1]), bare(cells[2])
+        if not entries:
+            problems.append(f"{item}: no test or record named in backticks")
+        for entry in entries:
+            path = entry.partition("::")[0]
+            file = repo / path
+            source = file.read_text(encoding="utf-8") if file.is_file() else None
+            problems += entry_problems(item, entry, source, "")
+        if not HEX40.fullmatch(commit):
+            problems.append(f"{item}: {commit!r} is not a full commit hash")
+        elif not has_commit(repo, commit):
+            problems.append(f"{item}: {commit} is not a commit of this repository")
+        elif not is_ancestor(repo, commit, head):
+            problems.append(f"{item}: {commit} is not an ancestor of {head}")
+        else:
+            for entry in entries:
+                path = entry.partition("::")[0]
+                shown = git(repo, "show", f"{commit}:{path}")
+                source = shown.stdout if shown.returncode == 0 else None
+                problems += entry_problems(item, entry, source, f" at {commit[:8]}")
+    return problems
+
+
+FINAL_SEARCH = re.compile(r"(\d[\d,]*) hits, every one a kept row")
+
+
+def count_of(cell: str) -> int | None:
+    cell = cell.replace(",", "")
+    return int(cell) if cell.isdigit() else None
+
+
+def totals(doc: Doc, baseline: list[str]) -> dict[str, int]:
+    """Every count of the list, recomputed from the list's own tables (and the baseline file): no tree, no git."""
+
+    def rows(name: str) -> list[list[str]]:
+        return table_rows(doc.sections.get(name, []))
+
+    counts: dict[str, int] = {}
+    table = rows(TABLE)
+    counts["rename table rows"] = len(table)
+    for kind in KINDS:
+        counts[f"rename table rows: {kind}"] = sum(1 for c in table if c[3:4] == [kind])
+    counts["calls"] = len(rows(CALLS))
+    files = rows(FILES)
+    counts["files rules"] = len(files)
+    for disposition in DISPOSITIONS:
+        counts[f"files rules: {disposition}"] = sum(1 for c in files if c[1:2] == [disposition])
+    counts["census rows"] = len(rows(CENSUS))
+    for section, name in ((KEPT, "code table"), (KEPT_RECORDS, "records table")):
+        kept, _ = kept_rows(doc, section)
+        counts[f"kept rows: {name}"] = sum(len(by_file) for by_file in kept.values())
+        counts[f"kept hits: {name}"] = sum(sum(by_file.values()) for by_file in kept.values())
+    counts["kept hits: both tables"] = (
+        counts["kept hits: code table"] + counts["kept hits: records table"]
+    )
+    ids, _ = id_rows(doc)
+    counts["test id rows"] = len(ids)
+    for disposition in ("re-id'd", "added"):
+        counts[f"test id rows: {disposition}"] = sum(1 for r in ids if r.disposition == disposition)
+    order = label_order(unit_rows(doc)[0])
+    named = dict.fromkeys(label for r in ids for label in r.unit.split(", "))
+    for unit in sorted(named, key=lambda u: order.get(u, len(order))):
+        counts[f"test id rows: unit {unit}"] = sum(unit in r.unit.split(", ") for r in ids)
+    counts["baseline ids"] = len(baseline)
+    counts["hand-over rows"] = len(rows(HAND))
+    counts["hand-over closing rows"] = len(rows(CLOSED))
+    counts["units"] = len(rows(UNITS))
+    return counts
+
+
+def totals_problems(doc: Doc, baseline: list[str]) -> list[str]:
+    """The section 'Totals' states each count of `totals` once and right, and its note quotes the final search's
+    count of hits as the kept hits of both tables."""
+    want = totals(doc, baseline)
+    lines = doc.sections.get(TOTALS, [])
+    problems: list[str] = []
+    seen: set[str] = set()
+    for cells in table_rows(lines):
+        if len(cells) != 3 or not all(cells):
+            problems.append(f"a totals row has 3 cells, all filled: {' | '.join(cells)}")
+            continue
+        name, cell = cells[0], cells[1]
+        value = count_of(cell)
+        if name in seen:
+            problems.append(f"{name}: two rows")
+        elif value is None:
+            problems.append(f"{name}: {cell!r} is not a count")
+        elif name not in want:
+            problems.append(f"{name}: no such count")
+        elif value != want[name]:
+            problems.append(f"{name}: the list says {value}, its tables give {want[name]}")
+        seen.add(name)
+    problems += [f"{name}: no row" for name in want if name not in seen]
+    quoted = [
+        m[1]
+        for line in lines
+        if not line.lstrip().startswith("|")
+        for m in FINAL_SEARCH.finditer(line)
+    ]
+    if not quoted:
+        problems.append("the note does not quote the final search ('N hits, every one a kept row')")
+    problems += [
+        f"the note quotes {count_of(n)} hits, but the tables hold {want['kept hits: both tables']}"
+        for n in quoted
+        if count_of(n) != want["kept hits: both tables"]
+    ]
     return problems
 
 

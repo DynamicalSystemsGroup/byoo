@@ -8,7 +8,7 @@ Reference commit Q2: `5637f533c1948453c9b321489eddae00529d74fc`, the `dev` head 
 
 **The baseline.** `WP20-baseline-ids.txt` holds the 2,191 test ids that `uv run --frozen pytest --collect-only -q tests` collects at Q2 (the whole `tests/` tree), one per line, in collection order. It is read through the rows of 'Test ids'; the ids of this package's own checker, `tests/scripts/test_rename_list.py`, are outside the comparison, and so are the ids of the whole test files that other packages created after Q2, which the checker's exemption table names by file with the package that made each (`test_documentation_scope.py`: the documentation scope record, WP21; `test_vocabulary_identifiers.py`: unit W1), each of which still faces the vocabulary check; the baseline is never refreshed.
 
-**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`).
+**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`). The section 'Totals' states every count of the list, and `totals_problems` recomputes each one from the list's own tables (no tree, no git); 'Hand-over closed' names, for each row of 'Hand-over', the tests or records that closed it and the commit, and `closing_problems` reads each name in the checkout and at that commit.
 
 **How a row is written.**
 
@@ -1615,6 +1615,8 @@ The units that merged into `dev` after Q2, in merge order, each with the commit 
 | G1 | `013f91b059f92b896fc1e1c262bc542f11f97df2` | G1 | merge |
 | L3 | `72aaa55b50da779700623cb82fa1813aa27aa41b` | L3 | merge |
 | L2 | `5b9e753e712eac55a44a8d12f93f59bae1f68913` | L2 | merge |
+| L1 | `902f3d744086d1ec27a02082112cad686dc3265f` | L1 | merge |
+| L4 | `2076db409d721ab2cdb6eadf9bf15244c2f95266` | L4 | merge |
 
 ## Test ids
 
@@ -2798,3 +2800,80 @@ What the previous package hands over to this one (its carve list's leftovers and
 | The six status lines (D-6) | `notes/mission-2/functional/spec.md`, `notes/mission-2/logical/board.md`, `notes/mission-2/logical/FA-1.md`, `notes/mission-2/logical/placement.md`, `notes/mission-2/logical/crew-stations.md` and `notes/mission-2/physical/test-design.md` still read 'Draft' in their status lines at Q2, though WP14c, WP14d and WP15 are accepted | The search of the six status lines for 'Draft' and their comparison with the decisions files (R-7); this checker reads each file at Q2 and fails if one no longer reads 'Draft' there |
 | Moved code that kept its names | `tests/support/` (`world.py`: `Plant`, `emulated_world`, `Sensor`, `Actuator`; `faults.py`; `seats.py`, the seat views; `seat_figures.py`) moved from `spec/` with its old names | The rename table applied to `tests/support/` like the rest, with the vocabulary check finding no retired identifier there (R-1); the seat figures' bodies stay byte-equal (default 11) |
 | `operator`, `seat` and `knob` in `crew-stations.md` | The leftover words of the picture's record, which the previous package kept for its subject | Calls 2 and 4, and the sorted search over `crew-stations.md` with each kept hit a row (R-2) |
+
+## Hand-over closed
+
+The rows of 'Hand-over' stay as the record of what the previous package handed over (`handover_problems` reads them against Q2, where the six records read 'Draft'). This section says what closed each one: the tests (`path::function`) and records (`path`) that hold it closed, and the commit at which they stood. Each is read in the checkout and at that commit (`closing_problems`), and each row of 'Hand-over' has exactly one row here. The renaming tools that applied the by-name units are not a closing check: they are kept at `902f3d744086d1ec27a02082112cad686dc3265f`, the commit before the removal, as 'The renaming tools' says.
+
+| Item | Closed by | Commit |
+|---|---|---|
+| `binding` and `tier` (D-5) | the replacement terms of the rename table each have a home in the approved glossary, a records' glossary or the proposals note (R-6), and binding is defined: `tests/scripts/test_glossary_gaps.py::test_every_replacement_name_has_a_home`; `tests/scripts/test_glossary_gaps.py::test_binding_adapter_game_declaration_and_resolution_are_defined`; `work-packages/WP20-glossary-proposals.md` | `013f91b059f92b896fc1e1c262bc542f11f97df2` |
+| The six status lines (D-6) | each of the six status lines says accepted, by which package, when and where, and none reads 'Draft' (R-7): `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where`; `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record` | `b082dd22f8f42f8c73940f59eb944f6b67edb612` |
+| Moved code that kept its names | the identifier check reads the whole of spec/ and tests/, tests/support/ included, and finds no retired name (R-1); the picture's words of the seat figures were the last of it: `tests/scripts/test_vocabulary_identifiers.py::test_the_check_passes_this_checkout`; `scripts/check_vocabulary.py` | `9f0e415cf63013196d3b45dfe3a9325cc47140ff` |
+| `operator`, `seat` and `knob` in `crew-stations.md` | the sorted search over the design files finds every hit of those words in the record and each one that stays is a row of 'Kept hits (records)' with its reason (seat 3, knob 2, the picture's analogy; operator has no hit left) (R-2): `tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree`; `notes/mission-2/logical/crew-stations.md`; `work-packages/WP20-rename-list.md` | `18d78df9d6df512c2f548656405bf593a6ac8915` |
+
+## Totals
+
+Every count below is recomputed from the list's own tables by `totals_problems` (the baseline's from `WP20-baseline-ids.txt`), with no tree and no git, so each stays true after the checks against the live tree are frozen. A test id row counts for each unit its label names (`W3, W12` counts for W3 and for W12).
+
+**The final searches (R-2, over `spec/`, `tests/` and the 51 design files, every design folder asked for).** `uv run --frozen python tests/scripts/rename_list_checks.py` printed `6,112 hits, every one a kept row`; the checker reads this number against 'kept hits: both tables'. The run, with the commit it ran at and the output as printed, is pasted in `WP20-package-check.md` (R-2); records written after it change only files outside the searched set.
+
+**The derived nouns (-isation, -ization, -ification) of the no-code-form words.** `git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]'` over the 51 design files (the list of `design_files_now`) finds 0 hits. Outside the set it finds only history and the words' own tables, each kept: `notes/mission-2/glossary-frame.md` ('optimisation's objective': a history record, read by `tests/scripts/test_glossary_gaps.py`), `notes/directions/corpus-catalogue.md` (a note on future directions), the approved glossary's avoid list, the crosswalk and the game vernacular note, the earlier packages' records, and the checkers' own word lists and plants.
+
+**Outside this package.** The words 'logging policy' in `README.md` and in three figures of `docs/images` are outside the scope of this package (the front doors and the site's figures are other packages'); the documentation scope record names them as vocabulary inputs for the site and the front doors. Two edges of the slot checker (a `type` annotation and `type` inside an `isinstance` union read as a false finding) stay hand-over candidates, as the ACE decided.
+
+| Count | Total | Counted from |
+|---|---|---|
+| rename table rows | 48 | Rename table |
+| rename table rows: every sense | 15 | Rename table |
+| rename table rows: one sense | 14 | Rename table |
+| rename table rows: avoid | 13 | Rename table |
+| rename table rows: picture | 5 | Rename table |
+| rename table rows: verbose | 1 | Rename table |
+| calls | 14 | Calls for the ACE |
+| files rules | 121 | Files |
+| files rules: code | 2 | Files |
+| files rules: design | 51 | Files |
+| files rules: history | 37 | Files |
+| files rules: deferred | 8 | Files |
+| files rules: generated | 1 | Files |
+| files rules: not text | 0 | Files |
+| files rules: other | 22 | Files |
+| census rows | 110 | Census at Q2 |
+| kept rows: code table | 605 | Kept hits |
+| kept hits: code table | 2,885 | Kept hits |
+| kept rows: records table | 570 | Kept hits (records) |
+| kept hits: records table | 3,227 | Kept hits (records) |
+| kept hits: both tables | 6,112 | Kept hits and Kept hits (records) |
+| test id rows | 1,165 | Test ids |
+| test id rows: re-id'd | 1,015 | Test ids |
+| test id rows: added | 150 | Test ids |
+| test id rows: unit W0a | 8 | Test ids |
+| test id rows: unit W0 | 14 | Test ids |
+| test id rows: unit W1 | 1 | Test ids |
+| test id rows: unit W3 | 585 | Test ids |
+| test id rows: unit W4 | 71 | Test ids |
+| test id rows: unit W5 | 20 | Test ids |
+| test id rows: unit W6 | 6 | Test ids |
+| test id rows: unit W8 | 40 | Test ids |
+| test id rows: unit W9 | 28 | Test ids |
+| test id rows: unit W9b | 35 | Test ids |
+| test id rows: unit W10 | 20 | Test ids |
+| test id rows: unit W10b | 50 | Test ids |
+| test id rows: unit W9c | 25 | Test ids |
+| test id rows: unit W11a | 5 | Test ids |
+| test id rows: unit W11b | 74 | Test ids |
+| test id rows: unit W12 | 623 | Test ids |
+| test id rows: unit W13 | 53 | Test ids |
+| test id rows: unit W15 | 68 | Test ids |
+| test id rows: unit W16 | 20 | Test ids |
+| test id rows: unit W17 | 41 | Test ids |
+| test id rows: unit RL1 | 11 | Test ids |
+| test id rows: unit G2 | 26 | Test ids |
+| test id rows: unit G1 | 16 | Test ids |
+| test id rows: unit L3 | 8 | Test ids |
+| test id rows: unit L2 | 6 | Test ids |
+| baseline ids | 2,191 | WP20-baseline-ids.txt |
+| hand-over rows | 4 | Hand-over |
+| hand-over closing rows | 4 | Hand-over closed |
+| units | 40 | Units |
