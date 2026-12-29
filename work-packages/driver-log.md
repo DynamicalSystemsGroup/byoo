@@ -784,3 +784,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; no merged worktree or branch left (only RL, RL2, RL3 are live).
 - **PM:** PM10 stays to M6 (the phase boundary).
 - **M6:** after WP20's last three logical units, the glossaries unit and the last unit, then WP21-U3. The morning report says where it stands.
+
+### Step-back, Tue 29 Dec 2026, 05:13 (ACE)
+
+- **Measured (two hours):** three merges: RL-1 (03:17), RL-3 (03:48), RL-2 (04:52), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 3 to 10.
+- **Remaining:** 5 units at 03:13, now 3: G-1 (the records glossaries and the proposals note, building), G-2 (the six status lines and R-7's test; free since RL-2 merged) and the last unit. The glossaries unit split in two for size (+1). Remaining is going down. Every design record is now in the glossary's words.
+- **Strategy:** WP20 remains phase 0's vocabulary pass before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen. After WP20's acceptance: WP21-U3 (the glossary move), WP21's acceptance, then the M6 pull request with the proposals note.
+- **Clean-up:** no processes of mine; only WP20-G's worktree is live; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary, which is close.
