@@ -1012,8 +1012,8 @@ def test_each_table_checks_the_terms_that_have_rows_in_it(mini):
     assert rl.kept_hits(records_doc(mini, records=one), repo_of(mini))[1] == []
     assert rl.kept_hits(records_doc(mini, code=KEPT_ROWS), repo_of(mini))[1] == []
     assert rl.kept_hits(records_doc(mini), repo_of(mini)) == (0, [])
-    plant = (kept("notes/design.md", "plant", 1), kept("notes/more.md", "plant", 1))
-    other = records_doc(mini, code=KEPT_ROWS, records=plant)
+    word = (kept("notes/design.md", "plant", 1), kept("notes/more.md", "plant", 1))
+    other = records_doc(mini, code=KEPT_ROWS, records=word)
     assert rl.kept_hits(other, repo_of(mini)) == (6, [])
 
 
