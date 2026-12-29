@@ -2448,7 +2448,9 @@ def test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found(mini):
     )
 
 
-@pytest.mark.parametrize("cell", ["1,4", "14,", ",14", "014", "1,0000", "１", "1 000", "0,001"])
+@pytest.mark.parametrize(
+    "cell", ["1,4", "14,", ",14", "014", "1,0000", "１", "1１", "1 000", "0,001"]
+)
 def test_a_count_that_is_not_written_whole_or_in_groups_of_three_is_found(mini, cell):
     rows = totals_text(MINI_TOTALS)
     wrong = tuple(r.replace("| baseline ids | 1 |", f"| baseline ids | {cell} |") for r in rows)
