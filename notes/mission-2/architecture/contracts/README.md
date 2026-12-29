@@ -30,7 +30,7 @@ Sixteen contracts, one per clause of mission D-3 (WP14 R-1). The ids are fixed h
 | C-B2 | Oracle | `bindings.md` | U3 |
 | C-B3 | Log store, with the event schema | `bindings.md` | U3 |
 | C-B4 | Identity and role authority | `bindings.md` | U3 |
-| C-B5 | MCP and command-line adapter: the operations interface (LB13) and the action contract it exposes | `surface.md` | U4 |
+| C-B5 | MCP and command-line adapter: the operations interface (LB13) and the action contract it exposes | `adapter.md` | U4 |
 
 The parts run in the mission's order (world model, rules, metric vector, ledger slot, roles slot); the couplings in the order of `coupling-analysis.md` 2.1 and `logical.md` 1.3. The game-level matrix is U2's, in `couplings.md`. An invariant's id is its contract's id and a number: C-P3.2.
 

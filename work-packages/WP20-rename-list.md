@@ -882,10 +882,14 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | G1 | `tests/scripts/glossary_gaps.py` | `proposal` | 7 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `measurement` | 1 | the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer |
+| L2 | `tests/scripts/test_record_pointers.py` | `surface` | 4 | the retired word quoted as the subject: the old name of the moved file (`surface.md`, `contracts/surface.md`), which the test shows is gone: the data of its checks |
+| L2 | `tests/scripts/test_record_pointers.py` | `plant` | 1 | the verb 'plant', for a pointer put in a test's small tree to show the check red |
 
 ## Kept hits (records)
 
 The kept hits of the design records, a second table of the same form as 'Kept hits' (unit, file in backticks, term in backticks, count of the lines of the file that hit the term, reason) and under the same rules (one row for each file and term; a term's rows are one term's whatever the case it is written in; a count of one or more lines; a reason). Its files are the design files, the paths that 'Files' marks `design`; a row for any other file, and a row of the first table for a design file, are faults. The design files, Markdown, yaml and figure source alike, are read by whole lines. A hit with no row is a fault only in a finished folder, so that the folders are finished one at a time: the list of finished folders below holds one folder path in backticks to a line (a line of the form `- ` and the path), and in the design files of each folder on it every term of the rename table (the old names of its rows, and the avoid-list words that the table notes as having no code form) needs a row of this table for each file that hits it. Each records unit adds its folder to the list in its own commit; a folder that holds no design file, and a folder listed twice, are faults; the last records unit sets `ALL_FOLDERS = True` in the checker, which makes every design file count as finished and a design file outside the finished folders a fault. The keyword of a Python class statement is blanked in `.py` files only; the marker of a docstring role (`:class:` before a backtick) is blanked in every file. A row is checked wherever its file is (its count equals the tree's, its file is a design file with a hit); a design file is read at its current path (a path of the 'Files' rules that was renamed since Q2 is found by rename detection). The list and the table are empty until the records units add to them.
+
+The history records (the fit check, the review figures and package, the WP14 and WP19 records) name `contracts/surface.md`, which moved to `contracts/adapter.md` in unit L-2; they keep the name (RA's D5), and RA's rows for the old path are keyed to the new one.
 
 Finished folders:
 
@@ -916,7 +920,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/README.md` | `oracle` | 2 | the outside machine |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `step` | 2 | the AICC step of a lifecycle stage ('each stage and step', 'beyond the stage and step'): the AICC's own word |
-| RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 2 | 'the first mission's surface' (a name for that package, 10) and the file name `surface.md` (33; D5, the last unit moves it) |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 1 | 'the first mission's surface' (a name for that package, 10) |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `system` | 1 | new phrase 'system of record' |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 12 | the answer of an oracle, an adapter, a stub or the authority (a reply; the glossary keeps 'answer') |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `finding` | 7 | the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it |
@@ -930,7 +934,6 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `policy` | 4 | the file name `role-policy-authority.md` |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' (the Status line): ordinary English |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `protocol` | 1 | 'no provider, protocol or credential form': ordinary English |
-| RA | `notes/mission-2/architecture/contracts/bindings.md` | `surface` | 1 | the file name `surface.md` (D5) |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `system` | 13 | new phrase 'system of record' |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `control` | 1 | 'access control' |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `finding` | 9 | the conformance finding (D6) |
@@ -941,7 +944,6 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `plant` | 16 | the verb 'plant' (a test plants a name in a declaration) |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `step` | 17 | the AICC step of a lifecycle stage ('each stage and step', 'the confirm step of an AICC loop'): the AICC's own word |
-| RA | `notes/mission-2/architecture/contracts/couplings.md` | `surface` | 1 | the file name `surface.md` (D5) |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `system` | 5 | new phrase 'system of record' |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `tier` | 3 | a data word: 'a tier's criteria' (65, a parenthetical example), 'a tier's derived kind' (71, the test form column), 'one metric per tier' (103, the Rests-on line) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `control` | 1 | 'access control' |
@@ -954,20 +956,19 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `plant` | 7 | the verb 'plant' |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `step` | 9 | the AICC step of a lifecycle stage ('loops of steps inside stages', 'a stage and, inside it, a step'): the AICC's own word |
-| RA | `notes/mission-2/architecture/contracts/parts.md` | `surface` | 1 | the file name `surface.md` (D5) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `system` | 3 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `answer` | 6 | the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71) |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `cause` | 1 | 'an outcome the authority caused': ordinary English |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `land` | 2 | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94) |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `logging` | 3 | the act of logging, in the order 'checks, actuation, logging' |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `observe` | 4 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `oracle` | 4 | the outside machine |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `outcome` | 7 | the declared refused-confirm outcome of a write and the world's outcome (16, 45, 62, 64, 87), and an append of unknown outcome (48, 101) |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `plant` | 2 | the verb 'plant' |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `step` | 6 | the last step on every path (ordinary English), AICC step, 'Step 4' quoted |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `system` | 13 | the new phrase 'system of record' and 'system-of-record stub'; line 96 says `terms.md`'s definition of affordance with the new phrase ('what a system of record declares') |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `answer` | 6 | the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71) |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `cause` | 1 | 'an outcome the authority caused': ordinary English |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `land` | 2 | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94) |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `logging` | 3 | the act of logging, in the order 'checks, actuation, logging' |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `observe` | 4 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `oracle` | 4 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `outcome` | 7 | the declared refused-confirm outcome of a write and the world's outcome (16, 45, 62, 64, 87), and an append of unknown outcome (48, 101) |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `plant` | 2 | the verb 'plant' |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `step` | 6 | the last step on every path (ordinary English), AICC step, 'Step 4' quoted |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `system` | 13 | the new phrase 'system of record' and 'system-of-record stub'; line 96 says `terms.md`'s definition of affordance with the new phrase ('what a system of record declares') |
 | RA | `notes/mission-2/architecture/glossary.md` | `answer` | 1 | 'the answering systems of record': ordinary English |
 | RA | `notes/mission-2/architecture/glossary.md` | `class` | 1 | 'abstract base classes': the Python class |
 | RA | `notes/mission-2/architecture/glossary.md` | `control` | 6 | 'control theory' and 'cooperative control' (6, 18), the aka 'control input' (59), 'the control sense' (69), gds-core's ControlAction (81) and 'Role-based access control' (108): the field's and the sources' own names |
@@ -1287,7 +1288,6 @@ Finished folders:
 | RF | `notes/mission-2/functional/spec.md` | `protocol` | 1 | a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `score` | 2 | ordinary English (an oracle scores; scored under) |
 | RF | `notes/mission-2/functional/spec.md` | `step` | 12 | an AICC step of a stage (lifecycle step); ordinary English ('checks each step', 'the last step of every path'); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
-| RF | `notes/mission-2/functional/spec.md` | `surface` | 2 | a quoted record: the file contracts/surface.md or the contracts record's own words (C-B5.3) |
 | RF | `notes/mission-2/functional/spec.md` | `system` | 44 | systems of record (W15 D5); a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts) |
 | RF | `notes/mission-2/functional/spec.md` | `tier` | 18 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/spec.md` | `verbose` | 21 | verbose persistence / verbose store (the block: kept); the ruling's own words (verbose mode, 10:47/10:48; CON-21) |
@@ -2745,6 +2745,10 @@ The units that rename a test add one row per id they re-id, from the collection 
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_sections_are_found_by_their_titles_not_their_numbers` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_reason_that_cites_what_does_not_exist_is_refused` |
+| L2 | added | - | `tests/scripts/test_record_pointers.py::test_the_five_contracts_records_exist_and_the_old_name_is_gone` |
+| L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists` |
+| L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists` |
+| L2 | added | - | `tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red` |
 
 ## Hand-over
 

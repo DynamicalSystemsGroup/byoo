@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | WP14 unit U1 (deliverable D-2 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contracts** | C-P1 world model, C-P2 rules, C-P3 metric vector, C-P4 ledger slot, C-P5 roles slot. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder. |
-| **Not here** | The couplings C-K1 to C-K6 (`couplings.md`) and the outside bindings C-B1 to C-B5 (`bindings.md`, `surface.md`); each is cited by id where a part needs it. |
+| **Not here** | The couplings C-K1 to C-K6 (`couplings.md`) and the outside bindings C-B1 to C-B5 (`bindings.md`, `adapter.md`); each is cited by id where a part needs it. |
 
 **How to read it.** Each contract has the five fields of `README.md` section 2. In an invariant table the last column is the test form. "Assembly" is the base's check of a game (LB2); every refusal there is a conformance finding naming the part or coupling and the fault (F-B1). Each part carries a label, a name and a version (LB1), and refers to no other part and no coupling (F-B2); where a contract adds nothing to that, it says so by citing the invariant.
 
