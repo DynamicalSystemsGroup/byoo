@@ -1148,7 +1148,8 @@ def test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one(mini):
     bare = small(mini, tables=tables)
     assert rl.kept_hits(bare, repo_of(mini)) == (0, [])
     assert rl.finished_folders(bare) == ([], [])
-    assert rl.finished_folders(rl.parse(text)) == (["notes", "x/y"], [])
+    got = rl.finished_folders(rl.parse(text))
+    assert got == (["notes", "x/y"], ["x/y: a finished folder holds no design file"])
 
 
 def test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed(mini):
@@ -1161,6 +1162,13 @@ def test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed(
     only(problems, "notes/quiet.md: its folder is not on the list of finished folders")
     partly = with_folders(records_doc(mini, records=BOTH_ROWS), "notes")
     assert rl.kept_hits(partly, repo, all_folders=True) == (4, [])
+
+
+def test_the_constant_is_the_switch_the_last_unit_sets(mini, monkeypatch):
+    plain = records_doc(mini, records=BOTH_ROWS)
+    assert rl.kept_hits(plain, repo_of(mini))[1] == []
+    monkeypatch.setattr(rl, "ALL_FOLDERS", True)
+    only(rl.kept_hits(plain, repo_of(mini))[1], "its folder is not on the list of finished folders")
 
 
 # The search reads a name by its words and a line by its whole words, in any case.

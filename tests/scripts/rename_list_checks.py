@@ -978,31 +978,102 @@ def table_problems_against_tree(
     return problems
 
 
+# The last records unit sets this to True: then every design file must lie in a finished folder.
+ALL_FOLDERS = False
+FOLDER = re.compile(r"^- `([^`]+)`\s*$")
+
+
+def finished_folders(doc: Doc) -> tuple[list[str], list[str]]:
+    """The folders on the list of finished folders of 'Kept hits (records)' (a line `- `path``, one folder
+    to a line; no such line is an empty list), and the faults of the list: a folder listed twice, and a
+    folder that holds no design file."""
+    design = design_files(doc)
+    folders: list[str] = []
+    problems: list[str] = []
+    for line in doc.sections.get(KEPT_RECORDS, []):
+        found = FOLDER.match(line.strip())
+        if not found:
+            continue
+        folder = found.group(1)
+        if folder in folders:
+            problems.append(f"{folder}: a finished folder is listed twice")
+            continue
+        folders.append(folder)
+        if not any(path.startswith(folder + "/") for path in design):
+            problems.append(f"{folder}: a finished folder holds no design file")
+    return folders, problems
+
+
+def in_folders(path: str, folders: list[str]) -> bool:
+    return any(path.startswith(folder + "/") for folder in folders)
+
+
+def search_terms(doc: Doc) -> list[str]:
+    """Every term of the rename table that the search knows: the old names of its rows (every kind: retired
+    in every sense, in one sense, the avoid list, the picture's words) and the avoid-list words that the
+    table's note says have no code form, each once whatever its case. The vocabulary terms file holds the
+    rows of the every-sense kind, so it adds none."""
+    lines = doc.sections.get(TABLE, [])
+    listed = [w for found in NO_FORM.findall("\n".join(lines)) for w in ticked(found)]
+    terms: dict[tuple[str, ...], str] = {}
+    for cells in table_rows(lines):
+        if cells and bare(cells[0]):
+            terms.setdefault(words(bare(cells[0])), bare(cells[0]))
+    for word in listed:
+        terms.setdefault(words(word), word)
+    return list(terms.values())
+
+
 def kept_hit_problems(
     doc: Doc,
     files_lines: dict[str, dict[str, int]],
     record_lines: dict[str, dict[str, int]] | None = None,
+    finished_lines: dict[str, dict[str, int]] | None = None,
+    all_folders: bool = False,
 ) -> list[str]:
     """The faults of both tables. For each term that has a row in a table, each file's lines in the tree
     (`files_lines` for the code table, `record_lines` for the records table) equal the row's count; a term
-    with no row in a table is not checked there (units add the terms one by one; the last checks every
-    term of R-2)."""
+    with no row in a table is not checked there (units add the terms one by one), except in a finished
+    folder: there every term of the rename table (`finished_lines`: its hits in the design files of the
+    finished folders) needs a row. With `all_folders`, a design file outside the finished folders is a fault."""
     code, problems = kept_rows(doc)
     records, more = kept_rows(doc, KEPT_RECORDS)
     design = set(design_files(doc))
-    problems += more
+    folders, listed = finished_folders(doc)
+    problems += more + listed
     problems += table_problems_against_tree(code, files_lines, design, False)
-    return problems + table_problems_against_tree(records, record_lines or {}, design, True)
+    problems += table_problems_against_tree(records, record_lines or {}, design, True)
+    lines = finished_lines or {}
+    had = {words(term) for term in records}
+    extra = {term: {} for term in lines if words(term) not in had}
+    problems += table_problems_against_tree(extra, lines, design, True)
+    if all_folders:
+        problems += [
+            f"{path}: its folder is not on the list of finished folders"
+            for path in sorted(design)
+            if not in_folders(path, folders)
+        ]
+    return problems
 
 
-def kept_hits(doc: Doc, repo: Path) -> tuple[int, list[str]]:
+def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[int, list[str]]:
     """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
-    table against `spec/` and `tests/`, the records table against the design files)."""
+    table against `spec/` and `tests/`, the records table against the design files, and every term of the
+    rename table against the design files of the finished folders). `all_folders` (default `ALL_FOLDERS`)
+    asks that every design file lie in a finished folder."""
     code, _ = kept_rows(doc)
     records, _ = kept_rows(doc, KEPT_RECORDS)
     design = tuple(design_files(doc))
+    folders, _ = finished_folders(doc)
+    done = tuple(path for path in design if in_folders(path, folders))
+    had = {words(term) for term in records}
+    extra = [term for term in search_terms(doc) if words(term) not in had]
     problems = kept_hit_problems(
-        doc, tree_hits(repo, sorted(code)), tree_hits(repo, sorted(records), design)
+        doc,
+        tree_hits(repo, sorted(code)),
+        tree_hits(repo, sorted(records), design),
+        tree_hits(repo, extra, done),
+        ALL_FOLDERS if all_folders is None else all_folders,
     )
     return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
