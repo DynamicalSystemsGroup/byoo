@@ -903,7 +903,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/README.md` | `oracle` | 4 | the outside machine (D2: oracle stays) |
 | RA | `notes/mission-2/architecture/README.md` | `outcome` | 1 | the declared refused-confirm outcome of a write (the world's outcome) |
 | RA | `notes/mission-2/architecture/README.md` | `permit` | 1 | the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role' |
-| RA | `notes/mission-2/architecture/README.md` | `policy` | 9 | a study's title (24: 'the logging policy's form'); the mission's clause (27: 'the role policy against role-based access control standards', `MISSION-2.md` D-2; 29: 'the coupling policy that joins each pair'); the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77); at 49 the study's own words 'not permitted to the role' are quoted in the same line |
+| RA | `notes/mission-2/architecture/README.md` | `policy` | 9 | a study's title (24: 'the logging policy's form'); the mission's clause (27: 'the role policy against role-based access control standards', `MISSION-2.md` D-2; 29: 'the coupling policy that joins each pair'); the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77) |
 | RA | `notes/mission-2/architecture/README.md` | `proposal` | 2 | 'a proposal for the chief engineer's architecture review': ordinary English |
 | RA | `notes/mission-2/architecture/README.md` | `step` | 1 | the file name `f9-step-dag.svg` |
 | RA | `notes/mission-2/architecture/README.md` | `system` | 1 | 'multi-agent dynamical system': the formal field's term |
@@ -939,7 +939,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `step` | 17 | the AICC step of a lifecycle stage ('each stage and step', 'the confirm step of an AICC loop'): the AICC's own word |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `surface` | 1 | the file name `surface.md` (D5) |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `system` | 5 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/couplings.md` | `tier` | 3 | a data word in the examples: 'a tier's criteria' (65), 'a tier's derived kind' (71), 'one metric per tier' (103) |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `tier` | 3 | a data word: 'a tier's criteria' (65, a parenthetical example), 'a tier's derived kind' (71, the test form column), 'one metric per tier' (103, the Rests-on line) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `control` | 1 | 'access control' |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `finding` | 6 | the conformance finding (D6) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `logging` | 2 | the file name `logging-form.md` (107) and 'the logging form' (114: the name of recommendation 5) |
@@ -954,7 +954,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `system` | 3 | new phrase 'system of record' |
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `answer` | 6 | the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71) |
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `cause` | 1 | 'an outcome the authority caused': ordinary English |
-| RA | `notes/mission-2/architecture/contracts/surface.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 and 89 (a review's finding) |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English |
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `land` | 2 | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94) |
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `logging` | 3 | the act of logging, in the order 'checks, actuation, logging' |
 | RA | `notes/mission-2/architecture/contracts/surface.md` | `observe` | 4 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |

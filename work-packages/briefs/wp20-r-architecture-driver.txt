@@ -1087,7 +1087,7 @@ REASONS = [
     ('README.md', 'permit',
      "the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role'"),
     ('README.md', 'policy',
-     "a study's title (24: 'the logging policy's form'); the mission's clause (27: 'the role policy against role-based access control standards', `MISSION-2.md` D-2; 29: 'the coupling policy that joins each pair'); the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77); at 49 the study's own words 'not permitted to the role' are quoted in the same line"),
+     "a study's title (24: 'the logging policy's form'); the mission's clause (27: 'the role policy against role-based access control standards', `MISSION-2.md` D-2; 29: 'the coupling policy that joins each pair'); the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77)"),
     ('README.md', 'proposal',
      "'a proposal for the chief engineer's architecture review': ordinary English"),
     ('README.md', 'step',
@@ -1159,7 +1159,7 @@ REASONS = [
     ('contracts/couplings.md', 'system',
      "new phrase 'system of record'"),
     ('contracts/couplings.md', 'tier',
-     "a data word in the examples: 'a tier's criteria' (65), 'a tier's derived kind' (71), 'one metric per tier' (103)"),
+     "a data word: 'a tier's criteria' (65, a parenthetical example), 'a tier's derived kind' (71, the test form column), 'one metric per tier' (103, the Rests-on line)"),
     ('contracts/parts.md', 'control',
      "'access control'"),
     ('contracts/parts.md', 'finding',
@@ -1189,7 +1189,7 @@ REASONS = [
     ('contracts/surface.md', 'cause',
      "'an outcome the authority caused': ordinary English"),
     ('contracts/surface.md', 'finding',
-     "the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 and 89 (a review's finding)"),
+     "the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English"),
     ('contracts/surface.md', 'land',
      "quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94)"),
     ('contracts/surface.md', 'logging',
@@ -1355,3 +1355,5 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
  I3. checks.py. The one dropped base line is named (DROPPED: glossary.md line 44, asserted to be the '| Plant |' row) and removed from the base lines, so the lines after it align; 'line counts equal' says so in its label. One added word: 'observe' once in glossary.md (:39, the approved glossary's own words 'observe and actuate'), listed in EXPECT_ADDED with its source. RET is unchanged. All checks ok.
  I4. Tests and anchors. No test or spec reads either row, the table's row count or the line numbers (grep over tests/, spec/, scripts/ for the rows' words and for `architecture/glossary`: none). tests/physical/test_physical_trace.py and test_physical_component_map.py: see the gates line. One brief outside this unit names the dropped row's old place: `work-packages/briefs/wp20-later-units-items.txt` line 12 ('architecture/glossary.md:44' among the `Plant` mentions): a note of another unit, not edited; the mention is of the word, which the row still carries as the aka.
  I5. The rows that moved (kept.py by R0's functions: 91 rows, 389 lines, as before): `glossary.md | observe` 5 -> 6 (:39 'observe and actuate', an ordinary use of the verb: the reason covers it); `glossary.md | system` 8 -> 7 (the old :44 line is gone: 'system' now hits 21, 22, 39, 47, 61, 62, 68); the reasons' line numbers after the old :44 moved by one (`control` 59, 69, 81, 108; `event log` 82, 84; `model` 35, 40, 46; `outcome` 98; `policy` 57, 90, 104, 112, 125; `system` 21, 47 / 22, 39, 61, 62, 68 / the GDS column's 'the system' at 39). `plant` stays 1 (at :39), `world` is not a term, `control` stays 6 and `outcome` 1. R0's check: 3436 hits, every one a kept row.
+
+ J1. Three reasons made true (the reviewer's nits, text only; counts unchanged): `contracts/surface.md | finding`: at 89 'the two findings' are the requirements F-B31 and F-B34 (functional.md 81 and 84), so called in ordinary English; the review's finding is at 82 only. `contracts/couplings.md | tier`: 'a data word' with each place named ('a tier's criteria' 65, a parenthetical example; 'a tier's derived kind' 71, the test form column; 'one metric per tier' 103, the Rests-on line). README `policy`: the tail clause about 'not permitted to the role' at 49 is dropped (it belongs to the `permit` row).
