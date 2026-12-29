@@ -170,10 +170,8 @@ def test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_an
         False,
     )  # none waits: ε = 0
     assert set(metrics.reads["tokens"]) == set(x["world"])  # the measurement read every record
-    for (
-        key,
-        value,
-    ) in metrics.reads.items():  # DEP-11: the permissible decision carries them, so they persist
+    # DEP-11: the permissible decision carries them, so they persist
+    for key, value in metrics.reads.items():
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
