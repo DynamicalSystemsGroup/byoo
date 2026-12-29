@@ -1200,7 +1200,7 @@ def test_a_hit_with_no_row_is_a_fault_in_the_finished_folder_only(mini):
     only(problems, "step: notes/more.md has 1 lines of it, no row")
     assert not any("other/b.md" in p for p in problems)
     both = rl.kept_hits(two_folders(mini, "notes", "other", records=BOTH_ROWS), repo)[1]
-    only(both, "step: other/b.md has 1 lines of it, no row", "Plant: other/b.md")
+    only(both, "step: other/b.md has 1 lines of it, no row", "plant: other/b.md")
 
 
 def test_a_row_that_differs_from_the_tree_is_a_fault_whether_or_not_its_folder_is_finished(mini):
