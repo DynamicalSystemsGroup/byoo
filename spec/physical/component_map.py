@@ -744,7 +744,7 @@ REPLACES = Path(__file__).with_name("replaces.yaml")
 _rep = yaml.safe_load(REPLACES.read_text(encoding="utf-8"))
 replaces = _rep["replaces"]
 kept_unreplaced = _rep["kept_unreplaced"]
-TIERS = dict(
+COUNTED_CERTAINTIES = dict(
     firm=("firm only", {"firm"}),
     firm_plus_likely=("firm and likely", {"firm", "likely"}),
     all=("all (firm, likely and possible)", {"firm", "likely", "possible"}),
@@ -752,26 +752,32 @@ TIERS = dict(
 GAP = lambda n: f"+{n:,}" if n > 0 else f"\u2212{-n:,}" if n < 0 else "0"
 
 
-def removed_by(tiers):
-    """Lines of replaced modules in the tiers; a moved module's lines are moved, not removed."""
+def removed_by(certainties):
+    """Lines of replaced modules whose certainty is among ``certainties``; a moved module's lines are moved, not removed."""
     return sum(
         m["lines"]
         for e in replaces
         if "moved" not in e
         for m in e["modules"]
-        if m["certainty"] in tiers
+        if m["certainty"] in certainties
     )
 
 
 net_figures = []
-for tier, (_, tiers) in TIERS.items():
-    rem = removed_by(tiers)
+for certainty_counted, (_, certainties) in COUNTED_CERTAINTIES.items():
+    rem = removed_by(certainties)
     for reading, total in (
         ("extras_counted", BASE + core + hookups + new_extra - rem),
         ("extras_excluded", BASE - moved + core + hookups - rem),
     ):
         net_figures.append(
-            dict(reading=reading, tier=tier, removed=rem, total=total, gap_to_limit=total - LIM)
+            dict(
+                reading=reading,
+                certainty_counted=certainty_counted,
+                removed=rem,
+                total=total,
+                gap_to_limit=total - LIM,
+            )
         )
 net_size = dict(
     removed_by_certainty={t: removed_by({t}) for t in ("firm", "likely", "possible")},
@@ -880,7 +886,7 @@ for r in rows:
 
 net_rows = ""
 for n in net_figures:
-    label = TIERS[n["tier"]][0]
+    label = COUNTED_CERTAINTIES[n["certainty_counted"]][0]
     rd = "Extras counted" if n["reading"] == "extras_counted" else "Extras excluded"
     arith_n = (
         f"{f(BASE)} + {f(core)} + {f(hookups)} + {f(new_extra)} - {f(n['removed'])}"
@@ -893,24 +899,30 @@ for n in net_figures:
     )
 n_met = sum(1 for n in net_figures if n["gap_to_limit"] <= 0)
 not_met = [
-    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {TIERS[n['tier']][0]} ({GAP(n['gap_to_limit'])})"
+    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {COUNTED_CERTAINTIES[n['certainty_counted']][0]} ({GAP(n['gap_to_limit'])})"
     for n in net_figures
     if n["gap_to_limit"] > 0
 ]
 met = [
-    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {TIERS[n['tier']][0]} ({GAP(n['gap_to_limit'])})"
+    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {COUNTED_CERTAINTIES[n['certainty_counted']][0]} ({GAP(n['gap_to_limit'])})"
     for n in net_figures
     if n["gap_to_limit"] <= 0
 ]
-firm_c = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_counted")
-firm_x = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_excluded")
+firm_c = next(
+    n for n in net_figures if n["certainty_counted"] == "firm" and n["reading"] == "extras_counted"
+)
+firm_x = next(
+    n for n in net_figures if n["certainty_counted"] == "firm" and n["reading"] == "extras_excluded"
+)
 firm_sentence = (
     f"**On the firm basis the net is over the limit in both readings** (firm only: {GAP(firm_c['gap_to_limit'])} lines extras counted, {GAP(firm_x['gap_to_limit'])} extras excluded). "
     "Any reading that meets the limit does so only by counting possible removals."
     if firm_c["gap_to_limit"] > 0 and firm_x["gap_to_limit"] > 0
     else "On the firm basis the net meets the limit in at least one reading."
 )
-n_met_on_possible = sum(1 for n in net_figures if n["gap_to_limit"] <= 0 and n["tier"] == "all")
+n_met_on_possible = sum(
+    1 for n in net_figures if n["gap_to_limit"] <= 0 and n["certainty_counted"] == "all"
+)
 claimed_lines = sum(m["lines"] for e in replaces for m in e["modules"])
 kept_lines = sum(k["lines"] for k in kept_unreplaced)
 removed_cert = net_size["removed_by_certainty"]
