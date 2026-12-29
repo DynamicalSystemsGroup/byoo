@@ -1,0 +1,911 @@
+WP20-L1 (unit L-1 of WP20's last unit): driver record. The chained labels read against git, the terms pin.
+Written Tue 29 Dec 2026, 07:41 (TZ=America/New_York date). Base: dev 7d1cf9eb6895a5bcfacd857b30ce5318152eadbb (worktree byoo-wt/WP20-L1, branch WP20-L1).
+Pushed: nothing. Spec: sections 2.1, 2.6, 3 and 8 of work-packages/briefs/wp20-l-driver.txt (Phase A record); the ACE's calls C2 (a) and C3 (a) of 29 Dec.
+
+1. WHAT WAS DONE (three parts, test first)
+  (1) THE CHAINED-LABEL CHECK (tests/scripts/rename_list_checks.py `chain_problems` and its parts; test_rename_list.py; the list's new section 'Units').
+      `unit_rows`/`unit_problems` (a): the Units table (unit, merge commit, label), each commit a commit of the repository, an ancestor of HEAD and of
+        the next row's commit (so the table is in merge order whatever a first-parent walk says), its subject naming the unit as a whole word; the rows of one
+        label are together; no commit twice.
+      `label_problems` (b): the unit cell of every id row names labels of the table, in merge order, each once; a unit with no merge yet is read for its form
+        (letters, digits, an optional letter) and comes after the units of the table.
+      `replay_problems` (c), (d): `Replay` holds the test functions of the tests tree at Q2 and after each unit's commit (one `git cat-file --batch` for the
+        blobs, `ast` for the names, `git diff -M30%` for the files that moved, difflib to align a file's functions with the file it becomes: equal runs of names and
+        equal-length replaced runs pair by position; a function in a run of unlike lengths is not followed). (c) every unit that changed the function's name or
+        file is in the row's label (a label may name more: a unit that renamed only the data of a parameter shows in no function name). (d) an `added` row is not
+        labelled before the unit that first holds the function (found by following it back through the renames; hidden by an unlike-length run: not read). A row
+        labelled with a unit that has no merge yet is read for form only (and, if added, no further).
+      Real list: no fault, 4.8 s of replay (the three real tests take 5.7, 3.3 and 3.1 s each, under the 20 s slow-test mark).
+  (2) THE TERMS PIN (tests/scripts/test_vocabulary_identifiers.py, new helper tests/scripts/terms_from_list.py): the terms file's terms equal the old names of the
+      rows of kind every sense, picture, verbose (read as words: `ClassDecl` is `class decl`, `Plant`/`plant` one term) plus the decisions' three (`attribute: logging`,
+      `loss`, `permit`); both directions; the [allowed] assertion and the three 'not in the terms' assertions stay. Replaces the 8-term subset assertion.
+  (3) scripts/vocabulary-terms.txt: `loss` and `permit` added (C2 (a)), its header comment says so and no longer lists them as out; line 30's comment now reads 'the
+      attribute `d.logging`, the ledger slot's old name'.
+
+2. CALLS AND JUDGEMENTS (each for the ACE to see)
+  - THE LABEL COLUMN. The Units table has a third column, `label`, beside unit and merge commit: the record's alias (W13b is the label W13) is data of the list, so no unit id is
+    written in the checker (R-8). The unit cell is the name the commit's subject gives; the label is what the rows of 'Test ids' carry (W13b -> W13; every other row: the same).
+    The table has 36 rows (35 'Merge WP20-<unit>' commits on the first-parent line after Q2, and W17's own commit 9f0e415c: W17 went in by fast-forward).
+  - 'A UNIT NOT IN THE TABLE IS RED' meets 'UNITS NOT YET IN THE TABLE ARE CHECKED FOR FORM ONLY'. Read together: a label that is not a unit of the table is green only if it has the form of a unit
+    (`[A-Z]+[0-9]+[a-z]?`: this package's own last units, whose merges do not exist yet) and comes after every unit of the table in its row, each once; anything else is red (a typo,
+    a lower-case label, a unit named before one of the table). Consequence, said plainly: a label naming a unit that has merged but is not in the table passes if it is last in its row and
+    well formed; a row deleted from the table in the middle is caught (labels after it are out of order, and the replay puts its changes in the next unit); the last row deleted is not. The
+    unit rows of L-1 .. L-5 are not added by this unit (their merge commits do not exist yet).
+  - THE ADDED-ROW RULE reads the FIRST label against the unit that FIRST holds the function, following the function back through its renames, as the Phase A record's sentence says. (The
+    record's 'last label unit' is not used.) A function that an unlike-length rewrite hides is not read (no fault is made up); a real test shows it does not happen on the real list: all 1,015
+    re-id'd rows are followed to the end and end at the id the row gives (test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives).
+  - INHERITED TESTS: a class of the tests tree that takes its test methods from a base class of its own module is read with them (the ids `TestLedger::test_x` of an adapter contract): without
+    this 10 re-id'd rows had 'no test function at Q2' (found at the first run on the real list).
+  - THE GUARD (tests/test_no_state_at_import.py, no helper that two test files import holds a cache): test_vocabulary_identifiers.py does not import rename_list_checks (which holds caches and
+    test_rename_list.py imports). It reads the list through a cache-free helper, tests/scripts/terms_from_list.py, which imports R0's `parse`, `table_rows`, `words`, `bare`, `KINDS` -- the way
+    G-1 solved it (tests/scripts/glossary_gaps.py), not the way G-2 did (an `ast` read of a constant, which does not give a function). The guard is green.
+  - THE ONE-BINDING CHECK refused the helper's first draft (a literal `verbose` for the kind): the helper now takes the kinds from R0's `KINDS` (every kind but one sense and avoid), so it names no retired word.
+  - NEW ROWS OF 'Test ids': none. The tests of this unit are in test_rename_list.py (its own ids are outside the comparison, `OWN`) and test_vocabulary_identifiers.py (an exempt whole file); the helper
+    has no tests. The id coverage tests are green (see 4). Kept rows: 13 recounts, 1 dropped (`outcome` in test_vocabulary_identifiers.py: the 8-term assertion held its only hit), 1 added
+    (`seat`, 2 lines, a row of the pin test's small table), one reason extended (`class` in rename_list_checks.py: 'and the Python classes of the test files that the replay of git reads
+    (`ast.ClassDef`, `Class::name`)'; 8 new lines): by kept.py below, from R0's own search. No new reason elsewhere.
+  - SIZE: 694 added lines of code and tests (rename_list_checks.py 290, test_rename_list.py 293, test_vocabulary_identifiers.py 72 (and 11 removed), terms_from_list.py 39); 570 of them non-blank;
+    plus 15 lines of the terms file's comment and terms, and 5 lines of the list's prose; the 36 rows of 'Units' and the kept rows are generated. The record planned about 330 (code 110, tests 190). Over
+    the mark of about 600 by the raw count: a SIZE ACCEPTANCE IS NEEDED BEFORE THE MERGE. Where it went: the replay is about 110 lines of code (blob reading, file moves, alignment, following back, the
+    inheritance of tests) where the plan had counted about 40; the fault cases of (a) to (d), each its own, take 25 tests; the pin has four tests and a helper.
+  - CI: .github/workflows/ci.yml, both jobs, check out with `fetch-depth: 0` (the tests job runs the replay; the checks job runs `scripts/check.sh --checks`, which does not). The workflow is not edited.
+    On a shallow clone the three real tests skip with 'the units replay needs full history; fetch-depth 0' (shown in 5).
+  - A dev that has moved on (L-3 merged: 72aaa55b, and 2baf464b): a rehearsal in a scratch clone (dev merged into this branch: text-clean, `git merge-tree` writes a tree with no conflict) gives
+    `6329 hits, every one a kept row` and 534 passed, 2 skipped over test_rename_list.py, test_vocabulary_identifiers.py, tests/test_no_state_at_import.py and the functional glossary tests.
+
+3. RED AND GREEN
+  RED (the check before it exists; stubs that return no fault, the 'Units' section absent from the list; the tests of this unit selected by -k "chain or unit or label or section"):
+FAILED tests/scripts/test_rename_list.py::test_the_sections_and_their_table_headers_are_there
+FAILED tests/scripts/test_rename_list.py::test_a_unit_row_with_a_wrong_width_hash_or_label_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_label_split_over_rows_that_others_separate_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_table_of_no_unit_is_found - ...
+FAILED tests/scripts/test_rename_list.py::test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found
+FAILED tests/scripts/test_rename_list.py::test_units_listed_out_of_merge_order_are_found
+FAILED tests/scripts/test_rename_list.py::test_a_commit_whose_subject_does_not_name_the_unit_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_unit_name_inside_a_longer_word_is_not_the_unit_named
+FAILED tests/scripts/test_rename_list.py::test_the_label_of_a_row_is_units_of_the_table_in_merge_order_each_once
+FAILED tests/scripts/test_rename_list.py::test_a_unit_that_has_no_merge_yet_is_read_for_its_form_and_comes_last
+FAILED tests/scripts/test_rename_list.py::test_a_label_naming_only_the_first_of_two_renames_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_label_in_the_wrong_order_is_found_by_the_chain_check_too
+FAILED tests/scripts/test_rename_list.py::test_a_label_naming_a_unit_not_in_the_table_is_found_by_the_chain_check
+FAILED tests/scripts/test_rename_list.py::test_a_move_of_the_file_alone_is_the_unit_that_moved_it
+FAILED tests/scripts/test_rename_list.py::test_an_added_test_is_not_labelled_with_a_unit_before_the_one_that_first_holds_it
+FAILED tests/scripts/test_rename_list.py::test_an_added_test_that_the_last_unit_does_not_hold_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_unit_commit_that_the_clone_lacks_is_a_fault_of_the_check_and_not_a_crash
+17 failed, 10 passed, 2 skipped, 228 deselected in 8.93s
+  (every failure an AssertionError: 'nothing was found' for a plant that was not found, or the missing section; the full run is in the scratchpad file red-chain.txt)
+  RED, the pin (the real terms file of the base, without loss and permit; the three tests that read it):
+E       AssertionError: assert ['loss: named...e terms file'] == []
+E         
+E         Left contains 2 more items, first extra item: 'loss: named by the rename table or a decision, not in the terms file'
+E         Use -v to get more diff
+E           AssertionError: assert ['loss: named...e terms file'] == ['step: named...e terms file']
+E             
+E             At index 0 diff: 'loss: named by the rename table or a decision, not in the terms file' != 'step: named by the rename table or a decision, not in the terms file'
+E             Left contains 2 more items, first extra item: 'permit: named by the rename table or a decision, not in the terms file'
+E             Use -v to get more diff
+E       AssertionError: assert ['loss: named...ion names it'] == ['zeta: in th...ion names it']
+E         
+E         At index 0 diff: 'loss: named by the rename table or a decision, not in the terms file' != 'zeta: in the terms file, and no row and no decision names it'
+E         Left contains 2 more items, first extra item: 'permit: named by the rename table or a decision, not in the terms file'
+E         Use -v to get more diff
+FAILED tests/scripts/test_vocabulary_identifiers.py::test_the_terms_file_is_what_the_rename_table_and_the_decisions_say
+FAILED tests/scripts/test_vocabulary_identifiers.py::test_a_term_deleted_from_the_file_is_found_for_every_term_of_the_file
+FAILED tests/scripts/test_vocabulary_identifiers.py::test_a_term_in_the_file_that_no_row_and_no_decision_names_is_found
+3 failed, 219 deselected in 0.11s
+  GREEN, the unit's tests at the code: the tests of the two files, with the guard, before the commit:
+    `uv run --frozen pytest -q -p no:cacheprovider tests/scripts tests/test_no_state_at_import.py --durations=6`:
+..........................................s......................        [100%]
+============================= slowest 6 durations ==============================
+16.80s call     tests/scripts/test_pruning_list.py::test_every_row_is_true
+16.06s call     tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+6.74s call     tests/scripts/test_carve_list.py::test_every_carved_item_is_true
+6.20s call     tests/scripts/test_rename_list.py::test_the_census_recomputes_from_the_tree_at_q2
+5.68s call     tests/scripts/test_rename_list.py::test_every_chained_label_names_the_units_that_renamed_the_test
+3.72s call     tests/scripts/test_rename_list.py::test_every_test_id_row_is_true
+925 passed, 4 skipped in 162.86s (0:02:42)
+    (the base: 879 passed, 4 skipped; this unit adds 46 tests)
+  GREEN at the commits: `scripts/check.sh --full` at A1 (a195fff2) FAILED on tests/logical/test_logical_one_binding.py::test_the_offences_of_the_real_tree_are_the_debt_exactly ('tests/scripts/terms_from_list.py: a new
+    offender, it uses [verbose:]': the helper's literal), fixed by the second commit; at A2 (b33e3a68, a clean tree):
+==> tests
+============================= test session starts ==============================
+============ 3057 passed, 4 skipped, 6 xfailed in 189.65s (0:03:09) ============
+==> lint
+All checks passed!
+==> format
+==> lock
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-L1/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-L1/tests (23 terms, 36 allowed hits)
+check passed
+exit 0
+
+4. THE DECISIONS' EVIDENCE
+  ZERO IDENTIFIER HITS of `loss` and `permit` (the identifier check's own search, at the base head 7d1cf9eb with this unit's files in the tree, before the terms file was edited), terms file of the two words only:
+    uv run --frozen python scripts/check_vocabulary.py --identifiers --terms two-terms.txt
+    identifiers: no retired name in .../spec, .../tests (2 terms, 0 allowed hits)       (exit 0; `--seed-allow` prints no row)
+  After the edit, the check's step of check.sh: `identifiers: no retired name in .../spec, .../tests (23 terms, 36 allowed hits)`: the allow table needs no row for either word, and gains none (the vocabulary-allow.txt is not edited).
+  THE ALLOW FILE has no form that a one-sense term needs: a term with no hit needs no row. Nothing was invented.
+  Id coverage (R-3), live: test_every_test_id_row_is_true, test_the_ids_collected_equal_the_baseline_as_the_list_maps_it, test_a_live_re_id_row_taken_away_is_found_on_the_real_collection and
+  test_a_live_added_row_taken_away_is_found_on_the_real_collection: passed in the runs above.
+  R0's search: `uv run --frozen python tests/scripts/rename_list_checks.py` prints `6329 hits, every one a kept row` (the base: 6313; the 36 'Units' rows add none: the list is not under spec/ or tests/).
+
+5. THE REPLAY AND THE SHALLOW CLONE
+  replay.sh (below) from a fresh clone WITH HISTORY (6649 commits; Q2 5637f533c1948453c9b321489eddae00529d74fc present) at the base: the hand-written files are copied from the unit's head, prose.py, units.py (twice) and kept.py
+  run, and the generated list is compared with the committed list:
+== the clone: full history (6649 commits), Q2 present: commit
+== prose.py
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 20ms
+== units.py (twice: the second run changes nothing)
+wrote the section: 36 rows
+0 changes
+== kept.py --check, then kept.py, then --check again
+recount step tests/scripts/test_vocabulary_identifiers.py: 43 -> 42
+recount land tests/scripts/test_vocabulary_identifiers.py: 6 -> 5
+recount observe tests/scripts/test_vocabulary_identifiers.py: 5 -> 4
+recount answer tests/scripts/test_vocabulary_identifiers.py: 1 -> 2
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+recount ClassDecl tests/scripts/test_vocabulary_identifiers.py: 3 -> 4
+recount plant tests/scripts/test_vocabulary_identifiers.py: 22 -> 25
+recount verbose tests/scripts/test_vocabulary_identifiers.py: 10 -> 11
+recount loss tests/scripts/test_vocabulary_identifiers.py: 2 -> 3
+recount class tests/scripts/rename_list_checks.py: 17 -> 25
+recount class tests/scripts/test_vocabulary_identifiers.py: 8 -> 9
+recount permit tests/scripts/test_vocabulary_identifiers.py: 6 -> 7
+recount port tests/scripts/test_vocabulary_identifiers.py: 1 -> 2
+add seat tests/scripts/test_vocabulary_identifiers.py: 2
+recount step tests/scripts/test_vocabulary_identifiers.py: 43 -> 42
+recount land tests/scripts/test_vocabulary_identifiers.py: 6 -> 5
+recount observe tests/scripts/test_vocabulary_identifiers.py: 5 -> 4
+recount answer tests/scripts/test_vocabulary_identifiers.py: 1 -> 2
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+recount ClassDecl tests/scripts/test_vocabulary_identifiers.py: 3 -> 4
+recount plant tests/scripts/test_vocabulary_identifiers.py: 22 -> 25
+recount verbose tests/scripts/test_vocabulary_identifiers.py: 10 -> 11
+recount loss tests/scripts/test_vocabulary_identifiers.py: 2 -> 3
+recount class tests/scripts/rename_list_checks.py: 17 -> 25
+recount class tests/scripts/test_vocabulary_identifiers.py: 8 -> 9
+recount permit tests/scripts/test_vocabulary_identifiers.py: 6 -> 7
+recount port tests/scripts/test_vocabulary_identifiers.py: 1 -> 2
+add seat tests/scripts/test_vocabulary_identifiers.py: 2
+(--check exit 0)
+== the generated list against the unit's committed list
+identical (cmp)
+== R0's check
+6329 hits, every one a kept row
+== the new tests
+........................................................................ [ 85%]
+......................................                                   [100%]
+254 passed, 226 deselected in 37.63s
+exit 0
+  A shallow clone (git clone --depth 1) of the unit's head, the three real tests (-rs):
+sss                                                                      [100%]
+=========================== short test summary info ============================
+SKIPPED [3] tests/scripts/test_rename_list.py:166: the units replay needs full history; fetch-depth 0
+3 skipped, 255 deselected in 0.36s
+
+6. MUTATIONS
+  (a) THE TERMS PIN, one run of the pin's real test per mutation, in a scratch copy of the files it reads (mut_terms.py below): the file less each of its 23 terms, a term no row names added, each of the 21 rows of kinds
+  every sense, picture, verbose deleted from the table in turn. Output:
+unmutated: green  1 passed in 0.08s
+terms in the file: 23
+delete the term 'step': red  E       AssertionError: assert ['step: named...e terms file'] == []
+delete the term 'land': red  E       AssertionError: assert ['land: named...e terms file'] == []
+delete the term 'observe': red  E       AssertionError: assert ['observe: na...e terms file'] == []
+delete the term 'class decl': red  E       AssertionError: assert ['class decl:...e terms file'] == []
+delete the term 'pairing': red  E       AssertionError: assert ['pairing: na...e terms file'] == []
+delete the term 'waiver': red  E       AssertionError: assert ['waiver: nam...e terms file'] == []
+delete the term 'tolerance': red  E       AssertionError: assert ['tolerance: ...e terms file'] == []
+delete the term 'processor': red  E       AssertionError: assert ['processor: ...e terms file'] == []
+delete the term 'tracking': red  E       AssertionError: assert ['tracking: n...e terms file'] == []
+delete the term 'plant': red  E       AssertionError: assert ['plant: name...e terms file'] == []
+delete the term 'outcome': red  E       AssertionError: assert ['outcome: na...e terms file'] == []
+delete the term 'domain ontology': red  E       AssertionError: assert ['domain onto...e terms file'] == []
+delete the term 'process ontology': red  E       AssertionError: assert ['process ont...e terms file'] == []
+delete the term 'event log': red  E       AssertionError: assert ['event log: ...e terms file'] == []
+delete the term 'verbose': red  E       AssertionError: assert ['verbose: na...e terms file'] == []
+delete the term 'attribute: logging': red  E       AssertionError: assert ['attribute: ...e terms file'] == []
+delete the term 'loss': red  E       AssertionError: assert ['loss: named...e terms file'] == []
+delete the term 'permit': red  E       AssertionError: assert ['permit: nam...e terms file'] == []
+delete the term 'seat': red  E       AssertionError: assert ['seat: named...e terms file'] == []
+delete the term 'knob': red  E       AssertionError: assert ['knob: named...e terms file'] == []
+delete the term 'panel': red  E       AssertionError: assert ['panel: name...e terms file'] == []
+delete the term 'instrument': red  E       AssertionError: assert ['instrument:...e terms file'] == []
+delete the term 'interlock': red  E       AssertionError: assert ['interlock: ...e terms file'] == []
+add a term no row names 'zeta': red  E       AssertionError: assert ['zeta: in th...ion names it'] == []
+rows of the kinds: 21
+delete the row `step`: red  E       AssertionError: assert ['step: in th...ion names it'] == []
+delete the row `land`: red  E       AssertionError: assert ['land: in th...ion names it'] == []
+delete the row `observe`: red  E       AssertionError: assert ['observe: in...ion names it'] == []
+delete the row `ClassDecl`: red  E       AssertionError: assert ['class decl:...ion names it'] == []
+delete the row `pairing`: red  E       AssertionError: assert ['pairing: in...ion names it'] == []
+delete the row `waiver`: red  E       AssertionError: assert ['waiver: in ...ion names it'] == []
+delete the row `tolerance`: red  E       AssertionError: assert ['tolerance: ...ion names it'] == []
+delete the row `processor`: red  E       AssertionError: assert ['processor: ...ion names it'] == []
+delete the row `tracking`: red  E       AssertionError: assert ['tracking: i...ion names it'] == []
+delete the row `plant`: green (expected: its twin names the term)  1 passed in 0.09s
+delete the row `Plant`: green (expected: its twin names the term)  1 passed in 0.09s
+delete the row `Outcome`: red  E       AssertionError: assert ['outcome: in...ion names it'] == []
+delete the row `domain ontology`: red  E       AssertionError: assert ['domain onto...ion names it'] == []
+delete the row `process ontology`: red  E       AssertionError: assert ['process ont...ion names it'] == []
+delete the row `event log`: red  E       AssertionError: assert ['event log: ...ion names it'] == []
+delete the row `seat`: red  E       AssertionError: assert ['seat: in th...ion names it'] == []
+delete the row `knob`: red  E       AssertionError: assert ['knob: in th...ion names it'] == []
+delete the row `panel`: red  E       AssertionError: assert ['panel: in t...ion names it'] == []
+delete the row `instrument`: red  E       AssertionError: assert ['instrument:...ion names it'] == []
+delete the row `interlock`: red  E       AssertionError: assert ['interlock: ...ion names it'] == []
+delete the row `verbose`: red  E       AssertionError: assert ['verbose: in...ion names it'] == []
+restored: green
+surprises: 0
+  (The two green lines are the rows `plant` and `Plant`, which name one term: deleting either leaves the term named, as the unit's own test says.)
+  (b) THE CHAIN CHECK on the real list, in memory (mut_chain.py below):
+the list as it is: no fault
+the W12 case: label 'W3, W12' loses ', W12': red  1 faults; tests/functional/test_byoo_step.py::test_the_full_class_keeps_the_whole_step: renamed in ['W12'] by git, and the label 'W3' does not name it
+a label in the wrong order: 'W12, W3': red  1 faults; tests/functional/test_byoo_resolution.py::test_the_full_game_keeps_the_whole_resolution: W3 is not in merge order in the label 'W12, W3'
+a label twice: 'W3, W3, W12': red  1 faults; tests/functional/test_byoo_resolution.py::test_the_full_game_keeps_the_whole_resolution: W3 is twice in the label
+a label of no unit: 'W3, W12, Q': red  1 faults; tests/functional/test_byoo_resolution.py::test_the_full_game_keeps_the_whole_resolution: 'Q' is not a unit of the table, nor the form of one not yet merged
+'W3' row names a unit that did not rename it: 'W4': red  1 faults; tests/functional/test_byoo_step.py::test_the_couplings_are_the_spec_s_table: renamed in ['W3'] by git, and the label 'W4' does not name it
+an added row labelled before the unit that first holds it: 'W9b' -> 'W0a': red  1 faults; tests/logical/test_logical_slots.py::test_each_forbidding_entry_has_a_planted_source: labelled 'W0a', but W9b first holds it
+an extra unit in a row (a parameter's data): 'W12' -> 'W12, W15' on a row whose function stays: GREEN  0 faults
+  (an extra unit that the ast cannot show is read green by design; the row above is green)
+the Units row of W12 deleted: red  672 faults; tests/logical/test_logical_example_traceability.py::test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution[True-default-silent systems of record]: W15, a unit of the table, comes
+the Units row of W13b deleted: red  52 faults; tests/functional/test_example_minimal.py::test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_landed_proposals: renamed in ['W14'] by git, and the label 'W4, W13' does not name it
+two Units rows swapped (W10, W10b): red  2 faults; W10: 9febe6d88fa68c81c48f1b152d6e368f7098b9a2 (of W10b) is not an ancestor of 921fc31e2cff5a74731c40f70db5d93f088860c2: not in merge order
+a unit's commit replaced by another unit's: W5 takes W6's: red  5 faults; W6: 447b98784406e32e8adda0aa2aabfcefc2c036c5 is listed twice
+a commit that is no commit: red  1 faults; W5: 1111111111111111111111111111111111111111 is not a commit of this repository
+a commit that is not an ancestor of HEAD (another branch's): red  3 faults; W5: ba5bd055955ea0b6f386ea486ddfef926c606277 is not an ancestor of HEAD
+W13's label dropped from the Units row of W13b: red  52 faults; tests/functional/test_example_minimal.py::test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_landed_proposals: renamed in ['W13b'] by git, and the label 'W4, W13' does not name it
+mutations not caught: 0
+  (the 'extra unit' line: a row labelled with one unit more than renamed it is green by design; 117 of the 1,015 re-id'd rows are of that kind, and 898 are labelled with exactly the units git shows.)
+
+7. SCRIPTS, VERBATIM
+================== units.py (the 'Units' section; run once, then fixed data; a second run changes nothing; round 2: the Joined column and --until)
+"""The 'Units' section of the rename list, made once from git (then fixed data).
+
+    python units.py [REPO] [--until REV]          write the section before 'Test ids' (idempotent: a second run changes nothing)
+    python units.py [REPO] [--until REV] --print  print the section, change nothing
+
+REV (default HEAD) ends the walk: the table is made at the head the units stopped at (7d1cf9eb), so that a later commit
+that is no unit's does not enter it.
+
+A unit is a commit on the first-parent line of HEAD after Q2 whose subject begins `Merge WP20-<unit>` or `WP20-<unit>:`
+(unit W17 was merged by fast-forward: its commit is the unit's own). The label of a unit is its name, except that a
+unit named with a trailing letter that rows of 'Test ids' carry without it (W13b, labelled W13) takes the label
+those rows carry.
+"""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+LIST = "work-packages/WP20-rename-list.md"
+SUBJECT = re.compile(r"^(?:Merge )?WP20-([A-Za-z0-9]+)[: ]")
+LABEL = {"W13b": "W13"}  # the rows of 'Test ids' name the unit W13b's renames W13
+INTRO = (
+    "The units that merged into `dev` after Q2, in merge order, each with the commit that merged it: the merge of "
+    "its pull request (Joined `merge`, the subject `Merge WP20-<unit>`), or the unit's own commit where it was "
+    "merged by fast-forward (Joined `fast-forward`, the subject `WP20-<unit>`). The label is the name that the unit "
+    "cell of a row of 'Test ids' carries (a part of a unit is labelled as the unit). The check of the labels "
+    "(`chain_problems`) reads this table and equals it to git: the commits are on the first-parent line after Q2 "
+    "in this order, each subject has the form of its Joined, every merge of that line named for a unit is a row "
+    "unless no label names the unit yet, a label names units of this table in this order, each once, and the replay "
+    "of git over the test files finds every unit that renamed a test or moved its file among the units of its row. "
+    "A unit that has no merge yet is named in a label by its form only. The table was made once from git and is "
+    "fixed data."
+)
+
+def run(root: Path, *args: str) -> str:
+    done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True)
+    return done.stdout
+
+
+def rows(root: Path, q: str, until: str = "HEAD") -> list[tuple[str, str, str, str]]:
+    found = []
+    for line in run(root, "log", "--first-parent", "--reverse", "--format=%H %s", f"{q}..{until}").splitlines():
+        commit, _, subject = line.partition(" ")
+        if match := SUBJECT.match(subject):
+            unit = match.group(1)
+            found.append((unit, commit, LABEL.get(unit, unit), "merge" if subject.startswith("Merge ") else "fast-forward"))
+    return found
+
+
+def section(root: Path, q: str, until: str) -> str:
+    head = "| Unit | Merge commit | Label | Joined |\n|---|---|---|---|\n"
+    body = "".join(f"| {u} | `{c}` | {label} | {how} |\n" for u, c, label, how in rows(root, q, until))
+    return f"## Units\n\n{INTRO}\n\n{head}{body}\n"
+
+
+def main(argv: list[str]) -> int:
+    until = argv[argv.index("--until") + 1] if "--until" in argv else "HEAD"
+    root = Path(next((a for a in argv if not a.startswith("--") and a != until), "."))
+    text = (root / LIST).read_text(encoding="utf-8")
+    q = re.search(r"Reference commit Q2: `([0-9a-f]{40})`", text)[1]
+    new = section(root, q, until)
+    if "--print" in argv:
+        print(new, end="")
+        return 0
+    start = text.find("## Units\n")
+    if start >= 0:
+        end = text.index("## ", start + 3)
+        text = text[:start] + text[end:]
+    at = text.index("## Test ids\n")
+    out = text[:at] + new + text[at:]
+    if out != (root / LIST).read_text(encoding="utf-8"):
+        (root / LIST).write_text(out, encoding="utf-8")
+        print(f"wrote the section: {len(rows(root, q, until))} rows")
+    else:
+        print("0 changes")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== prose.py (two sentences of the list's prose)
+"""Two sentences of the rename list's prose that say what the new check reads (hand edit, counted: each exactly once).
+
+    python prose.py [REPO]
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+EDITS = [
+    (
+        "against git, the glossary and the collected tests. The check that the ids collected",
+        "against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The check that the ids collected",
+    ),
+    (
+        "The test files that others created whole after Q2 have no rows: the checker's exemption table names them (below), by file.",
+        "The test files that others created whole after Q2 have no rows: the checker's exemption table names them (below), by file. The unit cell of a row names the units that renamed the test or moved its file, in merge order (`W3, W12`: renamed by W3, then again by W12), each once; it may name a unit more, one that renamed only the data of a parameter, and it names a unit of the table 'Units', or one that has no merge yet by its form. The replay of git over the test files finds each unit that renamed the test and requires it in the cell, and requires that an added test is not labelled with a unit before the one that first holds it.",
+    ),
+]
+
+
+def main(root: Path) -> int:
+    path = root / "work-packages/WP20-rename-list.md"
+    text = path.read_text(encoding="utf-8")
+    for old, new in EDITS:
+        if new in text:
+            continue
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    path.write_text(text, encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1] if len(sys.argv) > 1 else ".")))
+================== kept.py (the code table's kept rows for this unit's files, from R0's own search)
+"""The kept-hit rows of 'Kept hits' (the code table) for the files this unit edits, from R0's own search.
+
+    python kept.py [REPO]            apply: recount a row, add a row for a hit with none, drop a row with no hit
+    python kept.py [REPO] --check    print what would change, change nothing
+
+Uses `rename_list_checks.kept_hits` for the faults and writes only the rows of the code table. A new row takes the
+reason of the same term's row in another file of `tests/scripts` (the reason is the kept sense; none is invented).
+The unit of a row that is recounted stays; a new row's unit is UNIT.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl  # noqa: E402
+
+UNIT = "L1"
+# The reasons of the new rows where the same term's other rows say something untrue of the new hits, and the one
+# reason that a recount extends: both say the sense in the unit's own words, from the lines they count.
+SAYS_OF = {
+    ("tests/scripts/test_vocabulary_identifiers.py", "seat"): (
+        "the retired word quoted as the subject: a row of the small rename table that the pin of the terms "
+        "file reads in its own test"
+    ),
+}
+EXTEND = {
+    ("tests/scripts/rename_list_checks.py", "class"): (
+        ", and the Python classes of the test files that the replay of git reads (`ast.ClassDef`, `Class::name`)"
+    ),
+}
+LIST = "work-packages/WP20-rename-list.md"
+SAYS = re.compile(r"^(?P<term>.+?): (?P<file>\S+): the row says (?P<row>\d+), the tree has (?P<tree>\d+)$")
+NONE = re.compile(r"^(?P<term>.+?): (?P<file>\S+) has (?P<n>\d+) lines of it, no row$")
+GONE = re.compile(r"^(?P<term>.+?): (?P<file>\S+) has a row, and no hit in the tree$")
+
+
+def main(argv: list[str]) -> int:
+    root = Path(next((a for a in argv if not a.startswith("--")), "."))
+    path = root / LIST
+    text = path.read_text(encoding="utf-8")
+    doc = rl.parse(text)
+    n, problems = rl.kept_hits(doc, root)
+    lines = text.split("\n")
+    start = lines.index("## Kept hits")
+    end = lines.index("## Kept hits (records)")
+
+    def cells(i: int) -> list[str]:
+        return [c.strip() for c in lines[i].strip().strip("|").split("|")]
+
+    def row_at(term: str, file: str) -> int | None:
+        for i in range(start, end):
+            if lines[i] and lines[i].startswith("| ") and len(c := cells(i)) == 5:
+                if rl.words(rl.bare(c[2])) == rl.words(term) and rl.bare(c[1]) == file:
+                    return i
+        return None
+
+    changed = []
+    adds: list[tuple[int, str]] = []
+    for problem in problems:
+        if m := SAYS.match(problem):
+            i = row_at(m["term"], m["file"])
+            assert i is not None, problem
+            c = cells(i)
+            c[3] = m["tree"]
+            c[4] += EXTEND.get((m["file"], m["term"]), "")
+            lines[i] = "| " + " | ".join(c) + " |"
+            changed.append(f"recount {m['term']} {m['file']}: {m['row']} -> {m['tree']}")
+        elif m := GONE.match(problem):
+            lines[row_at(m["term"], m["file"])] = None
+            changed.append(f"drop {m['term']} {m['file']}")
+        elif m := NONE.match(problem):
+            same = [i for i in range(start, end) if lines[i] and lines[i].startswith("| ") and len(cells(i)) == 5
+                    and rl.words(rl.bare(cells(i)[2])) == rl.words(m["term"]) and rl.bare(cells(i)[1]).startswith("tests/scripts/")]
+            assert same, f"no reason to copy for {m['term']}"
+            reason = SAYS_OF.get((m["file"], m["term"])) or cells(same[-1])[4]
+            adds.append((same[-1], f"| {UNIT} | `{m['file']}` | `{m['term']}` | {m['n']} | {reason} |"))
+            changed.append(f"add {m['term']} {m['file']}: {m['n']}")
+        else:
+            changed.append(f"UNHANDLED {problem}")
+    for c in changed:
+        print(c)
+    if "--check" in argv or any(c.startswith("UNHANDLED") for c in changed):
+        return 1 if changed else 0
+    for at, new in sorted(adds, reverse=True):
+        lines.insert(at + 1, new)
+    path.write_text("\n".join(x for x in lines if x is not None), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== mut_terms.py
+"""Mutations of the terms pin, one run of the pin's real test per mutation, in a scratch copy of the files it reads.
+
+    python mut_terms.py REPO SCRATCH
+
+For each of the 23 terms of the file: the file less that term's line (the test must fail and name the term).
+A term nothing names added to the file (must fail). Each of the 21 rows of the rename table deleted in turn (must fail,
+except the two rows `plant` and `Plant`, which name one term: deleting either leaves it named).
+The scratch copy holds the test, its helper and R0's module, the check script and its terms file, and the list.
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TEST = "tests/scripts/test_vocabulary_identifiers.py::test_the_terms_file_is_what_the_rename_table_and_the_decisions_say"
+FILES = [
+    "LICENSE",
+    "tests/scripts/test_vocabulary_identifiers.py",
+    "tests/scripts/terms_from_list.py",
+    "tests/scripts/rename_list_checks.py",
+    "scripts/check_vocabulary.py",
+    "scripts/scaffold_safety.py",
+    "scripts/vocabulary-terms.txt",
+    "scripts/vocabulary-allow.txt",
+    "work-packages/WP20-rename-list.md",
+]
+
+
+def run(scratch: Path) -> tuple[bool, str]:
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(scratch), "-o", f"pythonpath={scratch}/tests/scripts", TEST],
+        cwd=scratch,
+        capture_output=True,
+        text=True,
+    )
+    lines = [ln for ln in done.stdout.splitlines() if ln.startswith("E ") and ("terms file" in ln or "names it" in ln)]
+    return done.returncode == 0, (lines[0].strip()[:170] if lines else done.stdout.strip().splitlines()[-1])
+
+
+def fresh(repo: Path, scratch: Path) -> None:
+    for f in FILES:
+        (scratch / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(repo / f, scratch / f)
+
+
+def main(repo: Path, scratch: Path) -> int:
+    scratch.mkdir(parents=True, exist_ok=True)
+    fresh(repo, scratch)
+    ok, last = run(scratch)
+    print(f"unmutated: {'green' if ok else 'RED'}  {last}")
+    bad = 0 if ok else 1
+    terms_path = scratch / "scripts/vocabulary-terms.txt"
+    original = terms_path.read_text(encoding="utf-8")
+    lines = original.splitlines()
+    names = [ln for ln in lines if ln and not ln.startswith("#") and ln != "[allowed]"]
+    names = names[: names.index("verbose store")]
+    print(f"terms in the file: {len(names)}")
+    for term in names:
+        terms_path.write_text("\n".join(ln for ln in lines if ln != term) + "\n", encoding="utf-8")
+        ok, last = run(scratch)
+        print(f"delete the term {term!r}: {'GREEN (not caught)' if ok else 'red'}  {last}")
+        bad += ok
+    terms_path.write_text(original.replace("\nstep\n", "\nstep\nzeta\n", 1), encoding="utf-8")
+    ok, last = run(scratch)
+    print(f"add a term no row names 'zeta': {'GREEN (not caught)' if ok else 'red'}  {last}")
+    bad += ok
+    terms_path.write_text(original, encoding="utf-8")
+    listing = scratch / "work-packages/WP20-rename-list.md"
+    text = listing.read_text(encoding="utf-8")
+    section = text.split("## Rename table")[1].split("\n## ")[0]
+    rows = [ln for ln in section.splitlines() if ln.startswith("| `") and ln.split("|")[4].strip() in ("every sense", "picture", "verbose")]
+    print(f"rows of the kinds: {len(rows)}")
+    for row in rows:
+        listing.write_text(text.replace(row + "\n", "", 1), encoding="utf-8")
+        ok, last = run(scratch)
+        old = row.split("|")[1].strip()
+        twin = old in ("`plant`", "`Plant`")
+        print(f"delete the row {old}: {'green' if ok else 'red'}{' (expected: its twin names the term)' if twin else ''}  {last}")
+        bad += ok != twin
+    listing.write_text(text, encoding="utf-8")
+    ok, last = run(scratch)
+    print(f"restored: {'green' if ok else 'RED'}")
+    print(f"surprises: {bad}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1]), Path(sys.argv[2])))
+================== mut_chain.py
+"""Mutations of the real list, in memory, against the chained-label check (the list on disk is not touched).
+
+    python mut_chain.py REPO
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl  # noqa: E402
+
+
+def main(repo: Path) -> int:
+    text = (repo / "work-packages/WP20-rename-list.md").read_text(encoding="utf-8")
+    print("the list as it is:", rl.chain_problems(rl.parse(text), repo) or "no fault")
+    ids = text.split("## Test ids")[1]
+    rows = [ln for ln in ids.splitlines() if ln.startswith("| ")][2:]
+
+    def first(prefix: str, disposition: str = "re-id'd") -> str:
+        return next(r for r in rows if r.startswith(f"| {prefix} | {disposition} |"))
+
+    def show(name: str, new: str, old: str | None = None, *, units: tuple[str, str] | None = None, needle: str = "") -> bool:
+        mutated = text.replace(old, new, 1) if old else text
+        if units:
+            mutated = mutated.replace(*units, 1)
+        problems = rl.chain_problems(rl.parse(mutated), repo)
+        shown = next((p for p in problems if needle and needle in p), problems[0] if problems else "")
+        print(f"{name}: {'red' if problems else 'GREEN'}  {len(problems)} faults" + (f"; {shown[:200]}" if problems else ""))
+        return bool(problems)
+
+    bad = 0
+    w312 = first("W3, W12")
+    bad += not show("the W12 case: label 'W3, W12' loses ', W12'", w312.replace("| W3, W12 |", "| W3 |"), w312)
+    bad += not show("a label in the wrong order: 'W12, W3'", w312.replace("| W3, W12 |", "| W12, W3 |"), w312)
+    bad += not show("a label twice: 'W3, W3, W12'", w312.replace("| W3, W12 |", "| W3, W3, W12 |"), w312)
+    bad += not show("a label of no unit: 'W3, W12, Q'", w312.replace("| W3, W12 |", "| W3, W12, Q |"), w312)
+    w3 = first("W3")
+    bad += not show("'W3' row names a unit that did not rename it: 'W4'", w3.replace("| W3 |", "| W4 |"), w3)
+    added = first("W9b", "added")
+    bad += not show("an added row labelled before the unit that first holds it: 'W9b' -> 'W0a'", added.replace("| W9b |", "| W0a |"), added)
+    green = show("an extra unit in a row (a parameter's data): 'W12' -> 'W12, W15' on a row whose function stays", first("W12").replace("| W12 |", "| W12, W15 |"), first("W12"))
+    print("  (an extra unit that the ast cannot show is read green by design; the row above is" + (" red: it renamed" if green else " green") + ")")
+    w12row = next(ln for ln in text.splitlines() if ln.startswith("| W12 |") and "`36949a02" in ln)
+    bad += not show("the Units row of W12 deleted", "", w12row + "\n")
+    w13b = next(ln for ln in text.splitlines() if ln.startswith("| W13b |") and "`e2d8706d" in ln)
+    bad += not show("the Units row of W13b deleted", "", w13b + "\n")
+    w10 = next(ln for ln in text.splitlines() if ln.startswith("| W10 |") and "`921fc31e" in ln)
+    w10b = next(ln for ln in text.splitlines() if ln.startswith("| W10b |") and "`9febe6d8" in ln)
+    bad += not show("two Units rows swapped (W10, W10b)", w10b + "\n" + w10 + "\n", w10 + "\n" + w10b + "\n")
+    bad += not show("a unit's commit replaced by another unit's: W5 takes W6's", "", None, units=("`225fac14e64ed34cf70ab434d9e3898833412330`", "`447b98784406e32e8adda0aa2aabfcefc2c036c5`"))
+    bad += not show("a commit that is no commit", "", None, units=("`225fac14e64ed34cf70ab434d9e3898833412330`", "`" + "1" * 40 + "`"))
+    other = rl.git(repo, "rev-parse", "WP20-L2").stdout.strip()
+    bad += not show("a commit that is not an ancestor of HEAD (another branch's)", "", None, units=("`225fac14e64ed34cf70ab434d9e3898833412330`", f"`{other}`"), needle="ancestor of HEAD")
+    bad += not show("W13's label dropped from the Units row of W13b", w13b.replace("| W13 |", "| W13b |"), w13b)
+    print(f"mutations not caught: {bad}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(Path(sys.argv[1])))
+================== replay.sh
+#!/bin/bash
+# Replay of the unit from a fresh clone WITH HISTORY (R0 reads Q2 5637f533c1948453c9b321489eddae00529d74fc).
+#   bash replay.sh WORKTREE SCRIPTS OUT     WORKTREE: the unit's worktree (its committed head is replayed); SCRIPTS: the folder
+#   holding units.py, prose.py and kept.py; OUT: a new folder for the clone.
+# Steps: clone the worktree's repository (full history), check out the unit's base (dev at 7d1cf9eb), copy the hand-written
+# files (tests and the terms file), stage the new one, run prose.py, units.py, kept.py, then compare the list with the
+# unit's committed list and run R0's check and the new tests. Exit 1 on any difference.
+set -u
+W=$1; SCRIPTS=$2; OUT=$3
+BASE=7d1cf9eb6895a5bcfacd857b30ce5318152eadbb
+HEAD_UNIT=$(git -C "$W" rev-parse HEAD)
+rm -rf "$OUT"; git clone -q "$W" "$OUT" && cd "$OUT" || exit 1
+git -c advice.detachedHead=false checkout -q "$BASE" || exit 1
+echo "== the clone: full history ($(git rev-list --count HEAD) commits), Q2 present: $(git cat-file -t 5637f533c1948453c9b321489eddae00529d74fc)"
+for f in tests/scripts/rename_list_checks.py tests/scripts/test_rename_list.py tests/scripts/test_vocabulary_identifiers.py \
+         tests/scripts/terms_from_list.py scripts/vocabulary-terms.txt; do
+  git -C "$W" show "$HEAD_UNIT:$f" > "$f"
+done
+git add tests/scripts/terms_from_list.py
+echo "== prose.py";  uv run --frozen python "$SCRIPTS/prose.py" .
+echo "== units.py (twice: the second run changes nothing)"; uv run --frozen python "$SCRIPTS/units.py" .; uv run --frozen python "$SCRIPTS/units.py" .
+echo "== kept.py --check, then kept.py, then --check again"; uv run --frozen python "$SCRIPTS/kept.py" . --check; uv run --frozen python "$SCRIPTS/kept.py" .; uv run --frozen python "$SCRIPTS/kept.py" . --check; echo "(--check exit $?)"
+bad=0
+echo "== the generated list against the unit's committed list"
+if git -C "$W" show "$HEAD_UNIT:work-packages/WP20-rename-list.md" | cmp - work-packages/WP20-rename-list.md; then echo "identical (cmp)"; else echo "DIFFERENT"; bad=1; fi
+echo "== R0's check"; uv run --frozen python tests/scripts/rename_list_checks.py || bad=1
+echo "== the new tests"; uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py tests/scripts/test_vocabulary_identifiers.py -k "chain or unit or label or replay or terms or term or section" 2>&1 | tail -3 || bad=1
+echo "exit $bad"; exit $bad
+================== the units of the Phase A record's check on the list, for the reader: how the real list is read
+  `uv run --frozen python tests/scripts/rename_list_checks.py` (R0's check, no fault above); the unit's checks: `uv run --frozen pytest -q tests/scripts/test_rename_list.py -k "chain or unit or label or replay"`.
+
+
+================================================================================================================================
+8. ROUND 2 (Tue 29 Dec 2026, 08:19, TZ=America/New_York date): the reviews of cda63922. Pin half passed; the replay half failed on two defects, fixed in 11455d47.
+   This section supersedes section 1's description of `unit_problems` and the Units table (now four columns) wherever they differ.
+
+  (1) THE UNITS TABLE EQUALS THE MERGES GIT SHOWS. `unit_problems` reads the first-parent line of Q2..head once (`git log --first-parent`):
+      - every row's commit is on that line (so an ancestor of head by a second parent is not enough) and the rows are in its order ("not in merge order");
+      - the table's own subjects give the stem (`WP20-`), so no package id is in the checker: a row whose Joined is `merge` has the subject `Merge <stem><unit>`,
+        a row whose Joined is `fast-forward` (the unit's own commit; W17's) has `<stem><unit>`; a row of the other form, or a plain commit marked `merge`, is a fault;
+      - every `Merge <stem><unit>` commit of the line is a row, unless no label of an id row names its unit (a label names a unit by its name, or the name
+        less one lowercase letter: W13 names W13b). So a merge deleted from the table (G1, G2, the last row) is red when a label names it, and a unit in flight,
+        merged after the last row and named by no label, is green.
+      A call to see: W17's commit 9f0e415c has TWO parents (the branch tip had merged dev into itself before the fast-forward), so the mark cannot be told by the parent count; it is
+      told by the subject's form, and the mark is the table's explicit data. The plant "HEAD as a unit L1" is red when marked `merge` and green when marked `fast-forward` and
+      given a commit whose subject is `WP20-L1: ...` (mutation 14b below): the mark is a statement in data, and git cannot say a commit is not a fast-forward unit's tip.
+
+  (2) `needs_units_history` skips ONLY when `git rev-parse --is-shallow-repository` is `true`; in a full clone a missing commit is red (mutation 7b is now red; it was SKIP-ONLY).
+
+  (3) scripts/vocabulary-terms.txt: the added line no longer cites a package id ("this file holds only the names retired in every sense, and the two words above");
+      lines 1 and 3-6 say the file also holds the picture's rows, and by the ACE's call `loss` and `permit`.
+  (4) The docstring of test_a_label_naming_only_the_first_of_two_renames_is_found says what the test checks.
+
+  LINES THIS ROUND ADDS (hand-written: code, tests and comments; `git diff --numstat cda63922 11455d47 -- tests scripts`): checker +55 -20, tests +48 -21, terms file +8 -7:
+      111 lines added, 48 removed: net +63. Of the 48 removed, about 16 are the existing unit rows of the tests widened to four cells. Not counted: the Units rows (36, one cell wider),
+      the one rewritten sentence of the list's prose, and this record. The ACE's condition (more than about 60 lines comes back before the gate): net 63, gross 111; reported for the ACE.
+
+  RED, then GREEN. The two changed or new tests, run against the round-1 `unit_problems` (the body of cda63922 put back under the four-cell rows):
+E           AssertionError: ('is not on the first-parent line', ['B: 1ef11d97ac783c508fcf02b894c370bc63780996 is not an ancestor of c30deb3419d2f921472c8b0e7ee8eb95f052b2d7'])
+E           assert False
+E            +  where False = any(<generator object only.<locals>.<genexpr> at 0x1080f1080>)
+E       AssertionError: nothing was found
+E       assert []
+FAILED tests/scripts/test_rename_list.py::test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found
+FAILED tests/scripts/test_rename_list.py::test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none
+2 failed, 1 passed, 256 deselected in 1.59s
+  the same tests, and the whole file, against the new `unit_problems`:
+.........s.............................................................. [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+...........................................                              [100%]
+258 passed, 1 skipped in 80.01s (0:01:20)
+  `uv run --frozen pytest -q tests/scripts tests/test_no_state_at_import.py`: 926 passed, 4 skipped (round 1: 925 passed). R0's check at the committed head: "6329 hits, every one a kept row".
+
+  THE REVIEWER'S 21 MUTATIONS, run on a clone of 11455d47 (mut_r2.py below: the reviewer's harness, its path and the Units-row pattern changed for four cells, mutation 14 marked `merge`, three added: 14b, 18, 19).
+  The four that were uncaught (6, 7b, 11b, 14) are RED now. GREEN by design: 15 (a label lacking a unit that did not rename the test), 16 (an added row labelled later than its first holder);
+  and 14b, GREEN by the table's explicit mark (see (1)).
+1 W12 case: 'W3, W12' loses ', W12' (one row)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 13.29s (14s)
+2 reorder 'W3, W12' -> 'W12, W3'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 11.51s (12s)
+3 duplicate 'W3, W3, W12'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 12.60s (13s)
+4 label of no unit 'W3, W12, Q'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 12.38s (13s)
+5 delete a middle Units row (W12)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 10.01s (10s)
+6 DELETE THE LAST Units row (G1)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 10.69s (11s)
+7a merge commit of W5 replaced by W6's
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.99s (9s)
+7b merge commit of W5 replaced by a hash that is no commit
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 3 failed, 2 passed, 254 deselected in 6.79s (7s)
+7c merge commit of W12 replaced by its first parent (an ancestor, wrong subject)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.03s (8s)
+8 added row labelled before its function exists (W9b -> W0a)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 11.30s (12s)
+9 swap two Units rows (W10, W10b)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.68s (9s)
+10a old id chained but label names only the first unit ('W3, W10b, W12' -> 'W3')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 12.12s (12s)
+10b label names only the last unit ('W3, W12' -> 'W12')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 10.85s (11s)
+11 unit merged but missing from table, last in row: delete W17 row (rows 'W12, W17')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 11.14s (12s)
+11b delete G2 row (label G2 alone in rows; G2 is not last)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.62s (9s)
+12 alias dropped: W13b label W13 -> W13b
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 7.79s (8s)
+13 duplicate a Units row
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.08s (8s)
+14 add a row for a non-merge commit (HEAD's L1) at the end, marked merge
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.47s (9s)
+14b the same row marked fast-forward
+   -> GREEN [] 5 passed, 254 deselected in 11.13s (11s)
+18 W17 (fast-forward) row marked merge
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 7.87s (8s)
+19 a merge row marked fast-forward (W5)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.78s (9s)
+15 remove an id row's label entirely last unit: 'W3, W12, W15' -> 'W3, W12'
+   -> GREEN [] 5 passed, 254 deselected in 10.58s (11s)
+16 added row labelled with a LATER unit than its first holder (W9b -> W17)
+   -> GREEN [] 5 passed, 254 deselected in 11.23s (12s)
+17 alter the last unit's (G1) commit to G2's
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.31s (9s)
+
+  THE REPLAY from a fresh clone with history (replay.sh, unchanged; units.py without --until walks to the base, where it makes the same 36 rows):
+== the clone: full history (6649 commits), Q2 present: commit
+== prose.py
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 58ms
+== units.py (twice: the second run changes nothing)
+wrote the section: 36 rows
+0 changes
+== kept.py --check, then kept.py, then --check again
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+(--check exit 0)
+== the generated list against the unit's committed list
+identical (cmp)
+== R0's check
+6329 hits, every one a kept row
+== the new tests
+........................................................................ [ 84%]
+.......................................                                  [100%]
+255 passed, 226 deselected in 34.94s
+exit 0
+  A SHALLOW CLONE (git clone --depth 5; the three real tests skip, as the spec's CI note says; CI uses fetch-depth 0):
+Creating virtual environment at: .venv
+Installed 16 packages in 25ms
+sss                                                                      [100%]
+=========================== short test summary info ============================
+SKIPPED [3] tests/scripts/test_rename_list.py:164: the units replay needs full history; fetch-depth 0
+3 skipped, 256 deselected in 0.41s
+
+  `scripts/check.sh --full` at the committed head (this record's commit), clean tree: its result is in the builder's report, not here (a result written here would change the head it ran at).
+
+================== mut_r2.py (the reviewer's mutation harness, adapted; run with `python -I mut_r2.py [ids]` in a clone of the head)
+import re, subprocess, sys, time
+from pathlib import Path
+ROOT = Path("/private/tmp/claude-501/s/139381849355/scratchpad/l1-m")
+LIST = ROOT / "work-packages/WP20-rename-list.md"
+ORIG = LIST.read_text(encoding="utf-8")
+SEL = ("sections_and_their or every_test_id_row_is_true or every_chained_label or replay_follows or units_table_is_the_merge")
+
+def units_rows(text):
+    return [l for l in text.split("\n") if re.match(r"\| \S+ \| `[0-9a-f]{40}` \| \S+ \| \S+ \|$", l)]
+
+def idrow(text, label, n=1, kind="re-id'd"):
+    out = []
+    for l in text.split("\n"):
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if l.startswith("| ") and len(c) == 4 and c[0] == label and c[1] == kind:
+            out.append(l)
+    return out[n-1] if len(out) >= n else None
+
+def rep(text, old, new):
+    assert text.count(old) >= 1, old
+    return text.replace(old, new, 1)
+
+M = {}
+def mut(name):
+    def d(f): M[name] = f; return f
+    return d
+
+def U(text, unit):
+    return [l for l in units_rows(text) if l.startswith(f"| {unit} |")][0]
+def commit(text, unit): return re.search(r"`([0-9a-f]{40})`", U(text, unit))[1]
+
+@mut("1 W12 case: 'W3, W12' loses ', W12' (one row)")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3", 1))
+@mut("2 reorder 'W3, W12' -> 'W12, W3'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W12, W3", 1))
+@mut("3 duplicate 'W3, W3, W12'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3, W3, W12", 1))
+@mut("4 label of no unit 'W3, W12, Q'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3, W12, Q", 1))
+@mut("5 delete a middle Units row (W12)")
+def _(t): return rep(t, U(t, "W12") + "\n", "")
+@mut("6 DELETE THE LAST Units row (G1)")
+def _(t): return rep(t, U(t, "G1") + "\n", "")
+@mut("7a merge commit of W5 replaced by W6's")
+def _(t): return rep(t, commit(t, "W5"), commit(t, "W6"))
+@mut("7b merge commit of W5 replaced by a hash that is no commit")
+def _(t): return rep(t, commit(t, "W5"), "1" * 40)
+@mut("7c merge commit of W12 replaced by its first parent (an ancestor, wrong subject)")
+def _(t):
+    p = subprocess.run(["git","rev-parse",commit(t,"W12")+"^1"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, commit(t, "W12"), p)
+@mut("8 added row labelled before its function exists (W9b -> W0a)")
+def _(t):
+    r = idrow(t, "W9b", 1, "added"); return rep(t, r, r.replace("W9b", "W0a", 1))
+@mut("9 swap two Units rows (W10, W10b)")
+def _(t):
+    a, b = U(t, "W10"), U(t, "W10b")
+    return rep(rep(rep(t, a, "@@"), b, a), "@@", b)
+@mut("10a old id chained but label names only the first unit ('W3, W10b, W12' -> 'W3')")
+def _(t):
+    r = idrow(t, "W3, W10b, W12"); return rep(t, r, r.replace("W3, W10b, W12", "W3", 1))
+@mut("10b label names only the last unit ('W3, W12' -> 'W12')")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W12", 1))
+@mut("11 unit merged but missing from table, last in row: delete W17 row (rows 'W12, W17')")
+def _(t): return rep(t, U(t, "W17") + "\n", "")
+@mut("11b delete G2 row (label G2 alone in rows; G2 is not last)")
+def _(t): return rep(t, U(t, "G2") + "\n", "")
+@mut("12 alias dropped: W13b label W13 -> W13b")
+def _(t):
+    l = U(t, "W13b"); return rep(t, l, l[:l.rindex("W13")] + "W13b |")
+@mut("13 duplicate a Units row")
+def _(t): l = U(t, "W5"); return rep(t, l + "\n", l + "\n" + l + "\n")
+@mut("14 add a row for a non-merge commit (HEAD's L1) at the end, marked merge")
+def _(t):
+    head = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, U(t, "G1") + "\n", U(t, "G1") + f"\n| L1 | `{head}` | L1 | merge |\n")
+@mut("14b the same row marked fast-forward")
+def _(t):
+    head = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, U(t, "G1") + "\n", U(t, "G1") + f"\n| L1 | `{head}` | L1 | fast-forward |\n")
+@mut("18 W17 (fast-forward) row marked merge")
+def _(t): l = U(t, "W17"); return rep(t, l, l.replace("fast-forward", "merge"))
+@mut("19 a merge row marked fast-forward (W5)")
+def _(t): l = U(t, "W5"); return rep(t, l, l.replace("| merge |", "| fast-forward |"))
+@mut("15 remove an id row's label entirely last unit: 'W3, W12, W15' -> 'W3, W12'")
+def _(t):
+    r = idrow(t, "W3, W12, W15"); return rep(t, r, r.replace("W3, W12, W15", "W3, W12", 1))
+@mut("16 added row labelled with a LATER unit than its first holder (W9b -> W17)")
+def _(t):
+    r = idrow(t, "W9b", 1, "added"); return rep(t, r, r.replace("W9b", "W17", 1))
+@mut("17 alter the last unit's (G1) commit to G2's")
+def _(t): return rep(t, commit(t, "G1"), commit(t, "G2"))
+
+def run(name, f):
+    LIST.write_text(f(ORIG), encoding="utf-8")
+    t0 = time.time()
+    p = subprocess.run(["uv","run","--frozen","pytest","-q","-p","no:cacheprovider","-rfs","-k",SEL,"tests/scripts/test_rename_list.py"],cwd=ROOT,capture_output=True,text=True)
+    out = p.stdout
+    red = re.findall(r"^FAILED \S+::(\w+)", out, re.M)
+    skipped = re.findall(r"SKIPPED \[(\d+)\]", out)
+    last = out.strip().splitlines()[-1]
+    print(f"{name}\n   -> {'RED' if red else ('SKIP-ONLY' if skipped else 'GREEN')} {red} {last} ({time.time()-t0:.0f}s)", flush=True)
+
+only = sys.argv[1:]
+try:
+    for n, f in M.items():
+        if not only or n.split()[0] in only: run(n, f)
+finally:
+    LIST.write_text(ORIG, encoding="utf-8")

@@ -35,6 +35,7 @@ before, and so does a Python file that does not tokenise (read as whole lines).
 from __future__ import annotations
 
 import ast
+import difflib
 import importlib.util
 import io
 import os
@@ -46,6 +47,7 @@ import tokenize
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
 MARKER = "RENAME IN PROGRESS"
@@ -67,6 +69,7 @@ FILES = "Files"
 KEPT = "Kept hits"
 KEPT_RECORDS = "Kept hits (records)"
 CENSUS = "Census at Q2"
+UNITS = "Units"
 IDS = "Test ids"
 HAND = "Hand-over"
 HEADERS = {
@@ -86,6 +89,7 @@ HEADERS = {
         "design lines",
         "other lines",
     ],
+    UNITS: ["unit", "merge commit", "label", "joined"],
     IDS: ["unit", "disposition", "old id", "new id"],
     HAND: ["item", "what the previous package hands over", "the check that closes it"],
 }
@@ -741,6 +745,329 @@ def coverage_problems(
     problems += [f"expected by the list, not collected: {i}" for i in sorted(expected - now)]
     problems += [f"collected, not named by the list: {i}" for i in sorted(now - expected)]
     return problems
+
+
+# --- the chained labels of the test ids ----------------------------------------------------------
+
+# A unit that has no merge yet is named in a label by a letter group, digits and perhaps a letter.
+LABEL_FORM = re.compile(r"[A-Z]+\d+[a-z]?")
+JOINED = ("merge", "fast-forward")
+
+
+@dataclass(frozen=True)
+class Unit:
+    name: str
+    commit: str
+    label: str
+    joined: str  # how the unit's commit entered the history: one of JOINED
+
+
+def unit_rows(doc: Doc) -> tuple[list[Unit], list[str]]:
+    """The rows of 'Units': a unit, the commit that merged it, the label its rows of 'Test ids' carry (the unit's
+    name or the start of it: a part of a unit is labelled as the unit) and how it joined (a merge commit, or its own
+    commit by fast-forward). Rows of one label are together."""
+    units: list[Unit] = []
+    problems: list[str] = []
+    for cells in table_rows(doc.sections.get(UNITS, [])):
+        if len(cells) != 4 or not all(cells):
+            problems.append(f"a unit row has 4 cells, all filled: {' | '.join(cells)}")
+            continue
+        name, commit, label, joined = cells[0], bare(cells[1]), cells[2], cells[3]
+        if joined not in JOINED:
+            problems.append(f"{name}: {joined!r} is not one of {JOINED}")
+        elif not HEX40.fullmatch(commit):
+            problems.append(f"{name}: {commit!r} is not a full commit hash")
+        elif not name.startswith(label):
+            problems.append(f"{name}: the label {label} is not the unit's name or the start of it")
+        elif commit in {u.commit for u in units}:
+            problems.append(f"{name}: {commit} is listed twice")
+        else:
+            units.append(Unit(name, commit, label, joined))
+    labels = [u.label for u in units]
+    problems += [
+        f"{label}: a label is split over rows that others separate"
+        for i, label in enumerate(labels)
+        if i and label != labels[i - 1] and label in labels[:i]
+    ]
+    return units, problems
+
+
+def label_order(units: list[Unit]) -> dict[str, int]:
+    return {label: i for i, label in enumerate(dict.fromkeys(u.label for u in units))}
+
+
+def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to `head`,
+    in merge order there, and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
+    unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
+    line named `Merge <stem><unit>` is a row, unless it is after the last row and no label of a test id names its
+    unit."""
+    units, problems = unit_rows(doc)
+    if not units:
+        problems.append("the Units table has no unit row")
+    problems += [
+        f"{u.name}: {u.commit} is not a commit of this repository"
+        for u in units
+        if not has_commit(repo, u.commit)
+    ]
+    log = git(repo, "log", "--first-parent", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
+    line = [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
+    order = {commit: (n, subject) for n, (commit, subject) in enumerate(reversed(line))}
+    on_line = [u for u in units if u.commit in order]
+    stem = next(
+        (
+            m[1]
+            for u in on_line
+            if (m := re.match(rf"(?:Merge )?(.*?){re.escape(u.name)}[: ]", order[u.commit][1]))
+        ),
+        "",
+    )
+    for u in units:
+        if has_commit(repo, u.commit) and u not in on_line:
+            problems.append(f"{u.name}: {u.commit} is not on the first-parent line of {head}")
+    for u in on_line:
+        form = ("Merge " if u.joined == "merge" else "") + stem + u.name
+        if not re.match(rf"{re.escape(form)}[: ]", order[u.commit][1]):
+            problems.append(
+                f"{u.name}: the subject of {u.commit} is not {form!r}, the form of a {u.joined} unit"
+            )
+    problems += [
+        f"{later.name}: {earlier.commit} (of {earlier.name}) is not an ancestor of {later.commit}: not in merge order"
+        for earlier, later in pairwise(on_line)
+        if order[earlier.commit][0] > order[later.commit][0]
+    ]
+    named = {label for row in id_rows(doc)[0] for label in row.unit.split(", ")}
+    rows = {u.commit for u in units}
+    last = max((order[u.commit][0] for u in on_line), default=-1)
+    for commit, subject in line:
+        merge = re.match(rf"Merge {re.escape(stem)}(\w+)[: ]", subject)
+        if (
+            merge
+            and commit not in rows
+            and (
+                order[commit][0] < last or any(re.fullmatch(f"{n}[a-z]?", merge[1]) for n in named)
+            )
+        ):
+            problems.append(f"{merge[1]}: the merge {commit} is not a row of the table")
+    return problems
+
+
+def label_problems(doc: Doc) -> list[str]:
+    """The label of an id row names units of the table, in merge order, each once; a unit that has no merge yet
+    (not in the table) is read for its form and comes after those of the table."""
+    order = label_order(unit_rows(doc)[0])
+    problems: list[str] = []
+    for row in id_rows(doc)[0]:
+        seen: list[str] = []
+        for label in row.unit.split(", "):
+            if label in seen:
+                problems.append(f"{row.new}: {label} is twice in the label")
+            elif label in order:
+                if any(x not in order for x in seen):
+                    problems.append(
+                        f"{row.new}: {label}, a unit of the table, comes after a unit not yet merged"
+                    )
+                elif any(order[x] > order[label] for x in seen):
+                    problems.append(
+                        f"{row.new}: {label} is not in merge order in the label {row.unit!r}"
+                    )
+            elif not LABEL_FORM.fullmatch(label):
+                problems.append(
+                    f"{row.new}: {label!r} is not a unit of the table, nor the form of one not yet merged"
+                )
+            seen.append(label)
+    return problems
+
+
+def function_of(test_id: str) -> tuple[str, str]:
+    """The file and the function (`Class::name`) of a test id, less its parameters."""
+    path, _, rest = test_id.partition("::")
+    return path, rest.partition("[")[0]
+
+
+def test_functions_of(source: bytes) -> tuple[str, ...]:
+    """The names (`Class::name`) of the tests a module collects, in order: the functions whose name begins with
+    `test`, and the methods of its `Test` classes, those a class takes from a base class of the module included."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return ()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+    def methods(node: ast.ClassDef, depth: int = 0) -> list[str]:
+        own = [
+            n.name
+            for n in node.body
+            if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name.startswith("test")
+        ]
+        for base in node.bases if depth < 5 else []:
+            if isinstance(base, ast.Name) and base.id in classes:
+                own += [m for m in methods(classes[base.id], depth + 1) if m not in own]
+        return own
+
+    found: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name.startswith(
+            "test"
+        ):
+            found.append(node.name)
+        elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+            found += [f"{node.name}::{m}" for m in methods(node)]
+    return tuple(found)
+
+
+def python_blobs(repo: Path, commit: str) -> dict[str, str]:
+    """The `.py` files of `tests/` at a commit, as path to blob."""
+    done = git(repo, "ls-tree", "-r", "-z", commit, "--", "tests")
+    assert done.returncode == 0, done.stderr
+    entries = [e.partition("\t") for e in done.stdout.split("\0") if e]
+    return {path: info.split()[2] for info, _, path in entries if path.endswith(".py")}
+
+
+def read_functions(repo: Path, oids: set[str]) -> dict[str, tuple[str, ...]]:
+    """The test functions of each blob, all read by one `git cat-file --batch`."""
+    done = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        cwd=repo,
+        input="".join(f"{o}\n" for o in sorted(oids)).encode(),
+        capture_output=True,
+        check=True,
+    )
+    parsed: dict[str, tuple[str, ...]] = {}
+    at = 0
+    for oid in sorted(oids):
+        end = done.stdout.index(b"\n", at)
+        size = int(done.stdout[at:end].split()[2])
+        parsed[oid] = test_functions_of(done.stdout[end + 1 : end + 1 + size])
+        at = end + 2 + size
+    return parsed
+
+
+def renamed_files(repo: Path, before: str, after: str) -> dict[str, str]:
+    """The files of `tests/` that git finds renamed between two commits (30%: a test file is often edited as it moves)."""
+    done = git(repo, "diff", "-M30%", "--name-status", before, after, "--", "tests")
+    cells = [line.split("\t") for line in done.stdout.splitlines()]
+    return {c[1]: c[2] for c in cells if len(c) == 3 and c[0].startswith("R")}
+
+
+class Replay:
+    """The test functions of the tests tree at Q2 and after each unit's merge, and how each state follows from
+    the one before: the functions of a file are aligned with those of the file it becomes (equal runs of names, and
+    runs of one length that were renamed in place); a function in a run of unlike lengths cannot be told."""
+
+    def __init__(self, repo: Path, q: str, units: list[Unit]):
+        self.units = units
+        commits = [q, *(u.commit for u in units)]
+        blobs = [python_blobs(repo, c) for c in commits]
+        parsed = read_functions(repo, {o for each in blobs for o in each.values()})
+        self.blobs = blobs
+        self.states = [{p: parsed[o] for p, o in each.items()} for each in blobs]
+        self.moves = [renamed_files(repo, a, b) for a, b in pairwise(commits)]
+        self.aligned: dict[tuple[int, str], tuple[str | None, dict[int, int], set[int]]] = {}
+
+    def align(self, k: int, path: str) -> tuple[str | None, dict[int, int], set[int]]:
+        """The file `path` of state k-1 as it is in state k: (its path there, before index to after index, the after
+        indices that sit in a run of unlike lengths); the path is None when the file is gone."""
+        if (k, path) not in self.aligned:
+            new = self.moves[k - 1].get(path, path)
+            before, after = self.states[k - 1][path], self.states[k].get(new)
+            pairs: dict[int, int] = {}
+            unsure: set[int] = set()
+            if after is None:
+                new = None
+            elif self.blobs[k - 1][path] == self.blobs[k][new]:
+                pairs = {i: i for i in range(len(before))}
+            else:
+                for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+                    None, before, after, autojunk=False
+                ).get_opcodes():
+                    if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+                        pairs.update(zip(range(i1, i2), range(j1, j2)))
+                    elif tag == "replace":
+                        unsure.update(range(j1, j2))
+            self.aligned[(k, path)] = (new, pairs, unsure)
+        return self.aligned[(k, path)]
+
+    def chain(self, path: str, name: str) -> tuple[list[str], tuple[str, str] | None] | None:
+        """The labels of the units after which the function's name or file differs from before, in order, and where
+        the function ends (its file and name after the last unit; None where it cannot be followed to the end).
+        None when the function is not one of Q2's."""
+        names = self.states[0].get(path, ())
+        if name not in names:
+            return None
+        index = len(names) - 1 - names[::-1].index(name)
+        found: list[str] = []
+        for k, unit in enumerate(self.units, 1):
+            new, pairs, _ = self.align(k, path)
+            if new is None or index not in pairs:
+                return found, None
+            if new != path or self.states[k][new][pairs[index]] != self.states[k - 1][path][index]:
+                found.append(unit.label)
+            path, index = new, pairs[index]
+        return found, (path, self.states[-1][path][index])
+
+    def holds(self, path: str, name: str) -> bool:
+        return name in self.states[-1].get(path, ())
+
+    def first_state(self, path: str, name: str) -> int | None:
+        """The earliest state (0 is Q2, k the merge of the k-th unit) that holds the function, found by following it
+        back through its renames; None when a run of unlike lengths hides where it came from."""
+        index = len(names := self.states[-1][path]) - 1 - names[::-1].index(name)
+        for k in range(len(self.units), 0, -1):
+            came = {new: old for old, new in self.moves[k - 1].items()}.get(path, path)
+            if came not in self.states[k - 1]:
+                return k
+            _, pairs, unsure = self.align(k, came)
+            back = {after: before for before, after in pairs.items()}
+            if index in back:
+                path, index = came, back[index]
+            elif index in unsure:
+                return None
+            else:
+                return k
+        return 0
+
+
+def replay_problems(doc: Doc, repo: Path) -> list[str]:
+    """What git says each re-id'd test went through: every unit that renamed it, or moved its file, is in its label
+    (a label may name more: a unit that renamed only the data of a parameter shows in no function name); and an
+    added test is not labelled with a unit before the one that first holds it. A row labelled with a unit that has
+    no merge yet is read for its form (`label_problems`) and, if added, no further."""
+    units, _ = unit_rows(doc)
+    order = label_order(units)
+    replay = Replay(repo, q_commit(doc), units)
+    problems: list[str] = []
+    for row in id_rows(doc)[0]:
+        labels = row.unit.split(", ")
+        if row.disposition == "re-id'd" and row.old:
+            path, name = function_of(row.old)
+            followed = replay.chain(path, name)
+            if followed is None:
+                problems.append(f"{row.old}: no test function at Q2")
+            elif missing := [x for x in dict.fromkeys(followed[0]) if x not in labels]:
+                problems.append(
+                    f"{row.old}: renamed in {missing} by git, and the label {row.unit!r} does not name it"
+                )
+        elif row.disposition == "added" and all(x in order for x in labels):
+            path, name = function_of(row.new)
+            if not replay.holds(path, name):
+                problems.append(f"{row.new}: no test function at the last unit")
+            elif (first := replay.first_state(path, name)) and order[labels[0]] < order[
+                units[first - 1].label
+            ]:
+                problems.append(
+                    f"{row.new}: labelled {row.unit!r}, but {units[first - 1].name} first holds it"
+                )
+    return problems
+
+
+def chain_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    """The faults of the labels of the test ids: of the Units table against git, of the labels against the table,
+    and (when the table holds) of the labels against the replay of git."""
+    problems = unit_problems(doc, repo, head)
+    table_holds = not problems
+    problems += label_problems(doc)
+    return [*problems, *replay_problems(doc, repo)] if table_holds else problems
 
 
 STATUS_FILES = (

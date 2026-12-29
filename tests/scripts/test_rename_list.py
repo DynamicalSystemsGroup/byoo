@@ -22,6 +22,8 @@ from __future__ import annotations
 
 import ast
 import functools
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -156,6 +158,49 @@ def test_every_test_id_row_is_true():
 def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
     needs_history()
     assert rl.coverage_problems(load(), baseline_ids(), list(collected_now())) == []
+
+
+def needs_units_history() -> None:
+    if rl.git(ROOT, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+        pytest.skip("the units replay needs full history; fetch-depth 0")
+
+
+def test_every_chained_label_names_the_units_that_renamed_the_test():
+    needs_units_history()
+    assert rl.chain_problems(load(), ROOT) == []
+
+
+def test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives():
+    """No row is lost on the way: a row that the alignment could not follow would pass the label check unread."""
+    needs_units_history()
+    doc = load()
+    units, _ = rl.unit_rows(doc)
+    replay = rl.Replay(ROOT, rl.q_commit(doc), units)
+    rows = [r for r in rl.id_rows(doc)[0] if r.disposition == "re-id'd" and r.old]
+    ends = {r.old: replay.chain(*rl.function_of(r.old)) for r in rows}
+    assert [o for o, e in ends.items() if e is None or e[1] is None] == []
+    unlike = [r.old for r in rows if ends[r.old][1] != rl.function_of(r.new)]
+    assert unlike == []
+
+
+def test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it():
+    needs_units_history()
+    doc = load()
+    assert rl.unit_problems(doc, ROOT) == []
+    assert rl.label_problems(doc) == []
+
+
+def test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say():
+    needs_units_history()
+    text = LIST.read_text(encoding="utf-8")
+    merges = [
+        line
+        for line in text.splitlines()
+        if re.fullmatch(r"\| \S+ \| `\w{40}` \| \S+ \| merge \|", line)
+    ]
+    for row in merges[::4] + merges[-1:]:
+        doc = rl.parse(text.replace(row + "\n", "", 1))
+        only(rl.unit_problems(doc, ROOT), "is not a row of the table")
 
 
 def without_a_row(disposition: str) -> tuple[rl.Doc, str, str | None]:
@@ -299,6 +344,7 @@ def list_text(
         rl.KEPT: (),
         RECORDS: (),
         rl.CENSUS: CENSUS_ROWS,
+        rl.UNITS: (),
         rl.IDS: (),
         rl.HAND: HAND_ROWS,
         **(tables or {}),
@@ -785,6 +831,303 @@ def test_a_row_that_re_ids_an_id_still_collected_is_found(mini):
     doc = id_doc(mini, re_id(IDS3[0], "tests/a.py::n1"))
     problems = rl.coverage_problems(doc, IDS3, [*IDS3, "tests/a.py::n1"])
     assert problems == [f"collected, not named by the list: {IDS3[0]}"]
+
+
+# The chained labels: the units table, the labels and the replay of git.
+
+
+def chain_file(*names: str) -> str:
+    return "\n\n".join(f"def {name}():\n    pass\n" for name in names)
+
+
+CHAIN_BASE = {
+    "tests/chain/test_chain.py": chain_file("test_one", "test_three"),
+    "tests/chain/test_still.py": chain_file("test_two"),
+}
+CHAIN_A = {
+    "tests/chain/test_chain.py": chain_file("test_uno", "test_three", "test_four", "test_six"),
+    "tests/chain/test_still.py": CHAIN_BASE["tests/chain/test_still.py"],
+}
+CHAIN_B = {
+    "tests/chain/test_link.py": chain_file(
+        "test_eins", "test_three", "test_vier", "test_six", "test_five"
+    ),
+    "tests/chain/test_still.py": CHAIN_BASE["tests/chain/test_still.py"],
+}
+CHAIN_ONE = "tests/chain/test_chain.py::test_one"
+CHAIN_EINS = "tests/chain/test_link.py::test_eins"
+CHAIN_THREE = ("tests/chain/test_chain.py::test_three", "tests/chain/test_link.py::test_three")
+CHAIN_TWO = ("tests/chain/test_still.py::test_two[x]", "tests/chain/test_still.py::test_two[y]")
+CHAIN_VIER = "tests/chain/test_link.py::test_vier"
+CHAIN_FIVE = "tests/chain/test_link.py::test_five"
+
+
+def chain_repo(mini, *states: dict[str, str]) -> dict[str, str]:
+    """The small repository with one commit more for each state, whole files of `tests/chain`: the first is
+    taken for Q2 by the list; the second is the merge of unit A, the others are units that joined by fast-forward.
+    Returns the mini dict with `q` and the commits of the units."""
+    repo = repo_of(mini)
+    hashes = []
+    for number, state in enumerate(states):
+        shutil.rmtree(repo / "tests" / "chain", ignore_errors=True)
+        for path, text in state.items():
+            write(repo, path, text)
+        hashes.append(commit(repo, ("the base", "Merge A: the merge", "B: the commit")[number]))
+    return {**mini, "q": hashes[0], **dict(zip("AB", hashes[1:], strict=True))}
+
+
+@pytest.fixture
+def chain(mini) -> dict[str, str]:
+    return chain_repo(mini, CHAIN_BASE, CHAIN_A, CHAIN_B)
+
+
+def unit_rows_of(chain: dict[str, str], *units: str) -> tuple[str, ...]:
+    joined = {"A": "merge", "B": "fast-forward"}
+    return tuple(f"| {u} | `{chain[u]}` | {u} | {joined[u]} |" for u in units or ("A", "B"))
+
+
+def chained(chain: dict[str, str], *ids: str, units: tuple[str, ...] | None = None) -> rl.Doc:
+    return small(chain, tables={rl.UNITS: units or unit_rows_of(chain), rl.IDS: ids})
+
+
+TRUE_IDS = (
+    re_id(CHAIN_ONE, CHAIN_EINS, "A, B"),
+    re_id(*CHAIN_THREE, "B"),
+    re_id(*CHAIN_TWO, "A"),
+    added(CHAIN_VIER, "A, B"),
+    added(CHAIN_FIVE, "B"),
+)
+
+
+def test_a_true_chain_has_no_problem(chain):
+    doc = chained(chain, *TRUE_IDS)
+    assert rl.section_problems(doc) == []
+    assert rl.chain_problems(doc, repo_of(chain)) == []
+
+
+def test_a_unit_row_with_a_wrong_width_hash_or_label_is_found(chain):
+    rows = unit_rows_of(chain)
+    cases = {
+        "| A | `x` |": "4 cells",
+        f"| A | `{chain['A'][:12]}` | A | merge |": "not a full commit hash",
+        f"| A | `{chain['A']}` | B | merge |": "not the unit's name or the start of it",
+        f"| A | `{chain['A']}` | | merge |": "4 cells",
+    }
+    for row, needle in cases.items():
+        only(rl.unit_rows(chained(chain, units=(row, rows[1])))[1], needle)
+    only(rl.unit_rows(chained(chain, units=(rows[0], rows[0])))[1], "listed twice")
+    assert rl.unit_rows(chained(chain))[1] == []
+    wide = (
+        f"| A2 | `{chain['A']}` | A | fast-forward |",
+        f"| B | `{chain['B']}` | B | fast-forward |",
+    )
+    assert rl.unit_rows(chained(chain, units=wide))[1] == []
+
+
+def test_a_label_split_over_rows_that_others_separate_is_found(chain):
+    rows = (*unit_rows_of(chain, "A", "B"), f"| A3 | `{chain['q']}` | A | merge |")
+    only(rl.unit_rows(chained(chain, units=rows))[1], "split over rows")
+    near = (f"| A | `{chain['A']}` | A | merge |", f"| A3 | `{chain['q']}` | A | merge |")
+    assert rl.unit_rows(chained(chain, units=near))[1] == []
+
+
+def test_a_table_of_no_unit_is_found(chain):
+    doc = small(chain, tables={rl.UNITS: ()})
+    only(rl.unit_problems(doc, repo_of(chain)), "no unit row")
+
+
+def test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found(chain):
+    repo = repo_of(chain)
+    gone = (f"| A | `{'1' * 40}` | A | merge |", unit_rows_of(chain)[1])
+    only(rl.unit_problems(chained(chain, units=gone), repo), "is not a commit of this repository")
+    only(
+        rl.unit_problems(chained(chain), repo, chain["A"]), "B: ", "is not on the first-parent line"
+    )
+
+
+def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
+    repo, (merge, ff) = repo_of(chain), unit_rows_of(chain)
+    wrong = {  # the rows, the label of the id row, what is found
+        "the merge A has no row": ((ff,), "A", "A: the merge", "is not a row of the table"),
+        "a merge before the last row that no label names": (
+            (ff,),
+            "B",
+            "A: the merge",
+            "is not a row of the table",
+        ),
+        "a merge marked fast-forward": (
+            (merge.replace("| merge |", "| fast-forward |"), ff),
+            "A",
+            "the form of a fast-forward unit",
+        ),
+        "a commit of the unit marked merge": (
+            (merge, ff.replace("| fast-forward |", "| merge |")),
+            "A",
+            "the form of a merge unit",
+        ),
+    }
+    for rows, label, *needles in wrong.values():
+        doc = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, label), units=rows)
+        only(rl.unit_problems(doc, repo), *needles)
+    # a merge after the last row may wait for its row, unless a label names it
+    write(repo, "tests/chain/later.py", "")
+    commit(repo, "Merge C: later")
+    waits = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B"), units=(merge, ff))
+    assert rl.unit_problems(waits, repo) == []
+    named = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B, C"), units=(merge, ff))
+    only(rl.unit_problems(named, repo), "C: the merge")
+
+
+def test_units_listed_out_of_merge_order_are_found(chain):
+    swapped = tuple(reversed(unit_rows_of(chain)))
+    only(rl.unit_problems(chained(chain, units=swapped), repo_of(chain)), "not in merge order")
+
+
+def test_a_commit_whose_subject_does_not_name_the_unit_is_found(chain):
+    rows = (f"| C | `{chain['A']}` | C | merge |", unit_rows_of(chain)[1])
+    only(rl.unit_problems(chained(chain, units=rows), repo_of(chain)), "C: the subject of")
+
+
+def test_a_unit_name_inside_a_longer_word_is_not_the_unit_named(chain):
+    rows = (f"| Mer | `{chain['A']}` | Mer | merge |", unit_rows_of(chain)[1])
+    only(rl.unit_problems(chained(chain, units=rows), repo_of(chain)), "Mer: the subject of")
+
+
+def test_the_label_of_a_row_is_units_of_the_table_in_merge_order_each_once(chain):
+    for unit, needle in {
+        "A": None,
+        "A, B": None,
+        "B, A": "not in merge order",
+        "A, A": "twice in the label",
+        "Z": "not a unit of the table",
+        "A,B": "not a unit of the table",
+        "a": "not a unit of the table",
+        "A, ": "not a unit of the table",
+    }.items():
+        problems = rl.label_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, unit)))
+        if needle is None:
+            assert problems == [], unit
+        else:
+            only(problems, needle, CHAIN_EINS)
+
+
+def test_a_unit_that_has_no_merge_yet_is_read_for_its_form_and_comes_last(chain):
+    def problems(unit: str) -> list[str]:
+        return rl.label_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, unit)))
+
+    assert problems("A, B, P1") == [] and problems("A, B, P1, P2b") == []
+    only(problems("P1, B"), "after a unit not yet merged")
+    only(problems("A, P1, P1"), "twice in the label")
+    only(problems("A, p1"), "not a unit of the table")
+    only(problems("A, P"), "not a unit of the table")
+
+
+def test_a_label_naming_only_the_first_of_two_renames_is_found(chain):
+    """A label that names the unit of the first rename and not the second is found, and the other way round."""
+    repo = repo_of(chain)
+    only(
+        rl.chain_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A")), repo),
+        "renamed in ['B']",
+    )
+    only(
+        rl.chain_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "B")), repo),
+        "renamed in ['A']",
+    )
+    assert rl.chain_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B")), repo) == []
+
+
+def test_a_label_in_the_wrong_order_is_found_by_the_chain_check_too(chain):
+    problems = rl.chain_problems(
+        chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "B, A")), repo_of(chain)
+    )
+    only(problems, "not in merge order")
+
+
+def test_a_label_naming_a_unit_not_in_the_table_is_found_by_the_chain_check(chain):
+    problems = rl.chain_problems(
+        chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B, Z")), repo_of(chain)
+    )
+    only(problems, "not a unit of the table")
+
+
+def test_a_move_of_the_file_alone_is_the_unit_that_moved_it(chain):
+    repo = repo_of(chain)
+    only(rl.chain_problems(chained(chain, re_id(*CHAIN_THREE, "A")), repo), "renamed in ['B']")
+    assert rl.chain_problems(chained(chain, re_id(*CHAIN_THREE, "A, B")), repo) == []
+
+
+def test_a_unit_that_renamed_nothing_of_a_test_may_still_be_named_where_a_parameter_changed(chain):
+    repo = repo_of(chain)
+    for unit in ("A", "B", "A, B"):
+        assert rl.chain_problems(chained(chain, re_id(*CHAIN_TWO, unit)), repo) == []
+
+
+def test_an_old_name_that_is_no_test_of_q2_is_found(chain):
+    row = re_id("tests/chain/test_chain.py::test_nine", CHAIN_EINS, "A")
+    only(rl.chain_problems(chained(chain, row), repo_of(chain)), "no test function at Q2")
+    row = re_id("tests/chain/test_nowhere.py::test_one", CHAIN_EINS, "A")
+    only(rl.chain_problems(chained(chain, row), repo_of(chain)), "no test function at Q2")
+
+
+def test_an_added_test_is_not_labelled_with_a_unit_before_the_one_that_first_holds_it(chain):
+    repo = repo_of(chain)
+    only(rl.chain_problems(chained(chain, added(CHAIN_FIVE, "A")), repo), "first holds it")
+    only(rl.chain_problems(chained(chain, added(CHAIN_FIVE, "A, B")), repo), "first holds it")
+    assert rl.chain_problems(chained(chain, added(CHAIN_FIVE, "B")), repo) == []
+
+
+def test_an_added_test_that_a_later_unit_renamed_is_held_from_the_unit_that_added_it(chain):
+    repo = repo_of(chain)
+    for unit in ("A, B", "A", "B"):
+        assert rl.chain_problems(chained(chain, added(CHAIN_VIER, unit)), repo) == []
+
+
+def test_an_added_test_that_the_last_unit_does_not_hold_is_found(chain):
+    row = added("tests/chain/test_link.py::test_nine", "B")
+    only(
+        rl.chain_problems(chained(chain, row), repo_of(chain)), "no test function at the last unit"
+    )
+
+
+def test_an_added_test_of_a_unit_with_no_merge_yet_is_read_for_its_form_only(chain):
+    row = added("tests/chain/test_link.py::test_nine", "P1")
+    assert rl.chain_problems(chained(chain, row), repo_of(chain)) == []
+    row = added("tests/chain/test_link.py::test_nine", "B, P1")
+    assert rl.chain_problems(chained(chain, row), repo_of(chain)) == []
+
+
+def test_a_test_that_an_unequal_rewrite_hides_is_followed_no_further(mini):
+    """Two tests replaced by three in one place: which became which is not told, so no fault is made up."""
+    file = "tests/chain/test_chain.py"
+    base = {file: chain_file("test_one", "test_three")}
+    first = {file: chain_file("test_one", "test_three", "test_four")}
+    second = {file: chain_file("test_one", "test_six", "test_seven", "test_five")}
+    chain = chain_repo(mini, base, first, second)
+    repo = repo_of(chain)
+    lost = re_id(
+        "tests/chain/test_chain.py::test_three", "tests/chain/test_chain.py::test_six", "A"
+    )
+    assert rl.chain_problems(chained(chain, lost), repo) == []
+    hidden = added("tests/chain/test_chain.py::test_five", "A")
+    assert rl.chain_problems(chained(chain, hidden), repo) == []
+    inserted = chain_repo(
+        mini,
+        base,
+        first,
+        {
+            "tests/chain/test_chain.py": first["tests/chain/test_chain.py"]
+            + "\n\ndef test_five():\n    pass\n"
+        },
+    )
+    only(rl.chain_problems(chained(inserted, hidden), repo), "first holds it")
+
+
+def test_a_unit_commit_that_the_clone_lacks_is_a_fault_of_the_check_and_not_a_crash(chain):
+    rows = (f"| A | `{'2' * 40}` | A | merge |", unit_rows_of(chain)[1])
+    problems = rl.chain_problems(
+        chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B"), units=rows), repo_of(chain)
+    )
+    only(problems, "is not a commit of this repository")
 
 
 # The hand-over.
