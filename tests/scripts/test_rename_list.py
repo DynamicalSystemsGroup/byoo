@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import ast
 import functools
+import io
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -38,20 +40,52 @@ CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
 DECISIONS_FILE = ROOT / "work-packages" / "WP20-decisions.md"
 GLOSSARY = ROOT / "notes" / "mission-2" / "glossary-draft.md"
 OWN = "tests/scripts/test_rename_list.py::"  # this file's ids, outside the comparison
+FINAL = ROOT / "work-packages" / "WP20-final-ids.txt"
+FROZEN = "ea7592eb2da7bbae320d6b442b50e64da76ca0ef"  # the merge of the closing unit: the head the reviews read
 
 
 @functools.cache
-def collected_now() -> tuple[str, ...]:
-    """The ids of the whole tests tree as it is now, in collection order, less this file's own."""
+def collect(root: Path) -> tuple[str, ...]:
+    """The ids of the whole tests tree of the folder `root`, in collection order, less this file's own."""
     done = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "tests"],
-        cwd=ROOT,
+        cwd=root,
         check=False,
         capture_output=True,
         text=True,
     )
     assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
     return tuple(i for i in done.stdout.splitlines() if "::" in i and not i.startswith(OWN))
+
+
+def collected_now() -> tuple[str, ...]:
+    return collect(ROOT)
+
+
+def final_ids() -> list[str]:
+    """The ids that the frozen commit collects (less this file's own): data, so no collection is needed."""
+    assert FINAL.is_file(), f"the final ids are missing: {FINAL.relative_to(ROOT)}"
+    return FINAL.read_text(encoding="utf-8").splitlines()
+
+
+def needs_frozen() -> str:
+    """The frozen commit, which the checks that read the tree read through git; only a clone without it skips."""
+    if not rl.has_commit(ROOT, FROZEN):
+        pytest.skip(f"this clone lacks the frozen commit {FROZEN}")
+    return FROZEN
+
+
+TOOLCHAIN = ("uv.lock", "pyproject.toml", ".python-version")
+
+
+def needs_same_toolchain(repo: Path = ROOT, x: str = FROZEN) -> None:
+    """Collecting the frozen commit's tests imports them with this checkout's interpreter and packages, so that
+    comparison runs only while the toolchain files are those of the commit (a file that exists in neither is the same)."""
+    if rl.git(repo, "diff", "--quiet", x, "HEAD", "--", *TOOLCHAIN).returncode != 0:
+        pytest.skip(
+            f"the toolchain has changed since the frozen commit {x}: the saved ids are the frozen fact, "
+            "compared at the unit's own gate"
+        )
 
 
 def baseline_ids() -> list[str]:
@@ -151,13 +185,28 @@ def test_the_baseline_equals_a_fresh_collection_when_this_checkout_is_q2():
 
 
 def test_every_test_id_row_is_true():
-    needs_history()
-    assert rl.id_problems(load(), baseline_ids(), list(collected_now()), OWN) == []
+    assert rl.id_problems(load(), baseline_ids(), final_ids(), OWN) == []
 
 
 def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
-    needs_history()
-    assert rl.coverage_problems(load(), baseline_ids(), list(collected_now())) == []
+    assert rl.coverage_problems(load(), baseline_ids(), final_ids()) == []
+
+
+def test_the_saved_final_ids_are_well_formed():
+    assert rl.baseline_problems(final_ids()) == []
+
+
+def test_the_saved_final_ids_are_the_collection_of_the_frozen_commit(tmp_path):
+    """The commit is extracted by git alone, so the later state of this checkout cannot move the comparison; it
+    is collected with this checkout's interpreter and packages, so it runs only while those are the commit's."""
+    x = needs_frozen()
+    needs_same_toolchain()
+    archive = subprocess.run(
+        ["git", "-C", str(ROOT), "archive", x], check=True, capture_output=True
+    ).stdout
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        tar.extractall(tmp_path, filter="data")
+    assert rl.final_ids_problems(final_ids(), collect(tmp_path)) == []
 
 
 def needs_units_history() -> None:
@@ -167,7 +216,7 @@ def needs_units_history() -> None:
 
 def test_every_chained_label_names_the_units_that_renamed_the_test():
     needs_units_history()
-    assert rl.chain_problems(load(), ROOT) == []
+    assert rl.chain_problems(load(), ROOT, needs_frozen()) == []
 
 
 def test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives():
@@ -186,7 +235,7 @@ def test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives():
 def test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it():
     needs_units_history()
     doc = load()
-    assert rl.unit_problems(doc, ROOT) == []
+    assert rl.unit_problems(doc, ROOT, needs_frozen()) == []
     assert rl.label_problems(doc) == []
 
 
@@ -202,7 +251,7 @@ def test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_
     named_merges = [row for row in merges if row.split("|")[1].strip() in named]
     for row in merges[:-1][::4] + named_merges[-1:]:
         doc = rl.parse(text.replace(row + "\n", "", 1))
-        only(rl.unit_problems(doc, ROOT), "is not a row of the table")
+        only(rl.unit_problems(doc, ROOT, needs_frozen()), "is not a row of the table")
 
 
 def without_a_row(disposition: str) -> tuple[rl.Doc, str, str | None]:
@@ -214,17 +263,15 @@ def without_a_row(disposition: str) -> tuple[rl.Doc, str, str | None]:
 
 
 def test_a_live_re_id_row_taken_away_is_found_on_the_real_collection():
-    needs_history()
     doc, new, old = without_a_row("re-id'd")
-    problems = rl.coverage_problems(doc, baseline_ids(), list(collected_now()))
+    problems = rl.coverage_problems(doc, baseline_ids(), final_ids())
     assert f"expected by the list, not collected: {old}" in problems
     assert f"collected, not named by the list: {new}" in problems
 
 
 def test_a_live_added_row_taken_away_is_found_on_the_real_collection():
-    needs_history()
     doc, new, _ = without_a_row("added")
-    problems = rl.coverage_problems(doc, baseline_ids(), list(collected_now()))
+    problems = rl.coverage_problems(doc, baseline_ids(), final_ids())
     assert problems == [f"collected, not named by the list: {new}"]
 
 
@@ -237,7 +284,7 @@ def test_the_exemption_table_names_whole_files_that_are_new_since_q2():
 
 
 def test_the_kept_hits_equal_the_tree():
-    assert rl.kept_hits(load(), ROOT)[1] == []
+    assert rl.kept_hits(load(), ROOT, at=needs_frozen())[1] == []
 
 
 def test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2():
@@ -247,11 +294,11 @@ def test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_dr
 
 def test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit():
     needs_units_history()
-    assert rl.closing_problems(load(), ROOT) == []
+    assert rl.closing_problems(load(), ROOT, at=needs_frozen()) == []
 
 
 def test_every_total_of_the_list_is_what_its_tables_give():
-    assert rl.totals_problems(load(), baseline_ids()) == []
+    assert rl.totals_problems(load(), baseline_ids(), final_ids()) == []
 
 
 # --- the checks, run on a small repository and small data ---------------------------------------
@@ -1938,16 +1985,17 @@ def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_p
 
 def test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count(monkeypatch, capsys):
     needs_history()
-    assert rl.main() == 0
+    x = needs_frozen()
+    assert rl.main(at=x) == 0
     monkeypatch.setattr(rl, "DESIGN_FILES", rl.DESIGN_FILES - 1)
-    assert rl.main() == 1
+    assert rl.main(at=x) == 1
     assert "50 are expected" in capsys.readouterr().out
 
 
 def test_the_real_design_set_resolves_to_the_fixed_count():
     needs_history()
     assert len(rl.design_files(load())) == rl.DESIGN_FILES
-    assert rl.design_files_now(load(), ROOT, rl.DESIGN_FILES)[1] == []
+    assert rl.design_files_now(load(), ROOT, rl.DESIGN_FILES, at=needs_frozen())[1] == []
 
 
 # The search reads a name by its words and a line by its whole words, in any case.
@@ -2464,3 +2512,226 @@ def test_the_functional_glossary_names_what_an_actuated_write_does_an_actuated_c
     assert terms["actuated-change"]["symbol"] == r"\delta_{a,p}"
     assert "write-effect" not in terms
     assert "actuation effect" not in {t["term"] for t in terms.values()}
+
+
+# --- the freeze: the checks that read the tree read the frozen commit through git ----------------
+# Each check below is made green and red at the commit it is given, and a later commit moves none of them.
+
+
+def test_the_saved_final_ids_equal_a_collection_exactly_and_in_order():
+    saved = ["tests/a.py::test_one", "tests/a.py::test_two", "tests/b.py::test_one"]
+    assert rl.final_ids_problems(saved, tuple(saved)) == []
+    only(
+        rl.final_ids_problems(saved[:2], tuple(saved)),
+        "collected at the frozen commit, not saved: tests/b.py::test_one",
+    )
+    only(
+        rl.final_ids_problems(saved, tuple(saved[:2])),
+        "saved, not collected at the frozen commit: tests/b.py::test_one",
+    )
+    only(rl.final_ids_problems(saved, (saved[1], saved[0], saved[2])), "order or in count")
+    only(rl.final_ids_problems([*saved, saved[0]], tuple(saved)), "order or in count")
+
+
+def test_the_collection_of_the_frozen_commit_runs_only_while_the_toolchain_files_are_unchanged(
+    mini,
+):
+    repo, q = repo_of(mini), mini["later"]
+    write(repo, "uv.lock", "locked\n")
+    x = commit(repo, "the toolchain at the frozen commit")
+    needs_same_toolchain(repo, x)  # the head is the commit: it runs
+    write(repo, "notes/later.md", "an edit that is no toolchain file\n")
+    commit(repo, "a later edit")
+    needs_same_toolchain(repo, x)  # it still runs
+    write(repo, "uv.lock", "locked again\n")
+    commit(repo, "the lock changes")
+    with pytest.raises(
+        pytest.skip.Exception, match=f"toolchain has changed since the frozen commit {x}"
+    ):
+        needs_same_toolchain(repo, x)
+    write(repo, ".python-version", "3.13\n")
+    commit(repo, "and a file that the commit lacks")
+    with pytest.raises(pytest.skip.Exception, match="the saved ids are the frozen fact"):
+        needs_same_toolchain(repo, q)  # a file that one commit lacks and the other has is a change
+
+
+def test_a_clone_without_the_frozen_commit_skips_and_says_so(monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "FROZEN", "1" * 40)
+    with pytest.raises(
+        pytest.skip.Exception, match=f"this clone lacks the frozen commit {'1' * 40}"
+    ):
+        needs_frozen()
+
+
+def test_the_hits_are_read_at_the_commit_given_and_a_later_edit_does_not_move_them(mini):
+    repo, x = repo_of(mini), mini["later"]
+    source = (repo / "spec" / "a.py").read_text(encoding="utf-8")
+    write(repo, "spec/a.py", source + source)
+    commit(repo, "a later edit that doubles the file")
+    assert rl.tree_hits(repo, ["return"], at=x) == {"return": {"spec/a.py": 1}}
+    assert rl.tree_hits(repo, ["return"]) == {"return": {"spec/a.py": 2}}
+
+
+def test_the_keyword_is_blanked_by_the_file_as_it_was_at_the_commit_given(mini):
+    repo, x = repo_of(mini), mini["later"]
+    write(repo, "spec/a.py", "a = 1\n" * 4 + f"# the {KEYWORD} of things\n")
+    commit(repo, "the keyword's line is now a comment that holds the word")
+    assert rl.tree_hits(repo, [KEYWORD], at=x) == {KEYWORD: {}}
+    assert rl.tree_hits(repo, [KEYWORD]) == {KEYWORD: {"spec/a.py": 1}}
+
+
+def test_the_design_set_is_read_at_the_commit_given_and_a_later_move_or_removal_does_not_move_it(
+    mini,
+):
+    repo, x = repo_of(mini), mini["later"]
+    doc = small(mini, tables={rl.FILES: FILE_ROWS})
+    assert rl.design_files_now(doc, repo, 1, at=x) == (["notes/design.md"], [])
+    assert rl.git(repo, "mv", "notes/design.md", "notes/moved.md").returncode == 0
+    commit(repo, "the design file moved")
+    assert rl.design_files_now(doc, repo, 1, at=x) == (["notes/design.md"], [])
+    assert rl.design_files_now(doc, repo, 1) == (["notes/moved.md"], [])
+    assert rl.git(repo, "rm", "-q", "notes/moved.md").returncode == 0
+    commit(repo, "and removed")
+    assert rl.design_files_now(doc, repo, 1, at=x) == (["notes/design.md"], [])
+    assert rl.design_files_now(doc, repo, 1)[1]  # the live tree has lost it
+    absent = (*FILE_ROWS, "| `notes/absent.md` | design | design |")
+    faults = rl.design_files_now(small(mini, tables={rl.FILES: absent}), repo, 2, at=x)[1]
+    only(faults, "notes/absent.md: a design file that is neither tracked nor renamed")
+
+
+def test_a_rename_before_the_commit_given_is_followed_there_whatever_comes_after(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=True)
+    x = rl.git(repo, "rev-parse", "HEAD").stdout.strip()
+    assert rl.git(repo, "mv", "notes/a2.md", "notes/a3.md").returncode == 0
+    commit(repo, "moved again")
+    assert rl.design_files_now(doc, repo, 2, at=x) == (["notes/a2.md", "notes/b2.md"], [])
+    assert rl.design_files_now(doc, repo, 2) == (["notes/a3.md", "notes/b2.md"], [])
+
+
+def test_the_kept_hits_are_the_tree_at_the_commit_given_and_a_later_edit_does_not_turn_them_red(
+    mini,
+):
+    repo, x = repo_of(mini), mini["later"]
+    doc = kept_doc(mini, *KEPT_ROWS)
+    assert rl.kept_hits(doc, repo, at=x) == (4, [])
+    source = (repo / "tests" / "test_a.py").read_text(encoding="utf-8")
+    write(repo, "tests/test_a.py", source + source)
+    commit(repo, "a later edit that doubles a test file")
+    only(
+        rl.kept_hits(doc, repo)[1], "the row says 3", "the tree has 6"
+    )  # the live tree has moved on
+    assert rl.kept_hits(doc, repo, at=x) == (4, [])
+    only(rl.kept_hits(kept_doc(mini, KEPT_ROWS[0]), repo, at=x)[1], "tests/test_a.py", "no row")
+    wrong = kept_doc(mini, KEPT_ROWS[0], KEPT_ROWS[1].replace(" 3 ", " 4 "))
+    only(rl.kept_hits(wrong, repo, at=x)[1], "the row says 4", "the tree has 3")
+    assert rl.git(repo, "rm", "-q", "notes/design.md").returncode == 0
+    commit(repo, "and the design file removed")
+    assert rl.kept_hits(doc, repo, design_count=1, at=x) == (4, [])
+    only(
+        rl.kept_hits(doc, repo, design_count=1)[1], "notes/design.md: a design file that is neither"
+    )
+
+
+def test_the_entry_reads_the_commit_it_is_given(mini, capsys):
+    repo = repo_of(mini)
+    write(repo, "work-packages/WP20-rename-list.md", list_text(mini, tables={rl.KEPT: KEPT_ROWS}))
+    x = commit(repo, "the list")
+    source = (repo / "tests" / "test_a.py").read_text(encoding="utf-8")
+    write(repo, "tests/test_a.py", source + source)
+    commit(repo, "a later edit that doubles a test file")
+    assert rl.main(repo, at=x) == 0
+    assert capsys.readouterr().out.strip() == "4 hits, every one a kept row"
+    assert rl.main(repo) == 1
+
+
+def test_the_names_a_hand_over_row_gives_are_read_at_the_frozen_commit_and_not_in_the_checkout(
+    mini,
+):
+    repo, x = repo_of(mini), mini["later"]
+    doc = closed_doc(mini, *closed_rows(mini, A_TEST, x))
+    assert rl.closing_problems(doc, repo, at=x) == []
+    write(repo, "tests/test_a.py", "def test_renamed_later():\n    pass\n")
+    head = commit(repo, "the named test is renamed")
+    assert rl.closing_problems(doc, repo, head, at=x) == []  # the later rename turns nothing red
+    only(
+        rl.closing_problems(doc, repo, head), "is not defined in tests/test_a.py"
+    )  # the checkout read
+    only(rl.closing_problems(doc, repo, head, at=head), "is not defined in tests/test_a.py at")
+
+
+def test_the_commit_of_a_hand_over_row_is_an_ancestor_of_the_frozen_commit_not_of_the_head(mini):
+    repo, x = repo_of(mini), mini["later"]
+    doc = closed_doc(mini, *closed_rows(mini, A_TEST, x))
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    assert rl.git(repo, "checkout", "-q", "-b", "squashed", mini["q"]).returncode == 0
+    assert rl.git(repo, *config, "merge", "--squash", "-q", x).returncode == 0
+    squash = commit(repo, "the squash of the line: the head holds no row commit in its history")
+    only(rl.closing_problems(doc, repo, squash), f"{x} is not an ancestor of {squash}")
+    assert rl.closing_problems(doc, repo, squash, at=x) == []
+    other = closed_doc(mini, *closed_rows(mini, A_TEST, squash))
+    only(rl.closing_problems(other, repo, squash, at=x), f"{squash} is not an ancestor of {x}")
+
+
+def test_a_name_the_frozen_commit_does_not_hold_is_found_though_the_row_commit_holds_it(mini):
+    repo = repo_of(mini)
+    write(repo, "tests/test_a.py", "def test_renamed():\n    pass\n")
+    x = commit(repo, "renamed before the frozen commit")
+    doc = closed_doc(mini, *closed_rows(mini, A_TEST, mini["q"]))  # the row's commit still holds it
+    only(
+        rl.closing_problems(doc, repo, x, at=x),
+        f"{BASE[0].split('::')[1]} is not defined in tests/test_a.py at",
+    )
+    assert (
+        rl.closing_problems(doc, repo, x, at=mini["later"]) == []
+    )  # a frozen commit that holds it
+
+
+def test_the_ids_of_the_frozen_commit_are_a_total_when_they_are_given(mini):
+    final = [*BASE, "tests/test_a.py::test_two"]
+    name = "test ids at the frozen commit"
+    doc = totals_doc(mini, totals_text({**MINI_TOTALS, name: 2}))
+    assert rl.totals_problems(doc, BASE, final) == []
+    wrong = totals_doc(mini, totals_text({**MINI_TOTALS, name: 2}, **{name: 3}))
+    only(rl.totals_problems(wrong, BASE, final), f"{name}: the list says 3, its tables give 2")
+    only(
+        rl.totals_problems(totals_doc(mini, totals_text(MINI_TOTALS)), BASE, final),
+        f"{name}: no row",
+    )
+    only(rl.totals_problems(doc, BASE), f"{name}: no such count")  # no ids given: nothing to match
+
+
+def test_the_units_are_read_from_the_frozen_commit_whatever_comes_after(chain):
+    """A later commit, the merge of the line into another branch and a squash change what the head's first-parent
+    line holds; the line of the frozen commit (a fixed point of the unit line) is the same in each."""
+    repo, x = repo_of(chain), chain["B"]
+    doc = chained(chain)
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    write(repo, "later.txt", "a later commit\n")
+    commit(repo, "a later commit")
+    assert rl.unit_problems(doc, repo, x) == []
+    for shape in ("merge", "squash"):
+        assert rl.git(repo, "checkout", "-q", "-b", shape, chain["q"]).returncode == 0
+        write(repo, f"{shape}.txt", "the receiving branch\n")
+        commit(repo, "a commit of the receiving branch")
+        if shape == "merge":
+            made = rl.git(repo, *config, "merge", "--no-ff", "-q", "-m", "the merge", x)
+        else:
+            made = rl.git(repo, *config, "merge", "--squash", "-q", x)
+            commit(repo, "the squash of the units")
+        assert made.returncode == 0, made.stderr
+        only(
+            rl.unit_problems(doc, repo), "is not on the first-parent line of HEAD"
+        )  # the head's line
+        assert rl.unit_problems(doc, repo, x) == []  # the frozen line
+    assert rl.unit_problems(doc, repo, x) == []
+
+
+def test_a_row_deleted_or_naming_an_own_commit_is_found_at_the_frozen_commit(chain):
+    repo, x = repo_of(chain), chain["B"]
+    only(rl.unit_problems(chained(chain, units=unit_rows_of(chain, "B")), repo, x), "A: the merge")
+    own = f"| B | `{chain['q']}` | B | fast-forward |"
+    only(
+        rl.unit_problems(chained(chain, units=(unit_rows_of(chain, "A")[0], own)), repo, x),
+        "B: ",
+        "is not on the first-parent line",
+    )

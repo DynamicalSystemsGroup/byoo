@@ -5,9 +5,9 @@ acceptance record is the ACE's. Every command below was run from one checkout, a
 the records written after it (this document, the unit's driver record, the index and the driver log) change no file under
 `spec/`, `tests/` or `scripts/`. `scripts/check.sh --full` was run at the unit's committed head (below, R-3), not at the work commit.
 
-The checks of the live tree (the ids collected against the baseline, the rows' new ids, the kept hits against the tree) are run
-here against the live tree. The unit that freezes them at acceptance, in the way the carve list's id check was frozen, is a
-separate last step made after the two whole-package reviews pass, so that the tree reviewed and the tree frozen are the same.
+The checks of the tree (the ids collected against the baseline, the rows' new ids, the kept hits against the tree) were run
+here against the live tree, at the work commit. The unit that froze them, L-5F, was made after the two whole-package reviews
+passed, so that the tree reviewed and the tree frozen are the same: its section is 'L-5F: the freeze', before the chief engineer's list.
 
 ## R-1: no retired-in-every-sense identifier in `spec/` or `tests/`
 
@@ -365,6 +365,118 @@ documents uses the glossary's words in its own voice. The review also read three
 renaming that no longer reads. What the reviewers did not read line by line, and say so: the larger code-hit groups of `measurement`
 (judged by the kept row and a search for the sensor cue), the planted data of the checker's own tests, and the history records outside
 the design set.
+
+## L-5F: the freeze
+
+The frozen commit is X = `ea7592eb2da7bbae320d6b442b50e64da76ca0ef`, the merge of the closing unit into `dev`: the head that the two whole-package reviews read. The unit
+adds `work-packages/WP20-final-ids.txt` (the ids that `uv run --frozen pytest --collect-only -q tests` collects at X in a clean clone, less the
+ids of this package's own checker: 2,639), the constant `FROZEN` and the reader `final_ids()` in `tests/scripts/test_rename_list.py`, and the
+parameter `at` (a commit, read through git) of the checks below; the commands that made the file and the replay are in the unit's driver record.
+
+| What | Reads | Frozen how |
+|---|---|---|
+| the rows of 'Test ids' against the ids (`test_every_test_id_row_is_true`, `test_the_ids_collected_equal_the_baseline_as_the_list_maps_it`, the two live-row plants) | the saved ids | data: no collection, no skip |
+| the saved ids against a collection (`test_the_saved_final_ids_are_the_collection_of_the_frozen_commit`) | `git archive X`, extracted and collected with this checkout's interpreter and packages | the commit, not the checkout; it runs only while `uv.lock`, `pyproject.toml` and `.python-version` are unchanged since X, and skips otherwise (the saved ids are the frozen fact) |
+| the kept hits against the tree (`test_the_kept_hits_equal_the_tree`) | `git grep` and `git show` at X | `at=X` |
+| the design set's size and the entry (`test_the_real_design_set_resolves_to_the_fixed_count`, `test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count`) | `git ls-tree` and `git diff -M20%` from Q2 to X | `at=X` |
+| the Units table (`test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it`, `test_every_chained_label_names_the_units_that_renamed_the_test`, the deleted-row check) | the first-parent line of X after Q2 | `head=X` (the ACE's decision, `WP20-decisions.md:121`) |
+| the hand-over's closing rows (`test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit`) | the named tests and records at X and at the row's commit; each row's commit an ancestor of X | `at=X` |
+| the Totals (`test_every_total_of_the_list_is_what_its_tables_give`), with the new row 'test ids at the frozen commit' | the list and the two data files | no tree, no git |
+
+Each of these runs and passes on every later commit and keeps proving X (the ACE's decision, `WP20-decisions.md:122`: they read X through git and do not skip): a later edit of the specification, the tests or the design records,
+a renamed test, the merge of `dev` into `main`, a commit on top of it and a squash move none of them. Only a clone that lacks X skips,
+with the reason 'this clone lacks the frozen commit ea7592eb2da7bbae320d6b442b50e64da76ca0ef'; the one comparison that collects X's tests (it imports them) also skips, with its own reason, when the toolchain files differ from X's. Of the readings of X, that one imports code; the others are plain-text reads through git (`git grep`, `git ls-tree`, `git show`, `git diff`) or data. Not frozen, as before: the exemption table's two files must exist
+(`test_the_exemption_table_names_whole_files_that_are_new_since_q2`), the identifier check of `scripts/check.sh` and the generators' `--check`
+(they read the tree by design), and `uv run python tests/scripts/rename_list_checks.py` with no argument (the working tree; with the commit as
+its argument it reads that commit through git, R-2).
+
+```text
+head: 1f653d1426beede5ef9d288f194ba990dde97a34
+$ uv run --frozen python tests/scripts/rename_list_checks.py ea7592eb2da7bbae320d6b442b50e64da76ca0ef
+6081 hits, every one a kept row
+(exit 0)
+$ uv run --frozen python tests/scripts/rename_list_checks.py
+6081 hits, every one a kept row
+(exit 0)
+== the eleven checks of the freeze (the real list, the frozen commit read through git)
+$ uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_the_collection_of_the_frozen_commit tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_well_formed tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree tests/scripts/test_rename_list.py::test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count tests/scripts/test_rename_list.py::test_the_real_design_set_resolves_to_the_fixed_count tests/scripts/test_rename_list.py::test_every_chained_label_names_the_units_that_renamed_the_test tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit tests/scripts/test_rename_list.py::test_every_test_id_row_is_true tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_the_list_maps_it tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_a_live_re_id_row_taken_away_is_found_on_the_real_collection tests/scripts/test_rename_list.py::test_a_live_added_row_taken_away_is_found_on_the_real_collection
+tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_the_collection_of_the_frozen_commit PASSED [  7%]
+tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_well_formed PASSED [ 14%]
+tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree PASSED [ 21%]
+tests/scripts/test_rename_list.py::test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count PASSED [ 28%]
+tests/scripts/test_rename_list.py::test_the_real_design_set_resolves_to_the_fixed_count PASSED [ 35%]
+tests/scripts/test_rename_list.py::test_every_chained_label_names_the_units_that_renamed_the_test PASSED [ 42%]
+tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it PASSED [ 50%]
+tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say PASSED [ 57%]
+tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit PASSED [ 64%]
+tests/scripts/test_rename_list.py::test_every_test_id_row_is_true PASSED [ 71%]
+tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_the_list_maps_it PASSED [ 78%]
+tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give PASSED [ 85%]
+tests/scripts/test_rename_list.py::test_a_live_re_id_row_taken_away_is_found_on_the_real_collection PASSED [ 92%]
+tests/scripts/test_rename_list.py::test_a_live_added_row_taken_away_is_found_on_the_real_collection PASSED [100%]
+======================== 14 passed in 79.90s (0:01:19) =========================
+(exit 0)
+== the checks on small repositories (a later commit moves none of them)
+$ uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py -k frozen or commit_given or saved_final or hits_are_read or keyword_is_blanked or design_set_is_read or rename_before or ids_of_the_frozen or units_are_read_from or row_deleted_or_naming or equal_a_collection
+tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_well_formed PASSED [  6%]
+tests/scripts/test_rename_list.py::test_the_saved_final_ids_are_the_collection_of_the_frozen_commit PASSED [ 12%]
+tests/scripts/test_rename_list.py::test_the_saved_final_ids_equal_a_collection_exactly_and_in_order PASSED [ 18%]
+tests/scripts/test_rename_list.py::test_the_collection_of_the_frozen_commit_runs_only_while_the_toolchain_files_are_unchanged PASSED [ 25%]
+tests/scripts/test_rename_list.py::test_a_clone_without_the_frozen_commit_skips_and_says_so PASSED [ 31%]
+tests/scripts/test_rename_list.py::test_the_hits_are_read_at_the_commit_given_and_a_later_edit_does_not_move_them PASSED [ 37%]
+tests/scripts/test_rename_list.py::test_the_keyword_is_blanked_by_the_file_as_it_was_at_the_commit_given PASSED [ 43%]
+tests/scripts/test_rename_list.py::test_the_design_set_is_read_at_the_commit_given_and_a_later_move_or_removal_does_not_move_it PASSED [ 50%]
+tests/scripts/test_rename_list.py::test_a_rename_before_the_commit_given_is_followed_there_whatever_comes_after PASSED [ 56%]
+tests/scripts/test_rename_list.py::test_the_kept_hits_are_the_tree_at_the_commit_given_and_a_later_edit_does_not_turn_them_red PASSED [ 62%]
+tests/scripts/test_rename_list.py::test_the_names_a_hand_over_row_gives_are_read_at_the_frozen_commit_and_not_in_the_checkout PASSED [ 68%]
+tests/scripts/test_rename_list.py::test_the_commit_of_a_hand_over_row_is_an_ancestor_of_the_frozen_commit_not_of_the_head PASSED [ 75%]
+tests/scripts/test_rename_list.py::test_a_name_the_frozen_commit_does_not_hold_is_found_though_the_row_commit_holds_it PASSED [ 81%]
+tests/scripts/test_rename_list.py::test_the_ids_of_the_frozen_commit_are_a_total_when_they_are_given PASSED [ 87%]
+tests/scripts/test_rename_list.py::test_the_units_are_read_from_the_frozen_commit_whatever_comes_after PASSED [ 93%]
+tests/scripts/test_rename_list.py::test_a_row_deleted_or_naming_an_own_commit_is_found_at_the_frozen_commit PASSED [100%]
+===================== 16 passed, 340 deselected in 10.51s ======================
+(exit 0)
+$ scripts/check.sh --checks
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+```
+
+The full check at the unit's committed head:
+
+```text
+head: 22d576359b5092ed4d0c29cd947fc484f86ae0f4
+$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
+==> tests
+============ 2986 passed, 3 skipped, 6 xfailed in 254.60s (0:04:14) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+```
 
 ## For the chief engineer (M6)
 
