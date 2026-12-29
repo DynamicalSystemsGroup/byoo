@@ -160,9 +160,7 @@ def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
 
 
 def needs_units_history() -> None:
-    units, _ = rl.unit_rows(load())
-    wanted = [rl.q_commit(load()), *(unit.commit for unit in units)]
-    if not units or not all(rl.has_commit(ROOT, commit) for commit in wanted):
+    if rl.git(ROOT, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
         pytest.skip("the units replay needs full history; fetch-depth 0")
 
 
@@ -852,16 +850,15 @@ CHAIN_FIVE = "tests/chain/test_link.py::test_five"
 
 def chain_repo(mini, *states: dict[str, str]) -> dict[str, str]:
     """The small repository with one commit more for each state, whole files of `tests/chain`: the first is
-    taken for Q2 by the list, the others are the merges of units A and B. Returns the mini dict with `q`
-    and the commits of the units as `A` and `B`."""
+    taken for Q2 by the list; the second is the merge of unit A, the others are units that joined by fast-forward.
+    Returns the mini dict with `q` and the commits of the units."""
     repo = repo_of(mini)
     hashes = []
     for number, state in enumerate(states):
         shutil.rmtree(repo / "tests" / "chain", ignore_errors=True)
         for path, text in state.items():
             write(repo, path, text)
-        subject = "the base" if number == 0 else f"Merge {'AB'[number - 1]}: the unit's merge"
-        hashes.append(commit(repo, subject))
+        hashes.append(commit(repo, ("the base", "Merge A: the merge", "B: the commit")[number]))
     return {**mini, "q": hashes[0], **dict(zip("AB", hashes[1:], strict=True))}
 
 
@@ -871,7 +868,8 @@ def chain(mini) -> dict[str, str]:
 
 
 def unit_rows_of(chain: dict[str, str], *units: str) -> tuple[str, ...]:
-    return tuple(f"| {u} | `{chain[u]}` | {u} |" for u in units or ("A", "B"))
+    joined = {"A": "merge", "B": "fast-forward"}
+    return tuple(f"| {u} | `{chain[u]}` | {u} | {joined[u]} |" for u in units or ("A", "B"))
 
 
 def chained(chain: dict[str, str], *ids: str, units: tuple[str, ...] | None = None) -> rl.Doc:
@@ -896,23 +894,26 @@ def test_a_true_chain_has_no_problem(chain):
 def test_a_unit_row_with_a_wrong_width_hash_or_label_is_found(chain):
     rows = unit_rows_of(chain)
     cases = {
-        "| A | `x` |": "3 cells",
-        f"| A | `{chain['A'][:12]}` | A |": "not a full commit hash",
-        f"| A | `{chain['A']}` | B |": "not the unit's name or the start of it",
-        f"| A | `{chain['A']}` | |": "3 cells",
+        "| A | `x` |": "4 cells",
+        f"| A | `{chain['A'][:12]}` | A | merge |": "not a full commit hash",
+        f"| A | `{chain['A']}` | B | merge |": "not the unit's name or the start of it",
+        f"| A | `{chain['A']}` | | merge |": "4 cells",
     }
     for row, needle in cases.items():
         only(rl.unit_rows(chained(chain, units=(row, rows[1])))[1], needle)
     only(rl.unit_rows(chained(chain, units=(rows[0], rows[0])))[1], "listed twice")
     assert rl.unit_rows(chained(chain))[1] == []
-    wide = (f"| A2 | `{chain['A']}` | A |", f"| B | `{chain['B']}` | B |")
+    wide = (
+        f"| A2 | `{chain['A']}` | A | fast-forward |",
+        f"| B | `{chain['B']}` | B | fast-forward |",
+    )
     assert rl.unit_rows(chained(chain, units=wide))[1] == []
 
 
 def test_a_label_split_over_rows_that_others_separate_is_found(chain):
-    rows = (*unit_rows_of(chain, "A", "B"), f"| A3 | `{chain['q']}` | A |")
+    rows = (*unit_rows_of(chain, "A", "B"), f"| A3 | `{chain['q']}` | A | merge |")
     only(rl.unit_rows(chained(chain, units=rows))[1], "split over rows")
-    near = (f"| A | `{chain['A']}` | A |", f"| A3 | `{chain['q']}` | A |")
+    near = (f"| A | `{chain['A']}` | A | merge |", f"| A3 | `{chain['q']}` | A | merge |")
     assert rl.unit_rows(chained(chain, units=near))[1] == []
 
 
@@ -923,9 +924,35 @@ def test_a_table_of_no_unit_is_found(chain):
 
 def test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found(chain):
     repo = repo_of(chain)
-    gone = (f"| A | `{'1' * 40}` | A |", unit_rows_of(chain)[1])
+    gone = (f"| A | `{'1' * 40}` | A | merge |", unit_rows_of(chain)[1])
     only(rl.unit_problems(chained(chain, units=gone), repo), "is not a commit of this repository")
-    only(rl.unit_problems(chained(chain), repo, chain["A"]), "B: ", "is not an ancestor of")
+    only(
+        rl.unit_problems(chained(chain), repo, chain["A"]), "B: ", "is not on the first-parent line"
+    )
+
+
+def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
+    repo, (merge, ff) = repo_of(chain), unit_rows_of(chain)
+    wrong = {  # the rows, the label of the id row, what is found
+        "the merge A has no row": ((ff,), "A", "A: the merge", "is not a row of the table"),
+        "a merge marked fast-forward": (
+            (merge.replace("| merge |", "| fast-forward |"), ff),
+            "A",
+            "the form of a fast-forward unit",
+        ),
+        "a commit of the unit marked merge": (
+            (merge, ff.replace("| fast-forward |", "| merge |")),
+            "A",
+            "the form of a merge unit",
+        ),
+    }
+    for rows, label, *needles in wrong.values():
+        doc = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, label), units=rows)
+        only(rl.unit_problems(doc, repo), *needles)
+    # a merge that no label names may wait for its row
+    assert (
+        rl.unit_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "B"), units=(ff,)), repo) == []
+    )
 
 
 def test_units_listed_out_of_merge_order_are_found(chain):
@@ -934,12 +961,12 @@ def test_units_listed_out_of_merge_order_are_found(chain):
 
 
 def test_a_commit_whose_subject_does_not_name_the_unit_is_found(chain):
-    rows = (f"| C | `{chain['A']}` | C |", unit_rows_of(chain)[1])
+    rows = (f"| C | `{chain['A']}` | C | merge |", unit_rows_of(chain)[1])
     only(rl.unit_problems(chained(chain, units=rows), repo_of(chain)), "C: the subject of")
 
 
 def test_a_unit_name_inside_a_longer_word_is_not_the_unit_named(chain):
-    rows = (f"| Mer | `{chain['A']}` | Mer |", unit_rows_of(chain)[1])
+    rows = (f"| Mer | `{chain['A']}` | Mer | merge |", unit_rows_of(chain)[1])
     only(rl.unit_problems(chained(chain, units=rows), repo_of(chain)), "Mer: the subject of")
 
 
@@ -973,7 +1000,7 @@ def test_a_unit_that_has_no_merge_yet_is_read_for_its_form_and_comes_last(chain)
 
 
 def test_a_label_naming_only_the_first_of_two_renames_is_found(chain):
-    """The gap the first label check left: the second unit's name is missing from the label."""
+    """A label that names the unit of the first rename and not the second is found, and the other way round."""
     repo = repo_of(chain)
     only(
         rl.chain_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A")), repo),
@@ -1073,7 +1100,7 @@ def test_a_test_that_an_unequal_rewrite_hides_is_followed_no_further(mini):
 
 
 def test_a_unit_commit_that_the_clone_lacks_is_a_fault_of_the_check_and_not_a_crash(chain):
-    rows = (f"| A | `{'2' * 40}` | A |", unit_rows_of(chain)[1])
+    rows = (f"| A | `{'2' * 40}` | A | merge |", unit_rows_of(chain)[1])
     problems = rl.chain_problems(
         chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B"), units=rows), repo_of(chain)
     )

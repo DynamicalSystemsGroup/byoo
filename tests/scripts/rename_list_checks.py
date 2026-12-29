@@ -89,7 +89,7 @@ HEADERS = {
         "design lines",
         "other lines",
     ],
-    UNITS: ["unit", "merge commit", "label"],
+    UNITS: ["unit", "merge commit", "label", "joined"],
     IDS: ["unit", "disposition", "old id", "new id"],
     HAND: ["item", "what the previous package hands over", "the check that closes it"],
 }
@@ -751,6 +751,7 @@ def coverage_problems(
 
 # A unit that has no merge yet is named in a label by a letter group, digits and perhaps a letter.
 LABEL_FORM = re.compile(r"[A-Z]+\d+[a-z]?")
+JOINED = ("merge", "fast-forward")
 
 
 @dataclass(frozen=True)
@@ -758,26 +759,30 @@ class Unit:
     name: str
     commit: str
     label: str
+    joined: str  # how the unit's commit entered the history: one of JOINED
 
 
 def unit_rows(doc: Doc) -> tuple[list[Unit], list[str]]:
-    """The rows of 'Units': a unit, the commit that merged it and the label its rows of 'Test ids' carry (the
-    unit's name or the start of it: a part of a unit is labelled as the unit). Rows of one label are together."""
+    """The rows of 'Units': a unit, the commit that merged it, the label its rows of 'Test ids' carry (the unit's
+    name or the start of it: a part of a unit is labelled as the unit) and how it joined (a merge commit, or its own
+    commit by fast-forward). Rows of one label are together."""
     units: list[Unit] = []
     problems: list[str] = []
     for cells in table_rows(doc.sections.get(UNITS, [])):
-        if len(cells) != 3 or not all(cells):
-            problems.append(f"a unit row has 3 cells, all filled: {' | '.join(cells)}")
+        if len(cells) != 4 or not all(cells):
+            problems.append(f"a unit row has 4 cells, all filled: {' | '.join(cells)}")
             continue
-        name, commit, label = cells[0], bare(cells[1]), cells[2]
-        if not HEX40.fullmatch(commit):
+        name, commit, label, joined = cells[0], bare(cells[1]), cells[2], cells[3]
+        if joined not in JOINED:
+            problems.append(f"{name}: {joined!r} is not one of {JOINED}")
+        elif not HEX40.fullmatch(commit):
             problems.append(f"{name}: {commit!r} is not a full commit hash")
         elif not name.startswith(label):
             problems.append(f"{name}: the label {label} is not the unit's name or the start of it")
         elif commit in {u.commit for u in units}:
             problems.append(f"{name}: {commit} is listed twice")
         else:
-            units.append(Unit(name, commit, label))
+            units.append(Unit(name, commit, label, joined))
     labels = [u.label for u in units]
     problems += [
         f"{label}: a label is split over rows that others separate"
@@ -792,26 +797,56 @@ def label_order(units: list[Unit]) -> dict[str, int]:
 
 
 def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
-    """Each unit's commit is a commit of the repository, an ancestor of `head` and of the next unit's commit
-    (the table is in merge order, whatever the order of a first-parent walk), and its subject names the unit."""
+    """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to `head`,
+    in merge order there, and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
+    unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
+    line named `Merge <stem><unit>` is a row, unless it is so new that no label of a test id names its unit."""
     units, problems = unit_rows(doc)
     if not units:
         problems.append("the Units table has no unit row")
-    known = [u for u in units if has_commit(repo, u.commit)]
     problems += [
-        f"{u.name}: {u.commit} is not a commit of this repository" for u in units if u not in known
+        f"{u.name}: {u.commit} is not a commit of this repository"
+        for u in units
+        if not has_commit(repo, u.commit)
     ]
-    for u in known:
-        subject = git(repo, "log", "-1", "--format=%s", u.commit).stdout
-        if not re.search(rf"(?<![A-Za-z0-9]){re.escape(u.name)}(?![A-Za-z0-9])", subject):
-            problems.append(f"{u.name}: the subject of {u.commit} does not name the unit")
-        if not is_ancestor(repo, u.commit, head):
-            problems.append(f"{u.name}: {u.commit} is not an ancestor of {head}")
+    log = git(repo, "log", "--first-parent", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
+    line = [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
+    order = {commit: (n, subject) for n, (commit, subject) in enumerate(reversed(line))}
+    on_line = [u for u in units if u.commit in order]
+    stem = next(
+        (
+            m[1]
+            for u in on_line
+            if (m := re.match(rf"(?:Merge )?(.*?){re.escape(u.name)}[: ]", order[u.commit][1]))
+        ),
+        "",
+    )
+    for u in units:
+        if has_commit(repo, u.commit) and u not in on_line:
+            problems.append(f"{u.name}: {u.commit} is not on the first-parent line of {head}")
+    for u in on_line:
+        form = ("Merge " if u.joined == "merge" else "") + stem + u.name
+        if not re.match(rf"{re.escape(form)}[: ]", order[u.commit][1]):
+            problems.append(
+                f"{u.name}: the subject of {u.commit} is not {form!r}, the form of a {u.joined} unit"
+            )
     problems += [
         f"{later.name}: {earlier.commit} (of {earlier.name}) is not an ancestor of {later.commit}: not in merge order"
-        for earlier, later in pairwise(known)
-        if not is_ancestor(repo, earlier.commit, later.commit)
+        for earlier, later in pairwise(on_line)
+        if order[earlier.commit][0] > order[later.commit][0]
     ]
+    named = {label for row in id_rows(doc)[0] for label in row.unit.split(", ")}
+    rows = {u.commit for u in units}
+    for commit, subject in line:
+        merge = re.match(rf"Merge {re.escape(stem)}(\w+)[: ]", subject)
+        if (
+            merge
+            and commit not in rows
+            and any(re.fullmatch(f"{n}[a-z]?", merge[1]) for n in named)
+        ):
+            problems.append(
+                f"{merge[1]}: the merge {commit} is not a row of the table, and a label names the unit"
+            )
     return problems
 
 

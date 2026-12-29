@@ -1,10 +1,11 @@
-# The code names retired in every sense (the identifier check: scripts/check_vocabulary.py --identifiers).
+# The code names retired (the identifier check: scripts/check_vocabulary.py --identifiers).
 #
-# Made from the rename table of work-packages/WP20-rename-list.md: the rows whose Kind is `every sense`, and the
-# `verbose` row (Kind `verbose`). A name is read as lower-case words split at underscores, capitals, digits and
-# anything else, and a term hits a name when its words are a run of the name's words: `step` holds `land_step`
-# and `StepKind`; `class decl` is `ClassDecl` (and `class_decl`). Case does not matter, so `plant` is both
-# `plant` and `Plant`, and `outcome` is also the lower-case word.
+# Made from the rename table of work-packages/WP20-rename-list.md: the rows whose Kind is `every sense`, the picture's
+# rows (Kind `picture`) and the `verbose` row (Kind `verbose`), and by the ACE's call `loss` and `permit`. A name is
+# read as lower-case words split at underscores, capitals, digits and anything else, and a term hits a name when its
+# words are a run of the name's words: `step` holds `land_step` and `StepKind`; `class decl` is `ClassDecl` (and
+# `class_decl`). Case does not matter, so `plant` is both `plant` and `Plant`, and `outcome` is also the lower-case
+# word.
 #
 # The last word of a term also matches its inflections: `s`, `es`, `ed`, `ing`, and with a final `e` dropped `ed`
 # and `ing` (`step` holds `steps`; `processor` holds `processors`; `land` holds `landed`, `landing`; `observe`
@@ -36,7 +37,7 @@
 # either (the identifier check finds none), and neither keeps a sense in code, so they need no allow row and a
 # later name that holds one is a hit.
 #
-# Out, with the reason (R-1 limits this file to the names retired in every sense, and the two words above; the
+# Out, with the reason (this file holds only the names retired in every sense, and the two words above; the
 # rest is the sorted search's and the review's, because a word kept in another sense is ordinary and a script
 # cannot tell):
 #   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,

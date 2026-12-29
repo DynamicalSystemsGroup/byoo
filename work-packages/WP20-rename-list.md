@@ -1590,46 +1590,46 @@ Each cell is recomputed by the checker from the tree at Q2 (lines by `git grep -
 
 ## Units
 
-The units that merged into `dev` after Q2, in merge order, each with the commit that merged it: the merge of its pull request, or its own commit where it was merged by fast-forward. The label is the name that the unit cell of a row of 'Test ids' carries (a part of a unit is labelled as the unit). The check of the labels (`chain_problems`) reads this table: the commits are ancestors of `HEAD` and of each other in this order, each subject names its unit, a label names units of this table in this order, each once, and the replay of git over the test files finds every unit that renamed a test or moved its file among the units of its row. A unit that has no merge yet is named in a label by its form only. The table was made once from git and is fixed data.
+The units that merged into `dev` after Q2, in merge order, each with the commit that merged it: the merge of its pull request (Joined `merge`, the subject `Merge WP20-<unit>`), or the unit's own commit where it was merged by fast-forward (Joined `fast-forward`, the subject `WP20-<unit>`). The label is the name that the unit cell of a row of 'Test ids' carries (a part of a unit is labelled as the unit). The check of the labels (`chain_problems`) reads this table and equals it to git: the commits are on the first-parent line after Q2 in this order, each subject has the form of its Joined, every merge of that line named for a unit is a row unless no label names the unit yet, a label names units of this table in this order, each once, and the replay of git over the test files finds every unit that renamed a test or moved its file among the units of its row. A unit that has no merge yet is named in a label by its form only. The table was made once from git and is fixed data.
 
-| Unit | Merge commit | Label |
-|---|---|---|
-| W0a | `a3423ddf79a700cb3febd78523778eacb74e31ec` | W0a |
-| W0 | `6caad23b750e3ba937323802b630f0c7ed6368ae` | W0 |
-| W1 | `9944139c10054b409c3c39bf412ca9746d60c87d` | W1 |
-| W2 | `13d9724573166223a7b667c90e5841209ab2ba96` | W2 |
-| W3a | `954e2c08de57bc246b011ebf9986fbef05b1dc8a` | W3a |
-| W3 | `11cb348c5280ed6122a1a04a0d75b3ee6e1693bd` | W3 |
-| W4 | `9e2e6026e722ba10d9ee02fd92a27e83e791b2df` | W4 |
-| W5 | `225fac14e64ed34cf70ab434d9e3898833412330` | W5 |
-| W6 | `447b98784406e32e8adda0aa2aabfcefc2c036c5` | W6 |
-| W7 | `c39769cfd81fa2f2e568851d4ef067a376a16039` | W7 |
-| W8 | `eefb68eaecde9cd1361614f80745effaaebee008` | W8 |
-| W9 | `b52875c2736b6cb3a64df2e364ad24b78bd45b14` | W9 |
-| W9b | `1cc4579a671040476aee7bc1560611a4a503f35f` | W9b |
-| W10 | `921fc31e2cff5a74731c40f70db5d93f088860c2` | W10 |
-| W10b | `9febe6d88fa68c81c48f1b152d6e368f7098b9a2` | W10b |
-| W9c | `b75cd84855c687f8df98bc791c6cf5ca743750fb` | W9c |
-| W11a | `8a574aeb5838751e17b7ff814abb12f6bec3b35e` | W11a |
-| K | `a3a9342937f652680982bb684ca709d46a1d4ab1` | K |
-| W11b | `ce2c97e746f04086ece67bd2ac2c8459ae203b81` | W11b |
-| W12 | `36949a02e4493f578a1f938d293e185421119c5d` | W12 |
-| W13 | `4ba69b434cf58fdcf0231a6603c4fc4a11066c32` | W13 |
-| W13b | `e2d8706d6917da41bc623e2bdb9431df004c1d1d` | W13 |
-| W14 | `25e437ff46ad3d4704f3f37d8d896293e3bcbce0` | W14 |
-| W15 | `f2e68c5c240f31a10dbe877769206b5a9cc86095` | W15 |
-| W16 | `3292e6ba6c2e1cf6544789aff3ed7db6ffab71f6` | W16 |
-| W17 | `9f0e415cf63013196d3b45dfe3a9325cc47140ff` | W17 |
-| R0 | `6724122d6eae55a0f49f337019f86af7e94d0cd6` | R0 |
-| R0 | `07090854562417358406433dc2ae8164c95a1a53` | R0 |
-| RA | `7a7655b12ddd854db3d4ea5f58d7cc47333b5c03` | RA |
-| RP | `82967f205262300338513e5e2ef293f72b6eafff` | RP |
-| RF | `f886b8b3012618c689f3f9a3e613da6dde700780` | RF |
-| RL1 | `3fe1b2d19f867ba45d1456505671e5f2534d1078` | RL1 |
-| RL3 | `18d78df9d6df512c2f548656405bf593a6ac8915` | RL3 |
-| RL2 | `61e0a7e1a3c0fba812fc2a4c118af21f661a1cfc` | RL2 |
-| G2 | `b082dd22f8f42f8c73940f59eb944f6b67edb612` | G2 |
-| G1 | `013f91b059f92b896fc1e1c262bc542f11f97df2` | G1 |
+| Unit | Merge commit | Label | Joined |
+|---|---|---|---|
+| W0a | `a3423ddf79a700cb3febd78523778eacb74e31ec` | W0a | merge |
+| W0 | `6caad23b750e3ba937323802b630f0c7ed6368ae` | W0 | merge |
+| W1 | `9944139c10054b409c3c39bf412ca9746d60c87d` | W1 | merge |
+| W2 | `13d9724573166223a7b667c90e5841209ab2ba96` | W2 | merge |
+| W3a | `954e2c08de57bc246b011ebf9986fbef05b1dc8a` | W3a | merge |
+| W3 | `11cb348c5280ed6122a1a04a0d75b3ee6e1693bd` | W3 | merge |
+| W4 | `9e2e6026e722ba10d9ee02fd92a27e83e791b2df` | W4 | merge |
+| W5 | `225fac14e64ed34cf70ab434d9e3898833412330` | W5 | merge |
+| W6 | `447b98784406e32e8adda0aa2aabfcefc2c036c5` | W6 | merge |
+| W7 | `c39769cfd81fa2f2e568851d4ef067a376a16039` | W7 | merge |
+| W8 | `eefb68eaecde9cd1361614f80745effaaebee008` | W8 | merge |
+| W9 | `b52875c2736b6cb3a64df2e364ad24b78bd45b14` | W9 | merge |
+| W9b | `1cc4579a671040476aee7bc1560611a4a503f35f` | W9b | merge |
+| W10 | `921fc31e2cff5a74731c40f70db5d93f088860c2` | W10 | merge |
+| W10b | `9febe6d88fa68c81c48f1b152d6e368f7098b9a2` | W10b | merge |
+| W9c | `b75cd84855c687f8df98bc791c6cf5ca743750fb` | W9c | merge |
+| W11a | `8a574aeb5838751e17b7ff814abb12f6bec3b35e` | W11a | merge |
+| K | `a3a9342937f652680982bb684ca709d46a1d4ab1` | K | merge |
+| W11b | `ce2c97e746f04086ece67bd2ac2c8459ae203b81` | W11b | merge |
+| W12 | `36949a02e4493f578a1f938d293e185421119c5d` | W12 | merge |
+| W13 | `4ba69b434cf58fdcf0231a6603c4fc4a11066c32` | W13 | merge |
+| W13b | `e2d8706d6917da41bc623e2bdb9431df004c1d1d` | W13 | merge |
+| W14 | `25e437ff46ad3d4704f3f37d8d896293e3bcbce0` | W14 | merge |
+| W15 | `f2e68c5c240f31a10dbe877769206b5a9cc86095` | W15 | merge |
+| W16 | `3292e6ba6c2e1cf6544789aff3ed7db6ffab71f6` | W16 | merge |
+| W17 | `9f0e415cf63013196d3b45dfe3a9325cc47140ff` | W17 | fast-forward |
+| R0 | `6724122d6eae55a0f49f337019f86af7e94d0cd6` | R0 | merge |
+| R0 | `07090854562417358406433dc2ae8164c95a1a53` | R0 | merge |
+| RA | `7a7655b12ddd854db3d4ea5f58d7cc47333b5c03` | RA | merge |
+| RP | `82967f205262300338513e5e2ef293f72b6eafff` | RP | merge |
+| RF | `f886b8b3012618c689f3f9a3e613da6dde700780` | RF | merge |
+| RL1 | `3fe1b2d19f867ba45d1456505671e5f2534d1078` | RL1 | merge |
+| RL3 | `18d78df9d6df512c2f548656405bf593a6ac8915` | RL3 | merge |
+| RL2 | `61e0a7e1a3c0fba812fc2a4c118af21f661a1cfc` | RL2 | merge |
+| G2 | `b082dd22f8f42f8c73940f59eb944f6b67edb612` | G2 | merge |
+| G1 | `013f91b059f92b896fc1e1c262bc542f11f97df2` | G1 | merge |
 
 ## Test ids
 
