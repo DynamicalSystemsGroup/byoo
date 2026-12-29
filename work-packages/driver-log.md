@@ -792,3 +792,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** WP20 remains phase 0's vocabulary pass before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen. After WP20's acceptance: WP21-U3 (the glossary move), WP21's acceptance, then the M6 pull request with the proposals note.
 - **Clean-up:** no processes of mine; only WP20-G's worktree is live; no merged branch left.
 - **PM:** PM10 stays to M6, the phase boundary, which is close.
+
+### Step-back, Tue 29 Dec 2026, 07:13 (ACE)
+
+- **Measured (two hours):** two merges: G-2 (05:47), G-1 (06:07, final after a re-gate at `c9200448`), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 2 to 9. One stall: G-1 sat green at its gate for about 20 minutes waiting on a size acceptance that never reached me; the PM now messages the ACE whenever blocked on him.
+- **Remaining:** 3 units at 05:13; then G-1 and G-2 merged and the last unit was cut into five (L-1 to L-5, each under about 600 hand lines), so the count reads 5. Remaining work went down (every records folder and both glossaries done); the count rose only by the re-cut. L-1, L-2, L-3 building in parallel; L-4 after L-1 and L-2; L-5 after L-4; then the whole-package review and WP20's acceptance.
+- **Strategy:** WP20 remains phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen; the one-time rename tools are removed in L-4 and the completeness checks freeze at acceptance, so no later work carries WP20's scaffolding.
+- **M6:** the pull request promised for this morning has slipped: WP20 has its last unit's five pieces, its review and acceptance left, then WP21-U3 and WP21's acceptance. The morning report says so.
+- **Clean-up:** no processes of mine; live worktrees are WP20-L (the record) and L1 to L3; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary.
