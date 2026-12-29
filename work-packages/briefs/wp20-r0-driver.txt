@@ -117,3 +117,45 @@ check passed
  - The records table's tree search reads the design files by their pattern as a git pathspec: a pattern with a glob would be read as one, and a path that is not tracked is simply not found (the file check refuses such a pattern first).
  - The prose of the 'Kept hits' section still says 'the tracked file of spec/ or tests/': it describes the first table and is left untouched; the new section says its own.
  - The records units add rows by their own record scripts; the sort of 'term with a row in the records table' is the one that checks their design files.
+
+================================================================================
+10. THE FINISHED FOLDERS (ACE call on R0, recorded in WP20-decisions.md; written Tue Dec 29 00:05:08 EST 2026). New commits on top of c0885fda: 2b79982d (plants, red), 544d9ccb (the change, green), and this record. Nothing already committed was rewritten.
+
+The gap: a term is checked over the design files only when the records table has a row for it, so a records unit that forgets a term passes. The close: the section 'Kept hits (records)' carries a LIST OF FINISHED FOLDERS (one line `- ` and the path in backticks per folder, under 'Finished folders'; empty now). In the design files of each folder on it EVERY term of the rename table needs a kept row of the records table for each file that hits it (a term with hits and no row: '<term>: <file> has N lines of it, no row'). A folder NOT on the list keeps the per-table rule.
+
+What changed (tests/scripts/rename_list_checks.py about 90 added lines; the tests; the list's section text):
+ - finished_folders(doc) -> (folders, faults): reads the section's `- ` lines (no line = empty list); a folder listed twice is a fault ('X: a finished folder is listed twice'), and a folder that holds no design file is a fault ('X: a finished folder holds no design file').
+ - search_terms(doc): the term set (below).
+ - kept_hit_problems(doc, files_lines, record_lines=None, finished_lines=None, all_folders=False): the terms of finished_lines that have no row in the records table are checked as terms with no rows at all (every hit is 'no row'); the terms that have rows keep the per-table check over every design file, which already covers the finished folders' files. kept_hits(doc, repo, all_folders=None) searches the extra terms over the design files of the finished folders only (the roots of tree_hits).
+ - the switch (below): ALL_FOLDERS = False, and kept_hits/kept_hit_problems take all_folders.
+ - the CLI line is unchanged ('N hits, every one a kept row'; N counts the rows of both tables; 2982 now: the 2974 of before and the lines of the new tests that hit the words with rows in the rename list for test_rename_list.py: step 98 -> 103, plant 26 -> 29; no other row touched).
+
+THE TERM SET (the decision, and why). The terms of the rename table that the search knows: (a) the old names of every row of the rename table (every kind: retired in every sense, in one sense, the avoid list, the picture's words, verbose), and (b) the avoid-list words that the table's note says have no code form at Q2 (ontology, institution, socket, skill, cooperative, optimise, maximise, win, gamify, autonomous, game form, simulation mode, production mode), each once whatever its case (`plant` and `Plant` are one term). Why: R-2 asks the sorted search over every term of the rename table, and the records units' census is by the same set (the avoid list and the picture's words included); the words with no code form are the ones whose hits are prose, which is exactly what the records are. scripts/vocabulary-terms.txt is not a second source: it holds the Kind `every sense` rows and `verbose` (the identifier check's terms), all of which are rows of the rename table, so it is contained in (a): shown by running both (58 search terms; every term of the vocabulary file but its allow entries `[allowed]`, `verbose store`, `verbose persistence` and the inflections `planted`, `planting` is in the set; `attribute: logging` is the row `logging`). A second source would only be a copy that could drift from the table.
+
+HOW THE LAST UNIT SWITCHES THE 'ALL FOLDERS' CHECK ON. In tests/scripts/rename_list_checks.py the line `ALL_FOLDERS = False` becomes `ALL_FOLDERS = True`: kept_hits, the CLI and test_the_kept_hits_equal_the_tree then also report every design file that lies outside a finished folder ('<file>: its folder is not on the list of finished folders'); by then the four folders (notes/mission-2/functional, logical, physical, architecture) are on the list. With the constant False the real list passes now (no folder is on the list): measured here with `all_folders=True` on the real list: 51 faults, one for each design file, and with the folder `notes/mission-2/functional` listed 226 faults of missing rows, which is what a records unit has to turn into rows.
+
+THE PLANTS (red against the head c0885fda's tool, commit 2b79982d). 6 failed (the cases (1), (4), (5) and (6) of the call and the switch; (2) and (3) pass on both: they guard over-reach):
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1157: AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table
+FAILED tests/scripts/test_rename_list.py::test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too
+FAILED tests/scripts/test_rename_list.py::test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too
+FAILED tests/scripts/test_rename_list.py::test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one
+ (1) test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table and test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too: a folder on the list with a design file holding a term that has NO row anywhere is red ('step: notes/design.md has 1 lines of it, no row'; 'gamify: other/g.md ...' for a word with no code form); a folder with half its rows is red for the other half.
+ (2) the same folder off the list does not (test_a_folder_off_the_list_is_not_checked_for_the_terms_with_no_row; and in the no-code-form test the file of an unlisted folder stays unchecked).
+ (3) test_a_folder_on_the_list_whose_hits_are_all_kept_rows_has_no_problem: (4, []).
+ (4) and (5) test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too: tests, notes/missing and spec are each 'a finished folder holds no design file', a duplicate 'is listed twice'.
+ (6) test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one: the lines are read from the section's text, no line is an empty list.
+ The switch: test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed (the argument) and test_the_constant_is_the_switch_the_last_unit_sets (the constant, by monkeypatch). Red here on the head's missing name (AttributeError for ALL_FOLDERS, the new parameter); the other four are assertions ('nothing was found').
+GREEN: tests/scripts/test_rename_list.py 221 passed, 1 skipped (after the last test was added); the old-against-new equality over spec and tests: 36 terms, 2982 hit lines both ways, equal; 109 census terms equal (14904 lines); 51 design files.
+
+MUTATIONS of the new code (the folder tests, run with -k folder, records, kept, section, word, entry; each red): the extra terms emptied: 3 failed; the finished folders' files not searched: 3 failed; the no-code-form words left out of the term set: 1 failed; the duplicate test removed: 1 failed; the 'holds no design file' test removed: 2 failed; the all-folders fault removed: 1 failed; the constant ignored (always False): 1 failed; only the first extra term searched: 1 failed; the list's lines never read: 5 failed. Nine mutations, nine red.
+
+GATES at the final code head: scripts/check.sh --full: check passed (2972 passed, 4 skipped, 6 xfailed in 173.09s). scripts/check.sh --checks: check passed.
+All checks passed!; 222 files already formatted
