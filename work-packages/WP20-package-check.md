@@ -261,7 +261,7 @@ quoted record text (one: `tests/scripts/test_rename_list.py:318`, the text of a 
 a package or a unit; 3 more are paths of other records (`WP19-carve-list.md`, `WP20-baseline-ids.txt`); the other 25 are in `tests/scripts/test_status_lines.py`, the
 test of the six status lines: the package and time that each record's status line must say (`WP14c`, `WP14d`, `WP15`) are the values it
 compares with the records, and its fixtures, not names of this package's units. That is the one place a package id stays in a source
-file, as data a check compares; whether the rule 'no package or unit id in added source lines' reaches it is for the ACE.
+file, as data a check compares; the rule 'no package or unit id in added source lines' does not reach them: R-8 does not reach them (the ACE, `WP20-decisions.md:119`).
 
 Each size over the unit mark of about 600 lines was accepted by the ACE in `WP20-decisions.md`; the later ones: W11b (line 60), W12
 (line 42, in advance), G-1 (lines 106 and 107), L-1 (lines 110 to 112), unit K (line 115, accepted after the fact, with the miss in the gate named), and the
@@ -341,6 +341,8 @@ is named for a unit is missing: the table is the list's own 'Units' table, which
 R0 has two rows because the list's section 'Units' has two merges of it (`6724122d` and `07090854`); this table is that table's replica,
 one row for each of its 40 rows, and the test above equals the table to git.
 
+L-5 (`ea7592eb`) and L-5F (`fb11a5ca`) are not Units rows by design: units after the last row with no labelled test ids may wait; the freeze reads X.
+
 ## R-9: new prose and vocabulary reviewed by sense
 
 Three fresh reviewers who had not worked on the package read the specification, the tests and the design set at `6545f786`, the head of the
@@ -352,7 +354,7 @@ the avoid list), reading each hit in context. The fixes below were made in the c
 |---|---|---|---|---|
 | Retired in every sense | 21 words, with `outcome` and `logging` | none outside kept quotation, history rows, first-mission paths and ordinary English | the AICC step, "each step of the work", the verb *land*, the provenance value "observed", the Python `logging` module, file names, aka entries with their sources | no hit in the records' own voice |
 | Retired in one sense | 14 words | `answer` 28/108/104, `finding` 28/18/54, `tier` 96/158/491, `class` 216/272/135, `instance` 6/9/12, `surface` 22/35/47, `proposal` 2/31/16, `measurement` 91/113/240, `policy`, `port`, `oracle` and the rest, read in context | the kept senses of each word as the glossary and the decided calls keep them | three retired-sense clusters found, fixed in the closing unit: `tier` as a strictness level (`couplings.md`, three lines, now `level`); an adapter's report as `answer` (`bindings.md`, now `receipt` and `reply`, with the authority's two lines); `effect` as what a write changes (about fourteen lines and the glossary term, now *actuated change*, id `actuated-change`); one `finding` reading was judged a kept sense on a second reading and left |
-| Avoid list | 13 words as the scope counts them, with their forms | `system`, `model`, `control`, `port`, `effect` and `cause` read in full in the design set; the others counted | the kept uses (systems of record, world model, closed-loop control, a block's port, the game's own measurement, the quoted ruling columns) | none outside the kept uses and the effect cluster above |
+| Avoid list | the 13 avoid rows of the rename table, plus the 13 no-code-form words, with their forms | `system`, `model`, `control`, `port`, `effect` and `cause` read in full in the design set; the others counted | the kept uses (systems of record, world model, closed-loop control, a block's port, the game's own measurement, the quoted ruling columns) | none outside the kept uses and the effect cluster above |
 | The picture's five words | `seat`, `knob`, `panel`, `instrument`, `interlock` | only `crew-stations.md` section 1, the quoted ruling columns and the checker's own data | the picture as an analogy, by call 4 | none |
 | No code form | `optimise`, `maximise`, `gamify` and their derived nouns | 0 in the 51 design files | none | none |
 
@@ -368,7 +370,7 @@ the design set.
 
 ## L-5F: the freeze
 
-The frozen commit is X = `ea7592eb2da7bbae320d6b442b50e64da76ca0ef`, the merge of the closing unit into `dev`: the head that the two whole-package reviews read. The unit
+The frozen commit is X = `ea7592eb2da7bbae320d6b442b50e64da76ca0ef`, the merge of the closing unit into `dev`: the head after the reviews' three fix rounds, each read by a fresh delta review (the senses reviewers read `6545f786`). The unit
 adds `work-packages/WP20-final-ids.txt` (the ids that `uv run --frozen pytest --collect-only -q tests` collects at X in a clean clone, less the
 ids of this package's own checker: 2,639), the constant `FROZEN` and the reader `final_ids()` in `tests/scripts/test_rename_list.py`, and the
 parameter `at` (a commit, read through git) of the checks below; the commands that made the file and the replay are in the unit's driver record.
@@ -385,7 +387,7 @@ parameter `at` (a commit, read through git) of the checks below; the commands th
 
 Each of these runs and passes on every later commit and keeps proving X (the ACE's decision, `WP20-decisions.md:122`: they read X through git and do not skip): a later edit of the specification, the tests or the design records,
 a renamed test, the merge of `dev` into `main`, a commit on top of it and a squash move none of them. Only a clone that lacks X skips,
-with the reason 'this clone lacks the frozen commit ea7592eb2da7bbae320d6b442b50e64da76ca0ef'; the one comparison that collects X's tests (it imports them) also skips, with its own reason, when the toolchain files differ from X's. Of the readings of X, that one imports code; the others are plain-text reads through git (`git grep`, `git ls-tree`, `git show`, `git diff`) or data. Not frozen, as before: the exemption table's two files must exist
+with the reason 'this clone lacks the frozen commit ea7592eb2da7bbae320d6b442b50e64da76ca0ef'; the one comparison that collects X's tests (it imports them) also skips, with its own reason, while the toolchain files (`uv.lock`, `pyproject.toml`, `.python-version`) differ from X's: the ACE's refinement of row 122, `WP20-decisions.md:123`, under its own reason (no tax on later work). Of the readings of X, that one imports code; the others are plain-text reads through git (`git grep`, `git ls-tree`, `git show`, `git diff`) or data. Not frozen, as before: the exemption table's two files must exist
 (`test_the_exemption_table_names_whole_files_that_are_new_since_q2`), the identifier check of `scripts/check.sh` and the generators' `--check`
 (they read the tree by design), and `uv run python tests/scripts/rename_list_checks.py` with no argument (the working tree; with the commit as
 its argument it reads that commit through git, R-2).
@@ -492,10 +494,107 @@ What is his to decide or merge; nothing here was edited by the package.
 3. **The merge to `main` is a merge commit, not a squash, for the glossary move's history.** The Units check does not depend on the merge shape
    once frozen: before the freeze it is green only on `dev`'s own first-parent line and is red on `main` after the merge (merge commit or squash)
    and on a pull request's merge ref, because the unit merges are not on that line; from L-5F it reads the frozen commit, so no shape matters
-   (the ACE's decision, `WP20-decisions.md:121`, which supersedes the fallback of `:117`). L-5F must therefore be on `dev` before the milestone pull request opens.
+   (the ACE's decision, `WP20-decisions.md:121`, which supersedes the fallback of `:117`). L-5F is on `dev` (`fb11a5ca`); the milestone pull request may open after the acceptance and WP21's U3.
 4. **The history records that name `contracts/surface.md`** stay as they are (the architecture review's records `fit-check.md`,
    `review-figures.md` and `review-package.md`, the records of WP14 and WP14d, and the carve list): they now point to a file that moved to
    `contracts/adapter.md`, and the list's section 'Kept hits (records)' says so once. A rewriting is his to ask for.
-5. **Outside this package's scope**, carried by the documentation scope record's unit that owns the glossary move (WP21's U3) into the
-   inputs of the front doors and the site (phases 6 and 7): the words 'logging policy' in `README.md` (line 12) and in three figures of
-   `docs/images` (`abstraction-levels.svg`, `action-arena.svg`, `dependency-structure.svg`).
+5. **Outside this package's scope** (a non-goal, not a deferral), carried by WP21's U3 into the phase 6 and 7 inputs of the front doors and the site
+   (`work-packages/briefs/wp21-later-units-items.txt`): the words 'logging policy' in `README.md` (line 12) and in three figures of
+   `docs/images` (`abstraction-levels.svg`, `action-arena.svg`, `dependency-structure.svg`); `README.md` still says 'operators' (lines 5, 16, 18),
+   'instance' (5, 14, 16, 18), 'MCP surface' and 'pairings' (24); the same three figures carry 'Domain ontology', 'Process ontology',
+   'Role policy', 'Operators' and 'instance'; and `README.md` line 40 names the checks without the identifiers step.
+
+
+## Held at acceptance
+
+What is true of the head at the acceptance, and what lies outside the package's radius, in one place.
+
+**(a) The evidence of the head.** `scripts/check.sh --full` at the unit's final content commit, on a clean tree (the next commit adds this output and the unit's record, and changes nothing else):
+
+```text
+head: ce117d0228530a60d9b2cd14a4d2cd76bfb8a463
+$ scripts/check.sh --full
+==> tests
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: <worktree>
+configfile: pyproject.toml
+testpaths: tests
+collected 2995 items
+R-13: 52 tested, 0 planned (0 tests to write), 2 by inspection; planned and ready to flip: none
+============ 2986 passed, 3 skipped, 6 xfailed in 259.26s (0:04:19) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+exit 0
+```
+
+CI on the merged `dev` head: stated by the PM at the merge (this document does not claim a run it did not see).
+
+**(b) to (e), the commands and their output at this head.**
+
+```text
+== (b) the marker search
+$ git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'
+(exit 1: 1 means no hit)
+== (c) the kinds of the rename table
+$ git grep -n -i doubtful -- work-packages/WP20-rename-list.md
+(exit 1: 1 means no hit)
+$ the kind of each row of the rename table, against the five kinds the checker allows
+{'every sense': 15, 'one sense': 14, 'picture': 5, 'verbose': 1, 'avoid': 13} rows: 48
+kinds the checker allows: ('every sense', 'one sense', 'avoid', 'picture', 'verbose')
+a kind outside them: none
+problems of the table: none
+== (e) sim_bound and simulator
+$ git grep -n -w 'sim_bound' -- spec tests
+tests/physical/test_phys_example_matrix.py:86:    assert "emulated_bound" in COLUMNS and "sim_bound" not in COLUMNS
+(exit 0)
+$ the design set (51 files, the list's own resolution of its rules), searched for sim_bound
+(exit 1: 1 means no hit)
+$ the design set, searched for simulator (every hit: file and line)
+notes/mission-2/functional/README.md:16
+notes/mission-2/functional/README.md:58
+notes/mission-2/logical/README.md:37
+notes/mission-2/logical/README.md:44
+notes/mission-2/logical/README.md:47
+notes/mission-2/logical/crew-stations.md:15
+notes/mission-2/logical/crew-stations.md:17
+notes/mission-2/logical/glossary.md:78
+notes/mission-2/logical/glossary.yaml:374
+notes/mission-2/logical/glossary.yaml:375
+notes/mission-2/logical/glossary.yaml:378
+$ git grep -c -i 'simulator' -- spec tests (the lines in each file)
+tests/logical/test_logical_one_binding.py:13
+tests/logical/test_logical_requirements_glossary.py:1
+tests/physical/test_physical_component_map.py:1
+```
+
+(b) No marker is left outside the records. (c) No kind in the rename table is doubtful: the list has no word 'doubtful', every one of the
+48 rows has one of the five kinds the checker allows, and the table has no problem. (e) The scope's D-1 asks for `sim_bound` and
+'simulator' if C6 leaves any: none remain as a use. `sim_bound` is in `spec/` and `tests/` once, in the assertion that the matrix has
+no such column, and nowhere in the design set; 'simulator' is in the tests only as the retired pattern's definition and its planted
+sources, the glossary's retired entry 'simulator binding' and the assertions that it is absent, and in the design set only in the
+records' own words (the picture's analogy, the rulings of their day and the glossary's retired entry), never as a name in code.
+
+**(d) Outside the package's radius.**
+
+- `MISSION-3.md` line 158 (item 2 of the chief engineer's list above).
+- The words of `README.md` and the three figures of `docs/images` (item 5 above), `README.md` line 40, and `AGENTS.md` line 3's
+  glossary path (`notes/mission-2/glossary-draft.md`): WP21's U3 owns them (`work-packages/briefs/wp21-later-units-items.txt`).
+- The status lines of PD-1 to PD-10 and of the architecture records: they wait for the chief engineer's architecture review, a non-goal of
+  the scope (`WP20-scope-of-work.md`, line 38).
+- The slot checker's two false-positive edges (a `type` annotation, and `type` inside an `isinstance` union): a hand-over candidate by
+  the ACE's decision, `WP20-decisions.md:50`, and recorded in the list's Totals, 'Outside this package'.
+- The renaming tools, removed by the package's last unit, are at `902f3d744086d1ec27a02082112cad686dc3265f` for any bulk rename that
+  a ruling on the chief engineer's list needs.

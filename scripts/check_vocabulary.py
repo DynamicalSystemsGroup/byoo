@@ -307,7 +307,7 @@ def scan_imports(base: Path) -> list[str]:
 
 _WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
 SCANNED = ("spec", "tests")
-"""The roots the identifier check reads by default; the documentation's paths are added when they exist."""
+"""The roots the identifier check reads by default; a later package adds the documentation's paths."""
 
 
 def name_words(name: str) -> list[str]:
