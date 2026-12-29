@@ -217,3 +217,825 @@ The first mission's engine (b19acf7a) has nothing relevant to a rename: it was d
  - The rename list's 'Files' section still names the six seat-view-*.mmd (D13).
  - Edits to glossary.yaml:246 (the function slot's meaning) sit beside the overlap row at :249 (`with: 'policy'`, distinct), which is the glossaries unit's: I change the meaning text only.
  - Tool points (the tools are frozen; noted only): (1) R0's finished-folder rule requires a kept row for EVERY hit including the 73 Mermaid `class`/`classDef` lines and the regenerated mirrors; (2) the stock hit rule counts 'classDef' as 'class' (words are split at the case change), which W12's call 'the keyword class is not a hit' handles in code but not in prose files; (3) the 'Files' list is stale against the tree (D13).
+
+
+================================================================================================================
+PHASE B (RL-1, the first of the three logical records units). Written Tue 29 Dec 2026, 01:03 (TZ=America/New_York date). Branch WP20-RL; base for the unit's own commit 0083d8a0 (dev 9b11b963 merged); unit commit 0371e09e.
+
+B1. SCOPE AND WHAT WAS DONE
+In scope: notes/mission-2/logical/glossary.yaml and its generated glossary.md, README.md, the strings of tests/logical/test_logical_requirements_glossary.py, and whatever a test or generator reads that RL-1's renames make stale (the bound is RF's). Counts of the commit: 6 files, 165 insertions, 167 deletions (glossary.yaml 156, glossary.md 80, README.md 50, the test 28, FA-1.md 12, crew-stations.md 6 lines changed).
+Made by recs.py (6 counted rules, about 150 HAND edits, idempotent: the second run writes 0 files, all-or-nothing, checks.before on the texts before anything is written), glossary.md by its own generator, checked by checks.py after. Replay: below.
+
+B2. THE CALLS AS APPLIED (the ACE's WP20-decisions.md at dev 9b11b963)
+D1(a) crew-stations is RL-3's: only its three `\mathrm{Panel}` symbols (read by a test) are edited here. D2(a) README Direction cells are byte-identical to the base (checks.before asserts it for every row; the 2nd cell is masked from every rule), with a lead sentence under the table's heading saying the column quotes the day's words. D3: role at a stage, granted action, live action, listed variables (symbol Panel -> Listed), guard on a live action, role's listing (symbol View kept), answer, expected-metric impact, execute-declared resolution, oracle pattern; the entry `instrument` is gone (merged into the functional `listing`); slot kind 'function, sensor, actuator, oracle, custodian'; function slot 'the roles slot and the ledger slot'. The ONE CHANGE (processor merges into oracle) is the entry `oracle pattern` with aka `processor` (flag F1). D4 tier kept. D5-D8: fa1_surface key and 'surfaces at' kept; 'the surface' (adapter) -> adapter; boundary 'operators' -> players; roles by job word; loss family -> metric/measure. D9 ontology and system by sense; socket kept only where the line draws the chip-socket analogy (the aka `socket` of `slot` is dropped, flag F4). D10 mode, 'cooperative potential game' and score kept. D12-D14 yes.
+Ids moved with terms (RF D4): seat -> role-at-stage, knob -> granted-action, live-knob -> live-action, panel -> listed-variables, interlock -> guard-on-live-action, seat-view -> role-listing, finding -> answer, expected-loss-impact -> expected-metric-impact, execute-declared-step -> execute-declared-resolution, processor -> oracle-pattern; instrument deleted.
+
+B3. THE TEST (strings only; never weakened)
+ - add(term="seat") -> add(term="role at a stage"); the function-slot assertion now reads "roles slot" and "ledger slot" in the meaning (the old assertion read 'role policy' and 'logging policy'); the `.replace` target is `role at a stage` -> `chair`; the parametrised list carries the new terms.
+ - ONE new test, test_the_retired_names_are_no_term_of_the_glossary: none of seat, seat view, knob, live knob, instrument, panel, interlock, finding, processor pattern, expected loss impact, execute declared step is a term; `processor` is the aka of `oracle pattern` and of nothing else; the old ids are absent. (Named without the word processor: the identifiers check reads test names.)
+Mutations, each run in a scratch copy of the replay and undone (all RED, as shown):
+ M1 function slot meaning back to 'role policy and logging policy' -> test_a_word_shared_with_a_functional_term_is_disambiguated FAILED.
+ M2 the term 'role at a stage' put back as 'seat' -> test_each_term_the_units_reported_is_a_term_or_a_name_of_one[role at a stage] and test_the_retired_names_are_no_term_of_the_glossary FAILED.
+ M3 the `.replace` target put back to "seat" (no such text) -> test_a_stale_glossary_file_fails_the_check_mode FAILED.
+ M4 FA-1 section 5 cell 'listed variables' back to 'panel' -> test_each_new_term_of_fa1_section_5_is_in_the_glossary FAILED.
+ M5 crew-stations symbol Listed back to Panel -> test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind[crew-stations.md] FAILED.
+ M6 FA-1 section 7 list says 'finding' -> test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined FAILED.
+ Baseline of the file in the RF-applied tree: 82 passed (the base had 79 collected).
+
+B4. THE LINES OUTSIDE RL-1'S THREE FILES AND THEIR READERS (the bound is RF's; each is edited, by a counted rule or a HAND edit of recs.py, so RL-2 and RL-3 do not redo it)
+ - FA-1.md, 6 lines: :186 (the section 5 cell `panel` -> `listed variables`, and its symbol), :193 (`processor pattern` -> `oracle pattern`), :199 (`expected-loss impact` -> `expected-metric impact`), :246 (the section 7 list 'scoped items, finding' -> 'answer'): the cells and the list are looked up in the glossary by test_each_new_term_of_fa1_section_5_is_in_the_glossary and test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined. `\mathrm{Panel}` -> `\mathrm{Listed}` on :28, :186 and :222 (5 symbols in all; :222 holds one beside the F-11 text, which is otherwise RL-2's): reader test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind. FA-1's other prose, and its cell 'processor' (it passes through the aka), are RL-2's.
+ - crew-stations.md, 3 lines (:61, :64, :413): `\mathrm{Panel}` -> `\mathrm{Listed}` (3 symbols), same reader. All else is RL-3's.
+ - No other reader of a renamed term, id or symbol was found: a mechanical scan of every renamed glossary term, id and symbol over notes/, spec/, tests/, work-packages/ (live records only) found no hit in spec/ or tests/ beyond the glossary test, and in the records only the prose that RL-2 and RL-3 rename.
+
+B5. WHAT IS RED AT THE COMMITTED HEAD, AND WHY
+Plain dev plus the commit (0371e09e): RED, 5 tests of tests/logical/test_logical_requirements_glossary.py (test_the_glossary_source_passes_every_check, test_every_term_is_unique_and_clashes_with_no_functional_term_or_symbol, test_a_clash_with_the_functional_glossary_is_found, test_the_glossary_markdown_equals_the_generated_text, test_a_stale_glossary_file_fails_the_check_mode) and the glossary generator's own check: the new term `answer` has the id and term of the functional glossary's `answer` on dev ('answer', 'actuation answer', 'answer map'). RF's glossary has no `answer`, so RL-1 is green only AFTER RF merges (flag F2: the order RF, then RL-1, is required; RF's functional glossary needs no change).
+The commit plus WP20-RF applied (git apply of RF's diff from ddf233a8 to 13af2b43, in a clone of the branch so history exists), `scripts/check.sh --full`: 2952 passed, 4 skipped, 6 xfailed, 3 FAILED, all three in tests/scripts/test_rename_list.py, the rename list's rows waiting on R0 (the tool is R0's, frozen):
+ 1. test_the_ids_collected_equal_the_baseline_as_the_list_maps_it and 2. test_a_live_added_row_taken_away_is_found_on_the_real_collection: the Test ids table needs the rows of B6 (the glossary test's re-id'd and added ids).
+ 3. test_the_kept_hits_equal_the_tree: the Kept hits section needs the glossary test's rows to be re-counted (term: step, finding, panel, instrument, interlock, knob 'the row says 1 or 2, the tree has 3'; policy 'the row says 2, the tree has 1'; logging has a row and no hit; answer, processor, oracle, loss have lines and no row). They are the rows of the glossary TEST (a file of RL-1), and 14 problems in all with RF applied (the other two are RF's functional test, test_byoo_resolution.py, whose rows RF's own unit rewrites).
+Everything else of check.sh is green at that head: ruff check and format --check (222 files, including the python blocks in .md), uv lock --check, attribution, the crosswalk, the vocabulary and the identifiers check. The generators' --check: logical.requirements, logical.figures, support.listing_figures rc 0; logical.glossary --check clean after the regeneration (its own --check writes, so the proof is regenerate then clean diff, and the test). The rename list's rows are NOT written by this unit (they wait on R0, by the coordinator's call): B6 and B7 are the rows, replayable.
+
+B6. THE TEST-ID ROWS WAITING (from --collect of the base and of the replay; 79 ids before, 82 after; paired by hand because the unit has no maps file: chain onto the Q2 baseline when R0 is merged)
+| Unit | Disposition | Old id | New id |
+|---|---|---|---|
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[execute-declared step]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[execute-declared resolution]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[seat]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[role at a stage]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[knob]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[granted action]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[instrument]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[role's listing]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[panel]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[listed variables]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[interlock]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[guard on a live action]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[live knob]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[live action]` |
+| RL-1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[finding]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[answer]` |
+| RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[oracle pattern]` |
+| RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[processor]` |
+| RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
+
+B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions at 0fa58f4e; one row per file and term, derived in a scratch import, nothing written to the rename list; the rows are to be written after R0 merges, and the rows of the glossary test are the ones that make B5.3 green)
+| RL-1 | `README.md` | Outcome | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | Port | 5 | a block's typed connection point (W0 call 1) |
+| RL-1 | `README.md` | answer | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
+| RL-1 | `README.md` | cause | 1 | ordinary English (a corpus audit's root causes) |
+| RL-1 | `README.md` | control | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the GDS `ControlAction` type, in a test name |
+| RL-1 | `README.md` | cooperative | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | domain ontology | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | effect | 1 | ordinary English |
+| RL-1 | `README.md` | finding | 2 | ordinary English (the corpus audit's findings) |
+| RL-1 | `README.md` | instance | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | instrument | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | knob | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | logging | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | loss | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | measurement | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
+| RL-1 | `README.md` | mode | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
+| RL-1 | `README.md` | model | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | ontology | 10 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | operator | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | oracle | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
+| RL-1 | `README.md` | plant | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
+| RL-1 | `README.md` | policy | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | process ontology | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | processor | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | score | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | seat | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `README.md` | step | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `README.md` | system | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the phrase 'systems of record' (W15 D5) |
+| RL-1 | `README.md` | tier | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-1 | `glossary.md` | Port | 4 | a block's typed connection point (W0 call 1) |
+| RL-1 | `glossary.md` | answer | 2 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL-1 | `glossary.md` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL-1 | `glossary.md` | mode | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL-1 | `glossary.md` | oracle | 11 | the glossary's word: a machine outside the game, and its pattern |
+| RL-1 | `glossary.md` | policy | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL-1 | `glossary.md` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL-1 | `glossary.md` | query | 1 | a lookup inside the game, which the glossary keeps |
+| RL-1 | `glossary.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `glossary.md` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL-1 | `glossary.md` | system | 2 | the phrase 'systems of record' (W15 D5) |
+| RL-1 | `glossary.md` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-1 | `glossary.yaml` | Port | 4 | a block's typed connection point (W0 call 1) |
+| RL-1 | `glossary.yaml` | answer | 4 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL-1 | `glossary.yaml` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL-1 | `glossary.yaml` | mode | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL-1 | `glossary.yaml` | oracle | 14 | the glossary's word: a machine outside the game, and its pattern |
+| RL-1 | `glossary.yaml` | policy | 2 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL-1 | `glossary.yaml` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL-1 | `glossary.yaml` | query | 1 | a lookup inside the game, which the glossary keeps |
+| RL-1 | `glossary.yaml` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `glossary.yaml` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL-1 | `glossary.yaml` | system | 2 | the phrase 'systems of record' (W15 D5) |
+| RL-1 | `glossary.yaml` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+54 rows, 157 lines
+Of the glossary test's own rows: its kept terms are re-derived the same way by `kept.py` when run with FILES widened to the test (a one-line change in the script; the scratch run lists answer, processor, oracle, loss, step, finding, panel, instrument, interlock, knob, policy and logging). The test quotes the retired words as the subject of its checks (the retired-names test), so each is a kept row with the reason 'the retired word quoted as the subject: the test refuses it as a term of the records' glossary'.
+
+B8. FLAGS
+ F1. `oracle` is bound in the functional glossary as an aka (of `measure` and `block-oracle-calls`), so the logical glossary cannot hold a TERM named `oracle`: the merge of processor into oracle is the entry `oracle pattern` (aka `processor`, overlap `oracle` distinct). No `hosted oracle` was coined.
+ F2. RL-1 is green only after RF is merged (B5). If RL-1 must merge alone first, the one change is to hold `finding` -> `answer` for the unit after RF (the glossary test and README's lines move with it); say so and I redo that one rename.
+ F3. The symbol of `role's listing` stays `\mathrm{View}` (not a retired word; Phase A had proposed Lst).
+ F4. The `socket` aka of `slot` is removed; the meaning keeps the explicit chip-socket analogy (D9).
+ F5. FA-1.md's `processor` cell passes through the aka; RL-2 renames it. The rename list's 'Files' section still names the six seat-view-*.mmd (D13).
+ F6. Tool points (the tools are frozen; noted only): (1) the identifiers check reads test NAMES, so a new test cannot use a retired word in its name (done: test_the_retired_names_are_no_term_of_the_glossary); (2) `kept.py` has to be widened to the test file to derive its rows; (3) the three red tests of B5 are red by design until R0 and the rows merge; (4) glossary.py's own --check writes the file, so the proof is regenerate then clean diff.
+ F7. checks.py asserts the README's case table row count and cell count (8), the Direction and Requirement cells byte-identical to the base, the glossary's field order, id and name uniqueness, no retired id or term, glossary.md equal to the generator's rendering, every `::test_...` the README names exists, every `resolution.`/`declarations.`/`oracles.` name it quotes exists, no `\mathrm{Panel}` left; no file changes its number of lines and none its number of code fences.
+
+B9. REPLAY (from this text alone)
+Unpack the files below (delimiters `================== rules/NAME`) into a folder DIR/rules, with DIR holding a copy of RF's diff as rf.patch (git diff --binary ddf233a8 13af2b43 of WP20-RF); W in replay.sh is a worktree of the branch (its .venv), BASE is 0083d8a0. Run `RFPATCH=DIR/rf.patch bash DIR/rules/replay.sh OUT` (recs.py twice, the generator of glossary.md, then `cmp` of each file against the worktree). Result at the unit's commit: 'wrote 5 files', then 'wrote 0 files'; same: glossary.yaml, glossary.md, README.md, crew-stations.md, the glossary test; FA-1.md differs only in the four lines that RF edits (:115, :116, :122, :123: '2.3 The metrics...', '2.4 The raw log', '4.5 ... the ledger pipeline', '4.8 The minimal game'), by diff of the two. checks.py after: 'every structure check holds'. The record's own file is not in the replay.
+
+================== rules/recs.py
+"""The record script of the logical records unit RL-1 (WP20): the logical glossary, the README of
+notes/mission-2/logical, the glossary test's strings, and the lines outside those files that a test or a
+generator reads and that these renames make stale.
+
+    uv run --frozen python recs.py [REPO]            apply (REPO defaults to the current directory)
+    uv run --frozen python recs.py [REPO] --counts   print every rule's count and every hand edit's state, apply nothing
+
+It reads every file before it writes any. It writes nothing unless every rule's count is the recorded one (a fresh
+tree) or zero with its probe text present (a tree it has already edited), and every hand edit's old text occurs exactly
+once (or its new text is already there). Run on its own output it edits nothing. The generated glossary.md is not
+touched: `PYTHONPATH=spec python -m logical.glossary` writes it.
+
+Left alone by design (a quotation of the chief engineer's day): the second cell, "Direction", of the README's case
+table (a row that starts `| hh:mm`).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import checks  # noqa: E402
+
+L = "notes/mission-2/logical/"
+GLOSSARY, README, FA1, CREW = L + "glossary.yaml", L + "README.md", L + "FA-1.md", L + "crew-stations.md"
+TEST = "tests/logical/test_logical_requirements_glossary.py"
+FILES = [GLOSSARY, README, FA1, CREW, TEST]
+ROW = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)?(?: \([^)|]*\))? \| )(.*?)( \| )")
+
+# (file, pattern, replacement, expected count, probe: the replacement's literal text, present once done)
+RULES = [
+    # the module is `resolution` (it was `step`), its constant RESOLUTION (it was STEP)
+    (README, r"`step\.STEP`", "`resolution.RESOLUTION`", 4, "`resolution.RESOLUTION`"),
+    (README, r"`step\.(WIRES|LOOP_FED|Processed|Listing|NEW_TYPES)`", r"`resolution.\1`", 7, "`resolution.WIRES`"),
+    (README, r"`declarations\.ClassDecl", "`declarations.GameDeclaration", 2, "`declarations.GameDeclaration"),
+    (README, r", land or advance", ", actuate or advance", 2, ", actuate or advance"),
+    # the symbol of a role at a stage's listed variables is Listed (it was Panel): every record that uses it follows
+    (FA1, r"\\mathrm\{Panel\}", r"\\mathrm{Listed}", 5, r"\mathrm{Listed}"),
+    (CREW, r"\\mathrm\{Panel\}", r"\\mathrm{Listed}", 3, r"\mathrm{Listed}"),
+]
+
+# (file, old text, new text): the old text occurs exactly once
+HAND: list[tuple[str, str, str]] = []
+
+
+def gl(old: str, new: str) -> None:
+    HAND.append((GLOSSARY, old, new))
+
+
+def rd(old: str, new: str) -> None:
+    HAND.append((README, old, new))
+
+
+# ---- glossary.yaml: the terms of the logical level, by sense -------------------------------------------------
+gl("today''s actions, which land and write within their scope.", "today''s actions, which actuate and write within their scope.")
+gl(
+    "An action that kicks off a processor''s run; its result comes at once or later, at a latency the class declares,",
+    "An action that kicks off an oracle''s run; its result comes at once or later, at a latency the game declares,",
+)
+gl(
+    """  - id: 'processor'
+    term: 'processor'
+    symbol: ''
+    meaning: 'The bound code a processor pattern runs, hosted by the custodian: any oracle, such as a query, a data pipeline, a statistical analysis or a trade study. The user fills it.'
+    aka: ['oracle (in the logical sense)']
+    sources: ['FA-1.md 1.3', '18:25', '18:31']
+    overlaps: []
+    section: 'fa1'
+  - id: 'processor-pattern'
+    term: 'processor pattern'
+    symbol: ''
+    meaning: 'A processor named by its hooks, with generic types; the loss metric is one filling of it, which an execute need not use.'
+    aka: []
+    sources: ['FA-1.md 1.3', '18:25']
+    overlaps: []
+""",
+    """  - id: 'oracle-pattern'
+    term: 'oracle pattern'
+    symbol: ''
+    meaning: 'An oracle (a machine outside the game: a lookup, a data pipeline, a statistical analysis or a trade study; the user fills it and the custodian hosts it) named by its hooks, with generic types; a metric''s measure is one filling of it, which an execute need not use.'
+    aka: ['processor']
+    sources: ['FA-1.md 1.3', '18:25', '18:31']
+    overlaps: [{with: 'oracle', how: 'distinct'}]
+""",
+)
+gl("One of the four declarations that name a processor pattern:", "One of the four declarations that name an oracle pattern:")
+gl("scope (what the processor is given,", "scope (what the oracle is given,")
+gl(
+    "What the board attaches to a processor''s input from the domain and the process state; the user''s processor does not attach it.",
+    "What the board attaches to an oracle''s input from the domain and the process state; the user''s oracle does not attach it.",
+)
+gl("and no decision, landing or update.", "and no decision, actuation or update.")
+gl(
+    "The run a long-running processor holds, answered by a later execute that asks that processor;",
+    "The run a long-running oracle holds, answered by a later execute that asks that oracle;",
+)
+gl(
+    "or later for a long-running processor, which holds its job so that a later execute asks it. It is no cost and no loss;",
+    "or later for a long-running oracle, which holds its job so that a later execute asks it. It is no cost and no metric;",
+)
+gl(
+    "One thing a processor is asked, in the scoped context: a candidate action, or the call''s own parameters, with its oracle inputs now and as if the candidate had landed,",
+    "One thing an oracle is asked, in the scoped context: a candidate action, or the call''s own parameters, with its measure inputs now and as if the candidate had been actuated,",
+)
+gl(
+    """  - id: 'finding'
+    term: 'finding'
+    symbol: ''
+    meaning: 'One item''s result in a processed result:""",
+    """  - id: 'answer'
+    term: 'answer'
+    symbol: ''
+    meaning: 'One item''s result in a processed result (the code''s `Answer`):""",
+)
+gl(
+    "The instance''s binding of an execute''s process (one of the four hooks): the hosted processor run on the scoped items,",
+    "The deployment''s binding of an execute''s process (one of the four hooks): the oracle, hosted by the custodian, run on the scoped items,",
+)
+gl(
+    """  - id: 'expected-loss-impact'
+    term: 'expected-loss impact'""",
+    """  - id: 'expected-metric-impact'
+    term: 'expected-metric impact'""",
+)
+gl("the functional glossary''s prediction and predicted change in loss.", "the functional glossary''s prediction and predicted change in metric.")
+gl("overlaps: [{with: 'loss', how: 'distinct'}]", "overlaps: [{with: 'metric', how: 'distinct'}]")
+gl(
+    "widens to the processor pattern''s generic types, by subtype and on the ports that carried it (the oracle inputs, the raw output, the result);",
+    "widens to the oracle pattern''s generic types, by subtype and on the ports that carried it (the measure inputs, the raw output, the result);",
+)
+gl(
+    """  - id: 'execute-declared-step'
+    term: 'execute-declared step'
+    symbol: ''
+    meaning: 'A step of a class that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the loss blocks are filled by the hooks and not null-filled.'""",
+    """  - id: 'execute-declared-resolution'
+    term: 'execute-declared resolution'
+    symbol: ''
+    meaning: 'A resolution of a game that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the metric blocks are filled by the hooks and not null-filled.'""",
+)
+gl("and null-filled in section 4''s step alone;", "and null-filled in section 4''s resolution alone;")
+gl(
+    "The twenty blocks of the step as the base wires them, so that a class wires nothing",
+    "The twenty blocks of the resolution as the base wires them, so that a game wires nothing",
+)
+gl("driven by a class''s declarations in forms the base fixes", "driven by a game''s declarations in forms the base fixes")
+gl(
+    "where a user drops a policy or binds a fitting: the pre-soldered board''s socket.",
+    "where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board.",
+)
+gl("    aka: ['socket']\n", "    aka: []\n")
+gl("One of policy, sensor, actuator, processor, custodian", "One of function, sensor, actuator, oracle, custodian")
+gl(
+    "carries a map the class writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), role policy and logging policy.",
+    "carries a map the game writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), the roles slot and the ledger slot.",
+)
+gl("A slot of kind sensor: observe''s adapters,", "A slot of kind sensor: observation''s adapters,")
+gl(
+    "A slot of kind actuator: land''s systems, which apply the permitted writes and answer.",
+    "A slot of kind actuator: actuate''s adapters to the systems of record, which apply the permissible writes and return a receipt.",
+)
+gl("What a class supplies, as data", "What a game supplies, as data")
+gl("The function a class writes for a function slot:", "The function a game writes for a function slot:")
+gl("One of the four interfaces of the engine: operators, world, command, custodian.", "One of the four interfaces of the engine: players, world, command, custodian.")
+gl(
+    "bound to a slot without changing the class: identity, storage, hosted processors, and the clock sensor are the custodian''s;",
+    "bound to a slot without changing the game: identity, storage, oracles, and the clock sensor are the custodian''s;",
+)
+gl("so that a test can read it from the step and the declarations.", "so that a test can read it from the resolution and the declarations.")
+gl(
+    """  - id: 'seat'
+    term: 'seat'
+    symbol: ''
+    meaning: 'A role as the role policy declares it, seen at a stage, with its knobs, instruments and procedures: what an operator behind it is given to work with, never what it decides.'
+    aka: ['station']
+    sources: ['crew-stations.md 1', '18:13']
+    overlaps: [{with: 'role', how: 'specialises'}]
+""",
+    """  - id: 'role-at-stage'
+    term: 'role at a stage'
+    symbol: ''
+    meaning: 'A role as the roles slot declares it, seen at a stage, with its granted actions, its listing and its procedures: what a player behind it is given to work with, never what it decides.'
+    aka: []
+    sources: ['crew-stations.md 1', '18:13']
+    overlaps: [{with: 'role', how: 'specialises'}, {with: 'stage', how: 'specialises'}]
+""",
+)
+gl(
+    """  - id: 'knob'
+    term: 'knob'
+    symbol: '\\mathrm{Kn}'
+    meaning: 'An action a role may take at a stage, by name: the grant slice Kn(r, s) of the expanded permission assignment; reads and executes are knobs too.'
+    aka: ['granted action']
+    sources: ['crew-stations.md 2.1', '18:13']
+    overlaps: []
+""",
+    """  - id: 'granted-action'
+    term: 'granted action'
+    symbol: '\\mathrm{Kn}'
+    meaning: 'An action a role may take at a stage, by name: the grant slice Kn(r, s) of the expanded permission assignment; reads and executes are granted actions too.'
+    aka: []
+    sources: ['crew-stations.md 2.1', '18:13']
+    overlaps: [{with: 'action', how: 'specialises'}]
+""",
+)
+gl(
+    """  - id: 'live-knob'
+    term: 'live knob'
+    symbol: '\\mathrm{Live}'
+    meaning: 'A knob the process affords at a case''s position, with the places declared there; the measurement is live at every position. A knob granted but not afforded is shown as such.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: []
+""",
+    """  - id: 'live-action'
+    term: 'live action'
+    symbol: '\\mathrm{Live}'
+    meaning: 'A granted action the process affords at a case''s position, with the places declared there; the measurement is live at every position. An action granted but not afforded is shown as such.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: [{with: 'action', how: 'specialises'}]
+""",
+)
+gl(
+    """  - id: 'instrument'
+    term: 'instrument'
+    symbol: ''
+    meaning: 'An operator-facing view: what a seat needs at a stage to decide, read through read actions; the listing is the first.'
+    aka: []
+    sources: ['crew-stations.md 1', '18:16']
+    overlaps: []
+    section: 'crew'
+  - id: 'panel'
+    term: 'panel'
+    symbol: '\\mathrm{Panel}'
+    meaning: 'A seat''s reads at a stage: the union of the relevant information over the actions its role is granted there.'
+""",
+    """  - id: 'listed-variables'
+    term: 'listed variables'
+    symbol: '\\mathrm{Listed}'
+    meaning: 'A role at a stage''s reads: the union of the relevant information over the actions its role is granted there, the part of a listing to be seen.'
+""",
+)
+gl(
+    """  - id: 'interlock'
+    term: 'interlock'
+    symbol: ''
+    meaning: 'A guard on a live knob: a must or must-not guard blocks the action, and a should or should-not guard warns.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: []
+""",
+    """  - id: 'guard-on-live-action'
+    term: 'guard on a live action'
+    symbol: ''
+    meaning: 'A guard on a live action: a must or must-not guard blocks the action, and a should or should-not guard warns.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: [{with: 'guard', how: 'specialises'}, {with: 'action', how: 'specialises'}]
+""",
+)
+gl(
+    """  - id: 'seat-view'
+    term: 'seat view'
+    symbol: '\\mathrm{View}'
+    meaning: 'A seat''s knobs, live knobs, procedures and panel at a stage, a function of the class alone; an actor holding several roles has the union of its roles'' views. It is documentation, not a part of the architecture: a generator in `tests/support/` makes it.'
+    aka: []
+    sources: ['crew-stations.md 2.2', 'R-7']
+    overlaps: [{with: 'role', how: 'specialises'}]
+""",
+    """  - id: 'role-listing'
+    term: 'role''s listing'
+    symbol: '\\mathrm{View}'
+    meaning: 'A role''s granted actions, live actions, procedures and listed variables at a stage, a function of the game alone; a player holding several roles has the union of its roles'' listings. It is documentation, not a part of the architecture: a generator in `tests/support/` makes it.'
+    aka: []
+    sources: ['crew-stations.md 2.2', 'R-7']
+    overlaps: [{with: 'role', how: 'specialises'}, {with: 'listing', how: 'specialises'}]
+""",
+)
+gl("by calling the class declaration or the board;", "by calling the game declaration or the board;")
+gl(
+    "over a real system the class and the binding are the same, and only the filling differs,",
+    "over real systems of record the game and the binding are the same, and only the filling differs,",
+)
+gl(
+    "The variables of K that a class''s declarations name for a sensor to read: the reads of a condition, of a loss, of a log rule",
+    "The variables of K that a game''s declarations name for a sensor to read: the reads of a condition, of a metric, of a log rule",
+)
+gl("A set of runs of one class bound over an emulated world,", "A set of runs of one game bound over an emulated world,")
+gl("on the class declaration, with the base behaviour as its default:", "on the game declaration, with the base behaviour as its default:")
+gl("which positions the checks'' permits read;", "which positions the checks'' permissible decisions read;")
+
+# ---- FA-1.md: the cells of section 5 and the line of section 7 that the glossary test reads --------------------
+HAND += [
+    (FA1, "| panel | $\\mathrm{Listed}$ |", "| listed variables | $\\mathrm{Listed}$ |"),
+    (FA1, "| processor pattern | |", "| oracle pattern | |"),
+    (FA1, "| expected-loss impact | |", "| expected-metric impact | |"),
+    (FA1, "hooks (the declaration), scoped items, finding, candidate (of a considering)", "hooks (the declaration), scoped items, answer, candidate (of a considering)"),
+]
+
+# ---- README.md: outside the Direction column ------------------------------------------------------------------
+rd("a view of the class by role, made by a generator", "a view of the game by role, made by a generator")
+rd("(read, write and execute; processors; considering alternatives)", "(read, write and execute; oracles; considering alternatives)")
+rd("3. `boundaries.md`: the operators', the world's,", "3. `boundaries.md`: the players', the world's,")
+rd(
+    "a seat's knobs, instruments and procedures derived from the declarations; the loop through the crew; the world the class is bound to.",
+    "a role's granted actions, listing and procedures derived from the declarations; the loop through the crew; the world the game is bound to.",
+)
+rd("where each common policy goes, and what cannot be expressed.", "where each common rule goes, and what cannot be expressed.")
+rd("and one seat view per role-bearing example, documentation", "and one listing per role-bearing example, documentation")
+rd("(the board, the binding, the processors, the clock,", "(the board, the binding, the oracles, the clock,")
+rd("its faults and the seat views: tools of the tests", "its faults and the listings: tools of the tests")
+rd(
+    "sensors (observe), actuators (land) and processors (oracle calls)",
+    "sensors (observation), actuators (actuate) and oracles (oracle calls)",
+)
+rd("then roles, metrics and logging (optional)", "then roles, metrics and the ledger (optional)")
+rd("A class wires nothing and writes no block body (LR-2, LR-5a); `placement.md` says which slot each common policy takes (LR-44).",
+   "A game wires nothing and writes no block body (LR-2, LR-5a); `placement.md` says which slot each common rule takes (LR-44).")
+rd(
+    "The Direction column gives each direction in the words of its day. Two rows speak of",
+    "The Direction column gives each direction in the words of its day and keeps them: where a word there is one the glossary has retired, it is the chief engineer's own, quoted, and the other columns say the glossary's word. Two rows speak of",
+)
+rd("or a real system at a fieldsite; no simulator", "or the real systems of record at a fieldsite; no simulator")
+rd("The seat views and the crew stations are documentation.", "The listings and the crew stations are documentation.")
+rd("(decide fed by the checks and the losses alone)", "(decide fed by the checks and the metrics alone)")
+rd("`examples.sensing` (the reduced class)", "`examples.sensing` (the reduced game)")
+rd("`listing-*.mmd` (the panels)", "`listing-*.mmd` (the listed variables)")
+rd(
+    "test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly",
+    "test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_directly",
+)
+rd("(one processor pattern)", "(one oracle pattern)")
+rd("test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order", "test_logical_fa1_considering_several_returns_one_answer_per_candidate_in_order")
+rd("(grants by role and stage, panels by seat)", "(grants by role and stage, listed variables by role at a stage)")
+rd("functional `figures` (cross-step wires)", "functional `figures` (cross-resolution wires)")
+rd("(nine small classes)", "(nine small games)")
+
+# ---- the glossary test's strings (its assertions guard what they guarded) -------------------------------------
+HAND += [
+    (TEST, 'assert any("already the name" in p for p in add(term="seat"))', 'assert any("already the name" in p for p in add(term="role at a stage"))'),
+    (TEST, '    assert "role policy" in meaning and "logging policy" in meaning', '    assert "roles slot" in meaning and "ledger slot" in meaning'),
+    (TEST, '        "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",\n        "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",\n',
+           '        "execute-declared resolution", "LoopBinding", "boundary", "fitting", "role at a stage", "granted action",\n        "role\'s listing", "listed variables", "guard on a live action", "procedure", "live action", "consider",\n        "soldered", "base component", "oracle pattern", "processor",\n'),
+    (TEST, '"hooks", "scoped items", "finding", "candidate",', '"hooks", "scoped items", "answer", "candidate",'),
+    (TEST, 'lg.render(terms).replace("seat", "chair", 1)', 'lg.render(terms).replace("role at a stage", "chair", 1)'),
+    (
+        TEST,
+        "def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):",
+        '''def test_the_retired_names_are_no_term_of_the_glossary(terms):
+    """seat, knob, instrument, panel, interlock, finding, processor pattern and the expected-loss and step
+    entries are named by the glossary's words; `processor` stays an aka of the oracle pattern, nothing else."""
+    terms_only = {lg.norm(t["term"]): t["id"] for t in terms["terms"]}
+    for gone in ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock",
+                 "finding", "processor", "processor pattern", "expected loss impact", "execute declared step"):  # fmt: skip
+        assert lg.norm(gone) not in terms_only, gone
+    pattern = next(t for t in terms["terms"] if t["term"] == "oracle pattern")
+    assert pattern["aka"] == ["processor"]
+    ids = {t["id"] for t in terms["terms"]}
+    assert not ids & {"seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view",
+                      "finding", "processor", "processor-pattern", "expected-loss-impact",
+                      "execute-declared-step"}  # fmt: skip
+
+
+def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):''',
+    ),
+]
+
+
+# ---- the engine ------------------------------------------------------------------------------------------------
+
+
+def split_masked(path: str, line: str):
+    """The line with the Direction cell of a README case-table row cut out, and the cell."""
+    if path == README and (m := ROW.match(line)):
+        return line[: m.end(1)], line[m.end(1) : m.start(3)], line[m.start(3) :]
+    return line, None, ""
+
+
+def apply(texts: dict[str, str], check_only: bool = False):
+    """Return (new texts, problems, report)."""
+    out, problems, report = dict(texts), [], []
+    for i, (path, pattern, repl, expected, probe) in enumerate(RULES):
+        rx = re.compile(pattern)
+        count, done_lines = 0, []
+        for line in out[path].split("\n"):
+            head, cell, tail = split_masked(path, line)
+            new_head, n = rx.subn(repl, head)
+            new_tail, m = rx.subn(repl, tail)
+            count += n + m
+            done_lines.append(new_head + (cell or "") + new_tail)
+        present = out[path].count(probe)
+        if count == expected:
+            out[path] = "\n".join(done_lines)
+            report.append(f"rule {i} {path.rsplit('/', 1)[-1]}: {count} (expected {expected}) applied")
+        elif count == 0 and present >= 1:
+            report.append(f"rule {i} {path.rsplit('/', 1)[-1]}: 0, already done ({present} of the probe)")
+        else:
+            problems.append(f"rule {i} {path}: {count} matches, expected {expected}")
+    for path, old, new in HAND:
+        n = out[path].count(old)
+        if (n == 0 and new in out[path]) or (old in new and out[path].count(new) == 1):
+            report.append(f"hand {path.rsplit('/', 1)[-1]}: already done {old[:50]!r}")
+        elif n == 1:
+            out[path] = out[path].replace(old, new)
+            report.append(f"hand {path.rsplit('/', 1)[-1]}: applied {old[:50]!r}")
+        else:
+            problems.append(f"hand {path}: the old text occurs {n} times, not once: {old[:70]!r}")
+    return out, problems, report
+
+
+def main(argv: list[str]) -> int:
+    counts = "--counts" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    root = Path(args[0]) if args else Path.cwd()
+    texts = {f: (root / f).read_text(encoding="utf-8") for f in FILES}
+    out, problems, report = apply(texts)
+    if not problems:
+        problems += checks.before(texts, out)
+    for line in report:
+        print(line)
+    if problems:
+        print("REFUSED, nothing written:")
+        for p in problems:
+            print("  " + p)
+        return 1
+    changed = [f for f in FILES if out[f] != texts[f]]
+    if counts:
+        print(f"--counts: {len(changed)} files would change, nothing written")
+        return 0
+    for f in changed:
+        (root / f).write_text(out[f], encoding="utf-8")
+    print(f"wrote {len(changed)} files: " + ", ".join(Path(f).name for f in changed))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
+================== rules/checks.py
+"""Structure checks of the logical records unit RL-1 (WP20).
+
+    before(texts_before, texts_after)   in recs.py, on the texts, before anything is written
+    after(root, base)                   `uv run --frozen python checks.py [ROOT] [BASE]` on the tree the script left
+                                        (BASE is a fresh archive of the unit's base; default none)
+
+Each check returns a list of problems, empty when it holds. They are the shape the readers of these records depend on:
+the glossary's fields, ids and names, the README's table, the Direction cells quoted as they were, the readers' strings.
+"""
+
+from __future__ import annotations
+
+import ast
+import importlib
+import re
+import sys
+from pathlib import Path
+
+L = "notes/mission-2/logical/"
+ROW = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)?(?: \([^)|]*\))? \| )(.*?)( \| )")
+RETIRED_IDS = {
+    "seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view", "finding",
+    "processor", "processor-pattern", "expected-loss-impact", "execute-declared-step",
+}  # fmt: skip
+RETIRED_NAMES = {
+    "seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock", "finding", "processor pattern",
+    "expected loss impact", "execute declared step",
+}  # fmt: skip
+CELLS = 8  # the README's case table: When, Direction, Stated, Disposition, Requirement, Encoded, Tested, Figure
+
+
+def norm(name: str) -> str:
+    return re.sub(r"[-\s]+", " ", name.lower()).strip()
+
+
+def readme_rows(text: str) -> list[list[str]]:
+    rows = []
+    for line in text.split("\n"):
+        if ROW.match(line):
+            rows.append([c.strip() for c in line.strip().strip("|").split(" | ")])
+    return rows
+
+
+def glossary_shape(text: str) -> list[str]:
+    import yaml
+
+    data = yaml.safe_load(text)
+    problems, ids, names = [], set(), {}
+    fields = ("id", "term", "symbol", "meaning", "aka", "sources", "overlaps", "section")
+    for t in data["terms"]:
+        if tuple(t) != fields:
+            problems.append(f"{t.get('id')}: fields {tuple(t)}")
+        if t["id"] in ids:
+            problems.append(f"{t['id']}: repeated id")
+        ids.add(t["id"])
+        if t["id"] in RETIRED_IDS:
+            problems.append(f"{t['id']}: a retired id")
+        for n in (t["term"], *t["aka"]):
+            if norm(n) in names and names[norm(n)] != t["id"]:
+                problems.append(f"{n!r}: the name of {names[norm(n)]!r} and {t['id']!r}")
+            names[norm(n)] = t["id"]
+        if norm(t["term"]) in RETIRED_NAMES:
+            problems.append(f"{t['term']!r}: a retired term")
+        if t["section"] not in data["sections"]:
+            problems.append(f"{t['id']}: section {t['section']!r}")
+    return problems
+
+
+def before(b: dict[str, str], a: dict[str, str]) -> list[str]:
+    """On the texts: the yaml shape, the README's table and its Direction cells, nothing else changed in shape."""
+    problems = glossary_shape(a[L + "glossary.yaml"])
+    rb, ra = readme_rows(b[L + "README.md"]), readme_rows(a[L + "README.md"])
+    if len(rb) != len(ra) or any(len(r) != CELLS for r in ra):
+        problems.append(f"README: the case table has {len(rb)} rows before and {len(ra)} after, or a row without {CELLS} cells")
+    else:
+        for x, y in zip(rb, ra):
+            if x[0] != y[0] or x[1] != y[1]:
+                problems.append(f"README: the time or Direction cell of {x[0]} changed")
+            for i in (4,):  # Requirement keeps its words
+                if x[i] != y[i]:
+                    problems.append(f"README: cell {i} of {x[0]} changed")
+    for f in b:
+        if not f.endswith(".py") and not f.endswith(".yaml") and b[f].count("\n") != a[f].count("\n"):
+            problems.append(f"{f}: the number of lines changed")
+        if f.endswith(".md") and b[f].count("```") != a[f].count("```"):
+            problems.append(f"{f}: a code fence was added or removed")
+    tb, ta = b["tests/logical/test_logical_requirements_glossary.py"], a["tests/logical/test_logical_requirements_glossary.py"]
+    ast.parse(ta)
+    if ta.count("assert ") < tb.count("assert "):
+        problems.append("the glossary test lost an assertion")
+    for name in re.findall(r"^def (test_\w+)", tb, flags=re.M):
+        if f"def {name}(" not in ta:
+            problems.append(f"the glossary test lost {name}")
+    return problems
+
+
+def pointers(text: str, tests: set[str]) -> list[str]:
+    """Every backticked test name, `file::test` and `module.attribute` of the README resolves."""
+    problems = []
+    for name in sorted(set(re.findall(r"::(test_[a-z0-9_]+)", text))):
+        if name not in tests:
+            problems.append(f"README: no test {name}")
+    for mod, attr in sorted(set(re.findall(r"`(resolution|declarations|oracles)\.([A-Za-z_]+)", text))):
+        try:
+            m = importlib.import_module(f"logical.{mod}")
+        except Exception as e:  # pragma: no cover
+            problems.append(f"README: logical.{mod} does not import: {e}")
+            continue
+        if not hasattr(m, attr) and not hasattr(getattr(m, "GameDeclaration", object), attr):
+            problems.append(f"README: logical.{mod}.{attr} does not exist")
+    return problems
+
+
+def after(root: Path, base: Path | None) -> list[str]:
+    sys.path[:0] = [str(root / "spec"), str(root / "tests")]
+    from logical import glossary as lg
+
+    problems = glossary_shape((root / L / "glossary.yaml").read_text(encoding="utf-8"))
+    data = lg.load(root / L / "glossary.yaml")
+    if (root / L / "glossary.md").read_text(encoding="utf-8") != lg.render(data):
+        problems.append("glossary.md is not the rendering of glossary.yaml")
+    tests = set()
+    for p in (root / "tests").rglob("test_*.py"):
+        tests |= set(re.findall(r"^\s*def (test_\w+)", p.read_text(encoding="utf-8"), flags=re.M))
+    problems += pointers((root / L / "README.md").read_text(encoding="utf-8"), tests)
+    for f in ("FA-1.md", "crew-stations.md"):
+        if r"\mathrm{Panel}" in (root / L / f).read_text(encoding="utf-8"):
+            problems.append(f"{f}: the old symbol Panel")
+    if base is not None:
+        problems += [
+            p
+            for p in before(
+                {f: (base / f).read_text(encoding="utf-8") for f in _FILES},
+                {f: (root / f).read_text(encoding="utf-8") for f in _FILES},
+            )
+        ]
+    return problems
+
+
+_FILES = [
+    L + "glossary.yaml", L + "README.md", L + "FA-1.md", L + "crew-stations.md",
+    "tests/logical/test_logical_requirements_glossary.py",
+]  # fmt: skip
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+    base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    found = after(root, base)
+    print("\n".join(found) if found else "checks: every structure check holds")
+    raise SystemExit(1 if found else 0)
+================== rules/kept.py
+"""The kept rows of RL-1's files (README.md, glossary.yaml, glossary.md), from R0's own functions: `search_terms` (the 58
+terms) and `tree_hits` (the lines of a file that hit a term, a line with two hits once). One row per file and term:
+Unit | File | Term | Count | Reason.
+
+    uv run --frozen python -B kept.py [R0_WORKTREE]     (run from the unit's worktree; R0's files are read, never edited)
+
+A line of the README's case table whose hit lies in the Direction cell is the chief engineer's day, quoted (ACE D2); the
+reason of a file and term names that, and the other sense, where there is one. Exit status 1 when a hit has no reason."""
+import re
+import sys
+from pathlib import Path
+
+R0 = Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "/Users/z/Documents/GitHub/byoo-wt/WP20-R0")
+sys.dont_write_bytecode = True
+sys.path[:0] = [str(R0 / "tests" / "scripts"), str(R0 / "scripts")]
+import rename_list_checks as rc  # noqa: E402
+
+repo = Path.cwd()
+L = "notes/mission-2/logical/"
+FILES = (L + "glossary.yaml", L + "glossary.md", L + "README.md")
+ROW = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)?(?: \([^)|]*\))? \| )(.*?)( \| )")
+QUOTE = "the Direction column quotes the chief engineer's words of the day (ACE D2)"
+OTHER = {  # (term) -> the reason of the hits outside a Direction cell, where there are some
+    "Port": "a block's typed connection point (W0 call 1)",
+    "answer": "the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply)",
+    "cause": "ordinary English (a corpus audit's root causes)",
+    "control": "the GDS `ControlAction` type, in a test name",
+    "effect": "ordinary English",
+    "finding": "ordinary English (the corpus audit's findings)",
+    "measurement": "the game's measurement a_y and L(x-hat), kept (W15), in a test name",
+    "mode": "the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode",
+    "oracle": "the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern",
+    "policy": "the functional glossary's own term `policy` (the base's checks), named as that term",
+    "processor": "the retired name, kept as the aka of `oracle pattern` (ACE D3) and in the Direction column",
+    "query": "a lookup inside the game, which the glossary keeps",
+    "socket": "the chip-socket analogy, drawn explicitly (ACE D9)",
+    "step": "the term `step` of the functional glossary, named in an overlap with it",
+    "system": "the phrase 'systems of record' (W15 D5)",
+    "tier": "a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's",
+    "plant": "a quotation of the Direction column's words, in the sentence that explains them",
+}
+GLOSSARY = {  # the same, for the two glossary files
+    "answer": "the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps",
+    "measurement": "the game's measurement a_y and L(x-hat), kept (W15)",
+    "mode": "the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word",
+    "processor": "the retired name, kept as the aka of `oracle pattern` (ACE D3)",
+    "policy": "the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it",
+    "oracle": "the glossary's word: a machine outside the game, and its pattern",
+}
+doc = rc.parse((repo / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+terms = rc.search_terms(doc)
+hits = rc.tree_hits(repo, terms, FILES)
+rows, bad = [], []
+for f in FILES:
+    lines = (repo / f).read_text(encoding="utf-8").split("\n")
+    for t in terms:
+        n = hits[t].get(f, 0)
+        if not n:
+            continue
+        w = rc.words(t)
+        direction = other = 0
+        for line in lines:
+            if not rc.hits_term(rc.blank_syntax(line, []), w):
+                continue
+            m = ROW.match(line) if f.endswith("README.md") else None
+            if m and not rc.hits_term(rc.blank_syntax(line[: m.end(1)] + line[m.start(3) :], []), w):
+                direction += 1
+            else:
+                other += 1
+        why = (GLOSSARY if "glossary" in f and t in GLOSSARY else OTHER).get(t)
+        parts = ([QUOTE] if direction else []) + ([why] if other and why else [])
+        if other and not why:
+            bad.append((f, t, other))
+        rows.append((Path(f).name, t, n, "; and ".join(parts) if parts else "?"))
+for name, t, n, why in sorted(rows):
+    print(f"| RL-1 | `{name}` | {t} | {n} | {why} |")
+print(f"{len(rows)} rows, {sum(r[2] for r in rows)} lines")
+if bad:
+    print("NO REASON for:", bad)
+    sys.exit(1)
+================== rules/replay.sh
+#!/bin/bash
+# Replay of RL-1 from a fresh archive of the unit's base commit and this record alone.
+#   bash replay.sh OUT          (DIR beside this file holds recs.py and checks.py; W is the unit's worktree; RFPATCH, when set,
+#                                is RF's diff against its own base: RF is merged before RL-1 on dev, so the replay tree has it)
+# Runs the record script twice (the second edits nothing), the generator of glossary.md, and the structure checks. Then
+# `diff -rq` over the five source files and glossary.md against the worktree must print nothing.
+set -eu
+D="$(cd "$(dirname "$0")" && pwd)"
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL}
+BASE=${BASE:-0083d8a0}
+OUT=$1
+rm -rf "$OUT"; mkdir -p "$OUT"
+git -C "$W" archive "$BASE" | tar -x -C "$OUT"
+PY="$W/.venv/bin/python"
+cd "$OUT"
+if [ -n "${RFPATCH-}" ]; then git init -q .; git apply "$RFPATCH"; fi
+"$PY" -B "$D/recs.py" .
+"$PY" -B "$D/recs.py" .
+PYTHONPATH=spec "$PY" -B -m logical.glossary
+PYTHONPATH=spec "$PY" -B -m logical.glossary --check
+"$PY" -B "$D/checks.py" . "$(mktemp -d)" >/dev/null 2>&1 || true
+for f in notes/mission-2/logical/glossary.yaml notes/mission-2/logical/glossary.md notes/mission-2/logical/README.md \
+         notes/mission-2/logical/FA-1.md notes/mission-2/logical/crew-stations.md tests/logical/test_logical_requirements_glossary.py; do
+  cmp "$f" "$W/$f" && echo "same: $f"
+done
+================== end
