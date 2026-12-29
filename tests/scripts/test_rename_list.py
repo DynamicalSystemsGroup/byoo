@@ -1219,6 +1219,50 @@ def test_every_design_file_has_its_hits_rowed_once_all_folders_are_asked_for(min
     only(problems, "step: other/b.md has 1 lines of it, no row", "other/b.md: its folder is not")
 
 
+# A design path of the rules is a path at Q2; the search reads it where it is now.
+
+
+def test_a_design_file_that_was_renamed_is_read_at_its_current_path(mini):
+    repo = repo_of(mini)
+    assert rl.git(repo, "mv", "notes/design.md", "notes/renamed.md").returncode == 0
+    commit(repo, "the design file is renamed")
+    quiet = {rl.KEPT: ()}
+    bare = with_folders(small(mini, tables=quiet), "notes")
+    only(rl.kept_hits(bare, repo)[1], "step: notes/renamed.md has 1 lines of it, no row")
+    row = small(mini, tables={RECORDS: (kept("notes/renamed.md", "step", 1),)})
+    assert rl.kept_hits(row, repo) == (1, [])
+    old = small(mini, tables={RECORDS: (kept("notes/design.md", "step", 1),)})
+    only(rl.kept_hits(old, repo)[1], "notes/design.md is not a design file")
+
+
+def test_a_design_file_that_is_neither_tracked_nor_renamed_is_found(mini):
+    repo = repo_of(mini)
+    assert rl.git(repo, "rm", "-q", "notes/design.md").returncode == 0
+    commit(repo, "the design file is removed")
+    only(rl.kept_hits(small(mini), repo)[1], "notes/design.md: a design file that is neither")
+
+
+def test_a_folder_is_a_path_prefix_with_its_slash(mini):
+    repo = repo_of(mini)
+    write(repo, "notes2/x.md", "a step of it\n")
+    commit(repo, "a design file of a folder named like another")
+    rule = "| `notes2/x.md` | design | design |"
+    both = with_folders(small(mini, tables={rl.FILES: (*FILE_ROWS, rule)}), "notes")
+    problems = rl.kept_hits(both, repo)[1]
+    only(problems, "step: notes/design.md has 1 lines of it, no row")
+    assert not any("notes2/x.md" in p for p in problems)
+    alone = (*FILE_ROWS[:2], *FILE_ROWS[3:], rule)
+    doc = with_folders(small(mini, tables={rl.FILES: alone}), "notes")
+    only(rl.kept_hits(doc, repo)[1], "notes: a finished folder holds no design file")
+    only(rl.kept_hits(doc, repo, all_folders=True)[1], "notes2/x.md: its folder is not on the list")
+
+
+def test_the_records_rows_are_read_against_no_hits_when_none_are_given(mini):
+    doc = small(mini, tables={RECORDS: (kept("notes/design.md", "step", 1),)})
+    hits = {"step": {"notes/design.md": 1}}
+    only(rl.kept_hit_problems(doc, hits), "notes/design.md has a row, and no hit in the tree")
+
+
 # The search reads a name by its words and a line by its whole words, in any case.
 
 

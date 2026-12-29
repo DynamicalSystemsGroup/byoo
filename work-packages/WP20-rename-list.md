@@ -289,7 +289,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 1 | a term of the records' glossary (`execute-declared step`) read as data; the records unit renames it with the glossary |
 | W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W3 | `tests/scripts/test_rename_list.py` | `step` | 111 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_rename_list.py` | `step` | 118 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_tools.py` | `step` | 118 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 43 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `spec/functional/glossary.py` | `land` | 1 | an outside name: the TeX command `\land` (logical and) in the list of math symbol names |
