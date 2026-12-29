@@ -2757,6 +2757,7 @@ The units that rename a test add one row per id they re-id, from the collection 
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists` |
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists` |
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red` |
+| L2 | added | - | `tests/scripts/test_pruning_list.py::test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit` |
 
 ## Hand-over
 
