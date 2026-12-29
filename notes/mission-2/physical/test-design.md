@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Draft for the fresh review |
+| **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27, with the review's gaps noted (`work-packages/WP15-decisions.md`) |
 | **What it is** | The test cases of the physical level, by level (unit, contract, scenario), and the example cases as a matrix of small cases against the parts, the couplings, the three kinds, the binding and time. The cases for PD-1 to PD-10 are among them |
 | **What it is not** | No test is written here. D-6 builds the cases marked `executable`, in `tests/physical/`, against `spec/logical/`; the rest are `planned` for phase 4 and 5, when the code they test exists |
 | **Machine-checkable** | The two yaml blocks at the end: `matrix:` and `cases:` (section 8) |

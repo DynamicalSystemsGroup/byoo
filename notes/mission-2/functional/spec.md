@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 7, with the departures in section 7. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
+| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Accepted by the chief engineer on 26 Dec 2026 at 21:21 (`work-packages/WP14c-decisions.md`): sections 1 to 7, with the departures in section 7. It supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
 | **What it is** | byoo's functional architecture as mathematics: what a game must do and refuse, with no module, interface or code |
 | **Symbols** | Defined in `glossary.md`, generated from `glossary.yaml`. A test checks that every symbol here is a glossary symbol or built from them by the glossary's rules (R-2) |
 | **Traces to** | `conceptual.md` (`CON-n`); the architecture records (`F-`, `C-`, `CA-` ids); `MISSION-2.md` (mission R-n); the chief engineer's rulings of 26 Dec, cited by time |
