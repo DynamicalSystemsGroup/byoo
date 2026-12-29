@@ -966,8 +966,8 @@ def test_records_rows_that_are_the_design_files_hits_have_no_problem(mini):
     assert rl.kept_hits(both, repo_of(mini)) == (6, [])
 
 
-def test_a_hit_in_a_design_file_with_no_row_is_found(mini):
-    doc = records_doc(mini, records=(kept("notes/design.md", "step", 1),))
+def test_a_hit_in_a_design_file_of_a_finished_folder_with_no_row_is_found(mini):
+    doc = finished(mini, "notes", records=(kept("notes/design.md", "step", 1),))
     only(rl.kept_hits(doc, repo_of(mini))[1], "notes/more.md", "no row")
 
 
@@ -1169,6 +1169,54 @@ def test_the_constant_is_the_switch_the_last_unit_sets(mini, monkeypatch):
     assert rl.kept_hits(plain, repo_of(mini))[1] == []
     monkeypatch.setattr(rl, "ALL_FOLDERS", True)
     only(rl.kept_hits(plain, repo_of(mini))[1], "its folder is not on the list of finished folders")
+
+
+# Folders are finished one at a time: a row is checked against the tree wherever it is; a hit with no row
+# is a fault only in a finished folder (and everywhere once every folder is asked for).
+
+
+def two_folders(mini, *folders: str, records: tuple[str, ...] = ()) -> rl.Doc:
+    """Folder `notes` (two design files that hold `step` and `plant`) and folder `other` (one that holds
+    them too); the finished folders are those named."""
+    repo = repo_of(mini)
+    records_doc(mini)
+    if not (repo / "other" / "b.md").exists():
+        write(repo, "other/b.md", "a step of the plant\n")
+        commit(repo, "a design file of another folder")
+    files = (*FILE_ROWS, *DESIGN_RULES[:2], "| `other/b.md` | design | design |")
+    return with_folders(small(mini, tables={rl.FILES: files, RECORDS: records}), *folders)
+
+
+def test_a_hit_with_no_row_in_a_folder_that_is_not_finished_is_no_fault(mini):
+    repo = repo_of(mini)
+    assert rl.kept_hits(two_folders(mini, records=BOTH_ROWS), repo) == (4, [])
+    assert rl.kept_hits(two_folders(mini, "notes", records=BOTH_ROWS), repo) == (4, [])
+
+
+def test_a_hit_with_no_row_is_a_fault_in_the_finished_folder_only(mini):
+    repo = repo_of(mini)
+    rows = BOTH_ROWS[:1] + BOTH_ROWS[2:]  # no row for `step` in notes/more.md
+    problems = rl.kept_hits(two_folders(mini, "notes", records=rows), repo)[1]
+    only(problems, "step: notes/more.md has 1 lines of it, no row")
+    assert not any("other/b.md" in p for p in problems)
+    both = rl.kept_hits(two_folders(mini, "notes", "other", records=BOTH_ROWS), repo)[1]
+    only(both, "step: other/b.md has 1 lines of it, no row", "Plant: other/b.md")
+
+
+def test_a_row_that_differs_from_the_tree_is_a_fault_whether_or_not_its_folder_is_finished(mini):
+    repo = repo_of(mini)
+    wrong = (kept("other/b.md", "step", 3), *BOTH_ROWS)
+    for folders in ((), ("notes",), ("other",)):
+        problems = rl.kept_hits(two_folders(mini, *folders, records=wrong), repo)[1]
+        only(problems, "step: other/b.md: the row says 3, the tree has 1")
+
+
+def test_every_design_file_has_its_hits_rowed_once_all_folders_are_asked_for(mini):
+    repo = repo_of(mini)
+    plain = two_folders(mini, "notes", records=BOTH_ROWS)
+    assert rl.kept_hits(plain, repo)[1] == []
+    problems = rl.kept_hits(plain, repo, all_folders=True)[1]
+    only(problems, "step: other/b.md has 1 lines of it, no row", "other/b.md: its folder is not")
 
 
 # The search reads a name by its words and a line by its whole words, in any case.
