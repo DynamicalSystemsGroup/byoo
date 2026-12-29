@@ -50,7 +50,6 @@ from functools import cache
 from itertools import pairwise
 from pathlib import Path
 
-MARKER = "RENAME IN PROGRESS"
 HEX40 = re.compile(r"[0-9a-f]{40}")
 TICKED = re.compile(r"`([^`]+)`")
 COUNTED = re.compile(r"`([^`]+)` (\d+)/(\d+)/(\d+)")
@@ -172,10 +171,6 @@ def bare(cell: str) -> str:
     """A cell without its backticks (a term, a pattern or a path in code form)."""
     cell = cell.strip()
     return cell[1:-1] if len(cell) > 2 and cell[0] == cell[-1] == "`" else cell
-
-
-def in_progress(doc: Doc) -> bool:
-    return any(line.strip() == MARKER for line in doc.header)
 
 
 def q_commit(doc: Doc) -> str:
@@ -442,16 +437,6 @@ def _vocabulary():
     return module
 
 
-def _safety():
-    """The scaffold's floor and writing module, read from the checkout (the tools' own `require`)."""
-    path = Path(__file__).resolve().parents[2] / "scripts" / "scaffold_safety.py"
-    spec = importlib.util.spec_from_file_location("scaffold_safety", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-SAFETY = _safety()
 VOCABULARY = _vocabulary()
 inflects = VOCABULARY._inflects
 
@@ -712,8 +697,6 @@ EXEMPT: tuple[Exempt, ...] = (
         "the renaming package's vocabulary check",
         NEW_FILE,
     ),
-    Exempt("tests/scripts/test_rename_tools.py", "the renaming package's tools", NEW_FILE),
-    Exempt("tests/scripts/test_apply_rule_table.py", "the renaming package's tools", NEW_FILE),
 )
 
 
@@ -1131,10 +1114,20 @@ def glossary_words(text: str) -> list[str]:
     return found
 
 
+FLOOR = (3, 12)
+
+
 def require_python(version: tuple[int, ...]) -> None:
-    """The census parses the specification, which is written for Python 3.12 and later: the tools' floor,
-    `scaffold_safety.require` (exit 2 with its message under an older interpreter)."""
-    SAFETY.require(version)
+    """The census parses the specification, which is written for Python 3.12 and later: exit 2 with the
+    message, before anything is read, under an older interpreter."""
+    if tuple(version[:2]) < FLOOR:
+        have = ".".join(str(n) for n in version[:3])
+        need = ".".join(str(n) for n in FLOOR)
+        print(
+            f"this tool needs Python {need} or later (this is {have}); run it with `uv run`",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
 
 
 # --- the kept hits -------------------------------------------------------------------------------
@@ -1350,8 +1343,9 @@ def table_problems_against_tree(
     return problems
 
 
-# The last records unit sets this to True: then every design file must lie in a finished folder.
-ALL_FOLDERS = False
+# True: every design file must lie in a finished folder (the folders were finished one at a time while the
+# records were edited; a small list in a test asks for that with `all_folders=False`).
+ALL_FOLDERS = True
 FOLDER = re.compile(r"^- `([^`]+)`\s*$")
 
 

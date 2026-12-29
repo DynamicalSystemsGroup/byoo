@@ -3,12 +3,11 @@
 # One row per file and term: path|term|count|reason. The count is how many names of the file hold the term (a
 # name is counted each time it occurs; a file's own name and a folder's name count once); never a line. A hit
 # that no row covers fails the check with file, line, term and kind; so does a file whose count passes its
-# row's, and a row whose count is not met in the tree (a stale row): each renaming unit lowers or deletes the
-# rows of what it renames. The terms are those of scripts/vocabulary-terms.txt.
+# row's, and a row whose count is not met in the tree (a stale row). The terms are those of
+# scripts/vocabulary-terms.txt.
 #
 # A reason is one of:
-#   transitional: rename of <term>   a name not yet renamed; the unit that renames it deletes the row, and the
-#                                    last unit of the package leaves none (tests/scripts/test_vocabulary_identifiers.py)
+#   transitional: rename of <term>   a name not yet renamed; none may remain (tests/scripts/test_vocabulary_identifiers.py)
 #   quotation: ...                   a file whose subject is the retired words themselves
 #   kept sense: ...                  a sense the glossary keeps, or an outside interface's own name
 #
