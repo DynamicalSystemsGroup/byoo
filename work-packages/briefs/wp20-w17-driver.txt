@@ -1375,3 +1375,80 @@ eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_mid.txt $S/ids_final.tx
 $PY $R/merge_rows.py rows_fix.txt
 ================================================================================================================
 END OF THE FIX ROUND, SECOND PART (WP20-W17)
+
+================================================================================================================
+FIX ROUND, THIRD PART (WP20-W17), written Tue Dec 29 EST 2026.
+
+THE TOTALS LINE. The pruning list's totals cell 'Files and lines of the deleted set' said '2,196 files, 385,040 lines (the rows above sum to the same)'. It is the live sum of the rows (the pruning's own count when the rows were written): with the row the second part added (8 files, 918 lines) the rows sum to 2,204 and 385,958 (checked by a script over the table), so the cell was false. test_pruning_list.py does not pin it (nothing reads the cell). lists_fix.py now rewrites the cell, in the record's own form and with the one exact replacement: '2,204 files, 385,958 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, and the row of the seat views adds 8 files and 918 lines, the rename package's fallout: files git no longer pairs as moved)'. The test was not touched. The second part's flag on the totals line is thereby closed.
+
+REPLAY: lists_fix.py (this version) replaces the earlier one (the last occurrence of a name wins).
+
+================== rules/lists_fix.py
+"""The carve list and the pruning list follow the unit's file moves (run from the repository's top, after the rest of the fix).
+
+The carve list's three 'moved to' cells name the paths the carve moved the seat views, their figures' generator and their tests to;
+the rename package moved them again, and the list's check wants the paths it names at HEAD: those three cells (column 3) take the new
+paths, and nothing else of the rows changes. The pruning list's check finds four deletions since P that git no longer pairs with a
+rename (the content changed by more than half): one row names them (with all six figures, as the pairing moves with a figure's edit), a figure first (the row's check reads the first path
+against the removing commit, and a rename-detected move is not a deletion), the removing commit being the unit's commit that moves them.
+The pruning list's totals cell, which says the rows sum to the deleted set, then says what they sum to with the row (2,204 and 385,958) and what the pruning deleted.
+Every replacement is exact with its expected count; a miss stops the script."""
+
+import sys
+from pathlib import Path
+
+CARVE = Path("work-packages/WP19-carve-list.md")
+PRUNE = Path("work-packages/WP18-pruning-list.md")
+COMMIT = "e46d18e63830322aed73adb2c2254978f4515221"
+EVIDENCE = "| The first mission's evidence |"
+FIGURES = ["eligibility", "game", "letters", "sensing", "traceability", "tuning"]
+PATHS = "; ".join(f"`notes/mission-2/logical/figures/seat-view-{x}.mmd`" for x in FIGURES)
+ROW = (
+    "| The seat views, their tests and their six figures (moved by the carve, moved again by the rename package) | "
+    f"{PATHS}; `spec/logical/seats.py`; `tests/logical/test_logical_seats.py` | 8 | 918 | `{COMMIT}` | "
+    "move: the carve moved the module and its tests into `tests/support/` and the rename package renamed them and the six figures "
+    "(`tests/support/listings.py`, `tests/support/test_support_listings.py`, `notes/mission-2/logical/figures/listing-*.mmd`); "
+    "git pairs some of the eight files no longer, the content having changed by more than half, so they read as deleted since P and are named here "
+    "(all six figures, for a figure's edit later moves the pairing). "
+    "| `git ls-tree -r --name-only f2d8fcec7685 -- notes/mission-2/logical/figures/seat-view-eligibility.mmd` |\n"
+)
+CELLS = [
+    (35, "moved to `tests/support/seats.py`", "moved to `tests/support/listings.py`"),
+    (36, "moved to `tests/support/seat_figures.py`", "moved to `tests/support/listing_figures.py`"),
+    (38, "moved to `tests/support/test_support_seats.py`", "moved to `tests/support/test_support_listings.py`"),
+]
+bad = 0
+lines = CARVE.read_text(encoding="utf-8").split("\n")
+for n, old, new in CELLS:
+    cells = lines[n - 1].split(" | ")
+    if lines[n - 1].count(old) != 1 or not cells[2].startswith(old):
+        print(f"carve list line {n}: expected one {old!r} at the start of the third cell")
+        bad += 1
+        continue
+    lines[n - 1] = lines[n - 1].replace(old, new)
+    print(f"carve list line {n}: {old} -> {new}")
+CARVE.write_text("\n".join(lines), encoding="utf-8")
+text = PRUNE.read_text(encoding="utf-8")
+out, hit = [], 0
+for line in text.split("\n"):
+    out.append(line)
+    if line.startswith(EVIDENCE):
+        out.append(ROW.rstrip("\n"))
+        hit += 1
+if hit != 1 or ROW.rstrip("\n") in text:
+    print(f"pruning list: expected one evidence row and no earlier copy, found {hit}")
+    sys.exit(1)
+text = "\n".join(out)
+OLD = "| 2,196 files, 385,040 lines (the rows above sum to the same) |"
+NEW = (
+    "| 2,204 files, 385,958 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, "
+    "and the row of the seat views adds 8 files and 918 lines, the rename package's fallout: files git no longer pairs as moved) |"
+)
+if text.count(OLD) != 1:
+    print(f"pruning list: expected one totals cell, found {text.count(OLD)}")
+    sys.exit(1)
+PRUNE.write_text(text.replace(OLD, NEW), encoding="utf-8")
+print("pruning list: 1 row added")
+sys.exit(1 if bad else 0)
+================================================================================================================
+END OF THE FIX ROUND, THIRD PART (WP20-W17)

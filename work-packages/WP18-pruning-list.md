@@ -116,7 +116,7 @@ Counted at P with the commands below. The after column is counted by U6 at the h
 | Tracked files | 2,603 | 417 |
 | Lines in text files | 456,604 | 71,295 |
 | Lines of `src/byoo` (inventory: 15,029) | 15,029 | none |
-| Files and lines of the deleted set | not applicable | 2,196 files, 385,040 lines (the rows above sum to the same) |
+| Files and lines of the deleted set | not applicable | 2,204 files, 385,958 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, and the row of the seat views adds 8 files and 918 lines, the rename package's fallout: files git no longer pairs as moved) |
 
 ## Baseline at P
 
