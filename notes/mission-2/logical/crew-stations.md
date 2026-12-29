@@ -58,10 +58,10 @@ and $\mathrm{Rel}_a$ is $\mathrm{Rel}_a^{0}$, except that a $\mathrm{Rel}_a$ the
 $$
 
 $$
-\mathrm{Kn}^{\ast}(r, s) = \big(\mathrm{Kn}(r, s) \setminus \{a_y\}\big) \cup \big(\mathrm{Kn}(r, \varnothing) \cap \{a_y\}\big), \qquad \mathrm{Panel}(r, s) = \bigcup_{a \,\in\, \mathrm{Kn}^{\ast}(r, s)} \mathrm{Rel}_a \;\subseteq\; K \cup \{\sigma, y\}.
+\mathrm{Kn}^{\ast}(r, s) = \big(\mathrm{Kn}(r, s) \setminus \{a_y\}\big) \cup \big(\mathrm{Kn}(r, \varnothing) \cap \{a_y\}\big), \qquad \mathrm{Listed}(r, s) = \bigcup_{a \,\in\, \mathrm{Kn}^{\ast}(r, s)} \mathrm{Rel}_a \;\subseteq\; K \cup \{\sigma, y\}.
 $$
 
-For the measurement the default is $\mathrm{Rel}_a^{0} = \{y, \sigma\}$ for $a = a_y$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Panel})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a class with no instance, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
+For the measurement the default is $\mathrm{Rel}_a^{0} = \{y, \sigma\}$ for $a = a_y$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Listed})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a class with no instance, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
 
 What the panel contains. A panel names variables, and a read returns their values: for the case in question, the observation's records for the variables in $K$ with each record's token, source and the index $n$ of the step that read it (spec 1.1; C-B1.5; `Read.time` holds that step index, not a clock time), the position $\sigma_c$, and $y$ with $\mathrm{idx}(y)$, which are exact (spec 1.2). Other cases' records and positions reach the panel only where a condition or loss declares them (spec 1.1; DEP-6). The values are the belief's, never the world's (CON-6), and may be stale (CON-8); the token and the step index let the seat see how old, in steps.
 
@@ -410,7 +410,7 @@ The class is one object, and one `bind(decl, sensors, actuators, custodian, *, o
 | processors | the same slot, hosted by the custodian | the same slot, hosted by the custodian |
 | the operators: request | scripted or modelled strategies $\pi_\alpha$ and an arrival order $\psi$ (spec 5.2, 6.5) | people and agents at the seats |
 | identity and storage | shared emulated fittings (the scope's default) | the custodian's real ones |
-| the seat's view | $\mathrm{Kn}$, $\mathrm{Live}$, $\mathrm{Panel}$ from the declarations | identical |
+| the seat's view | $\mathrm{Kn}$, $\mathrm{Live}$, $\mathrm{Listed}$ from the declarations | identical |
 | where panel values come from | the emulated sensors | real sensors |
 
 The emulated world is a tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo; the seat views are documentation (the note at the head of this record).

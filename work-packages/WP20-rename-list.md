@@ -285,7 +285,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `spec/physical/replaces.yaml` | `step` | 14 | a first-mission module path, quoted as the record's subject: the removed `step/` package of the first mission (`step/state.py`, `step/judge.py`, ...) |
 | W3 | `spec/physical/trace.py` | `step` | 1 | ordinary English (`a build step`) |
 | W3 | `tests/functional/test_derivation_trials.py` | `step` | 2 | text read from the frozen trial records (`(next step)`, `in-step`): the retired word quoted as read, since the records are not edited |
-| W3 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 1 | a term of the records' glossary (`execute-declared step`) read as data; the records unit renames it with the glossary |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `step` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`execute declared step`, `execute-declared-step`) |
 | W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_list.py` | `step` | 119 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
@@ -353,7 +353,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W8 | `spec/logical/slots.py` | `finding` | 2 | ordinary English: a finding of the slot checker, a violation it reports |
 | W8 | `spec/physical/component_map.py` | `finding` | 3 | ordinary English: the findings of a derivation, a heading of the generated record, and the generator's own docstring; and ordinary English: the heading 'Findings of this derivation' of the component map's record, what the derivation found |
 | W8 | `tests/functional/test_functional_requirements.py` | `finding` | 3 | the requirements records' finding (FND-n), a kind of record the glossary does not touch: the test's own name and its planted record; and the requirements records' `findings` (the FND-n records: where the spec is silent on a conceptual statement), the key of the requirements data and the sentences that name it |
-| W8 | `tests/logical/test_logical_requirements_glossary.py` | `finding` | 1 | a term of the records' logical glossary (`finding`) read as data; the records unit renames it with the glossary |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `finding` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W8 | `tests/scripts/rename_list_checks.py` | `finding` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W8 | `spec/functional/gds_bridge.py` | `finding` | 11 | an outside name: `gds.Finding`, the external library's class, which the verdict holds; and gds-core's own word for the result of a check (`Verdict.findings`, `gds.verify(system).findings`: the library's attribute and what the adapter names after it), the faults and passes a check found, not an oracle's per-item values |
 | W8 | `spec/functional/byoo.py` | `oracle` | 5 | the new sense, kept under the row `oracle`: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* and *hookup* rows), the module `oracles`, the slot kind `oracle`, and the block `oracle calls` that calls the game's oracles |
@@ -448,7 +448,6 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W10 | `tests/scripts/test_vocabulary_identifiers.py` | `verbose` | 10 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/support/hookup.py` | `verbose` | 4 | the block's own names `verbose persistence` and `verbose store` (and their component ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | W10 | `tests/conftest.py` | `logging` | 9 | an outside interface's own name: the standard library's `logging` (the process-wide logging state the tests give back) |
-| W10b | `tests/logical/test_logical_requirements_glossary.py` | `logging` | 1 | the retired word quoted as the subject: the test reads the records' glossary text of the function slot (`logging policy`), which the records units rename |
 | W10 | `tests/scripts/rename_list_checks.py` | `logging` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_vocabulary_identifiers.py` | `logging` | 12 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/test_module_state_given_back.py` | `logging` | 17 | an outside interface's own name: the standard library's `logging` (the process-wide logging state the tests give back) |
@@ -809,7 +808,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/functional/test_gds_bridge.py` | `policy` | 4 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds |
 | W16 | `tests/functional/test_model.py` | `policy` | 9 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the model's own tests of the role |
 | W16 | `tests/logical/test_logical_placement.py` | `policy` | 1 | the first cell of the placement record's table header, `Policy`, that the test reads to skip the header row (D4): the records unit that edits placement.md renames both |
-| W16 | `tests/logical/test_logical_requirements_glossary.py` | `policy` | 2 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term *function slot* is distinct from the functional glossary's *policy*, a player's way of choosing) and the words 'role policy' and 'logging policy' of the term's meaning: the records unit that edits the glossary renames them with these strings |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `policy` | 1 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`) |
 | W16 | `tests/physical/test_physical_trace.py` | `policy` | 6 | the records' own words, quoted (D7): the titles of K-5, LR-17, C-6 ('policy versions: ...') and the regex that reads a decisions record's ruling 'Policy versions (...)', a history record; the records units rename them together |
 | W16 | `tests/scripts/rename_list_checks.py` | `policy` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/scripts/test_rename_list.py` | `policy` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
@@ -854,19 +853,19 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/physical/test_physical_component_map.py` | `model` | 2 | an outside standard's title, 'OMG Systems Modeling API 1.0', in the assertions about a row's licence |
 | W16 | `tests/scripts/rename_list_checks.py` | `model` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/test_check_vocabulary.py` | `model` | 3 | the glossary's own term *world model* (the test names and the docstring on 'a world model and rules' package): the search finds `model` inside it |
-| W17 | `tests/logical/test_logical_requirements_glossary.py` | `seat` | 3 | the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace("seat", "chair", 1)`; the records unit that edits the glossary renames them together |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `seat` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `seat` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `seat` | 4 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
-| W17 | `tests/logical/test_logical_requirements_glossary.py` | `knob` | 2 | the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace("seat", "chair", 1)`; the records unit that edits the glossary renames them together |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `knob` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `knob` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `knob` | 3 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
-| W17 | `tests/logical/test_logical_requirements_glossary.py` | `panel` | 1 | the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace("seat", "chair", 1)`; the records unit that edits the glossary renames them together |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `panel` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `panel` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `panel` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
-| W17 | `tests/logical/test_logical_requirements_glossary.py` | `instrument` | 1 | the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace("seat", "chair", 1)`; the records unit that edits the glossary renames them together |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `instrument` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `instrument` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `instrument` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
-| W17 | `tests/logical/test_logical_requirements_glossary.py` | `interlock` | 1 | the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace("seat", "chair", 1)`; the records unit that edits the glossary renames them together |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `interlock` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `interlock` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `interlock` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `spec/physical/trace.py` | `score` | 1 | the records' own words, quoted: RS5's image options 'are scored in S9', the trade study's scoring of the options (a statement of the requirements trace) |
@@ -875,6 +874,10 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W17 | `tests/scripts/test_rename_list.py` | `score` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `spec/physical/replaces.yaml` | `waiver` | 6 | the first mission's own words, quoted: its module `tiers/waiver.py` (a path of the deleted engine, the subject of the replacement rows that the component-map test compares with the first mission's file list), the waiver ledger of the removed `tiers/ledger.py`, the Waiver kind, and the first mission's waivers as the lines 20, 24 and 29 speak of them; no live code or test holds a waiver, so nothing became `warning` |
 | W17 | `tests/scripts/rename_list_checks.py` | `waiver` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `answer` | 2 | the new term `answer` (a name of the section 7 list and one of the ten new ids the test requires), read as data |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `loss` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`expected loss impact`, `expected-loss-impact`) |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `oracle` | 4 | the new term `oracle pattern` and its id, read as data, and the sentence that names them |
+| RL1 | `tests/logical/test_logical_requirements_glossary.py` | `processor` | 8 | the retired word quoted as the subject: the test refuses it as a term or an id, requires it as a name of a term (the parametrised list) and asserts it is the aka of `oracle pattern` alone |
 
 ## Kept hits (records)
 
@@ -1304,6 +1307,60 @@ Finished folders:
 | RF | `notes/mission-2/functional/figures/influence.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept); a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
 | RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
 | RF | `notes/mission-2/functional/figures/resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
+| RL1 | `notes/mission-2/logical/README.md` | `Outcome` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `Port` | 5 | a block's typed connection point (W0 call 1) |
+| RL1 | `notes/mission-2/logical/README.md` | `answer` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
+| RL1 | `notes/mission-2/logical/README.md` | `cause` | 1 | ordinary English (a corpus audit's root causes) |
+| RL1 | `notes/mission-2/logical/README.md` | `control` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the GDS `ControlAction` type, in a test name |
+| RL1 | `notes/mission-2/logical/README.md` | `cooperative` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `domain ontology` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `effect` | 1 | ordinary English |
+| RL1 | `notes/mission-2/logical/README.md` | `finding` | 2 | ordinary English (the corpus audit's findings) |
+| RL1 | `notes/mission-2/logical/README.md` | `instance` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `instrument` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `knob` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `logging` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `loss` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `measurement` | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
+| RL1 | `notes/mission-2/logical/README.md` | `mode` | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
+| RL1 | `notes/mission-2/logical/README.md` | `model` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `ontology` | 10 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `operator` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `oracle` | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
+| RL1 | `notes/mission-2/logical/README.md` | `plant` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
+| RL1 | `notes/mission-2/logical/README.md` | `policy` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `process ontology` | 4 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `processor` | 3 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `score` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `seat` | 1 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL1 | `notes/mission-2/logical/README.md` | `step` | 2 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2) |
+| RL1 | `notes/mission-2/logical/README.md` | `system` | 6 | the Direction column keeps the words of its day, as the decisions files record them (ACE D2); and the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/README.md` | `tier` | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL1 | `notes/mission-2/logical/glossary.md` | `Port` | 4 | a block's typed connection point (W0 call 1) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `answer` | 2 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.md` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `mode` | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 12 | the glossary's word: a machine outside the game, and its pattern |
+| RL1 | `notes/mission-2/logical/glossary.md` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.md` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `query` | 1 | a lookup inside the game, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `step` | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.md` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/glossary.md` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `Port` | 4 | a block's typed connection point (W0 call 1) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `answer` | 4 | the verb ('answered by') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `mode` | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 15 | the glossary's word: a machine outside the game, and its pattern |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `policy` | 2 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `query` | 1 | a lookup inside the game, which the glossary keeps |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `step` | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
 
 ## Census at Q2
 
@@ -2526,6 +2583,17 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W17 | re-id'd | `tests/support/test_support_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source` | `tests/support/test_support_listings.py::test_a_roles_listing_is_identical_under_a_second_emulated_source` |
 | W17 | re-id'd | `tests/support/test_support_seats.py::test_the_seat_figure_per_role_bearing_example_regenerates_unchanged` | `tests/support/test_support_listings.py::test_the_listing_figure_per_role_bearing_example_regenerates_unchanged` |
 | W17 | re-id'd | `tests/support/test_support_seats.py::test_the_record_keeps_its_script_and_names_the_test_as_the_check` | `tests/support/test_support_listings.py::test_the_record_keeps_its_script_and_names_the_test_as_the_check` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[execute-declared step]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[execute-declared resolution]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[seat]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[role at a stage]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[knob]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[granted action]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[instrument]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[role's listing]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[panel]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[listed variables]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[interlock]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[guard on a live action]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[live knob]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[live action]` |
+| RL1 | re-id'd | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[finding]` | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[answer]` |
+| RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[oracle pattern]` |
+| RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[processor]` |
+| RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
 
 ## Hand-over
 
