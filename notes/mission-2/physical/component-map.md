@@ -250,7 +250,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: PD-10's permit data and actuation re-check are their own row (staleness_recheck)
+    note: PD-10's permissible-decision data and actuation re-check are their own row (staleness_recheck)
   - id: b-measure-inputs
     logical: measure inputs
     basis: block
@@ -301,7 +301,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: 'PD-10 adds the permit''s clock-guard data, counted in '
+    note: 'PD-10 adds the permissible decision''s clock data, counted in '
   - id: b-actuate
     logical: actuate
     basis: block
@@ -417,7 +417,7 @@ component_map:
     reason: 'Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20
       and 3.40)'
     why_not_import: The import is the standard library's; the lines are the shared helper (50, counted once, here),
-      the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)
+      the version map and commit (25), the resolution lock, order and startup guard (30), the batched read (15)
     hookup_lines: 120
     location: hookup
     pd: PD-5
@@ -582,7 +582,7 @@ component_map:
     pd: PD-3
     realised_by:
     - canonical_hash
-    note: A declaration of the process ontology; part of the data fingerprinted by PD-3's tagged tree
+    note: A declaration of the rules; part of the data fingerprinted by PD-3's tagged tree
   - id: a-action-kind
     logical: each action's kind
     basis: fa1
@@ -1175,8 +1175,8 @@ component_map:
     pd: PD-10
     adds_core: 65
     modules: []
-    note: PD-10 adds permit data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED,
-      TrialPort.version, CN-52 'kept') stays.
+    note: PD-10 adds permissible-decision data and an actuation re-check; the first mission's stale test (step/step.py
+      STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
   - component: adapter_seam
     pd: PD-1
     adds_core: 0

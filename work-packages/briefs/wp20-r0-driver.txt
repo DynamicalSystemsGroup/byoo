@@ -1,0 +1,245 @@
+RECORD OF THE UNIT WP20-R0 (the kept-hits search reads the design set). Written on Mon Dec 28 23:40:13 EST 2026.
+Branch WP20-R0, cut from dev at ddf233a8 (the unit's brief f36649e4). Commits: 8fc7f312 (the plants, red), 6f8b4039 (the change, green), then a fix of a variable name and a row count (see 7), then this record.
+
+1. THE FREEZE. This unit IS the exception to the tools freeze (ACE, 28 Dec 2026, recorded in WP20-decisions.md): R-2 asks that the sorted search of the retired words run over the design set too, and the stock kept-hits search read only spec/ and tests/, so a design-file hit with no row could not be found: a check that passes what it should refuse. Nothing else changed: no other tool, not the identifier check, nothing under scripts/, spec/ or tests/ outside tests/scripts/, no existing row of the rename list (the three count cells in 7 are the one exception, and are the old rows' own definition: the count of lines of this very test file). First mission (b19acf7a): nothing in its engine is relevant to this unit.
+
+2. WHAT CHANGED (tests/scripts/rename_list_checks.py, about 85 changed lines; tests/scripts/test_rename_list.py; work-packages/WP20-rename-list.md)
+ - tree_hits(repo, terms, roots=("spec", "tests")): the roots are folders or file paths; the default is the old pair, so every caller is unchanged. An empty roots tuple finds nothing (git grep with no path would read the whole tree).
+ - KEPT_RECORDS = "Kept hits (records)": a section of the list with the header of 'Kept hits' (HEADERS has it, so section_problems demands it); kept_rows(doc, section=KEPT) reads either table by the same row rules.
+ - design_files(doc): the paths the 'Files' rules mark design (the same rules_of the file check uses): 51 on the real list.
+ - kept_hit_problems(doc, files_lines, record_lines=None): both tables. The code table against files_lines, the records table against record_lines; a row of the records table for a path that is not a design file, and a row of the code table for a design file, are each a fault of their own message (and that row's count is not compared further). The faults of a row's form are reported once for each table.
+ - kept_hits(doc, repo): the code table's terms are searched in spec and tests, the records table's terms in the design files; N counts both tables.
+ - the CLI line is unchanged: 'N hits, every one a kept row'.
+ - the list: the section 'Kept hits (records)', after 'Kept hits', empty (its header row) with a note of what it is.
+
+3. JUDGEMENT CALLS
+ - 'A term with no row in EITHER table is not checked' is read per table: a term is checked over spec and tests when the code table has a row for it, and over the design files when the records table has a row for it. The other reading (a term with a row in either table is checked in both) would turn the real list red now (step and model have code rows and hit the design files), and the brief says the real tests stay green. Each table checks the terms that have rows in it; a test shows both halves (test_each_table_checks_the_terms_that_have_rows_in_it).
+ - The design files are the 'Files' rules' patterns marked design, passed as roots; the list's own file check already refuses a pattern that is not a tracked file.
+ - The red plants use the rows through kept_hits (the whole check), not the inner function, so that each is red on an assertion against the stock tool (stock has no records table, so a row or a hit in the design set is not seen). One plant (the roots) calls the new parameter and is red on the stock tool's TypeError, which is the stock tool's missing parameter, the whole point of it.
+
+4. THE PLANTS, RED AGAINST THE STOCK TOOL (8fc7f312; the tool is as on dev). 12 failed, 201 passed, 1 skipped:
+.........s.............................................................. [ 33%]
+...........FFFFFFFFFFFF................................................. [ 67%]
+......................................................................   [100%]
+=================================== FAILURES ===================================
+E   assert (0, []) == (2, [])
+      
+      At index 0 diff: 0 != 2
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:963: assert (0, []) == (2, [])
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: ('notes/design.md is a design file', ['step: notes/design.md has a row, and no hit in the tree'])
+    assert False
+     +  where False = any(<generator object only.<locals>.<genexpr> at 0x106c78380>)
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ('notes/design.md is a design file', ['step: notes/design.md has a row, and no hit in the tree'])
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   assert (4, []) == (5, [])
+      
+      At index 0 diff: 4 != 5
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1016: assert (4, []) == (5, [])
+E   TypeError: tree_hits() takes 2 positional arguments but 3 were given
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1023: TypeError: tree_hits() takes 2 positional arguments but 3 were given
+E   assert (0, []) == (5, [])
+      
+      At index 0 diff: 0 != 5
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1039: assert (0, []) == (5, [])
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: assert '4 hits, every one a kept row' == '6 hits, every one a kept row'
+      
+      - 6 hits, every one a kept row
+      ? ^
+      + 4 hits, every one a kept row
+      ? ^
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1067: AssertionError: assert '4 hits, every one a kept row' == '6 hits, every one a kept row'
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_records_rows_that_are_the_design_files_hits_have_no_problem
+FAILED tests/scripts/test_rename_list.py::test_a_hit_in_a_design_file_with_no_row_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_records_row_with_the_wrong_count_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_records_row_for_a_design_file_with_no_hit_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_records_row_for_a_file_that_is_not_a_design_file_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_code_row_for_a_design_file_is_found
+FAILED tests/scripts/test_rename_list.py::test_a_duplicate_records_row_and_a_records_row_of_the_wrong_form_are_found
+FAILED tests/scripts/test_rename_list.py::test_each_table_checks_the_terms_that_have_rows_in_it
+FAILED tests/scripts/test_rename_list.py::test_the_roots_of_the_search_are_folders_or_files_and_the_default_is_spec_and_tests
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_is_read_by_whole_lines_whatever_its_extension
+FAILED tests/scripts/test_rename_list.py::test_the_second_table_is_a_section_of_the_list_and_may_be_empty
+FAILED tests/scripts/test_rename_list.py::test_the_entry_counts_the_hits_of_both_tables
+12 failed, 201 passed, 1 skipped in 39.51s
+(plant, in order: a design-file row that is true: (0, []) against (2, []); a design file with a hit and no row, 'no row' not found; a records row whose count differs from the tree; a records row for a design file with no hit; a records row for a file that is not a design file (history, spec/, README); a code row for a design file (stock says only 'has a row, and no hit in the tree', not that it belongs in the other table); a duplicate records row, a form fault (count) once, a form fault (4 cells); the per-table term rule; the roots (TypeError on stock); a Markdown, .mmd and .yaml design file read by whole lines, `class` prose and `class Plant:` are hits; the missing section and its header; the CLI count of both tables, 6 against 4.) The default roots unchanged and the term-with-no-row rule are in the 201 that pass on both: their assertions hold on the stock tool and on the new one (every existing test passes untouched, but for the helpers noted in 7).
+
+5. GREEN (the final head of the code, before this record)
+........................................................................ [ 67%]
+......................................................................   [100%]
+213 passed, 1 skipped in 40.48s
+
+uv run python tests/scripts/rename_list_checks.py:
+2974 hits, every one a kept row
+
+6. OLD AGAINST NEW (the search over spec and tests prints the same hits as before). The dev copy of rename_list_checks.py and the new one, both run on this tree, tree_hits over every term that has a row in 'Kept hits' (36 terms) and over all 109 census terms:
+36 terms; 2974 hit lines old; 2974 new; equal: True
+109 census terms; equal: True 14886
+design files: 51
+The CLI on dev (the list's rows as dev has them) counts 2941 rows' lines; here it prints '2974 hits, every one a kept row': the difference is the three count cells of 7 (22 + 4 + 7 = 33 lines of this very test file); the records table is empty.
+Mutations of the new code (each shows red in the plants): the (file in design) != records test removed: 2 failed; the records tree read without the design roots: 5 failed; N counting the code table only: 3 failed; the empty-roots guard removed: 1 failed; the form faults of the records table dropped: 1 failed; the records table read against the code tree: 5 failed; design_files reading the code rules: 7 failed; the HEADERS entry removed: 1 failed.
+
+7. THE THREE COUNTS, AND THE HELPERS. The rename list's rows for tests/scripts/test_rename_list.py count that file's own lines that hit a term, and the new tests use the words step, plant and class in their data (the small repository's own words, as the old tests do): step 76 -> 98, plant 22 -> 26, class 52 -> 59. These are the rows' own definition (a row says what the tree has), made in the red commit (plant once more in the fix commit, 27 -> 26, when a variable named plant, a retired identifier that the identifier check refused in the full gate, became `word`; the string "plant" stays); no row's reason and no other row was touched. The test helpers `table` and `list_text` in test_rename_list.py gained the new section (the table's header falls back to the 'Kept hits' header on the stock tool, so that the plants are red on assertions and not on a missing name; the fallback is harmless on the new tool, where HEADERS has the section).
+
+8. THE GATE (the checks at the final code head; ruff and the identifier check included)
+identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
+check passed
+140:============ 2964 passed, 4 skipped, 6 xfailed in 143.42s (0:02:23) ============
+142:All checks passed!
+scripts/check.sh --full: check passed (2964 passed, 4 skipped, 6 xfailed in 143.42s); scripts/check.sh --checks: rc 0, check passed; scripts/check.sh: rc 0.
+ruff check: All checks passed!; ruff format --check .: 222 files already formatted
+imports: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-R0/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests (16 terms, 36 allowed hits)
+check passed
+
+9. NOTES (not defects; the freeze's two tests are not met by them, so nothing was changed)
+ - The records table's tree search reads the design files by their pattern as a git pathspec: a pattern with a glob would be read as one, and a path that is not tracked is simply not found (the file check refuses such a pattern first).
+ - The prose of the 'Kept hits' section still says 'the tracked file of spec/ or tests/': it describes the first table and is left untouched; the new section says its own.
+ - The records units add rows by their own record scripts; the sort of 'term with a row in the records table' is the one that checks their design files.
+
+================================================================================
+10. THE FINISHED FOLDERS (ACE call on R0, recorded in WP20-decisions.md; written Tue Dec 29 00:05:08 EST 2026). New commits on top of c0885fda: 2b79982d (plants, red), 544d9ccb (the change, green), and this record. Nothing already committed was rewritten.
+
+The gap: a term is checked over the design files only when the records table has a row for it, so a records unit that forgets a term passes. The close: the section 'Kept hits (records)' carries a LIST OF FINISHED FOLDERS (one line `- ` and the path in backticks per folder, under 'Finished folders'; empty now). In the design files of each folder on it EVERY term of the rename table needs a kept row of the records table for each file that hits it (a term with hits and no row: '<term>: <file> has N lines of it, no row'). A folder NOT on the list keeps the per-table rule.
+
+What changed (tests/scripts/rename_list_checks.py about 90 added lines; the tests; the list's section text):
+ - finished_folders(doc) -> (folders, faults): reads the section's `- ` lines (no line = empty list); a folder listed twice is a fault ('X: a finished folder is listed twice'), and a folder that holds no design file is a fault ('X: a finished folder holds no design file').
+ - search_terms(doc): the term set (below).
+ - kept_hit_problems(doc, files_lines, record_lines=None, finished_lines=None, all_folders=False): the terms of finished_lines that have no row in the records table are checked as terms with no rows at all (every hit is 'no row'); the terms that have rows keep the per-table check over every design file, which already covers the finished folders' files. kept_hits(doc, repo, all_folders=None) searches the extra terms over the design files of the finished folders only (the roots of tree_hits).
+ - the switch (below): ALL_FOLDERS = False, and kept_hits/kept_hit_problems take all_folders.
+ - the CLI line is unchanged ('N hits, every one a kept row'; N counts the rows of both tables; 2982 now: the 2974 of before and the lines of the new tests that hit the words with rows in the rename list for test_rename_list.py: step 98 -> 103, plant 26 -> 29; no other row touched).
+
+THE TERM SET (the decision, and why). The terms of the rename table that the search knows: (a) the old names of every row of the rename table (every kind: retired in every sense, in one sense, the avoid list, the picture's words, verbose), and (b) the avoid-list words that the table's note says have no code form at Q2 (ontology, institution, socket, skill, cooperative, optimise, maximise, win, gamify, autonomous, game form, simulation mode, production mode), each once whatever its case (`plant` and `Plant` are one term). Why: R-2 asks the sorted search over every term of the rename table, and the records units' census is by the same set (the avoid list and the picture's words included); the words with no code form are the ones whose hits are prose, which is exactly what the records are. scripts/vocabulary-terms.txt is not a second source: it holds the Kind `every sense` rows and `verbose` (the identifier check's terms), all of which are rows of the rename table, so it is contained in (a): shown by running both (58 search terms; every term of the vocabulary file but its allow entries `[allowed]`, `verbose store`, `verbose persistence` and the inflections `planted`, `planting` is in the set; `attribute: logging` is the row `logging`). A second source would only be a copy that could drift from the table.
+
+HOW THE LAST UNIT SWITCHES THE 'ALL FOLDERS' CHECK ON. In tests/scripts/rename_list_checks.py the line `ALL_FOLDERS = False` becomes `ALL_FOLDERS = True`: kept_hits, the CLI and test_the_kept_hits_equal_the_tree then also report every design file that lies outside a finished folder ('<file>: its folder is not on the list of finished folders'); by then the four folders (notes/mission-2/functional, logical, physical, architecture) are on the list. With the constant False the real list passes now (no folder is on the list): measured here with `all_folders=True` on the real list: 51 faults, one for each design file, and with the folder `notes/mission-2/functional` listed 226 faults of missing rows, which is what a records unit has to turn into rows.
+
+THE PLANTS (red against the tool of c0885fda, commit 2b79982d; the switch's second test, the monkeypatch one, was added with the change and is not in this run). 5 failed, 215 passed, 1 skipped: the cases (1), (4), (5), (6) of the call and the switch's argument; (2) and (3) pass on both, and guard over-reach:
+.........s.............................................................. [ 32%]
+.......................FF..FFF.......................................... [ 65%]
+........................................................................ [ 97%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1157: AttributeError: module 'rename_list_checks' has no attribute 'ALL_FOLDERS'
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table
+FAILED tests/scripts/test_rename_list.py::test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too
+FAILED tests/scripts/test_rename_list.py::test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too
+FAILED tests/scripts/test_rename_list.py::test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one
+FAILED tests/scripts/test_rename_list.py::test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed
+5 failed, 215 passed, 1 skipped in 66.36s (0:01:06)
+ (1) test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table and test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too: a folder on the list with a design file holding a term that has NO row anywhere is red ('step: notes/design.md has 1 lines of it, no row'; 'gamify: other/g.md ...' for a word with no code form); a folder with half its rows is red for the other half.
+ (2) the same folder off the list does not (test_a_folder_off_the_list_is_not_checked_for_the_terms_with_no_row; and in the no-code-form test the file of an unlisted folder stays unchecked).
+ (3) test_a_folder_on_the_list_whose_hits_are_all_kept_rows_has_no_problem: (4, []).
+ (4) and (5) test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too: tests, notes/missing and spec are each 'a finished folder holds no design file', a duplicate 'is listed twice'.
+ (6) test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one: the lines are read from the section's text, no line is an empty list.
+ The switch: test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed (the argument) and test_the_constant_is_the_switch_the_last_unit_sets (the constant, by monkeypatch). Red here on the head's missing name (AttributeError for ALL_FOLDERS, the new parameter); the other four are assertions ('nothing was found').
+GREEN: tests/scripts/test_rename_list.py 221 passed, 1 skipped; the old-against-new equality over spec and tests: 36 terms, 2982 hit lines both ways, equal; 109 census terms equal (14904 lines); 51 design files.
+
+MUTATIONS of the new code (the folder tests, run with -k folder, records, kept, section, word, entry; each red): the extra terms emptied: 3 failed; the finished folders' files not searched: 3 failed; the no-code-form words left out of the term set: 1 failed; the duplicate test removed: 1 failed; the 'holds no design file' test removed: 2 failed; the all-folders fault removed: 1 failed; the constant ignored (always False): 1 failed; only the first extra term searched: 1 failed; the list's lines never read: 5 failed. Nine mutations, nine red.
+
+GATES at the final code head: scripts/check.sh --full: check passed (2972 passed, 4 skipped, 6 xfailed in 173.09s). scripts/check.sh --checks: check passed.
+All checks passed!; 222 files already formatted
+
+================================================================================
+11. THE REVIEW ROUND (the mechanics reviewer's defects D1 and D2 and the items (a) to (f); written Tue Dec 29 00:32:48 EST 2026). Commits after dfa52caa: e87a9868 (D1 plants, red), 90a6e893 (D1 fix), 1b0dede6 (D2 and the survivors' plants, red), efc419e7 (D2 fix and the prose), and this record. Nothing already committed was rewritten.
+
+D1. WHAT THE PER-TABLE RULE REQUIRED (at c0885fda, said exactly): for each term that had a row in the records table, every file of the design set that the search found a hit in, in EVERY folder, needed a row ('<term>: <file> has N lines of it, no row'); the term's other rows were also compared with the tree. That cannot hold when the records units merge one at a time, each writing the rows of its own folder only. Removed: the 'no row for a hit' part outside the finished folders. Kept (it guards something): a row's count equals the tree's, a row for a file with no hit, a row for a file that is not a design file, a code row for a design file, a duplicate row, a row's form, the finished-folder list's faults. The rule now: a hit with no row is a fault in the files of the scope only; the scope is the design files of the finished folders, and every design file when ALL_FOLDERS (or all_folders=True) is on. The code table's rule is unchanged (a term with a row there needs a row for every hit in spec and tests; the scope of that call is every file). The scope is an argument of table_problems_against_tree (the reviewer's `required`, under that name: scope); kept_hit_problems computes it from the folders list and the design paths.
+ Plants (e87a9868, red against dfa52caa, 3 failed): a folder not on the list holding a hit with no row is no fault, and the same with the other folder listed; a hit with no row is a fault in the listed folder only (not in the other); with ALL_FOLDERS the other folder's un-rowed hits are faults too. A row that differs from the tree is a fault whether or not its folder is listed (that plant passes on both: it guards over-reach). Existing test test_a_hit_in_a_design_file_with_no_row_is_found now lists its folder (test_a_hit_in_a_design_file_of_a_finished_folder_with_no_row_is_found).
+ Red output (--tb=line):
+=================================== FAILURES ===================================
+E   AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
+      
+      At index 1 diff: ['step: other/b.md has 1 lines of it, no row', 'plant: other/b.md has 1 lines of it, no row'] != []
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1192: AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
+E   assert not True
+     +  where True = any(<generator object test_a_hit_with_no_row_is_a_fault_in_the_finished_folder_only.<locals>.<genexpr> at 0x1074c6cf0>)
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1201: assert not True
+E   AssertionError: assert ['step: other...f it, no row'] == []
+      
+      Left contains 2 more items, first extra item: 'step: other/b.md has 1 lines of it, no row'
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1217: AssertionError: assert ['step: other...f it, no row'] == []
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_hit_with_no_row_in_a_folder_that_is_not_finished_is_no_fault
+ With RP's rows (the reviewer's scratch merge, copied to the session scratchpad and read there): the real list with the folder notes/mission-2/physical listed gives 7 faults, all of them inside that folder (4 'the row says N, the tree has M' for ontology, process ontology, policy and tier; 3 'no row' for tier, tolerance and operator in physical/trace.md: RP's own rows not yet matching its tree), and none in functional, logical or architecture; before the fix the same list had hundreds. With all_folders=True the other three folders' 746 faults appear, as they must.
+
+D2. THE DESIGN PATHS AT THEIR CURRENT PATHS. The 'Files' rules name paths at Q2 (the list's file check demands that), and three design files were renamed since (figures/step.mmd -> resolution.mmd, minimal-step.mmd -> minimal-resolution.mmd, influence-to-step.md -> influence-to-resolution.md): the search never read them, and a records row naming the new path would have been refused. design_files_now(doc, repo): a path that is not in the index is resolved by `git diff --cached -M --name-status <Q2>` (the renames from Q2 to the index, so staged and committed renames alike; a chain of renames is one rename from Q2); a path neither tracked nor renamed is a fault ('<path>: a design file that is neither tracked nor renamed'). kept_hits uses it for the roots of the search, for the design set of the row checks and for the folders; finished_folders and kept_hit_problems take the paths as an argument (default: the rules' own paths, for callers with no repository). On the real list: 51 design files now, the three renamed ones at their new paths, no fault. Plants (1b0dede6, red, 2 failed): a design file renamed in the small repository keeps a hit, its folder is listed: 'no row' for the NEW path, a row for the new path is accepted, a row for the old path is 'not a design file'; a design file removed and not renamed is found.
+ Red output:
+=================================== FAILURES ===================================
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_was_renamed_is_read_at_its_current_path
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_is_neither_tracked_nor_renamed_is_found
+2 failed, 227 passed, 1 skipped in 46.74s
+ The new check found a fault in an earlier test's fixture (test_a_design_file_is_read_by_whole_lines_whatever_its_extension listed a design rule for a file it did not create): fixed in that test (DESIGN_RULES[2:5]).
+
+THE OTHER ITEMS. (a) the prefix with its slash: test_a_folder_is_a_path_prefix_with_its_slash (a design file notes2/x.md with the folder notes listed: 'notes: a finished folder holds no design file', 'notes2/x.md: its folder is not on the list', and no 'no row' for notes2/x.md); the plant passes on the tool as it was (the code was right, the mutants N8 and N8b survived), and now kills both mutants. (b) the fallback `record_lines or files_lines` was a mutant, not code: the code is `record_lines or {}`, and test_the_records_rows_are_read_against_no_hits_when_none_are_given calls kept_hit_problems with records rows and no record_lines (the default is kept because the old two-argument callers have none). (c) and (e) the prose of 'Kept hits' now says 'in this table' in both places and points to 'Kept hits (records)', whose note says that the keyword blanking applies to `.py` files only and the role marker to every file, and what a row is checked for. (d) the label reads 'Finished folders:' (nothing reads the label: the tool reads the `- ` lines). (f) SIZE: the code and tests of the unit add 500 lines (168 in the checker, 332 in the tests; 22 lines deleted), under the 600 of a unit; no size acceptance is needed before the merge, noted here as asked.
+
+MUTATIONS of the changed rules (the folder, records, kept, design, all-folders, entry, renamed, prefix and constant tests; each red unless said): the scope test always true (every file asked for a row): 3 failed; never (no hit needs a row): 8 failed; the scope without ALL_FOLDERS (all design files always): 3 failed; the scope without the all-folders switch (finished only): 1 failed; in_folders without the slash: 1 failed; the 'holds no design file' check without the slash: 1 failed; `record_lines or files_lines`: 1 failed; the rename map pointing at the old path: 2 failed; the neither-tracked-nor-renamed fault removed: 1 failed. One survivor, named: `git diff -M` for `git diff --cached -M`: equivalent for committed and for staged renames (both compare the same renames from Q2); the --cached form is kept because it reads the index, as git ls-files and git grep do.
+
+12. THE DELTA ROUND (the reviewer's survivor; written Tue Dec 29 00:52:36 EST 2026). Commits: the plants (red), the message, this record.
+The survivor: replacing `done = design if every else ...` in kept_hits by the finished-folders-only form left every test green, because the plant for ALL_FOLDERS used a term that already had a records row. Covered: test_a_term_with_no_row_is_read_in_every_folder_once_all_folders_are_asked_for: records rows for `step` only (folder notes, listed), the other folder's file holds `plant`, a term with no row in the records table; with all_folders=True, and with the constant ALL_FOLDERS set by monkeypatch, 'Plant: other/b.md has 1 lines of it, no row' is found; without it the other folder is not asked. Mutant run (red): with the mutated line the test fails ('Plant: other/b.md ...' not among the faults); the tool restored, it passes.
+The hardening, one line with its plant (red on the tool before): a design file missing at HEAD when Q2 cannot be read (a shallow clone) is a fault whose text says so: '<path>: a design file that is neither tracked nor renamed (Q2 is not in this clone's history)'; test_a_clone_without_q2_says_so_when_a_design_file_is_missing. Red before:
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+E   AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
+    assert False
+     +  where False = any(<generator object only.<locals>.<genexpr> at 0x10ba95970>)
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:326: AssertionError: ("Q2 is not in this clone's history", ['notes/design.md: a design file that is neither tracked nor renamed'])
+The rows for test_rename_list.py: step 118 -> 119, plant 32 -> 34 (the tests' own lines).
+
+13. THE TINY DELTA (written Tue Dec 29 01:02:06 EST 2026). The hint of section 12 was set on any failed read of Q2 and claimed the history lacked it: wrong for an empty Q2 (the list's header without a hash) and for any other failure of the read (an unreadable index, ownership). Section 12's text '(Q2 is not in this clone's history)' is replaced by the hedged text '(Q2 could not be read in this clone)', true for every failure; the wider condition (cat-file on Q2) was not chosen: the hedge is as true and costs nothing.
+Plant (red against d33ffb62; the test now asserts the exact fault list: the absent Q2 and the empty Q2 give the hedged fault; a valid Q2 gives the fault with no hint):
+E   assert ["notes/desig...e's history)"] == ['notes/desig... this clone)']
+E     
+E     At index 0 diff: "notes/design.md: a design file that is neither tracked nor renamed (Q2 is not in this clone's history)" != 'notes/design.md: a design file that is neither tracked nor renamed (Q2 could not be read in this clone)'
+E     Use -v to get more diff
+1 failed, 231 deselected in 1.23s
+
+14. THE RENAME SIMILARITY (written Tue Dec 29 01:24:00 EST 2026; found in the gate merge into dev). W17 renamed the six seat-view figures of notes/mission-2/logical/figures to listing-*.mmd; git's default similarity of 50% found three (game, traceability, tuning at 50, 51, 52) and missed three (eligibility 38%, letters 48%, sensing 39%), so the real list gave 'a design file that is neither tracked nor renamed' for them. The call is now 'git diff --cached -M30% --name-status <Q2>' (checked: with -M30% and with -M10% all six resolve), the rest as it was, the hedged hint kept. The six seat-view rows of 'Files' stay the Q2 names.
+Plant (red against the default similarity): a design file renamed with four of its ten lines kept (R040) is read at its new path, and one with one of ten kept (below 30%) stays a fault; the test first asserts that git's default finds no rename for either. Red before:
+E   AssertionError: assert (['notes/a.md...nor renamed']) == (['notes/a2.m...nor renamed'])
+E     
+E     At index 0 diff: ['notes/a.md', 'notes/b.md'] != ['notes/a2.md', 'notes/b.md']
+E     Use -v to get more diff
+1 failed, 232 deselected in 7.92s
