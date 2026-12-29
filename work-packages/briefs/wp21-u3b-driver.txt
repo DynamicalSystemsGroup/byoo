@@ -266,3 +266,21 @@ R-6 search (git grep -n -E 'glossary-draft|mission-2/crosswalk' -- . ':!work-pac
 Vocabulary inputs the record now carries (documentation-scope.md section 1, 'Older words that the figures and the front door still carry'): README.md line 12 and the three figures' 'logging policy';
 the figures' and README's 'domain ontology', 'process ontology', 'role policy', 'coupling policy', 'operator(s)', 'instance', 'class'/'concrete class'/'base class'; README lines 5, 14, 16, 18 'operators', 'instance';
 line 24 'MCP surface' and 'pairings'; line 40 names the checks without the identifiers step. Nothing is edited (WP20 left them; phases 6 and 7 do).
+
+======================================================================
+9. FIX ROUND 1 (the PM's review and the ACE's ruling), Tue Dec 29 15:49:47 EST 2026
+======================================================================
+  cb9f61e3  the record's 'older words' paragraph (notes/mission-3/documentation-scope.md, section 1) no longer claims 'the whole set': it gives the search that finds them
+            (a short python script over scripts/vocabulary-terms.txt plus the glossary's section 8 and 9 words that carry a retired sense of their own), what it prints at this head
+            (103 hits, file:line: word; each hit sorted as kept, to judge, or the retired sense), and says it is a search and not a ruling. Defects 2 and 3 fixed where they survive:
+            'role policy' is README.md:13 and 'coupling policies' README.md:8 (also abstraction-levels.svg and dependency-structure.svg); the glossary retires 'ontology' on its own
+            except in 'the ontology the user brings' (README.md:3 is that kept sense and is listed as kept). Places verified in README.md and docs/images/*.svg by the script itself
+            (the script block in the record was extracted and run: its output is the table's source). Checked by hand: 'Tools, oracles' (action-arena.svg:56) is kept, and so are
+            'outcomes' (action-arena.svg:69, 93), 'permits' (dependency-structure.svg:3, 76) and README.md:40 'tier'. The BSD grep of macOS misses matches under -o -w, so the search is
+            python (re, \b), not grep.
+            Also: the old crosswalk folder's pointer README says 'the record of how its sources were checked' for sources.md (which is the record of how each source was checked).
+  52798f10  item 4, test first. RED (before the fix): the plant of T3b parametrised per old name, as R-6's search names them ('glossary-draft', 'mission-2/crosswalk'):
+              FAILED test_a_file_that_names_an_old_path_is_found[mission-2/crosswalk]   assert [] == ['live.md', 'sub/MISSION-3.md']   (1 failed, 79 passed)
+            (OLD_NAMES held 'notes/mission-2/crosswalk', narrower than the search: a file naming 'mission-2/crosswalk' alone went unfound). A mutated OLD_NAMES = (OLD_CROSSWALK,) turns
+            both cases red (2 failed, 78 passed). GREEN after OLD_NAMES = ("glossary-draft", "mission-2/crosswalk"): 80 passed. Hand lines: +8 / -7 in test_documentation_scope.py.
+  Hand lines of the round: test file +8 / -7; the record's paragraph replaced (+27 / -1 lines, prose and the script's text); the pointer 1 line; this section.
