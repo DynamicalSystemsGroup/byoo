@@ -852,3 +852,9 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** phase 0 closes with every package in the glossary's words and the glossary in the documentation source, before any later design or code (R-18 untouched; no dependency added; the spine unchanged).
 - **Clean-up:** no processes of mine; only `WP21-PC` is live.
 - **PM:** PM10 rotates after M6 is opened, at the phase boundary.
+
+### M6 opened, Tue 29 Dec 2026, 17:37 (ACE)
+
+- WP21 accepted at 17:36 after the ACE's own `check.sh --full` at `925f9746` (2,998 passed, rc 0). Phase 0's four packages (WP18 to WP21) are accepted.
+- The M6 pull request is open: https://github.com/DynamicalSystemsGroup/byoo/pull/37, `milestone/m6` at `460de321` into `main`, 1,068 commits, to be merged as a merge commit. Its body lists the five items for the chief engineer.
+- **Re-entry:** wait for his merge. Then merge `main` back into `dev`, check `git rev-list --count origin/dev..origin/main` is 0, rotate the PM (PM10 out), and open phase 1 from `MISSION-3.md`.
