@@ -909,3 +909,177 @@ try:
         if not only or n.split()[0] in only: run(n, f)
 finally:
     LIST.write_text(ORIG, encoding="utf-8")
+
+
+================================================================================================================================
+9. ROUND 3 (Tue 29 Dec 2026, TZ=America/New_York date): the delta review of d5138f8d (one MEDIUM defect), then dev merged into the branch.
+
+  (1) THE DEFECT. In `unit_problems` the rule 'a merge must be a row' was tolerated whenever no id row's label named the unit, for every merge of the line: deleting the W2, W7, K, RP,
+      RL2 or R0 row stayed green on the real list. Now only a merge AFTER the last row of the table may wait for its row, and only if no label names its unit
+      (`last = max(index on the line of the table's rows)`; a merge earlier than `last` is a fault whatever the labels say).
+      Test first: the mini case 'a merge before the last row that no label names' (rows without the merge A, label B), the waiting case moved after the last row (a commit `Merge C: later`
+      on top of B: green when no label names C, red when one does), and the real-list test that deletes every fourth merge row and the last one from the real list and wants each
+      deletion found (sampled for time; the six the review named are in the mutations below).
+      Hand lines: tests/scripts/rename_list_checks.py +7 -5, tests/scripts/test_rename_list.py +27 -4 (34 added, 9 removed: net 25; the ACE's line is 60).
+  RED, the three tests against the d5138f8d checker:
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say _
+
+    def test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say():
+        needs_units_history()
+        text = LIST.read_text(encoding="utf-8")
+        merges = [
+            line
+            for line in text.splitlines()
+            if re.fullmatch(r"\| \S+ \| `\w{40}` \| \S+ \| merge \|", line)
+        ]
+        for row in merges[::4] + merges[-1:]:
+            doc = rl.parse(text.replace(row + "\n", "", 1))
+>           only(rl.unit_problems(doc, ROOT), "is not a row of the table")
+
+tests/scripts/test_rename_list.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+problems = [], needles = ('is not a row of the table',)
+
+    def only(problems: list[str], *needles: str) -> None:
+>       assert problems, "nothing was found"
+E       AssertionError: nothing was found
+E       assert []
+
+tests/scripts/test_rename_list.py:370: AssertionError
+__ test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none __
+
+chain = {'repo': '/private/var/folders/_z/k9fkf53x4q7dm02s4lr__qq00000gn/T/pytest-of-z/pytest-20186/test_the_table_equals_the_...e1ba337e31', 'later': 'd17d09304fd0123fe77bec8a881795dbbed9ec22', 'A': '7e18472aea8b536e1f523cc5aa29c9860c52e3fc', ...}
+
+    def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
+        repo, (merge, ff) = repo_of(chain), unit_rows_of(chain)
+        wrong = {  # the rows, the label of the id row, what is found
+            "the merge A has no row": ((ff,), "A", "A: the merge", "is not a row of the table"),
+            "a merge before the last row that no label names": (
+                (ff,),
+                "B",
+                "A: the merge",
+                "is not a row of the table",
+            ),
+            "a merge marked fast-forward": (
+                (merge.replace("| merge |", "| fast-forward |"), ff),
+                "A",
+                "the form of a fast-forward unit",
+            ),
+            "a commit of the unit marked merge": (
+                (merge, ff.replace("| fast-forward |", "| merge |")),
+                "A",
+                "the form of a merge unit",
+            ),
+        }
+        for rows, label, *needles in wrong.values():
+            doc = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, label), units=rows)
+>           only(rl.unit_problems(doc, repo), *needles)
+
+tests/scripts/test_rename_list.py:971: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+problems = [], needles = ('A: the merge', 'is not a row of the table')
+
+    def only(problems: list[str], *needles: str) -> None:
+>       assert problems, "nothing was found"
+E       AssertionError: nothing was found
+E       assert []
+
+tests/scripts/test_rename_list.py:370: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say
+FAILED tests/scripts/test_rename_list.py::test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none
+2 failed, 258 deselected in 9.88s
+  GREEN, the whole file at the fix: 
+.........s.............................................................. [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+............................................                             [100%]
+259 passed, 1 skipped in 88.07s (0:01:28)
+
+  (2) DEV MERGED INTO THE BRANCH (L-3 72aaa55b, L-2 5b9e753e; `git merge dev` had no conflict: the two code files and the list merged by hunks, and no logic of either side was dropped).
+      The Units table lists the merges of the FIRST-PARENT line after Q2. With the usual merge (the branch as first parent) the merges of L-3 and L-2 would be on the second-parent side,
+      not on the line, and rows for them would be 'not on the first-parent line'; without rows the check on the line after the unit's own merge into dev would be red. So the merge commit
+      dc5f1857 is made with DEV AS ITS FIRST PARENT (git commit-tree, parents dev then the branch's old head 3dc1e1a4; the branch ref moved to it, a descendant of the old head, so nothing was reset):
+      the line of the head is dev's line, and the rows of L3 and L2 are required and present. The subject, `Merge dev into WP20-L1, ...`, does not have the form `Merge <stem><unit>`, so the merge is no unit.
+      The list was regenerated by the unit's own scripts, no hand edit: prose.py (0 changes), `units.py --until dev` (38 rows: the two rows L3 and L2 added after G1), kept.py --check (exit 0: L-2's rows
+      counted by L-2 stand). R0's check: 6333 hits, every one a kept row (it was 6329: +4, the sources and tests that L-2 and L-3 brought).
+      A note for the ACE: a unit's own merge into dev is red until its row is added after it (the rule is the ACE's: a merge after the last row waits only while no label names the unit, and the labels of this
+      unit's id rows say L1). So the gate's merge of this unit into dev is followed by one record commit with the row of its merge.
+
+  THE MUTATIONS, on a clone of dc5f1857. The reviewer's harness mut3.py (adapted: the rows of the HEAD plants go after the last row, L2) and the 21 of round 2 (mut_r3.py, with 6b delete L2 and 6c delete L3 added):
+  all RED except 15 and 16, the two green by design. The six deletions the review named (W2 b5e, W7 b5d, K b5b, RP b5, RL2 b5c, R0 b4c) are RED. 14b and a5 (HEAD marked fast-forward) are red here because
+  the head is the merge commit whose subject is not `WP20-L1`; the residual the ACE accepted (a fast-forward row for a commit of the form `WP20-<unit>:`) is unchanged.
+mut_r3.py:
+  RED    1 W12 case: 'W3, W12' loses ', W12' (one row)
+  RED    3 duplicate 'W3, W3, W12'
+  RED    4 label of no unit 'W3, W12, Q'
+  RED    5 delete a middle Units row (W12)
+  RED    6 DELETE THE LAST Units row (G1)
+  RED    7a merge commit of W5 replaced by W6's
+  RED    7b merge commit of W5 replaced by a hash that is no commit
+  RED    7c merge commit of W12 replaced by its first parent (an ancestor, wrong subject)
+  RED    9 swap two Units rows (W10, W10b)
+  RED    11 unit merged but missing from table, last in row: delete W17 row (rows 'W12, W17')
+  RED    11b delete G2 row (label G2 alone in rows; G2 is not last)
+  RED    13 duplicate a Units row
+  RED    14 add a row for a non-merge commit (HEAD's L1) at the end, marked merge
+  RED    14b the same row marked fast-forward
+  RED    18 W17 (fast-forward) row marked merge
+  RED    19 a merge row marked fast-forward (W5)
+  RED    6b DELETE THE LAST Units row (L2)
+  RED    6c delete L3
+  RED    17 alter the last unit's (G1) commit to G2's
+mut3_r3.py (a1-a7, b1-b7):
+  RED    a1 G1 deleted (last)  [expect red]
+  RED    a2 G2 deleted  [expect red]
+  RED    a3 hash that is no commit  [expect red]
+  RED    a4 HEAD row marked merge  [expect red]
+  RED    a5 HEAD row marked fast-forward (disclosed residual)  [expect green?]
+  RED    a6 W17 marked merge  [expect red]
+  RED    a7 W5 marked fast-forward  [expect red]
+  RED    b1 middle Joined cell blanked  [expect red]
+  RED    b2 Joined 'rebase'  [expect red]
+  RED    b3 row for a merge of a NON-unit subject (Merge dev into the gate, between G2 and G1)  [expect red]
+  RED    b4a second row of same unit W5 pointing to W6 commit  [expect red]
+  RED    b4b second row of same unit W5 same commit  [expect red]
+  RED    b4c R0-like: two rows same unit legit (real) -- delete first R0 row  [expect red? or green?]
+  RED    b5 delete RP row (merge with no labelled test ids, middle row)  [expect ?]
+  RED    b5b delete K row (middle, unlabelled)  [expect ?]
+  RED    b5c delete RL2 row (second to last, unlabelled)  [expect ?]
+  RED    b5d delete W7 row (labelled W7? no id rows)  [expect ?]
+  RED    b5e delete W2 row  [expect ?]
+  RED    b6 EMPTY table (all unit rows deleted)  [expect red]
+  RED    b7 side-branch merge commit as W16's row  [expect red]
+
+  THE REPLAY from a fresh clone with history at the new base (dev 5b9e753e; replay3.sh is replay.sh with BASE changed):
+== the clone: full history (6669 commits), Q2 present: commit
+== prose.py
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 20ms
+== units.py (twice: the second run changes nothing)
+wrote the section: 38 rows
+0 changes
+== kept.py --check, then kept.py, then --check again
+(--check exit 0)
+== the generated list against the unit's committed list
+identical (cmp)
+== R0's check
+6333 hits, every one a kept row
+== the new tests
+........................................................................ [ 84%]
+........................................                                 [100%]
+256 passed, 234 deselected in 50.13s
+exit 0
+
+  `scripts/check.sh --full` at the committed head, clean tree: the result is in the builder's report.
+
+================== mut3_r3.py and mut_r3.py differ from the reviewer's mut3.py and from mut_r2.py (section 8) by: the `U(t, "G1")` of the HEAD plants is `U(t, "L2")`; mut_r3.py's ROOT is the clone of this head, with the added 6b and 6c:
+@mut("6b DELETE THE LAST Units row (L2)")
+def _(t): return rep(t, U(t, "L2") + "\n", "")
+@mut("6c delete L3")
+def _(t): return rep(t, U(t, "L3") + "\n", "")
