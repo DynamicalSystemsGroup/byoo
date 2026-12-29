@@ -1,51 +1,45 @@
-WP20-L2 (unit L-2 of WP20's last unit): the move of contracts/surface.md to contracts/adapter.md. Builder's driver record.
-Written Tue 29 Dec 2026, 07:25 (TZ=America/New_York date). Branch WP20-L2, cut from dev 0f8dae72 (worktree byoo-wt/WP20-L2).
-Commits: 5edb30378e9dfb384e1138f7c5f85dde63d9bb58 (the move, the pointers, the test, the rename list's rows: part 1) and ba5bd055955ea0b6f386ea486ddfef926c606277
-(the pruning list's row, the rename list's note naming part 1's commit: part 2); this record is the third. Pushed: nothing. Spec: section 2.3, 3 and 8 of wp20-l-driver.txt (the Phase A record).
-Reference clones outside byoo: not touched. The first mission's engine (b19acf7a): nothing in it is relevant to a move of one design record.
+WP20-L2 (unit L-2 of WP20's last unit): the move of contracts/surface.md to contracts/adapter.md, and the ACE's two frozen-point fixes. Builder's driver record.
+Written Tue 29 Dec 2026, 07:55 (TZ=America/New_York date). Branch WP20-L2, cut from dev 0f8dae72 (worktree byoo-wt/WP20-L2); dev 2baf464b merged in (2a3659ff).
+Commits, in order: 5edb3037 (the move, the pointers, the test, the rename list's rows), ba5bd055 (the pruning list's row, the rename list's note), 0ee04775 (the
+first version of this record), 2a3659ff (merge of dev), 1bffc373 (A: the design set at 20%, fixed at 51), e72c7b54 (B: --no-renames), 9c939c69 (A: the argument
+tested), acdb3266 (the entry holds only this checkout to the count), and the commit of this record. Pushed: nothing.
+Reference clones outside byoo: not touched. The first mission's engine (b19acf7a): nothing in it is relevant to a move of one design record or to these two checks.
 
 ======================================================================
-1. WHAT THE UNIT DOES, AND WHAT IT HAS FOUND
+1. WHAT THE UNIT DOES
 ======================================================================
   (1) tests/scripts/test_record_pointers.py (new, 75 lines, hand-written, test first): every backticked `*.md` name in the five contracts records and in the
       lines of functional/spec.md that cite a contracts file by path (found by content: the lines holding a backticked `contracts/<name>.md`) is the path, or the
-      tail of the path, of a Markdown file of the repository's notes/, work-packages/ or root. The record's wording ('a file of that folder or of contracts/') is
+      tail of the path, of a Markdown file of the repository's notes/, work-packages/ or root. The brief's wording ('a file of that folder or of contracts/') is
       narrower than what the records hold: they cite the trade-studies (`logging-form.md`), the architecture folder (`terms.md`, `logical.md`), the work
-      packages (`work-packages/WP14-scope-of-work.md`) and the root (`MISSION-2.md`), all real, so a whole-tree tail match is the reading that is true of all
-      the pointers and still red on the one moved (a name with no file by that tail). Plants: a pointer to a file that is not there, through a tmp_path tree.
-  (2) The move: `git mv` of contracts/surface.md to contracts/adapter.md, content byte for byte the old one (checks.py, 1). The six live pointers, by
-      recs.py (counted rules): contracts/README.md:33, bindings.md:7, couplings.md:7, parts.md:7, functional/spec.md:279 and :970. A search of the whole tree for
-      `surface.md` (checks.py, 3): spec.md:1025 and :1026 now cite `contracts/bindings.md`, and notes/mission-3/documentation-scope.md:165 cites the
-      architecture README; neither names the old file. Every other hit (114 in 25 files) is a history record that stays by RA's D5 (fit-check, review-figures,
-      review-package, the WP14 records and unit briefs, the WP19 carve list) or a record of this package (the rename list, the decisions, the briefs, this unit's test).
-  (3) The rename list (kept.py, from R0's own functions): RA's 12 rows of contracts/surface.md re-keyed to contracts/adapter.md (same counts, same reasons:
-      the script stops if a count is not the old one); README.md's `surface` row 2 -> 1 with the clause about the file name dropped from its reason (the one
-      reason text the unit writes); the `surface` rows of bindings.md, couplings.md, parts.md and spec.md removed (hits 1, 1, 1, 2 -> 0); one sentence in
-      'Kept hits (records)' naming the move and the commit; two kept rows of the unit's own test file (`surface` 4, `plant` 1: the old name as data, the verb);
-      four `added` test-id rows (unit L2). The 'Files' row of the old path stays (it is at Q2).
-  (4) The pruning list (prune.py, as W3, W11b and W17 did): one row for the old path (1 file, 103 lines at P), after the seat views' row (the same kind of
-      row: fallout of the rename package), and the totals cell 2,204 / 385,958 -> 2,205 / 386,061, the sum of the rows (checked by checks.py, 4).
-  Hand-written lines of the unit: 75 (the test) + this record's prose. Edited by script: 6 pointer lines, 21 lines added and 17 removed in the rename list (12 rows re-keyed, 1 recounted, 4
-  removed, 2 kept rows and 4 test-id rows added, 1 note), 1 row and 1 cell of the pruning list. Under 600; about 100 as expected.
-
-  FINDINGS THAT STOP THE UNIT FROM BEING GREEN: TWO FROZEN POINTS (open; the unit does not touch them: tools are frozen and L-1 and L-4 own the tool pass).
-  `scripts/check.sh --full` at the committed head (ba5bd055) fails in exactly two tests, and both are the move meeting a rule of a frozen file:
-   (A) tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree: 13 faults ('<term>: .../adapter.md is not a design file, its row is a code row' x12,
-       and 'notes/mission-2/architecture/contracts/surface.md: a design file that is neither tracked nor renamed'). The design set is the 'Files' table's paths at Q2
-       mapped to the tree by `git diff --cached -M30% --name-status Q2` (rename_list_checks.py:961). Against Q2 the moved file is a rename at 28% similarity
-       (R028: RA renamed most of its words), below the 30% asked, so git shows a deletion and an addition and the tool finds no design file. The Phase A probe
-       missed it. Proof the unit is otherwise right: the same check with only that threshold lowered to 20% (a shadow copy of the checker, run on this tree)
-       prints "6307 hits, every one a kept row". The one-line patch (rename_list_checks.py, line 961): "-M30%" -> "-M20%" (the checker's docstring at 'design_files_now'
-       says 'the similarity asked for is 30%, below git's default of 50%': a lower number is the same idea).
-   (B) tests/scripts/test_pruning_list.py::test_every_row_is_true: 'the pruning row's commit 5edb3037... does not delete notes/mission-2/architecture/
-       contracts/surface.md'. `deleted_by` reads `git diff --name-only --diff-filter=D <commit>^1 <commit>` with git's default rename detection; in the
-       commit that does the move the old path is a pure rename (R100) and so is not listed as deleted. (W17's files were no longer paired because their content
-       changed by more than half in the commit.) The test file is not among the frozen tools of the brief, but it is outside this unit's zone and a change
-       to it loosens a check, so it is reported, not made. The one-line patch (test_pruning_list.py, `deleted_by`): add "--no-renames" before "--diff-filter=D".
-       A path moved away is removed from the tree; `uncovered_deletions` (P..HEAD) keeps its rename detection and is unchanged.
-   Both patches applied in a scratch clone of this head: `uv run --frozen pytest -q tests/scripts` -> 883 passed, 4 skipped (this head: 2 failed, 881
-   passed). The full run at this head, below, is red only on those two. Sequence for the PM: L-1's tool pass takes (A) (a one-line edit at :961, away from
-   L-1's other edits); (B) is the ACE's call (a test of the pruning list, outside every unit's zone). The unit merges when both are in.
+      packages (`work-packages/WP14-scope-of-work.md`) and the root (`MISSION-2.md`), all real, so a tail match over those trees is the reading that is true of all
+      the pointers and still red on the one moved. Plants: a pointer to a file that is not there, through a tmp_path tree.
+  (2) The move: `git mv` of contracts/surface.md to contracts/adapter.md, content byte for byte the old one (checks.py, 1). The six live pointers, by recs.py
+      (counted rules): contracts/README.md:33, bindings.md:7, couplings.md:7, parts.md:7, functional/spec.md:279 and :970. A search of the whole tree for
+      `surface.md` (checks.py, 3): spec.md:1025 and :1026 now cite `contracts/bindings.md`, and notes/mission-3/documentation-scope.md:165 cites the architecture
+      README; neither names the old file. Every other hit (114 in 25 files) is a history record that stays by RA's D5 (fit-check, review-figures, review-package,
+      the WP14 records and unit briefs, the WP19 carve list) or a record of this package (the rename list, the decisions, the briefs, this unit's test).
+  (3) The rename list (kept.py, from R0's own functions): RA's 12 rows of contracts/surface.md re-keyed to contracts/adapter.md (same counts, same reasons: the
+      script stops if a count is not the old one); README.md's `surface` row 2 -> 1 with the clause about the file name dropped from its reason (the one reason
+      text the unit writes about a moved hit); the `surface` rows of bindings.md, couplings.md, parts.md and spec.md removed (hits 1, 1, 1, 2 -> 0); one sentence
+      in 'Kept hits (records)' naming the move and its commit; two kept rows of the unit's own test file (`surface` 4, `plant` 1); `added` rows (unit L2) for the
+      unit's new test ids in test_record_pointers.py (4) and test_pruning_list.py (1; test_rename_list.py's ids are the checker's own, outside the rows).
+      The 'Files' row of the old path stays (it is at Q2).
+  (4) The pruning list (prune.py, as W3, W11b and W17 did): one row for the old path (1 file, 103 lines at P), after the seat views' row, and the totals cell
+      2,204 / 385,958 -> 2,205 / 386,061, the sum of the rows (checked by checks.py, 4).
+  (5) THE ACE'S CALL ON TWO FROZEN POINTS (WP20-decisions.md, 29 Dec 07:30): both are checks refusing something valid, found by this unit.
+      (A) rename_list_checks.py `design_files_now`: -M30% -> -M20%. The moved file is a rename of 28% similarity against Q2 (R028), under the 30% asked, so the
+          tool found no design file. And, because the threshold has now moved twice, the tool holds the resolved design set to a fixed size: the constant
+          DESIGN_FILES = 51 (the tool has no constant of the number: its census prose says 'the 51 files'), `design_count_problems` (a fault when the set resolves
+          to a number of tracked files other than expected: a rename that is not found and two files matched to one path both shrink it), the argument `expected`
+          of `design_files_now` and `design_count` of `kept_hits`, and `main()` passing the constant when it checks this checkout (a root given, as the entry's own
+          tests give a small repository, is held to none: the first version passed it always and two existing tests of the entry went red, which the full run
+          showed; the fix is the last tool commit). A rename matched to a wrong file that is not already a design path leaves the count at 51: the count cannot
+          see it; the threshold bounds it. This is the limit of the check, stated here.
+      (B) test_pruning_list.py `deleted_by`: `--no-renames` before `--diff-filter=D`. `uncovered_deletions` (P..HEAD) is unchanged.
+  Hand-written lines in all: 75 (test_record_pointers.py) + 91 (test_rename_list.py: 6 tests and a helper) + 18 (test_pruning_list.py: the fix and 1 test) +
+  28 (rename_list_checks.py) = 212 added, 9 removed in the four files, plus this record. Edited by script: 6 pointer lines, the rename list's rows, 1 row and
+  1 cell of the pruning list. The unit stays well under 600 hand lines.
 
 ======================================================================
 2. THE TEST: RED THEN GREEN
@@ -92,44 +86,79 @@ Green: after recs.py:
 The other tests of the file (the five records and the old name's absence; the plant) pass in both runs; the plant test is shown red by mutation T4 below.
 
 ======================================================================
-3. THE CHECKS AT THE COMMITTED HEAD (ba5bd055, clean tree, before this record)
+2b. THE TWO FIXES: RED THEN GREEN (the ACE's call; tests first)
 ======================================================================
- `scripts/check.sh --checks` (lint, format, lock, attribution, crosswalk, vocabulary, identifiers): check passed ("identifiers: no retired name in spec, tests (21 terms, 36 allowed hits)").
- The seven module generators' --check (functional.figures, functional.requirements, logical.figures, logical.glossary, logical.requirements, physical.component_map,
- physical.trace; PYTHONPATH=spec python -m <module> --check): all exit 0. (spec.md is read by none; the pointer change moves no generated file.)
- `uv run --frozen python tests/scripts/rename_list_checks.py` at this head: prints the 13 faults of (A) above. With the checker's threshold at 20% in a shadow copy: "6307 hits, every one a kept row".
- `scripts/check.sh --full` at ba5bd055: tail of the log:
-E       AssertionError: assert ['The contrac...s/surface.md'] == []
+Red, with the tests written and the tools as they were (the first versions of the tests; two were renamed afterwards to leave out the word 'pairing', which is
+on the avoid list, and one test, of kept_hits' argument, was added after: its red is mutation A4 below). Failures on assertions, and on the absent new
+arguments and names:
+E       AssertionError: assert (['notes/a.md...nor renamed']) == (['notes/a2.md'], [])
 E         
-E         Left contains one more item: 'The contracts record of the MCP and command-line adapter (moved by the rename package): 5edb30378e9dfb384e1138f7c5f85dde63d9bb58 does not delete notes/mission-2/architecture/contracts/surface.md'
+E         At index 0 diff: ['notes/a.md'] != ['notes/a2.md']
 E         Use -v to get more diff
-
-tests/scripts/test_pruning_list.py:303: AssertionError
-______________________ test_the_kept_hits_equal_the_tree _______________________
-
-    def test_the_kept_hits_equal_the_tree():
->       assert rl.kept_hits(load(), ROOT)[1] == []
-E       AssertionError: assert ['finding: no...ode row', ...] == []
+E       TypeError: design_files_now() takes 2 positional arguments but 3 were given
+E       TypeError: design_files_now() takes 2 positional arguments but 3 were given
+E       AttributeError: module 'rename_list_checks' has no attribute 'design_count_problems'
+E       TypeError: design_files_now() takes 2 positional arguments but 3 were given
+E       AttributeError: module 'rename_list_checks' has no attribute 'DESIGN_FILES'
+E       AssertionError: assert [] == ['notes/old.md']
 E         
-E         Left contains 13 more items, first extra item: 'finding: notes/mission-2/architecture/contracts/adapter.md is not a design file, its row is a code row'
+E         Right contains one more item: 'notes/old.md'
 E         Use -v to get more diff
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_renamed_at_under_thirty_percent_similarity_stays_in_the_design_set
+FAILED tests/scripts/test_rename_list.py::test_a_design_set_of_the_expected_size_has_no_count_fault
+FAILED tests/scripts/test_rename_list.py::test_a_lost_pairing_makes_the_design_set_smaller_than_expected
+FAILED tests/scripts/test_rename_list.py::test_two_design_files_resolved_to_one_path_are_a_false_pairing
+FAILED tests/scripts/test_rename_list.py::test_a_design_set_of_another_size_than_expected_is_found
+FAILED tests/scripts/test_rename_list.py::test_the_real_design_set_resolves_to_the_fixed_count
+FAILED tests/scripts/test_pruning_list.py::test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit
+7 failed, 1 passed, 255 deselected in 3.50s
 
-tests/scripts/test_rename_list.py:195: AssertionError
-=========================== short test summary info ============================
-FAILED tests/scripts/test_pruning_list.py::test_every_row_is_true - Assertion...
-FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
-======= 2 failed, 3030 passed, 4 skipped, 6 xfailed in 169.69s (0:02:49) =======
-FAILED: tests
-exit 1
+Green, after the edits (nine tests, final names):
+====================== 9 passed, 255 deselected in 1.81s =======================
+
+
+R0's own check on this tree after the two fixes: `uv run --frozen python tests/scripts/rename_list_checks.py` prints
+    6312 hits, every one a kept row
+(it printed 6313 at the base: minus the six `surface` hits of the pointer files that are gone, plus the five of the unit's own test file).
+The shadow-copy result recorded in the first version of this record, before the ACE's call: with only (A)'s threshold lowered in a copy of the checker,
+R0 printed 6307 hits (the unit's test file was not yet in the index), and with both one-line patches in a scratch clone `pytest -q tests/scripts` gave
+883 passed, 4 skipped.
 
 ======================================================================
-4. THE REPLAY (a fresh clone of the worktree WITH HISTORY at the base 0f8dae72; the commit Q2 5637f533c1948453c9b321489eddae00529d74fc is in its history)
+3. THE CHECKS AT THE COMMITTED HEAD (acdb3266, clean tree, before this record)
+======================================================================
+ `scripts/check.sh --full`: exit 0: "3048 passed, 4 skipped, 6 xfailed", then lint, format, lock, attribution, crosswalk, vocabulary, identifiers: "check passed".
+ The eight generators' --check (functional.figures, functional.requirements, functional.glossary, logical.figures, logical.glossary, logical.requirements,
+ physical.component_map, physical.trace; PYTHONPATH=spec python -m <module> --check): all exit 0.
+ `uv run --frozen python tests/scripts/rename_list_checks.py`: 6312 hits, every one a kept row (no fault).
+ The log's tail:
+============ 3048 passed, 4 skipped, 6 xfailed in 168.34s (0:02:48) ============
+==> lint
+All checks passed!
+==> format
+227 files already formatted
+==> lock
+Resolved 18 packages in 5ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/src/byoo
+imports: no files to scan in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in /Users/z/Documents/GitHub/byoo-wt/WP20-L2/spec, /Users/z/Documents/GitHub/byoo-wt/WP20-L2/tests (21 terms, 36 allowed hits)
+check passed
+exit 0
+
+======================================================================
+4. THE REPLAY (a fresh clone of the worktree WITH HISTORY at dev 2baf464b; Q2 5637f533c1948453c9b321489eddae00529d74fc is in its history)
 ======================================================================
 Unpack convention: each file below begins at a line "================== rules/NAME" and ends before the next such line or the line "================== end"; the last
-copy of a name wins. `bash replay.sh OUT` (with the unit's worktree at the head; the five files compared are the whole of what the scripts write) printed:
+copy of a name wins. `bash replay.sh OUT` (the unit's worktree at its head supplies the clone's source and the four hand-written files: test_record_pointers.py,
+rename_list_checks.py, test_rename_list.py, test_pruning_list.py) ran recs.py, kept.py and prune.py twice, checks.py, R0's check, and compared with `diff -rq`
+(-x __pycache__) the contracts folder, spec.md, both lists and tests/scripts. It printed:
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 35ms
+Installed 16 packages in 36ms
 apply    notes/mission-2/architecture/contracts/README.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): the index row of C-B5: the file that holds it
 apply    notes/mission-2/architecture/contracts/bindings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
 apply    notes/mission-2/architecture/contracts/couplings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
@@ -138,7 +167,7 @@ apply    notes/mission-2/functional/spec.md `contracts/surface.md` -> `contracts
 moved notes/mission-2/architecture/contracts/surface.md -> notes/mission-2/architecture/contracts/adapter.md
 5 files edited; the move done
 0 files edited; the move was already done
-4 added test-id rows of L2
+5 added test-id rows of L2
 the note on the moved path
 written
 nothing to change
@@ -154,43 +183,45 @@ nothing written
 3. 114 hits of surface.md in 25 files, every one a history record, a record of the package or this unit's test
 4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
 checks: no fault
+6312 hits, every one a kept row
 same: notes/mission-2/architecture/contracts
 same: notes/mission-2/functional/spec.md
 same: work-packages/WP18-pruning-list.md
 same: work-packages/WP20-rename-list.md
-same: tests/scripts/test_record_pointers.py
+same: tests/scripts
 exit 0
 
 
 ======================================================================
 5. THE MUTATIONS (mut.sh MUT, on a scratch clone of the head; each fault planted, shown, undone)
 ======================================================================
-T1..T4 are the test's (the old name back in a contracts record; a pointer in spec.md to a file that is not there; the old file back beside the new; the checker made
-blind); S1, S2 refuse and write nothing; K1 is kept.py's count guard; K2 and K3 are R0's check (run on the shadow copy with the 20% threshold, which is the only reason
-it can run); C1..C3 are checks.py's; P1 is the pruning list's own test on the row taken away.
+T1..T4 are the pointer test's (the old name back in a contracts record; a pointer in spec.md to a file that is not there; the old file back beside the new;
+the checker made blind). S1, S2: recs.py refuses and writes nothing. K1 is kept.py's count guard; K2 and K3 are R0's check on a deleted and a wrong row.
+C1..C3 are checks.py's; P1 is the pruning list's own test on the row taken away. A1..A4 are the fixes of (A): the threshold back at 30%, the fixed count
+changed, the count check blinded, kept_hits not passing the count on. B1: `--no-renames` taken out.
 == T1 the old name back in a contracts file (parts.md): the pointer test is red
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 20ms
+Installed 16 packages in 21ms
 E       AssertionError: assert {'parts.md': ['surface.md']} == {}
 E         {'parts.md': ['surface.md']}
 FAILED tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists
-1 failed, 3 passed in 0.10s
+1 failed, 3 passed in 0.12s
 == T2 a spec.md pointer to a file that is not there: red
 E       AssertionError: assert {279: ['contr.../no-such.md']} == {}
 E         {279: ['contracts/no-such.md']}
 FAILED tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists
-1 failed, 3 passed in 0.10s
+1 failed, 3 passed in 2.08s
 == T3 the old file put back beside the new: the existence test is red
 FAILED tests/scripts/test_record_pointers.py::test_the_five_contracts_records_exist_and_the_old_name_is_gone
-1 failed, 3 passed in 0.16s
+1 failed, 3 passed in 0.15s
 == T4 the checker's own plant: dangling() blind (it keeps only names that are tails of no file: now it keeps none): the plant test is red
 FAILED tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red
 1 failed, 3 passed in 0.09s
 == S1 recs.py: a rule's count 2 -> 1 (spec.md): refuses, nothing written (run on the base)
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 25ms
+Installed 16 packages in 39ms
 REFUSED, nothing written:
   notes/mission-2/functional/spec.md: '`contracts/surface.md`' occurs 2 times, expected 1
   notes/mission-2/functional/spec.md still names surface.md
@@ -204,7 +235,7 @@ REFUSED, nothing written:
 the note on the moved path
 PROBLEM: notes/mission-2/architecture/contracts/surface.md outcome: the row says 6, notes/mission-2/architecture/contracts/adapter.md has 7
 exit 1
-== K2 R0's check: a re-keyed row deleted from the list: red (run with the shadow copy of the checker, which has the threshold the unit needs)
+== K2 R0's check: a re-keyed row deleted from the list: red
 land: notes/mission-2/architecture/contracts/adapter.md has 2 lines of it, no row
 == K3 R0's check: README's surface row left at 2: red
 surface: notes/mission-2/architecture/contracts/README.md: the row says 2, the tree has 1
@@ -224,7 +255,28 @@ FAULTS:
 E       AssertionError: assert ['notes/missi...s/surface.md'] == []
 E         Left contains one more item: 'notes/mission-2/architecture/contracts/surface.md'
 FAILED tests/scripts/test_pruning_list.py::test_every_deletion_since_p_falls_under_a_row
-1 failed, 22 passed in 22.52s
+1 failed, 23 passed in 19.54s
+== A1 the threshold back at 30%: the low-similarity rename test is red, and so is R0's check on this tree
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_renamed_at_under_thirty_percent_similarity_stays_in_the_design_set
+1 failed, 239 deselected in 0.41s
+the design set resolves to 50 tracked files, 51 are expected: a rename was not found, or two files were matched to one path
+== A2 the fixed count 51 -> 50: the real-design-set test is red, and so is R0's check
+FAILED tests/scripts/test_rename_list.py::test_the_real_design_set_resolves_to_the_fixed_count
+1 failed, 239 deselected in 0.21s
+the design set resolves to 51 tracked files, 50 are expected: a rename was not found, or two files were matched to one path
+== A3 the count check made blind (no fault ever): the rename-not-found, matched-to-one-path, size and kept_hits tests are red
+FAILED tests/scripts/test_rename_list.py::test_a_rename_that_is_not_found_makes_the_design_set_smaller_than_expected
+FAILED tests/scripts/test_rename_list.py::test_two_design_files_matched_to_one_path_make_the_design_set_smaller_than_expected
+FAILED tests/scripts/test_rename_list.py::test_a_design_set_of_another_size_than_expected_is_found
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given
+4 failed, 236 deselected in 0.90s
+== A4 kept_hits no longer hands the count on: the test of its argument is red
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given
+1 failed, 239 deselected in 0.47s
+== B1 --no-renames taken out of deleted_by: the pure-rename test is red
+FAILED tests/scripts/test_pruning_list.py::test_every_row_is_true - Assertion...
+FAILED tests/scripts/test_pruning_list.py::test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit
+2 failed, 22 passed in 19.70s
 exit 0
 
 
@@ -333,6 +385,7 @@ WHERE = sys.argv[sys.argv.index("--where") + 1] if "--where" in sys.argv else "i
 ROW = re.compile(r"^\| (?P<unit>[A-Za-z0-9-]+) \| `(?P<file>[^`]+)` \| `(?P<term>[^`]+)` \| (?P<count>\d+) \| (?P<why>.*) \|$")
 
 UNIT = "L2"
+ID_FILES = ("tests/scripts/test_record_pointers.py", "tests/scripts/test_pruning_list.py")  # not test_rename_list.py: the checker's own ids are outside the rows
 TEST_FILE = TEST = "tests/scripts/test_record_pointers.py"
 LIST = repo / "work-packages" / "WP20-rename-list.md"
 text = LIST.read_text(encoding="utf-8")
@@ -383,11 +436,12 @@ out[last + 1 : last + 1] = rows_new
 changes.append(f"{len(rows_new)} kept rows of {TEST_FILE}")
 # the test ids the unit adds (collected now, in no baseline, named by no other unit's row): `added` rows of this unit
 collected = subprocess.run(
-    [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", TEST], capture_output=True, text=True, cwd=repo, check=False
+    [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *ID_FILES], capture_output=True, text=True, cwd=repo, check=False
 ).stdout.split("\n")
 ids = [i.strip() for i in collected if "::" in i and i.strip().startswith("tests/")]
 baseline = set((repo / "work-packages" / "WP20-baseline-ids.txt").read_text(encoding="utf-8").split("\n"))
-mine = [f"| {UNIT} | added | - | `{i}` |" for i in ids if i not in baseline]
+named = {m for m in re.findall(r"\| (?:[^|]+) \| (?:added|re-id'd) \| (?:-|`[^`]+`) \| `([^`]+)` \|", text) if f"| {UNIT} | added | - | `{m}` |" not in text}
+mine = [f"| {UNIT} | added | - | `{i}` |" for i in ids if i not in baseline and i not in named]
 out = [x for x in out if not x.startswith(f"| {UNIT} | added |")]
 header = out.index("## Test ids")
 tab_end = next((i for i in range(header + 1, len(out)) if out[i].startswith("## ")), len(out))
@@ -570,7 +624,7 @@ print("checks: no fault")
 # The replay then checks that the unit's other files (the test; the driver record) are the only ones it takes from W.
 S=/private/tmp/claude-501/s/139381849355/scratchpad/l2
 W=/Users/z/Documents/GitHub/byoo-wt/WP20-L2
-BASE=0f8dae72
+BASE=2baf464b                                           # dev with the ACE's call on the two frozen points (L-3 merged); the unit's first commits were cut from 0f8dae72
 C1=5edb30378e9dfb384e1138f7c5f85dde63d9bb58            # the commit that moved the file (part 1 of the unit)
 WHERE='at `5edb3037` (unit L-2)'
 R=$(cd "$(dirname "$0")" && pwd)
@@ -579,8 +633,10 @@ rm -rf "$OUT" "$OUT.base"
 git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q $BASE || exit 1       # a clone with history, at the base
 git clone -q "$W" "$OUT.base" && git -C "$OUT.base" checkout -q $BASE || exit 1   # the base, for checks.py
 cd "$OUT" || exit 1
-git -C "$W" show HEAD:tests/scripts/test_record_pointers.py > tests/scripts/test_record_pointers.py   # the hand-written test (first step of the unit)
-git add tests/scripts/test_record_pointers.py
+for f in test_record_pointers.py rename_list_checks.py test_rename_list.py test_pruning_list.py; do   # the hand-written files (tests first)
+  git -C "$W" show HEAD:tests/scripts/$f > tests/scripts/$f
+done
+git add tests/scripts
 uv run --frozen python -B "$R/recs.py" .          || exit 1
 uv run --frozen python -B "$R/recs.py" . | tail -1                                     # the second run: 0 files edited
 git add -A notes tests                                                                  # the index is what R0's search reads
@@ -589,9 +645,10 @@ uv run --frozen python -B "$R/kept.py" --write --where "$WHERE" | tail -1       
 uv run --frozen python -B "$R/prune.py" $C1 --write || exit 1
 uv run --frozen python -B "$R/prune.py" $C1 --write                                    # the second run: nothing written
 uv run --frozen python -B "$R/checks.py" . "$OUT.base" || exit 1
+uv run --frozen python tests/scripts/rename_list_checks.py       # R0's check on the replayed tree
 # the files the unit changes, compared with the worktree's: diff -rq must print nothing
-for p in notes/mission-2/architecture/contracts notes/mission-2/functional/spec.md work-packages/WP18-pruning-list.md work-packages/WP20-rename-list.md tests/scripts/test_record_pointers.py; do
-  diff -rq "$OUT/$p" "$W/$p" && echo "same: $p"
+for p in notes/mission-2/architecture/contracts notes/mission-2/functional/spec.md work-packages/WP18-pruning-list.md work-packages/WP20-rename-list.md tests/scripts; do
+  diff -rq -x __pycache__ "$OUT/$p" "$W/$p" && echo "same: $p"
 done
 ================== rules/mut.sh
 #!/bin/bash
@@ -630,7 +687,7 @@ p.write_text(t.replace(old, "{n for n in NAME.findall(text) if False and not any
 PY
 $T 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))" | head -4; back
 echo "== S1 recs.py: a rule's count 2 -> 1 (spec.md): refuses, nothing written (run on the base)"
-rm -rf "$M.b" && git clone -q "$W" "$M.b" && git -C "$M.b" checkout -q 0f8dae72 && cd "$M.b" && sed 's/`contracts\/adapter.md`", 2,/`contracts\/adapter.md`", 1,/' "$R/recs.py" > "$M.recs1.py"
+rm -rf "$M.b" && git clone -q "$W" "$M.b" && git -C "$M.b" checkout -q 2baf464b && cd "$M.b" && sed 's/`contracts\/adapter.md`", 2,/`contracts\/adapter.md`", 1,/' "$R/recs.py" > "$M.recs1.py"
 cmp -s "$R/recs.py" "$M.recs1.py" && echo "MUTATION DID NOT CHANGE THE SCRIPT"
 uv run --frozen python -B "$M.recs1.py" . | tail -3; git status --short | head -3; echo "(files changed: $(git status --short | wc -l))"
 echo "== S2 recs.py: the old text changed: refuses, nothing written"
@@ -647,7 +704,7 @@ assert t.count(new) == 1
 p.write_text(t.replace(new, new.replace("adapter.md", "surface.md").replace("| 7 |", "| 6 |")))
 PY
 uv run --frozen python -B "$R/kept.py" | tail -2; echo "exit ${PIPESTATUS[0]}"; back
-echo "== K2 R0's check: a re-keyed row deleted from the list: red (run with the shadow copy of the checker, which has the threshold the unit needs)"
+echo "== K2 R0's check: a re-keyed row deleted from the list: red"
 uv run --frozen python - <<'PY'
 from pathlib import Path
 p = Path("work-packages/WP20-rename-list.md")
@@ -656,7 +713,7 @@ keep = [x for x in lines if not x.startswith("| RA | `notes/mission-2/architectu
 assert len(keep) == len(lines) - 1
 p.write_text("\n".join(keep))
 PY
-uv run --frozen python -B $S/shadow/run.py $S/shadow "$M" | tail -2; back
+uv run --frozen python tests/scripts/rename_list_checks.py | tail -2; back
 echo "== K3 R0's check: README's surface row left at 2: red"
 uv run --frozen python - <<'PY'
 from pathlib import Path
@@ -665,7 +722,7 @@ old = "| RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 1
 assert t.count(old) == 1
 p.write_text(t.replace(old, old.replace("| 1 |", "| 2 |")))
 PY
-uv run --frozen python -B $S/shadow/run.py $S/shadow "$M" | tail -2; back
+uv run --frozen python tests/scripts/rename_list_checks.py | tail -2; back
 echo "== C1 checks.py: adapter.md changed by one character: red"
 cd "$M" && echo "x" >> $C/adapter.md && uv run --frozen python -B "$R/checks.py" . "$S/base" | tail -3; back
 echo "== C2 checks.py: a live pointer to the old file in a record outside the lists (notes/mission-3/documentation-scope.md): red"
@@ -688,4 +745,33 @@ assert len(keep) == len(lines) - 1
 p.write_text("\n".join(keep))
 PY
 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py 2>&1 | grep -E "^(E  .*surface|FAILED|[0-9]+ (passed|failed))" | head -4; back
+
+# the two frozen-point fixes (the ACE's call): each new check shown red by the fault it is for
+mutate() { # FILE OLD NEW: one exact replacement in the clone
+  uv run --frozen python - "$1" "$2" "$3" <<'PY'
+import sys
+from pathlib import Path
+p = Path(sys.argv[1]); t = p.read_text()
+assert t.count(sys.argv[2]) == 1, sys.argv[2]
+p.write_text(t.replace(sys.argv[2], sys.argv[3]))
+PY
+}
+RL="tests/scripts/rename_list_checks.py"
+echo "== A1 the threshold back at 30%: the low-similarity rename test is red, and so is R0's check on this tree"
+mutate $RL '"-M20%"' '"-M30%"'
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k under_thirty 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"
+uv run --frozen python tests/scripts/rename_list_checks.py | tail -1; back
+echo "== A2 the fixed count 51 -> 50: the real-design-set test is red, and so is R0's check"
+mutate $RL "DESIGN_FILES = 51" "DESIGN_FILES = 50"
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k fixed_count 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"
+uv run --frozen python tests/scripts/rename_list_checks.py | tail -1; back
+echo "== A3 the count check made blind (no fault ever): the rename-not-found, matched-to-one-path, size and kept_hits tests are red"
+mutate $RL "    if found == expected:" "    if True:"
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k "not_found or matched_to_one or another_size or count_it_is_given" 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"; back
+echo "== A4 kept_hits no longer hands the count on: the test of its argument is red"
+mutate $RL "    now, lost = design_files_now(doc, repo, design_count)" "    now, lost = design_files_now(doc, repo)"
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k count_it_is_given 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"; back
+echo "== B1 --no-renames taken out of deleted_by: the pure-rename test is red"
+mutate tests/scripts/test_pruning_list.py '"--no-renames", ' ''
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"; back
 ================== end
