@@ -381,7 +381,6 @@ PROTECT = {
     "policy": {"R": [24, 27, 29], "g": [58, 91, 105, 113]},
     "land": {"b": [23, 109], "s": [44, 94]},
     "permit": {"R": [49]},
-    "system": {"s": [96]},
     "loss": {"g": [91]},
     "surface": {"cR": [10]},
 }
@@ -483,8 +482,8 @@ HAND = [
      "| Observer; state estimator | What forms a belief about the world's state from readings, on which the game conditions its moves |",
      "measurement: reading; control: the game conditions its moves (D3)"),
     ("g", "| Plant | What is controlled: the authoritative systems byoo does not own, and the cases moving through the process |",
-     "| Controlled world; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process |",
-     "plant: the world; system: systems of record (D3)"),
+     "| World; plant | What the game acts on and reads: the authoritative systems of record that byoo does not own, and the cases moving through the process |",
+     "plant: the world, led by the glossary's word with the aka plant (ACE); system: systems of record (D3)"),
     ("g", "The current value of everything the step map acts on", "The current value of everything the resolution map acts on", "step map: resolution map (D3)"),
     ("g", "| Step map | One full step: policy then update |", "| Resolution map; step map | One full resolution: policy then update |",
      "step map: resolution map (D3); 'policy' is the standard's Policy role (kept)"),
@@ -551,7 +550,7 @@ HAND += [
     ("b", "Run a fixture under two policies:", "Run a fixture under two ledger slot declarations:", "a game has one ledger slot"),
     ("p", "Run one fixture under two policies:", "Run one fixture under two ledger slot declarations:", "a game has one ledger slot"),
     ("s", "Run one fixture under two policies:", "Run one fixture under two ledger slot declarations:", "a game has one ledger slot"),
-    # the LB12 quotation keeps LB12's own word (the logical records unit renames it later)
+    # the LB12 quotation keeps LB12's own word: `logical.md` is a history record kept as its day wrote it
     # (bindings.md line 23: PROTECT land)
     # surface.md: C-B1's adapter is the domain adapter (D4 a)
     ("s", "An unreachable adapter stub:", "An unreachable domain adapter stub:", "C-B1's adapter: domain adapter"),
@@ -573,7 +572,16 @@ HAND += [
     ("k", "assumes no representation, surface or local store;", "assumes no representation, MCP or command-line adapter or local store;", "surface: both adapters"),
     ("cR", "assumes a representation, a surface or a local store", "assumes a representation, an MCP or command-line adapter or a local store", "surface: both adapters"),
     # surface.md 96: what terms.md says (its Affordance row: what a system declares byoo may read, write or call)
-    ("s", "defines \"affordance\" only as a system's declaration;", "defines \"affordance\" only as what a system declares byoo may read, write or call;", "say what terms.md says (history, quoted; PROTECT system)"),
+    ("s", "defines \"affordance\" only as a system's declaration;", "defines \"affordance\" only as what a system of record declares byoo may read, write or call;", "terms.md's definition of affordance, said with the contracts' own phrase for the outside system (W15 D5)"),
+]
+
+HAND += [
+    # the ACE's five sense items (answered after the senses review)
+    ("g", "| Prediction | The expected effect of an action on the losses |", "| Prediction | The expected change in the metrics from an action |", "effect -> expected change (ACE), as the Residual row says"),
+    ("g", "| Realised outcome | What happened after the action, observed later |", "| Realised change | What happened after the action, observed later |", "a metric difference is a change (ACE)"),
+    ("s", "which is protocol-free: five operations", "which is free of any adapter's wire format: five operations", "protocol: the adapter's wire format (ACE)"),
+    ("g", "| $\\ell_i$ | oracle (C-B2) |", "| $\\ell_i$ | measure (C-B2), computed by the oracle |", "the Records column says measure; oracle only for the machine (ACE)"),
+    # the surface contract line 96 says it with the contracts' own words
 ]
 
 # rule(terms, regex, replacement, "file=count ...", sense): case-blind; the capital of the match is kept.
@@ -621,7 +629,7 @@ rule("tolerance", r"\ban? tolerance\b", "an acceptable range", "k=1 p=2", "toler
 rule("tolerance", r"\btolerances\b", "acceptable ranges", "k=1 p=1", "tolerance: acceptable range (plural)")
 rule("tolerance", r"\btolerance\b", "acceptable range", "b=3 k=5 p=7 g=1", "tolerance: acceptable range")
 rule("loss", r"\bloss vector\b", "metric vector", "p=1", "loss vector: metric vector")
-rule("loss", r"\blosses\b", "metrics", "k=1 p=2 g=4", "loss: metric (plural)")
+rule("loss", r"\blosses\b", "metrics", "k=1 p=2 g=3", "loss: metric (plural)")
 rule("loss", r"\bloss\b", "metric", "R=1 b=1 k=39 p=27 g=2", "loss: metric")
 # ---- the oracle's inputs and output (D2): measure words; the oracle itself stays
 rule("oracle", r"\ban oracle input\b", "a measure input", "p=2", "oracle input: measure input (with its article)")
@@ -976,10 +984,10 @@ all checks ok
  F3. surface.md, D4 (a): C-B1's adapter is the 'domain adapter' at 39, 42 (twice), 45, 77, and at 102 (the same defect, found by the same search: 'Whether the domain adapter can state its declared affordance'); C-B5.20 (55) names the two adapters: 'whichever of the MCP adapter and the command-line adapter carries it', 'through a stub of each of the two adapters'.
  F4. Where 'surface' meant the MCP server and the command line together, the text says 'an MCP or command-line adapter': surface.md 18 and 26 (C-B5.1), couplings.md 19 (K-S3), contracts/README.md 93. The section labels follow what they cover: surface.md 17 '*C-B5 adapters.* Each adapter binds to the deployment ... the MCP adapter reuses [the SDK]', 18 'from each adapter', 50 '*C-B5 adapters*', and 9 'the MCP and command-line adapters themselves'; C-B5.19, .21 and .22 are about the MCP wire and stay 'MCP adapter'.
  F5. README.md:11 puts the mission's clause in quotation marks, in the mission's words: "what the base, a class and an instance must do and refuse" and "the parts, blocks and their relations across the three levels" (MISSION-2.md, D-2): the quoted words are the kept rows for lines 11, 19, 29 and 30.
- F6. bindings.md:23 quotes LB12 as it says it: 'read as if an action had landed' (`logical.md` LB12, a history record not edited; the logical records unit renames LB12's words later, in the ACE's items for that unit): PROTECT `land` b 23, and the kept row `contracts/bindings.md | land | 2 (23, 109)`.
+ F6. bindings.md:23 quotes LB12 as it says it: 'read as if an action had landed' (`logical.md` LB12, a history record not edited; `logical.md` is a history record kept as its day wrote it, so LB12's words are quoted and not renamed): PROTECT `land` b 23, and the kept row `contracts/bindings.md | land | 2 (23, 109)`.
  F7. README.md:49 no longer puts a changed phrase in quotation marks: 'is read as the type not permissible to the role (the study's "not permitted to the role", `role-policy-authority.md`)': PROTECT `permit` R 49 and a kept row `README.md | permit | 1 (49)`.
  F8 (ACE, recorded). contracts/README.md:10 and bindings.md:9 pointed at `terms.md` as the source of the words: both now point to the approved glossary (`notes/mission-2/glossary-draft.md`) and name `terms.md` as where the older words came from; the meaning is kept (the contracts use the approved glossary's words; a word it lacks is reported, not coined). WP21-U3's move updates the pointer later (not mine). checks.py excepts these two new backticked names (with couplings.md:191's) from check 7, and the path's digit from check 8.
- WORDING NOTES taken: (a) 'Run a fixture under two ledger slot declarations' (bindings.md:103, parts.md:105, surface.md:48): a game has one ledger slot; (b) glossary.md:35 the heading is 'The world, the world model and the state' (the section holds the world, the world model, the observer, the belief and the state); (c) glossary.md:123 the Interface head says 'an outside machine or service' (the list holds the oracle, the authority and the store, which are not systems of record); (d) bindings.md:91 'a payload in the world model's or the rules' terms'; (e) surface.md:96 says what `terms.md` says of the affordance (its row: 'What a system declares byoo may read, write or call'): the HAND edit is protected from the 'system of record' rule (PROTECT `system` s 96).
+ WORDING NOTES taken: (a) 'Run a fixture under two ledger slot declarations' (bindings.md:103, parts.md:105, surface.md:48): a game has one ledger slot; (b) glossary.md:35 the heading is 'The world, the world model and the state' (the section holds the world, the world model, the observer, the belief and the state); (c) glossary.md:123 the Interface head says 'an outside machine or service' (the list holds the oracle, the authority and the store, which are not systems of record); (d) bindings.md:91 'a payload in the world model's or the rules' terms'; (e) surface.md:96 says what `terms.md` says of the affordance (its row: 'What a system declares byoo may read, write or call'): the line is said with the contracts' phrase, 'what a system of record declares' (section 14, H2).
  THE TABLE (mechanics review, redone in the second fix round): the rows come from the tree by R0's own term set. A SCRATCH clone of the repository (not this branch) had WP20-R0 merged into this branch's head; `tests/scripts/rename_list_checks.py` `search_terms` (the old names of every row of the rename table plus the avoid-list words the table's note says have no code form: ontology, institution, socket, skill, cooperative, optimise, maximise, win, gamify, autonomous, game form, simulation mode, production mode: 58 terms) and `tree_hits` over the seven files, `uv run --frozen python -I`, gave 93 file-term pairs and 393 lines, equal line by line to a second count with `words`, `hits_term` and `blank_syntax`: 93 rows, 393 lines; no other no-code-form term has a hit. Corrections made: `bindings.md | proposal | 1 (5)` added (the Status line), `README.md | permit` added (F7), `bindings.md | land` 2 and `model` 3 (91), glossary `model` 4 (22, 35, 40, 47: the heading at 35 now says 'world model'), `control` 7 (35 gone), `system` 8 with the GDS column's 'the system' (44) in its reason. The `cooperative` rows (README.md 84, 85; glossary.md 6, 18) were first dropped as 'not a rename-table term': WRONG, they are in R0's term set and are rows.
  DEAD CODE CUT (each tried by running with it removed; the output was identical): the rules `role policy's` and `\bMCP surface\b` (count 0, no input reaches them); the PROTECT entries for `logging` (all 17: the lines hold only `logging-form.md`, the study's title or the act of logging, which the hyphen guards and the rules' phrases skip), for `policy` on README 28, 47, 49, 58, 69, 77, bindings 129, 144, 145, 162 (`role-policy-authority.md`) and glossary 10, 18, 32 ('Policies', which no rule matches). Kept because each changes the output: `policy` README 24, 27, 29 and glossary 58, 91, 105, 113; `class`, `instance`, `land`, `permit`, `system`, `loss`, `surface`. New counts: 103 hand edits, 55 rules, 559 rule replacements; second run '0 edited (already applied)'. The second run's test is now: no HAND old string left in the tree and every rule count 0 (a HAND new string that a later rule reads, like 'instance' in a label, no longer counts against it).
  checks.py: the exception for `glossary.md | policy | 1` is glossary.md:126 'the output of a Policy-role block' (gds-core's role name; line 58's 'policy then update' is old text), and its label says so; the exception for README.md policy is the file name `role-policy-authority.md` moved into the study's quoted words.
@@ -1046,15 +1054,15 @@ FILES = ["README.md", "contracts/README.md", "contracts/bindings.md", "contracts
 # (file, term, reason): one row for each file and term; the reason is true of every line the row covers.
 REASONS = [
     ('README.md', 'class',
-     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at class level' (29)"),
+     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at class level' (29); and the titles of sections 2 and 3 of `functional.md` (19), a history record's headings, quoted"),
     ('README.md', 'control',
      "'access control' (an outside standard's name, 27, 47, 77) and 'control theory', 'cooperative control' (the glossary's field names, 85)"),
     ('README.md', 'cooperative',
      "'a cooperative game' and 'cooperative control': the formal field's own names (the `control` rows cover the same lines; `cooperative` has its own)"),
     ('README.md', 'finding',
-     "a finding in ordinary English, not the conformance finding: the pipeline judge's findings (63) and the unit reviews' findings (89)"),
+     "a checker's violation (63: what the pipeline's judge refuses, 'findings introduced by an action') and a review's finding (89: the unit reviews' findings fixed forward); not the conformance finding"),
     ('README.md', 'instance',
-     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at instance level' (30)"),
+     "the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at instance level' (30); and the titles of sections 2 and 3 of `functional.md` (19), a history record's headings, quoted"),
     ('README.md', 'logging',
      "the study's title (24) and the file name `logging-form.md` (44, 49, 72)"),
     ('README.md', 'model',
@@ -1068,7 +1076,7 @@ REASONS = [
     ('README.md', 'permit',
      "the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role'"),
     ('README.md', 'policy',
-     "a study's title ('the logging policy's form', 'the role policy against role-based access control standards': 24, 27), the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77) and the mission's clause 'the coupling policy that joins each pair' (29)"),
+     "a study's title (24: 'the logging policy's form'); the mission's clause (27: 'the role policy against role-based access control standards', `MISSION-2.md` D-2; 29: 'the coupling policy that joins each pair'); the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77); at 49 the study's own words 'not permitted to the role' are quoted in the same line"),
     ('README.md', 'proposal',
      "'a proposal for the chief engineer's architecture review': ordinary English"),
     ('README.md', 'step',
@@ -1094,7 +1102,7 @@ REASONS = [
     ('contracts/bindings.md', 'finding',
      "the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it"),
     ('contracts/bindings.md', 'land',
-     "'read as if an action had landed' (23): LB12's own words in `logical.md`, quoted (the logical records unit renames them later); 'two cases land in two partitions' (109): ordinary English"),
+     "'read as if an action had landed' (23): LB12's own words in `logical.md`, a history record kept as its day wrote it (quoted); 'two cases land in two partitions' (109): ordinary English"),
     ('contracts/bindings.md', 'logging',
      'the file name `logging-form.md`'),
     ('contracts/bindings.md', 'mode',
@@ -1140,7 +1148,7 @@ REASONS = [
     ('contracts/couplings.md', 'system',
      "new phrase 'system of record'"),
     ('contracts/couplings.md', 'tier',
-     "'a tier's derived kind', 'one metric per tier': the example's data word"),
+     "a data word in the examples: 'a tier's criteria' (65), 'a tier's derived kind' (71), 'one metric per tier' (103)"),
     ('contracts/parts.md', 'control',
      "'access control'"),
     ('contracts/parts.md', 'finding',
@@ -1166,11 +1174,11 @@ REASONS = [
     ('contracts/parts.md', 'system',
      "new phrase 'system of record'"),
     ('contracts/surface.md', 'answer',
-     'the answer of an oracle, a stub or an adapter'),
+     "the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71)"),
     ('contracts/surface.md', 'cause',
      "'an outcome the authority caused': ordinary English"),
     ('contracts/surface.md', 'finding',
-     "the conformance finding (D6) at 36, 64 and 76; a finding in ordinary English at 47 ('a finding already present in a system of record', which no guard names), 73 (the judge refusing 'findings an action introduced'), 82 and 89 (the unit's findings for the ACE)"),
+     "the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 and 89 (a review's finding)"),
     ('contracts/surface.md', 'land',
      "quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94)"),
     ('contracts/surface.md', 'logging',
@@ -1185,22 +1193,18 @@ REASONS = [
      "the verb 'plant'"),
     ('contracts/surface.md', 'proposal',
      "'a proposal for the chief engineer's architecture review'"),
-    ('contracts/surface.md', 'protocol',
-     "'protocol-free': ordinary English"),
     ('contracts/surface.md', 'step',
      "the last step on every path (ordinary English), AICC step, 'Step 4' quoted"),
     ('contracts/surface.md', 'system',
-     "new phrase 'system of record' and 'system-of-record stub'"),
+     "the new phrase 'system of record' and 'system-of-record stub'; line 96 says `terms.md`'s definition of affordance with the new phrase ('what a system of record declares')"),
     ('glossary.md', 'answer',
      "'the answering systems of record': ordinary English"),
     ('glossary.md', 'class',
      "'abstract base classes': the Python class"),
     ('glossary.md', 'control',
-     "'control theory' and 'cooperative control' (6, 18), 'Controlled world' (44), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names"),
+     "'control theory' and 'cooperative control' (6, 18), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names"),
     ('glossary.md', 'cooperative',
      "'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own)"),
-    ('glossary.md', 'effect',
-     "'the expected effect': ordinary English"),
     ('glossary.md', 'event log',
      "the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 83, 'Log; controller event log, audit trail' at 85)"),
     ('glossary.md', 'loss',
@@ -1220,9 +1224,9 @@ REASONS = [
     ('glossary.md', 'oracle',
      'the outside machine'),
     ('glossary.md', 'outcome',
-     "'Realised outcome' (what happened in the world) and 'declared outcomes' (the world's outcome of a write)"),
+     "'declared outcomes' (99): the world's outcome of a write"),
     ('glossary.md', 'plant',
-     "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'Controlled world; plant')"),
+     "the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'World; plant')"),
     ('glossary.md', 'policy',
      "gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted"),
     ('glossary.md', 'port',
@@ -1294,17 +1298,20 @@ sys.exit(main())
 === replay_kept.sh ===
 #!/bin/sh
 # replay_kept.sh: the replay of the kept rows, from the driver record alone.  Run from the top of the WP20-RA worktree:
-#     sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt 9ff03a6c
-# 9ff03a6c is the rows commit; its parent is the state the rows were written on.  kept.py is cut out of the record,
-# run twice in a fresh clone checked out at that parent, and the rename list is compared with the rows commit's.
+#     sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt f5734ac2 6b8bf5a1
+# f5734ac2 is the commit that holds the final rows (and the seven files in their final words); 6b8bf5a1 is the merge of
+# dev (R0) into this branch, whose rename list holds no row of unit RA.  kept.py is cut out of the record, run twice in a
+# fresh clone at the rows commit with the list put back to the merge's, and the list is compared with the rows commit's.
 set -eu
 REC=$1
 ROWS=$2
+BASE=$3
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 awk '/^=== kept.py ===$/{f=1;next} /^=== end kept.py ===$/{f=0} f' "$REC" > "$T/kept.py"
 git clone -q . "$T/c"
-git -C "$T/c" checkout -q "$ROWS~1"
+git -C "$T/c" checkout -q "$ROWS"
+git -C "$T/c" checkout -q "$BASE" -- work-packages/WP20-rename-list.md
 (cd "$T/c" && uv run --frozen python -I "$T/kept.py" . && uv run --frozen python -I "$T/kept.py" .)
 git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packages/WP20-rename-list.md" && echo "WP20-rename-list.md: identical to the rows commit's"
 (cd "$T/c" && uv run --frozen python -I tests/scripts/rename_list_checks.py | tail -3)
@@ -1317,3 +1324,12 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
    3440 hits, every one a kept row
  and replay.sh (the seven files) again on a fresh `git archive dev` (dev at 07090854 and later): 103 hand edits, 55 rules, 559 rule replacements; 0 edited; diff -rq empty.
  GATES at the committed head c1f76bb8 (the later commit changes only this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; tests/scripts/rename_list_checks.py: 3440 hits, every one a kept row, no fault.
+
+================================================================================================================
+14. THE ROWS DELTA REVIEW AND THE ACE'S FIVE SENSE ITEMS (written Tue 29 Dec 2026, 01:58; commit f5734ac2)
+================================================================================================================
+ H1. The reasons made true (text only; counts unchanged): bindings `land` (LB12's words in `logical.md`, a history record kept as its day wrote it: the claim that the logical records unit renames them later was false and is dropped here, in F6 and in recs.py's comment); README `class` and `instance` (also the titles of sections 2 and 3 of `functional.md` at 19, a history record's headings, quoted); surface `answer` (the base's own reply as an ordinary verb at 46 and 72, an answer to a question at 71); README `policy` (27 is the mission's clause, not a study's title; 24 is the study's title); README and surface `finding` (a checker's violation at README 63 and surface 47 and 73; a review's finding at README 89 and surface 82 and 89); couplings `tier` (the examples named: 'a tier's criteria', 'a tier's derived kind', 'one metric per tier').
+ H2. surface.md:96 now says `terms.md`'s definition of affordance with the contracts' phrase: 'what a system of record declares byoo may read, write or call' (a counted hand entry; the PROTECT entry for `system` is removed; the `system` row keeps its 13 lines and its reason names line 96).
+ H3. The ACE's five sense items (recorded on dev), as counted hand entries (107 hand edits, 55 rules, 558 rule replacements; a second run 0 edited; the `losses` rule's glossary count 4 -> 3 because the Prediction row is a hand entry now): (1) glossary.md:80 'The expected change in the metrics from an action' (matches :99); (2) glossary.md:81 'Realised change' (the symbol kept); (3) surface.md:15 'free of any adapter's wire format' (the ACE's correction of 'adapter-free'); (4) glossary.md:44 'World; plant' (led by the glossary's word, the aka `plant` kept); (5) glossary.md:92 Records column 'measure (C-B2), computed by the oracle' (the oracle stays the machine).
+ H4. The rows that moved (kept.py re-derived them by R0's functions: 91 rows, 389 lines; was 93 and 393): `glossary.md | effect` dropped (the word is gone); `contracts/surface.md | protocol` dropped (the word is gone; `contracts/bindings.md | protocol` stays); `glossary.md | outcome` 2 -> 1 (line 99 only); `glossary.md | control` 7 -> 6 (44 no longer says 'Controlled world'); the reasons of `plant` (glossary), `outcome` (glossary), `control` (glossary), `system` (surface), `class`, `instance`, `policy`, `finding`, `answer`, `tier`, `land` as in H1 and H2. R0's check: 3436 hits, every one a kept row, no fault.
+
