@@ -27,6 +27,7 @@ from glossary_gaps import (
     reason_problems,
     records_names,
     replacement_names,
+    section_text,
     stale_rows,
 )
 from logical import glossary as lg
@@ -86,7 +87,7 @@ def test_each_reason_without_an_entry_cites_only_what_exists(approved, records, 
 
 
 def test_the_derived_noun_cell_of_the_frame_is_where_the_note_says():
-    note = PROPOSALS.read_text(encoding="utf-8").split("## 7. Derived nouns", 1)[1]
+    note = section_text(PROPOSALS.read_text(encoding="utf-8"), "Derived nouns")
     assert "glossary-frame.md" in note and "line 58" in note and "kept" in note
     assert "optimisation" in FRAME.read_text(encoding="utf-8").splitlines()[57]
 
@@ -154,6 +155,32 @@ def test_an_entry_that_lacks_its_parts_is_reported(approved, records):
             records,
         )
     )
+
+
+def test_a_lean_with_no_reason_is_refused(approved, records):
+    text = PROPOSALS.read_text(encoding="utf-8")
+    head, found, tail = text.partition("Lean: (a), because the word")
+    assert found
+    rest = tail[tail.index("\n\n") :]  # the Choice of `binding` ends at its paragraph
+    assert entry_problems(text, approved, records) == []
+    for weaker in ("Lean: (a).", "Lean: (a), x.", "Lean: (a), because it is."):
+        got = entry_problems(head + weaker + rest, approved, records)
+        assert got == ["binding: the Choice does not end with its lean and a reason"], weaker
+
+
+def test_the_sections_are_found_by_their_titles_not_their_numbers(approved, records):
+    text = PROPOSALS.read_text(encoding="utf-8")
+    sixth = (
+        "## 6. gizmo\n\n| Word | Everyday sense | byoo's sense | Gap |\n|---|---|---|---|\n"
+        "| **gizmo** | a device | A thing. | narrower |\n\naka: slot.\n\noverlaps: slot.\n\n"
+        "Evidence. None.\n\nChoice. (a) Add it. Lean: (a), because a gizmo is always wanted here.\n\n"
+    )
+    moved = text.replace("## 6. Words without an entry", sixth + "## 7. Words without an entry")
+    moved = moved.replace("## 7. Derived nouns", "## 8. Derived nouns")
+    assert entry_problems(moved, approved, records) == []
+    assert no_entry_rows(moved) == no_entry_rows(text) and no_entry_rows(text)
+    assert "glossary-frame.md" in section_text(moved, "Derived nouns")
+    assert section_text(moved, "No such title") == ""
 
 
 def test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused(approved, records):

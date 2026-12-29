@@ -20,7 +20,7 @@ APPROVED = ROOT / "notes" / "mission-2" / "glossary-draft.md"
 PROPOSALS = ROOT / "work-packages" / "WP20-glossary-proposals.md"
 FRAME = ROOT / "notes" / "mission-2" / "glossary-frame.md"
 
-NO_ENTRY = "## 6. Words without an entry"
+NO_ENTRY = "Words without an entry"  # the title of a section of the note; its number is not read
 MINIMUM = (
     "binding",
     "tier",
@@ -58,11 +58,17 @@ def records_names(functional: dict, logical: dict) -> set[str]:
     return names
 
 
+def section_text(text: str, title: str) -> str:
+    """The text of the section `## <number>. <title>` of a note, up to the next section; empty when there is none."""
+    match = re.search(
+        rf"^## \d+\. {re.escape(title)}\s*$(.*?)(?=^## |\Z)", text, flags=re.MULTILINE | re.DOTALL
+    )
+    return match[1] if match else ""
+
+
 def no_entry_rows(proposals_text: str) -> dict[str, str]:
     """The names of each row of 'Words without an entry' (the backticked names of its first cell), with the reason."""
-    if NO_ENTRY not in proposals_text:
-        return {}
-    body = proposals_text.split(NO_ENTRY, 1)[1].split("\n## ", 1)[0]
+    body = section_text(proposals_text, NO_ENTRY)
     rows: dict[str, str] = {}
     for cells in rc.table_rows(body.splitlines()):
         for name in rc.ticked(cells[0]):
@@ -166,7 +172,8 @@ def entry_problems(proposals_text: str, approved_text: str, records: set[str]) -
     """What is wrong with the entries, each section before 'Words without an entry' (the sections are read from the note, so a
     sixth entry is read too, and the five of MINIMUM must be there): the row in the glossary's form, its aka and overlaps lines
     (the names exist), the evidence, and the choice with its lean."""
-    before = proposals_text.split(NO_ENTRY, 1)[0]
+    cut = re.search(rf"^## \d+\. {NO_ENTRY}\s*$", proposals_text, flags=re.MULTILINE)
+    before = proposals_text[: cut.start()] if cut else proposals_text
     words = re.findall(r"^## \d+\. (\S+)\s*$", before, flags=re.MULTILINE)
     problems = [f"{word}: no section" for word in MINIMUM if word not in words]
     for word in words:
@@ -191,8 +198,10 @@ def entry_problems(proposals_text: str, approved_text: str, records: set[str]) -
             if not re.search(rf"^{re.escape(label)}\S", body, flags=re.MULTILINE):
                 problems.append(f"{word}: no '{label.strip()}' paragraph")
         choice = re.search(r"^Choice\. (.*?)(?=\n\n|\Z)", body, flags=re.MULTILINE | re.DOTALL)
-        if choice and not re.search(r"Lean: \([abc]\)[.,] \S", choice[1]):
-            problems.append(f"{word}: the Choice does not end with its lean and the reason")
+        if choice and not re.search(
+            r"Lean: \([abc]\), because \S.{15,}", choice[1], flags=re.DOTALL
+        ):
+            problems.append(f"{word}: the Choice does not end with its lean and a reason")
         problems += name_problems(word, body, approved_text, records, {lg.norm(w) for w in words})
     return problems
 

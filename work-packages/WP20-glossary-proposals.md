@@ -21,19 +21,19 @@ glossary, is a separate term there and an aka here).
 |---|---|---|---|
 | **binding** | a tie that holds things together; a language binding | How a game's slots are filled by a deployment: its hookups bound, whatever fills them, with the one call `bind`. One game with one binding is one deployment, and the game is the same whether real systems of record or an emulated world fill the slots. The binding of one slot is that slot's part of it (a **fitting**) | narrower |
 
-aka: bind (the call that makes it), fitting (the binding of one slot).
+aka: bind (the call that makes it, not the same thing), fitting (the binding of one slot).
 
 overlaps: slot (what is filled), hookup (what the filling is), integration (the activity; a binding is its product), deployment (a game with its binding).
 
 Evidence. The records use the word in four ways, which a keyword reading of its 151 lines in 29 design files sorts as
-follows (the sorting is approximate). The deployment's binding, the sense above, and the outside bindings of the
-architecture's contracts, which are the same thing at the scale of one contract: about 105 lines, and nearly all of the 684
-lines in 83 files of the specification and its tests, where the code names it (`Binding`, `bind`, `LoopBinding`). The
-measure input bindings, a game's map from input names to variables: 39 lines, with their own term. The glossary's own
-binding of a term to a symbol: about 4. Outside uses (a ticket binding, a Rust binding): 3. The approved glossary has no
-entry for the word; its neighbours are *hookup* and the logical glossary's *fitting*. The functional glossary now defines
-the deployment's sense and tells the other two apart, and the logical glossary's *fitting* and *simulator binding*
-(retired) specialise it.
+follows (the sorting is approximate, and each figure is "about"). The deployment's binding, the sense above, together with
+the outside bindings of the architecture's contracts, which are the same thing at the scale of one contract: about 113
+lines, and nearly all of the 686 lines in 83 files of the specification and its tests, where the code names it (`Binding`,
+`bind`, `LoopBinding`). The measure input bindings, a game's map from input names to variables: about 29 lines, with their
+own term. The glossary's own binding of a term to a symbol: about 4. Outside uses (a ticket binding, a Rust binding):
+about 5. The approved glossary has no entry for the word; its neighbours are *hookup* and the logical glossary's
+*fitting*. The functional glossary now defines the deployment's sense and tells the other two apart, and the logical
+glossary's *fitting* and *simulator binding* (retired) specialise it.
 
 Choice. (a) Add the entry as above: the word is the code's own name for the whole of what a deployment supplies, and
 the glossary has no other word for it. (b) Say it with no new word, as "a game with its hookups bound": longer, and the
@@ -54,7 +54,7 @@ overlaps: slot (a function slot is concrete, the other slots bound), game (concr
 Evidence. The word has two senses across the corpus, and the approved glossary has only the second. The records' sense
 is the level of abstraction above: 491 lines in 17 design files, 254 lines in 40 files of the specification and its
 tests, and a definition in the functional glossary. The approved glossary's section 9 says `tier` is a guard's strength
-(MUST, SHOULD) and sends `waiver` to *warning*; that was the first mission's sense, and only records written before the
+(MUST, SHOULD) and sends `waiver` to a warning; that was the first mission's sense, and only records written before the
 glossary still use it. Three other uses are not byoo's and stay out of the entry: `scripts/check.sh`'s fast and full
 tiers, the first mission's SCAT tier, and the component map's firm, likely and possible, which is now called `certainty`.
 Renaming the records' word would touch 491 lines, the board's `tier` column and the anchor of a heading (decided kept in
@@ -100,8 +100,9 @@ overlaps: hookup (how a game reaches outside itself; the adapter is the part tha
 Evidence. Section 9 of the approved glossary renames `surface`, "for the MCP and command-line adapter", to a phrase and
 gives no entry; the rename table's replacement `adapter` appears in 442 lines of 35 design files and 251 lines of 41
 files of the specification and its tests. The logical glossary uses it undefined in *fitting*, *sensor* and *actuator*,
-and the functional glossary has the word only inside three aka names. The logical glossary now defines it with no aka
-and with three `distinct` overlaps, one for each of those three names (*adapter outcomes*, *how an adapter reports a
+and the functional glossary uses it undefined, in six meanings (for example *policy* and *move results*) and in five aka
+names. The logical glossary now defines it with no aka and with three `distinct` overlaps, one for each of the three aka
+names that contain the word whole (*adapter outcomes*, *how an adapter reports a
 change*, *read through a domain adapter*): the overlaps are the ones its checker demands, where the entry above follows
 the approved glossary's own words.
 
@@ -122,7 +123,7 @@ overlaps: move (what is resolved), measurement (the game's own action, resolved 
 Evidence. The approved glossary uses the verb ("The game **resolves** a move"), and section 9 renames `step` to
 "resolving a move" (in code, `resolve`). The noun for one such update, which the records use throughout, has no entry. It
 is the most used word of the design: 467 lines in 34 design files and 896 lines in 85 files of the specification and its
-tests, and five terms of the functional glossary are built on it (*resolution map*, *resolution index*, *reduced
+tests, and five terms of the functional glossary are built on it (*one-resolution game*, *resolution index*, *reduced
 resolution*, *resolution DAG*, *cross-resolution wire*). The functional glossary now defines it, and the logical *execute
 declared resolution* specialises it.
 

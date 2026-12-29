@@ -877,7 +877,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | G1 | `tests/scripts/test_glossary_gaps.py` | `step` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`step` to `resolve`) |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `surface` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`surface` to `adapter`) |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `finding` | 1 | the retired word quoted as the subject: section 9's row `finding` of the approved glossary, which the note's `fault` reason cites and the test cites in a small case |
-| G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 13 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 15 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `tier` | 2 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `proposal` | 7 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
@@ -2715,6 +2715,8 @@ The units that rename a test add one row per id they re-id, from the collection 
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_for_a_word_that_has_a_home_or_is_no_replacement_name_is_reported` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_with_no_reason_does_not_count` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_an_entry_that_lacks_its_parts_is_reported` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_lean_with_no_reason_is_refused` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_sections_are_found_by_their_titles_not_their_numbers` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_reason_that_cites_what_does_not_exist_is_refused` |
 
