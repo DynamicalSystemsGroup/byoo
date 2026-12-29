@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 08:05: W13b merged; W14 census
+
+- **Merged:** WP20-W13b `e2d8706d`: `permit` becomes `admissible`, `permissible` or `allowed` by sense (the ruling's status value is `allowed`, the decision class is `Permissible`, the role check refuses 'not permissible to the role', the state check 'not admissible'), `proposal` becomes `move`; 92 files, 591 sorted lines; the proof reproduced from the repository with the stock tool; a fix round after two reviews that failed it: the renamer had re-spelled twelve test names with digits (`fa1` became `fa_1`), a tool producing a wrong tree, so under the freeze's one exception it now keeps an entry's own digit joins (plants first, a natural `iso_8601` guarded), and one test name said a decision where it planted a ruling; delta review PASS; `ci/` green. **The canonical digest of every logged decision changes** (the hash reads the type and field names `Permissible` and `move`); no test or spec holds a stored digest.
+- **Rework:** W13b (one fix round). **Blockers:** none. **Deferrals:** none; tool notes under the freeze (a dead guard line, plants without a digit at index 1, a non-digit word after a glued digit keeps `_`) are in the unit's record, no change.
+- **In flight:** W14 Phase A (`tier` as certainty, kept as a level of abstraction; `finding` as fault or answer). **Queue:** W15-W16 the avoid list, W17 the picture's words; the records units by folder; the last unit (the chained-rows' unit-label check, test first, and the removal of the scaffold tools).
+
 ## Tue 29 Dec 2026, 06:10: W13 part 0 merged (the tools are frozen); W13b building
 
 - **Merged:** WP20-W13 part 0 `4ba69b43`: the rule-table applier is a stock tool (reads and checks every file before writing any; states the interpreter floor first; refuses a tracked symlink; lists files NUL-separated), the renamer's `apply` and its moves are all or nothing (moves undone, `Unfinished` when the undo fails), one interpreter floor (`scaffold_safety.require`), the shared inflection rule reads a doubled final consonant (`permitted`, `stepping`). Fresh review FAIL (six defects, fixed), delta review PASS, a coverage gap covered with a second delta PASS; `ci/` green. The common brief now freezes the tools (ACE): a tool changes only if it produces a wrong tree or a check passes what it should refuse.
