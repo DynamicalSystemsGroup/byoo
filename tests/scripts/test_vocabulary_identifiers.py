@@ -306,6 +306,35 @@ ACCEPTED_QUIRKS = [
     ("visitted", "visit"),
     ("lossed", "loss"),
 ]
+# a base that ends in a consonant and `y` takes `ies` and `ied` (`carry` -> `carries`); the plain `s` stays a
+# form (accepted: `carrys` is no word, and the rule never lost it); a base with a vowel before the `y` (`play`)
+# and a base that does not end in `y` never take `ies`
+Y_FORMS = [
+    ("carries", "carry"),
+    ("carried", "carry"),
+    ("carry", "carry"),
+    ("carrying", "carry"),
+    ("studies", "study"),
+    ("studied", "study"),
+    ("studying", "study"),
+    ("carrys", "carry"),
+]
+NOT_Y_FORMS = [
+    ("caries", "carry"),
+    ("carriess", "carry"),
+    ("carryies", "carry"),
+    ("carriing", "carry"),
+    ("carrey", "carry"),
+    ("carrier", "carry"),
+    ("carriage", "carry"),
+    ("playies", "play"),
+    ("plaied", "play"),
+    ("tabies", "tab"),
+    ("tabied", "tab"),
+    ("ies", "y"),
+    ("ied", "y"),
+    ("keies", "key"),
+]
 NOT_FORMS = [
     ("showwed", "show"),
     ("showwing", "show"),
@@ -339,7 +368,17 @@ def test_a_form_of_a_term_is_the_term_with_s_es_ed_or_ing_the_final_e_dropped_or
     assert MOD._inflects(word, base)
 
 
-@pytest.mark.parametrize("base", ["b", "a", "up", "go", "x", "e", "2", "42"])
+@pytest.mark.parametrize(("word", "base"), Y_FORMS)
+def test_a_term_that_ends_in_a_consonant_and_y_takes_ies_and_ied_and_keeps_s_and_ing(word, base):
+    assert MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize(("word", "base"), NOT_Y_FORMS)
+def test_ies_and_ied_are_no_form_of_a_term_with_a_vowel_before_y_or_without_a_final_y(word, base):
+    assert not MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize("base", ["b", "a", "up", "go", "x", "e", "2", "42", "y", "ay", "by"])
 def test_a_term_of_one_or_two_letters_or_digits_is_read_without_error(base):
     assert MOD._inflects(base, base)
     assert MOD._inflects(base + "s", base)
@@ -351,6 +390,24 @@ def test_a_word_that_doubles_where_the_rule_does_not_or_only_begins_with_the_ter
     word, base
 ):
     assert not MOD._inflects(word, base)
+
+
+@pytest.mark.parametrize(
+    ("name", "term"),
+    [("carries", "carry"), ("role_carries", "carry"), ("Carries", "carry"), ("CARRIES", "carry")],
+)
+def test_a_term_hits_a_name_that_holds_it_as_ies(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, f"{term}\n")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert f"'{term}' (identifier) in name: {name}" in got.stdout
+
+
+@pytest.mark.parametrize(
+    ("name", "term"), [("caries", "carry"), ("playies", "play"), ("carrier", "carry")]
+)
+def test_a_word_that_only_looks_like_the_ies_form_is_no_hit(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, f"{term}\n")
+    assert got.returncode == 0, got.stdout + got.stderr
 
 
 @pytest.mark.parametrize(("name", "term"), [*DOUBLED, ("get_permitted_ids", "permit")])
