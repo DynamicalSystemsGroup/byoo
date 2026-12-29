@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 06:38: the glossaries units merged; the last unit's Phase A starts
+
+- **Merged to dev (separate gate worktree: `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** WP20-G2 (`b082dd22`: the six status lines restated from the decisions files, with the R-7 test) and WP20-G1 (`c9200448`: both records glossaries, the proposals note for the chief engineer, the R-6 test; size accepted by the ACE at 714 hand lines). G-1 took two fix rounds after its reviews (14 text defects in the proposals note, then three false claims and two overstatements); the note is the document the chief engineer reads at the merge.
+- **State:** every records folder and both glossaries are done. The last unit's Phase A (census, mechanism, split, calls) is with its builder; no other unit is in flight.
+- **Rework / blockers / deferrals:** none open. One process note: a size request to the ACE was blocked once by the harness for an inaccurate sentence; it was sent again accurately in the report.
+- **Queue:** the last unit's Phase B (tool pass, the move to `adapter.md`, the derived-noun search, scaffold removal, totals, final searches, the package check and a fresh whole-package review); then WP20 goes to the ACE for acceptance; then WP21 U3.
+
 ## Tue 29 Dec 2026, 04:58: all the records units merged; the glossaries unit G-1 builds
 
 - **Merged to dev (each through a separate gate worktree, `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** WP20-RA (`7a7655b1`), RP (`82967f20`), RF (`f886b8b3`), RL-1 (`3fe1b2d1`), RL-3 (`18d78df9`), RL-2 (`61e0a7e1`). The logical folder is finished: R0's check now verifies every hit of the 58 terms in all four records folders against a kept row. Three units took one fix round after their reviews (reason wording; one weak check; one missing fault case); none a design problem.

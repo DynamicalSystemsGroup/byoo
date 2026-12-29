@@ -67,4 +67,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-RL1 | Python developer | WP20-RL | merged | | logical glossary, README and glossary test; id and kept rows; reviews PASS |
 | WP20-RL3 | Python developer | WP20-RL3 | merged | | board, requirements, crew stations; the LR-17 quotation; reviews PASS |
 | WP20-RL2 | Python developer | WP20-RL2 | merged | | boundaries, FA-1, placement and their quotations; the logical folder finished; reviews PASS |
-| WP20-G1 | Python developer | WP20-G | active | build | the records glossaries: `binding`, `tier`, `slot` relation, `adapter`, `resolution`; the proposals file; R-6 |
+| WP20-G1 | Python developer | WP20-G | merged | | the records glossaries: `binding`, `tier`, `slot` relation, `adapter`, `resolution`; the proposals file for the chief engineer; R-6; size accepted at 714 |
+| WP20-G2 | Python developer | WP20-G2 | merged | | the six status lines restated from the decisions files; R-7 |
+| WP20-L | Python developer | WP20-L | active | Phase A | the last unit: tool pass, the move to `adapter.md`, derived nouns, scaffold removal, totals, final searches, package check |
