@@ -986,7 +986,7 @@ NEW_CROSSWALK = "docs/vocabulary/crosswalk"
 CROSSWALK_FILES = ("build.py", "crosswalk.md", "crosswalk.ttl", "sources.md")
 OLD_GLOSSARY = "notes/mission-2/glossary-draft.md"
 OLD_CROSSWALK = "notes/mission-2/crosswalk"
-OLD_NAMES = ("glossary-draft", OLD_CROSSWALK)
+OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of R-6's search
 # The commit that created each moved file, which `git log --follow` must reach from the new path.
 CREATED = {
     NEW_GLOSSARY: "7ef6bfc9",
@@ -1062,13 +1062,14 @@ def test_no_file_outside_the_records_of_history_names_an_old_path():
     assert old_path_readers(ROOT, git("ls-files").splitlines()) == []
 
 
-def test_a_file_that_names_an_old_path_is_found(tmp_path):
-    for name in ("live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(
-            f"see {OLD_GLOSSARY} and {OLD_CROSSWALK}/build.py\n", encoding="utf-8"
-        )
+@pytest.mark.parametrize(
+    "old", ["glossary-draft", "mission-2/crosswalk"]
+)  # R-6's search, one name at a time
+def test_a_file_that_names_an_old_path_is_found(tmp_path, old):
     names = ["live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"]
+    for name in names:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(f"see {old}\n", encoding="utf-8")
     assert old_path_readers(tmp_path, names) == ["live.md", "sub/MISSION-3.md"]
 
 
