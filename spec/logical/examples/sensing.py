@@ -6,7 +6,7 @@ affordances (accept and flag at monitoring, confirm and reject at corroborating)
 anomaly machinery is added: ``flag`` is afforded where a reading is anomalous, ``confirm`` and ``reject``
 where a second sensor corroborates or contradicts it, and E_P's ``flagged`` and the logged per-read tuples
 of E_D's ``reading reported`` (the game function ``reads_logged``, flagged F-3) record it. The metric
-part is null. The deployment's slots (authority, the two sensors' adapters, systems, store) are the
+part is null. The deployment's slots (authority, the two sensors' adapters, systems of record, store) are the
 functional example's :class:`~functional.examples.sensing.Post`, which are bound slots.
 """
 

@@ -1,6 +1,6 @@
 """EX-5 (test design 5.2): the tuning rig, read, write, consider.
 
-``logical.examples.tuning`` has one operator role holding a read (``inspect``), a write (``adjust``) and an execute
+``logical.examples.tuning`` has one tuner role holding a read (``inspect``), a write (``adjust``) and an execute
 (``consider``). The read writes nothing and moves no case; the execute returns each candidate's expected-metric result
 and writes nothing to the domain; the rule on ``adjust`` is inform only, so it refuses nothing on the forecast, where
 the same rule declared directional refuses the worse candidate.
@@ -15,7 +15,7 @@ from logical.examples import tuning as tu
 from support.world import EmulatedWorld
 
 CASE = tu.CASE
-TOKENS = {"tok-operator": Who("op-1", (tu.ROLE,)), "tok-guest": Who("guest")}
+TOKENS = {"tok-tuner": Who("tuner-1", (tu.ROLE,)), "tok-guest": Who("guest")}
 START = {(CASE, "setting"): 2.0}
 
 
@@ -40,15 +40,15 @@ def candidates(*settings):
 def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
     world_state, held = run.world.snapshot(), run.held
-    read = run.resolve("operator", "inspect", CASE)
+    read = run.resolve("tuner", "inspect", CASE)
     assert kit.permissible(read) and kit.actuated(read) == "no write"
     assert read["actuate.move_result"].written == ()
     assert run.world.snapshot() == world_state  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
-    (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
+    (row,) = [r for r in run.rows("tuner").rows if r.action == "inspect"]
     assert row.rel[SIGMA] == Pos("holding")
     assert row.rel["setting"].value == 2.0  # the panel the seat sees is what is held
-    guest = run.resolve("guest", "inspect", CASE)  # the grant is the operator's: C-K1
+    guest = run.resolve("guest", "inspect", CASE)  # the grant is the tuner's: C-K1
     assert kit.refusals(guest)[0][:2] == ("role check", ("not permissible to the role",))
 
 
@@ -67,7 +67,7 @@ def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_
     run = rig()
     world_state, held = run.world.snapshot(), run.held
     asked = candidates(5.0, 9.0)
-    considered = run.resolve("operator", "consider", None, {"candidates": asked})
+    considered = run.resolve("tuner", "consider", None, {"candidates": asked})
     assert kit.permissible(considered) and kit.actuated(considered) == "no write"
     answers = considered["reply.result"].processed.answers
     assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
@@ -84,14 +84,14 @@ def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_
 def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directional_form_would():
     worse = 9.0  # forecast: the speed shortfall falls by 7 and the wear rises by 7.7, so nu^T delta is positive
     run = rig()
-    considered = run.resolve("operator", "consider", None, {"candidates": candidates(worse)})
+    considered = run.resolve("tuner", "consider", None, {"candidates": candidates(worse)})
     (answer,) = considered["reply.result"].processed.answers
     assert sum(n * d for n, d in zip(tu.NU, answer.value.delta, strict=True)) > 0
     assert answer.ruling.status == "allowed"  # inform only: the ruling on the forecast is allowed
-    actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
+    actuated = run.resolve("tuner", "adjust", CASE, {"setting": worse})
     assert kit.permissible(actuated) and kit.actuated(actuated) == "actuated"
     assert run.world.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
-    refused = gated.resolve("operator", "adjust", CASE, {"setting": worse})
+    refused = gated.resolve("tuner", "adjust", CASE, {"setting": worse})
     assert kit.refusals(refused) == (("rule check", ("improvement rule broken",), ("adjust",)),)
     assert gated.world.values()[(CASE, "setting")] == 2.0

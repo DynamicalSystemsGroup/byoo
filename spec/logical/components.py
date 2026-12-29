@@ -483,7 +483,7 @@ def board(
         )
     binds: dict[str, object] = {
         "request": "the agent",
-        "disturbance input": "the world and the systems",
+        "disturbance input": "the world and the systems of record",
     }
     binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
     binds["oracle calls"] = oracle_calls or (

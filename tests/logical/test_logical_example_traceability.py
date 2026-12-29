@@ -103,7 +103,7 @@ SCRIPTS = {
         ("ivy", "submit", "c1"),
         ("zed", "open", "c2"),
     ],
-    "silent systems": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
+    "silent systems of record": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
 }
 VARIANTS = {
     "default": {},
@@ -112,7 +112,7 @@ VARIANTS = {
     "bad game": {
         "guards": {**GUARDS, "attest": (("MUST", all_evidenced), ("MUST NOT", all_evidenced))}
     },
-    "no operator grants": {"grants": frozenset()},
+    "no preparer grants": {"grants": frozenset()},
 }
 
 

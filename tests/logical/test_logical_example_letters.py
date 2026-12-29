@@ -196,7 +196,7 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
 
 
 @pytest.mark.parametrize("name", SHOCKS)
-def test_outside_change_and_silent_systems_give_the_same_values(name):
+def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     old, ob, new, nb = pair()
     moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, TAKE_READING]
     drive(ob, nb, moves)

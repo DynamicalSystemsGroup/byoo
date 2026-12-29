@@ -9,14 +9,14 @@ afforded at both and leads to ``adjusting`` (a self loop at ``adjusting``: the r
 ``holding``. ``inspect`` (a read) and ``consider`` (the expected-metric execute) write nothing and move no case.
 
 **Rule.** ``adjust`` carries a rule that reads Delta, the expected-metric impact of the adjustment. The default form is
-*inform only*: the crew are the controller, so the forecast reaches the decision through the operator, who reads
+*inform only*: the crew are the controller, so the forecast reaches the decision through the tuner, who reads
 the considering result and chooses (18:37), and the game refuses nothing on the forecast. It is not free of the
 world's drift: the estimate's reads enter the permissible decision (spec 4.9, DEP-11), so with the records drifting at each advance of the world the
 estimate reads an ``adjust`` goes stale, where with no rule it would actuate. A refused adjustment would also hide, in a
 test, what a choice that ignores the forecast costs. ``tuning(gated=True)`` declares
 the *directional* form with the weights nu instead, which refuses an adjustment whose nu^T Delta is positive.
 
-**Roles.** One role, ``operator``, holds the read, the execute, the write, the stand-down ``hold`` and the
+**Roles.** One role, ``tuner``, holds the read, the execute, the write, the stand-down ``hold`` and the
 measurement. All of it is in the declarations (the game passes ``logical.slots.fills_only_slots``); the deployment's
 slots, the credential check and the binding to a world, are the test's (``tests/logical/test_logical_fa1_crew_loop.py``).
 """
@@ -57,7 +57,7 @@ AT = {"adjust": STAGES, "hold": ("adjusting",), "inspect": STAGES}
 """Aff_P: where each action is afforded."""
 SCOPE = {s: {"setting"} for s in STAGES}
 """The write scope of each stage."""
-ROLE = "operator"
+ROLE = "tuner"
 """The one role, and the claim that holds it."""
 GRANTS = frozenset((ROLE, a, "*") for a in ("adjust", "hold", "inspect", "consider", A_Y))
 METRICS = ("speed shortfall", "wear")
@@ -113,7 +113,7 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
         actions,
         tau,
         SCOPE,
-        roles=Roles({"operator": frozenset({ROLE})}, GRANTS),
+        roles=Roles({"tuner": frozenset({ROLE})}, GRANTS),
         metric=Metrics(tuple(Metric(name, ("setting",)) for name in METRICS)),
         off=("C-K4:condition",),
         sigma_reads="all",

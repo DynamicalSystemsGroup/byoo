@@ -67,8 +67,8 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_protocol"],
-    note="byoo ships no source of outside change: the systems' own change signal is the adapter's `changed`; the emulated world of the tests and the examples is test support, not a component of byoo",
+    realised_by=["adapter_contract"],
+    note="byoo ships no source of outside change: the change signal of the systems of record is the adapter's `changed`; the emulated world of the tests and the examples is test support, not a component of byoo",
 )
 engine("b-intake", "intake")
 row(
@@ -91,7 +91,7 @@ row(
     realised_by=["role_policy_core"],
 )
 row(
-    "b-observation", "observation", "block", "via", "core", "PD-6", realised_by=["adapter_protocol"]
+    "b-observation", "observation", "block", "via", "core", "PD-6", realised_by=["adapter_contract"]
 )
 row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["role_policy_core"])
 engine(
@@ -124,7 +124,7 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_protocol", "staleness_recheck"],
+    realised_by=["adapter_contract", "staleness_recheck"],
 )
 engine("b-advance", "advance")
 engine("b-raise-events", "raise events")
@@ -218,8 +218,8 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_protocol"],
-    note="byoo carries no copy of the systems' state; only observation and actuate dereference the handle",
+    realised_by=["adapter_contract"],
+    note="byoo carries no copy of the state of the systems of record; only observation and actuate dereference the handle",
 )
 row(
     "s-authority-state",
@@ -258,7 +258,7 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_protocol", "staleness_recheck"],
+    realised_by=["adapter_contract", "staleness_recheck"],
     note="A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the actuation re-read (PD-10)",
 )
 
@@ -451,15 +451,15 @@ row(
     dependency=["rfc8785"],
 )
 row(
-    "adapter_protocol",
+    "adapter_contract",
     "LB12",
     "cross",
     "thin",
     "core",
     "PD-6",
     lines=330,
-    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the `world` it hands back), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
-    reason="The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
+    why_not_import="No library supplies what stays an adapter's beyond the contract: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the `world` it hands back), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems of record that the first estimate had, and this record subtracts nothing",
+    reason="The adapter contract and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
     serves=["P-3", "7.3-row-10", "7.3-row-11", "WP13-D4"],
 )
 row(
@@ -472,7 +472,7 @@ row(
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`",
+    reason="The world adapter for the SQLite file of a system of record's owner; two connections, the reader `mode=ro`",
     hookup_lines=100,
     why_not_import="The import is the standard library's; the lines are the token and refusal contract; the 50-line helper is counted once in PD-5 (s-held-state)",
     dependency=["sqlite3"],
@@ -996,7 +996,7 @@ Each part against the limit, apart (the estimates as the decisions state them; e
 
 | Part | Lines | Against {f(LIM)} |
 |---|---|---|
-| Core: the base's own rows, {n_core_rows} of them (PD-2, PD-3, PD-4, PD-6's {f(next(r["lines"] for r in rows if r["id"] == "adapter_protocol"))} for the protocol and its fillings, PD-7, PD-8's {f(next(r["lines"] for r in rows if r["id"] == "core_import_split"))}, PD-10) | {f(core)} | below {f(LIM)} |
+| Core: the base's own rows, {n_core_rows} of them (PD-2, PD-3, PD-4, PD-6's {f(next(r["lines"] for r in rows if r["id"] == "adapter_contract"))} for the contract and its fillings, PD-7, PD-8's {f(next(r["lines"] for r in rows if r["id"] == "core_import_split"))}, PD-10) | {f(core)} | below {f(LIM)} |
 | Hookups: {n_hookup_rows} rows outside the base, no pip extra | {f(hookups)} | below {f(LIM)} |
 | Extras: the new RDF and MongoDB adapters (PD-6), pip extras | {f(new_extra)} | below {f(LIM)} |
 | Extras: the lines moved to `rdf` (PD-8), pip extra | {f(moved)} | below {f(LIM)} |
@@ -1012,7 +1012,7 @@ In neither reading does the total meet the limit. The core rows' estimates on th
 
 **The estimates stand as stated.** Beside each of the four estimates that the closing plan (`work-packages/MISSION-2-closing-plan.md`) revises is what the plan folds or removes; none of it is subtracted above and no new figure is derived from it. Each is an estimate not revisited by the carve:
 
-- PD-6's 330 for the adapter protocol and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems that the first estimate had; the 330 is counted as stated.
+- PD-6's 330 for the adapter contract and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems of record that the first estimate had; the 330 is counted as stated.
 - PD-8's 65 for the lazy-import split (core): the split goes once RDF leaves the core, since a base built from the logical specification has no module that imports `rdflib` or `pyshacl` to split.
 - The SQLite and SysML adapters, 500 (PD-6, hookups): concrete hookups outside the base, not parts of the core, counted as stated.
 - PD-5's 155 for the SQLite held state and job stores (hookups): a hookup behind an in-memory default of the base, for which no record gives a line estimate.

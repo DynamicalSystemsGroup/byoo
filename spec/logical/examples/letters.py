@@ -5,7 +5,7 @@ game declares the same domain and process and nothing else: the seven actions wi
 they are afforded, what they write, their guards and rules; the stages' write scopes; the position map tau;
 the two named conditions; the roles with mu and the grants; the two metrics with their cond and acceptable ranges;
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
-:func:`board` assembles the binding. The deployment's slots (authority, adapters, systems, measures, stores) are
+:func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
 reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional game.
 """

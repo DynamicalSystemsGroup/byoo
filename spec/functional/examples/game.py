@@ -42,11 +42,11 @@ The game, :class:`WorkQueue`, declares:
 
 The deployment, :class:`Floor`, binds:
 
-- request, to the agents, and the disturbance input, to the world and the systems;
+- request, to the agents, and the disturbance input, to the world and the systems of record;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
-- observation and actuate, to exact adapters and systems in memory, a ``(value, token)`` record per case:
+- observation and actuate, to exact adapters and systems of record in memory, a ``(value, token)`` record per case:
   - observation reads every held case's defects;
-  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observation reports
+  - Aff_S: the systems of record do not afford the actions in ``down``, none by default, and observation reports
     that;
   - actuate stale-tests the positions and tokens read;
 - the exact measures;
@@ -290,7 +290,7 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The deployment: an authority, exact adapters and measures, systems in memory, the persisting hookup, and play's data.
+    """The deployment: an authority, exact adapters and measures, systems of record in memory, the persisting hookup, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
@@ -304,9 +304,9 @@ class Floor:
     seed: int = 0
     psi: Callable[[random.Random, Mapping[str, list[Act]]], str] = uniform
     disposition: str = "answer"
-    """The law of the dispositions on Ω: the systems always answer."""
+    """The law of the dispositions on Ω: the systems of record always answer."""
     down: frozenset[str] = frozenset()
-    """Aff_S: the actions the systems do not afford."""
+    """Aff_S: the actions the systems of record do not afford."""
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
@@ -317,8 +317,8 @@ class Floor:
         change = {(k := rng.choice(keys)): world[k][0] + 1} if hit else {}
         return Shock(change, self.disposition)
 
-    def effect(self, u: Act) -> dict[str, object]:
-        """δ_{a,p}: the systems' effect, here exactly the declared write."""
+    def declared_writes(self, u: Act) -> dict[str, object]:
+        """δ_{a,p}: what the systems of record apply for a move, here exactly the declared write."""
         return {} if u.action == A_Y else self.queue.writes(u)
 
     def identify(self, i: Mapping) -> dict:
@@ -329,7 +329,7 @@ class Floor:
         return {"actor": who, "verdict": ALLOWED if who else no}
 
     def observation(self, i: Mapping) -> dict:
-        """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
+        """The adapters, exact: each record's value and token as the systems of record hold it, its source, now."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -350,7 +350,7 @@ class Floor:
         return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
-        """The systems: outside change, the stale test, then δ_{a,p} and the move result ans."""
+        """The systems of record: outside change, the stale test, then δ_{a,p} and the move result ans."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
@@ -362,7 +362,7 @@ class Floor:
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u, writes = d.move, self.effect(d.move)
+        u, writes = d.move, self.declared_writes(d.move)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
@@ -377,7 +377,10 @@ class Floor:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agents", "disturbance input": "the world and the systems"}
+        binds = {
+            "request": "the agents",
+            "disturbance input": "the world and the systems of record",
+        }
         binds |= {
             "identify": self.identify,
             "observation": self.observation,
@@ -394,7 +397,7 @@ class Floor:
         ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
         left unbound in it. The default is the deployment's own, ``self.binding()``.
         """
-        world = {"outside change": self.law, "K_ext": K, "effects": self.effect}
+        world = {"outside change": self.law, "K_ext": K, "declared_writes": self.declared_writes}
         world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
@@ -428,7 +431,7 @@ def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
 
 
 U_ALPHA = ("intake", "identify", "role check", "state check")
-"""The checks whose rulings are allowed make U_α: the protocol's restriction, the rule check aside."""
+"""The checks whose rulings are allowed make U_α: the rules' restriction, the rule check aside."""
 
 
 def _grants(ev: Evaluator) -> frozenset:

@@ -68,7 +68,7 @@ class Measured(DataType):
 
 
 class Affordance(DataType):
-    """The system affordance Aff_S(a, p)."""
+    """The affordance of the systems of record, Aff_S(a, p)."""
 
 
 class Reports(DataType):
@@ -102,7 +102,7 @@ class Disturbance(DataType):
 
 
 class World(DataType):
-    """The domain state xi, as the systems hold it."""
+    """The domain state xi, as the systems of record hold it."""
 
 
 class Held(DataType):
@@ -321,11 +321,11 @@ _GAME = {
 }
 _DEPLOYMENT = {
     "request": "the agent",
-    "disturbance input": "the world and the systems",
+    "disturbance input": "the world and the systems of record",
     "identify": "the authority",
     "observation": "the adapters",
     "oracle calls": "the measures",
-    "actuate": "the systems",
+    "actuate": "the systems of record",
     "verbose persistence": "S_chi",
     "ledger pipeline": "the stores",
 }

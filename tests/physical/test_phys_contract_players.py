@@ -1,4 +1,4 @@
-"""CT-OP-1 and CT-OP-2 (test design 3.1): the operators' boundary, as a caller can observe it.
+"""CT-OP-1 and CT-OP-2 (test design 3.1): the players' boundary, as a caller can observe it.
 
 * CT-OP-1 (O-1, K-3): after a resolution on a credential, the credential's string occurs in no result, no entry, no
   refusal and no warning, whether the resolution gave a permissible decision, a refusal or an unverified credential. Every value the resolution

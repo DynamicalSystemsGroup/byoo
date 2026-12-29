@@ -18,7 +18,7 @@ BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
 class Policies(EmulatedWorld):
-    """The systems' ``changed``, derived behind every change of its inputs (the game declares it, no action writes it)."""
+    """The ``changed`` of the systems of record, derived behind every change of its inputs (the game declares it, no action writes it)."""
 
     def put(self, key, value):
         super().put(key, value)
@@ -76,7 +76,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
     assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
-    )  # the systems derived it behind actuate
+    )  # the systems of record derived it behind actuate
     # the metric part's reads are its metrics' own variables: the permissible decision relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 

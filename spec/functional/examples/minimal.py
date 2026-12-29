@@ -36,12 +36,12 @@ The game, :class:`Review`, declares:
 
 The deployment, :class:`Desk`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
+- request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
-  for the systems:
+  for the systems of record:
   - the adapters read the variables the guards read;
-  - Aff_S: the systems afford every action, and observation reports that;
+  - Aff_S: the systems of record afford every action, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions and tokens read;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -80,7 +80,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("accepted", status="closed") if p.get("verdict") == "accept" else Pos("drafting")
 
 
-def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
     """The values a move declares for its writes; Wr(a, p) is their variables."""
     if action == "write":
         return {"text": p["text"]} if "text" in p else {}
@@ -123,7 +123,7 @@ class Review:
 
     def writes(self, action: str, p: Mapping[str, object]) -> dict[str, object]:
         """The declared write values; none with C-K2 null."""
-        return effect(action, p) if self.coupled else {}
+        return declared_writes(action, p) if self.coupled else {}
 
     def reads(self) -> set[str]:
         """The variables the conditions read, which observation reads; none with C-K2 null."""
@@ -217,7 +217,7 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The deployment: an authority, adapters and systems in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters and systems of record in memory, and the persisting hookup."""
 
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -265,7 +265,7 @@ class Desk:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

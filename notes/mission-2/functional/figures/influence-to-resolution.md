@@ -9,7 +9,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 |---|---|---|---|---|---|---|
 | N-1 | $x_0$, the initial state | chance, slice 0 only |  | initial condition | before 0 | world, held |
 | N-2 | $w_n$, outside change | chance |  | disturbance input | n | disturbance |
-| N-3 | $\omega_n$, the systems' disposition | chance |  | disturbance input | n | disturbance |
+| N-3 | $\omega_n$, the disposition of the systems of record | chance |  | disturbance input | n | disturbance |
 | N-4 | $\psi_n$, the arrival order | chance |  | request | n | credential, draft |
 | N-5 | $\Lambda_n^\alpha$, the listing | deterministic | actor | listing evaluation | n | listing |
 | N-6 | $u_n^\alpha$, the actor's move | decision | actor | request | n | draft |

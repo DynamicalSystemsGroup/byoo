@@ -1,6 +1,6 @@
 """The crew in the loop (WP14d-U12, R-16, T-17; D-4's drifting, departing emulated world).
 
-A scripted operator strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a game
+A scripted tuner strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a game
 with re-entry and no terminal stage, two conflicting metrics, and an emulated world that drifts and departs from
 declared writes. Each round the strategy
 
@@ -40,7 +40,7 @@ from support.world import Actuator, Sensor, emulated_world
 
 SOURCE = Path(tu.__file__)
 KEY = (tu.CASE, "setting")
-TOKEN = "tok-operator"
+TOKEN = "tok-tuner"
 START = 2.0
 DRIFT = -0.6
 CANDIDATE_INCREMENTS = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
@@ -55,7 +55,7 @@ class Rig:
     def identify(self, i):
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
-        who = Who("operator-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
+        who = Who("tuner-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
         refused = ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": ALLOWED if who else refused}
 
@@ -110,7 +110,7 @@ class Run:
             monkeypatch.setattr(components, "reply", counted_reply)
 
     def resolve(self, action, params=None, case=tu.CASE, *, tick=False, outside=None):
-        """One resolution of the loop with the operator's credential; ``tick`` lets the world's drift reach it."""
+        """One resolution of the loop with the tuner's credential; ``tick`` lets the world's drift reach it."""
         shock = self.world.disturbance(outside=outside) if tick else ex.Shock()
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
@@ -121,7 +121,7 @@ class Run:
         )  # the kinds are actuate's move results, read off the resolution's port
         return v
 
-    # the operator's instruments and knobs
+    # the tuner's instruments and knobs
 
     def interval(self):
         """Time passes: a read carries the world's drift (the permissible decision of a read relies on no record)."""
@@ -158,7 +158,7 @@ def forecast(answer):
 
 @dataclass
 class Strategy:
-    """A scripted operator strategy: round after round, read, consider, choose, actuate, measure."""
+    """A scripted tuner strategy: round after round, read, consider, choose, actuate, measure."""
 
     follow: bool = True
     seed: int = 0
@@ -387,20 +387,20 @@ def test_each_cycle_shows_the_order_interval_read_consider_actuate_measure():
     assert i == len(actions)
 
 
-def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back(
+def test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back(
     monkeypatch,
 ):
     run, mine = play(5, monkeypatch=monkeypatch)
     resolutions = run.resolutions
     # CL-5 and CL-3: listing evaluation ran once per resolution and the reply carried the actor's own rows
     assert len(run.listings) == len(resolutions)
-    assert all(rows.actor == Who("operator-1", (tu.ROLE,)) for rows in run.listings)
+    assert all(rows.actor == Who("tuner-1", (tu.ROLE,)) for rows in run.listings)
     permissible_resolutions = [
         v for _, v in resolutions if isinstance(v["decide.decision"], Permissible)
     ]
     assert len(permissible_resolutions) == len(resolutions)
     assert all(
-        v["reply.result"].listing.actor.subject == "operator-1" for v in permissible_resolutions
+        v["reply.result"].listing.actor.subject == "tuner-1" for v in permissible_resolutions
     )
     assert [r.n for r in run.listings] == list(
         range(len(resolutions))

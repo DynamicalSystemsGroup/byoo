@@ -137,7 +137,7 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
 
 
 @pytest.mark.parametrize("name", SHOCKS)
-def test_outside_change_and_silent_systems_give_the_same_values(name):
+def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     old, ob, new, nb = pair()
     moves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS[name])]
     drive(ob, nb, moves)
@@ -193,7 +193,8 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    def actuate(i):  # the systems' move result for the measurement: it actuates and writes nothing
+    # the move result of the systems of record for the measurement: it actuates and writes nothing
+    def actuate(i):
         d = i["decision"]
         if isinstance(d, Permissible) and d.move.action == "a_y":
             return {"move_result": MoveResult("actuated"), "world": i["world"]}

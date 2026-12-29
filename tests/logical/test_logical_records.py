@@ -47,8 +47,8 @@ def sections() -> dict[str, str]:
     return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
 
 
-BOUNDARY_OF = {"2": "operators", "3": "world", "4": "command", "5": "custodian"}
-PREFIX = {"operators": "O", "world": "WB", "command": "C", "custodian": "K"}
+BOUNDARY_OF = {"2": "players", "3": "world", "4": "command", "5": "custodian"}
+PREFIX = {"players": "O", "world": "WB", "command": "C", "custodian": "K"}
 COUNTS = {"O": 7, "WB": 6, "C": 6, "K": 6}
 
 
@@ -90,7 +90,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "WB-1": [CORE + "test_w1_only_observation_and_actuate_have_a_world_port"],
     "WB-2": [CORE + "test_w2_the_disturbance_enters_actuate_alone"],
@@ -124,7 +124,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_o1_k3_only_request_and_identify_have_a_credential_port_and_nothing_carries_one_out",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "C-5": [
         HERE
@@ -255,7 +255,7 @@ def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_b
     assert {w.target.name for w in out_of("request")} == {"identify", "intake"}
 
 
-def test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
+def test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
     """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
     for name in ("verbose persistence", "ledger pipeline"):

@@ -18,11 +18,11 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | Id | Logical item | Realisation | Where | Record | Replaces |
 |---|---|---|---|---|---|
 | `b-request` | request | via `adapter_seam` | adapter | PD-1 |  |
-| `b-disturbance-input` | disturbance input | via `adapter_protocol` | core | PD-6 |  |
+| `b-disturbance-input` | disturbance input | via `adapter_contract` | core | PD-6 |  |
 | `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
 | `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |  |
-| `b-observation` | observation | via `adapter_protocol` | core | PD-6 |  |
+| `b-observation` | observation | via `adapter_contract` | core | PD-6 |  |
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-measure-inputs` | measure inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -30,7 +30,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `b-metric-evaluation` | metric evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-actuate` | actuate | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
+| `b-actuate` | actuate | via `adapter_contract`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-verbose-persistence` | verbose persistence | via `s-ledger-stores` | core | PD-4 |  |
@@ -41,10 +41,10 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `s-verbose-store` | verbose_store | via `s-ledger-stores` | core | PD-4 |  |
 | `s-ledger-stores` | ledger_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
 | `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
-| `s-world-state` | world_state | via `adapter_protocol` | core | PD-6 |  |
+| `s-world-state` | world_state | via `adapter_contract` | core | PD-6 |  |
 | `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
 | `s-oracle-jobs` | oracle_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | hookup | PD-5 | none |
-| `f-clock-sensor` | clock sensor | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
+| `f-clock-sensor` | clock sensor | via `adapter_contract`, `staleness_recheck` | core | PD-6 |  |
 | `a-w54` | W-54 | via `adapter_seam` | adapter | PD-1 |  |
 | `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
 | `a-cl5` | CL-5 | via `adapter_seam` | adapter | PD-1 |  |
@@ -63,7 +63,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `wire_schema_builder` | LR-25 | import `pydantic` as locked with mcp (2.x); not a byoo pin, MIT (the package's own metadata, not re-verified here); wrapper 15 lines | adapter | PD-2 |  |
 | `canonical_hash` | 7.3-row-5 | thin code, 55 lines | core | PD-3 | none |
 | `hash_oracle_test` | 7.3-row-5 | import `rfc8785` 0.1.4, Apache-2.0 (per its README) | test | PD-3 |  |
-| `adapter_protocol` | LB12 | thin code, 330 lines | core | PD-6 | none |
+| `adapter_contract` | LB12 | thin code, 330 lines | core | PD-6 | none |
 | `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 100 lines | hookup | PD-6 | none |
 | `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` API version 1.0, spec: OMG Systems Modeling API 1.0; code: standard library, PSF; wrapper 400 lines | hookup | PD-6 | none |
 | `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 | none |
@@ -102,7 +102,7 @@ Each part against the limit, apart (the estimates as the decisions state them; e
 
 | Part | Lines | Against 14,998 |
 |---|---|---|
-| Core: the base's own rows, 8 of them (PD-2, PD-3, PD-4, PD-6's 330 for the protocol and its fillings, PD-7, PD-8's 65, PD-10) | 1,010 | below 14,998 |
+| Core: the base's own rows, 8 of them (PD-2, PD-3, PD-4, PD-6's 330 for the contract and its fillings, PD-7, PD-8's 65, PD-10) | 1,010 | below 14,998 |
 | Hookups: 4 rows outside the base, no pip extra | 655 | below 14,998 |
 | Extras: the new RDF and MongoDB adapters (PD-6), pip extras | 290 | below 14,998 |
 | Extras: the lines moved to `rdf` (PD-8), pip extra | 1,045 | below 14,998 |
@@ -118,7 +118,7 @@ In neither reading does the total meet the limit. The core rows' estimates on th
 
 **The estimates stand as stated.** Beside each of the four estimates that the closing plan (`work-packages/MISSION-2-closing-plan.md`) revises is what the plan folds or removes; none of it is subtracted above and no new figure is derived from it. Each is an estimate not revisited by the carve:
 
-- PD-6's 330 for the adapter protocol and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems that the first estimate had; the 330 is counted as stated.
+- PD-6's 330 for the adapter contract and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems of record that the first estimate had; the 330 is counted as stated.
 - PD-8's 65 for the lazy-import split (core): the split goes once RDF leaves the core, since a base built from the logical specification has no module that imports `rdflib` or `pyshacl` to split.
 - The SQLite and SysML adapters, 500 (PD-6, hookups): concrete hookups outside the base, not parts of the core, counted as stated.
 - PD-5's 155 for the SQLite held state and job stores (hookups): a hookup behind an in-memory default of the base, for which no record gives a line estimate.
@@ -192,9 +192,9 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_protocol
-    note: 'byoo ships no source of outside change: the systems'' own change signal is the adapter''s `changed`;
-      the emulated world of the tests and the examples is test support, not a component of byoo'
+    - adapter_contract
+    note: 'byoo ships no source of outside change: the change signal of the systems of record is the adapter''s
+      `changed`; the emulated world of the tests and the examples is test support, not a component of byoo'
   - id: b-intake
     logical: intake
     basis: block
@@ -231,7 +231,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_protocol
+    - adapter_contract
   - id: b-role-check
     logical: role check
     basis: block
@@ -309,7 +309,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_protocol
+    - adapter_contract
     - staleness_recheck
   - id: b-advance
     logical: advance
@@ -439,8 +439,9 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_protocol
-    note: byoo carries no copy of the systems' state; only observation and actuate dereference the handle
+    - adapter_contract
+    note: byoo carries no copy of the state of the systems of record; only observation and actuate dereference the
+      handle
   - id: s-authority-state
     logical: authority_state
     basis: store
@@ -483,7 +484,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_protocol
+    - adapter_contract
     - staleness_recheck
     note: 'A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry
       (PD-6), and the actuation re-read (PD-10)'
@@ -692,19 +693,19 @@ component_map:
     pd: PD-3
     dependency:
     - rfc8785
-  - id: adapter_protocol
+  - id: adapter_contract
     logical: LB12
     basis: cross
     kind: thin
-    reason: The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by
+    reason: The adapter contract and the sensor and actuator fillings (sense, actuate) that an adapter binds by
       the one `bind`, under `byoo.adapters`; estimate not revisited by the carve
-    why_not_import: 'No library supplies what stays an adapter''s beyond the protocol: the claims, name and key
+    why_not_import: 'No library supplies what stays an adapter''s beyond the contract: the claims, name and key
       map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the
       `world` it hands back), the clock exclusion in that stale test, and its own optional `apart()`; the kit''s
       copying cannot be reused (S6). `bind` supplies `observation`''s body and the clock sensor''s entry, so the
       adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing
-      plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record
-      subtracts nothing'
+      plan folds into the one `bind` the separate path for real systems of record that the first estimate had, and
+      this record subtracts nothing'
     lines: 330
     location: core
     pd: PD-6
@@ -720,7 +721,7 @@ component_map:
     library: sqlite3 (standard library)
     range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
-    reason: The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`
+    reason: The world adapter for the SQLite file of a system of record's owner; two connections, the reader `mode=ro`
     why_not_import: The import is the standard library's; the lines are the token and refusal contract; the 50-line
       helper is counted once in PD-5 (s-held-state)
     hookup_lines: 100
@@ -1054,7 +1055,7 @@ component_map:
     pd: PD-5
     adds_core: 120
     modules: []
-    note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_protocol
+    note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_contract
       (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
   - component: s-oracle-jobs
     pd: PD-5
@@ -1092,7 +1093,7 @@ component_map:
     note: PD-3 edits spec/functional/base.py canonical (PD-3 line 100), not src/byoo/step/canonical.py (plain-copy
       hardening of action parameters, CN-68 'block'). It supersedes only the Record.id hash expression inside records/kinds.py
       (sprints/S3 'Research reused'), a few lines of a 526-line module.
-  - component: adapter_protocol
+  - component: adapter_contract
     pd: PD-6
     adds_core: 330
     modules: []

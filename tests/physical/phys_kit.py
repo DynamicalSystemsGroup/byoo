@@ -4,7 +4,7 @@ The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
 * :class:`Run`, a game bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
-  (a draft by an actor, an outside change, the systems' disposition, a later state for the actuation);
+  (a draft by an actor, an outside change, the disposition of the systems of record, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
 
@@ -93,7 +93,7 @@ class Run:
     persist, log
         Whether the custodian persists every event, and whether it runs the ledger pipeline.
     afforded
-        The systems' Aff_S, which observation reports.
+        The Aff_S of the systems of record, which observation reports.
     """
 
     def __init__(

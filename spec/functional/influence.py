@@ -2,7 +2,7 @@
 
 :data:`NODES` and :data:`ARCS` transcribe section 5's node and arc tables: each node with its kind,
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
-loop of section 5.2 is the operators' loop across resolutions: the game's own players close it, and modelled
+loop of section 5.2 is the players' loop across resolutions: the game's own players close it, and modelled
 strategies close it in the analysis and in the examples' runs. It is kept apart from
 :data:`functional.byoo.RESOLUTION`, which it leaves unchanged, because byoo holds no strategy: two more
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
@@ -164,7 +164,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-1": Node(r"$x_0$, the initial state", C, "initial condition", ("world", "held"),
                 first_slice_only=True, lead=-1),
     "N-2": Node(r"$w_n$, outside change", C, "disturbance input", ("disturbance",)),
-    "N-3": Node(r"$\omega_n$, the systems' disposition", C, "disturbance input", ("disturbance",)),
+    "N-3": Node(r"$\omega_n$, the disposition of the systems of record", C, "disturbance input", ("disturbance",)),
     "N-4": Node(r"$\psi_n$, the arrival order", C, "request", ("credential", "draft")),
     "N-5": Node(r"$\Lambda_n^\alpha$, the listing", D, "listing evaluation", ("listing",), "actor"),
     "N-6": Node(r"$u_n^\alpha$, the actor's move", Kind.DECISION, "request", ("draft",),

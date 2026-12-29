@@ -655,7 +655,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 |---|---|---|---|---|---|
 | N-1 | $x_0$, the initial state | chance, slice 0 only | | initial condition (5.2) | world; held |
 | N-2 | $w_n$, outside change | chance | | disturbance input | `disturbance` |
-| N-3 | $\omega_n$, the systems' disposition | chance | | disturbance input | `disturbance` |
+| N-3 | $\omega_n$, the disposition of the systems of record | chance | | disturbance input | `disturbance` |
 | N-4 | $\psi_n$, the arrival order | chance | | request | `credential`; `draft` |
 | N-5 | $\Lambda_n^\alpha$, the listing | deterministic | actor | listing evaluation (5.2) | `listing` |
 | N-6 | $u_n^\alpha$, the actor's move | decision, owned by $\alpha$ | actor | request | `draft` |

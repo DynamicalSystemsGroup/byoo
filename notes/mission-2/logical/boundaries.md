@@ -185,9 +185,9 @@ The FA-1 ports `metric evaluation.processed` (W-54, W-55's source) and `raise ev
 
 ```yaml
 items:
-  - {item: request, kind: block, boundary: operators}
-  - {item: request.credential, kind: port, boundary: operators}
-  - {item: request.draft, kind: port, boundary: operators}
+  - {item: request, kind: block, boundary: players}
+  - {item: request.credential, kind: port, boundary: players}
+  - {item: request.draft, kind: port, boundary: players}
   - {item: disturbance input, kind: block, boundary: world}
   - {item: disturbance input.disturbance, kind: port, boundary: world}
   - {item: identify, kind: block, boundary: custodian}
@@ -227,13 +227,13 @@ items:
   - {item: authority_state, kind: store, boundary: custodian}
   - {item: oracle_jobs, kind: store, boundary: custodian}
 closed_loop:
-  - {item: listing evaluation, kind: block, boundary: operators}
-  - {item: listing evaluation.held, kind: port, boundary: operators}
-  - {item: listing evaluation.world, kind: port, boundary: operators}
-  - {item: listing evaluation.listing, kind: port, boundary: operators}
+  - {item: listing evaluation, kind: block, boundary: players}
+  - {item: listing evaluation.held, kind: port, boundary: players}
+  - {item: listing evaluation.world, kind: port, boundary: players}
+  - {item: listing evaluation.listing, kind: port, boundary: players}
 fa1_surface:
-  - {item: reply.processed, kind: port, boundary: operators}
-  - {item: reply.listing, kind: port, boundary: operators}
+  - {item: reply.processed, kind: port, boundary: players}
+  - {item: reply.listing, kind: port, boundary: players}
 ```
 
 The yaml has three lists. `items` is step 4's: its block names are exactly the bound blocks of `functional.byoo.BLOCKS`, its ports exactly the ports of those blocks, and the stores. `closed_loop` is spec 5.2's bound block and `fa1_surface` FA-1's ports that surface; a test reads `items` for the coverage and the other two for the closed loop and FA-1.
@@ -249,7 +249,7 @@ t = open('notes/mission-2/logical/boundaries.md').read()
 y = yaml.safe_load(re.search(r'\`\`\`yaml\n(.*?)\`\`\`', t, re.S).group(1))
 it = y['items']; names = [i['item'] for i in it]
 assert len(names) == len(set(names)), 'repeated item'
-assert {i['boundary'] for i in it + y['closed_loop'] + y['fa1_surface']} <= {'operators','world','command','custodian'}
+assert {i['boundary'] for i in it + y['closed_loop'] + y['fa1_surface']} <= {'players','world','command','custodian'}
 bound = [b for b in BLOCKS if b.tier == Tier.BOUND]
 blocks = {i['item'] for i in it if i['kind'] == 'block'}
 ports = {i['item'] for i in it if i['kind'] == 'port'}
@@ -267,7 +267,7 @@ Output:
 
 ```text
 8 bound blocks; 27 ports; 6 stores; 41 items, each once
-{'operators': 3, 'world': 19, 'custodian': 19}
+{'players': 3, 'world': 19, 'custodian': 19}
 ```
 
 Command owns no block, port or store: it is the outside party that declares and watches (it holds no seat in the step), so it appears in the table of section 4 and in C-1 to C-6, not in the yaml.

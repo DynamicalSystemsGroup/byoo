@@ -70,7 +70,7 @@ requirements:
     records: [board.md]
     verified_by:
       - tests/logical/test_logical_components.py::test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
-      - tests/logical/test_logical_components.py::test_outside_change_and_silent_systems_give_the_same_values
+      - tests/logical/test_logical_components.py::test_outside_change_and_silent_systems_of_record_give_the_same_values
       - tests/logical/test_logical_components.py::test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one
     status: tested
   - id: LR-3b
@@ -172,7 +172,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_every_bound_block_port_and_store_is_at_exactly_one_boundary
-      - tests/logical/test_logical_core.py::test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_operators
+      - tests/logical/test_logical_core.py::test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_players
       - tests/logical/test_logical_core.py::test_no_item_of_a_concrete_or_abstract_block_has_a_boundary_but_the_two_reply_ports
     status: tested
   - id: LR-8
@@ -264,7 +264,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
-      - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
+      - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
       - "inspection: the operators read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
   - id: LR-16
@@ -562,7 +562,7 @@ requirements:
     records: [crew-stations.md, FA-1.md]
     verified_by:
       - tests/logical/test_logical_fa1_crew_loop.py::test_each_cycle_shows_the_order_interval_read_consider_actuate_measure
-      - tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
       - tests/logical/test_logical_fa1_crew_loop.py::test_a_strategy_that_ignores_the_considering_result_does_worse_than_one_that_follows
       - tests/logical/test_logical_fa1_crew_loop.py::test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result
       - tests/logical/test_logical_fa1_crew_loop.py::test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_holds_the_potential
@@ -697,7 +697,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_figures.py::test_no_stage_view_wire_is_a_self_loop_or_dangles
       - tests/logical/test_logical_figures.py::test_each_cross_resolution_wire_appears_once_from_a_previous_resolution_node
-      - tests/logical/test_logical_figures.py::test_the_loop_shows_the_operators_the_resolution_and_the_world
+      - tests/logical/test_logical_figures.py::test_the_loop_shows_the_players_the_resolution_and_the_world
       - tests/functional/test_functional_figure_cross_wires.py::test_no_self_loop_and_no_dangling_edge
       - tests/functional/test_functional_figure_cross_wires.py::test_each_cross_wire_once_from_previous_resolution_to_consumer
       - tests/functional/test_functional_figure_cross_wires.py::test_influence_no_self_loop_and_no_dangling_edge

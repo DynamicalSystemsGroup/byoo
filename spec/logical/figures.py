@@ -3,12 +3,12 @@
 Three files in ``notes/mission-2/logical/figures/``, never edited by hand:
 
 ``stage-view.mmd``
-    The FA-1 resolution by the stages of the functional spec's 4.1. A block is a socket drawn by the board's
+    The FA-1 resolution by the stages of the functional spec's 4.1. A block is drawn by the board's
     classification (soldered, component, or a slot of its kind) and annotated with its boundary. A wire
     that carries only a verdict is folded into the gate before the stage that reads it. A flow into the
     record stage is folded into one edge to the stage, and a flow inside it is not drawn.
 ``loop.mmd``
-    The closed loop across resolutions (spec 5.2): the operators, the resolution, the world, with every wire across resolutions
+    The closed loop across resolutions (spec 5.2): the players, the resolution, the world, with every wire across resolutions
     drawn from a node of the previous resolution.
 ``gds-spec.mmd``
     gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the resolution and verifies.
@@ -104,7 +104,7 @@ def _boundary(name: str) -> str | None:
 
 
 def node(b: Block, id_: str) -> str:
-    """Return a block's socket: its name, its board marker and its boundary."""
+    """Return a block's node: its name, its board marker and its boundary."""
     e = board.BOARD[b.name]
     marker = e.classification + (f" · {e.kind}" if e.classification == "slot" else "")
     opened, closed = OPEN[e.classification]
@@ -140,7 +140,7 @@ def stage_view() -> str:
     Returns
     -------
     str
-        One subgraph per stage holding its blocks as sockets; one dedup'd edge per pair of blocks joined by
+        One subgraph per stage holding its blocks as nodes; one dedup'd edge per pair of blocks joined by
         data wires; a gate node before each stage that a verdict-only wire enters; one edge from each block that
         feeds the record stage to the stage; the wires across resolutions from the previous resolution.
     """
@@ -200,16 +200,16 @@ def loop() -> str:
     Returns
     -------
     str
-        The operators (listing evaluation and the refilled request), the resolution n (its stages), the world
-        (the world's systems, sensors and actuators, and the disturbance input), and the previous resolution's group holding the source of every cross-resolution
+        The players (listing evaluation and the refilled request), the resolution n (its stages), the world
+        (the world's systems of record, sensors and actuators, and the disturbance input), and the previous resolution's group holding the source of every cross-resolution
         wire: the resolution's six and CL-1, CL-2 and CL-4.
     """
     by_name = {b.name: b for b in RESOLUTION.blocks}
     ids = LOOP_IDS
     lines = ["flowchart LR"]
-    lines.append('subgraph operators ["operators: the controllers (humans and agents)"]')
+    lines.append('subgraph players ["players: those who make moves (humans and agents)"]')
     lines.append(
-        '    le{{"listing evaluation<br/>closed-loop block, not of the resolution<br/>boundary: operators"}}'
+        '    le{{"listing evaluation<br/>closed-loop block, not of the resolution<br/>boundary: players"}}'
     )
     lines.append(
         "    "
@@ -230,7 +230,7 @@ def loop() -> str:
     lines.append("    " + node(by_name["reply"], ids["reply"]))
     lines.append("end")
     lines.append('subgraph world ["world: what lies beyond the game"]')
-    lines.append('    world_node(("world<br/>systems, sensors, actuators"))')
+    lines.append('    world_node(("world<br/>systems of record, sensors, actuators"))')
     lines.append("    " + node(by_name["disturbance input"], ids["disturbance input"]))
     lines.append("end")
     # Inside the resolution and across its boundaries.
@@ -279,7 +279,7 @@ def loop() -> str:
     lines += [
         "classDef world fill:#fff7e0,stroke:#97652b",
         "class world_node world",
-        "style operators fill:#f4f4fb,stroke:#7777aa",
+        "style players fill:#f4f4fb,stroke:#7777aa",
         "style resolution_n fill:#fcfcfc,stroke:#555555",
         "style world fill:#fffaf0,stroke:#97652b",
         "classDef loopblock fill:#ffffff,stroke:#7777aa,stroke-width:2px",

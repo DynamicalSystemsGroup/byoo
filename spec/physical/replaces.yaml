@@ -37,7 +37,7 @@ replaces:
   pd: PD-5
   adds_core: 120
   modules: []
-  note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_protocol (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held
+  note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_contract (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held
     store).
 - component: s-oracle-jobs
   pd: PD-5
@@ -70,7 +70,7 @@ replaces:
   modules: []
   note: PD-3 edits spec/functional/base.py canonical (PD-3 line 100), not src/byoo/step/canonical.py (plain-copy hardening of action parameters, CN-68 'block'). It supersedes only the Record.id hash expression
     inside records/kinds.py (sprints/S3 'Research reused'), a few lines of a 526-line module.
-- component: adapter_protocol
+- component: adapter_contract
   pd: PD-6
   adds_core: 330
   modules: []

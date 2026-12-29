@@ -6,7 +6,7 @@ afforded positions, declared writes, guards and the two inform-only rules; the s
 position map tau; the two named conditions; the role map and grants; the two metrics with their acceptable ranges;
 E_P's ``attested`` kind; and the three ledger rules, with the one game function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems, measures,
+them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 
@@ -85,11 +85,11 @@ GUARDS = {
 """guard(a): attest needs every requirement evidenced and none outdated; re-entry needs a change."""
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule(a): both estimates are shown, and neither gates."""
-MU = {"operators": {"operator"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
+MU = {"preparers": {"preparer"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
 """mu: the claims to roles."""
 GRANTS = frozenset(
-    {("operator", "open", None), ("operator", "reopen", "*")}
-    | {(r, a, "analyse") for r in ("operator", "engineer") for a in ("record", "submit")}
+    {("preparer", "open", None), ("preparer", "reopen", "*")}
+    | {(r, a, "analyse") for r in ("preparer", "engineer") for a in ("record", "submit")}
     | {("reviewer", "pass", "review"), ("reviewer", "redirect", "review")}
     | {("engineer", "attest", "attest"), ("engineer", "reopen", "*")}
     | {("reviewer", "a_y", None), ("engineer", "a_y", None)}

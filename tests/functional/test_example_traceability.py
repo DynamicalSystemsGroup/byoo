@@ -110,7 +110,7 @@ def test_a_requirement_set_moves_from_analysis_to_closed():
 
 
 def test_only_the_engineer_attests_and_only_at_the_attest_stage():
-    for who in ("ash", "ivy"):  # the assistant operator and the reviewer
+    for who in ("ash", "ivy"):  # the assistant preparer and the reviewer
         r = play(Office(), [*TO_ATTEST, (who, *ATTEST[1:])])
         assert refusals(r.outputs[-1]) == (NO_ROLE,)  # afforded and evidenced: the role refuses
         assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")
@@ -123,8 +123,8 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
     ]  # the reviewer measures
     engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
     assert move_result_kinds(play(Office(), engineer)) == ["no write", "actuated", "no write"]
-    operator = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
-    assert operator.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
+    preparer = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
+    assert preparer.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
     unheld = play(Office(), [("ash", "open", "c9")])
     assert refusals(unheld.outputs[0]) == (("intake", ("case not held",), ("open",)),)
 
@@ -194,7 +194,8 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     twice = Office()  # one change, read by two later resolutions, is reported once
     play(twice, [*stale_attest(), ATTEST, REOPEN])
     assert [z.env.n for z in twice.stores["rerun records"]] == [5]
-    ended = Office()  # an unverified request ends the action: no system is read, nothing reported
+    # an unverified request ends the action: no system of record is read, nothing reported
+    ended = Office()
     play(ended, [*stale_attest(), ("zed", "open", "c2"), REOPEN])
     assert [z.env.n for z in ended.stores["rerun records"]] == [6]
     aside = (

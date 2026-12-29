@@ -3,7 +3,7 @@
 A test aid, bound like any other filling (:func:`logical.binding.bind` checks no filling's type or origin):
 
 - an :class:`EmulatedWorld`: it holds the true state of the domain's variables (each with a token), advances by a declared
-  dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
+  dynamics, supplies the disturbance (the outside change w and the disposition of the systems of record, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies actuated writes as declared, or, by option,
   departs from them;
 - :class:`Sensor` objects, bound apart from the emulated world: each reads the emulated world through a view and returns the
@@ -89,7 +89,7 @@ class EmulatedWorld:
     def disturbance(
         self, outside: Mapping[Key, object] | None = None, disposition: str = "answer"
     ) -> Shock:
-        """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the systems' disposition.
+        """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the disposition of the systems of record.
 
         The outside change overrides the drift where both name a record. Nothing is applied: the actuator's
         actuate applies the change (w is never overwritten by byoo's write).
@@ -252,7 +252,7 @@ class Actuator:
         The variable of the emulated world that each declared variable reads, where they differ; identity by default.
     supply
         ``supply(world, case, action, params) -> values``: the values of the variables an action writes where the
-        systems, not the parameters, supply them (the declarations name the variables, not the values).
+        systems of record, not the parameters, supply them (the declarations name the variables, not the values).
     """
 
     def __init__(

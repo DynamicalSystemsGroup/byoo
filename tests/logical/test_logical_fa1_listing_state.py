@@ -49,7 +49,7 @@ def tank_case():
     run = TankRun()
     run.start()
     run.elapse(30)
-    return run.binding, run.x, "tok-ops", [run.clock]
+    return run.binding, run.x, "tok-valve_keeper", [run.clock]
 
 
 def tuning_case():
@@ -93,8 +93,8 @@ def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_th
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda world: Sensor("rig gauge", world).faulted(fault()))
     # the resolution after a listing takes the same observation as a resolution with no listing before it
-    _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
-    _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
+    _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="tuner"))
+    _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="tuner"))
     assert a["observation.observation"] == b["observation.observation"]
 
 
@@ -115,7 +115,7 @@ def test_every_row_reads_as_the_resolution_s_own_look_does_whatever_the_rows_bef
     assert len(rows) >= 3
     for row in rows:
         b, x2, _, _ = twin()
-        given = ask(row.action, case=row.case, who="operator")
+        given = ask(row.action, case=row.case, who="tuner")
         _, v = Evaluator(b, **BASE).resolve(x2, given)
         resolution_says = v["decide.decision"]
         if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
@@ -140,7 +140,7 @@ def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():
     run.world.lock = threading.Lock()
     assert run.clock.source.__self__ is run.world
     before = memory(run.clock)
-    shown = listing.evaluate(run.binding, run.x, "tok-ops")
+    shown = listing.evaluate(run.binding, run.x, "tok-valve_keeper")
     assert shown.rows
     assert memory(run.clock) == before and run.clock.count == before[1]["count"]
 
