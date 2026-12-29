@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import functools
+import re
 import shutil
 import subprocess
 import sys
@@ -187,6 +188,19 @@ def test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_i
     doc = load()
     assert rl.unit_problems(doc, ROOT) == []
     assert rl.label_problems(doc) == []
+
+
+def test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say():
+    needs_units_history()
+    text = LIST.read_text(encoding="utf-8")
+    merges = [
+        line
+        for line in text.splitlines()
+        if re.fullmatch(r"\| \S+ \| `\w{40}` \| \S+ \| merge \|", line)
+    ]
+    for row in merges[::4] + merges[-1:]:
+        doc = rl.parse(text.replace(row + "\n", "", 1))
+        only(rl.unit_problems(doc, ROOT), "is not a row of the table")
 
 
 def without_a_row(disposition: str) -> tuple[rl.Doc, str, str | None]:
@@ -935,6 +949,12 @@ def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(c
     repo, (merge, ff) = repo_of(chain), unit_rows_of(chain)
     wrong = {  # the rows, the label of the id row, what is found
         "the merge A has no row": ((ff,), "A", "A: the merge", "is not a row of the table"),
+        "a merge before the last row that no label names": (
+            (ff,),
+            "B",
+            "A: the merge",
+            "is not a row of the table",
+        ),
         "a merge marked fast-forward": (
             (merge.replace("| merge |", "| fast-forward |"), ff),
             "A",
@@ -949,10 +969,13 @@ def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(c
     for rows, label, *needles in wrong.values():
         doc = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, label), units=rows)
         only(rl.unit_problems(doc, repo), *needles)
-    # a merge that no label names may wait for its row
-    assert (
-        rl.unit_problems(chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "B"), units=(ff,)), repo) == []
-    )
+    # a merge after the last row may wait for its row, unless a label names it
+    write(repo, "tests/chain/later.py", "")
+    commit(repo, "Merge C: later")
+    waits = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B"), units=(merge, ff))
+    assert rl.unit_problems(waits, repo) == []
+    named = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B, C"), units=(merge, ff))
+    only(rl.unit_problems(named, repo), "C: the merge")
 
 
 def test_units_listed_out_of_merge_order_are_found(chain):

@@ -800,7 +800,8 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to `head`,
     in merge order there, and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
     unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
-    line named `Merge <stem><unit>` is a row, unless it is so new that no label of a test id names its unit."""
+    line named `Merge <stem><unit>` is a row, unless it is after the last row and no label of a test id names its
+    unit."""
     units, problems = unit_rows(doc)
     if not units:
         problems.append("the Units table has no unit row")
@@ -837,16 +838,17 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     ]
     named = {label for row in id_rows(doc)[0] for label in row.unit.split(", ")}
     rows = {u.commit for u in units}
+    last = max((order[u.commit][0] for u in on_line), default=-1)
     for commit, subject in line:
         merge = re.match(rf"Merge {re.escape(stem)}(\w+)[: ]", subject)
         if (
             merge
             and commit not in rows
-            and any(re.fullmatch(f"{n}[a-z]?", merge[1]) for n in named)
-        ):
-            problems.append(
-                f"{merge[1]}: the merge {commit} is not a row of the table, and a label names the unit"
+            and (
+                order[commit][0] < last or any(re.fullmatch(f"{n}[a-z]?", merge[1]) for n in named)
             )
+        ):
+            problems.append(f"{merge[1]}: the merge {commit} is not a row of the table")
     return problems
 
 
