@@ -826,3 +826,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The scaffold is gone (L-4), the checks freeze at acceptance, and WP21-U3's Phase B is planned and waits only on that acceptance.
 - **Clean-up:** no processes of mine; WP20-L and WP20-L4 worktrees gone; live: WP20-L5, WP21-U3.
 - **PM:** PM10 stays to M6, now near.
+
+### Step-back, Tue 29 Dec 2026, 13:13 (ACE)
+
+- **Measured (two hours):** one merge: L-5 (`ea7592eb`), after five fresh reviews (L-5's code, the package's mechanics, senses and two follow-ups reading the large word groups in full) and three fix rounds (about 230, net −45, and under 15 docs lines). CI green on every `dev` head. No package accepted. Load 3 to 11.
+- **Remaining:** 1 unit at 11:13, now the freeze L-5F only (building against X = `ea7592eb`), then its tiny review, its gate, and WP20's acceptance. Remaining is going down.
+- **Rework and convergence:** the reviews found old senses the earlier units' reasons had hidden (`tier` as strictness, `answer` for an adapter's or authority's reply, `effect` for an actuated write's change), all renamed. The Units check's line-chooser failed three designs on branch shapes, so it was cut: the check reads `dev`'s first-parent line and, after the freeze, the frozen commit. One unit's missed size acceptance (K) was recorded after the fact.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The freeze leaves no tax on later work: every frozen check reads X through git. L-5F must be on `dev` before the M6 pull request opens.
+- **Clean-up:** no processes of mine; live worktrees WP20-L5F and WP21-U3; no merged branch left.
+- **PM:** PM10 stays to M6.
