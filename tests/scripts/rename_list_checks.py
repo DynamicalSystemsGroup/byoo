@@ -784,8 +784,10 @@ def label_order(units: list[Unit]) -> dict[str, int]:
 
 
 def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
-    """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to `head`,
-    in merge order there, and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
+    """The Units table equals the units that git shows. Each row's commit is among the commits from Q2 to `head` (on
+    the first-parent line of a branch that took the units one by one, or on the second parent of a merge of that
+    branch into another, as the merge into the main branch and a pull request's merge ref are), in merge order there
+    (ancestry order), and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
     unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
     line named `Merge <stem><unit>` is a row, unless it is after the last row and no label of a test id names its
     unit."""
@@ -797,7 +799,7 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
         for u in units
         if not has_commit(repo, u.commit)
     ]
-    log = git(repo, "log", "--first-parent", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
+    log = git(repo, "log", "--topo-order", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
     line = [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
     order = {commit: (n, subject) for n, (commit, subject) in enumerate(reversed(line))}
     on_line = [u for u in units if u.commit in order]
@@ -811,7 +813,7 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     )
     for u in units:
         if has_commit(repo, u.commit) and u not in on_line:
-            problems.append(f"{u.name}: {u.commit} is not on the first-parent line of {head}")
+            problems.append(f"{u.name}: {u.commit} is not among the commits that lead to {head}")
     for u in on_line:
         form = ("Merge " if u.joined == "merge" else "") + stem + u.name
         if not re.match(rf"{re.escape(form)}[: ]", order[u.commit][1]):

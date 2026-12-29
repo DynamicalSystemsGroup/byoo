@@ -947,8 +947,28 @@ def test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found(chain):
     gone = (f"| A | `{'1' * 40}` | A | merge |", unit_rows_of(chain)[1])
     only(rl.unit_problems(chained(chain, units=gone), repo), "is not a commit of this repository")
     only(
-        rl.unit_problems(chained(chain), repo, chain["A"]), "B: ", "is not on the first-parent line"
+        rl.unit_problems(chained(chain), repo, chain["A"]),
+        "B: ",
+        "is not among the commits that lead to",
     )
+
+
+def test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history(chain):
+    """The milestone merge to the main branch, and a pull request's merge ref, make the unit merges commits of the
+    second parent: the table is still the merges git shows, in ancestry order."""
+    repo = repo_of(chain)
+    assert rl.git(repo, "checkout", "-q", "-b", "milestone", chain["q"]).returncode == 0
+    write(repo, "milestone.txt", "a commit of the branch that receives the merge\n")
+    commit(repo, "a commit of the receiving branch")
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    merged = rl.git(
+        repo, *config, "merge", "--no-ff", "-q", "-m", "the milestone merge", chain["B"]
+    )
+    assert merged.returncode == 0, merged.stderr
+    doc = chained(chain, *TRUE_IDS)
+    assert rl.chain_problems(doc, repo) == []
+    swapped = chained(chain, units=(unit_rows_of(chain, "B")[0], unit_rows_of(chain, "A")[0]))
+    only(rl.unit_problems(swapped, repo), "not in merge order")
 
 
 def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
