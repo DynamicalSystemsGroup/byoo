@@ -62,7 +62,7 @@ PD-1 settles only that the command line is a separate in-process adapter over th
 | `held_state` | `held.db` (`held(key, value, ver)`, keys `sigma:<case>`, `y`, `n`) | `/var/lib/byoo/state` | one process; every resolution writes `n`, which serialises resolutions | PD-5 |
 | `oracle_jobs` | `jobs.db` beside `held.db` | `/var/lib/byoo/state` | the server process, where the `Jobs` hooks run | PD-5 |
 | `authority_state` | the stand-in file, read only | not named (gap 9) | none: never written | PD-7 |
-| `world_state` | the system owner's | outside byoo | not byoo's: no column, trigger or log table added | PD-6 (F-I3) |
+| `world_state` | the owner of the system of record | outside byoo | not byoo's: no column, trigger or log table added | PD-6 (F-I3) |
 
 - **Ownership and permissions.** Both volume directories exist in the image, owned by uid 65532; only a named volume inherits that, and a host bind mount owned by another uid is not writable, so a fresh volume fails with `unable to open database file` (PD-9). The SQLite files are pre-created `0600` (PD-5).
 - **Local disk.** WAL is local only (PD-5), so the state volume must be a local filesystem, not a network one. The log's slugs are safe on a case-insensitive volume (PD-4).
@@ -110,7 +110,7 @@ Lives behind the MCP adapter (HTTP or stdio) and the command line, whose placeme
 
 ### World
 
-Lives behind the adapters, inside the deployment process, reaching the systems of record over whatever each client uses: file, SQLite, HTTP or MongoDB wire (PD-6; `boundaries.md` section 3). Network placement and any remote-store policy: **carried: to phase 4** (mission OD-2 allows remote stores; no PD fixes a network). **In:** reads by handle with a token; writes only on a permissible decision, with the expected token. **Out:** the world's result, never a player's request (O-3). **Fails how:** `Refused(current_token)` becomes the move result `stale`; `Unreachable` becomes `cannot_be_determined`; a changed reading with no signal answers "cannot say, re-read" (PD-6). The SysML write has a race between its head check and its post, declared in the write's scope (PD-6).
+Lives behind the adapters, inside the deployment process, reaching the systems of record over whatever each client uses: file, SQLite, HTTP or MongoDB wire (PD-6; `boundaries.md` section 3). Network placement and any rule for remote stores: **carried: to phase 4** (mission OD-2 allows remote stores; no PD fixes a network). **In:** reads by handle with a token; writes only on a permissible decision, with the expected token. **Out:** the world's result, never a player's request (O-3). **Fails how:** `Refused(current_token)` becomes the move result `stale`; `Unreachable` becomes `cannot_be_determined`; a changed reading with no signal answers "cannot say, re-read" (PD-6). The SysML write has a race between its head check and its post, declared in the write's scope (PD-6).
 
 ### Command
 
@@ -134,7 +134,7 @@ Lives behind the image and the volumes: authority, storage, oracle host, clock s
 10. **Reconciliation.** PD-5 requires the custodian to reconcile a divergence, with no tool or procedure in any record.
 11. **Command's read path.** `boundaries.md` section 4 says views are read by reporting pipelines "of the readers of S_chi, S, held and the systems"; scope D-4 allows only read actions. The log volume's read-only mount is undecided.
 12. **No PD realises K-5** (rules versions published, fingerprinted, refused if undeclared). What is fingerprinted (the game's declarations, an image tag, an image digest?) and where a version is published are questions no record answers; PD-1 names a fingerprint only for an out-of-process fill's data part, and PD-9 says digests are recorded by whoever builds.
-13. **Extra mounts.** The RDF adapter writes a document by temp file and `os.replace`, and a SQLite world file is the system owner's; with `--read-only` and `/tmp` on tmpfs, both need their own mounts, and PD-9 has only two volumes. The temp file must share the document's filesystem. PD-6 adds that a `mode=ro` reader on a WAL database needs a writable directory or an existing `-shm` file, else the open fails and the adapter reports `Unreachable`: a read-only mount of a world file's directory would make every read cannot-be-determined.
+13. **Extra mounts.** The RDF adapter writes a document by temp file and `os.replace`, and a SQLite world file belongs to the owner of the system of record; with `--read-only` and `/tmp` on tmpfs, both need their own mounts, and PD-9 has only two volumes. The temp file must share the document's filesystem. PD-6 adds that a `mode=ro` reader on a WAL database needs a writable directory or an existing `-shm` file, else the open fails and the adapter reports `Unreachable`: a read-only mount of a world file's directory would make every read cannot-be-determined.
 14. **Credentials for systems of record and the stdio credential** have no secret-delivery decision (PD-6, PD-7).
 15. **The `rdf` extra's weight.** PD-6 notes `byoo[rdf]` pulls pyshacl for an adapter that does not need it; PD-8 takes that cost.
 16. **Clock source.** The clock sensor stamps the log (PD-4) and the job expiry (PD-5), and any game may bind it; no record says what supplies it in a container (the host clock, a time service, a game's own binding).

@@ -116,7 +116,7 @@ engine(
     "rule check",
     note="PD-10's compared and uncompared reads are in staleness_recheck",
 )
-engine("b-decide", "decide", note="PD-10: permissible decisions' clock-guard data, counted in ")
+engine("b-decide", "decide", note="PD-10 adds the permissible decision's clock data, counted in ")
 row(
     "b-actuate",
     "actuate",
@@ -344,7 +344,7 @@ row(
     "core",
     "PD-3",
     realised_by=["canonical_hash"],
-    note="A declaration of the process ontology; part of the data fingerprinted by PD-3's tagged tree",
+    note="A declaration of the rules; part of the data fingerprinted by PD-3's tagged tree",
 )
 row(
     "a-action-kind",

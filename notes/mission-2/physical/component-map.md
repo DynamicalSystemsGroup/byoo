@@ -301,7 +301,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: 'PD-10: permissible decisions'' clock-guard data, counted in '
+    note: 'PD-10 adds the permissible decision''s clock data, counted in '
   - id: b-actuate
     logical: actuate
     basis: block
@@ -582,7 +582,7 @@ component_map:
     pd: PD-3
     realised_by:
     - canonical_hash
-    note: A declaration of the process ontology; part of the data fingerprinted by PD-3's tagged tree
+    note: A declaration of the rules; part of the data fingerprinted by PD-3's tagged tree
   - id: a-action-kind
     logical: each action's kind
     basis: fa1
