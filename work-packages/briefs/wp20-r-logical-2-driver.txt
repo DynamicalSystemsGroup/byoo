@@ -51,7 +51,13 @@ Choices of the unit (flags, with the lean taken; none needs a call):
    - W5: a test name must be a real test's full name (Q1: a prefix fails now); a `module.attr` must be the module's own attribute (Q5: a GameDeclaration attribute named under oracles. fails now); `GameDeclaration.x` and the other classes keep their own check (Q6). The exemption of oracle, answer and model from the new-hit check on changed lines (:31 GLOSSARY_WORDS) is left as it is: those words are the glossary's own, and every line that holds them is read by kept.py's sense patterns (a hit with no kept sense is a fault there).
  (C) Checks at this record's committed head: see the end of this section.
  Replay re-verified from this record's text: the scripts were cut out of the record by extract.py (each file identical to the one run) and `bash replay.sh` run from them at dev 3fe1b2d1: 10 of 10 files the same as the worktree's.
- Mutations (mutate.sh; each shown red and undone; the clone's files equal the worktree's after), re-run from the record's text:
+
+================ MERGE OF dev 18d78df9 (RL-3 merged; the last of the three logical units); written Tue Dec 29 04:09:10 EST 2026 (TZ=America/New_York date)
+ Commits: d0dcdb35 (the merge) and the commit of this record. Conflicts: work-packages/WP20-rename-list.md alone (notes/mission-2/physical/trace.md and spec/physical/trace.py merged without conflict: RL-3's LR-17 line :180 and my :145 :199 :229 are different lines); the rename list was taken from dev (`git checkout --theirs`), then recs.py (0 to apply), the generators physical.trace and physical.component_map (each then --check: clean) and kept.py --write were run again, no hand resolution.
+ FINISHED FOLDER: kept.py --write now adds `- `notes/mission-2/logical`` after the existing items of 'Finished folders:' (a second run leaves it where it is). With the folder finished R0's check holds EVERY hit of the 58 terms in notes/mission-2/logical to a kept row (RL-1's, RL-3's and this unit's): rl.kept_hits(...)[1] == [] and tests/scripts/test_rename_list.py green (M11 below: taking one RL2 row out makes it name the hit).
+ THE HAND-OVER ROW (`operator`, `seat` and `knob` in `crew-stations.md`, 'Hand-over' table): NOT retired. The check passes without the folder's hits being the cause, but tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2 fails when the row is taken out (the table holds a row for each thing the previous package handed over); the picture words stay under RL-3's rows. The unit tried it (kept.py with the row dropped), saw the failure and put the file back from dev.
+ Replay from the record's text (extract.py cut every script out of the record; each is the file that was run) at dev 18d78df9: 10 of 10 files the same as the worktree's; the second recs.py run applies 0; the second kept.py run leaves the list as it was.
+ Mutations re-run (mutate.sh, now 11 M cases plus faults.py's 39: 39 cases, 0 not as expected; M11 new):
 
 --- M1: rule 0 expects 4 matches, not 5 (run on the base's own tree)
 REFUSED, nothing written:
@@ -144,6 +150,9 @@ FAULT notes/mission-2/logical/boundaries.md:317: effect: no kept sense: - **P-3.
 33 rows, 284 lines, 0 waiting for RL-1, 2 faults
 exit 1
 
+--- M11: a row of this unit's kept rows taken out of the rename list (R0's kept_hits must find a fault)
+['model: notes/mission-2/logical/placement.md has 1 lines of it, no row']
+
 --- undone: the clone's files are those of the worktree again
 same as the worktree: notes/mission-2/logical/FA-1.md
 same as the worktree: notes/mission-2/logical/boundaries.md
@@ -155,7 +164,7 @@ same as the worktree: tests/logical/test_logical_records.py
 same as the worktree: tests/physical/test_physical_trace.py
 same as the worktree: work-packages/WP20-rename-list.md
 
- (C) Checks: scripts/check.sh --full at the committed head of this record: `check passed` (the record is a .txt that no check reads, so the run holds for 99f36946 as well). R0's check (tests/scripts/test_rename_list.py): no fault. kept.py --write: second run changes nothing (replay). Generators --check clean.
+ (C) Checks at the committed head of this record: scripts/check.sh --full: see the unit's report; the .txt is read by no check, so the run at the merge commit d0dcdb35 holds for it too. R0's check: no fault for the whole folder.
 
 ================== rules/recs.py
 """The record script of the logical records unit RL-2 (WP20): boundaries.md, FA-1.md and placement.md of
@@ -669,7 +678,7 @@ The other records of the folder (board.md, crew-stations.md, requirements.*, glo
 
   kept.py REPO                 print the rows (and the counts checked against tree_hits)
   kept.py REPO --write         put the rows into REPO's work-packages/WP20-rename-list.md ('Kept hits (records)', in the order of
-                               the files), and bring the rows of the first table that quote these records up to date: the rows
+                               the files), add the folder to 'Finished folders:' (RL-2 is the last of the three logical units), and bring the rows of the first table that quote these records up to date: the rows
                                of REDONE (a count recomputed on the file; a row with no hit is dropped; a reason reworded)
 REPO is a checkout holding the rename list (R0's) and the records; it reads R0's functions from REPO's tests/scripts.
 """
@@ -811,6 +820,15 @@ def main(argv: list[str]) -> int:
     head, _, rest_text = text.partition("\n## Kept hits (records)\n")
     body, sep, tail = rest_text.partition("\n## Census at Q2")
     old = [ln for ln in body.split("\n") if not ln.startswith(f"| {UNIT} | `{FOLDER}/")]
+    item = f"- `{FOLDER}`"  # the last of the three logical units: the folder is finished (a second run leaves it where it is)
+    if item not in old:
+        folders = [i for i, ln in enumerate(old) if ln.startswith("Finished folders:")]
+        k = folders[0] + 1
+        if old[k] == "":
+            k += 1
+        while old[k].startswith("- "):
+            k += 1
+        old[k:k] = [item]
     j = max(k for k, ln in enumerate(old) if ln.startswith("|")) + 1
     old[j:j] = rows
     path.write_text(head + "\n## Kept hits (records)\n" + "\n".join(old) + sep + tail, encoding="utf-8")
@@ -932,6 +950,19 @@ echo "faults.py exit $?"
 cp -r "$D" "$T/r3"; sub "$T/r3/kept.py" '(["effect"], r"takes effect|side effects",' '(["effect"], r"takes effectx|side effectsx",'
 say "M10: kept.py without the sense of 'takes effect' and 'side effects'"
 (cd "$C" && "$PY" -B "$T/r3/kept.py" . | grep -v "^| RL2" | cut -c1-120; echo "exit ${PIPESTATUS[0]}")
+# R0's check holds the whole finished folder: a row of this unit taken out, or a hit with no row, is a fault
+say "M11: a row of this unit's kept rows taken out of the rename list (R0's kept_hits must find a fault)"
+cp "$C/work-packages/WP20-rename-list.md" "$T/save"
+grep -v '^| RL2 | `notes/mission-2/logical/placement.md` | `model` ' "$T/save" > "$C/work-packages/WP20-rename-list.md"
+(cd "$C" && "$PY" -B -c '
+import sys
+sys.path[:0] = ["tests/scripts", "scripts"]
+import rename_list_checks as rl
+from pathlib import Path
+doc = rl.parse(Path("work-packages/WP20-rename-list.md").read_text())
+print(rl.kept_hits(doc, Path("."))[1])
+')
+cp "$T/save" "$C/work-packages/WP20-rename-list.md"
 say "undone: the clone's files are those of the worktree again"
 (cd "$C" && for f in $(git status --short | cut -c4-); do cmp -s "$f" "$W/$f" && echo "same as the worktree: $f" || echo "DIFF: $f"; done)
 rm -rf "$T"
