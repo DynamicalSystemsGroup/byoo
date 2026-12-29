@@ -173,3 +173,46 @@ MUTATIONS of the new code (the folder tests, run with -k folder, records, kept, 
 
 GATES at the final code head: scripts/check.sh --full: check passed (2972 passed, 4 skipped, 6 xfailed in 173.09s). scripts/check.sh --checks: check passed.
 All checks passed!; 222 files already formatted
+
+================================================================================
+11. THE REVIEW ROUND (the mechanics reviewer's defects D1 and D2 and the items (a) to (f); written Tue Dec 29 00:32:48 EST 2026). Commits after dfa52caa: e87a9868 (D1 plants, red), 90a6e893 (D1 fix), 1b0dede6 (D2 and the survivors' plants, red), efc419e7 (D2 fix and the prose), and this record. Nothing already committed was rewritten.
+
+D1. WHAT THE PER-TABLE RULE REQUIRED (at c0885fda, said exactly): for each term that had a row in the records table, every file of the design set that the search found a hit in, in EVERY folder, needed a row ('<term>: <file> has N lines of it, no row'); the term's other rows were also compared with the tree. That cannot hold when the records units merge one at a time, each writing the rows of its own folder only. Removed: the 'no row for a hit' part outside the finished folders. Kept (it guards something): a row's count equals the tree's, a row for a file with no hit, a row for a file that is not a design file, a code row for a design file, a duplicate row, a row's form, the finished-folder list's faults. The rule now: a hit with no row is a fault in the files of the scope only; the scope is the design files of the finished folders, and every design file when ALL_FOLDERS (or all_folders=True) is on. The code table's rule is unchanged (a term with a row there needs a row for every hit in spec and tests; the scope of that call is every file). The scope is an argument of table_problems_against_tree (the reviewer's `required`, under that name: scope); kept_hit_problems computes it from the folders list and the design paths.
+ Plants (e87a9868, red against dfa52caa, 3 failed): a folder not on the list holding a hit with no row is no fault, and the same with the other folder listed; a hit with no row is a fault in the listed folder only (not in the other); with ALL_FOLDERS the other folder's un-rowed hits are faults too. A row that differs from the tree is a fault whether or not its folder is listed (that plant passes on both: it guards over-reach). Existing test test_a_hit_in_a_design_file_with_no_row_is_found now lists its folder (test_a_hit_in_a_design_file_of_a_finished_folder_with_no_row_is_found).
+ Red output (--tb=line):
+=================================== FAILURES ===================================
+E   AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
+      
+      At index 1 diff: ['step: other/b.md has 1 lines of it, no row', 'plant: other/b.md has 1 lines of it, no row'] != []
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1192: AssertionError: assert (4, ['step: o... it, no row']) == (4, [])
+E   assert not True
+     +  where True = any(<generator object test_a_hit_with_no_row_is_a_fault_in_the_finished_folder_only.<locals>.<genexpr> at 0x1074c6cf0>)
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1201: assert not True
+E   AssertionError: assert ['step: other...f it, no row'] == []
+      
+      Left contains 2 more items, first extra item: 'step: other/b.md has 1 lines of it, no row'
+      Use -v to get more diff
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:1217: AssertionError: assert ['step: other...f it, no row'] == []
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_hit_with_no_row_in_a_folder_that_is_not_finished_is_no_fault
+ With RP's rows (the reviewer's scratch merge, copied to the session scratchpad and read there): the real list with the folder notes/mission-2/physical listed gives 7 faults, all of them inside that folder (4 'the row says N, the tree has M' for ontology, process ontology, policy and tier; 3 'no row' for tier, tolerance and operator in physical/trace.md: RP's own rows not yet matching its tree), and none in functional, logical or architecture; before the fix the same list had hundreds. With all_folders=True the other three folders' 746 faults appear, as they must.
+
+D2. THE DESIGN PATHS AT THEIR CURRENT PATHS. The 'Files' rules name paths at Q2 (the list's file check demands that), and three design files were renamed since (figures/step.mmd -> resolution.mmd, minimal-step.mmd -> minimal-resolution.mmd, influence-to-step.md -> influence-to-resolution.md): the search never read them, and a records row naming the new path would have been refused. design_files_now(doc, repo): a path that is not in the index is resolved by `git diff --cached -M --name-status <Q2>` (the renames from Q2 to the index, so staged and committed renames alike; a chain of renames is one rename from Q2); a path neither tracked nor renamed is a fault ('<path>: a design file that is neither tracked nor renamed'). kept_hits uses it for the roots of the search, for the design set of the row checks and for the folders; finished_folders and kept_hit_problems take the paths as an argument (default: the rules' own paths, for callers with no repository). On the real list: 51 design files now, the three renamed ones at their new paths, no fault. Plants (1b0dede6, red, 2 failed): a design file renamed in the small repository keeps a hit, its folder is listed: 'no row' for the NEW path, a row for the new path is accepted, a row for the old path is 'not a design file'; a design file removed and not renamed is found.
+ Red output:
+=================================== FAILURES ===================================
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_was_renamed_is_read_at_its_current_path
+FAILED tests/scripts/test_rename_list.py::test_a_design_file_that_is_neither_tracked_nor_renamed_is_found
+2 failed, 227 passed, 1 skipped in 46.74s
+ The new check found a fault in an earlier test's fixture (test_a_design_file_is_read_by_whole_lines_whatever_its_extension listed a design rule for a file it did not create): fixed in that test (DESIGN_RULES[2:5]).
+
+THE OTHER ITEMS. (a) the prefix with its slash: test_a_folder_is_a_path_prefix_with_its_slash (a design file notes2/x.md with the folder notes listed: 'notes: a finished folder holds no design file', 'notes2/x.md: its folder is not on the list', and no 'no row' for notes2/x.md); the plant passes on the tool as it was (the code was right, the mutants N8 and N8b survived), and now kills both mutants. (b) the fallback `record_lines or files_lines` was a mutant, not code: the code is `record_lines or {}`, and test_the_records_rows_are_read_against_no_hits_when_none_are_given calls kept_hit_problems with records rows and no record_lines (the default is kept because the old two-argument callers have none). (c) and (e) the prose of 'Kept hits' now says 'in this table' in both places and points to 'Kept hits (records)', whose note says that the keyword blanking applies to `.py` files only and the role marker to every file, and what a row is checked for. (d) the label reads 'Finished folders:' (nothing reads the label: the tool reads the `- ` lines). (f) SIZE: the code and tests of the unit add 500 lines (168 in the checker, 332 in the tests; 22 lines deleted), under the 600 of a unit; no size acceptance is needed before the merge, noted here as asked.
+
+MUTATIONS of the changed rules (the folder, records, kept, design, all-folders, entry, renamed, prefix and constant tests; each red unless said): the scope test always true (every file asked for a row): 3 failed; never (no hit needs a row): 8 failed; the scope without ALL_FOLDERS (all design files always): 3 failed; the scope without the all-folders switch (finished only): 1 failed; in_folders without the slash: 1 failed; the 'holds no design file' check without the slash: 1 failed; `record_lines or files_lines`: 1 failed; the rename map pointing at the old path: 2 failed; the neither-tracked-nor-renamed fault removed: 1 failed. One survivor, named: `git diff -M` for `git diff --cached -M`: equivalent for committed and for staged renames (both compare the same renames from Q2); the --cached form is kept because it reads the index, as git ls-files and git grep do.
