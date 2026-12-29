@@ -843,3 +843,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** phase 0's vocabulary pass is closed before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The frozen checks leave no tax on later work.
 - **Clean-up:** no processes of mine. The gate and L-5R worktrees are the PM's to remove after its merge; WP21-U3's is live.
 - **PM:** PM10 stays through WP21-U3 and M6, then rotates.
+
+### Step-back, Tue 29 Dec 2026, 17:13 (ACE)
+
+- **Measured (two hours):** WP20 accepted (15:14). WP21 merges: U3, the glossary's move to `docs/vocabulary/` (16:00, history kept); R7, the record's stale sentences from the vocabulary review; R8, the whole-package review's fixes. CI green on every `dev` head.
+- **Remaining for M6:** WP21's package check (on `WP21-PC`, being finished after the whole-package review), its gate, the ACE's acceptance of WP21, then the M6 pull request (drafted, merge commit). Remaining is going down.
+- **Rework:** U3's 'older words' paragraph claimed a complete list twice and missed words; it now gives the search and its output (103 hits). One call of the ACE's (15:49) was sent before its row, recorded late and marked so.
+- **Strategy:** phase 0 closes with every package in the glossary's words and the glossary in the documentation source, before any later design or code (R-18 untouched; no dependency added; the spine unchanged).
+- **Clean-up:** no processes of mine; only `WP21-PC` is live.
+- **PM:** PM10 rotates after M6 is opened, at the phase boundary.
