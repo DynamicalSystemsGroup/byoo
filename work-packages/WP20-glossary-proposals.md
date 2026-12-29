@@ -9,7 +9,7 @@ words in byoo's sense, so the choice is only whether the approved glossary says 
 Counts are lines that hit the word, counted with the rename list's own reading of a line (`tree_hits` of
 `tests/scripts/rename_list_checks.py`): the design records (the files the rename list marks `design`) and the specification and
 its tests (`spec/`, `tests/`). They include the glossaries' new entries. Every figure below was
-measured once, at `e91514c1` (the last commit of the closing unit's fix round that changes a file under `spec/`, `tests/` or
+measured once, at `a4ee0616` (the last commit of the closing unit's fix round that changes a file under `spec/`, `tests/` or
 the design records, and the commit before this note's last edit); later edits do not reopen the counts.
 
 The aka and overlaps of an entry here are in the approved glossary's own words: an overlap names an entry of that glossary
