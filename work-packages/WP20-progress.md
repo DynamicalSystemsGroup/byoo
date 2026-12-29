@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 06:10: W13 part 0 merged (the tools are frozen); W13b building
+
+- **Merged:** WP20-W13 part 0 `4ba69b43`: the rule-table applier is a stock tool (reads and checks every file before writing any; states the interpreter floor first; refuses a tracked symlink; lists files NUL-separated), the renamer's `apply` and its moves are all or nothing (moves undone, `Unfinished` when the undo fails), one interpreter floor (`scaffold_safety.require`), the shared inflection rule reads a doubled final consonant (`permitted`, `stepping`). Fresh review FAIL (six defects, fixed), delta review PASS, a coverage gap covered with a second delta PASS; `ci/` green. The common brief now freezes the tools (ACE): a tool changes only if it produces a wrong tree or a check passes what it should refuse.
+- **Rework:** W13 part 0 (one fix round, one covering commit). **Blockers:** none. **Deferrals:** none.
+- **In flight:** W13b (`permit` -> `admissible` / `permissible` by sense, the status value `allowed`, the class `Permissible`; `proposal` -> `move`) on the ACE's calls D1-D9; the merge message will say that the digest of every logged decision changes. **Queue:** W14 `tier`/`finding`, W15-W16 the avoid list, W17 the picture's words; the records units; the last unit.
+
 ## Tue 29 Dec 2026, 03:40: W12 merged; W13 building (the rule-table applier first)
 
 - **Merged:** WP20-W12 `36949a02`: `class` becomes `game` and `instance` becomes `deployment` (a game is declared by a class and run as an instance; the Python keyword `class` and the Sphinx `:class:` role are no hits by the search's own rule, so no row per file; Mermaid's own `class`, `ClassVar`, `ast.ClassDef`, the influence graph's `Instance` node and the carve list's classification are kept rows; the physical process `instance_process` became `deployment_process` on the ACE's revised call; the test file moved to `test_game_deployment.py`); 98 files, 2 hand lines, 622+1 id rows; the proof reproduced from the repository with the stock tool; mechanics and senses reviews both PASS, a fix round (six items) with a delta review, a records commit with a delta check; the 243-in-77 count in a review was the reviewer's own run under an older Python (answered): 260 in 81 on every fresh copy; `ci/` green. 1591 kept hits.
