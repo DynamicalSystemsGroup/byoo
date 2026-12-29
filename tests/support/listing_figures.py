@@ -5,7 +5,7 @@ Six files in ``notes/mission-2/logical/figures/``, never edited by hand:
 ``listing-<example>.mmd``
     The listing of each role-bearing example (letters, eligibility, traceability, game, sensing, tuning),
     derived by :mod:`support.listings` from the game's declarations: per role, the actions at each position by kind
-    and the listing.
+    and the listed variables.
 
 The specification's figures (``stage-view``, ``loop``, ``gds-spec``) are :mod:`logical.figures`'; each generator's
 ``--check`` leaves the other's files alone. It runs as a module from the repository root::
@@ -46,7 +46,7 @@ def listing_figure(example: str) -> str:
     Returns
     -------
     str
-        A box per role, a node per position the role holds an action at, with the actions by kind and the listing.
+        A box per role, a node per position the role holds an action at, with the actions by kind and the listed variables.
     """
     return listings.listing_diagram(LISTING_EXAMPLES[example](), f"Listings: {example}")
 

@@ -1,7 +1,7 @@
 """EX-3 (test design 5.2): the work queue, two roles, several cases at once.
 
 ``logical.examples.game`` grants ``worker`` and ``reviewer`` different actions (C-K1): each role's listing shows
-exactly the live actions of its listing, and the other's actions are refused it. Three cases at three stages run in
+exactly the live actions of its role at each stage, and the other's actions are refused it. Three cases at three stages run in
 one run bound over an emulated world and each moves alone (R-3). The directional rule with its weights refuses a write that raises
 the weighted metric.
 """
@@ -42,7 +42,7 @@ def test_each_role_sees_the_actions_of_its_listing_and_the_other_roles_action_is
     for who, role in ROLE_OF_ACTOR.items():
         shown = {(r.action, r.case) for r in run.rows(who).rows if r.case}
         live = {(a, c) for c, at in HELD.items() if (s := view.of(role, at.stage)) for a in s.live}
-        assert shown == live, who  # the listing is the listing table's live actions, case by case
+        assert shown == live, who  # the listing is the role-at-a-stage table's live actions
     assert {a for a, _ in live_of(run, "ana")} == {"take", "fix", "submit"}
     assert {a for a, _ in live_of(run, "cy")} == {"approve"}
     refused = run.resolve(

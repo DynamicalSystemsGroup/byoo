@@ -1,7 +1,7 @@
 """The listings, generated from declarations (LR-33, LR-35 to LR-37; D-3 sections 7 and 9).
 
 ``support.listings.game_listings`` derives, from one ``GameDeclaration`` and nothing else, each role's actions (with their
-kind), live actions, procedures, listing and executes at each position. The tables it renders equal the two tables
+kind), live actions, procedures, listed variables and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no player sees a
 variable outside the Rel_a of the actions it holds; and the view does not change with the deployment that fills
 the slots. The figure per example is checked in ``test_support_listing_figures.py`` as well.
@@ -67,14 +67,14 @@ def test_the_generated_listing_tables_equal_the_records_tables_for_the_five_exam
         rows += listings.listing_lines(make(), name)
         measure += listings.measurement_lines(make(), name)
     assert rows == table_rows("| Example | Role | Position")
-    assert measure == table_rows("| Example | Role | Measurement listing")
+    assert measure == table_rows("| Example | Role | Measurement listed variables")
     assert (len(rows), len(measure)) == (25, 7)
 
 
 def test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell():
     """The header line of each table, every cell, is the record's: the data rows are not all that is compared."""
     assert table_head("| Example | Role | Position") == listings.LISTING_HEAD
-    assert table_head("| Example | Role | Measurement listing") == listings.MEASURE_HEAD
+    assert table_head("| Example | Role | Measurement listed variables") == listings.MEASURE_HEAD
 
 
 def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():
@@ -96,7 +96,7 @@ def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():
     )
 
 
-def test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listing():
+def test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listed_variables():
     """LR-33: the pieces of a role at a stage, read off the game."""
     view = listings.game_listings(traceability.trace())
     s = view.of("engineer", "attest")
@@ -106,7 +106,7 @@ def test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and
     assert by["attest"].guards == (("MUST", "all_evidenced"), ("MUST NOT", "outdated"))
     assert by["attest"].writes == ("attestation",) and by["attest"].leads_to == "closed"
     assert by["reopen"].leads_to == "analyse"
-    assert s.listing == ("attestation", "evidence", "requirements", SIGMA)
+    assert s.listed_variables == ("attestation", "evidence", "requirements", SIGMA)
     # an action granted and not afforded is an action and not live
     assert view.of("engineer", "analyse").names() == ("record", "reopen", "submit")
     assert view.of("engineer", "review").live == ()
@@ -148,8 +148,8 @@ def test_the_null_and_empty_roles_slots_have_the_one_role_none():
     elig = listings.game_listings(eligibility.eligibility())
     assert {s.role for s in elig.listings} == {"none"}
     assert (
-        len({s.listing for s in elig.listings}) == 1
-    )  # a listing does not narrow with the position
+        len({s.listed_variables for s in elig.listings}) == 1
+    )  # the listed variables do not narrow with the position
 
 
 def test_the_view_reads_the_game_alone():
@@ -171,23 +171,23 @@ def declared_names(decl: GameDeclaration) -> set[str]:
     return k | (set(decl.metric.variables) if decl.metric else set())
 
 
-def test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse():
-    """LR-35: listings lie in the declared variables, σ and y; a player sees nothing a held action does not name."""
+def test_the_listed_variables_lie_in_the_closed_set_and_the_diagnostics_never_refuse():
+    """LR-35: the listed variables lie in the declared variables, σ and y; a player sees nothing a held action does not name."""
     for name, make in EXAMPLES.items():
         decl = make()
         k = declared_names(decl)
         for s in listings.game_listings(decl).listings:
-            assert set(s.listing) <= k | {SIGMA, "y"}, (name, s.role, s.position)
+            assert set(s.listed_variables) <= k | {SIGMA, "y"}, (name, s.role, s.position)
             held = {n for n, _ in s.actions}
             assert held <= {a.name for a in decl.actions} | {A_Y}
-            assert set(s.listing) == set().union(*(decl.rel(n) for n in held))
-            assert not {"log", "store", "credential", "stores"} & set(s.listing)
+            assert set(s.listed_variables) == set().union(*(decl.rel(n) for n in held))
+            assert not {"log", "store", "credential", "stores"} & set(s.listed_variables)
     # mutation: a variable named in one action's Rel_a reaches exactly the roles that hold that action
     decl = traceability.trace()
     mutated = listings.game_listings(with_rel(decl, "pass", decl.rel("pass") | {"ghost"}))
     for s in mutated.listings:
-        assert ("ghost" in s.listing) == ("pass" in s.names()), (s.role, s.position)
-    assert mutated.of("reviewer", "review").listing == ("ghost", SIGMA)
+        assert ("ghost" in s.listed_variables) == ("pass" in s.names()), (s.role, s.position)
+    assert mutated.of("reviewer", "review").listed_variables == ("ghost", SIGMA)
     assert "ghost" not in listings.listing_table(decl)
     # grants: a grant that is dropped removes the action and its variables, for that role and stage alone
     grants = decl.roles.grants - {("reviewer", "pass", "review")}
@@ -196,7 +196,7 @@ def test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse()
     assert thin.of("engineer", "attest") == listings.game_listings(decl).of("engineer", "attest")
 
 
-def test_diagnostics_list_a_listing_without_a_read_and_an_action_never_afforded_and_build_anyway():
+def test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action_never_afforded_and_build_anyway():
     """LR-35 (D-3 section 9, 17): diagnostics of the game, never refusals; the game builds and runs."""
     decl = letters.letters()
     notes = listings.diagnostics(decl)

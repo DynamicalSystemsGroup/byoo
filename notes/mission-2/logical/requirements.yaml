@@ -24,7 +24,7 @@
 #   tests/logical/test_logical_scoped_context.py      R-9 (LR-30: the board attaches the scoped context)
 #   tests/logical/test_logical_example_*.py           R-2 and R-3 for each reduced example
 #   tests/logical/test_logical_reads.py               R-7, R-8 (reads, executes and the declared Rel_a)
-#   tests/support/test_support_listings.py               R-7 and D-3's derivations (the seat views)
+#   tests/support/test_support_listings.py            R-7 and D-3's derivations (the seat views)
 #   tests/logical/test_logical_binding.py             R-10 and the seam of D-4
 #   tests/logical/test_logical_time.py                R-17
 #   tests/logical/test_logical_placement.py           R-18
@@ -527,7 +527,7 @@ requirements:
     serves: [R-7]
     records: [crew-stations.md]
     verified_by:
-      - tests/support/test_support_listings.py::test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse
+      - tests/support/test_support_listings.py::test_the_listed_variables_lie_in_the_closed_set_and_the_diagnostics_never_refuse
     status: tested
   - id: LR-36
     statement: >-

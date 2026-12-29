@@ -1,4 +1,4 @@
-"""FA-1's relevant information and the listing (T-13 of ``notes/mission-2/logical/FA-1.md``).
+"""FA-1's relevant information and the listed variables (T-13 of ``notes/mission-2/logical/FA-1.md``).
 
 ``Action.rel`` declares Rel_a; undeclared, it is what the action's guards read (K_phi, and y where a condition
 reads it), its writes and the positions, and for the measurement y and the positions. A declared Rel_a replaces
@@ -84,7 +84,7 @@ def test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_acti
         "y",
         S,
     }  # sign, return, send, a_y at none
-    # a role at a stage it holds nothing: the empty listing
+    # a role at a stage it holds nothing: no listed variables
     assert listed_variables(d, "requester", "signing") == set()
     assert listed_variables(d, "nobody", "signing") == set()
 

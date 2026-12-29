@@ -5,8 +5,8 @@ title: "Listings: sensing (● live, ○ granted, not afforded here)"
 flowchart LR
     subgraph r0 ["role: watch officer"]
         direction TB
-        p0_0["<b>monitoring</b><br/><b>write</b>: ●&nbsp;accept, ○&nbsp;confirm, ●&nbsp;flag, ○&nbsp;reject<br/>listing: accepted, reading_a, reading_b, σ"]
-        p0_1["<b>corroborating</b><br/><b>write</b>: ○&nbsp;accept, ●&nbsp;confirm, ○&nbsp;flag, ●&nbsp;reject<br/>listing: accepted, reading_a, reading_b, σ"]
+        p0_0["<b>monitoring</b><br/><b>write</b>: ●&nbsp;accept, ○&nbsp;confirm, ●&nbsp;flag, ○&nbsp;reject<br/>listed variables: accepted, reading_a, reading_b, σ"]
+        p0_1["<b>corroborating</b><br/><b>write</b>: ○&nbsp;accept, ●&nbsp;confirm, ○&nbsp;flag, ●&nbsp;reject<br/>listed variables: accepted, reading_a, reading_b, σ"]
         p0_0 ~~~ p0_1
     end
     classDef listing fill:#dde8f6,stroke:#2b5797

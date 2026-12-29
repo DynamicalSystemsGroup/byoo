@@ -22,12 +22,12 @@ LISTING_FIGURES = [
 ]
 FIGURES = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/figures"
 PICTURES = {
-    "listing-eligibility.mmd": "c66cc10f62774b15f55e7b103a7d25fbf7043a74785335d47d948c3dd7ad974f",
-    "listing-game.mmd": "5acc5d32d1c49fd27610f5e85e7a2401b47d8a7d1d0b9efc8b206e342e4cf4cf",
-    "listing-letters.mmd": "f42438d31eaa8d6471d31b472488b98269bdee941e3091cc202199bd30d882d2",
-    "listing-sensing.mmd": "d2358f528e61305545ccb7044fd085a6461bca95c9a924831fbd6459e1379bff",
-    "listing-traceability.mmd": "f9183f312c38f65fb0c58519ca3c9ad4d0d94616918c68642ad04c0566dba7db",
-    "listing-tuning.mmd": "6edbf3d8639503b64fc200f2ac8f68681160df13ca814609cb7c75fd87760eab",
+    "listing-eligibility.mmd": "eb74bad79f0ce4229092ab3d12729410654c3d5676b94bf9d9aa8e474749c1b1",
+    "listing-game.mmd": "c5208767c3b352d6ffd8bc4c5c4e200fb8fc5c723f16dd61fe7e5127eabeb16c",
+    "listing-letters.mmd": "efd6b32cd2c75fb3565aa9b29e8917a76a7a5a30a55a02b3318b2c1ff2ee9f70",
+    "listing-sensing.mmd": "92e0e786caa7d7f278483813d37240964ecce3e7d3944b535fe805a970aa65ce",
+    "listing-traceability.mmd": "09b53969dbc676bae3da0df1debdb20ec745fc54d6e91cabb3c44f5b6b797cfe",
+    "listing-tuning.mmd": "f921450d50cf567abb9a5f948535498700ba31b44d93296ae9648b947bfee648",
 }
 """The sha256 of each figure with its provenance line removed, computed from the figures before the carve; the traceability and tuning figures carry the role's name, so their two digests were recomputed from the regenerated figures. The six digests of the listing figures are those of the figures before the rename with the title, the label and the node style renamed by a plain text edit, not the generator's output."""
 

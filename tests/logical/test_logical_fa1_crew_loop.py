@@ -121,14 +121,14 @@ class Run:
         )  # the kinds are actuate's move results, read off the resolution's port
         return v
 
-    # the tuner's listing and actions
+    # the tuner's listing
 
     def interval(self):
         """Time passes: a read carries the world's drift (the permissible decision of a read relies on no record)."""
         return self.resolve("inspect", tick=True)
 
     def read_setting(self):
-        """The setting on the listing: the ``inspect`` row of the listing the reply returns."""
+        """The setting among the listed variables: the ``inspect`` row of the listing the reply returns."""
         v = self.resolve("inspect")
         row = next(r for r in v["reply.result"].listing.rows if r.action == "inspect")
         return row.rel["setting"].value

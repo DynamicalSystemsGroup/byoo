@@ -10,8 +10,9 @@ live
 procedures
     for each live action its guards, the variables it writes and where it leads;
 listed_variables
-    the union of Rel_a over the actions that name a case (a declared Rel_a replaces the default whole, R-7); the
-    measurement's own listing is shown apart, as a role holding it holds it at every position;
+    the variables the role is to see: the part of a listing to be seen, as ``GameDeclaration.listed_variables`` gives it: the
+    union of Rel_a over the actions that name a case (a declared Rel_a replaces the default whole, R-7); the
+    measurement's own listed variables are shown apart, as a role holding it holds it at every position;
 considering
     the executes among the actions, and the live ones among them.
 
@@ -37,11 +38,9 @@ NO_CASE = "∅"
 """How a position of no case is written."""
 LISTING_HEAD = (
     "| Example | Role | Position | Actions (granted) | Live (afforded) "
-    "| Guards on the live actions | Listing |"
+    "| Guards on the live actions | Listed variables |"
 )
-MEASURE_HEAD = (
-    "| Example | Role | Measurement listing | Measure inputs read, not in the default listing |"
-)
+MEASURE_HEAD = "| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |"
 
 __all__ = [
     "LISTING_HEAD",
@@ -77,14 +76,14 @@ class Procedure:
 
 @dataclass(frozen=True)
 class RoleAtStage:
-    """A role at a position: its actions, the live ones, their procedures, the listing and the executes."""
+    """A role at a position: its actions, the live ones, their procedures, the listed variables and the executes."""
 
     role: str
     position: object
     actions: tuple[tuple[str, str], ...]
     live: tuple[str, ...]
     procedures: tuple[Procedure, ...]
-    listing: tuple[str, ...]
+    listed_variables: tuple[str, ...]
     considering: tuple[str, ...]
     considering_live: tuple[str, ...]
 
@@ -95,10 +94,10 @@ class RoleAtStage:
 
 @dataclass(frozen=True)
 class Measurement:
-    """A role holding the measurement a_y: its listing and the measure inputs observation reads and the listing does not name."""
+    """A role holding the measurement a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
 
     role: str
-    listing: tuple[str, ...]
+    listed_variables: tuple[str, ...]
     inputs: tuple[str, ...]
 
 
@@ -110,7 +109,7 @@ class Listings:
     measuring: tuple[Measurement, ...]
 
     def of(self, role: str, position: object) -> RoleAtStage | None:
-        """The role at a stage for that role and position, or None where it holds no action there."""
+        """The entry for the role at the position, or None where it holds no action there."""
         return next((s for s in self.listings if (s.role, s.position) == (role, position)), None)
 
 
@@ -165,7 +164,7 @@ def roles(decl: GameDeclaration) -> list[str]:
     return sorted({r for r, _, _ in decl.roles.grants})
 
 
-def _sorted_listing(names: Collection[str]) -> tuple[str, ...]:
+def _sorted_listed_variables(names: Collection[str]) -> tuple[str, ...]:
     """The variables sorted, the positions last (the tables' order)."""
     return (*sorted(set(names) - {SIGMA}), *([SIGMA] if SIGMA in names else ()))
 
@@ -188,7 +187,7 @@ def _role_at_stage(decl: GameDeclaration, role: str, key: object) -> RoleAtStage
         tuple(sorted((a.name, a.kind) for a in held)),
         tuple(sorted(a.name for a in live)),
         tuple(_procedure(decl, a, key) for a in sorted(live, key=lambda a: a.name)),
-        _sorted_listing(set().union(*(decl.rel(a.name) for a in held))),
+        _sorted_listed_variables(set().union(*(decl.rel(a.name) for a in held))),
         tuple(sorted(execs)),
         tuple(sorted(n for n in execs if n in {a.name for a in live})),
     )
@@ -199,7 +198,9 @@ def _measurement(decl: GameDeclaration, role: str) -> Measurement | None:
     if decl.metric is None or not decl.holds({role}, A_Y, None):
         return None
     reads = set(decl.metric.variables) | ({SIGMA} if decl.metric.reads_sigma else set())
-    return Measurement(role, _sorted_listing(decl.rel(A_Y)), _sorted_listing(reads))
+    return Measurement(
+        role, _sorted_listed_variables(decl.rel(A_Y)), _sorted_listed_variables(reads)
+    )
 
 
 def game_listings(decl: GameDeclaration) -> Listings:
@@ -229,16 +230,16 @@ def game_listings(decl: GameDeclaration) -> Listings:
 def diagnostics(decl: GameDeclaration) -> tuple[str, ...]:
     """Diagnostics of the game's roles at a stage, never refusals (spec 4.7; CON-31).
 
-    A role with a listing and no read grant has a listing it cannot read; a role granted an action that no
+    A role with listed variables and no read grant has variables it cannot read; a role granted an action that no
     position affords holds an action that is never afforded.
     """
     view, out = game_listings(decl), []
     for r in roles(decl):
         mine = [s for s in view.listings if s.role == r]
-        if any(s.listing for s in mine) and not any(
+        if any(s.listed_variables for s in mine) and not any(
             k == "read" for s in mine for _, k in s.actions
         ):
-            out.append(f"role {r}: a listing and no read grant")
+            out.append(f"role {r}: listed variables and no read grant")
         held = {n for s in mine for n, _ in s.actions}
         out += [
             f"role {r}: action {n} is never afforded"
@@ -273,7 +274,7 @@ def listing_lines(decl: GameDeclaration, example: str | None = None) -> list[str
                 ", ".join(s.names()),
                 ", ".join(s.live) or "none",
                 _guards(s),
-                ", ".join(s.listing),
+                ", ".join(s.listed_variables),
             )
         )
         for s in game_listings(decl).listings
@@ -284,7 +285,7 @@ def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list
     """The measurement rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
-        _line((name, m.role, ", ".join(m.listing), ", ".join(m.inputs)))
+        _line((name, m.role, ", ".join(m.listed_variables), ", ".join(m.inputs)))
         for m in game_listings(decl).measuring
     ]
 
@@ -338,7 +339,7 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
     str
         One subgraph per role. Each node of it is a position: the actions grouped by kind (write, read, execute),
         a live action (afforded there) marked with a filled dot and one granted but not afforded with an open dot,
-        and the listing. A measuring role has a last node, the measurement's listing.
+        and the listed variables. A measuring role has a last node, the measurement's listed variables.
     """
     view = game_listings(decl)
     name = title or f"Listings: {decl.name}"
@@ -360,12 +361,15 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
         ids = []
         for j, s in enumerate(mine):
             body = [f"<b>{label(s.position)}</b>", *_action_lines(s)]
-            body.append("listing: " + ", ".join(s.listing))
+            body.append("listed variables: " + ", ".join(s.listed_variables))
             lines.append(f'        p{i}_{j}["' + "<br/>".join(body) + '"]')
             ids.append(f"p{i}_{j}")
             listing_ids.append(ids[-1])
         if meas is not None:
-            body = ["<b>measurement a_y</b>", "listing: " + ", ".join(meas.listing)]
+            body = [
+                "<b>measurement a_y</b>",
+                "listed variables: " + ", ".join(meas.listed_variables),
+            ]
             lines.append(f'        m{i}(["' + "<br/>".join(body) + '"])')
             ids.append(f"m{i}")
             measure_ids.append(ids[-1])

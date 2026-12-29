@@ -22,7 +22,7 @@
 #   Outcome -> move_result (also catches the lower-case `outcome`, which the one-sense row below keeps in
 #   some senses: the allow table says which)
 #   domain ontology -> world_model       process ontology -> rules      event log -> logs
-#   seat -> role_at_stage, listings      knob -> action      panel -> listing, listed_variables
+#   seat -> role_at_stage, listings      knob -> action      panel -> listed_variables
 #   instrument -> listing                interlock -> guard
 #   (the picture's words: `crew-stations.md` keeps them as its rows; spec/ and tests/ name the code by the glossary's words)
 # In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).

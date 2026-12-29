@@ -786,3 +786,371 @@ $PY $R/merge_rows.py && $PY $R/kept.py | tail -1 && $PY $R/table.py
 END OF PHASE B (WP20-W17)
 
 Replay (replay.sh, a fresh git archive of 994a5d1d, the files of this section only, unpacked by the awk above from this file into a new folder with the three `S` lines changed): the renamer, ruff format, the rule pass (twice), hand.py, the figures (digests.py, digest_edit.py, the generator, cmp), ruff format, rec.py, regen.sh, the rows; then merge_rows, kept, table. `diff -rq` of spec/, tests/, notes/, scripts/, work-packages/ and docs/ of the replay against the worktree at the unit's commit: EMPTY (rc 0 for each, the driver record apart: it is this file); the rename list: identical (`diff -q`); ids_old.txt and rows.txt: identical. The replay's applier lines: '99 tokens edited in 15 files' then '0 tokens edited in 0 files'; 'chained 7 appended 34'; '11 rows re-keyed; 21 kept rows; {seat 3, knob 3, panel 3, instrument 3, interlock 3, score 4, waiver 2}'.
+
+================================================================================================================
+FIX ROUND (WP20-W17), written Tue Dec 29 00:05 EST 2026 (TZ=America/New_York date). The unit's first commit is e46d18e6 (parents 994a5d1d and f1f0ff9f); the fix round is the commit that adds this section.
+
+THE CALLS. (a) `listing` always means the actions together with the variables (the glossary's sense); where only the variables a role is to see are meant the words are `listed variables` and the field is `listed_variables`: `RoleAtStage.listing` and `Measurement.listing` become `listed_variables` (one exact scoped entry in fix_maps.txt, with `_sorted_listing` and the three test names whole-name). `Reply.listing`, `Listing`, the module `listing`, `run_with_listing` and `evaluate` keep their names. The generated tables' columns that hold only variables say `Listed variables` and `Measurement listed variables` (code and the two header lines of crew-stations.md, which a test compares cell by cell: a judgement call, it changes D2's words with the field's); the six figures' label is `listed variables:`.
+
+THE FIVE WORDING DEFECTS AND THE NOTES, by rule (fix_rules.py, each rule with its count in the run's --counts: all 1, but `Measurement listing` 3 and the label 2): the module docstring's bullet headed by the field's name and saying 'the variables the role is to see: the part of a listing to be seen, as GameDeclaration.listed_variables gives it'; the class docstrings; the diagnostic's docstring and its emitted string ('role {r}: listed variables and no read grant'; the test reads only 'no read grant'); `of` ('The entry for the role at the position, or None where it holds no action there.'); the two physical docstring and comment of the game test ('exactly the live actions of its role at each stage', 'the role-at-a-stage table's live actions'); the reads test's docstrings and comment ('inside the listed variables', 'lie in the listed variables'); the crew loop's ('The setting among the listed variables: the `inspect` row of the listing the reply returns', 'the tuner's listing'); the figures' generator ('the actions at each position by kind and the listed variables', and the listings module's line 341); the listing tests' LR-35 docstring and its comment. Test names: three are renamed (fix_pairs.txt, three re-id rows chained by the generator); the diagnostics test's name changed because its field did (`..._a_role_with_listed_variables_and_no_read_...`); read each: each still says what it tests. The one hand edit (hand_fix.py): the D6 local's line in the reads test, where the field and `Reply.listing` share a function, so a unit-scoped entry cannot tell them apart (the local `listed` is unchanged).
+
+THE RECORDS (rec_fix.py: exact replacements with their counts, a miss stops it): the two crew-stations.md header lines; the three test ids in five files' pointers; requirements.yaml's comment table (line 27 was 3 characters out of the column); scripts/vocabulary-terms.txt's comment (`panel -> listed_variables`); the rename list: the W15 `measurement` row ('of the listings'), the `waiver` rows (the table cell and the W17 kept row now say 'the first mission's waivers as the lines 20, 24 and 29 of replaces.yaml speak of them' in place of the audit's quoted phrase: my reading of the ACE's 'replaces.yaml:20, :24, :29' is that the rename list's reason is edited, NOT the machine-read replaces.yaml, which is untouched), the `panel` table cell, and a census row for the new name `listed variables` (a zero row: it does not exist at Q2; the census check read it as 'a new name, no census row'). requirements.md and the generators' files regenerate (regen.sh).
+
+THE SIX DIGESTS. Derived independently, as before (digests_fix.py): each old figure is read from 994a5d1d (`git -C <repo> show 994a5d1d:notes/mission-2/logical/figures/seat-view-<x>.mmd`), edited by plain text substitution (the title word, `instruments: ` to `listed variables: `, the node style `seat` to `listing` and its use, the provenance path), its digest taken without the `%% Generated by` line; digest_edit_fix.py sets them in the test; the generator (`python -m support.listing_figures`) then writes the six files, and each is compared BYTE FOR BYTE with the edited text (cmp, provenance line included): no difference. The generator is not their source.
+  listing-eligibility.mmd   eb74bad79f0ce4229092ab3d12729410654c3d5676b94bf9d9aa8e474749c1b1  (old a04cfd52...)
+  listing-game.mmd          c5208767c3b352d6ffd8bc4c5c4e200fb8fc5c723f16dd61fe7e5127eabeb16c  (old a8a792aa...)
+  listing-letters.mmd       efd6b32cd2c75fb3565aa9b29e8917a76a7a5a30a55a02b3318b2c1ff2ee9f70  (old 1a496eec...)
+  listing-sensing.mmd       92e0e786caa7d7f278483813d37240964ecce3e7d3944b535fe805a970aa65ce  (old 20272b4e...)
+  listing-traceability.mmd  09b53969dbc676bae3da0df1debdb20ec745fc54d6e91cabb3c44f5b6b797cfe  (old 347e1ce6...)
+  listing-tuning.mmd        f921450d50cf567abb9a5f948535498700ba31b44d93296ae9648b947bfee648  (old cc0c4cd1...)
+
+PROOF (check_rename_equivalence.py; the maps are fix_maps.txt for the fix round alone and maps_whole.txt for the whole unit, the old trees being e46d18e6 and 994a5d1d archives):
+  fix round alone, from e46d18e6: compared 3010; differ 1 (the D6 line: `.listing` to `.listed_variables`, the hand edit; the one Reply.listing beside it unchanged); docstrings changed 15; unmapped string changes 13; run 2 with that line put back: exit 0, differ 0.
+  whole unit, from 994a5d1d: compared 3010; differ 1 (the D6 local `listing` to `listed`: 3 tokens in one function); docstrings changed 40; unmapped string changes 56; run 2 with the three tokens put back: exit 0, differ 0.
+IDEMPOTENCE: fix_rules.py's second run: 0 tokens edited in 0 files. The eight generators and `python -m support.listing_figures --check`: rc 0.
+
+CHECKS. ruff check and format: clean; `scripts/check.sh --checks`: passed (identifiers: no retired name, 21 terms, 36 allowed hits). `scripts/check.sh --full`: 2950 passed, 4 skipped, 6 xfailed, TWO FAILED: tests/scripts/test_carve_list.py::test_every_carved_item_is_true and tests/scripts/test_pruning_list.py::test_every_deletion_since_p_falls_under_a_row. CORRECTION OF PHASE B: Phase B's 'check.sh --full exit 0' was run before the unit's commit, when HEAD was still 994a5d1d; both checks read HEAD with git, so they were green on HEAD's files; at the commit e46d18e6 they fail as they do now (checked in a clone at e46d18e6). The cause is the unit's five file moves: the carve list's three rows 'moved to tests/support/seats.py / seat_figures.py / test_support_seats.py' name paths that no longer exist at HEAD, and the pruning list's check of 'deleted since P' finds four files (spec/logical/seats.py, tests/logical/test_logical_seats.py, seat-view-eligibility.mmd, seat-view-sensing.mmd) whose rename chain git no longer detects (the content changed more than half). Neither list, nor the checks, was edited: both are history records or frozen tools. It is for the ACE (options in the report).
+
+REPLAY FROM THIS TEXT. Unpack with the awk above (the last occurrence of a name wins: merge_rows.py is replaced by the version below, which takes an optional rows file and does as before without one), run replay.sh (Phase B), then `bash rules/fix.sh DIR` in the same folder (it takes DIR as its argument; S and W are the three-lines convention). The whole-unit replay equals the worktree at the fix commit by diff -rq; the fix round alone is `bash rules/fixalone.sh DIR` (a git archive of e46d18e6 as a repository, then fix.sh).
+
+================== rules/fix_maps.txt
+listing=listed_variables@tests/support/listings.py@tests/support/test_support_listings.py@tests/logical/test_logical_reads.py::test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples
+_sorted_listing=_sorted_listed_variables@tests/support/listings.py
+test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse=test_the_listed_variables_lie_in_the_closed_set_and_the_diagnostics_never_refuse
+test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listing=test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listed_variables
+test_diagnostics_list_a_listing_without_a_read_and_an_action_never_afforded_and_build_anyway=test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action_never_afforded_and_build_anyway
+================== rules/fix_pairs.txt
+test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse -> test_the_listed_variables_lie_in_the_closed_set_and_the_diagnostics_never_refuse
+test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listing -> test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listed_variables
+test_diagnostics_list_a_listing_without_a_read_and_an_action_never_afforded_and_build_anyway -> test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action_never_afforded_and_build_anyway
+================== rules/maps_whole.txt
+knob=action
+knobs=keep
+panel=listing
+panels=keep
+panel=listed_variables@spec/logical/declarations.py::GameDeclaration.panel@tests/logical/test_logical_fa1_panel_and_types.py@tests/support/seats.py@tests/support/test_support_seats.py@tests/logical/test_logical_reads.py::test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples@tests/logical/test_logical_reads.py::test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time
+interlock=guard
+interlocks=keep
+Seat=RoleAtStage
+SeatView=Listings@*
+seats=listings
+seat view=game listings
+seat table=listing table
+seat lines=listing lines
+seat diagram=listing diagram
+seat head=listing head
+seat examples=listing examples
+seat figures=listing figures
+seat ids=listing ids
+_seat=_role_at_stage@tests/support/seats.py
+SEATS=ROLE_OF_ACTOR@tests/physical/test_phys_example_game.py
+SEAT_VIEWS=LISTING_FIGURES@tests/support/test_support_seat_figures.py
+seat_view=listing_figure@tests/support/seat_figures.py
+test_the_specifications_check_leaves_the_seat_views_to_their_own_generator=test_the_specifications_check_leaves_the_listing_figures_to_their_own_generator
+test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it=test_each_role_sees_the_actions_of_its_listing_and_the_other_roles_action_is_refused_it
+test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat=test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_listing
+test_each_committed_seat_figure_names_the_generator_where_it_lives=test_each_committed_listing_figure_names_the_generator_where_it_lives
+test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal=test_a_listing_figure_is_drawn_for_each_role_bearing_example_and_none_for_minimal
+test_the_seat_figures_regenerate_with_no_difference=test_the_listing_figures_regenerate_with_no_difference
+test_check_mode_exits_non_zero_on_a_stale_or_missing_seat_figure_and_zero_after_regeneration=test_check_mode_exits_non_zero_on_a_stale_or_missing_listing_figure_and_zero_after_regeneration
+test_the_seat_check_reports_a_seat_view_it_does_not_draw_and_ignores_the_specifications_figures=test_the_listing_check_reports_a_listing_figure_it_does_not_draw_and_ignores_the_specifications_figures
+test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples=test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples
+test_the_seat_table_is_markdown_with_a_header_and_is_deterministic=test_the_listing_table_is_markdown_with_a_header_and_is_deterministic
+test_a_status_keyed_position_is_a_seat_of_its_own_under_the_stage_grants=test_a_status_keyed_position_is_a_role_at_a_stage_of_its_own_under_the_stage_grants
+test_the_null_and_empty_roles_slots_have_the_one_seat_none=test_the_null_and_empty_roles_slots_have_the_one_role_none
+test_a_seats_view_is_identical_under_a_second_emulated_source=test_a_roles_listing_is_identical_under_a_second_emulated_source
+test_the_seat_figure_per_role_bearing_example_regenerates_unchanged=test_the_listing_figure_per_role_bearing_example_regenerates_unchanged
+test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_build_anyway=test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action_never_afforded_and_build_anyway
+test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions=test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions
+test_logical_fa1_a_stage_free_grant_reaches_the_panel_at_every_stage=test_logical_fa1_a_stage_free_grant_reaches_the_listed_variables_at_every_stage
+test_logical_fa1_the_panel_of_a_role_with_an_overridden_rel_is_exactly_the_union_with_it=test_logical_fa1_the_listed_variables_of_a_role_with_an_overridden_rel_are_exactly_the_union_with_it
+test_logical_fa1_the_panels_of_traceability_follow_its_grants=test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants
+test_the_view_is_per_role_and_position_with_knob_kinds_live_procedures_and_the_panel=test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listed_variables
+test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse=test_the_listed_variables_lie_in_the_closed_set_and_the_diagnostics_never_refuse
+_sorted_panel=_sorted_listed_variables@tests/support/seats.py
+================== rules/fix_rules.py
+"""The rule table of the unit's fix round: `listing` always means the actions together with the variables (the glossary's
+sense), so where only the variables a role is to see are meant the text says `listed variables` (the field is
+`listed_variables`), where a role at a stage is meant it says so, and the generated tables' and figures' words follow.
+Run from the repository's top with the default roots, after the fix renamer. Idempotent: no new text holds an old pattern."""
+
+import re
+
+EXCLUDED = (
+    "tests/scripts/",  # the tools' own tests and word lists
+    "tests/logical/test_logical_requirements_glossary.py",  # reads the records' glossary text
+)
+MERMAID = set()
+KEEP_LINES = {}
+PLANTED = None
+PROTECTED = []
+
+RULES = [
+    # the module docstring's bullet, headed by the field's name
+    (
+        re.compile(r"^    the union of Rel_a over the actions that name a case \(a declared Rel_a replaces the default whole, R-7\); the$"),
+        "    the variables the role is to see: the part of a listing to be seen, as ``GameDeclaration.listed_variables`` gives it: the\n"
+        "    union of Rel_a over the actions that name a case (a declared Rel_a replaces the default whole, R-7); the",
+    ),
+    (re.compile(r"\bmeasurement's own listing is shown apart\b"), "measurement's own listed variables are shown apart"),
+    (re.compile(r"\btheir procedures, the listing and the executes\b"), "their procedures, the listed variables and the executes"),
+    (
+        re.compile(r"\bits listing and the measure inputs observation reads and the listing does not name\b"),
+        "its listed variables and the measure inputs observation reads and the listed variables do not name",
+    ),
+    (re.compile(r"\bThe role at a stage for that role and position, or None\b"), "The entry for the role at the position, or None"),
+    (re.compile(r"\bA role with a listing and no read grant has a listing it cannot read\b"), "A role with listed variables and no read grant has variables it cannot read"),
+    (re.compile(r": a listing and no read grant"), ": listed variables and no read grant"),
+    (re.compile(r"\band the listing\. A measuring role has a last node, the measurement's listing\."), "and the listed variables. A measuring role has a last node, the measurement's listed variables."),
+    (re.compile(r"^    and the listing\.$"), "    and the listed variables."),
+    (re.compile(r"\bwith the actions by kind and the listing\."), "with the actions by kind and the listed variables."),
+    # the generated tables' and figures' words (the variables only)
+    (re.compile(r"\| Guards on the live actions \| Listing \|"), "| Guards on the live actions | Listed variables |"),
+    (re.compile(r"\bMeasurement listing\b"), "Measurement listed variables"),
+    (re.compile(r"\bnot in the default listing\b"), "not in the default listed variables"),
+    (re.compile(r'^"listing: "$'), '"listed variables: "'),
+    # where a test or a comment means the variables, or the role at a stage
+    (re.compile(r"\bexactly the live actions of its listing\b"), "exactly the live actions of its role at each stage"),
+    (re.compile(r"\bthe listing is the listing table's live actions, case by case"), "the listing is the role-at-a-stage table's live actions"),
+    (re.compile(r'\binside the listing\.(?=""")'), "inside the listed variables."),
+    (re.compile(r"\bevery row's values lie in the listing \("), "every row's values lie in the listed variables ("),
+    (re.compile(r"\bthe generated listing is exactly the union with it\b"), "the generated listed variables are exactly the union with it"),
+    (re.compile(r"\bThe setting on the listing: the\b"), "The setting among the listed variables: the"),
+    (re.compile(r"\bthe tuner's listing and actions\b"), "the tuner's listing"),
+    (re.compile(r"\bthe listing the role sees is what is held\b"), "the listed variables the role sees are what is held"),
+    (re.compile(r"\brelevant information and the listing \(T-13"), "relevant information and the listed variables (T-13"),
+    (re.compile(r"\bit holds nothing: the empty listing$"), "it holds nothing: no listed variables"),
+    (re.compile(r"\bprocedures, listing and executes at each position\b"), "procedures, listed variables and executes at each position"),
+    (re.compile(r"# a listing does not narrow with the position"), "# the listed variables do not narrow with the position"),
+    (re.compile(r"\bLR-35: listings lie in the declared variables\b"), "LR-35: the listed variables lie in the declared variables"),
+]
+================== rules/hand_fix.py
+"""The fix round's hand edit (D6): the one line of the test that holds both the field and `Reply.listing`, where the
+renamer's unit-scoped entry cannot tell them apart (run from the repository's top, after the renamer and the rule pass)."""
+import sys
+from pathlib import Path
+
+R = "tests/logical/test_logical_reads.py"
+EDITS = [
+    (R, '    listed = set(listings.game_listings(decl).of("drafter", "drafting").listing)', '    listed = set(listings.game_listings(decl).of("drafter", "drafting").listed_variables)', 1),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old[:60]!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/digests_fix.py
+"""The listing figures' expected digests, derived INDEPENDENTLY of the generator (D3): each old figure
+`notes/mission-2/logical/figures/seat-view-<example>.mmd` is read from the base commit (`git -C REPO show REV:...`), edited by plain text substitution (the title word, the label, the Mermaid class,
+the provenance line), and hashed as the test hashes (the text without its `%% Generated by` line). It writes the edited text of each
+figure to the folder of its argument (for the comparison with the generator's output) and prints `NAME DIGEST` per figure, and,
+with the old digest, whether the old figure's digest is the one the test held (a check of this script's own hashing).
+
+    python digests_fix.py OUTDIR REPO REV   (the fix round: the old figures are read from REV of REPO; the label is `listed variables:`)
+"""
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+NAMES = ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
+OLD_DIGESTS = {  # the values the test held for the old files (read from the old test, for the check of the hashing)
+}
+
+
+def digest(text: str) -> str:
+    body = "".join(x for x in text.splitlines(keepends=True) if not x.startswith("%% Generated by"))
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def show(path: str) -> str:
+    return subprocess.run(["git", "-C", REPO, "show", f"{REV}:{path}"], check=True, capture_output=True, text=True).stdout
+
+
+out = Path(sys.argv[1])
+REPO, REV = sys.argv[2], sys.argv[3]
+out.mkdir(parents=True, exist_ok=True)
+old_test = show("tests/support/test_support_seat_figures.py")
+for n in NAMES:
+    old_digest = re.search(rf'"seat-view-{n}\.mmd": "([0-9a-f]{{64}})"', old_test).group(1)
+    text = show(f"notes/mission-2/logical/figures/seat-view-{n}.mmd")
+    assert digest(text) == old_digest, ("the hashing of this script is not the test's", n)
+    new = text
+    for old, rep, count in (
+        ('title: "Seat view: ', 'title: "Listings: ', 1),
+        ("instruments: ", "listed variables: ", text.count("instruments: ")),
+        ("    classDef seat ", "    classDef listing ", 1),
+        ("tests/support/seat_figures.py", "tests/support/listing_figures.py", 1),
+    ):
+        assert new.count(old) == count and count >= 1, (n, old, new.count(old), count)
+        new = new.replace(old, rep)
+    new, k = re.subn(r"^(    class \S+) seat$", r"\1 listing", new, flags=re.M)
+    assert k == 1, (n, k)
+    assert not re.search(r"seat|instrument|panel|knob|interlock", new, re.I), n
+    (out / f"listing-{n}.mmd").write_text(new, encoding="utf-8")
+    print(f"listing-{n}.mmd {digest(new)}  (old {old_digest})")
+================== rules/digest_edit_fix.py
+"""Puts the fix round's independently derived digests (digests_fix.py's output) into the listing figures' test (run from the
+repository's top). The docstring that says how they were derived is already there."""
+import re
+import sys
+from pathlib import Path
+
+T = Path("tests/support/test_support_listing_figures.py")
+digests = dict(l.split()[:2] for l in Path(sys.argv[1]).read_text().splitlines() if l.strip())
+text = T.read_text(encoding="utf-8")
+n = 0
+for name, d in digests.items():
+    text, k = re.subn(rf'("{re.escape(name)}": ")[0-9a-f]{{64}}(")', rf"\g<1>{d}\g<2>", text)
+    n += k
+T.write_text(text, encoding="utf-8")
+print(f"{n} digests set (expected 6)")
+sys.exit(0 if n == 6 else 1)
+================== rules/rec_fix.py
+"""The fix round's records by script: crew-stations.md's two header lines (the variables' columns say `Listed variables`),
+the ids of the three renamed tests in the pointers of five files, the column of one comment, the terms file's comment, and
+the rename list's wording (the W15 row, the waiver words, the `panel` row). Run from the repository's top, after the rule
+pass. Reads `fix_pairs.txt` beside this file. Every replacement is exact with its expected count; a miss is a failure."""
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+C = "notes/mission-2/logical/crew-stations.md"
+Y = "notes/mission-2/logical/requirements.yaml"
+L = "work-packages/WP20-rename-list.md"
+EXACT = [
+    (C, "| Example | Role | Position | Actions (granted) | Live (afforded) | Guards on the live actions | Listing |",
+        "| Example | Role | Position | Actions (granted) | Live (afforded) | Guards on the live actions | Listed variables |", 1),
+    (C, "| Example | Role | Measurement listing | Measure inputs read, not in the default listing |",
+        "| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |", 1),
+    (Y, "#   tests/support/test_support_listings.py               R-7 and D-3's derivations",
+        "#   tests/support/test_support_listings.py            R-7 and D-3's derivations", 1),
+    ("scripts/vocabulary-terms.txt", "panel -> listing, listed_variables", "panel -> listed_variables", 1),
+    (L, "and the `measurement_table` of the seat views |", "and the `measurement_table` of the listings |", 1),
+    (L, "and the audit's 'no PD mentions waivers'; no live code", "and the first mission's waivers as the lines 20, 24 and 29 speak of them; no live code", 1),
+    (L, "the Waiver kind, 'no PD mentions waivers')", "the Waiver kind, the first mission's waivers as the lines 20, 24 and 29 speak of them)", 1),
+    (L, "the code says `listing` (the field of a role at a stage) and `listed_variables` (the part of a listing a role is to see: `GameDeclaration.listed_variables`)",
+        "the code says `listed_variables` (the variables a role is to see, the part of a listing: the field of a role at a stage and `GameDeclaration.listed_variables`); `listing` keeps the glossary's sense, the actions together with the variables", 1),
+    (L, "| `panel` | `listing` | the scope's picture words;",
+        "| `panel` | `listed_variables` (the variables of a listing, by the ACE's fix-round call after 5h's `listing`) | the scope's picture words;", 1),
+    (L, "| `listing` | replacement | 65 | 9 | 122 | 91 | 48 | 219 | 219 |\n",
+        "| `listing` | replacement | 65 | 9 | 122 | 91 | 48 | 219 | 219 |\n| `listed variables` | replacement | 0 | 0 | 0 | 0 | 0 | 0 | 0 |\n", 1),
+]
+FILES = [
+    "notes/mission-2/logical/README.md",
+    "notes/mission-2/logical/FA-1.md",
+    C,
+    Y,
+    "notes/mission-3/documentation-scope.md",
+]
+pairs = [l.split(" -> ") for l in (HERE / "fix_pairs.txt").read_text().splitlines() if " -> " in l]
+bad = 0
+for path, old, new, n in EXACT:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old[:60]!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: replaced")
+for f in FILES:
+    p = Path(f)
+    t = p.read_text(encoding="utf-8")
+    total = 0
+    for o, n in pairs:
+        t, k = re.subn(re.escape(o.strip()) + r"(?![A-Za-z0-9_])", n.strip(), t)
+        total += k
+    p.write_text(t, encoding="utf-8")
+    print(f"{f}: {total} test names")
+sys.exit(1 if bad else 0)
+================== rules/merge_rows.py
+"""Chains the unit's id rows into the rename list's 'Test ids' table (scratch; run from the repository's top)."""
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+start = lines.index("## Test ids")
+end = lines.index("## Hand-over")
+
+
+def cells(l):
+    return [c.strip() for c in l.strip().strip("|").split("|")]
+
+
+index = {}
+for i in range(start, end):
+    if lines[i].startswith("| W") and "`" in lines[i]:
+        c = cells(lines[i])
+        if len(c) == 4:
+            index[c[3].strip("`")] = i
+chained = appended = 0
+new_rows = []
+for l in (S / (sys.argv[1] if len(sys.argv) > 1 else "rows.txt")).read_text().splitlines():
+    c = cells(l)
+    unit, disp, old, new = c[0], c[1], c[2].strip("`"), c[3].strip("`")
+    if old in index:
+        i = index.pop(old)
+        cc = cells(lines[i])
+        cc[0] = cc[0] if cc[0].split(", ")[-1] == unit else cc[0] + ", " + unit
+        cc[3] = f"`{new}`"
+        lines[i] = "| " + " | ".join(cc) + " |"
+        index[new] = i
+        chained += 1
+    else:
+        new_rows.append(l)
+        appended += 1
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = new_rows
+p.write_text("\n".join(lines), encoding="utf-8")
+print("chained", chained, "appended", appended)
+================== rules/fix.sh
+#!/bin/bash
+# the fix round, run in a tree that holds the unit's first state (the end of replay.sh, or a git archive of e46d18e6 as a repository): fix.sh DIR
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+PY=$W/.venv/bin/python
+D=$1
+R=$S/rules
+cd $D
+export UV_PROJECT_ENVIRONMENT=$W/.venv
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_mid.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py $(bash $R/margs.sh $R/fix_maps.txt) --report $S/fix_report.txt" | tail -3
+$PY -m ruff format spec tests | tail -1
+A="$PY $W/scripts/apply_rule_table.py"
+$A $R/fix_rules.py --counts > $S/fix_counts.txt; head -1 $S/fix_counts.txt
+$A $R/fix_rules.py | tail -1   # the second run: 0 tokens edited in 0 files
+$PY $R/hand_fix.py | tail -1
+# the figures: the label is `listed variables:`; the digests derived from the old figures (994a5d1d) by a plain text edit, the generator's output compared with it
+$PY $R/digests_fix.py $S/dig_fix_out $W 994a5d1d > $S/digests_fix.txt
+$PY $R/digest_edit_fix.py $S/digests_fix.txt
+$PY -m ruff format spec tests | tail -1
+PYTHONPATH=spec:tests $PY -m support.listing_figures
+for x in eligibility game letters sensing traceability tuning; do cmp notes/mission-2/logical/figures/listing-$x.mmd $S/dig_fix_out/listing-$x.mmd; done
+$PY $R/rec_fix.py | tail -3
+sh $R/regen.sh
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_final.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_mid.txt $S/ids_final.txt W17 $(bash $R/margs.sh $R/fix_maps.txt)" > $S/rows_fix.txt
+$PY $R/merge_rows.py rows_fix.txt
+================== rules/fixalone.sh
+#!/bin/bash
+# the fix round alone, from the first commit of the unit: fixalone.sh DIR
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+D=$1
+rm -rf $D && mkdir $D && (cd $W && git archive e46d18e6 | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm first
+bash $S/rules/fix.sh $D
+================================================================================================================
+END OF THE FIX ROUND (WP20-W17)

@@ -5,20 +5,20 @@ title: "Listings: letters (● live, ○ granted, not afforded here)"
 flowchart LR
     subgraph r0 ["role: drafter"]
         direction TB
-        p0_0["<b>drafting</b><br/><b>write</b>: ●&nbsp;finish, ●&nbsp;write<br/>listing: draft, σ"]
-        m0(["<b>measurement a_y</b><br/>listing: y, σ"])
+        p0_0["<b>drafting</b><br/><b>write</b>: ●&nbsp;finish, ●&nbsp;write<br/>listed variables: draft, σ"]
+        m0(["<b>measurement a_y</b><br/>listed variables: y, σ"])
         p0_0 ~~~ m0
     end
     subgraph r1 ["role: requester"]
         direction TB
-        p1_0["<b>∅</b><br/><b>write</b>: ●&nbsp;open<br/>listing: request, σ"]
-        p1_1["<b>intake</b><br/><b>write</b>: ●&nbsp;submit<br/>listing: σ"]
+        p1_0["<b>∅</b><br/><b>write</b>: ●&nbsp;open<br/>listed variables: request, σ"]
+        p1_1["<b>intake</b><br/><b>write</b>: ●&nbsp;submit<br/>listed variables: σ"]
         p1_0 ~~~ p1_1
     end
     subgraph r2 ["role: signer"]
         direction TB
-        p2_0["<b>signing</b><br/><b>write</b>: ●&nbsp;return, ●&nbsp;send, ●&nbsp;sign<br/>listing: signature, y, σ"]
-        m2(["<b>measurement a_y</b><br/>listing: y, σ"])
+        p2_0["<b>signing</b><br/><b>write</b>: ●&nbsp;return, ●&nbsp;send, ●&nbsp;sign<br/>listed variables: signature, y, σ"]
+        m2(["<b>measurement a_y</b><br/>listed variables: y, σ"])
         p2_0 ~~~ m2
     end
     r0 ~~~ r1 ~~~ r2

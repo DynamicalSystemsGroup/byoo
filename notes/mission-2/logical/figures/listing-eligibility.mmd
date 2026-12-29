@@ -5,12 +5,12 @@ title: "Listings: eligibility (● live, ○ granted, not afforded here)"
 flowchart LR
     subgraph r0 ["role: none"]
         direction TB
-        p0_0["<b>∅</b><br/><b>write</b>: ●&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ○&nbsp;submit<br/>listing: changed, draft, released, y, σ"]
-        p0_1["<b>amend/open</b><br/><b>write</b>: ●&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ●&nbsp;submit<br/>listing: changed, draft, released, y, σ"]
-        p0_2["<b>review/open</b><br/><b>write</b>: ○&nbsp;amend, ○&nbsp;release, ●&nbsp;review, ○&nbsp;submit<br/>listing: changed, draft, released, y, σ"]
-        p0_3["<b>review/approved</b><br/><b>write</b>: ○&nbsp;amend, ●&nbsp;release, ●&nbsp;review, ○&nbsp;submit<br/>listing: changed, draft, released, y, σ"]
-        p0_4["<b>released/closed</b><br/><b>write</b>: ○&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ○&nbsp;submit<br/>listing: changed, draft, released, y, σ"]
-        m0(["<b>measurement a_y</b><br/>listing: y, σ"])
+        p0_0["<b>∅</b><br/><b>write</b>: ●&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ○&nbsp;submit<br/>listed variables: changed, draft, released, y, σ"]
+        p0_1["<b>amend/open</b><br/><b>write</b>: ●&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ●&nbsp;submit<br/>listed variables: changed, draft, released, y, σ"]
+        p0_2["<b>review/open</b><br/><b>write</b>: ○&nbsp;amend, ○&nbsp;release, ●&nbsp;review, ○&nbsp;submit<br/>listed variables: changed, draft, released, y, σ"]
+        p0_3["<b>review/approved</b><br/><b>write</b>: ○&nbsp;amend, ●&nbsp;release, ●&nbsp;review, ○&nbsp;submit<br/>listed variables: changed, draft, released, y, σ"]
+        p0_4["<b>released/closed</b><br/><b>write</b>: ○&nbsp;amend, ○&nbsp;release, ○&nbsp;review, ○&nbsp;submit<br/>listed variables: changed, draft, released, y, σ"]
+        m0(["<b>measurement a_y</b><br/>listed variables: y, σ"])
         p0_0 ~~~ p0_1 ~~~ p0_2 ~~~ p0_3 ~~~ p0_4 ~~~ m0
     end
     classDef listing fill:#dde8f6,stroke:#2b5797

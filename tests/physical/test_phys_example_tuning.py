@@ -47,7 +47,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     assert run.held.sigma == held.sigma and run.held.y is None
     (row,) = [r for r in run.rows("tuner").rows if r.action == "inspect"]
     assert row.rel[SIGMA] == Pos("holding")
-    assert row.rel["setting"].value == 2.0  # the listing the role sees is what is held
+    assert row.rel["setting"].value == 2.0  # the listed variables the role sees are what is held
     guest = run.resolve("guest", "inspect", CASE)  # the grant is the tuner's: C-K1
     assert kit.refusals(guest)[0][:2] == ("role check", ("not permissible to the role",))
 
