@@ -419,7 +419,7 @@ W17 D5); the proposals note's five entries and eight words (M6, his ruling); the
 ======================================================================
  R1. No later bulk rename without the tools: a ruling at M6 that renames a word (for example on a proposal he does not accept) would need the renamer, the row generator and the
      proof again. Mitigation: they stay in git at the commit before L-4 (named in the list), tested there; rebuilding is a revert of that one commit.
- R2. R-3's body proof is not re-runnable at the head. Mitigation: its per-unit outputs are in 13 driver records (table in L-5); the rows and ids stay checked; the frozen commit keeps
+ R2. R-3's body proof is not re-runnable at the head. Mitigation: its per-unit outputs are in 10 driver records, the merge messages and the progress file (table in L-5); the rows and ids stay checked; the frozen commit keeps
      the tree the proof ran against (option C4's optional last run).
  R3. The id and kept-hit checks stop guarding the tree after the freeze (C1 (a)). What still guards later work: the identifier check in check.sh and CI (retired code names, the
      picture's five words, and with C2 `loss` and `permit`), the glossary and status-line tests, the generators' --check, and the phase gates' own vocabulary reviews. Prose in
