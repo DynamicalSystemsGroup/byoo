@@ -263,11 +263,14 @@ mutations not caught: 0
   (the 'extra unit' line: a row labelled with one unit more than renamed it is green by design; 117 of the 1,015 re-id'd rows are of that kind, and 898 are labelled with exactly the units git shows.)
 
 7. SCRIPTS, VERBATIM
-================== units.py (the 'Units' section; run once, then fixed data; a second run changes nothing)
+================== units.py (the 'Units' section; run once, then fixed data; a second run changes nothing; round 2: the Joined column and --until)
 """The 'Units' section of the rename list, made once from git (then fixed data).
 
-    python units.py [REPO]            write the section before 'Test ids' (idempotent: a second run changes nothing)
-    python units.py [REPO] --print    print the section, change nothing
+    python units.py [REPO] [--until REV]          write the section before 'Test ids' (idempotent: a second run changes nothing)
+    python units.py [REPO] [--until REV] --print  print the section, change nothing
+
+REV (default HEAD) ends the walk: the table is made at the head the units stopped at (7d1cf9eb), so that a later commit
+that is no unit's does not enter it.
 
 A unit is a commit on the first-parent line of HEAD after Q2 whose subject begins `Merge WP20-<unit>` or `WP20-<unit>:`
 (unit W17 was merged by fast-forward: its commit is the unit's own). The label of a unit is its name, except that a
@@ -287,42 +290,44 @@ SUBJECT = re.compile(r"^(?:Merge )?WP20-([A-Za-z0-9]+)[: ]")
 LABEL = {"W13b": "W13"}  # the rows of 'Test ids' name the unit W13b's renames W13
 INTRO = (
     "The units that merged into `dev` after Q2, in merge order, each with the commit that merged it: the merge of "
-    "its pull request, or its own commit where it was merged by fast-forward. The label is the name that the unit "
+    "its pull request (Joined `merge`, the subject `Merge WP20-<unit>`), or the unit's own commit where it was "
+    "merged by fast-forward (Joined `fast-forward`, the subject `WP20-<unit>`). The label is the name that the unit "
     "cell of a row of 'Test ids' carries (a part of a unit is labelled as the unit). The check of the labels "
-    "(`chain_problems`) reads this table: the commits are ancestors of `HEAD` and of each other in this order, each "
-    "subject names its unit, a label names units of this table in this order, each once, and the replay of git "
-    "over the test files finds every unit that renamed a test or moved its file among the units of its row. A "
-    "unit that has no merge yet is named in a label by its form only. The table was made once from git and is "
+    "(`chain_problems`) reads this table and equals it to git: the commits are on the first-parent line after Q2 "
+    "in this order, each subject has the form of its Joined, every merge of that line named for a unit is a row "
+    "unless no label names the unit yet, a label names units of this table in this order, each once, and the replay "
+    "of git over the test files finds every unit that renamed a test or moved its file among the units of its row. "
+    "A unit that has no merge yet is named in a label by its form only. The table was made once from git and is "
     "fixed data."
 )
-
 
 def run(root: Path, *args: str) -> str:
     done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True)
     return done.stdout
 
 
-def rows(root: Path, q: str) -> list[tuple[str, str, str]]:
+def rows(root: Path, q: str, until: str = "HEAD") -> list[tuple[str, str, str, str]]:
     found = []
-    for line in run(root, "log", "--first-parent", "--reverse", "--format=%H %s", f"{q}..HEAD").splitlines():
+    for line in run(root, "log", "--first-parent", "--reverse", "--format=%H %s", f"{q}..{until}").splitlines():
         commit, _, subject = line.partition(" ")
         if match := SUBJECT.match(subject):
             unit = match.group(1)
-            found.append((unit, commit, LABEL.get(unit, unit)))
+            found.append((unit, commit, LABEL.get(unit, unit), "merge" if subject.startswith("Merge ") else "fast-forward"))
     return found
 
 
-def section(root: Path, q: str) -> str:
-    head = "| Unit | Merge commit | Label |\n|---|---|---|\n"
-    body = "".join(f"| {u} | `{c}` | {label} |\n" for u, c, label in rows(root, q))
+def section(root: Path, q: str, until: str) -> str:
+    head = "| Unit | Merge commit | Label | Joined |\n|---|---|---|---|\n"
+    body = "".join(f"| {u} | `{c}` | {label} | {how} |\n" for u, c, label, how in rows(root, q, until))
     return f"## Units\n\n{INTRO}\n\n{head}{body}\n"
 
 
 def main(argv: list[str]) -> int:
-    root = Path(next((a for a in argv if not a.startswith("--")), "."))
+    until = argv[argv.index("--until") + 1] if "--until" in argv else "HEAD"
+    root = Path(next((a for a in argv if not a.startswith("--") and a != until), "."))
     text = (root / LIST).read_text(encoding="utf-8")
     q = re.search(r"Reference commit Q2: `([0-9a-f]{40})`", text)[1]
-    new = section(root, q)
+    new = section(root, q, until)
     if "--print" in argv:
         print(new, end="")
         return 0
@@ -334,7 +339,7 @@ def main(argv: list[str]) -> int:
     out = text[:at] + new + text[at:]
     if out != (root / LIST).read_text(encoding="utf-8"):
         (root / LIST).write_text(out, encoding="utf-8")
-        print(f"wrote the section: {len(rows(root, q))} rows")
+        print(f"wrote the section: {len(rows(root, q, until))} rows")
     else:
         print("0 changes")
     return 0
@@ -661,3 +666,246 @@ echo "== the new tests"; uv run --frozen pytest -q -p no:cacheprovider tests/scr
 echo "exit $bad"; exit $bad
 ================== the units of the Phase A record's check on the list, for the reader: how the real list is read
   `uv run --frozen python tests/scripts/rename_list_checks.py` (R0's check, no fault above); the unit's checks: `uv run --frozen pytest -q tests/scripts/test_rename_list.py -k "chain or unit or label or replay"`.
+
+
+================================================================================================================================
+8. ROUND 2 (Tue 29 Dec 2026, 08:19, TZ=America/New_York date): the reviews of cda63922. Pin half passed; the replay half failed on two defects, fixed in 11455d47.
+   This section supersedes section 1's description of `unit_problems` and the Units table (now four columns) wherever they differ.
+
+  (1) THE UNITS TABLE EQUALS THE MERGES GIT SHOWS. `unit_problems` reads the first-parent line of Q2..head once (`git log --first-parent`):
+      - every row's commit is on that line (so an ancestor of head by a second parent is not enough) and the rows are in its order ("not in merge order");
+      - the table's own subjects give the stem (`WP20-`), so no package id is in the checker: a row whose Joined is `merge` has the subject `Merge <stem><unit>`,
+        a row whose Joined is `fast-forward` (the unit's own commit; W17's) has `<stem><unit>`; a row of the other form, or a plain commit marked `merge`, is a fault;
+      - every `Merge <stem><unit>` commit of the line is a row, unless no label of an id row names its unit (a label names a unit by its name, or the name
+        less one lowercase letter: W13 names W13b). So a merge deleted from the table (G1, G2, the last row) is red when a label names it, and a unit in flight,
+        merged after the last row and named by no label, is green.
+      A call to see: W17's commit 9f0e415c has TWO parents (the branch tip had merged dev into itself before the fast-forward), so the mark cannot be told by the parent count; it is
+      told by the subject's form, and the mark is the table's explicit data. The plant "HEAD as a unit L1" is red when marked `merge` and green when marked `fast-forward` and
+      given a commit whose subject is `WP20-L1: ...` (mutation 14b below): the mark is a statement in data, and git cannot say a commit is not a fast-forward unit's tip.
+
+  (2) `needs_units_history` skips ONLY when `git rev-parse --is-shallow-repository` is `true`; in a full clone a missing commit is red (mutation 7b is now red; it was SKIP-ONLY).
+
+  (3) scripts/vocabulary-terms.txt: the added line no longer cites a package id ("this file holds only the names retired in every sense, and the two words above");
+      lines 1 and 3-6 say the file also holds the picture's rows, and by the ACE's call `loss` and `permit`.
+  (4) The docstring of test_a_label_naming_only_the_first_of_two_renames_is_found says what the test checks.
+
+  LINES THIS ROUND ADDS (hand-written: code, tests and comments; `git diff --numstat cda63922 11455d47 -- tests scripts`): checker +55 -20, tests +48 -21, terms file +8 -7:
+      111 lines added, 48 removed: net +63. Of the 48 removed, about 16 are the existing unit rows of the tests widened to four cells. Not counted: the Units rows (36, one cell wider),
+      the one rewritten sentence of the list's prose, and this record. The ACE's condition (more than about 60 lines comes back before the gate): net 63, gross 111; reported for the ACE.
+
+  RED, then GREEN. The two changed or new tests, run against the round-1 `unit_problems` (the body of cda63922 put back under the four-cell rows):
+E           AssertionError: ('is not on the first-parent line', ['B: 1ef11d97ac783c508fcf02b894c370bc63780996 is not an ancestor of c30deb3419d2f921472c8b0e7ee8eb95f052b2d7'])
+E           assert False
+E            +  where False = any(<generator object only.<locals>.<genexpr> at 0x1080f1080>)
+E       AssertionError: nothing was found
+E       assert []
+FAILED tests/scripts/test_rename_list.py::test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found
+FAILED tests/scripts/test_rename_list.py::test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none
+2 failed, 1 passed, 256 deselected in 1.59s
+  the same tests, and the whole file, against the new `unit_problems`:
+.........s.............................................................. [ 27%]
+........................................................................ [ 55%]
+........................................................................ [ 83%]
+...........................................                              [100%]
+258 passed, 1 skipped in 80.01s (0:01:20)
+  `uv run --frozen pytest -q tests/scripts tests/test_no_state_at_import.py`: 926 passed, 4 skipped (round 1: 925 passed). R0's check at the committed head: "6329 hits, every one a kept row".
+
+  THE REVIEWER'S 21 MUTATIONS, run on a clone of 11455d47 (mut_r2.py below: the reviewer's harness, its path and the Units-row pattern changed for four cells, mutation 14 marked `merge`, three added: 14b, 18, 19).
+  The four that were uncaught (6, 7b, 11b, 14) are RED now. GREEN by design: 15 (a label lacking a unit that did not rename the test), 16 (an added row labelled later than its first holder);
+  and 14b, GREEN by the table's explicit mark (see (1)).
+1 W12 case: 'W3, W12' loses ', W12' (one row)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 13.29s (14s)
+2 reorder 'W3, W12' -> 'W12, W3'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 11.51s (12s)
+3 duplicate 'W3, W3, W12'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 12.60s (13s)
+4 label of no unit 'W3, W12, Q'
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 12.38s (13s)
+5 delete a middle Units row (W12)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 10.01s (10s)
+6 DELETE THE LAST Units row (G1)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 10.69s (11s)
+7a merge commit of W5 replaced by W6's
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.99s (9s)
+7b merge commit of W5 replaced by a hash that is no commit
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 3 failed, 2 passed, 254 deselected in 6.79s (7s)
+7c merge commit of W12 replaced by its first parent (an ancestor, wrong subject)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.03s (8s)
+8 added row labelled before its function exists (W9b -> W0a)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 11.30s (12s)
+9 swap two Units rows (W10, W10b)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.68s (9s)
+10a old id chained but label names only the first unit ('W3, W10b, W12' -> 'W3')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 12.12s (12s)
+10b label names only the last unit ('W3, W12' -> 'W12')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 10.85s (11s)
+11 unit merged but missing from table, last in row: delete W17 row (rows 'W12, W17')
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test'] 1 failed, 4 passed, 254 deselected in 11.14s (12s)
+11b delete G2 row (label G2 alone in rows; G2 is not last)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.62s (9s)
+12 alias dropped: W13b label W13 -> W13b
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 7.79s (8s)
+13 duplicate a Units row
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.08s (8s)
+14 add a row for a non-merge commit (HEAD's L1) at the end, marked merge
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.47s (9s)
+14b the same row marked fast-forward
+   -> GREEN [] 5 passed, 254 deselected in 11.13s (11s)
+18 W17 (fast-forward) row marked merge
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 7.87s (8s)
+19 a merge row marked fast-forward (W5)
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.78s (9s)
+15 remove an id row's label entirely last unit: 'W3, W12, W15' -> 'W3, W12'
+   -> GREEN [] 5 passed, 254 deselected in 10.58s (11s)
+16 added row labelled with a LATER unit than its first holder (W9b -> W17)
+   -> GREEN [] 5 passed, 254 deselected in 11.23s (12s)
+17 alter the last unit's (G1) commit to G2's
+   -> RED ['test_every_chained_label_names_the_units_that_renamed_the_test', 'test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it'] 2 failed, 3 passed, 254 deselected in 8.31s (9s)
+
+  THE REPLAY from a fresh clone with history (replay.sh, unchanged; units.py without --until walks to the base, where it makes the same 36 rows):
+== the clone: full history (6649 commits), Q2 present: commit
+== prose.py
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 58ms
+== units.py (twice: the second run changes nothing)
+wrote the section: 36 rows
+0 changes
+== kept.py --check, then kept.py, then --check again
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+drop outcome tests/scripts/test_vocabulary_identifiers.py
+(--check exit 0)
+== the generated list against the unit's committed list
+identical (cmp)
+== R0's check
+6329 hits, every one a kept row
+== the new tests
+........................................................................ [ 84%]
+.......................................                                  [100%]
+255 passed, 226 deselected in 34.94s
+exit 0
+  A SHALLOW CLONE (git clone --depth 5; the three real tests skip, as the spec's CI note says; CI uses fetch-depth 0):
+Creating virtual environment at: .venv
+Installed 16 packages in 25ms
+sss                                                                      [100%]
+=========================== short test summary info ============================
+SKIPPED [3] tests/scripts/test_rename_list.py:164: the units replay needs full history; fetch-depth 0
+3 skipped, 256 deselected in 0.41s
+
+  `scripts/check.sh --full` at the committed head (this record's commit), clean tree: its result is in the builder's report, not here (a result written here would change the head it ran at).
+
+================== mut_r2.py (the reviewer's mutation harness, adapted; run with `python -I mut_r2.py [ids]` in a clone of the head)
+import re, subprocess, sys, time
+from pathlib import Path
+ROOT = Path("/private/tmp/claude-501/s/139381849355/scratchpad/l1-m")
+LIST = ROOT / "work-packages/WP20-rename-list.md"
+ORIG = LIST.read_text(encoding="utf-8")
+SEL = ("sections_and_their or every_test_id_row_is_true or every_chained_label or replay_follows or units_table_is_the_merge")
+
+def units_rows(text):
+    return [l for l in text.split("\n") if re.match(r"\| \S+ \| `[0-9a-f]{40}` \| \S+ \| \S+ \|$", l)]
+
+def idrow(text, label, n=1, kind="re-id'd"):
+    out = []
+    for l in text.split("\n"):
+        c = [x.strip() for x in l.strip().strip("|").split("|")]
+        if l.startswith("| ") and len(c) == 4 and c[0] == label and c[1] == kind:
+            out.append(l)
+    return out[n-1] if len(out) >= n else None
+
+def rep(text, old, new):
+    assert text.count(old) >= 1, old
+    return text.replace(old, new, 1)
+
+M = {}
+def mut(name):
+    def d(f): M[name] = f; return f
+    return d
+
+def U(text, unit):
+    return [l for l in units_rows(text) if l.startswith(f"| {unit} |")][0]
+def commit(text, unit): return re.search(r"`([0-9a-f]{40})`", U(text, unit))[1]
+
+@mut("1 W12 case: 'W3, W12' loses ', W12' (one row)")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3", 1))
+@mut("2 reorder 'W3, W12' -> 'W12, W3'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W12, W3", 1))
+@mut("3 duplicate 'W3, W3, W12'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3, W3, W12", 1))
+@mut("4 label of no unit 'W3, W12, Q'")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W3, W12, Q", 1))
+@mut("5 delete a middle Units row (W12)")
+def _(t): return rep(t, U(t, "W12") + "\n", "")
+@mut("6 DELETE THE LAST Units row (G1)")
+def _(t): return rep(t, U(t, "G1") + "\n", "")
+@mut("7a merge commit of W5 replaced by W6's")
+def _(t): return rep(t, commit(t, "W5"), commit(t, "W6"))
+@mut("7b merge commit of W5 replaced by a hash that is no commit")
+def _(t): return rep(t, commit(t, "W5"), "1" * 40)
+@mut("7c merge commit of W12 replaced by its first parent (an ancestor, wrong subject)")
+def _(t):
+    p = subprocess.run(["git","rev-parse",commit(t,"W12")+"^1"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, commit(t, "W12"), p)
+@mut("8 added row labelled before its function exists (W9b -> W0a)")
+def _(t):
+    r = idrow(t, "W9b", 1, "added"); return rep(t, r, r.replace("W9b", "W0a", 1))
+@mut("9 swap two Units rows (W10, W10b)")
+def _(t):
+    a, b = U(t, "W10"), U(t, "W10b")
+    return rep(rep(rep(t, a, "@@"), b, a), "@@", b)
+@mut("10a old id chained but label names only the first unit ('W3, W10b, W12' -> 'W3')")
+def _(t):
+    r = idrow(t, "W3, W10b, W12"); return rep(t, r, r.replace("W3, W10b, W12", "W3", 1))
+@mut("10b label names only the last unit ('W3, W12' -> 'W12')")
+def _(t):
+    r = idrow(t, "W3, W12"); return rep(t, r, r.replace("W3, W12", "W12", 1))
+@mut("11 unit merged but missing from table, last in row: delete W17 row (rows 'W12, W17')")
+def _(t): return rep(t, U(t, "W17") + "\n", "")
+@mut("11b delete G2 row (label G2 alone in rows; G2 is not last)")
+def _(t): return rep(t, U(t, "G2") + "\n", "")
+@mut("12 alias dropped: W13b label W13 -> W13b")
+def _(t):
+    l = U(t, "W13b"); return rep(t, l, l[:l.rindex("W13")] + "W13b |")
+@mut("13 duplicate a Units row")
+def _(t): l = U(t, "W5"); return rep(t, l + "\n", l + "\n" + l + "\n")
+@mut("14 add a row for a non-merge commit (HEAD's L1) at the end, marked merge")
+def _(t):
+    head = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, U(t, "G1") + "\n", U(t, "G1") + f"\n| L1 | `{head}` | L1 | merge |\n")
+@mut("14b the same row marked fast-forward")
+def _(t):
+    head = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip()
+    return rep(t, U(t, "G1") + "\n", U(t, "G1") + f"\n| L1 | `{head}` | L1 | fast-forward |\n")
+@mut("18 W17 (fast-forward) row marked merge")
+def _(t): l = U(t, "W17"); return rep(t, l, l.replace("fast-forward", "merge"))
+@mut("19 a merge row marked fast-forward (W5)")
+def _(t): l = U(t, "W5"); return rep(t, l, l.replace("| merge |", "| fast-forward |"))
+@mut("15 remove an id row's label entirely last unit: 'W3, W12, W15' -> 'W3, W12'")
+def _(t):
+    r = idrow(t, "W3, W12, W15"); return rep(t, r, r.replace("W3, W12, W15", "W3, W12", 1))
+@mut("16 added row labelled with a LATER unit than its first holder (W9b -> W17)")
+def _(t):
+    r = idrow(t, "W9b", 1, "added"); return rep(t, r, r.replace("W9b", "W17", 1))
+@mut("17 alter the last unit's (G1) commit to G2's")
+def _(t): return rep(t, commit(t, "G1"), commit(t, "G2"))
+
+def run(name, f):
+    LIST.write_text(f(ORIG), encoding="utf-8")
+    t0 = time.time()
+    p = subprocess.run(["uv","run","--frozen","pytest","-q","-p","no:cacheprovider","-rfs","-k",SEL,"tests/scripts/test_rename_list.py"],cwd=ROOT,capture_output=True,text=True)
+    out = p.stdout
+    red = re.findall(r"^FAILED \S+::(\w+)", out, re.M)
+    skipped = re.findall(r"SKIPPED \[(\d+)\]", out)
+    last = out.strip().splitlines()[-1]
+    print(f"{name}\n   -> {'RED' if red else ('SKIP-ONLY' if skipped else 'GREEN')} {red} {last} ({time.time()-t0:.0f}s)", flush=True)
+
+only = sys.argv[1:]
+try:
+    for n, f in M.items():
+        if not only or n.split()[0] in only: run(n, f)
+finally:
+    LIST.write_text(ORIG, encoding="utf-8")
