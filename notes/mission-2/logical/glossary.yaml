@@ -219,7 +219,7 @@ terms:
   - id: 'slot'
     term: 'slot'
     symbol: ''
-    meaning: 'A computation slot filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. The functional glossary''s computation slot is any place a block fills, in the base or in a game; its data-flow slot, which a wire holds, is another thing.'
+    meaning: 'A computation slot filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. The functional glossary''s computation slot is any place a block fills, whether the base, a game or a deployment fills it; its data-flow slot, which a wire holds, is another thing.'
     aka: []
     sources: ['board.md 1', '18:08']
     overlaps: [{with: 'computation slot', how: 'specialises'}, {with: 'data-flow slot', how: 'distinct'}]
@@ -385,7 +385,7 @@ terms:
     meaning: 'The one call that makes a game''s binding in the executable specification, from the game declaration and whatever fills its sensor, actuator and custodian slots. It checks no filling''s type or origin: any object that offers what the slot''s contract asks of it is bound, so nothing in the binding says what filled it, and the game is bound the same way over an emulated world and over real systems of record.'
     aka: []
     sources: ['crew-stations.md 8', 'spec/logical/binding.py']
-    overlaps: [{with: 'binding', how: 'specialises'}]
+    overlaps: [{with: 'binding', how: 'distinct'}]
     section: 'spec'
   - id: 'declared-reads'
     term: 'declared reads'

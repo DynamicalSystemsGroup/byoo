@@ -21,7 +21,13 @@ PROPOSALS = ROOT / "work-packages" / "WP20-glossary-proposals.md"
 FRAME = ROOT / "notes" / "mission-2" / "glossary-frame.md"
 
 NO_ENTRY = "## 6. Words without an entry"
-ENTRIES = ("binding", "tier", "measurement", "adapter", "resolution")
+MINIMUM = (
+    "binding",
+    "tier",
+    "measurement",
+    "adapter",
+    "resolution",
+)  # the entries the note must hold; it may hold more
 GAPS = {"same", "narrower", "broader", "defined"}
 
 
@@ -90,17 +96,86 @@ def stale_rows(
     ]
 
 
-def entry_problems(proposals_text: str) -> list[str]:
-    """What is missing from the entries: a heading, the row in the glossary's form, its aka and overlaps, the evidence and the choice."""
+def approved_terms(approved_text: str) -> set[str]:
+    """The entries of the approved glossary (the bold words of the first cell of a row of its sections 1 to 7)."""
+    head = approved_text.split("## 8. Words to avoid", 1)[0]
+    return {
+        lg.norm(word)
+        for line in head.splitlines()
+        if line.startswith("| **")
+        for word in re.findall(r"\*\*(.+?)\*\*", line.split("|")[1])
+    }
+
+
+def section_words(approved_text: str, number: str) -> set[str] | None:
+    """The words of the first column of a section's table (a bracketed remark is not a word); None when there is no such section."""
+    if f"\n## {number}." not in approved_text:
+        return None
+    body = approved_text.split(f"\n## {number}.", 1)[1].split("\n## ", 1)[0]
+    return {
+        lg.norm(re.sub(r"\s*\(.*?\)", "", piece).strip().strip("`*"))
+        for cells in rc.table_rows(body.splitlines())
+        for piece in cells[0].split(",")
+    }
+
+
+def split_items(line: str) -> list[str]:
+    """The items of an aka or overlaps line: split at the commas outside brackets; a closing full stop is dropped."""
+    items, depth, current = [], 0, ""
+    for char in line:
+        depth += (char == "(") - (char == ")")
+        if char == "," and depth == 0:
+            items.append(current)
+            current = ""
+        else:
+            current += char
+    items.append(current)
+    return [item.strip().rstrip(".").strip() for item in items if item.strip()]
+
+
+def name_problems(
+    word: str, body: str, approved_text: str, records: set[str], entries: set[str]
+) -> list[str]:
+    """Each name of an entry's overlaps line is an entry of the approved glossary or of this note; each name of its aka line is
+    a name of a glossary, a word of the approved text or of its sections 8 and 9, or marked '(new' in its brackets."""
     problems = []
-    for word in ENTRIES:
+    entry_terms = approved_terms(approved_text) | entries
+    avoided = (section_words(approved_text, "8") or set()) | (
+        section_words(approved_text, "9") or set()
+    )
+    for label in ("aka", "overlaps"):
+        line = re.search(rf"^{label}: (.+)$", body, flags=re.MULTILINE)
+        for item in split_items(line[1]) if line else []:
+            name = lg.norm(item.split(" (", 1)[0])
+            if label == "overlaps":
+                ok = name in entry_terms
+            else:
+                ok = (
+                    name in entry_terms
+                    or name in records
+                    or name in avoided
+                    or approved_uses(approved_text, name)
+                    or "(new" in item
+                )
+            if not ok:
+                problems.append(f"{word}: {label} names {name!r}, which is in no glossary")
+    return problems
+
+
+def entry_problems(proposals_text: str, approved_text: str, records: set[str]) -> list[str]:
+    """What is wrong with the entries, each section before 'Words without an entry' (the sections are read from the note, so a
+    sixth entry is read too, and the five of MINIMUM must be there): the row in the glossary's form, its aka and overlaps lines
+    (the names exist), the evidence, and the choice with its lean."""
+    before = proposals_text.split(NO_ENTRY, 1)[0]
+    words = re.findall(r"^## \d+\. (\S+)\s*$", before, flags=re.MULTILINE)
+    problems = [f"{word}: no section" for word in MINIMUM if word not in words]
+    for word in words:
         match = re.search(
-            rf"^## \d+\. {word}\n(.*?)(?=^## |\Z)", proposals_text, flags=re.MULTILINE | re.DOTALL
+            rf"^## \d+\. {re.escape(word)}\n(.*?)(?=^## |\Z)",
+            before + "\n## end\n",
+            flags=re.MULTILINE | re.DOTALL,
         )
-        if match is None:
-            problems.append(f"{word}: no section")
-            continue
-        body = match[1]
+        body = match[1] if match else ""
         rows = [c for c in rc.table_rows(body.splitlines()) if c[0] == f"**{word}**"]
         if (
             len(rows) != 1
@@ -115,4 +190,39 @@ def entry_problems(proposals_text: str) -> list[str]:
         for label in ("aka: ", "overlaps: ", "Evidence. ", "Choice. "):
             if not re.search(rf"^{re.escape(label)}\S", body, flags=re.MULTILINE):
                 problems.append(f"{word}: no '{label.strip()}' paragraph")
+        choice = re.search(r"^Choice\. (.*?)(?=\n\n|\Z)", body, flags=re.MULTILINE | re.DOTALL)
+        if choice and not re.search(r"Lean: \([abc]\)[.,] \S", choice[1]):
+            problems.append(f"{word}: the Choice does not end with its lean and the reason")
+        problems += name_problems(word, body, approved_text, records, {lg.norm(w) for w in words})
+    return problems
+
+
+def reason_problems(rows: dict[str, str], approved_text: str, records: set[str]) -> list[str]:
+    """What a machine can hold a 'Why no entry is needed' reason to: it is a sentence, and what it cites exists: a section of the
+    approved glossary, a word of that section's first column ("section 9's `word` row"), an entry or a records' term in
+    asterisks, a phrase in double quotes that the approved text holds."""
+    problems = []
+    terms = approved_terms(approved_text)
+    flat = re.sub(r"\s+", " ", approved_text.replace("\u2019", "'")).lower()
+    for name, reason in rows.items():
+        if len(reason) < 40:
+            problems.append(f"{name}: the reason is no sentence")
+        for number in re.findall(r"[Ss]ection (\d+)", reason):
+            if f"\n## {number}." not in approved_text:
+                problems.append(f"{name}: the approved glossary has no section {number}")
+        for number, word in re.findall(r"[Ss]ection (\d+)'s `([^`]+)` row", reason):
+            if lg.norm(word) not in (section_words(approved_text, number) or set()):
+                problems.append(f"{name}: section {number} has no row {word!r}")
+        for cited, entry in re.findall(r"(?<!\*)\*([^*\n]+)\*(?!\*)( entry)?", reason):
+            known = lg.norm(cited) in terms or (not entry and lg.norm(cited) in records)
+            if not known:
+                kind = (
+                    "an entry of the approved glossary"
+                    if entry
+                    else "an entry of it or a term of a records' glossary"
+                )
+                problems.append(f"{name}: *{cited}* is not {kind}")
+        for quote in re.findall(r'"([^"]{8,})"', reason):
+            if re.sub(r"\s+", " ", quote).lower() not in flat:
+                problems.append(f"{name}: the approved glossary does not say {quote!r}")
     return problems

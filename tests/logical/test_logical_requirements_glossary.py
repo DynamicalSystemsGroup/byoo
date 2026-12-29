@@ -322,6 +322,9 @@ def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     assert by["fitting"].get("binding") == "specialises"
     assert by["fitting"].get("adapter") == "specialises"
     assert by["simulator binding"].get("binding") == "specialises"
+    assert (
+        by["bind"].get("binding") == "distinct"
+    )  # the call that makes a binding is no kind of binding
     assert by["execute-declared resolution"].get("resolution map") == "specialises"
     assert "step" not in by["execute-declared resolution"]
     for adapter in (

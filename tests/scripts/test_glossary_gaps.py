@@ -24,6 +24,7 @@ from glossary_gaps import (
     entry_problems,
     homeless,
     no_entry_rows,
+    reason_problems,
     records_names,
     replacement_names,
     stale_rows,
@@ -76,13 +77,17 @@ def test_binding_adapter_game_declaration_and_resolution_are_defined(records):
     assert {"binding", "resolution", "adapter", "game declaration"} <= records
 
 
-def test_the_note_has_an_entry_in_the_glossarys_form_for_each_word_it_proposes():
-    assert entry_problems(PROPOSALS.read_text(encoding="utf-8")) == []
+def test_the_note_has_an_entry_in_the_glossarys_form_for_each_word_it_proposes(approved, records):
+    assert entry_problems(PROPOSALS.read_text(encoding="utf-8"), approved, records) == []
+
+
+def test_each_reason_without_an_entry_cites_only_what_exists(approved, records, rows):
+    assert reason_problems(rows, approved, records) == []
 
 
 def test_the_derived_noun_cell_of_the_frame_is_where_the_note_says():
     note = PROPOSALS.read_text(encoding="utf-8").split("## 7. Derived nouns", 1)[1]
-    assert "glossary-frame.md" in note and "line 58" in note
+    assert "glossary-frame.md" in note and "line 58" in note and "kept" in note
     assert "optimisation" in FRAME.read_text(encoding="utf-8").splitlines()[57]
 
 
@@ -119,16 +124,80 @@ def test_a_row_with_no_reason_does_not_count():
     assert homeless(["adapter"], APPROVED_SMALL, set(), rows) == ["adapter"]
 
 
-def test_an_entry_that_lacks_its_parts_is_reported():
+def test_an_entry_that_lacks_its_parts_is_reported(approved, records):
     text = PROPOSALS.read_text(encoding="utf-8")
-    assert entry_problems(text) == []
-    assert entry_problems(text.replace("## 5. resolution", "## 5. resolve")) == [
-        "resolution: no section"
-    ]
-    assert any("no row" in p for p in entry_problems(text.replace("| **tier** |", "| tier |")))
-    assert any("no row" in p for p in entry_problems(text.replace("| defined |", "| strange |")))
+    assert entry_problems(text, approved, records) == []
+    renamed = entry_problems(text.replace("## 5. resolution", "## 5. resolve"), approved, records)
+    assert "resolution: no section" in renamed and any(
+        p.startswith("resolve: no row") for p in renamed
+    )
+    assert any(
+        "no row" in p
+        for p in entry_problems(text.replace("| **tier** |", "| tier |"), approved, records)
+    )
+    assert any(
+        "no row" in p
+        for p in entry_problems(text.replace("| defined |", "| strange |"), approved, records)
+    )
     for label in ("aka: ", "overlaps: ", "Evidence. ", "Choice. "):
         assert any(
             label.strip() in p
-            for p in entry_problems(text.replace("\n" + label, "\nx " + label, 1))
+            for p in entry_problems(
+                text.replace("\n" + label, "\nx " + label, 1), approved, records
+            )
         )
+    assert any(
+        "lean" in p
+        for p in entry_problems(
+            text.replace("Lean: (a), because the word is already", "The word is already", 1),
+            approved,
+            records,
+        )
+    )
+
+
+def test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused(approved, records):
+    text = PROPOSALS.read_text(encoding="utf-8")
+    sixth = (
+        "## 6. gizmo\n\n| Word | Everyday sense | byoo's sense | Gap |\n|---|---|---|---|\n"
+        "| **gizmo** | a device | A thing. | narrower |\n\naka: slot.\n\noverlaps: slot.\n\nEvidence. None.\n\n"
+    )
+    altered = text.replace("## 6. Words without an entry", sixth + "## 7. Words without an entry")
+    assert entry_problems(altered, approved, records) == ["gizmo: no 'Choice.' paragraph"]
+    altered = text.replace("overlaps: slot (a function", "overlaps: slot kind (a function")
+    assert entry_problems(altered, approved, records) == [
+        "tier: overlaps names 'slot kind', which is in no glossary"
+    ]
+    altered = text.replace("aka: bind (", "aka: zzzz (", 1)
+    assert entry_problems(altered, approved, records) == [
+        "binding: aka names 'zzzz', which is in no glossary"
+    ]
+    assert (
+        entry_problems(text.replace("aka: bind (", "aka: zzzz (new; ", 1), approved, records) == []
+    )
+
+
+def test_a_reason_that_cites_what_does_not_exist_is_refused(approved, records, rows):
+    def cited(name: str, reason: str) -> list[str]:
+        return reason_problems({**rows, name: reason}, approved, records)
+
+    assert (
+        cited("x", "ordinary English, as section 9's `finding` row says: the word is plain here")
+        == []
+    )
+    assert cited("x", "short") == ["x: the reason is no sentence"]
+    assert cited(
+        "x", "the glossary's *potential game* entry says what the analysis reads, always"
+    ) == ["x: *potential game* is not an entry of the approved glossary"]
+    assert (
+        cited("x", "the glossary's *potential* entry says what the analysis reads, as ever") == []
+    )
+    assert cited(
+        "x", "see section 12 of the approved glossary, which says nothing of it at all"
+    ) == ["x: the approved glossary has no section 12"]
+    assert cited(
+        "x", "section 8's `zzz` row names it, and so the word is only ordinary English"
+    ) == ["x: section 8 has no row 'zzz'"]
+    assert cited(
+        "x", 'the glossary says "a fault nobody named", which is only ordinary English'
+    ) == ["x: the approved glossary does not say 'a fault nobody named'"]

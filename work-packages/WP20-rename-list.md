@@ -876,11 +876,12 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | G1 | `tests/logical/test_logical_requirements_glossary.py` | `Outcome` | 1 | an outside name: the functional glossary's aka 'adapter outcomes', the overlap the test asks of the term `adapter` |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `step` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`step` to `resolve`) |
 | G1 | `tests/scripts/test_glossary_gaps.py` | `surface` | 1 | the retired word quoted as the subject: a row of the rename table that the test's small data holds (`surface` to `adapter`) |
-| G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 12 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
-| G1 | `tests/scripts/test_glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `proposal` | 13 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `tier` | 2 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `proposal` | 7 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `measurement` | 1 | the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer |
+| G1 | `tests/scripts/test_glossary_gaps.py` | `finding` | 1 | the retired word quoted as the subject: section 9's row `finding` of the approved glossary, which the note's `fault` reason cites and the test cites in a small case |
 
 ## Kept hits (records)
 
@@ -1344,7 +1345,7 @@ Finished folders:
 | RL1 | `notes/mission-2/logical/glossary.md` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `mode` | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.md` | `oracle` | 13 | the glossary's word: a machine outside the game, and its pattern |
-| RL1 | `notes/mission-2/logical/glossary.md` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.md` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term in the meaning of `function slot`, which is distinct from it |
 | RL1 | `notes/mission-2/logical/glossary.md` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
 | RL1 | `notes/mission-2/logical/glossary.md` | `query` | 1 | a lookup inside the game, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.md` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
@@ -1355,7 +1356,7 @@ Finished folders:
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `measurement` | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `mode` | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `oracle` | 16 | the glossary's word: a machine outside the game, and its pattern |
-| RL1 | `notes/mission-2/logical/glossary.yaml` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL1 | `notes/mission-2/logical/glossary.yaml` | `policy` | 1 | the functional glossary's own term `policy` (the base's checks), named as that term in the meaning of `function slot`, which is distinct from it |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `processor` | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `query` | 1 | a lookup inside the game, which the glossary keeps |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `socket` | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
@@ -2708,11 +2709,14 @@ The units that rename a test add one row per id they re-id, from the collection 
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_every_row_without_an_entry_names_a_replacement_name_with_no_other_home` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_binding_adapter_game_declaration_and_resolution_are_defined` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_note_has_an_entry_in_the_glossarys_form_for_each_word_it_proposes` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_each_reason_without_an_entry_cites_only_what_exists` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_the_derived_noun_cell_of_the_frame_is_where_the_note_says` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_replacement_name_with_no_home_is_reported` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_for_a_word_that_has_a_home_or_is_no_replacement_name_is_reported` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_row_with_no_reason_does_not_count` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_an_entry_that_lacks_its_parts_is_reported` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused` |
+| G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_reason_that_cites_what_does_not_exist_is_refused` |
 
 ## Hand-over
 
