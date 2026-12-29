@@ -14,7 +14,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP18-U6 | technical writer | WP18-U6 | merged | | first-mission work-package records and briefs; pointers; list totals, marker removed; R-12 search |
 | WP19 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 7c6aaec2 (`WP19-decisions.md`) |
 | WP20 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 239c2ab9 (`WP20-decisions.md`); one named deferral: the slot checker's two edges (row 50) |
-| WP21 | PM10 (ACE accepts) | dev | active | U0 | scope approved by the ACE with its defaults, OD1 (a) (`WP21-decisions.md`); the move waits for WP20's acceptance |
+| WP21 | PM10 (ACE accepts) | dev | built | the ACE's acceptance | all four units merged (U3 at dev 0159eb8d); the package check and whole-package review come next |
 | WP19-C0a | test engineer | WP19-C0a | merged | | list skeleton, baseline ids, checker; review PASS |
 | WP19-C0b | test engineer | WP19-C0b | merged | | the inventory and the check of one binding; review PASS |
 | WP19-C1 | Python developer | WP19-C1 | merged | | one `bind`, `apart()`, `emulated_bind`, four requirements reworded; review PASS, CI green |
@@ -75,4 +75,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-L4 | Python developer | WP20-L4 | merged | | `ALL_FOLDERS` on, the marker and the scaffold removed, the R-8 rewordings |
 | WP20-L5 | Python developer | WP20-L5 | merged | the list's totals, the hand-over closed, the package check R-1 to R-9, the M6 list | |
 | WP20-L5F | Python developer | WP20-L5F | merged | the freeze: the ids saved at the reviewed head, the checks that read it through git | |
-| WP21-U3 | Python developer | WP21-U3 | active | Phase B: the seven commits | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits) |
+| WP21-U3 | Python developer | WP21-U3 | merged | | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits and a fix round) |

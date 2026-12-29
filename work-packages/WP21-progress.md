@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 16:08: U3 merged; WP21's package check and whole-package review next
+
+- **Merged to dev (gate worktree, `check.sh --full` green there, `ci/WP21-U3` and dev CI green on `0159eb8d`):** U3 (the move): the approved glossary and its crosswalk are at `docs/vocabulary/`, the move alone in its own commit (five 100% renames), so `git log --follow` and `git blame` keep the history; the pointers, the 12 live readers (16 citations) by a counted script, the record's 27 citations, section 9 as a short record of the move, the pruning-list row (4 files, 864 lines); WP20's frozen checks read the old paths at the frozen commit and needed no edit. One fresh review (R-6 and D-3): the move, the links, the readers and the plants passed; one paragraph (the older words of the front door and figures) was wrong or incomplete and is now a command that finds them, with what it prints at this head, as the ACE ruled.
+- **State:** all four units are merged. The package check (R-1 to R-8 with evidence) and a fresh whole-package review go to the ACE for acceptance; then the milestone pull request (a merge commit, not a squash).
+- **Rework / blockers / deferrals:** none open.
+
 ## Tue 29 Dec 2026, 15:15: WP20 accepted; U3's Phase B (the move) builds
 
 - **State:** the ACE accepted WP20 at `dev` `239c2ab9` (one named deferral: the slot checker's two edges, row 50). WP20's checks now read the frozen commit through git, so they keep passing after the move. U3's Phase A branch has `dev` merged in (a merge, no rebase). The Phase B builder runs the census again, then the seven commits as the ACE approved them (the move alone in its own commit, so `git blame` and `--follow` keep the history), then one fresh review bounded to R-6 and D-3, the gate, and a merge commit into `dev`.
