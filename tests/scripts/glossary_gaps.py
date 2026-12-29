@@ -1,9 +1,9 @@
-"""The checks behind R-6 (WP20, D-5), as functions of texts: the replacement names of the rename table, where each
+"""The checks of the replacement names, as functions of texts: the replacement names of the rename table, where each
 has a home (the approved glossary's text, a records' glossary, or a row of 'Words without an entry' in the proposals
 note), and the form of the note's entries.
 
-They sit apart from `test_glossary_gaps.py` because they read R0's `rename_list_checks`, which holds caches that only one
-test file may import (`tests/test_no_state_at_import.py`): this helper holds none, and R0's file is imported, never edited.
+They sit apart from `test_glossary_gaps.py` because they read the rename list's `rename_list_checks`, which holds caches that only one
+test file may import (`tests/test_no_state_at_import.py`): this helper holds none, and that file is imported, never edited.
 """
 
 from __future__ import annotations

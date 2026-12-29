@@ -24,7 +24,6 @@ SCRIPT = ROOT / "scripts" / "check_vocabulary.py"
 TERMS = ROOT / "scripts" / "vocabulary-terms.txt"
 ALLOW = ROOT / "scripts" / "vocabulary-allow.txt"
 RENAME_LIST = ROOT / "work-packages" / "WP20-rename-list.md"
-MARKER = "RENAME IN PROGRESS"
 HANG = 60
 PLANTED_TERMS = (
     "step\nclass decl\nverbose\nattribute: logging\n[allowed]\nverbose store\nverbose persistence\n"
@@ -568,10 +567,6 @@ def test_a_transitional_row_is_found_and_a_kept_one_is_not():
 
 
 def test_no_transitional_entry_remains_when_the_renaming_is_done():
-    if any(line.strip() == MARKER for line in RENAME_LIST.read_text().splitlines()[:12]):
-        pytest.skip(
-            f"{MARKER}: the renaming units remove the transitional entries; the last starts this test"
-        )
     assert transitional(ALLOW.read_text()) == []
 
 

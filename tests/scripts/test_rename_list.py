@@ -7,8 +7,8 @@ against git, against the glossary and against the collected tests: the header na
 ancestor of HEAD; every row of the table is well formed and every word of the glossary has its row; every
 option count of a call and every cell of the census is recomputed from the tree at Q2; each tracked file
 matches exactly one rule of the files table and the design set is the previous carve list's; each test id
-row parses, its old id is in the baseline and its new id is collected now; and, once the last unit removes
-the marker line, the ids collected now are the baseline mapped through the rows, exactly.
+row parses, its old id is in the baseline and its new id is collected now; and the ids collected now are
+the baseline mapped through the rows, exactly.
 
 The ids of this file are outside the comparison: a row naming one of them is untrue.
 
@@ -233,8 +233,6 @@ def test_the_exemption_table_names_whole_files_that_are_new_since_q2():
     assert {e.path for e in rl.EXEMPT} == {
         "tests/scripts/test_documentation_scope.py",
         "tests/scripts/test_vocabulary_identifiers.py",
-        "tests/scripts/test_rename_tools.py",
-        "tests/scripts/test_apply_rule_table.py",
     }
 
 
@@ -275,8 +273,10 @@ CARVE_TEXT = (
 
 
 @pytest.fixture
-def mini(tmp_path: Path) -> dict[str, str]:
-    """A repository at Q2 holding a specification, a test, a design file, a history file and a front door."""
+def mini(tmp_path: Path, monkeypatch) -> dict[str, str]:
+    """A repository at Q2 holding a specification, a test, a design file, a history file and a front door.
+    The checks read the folders finished one at a time here, as the small lists of these tests mean."""
+    monkeypatch.setattr(rl, "ALL_FOLDERS", False)
     repo = tmp_path / "repo"
     repo.mkdir()
     assert rl.git(repo, "init", "-q").returncode == 0
@@ -334,7 +334,6 @@ MINI_EXPECTED = {"step": "every sense"}
 def list_text(
     mini: dict[str, str],
     *,
-    marker: bool = False,
     header: str | None = None,
     tables: dict[str, tuple[str, ...]] | None = None,
     after_table: str = "",
@@ -352,7 +351,7 @@ def list_text(
         **(tables or {}),
     }
     head = header or (
-        f"# Rename list\n{rl.MARKER if marker else ''}\n\nReference commit Q2: `{mini['q']}`\n\n"
+        f"# Rename list\n\nReference commit Q2: `{mini['q']}`\n\n"
         "**How to read old code.** `git show Q2:<path>`.\n\n**How a row is written.** As said.\n\n"
     )
     return head + "\n".join(
@@ -467,12 +466,6 @@ def test_a_missing_section_or_a_wrong_table_header_is_found(mini):
     text = list_text(mini)
     only(rl.section_problems(rl.parse(text.replace(f"## {rl.HAND}", "## Elsewhere"))), rl.HAND)
     only(rl.section_problems(rl.parse(text.replace("| kept senses |", "| kept |"))), rl.TABLE)
-
-
-def test_the_marker_is_read_from_the_header_only(mini):
-    assert rl.in_progress(small(mini, marker=True))
-    assert not rl.in_progress(small(mini))
-    assert not rl.in_progress(rl.parse(f"# t\n\n## S\n{rl.MARKER}\n"))
 
 
 # The rename table.
@@ -866,7 +859,7 @@ CHAIN_FIVE = "tests/chain/test_link.py::test_five"
 
 def chain_repo(mini, *states: dict[str, str]) -> dict[str, str]:
     """The small repository with one commit more for each state, whole files of `tests/chain`: the first is
-    taken for Q2 by the list; the second is the merge of unit A, the others are units that joined by fast-forward.
+    taken for Q2 by the list; the second is the merge of the first unit, the others are units that joined by fast-forward.
     Returns the mini dict with `q` and the commits of the units."""
     repo = repo_of(mini)
     hashes = []
@@ -1497,23 +1490,23 @@ def test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one(mini):
     assert got == (["notes", "x/y"], ["x/y: a finished folder holds no design file"])
 
 
-def test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed(mini):
+AS_SHIPPED = rl.ALL_FOLDERS  # read at import, before any fixture sets the constant for a small list
+
+
+def test_every_design_folder_must_be_on_the_list_and_the_constant_says_so():
+    assert AS_SHIPPED is True
+
+
+def test_the_default_call_asks_that_every_design_folder_is_listed(mini, monkeypatch):
+    monkeypatch.setattr(rl, "ALL_FOLDERS", AS_SHIPPED)
     repo = repo_of(mini)
     plain = records_doc(mini, records=BOTH_ROWS)
-    assert rl.ALL_FOLDERS is False
-    assert rl.kept_hits(plain, repo)[1] == []
-    problems = rl.kept_hits(plain, repo, all_folders=True)[1]
+    problems = rl.kept_hits(plain, repo)[1]
     only(problems, "notes/design.md: its folder is not on the list of finished folders")
     only(problems, "notes/quiet.md: its folder is not on the list of finished folders")
+    assert rl.kept_hits(plain, repo, all_folders=False)[1] == []
     partly = with_folders(records_doc(mini, records=BOTH_ROWS), "notes")
-    assert rl.kept_hits(partly, repo, all_folders=True) == (4, [])
-
-
-def test_the_constant_is_the_switch_the_last_unit_sets(mini, monkeypatch):
-    plain = records_doc(mini, records=BOTH_ROWS)
-    assert rl.kept_hits(plain, repo_of(mini))[1] == []
-    monkeypatch.setattr(rl, "ALL_FOLDERS", True)
-    only(rl.kept_hits(plain, repo_of(mini))[1], "its folder is not on the list of finished folders")
+    assert rl.kept_hits(partly, repo) == (4, [])
 
 
 # Folders are finished one at a time: a row is checked against the tree wherever it is; a hit with no row
@@ -1735,7 +1728,8 @@ def test_a_design_set_of_another_size_than_expected_is_found(tmp_path):
     assert len(rl.design_files_now(doc, repo, 1)[1]) == 1
 
 
-def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_path):
+def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_path, monkeypatch):
+    monkeypatch.setattr(rl, "ALL_FOLDERS", False)  # the count is the subject
     repo, doc = two_renamed_records(tmp_path, second_kept=True)
     expected = "the design set resolves to 2 tracked files, 3 are expected: "
     faults = rl.kept_hits(doc, repo, design_count=3)[1]
