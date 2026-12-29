@@ -811,3 +811,9 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; live worktrees WP20-L (record), WP20-L1, WP21-U3; no merged branch left.
 - **PM:** PM10 stays to M6, the phase boundary.
 - **M6:** the pull request has slipped past this morning, as the 07:16 report said.
+
+### WP20's closing unit built (L-5), Tue 29 Dec 2026, 10:57 (the closing builder; the ACE re-enters here for WP20)
+
+- **State:** L-5 is built on branch `WP20-L5` (cut from `dev` at `2076db40`, the merge of L-4). It adds, to the rename list, the sections 'Totals' and 'Hand-over closed' with their checks (`totals_problems`, `closing_problems`), the Units table to the head (L1 and L4), the final searches and the derived-noun search; one fix to the Units check (it reads the unit merges in the history that leads to the head, so it holds on `main` after a merge commit and on a pull request's merge ref); and `work-packages/WP20-package-check.md` (R-1 to R-9 with the output pasted). Its record is `work-packages/briefs/wp20-l5-driver.txt`; it names exactly what L-5F adds.
+- **What is left, in order:** (1) the two fresh whole-package reviews (mechanics, senses) of L-5's head; (2) the PM adds the senses review's table to the package check (R-9) and writes progress and board; (3) L-5 merges through the gate; (4) L-5F, the freeze of the three live-tree checks (a tiny last step with its own tiny review); (5) the ACE's acceptance record in `WP20-decisions.md` (the index row says 'not yet accepted' until then); (6) WP21's U3; (7) the M6 pull request, a merge commit and not a squash, with the chief engineer's list at the end of the package check.
+- **Read first on re-entry:** `work-packages/WP20-package-check.md`, `work-packages/briefs/wp20-l5-driver.txt`, then the last rows of `WP20-decisions.md`.
