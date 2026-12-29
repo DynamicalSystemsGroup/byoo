@@ -811,3 +811,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; live worktrees WP20-L (record), WP20-L1, WP21-U3; no merged branch left.
 - **PM:** PM10 stays to M6, the phase boundary.
 - **M6:** the pull request has slipped past this morning, as the 07:16 report said.
+
+### Step-back, Tue 29 Dec 2026, 11:13 (ACE)
+
+- **Measured (two hours):** two unit merges: L-1 (09:24), L-4 (10:21), each through the gate worktree, plus the last unit's Phase A record. CI green on every `dev` head. No package accepted. Load 4 to 11.
+- **Remaining:** 3 units at 09:13, now 1: L-5 (built at `6545f786`, about 590 hand lines; three fresh reviews running: L-5's code, the whole package's mechanics R-1 to R-8, senses R-9), then the freeze L-5F with its own tiny review, then WP20's acceptance. Remaining is going down.
+- **Found on the way:** L-5's builder found that the Units check, reading git's first-parent line, would refuse every row after the `dev` to `main` merge; fixed test first (`--topo-order`), simulated on that merge. The M6 merge must be a merge commit, as the pull request will say.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The scaffold is gone (L-4), the checks freeze at acceptance, and WP21-U3's Phase B is planned and waits only on that acceptance.
+- **Clean-up:** no processes of mine; WP20-L and WP20-L4 worktrees gone; live: WP20-L5, WP21-U3.
+- **PM:** PM10 stays to M6, now near.
