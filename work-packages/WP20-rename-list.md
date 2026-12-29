@@ -402,7 +402,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W8 | `tests/logical/test_logical_records.py` | `answer` | 3 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the class of one item's answer and its uses; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), in a test name and its docstring |
 | W9 | `tests/logical/test_logical_one_binding.py` | `plant` | 16 | ordinary English: the verb to plant (put a fault or a word into a tree), like the allowed `planted` and `planting`: two lines of prose, the check's docstring and a reason in its table of subject files; and the verb to plant in its past form (`planted`, `PLANTED_TREE`, `planted_repo`: a fault or a word put into a tree, ordinary English), the terms file's allowed forms `planted` and `planting` |
 | W9 | `tests/scripts/rename_list_checks.py` | `plant` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W9 | `tests/scripts/test_rename_list.py` | `plant` | 26 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W9 | `tests/scripts/test_rename_list.py` | `plant` | 27 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W9 | `tests/scripts/test_rename_tools.py` | `plant` | 13 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W9 | `tests/scripts/test_vocabulary_identifiers.py` | `plant` | 22 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W13 | `tests/scripts/test_apply_rule_table.py` | `plant` | 7 | ordinary English: the verb to plant (put a fault or a word into a tree), in the tool's tests' prose, in a test name and in the rule file's `PLANTED` name that the applier reads; like the allowed `planted` and `planting` |
@@ -860,6 +860,13 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/physical/test_physical_component_map.py` | `model` | 2 | an outside standard's title, 'OMG Systems Modeling API 1.0', in the assertions about a row's licence |
 | W16 | `tests/scripts/rename_list_checks.py` | `model` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/test_check_vocabulary.py` | `model` | 3 | the glossary's own term *world model* (the test names and the docstring on 'a world model and rules' package): the search finds `model` inside it |
+
+## Kept hits (records)
+
+The kept hits of the design records, a second table of the same form as 'Kept hits' (unit, file in backticks, term in backticks, count of the lines of the file that hit the term, reason) and under the same rules (one row for each file and term; a term's rows are one term's whatever the case it is written in; a count of one or more lines; a reason). Its files are the design files, the paths that 'Files' marks `design`; a row for any other file, and a row of the first table for a design file, are faults. A term that has a row here is checked over the design files, every Markdown, yaml and figure source read by whole lines. A term with no row here is not checked over them. The table is empty until the records units add their rows.
+
+| Unit | File | Term | Count | Reason |
+|---|---|---|---|---|
 
 ## Census at Q2
 

@@ -1012,8 +1012,9 @@ def test_each_table_checks_the_terms_that_have_rows_in_it(mini):
     assert rl.kept_hits(records_doc(mini, records=one), repo_of(mini))[1] == []
     assert rl.kept_hits(records_doc(mini, code=KEPT_ROWS), repo_of(mini))[1] == []
     assert rl.kept_hits(records_doc(mini), repo_of(mini)) == (0, [])
-    other = records_doc(mini, code=KEPT_ROWS, records=(kept("notes/more.md", "plant", 1),))
-    assert rl.kept_hits(other, repo_of(mini)) == (5, [])
+    plant = (kept("notes/design.md", "plant", 1), kept("notes/more.md", "plant", 1))
+    other = records_doc(mini, code=KEPT_ROWS, records=plant)
+    assert rl.kept_hits(other, repo_of(mini)) == (6, [])
 
 
 def test_the_roots_of_the_search_are_folders_or_files_and_the_default_is_spec_and_tests(mini):

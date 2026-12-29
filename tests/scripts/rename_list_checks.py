@@ -65,6 +65,7 @@ TABLE = "Rename table"
 CALLS = "Calls for the ACE"
 FILES = "Files"
 KEPT = "Kept hits"
+KEPT_RECORDS = "Kept hits (records)"
 CENSUS = "Census at Q2"
 IDS = "Test ids"
 HAND = "Hand-over"
@@ -73,6 +74,7 @@ HEADERS = {
     CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
     FILES: ["pattern", "disposition", "reason"],
     KEPT: ["unit", "file", "term", "count", "reason"],
+    KEPT_RECORDS: ["unit", "file", "term", "count", "reason"],
     CENSUS: [
         "term",
         "role",
@@ -870,19 +872,22 @@ def stem(term: tuple[str, ...]) -> tuple[str, ...]:
     return (*term[:-1], last) if term and last else term
 
 
-def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
-    """For each term, the lines of each tracked text file of `spec/` and `tests/` (as the working tree is
-    now) that hit it: a line hits a term when the term's words are a run of the words of a name or of
-    the prose on it, whatever the case (see the module note); a line with two hits counts once.
+def tree_hits(
+    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests")
+) -> dict[str, dict[str, int]]:
+    """For each term, the lines of each tracked text file under the roots (folders or file paths; by
+    default `spec/` and `tests/`; as the working tree is now) that hit it: a line hits a term when the
+    term's words are a run of the words of a name or of the prose on it, whatever the case (see the
+    module note); a line with two hits counts once. Only a Python file has its keyword blanked.
 
     `git grep -i` lists the lines that hold the term's words in order, and the words decide."""
     wanted = {term: words(term) for term in terms}
     found: dict[str, dict[str, int]] = {term: {} for term in terms}
-    if not terms:
+    if not terms or not roots:
         return found
     # the last word of a term ending in `e` loses it in `-ed` and `-ing`, and a `y` after a consonant becomes `-ies` and `-ied`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
-    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
+    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", *roots)
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
     spans: dict[
@@ -902,14 +907,15 @@ def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
     return found
 
 
-def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
-    """The rows of 'Kept hits' as term -> file -> count, and the faults of their form."""
+def kept_rows(doc: Doc, section: str = KEPT) -> tuple[dict[str, dict[str, int]], list[str]]:
+    """The rows of a kept-hits table (by default 'Kept hits') as term -> file -> count, and the faults of
+    their form."""
     wanted: dict[str, dict[str, int]] = {}
     spelt: dict[
         tuple[str, ...], str
     ] = {}  # a term's rows are one term's whatever the case it is written in
     problems: list[str] = []
-    for cells in table_rows(doc.sections.get(KEPT, [])):
+    for cells in table_rows(doc.sections.get(section, [])):
         label = " | ".join(cells)
         if len(cells) != 5:
             problems.append(f"a kept row has 5 cells: {label}")
@@ -936,16 +942,34 @@ def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
     return wanted, problems
 
 
-def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[str]:
-    """For each term that has a row, each file's lines in the tree equal the row's count; a term with no
-    row is not checked (units add the terms one by one; the last checks every term of R-2)."""
-    wanted, problems = kept_rows(doc)
+def design_files(doc: Doc) -> list[str]:
+    """The design set: the paths that the rules of 'Files' mark `design`, in order."""
+    rules, _ = rules_of(doc)
+    return sorted(r.pattern for r in rules if r.disposition == "design")
+
+
+def table_problems_against_tree(
+    wanted: dict[str, dict[str, int]],
+    files_lines: dict[str, dict[str, int]],
+    design: set[str],
+    records: bool,
+) -> list[str]:
+    """For each term that has a row, each file's lines in the tree equal the row's count. The rows of the
+    records table name design files and those of the code table name none."""
+    problems: list[str] = []
     by_words = {words(term): lines for term, lines in files_lines.items()}
     for term, rows in wanted.items():
         tree = by_words.get(words(term), {})
         for file in sorted(rows.keys() | tree.keys()):
             here, row = tree.get(file, 0), rows.get(file)
-            if row is None:
+            if row is not None and (file in design) != records:
+                if records:
+                    problems.append(f"{term}: {file} is not a design file, its row is a code row")
+                else:
+                    problems.append(
+                        f"{term}: {file} is a design file: its row belongs in {KEPT_RECORDS!r}"
+                    )
+            elif row is None:
                 problems.append(f"{term}: {file} has {here} lines of it, no row")
             elif not here:
                 problems.append(f"{term}: {file} has a row, and no hit in the tree")
@@ -954,16 +978,38 @@ def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[
     return problems
 
 
+def kept_hit_problems(
+    doc: Doc,
+    files_lines: dict[str, dict[str, int]],
+    record_lines: dict[str, dict[str, int]] | None = None,
+) -> list[str]:
+    """The faults of both tables. For each term that has a row in a table, each file's lines in the tree
+    (`files_lines` for the code table, `record_lines` for the records table) equal the row's count; a term
+    with no row in a table is not checked there (units add the terms one by one; the last checks every
+    term of R-2)."""
+    code, problems = kept_rows(doc)
+    records, more = kept_rows(doc, KEPT_RECORDS)
+    design = set(design_files(doc))
+    problems += more
+    problems += table_problems_against_tree(code, files_lines, design, False)
+    return problems + table_problems_against_tree(records, record_lines or {}, design, True)
+
+
 def kept_hits(doc: Doc, repo: Path) -> tuple[int, list[str]]:
-    """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree."""
-    wanted, _ = kept_rows(doc)
-    problems = kept_hit_problems(doc, tree_hits(repo, sorted(wanted)))
-    return sum(sum(rows.values()) for rows in wanted.values()), problems
+    """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
+    table against `spec/` and `tests/`, the records table against the design files)."""
+    code, _ = kept_rows(doc)
+    records, _ = kept_rows(doc, KEPT_RECORDS)
+    design = tuple(design_files(doc))
+    problems = kept_hit_problems(
+        doc, tree_hits(repo, sorted(code)), tree_hits(repo, sorted(records), design)
+    )
+    return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
 
 def main(root: Path | None = None) -> int:
     """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
-    terms that have rows in the list's 'Kept hits', or each fault and exit status 1."""
+    terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
     n, problems = kept_hits(doc, root)
