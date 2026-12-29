@@ -85,7 +85,7 @@ step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
-step "crosswalk (notes/mission-2/crosswalk/build.py)" uv run --frozen python notes/mission-2/crosswalk/build.py --check
+step "crosswalk (docs/vocabulary/crosswalk/build.py)" uv run --frozen python docs/vocabulary/crosswalk/build.py --check
 step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py
 step "identifiers (scripts/check_vocabulary.py --identifiers)" uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt
 echo "check passed"

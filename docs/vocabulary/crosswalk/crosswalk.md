@@ -1,6 +1,6 @@
 # byoo's crosswalk
 
-Generated from `crosswalk.ttl` by `build.py`; edit the graph, not this file. Each row is a byoo term; each cell is the field's word for a related concept, how close it is, and where it differs. The everyday sense is in the glossary draft.
+Generated from `crosswalk.ttl` by `build.py`; edit the graph, not this file. Each row is a byoo term; each cell is the field's word for a related concept, how close it is, and where it differs. The everyday sense is in the approved glossary.
 
 | byoo | institutional economics | AI engineering | control engineering | safety engineering | systems engineering | digital identity | constitutional theory |
 |---|---|---|---|---|---|---|---|

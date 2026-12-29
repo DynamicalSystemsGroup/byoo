@@ -18,7 +18,7 @@ spec = [
     "gds-viz==0.1.2",
     "pyyaml>=6",
 ]
-# The records tooling: notes/mission-2/crosswalk/build.py reads and writes RDF (WP18, R-10).
+# The records tooling: docs/vocabulary/crosswalk/build.py reads and writes RDF (WP18, R-10).
 records = [
     "rdflib>=7.6,<8",
 ]

@@ -16,7 +16,7 @@ from logical import glossary as lg
 
 ROOT = Path(__file__).resolve().parents[2]
 LIST = ROOT / "work-packages" / "WP20-rename-list.md"
-APPROVED = ROOT / "notes" / "mission-2" / "glossary-draft.md"
+APPROVED = ROOT / "docs" / "vocabulary" / "glossary.md"
 PROPOSALS = ROOT / "work-packages" / "WP20-glossary-proposals.md"
 FRAME = ROOT / "notes" / "mission-2" / "glossary-frame.md"
 
