@@ -75,6 +75,19 @@ def needs_frozen() -> str:
     return FROZEN
 
 
+TOOLCHAIN = ("uv.lock", "pyproject.toml", ".python-version")
+
+
+def needs_same_toolchain(repo: Path = ROOT, x: str = FROZEN) -> None:
+    """Collecting the frozen commit's tests imports them with this checkout's interpreter and packages, so that
+    comparison runs only while the toolchain files are those of the commit (a file that exists in neither is the same)."""
+    if rl.git(repo, "diff", "--quiet", x, "HEAD", "--", *TOOLCHAIN).returncode != 0:
+        pytest.skip(
+            f"the toolchain has changed since the frozen commit {x}: the saved ids are the frozen fact, "
+            "compared at the unit's own gate"
+        )
+
+
 def baseline_ids() -> list[str]:
     assert BASELINE.is_file(), f"the baseline is missing: {BASELINE.relative_to(ROOT)}"
     return BASELINE.read_text(encoding="utf-8").splitlines()
@@ -184,8 +197,10 @@ def test_the_saved_final_ids_are_well_formed():
 
 
 def test_the_saved_final_ids_are_the_collection_of_the_frozen_commit(tmp_path):
-    """The commit is extracted by git alone, so the later state of this checkout cannot move the comparison."""
+    """The commit is extracted by git alone, so the later state of this checkout cannot move the comparison; it
+    is collected with this checkout's interpreter and packages, so it runs only while those are the commit's."""
     x = needs_frozen()
+    needs_same_toolchain()
     archive = subprocess.run(
         ["git", "-C", str(ROOT), "archive", x], check=True, capture_output=True
     ).stdout
@@ -2516,6 +2531,28 @@ def test_the_saved_final_ids_equal_a_collection_exactly_and_in_order():
     )
     only(rl.final_ids_problems(saved, (saved[1], saved[0], saved[2])), "order or in count")
     only(rl.final_ids_problems([*saved, saved[0]], tuple(saved)), "order or in count")
+
+
+def test_the_collection_of_the_frozen_commit_runs_only_while_the_toolchain_files_are_unchanged(
+    mini,
+):
+    repo, q = repo_of(mini), mini["later"]
+    write(repo, "uv.lock", "locked\n")
+    x = commit(repo, "the toolchain at the frozen commit")
+    needs_same_toolchain(repo, x)  # the head is the commit: it runs
+    write(repo, "notes/later.md", "an edit that is no toolchain file\n")
+    commit(repo, "a later edit")
+    needs_same_toolchain(repo, x)  # it still runs
+    write(repo, "uv.lock", "locked again\n")
+    commit(repo, "the lock changes")
+    with pytest.raises(
+        pytest.skip.Exception, match=f"toolchain has changed since the frozen commit {x}"
+    ):
+        needs_same_toolchain(repo, x)
+    write(repo, ".python-version", "3.13\n")
+    commit(repo, "and a file that the commit lacks")
+    with pytest.raises(pytest.skip.Exception, match="the saved ids are the frozen fact"):
+        needs_same_toolchain(repo, q)  # a file that one commit lacks and the other has is a change
 
 
 def test_a_clone_without_the_frozen_commit_skips_and_says_so(monkeypatch):
