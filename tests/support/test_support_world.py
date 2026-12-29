@@ -149,7 +149,7 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
     )
     assert out["move_result"] == MoveResult(
         "stale"
-    )  # the change moved the token the permit relied on
+    )  # the change moved the token the permissible decision relied on
     assert out["world"] == world.snapshot() and world.values()[("c1", "reading_a")] == 40.0
     nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
     assert nope["move_result"] == MoveResult("cannot be determined")

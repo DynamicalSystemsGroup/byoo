@@ -13,10 +13,10 @@ drives one read through it. A read is an action like any other: its role check, 
 the resolution's, and a refusal returns no listing (I-3).
 
 Rows are for the actor's parameters unknown (G-11): a row is the resolution's check of the action proposed with no
-parameter values. Aff_S, which observation computes for that proposal, feeds its state check, so a row's verdict
+parameter values. Aff_S, which observation computes for that move, feeds its state check, so a row's verdict
 reflects it. For a write whose values come from its parameters the rule is not evaluated: the row has no
 values to forecast, so it has no estimate, its ``unevaluated`` names the rule check, and its verdict covers the grant and the guards only (the
-parameterised listing form, boundaries row 3, is physical); the resolution's own check of a real proposal still decides.
+parameterised listing form, boundaries row 3, is physical); the resolution's own check of a real move still decides.
 """
 
 from __future__ import annotations
@@ -72,13 +72,13 @@ def _checked(
 ) -> tuple[
     ex.Permissible | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None, tuple[str, ...]
 ]:
-    """The resolution's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
+    """The resolution's own checks on the move ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
     Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
     check, then for a write with a rule the measure inputs, the oracle calls, the metric evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
     verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no measure or metric block is run. An execute is not run, since a
-    run is the oracle's. The measurement's metrics go to the decision, as in the resolution. The proposal has no
+    run is the oracle's. The measurement's metrics go to the decision, as in the resolution. The move has no
     parameter values (G-11), so intake, which checks them, is not run; the resolution's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl
@@ -87,9 +87,9 @@ def _checked(
         fill = fills[block]
         return fill(given) if callable(fill) else null
 
-    ins = {"proposal": u, "positions": sensed["positions"], "roles": roles}
+    ins = {"move": u, "positions": sensed["positions"], "roles": roles}
     role = run("role check", ins, {"verdict": ALLOWED})["verdict"]
-    state = run("state check", {**sensed, "proposal": u}, {"verdict": ALLOWED})["verdict"]
+    state = run("state check", {**sensed, "move": u}, {"verdict": ALLOWED})["verdict"]
     after = ex.ended(role, state) or ALLOWED
     a = d.action(u.action)
     estimate = rule = metrics = None
@@ -102,11 +102,11 @@ def _checked(
         out = run("metric evaluation", {"raw": raw}, {"estimate": None, "metrics": None})
         estimate, metrics = out["estimate"], out["metrics"]
         if u.action != A_Y:
-            rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": ALLOWED})
+            rule = run("rule check", {"move": u, "estimate": estimate}, {"verdict": ALLOWED})
             rule = rule["verdict"]
     decided = components.BASE["base"]["decide"](
         {
-            "proposal": u,
+            "move": u,
             "intake": ALLOWED,
             "identity": who["verdict"],
             "role": role,
@@ -144,7 +144,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     """
     d, held, world = binding.decl, state["held"], state["world"]
     who = binding.binds["identify"]({"credential": credential, "after": ALLOWED})
-    if who["verdict"].status != "permit":
+    if who["verdict"].status != "allowed":
         return Rows(None, held.n, ())
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
     observation, rows = binding.binds["observation"], []
@@ -155,7 +155,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
             if not (d.holds(roles, a.name, stage) and a.afforded_at(at)):
                 continue
             sensed = _reading(observation)(
-                {"proposal": Act(a.name, case), "after": ALLOWED, "held": held, "world": world}
+                {"move": Act(a.name, case), "after": ALLOWED, "held": held, "world": world}
             )
             seen = sensed["observation"] or {}
             vals = {k: _value(k, case, held.sigma, held, seen) for k in sorted(d.rel(a.name))}
@@ -168,9 +168,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
         u = Act(A_Y, None)
-        sensed = _reading(observation)(
-            {"proposal": u, "after": ALLOWED, "held": held, "world": world}
-        )
+        sensed = _reading(observation)({"move": u, "after": ALLOWED, "held": held, "world": world})
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))
     return Rows(who["actor"], held.n, tuple(rows))

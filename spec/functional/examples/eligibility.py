@@ -117,7 +117,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def declared(action: str, p: Mapping[str, object]) -> dict[str, object]:
-    """The values a proposal declares for its writes: release declares none, its value is δ's."""
+    """The values a move declares for its writes: release declares none, its value is δ's."""
     return {"draft": p["draft"]} if action == "amend" and "draft" in p else {}
 
 
@@ -219,7 +219,7 @@ class Eligibility:
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
         return {
-            "proposal": None if found else d,
+            "move": None if found else d,
             "verdict": ex.refused(found) if found else ALLOWED,
         }
 
@@ -228,16 +228,18 @@ class Eligibility:
         return {"roles": None if i["actor"] is None else frozenset({"none"})}
 
     def role_check(self, i: Mapping) -> dict:
-        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = None if u.action == A_Y else positions[u.case]  # the measurement reads ∅
         if any((r, u.action, s) in GRANTS for r in roles for s in (at and at.stage, "*")):
-            return {"verdict": ex.Ruling("permit", reads={"positions": {u.case: at}} if at else {})}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+            return {
+                "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
+            }
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y is in U_P^1 always
@@ -246,13 +248,13 @@ class Eligibility:
         if u.action not in AFFORDED[at and (at.stage, at.status)] or not i["afforded"]:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
-        found += [("not permitted", k) for k in sorted(WR.get(u.action, set()) - scope)]
+        found += [("not admissible", k) for k in sorted(WR.get(u.action, set()) - scope)]
         x = ex.Belief(u.case, i["positions"], i["observation"], i["last"])
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
             v, soft = phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
-                kind = "not met" if soft else "not permitted"
+                kind = "not met" if soft else "not admissible"
                 kind = "cannot be determined" if v is None else kind
                 (warn if soft else found).append((kind, phi.__name__))
         keys = [(u.case, k) for _, phi in guards for k in sorted(K_PHI[phi.__name__])]
@@ -261,13 +263,17 @@ class Eligibility:
         if any(phi.__name__ in READS_Y for _, phi in guards):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
         kw = {"warnings": tuple(warn), "reads": reads}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def measure_inputs(self, i: Mapping) -> dict:
         """The questions: with C-K4's binding null there is no positions input, and the held cases
         are those observation read; x̃ takes the declared draft (the metric reads no position)."""
-        u, after, obs = i["proposal"], i["after"], i["observation"]
-        if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
+        u, after, obs = i["move"], i["after"], i["observation"]
+        if (
+            u is None
+            or after.status != "allowed"
+            or not (u.action == A_Y or u.action in self.rules)
+        ):
             return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
         cases = sorted({c for c, k in obs if k in BETA})
 
@@ -298,7 +304,7 @@ class Eligibility:
         return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (form := self.rules.get(u.action)) is None:
@@ -308,7 +314,7 @@ class Eligibility:
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
         if form == "inform only" or all(d <= 0 for d in est.delta):
-            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+            return {"verdict": ex.Ruling("allowed", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
 
     def advance(self, i: Mapping) -> dict:
@@ -415,7 +421,7 @@ class Board:
 
     def observation(self, i: Mapping) -> dict:
         """The reads K_φ and β name; an absent record is read as none with token 0."""
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}

@@ -11,11 +11,11 @@ class Signal(m.DataType):
 
 
 class Move(m.DataType):
-    """A proposal."""
+    """A move."""
 
 
 class Relaxation(Move):
-    """A narrower proposal."""
+    """A narrower move."""
 
 
 class Decision(m.DataType):
@@ -37,7 +37,7 @@ REPORT = Block("report", Role.CONTROL, Tier.CONCRETE, (Port("now", State),), (Po
 def resolution():
     wires = (
         Wire(SENSE, "signal", PROPOSE, "signal"),
-        Wire(PROPOSE, "ask", DECIDE, "ask"),  # a Relaxation into a Proposal port: conforms
+        Wire(PROPOSE, "ask", DECIDE, "ask"),  # a Relaxation into a Move port: conforms
         Wire(DECIDE, "d", APPLY, "d"),
         Wire(APPLY, "now", REPORT, "now"),
     )
@@ -63,12 +63,12 @@ def test_the_translation_keeps_roles_tiers_traces_and_wires():
     edges = {(w.source, w.target, w.is_temporal) for w in system.wirings}
     assert ("apply", "propose", True) in edges and ("propose", "decide", False) in edges
     assert len(system.wirings) == 5
-    assert port_name(Relaxation) == "Relaxation + Proposal"
+    assert port_name(Relaxation) == "Relaxation + Move"
 
 
 def test_g005_cross_checks_a_smuggled_mismatch_when_the_block_has_no_port_of_that_type():
     wire = Wire(PROPOSE, "ask", DECIDE, "ask")
-    object.__setattr__(wire, "target", APPLY)  # the planted fault: a Proposal into a Decision port
+    object.__setattr__(wire, "target", APPLY)  # the planted fault: a Move into a Decision port
     object.__setattr__(wire, "target_port", "d")
     bad = m.Resolution(
         "bad", (SENSE, PROPOSE, APPLY), (Wire(SENSE, "signal", PROPOSE, "signal"), wire)
@@ -81,9 +81,7 @@ def test_g005_cross_checks_a_smuggled_mismatch_when_the_block_has_no_port_of_tha
 def test_g005_misses_a_smuggled_mismatch_when_the_block_has_another_port_of_that_type():
     two = Block("two", Role.POLICY, Tier.BOUND, (Port("signal", Signal),), (*DECIDE.outputs, *ASK))
     wire = Wire(two, "ask", DECIDE, "ask")
-    object.__setattr__(
-        wire, "source_port", "d"
-    )  # the planted fault: a Decision into a Proposal port
+    object.__setattr__(wire, "source_port", "d")  # the planted fault: a Decision into a Move port
     bad = m.Resolution("bad", (SENSE, two, DECIDE), (Wire(SENSE, "signal", two, "signal"), wire))
     assert verify(
         *build(bad)

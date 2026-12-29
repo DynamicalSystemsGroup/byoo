@@ -1,7 +1,7 @@
 """FA-1's invariants for reads (WP14d-U8a; T-5 and T-7 to T-12 of ``notes/mission-2/logical/FA-1.md``).
 
 A read is a granted tool call that actuates, writes nothing and moves no case (I-2); reply returns the listing only
-on a permit, filtered to the permit's proposal (I-3); the listing is the actor's own (I-4); the logical run
+on a permissible decision, filtered to the permissible decision's move (I-3); the listing is the actor's own (I-4); the logical run
 runs listing evaluation, so a granted read returns its rows with the values of Rel_a, and only section 4's resolution
 alone null-fills ``reply.listing`` (I-5). The game is the letters example (``logical.examples.letters``) with a
 read added by ``dataclasses.replace``: ``view`` (afforded at every stage a case has) and ``overview`` (no case).
@@ -248,7 +248,7 @@ def test_logical_fa_1_reply_filters_the_result_to_the_permissible_decisions_move
     assert {r.case for r in shown.rows} == {
         "c1",
         None,
-    }  # c2's rows are not the proposal's; the measurement names none
+    }  # c2's rows are not the move's; the measurement names none
     assert {r.action for r in shown.rows if r.case == "c1"} == {"view", "sign", "return", "send"}
     *_, w = read(x, "sol", "view", "c2")
     assert {r.case for r in rows_of(w).rows} == {"c2", None}
@@ -328,7 +328,7 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
     assert decl.rel_reads(decl.action("write")) == {"draft"}
 
 
-# The listing is computed on the state before the resolution, and rides on any permit (FA-1 section 7)
+# The listing is computed on the state before the resolution, and rides on any permissible decision (FA-1 section 7)
 
 
 def test_logical_fa_1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation():
@@ -423,7 +423,7 @@ def test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port():
         UnfedInputError
     ):  # a binding that does not accept the loop's port refuses it
         Binding(binding.filling, binding.by, dict(binding.binds)).reduce()
-    # alone, the resolution returns the plain reply: no listing, even on a permit to a read
+    # alone, the resolution returns the plain reply: no listing, even on a permissible decision to a read
     _, alone = Evaluator(binding, **BASE).resolve(x, ask("dov", "view", "c1"))
     assert isinstance(alone["decide.decision"], Permissible)
     assert getattr(alone["reply.result"], "listing", None) is None
@@ -652,17 +652,17 @@ def processed_of_resolution(values):
 
 def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
     x = play(TO_DRAFTING)
-    named = (LogRule("decision", "case log", ("proposal", "processed")),)
+    named = (LogRule("decision", "case log", ("move", "processed")),)
     office, _, v = run_execute(x, decl=thinking(ledger=named), bind=drop)
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
     assert z.payload["processed"].answers[0].act == FINISH_ACT
     assert office.store == []
     # without the field the decision is recorded and the result is not
-    unnamed = (LogRule("decision", "case log", ("proposal", "estimate")),)
+    unnamed = (LogRule("decision", "case log", ("move", "estimate")),)
     office, _, v = run_execute(x, decl=thinking(ledger=unnamed), bind=drop)
     (z,) = office.stores["case log"]
-    assert set(z.payload) == {"proposal", "estimate"} and processed_of_resolution(v) is not None
+    assert set(z.payload) == {"move", "estimate"} and processed_of_resolution(v) is not None
     # the persisting hookup records it whole in the decision's event, and in no other
     office, _, v = run_execute(x, decl=thinking(ledger=()), bind=keep)
     kinds = {z.env.kind: z.payload for z in office.store}
@@ -742,7 +742,7 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
 FAMILY = (
     oracles.Answer(FINISH_ACT, "c1", "kept", None),
     oracles.Answer(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
-    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("allowed")),
     oracles.Answer(Act("write", "c2"), "c2", "the other case's", None),
 )
 
@@ -780,12 +780,12 @@ def test_logical_fa_1_reply_filters_the_considered_result_to_the_permissible_dec
     shown = processed_of(v)
     assert [answer.act for answer in shown.answers] == list(
         asked
-    )  # the permit's proposal names two
-    assert [answer.ruling for answer in shown.answers] == [None, Ruling("permit")]
+    )  # the permissible decision's move names two
+    assert [answer.ruling for answer in shown.answers] == [None, Ruling("allowed")]
     both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
     _, w = ev.resolve(x, ask("dov", "family", "c1", {"candidates": both}))
     assert [answer.ruling for answer in processed_of(w).answers] == [None, FAMILY[1].ruling]
-    # a refused proposal returns no result at all (I-3)
+    # a refused move returns no result at all (I-3)
     _, r = ev.resolve(x, ask("rae", "family", "c1", {"candidates": asked}))
     assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
 

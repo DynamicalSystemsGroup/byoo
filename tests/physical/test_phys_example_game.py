@@ -48,7 +48,7 @@ def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_re
     refused = run.resolve(
         "ana", "approve", "c3"
     )  # a worker is not granted approve, though c3 is at review
-    assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
+    assert kit.refusals(refused)[0][:2] == ("role check", ("not permissible to the role",))
     assert run.position("c3") == Pos("review")
     approved = run.resolve("cy", "approve", "c3")
     assert kit.permissible(approved) and run.position("c3") == Pos("done", status="closed")

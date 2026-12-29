@@ -65,8 +65,10 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_game_a
         assert (
             reads[(CASE, "reading_a")].value == 30.0
         )  # the sensor that is not faulted keeps the truth
-    assert seen["both true"] == {"confirm": "Permit", "reject": "Refusal"}
-    assert seen["one biased"] == seen["one stuck"] == {"confirm": "Refusal", "reject": "Permit"}
+    assert seen["both true"] == {"confirm": "Permissible", "reject": "Refusal"}
+    assert (
+        seen["one biased"] == seen["one stuck"] == {"confirm": "Refusal", "reject": "Permissible"}
+    )
 
 
 @kit.covers(

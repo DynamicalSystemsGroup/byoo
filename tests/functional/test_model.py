@@ -18,7 +18,7 @@ class Move(m.DataType):
 
 
 class Relaxation(Move):
-    """A narrower proposal."""
+    """A narrower move."""
 
 
 SENSE = Block("sense", Role.BOUNDARY, Tier.BOUND, outputs=(Port("seen", View),))
@@ -37,7 +37,7 @@ def resolution(**kw):
 
 def test_a_wire_whose_types_differ_is_refused_when_built():
     decide = Block("decide", Role.POLICY, Tier.BOUND, (Port("p", Move),))
-    with pytest.raises(m.WireTypeError, match=r"check\.v: Verdict -> decide\.p: Proposal"):
+    with pytest.raises(m.WireTypeError, match=r"check\.v: Verdict -> decide\.p: Move"):
         Wire(CHECK, "v", decide, "p")
     with pytest.raises(m.WireTypeError):
         m.CrossWire(APPLY, "now", APPLY, "v", name="state")

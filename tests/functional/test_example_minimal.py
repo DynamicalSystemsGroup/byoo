@@ -80,9 +80,7 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert (
-        r.outputs[-1]["reply.result"].move_result.kind == "no write"
-    )  # the warned proposal actuated
+    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned move actuated
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -95,9 +93,9 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
         (("ana", "write", "c1", {"colour": "red"}), ("intake", ("malformed draft",), ("write",))),
         (
             ("ana", "decide", "c2", {"verdict": "accept"}),
-            ("state check", ("not afforded", "not permitted", "cannot be determined"), ("decide", "note", "has_text")),
+            ("state check", ("not afforded", "not admissible", "cannot be determined"), ("decide", "note", "has_text")),
         ),
-        (("ben", "decide", "c1", {"verdict": "accept", "edit": "y"}), ("state check", ("not permitted",), ("text",))),
+        (("ben", "decide", "c1", {"verdict": "accept", "edit": "y"}), ("state check", ("not admissible",), ("text",))),
     ],
 )  # fmt: skip
 def test_each_refusal_is_typed_named_and_moves_nothing(move, refusals):
@@ -118,7 +116,7 @@ def test_a_false_guard_refuses_as_not_admissible():
     empty = [("ana", "write", "c2", {"text": ""}), ("ana", "write", "c2", {"submit": True})]
     r = play(Desk(), [*empty, ("ben", "decide", "c2", {"verdict": "accept"})])
     d = decision(r.outputs[-1])
-    assert d.refusals == (("state check", ("not permitted",), ("has_text",)),)
+    assert d.refusals == (("state check", ("not admissible",), ("has_text",)),)
     assert r.trajectory[-1]["held"].sigma["c2"] == Pos("review")
 
 
@@ -165,7 +163,7 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     assert values["actuate.move_result"].kind == "stale" and same(
         x4, x3
     )  # as the serial run of ben's
-    _, serial = ev.resolve(x3, ana)  # the same proposal on the current state: its own checks refuse
+    _, serial = ev.resolve(x3, ana)  # the same move on the current state: its own checks refuse
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
 

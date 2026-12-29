@@ -133,7 +133,7 @@ def letters(
             )
         ),
         ledger=(
-            LogRule("decision", "justifications", ("proposal", "estimate")),
+            LogRule("decision", "justifications", ("move", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
             LogRule("draft written", "case log", observation_variables=("request",)),
         ),

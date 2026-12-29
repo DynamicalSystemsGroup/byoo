@@ -104,7 +104,9 @@ def test_logical_fa1_the_game_what_if_gives_the_estimates_of_crew_stations_secti
     nu = lx.NU["submit"]
     assert sum(n * d for n, d in zip(nu, first.value.delta, strict=True)) == -1
     assert sum(n * d for n, d in zip(nu, second.value.delta, strict=True)) == -2
-    assert first.ruling.status == second.ruling.status == "permit"  # both pass the directional rule
+    assert (
+        first.ruling.status == second.ruling.status == "allowed"
+    )  # both pass the directional rule
 
 
 # one candidate and several
@@ -148,7 +150,7 @@ def test_logical_fa1_the_estimate_equals_the_resolutions_own_when_a_rule_is_decl
     _, v = consider(ev, x, act)
     (found,) = processed(v).answers
     assert found.value == resolution_estimate  # L-hat, Delta and the reads: the resolution's, whole
-    # and the ruling is the rule check's: permit where the resolution permitted, the refusal's kind otherwise
+    # and the ruling is the rule check's: allowed where the resolution was permissible, the refusal's kind otherwise
     verdict = own["rule check.verdict"]
     assert (found.ruling.status, found.ruling.kinds) == (verdict.status, verdict.kinds)
 
@@ -199,7 +201,7 @@ def test_logical_fa1_a_candidate_under_a_rule_has_the_rulings_of_the_rule_check(
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, FIX_C1)
     ok, broken = processed(v).answers
-    assert ok.ruling.status == "permit"
+    assert ok.ruling.status == "allowed"
     assert (broken.ruling.status, broken.ruling.kinds) == ("refused", ("improvement rule broken",))
     assert broken.ruling.names == ("fix",)
 
@@ -235,7 +237,7 @@ def test_logical_fa1_an_unfit_candidate_is_refused_in_its_row_and_the_rest_are_c
         "malformed draft",
         "not a write action",
     ]
-    assert isinstance(v["decide.decision"], Permissible)  # the execute itself is permitted
+    assert isinstance(v["decide.decision"], Permissible)  # the execute itself is permissible
 
 
 def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
@@ -295,7 +297,7 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
         assert isinstance(v["decide.decision"], Refusal), (who, params)
         assert getattr(v["reply.result"], "processed", None) is None
         assert v["metric evaluation.processed"] is None
-    assert len(ran) == 1  # only the permitted execute ran the oracle
+    assert len(ran) == 1  # only the permissible execute ran the oracle
 
 
 # the battery: runs bound over an emulated world, returning analysis data directly and through a later execute

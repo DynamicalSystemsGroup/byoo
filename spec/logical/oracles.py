@@ -37,7 +37,7 @@ from logical.declarations import A_Y, Action, GameDeclaration, Hooks, Rule
 
 
 class Context(NamedTuple):
-    """What the board gives scope: the proposal, every position and the observation (records with their tokens)."""
+    """What the board gives scope: the move, every position and the observation (records with their tokens)."""
 
     move: Act
     positions: Mapping[str, ex.Pos | None]
@@ -59,7 +59,7 @@ class Item(NamedTuple):
 
 
 class Scoped(NamedTuple):
-    """OracleInputs of an execute: the items for the process hook, with the reads the permit relies on."""
+    """OracleInputs of an execute: the items for the process hook, with the reads the permissible decision relies on."""
 
     action: str
     items: tuple[Item, ...]
@@ -96,7 +96,7 @@ class ProcessedResult:
     answers: tuple[Answer, ...] = ()
 
     def filtered(self, move: Act) -> ProcessedResult:
-        """The answers of the proposal (I-3): its candidates, or else those of its case and of no case."""
+        """The answers of the move (I-3): its candidates, or else those of its case and of no case."""
         named = move.params.get("candidates")
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
@@ -190,10 +190,10 @@ def rule_holds(rule: Rule, delta: tuple) -> bool:
 
 
 def rule_verdict(d: GameDeclaration, a: Action, est: ex.Estimated) -> ex.Ruling:
-    """The rule check's verdict on an action's estimate: permit, or the rule broken."""
+    """The rule check's verdict on an action's estimate: allowed, or the rule broken."""
     assert a.rule is not None
     if rule_holds(a.rule, est.delta):
-        return ex.Ruling("permit", reads=est.reads)
+        return ex.Ruling("allowed", reads=est.reads)
     reads = est.reads if d.rule_reads else {}
     return ex.refused([("improvement rule broken", a.name)], reads=reads)
 
@@ -294,7 +294,7 @@ def expected_metric(
         The deployment's measures ell_i, as :func:`metric_process` takes them.
     positions, observation
         The belief: every case's position, and the observation's records.
-    proposals
+    moves
         The candidate or candidates, each an :class:`functional.base.Act`.
 
     Returns

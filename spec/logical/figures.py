@@ -157,7 +157,7 @@ def stage_view() -> str:
         gates[stage[w.target.name]].append(k)
     for n, ks in sorted(gates.items()):
         names = "<br/>".join(f"{k} {WIRES[k].source.name}" for k in ks)
-        lines.append(f'g{n}>"gate: verdicts must all permit<br/>{names}"]')
+        lines.append(f'g{n}>"gate: verdicts must all allow<br/>{names}"]')
         lines.append(f"s{n - 1} ==> g{n} ==> s{n}")
     pairs = defaultdict(list)
     feeds = defaultdict(list)
@@ -237,7 +237,7 @@ def loop() -> str:
     lines += [
         'req -- "credential: Credential<br/>(W-1)" --> ident',
         'req -- "draft: Draft (W-2)" --> intake',
-        'intake -- "verdict, proposal" --> ident',
+        'intake -- "verdict, move" --> ident',
         'ident -- "verdict, actor" --> obs',
         'obs -- "positions, observation" --> checks',
         'checks -- "verdicts, metrics" --> dec',
@@ -249,7 +249,7 @@ def loop() -> str:
         'checks -- "processed (W-54)" --> rep',
         'le -- "CL-3: listing, from n′ ≤ n" --> req',
         'le -- "CL-5: listing, same index" --> rep',
-        'actuate -- "permitted writes" --> world_node',
+        'actuate -- "permissible writes" --> world_node',
         'world_node -- "observation, reports" --> obs',
         'dist -- "disturbance: Disturbance (W-37)" --> actuate',
     ]

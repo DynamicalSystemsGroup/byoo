@@ -76,8 +76,8 @@ from itertools import pairwise
 from functional import base as ex
 from functional import byoo as b
 from functional.base import (
-    BASE,
     ALLOWED,
+    BASE,
     Act,
     Event,
     HeldState,
@@ -147,7 +147,7 @@ class WorkQueue:
         elif (d.case is not None) if d.action == A_Y else d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
         return {
-            "proposal": None if found else d,
+            "move": None if found else d,
             "verdict": ex.refused(found) if found else ALLOWED,
         }
 
@@ -155,16 +155,16 @@ class WorkQueue:
         return {"roles": None if i["actor"] is None else _roles(i["actor"].claims)}
 
     def role_check(self, i: Mapping) -> dict:
-        u, roles, sigma = i["proposal"], i["roles"], i["positions"]
+        u, roles, sigma = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or sigma is None:
             return {"verdict": ex.SKIPPED}
         stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
         if any((r, u.action, s) in self.grants for r in roles for s in stages):
             return {"verdict": ALLOWED}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
-        u, sigma, obs = i["proposal"], i["positions"], i["observation"]
+        u, sigma, obs = i["move"], i["positions"], i["observation"]
         if u is None or sigma is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y ∈ U_P^1 always
@@ -173,18 +173,18 @@ class WorkQueue:
         if at.stage != TAU[u.action][0] or not i["afforded"]:
             found.append(("not afforded", u.action))
         beyond = set(self.writes(u)) - SCOPE.get(at.stage, set())
-        found += [("not permitted", k) for k in sorted(beyond)]
+        found += [("not admissible", k) for k in sorted(beyond)]
         r = obs.get((u.case, "defects"))
         if u.action in GUARDED and (r is None or r.value != 0):
-            found.append(("cannot be determined" if r is None else "not permitted", "no_defects"))
+            found.append(("cannot be determined" if r is None else "not admissible", "no_defects"))
         reads = {"positions": dict(sigma), "tokens": {(u.case, "defects"): r.token if r else 0}}
-        verdict = ex.refused(found, reads=reads) if found else ex.Ruling("permit", reads=reads)
+        verdict = ex.refused(found, reads=reads) if found else ex.Ruling("allowed", reads=reads)
         return {"verdict": verdict}
 
     def measure_inputs(self, i: Mapping) -> dict:
-        u, sigma, obs = i["proposal"], i["positions"], i["observation"]
-        if u is None or i["after"].status != "permit" or u.action not in {*self.nu, A_Y}:
-            return {"questions": None}  # W-24: no measure for a proposal the first stage refused
+        u, sigma, obs = i["move"], i["positions"], i["observation"]
+        if u is None or i["after"].status != "allowed" or u.action not in {*self.nu, A_Y}:
+            return {"questions": None}  # W-24: no measure for a move the first stage refused
         here = {"stages": {c: p.stage for c, p in sigma.items()}}
         here["defects"] = {c: r.value for (c, _), r in obs.items()}
         reads = {"positions": dict(sigma), "tokens": {k: r.token for k, r in obs.items()}}
@@ -206,7 +206,7 @@ class WorkQueue:
         return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if u.action not in self.nu:
@@ -214,7 +214,7 @@ class WorkQueue:
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
         if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
-            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+            return {"verdict": ex.Ruling("allowed", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)])}
 
     def advance(self, i: Mapping) -> dict:
@@ -284,7 +284,7 @@ def outside(world: Mapping, shock: Shock) -> dict:
 
 
 def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
-    """ψ's selector: one of the actors with a proposal, uniformly at random."""
+    """ψ's selector: one of the actors with a move, uniformly at random."""
     return rng.choice(sorted(proposers))
 
 
@@ -330,7 +330,7 @@ class Floor:
 
     def observation(self, i: Mapping) -> dict:
         """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         obs = {
@@ -409,7 +409,7 @@ class Floor:
 
 
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
-    """The resolution's inputs for one actor's proposal and the resolution's disturbances."""
+    """The resolution's inputs for one actor's move and the resolution's disturbances."""
     request = {"credential": f"tok-{actor}", "draft": u}
     return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
 
@@ -428,7 +428,7 @@ def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
 
 
 U_ALPHA = ("intake", "identify", "role check", "state check")
-"""The checks whose permits make U_α: the protocol's restriction, the rule check aside."""
+"""The checks whose rulings are allowed make U_α: the protocol's restriction, the rule check aside."""
 
 
 def _grants(ev: Evaluator) -> frozenset:
@@ -437,18 +437,18 @@ def _grants(ev: Evaluator) -> frozenset:
 
 
 def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Callable) -> list:
-    """Each (α, u) of α's menu on ``x`` that the checks permit and that ``lowers`` accepts."""
+    """Each (α, u) of α's menu on ``x`` that the checks allow and that ``lowers`` accepts."""
     found = []
     for a in actors:
         for u in menu(_roles(TOKENS[f"tok-{a}"].claims), x, _grants(ev)):
             nxt, v = ev.resolve(x, ask(a, u))
-            ok = all(v[f"{c}.verdict"].status == "permit" for c in checks)
+            ok = all(v[f"{c}.verdict"].status == "allowed" for c in checks)
             found += [(a, u)] if ok and lowers(nxt, v) else []
     return found
 
 
 def better_replies(quiet: Evaluator, x: Mapping, actor: str) -> list[Act]:
-    """The rows of the actor's listing on ``x`` that every check permits and that lower λᵀL̂."""
+    """The rows of the actor's listing on ``x`` that every check allows and that lower λᵀL̂."""
     gain = lambda _, v: potential(v["metric evaluation.estimate"].delta) < 0
     return [u for _, u in _rows(quiet, x, (actor,), (*U_ALPHA, "rule check"), gain)]
 
@@ -498,7 +498,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     """Run better replies until no actor has one on the current state, then measure, or to ``limit``.
 
     An actor reads its listing ``floor.lag`` indices back, or the current one after a refusal (a
-    refused proposal is retried on a fresher listing); ψ picks among the actors with a better
+    refused move is retried on a fresher listing); ψ picks among the actors with a better
     reply. A measurement is proposed every ``floor.every`` indices, when no one proposes, and last.
     """
     floor = floor or Floor()

@@ -66,7 +66,7 @@ class Rig:
         return {"entries": tuple(out)}
 
     def resolve(self, who, action, case="c1", params=None, outside=None):
-        """One resolution; returns the decision as ``"permit"`` or its refusals, and the actuation's kind."""
+        """One resolution; returns the decision as ``"permissible"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.world.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
@@ -74,7 +74,7 @@ class Rig:
         d, move_result = v["decide.decision"], v["actuate.move_result"]
         refusals = () if isinstance(d, Permissible) else d.refusals
         verdict = (
-            "permit"
+            "permissible"
             if isinstance(d, Permissible)
             else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
         )
@@ -93,12 +93,12 @@ def total(cases):
     return sum(next(iter(v.values())) for v in cases.values())
 
 
-ROLE = ("role check", "not permitted to the role")
-GUARD = ("state check", "not permitted")
+ROLE = ("role check", "not permissible to the role")
+GUARD = ("state check", "not admissible")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
-OK = ("permit", "no write")
-ACTUATED = ("permit", "actuated")
+OK = ("permissible", "no write")
+ACTUATED = ("permissible", "actuated")
 
 # Who verifies and who validates.
 

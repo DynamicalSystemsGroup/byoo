@@ -194,7 +194,7 @@ def permissible(v: Mapping[str, object]) -> bool:
 
 
 def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
-    """The refusals of a resolution's decision as (check, kinds, names); empty on a permit."""
+    """The refusals of a resolution's decision as (check, kinds, names); empty on a permissible decision."""
     d = v["decide.decision"]
     return d.refusals if isinstance(d, ex.Refusal) else ()
 

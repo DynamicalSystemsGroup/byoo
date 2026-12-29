@@ -88,7 +88,7 @@ def backlog(cases):
 
 
 SEEN: list[str] = []
-"""The measures' calls, to show none is made for a refused proposal."""
+"""The measures' calls, to show none is made for a refused move."""
 
 
 def ticket_desk(grants=GRANTS, mu=MU):
@@ -128,7 +128,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         roles=Roles(mu, grants),
         metric=Metrics((Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",)))),
         ledger=(
-            LogRule("decision", "decisions", ("proposal", "estimate")),
+            LogRule("decision", "decisions", ("move", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
             LogRule("severity set", "case log", observation_variables=("title",)),
             LogRule("closed out", "case log", ("position",)),
@@ -156,7 +156,7 @@ class Desk:
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i):
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = {(u.case, k) for k in self.decl.reads(u.action, u.params)}
@@ -224,12 +224,12 @@ def play(desk, moves, cases=("c1", "c2")):
 
 
 def refused(v, check=None):
-    """The refusals of a resolution's decision as (check, kinds, names), of one check or all; none for a permit."""
+    """The refusals of a resolution's decision as (check, kinds, names), of one check or all; none for a permissible decision."""
     d = v["decide.decision"]
     return [] if isinstance(d, Permissible) else [r for r in d.refusals if check in (None, r[0])]
 
 
-NOT_ROLE = "not permitted to the role"
+NOT_ROLE = "not permissible to the role"
 OPEN = ("ana", "open", "c1", {"title": "Printer", "severity": 3})
 HOLD = ("ana", "triage", "c1", {"severity": 3})  # triaged, severity unchanged
 LOWER = ("ana", "triage", "c1", {"severity": 2})
@@ -282,7 +282,7 @@ def test_a_grant_is_for_a_stage_and_a_star_is_for_every_stage():
     # open is granted where there is no case yet (stage none), not at a case that exists
     out, _ = play(fresh(), [OPEN, OPEN])
     assert refused(out[1], "role check") == [("role check", (NOT_ROLE,), ("open",))]
-    # reopen is granted at closed: permitted there, and not once the case is back at triaged
+    # reopen is granted at closed: permissible there, and not once the case is back at triaged
     out, _ = play(fresh(), [*CLOSED, REOPEN0, ("lee", "reopen", "c1", {"severity": 0})])
     assert refused(out[4], "role check") == []
     assert refused(out[5], "role check") == [("role check", (NOT_ROLE,), ("reopen",))]
@@ -361,7 +361,7 @@ def test_a_measured_total_over_the_limit_refuses_the_close_as_not_admissible():
         [OPEN, HOLD, ("ana", "open", "c2", {"title": "U", "severity": 2}), TAKE_READING, CLOSE],
     )
     assert out[3]["metric evaluation.metrics"].values == (5, 2)
-    assert refused(out[4]) == [("state check", ("not permitted",), ("measured_ok",))]
+    assert refused(out[4]) == [("state check", ("not admissible",), ("measured_ok",))]
 
 
 def test_valid_makes_a_draft_with_bad_parameter_values_malformed():
@@ -381,7 +381,7 @@ def test_valid_makes_a_draft_with_bad_parameter_values_malformed():
 def test_a_write_beyond_the_stages_scope_is_not_admissible():
     narrow = replace(ticket_desk(), scope={**SCOPE, "triaged": set()})
     out, _ = play(Desk(narrow), [OPEN, HOLD, ("ana", "escalate", "c1")])
-    assert refused(out[2], "state check") == [("state check", ("not permitted",), ("severity",))]
+    assert refused(out[2], "state check") == [("state check", ("not admissible",), ("severity",))]
 
 
 # The metric: estimates, the three rule forms, the measurement.
@@ -390,7 +390,7 @@ def test_a_write_beyond_the_stages_scope_is_not_admissible():
 def test_an_elementwise_rule_allows_no_change_and_refuses_a_rise():
     out, _ = play(fresh(), [OPEN, HOLD])
     est = out[1]["metric evaluation.estimate"]
-    assert est.l_hat == (3, 1) and est.delta == (0, 0)  # nothing changes: permitted
+    assert est.l_hat == (3, 1) and est.delta == (0, 0)  # nothing changes: allowed
     assert refused(out[1]) == []
     out, _ = play(fresh(), [("ana", "open", "c1", {"title": "T", "severity": 1}), HOLD])
     assert out[1]["metric evaluation.estimate"].delta == (2, 0)
@@ -420,7 +420,7 @@ def test_a_directional_rule_weighs_the_change_by_nu_and_is_not_the_elementwise_o
     assert out[4]["metric evaluation.estimate"].delta == (-2, 1)  # 1 * -2 + 3 * 1 = 1 > 0
     assert refused(out[4]) == [("rule check", ("improvement rule broken",), ("reopen",))]
     out, _ = play(fresh(), [*CLOSED, REOPEN0])
-    assert out[4]["metric evaluation.estimate"].delta == (-3, 1)  # 1 * -3 + 3 * 1 = 0: permitted
+    assert out[4]["metric evaluation.estimate"].delta == (-3, 1)  # 1 * -3 + 3 * 1 = 0: allowed
     assert refused(out[4]) == []
     out, _ = play(fresh(), [*CLOSED, ("lee", "reopen", "c1", {"severity": 3})])
     assert out[4]["metric evaluation.estimate"].delta == (0, 1)  # a rise only in the second
@@ -440,7 +440,7 @@ def test_an_inform_only_rule_always_allows_with_the_estimate_shown():
         2,
         0,
     )  # a rise that elementwise would refuse
-    assert refused(out[2]) == [] and out[2]["rule check.verdict"].status == "permit"
+    assert refused(out[2]) == [] and out[2]["rule check.verdict"].status == "allowed"
 
 
 def test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is_not_evaluated():
@@ -551,7 +551,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
         "stage entered",
         "severity set",
     }  # no actuation rule, no closed out
-    assert set(pay[0]["decision"]) == {"proposal", "estimate"}
+    assert set(pay[0]["decision"]) == {"move", "estimate"}
     assert pay[0]["stage entered"] == {"stage": "new", "from": None}  # sigma before the resolution
     assert pay[1]["stage entered"] == {"stage": "triaged", "from": Pos("new")}
     assert pay[0]["severity set"] == {

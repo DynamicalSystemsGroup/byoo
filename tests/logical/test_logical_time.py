@@ -151,7 +151,7 @@ class Run:
 
 
 def refusal(v):
-    """The refusals of a resolution as (kinds, names), over every check that refused; none for a permit."""
+    """The refusals of a resolution as (kinds, names), over every check that refused; none for a permissible decision."""
     d = v["decide.decision"]
     return tuple((kinds, names) for _, kinds, names in getattr(d, "refusals", ()))
 
@@ -177,7 +177,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     run.elapse(59)  # 59 s in the stage: not yet due
     seen = run.do("check_up")["observation.observation"]
     assert seen[(CASE, "now")].value == run.iso(59)
-    assert refusal(run.do("check_up")) == ((("not permitted",), ("check_up_due",)),)
+    assert refusal(run.do("check_up")) == ((("not admissible",), ("check_up_due",)),)
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
@@ -187,7 +187,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
 
     run.elapse(61)  # 121 s: past the deadline set at entry
-    assert refusal(run.do("open_valve")) == ((("not permitted",), ("past_deadline",)),)
+    assert refusal(run.do("open_valve")) == ((("not admissible",), ("past_deadline",)),)
     assert run.x["held"].sigma[CASE].stage == "inspected"
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(10.0 + 0.4 * 121)
 
@@ -201,7 +201,7 @@ def test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it
     ok, no = early.do("open_valve"), late.do("open_valve")
     assert permissible(ok) and ok["actuate.move_result"].kind == "no write"
     assert early.x["held"].sigma[CASE].stage == "draining"
-    assert refusal(no) == ((("not permitted",), ("past_deadline",)),)
+    assert refusal(no) == ((("not admissible",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
     at = Run()
     at.start(deadline=120)
@@ -230,7 +230,7 @@ def test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary():
     for run in (short, long):
         run.elapse(30)
     assert permissible(short.do("check_up"))
-    assert refusal(long.do("check_up")) == ((("not permitted",), ("check_up_due",)),)
+    assert refusal(long.do("check_up")) == ((("not admissible",), ("check_up_due",)),)
     assert short.binding.decl is long.binding.decl is decl  # one game, bound to two clocks
 
 

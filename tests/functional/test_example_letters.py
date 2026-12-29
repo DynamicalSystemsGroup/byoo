@@ -22,7 +22,7 @@ TO_SIGNING = [
 SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
 TAKE_READING = ("sol", "a_y", None)
 SEND = ("sol", "send", "c1")
-NO_ROLE = ("role check", ("not permitted to the role",), ("sign",))
+NO_ROLE = ("role check", ("not permissible to the role",), ("sign",))
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -108,7 +108,7 @@ def test_the_signer_may_sign_only_at_the_signing_stage():
     assert refusals(drafter.outputs[-1]) == (NO_ROLE,)  # afforded, but no grant of the drafter's
     anywhere = Letters(grants=GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")})
     loose = play(Office(anywhere), [*TO_SIGNING[:3], SIGN])
-    process = ("state check", ("not afforded", "not permitted"), ("sign", "signature"))
+    process = ("state check", ("not afforded", "not admissible"), ("sign", "signature"))
     assert refusals(loose.outputs[-1]) == (process,)  # stage-free: only the process refuses
 
 
@@ -152,7 +152,7 @@ def test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_z
     r = play(Office(), [*TO_SIGNING, SEND, TAKE_READING, SEND, SIGN, TAKE_READING, SEND])
     undetermined = ("state check", ("cannot be determined",), ("measured_complete",))
     assert refusals(r.outputs[4]) == (undetermined,)  # nothing measured yet
-    assert refusals(r.outputs[6]) == (("state check", ("not permitted",), ("measured_complete",)),)
+    assert refusals(r.outputs[6]) == (("state check", ("not admissible",), ("measured_complete",)),)
     assert isinstance(decision(r.outputs[9]), Permissible)
     assert decision(r.outputs[9]).reads["index"] == {"y": 8}
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("sent", status="closed")
@@ -198,7 +198,7 @@ OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})  # Δ = (4, -1
 
 
 @pytest.mark.parametrize(
-    ("form", "nu", "permitted"),
+    ("form", "nu", "allowed"),
     [
         ("elementwise", (1.0, 1.0), False),
         ("directional", (1.0, 1.0), False),
@@ -265,7 +265,7 @@ def test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs():
     nobody = {("auditor", "send", "signing")}
     game = Letters(grants=GRANTS - {("signer", "send", "signing")} | nobody)
     r = play(Office(game), [*TO_SIGNING, SIGN, TAKE_READING, SEND, SEND])
-    send = ("role check", ("not permitted to the role",), ("send",))
+    send = ("role check", ("not permissible to the role",), ("send",))
     assert refusals(r.outputs[-1]) == refusals(r.outputs[-2]) == (send,)
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("signing")  # a deadlock, never a refusal
 

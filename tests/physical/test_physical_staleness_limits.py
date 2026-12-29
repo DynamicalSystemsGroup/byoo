@@ -4,9 +4,9 @@ Two limits of the logical level's actuate are handed to the physical level (``no
 section 7):
 
 * **P-1, a clock-reading guard escapes the stale test.** The actuator leaves clock-claimed variables out of its stale
-  test, so a permit whose guard reads a clock is outside Proposition 3. The tank's ``open_valve`` permit, formed at
+  test, so a permissible decision whose guard reads a clock is outside Proposition 3. The tank's ``open_valve`` permissible decision, formed at
   119 s against a deadline of 120 s, actuates at 129 s as ``no write``, while a serial check at 129 s refuses it.
-* **P-2, an inform-only estimate read enters the permit.** Under drift at every resolution, an ``adjust`` on the tuning rig
+* **P-2, an inform-only estimate read enters the permissible decision.** Under drift at every resolution, an ``adjust`` on the tuning rig
   is stale at every actuation: no write ever actuates, a livelock.
 
 ``test_current_*`` tests assert the behaviour as built, so they pass now and are the reference a phase-4 build must
@@ -14,7 +14,7 @@ change. The ``test_remedy_*`` tests state the same scenarios as the contract of 
 ``xfail(strict=True)`` until it is built, and a phase-4 build flips them (remove the mark). Two guards, which hold
 before and after the remedy, bound it: the remedy must not loosen the stale test where it is right.
 
-Scenarios are stated at the logical interface alone: the permit and the held state of a resolution, delivered to actuate after
+Scenarios are stated at the logical interface alone: the permissible decision and the held state of a resolution, delivered to actuate after
 the world has moved. No spec file is edited; ``spec`` is on the test path (``pyproject.toml``).
 """
 
@@ -42,12 +42,12 @@ PHASE_4 = pytest.mark.xfail(
 port to actuate, so that these calls of ``binds["actuate"]`` with ``decision``, ``held`` and ``disturbance`` raise KeyError)
 from passing silently as an expected failure: it shows as a failure."""
 
-# The tank: a permit formed at one time and delivered at another.
+# The tank: a permissible decision formed at one time and delivered at another.
 
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
 DEADLINE, CHECK, LATE = 120, 119, 129
-"""The deadline (seconds after entry), the instant a permit is formed, the instant it is delivered to actuate."""
+"""The deadline (seconds after entry), the instant a permissible decision is formed, the instant it is delivered to actuate."""
 
 
 class Tank:
@@ -108,14 +108,14 @@ def refused_by(v):
 
 
 def decision_formed_at(seconds):
-    """A tank whose ``open_valve`` is checked at ``seconds``: the rig, the permit, and the held state it rests on."""
+    """A tank whose ``open_valve`` is checked at ``seconds``: the rig, the permissible decision, and the held state it rests on."""
     rig = Tank()
     rig.start()
     rig.to(seconds)
     before = rig.x["held"]
     v = rig.do("open_valve")
     permissible = v["decide.decision"]
-    assert isinstance(permissible, Permissible), "the check at the time of check permits"
+    assert isinstance(permissible, Permissible), "the check at the time of check allows"
     return rig, permissible, before
 
 
@@ -147,7 +147,7 @@ def serial_refusal(seconds):
 def test_current_p_1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
     assert (
         late_move_result_kind(LATE) == "no write"
-    )  # the limit: the permit actuates, past the deadline
+    )  # the limit: the permissible decision actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
@@ -306,7 +306,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
     rig = Rig(drift=False, decl=with_guard_on_setting())
     permissible, held = decision_for_adjust(rig)
     assert isinstance(permissible, Permissible)
-    rig.world.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
+    rig.world.put(KEY, 9.0)  # the guard read it too: its change must stale the permissible decision
     out = rig.binding.binds["actuate"](
         {"decision": permissible, "held": held, "disturbance": Shock()}
     )
@@ -314,7 +314,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
 
 
 def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
-    """B2: the measure's success may depend on the read value; a serial check at actuation would not permit the write."""
+    """B2: the measure's success may depend on the read value; a serial check at actuation would not allow the write."""
     rig = Rig(drift=False)
     permissible, held = decision_for_adjust(rig)
     assert isinstance(permissible, Permissible)
@@ -354,7 +354,7 @@ def tank_guarded(kind, fn=None):
 
 
 def actuation_after(decl, seconds):
-    """A permit formed at 119 s, delivered at ``seconds``, with the permit and a serial check's warnings."""
+    """A permissible decision formed at 119 s, delivered at ``seconds``, with the permissible decision and a serial check's warnings."""
     rig = Tank(decl)
     rig.start()
     rig.to(CHECK)

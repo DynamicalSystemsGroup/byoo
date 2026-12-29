@@ -92,7 +92,7 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert len(g.reachable(p.floor)) == 100  # finitely many states, so finitely many values of J
     d = g.diagnose(p)
     assert d.failed == ()  # the conditions held, and what followed:
-    assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving proposal
+    assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving move
     assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
     assert len(p.floor.store) == sum(
         len(v["raise events.events"]) for v in p.resolutions
@@ -170,7 +170,10 @@ def test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_an
         False,
     )  # none waits: ε = 0
     assert set(metrics.reads["tokens"]) == set(x["world"])  # the measurement read every record
-    for key, value in metrics.reads.items():  # DEP-11: the permit carries them, so they persist
+    for (
+        key,
+        value,
+    ) in metrics.reads.items():  # DEP-11: the permissible decision carries them, so they persist
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
@@ -195,7 +198,7 @@ def test_a_grant_of_the_measurement_at_no_case_lets_only_that_role_measure():
     for actor, ok in [("cy", True), ("ana", False)]:  # cy reviews; ana works
         _, out = ev.resolve(g.x0(), g.ask(actor, Act(g.A_Y)))
         assert isinstance(out["decide.decision"], Permissible) is ok, actor
-        assert (out["role check.verdict"].status == "permit") is ok
+        assert (out["role check.verdict"].status == "allowed") is ok
 
 
 def test_a_non_default_grant_set_changes_the_menu_and_the_better_replies_with_the_role_check():

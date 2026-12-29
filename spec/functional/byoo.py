@@ -40,11 +40,11 @@ class Draft(DataType):
 
 
 class Move(DataType):
-    """A well-formed proposal u."""
+    """A well-formed move u."""
 
 
 class Verdict(DataType):
-    """Permit, typed refusals, or not evaluated with its reason; with the warnings and the reads."""
+    """Allowed, typed refusals, or not evaluated with its reason; with the warnings and the reads."""
 
 
 class Actor(DataType):
@@ -142,7 +142,7 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 # starts with "    |" continues the one before.
 
 _PORT_TYPES = {
-    "credential": Credential, "draft": Draft, "proposal": Move, "actor": Actor,
+    "credential": Credential, "draft": Draft, "move": Move, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
     "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": Measures, "estimate": Estimate,
     "metrics": MetricVector, "decision": Decision, "disturbance": Disturbance, "world": World,
@@ -155,21 +155,21 @@ _PORT_TYPES |= dict.fromkeys(
 _BLOCKS = """
 request | BoundaryAction | bound | | credential draft | CON-12 CON-24 C-B5.6 |
 disturbance input | BoundaryAction | bound | | disturbance | CON-5 CON-7 F-B23 C-B1.7 | disturbance
-intake | Policy | concrete | draft held | proposal verdict | CON-4 CON-9 C-B5.6 |
+intake | Policy | concrete | draft held | move verdict | CON-4 CON-9 C-B5.6 |
 identify | Policy | bound | credential after | actor verdict | CON-12 CON-14 C-B4 C-B5.2 |
 role assignment | Policy | concrete | actor | roles | CON-11 CON-14 C-P5.2 | fill role
-observation | Policy | bound | proposal after held world
+observation | Policy | bound | move after held world
     | positions observation last afforded reports | CON-6 CON-8 C-B1 C-B5.16 |
-role check | Policy | concrete | proposal roles positions | verdict
+role check | Policy | concrete | move roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
-state check | Policy | concrete | proposal positions observation last afforded | verdict
+state check | Policy | concrete | move positions observation last afforded | verdict
     | CON-9 CON-10 C-P2 C-K2 C-B5.9 C-B5.12 |
-measure inputs | Policy | concrete | proposal after positions observation | questions
+measure inputs | Policy | concrete | move after positions observation | questions
     | CON-15 CON-16 C-K3 C-K4 | fill metric
 oracle calls | Policy | bound | questions | raw | CON-15 C-B2 | fill metric
 metric evaluation | Policy | concrete | raw | estimate metrics | CON-15 CON-16 C-P3.3 F-B29 | fill metric
-rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
-decide | Policy | abstract | proposal intake identity role state rule metrics | decision
+rule check | Policy | concrete | move estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
+decide | Policy | abstract | move intake identity role state rule metrics | decision
     | CON-25 C-B5.11 |
 actuate | Mechanism | bound | decision disturbance held world | move_result world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
@@ -207,12 +207,12 @@ _INSIDE = (
     ("request.draft", "intake.draft"),
     ("intake.verdict", "identify.after"),
     ("intake.verdict", "decide.intake"),
-    ("intake.proposal", "observation.proposal"),
-    ("intake.proposal", "role check.proposal"),
-    ("intake.proposal", "state check.proposal"),
-    ("intake.proposal", "measure inputs.proposal"),
-    ("intake.proposal", "rule check.proposal"),
-    ("intake.proposal", "decide.proposal"),
+    ("intake.move", "observation.move"),
+    ("intake.move", "role check.move"),
+    ("intake.move", "state check.move"),
+    ("intake.move", "measure inputs.move"),
+    ("intake.move", "rule check.move"),
+    ("intake.move", "decide.move"),
     ("identify.actor", "role assignment.actor"),
     ("identify.actor", "raise events.actor"),
     ("identify.verdict", "observation.after"),
@@ -359,9 +359,9 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     Binding
         Its binding, with the role, metric and ledger parts null-filled or dropped.
     """
-    fills = {**_GAME, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills = {**_GAME, "role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
     fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
-    fills |= {"rule check": NullFill("permit"), "ledger rules": None}
+    fills |= {"rule check": NullFill("allowed"), "ledger rules": None}
     binds = {**_DEPLOYMENT, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
     return Binding(filling, "minimal deployment", binds)

@@ -42,7 +42,7 @@ class Condition:
     """A named condition phi, a policy slot's content: its map over the belief, K_phi and y.
 
     ``fn`` returns True, False or None for cannot be determined. ``reads`` is K_phi, the variables it
-    reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permit reads
+    reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
     the measurement index.
     """
 
@@ -191,9 +191,9 @@ class EventKind:
     actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
     context: ``decision``, ``estimate``, ``move_result``, ``position``, ``stage`` and the action's parameters.
     ``derive`` is an optional game function from the context to more payload (flagged: F-3).
-    ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observation variables
+    ``sensed_for`` names the actions whose moves make the sensor read the log rules' observation variables
     whether or not a write actuates (a variable trigger's conservative read); the default is none, and the
-    read then follows the proposal's Wr.
+    read then follows the move's Wr.
     """
 
     kind: str
@@ -213,7 +213,7 @@ class EventKind:
 class LogRule:
     """The log map for one named kind: its store and its payload.
 
-    ``fields`` select the event's payload (None: all of it; ``proposal`` is also available for an event
+    ``fields`` select the event's payload (None: all of it; ``move`` is also available for an event
     that carries a decision). ``sigma`` adds the case's position before the resolution as ``from`` (C-K5);
     ``observation_variables`` adds the named variables' readings (C-K6); ``derive`` is an optional game function
     from the event, the positions and the observation to more payload (flagged: F-3).
@@ -250,7 +250,7 @@ class GameDeclaration:
     off
         The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only game).
     sigma_reads
-        ``"all"`` if the checks read every position, ``"case"`` if only the proposal's case.
+        ``"all"`` if the checks read every position, ``"case"`` if only the move's case.
     token_reads
         ``"action"`` if the state check relies on the records of its action's conditions (K_phi of the
         action's guards), ``"game"`` if on those of every action's: a game whose guard-less actions
@@ -263,10 +263,10 @@ class GameDeclaration:
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
     role_reads
-        Whether a role check's permit records the position it read (the default, as a grant may name a
+        Whether a role check's allowed ruling records the position it read (the default, as a grant may name a
         stage). A game whose grants all name every stage (``"*"``) reads none, and declares False.
     rule_reads
-        Whether a rule check's refusal carries the estimate's reads (the default, as its permit does). A game
+        Whether a rule check's refusal carries the estimate's reads (the default, as its allowed ruling does). A game
         whose refusal records none declares False.
     """
 
@@ -453,9 +453,9 @@ class GameDeclaration:
         params: Mapping[str, object],
         cases: Collection[str],
     ) -> list[tuple[str, str]]:
-        """The records ``(case, variable)`` a sensor reads for a proposal, sorted.
+        """The records ``(case, variable)`` a sensor reads for a move, sorted.
 
-        The variables of K_phi and of the log rules' observation (C-K6) are read on the proposal's case;
+        The variables of K_phi and of the log rules' observation (C-K6) are read on the move's case;
         the metrics' variables, for the measurement and a rule's action, on every held case in ``cases``.
         """
         one = self.action(action)
@@ -502,13 +502,13 @@ class DeclaredReads:
     """An adapter's reads, taken from a game's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
     It stands in for a deployment's game object where the deployment's sensor asks it what to read: ``reads`` gives
-    the records of a proposal, whatever its action (a read or an execute included).
+    the records of a move, whatever its action (a read or an execute included).
     """
 
     decl: GameDeclaration
 
     def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
-        """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the metrics'."""
+        """The records ``(case, variable)`` the move ``u`` reads, on ``cases`` for the metrics'."""
         return self.decl.records(u.action, u.case, u.params, cases)
 
 
@@ -518,14 +518,14 @@ def with_declared_reads(
     """A sensor that also reads what the declarations name: the deployment's ``observation`` plus ``decl.records``.
 
     A record the deployment's sensor did not read is read here as the world holds it (none with token 0 for an
-    absent one), from ``source``. A sensor that reads nothing (no proposal, or the resolution ended) still reads nothing.
+    absent one), from ``source``. A sensor that reads nothing (no move, or the resolution ended) still reads nothing.
     """
 
     def sense(i: Mapping) -> dict:
         out = observation(i)
         if out["observation"] is None:
             return out
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         near = decl.records(u.action, u.case, u.params, held.sigma)
         more = {k: ex.Read(*world.get(k, (None, 0)), source, held.n) for k in near}
         return out | {"observation": dict(sorted((more | out["observation"]).items()))}

@@ -60,7 +60,7 @@ def test_a_plausible_reading_is_accepted():
 
 def test_a_jump_refuses_accept_and_flag_moves_the_case_to_corroboration():
     r = play(Post(), x0(a=30.0), "accept", "flag")
-    assert refused(r.outputs[0]) == (("state check", ("not permitted",), ("anomalous",)),)
+    assert refused(r.outputs[0]) == (("state check", ("not admissible",), ("anomalous",)),)
     assert actuated(r.outputs[1]) and at(r) == Pos("corroborating") and accepted(r) == 10.0
 
 
@@ -69,7 +69,7 @@ def test_a_corroborating_second_sensor_lets_confirm_accept_the_new_value():
     r = play(post, x0(), ask("reject", jump), "flag", "reject", "confirm")  # reported, from x0
     assert "not afforded" in refused(r.outputs[0])[0][1]  # the jump comes as outside change
     assert [z.env.n for z in post.stores["watch log"] if z.env.kind == "reading reported"] == [1, 1]
-    assert refused(r.outputs[2]) == (("state check", ("not permitted",), ("contradicted",)),)
+    assert refused(r.outputs[2]) == (("state check", ("not admissible",), ("contradicted",)),)
     assert actuated(r.outputs[3]) and accepted(r) == 30.0 and at(r) == Pos("monitoring")
 
 
@@ -91,7 +91,7 @@ def test_a_change_to_sensor_b_before_confirm_actuates_makes_confirm_stale():
 
 def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last_value():
     r = play(Post(), x0(a=30.0, b=10.0), "flag", "confirm", "reject")
-    assert refused(r.outputs[1]) == (("state check", ("not permitted",), ("corroborated",)),)
+    assert refused(r.outputs[1]) == (("state check", ("not admissible",), ("corroborated",)),)
     assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].move_result.kind == "no write"
     assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
 

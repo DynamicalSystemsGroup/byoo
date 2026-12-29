@@ -1,7 +1,7 @@
 """EX-6 (test design 5.2): the tank, in which time is salient.
 
 ``logical.examples.tank`` declares time as domain variables and holds no clock of its own: the clock is a sensor read
-through observation, in ISO 8601, over a source the world injects. The deadline guard permits ``open_valve`` before the
+through observation, in ISO 8601, over a source the world injects. The deadline guard allows ``open_valve`` before the
 deadline and refuses it after; the time-to-threshold metric responds to the written ``outflow``.
 """
 
@@ -90,7 +90,7 @@ def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it
     assert kit.permissible(permissible) and kit.actuated(permissible) == "actuated"
     after = Yard().started().at(DEADLINE + 1)
     refused = after.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
-    assert kit.refusals(refused) == (("state check", ("not permitted",), ("past_deadline",)),)
+    assert kit.refusals(refused) == (("state check", ("not admissible",), ("past_deadline",)),)
     assert after.world.values()[(CASE, "outflow")] == 0.1  # nothing was written
     assert after.run.position(CASE).stage == "filling"
 

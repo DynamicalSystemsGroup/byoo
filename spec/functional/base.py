@@ -6,7 +6,7 @@ game. Each data type of :mod:`functional.byoo` has a run-time form and a predica
 blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
 is what a later block receives where a stage that ended the action would have given its output
 (spec 4.1). A refusal on the ``metrics`` or ``estimate`` port is a :class:`Ruling` that refuses or
-was not evaluated, never a permit.
+was not evaluated, never allowed.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from functional import byoo as b
 
 @dataclass(frozen=True)
 class Act:
-    """A draft or a proposal: an action's name, a case and parameter values."""
+    """A draft or a move: an action's name, a case and parameter values."""
 
     action: str
     case: str | None = None
@@ -31,7 +31,7 @@ class Act:
 
 @dataclass(frozen=True)
 class Ruling:
-    """A verdict: permit, refused or not evaluated; its kinds (or reason), names, warnings and reads.
+    """A verdict: allowed, refused or not evaluated; its kinds (or reason), names, warnings and reads.
 
     Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name.
     """
@@ -43,7 +43,7 @@ class Ruling:
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
 
 
-ALLOWED = Ruling("permit")
+ALLOWED = Ruling("allowed")
 SKIPPED = Ruling("not evaluated", ("an earlier stage ended the action",))
 
 
@@ -53,8 +53,8 @@ def refused(found: list[tuple[str, str]], **kw: object) -> Ruling:
 
 
 def ended(*rulings: Ruling) -> Ruling | None:
-    """``not evaluated`` if a ruling read is not a permit: an earlier stage ended the action."""
-    return SKIPPED if any(r.status != "permit" for r in rulings) else None
+    """``not evaluated`` if a ruling read is not allowed: an earlier stage ended the action."""
+    return SKIPPED if any(r.status != "allowed" for r in rulings) else None
 
 
 @dataclass(frozen=True)
@@ -87,7 +87,7 @@ class Read:
 
 @dataclass(frozen=True)
 class Belief:
-    """The belief x̂ a condition reads: the proposal's case, every position σ, the observation ξ̂
+    """The belief x̂ a condition reads: the move's case, every position σ, the observation ξ̂
     and y, the last measurement: None before one, or where no C-K4 condition read brings it."""
 
     case: str | None
@@ -122,7 +122,7 @@ class Measurement(NamedTuple):
 
 @dataclass(frozen=True)
 class Permissible:
-    """A permit: the proposal, the reads its checks relied on, the warnings, and any metrics."""
+    """A permissible decision: the move, the reads its checks relied on, the warnings, and any metrics."""
 
     move: Act
     reads: Mapping[str, Mapping[object, object]]
@@ -322,9 +322,9 @@ def intact(z: Entry) -> bool:
 
 
 def _refusal_or(*types: type):
-    """A value of the types, none, or a Ruling that refuses or was not evaluated: never a permit."""
+    """A value of the types, none, or a Ruling that refuses or was not evaluated: never allowed."""
     return lambda v: (
-        v is None or isinstance(v, types) or (isinstance(v, Ruling) and v.status != "permit")
+        v is None or isinstance(v, types) or (isinstance(v, Ruling) and v.status != "allowed")
     )
 
 
@@ -355,7 +355,7 @@ CONFORMS = {
 }  # fmt: skip
 """A predicate per data type of byoo's resolution."""
 
-CONSTANTS = {"{none}": frozenset({"none"}), "permit": ALLOWED, "no question": (), "none": None}
+CONSTANTS = {"{none}": frozenset({"none"}), "allowed": ALLOWED, "no question": (), "none": None}
 CONSTANTS["the empty family"] = ()
 """The value of each null filling's words in :func:`functional.byoo.minimal`."""
 
@@ -364,32 +364,32 @@ _CHECKS["rule"] = "rule check"
 
 
 def decide(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's decide: a permit if every check permits, else the refusals in the fixed order.
+    """The base's decide: a permissible decision if every check allows, else the refusals in the fixed order.
 
     The order is intake, identify, role check, state check, rule check, then a refusal on
     ``metrics``, raised by metric evaluation. When intake or identify ends the action, every later
     check is reported not evaluated, a null-filled one included, whatever constant it gives. A
-    permit carries the reads of every verdict, the rule check's (and so the estimate's) included,
+    permissible decision carries the reads of every verdict, the rule check's (and so the estimate's) included,
     and of the metrics where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
     """
     rulings = [(check, i[port]) for port, check in _CHECKS.items()]
     if isinstance(metrics := i["metrics"], Ruling):
-        if metrics.status == "permit":
-            raise TypeError("a permit is not a value of the metrics port")
+        if metrics.status == "allowed":
+            raise TypeError("an allowed ruling is not a value of the metrics port")
         rulings.append(("metric evaluation", metrics))
-    end = next((k for k, (_, r) in enumerate(rulings[:2]) if r.status != "permit"), None)
+    end = next((k for k, (_, r) in enumerate(rulings[:2]) if r.status != "allowed"), None)
     if end is not None:  # intake (0) or identify (1) ended the action
         rulings = [(c, r if k <= end else SKIPPED) for k, (c, r) in enumerate(rulings)]
-    if all(r.status == "permit" for _, r in rulings):
+    if all(r.status == "allowed" for _, r in rulings):
         reads: dict[str, dict] = {}
         for r in [r.reads for _, r in rulings] + [getattr(metrics, "reads", {})]:
             for key, value in r.items():
                 reads.setdefault(key, {}).update(value)
         warnings = tuple(w for _, r in rulings for w in r.warnings)
-        return {"decision": Permissible(i["proposal"], reads, warnings, metrics)}
+        return {"decision": Permissible(i["move"], reads, warnings, metrics)}
     found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
     skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
-    return {"decision": Refusal(i["proposal"], found, skipped)}
+    return {"decision": Refusal(i["move"], found, skipped)}
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:

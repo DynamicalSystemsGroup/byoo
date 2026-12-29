@@ -5,7 +5,7 @@ from functional.model import Block, CrossWire, DataType, Port, Resolution, Role,
 
 
 class Ask(DataType):
-    """A proposal, named "ask"."""
+    """A move, named "ask"."""
 
 
 class Now(DataType):

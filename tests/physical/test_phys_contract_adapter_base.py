@@ -42,7 +42,7 @@ class AdapterContract:
 
     @staticmethod
     def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
-        """Actuate a permit for a write of ``text`` that relied on ``token``; the move result's kind."""
+        """Actuate a permissible decision for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
         permissible = Permissible(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
         out = Actuator(decl, world).actuate(

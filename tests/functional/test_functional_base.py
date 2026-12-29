@@ -8,8 +8,8 @@ import pytest
 from functional import base as ex
 from functional import byoo
 from functional.base import (
-    BASE,
     ALLOWED,
+    BASE,
     Act,
     Event,
     HeldState,
@@ -34,7 +34,7 @@ class Measured(tuple):
 
 
 def checks(**given):
-    return {"proposal": U, "metrics": None} | {p: ALLOWED for p in ex._CHECKS} | given
+    return {"move": U, "metrics": None} | {p: ALLOWED for p in ex._CHECKS} | given
 
 
 def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
@@ -43,15 +43,15 @@ def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
     assert d == Refusal(
         U, (("metric evaluation", ("malformed measure output",), ("missing parts",)),)
     )
-    state = ex.refused([("not permitted", "has_text")])
+    state = ex.refused([("not admissible", "has_text")])
     d = ex.decide(checks(state=state, metrics=bad))["decision"]
     assert [c for c, _, _ in d.refusals] == ["state check", "metric evaluation"]
 
 
 def test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision():
-    state = Ruling("permit", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
+    state = Ruling("allowed", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
     rule = Ruling(
-        "permit", reads={"tokens": {("c1", "note"): 2}}
+        "allowed", reads={"tokens": {("c1", "note"): 2}}
     )  # the estimate's, via its verdict
     d = ex.decide(checks(state=state, rule=rule, metrics=Measured((1.0,))))["decision"]
     assert isinstance(d, Permissible) and d.metrics == (1.0,)
@@ -93,7 +93,9 @@ def test_a_metrics_refusal_after_an_ended_action_is_not_evaluated():
 
 
 def test_the_metrics_port_never_takes_a_permissible_decision():
-    with pytest.raises(TypeError, match="permit"):  # planted: a permit on the metrics port
+    with pytest.raises(
+        TypeError, match="allowed"
+    ):  # planted: a permissible decision on the metrics port
         ex.decide(checks(metrics=ALLOWED))
     for t in (byoo.MetricVector, byoo.Estimate):
         assert not ex.CONFORMS[t](ALLOWED) and ex.CONFORMS[t](ex.SKIPPED)

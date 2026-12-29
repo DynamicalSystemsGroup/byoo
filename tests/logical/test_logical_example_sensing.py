@@ -122,7 +122,7 @@ def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
 
 
 def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
-    """Positions are read for the proposal's case only (sigma_reads is ``case``), whatever else is held."""
+    """Positions are read for the move's case only (sigma_reads is ``case``), whatever else is held."""
     x = x0(a=30.0)
     x["world"] |= {("c2", k): v for (_, k), v in x["world"].items()}
     x["held"] = HeldState({"c1": Pos("monitoring"), "c2": Pos("monitoring")})

@@ -21,7 +21,7 @@ FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
 RELEASE = ("ivy", "release", "p1")
 TAKE_READING = ("oto", "a_y", None)
 UNDETERMINED = ("state check", ("cannot be determined",), ("within_acceptable_range",))
-OVER = ("state check", ("not permitted",), ("within_acceptable_range",))
+OVER = ("state check", ("not admissible",), ("within_acceptable_range",))
 
 
 def ask(who, action, case, params=None):

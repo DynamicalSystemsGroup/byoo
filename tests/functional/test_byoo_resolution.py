@@ -240,7 +240,7 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
     with pytest.raises(m.UnfilledSlotError, match="concrete slot 'role check'"):
         m.Filling(byoo.RESOLUTION, "bad", fills, ("role", "metric", "ledger"))
     with pytest.raises(m.DeclarationError, match="'state check' cannot take a null filling"):
-        filling({"state check": NullFill("permit")})
+        filling({"state check": NullFill("allowed")})
     binds = {**minimal.binds, "verbose persistence": NullFill("nothing")}
     with pytest.raises(m.DeclarationError, match="'verbose persistence' cannot take a null"):
         m.Binding(minimal.filling, "bad", binds)
@@ -283,7 +283,7 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
         filling(metric_null, parts=("metric",))
     with pytest.raises(m.NullPartError, match="'role check' is filled, its owner 'C-K1' null"):
         filling(couplings=("C-K1",))
-    metric = filling(metric_null | {"rule check": NullFill("permit")}, parts=("metric",))
+    metric = filling(metric_null | {"rule check": NullFill("allowed")}, parts=("metric",))
     with pytest.raises(m.NullPartError, match="'oracle calls' is filled, its owner 'metric' null"):
         m.Binding(metric, "bad", byoo.full().binds)
     with pytest.raises(m.DeclarationError, match="null parts and couplings must be collections"):
@@ -300,7 +300,7 @@ def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refus
         replace(
             byoo.RESOLUTION, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items())
         )
-    held = filling(couplings=("C-K4:rule",), fills={"rule check": NullFill("permit")})
+    held = filling(couplings=("C-K4:rule",), fills={"rule check": NullFill("allowed")})
     gone = (set(byoo.WIRES) | set(byoo.CROSS)) - ids(
         m.Binding(held, "demo", byoo.full().binds).reduce()
     )

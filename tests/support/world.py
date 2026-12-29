@@ -281,7 +281,7 @@ class Actuator:
         index = None if held.y is None else held.y[1]
         token = lambda k: (r := self.world.record(self._key(*k))) and r[1] or 0
         # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
-        # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
+        # So a permissible decision whose guard reads a clock is outside Proposition 3: time of check is not time of use at
         # actuation. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
         # past_deadline is unsafe). Recorded in boundaries.md section 7 (physical-level list).
         tokens = {k: t for k, t in reads.get("tokens", {}).items() if k[1] not in self.clocks}
@@ -292,7 +292,7 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permit, give the move result: cannot be determined, stale, or actuated."""
+        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or actuated."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}

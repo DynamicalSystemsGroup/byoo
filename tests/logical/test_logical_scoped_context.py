@@ -1,7 +1,7 @@
 """LR-30 (WP14d-U20): the board attaches the scoped context, and the user's oracle does not.
 
 An execute is named by its hooks (FA-1 item 3). The board's measure inputs run the scope hook on the context the resolution
-holds (the proposal, the positions and the observation) and hand the oracle the scoped items alone; the user's
+holds (the move, the positions and the observation) and hand the oracle the scoped items alone; the user's
 oracle returns plain output, one entry per item; the board's oracle calls wrap that output with the scoped
 items it was given, and metric evaluation runs the interpret hook on the two together. The oracle never takes the
 context and never returns it.

@@ -105,7 +105,7 @@ STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
 def test_every_row_reads_as_the_resolution_s_own_look_does_whatever_the_rows_before_it(
     fault,
 ):
-    """Each row starts from the sensors' original state: its rel and verdict are the resolution's on that proposal."""
+    """Each row starts from the sensors' original state: its rel and verdict are the resolution's on that move."""
 
     def twin():
         return tuning_kept(lambda world: Sensor("rig gauge", world).faulted(fault()))
@@ -152,7 +152,7 @@ def test_an_observation_fill_without_apart_is_read_as_given():
     inner = binding.binds["observation"]
 
     def wrapper(i):
-        seen.append(i["proposal"])
+        seen.append(i["move"])
         return inner(i)
 
     assert not hasattr(wrapper, "apart")

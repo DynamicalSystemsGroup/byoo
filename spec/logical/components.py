@@ -45,7 +45,7 @@ class Row:
     row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
 
     ``verdict`` is the resolution's decision on the action proposed with no parameter values (G-11), on the same state,
-    except where ``unevaluated`` says a check was not evaluated: a permit, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
+    except where ``unevaluated`` says a check was not evaluated: a permissible decision, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
     row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
     None; it is also None for a write whose declared values come from its parameters, since a row has none and
     would forecast nothing written (the parameterised listing form is the physical refinement of boundaries row 3).
@@ -73,21 +73,21 @@ class Rows:
     rows: tuple[Row, ...]
 
     def filtered(self, move: ex.Act) -> Rows:
-        """The rows of the proposal's case, and those naming no case; every row for a proposal of no case."""
+        """The rows of the move's case, and those naming no case; every row for a move of no case."""
         keep = tuple(r for r in self.rows if move.case in (None, r.case) or r.case is None)
         return Rows(self.actor, self.n, keep)
 
 
 @dataclass(frozen=True)
 class Replied(ex.Reply):
-    """Reply's result on a permit with a listing: the decision with the move result and the proposal's rows (I-3)."""
+    """Reply's result on a permissible decision with a listing: the decision with the move result and the move's rows (I-3)."""
 
     listing: Rows | None = None
     processed: oracles.ProcessedResult | None = None
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's reply, with the listing and an execute's result: returned only on a permit, filtered to its proposal.
+    """The base's reply, with the listing and an execute's result: returned only on a permissible decision, filtered to its move.
 
     ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolution alone (FR-48), where reply
     gives the decision with the move result only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
@@ -152,7 +152,7 @@ _oracle_calls = oracle_calls  # ``board``'s parameter of the same name hides the
 
 
 def intake(d: GameDeclaration) -> Fill:
-    """A, P_a and X_k: checks the draft's name, parameters and case, and returns the proposal."""
+    """A, P_a and X_k: checks the draft's name, parameters and case, and returns the move."""
 
     def fill(i: Mapping) -> dict:
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
@@ -166,7 +166,7 @@ def intake(d: GameDeclaration) -> Fill:
         elif dr.case not in i["held"].sigma and not (a.kind != "write" and dr.case is None):
             found = [("case not held", dr.action)]
         verdict = ex.refused(found) if found else ALLOWED
-        return {"proposal": None if found else dr, "verdict": verdict}
+        return {"move": None if found else dr, "verdict": verdict}
 
     return fill
 
@@ -185,11 +185,11 @@ def role_assignment(d: GameDeclaration) -> Fill:
 
 
 def role_check(d: GameDeclaration) -> Fill:
-    """Gamma: permits if a held role has a grant of the name at the case's stage (or at every stage)."""
+    """Gamma: allows if a held role has a grant of the name at the case's stage (or at every stage)."""
     grants = d.roles.grants if d.roles else frozenset()
 
     def fill(i: Mapping) -> dict:
-        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = (
@@ -197,17 +197,17 @@ def role_check(d: GameDeclaration) -> Fill:
         )  # the measurement, and a read of no case, read the empty position
         if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
             reads = {"positions": {u.case: at}} if at and d.role_reads else {}
-            return {"verdict": ex.Ruling("permit", reads=reads)}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+            return {"verdict": ex.Ruling("allowed", reads=reads)}
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     return fill
 
 
 def state_check(d: GameDeclaration) -> Fill:
-    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permit relied on."""
+    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on."""
 
     def fill(i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y is always in U_P^1
@@ -222,14 +222,14 @@ def state_check(d: GameDeclaration) -> Fill:
             if d.coupled and a.kind == "write"
             else set()
         )
-        found += [("not permitted", k) for k in sorted(wr - scope)]
+        found += [("not admissible", k) for k in sorted(wr - scope)]
         x = ex.Belief(u.case, i["positions"], i.get("observation") or {}, i.get("last"))
         conds = [(s, d.condition(n)) for s, n in a.guards]
         for strength, phi in conds:
             v, soft = phi.fn(x), strength.startswith("SHOULD")
             if v is None or v == STRONG[strength]:
                 kind = (
-                    "cannot be determined" if v is None else "not met" if soft else "not permitted"
+                    "cannot be determined" if v is None else "not met" if soft else "not admissible"
                 )
                 (warn if soft else found).append((kind, phi.name))
         keys = [
@@ -243,7 +243,7 @@ def state_check(d: GameDeclaration) -> Fill:
         if any(phi.y for _, phi in conds):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
         kw = {"warnings": tuple(warn), "reads": reads}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     return fill
 
@@ -256,10 +256,10 @@ def measure_inputs(d: GameDeclaration) -> Fill:
     """
 
     def fill(i: Mapping) -> dict:
-        u, after, positions = i["proposal"], i["after"], i["positions"]
+        u, after, positions = i["move"], i["after"], i["positions"]
         a = u and d.action(u.action)
-        if u is None or after.status != "permit":
-            return {"questions": None}  # W-24: stage 5 runs only after the first stage permits
+        if u is None or after.status != "allowed":
+            return {"questions": None}  # W-24: stage 5 runs only after the first stage allows
         if a and a.kind == "execute":
             ctx = oracles.Context(u, positions, i["observation"])
             return {"questions": a.hooks.scope(d, ctx)}
@@ -299,7 +299,7 @@ def rule_check(d: GameDeclaration) -> Fill:
     """rule(a) in its form: elementwise, directional with nu, or inform only."""
 
     def fill(i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (a := d.action(u.action)) is None or a.rule is None:
@@ -397,7 +397,7 @@ def ledger_rules(d: GameDeclaration) -> Fill:
         for e in (e for e in i["events"] if e.kind in rules):
             r, ctx = rules[e.kind], dict(e.payload)
             if "decision" in ctx:
-                ctx["proposal"] = ctx["decision"].move
+                ctx["move"] = ctx["decision"].move
             payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
             if r.sigma:  # Log reads sigma before the resolution (C-K5)
                 payload["from"] = positions.get(e.case)
@@ -424,9 +424,9 @@ def filling(d: GameDeclaration) -> Filling:
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
     }
     fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
-    fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
     fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
-    fills |= {"rule check": NullFill("permit")}
+    fills |= {"rule check": NullFill("allowed")}
     hooked = d.has_executes  # with an execute the measure and metric blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p

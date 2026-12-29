@@ -157,14 +157,14 @@ def refusal_of(ev, x, who):
         x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)}))
     )
     d = v["decide.decision"]
-    return d.refusals[0][0] if isinstance(d, Refusal) else "permit"
+    return d.refusals[0][0] if isinstance(d, Refusal) else "permissible"
 
 
 def test_an_execute_not_granted_or_not_afforded_is_refused_like_any_action():
     """LR-26: considering is a knob; granted to the worker alone it is the reviewer's role check that refuses."""
     decl, ev = machine((None,), frozenset({("worker", "consider", "*")}))
     x = game_fx.x0({"c1": 0})
-    assert refusal_of(ev, x, "ana") == "permit"
+    assert refusal_of(ev, x, "ana") == "permissible"
     assert refusal_of(ev, x, "cy") == "role check"  # not granted
     afforded_nowhere, ev2 = machine(("review",), frozenset({("worker", "consider", "*")}))
     assert refusal_of(ev2, x, "ana") == "state check"  # not afforded at no case

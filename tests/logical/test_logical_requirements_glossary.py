@@ -300,7 +300,7 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
         return lg.check(out, functional)
 
     assert any("clashes" in p for p in add(term="listing"))
-    assert any("clashes" in p for p in add(aka=["proposal"]))
+    assert any("clashes" in p for p in add(aka=["move"]))
     assert any("clashes" in p for p in add(term="Listing Evaluation"))
     assert any("already bound" in p for p in add(symbol="n"))
     assert any("already bound" in p for p in add(symbol="\\Gamma^{\\ast}"))

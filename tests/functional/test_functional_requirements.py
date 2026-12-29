@@ -282,7 +282,7 @@ def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_cha
 def test_intake_feeds_every_check_and_decide():  # FR-53
     assert _fed_by("intake") == {"draft": "request", "held": "advance"}
     checks = {"observation", "role check", "state check", "measure inputs", "rule check", "decide"}
-    assert _feeds("intake", "proposal") == checks
+    assert _feeds("intake", "move") == checks
     assert _feeds("intake", "verdict") == {"identify", "decide"}
 
 
@@ -302,7 +302,7 @@ def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():
 def test_decide_reads_every_verdict_and_feeds_the_update_and_the_record():  # FR-52b, FR-55
     fed = _fed_by("decide")
     assert fed == {
-        "proposal": "intake",
+        "move": "intake",
         "intake": "intake",
         "identity": "identify",
         "role": "role check",

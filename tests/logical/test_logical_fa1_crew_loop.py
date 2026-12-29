@@ -13,10 +13,10 @@ declared writes. Each round the strategy
 The measured potential J = nu^T L follows the choice: it does not rise over the rounds for the strategy that follows
 the considering result, and it does for a control that considers and then chooses at random, with a fixed seed.
 
-Drift moves a record between a resolution's observation and its actuation, so a permit that relied on it goes stale (spec 4.2).
-The interval therefore passes in a read, whose permit relies on no record; a test shows the actuation that does not.
+Drift moves a record between a resolution's observation and its actuation, so a permissible decision that relied on it goes stale (spec 4.2).
+The interval therefore passes in a read, whose permissible decision relies on no record; a test shows the actuation that does not.
 Drift acts between rounds in this run, never on the actuation's own resolution: an inform-only rule's estimate reads enter the
-permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
+permissible decision (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
 index would stale every actuation, a livelock of the actuator path. The physical level owns that remedy (an acceptable range
 for staleness in continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
@@ -124,7 +124,7 @@ class Run:
     # the operator's instruments and knobs
 
     def interval(self):
-        """Time passes: a read carries the world's drift (the permit of a read relies on no record)."""
+        """Time passes: a read carries the world's drift (the permissible decision of a read relies on no record)."""
         return self.resolve("inspect", tick=True)
 
     def read_setting(self):
@@ -405,7 +405,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert [r.n for r in run.listings] == list(
         range(len(resolutions))
     )  # each at the index of its resolution
-    # CL-4: the considering result came back on reply's processed port, on the permit only
+    # CL-4: the considering result came back on reply's processed port, on the permissible decision only
     considered = [i for i in run.replies if i.get("processed") is not None]
     assert len(considered) == sum(d.action == "consider" for d, _ in resolutions) == 5
     assert all(len(i["processed"].answers) == len(CANDIDATE_INCREMENTS) for i in considered)
@@ -449,7 +449,7 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
             tu.wear(then) - tu.wear(now),
         )
         assert answer.value.delta == pytest.approx(want)
-        assert answer.ruling.status == "permit"  # inform only: the rule reads Delta and permits
+        assert answer.ruling.status == "allowed"  # inform only: the rule reads Delta and allows
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.world.values()[KEY] == START  # considering writes nothing to the world

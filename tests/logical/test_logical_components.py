@@ -200,7 +200,7 @@ def measured(decl):
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the metrics' variables of every held case
-        out, u, held = desk.observation(i), i["proposal"], i["held"]
+        out, u, held = desk.observation(i), i["move"], i["held"]
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
@@ -226,7 +226,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
         x, v = ev.resolve(x, ask(*m))
         out.append(v)
     kinds = [type(v["decide.decision"]).__name__ for v in out]
-    assert kinds == ["Permit", "Permit", "Refusal", "Permit"]
+    assert kinds == ["Permissible", "Permissible", "Refusal", "Permissible"]
     assert out[0]["metric evaluation.estimate"].delta == (
         -4.0,
     )  # ten, then six, short on the text of c1

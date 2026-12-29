@@ -72,7 +72,7 @@ H = {
         "spec 7.3 row 6: the refusal type for a store that declines an append",
         S(
             "PD-4",
-            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case",
+            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case",
         ),
     ),
     "7.3-row-7": (
@@ -138,14 +138,14 @@ H = {
         "boundaries.md section 7, P-1: clock-reading guards and the stale test",
         S(
             "PD-10",
-            "re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data)",
+            "re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data)",
         ),
     ),
     "P-2": (
         "boundaries.md section 7, P-2: tolerance-based staleness",
         S(
             "PD-10",
-            "an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions)",
+            "an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)",
         ),
     ),
     "P-3": (
@@ -440,7 +440,7 @@ D8 = [
         "d8-permit-clock-data",
         ["PD-10"],
         "clock-reading guards",
-        "the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it",
+        "the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it",
     ),
     (
         "d8-staleness-propositions",

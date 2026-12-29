@@ -112,7 +112,7 @@ def watch() -> GameDeclaration:
         conditions,
         roles=Roles(MU, GRANTS),
         ledger=(
-            LogRule("decision", "watch log", fields=("proposal",)),
+            LogRule("decision", "watch log", fields=("move",)),
             LogRule("flagged", "watch log", fields=(), sigma=True),
             LogRule("reading reported", "watch log", fields=(), derive=reads_logged),
         ),

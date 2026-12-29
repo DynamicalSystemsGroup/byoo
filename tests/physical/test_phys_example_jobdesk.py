@@ -109,7 +109,7 @@ def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_i
     refused = run.resolve(
         "abe", "start_job", "j1", {"size": 3}
     )  # the approver is not granted the execute
-    assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
+    assert kit.refusals(refused)[0][:2] == ("role check", ("not permissible to the role",))
     opened = run.resolve(
         "rae", "open", "j3", {"title": "three"}
     )  # C-K2: open writes the title, scoped to a stage

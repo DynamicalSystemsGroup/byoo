@@ -34,7 +34,7 @@ The game, :class:`Watch`, declares:
 - E_B, as spec 2.4 lists them: decisions, refusals, actuations and the measurement (none here).
   Raise events raises decision, actuation and refusal events, each check's verdict and reads inside d;
 - the ledger, every named kind to the watch log:
-  - decision (N_B), with its proposal;
+  - decision (N_B), with its move;
   - flagged (N_P; Log reads σ before the resolution, C-K5);
   - reading reported (N_D; Log reads ξ̂, C-K6), with each read's value, source and time;
 - couplings: C-K1, C-K2, C-K5 and C-K6. C-K3 and C-K4 go with the metric part.
@@ -46,7 +46,7 @@ The deployment, :class:`Post`, binds:
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - sensor a and sensor b are each reading's source. The adapters remember each reading's token,
     and report a change as ``reading reported`` the first time they see it;
-  - observation reads what K_φ names for the proposal's case, and each reported reading for Log;
+  - observation reads what K_φ names for the move's case, and each reported reading for Log;
   - Aff_S: the systems afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
@@ -118,7 +118,7 @@ class Watch:
     """The game: the domain, the process, the roles and the ledger policy; the metric null."""
 
     def reads(self, u: ex.Act) -> list[tuple[str, str]]:
-        """The variables K_φ names for the proposal's case."""
+        """The variables K_φ names for the move's case."""
         return sorted({(u.case, k) for _, phi in GUARDS[u.action] for k in K_PHI[phi.__name__]})
 
     def intake(self, i: Mapping) -> dict:
@@ -130,7 +130,7 @@ class Watch:
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
         return {
-            "proposal": None if found else d,
+            "move": None if found else d,
             "verdict": ex.refused(found) if found else ALLOWED,
         }
 
@@ -139,29 +139,29 @@ class Watch:
         return {"roles": a and frozenset(r for c in a.claims for r in MU.get(c, ()))}
 
     def role_check(self, i: Mapping) -> dict:
-        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         if any((r, u.action, "*") in GRANTS for r in roles):
             return {"verdict": ALLOWED}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         at, found = i["positions"][u.case], []
         if u.action not in AFFORDED[at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
-        found += [("not permitted", k) for k in sorted(WR.get(u.action, set()) - SCOPE[at.stage])]
+        found += [("not admissible", k) for k in sorted(WR.get(u.action, set()) - SCOPE[at.stage])]
         x = ex.Belief(u.case, i["positions"], i["observation"], None)
         for strength, phi in GUARDS[u.action]:
             if (v := phi(x)) is None or v == strength.endswith("NOT"):
-                kind = "cannot be determined" if v is None else "not permitted"
+                kind = "cannot be determined" if v is None else "not admissible"
                 found.append((kind, phi.__name__))
         tokens = {k: r.token if (r := x.observation.get(k)) else 0 for k in self.reads(u)}
         kw = {"reads": {"positions": {u.case: at}, "tokens": tokens}}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
@@ -188,7 +188,7 @@ class Watch:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in LOG):
             if e.kind == "decision":
-                payload = {"proposal": e.payload["decision"].move}
+                payload = {"move": e.payload["decision"].move}
             elif e.kind == "flagged":  # Log reads σ before the resolution (C-K5)
                 payload = {"from": positions.get(e.case)}
             else:  # Log reads ξ̂ (C-K6): each reported read, with its source and time
@@ -202,7 +202,7 @@ class Watch:
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
         fills |= {"ledger rules": self.ledger_rules, "measure inputs": NullFill("no question")}
-        fills |= {"metric evaluation": NullFill("none"), "rule check": NullFill("permit")}
+        fills |= {"metric evaluation": NullFill("none"), "rule check": NullFill("allowed")}
         return Filling(b.RESOLUTION, "sensing", fills, ("metric",))
 
 
@@ -239,7 +239,7 @@ class Post:
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
