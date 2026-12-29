@@ -5,7 +5,7 @@ The terms the logical level adds to the functional glossary, whose terms and sym
 clash with none. A term that contains, or is contained in, a functional term says in *Overlaps* whether it
 specialises that term or is distinct from it.
 
-48 terms.
+50 terms.
 
 ## FA-1: read, write and execute
 
@@ -30,8 +30,8 @@ specialises that term or is distinct from it.
 | candidate |  | An action proposed to the considering execute, for which it returns a result: one act or several, the execute's parameter, in no new type. |  | distinct lyapunov candidate | FA-1.md 7, 18:38 |
 | process hook |  | The deployment's binding of an execute's process (one of the four hooks): the oracle, hosted by the custodian, run on the scoped items, giving one plain output per item. It does not attach the scoped context; the board does. |  |  | FA-1.md 7, 18:25 |
 | expected-metric impact |  | The prediction and the predicted change of a considered action: the first execute example, in the sense of the functional glossary's prediction and predicted change in metric. |  | distinct metric | FA-1.md 1.3, 18:26 |
-| widened type |  | A functional data type that FA-1 widens to the oracle pattern's generic types, by subtype and on the ports that carried it (the measure inputs, the raw output, the result); its tier is kept. |  | specialises data type | FA-1.md 4 |
-| execute-declared resolution |  | A resolution of a game that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the metric blocks are filled by the hooks and not null-filled. |  | specialises step | FA-1.md 3.1 |
+| widened type |  | A functional data type that FA-1 widens to the oracle pattern's generic types, by subtype and on the ports that carried it (the measure inputs, the raw measure output, the result); its tier is kept. |  | specialises data type | FA-1.md 4 |
+| execute-declared resolution |  | A resolution of a game that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the metric blocks are filled by the hooks and not null-filled. |  | specialises resolution map; specialises resolution | FA-1.md 3.1 |
 | loop-fed input |  | An input port fed only from the closed loop, by CL-5 into reply's listing, and null-filled in section 4's resolution alone; FR-48's third case. It is not an error where the loop is absent. | LoopBinding |  | FA-1.md 3.2, FR-48 |
 
 ## The board
@@ -41,12 +41,12 @@ specialises that term or is distinct from it.
 | soldered |  | A block the base alone fills; its tier is abstract. |  |  | board.md 1, 18:08 |
 | pre-soldered board |  | The twenty blocks of the resolution as the base wires them, so that a game wires nothing and a user fills only the slots. | the board; pre-soldered |  | board.md 1, 18:08, 18:14 |
 | base component |  | A block that is the base's fixed computation driven by a game's declarations in forms the base fixes (a table, a binding of names, a list of kinds, a choice among the spec's forms, a threshold or a weight); its tier is concrete. |  | distinct component | board.md 1 |
-| slot |  | A block filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. Not a computation slot or a data-flow slot of the functional glossary, which are the places a block or a wire holds. |  | distinct computation slot; distinct data-flow slot | board.md 1, 18:08 |
+| slot |  | A computation slot filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. The functional glossary's computation slot is any place a block fills, whether the base, a game or a deployment fills it; its data-flow slot, which a wire holds, is another thing. |  | specialises computation slot; distinct data-flow slot | board.md 1, 18:08 |
 | slot kind |  | One of function, sensor, actuator, oracle, custodian (and unassigned, for request and disturbance input, which the specification gives no kind). | slot kinds | specialises slot | board.md 1, 18:14, 18:25 |
-| function slot |  | A slot of kind function: a concrete block whose declaration carries a map the game writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary's policy (the base's checks, g), the roles slot and the ledger slot. |  | distinct policy; specialises slot | board.md 1, FA-1.md 5 |
+| function slot |  | A slot of kind function: a concrete block whose declaration carries a map the game writes (a named condition, a conditioning map, a position map): a computation slot that the game fills with a function it writes. Distinct from the functional glossary's policy (the base's checks, g), the roles slot and the ledger slot. |  | specialises computation slot; specialises slot | board.md 1, FA-1.md 5 |
 | sensor |  | A slot of kind sensor: observation's adapters, which read the variables the declarations name and report outside change. A clock read is a sensor. |  |  | board.md 2.4, boundaries.md 5, 18:14, 19:29 |
 | actuator |  | A slot of kind actuator: actuate's adapters to the systems of record, which apply the permissible writes and return a receipt. |  |  | board.md 2.4, 18:14 |
-| declaration |  | What a game supplies, as data in a form the base fixes, or as the content of a function slot; the base computes every component from declarations alone. |  |  | board.md 1, FA-1.md 4 |
+| declaration |  | What a game supplies, as data in a form the base fixes, or as the content of a function slot; the base computes every component from declarations alone. | game declaration |  | board.md 1, FA-1.md 4 |
 | slot content |  | The function a game writes for a function slot: a named condition, a conditioning map or a position map. It is passed to a declaration, never run as a block body. |  | specialises slot | board.md 2.3 |
 
 ## The boundaries
@@ -54,7 +54,8 @@ specialises that term or is distinct from it.
 | Term | Symbol | Meaning | Also known as | Overlaps | Sources |
 |---|---|---|---|---|---|
 | boundary |  | One of the four interfaces of the engine: players, world, command, custodian. Each is a contract of what crosses each way (type, version, owner) and what may never cross; a block, port or store belongs to at most one. |  |  | boundaries.md 1, 17:27, 17:36 |
-| fitting |  | A bound adapter of the engine to an outside, bound to a slot without changing the game: identity, storage, oracles, and the clock sensor are the custodian's; the sensors and actuators are the world's. | binding of a slot |  | boundaries.md 5, 18:14, 19:31 |
+| adapter |  | A part of byoo that joins the game to an outside without changing the game: the MCP and command-line adapter, through which players and the custodian make their calls, and the adapters to the systems of record, to oracles and to stores. An adapter bound to a slot is a fitting. |  | distinct adapter outcomes; distinct how an adapter reports a change; distinct read through a domain adapter | boundaries.md 5 |
+| fitting |  | A bound adapter of the engine to an outside, bound to a slot without changing the game: identity, storage, oracles, and the clock sensor are the custodian's; the sensors and actuators are the world's. | binding of a slot | specialises binding; specialises adapter | boundaries.md 5, 18:14, 19:31 |
 | never-crosses statement |  | A statement of what may not cross a boundary, written as a structural fact (a wire that does not exist, a type a port does not take) so that a test can read it from the resolution and the declarations. |  |  | boundaries.md 1 |
 
 ## The crew stations
@@ -74,7 +75,8 @@ specialises that term or is distinct from it.
 | Term | Symbol | Meaning | Also known as | Overlaps | Sources |
 |---|---|---|---|---|---|
 | assembly function |  | A function of a reduced example that only gathers declarations and slot fillings by calling the game declaration or the board; it defines no block body. | assembling function |  | spec/logical/slots.py |
-| simulator binding |  | Retired. There is one binding, `bind` (see fitting), whatever fills the slots: over real systems of record the game and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal. An emulated world is test support, a tool of the tests and the examples (see emulated world). | simulator mode |  | crew-stations.md 8, 17:46, 18:13 |
+| simulator binding |  | Retired. There is one binding, `bind` (see fitting), whatever fills the slots: over real systems of record the game and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal. An emulated world is test support, a tool of the tests and the examples (see emulated world). | simulator mode | specialises binding | crew-stations.md 8, 17:46, 18:13 |
+| bind |  | The one call that makes a game's binding in the executable specification, from the game declaration and whatever fills its sensor, actuator and custodian slots. It checks no filling's type or origin: any object that offers what the slot's contract asks of it is bound, so nothing in the binding says what filled it, and the game is bound the same way over an emulated world and over real systems of record. |  | distinct binding | crew-stations.md 8, spec/logical/binding.py |
 | declared reads |  | The variables of K that a game's declarations name for a sensor to read: the reads of a condition, of a metric, of a log rule and of a declared relevant information. A sensor reads nothing a declaration does not name. |  |  | boundaries.md 7, spec 4.2 |
 | emulated world |  | A tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo: the true state of the world with a token per record, supplying sensors and actuators with dynamics and faults, and the outside change apart from the sensors. It fills the binding's slots like any other filling. The test support's `emulated_world` drifts and departs from the declared writes by default; with neither it is exact. |  | specialises world | crew-stations.md 8, 18:13, 23:30 |
 | battery |  | A set of runs of one game bound over an emulated world, each returning analysis data, directly or through a later execute; the crew-in-the-loop battery uses the drifting, departing emulated world. |  |  | FA-1.md 1.3, crew-stations.md 8, 18:20 |
