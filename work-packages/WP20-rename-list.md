@@ -2694,6 +2694,32 @@ The units that rename a test add one row per id they re-id, from the collection 
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[oracle pattern]` |
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[processor]` |
 | RL1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_the_six_files_are_the_status_files_of_the_rename_list_checks` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/functional/spec.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/FA-1.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/board.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/crew-stations.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/placement.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/physical/test-design.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/functional/spec.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/FA-1.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/board.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/crew-stations.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/placement.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/physical/test-design.md]` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_good_line_has_no_problem` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_line_that_still_reads_draft_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_record_without_a_status_line_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_line_that_does_not_say_accepted_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_decisions_path_that_is_missing_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_decisions_file_of_another_package_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_time_that_no_row_has_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_row_at_the_time_that_does_not_say_accepted_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_scope_reference_that_has_gone_or_does_not_exist_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_line_of_another_package_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_supersession_or_a_note_that_has_gone_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_a_file_that_is_not_in_the_status_files_is_found` |
+| G2 | added | - | `tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none` |
 
 ## Hand-over
 

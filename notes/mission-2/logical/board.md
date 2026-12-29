@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14d, deliverable D-1 (`work-packages/WP14d-scope-of-work.md`). Draft for the fresh review |
+| **Status** | WP14d, deliverable D-1 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
 | **What it is** | The twenty blocks of the functional resolution (`notes/mission-2/functional/spec.md` 4.2; `spec/functional/byoo.py`, `BLOCKS`), each classified once: soldered by the base, a base component driven by declarations, or a slot of a named kind |
 | **Source** | The spec's 4.2 table, its tiers, 6.5, and the scope's G1, R-1, R-4 and FA-1's additions list. No block, wire, type or tier is added |
 | **Machine-checkable** | The table in the last section, whose block names and tiers a later unit's test compares with `byoo.BLOCKS` |

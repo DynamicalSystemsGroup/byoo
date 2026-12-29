@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
+| **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
 | **What it is** | Each role of the crew at a stage, with its granted actions, its listing, its procedures by state and the executes that weigh alternatives; how a role's listing is derived from declarations; how the loop closes through the crew; what a role at a stage may never see or do; a worked table of listings checked by script; one binding, whatever fills the slots |
 | **Serves** | G3 and G4; R-7, R-16 and, through them, R-8 to R-10 |
 | **Traces to** | FA-1 (items 1 to 3, I-1 to I-5); `notes/mission-2/functional/spec.md` (2.2, 2.3, 2.5, 4.1, 4.6, 4.10, 5.2); the chief engineer's directions of 26 Dec, 18:13 to 18:41, cited by time |
