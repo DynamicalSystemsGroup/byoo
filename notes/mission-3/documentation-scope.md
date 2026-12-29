@@ -150,7 +150,7 @@ One row for each page of the tree. The columns are fixed, and the test reads the
 - **Audience** is one of `designer`, `player`, `governance`, `custodian` or `all`.
 - **Quadrant** is one of `tutorial`, `how-to`, `explanation` or `reference`. The examples gallery is a catalogue generated from the examples, so it is placed in reference.
 - **Fed by** is a list separated by `;` of repository paths in backticks, each existing in the tree, or `phase N` (N from 1 to 6) for a source that does not exist yet.
-- **Generated** is `-`, or `generator: <path or phase N>; check: <path or command>`: a generator that exists is named by its path (several are separated by `,`), one still to be written by the phase that writes it, and the check says what keeps the page current.
+- **Generated** is `-`, or `generator: <path or phase N>; check: <path or command>`: a generator that exists is named by its path (several are separated by `,`), one still to be written by the phase that writes it, and the check says what keeps the page current. A page is generated when it equals a generator's output, or when it carries a figure that a generator draws (section 7); the check then keeps the page, or the figure, current.
 - **Written in** is `phase 5` or `phase 6`, or `phase 7` for the front doors.
 - **First release** is `yes` or `later`.
 
@@ -255,7 +255,7 @@ Each of the closing plan's 18 concepts (`work-packages/MISSION-2-closing-plan.md
 
 ## 6. The first release
 
-The first release is the 32 pages marked `yes`, of 59. It is the smallest set that meets the mission's D-9, R-11, R-14 and R-21 and gives each of the four audiences a tutorial or how-to page and an explanation page; the later pages are written as their sources become ready. The five guides written in phase 5 (the template's two and the preconfigured games' three) are bound to the examples and are written with them, so phase 6 only includes them.
+The first release is the 32 pages marked `yes`, of 59. It is a set that meets the mission's D-9, R-11, R-14 and R-21 and gives each of the four audiences a tutorial or how-to page and an explanation page, and it adds the pages that the calls below name; the later pages are written as their sources become ready. The five guides written in phase 5 (the template's two and the preconfigured games' three) are bound to the examples and are written with them, so phase 6 only includes them.
 
 - Home
 - Tutorial 1: your first game
@@ -299,11 +299,27 @@ The coverage table names, for each of the four requirements, the first-release p
 | R-14 | A strict build with MkDocs, Material and mkdocstrings; the code in the guides runs as tests | Reference: the API; Tutorial 1: your first game; Guide: preconfigured game A |
 | R-21 | A guide for each of the three preconfigured games, run as a test | Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C |
 
-Three calls are the record's own and are open to the sprint. The template game's two guides and the explanation of a game as a live application are first-release pages, though no requirement above names them, because they are written in phase 5 with the template and G11, CI/CD for the custodian and CA/CP for the other stakeholders, is the mission's spine; with them each of governance, designers and players has its reading of the common operating picture in the first release. The contract pages of the two required slots and of the three hookups are first-release pages, and those of the five optional slots are later, so a full game's roles, metrics, ledger, playbooks and couplings are first documented in their how-to pages and the API reference. The explanation of what a game must, should and may have is later, because Home carries it in short.
+Of the 32 pages, 17 are what the requirements and the audiences' minimum need: the 12 pages of the coverage table (the API, the glossary, the crosswalk and the examples gallery; the two how-to guides for taking a turn, the custodian's guide to the image and the reference to the command line and the MCP tools; Tutorial 1 and the guides to the three preconfigured games) and 5 more that give each audience a tutorial or how-to page and an explanation page (the explanations of the slots, of the players' listing, of governance and of the facilities, and the governance how-to on reporting). The other 15 are additions, in four calls that are the record's own and are open to the sprint.
+
+1. *Phase 5 and the spine (4 pages).* The template game's two guides and the explanation of a game as a live application are written in phase 5 with the template, and G11, CI/CD for the custodian and CA/CP for the other stakeholders, is the mission's spine. The player's how-to on the common operating picture is the ACE's call of 28 Dec at 03:18, so that each of governance, designers and players has its reading of the common operating picture in the first release.
+2. *The contract pages of what a game must have (5 pages).* The slots the glossary says a game must fill are the world model and the rules, and the base supplies the hookup contracts (the mission's account of the base), so their contract pages are first-release pages and those of the five optional slots are later: a full game's roles, metrics, ledger, playbooks and couplings are first documented in their how-to pages and the API reference.
+3. *Two pages with a stated purpose (2 pages).* Home is the front page and carries the name, the two principles and, in short, what a game must, should and may have (concepts 16 to 18 of the concept map), which is why the longer explanation of that is later. How to run two deployments side by side is the designer's task in the mission's own account ("runs two deployments of it side by side").
+4. *Four pages with no stated reason.* Tutorial 4, Contexts of use, and the designer's how-tos for filling the world model and the rules and for hooking up sensors, actuators and oracles are in the first release by the record's call alone, open to the sprint, which may move any of them to later.
+
+The reading order of each audience's first-release pages is this, tutorials first, then how-tos, explanations and reference pages; the test compares it with the rows marked `yes`.
+
+| Audience | Pages in reading order |
+|---|---|
+| designer | Tutorial 1: your first game; How to fill the world model and the rules; How to hook up sensors, actuators and oracles; How to run two deployments side by side; Guide: the template game's CA/CP; Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C; The slots, the hookups and their contracts; The examples gallery and the table of their games; Reference: the world model slot; Reference: the rules slot; Reference: the API |
+| player | Tutorial 4: take your first turn; How to take a turn through MCP; How to take a turn from the command line; How to read the common operating picture as a player; Players, agents, roles and the listing; Reference: the command line and the MCP tools |
+| governance | How to read reporting and the common operating picture; Governance and the outer loop |
+| custodian | Guide: the template game's CI/CD; How to deploy a game and build its image; The facilities: what the custodian provides; Reference: the sensor hookup; Reference: the actuator hookup; Reference: the oracle hookup |
+| all | Home; Contexts of use; A game as a live application: CI/CD and CA/CP; Reference: the glossary; Reference: the crosswalk |
+
 
 ## 7. What is generated and from what
 
-A generated page is a page that equals the output of a generator, kept current by a check: the page is never edited, the generator is, and the check fails when the two differ. The table is derived from the generated rows of the page table (section 4), and the test reads both and fails when they differ either way: each generated row appears, with the same sources, generator and check, and `Exists now` is `yes` only when every generator path exists at this commit and `no (phase N)` when the generator is still to be written in phase N. It reads `no (phase N)` whenever the generator cell names a phase, even where an existing generator is part of it (the requirements trace: `spec/physical/trace.py` exists, and the new trace is written in phase 6).
+A generated page is of one of two kinds. Most equal the output of a generator; two are written text that carries a figure a generator draws, 'Players, agents, roles and the listing' (the listing figure) and 'Shared goals and potential games' (the functional figures). A check keeps the generated part current: that part is never edited, the generator is, and the check fails when the two differ. The table is derived from the generated rows of the page table (section 4), and the test reads both and fails when they differ either way: each generated row appears, with the same sources, generator and check, and `Exists now` is `yes` only when every generator path exists at this commit and `no (phase N)` when the generator is still to be written in phase N. It reads `no (phase N)` whenever the generator cell names a phase, even where an existing generator is part of it (the requirements trace: `spec/physical/trace.py` exists, and the new trace is written in phase 6).
 
 | Page | Source | Generator | Check | Exists now |
 |---|---|---|---|---|

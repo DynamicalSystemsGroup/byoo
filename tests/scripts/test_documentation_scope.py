@@ -125,13 +125,22 @@ def section(doc: Doc, key: str) -> list[str] | None:
     return None
 
 
+def tables(lines: list[str]) -> list[list[list[str]]]:
+    """Each table in `lines` (a run of lines starting `|`) as its rows of cells: the header, the rule, then the body."""
+    found: list[list[list[str]]] = []
+    run = False
+    for line in lines:
+        if line.lstrip().startswith("|"):
+            if not run:
+                found.append([])
+            found[-1].append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        run = line.lstrip().startswith("|")
+    return found
+
+
 def table_lines(lines: list[str]) -> list[list[str]]:
-    """Every row of the table in `lines` as its cells: the header, the rule, then the body."""
-    return [
-        [cell.strip() for cell in line.strip().strip("|").split("|")]
-        for line in lines
-        if line.lstrip().startswith("|")
-    ]
+    """The rows of the first table in `lines`, or none."""
+    return tables(lines)[0] if tables(lines) else []
 
 
 def read_pages(doc: Doc) -> tuple[list[Page], list[str]]:
@@ -346,7 +355,57 @@ def release_list_problems(doc: Doc, pages: list[Page]) -> list[str]:
 
 
 def reading_problems(doc: Doc, pages: list[Page]) -> list[str]:
-    return []
+    """The reading-order table (in the first release's section) lists, for each audience, exactly the pages marked
+    `yes` for it, each page once, tutorials first, then how-tos, explanations and reference pages."""
+    lines = section(doc, RELEASE)
+    if lines is None:
+        return []  # the section's absence is reported by the coverage and list checks
+    found_tables = [t for t in tables(lines) if t[0][0].lower() == READING[0]]
+    if not found_tables or [cell.lower() for cell in found_tables[0][0]] != READING:
+        shape = f"exactly the columns {' | '.join(READING)}"
+        return [f"the first release has no table of the audiences and their pages, with {shape}"]
+    by_name = {page.name: page for page in pages}
+    found: list[str] = []
+    seen: set[str] = set()
+    for cells in found_tables[0][2:]:
+        if len(cells) != len(READING):
+            found.append(f"reading row '{cells[0]}': {len(cells)} cells, {len(READING)} expected")
+            continue
+        audience = cells[0].strip("` *")
+        if audience in seen:
+            found.append(f"{audience}: the reading-order table lists it twice")
+        seen.add(audience)
+        names = [n.strip().strip("`") for n in cells[1].split(";") if n.strip()]
+        wanted = [p.name for p in pages if p.first_release == "yes" and p.audience == audience]
+        for name in dict.fromkeys(names):
+            page = by_name.get(name)
+            if page is None:
+                found.append(f"{audience}: '{name}' is not a row of the page table")
+            elif page.first_release != "yes":
+                found.append(f"{audience}: '{name}' is not a first-release page")
+            elif page.audience != audience:
+                found.append(
+                    f"'{name}' is listed under {audience}, but the page table gives {page.audience}"
+                )
+        found += [
+            f"{audience}: the reading order leaves out '{n}'" for n in wanted if n not in names
+        ]
+        found += [
+            f"{audience}: '{n}' is listed twice" for n in dict.fromkeys(names) if names.count(n) > 1
+        ]
+        order = [
+            QUADRANTS.index(by_name[n].quadrant)
+            for n in names
+            if n in by_name and by_name[n].quadrant in QUADRANTS
+        ]
+        if order != sorted(order):
+            found.append(
+                f"{audience}: the pages are out of reading order (tutorials, how-tos, explanations, reference)"
+            )
+    found += [
+        f"the reading-order table has no row for audience '{a}'" for a in AUDIENCES if a not in seen
+    ]
+    return found
 
 
 def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> list[str]:
@@ -872,7 +931,7 @@ def reading_with(audience: str, change) -> list[list[str]]:
         (reading_rows()[:-1], "no row for audience 'all'"),
         (
             reading_with("designer", lambda n: n[::-1]),
-            "is out of reading order",
+            "are out of reading order",
         ),
     ],
 )
@@ -884,7 +943,7 @@ def test_a_reading_order_table_that_differs_from_the_first_release_rows_is_found
 
 def test_a_missing_reading_order_table_or_other_columns_are_found(small):
     result = found(record_text(reading=False), small)
-    assert any("no table of the audiences and their first-release pages" in t for t in result)
+    assert any("no table of the audiences and their pages" in t for t in result)
     text = record_text().replace("| Audience | Pages in reading order |", "| Audience | Pages |")
     assert any("no table of the audiences" in t for t in found(text, small))
 
