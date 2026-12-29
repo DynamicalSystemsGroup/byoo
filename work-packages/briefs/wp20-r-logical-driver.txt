@@ -224,7 +224,7 @@ PHASE B (RL-1, the first of the three logical records units). Written Tue 29 Dec
 
 B1. SCOPE AND WHAT WAS DONE
 In scope: notes/mission-2/logical/glossary.yaml and its generated glossary.md, README.md, the strings of tests/logical/test_logical_requirements_glossary.py, and whatever a test or generator reads that RL-1's renames make stale (the bound is RF's). Counts of the commit: 6 files, 165 insertions, 167 deletions (glossary.yaml 156, glossary.md 80, README.md 50, the test 28, FA-1.md 12, crew-stations.md 6 lines changed).
-Made by recs.py (6 counted rules, about 150 HAND edits, idempotent: the second run writes 0 files, all-or-nothing, checks.before on the texts before anything is written), glossary.md by its own generator, checked by checks.py after. Replay: below.
+Made by recs.py (6 counted rules and 76 HAND edits: 43 in the glossary (gl), 23 in the README (rd) and 10 in the two literal blocks for FA-1 and the test; idempotent: the second run writes 0 files, all-or-nothing, checks.before on the texts before anything is written), glossary.md by its own generator, checked by checks.py after. Replay: below.
 
 B2. THE CALLS AS APPLIED (the ACE's WP20-decisions.md at dev 9b11b963)
 D1(a) crew-stations is RL-3's: only its three `\mathrm{Panel}` symbols (read by a test) are edited here. D2(a) README Direction cells are byte-identical to the base (checks.before asserts it for every row; the 2nd cell is masked from every rule), with a lead sentence under the table's heading saying the column quotes the day's words. D3: role at a stage, granted action, live action, listed variables (symbol Panel -> Listed), guard on a live action, role's listing (symbol View kept), answer, expected-metric impact, execute-declared resolution, oracle pattern; the entry `instrument` is gone (merged into the functional `listing`); slot kind 'function, sensor, actuator, oracle, custodian'; function slot 'the roles slot and the ledger slot'. The ONE CHANGE (processor merges into oracle) is the entry `oracle pattern` with aka `processor` (flag F1). D4 tier kept. D5-D8: fa1_surface key and 'surfaces at' kept; 'the surface' (adapter) -> adapter; boundary 'operators' -> players; roles by job word; loss family -> metric/measure. D9 ontology and system by sense; socket kept only where the line draws the chip-socket analogy (the aka `socket` of `slot` is dropped, flag F4). D10 mode, 'cooperative potential game' and score kept. D12-D14 yes.
@@ -240,6 +240,7 @@ Mutations, each run in a scratch copy of the replay and undone (all RED, as show
  M4 FA-1 section 5 cell 'listed variables' back to 'panel' -> test_each_new_term_of_fa1_section_5_is_in_the_glossary FAILED.
  M5 crew-stations symbol Listed back to Panel -> test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind[crew-stations.md] FAILED.
  M6 FA-1 section 7 list says 'finding' -> test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined FAILED.
+ M7 (review round) 'seat view' put as an aka of `role's listing`; M8 the id `oracle-pattern` changed to `oracle-pattern-x`; M9 'knob' put as an aka of `granted action`: each -> test_the_retired_names_are_no_term_of_the_glossary FAILED, then undone (the first by the new aka assertion, the second by the ten-ids assertion).
  Baseline of the file in the RF-applied tree: 82 passed (the base had 79 collected).
 
 B4. THE LINES OUTSIDE RL-1'S THREE FILES AND THEIR READERS (the bound is RF's; each is edited, by a counted rule or a HAND edit of recs.py, so RL-2 and RL-3 do not redo it)
@@ -269,63 +270,94 @@ B6. THE TEST-ID ROWS WAITING (from --collect of the base and of the replay; 79 i
 | RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_each_term_the_units_reported_is_a_term_or_a_name_of_one[processor]` |
 | RL-1 | added | - | `tests/logical/test_logical_requirements_glossary.py::test_the_retired_names_are_no_term_of_the_glossary` |
 
-B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions at 0fa58f4e; one row per file and term, derived in a scratch import, nothing written to the rename list; the rows are to be written after R0 merges, and the rows of the glossary test are the ones that make B5.3 green)
-| RL-1 | `README.md` | Outcome | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | Port | 5 | a block's typed connection point (W0 call 1) |
-| RL-1 | `README.md` | answer | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
-| RL-1 | `README.md` | cause | 1 | ordinary English (a corpus audit's root causes) |
-| RL-1 | `README.md` | control | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the GDS `ControlAction` type, in a test name |
-| RL-1 | `README.md` | cooperative | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | domain ontology | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | effect | 1 | ordinary English |
-| RL-1 | `README.md` | finding | 2 | ordinary English (the corpus audit's findings) |
-| RL-1 | `README.md` | instance | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | instrument | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | knob | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | logging | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | loss | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | measurement | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
-| RL-1 | `README.md` | mode | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
-| RL-1 | `README.md` | model | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | ontology | 10 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | operator | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | oracle | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
-| RL-1 | `README.md` | plant | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
-| RL-1 | `README.md` | policy | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | process ontology | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | processor | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | score | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | seat | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL-1 | `README.md` | step | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
-| RL-1 | `README.md` | system | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the phrase 'systems of record' (W15 D5) |
-| RL-1 | `README.md` | tier | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
-| RL-1 | `glossary.md` | Port | 4 | a block's typed connection point (W0 call 1) |
-| RL-1 | `glossary.md` | answer | 2 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
-| RL-1 | `glossary.md` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
-| RL-1 | `glossary.md` | mode | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
-| RL-1 | `glossary.md` | oracle | 11 | the glossary's word: a machine outside the game, and its pattern |
-| RL-1 | `glossary.md` | policy | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
-| RL-1 | `glossary.md` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
-| RL-1 | `glossary.md` | query | 1 | a lookup inside the game, which the glossary keeps |
-| RL-1 | `glossary.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL-1 | `glossary.md` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
-| RL-1 | `glossary.md` | system | 2 | the phrase 'systems of record' (W15 D5) |
-| RL-1 | `glossary.md` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
-| RL-1 | `glossary.yaml` | Port | 4 | a block's typed connection point (W0 call 1) |
-| RL-1 | `glossary.yaml` | answer | 4 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
-| RL-1 | `glossary.yaml` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
-| RL-1 | `glossary.yaml` | mode | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
-| RL-1 | `glossary.yaml` | oracle | 14 | the glossary's word: a machine outside the game, and its pattern |
-| RL-1 | `glossary.yaml` | policy | 2 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
-| RL-1 | `glossary.yaml` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
-| RL-1 | `glossary.yaml` | query | 1 | a lookup inside the game, which the glossary keeps |
-| RL-1 | `glossary.yaml` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
-| RL-1 | `glossary.yaml` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
-| RL-1 | `glossary.yaml` | system | 2 | the phrase 'systems of record' (W15 D5) |
-| RL-1 | `glossary.yaml` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
-54 rows, 157 lines
-Of the glossary test's own rows: its kept terms are re-derived the same way by `kept.py` when run with FILES widened to the test (a one-line change in the script; the scratch run lists answer, processor, oracle, loss, step, finding, panel, instrument, interlock, knob, policy and logging). The test quotes the retired words as the subject of its checks (the retired-names test), so each is a kept row with the reason 'the retired word quoted as the subject: the test refuses it as a term of the records' glossary'.
+B7. THE KEPT ROWS OF RL-1'S FILES (kept.py from R0's own functions at 0fa58f4e, FULL PATHS as R0's check keys on them; one row per file and term, derived in a scratch import; nothing is written to the rename list: the rows go into its 'Kept hits' in this unit's commit AFTER R0 merges, replacing the glossary test's W rows as the '#' lines say, and the rows of FA-1.md and crew-stations.md are left to RL-2 and RL-3 with the folder's end)
+| RL-1 | `notes/mission-2/logical/README.md` | Outcome | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | Port | 5 | a block's typed connection point (W0 call 1) |
+| RL-1 | `notes/mission-2/logical/README.md` | answer | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the code's `Answer` of an oracle's per-item result, in a test name (the glossary keeps the word for an oracle's reply) |
+| RL-1 | `notes/mission-2/logical/README.md` | cause | 1 | ordinary English (a corpus audit's root causes) |
+| RL-1 | `notes/mission-2/logical/README.md` | control | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the GDS `ControlAction` type, in a test name |
+| RL-1 | `notes/mission-2/logical/README.md` | cooperative | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | domain ontology | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | effect | 1 | ordinary English |
+| RL-1 | `notes/mission-2/logical/README.md` | finding | 2 | ordinary English (the corpus audit's findings) |
+| RL-1 | `notes/mission-2/logical/README.md` | instance | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | instrument | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | knob | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | logging | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | loss | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | measurement | 1 | the game's measurement a_y and L(x-hat), kept (W15), in a test name |
+| RL-1 | `notes/mission-2/logical/README.md` | mode | 3 | the flag sense (a test name, 'neither_a_mode_nor_a_seal') and the sentence that explains the Direction's simulator mode |
+| RL-1 | `notes/mission-2/logical/README.md` | model | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | ontology | 10 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | operator | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | oracle | 12 | the glossary's word: a machine outside the game, the block `oracle calls`, the module `oracles`, the oracle pattern |
+| RL-1 | `notes/mission-2/logical/README.md` | plant | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2); and a quotation of the Direction column's words, in the sentence that explains them |
+| RL-1 | `notes/mission-2/logical/README.md` | policy | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | process ontology | 4 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | processor | 3 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | score | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | seat | 1 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `notes/mission-2/logical/README.md` | step | 2 | the Direction column quotes the chief engineer's words of the day (ACE D2) |
+| RL-1 | `notes/mission-2/logical/README.md` | system | 6 | the Direction column quotes the chief engineer's words of the day (ACE D2); and the phrase 'systems of record' (W15 D5) |
+| RL-1 | `notes/mission-2/logical/README.md` | tier | 1 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-1 | `notes/mission-2/logical/glossary.md` | Port | 4 | a block's typed connection point (W0 call 1) |
+| RL-1 | `notes/mission-2/logical/glossary.md` | answer | 2 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL-1 | `notes/mission-2/logical/glossary.md` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL-1 | `notes/mission-2/logical/glossary.md` | mode | 1 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL-1 | `notes/mission-2/logical/glossary.md` | oracle | 12 | the glossary's word: a machine outside the game, and its pattern |
+| RL-1 | `notes/mission-2/logical/glossary.md` | policy | 1 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL-1 | `notes/mission-2/logical/glossary.md` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL-1 | `notes/mission-2/logical/glossary.md` | query | 1 | a lookup inside the game, which the glossary keeps |
+| RL-1 | `notes/mission-2/logical/glossary.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `notes/mission-2/logical/glossary.md` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL-1 | `notes/mission-2/logical/glossary.md` | system | 2 | the phrase 'systems of record' (W15 D5) |
+| RL-1 | `notes/mission-2/logical/glossary.md` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | Port | 4 | a block's typed connection point (W0 call 1) |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | answer | 4 | the verb ('answered by', 'and answer') and the term `answer`, an oracle's own reply, which the glossary keeps |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | measurement | 4 | the game's measurement a_y and L(x-hat), kept (W15) |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | mode | 2 | the flag sense ('neither a mode nor a seal') and the aka 'simulator mode', the day's word |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | oracle | 15 | the glossary's word: a machine outside the game, and its pattern |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | policy | 2 | the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | processor | 1 | the retired name, kept as the aka of `oracle pattern` (ACE D3) |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | query | 1 | a lookup inside the game, which the glossary keeps |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | step | 1 | the term `step` of the functional glossary, named in an overlap with it |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | system | 2 | the phrase 'systems of record' (W15 D5) |
+| RL-1 | `notes/mission-2/logical/glossary.yaml` | tier | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | answer | 2 | the new term `answer` (a name of the section 7 list and one of the ten new ids the test requires), read as data |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | class | 2 | an outside name: `ast.ClassDef`; and a Python class in prose: 'the declaration classes', the dataclasses whose fields are named |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | finding | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | instrument | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | interlock | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | knob | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | loss | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`expected loss impact`, `expected-loss-impact`) |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | measurement | 1 | the board configuration option's name `measurement_case`, read as data |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | mode | 2 | this tool's own `--check` run mode (a test of the generator's check mode) |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | oracle | 4 | the new term `oracle pattern` and its id, read as data, and the sentence that names them |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | panel | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | policy | 1 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`) |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | processor | 8 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (and asserts it is the aka of `oracle pattern` alone) |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | seat | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
+| RL-1 | `tests/logical/test_logical_requirements_glossary.py` | step | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary (`execute declared step`, `execute-declared-step`) |
+# the rows of the glossary test in the rename list now, against the tree (replace each W row by the RL-1 row above; delete where 'gone')
+#   answer: now no row -> 2
+#   class: now [('W12', '2')] -> 2
+#   finding: now [('W8', '1')] -> 3
+#   instrument: now [('W17', '1')] -> 3
+#   interlock: now [('W17', '1')] -> 3
+#   knob: now [('W17', '2')] -> 3
+#   logging: now [('W10b', '1')] -> gone (delete)
+#   loss: now no row -> 3
+#   measurement: now [('W15', '1')] -> 1
+#   mode: now [('W15', '2')] -> 2
+#   oracle: now no row -> 4
+#   panel: now [('W17', '1')] -> 3
+#   policy: now [('W16', '2')] -> 1
+#   processor: now no row -> 8
+#   seat: now [('W17', '3')] -> 3
+#   step: now [('W3', '1')] -> 3
+69 rows, 203 lines
 
 B8. FLAGS
  F1. `oracle` is bound in the functional glossary as an aka (of `measure` and `block-oracle-calls`), so the logical glossary cannot hold a TERM named `oracle`: the merge of processor into oracle is the entry `oracle pattern` (aka `processor`, overlap `oracle` distinct). No `hosted oracle` was coined.
@@ -337,7 +369,7 @@ B8. FLAGS
  F7. checks.py asserts the README's case table row count and cell count (8), the Direction and Requirement cells byte-identical to the base, the glossary's field order, id and name uniqueness, no retired id or term, glossary.md equal to the generator's rendering, every `::test_...` the README names exists, every `resolution.`/`declarations.`/`oracles.` name it quotes exists, no `\mathrm{Panel}` left; no file changes its number of lines and none its number of code fences.
 
 B9. REPLAY (from this text alone)
-Unpack the files below (delimiters `================== rules/NAME`) into a folder DIR/rules, with DIR holding a copy of RF's diff as rf.patch (git diff --binary ddf233a8 13af2b43 of WP20-RF); W in replay.sh is a worktree of the branch (its .venv), BASE is 0083d8a0. Run `RFPATCH=DIR/rf.patch bash DIR/rules/replay.sh OUT` (recs.py twice, the generator of glossary.md, then `cmp` of each file against the worktree). Result at the unit's commit: 'wrote 5 files', then 'wrote 0 files'; same: glossary.yaml, glossary.md, README.md, crew-stations.md, the glossary test; FA-1.md differs only in the four lines that RF edits (:115, :116, :122, :123: '2.3 The metrics...', '2.4 The raw log', '4.5 ... the ledger pipeline', '4.8 The minimal game'), by diff of the two. checks.py after: 'every structure check holds'. The record's own file is not in the replay.
+Unpack the files below (delimiters `================== rules/NAME`) into a folder DIR/rules, with DIR holding a copy of RF's diff as rf.patch (git diff --binary ddf233a8 13af2b43 of WP20-RF); W in replay.sh is a worktree of the branch (its .venv), BASE is 0083d8a0. Run `RFPATCH=DIR/rf.patch bash DIR/rules/replay.sh OUT` (recs.py twice, the generator of glossary.md, then `cmp` of each file against the worktree). replay.sh now exits 1 on any failed step or any differing file, and runs checks.py against a second archive of the base. Result at the unit's commit 938ec191 (the commit after it adds only this record): 'wrote 5 files', then 'wrote 0 files'; same: glossary.yaml, glossary.md, README.md, crew-stations.md, the glossary test; FA-1.md differs (so replay.sh exits 1 with RF applied: expected) only in the four lines that RF edits (:115, :116, :122, :123: '2.3 The metrics...', '2.4 The raw log', '4.5 ... the ledger pipeline', '4.8 The minimal game'), by diff of the two. checks.py after: 'every structure check holds'. The record's own file is not in the replay.
 
 ================== rules/recs.py
 """The record script of the logical records unit RL-1 (WP20): the logical glossary, the README of
@@ -454,7 +486,7 @@ gl(
     """  - id: 'answer'
     term: 'answer'
     symbol: ''
-    meaning: 'One item''s result in a processed result (the code''s `Answer`):""",
+    meaning: 'An oracle''s answer to one scoped item, in a processed result (the code''s `Answer`):""",
 )
 gl(
     "The instance''s binding of an execute''s process (one of the four hooks): the hosted processor run on the scoped items,",
@@ -582,7 +614,7 @@ gl(
     """  - id: 'listed-variables'
     term: 'listed variables'
     symbol: '\\mathrm{Listed}'
-    meaning: 'A role at a stage''s reads: the union of the relevant information over the actions its role is granted there, the part of a listing to be seen.'
+    meaning: 'A role''s reads at a stage: the union of the relevant information over the actions its role is granted there, the variables its listing shows.'
 """,
 )
 gl(
@@ -632,7 +664,7 @@ gl(
 )
 gl("A set of runs of one class bound over an emulated world,", "A set of runs of one game bound over an emulated world,")
 gl("on the class declaration, with the base behaviour as its default:", "on the game declaration, with the base behaviour as its default:")
-gl("which positions the checks'' permits read;", "which positions the checks'' permissible decisions read;")
+gl("which positions the checks'' permits read;", "which positions the checks read;")
 
 # ---- FA-1.md: the cells of section 5 and the line of section 7 that the glossary test reads --------------------
 HAND += [
@@ -651,9 +683,9 @@ rd(
     "a role's granted actions, listing and procedures derived from the declarations; the loop through the crew; the world the game is bound to.",
 )
 rd("where each common policy goes, and what cannot be expressed.", "where each common rule goes, and what cannot be expressed.")
-rd("and one seat view per role-bearing example, documentation", "and one listing per role-bearing example, documentation")
+rd("and one seat view per role-bearing example, documentation", "and one role's listing per role-bearing example, documentation")
 rd("(the board, the binding, the processors, the clock,", "(the board, the binding, the oracles, the clock,")
-rd("its faults and the seat views: tools of the tests", "its faults and the listings: tools of the tests")
+rd("its faults and the seat views: tools of the tests", "its faults and the role's listings: tools of the tests")
 rd(
     "sensors (observe), actuators (land) and processors (oracle calls)",
     "sensors (observation), actuators (actuate) and oracles (oracle calls)",
@@ -666,7 +698,7 @@ rd(
     "The Direction column gives each direction in the words of its day and keeps them: where a word there is one the glossary has retired, it is the chief engineer's own, quoted, and the other columns say the glossary's word. Two rows speak of",
 )
 rd("or a real system at a fieldsite; no simulator", "or the real systems of record at a fieldsite; no simulator")
-rd("The seat views and the crew stations are documentation.", "The listings and the crew stations are documentation.")
+rd("The seat views and the crew stations are documentation.", "The role's listings and the crew stations are documentation.")
 rd("(decide fed by the checks and the losses alone)", "(decide fed by the checks and the metrics alone)")
 rd("`examples.sensing` (the reduced class)", "`examples.sensing` (the reduced game)")
 rd("`listing-*.mmd` (the panels)", "`listing-*.mmd` (the listed variables)")
@@ -692,18 +724,24 @@ HAND += [
         TEST,
         "def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):",
         '''def test_the_retired_names_are_no_term_of_the_glossary(terms):
-    """seat, knob, instrument, panel, interlock, finding, processor pattern and the expected-loss and step
-    entries are named by the glossary's words; `processor` stays an aka of the oracle pattern, nothing else."""
+    """seat, seat view, knob, live knob, instrument, panel, interlock, finding, processor pattern and the
+    expected-loss and step entries are named by the glossary's words; `processor` stays an aka of the oracle
+    pattern, nothing else, and no retired name is an aka of another term."""
     terms_only = {lg.norm(t["term"]): t["id"] for t in terms["terms"]}
-    for gone in ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock",
-                 "finding", "processor", "processor pattern", "expected loss impact", "execute declared step"):  # fmt: skip
-        assert lg.norm(gone) not in terms_only, gone
+    gone = ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock", "finding", "processor",
+            "processor pattern", "expected loss impact", "execute declared step")  # fmt: skip
+    for name in gone:
+        assert lg.norm(name) not in terms_only, name
+    akas = {lg.norm(a): t["id"] for t in terms["terms"] for a in t["aka"]}
+    assert {a: i for a, i in akas.items() if a in set(map(lg.norm, gone)) - {"processor"}} == {}
     pattern = next(t for t in terms["terms"] if t["term"] == "oracle pattern")
     assert pattern["aka"] == ["processor"]
     ids = {t["id"] for t in terms["terms"]}
     assert not ids & {"seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view",
                       "finding", "processor", "processor-pattern", "expected-loss-impact",
                       "execute-declared-step"}  # fmt: skip
+    assert {"answer", "granted-action", "guard-on-live-action", "listed-variables", "live-action", "oracle-pattern",
+            "role-at-stage", "role-listing", "expected-metric-impact", "execute-declared-resolution"} <= ids  # fmt: skip
 
 
 def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):''',
@@ -951,7 +989,8 @@ import rename_list_checks as rc  # noqa: E402
 
 repo = Path.cwd()
 L = "notes/mission-2/logical/"
-FILES = (L + "glossary.yaml", L + "glossary.md", L + "README.md")
+TEST = "tests/logical/test_logical_requirements_glossary.py"
+FILES = (L + "glossary.yaml", L + "glossary.md", L + "README.md", TEST)
 ROW = re.compile(r"^(\| \d\d:\d\d(?:, \d\d:\d\d)?(?: \([^)|]*\))? \| )(.*?)( \| )")
 QUOTE = "the Direction column quotes the chief engineer's words of the day (ACE D2)"
 OTHER = {  # (term) -> the reason of the hits outside a Direction cell, where there are some
@@ -981,6 +1020,19 @@ GLOSSARY = {  # the same, for the two glossary files
     "policy": "the functional glossary's own term `policy` (the base's checks), named as that term and in an overlap with it",
     "oracle": "the glossary's word: a machine outside the game, and its pattern",
 }
+RETIRED = "the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary"
+TESTR = {  # the glossary test's own rows, by term
+    "seat": RETIRED, "knob": RETIRED, "panel": RETIRED, "instrument": RETIRED, "interlock": RETIRED, "finding": RETIRED,
+    "processor": RETIRED + " (and asserts it is the aka of `oracle pattern` alone)",
+    "loss": RETIRED + " (`expected loss impact`, `expected-loss-impact`)",
+    "step": RETIRED + " (`execute declared step`, `execute-declared-step`)",
+    "answer": "the new term `answer` (a name of the section 7 list and one of the ten new ids the test requires), read as data",
+    "oracle": "the new term `oracle pattern` and its id, read as data, and the sentence that names them",
+    "policy": "the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`)",
+    "class": "an outside name: `ast.ClassDef`; and a Python class in prose: 'the declaration classes', the dataclasses whose fields are named",
+    "measurement": "the board configuration option's name `measurement_case`, read as data",
+    "mode": "this tool's own `--check` run mode (a test of the generator's check mode)",
+}
 doc = rc.parse((repo / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
 terms = rc.search_terms(doc)
 hits = rc.tree_hits(repo, terms, FILES)
@@ -1001,13 +1053,25 @@ for f in FILES:
                 direction += 1
             else:
                 other += 1
-        why = (GLOSSARY if "glossary" in f and t in GLOSSARY else OTHER).get(t)
+        why = TESTR.get(t) if f == TEST else (GLOSSARY if "glossary" in f and t in GLOSSARY else OTHER).get(t)
         parts = ([QUOTE] if direction else []) + ([why] if other and why else [])
+        if f == TEST:
+            parts = [why] if why else []
         if other and not why:
             bad.append((f, t, other))
-        rows.append((Path(f).name, t, n, "; and ".join(parts) if parts else "?"))
+        rows.append((f, t, n, "; and ".join(parts) if parts else "?"))
 for name, t, n, why in sorted(rows):
     print(f"| RL-1 | `{name}` | {t} | {n} | {why} |")
+have = {}  # the rename list's rows of the test now: term -> (units, count)
+for ln in (repo / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8").split("\n"):
+    c = [x.strip() for x in ln.split(" | ")]
+    if ln.startswith("| ") and len(c) >= 5 and c[1] == f"`{TEST}`" and c[0].lstrip("| ").startswith("W"):
+        have.setdefault(c[2].strip("`"), []).append((c[0].lstrip("| "), c[3]))
+now = {t: n for (f, t, n, _) in rows if f == TEST}
+print("# the rows of the glossary test in the rename list now, against the tree (replace each W row by the RL-1 row above; delete where 'gone')")
+for t in sorted(set(have) | set(now)):
+    h = have.get(t)
+    print(f"#   {t}: now {h or 'no row'} -> {now.get(t, 'gone (delete)')}")
 print(f"{len(rows)} rows, {sum(r[2] for r in rows)} lines")
 if bad:
     print("NO REASON for:", bad)
@@ -1015,27 +1079,37 @@ if bad:
 ================== rules/replay.sh
 #!/bin/bash
 # Replay of RL-1 from a fresh archive of the unit's base commit and this record alone.
-#   bash replay.sh OUT          (DIR beside this file holds recs.py and checks.py; W is the unit's worktree; RFPATCH, when set,
+#   bash replay.sh OUT          (this file's folder holds recs.py and checks.py; W is the unit's worktree; RFPATCH, when set,
 #                                is RF's diff against its own base: RF is merged before RL-1 on dev, so the replay tree has it)
-# Runs the record script twice (the second edits nothing), the generator of glossary.md, and the structure checks. Then
-# `diff -rq` over the five source files and glossary.md against the worktree must print nothing.
-set -eu
+# Runs the record script twice (the second edits nothing), the generator of glossary.md (write, then --check), and the
+# structure checks against a second archive of the base; then `cmp` of each file against the worktree. Exit status 1 when
+# any step fails or any file differs (with RFPATCH set, FA-1.md and boundaries.md differ by RF's lines alone: see the record).
+set -u
 D="$(cd "$(dirname "$0")" && pwd)"
 W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL}
 BASE=${BASE:-0083d8a0}
 OUT=$1
-rm -rf "$OUT"; mkdir -p "$OUT"
+rc=0
+rm -rf "$OUT" "$OUT.base"; mkdir -p "$OUT" "$OUT.base"
 git -C "$W" archive "$BASE" | tar -x -C "$OUT"
+git -C "$W" archive "$BASE" | tar -x -C "$OUT.base"
 PY="$W/.venv/bin/python"
-cd "$OUT"
-if [ -n "${RFPATCH-}" ]; then git init -q .; git apply "$RFPATCH"; fi
-"$PY" -B "$D/recs.py" .
-"$PY" -B "$D/recs.py" .
-PYTHONPATH=spec "$PY" -B -m logical.glossary
-PYTHONPATH=spec "$PY" -B -m logical.glossary --check
-"$PY" -B "$D/checks.py" . "$(mktemp -d)" >/dev/null 2>&1 || true
+cd "$OUT" || exit 1
+if [ -n "${RFPATCH-}" ]; then git init -q . && git apply "$RFPATCH" || exit 1; fi
+"$PY" -B "$D/recs.py" . || exit 1
+"$PY" -B "$D/recs.py" . || exit 1
+PYTHONPATH=spec "$PY" -B -m logical.glossary || exit 1
+PYTHONPATH=spec "$PY" -B -m logical.glossary --check || exit 1
+"$PY" -B "$D/checks.py" . "$OUT.base" || exit 1
 for f in notes/mission-2/logical/glossary.yaml notes/mission-2/logical/glossary.md notes/mission-2/logical/README.md \
          notes/mission-2/logical/FA-1.md notes/mission-2/logical/crew-stations.md tests/logical/test_logical_requirements_glossary.py; do
-  cmp "$f" "$W/$f" && echo "same: $f"
+  if cmp -s "$f" "$W/$f"; then echo "same: $f"; else echo "DIFF: $f"; rc=1; fi
 done
+exit $rc
 ================== end
+
+B10. FIX ROUND (the review of 27fb3786; written Tue Dec 29 01:30:05 EST 2026, TZ=America/New_York date; unit commit 938ec191, all by recs.py's HAND list, replayed from the base)
+ Senses: `listed variables` -> 'A role's reads at a stage: the union of the relevant information over the actions its role is granted there, the variables its listing shows.'; `answer` -> 'An oracle's answer to one scoped item, in a processed result (the code's `Answer`): ...'; the board configuration option -> 'which positions the checks read'; README row 10 and the lines 37 and 15 (items 8, 10, the closing sentence) say `role's listing` / `role's listings` where they name the term. Not changed by the review's call: wording notes (2) and (4).
+ The `station` aka that the old `seat` entry carried was dropped with the change seat -> role at a stage (the glossary's own word for the place is `crew station`'s file name crew-stations.md, and a scan of notes/, spec/ and tests/ for 'station' found no reader of the aka: only the crew-stations file name and section title (RL-3's), the mission 2 terminology proposal and audit (history) and the documentation scope's two 'crew-station picture' rows).
+ The test: the new test's docstring names 'seat view' and 'live knob'; it now also asserts that no retired name is the aka of any term except `processor` (of `oracle pattern`), and that the ten new ids are present (answer, granted-action, guard-on-live-action, listed-variables, live-action, oracle-pattern, role-at-stage, role-listing, expected-metric-impact, execute-declared-resolution). Mutations M7-M9 (B3) show it red.
+ Mechanics: kept.py prints full paths and covers the glossary test (B7 holds its rows and a '#' list of what the rename list holds for the test now, term by term: answer, loss, oracle, processor to add; class, measurement, mode, seat unchanged; finding, instrument, interlock, knob, panel, step counts rise; policy falls to 1; logging deleted); replay.sh runs checks.py against an unpacked archive of the base with no `|| true`, and its cmp lines set the exit status; B1's HAND count is 76 + 6 counted rules.
