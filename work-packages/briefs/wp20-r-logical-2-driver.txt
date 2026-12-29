@@ -1,0 +1,1153 @@
+WP20-RL2 DRIVER RECORD (the builder of the second logical-records unit, the records unit R-logical-2)
+Unit: WP20-RL2, branch WP20-RL2 in /Users/z/Documents/GitHub/byoo-wt/WP20-RL2, cut from dev f886b8b3, merged with dev 3fe1b2d1 (RL-1 merged) at 7ead8e8f.
+Written Tue Dec 29 03:32:26 EST 2026 (TZ=America/New_York date).
+Scope (ACE call D11(a)): the prose of notes/mission-2/logical/{boundaries.md, FA-1.md, placement.md}; the strings of tests/logical/test_logical_records.py (:523) and tests/logical/test_logical_placement.py (:440, the table header the test skips); the quotations of these records in spec/physical/trace.py (:145 P-2 title, :199 flag 3, :229 flag 9) and the labels of tests/physical/test_physical_trace.py (:59-63, :66); the regenerated notes/mission-2/physical/trace.md (component-map.md did not change: `tier` and the anchor board.md#4-consistency-with-the-tier stay, D4); the rename list's rows of these files.
+Not this unit's: requirements.yaml/.md quotations (LR-17), board.md, crew-stations.md (RL-3); the glossary, README and the glossary test (RL-1, merged).
+
+================ METHOD
+One record script, recs.py, holds every edit: 4 counted RULES (file, pattern, replacement, expected count, probe) and 265 HAND edits (the old text occurs exactly once). It reads all seven files before it writes any, refuses (nothing written) when any rule's count is not the recorded one or any hand edit's old text is not once in its file (a second run finds its edits already there and edits nothing), and runs checks.before on the texts it would write. The hand edits live in four lists: bhand.py (boundaries.md, 102 edits), fhand.py (FA-1.md, 120), phand.py (placement.md, 33), thand.py (the three tests' strings and trace.py, 10). Every hand edit leaves the first cells of FA-1's section 3, the code blocks of placement.md and every id a line names as they were (checks.shape).
+Order of application: the hand edits first, the rules last (the rules rename block names that the hand edits do not touch).
+The script works on dev alone and on dev + RL-1 (FA-1.md :28 :186 :193 :199 :222 :246 are RL-1's: my snippets do not collide, and after RL-1 the two definition cells of its rows (:186 'a seat's reads', :193 'a processor named') are mine, as they said the old words).
+Generated files (physical/trace.md) come from `PYTHONPATH=spec python -m physical.trace` and are checked with --check; the rename list's rows come from kept.py --write.
+
+================ THE CALLS APPLIED (the ACE's, from WP20-decisions.md): D3 names (seat -> role at a stage, knob -> granted action, panel -> listed variables, interlock -> guard on a live action, instrument -> listing, processor merges into oracle, finding -> answer, expected-loss impact -> expected-metric impact, execute-declared step -> execute-declared resolution); D4 `tier` kept; D5 `fa1_surface` and the verb 'surfaces at' kept, 'the surface' (the adapter) -> 'adapter'; D6 'operators' -> 'players' (headings, columns, the yaml already said players); D7 example roles by their job word; D8 loss family -> metric/measure; D9 ontology/system by sense, `socket` only for the chip-socket analogy; D10 `mode`, 'cooperative potential game', `score` kept; D12 stale pointers fixed.
+Choices of the unit (flags, with the lean taken; none needs a call):
+ F1. FA-1 section 5's cell `processor` (RL-1 kept `processor pattern` as an aka of `oracle pattern`): the cell is now `oracle` with the meaning 'the bound code an oracle pattern runs, hosted by the custodian: a machine outside the game' (RL-1 had already re-keyed the first cell: the test reads it).
+ F2. 'the answer to a read' -> "the read's result" (a read has a result, a move has a move result; `answer` stays the oracle's per-item value).
+ F3. placement.md: 'policy' (a common rule of the case studies) -> 'common rule'; the table header `| Policy |` -> `| Common rule |` and `| Class function |` -> `| Game function |` with the one test string (test_logical_placement.py :440: the test skips the header row by its first cell, which the W16 row 811 named); 'class' -> 'game'; 'log rules (the logging part' -> 'the ledger part'. The code blocks stay (a test holds them equal to spec/logical/examples/placement.py; its own 'log rules' are the code's).
+ F4. boundaries.md: block names `land` -> `actuate`, `land.world` -> `actuate.world`, `logging pipeline` -> `ledger pipeline` (the code's names now: counted rules, 5, 1 and 2, with the table row `| block | operators |` -> `| block | players |`).
+ F5. "operator above the class" (placement.md section 12) -> 'a participant outside the game'; flag 3 of section 8 'at the operators' boundary' -> "at the players' boundary", and trace.py :199 follows.
+ F6. FA-1 :248 '(review findings)' -> "(the review's results)": the word `finding` in that line would have needed a kept row tied to RL-1's :246 on a tree without RL-1; both trees are green with the plain words.
+ F7. 'append's outcome' and 'declared outcome' stay (W6, D11), `answer` as the ordinary verb and `Answer`/`ProcessedResult.answers` of logical.oracles stay (D3), 'Policy or Mechanism' (GDS roles) stays.
+ F8. The test names are kept data: `test_logical_fa1_considering_several_returns_one_answer_per_candidate_in_order` (FA-1 :102) keeps its name (the tests' own unit renames tests).
+ Tool points (the tools are frozen; no wrong result met): none. The first mission's engine (b19acf7a) has nothing relevant to a rename.
+
+================ CENSUS (R0's functions: search_terms, hits_term over blank_syntax, as kept.py reads them)
+ Before (at the base, the three files): 327 distinct hit lines of 58 terms: step 43, land 44, observe 13, ClassDecl 4, tolerance 10, processor 36, plant 2, Outcome 8, process ontology 6, event log 1, answer 24, oracle 35, query 6+1, class 42, instance 15, logging 14, loss 24, surface 10, permit 29, finding 7, proposal 23, tier 17, seat 8, panel 9, verbose 19, Port 92, operator 30, measurement 28, cause 8, effect 3, policy 27, model 3, system 14, ontology 8.
+ After (at the committed head): 229 distinct hit lines, all kept (33 rows, 284 term-lines; 0 faults; 0 waiting for RL-1): Port 92, oracle 56, measurement 28, tier 17, verbose 19, answer 14, system 13, cause 8, Outcome 7, surface 8, query 5, policy 3, observe 3, model 5, effect 2, finding 2, class 1 (FA-1 :179 the declaration classes), nothing else. 'oracle' and 'model' rose: the new sense (the machine outside the game) and 'world model' are the glossary's own words.
+ Hand-edited lines: FA-1.md 105, boundaries.md 100, placement.md 23, test_logical_records.py 1, test_logical_placement.py 1, test_physical_trace.py 5, spec/physical/trace.py 3: 238 lines (limit 600). Generated: physical/trace.md 6 lines; the rename list 34 lines added, 8 removed (kept.py).
+ git diff --stat dev...HEAD (after the merge of dev): 9 files changed, 278 insertions(+), 252 deletions(-) plus this record.
+
+================ RENAME LIST (by kept.py --write)
+ Rows added: 33 rows of unit RL2 for boundaries.md, FA-1.md and placement.md in 'Kept hits (records)' (the sense table SENSES in kept.py gives each row its reasons; one row per file and term).
+ Rows dropped (their hits are gone): W10 `spec/physical/trace.py` tolerance, W10 `tests/physical/test_physical_trace.py` tolerance, W10 `tests/logical/test_logical_records.py` tolerance, W15 `spec/physical/trace.py` operator, W16 `tests/logical/test_logical_placement.py` policy, RP `physical/trace.md` tolerance and operator.
+ Row reworded: W16 `tests/physical/test_physical_trace.py` policy 6 -> 2 (the regex that reads WP14d-decisions.md's 'Policy versions (...)', a history record that cannot change, and the line that names it).
+ Finished folders: not touched (the last of the three logical units adds notes/mission-2/logical).
+
+================ CHECKS
+ At the merge commit 7ead8e8f (committed head before this record): scripts/check.sh --full: `check passed` (tests, lint, format, lock, attribution, crosswalk, vocabulary, identifiers). Before the merge with RL-1 (at 951f1df9) the full test run had one red, tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree, on the `finding` row of FA-1.md versus RL-1's line :246; it is gone on dev with RL-1 (F6 kept both states green anyway), and it is what waited on RL-1. Generators --check (logical.requirements, logical.glossary, logical.figures, physical.trace, physical.component_map): clean. ruff check and ruff format --check: clean.
+ Replay from a fresh CLONE WITH HISTORY (replay.sh; R0 reads Q2 from history): at dev 3fe1b2d1 every file is the worktree's (10 'same', 0 DIFF; the second recs.py run applies 0; the second kept.py run leaves the list as it was). At f886b8b3 (dev before RL-1): 9 of 10 files the same, FA-1.md and the rename list differ by RL-1's lines (as said), 6 lines waiting for RL-1. Merge of WP20-RL into f886b8b3 before the script: the script applies, the checks hold.
+ Mutations (mutate.sh; each shown red and undone; the clone's files equal the worktree's after):
+
+--- M1: rule 0 expects 4 matches, not 5 (run on the base's own tree)
+REFUSED, nothing written:
+  rule 0 notes/mission-2/logical/boundaries.md: 5 matches, expected 4
+exit 1
+files changed:        0
+
+--- M2: the old text of one hand edit is changed
+REFUSED, nothing written:
+  hand notes/mission-2/logical/placement.md: the old text occurs 0 times, not once: 'byoo stays abstract: it holds no policy of its own, and everything a c'
+exit 1
+files changed:        0
+
+--- M3: boundaries.md loses its section 8 heading
+boundaries.md: sections ['1', '2', '3', '4', '5', '6', '7', '9']
+exit 1
+
+--- M4: a pointer to a name that does not exist (oracles.Jobs -> oracles.Tickets)
+FA-1.md: logical.oracles.Tickets does not exist
+exit 1
+
+--- M5: a retired word taken in on a changed line (the seat)
+notes/mission-2/logical/boundaries.md:3: the line takes in ['seat']
+exit 1
+
+--- M6: a placement code block changed
+placement.md: a code block changed, or there are not nine
+exit 1
+
+--- M7: the table header of placement.md goes back to Policy (the reader's string follows the record)
+=========================== short test summary info ============================
+FAILED tests/logical/test_logical_placement.py::test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+--- M8: P-2 says tolerance again (the reader's string says acceptable range)
+=========================== short test summary info ============================
+FAILED tests/logical/test_logical_records.py::test_the_physical_level_items_are_listed_by_id_in_section_7_and_flagged_in_section_8
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+--- M9: trace.py quotes P-2 by its old title
+trace.md is stale: run without --check
+exit 1
+
+--- M10: kept.py without the sense of 'takes effect' and 'side effects'
+FAULT notes/mission-2/logical/boundaries.md:91: effect: no kept sense: - C-6. A redeclaration takes effect only as a new
+FAULT notes/mission-2/logical/boundaries.md:317: effect: no kept sense: - **P-3. Listing reads of a stateful source.** A
+33 rows, 284 lines, 0 waiting for RL-1, 2 faults
+exit 1
+
+--- undone: the clone's files are those of the worktree again
+same as the worktree: notes/mission-2/logical/FA-1.md
+same as the worktree: notes/mission-2/logical/boundaries.md
+same as the worktree: notes/mission-2/logical/placement.md
+same as the worktree: notes/mission-2/physical/trace.md
+same as the worktree: spec/physical/trace.py
+same as the worktree: tests/logical/test_logical_placement.py
+same as the worktree: tests/logical/test_logical_records.py
+same as the worktree: tests/physical/test_physical_trace.py
+same as the worktree: work-packages/WP20-rename-list.md
+
+================== rules/recs.py
+"""The record script of the logical records unit RL-2 (WP20): boundaries.md, FA-1.md and placement.md of
+notes/mission-2/logical, the strings of the three tests that read them, and the quotations of them in the physical
+records' generator.
+
+    uv run --frozen python recs.py [REPO]            apply (REPO defaults to the current directory)
+    uv run --frozen python recs.py [REPO] --counts   print every rule's count and every hand edit's state, apply nothing
+
+It reads every file before it writes any. It writes nothing unless every rule's count is the recorded one (a fresh tree)
+or zero with its probe text present (a tree it has already edited), every hand edit's old text occurs exactly once (or
+its new text is already there), and the structure checks (checks.before) hold on the texts it would write. Run on its
+own output it edits nothing. The generated records (physical/component-map.md and trace.md) are not touched: the
+physical generators write them.
+
+Not edited by design: the first cell of every row of FA-1's section 3, the six cells and the symbols that unit RL-1 edits
+(FA-1.md section 5 cells panel, processor pattern and expected-loss impact, the symbol \\mathrm{Panel}, the word finding
+of section 7's list), the status lines (D-6), the code blocks of placement.md (a test holds them equal to the source).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bhand  # noqa: E402
+import checks  # noqa: E402
+import fhand  # noqa: E402
+import phand  # noqa: E402
+import thand  # noqa: E402
+
+L = "notes/mission-2/logical/"
+B, F, P = L + "boundaries.md", L + "FA-1.md", L + "placement.md"
+T_REC = "tests/logical/test_logical_records.py"
+T_PLC = "tests/logical/test_logical_placement.py"
+T_TRC = "tests/physical/test_physical_trace.py"
+TR = "spec/physical/trace.py"
+FILES = [B, F, P, T_REC, T_PLC, T_TRC, TR]
+
+# (file, pattern, replacement, expected count, probe: the replacement's literal text, present once done); applied after the hand edits
+RULES = [
+    # the block `land` is `actuate`, the block `logging pipeline` is `ledger pipeline`
+    (B, r"`land`", "`actuate`", 5, "`actuate`"),
+    (B, r"`land\.world`", "`actuate.world`", 1, "`actuate.world`"),
+    (B, r"logging pipeline", "ledger pipeline", 2, "ledger pipeline"),
+    # the boundary of the players (the yaml of this record has said `players` since W15)
+    (B, r"\| block \| operators \|", "| block | players |", 1, "| block | players |"),
+]
+
+# (file, old text, new text): the old text occurs exactly once
+HAND: list[tuple[str, str, str]] = []
+HAND += [(B, o, n) for o, n in bhand.BHAND]
+HAND += [(F, o, n) for o, n in fhand.FHAND]
+HAND += [(P, o, n) for o, n in phand.PHAND]
+HAND += [(T_REC, o, n) for o, n in thand.THAND_REC]
+HAND += [(T_PLC, o, n) for o, n in thand.THAND_PLC]
+HAND += [(T_TRC, o, n) for o, n in thand.THAND_TRC]
+HAND += [(TR, o, n) for o, n in thand.THAND_TR]
+
+
+def apply(texts: dict[str, str]):
+    """Return (new texts, problems, report)."""
+    out, problems, report = dict(texts), [], []
+    for path, old, new in HAND:
+        n = out[path].count(old)
+        name = path.rsplit("/", 1)[-1]
+        if (n == 0 and new in out[path]) or (old in new and out[path].count(new) == 1):
+            report.append(f"hand {name}: already done {old[:50]!r}")
+        elif n == 1:
+            out[path] = out[path].replace(old, new)
+            report.append(f"hand {name}: applied {old[:50]!r}")
+        else:
+            problems.append(f"hand {path}: the old text occurs {n} times, not once: {old[:70]!r}")
+    for i, (path, pattern, repl, expected, probe) in enumerate(RULES):
+        rx = re.compile(pattern)
+        new, count = rx.subn(repl, out[path])
+        present = out[path].count(probe)
+        name = path.rsplit("/", 1)[-1]
+        if count == expected:
+            out[path] = new
+            report.append(f"rule {i} {name}: {count} (expected {expected}) applied")
+        elif count == 0 and present >= 1:
+            report.append(f"rule {i} {name}: 0, already done ({present} of the probe)")
+        else:
+            problems.append(f"rule {i} {path}: {count} matches, expected {expected}")
+    return out, problems, report
+
+
+def main(argv: list[str]) -> int:
+    counts = "--counts" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    root = Path(args[0]) if args else Path.cwd()
+    texts = {f: (root / f).read_text(encoding="utf-8") for f in FILES}
+    out, problems, report = apply(texts)
+    if not problems:
+        problems += checks.before(texts, out, root)
+    done = sum(1 for r in report if "already done" in r or ": 0, already" in r)
+    fresh = len(report) - done
+    if counts:
+        for line in report:
+            print(line)
+    if problems:
+        print("REFUSED, nothing written:")
+        for p in problems:
+            print("  " + p)
+        return 1
+    changed = [f for f in FILES if out[f] != texts[f]]
+    print(f"{len(RULES)} rules and {len(HAND)} hand edits: {fresh} to apply, {done} already done")
+    if counts:
+        print(f"--counts: {len(changed)} files would change, nothing written")
+        return 0
+    for f in changed:
+        (root / f).write_text(out[f], encoding="utf-8")
+    print(f"wrote {len(changed)} files: " + ", ".join(Path(f).name for f in changed))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
+================== rules/checks.py
+"""Structure checks of the logical records unit RL-2 (WP20).
+
+    before(texts_before, texts_after, root)   in recs.py, on the texts, before anything is written
+    after(root, base)                         `uv run --frozen python checks.py [ROOT] [BASE]` on the tree the script left
+                                              (BASE is a fresh archive of the unit's base; default none)
+
+Each check returns a list of problems, empty when it holds. They are the shape the readers of these records depend on:
+the sections, prefixes and rows of boundaries.md, the cells FA-1's tables are read by, the table and code blocks of
+placement.md, the ids a line names, and the rule that a changed line adds no word of the 58 terms that it did not hold.
+"""
+
+from __future__ import annotations
+
+import ast
+import importlib
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+L = "notes/mission-2/logical/"
+B, F, P = L + "boundaries.md", L + "FA-1.md", L + "placement.md"
+SPEC = "notes/mission-2/functional/spec.md"
+T_REC, T_PLC, T_TRC = "tests/logical/test_logical_records.py", "tests/logical/test_logical_placement.py", "tests/physical/test_physical_trace.py"
+TR = "spec/physical/trace.py"
+MD, PY = (B, F, P), (T_REC, T_PLC, T_TRC, TR)
+IDS = re.compile(r"\b(?:W-\d+|CL-\d+|FR-\d+|T-\d+|F-\d+|P-\d+|O-\d+|WB-\d+|C-\d+|K-\d+|I-\d+|LR-\d+|CON-\d+|DEP-\d+|G-\d+|N-\d+|C-[BKP][\d.]+)\b")
+NEVER = {"2": "O", "3": "WB", "4": "C", "5": "K"}  # the sections 2 to 5 and the prefix of their statements
+BOUNDARIES = {"players", "world", "command", "custodian"}
+# words of the 58 terms that the glossary itself uses: oracle (a machine outside the game), answer (an oracle's reply), model (world model)
+GLOSSARY_WORDS = {"oracle", "answer", "model"}
+
+
+def norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+
+def sections(text: str) -> dict[str, str]:
+    out = {}
+    for m in re.finditer(r"^## (\d+)\. .*?(?=^## |\Z)", text, flags=re.M | re.S):
+        out[m.group(1)] = m.group(0)
+    return out
+
+
+def shape(b: dict[str, str], a: dict[str, str]) -> list[str]:
+    """No file changes its lines, its fences or its tables' cells; a line keeps the ids it names."""
+    problems = []
+    for f in MD:
+        lb, la = b[f].split("\n"), a[f].split("\n")
+        if len(lb) != len(la):
+            problems.append(f"{f}: the number of lines changed ({len(lb)} to {len(la)})")
+            continue
+        if b[f].count("```") != a[f].count("```"):
+            problems.append(f"{f}: a code fence was added or removed")
+        for n, (x, y) in enumerate(zip(lb, la, strict=True), 1):
+            if x.startswith("|") != y.startswith("|") or x.count("|") != y.count("|"):
+                problems.append(f"{f}:{n}: the table row changed its cells")
+            if Counter(IDS.findall(x)) != Counter(IDS.findall(y)):
+                problems.append(f"{f}:{n}: the ids named by the line changed")
+    for f in PY:
+        if len(b[f].split("\n")) != len(a[f].split("\n")):
+            problems.append(f"{f}: the number of lines changed")
+        ast.parse(a[f])
+        names = lambda t: re.findall(r"^\s*def (\w+)", t, flags=re.M)  # noqa: E731
+        if names(b[f]) != names(a[f]):
+            problems.append(f"{f}: a function was added, removed or renamed")
+        if b[f].count("assert ") != a[f].count("assert "):
+            problems.append(f"{f}: the number of assertions changed")
+    return problems
+
+
+def boundaries(text: str, spec: str | None) -> list[str]:
+    """The sections 1 to 8, the prefixes O, WB, C, K and the statements, the coverage yaml, section 7's rows."""
+    problems = []
+    heads = re.findall(r"^## (\d+)\. ", text, flags=re.M)
+    if heads != [str(i) for i in range(1, 9)]:
+        problems.append(f"boundaries.md: sections {heads}")
+    secs = sections(text)
+    for n, prefix in NEVER.items():
+        body = secs.get(n, "")
+        if "**What may never cross.**" not in body:
+            problems.append(f"boundaries.md: section {n} lost 'What may never cross'")
+        ids = re.findall(rf"^- ({prefix}-\d+)\. ", body, flags=re.M)
+        if not ids or ids != [f"{prefix}-{i}" for i in range(1, len(ids) + 1)]:
+            problems.append(f"boundaries.md: section {n}'s statements {ids}")
+    import yaml
+
+    y = yaml.safe_load(re.search(r"```yaml\n(.*?)```", text, re.S).group(1))
+    if set(y) != {"items", "closed_loop", "fa1_surface"}:
+        problems.append(f"boundaries.md: the yaml's keys {sorted(y)}")
+    if {i["boundary"] for k in y for i in y[k]} - BOUNDARIES:
+        problems.append("boundaries.md: a boundary of the yaml is none of the four")
+    table = [c for c in re.findall(r"^\| ([^|]+?) \| (block|port|store) \| (\w+) \|", secs["6"], flags=re.M)]
+    items = [(i["item"], i["kind"]) for i in y["items"] + y["closed_loop"] + y["fa1_surface"]]
+    if sorted((n, k) for n, k, _ in table) != sorted(items):
+        problems.append("boundaries.md: section 6's table and the yaml name different items")
+    moved = {n: bd for n, k, bd in table}
+    for i in y["items"] + y["closed_loop"] + y["fa1_surface"]:
+        want = "operators" if i["boundary"] == "players" else i["boundary"]
+        if moved[i["item"]] not in (want, i["boundary"]):
+            problems.append(f"boundaries.md: {i['item']} is {moved[i['item']]} in the table and {i['boundary']} in the yaml")
+    rows = re.findall(r"^\| (\d+) \| \"(.+?)\" \| (.+) \|$", secs["7"], flags=re.M)
+    if [int(r[0]) for r in rows] != list(range(1, 15)):
+        problems.append("boundaries.md: section 7 has no fourteen rows in order")
+    if spec is not None:
+        body = spec.split("### 7.3 The logical architecture", 1)[1]
+        cells = []
+        for ln in [x for x in body.splitlines() if x.startswith("|")][2:]:
+            if not ln.startswith("| "):
+                break
+            cells.append(ln.strip("|").split("|")[0].strip())
+        for (n, brief, _), cell in zip(rows, cells, strict=False):
+            if norm(brief)[:30] != norm(cell)[:30]:
+                problems.append(f"boundaries.md: row {n} quotes spec 7.3 differently")
+    if "Count: fourteen rows" not in secs["7"]:
+        problems.append("boundaries.md: the count line is gone")
+    if not re.search(r"^- \*\*P-2\..*acceptable range", secs["7"], flags=re.M):
+        problems.append("boundaries.md: P-2 no longer names an acceptable range")
+    return problems
+
+
+def fa1(b: str, a: str) -> list[str]:
+    problems = []
+    if re.findall(r"^#+ .*", b, flags=re.M) != [h for h in re.findall(r"^#+ .*", a, flags=re.M)] and len(
+        re.findall(r"^#+ ", b, flags=re.M)
+    ) != len(re.findall(r"^#+ ", a, flags=re.M)):
+        problems.append("FA-1.md: a heading was added or removed")
+    sec = lambda t, s: t.split(s, 1)[1].split("\n## ", 1)[0]  # noqa: E731
+    for s in ("### 3.1", "### 3.2"):
+        fb = [ln.split(" | ")[0] for ln in sec(b, s).splitlines() if ln.startswith("| ")]
+        fa = [ln.split(" | ")[0] for ln in sec(a, s).splitlines() if ln.startswith("| ")]
+        if fb != fa:
+            problems.append(f"FA-1.md: a first cell of {s} changed")
+    s5 = sec(a, "## 5. New terms")
+    cells = re.findall(r"^\| ([^|]+?) \|", s5, flags=re.M)[2:]
+    if len(cells) != 19:
+        problems.append(f"FA-1.md: section 5 has {len(cells)} cells, not 19")
+    items = [ln.split("|")[1].strip() for ln in sec(a, "## 4. New wires").splitlines() if ln.startswith("|")][2:]
+    itemsb = [ln.split("|")[1].strip() for ln in sec(b, "## 4. New wires").splitlines() if ln.startswith("|")][2:]
+    if items != itemsb:
+        problems.append("FA-1.md: the items of section 4 (the first column the component map reads) changed")
+    if "- **New terms for D-7:**" not in a:
+        problems.append("FA-1.md: the list of new terms for D-7 is gone")
+    return problems
+
+
+def placement(b: str, a: str) -> list[str]:
+    problems = []
+    for mark in ("\n## Table\n", "\n## 1."):
+        if mark not in a:
+            problems.append(f"placement.md: lost {mark.strip()!r}")
+    blocks = lambda t: re.findall(r"<!-- code: (\w+) -->\n```python\n(.*?)```", t, flags=re.S)  # noqa: E731
+    if blocks(b) != blocks(a) or len(blocks(a)) != 9:
+        problems.append("placement.md: a code block changed, or there are not nine")
+    cells = lambda t: [  # noqa: E731
+        [c.strip() for c in ln.strip().strip("|").split("|")][1:5]
+        for ln in t.split("\n## Table\n")[1].split("\n## 1.")[0].splitlines()
+        if ln.startswith("| ") and "---" not in ln
+    ]
+    if cells(b)[1:] != cells(a)[1:]:
+        problems.append("placement.md: a cell the test reads (Expressible, Game function, Parts, Couplings) changed")
+    if re.findall(r"^## (\d+)\. ", b, flags=re.M) != re.findall(r"^## (\d+)\. ", a, flags=re.M):
+        problems.append("placement.md: the numbered sections changed")
+    return problems
+
+
+def no_new_hits(b: dict[str, str], a: dict[str, str], root: Path) -> list[str]:
+    """A changed line holds no word of the 58 terms that the line did not hold before (but the glossary's own words)."""
+    sys.path[:0] = [str(root / "tests" / "scripts"), str(root / "scripts")]
+    import rename_list_checks as rc
+
+    doc = rc.parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+    terms = rc.search_terms(doc)
+    problems = []
+    for f in (*MD, *PY):
+        for n, (x, y) in enumerate(zip(b[f].split("\n"), a[f].split("\n"), strict=False), 1):
+            if x == y:
+                continue
+            hx = {t for t in terms if rc.hits_term(rc.blank_syntax(x, []), rc.words(t))}
+            hy = {t for t in terms if rc.hits_term(rc.blank_syntax(y, []), rc.words(t))}
+            if hy - hx - GLOSSARY_WORDS:
+                problems.append(f"{f}:{n}: the line takes in {sorted(hy - hx - GLOSSARY_WORDS)}")
+    return problems
+
+
+def before(b: dict[str, str], a: dict[str, str], root: Path | None = None) -> list[str]:
+    spec = (root / SPEC).read_text(encoding="utf-8") if root and (root / SPEC).exists() else None
+    problems = shape(b, a)
+    if not problems:
+        problems += boundaries(a[B], spec) + fa1(b[F], a[F]) + placement(b[P], a[P])
+        problems += no_new_hits(b, a, root) if root else []
+    return problems
+
+
+def pointers(name: str, text: str, tests: set[str], root: Path) -> list[str]:
+    """Every backticked test name, path and `module.attribute` of a record resolves."""
+    problems = []
+    for t in sorted(set(re.findall(r"`(test_[A-Za-z0-9_]+)(?!\.py)`", text)) | set(re.findall(r"::(test_[A-Za-z0-9_]+)", text))):
+        if t not in tests and not any(x.startswith(t) for x in tests):
+            problems.append(f"{name}: no test {t}")
+    for t in sorted(set(re.findall(r"`(test_[A-Za-z0-9_]+\.py)", text))):
+        if not list((root / "tests").rglob(t)):
+            problems.append(f"{name}: no test file {t}")
+    for path in sorted(set(re.findall(r"`((?:spec|tests|notes|work-packages)/[\w./-]+)`", text))):
+        if "*" not in path and not (root / path.split("#")[0]).exists():
+            problems.append(f"{name}: no file {path}")
+    for mod, attr in sorted(set(re.findall(r"`(components|declarations|oracles|listing|resolution|board|binding|slots)\.([A-Za-z_]+)", text))):
+        try:
+            m = importlib.import_module(f"logical.{mod}")
+        except Exception as e:  # pragma: no cover
+            problems.append(f"{name}: logical.{mod} does not import: {e}")
+            continue
+        if attr == "py":  # `resolution.py`: the file, not an attribute
+            if not (root / "spec" / "logical" / f"{mod}.py").exists():
+                problems.append(f"{name}: no file spec/logical/{mod}.py")
+            continue
+        if not hasattr(m, attr) and not hasattr(getattr(m, "GameDeclaration", object), attr):
+            problems.append(f"{name}: logical.{mod}.{attr} does not exist")
+    for cls, attr in sorted(set(re.findall(r"`(GameDeclaration|Hooks|Action|Metric|Condition|EventKind|LogRule)\.([A-Za-z_]+)", text))):
+        from logical import declarations as d
+
+        if not hasattr(getattr(d, cls), attr) and attr not in getattr(d, cls).__dataclass_fields__:
+            problems.append(f"{name}: {cls}.{attr} does not exist")
+    return problems
+
+
+def after(root: Path, base: Path | None) -> list[str]:
+    sys.path[:0] = [str(root / "spec"), str(root / "tests")]
+    problems = []
+    tests = set()
+    for p in (root / "tests").rglob("test_*.py"):
+        tests |= set(re.findall(r"^\s*def (test_\w+)", p.read_text(encoding="utf-8"), flags=re.M))
+    for f in MD:
+        problems += pointers(f.rsplit("/", 1)[-1], (root / f).read_text(encoding="utf-8"), tests, root)
+    if base is not None:
+        problems += before(
+            {f: (base / f).read_text(encoding="utf-8") for f in (*MD, *PY)},
+            {f: (root / f).read_text(encoding="utf-8") for f in (*MD, *PY)},
+            root,
+        )
+    return problems
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd()
+    base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    found = after(root, base)
+    print("\n".join(found) if found else "checks: every structure check holds")
+    raise SystemExit(1 if found else 0)
+================== rules/kept.py
+"""The kept hits of the logical records RL-2 owns, for the rename list's table 'Kept hits (records)' (the records unit RL-2).
+
+For boundaries.md, FA-1.md and placement.md of notes/mission-2/logical, and every term of R0's `search_terms`, it reads the lines
+the repository's reading counts (R0's `hits_term` over `blank_syntax`: a line with two hits counts once; the totals are checked
+against R0's `tree_hits`) and gives each hit line its kept sense: the rules of SENSES, in order, all that match the line (the
+whole-line rule `.` of a term applies only when no other rule of the term matched). A hit line with no kept sense is a fault
+(exit 1): the unit left no changed term behind. One row for each file and term, the reasons joined in the order of SENSES.
+
+WAITS are the lines of FA-1.md that unit RL-1 edits (the symbol and cells of the panel, the processor pattern, the
+expected-loss impact and the `finding` of the list of new terms): they hit on a tree without RL-1, are no fault, get no row, and are
+printed. Once RL-1 is merged none is left, and a waiting line that has gone is told too.
+
+The other records of the folder (board.md, crew-stations.md, requirements.*, glossary.*, README.md) are read by their own units.
+
+  kept.py REPO                 print the rows (and the counts checked against tree_hits)
+  kept.py REPO --write         put the rows into REPO's work-packages/WP20-rename-list.md ('Kept hits (records)', in the order of
+                               the files), and bring the rows of the first table that quote these records up to date: the rows
+                               of REDONE (a count recomputed on the file; a row with no hit is dropped; a reason reworded)
+REPO is a checkout holding the rename list (R0's) and the records; it reads R0's functions from REPO's tests/scripts.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+UNIT = "RL2"
+FOLDER = "notes/mission-2/logical"
+FILES = ("boundaries.md", "FA-1.md", "placement.md")
+
+# (terms in lower case, pattern on the line, reason); the whole-line `.` applies when no other rule of the term matched
+SENSES = [
+    (["port"], ".", "a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1)"),
+    (["tier"], ".", "a level of abstraction: abstract, concrete, bound (the heading `4. Consistency with the tier` of board.md and its anchor, and `functional.model.Tier`; kept, D4)"),
+    (["measurement"], ".", "the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15)"),
+    (["cause"], ".", "ordinary English: the cause an action records, and a cause that is required"),
+    (["oracle"], ".", "an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3)"),
+    (["verbose"], r"(?i:verbose persistence|verbose store)|verbose_store", "verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word)"),
+    (["observe"], r"\bobserve\b|\bobserved\b", "the verb 'observe' and the provenance value 'observed' (the glossary's own verb; W5 kept)"),
+    (["outcome"], r"declared outcome", "the world's outcome: a write's declared outcome (deferred, staged, compensated; W6 precedent)"),
+    (["outcome"], r"append outcomes?|append's outcome", "the custodian's own word for what an append leaves, the `outcome` of an append (W6's kept row, D11); an append is not a move, so the glossary's 'move result' does not name it"),
+    (["answer"], r"test_\w*answer", "a test's name (`test_..._one_answer_per_candidate_in_order`), held as data: the code units' tests keep or rename their names"),
+    (["answer"], r"answered by|answers a player|answers as an unknown|systems of record answer", "the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`"),
+    (["answer"], r"New terms for D-7", "the glossary's term `answer`, named in the list of new terms (an oracle's per-item value; D3)"),
+    (["answer"], r"Processed|`Answer`|one answer per", "the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3)"),
+    (["query"], r"query form", "the logical level's query form of $\\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a)"),
+    (["query"], r"adapter's query", "the adapter's query (a read at the logical level: C-B5.3; kept, W11a)"),
+    (["surface"], r"(?<!_)surfaces? at|surfaces$|surfaces\b|fa1_surface", "the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept)"),
+    (["finding"], r"reviews' findings", "ordinary English: what a review finds (the reviews' findings)"),
+    (["system"], r"systems? of record", "systems of record (W15 D5)"),
+    (["effect"], r"takes effect|side effects", "ordinary English ('takes effect', 'side effects')"),
+    (["policy"], r"Policy or Mechanism", "the standard's block role Policy (GDS: 'Policy or Mechanism'; kept: outside interface)"),
+    (["policy"], r"policy-map", "the glossary's `policy-map`, the standard's policy map g (kept, W16)"),
+    (["model"], r"world model", "the glossary's own 'world model'"),
+    (["model"], r"data model", "ordinary English: the 'logical data model' of a type"),
+    (["model"], r"functional\.model", "the module `functional.model` (kept, D2)"),
+    (["class"], r"declaration classes", "the code's classes: the declaration classes of `logical.declarations` are Python classes (the word of the language)"),
+]
+
+# lines of FA-1.md that RL-1 edits: (term, pattern on the line)
+WAITS = [
+    ("panel", r"."), ("processor", r"."), ("loss", r"expected-loss impact"), ("finding", r"New terms for D-7"),
+]  # fmt: skip
+
+# rows of the first table that quote these records: (unit, file, term) -> reason or None (the reason stays); a count of 0 drops the row
+REDONE = {
+    ("W16", "tests/physical/test_physical_trace.py", "policy"): "the regex that reads a decisions record's ruling 'Policy versions (...)' (a history record, WP14d-decisions.md, which cannot change) and the line that names it",
+    ("W10", "spec/physical/trace.py", "tolerance"): None,
+    ("W10", "tests/physical/test_physical_trace.py", "tolerance"): None,
+    ("W15", "spec/physical/trace.py", "operator"): None,
+    ("W16", "tests/logical/test_logical_placement.py", "policy"): None,
+    ("W10", "tests/logical/test_logical_records.py", "tolerance"): None,
+}
+# rows of the records table (RP) that quote them: the generated trace.md is read again
+REDONE_RECORDS = {
+    ("RP", "notes/mission-2/physical/trace.md", "tolerance"): None,
+    ("RP", "notes/mission-2/physical/trace.md", "operator"): None,
+}
+
+
+def load(repo: Path):
+    sys.dont_write_bytecode = True
+    sys.path[:0] = [str(repo / "tests" / "scripts"), str(repo / "scripts")]
+    import rename_list_checks as rc
+
+    return rc
+
+
+def main(argv: list[str]) -> int:
+    repo = Path(argv[0]).resolve()
+    rc = load(repo)
+    doc = rc.parse((repo / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+    terms = rc.search_terms(doc)
+    wanted = {t: rc.words(t) for t in terms}
+    reasons: dict[tuple[str, str], list[str]] = {}
+    counts: dict[tuple[str, str], int] = {}
+    faults: list[str] = []
+    waiting: list[str] = []
+    paths = [f"{FOLDER}/{f}" for f in FILES]
+    for path in paths:
+        file = path[len(FOLDER) + 1 :]
+        for n, line in enumerate((repo / path).read_text(encoding="utf-8").split("\n"), 1):
+            text = rc.blank_syntax(line, [])
+            for term, w in wanted.items():
+                if not rc.hits_term(text, w):
+                    continue
+                if file == "FA-1.md" and any(t == term.lower() and re.search(p, line) for t, p in WAITS):
+                    waiting.append(f"{path}:{n}: {term}")
+                    continue
+                counts[(file, term)] = counts.get((file, term), 0) + 1
+                here = [(pat, why) for keys, pat, why in SENSES if term.lower() in keys]
+                specific = [why for pat, why in here if pat != "." and re.search(pat, line)]
+                general = [why for pat, why in here if pat == "."]
+                new = specific or general
+                if not new:
+                    faults.append(f"{path}:{n}: {term}: no kept sense: {line.strip()[:110]}")
+                for why in new:
+                    if why not in reasons.setdefault((file, term), []):
+                        reasons[(file, term)].append(why)
+    tree = rc.tree_hits(repo, terms, tuple(paths))
+    for term in terms:
+        for path, n in tree[term].items():
+            file = path[len(FOLDER) + 1 :]
+            got = counts.get((file, term), 0) + sum(1 for w in waiting if w.startswith(path) and w.endswith(": " + term))
+            if got != n:
+                faults.append(f"{file}: {term}: the lines read here {got}, tree_hits {n}")
+    rows = []
+    for (file, term), n in sorted(counts.items(), key=lambda kv: (FILES.index(kv[0][0]), kv[0][1].lower())):
+        rows.append(f"| {UNIT} | `{FOLDER}/{file}` | `{term}` | {n} | {'; '.join(reasons.get((file, term), ['(no kept sense)']))} |")
+    for f in faults:
+        print("FAULT", f)
+    for w in waiting:
+        print("WAITS (RL-1's line)", w)
+    print(f"{len(rows)} rows, {sum(counts.values())} lines, {len(waiting)} waiting for RL-1, {len(faults)} faults")
+    if "--write" not in argv[1:]:
+        print("\n".join(rows))
+        return 1 if faults else 0
+    if faults:
+        return 1
+    path = repo / "work-packages" / "WP20-rename-list.md"
+    text = path.read_text(encoding="utf-8")
+    # the rows of the first and the second table that quote these records: the count read again on the file, or the row dropped
+    out_lines = []
+    for ln in text.split("\n"):
+        cells = [c.strip() for c in ln.strip().strip("|").split(" | ")] if ln.startswith("| ") else []
+        key = (cells[0], cells[1].strip("`"), cells[2].strip("`")) if len(cells) == 5 else None
+        if key in REDONE or key in REDONE_RECORDS:
+            now = tree_count(rc, repo, key[1], key[2], terms)
+            if now == 0:
+                continue
+            why = (REDONE | REDONE_RECORDS)[key] or cells[4]
+            ln = f"| {key[0]} | `{key[1]}` | `{cells[2].strip('`')}` | {now} | {why} |"
+        out_lines.append(ln)
+    text = "\n".join(out_lines)
+    head, _, rest_text = text.partition("\n## Kept hits (records)\n")
+    body, sep, tail = rest_text.partition("\n## Census at Q2")
+    old = [ln for ln in body.split("\n") if not ln.startswith(f"| {UNIT} | `{FOLDER}/")]
+    j = max(k for k, ln in enumerate(old) if ln.startswith("|")) + 1
+    old[j:j] = rows
+    path.write_text(head + "\n## Kept hits (records)\n" + "\n".join(old) + sep + tail, encoding="utf-8")
+    return 0
+
+
+def tree_count(rc, repo: Path, file: str, term: str, terms: list[str]) -> int:
+    spelt = next(t for t in terms if t.lower() == term.lower())
+    return rc.tree_hits(repo, [spelt], (file,))[spelt].get(file, 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
+================== rules/replay.sh
+#!/bin/bash
+# Replay of RL-2 from a fresh CLONE WITH HISTORY of the repository at the unit's base commit and this record alone
+# (R0's checks read Q2 from the history, so `git archive` cannot give the tree).
+#   bash replay.sh OUT          (this file's folder holds recs.py, kept.py and checks.py; W is the unit's worktree)
+#   MERGE=WP20-RL bash replay.sh OUT   merges that branch (RL-1) into the clone first: the script then runs on dev + RL-1
+# Runs the record script twice (the second edits nothing), the generators of the physical records (write, then --check),
+# kept.py (--write twice: the second leaves the file as it was) and the structure checks against the base's own texts;
+# then `cmp` of each file against the worktree (with MERGE set the files FA-1.md, the rename list and glossary files differ by
+# RL-1's lines: see the record). Exit status 1 when any step fails or any file differs.
+set -u
+D="$(cd "$(dirname "$0")" && pwd)"
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL2}
+BASE=${BASE:-3fe1b2d1}
+OUT=$1
+rc=0
+rm -rf "$OUT" "$OUT.base"
+git clone -q "$W" "$OUT" || exit 1
+git clone -q "$W" "$OUT.base" || exit 1
+git -C "$OUT" checkout -q "$BASE" || exit 1
+git -C "$OUT.base" checkout -q "$BASE" || exit 1
+PY="$W/.venv/bin/python"
+cd "$OUT" || exit 1
+if [ -n "${MERGE-}" ]; then
+  git fetch -q "$W" "$MERGE:refs/heads/$MERGE" 2>/dev/null || git fetch -q "$W" "refs/heads/$MERGE:refs/heads/$MERGE" || exit 1
+  git -c user.name=replay -c user.email=replay@example.invalid merge -q --no-edit "$MERGE" || exit 1
+  git -C "$OUT.base" fetch -q "$W" "refs/heads/$MERGE:refs/heads/$MERGE" && git -C "$OUT.base" -c user.name=replay -c user.email=replay@example.invalid merge -q --no-edit "$MERGE" || exit 1
+fi
+"$PY" -B "$D/recs.py" . || exit 1
+"$PY" -B "$D/recs.py" . || exit 1
+PYTHONPATH=spec "$PY" -B -m physical.trace || exit 1
+PYTHONPATH=spec "$PY" -B -m physical.component_map || exit 1
+PYTHONPATH=spec "$PY" -B -m physical.trace --check || exit 1
+PYTHONPATH=spec "$PY" -B -m physical.component_map --check || exit 1
+"$PY" -B "$D/kept.py" . --write | tail -1 || exit 1
+cp work-packages/WP20-rename-list.md "$OUT.rl1"
+"$PY" -B "$D/kept.py" . --write | tail -1 || exit 1
+cmp -s work-packages/WP20-rename-list.md "$OUT.rl1" && echo "same: second kept.py run leaves the list as it was" || { echo "DIFF: the second kept.py run"; rc=1; }
+rm -f "$OUT.rl1"
+"$PY" -B "$D/checks.py" . "$OUT.base" || exit 1
+for f in notes/mission-2/logical/boundaries.md notes/mission-2/logical/FA-1.md notes/mission-2/logical/placement.md \
+         tests/logical/test_logical_records.py tests/logical/test_logical_placement.py tests/physical/test_physical_trace.py \
+         spec/physical/trace.py notes/mission-2/physical/trace.md notes/mission-2/physical/component-map.md \
+         work-packages/WP20-rename-list.md; do
+  if cmp -s "$f" "$W/$f"; then echo "same: $f"; else echo "DIFF: $f"; rc=1; fi
+done
+exit $rc
+================== rules/mutate.sh
+#!/bin/bash
+# Mutations of RL-2's record script, checks, kept.py and the readers, each shown red and undone.
+#   bash mutate.sh CLONE BASECLONE      (CLONE: the replay's tree with the script applied; BASECLONE: the base's own tree)
+set -u
+D="$(cd "$(dirname "$0")" && pwd)"
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL2}
+PY="$W/.venv/bin/python"
+C=$1; B=$2
+L=notes/mission-2/logical
+T=$(mktemp -d)
+say() { echo; echo "--- $*"; }
+sub() {  # file old new: replace the first occurrence, which must exist
+  "$PY" -c '
+import sys
+p, old, new = sys.argv[1:4]
+s = open(p, encoding="utf-8").read()
+assert old in s, old
+open(p, "w", encoding="utf-8").write(s.replace(old, new, 1))
+' "$1" "$2" "$3"
+}
+mut() { say "$1"; cp "$C/$2" "$T/save"; sub "$C/$2" "$3" "$4"; }
+undo() { cp "$T/save" "$C/$1"; }
+# M1 and M2: the record script refuses on a wrong count and on a changed old text, and writes nothing
+cp -r "$D" "$T/r1"; sub "$T/r1/recs.py" '"`actuate`", 5, ' '"`actuate`", 4, '
+say "M1: rule 0 expects 4 matches, not 5 (run on the base's own tree)"
+(cd "$B" && "$PY" -B "$T/r1/recs.py" . ; echo "exit $?"; echo "files changed: $(git status --short | wc -l)")
+cp -r "$D" "$T/r2"; sub "$T/r2/phand.py" "A policy here is natural to declare" "A policyy here is natural to declare"
+say "M2: the old text of one hand edit is changed"
+(cd "$B" && "$PY" -B "$T/r2/recs.py" . ; echo "exit $?"; echo "files changed: $(git status --short | wc -l)")
+# the structure checks on the applied tree
+mut "M3: boundaries.md loses its section 8 heading" $L/boundaries.md "## 8. " "## 9. "
+(cd "$C" && "$PY" -B "$D/checks.py" . "$B"; echo "exit $?"); undo $L/boundaries.md
+mut "M4: a pointer to a name that does not exist (oracles.Jobs -> oracles.Tickets)" $L/FA-1.md "oracles.Jobs" "oracles.Tickets"
+(cd "$C" && "$PY" -B "$D/checks.py" . "$B"; echo "exit $?"); undo $L/FA-1.md
+mut "M5: a retired word taken in on a changed line (the seat)" $L/boundaries.md "what lies beyond the game" "the seat"
+(cd "$C" && "$PY" -B "$D/checks.py" . "$B"; echo "exit $?"); undo $L/boundaries.md
+mut "M6: a placement code block changed" $L/placement.md "<!-- code: budget -->" "<!-- code: budgets -->"
+(cd "$C" && "$PY" -B "$D/checks.py" . "$B"; echo "exit $?"); undo $L/placement.md
+mut "M7: the table header of placement.md goes back to Policy (the reader's string follows the record)" $L/placement.md "| Common rule | Expressible" "| Policy | Expressible"
+(cd "$C" && PYTHONPATH=spec "$PY" -B -m pytest -q tests/logical/test_logical_placement.py -x -q 2>&1 | tail -3); undo $L/placement.md
+say "M8: P-2 says tolerance again (the reader's string says acceptable range)"
+cp "$C/$L/boundaries.md" "$T/save"
+"$PY" -c '
+import re, sys
+p = sys.argv[1]; s = open(p, encoding="utf-8").read()
+m = re.search(r"^- \*\*P-2\..*$", s, flags=re.M)
+line = m.group().replace("acceptable range", "tolerance").replace("Acceptable-range", "Tolerance-based")
+open(p, "w", encoding="utf-8").write(s.replace(m.group(), line))
+' "$C/$L/boundaries.md"
+(cd "$C" && PYTHONPATH=spec "$PY" -B -m pytest -q tests/logical/test_logical_records.py -x -q 2>&1 | tail -3); undo $L/boundaries.md
+mut "M9: trace.py quotes P-2 by its old title" spec/physical/trace.py "P-2: acceptable-range staleness" "P-2: tolerance-based staleness"
+(cd "$C" && PYTHONPATH=spec "$PY" -B -m physical.trace --check; echo "exit $?"); undo spec/physical/trace.py
+# kept.py: a hit with no kept sense is a fault
+cp -r "$D" "$T/r3"; sub "$T/r3/kept.py" '(["effect"], r"takes effect|side effects",' '(["effect"], r"takes effectx|side effectsx",'
+say "M10: kept.py without the sense of 'takes effect' and 'side effects'"
+(cd "$C" && "$PY" -B "$T/r3/kept.py" . | grep -v "^| RL2" | cut -c1-120; echo "exit ${PIPESTATUS[0]}")
+say "undone: the clone's files are those of the worktree again"
+(cd "$C" && for f in $(git status --short | cut -c4-); do cmp -s "$f" "$W/$f" && echo "same as the worktree: $f" || echo "DIFF: $f"; done)
+rm -rf "$T"
+================== rules/bhand.py
+# boundaries.md: the hand edits (old text exactly once -> new text)
+BHAND = [
+    # --- the lead (line 3) and the conventions (9-12)
+    ("the **operators** (humans and agents, who are controllers in the loop), the **world** (the plant, through sensors and actuators), **command** (who sets the mandate) and the **custodian** (who runs the facilities and versions the policies).",
+     "the **players** (humans and agents, who are controllers in the loop), the **world** (what lies beyond the game, through sensors and actuators), **command** (who sets the mandate) and the **custodian** (who runs the facilities and versions the rules)."),
+    ("or a declaration (a class's declarations, spec 2.1). **Version** is the version in force that the envelope records (spec 2.4): the class's declaration version, the policy version, the metric version, the schema version.",
+     "or a declaration (a game's declarations, spec 2.1). **Version** is the version in force that the envelope records (spec 2.4): the game's declaration version, the rules version, the metric version, the schema version."),
+    ("The three policy slots (state check, metric evaluation, advance)", "The three function slots (state check, metric evaluation, advance)"),
+    ("so a test can read the step (`functional.byoo.STEP`) and the declarations.", "so a test can read the resolution (`functional.byoo.RESOLUTION`) and the declarations."),
+    # --- section 2
+    ("## 2. The operators' boundary", "## 2. The players' boundary"),
+    ("Result (the decision with the answer, or a typed refusal; base schema) with Entries (the append outcomes of this step; spec 4.5, DEP-12) | `reply.result` and the entries of the persisting blocks, gathered by the surface (row 14, section 7) |",
+     "Result (the decision with the move result, or a typed refusal; base schema) with Entries (the append outcomes of this resolution; spec 4.5, DEP-12) | `reply.result` and the entries of the persisting blocks, gathered by the adapter (row 14, section 7) |"),
+    ("rows carrying $\\mathrm{Rel}_a$'s values; owner: base), the answer to a read |", "rows carrying $\\mathrm{Rel}_a$'s values; owner: base), the read's result |"),
+    ("an interpreted result, a ruling, or none), on a permit and filtered to its proposal |", "an interpreted result, a ruling, or none), on a permissible decision and filtered to its move |"),
+    ("2. Read one's own listing and panel;", "2. Read one's own listing and listed variables;"),
+    ("the role policy maps them.", "the roles slot maps them."),
+    ("the role check's only input ports are `proposal`, `roles` and `positions`", "the role check's only input ports are `move`, `roles` and `positions`"),
+    ("- O-3. No operator reaches the world's state: no wire joins `request` to `land.world` or `observation.world`; a write reaches the world only on a permit through `land`.",
+     "- O-3. No player reaches the world's state: no wire joins `request` to `actuate.world` or `observation.world`; a write reaches the world only on a permissible decision through `actuate`."),
+    ("- O-4. An operator never receives", "- O-4. A player never receives"),
+    ("- O-5. A processor result, an execute's included, leaves only on a permit, filtered to the permit's proposal (I-3):",
+     "- O-5. An oracle's result, an execute's included, leaves only on a permissible decision, filtered to the decision's move (I-3):"),
+    ("to `decide`, `land` or `advance` as a measurement, and no operator request writes $y$:", "to `decide`, `actuate` or `advance` as a measurement, and no player's request writes $y$:"),
+    ("- O-7. The operators never receive the raw event log, `S_chi`'s or `S`'s contents, beyond the step's own entries;",
+     "- O-7. The players never receive the raw log, `S_chi`'s or `S`'s contents, beyond the resolution's own entries;"),
+    # --- section 3
+    ("**Who and where.** The plant: the systems, sensors and actuators. byoo reads it through sensors and acts on it through actuators, bound to whatever fills the slots: an emulated world in the examples and the tests, a real system at a fieldsite (G4, R-10). The class and the binding are the same either way; only the filling differs. The world is owned by whoever runs the plant.",
+     "**Who and where.** The world: the systems of record, sensors and actuators. byoo reads it through sensors and acts on it through actuators, bound to whatever fills the slots: an emulated world in the examples and the tests, the real systems of record at a fieldsite (G4, R-10). The game and the binding are the same either way; only the filling differs. The world is owned by whoever runs the fieldsite."),
+    ("(the outside change and the systems' dispositions)", "(the outside change and the dispositions of the systems of record)"),
+    ("| Out | the permitted writes $\\delta_{a,p}$ (declared writes of a Decision; owner: the class's declarations), answered by an Answer $o$ |",
+     "| Out | the permissible writes $\\delta_{a,p}$ (declared writes of a Decision; owner: the game's declarations), answered by a move result $o$ |"),
+    ("World, the form of $\\xi$ as the systems hold it, a handle (row 10, section 7)", "World, the form of $\\xi$ as the systems of record hold it, a handle (row 10, section 7)"),
+    ("2. Act: land a permitted write, declined,", "2. Act: actuate a permissible write, declined,"),
+    ("4. Rebind: a second source of sensors and actuators with the class unchanged (R-10)", "4. Rebind: a second source of sensors and actuators with the game unchanged (R-10)"),
+    ("- WB-3. An actuator is reached only by a Decision that permits: `land`'s only upstream decision wire is W-33.",
+     "- WB-3. An actuator is reached only by a Decision that is permissible: `actuate`'s only upstream decision wire is W-33."),
+    # --- section 4
+    ("it acts only through an operator role (17:27, 17:30).", "it acts only through a player's role (17:27, 17:30)."),
+    ("goals and losses (the metric vector, with its version), budgets, authorities and limits (roles, grants $\\Gamma$, scopes), each declared as the class's parts and couplings (spec 2.1, 2.2); owner: command; version: the declaration's, fingerprinted by the custodian (section 5) | the custodian's policy medium; never a request |",
+     "goals and metrics (the metric vector, with its version), budgets, authorities and limits (roles, grants $\\Gamma$, scopes), each declared as the game's parts and couplings (spec 2.1, 2.2); owner: command; version: the declaration's, fingerprinted by the custodian (section 5) | the custodian's rules medium; never a request |"),
+    ("| the readers of $\\sigma$ and of `S_chi`, `S`, held and the systems |", "| the readers of $\\sigma$ and of `S_chi`, `S`, held and the systems of record |"),
+    ("or by holding an operator role and proposing as an actor.", "or by holding a player's role and proposing as an actor."),
+    ("- C-1. Command reaches no request, land or advance: no wire joins a command's input to `request`, `land` or `advance`,",
+     "- C-1. Command reaches no request, actuate or advance: no wire joins a command's input to `request`, `actuate` or `advance`,"),
+    ("to any Policy or Mechanism of the step (rule 8; C-P4.6).", "to any Policy or Mechanism of the resolution (rule 8; C-P4.6)."),
+    ("no declaration is applied inside a step, and", "no declaration is applied inside a resolution, and"),
+    # --- section 5
+    ("The custodian keeps the facilities and the policies. It holds each class's policies as **versioned executable code** (19:12); a merge is the approval record; each version is fingerprinted and published; an instance runs only declared versions, and a past record keeps the version it ran under. Command's declarations reach the instance through this medium.",
+     "The custodian keeps the facilities and the rules. It holds each game's rules as **versioned executable code** (19:12); a merge is the approval record; each version is fingerprinted and published; a deployment runs only declared versions, and a past record keeps the version it ran under. Command's declarations reach the deployment through this medium."),
+    ("live with the process ontology's declarations and are delivered", "live with the rules' declarations and are delivered"),
+    ("| In | Policies: a class's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the instance's binding |",
+     "| In | Rules: a game's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the deployment's binding |"),
+    ("whether one is bound is read off the instance's binding (row 13)", "whether one is bound is read off the deployment's binding (row 13)"),
+    ("`S_chi` and the logging policy's stores `S`;", "`S_chi` and the ledger slot's stores `S`;"),
+    ("- *Hosted processors.* The oracles $\\ell_i$ and the execute processors (`oracle calls`); a long-running processor holds its job,",
+     "- *Hosted oracles.* The oracles that compute the measures $\\ell_i$ and the oracles an execute runs (`oracle calls`); a long-running oracle holds its job,"),
+    ("Available to every class, bound by the custodian (19:31). A class may declare several clocks,", "Available to every game, bound by the custodian (19:31). A game may declare several clocks,"),
+    ("and any class may bind it as a sensor read through observe, so time enters through the ontologies and byoo has no clock of its own",
+     "and any game may bind it as a sensor read through observation, so time enters through the world model and the rules and byoo has no clock of its own"),
+    ("1. Publish and fingerprint a policy version; refuse to run an undeclared version of a class.", "1. Publish and fingerprint a rules version; refuse to run an undeclared version of a game."),
+    ("2. Bind and rebind fittings to a slot without changing the class (R-10).", "2. Bind and rebind fittings to a slot without changing the game (R-10)."),
+    ("5. Host a processor and its jobs; return its result on the processor's reply.", "5. Host an oracle and its jobs; return its result on the oracle's reply."),
+    ("and, through `metric evaluation`, the oracles' losses; `verbose persistence` and `logging pipeline` have no wire",
+     "and, through `metric evaluation`, the measures the oracles compute; `verbose persistence` and `ledger pipeline` have no wire"),
+    ("- K-4. A hosted processor's result is never written", "- K-4. A hosted oracle's result is never written"),
+    ("- K-5. An instance runs no policy version that is not declared, and refuses one:", "- K-5. A deployment runs no rules version that is not declared, and refuses one:"),
+    ("a class is refused at assembly only for a type, wire, tier, cycle or null filling", "a game is refused at assembly only for a type, wire, tier, cycle or null filling"),
+]
+
+BHAND += [
+    # --- section 6
+    ("for the instance's state and the fittings' state, not spec identifiers;", "for the deployment's state and the fittings' state, not spec identifiers;"),
+    ("`land` names `world` for one input and one output port; they are one item, `land.world`.", "`actuate` names `world` for one input and one output port; they are one item, `actuate.world`."),
+    ("| request.credential | port | operators | $\\kappa$ out of the operator |", "| request.credential | port | players | $\\kappa$ out of the player |"),
+    ("| request.draft | port | operators | the draft out of the operator |", "| request.draft | port | players | the draft out of the player |"),
+    ("| identify.verdict | port | custodian | permit or refusal |", "| identify.verdict | port | custodian | permissible or refusal |"),
+    ("| observation.move | port | world | the proposal that names what to read |", "| observation.move | port | world | the move that names what to read |"),
+    ("| observation.world | port | world | the systems' state, by handle |", "| observation.world | port | world | the state of the systems of record, by handle |"),
+    ("| observation.afforded | port | world | the system affordance |", "| observation.afforded | port | world | the affordance of the systems of record |"),
+    ("| oracle calls | block | custodian | the hosted processors |", "| oracle calls | block | custodian | the hosted oracles |"),
+    ("| actuate.decision | port | world | the permit |", "| actuate.decision | port | world | the permissible decision |"),
+    ("| actuate.disturbance | port | world | the disturbance, which only land takes |", "| actuate.disturbance | port | world | the disturbance, which only actuate takes |"),
+    ("| actuate.world | port | world | the systems' state in and out, by handle |", "| actuate.world | port | world | the state of the systems of record in and out, by handle |"),
+    ("| actuate.move_result | port | world | the actuators' answer |", "| actuate.move_result | port | world | the actuators' move result |"),
+    ("| the storage fitting, logging policy |", "| the storage fitting, the ledger slot |"),
+    ("| held_state | store | custodian | $(\\sigma, y, n)$ as the instance holds it |", "| held_state | store | custodian | $(\\sigma, y, n)$ as the deployment holds it |"),
+    ("| world_state | store | world | $\\xi$ as the systems hold it |", "| world_state | store | world | $\\xi$ as the systems of record hold it |"),
+    ("| oracle_jobs | store | custodian | a hosted processor's held job, by handle |", "| oracle_jobs | store | custodian | a hosted oracle's held job, by handle |"),
+    ("| listing evaluation | block | operators | the read's answer (the closed loop, spec 5.2) |", "| listing evaluation | block | players | the read's result (the closed loop, spec 5.2) |"),
+    ("| listing evaluation.held | port | operators | CL-1 |", "| listing evaluation.held | port | players | CL-1 |"),
+    ("| listing evaluation.world | port | operators | CL-2 |", "| listing evaluation.world | port | players | CL-2 |"),
+    ("| listing evaluation.listing | port | operators | CL-3, CL-5 |", "| listing evaluation.listing | port | players | CL-3, CL-5 |"),
+    ("| reply.processed | port | operators | FA-1, W-54: surfaces at the operators |", "| reply.processed | port | players | FA-1, W-54: surfaces at the players' boundary |"),
+    ("| reply.listing | port | operators | FA-1, CL-5: surfaces at the operators |", "| reply.listing | port | players | FA-1, CL-5: surfaces at the players' boundary |"),
+    ("The clock sensor is a fitting of the custodian and bound by a class through observe; it is none of a block, port or store. The authority and the systems each reach byoo through their one fitting.",
+     "The clock sensor is a fitting of the custodian and bound by a game through observation; it is none of a block, port or store. The authority and the systems of record each reach byoo through their one fitting."),
+    ("`items` is step 4's: its block names are exactly", "`items` is the functional resolution's: its block names are exactly"),
+    ("(it holds no seat in the step)", "(it holds no role at a stage in the resolution)"),
+    # --- section 7
+    ("the losses being in it (D-2's command row); the custodian fingerprints it as a policy version with the rest of the declarations; the envelope carries it among the versions in force. It is not an instance setting and no block makes it.",
+     "the metrics being in it (D-2's command row); the custodian fingerprints it as a rules version with the rest of the declarations; the envelope carries it among the versions in force. It is not a deployment setting and no block makes it."),
+    ("beside a result that says the action landed (spec 4.5).", "beside a result that says the action was actuated (spec 4.5)."),
+    ("handed at binding by the custodian's policy medium;", "handed at binding by the custodian's rules medium;"),
+    ("the logical data model of the two FA-1 types that cross at the operators, Listing's rows and Processed's findings, in the table below;",
+     "the logical data model of the two FA-1 types that cross at the players' boundary, Listing's rows and Processed's answers, in the table below;"),
+    ("a handle to the systems' shared state. byoo carries no copy of $\\xi$, and only `observation` and `land` dereference it (rule 7).",
+     "a handle to the shared state of the systems of record. byoo carries no copy of $\\xi$, and only `observation` and `actuate` dereference it (rule 7)."),
+    ("name for the proposal's case and any case a declaration names;", "name for the move's case and any case a declaration names;"),
+    ("settled here: the class with its instance's settings, which are the binding's, as `Binding` is.", "settled here: the game with its deployment's settings, which are the binding's, as `Binding` is."),
+    ("a pair, the Result and the Entries of this step's own events (spec 4.5, DEP-12), returned together on the operators' boundary. *(default)* Entries beyond the step's own are not in the pair;",
+     "a pair, the Result and the Entries of this resolution's own events (spec 4.5, DEP-12), returned together on the players' boundary. *(default)* Entries beyond the resolution's own are not in the pair;"),
+    ("**The logical data model of Listing rows and Processed findings (row 9).**", "**The logical data model of Listing rows and Processed answers (row 9).**"),
+    ("its $\\mathrm{Rel}_a$ values, the step's verdict on it,", "its $\\mathrm{Rel}_a$ values, the resolution's verdict on it,"),
+    ("`verdict` (Permit or Refusal)", "`verdict` (Permissible or Refusal)"),
+    ("an execute's interpreted result, one finding per item |", "an execute's interpreted result, one answer per item |"),
+    ("`verdict` is the step's decision on the action proposed with no parameter values (G-11), a permit or a refusal with its reasons, reflecting Aff_S, which observe computes for that proposal and the state check reads;",
+     "`verdict` is the resolution's decision on the action moved with no parameter values (G-11), a permissible decision or a refusal with its reasons, reflecting Aff_S, which observation computes for that move and the state check reads;"),
+    ("so that `verdict` is the step's decision except for that write,", "so that `verdict` is the resolution's decision except for that write,"),
+    ("`value` is an estimate for the expected-loss execute;", "`value` is an estimate for the expected-metric execute;"),
+    ("so a permit whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at landing.",
+     "so a permissible decision whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at actuation."),
+    ("(the tank's `open_valve` permit formed at 119 s lands at 129 s as `no write`,", "(the tank's `open_valve` permissible decision formed at 119 s is actuated at 129 s as `no write`,"),
+    ("*Remedy, for WP15:* re-check clock-reading guards at landing, or declare", "*Remedy, for WP15:* re-check clock-reading guards at actuation, or declare"),
+    ("- **P-2. Tolerance-based staleness for continuous variables.** An inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every step an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record;",
+     "- **P-2. Acceptable-range staleness for continuous variables.** An inform-only rule's estimate reads enter the permissible decision (spec 4.9, DEP-11), so under drift at every resolution an `adjust` is stale and no write is actuated, a livelock of any write whose permissible decision reads the drifting record;"),
+    ("*Remedy, for WP15:* a staleness tolerance for continuous variables, or estimate reads", "*Remedy, for WP15:* an acceptable range for staleness on continuous variables, or estimate reads"),
+    ("once per afforded row before the step's own read, so a source", "once per afforded row before the resolution's own read, so a source"),
+    ("- **P-4. Jobs of the hosted processors.**", "- **P-4. Jobs of the hosted oracles.**"),
+    # --- section 8
+    ("Whole entries carry the step's own events with their full payload", "Whole entries carry the resolution's own events with their full payload"),
+    ("3. **`listing evaluation` at the operators' boundary** is the ACE's reading: it is bound (spec 5.2), composes the step's checks on the held and world state, and answers an operator.",
+     "3. **`listing evaluation` at the players' boundary** is the ACE's reading: it is bound (spec 5.2), composes the resolution's checks on the held and world state, and answers a player."),
+    ("spec 4.4 calls it \"the instance's\"; the custodian is the instance's keeper (19:16), but `observation` and `land` read it,", "spec 4.4 calls it \"the deployment's\"; the custodian is the deployment's keeper (19:16), but `observation` and `actuate` read it,"),
+    ("6. **`land.world` names two ports**", "6. **`actuate.world` names two ports**"),
+    ("it is bound through observe like any sensor.", "it is bound through observation like any sensor."),
+    ("8. **The clock-guard exception (P-1).** A permit whose guard reads a clock is outside the staleness proposition, so a clock-guarded write may land that a serial check would refuse.",
+     "8. **The clock-guard exception (P-1).** A permissible decision whose guard reads a clock is outside the staleness proposition, so a clock-guarded write may be actuated that a serial check would refuse."),
+    ("9. **Tolerance staleness (P-2).** Whether continuous variables take a staleness tolerance (or inform-only estimate reads leave the stale test) decides whether a write under drift at every step can land;",
+     "9. **Acceptable-range staleness (P-2).** Whether continuous variables take an acceptable range for staleness (or inform-only estimate reads leave the stale test) decides whether a write under drift at every resolution can be actuated;"),
+    ("as well as by the step's own read;", "as well as by the resolution's own read;"),
+    ("one over a real system that cannot be copied for example.", "one over a system of record that cannot be copied for example."),
+]
+================== rules/fhand.py
+# FA-1.md: the hand edits (old text exactly once -> new text)
+FHAND = [
+    # --- section 1
+    ("Observe reads $\\mathrm{Rel}_a$ as it reads $K_\\varphi$ and $\\beta_i$ (no block is added).", "Observation reads $\\mathrm{Rel}_a$ as it reads $K_\\varphi$ and $\\beta_i$ (no block is added)."),
+    ("Every read of instance-held state (positions, versions, $y$, the listing) is a read action (18:17). A seat's panel at a stage is the union of $\\mathrm{Rel}_a$ over the actions its role is granted there:",
+     "Every read of deployment-held state (positions, versions, $y$, the listing) is a read action (18:17). The listed variables of a role at a stage are the union of $\\mathrm{Rel}_a$ over the actions the role is granted there:"),
+    ("Under the null role policy, with $\\Gamma = \\{\\mathrm{none}\\} \\times (A \\cup \\mathrm{Pl} \\cup \\{a_y\\}) \\times \\{\\ast\\}$ (spec 2.5), the panel at every stage is the union of $\\mathrm{Rel}_a$ over the granted actions,",
+     "Under the empty roles slot, with $\\Gamma = \\{\\mathrm{none}\\} \\times (A \\cup \\mathrm{Pl} \\cup \\{a_y\\}) \\times \\{\\ast\\}$ (spec 2.5), the listed variables at every stage are the union of $\\mathrm{Rel}_a$ over the granted actions,"),
+    ("| **Write** | today's actions (spec 1.4) | a landing | the decision with the answer |", "| **Write** | today's actions (spec 1.4) | an actuation | the decision with the move result |"),
+    ("| **Execute** | kicks off a processor's run | a processor's run | at once or later, at a latency the class declares", "| **Execute** | kicks off an oracle's run | an oracle's run | at once or later, at a latency the game declares"),
+    ("Its rows gain $\\mathrm{Rel}_a$'s values: the seat's panel.", "Its rows gain $\\mathrm{Rel}_a$'s values: the role's listed variables."),
+    ("A long-running processor holds its job; the result comes back through a later execute that asks that processor, via W-54. byoo stores no job results (18:35). The processors are hosted by the custodian (scope G1).",
+     "A long-running oracle holds its job; the result comes back through a later execute that asks that oracle, via W-54. byoo stores no job results (18:35). The oracles are hosted by the custodian (scope G1)."),
+    ("### 1.3 One processor pattern\n\nA processor is named by four hooks, with generic types.", "### 1.3 One oracle pattern\n\nAn oracle is named by four hooks, with generic types."),
+    ("| **scope** | what the processor is given, from the domain and the process state |", "| **scope** | what the oracle is given, from the domain and the process state |"),
+    ("The first example is the expected-loss impact of any action:", "The first example is the expected-metric impact of any action:"),
+    ("The board, not the user's processor, attaches the scoped context *(default)*.", "The board, not the user's oracle, attaches the scoped context *(default)*."),
+    # --- section 2
+    ("No processor result is written as a measurement or observation, and only $a_y$ writes $y$. Results reach decisions through declared checks (as the rule reads $\\Delta$) and the operators (listing, execute results, CL-4);",
+     "No oracle result is written as a measurement or observation, and only $a_y$ writes $y$. Results reach decisions through declared checks (as the rule reads $\\Delta$) and the players (listing, execute results, CL-4);"),
+    ("on the built step, no wire typed Processed or Estimate targets decide, land or advance (structural, as FR-28's wiring).", "on the built resolution, no wire typed Processed or Estimate targets decide, actuate or advance (structural, as FR-28's wiring)."),
+    ("are those of a run with no such call, except the step index and the record.", "are those of a run with no such call, except the resolution index and the record."),
+    ("a logging rule naming the decision kind, or verbose persistence (a persisting hookup bound), persists", "a ledger rule naming the decision kind, or verbose persistence (a persisting hookup bound), persists"),
+    ("### I-2. A read, and *(default)* an execute, lands but writes nothing and moves no case; a rule naming its landing's kind records it",
+     "### I-2. A read, and *(default)* an execute, is actuated but writes nothing and moves no case; a rule naming its actuation's kind records it"),
+    ("a granted read gives answer \"no write\",", "a granted read gives the move result \"no write\","),
+    ("with a logging rule naming the landing kind of a read or execute, its landing event is persisted;", "with a ledger rule naming the actuation kind of a read or execute, its actuation event is persisted;"),
+    ("### I-3. Reply returns a listing or an execute's result, ruling included, only on a permit, filtered to the permit's proposal",
+     "### I-3. Reply returns a listing or an execute's result, ruling included, only on a permissible decision, filtered to the decision's move"),
+    ("the result holds only the rows of the permit's proposal; and a ruling is returned on the same terms.", "the result holds only the rows of the decision's move; and a ruling is returned on the same terms."),
+    ("### I-5. The operators' loop is the system's: `spec/logical/` runs listing evaluation, so a granted read returns its rows; only section 4's step, one slice of that loop,",
+     "### I-5. The players' loop is the game's: `spec/logical/` runs listing evaluation, so a granted read returns its rows; only section 4's resolution, one slice of that loop,"),
+    ("in the logical run (step with listing evaluation and CL-5)", "in the logical run (resolution with listing evaluation and CL-5)"),
+    ("built as section 4's step alone, `reply.listing` is null-filled and the step builds", "built as section 4's resolution alone, `reply.listing` is null-filled and the resolution builds"),
+    ("are present in every class with a metric part or an execute, and absent only when both are null; W-25 and W-26 present with an execute even where C-K4's binding and C-K3 are null, and absent in the minimal class.",
+     "are present in every game with a metric part or an execute, and absent only when both are null; W-25 and W-26 present with an execute even where C-K4's binding and C-K3 are null, and absent in the minimal game."),
+    ("returns $\\hat L$ and $\\Delta$ as the step computes them under a rule,", "returns $\\hat L$ and $\\Delta$ as the resolution computes them under a rule,"),
+    ("a scripted operator reads, considers, chooses and lands over a run bound to an emulated world; the measured loss follows (R-16). The execute's results move no state except through the operator's landed proposals.",
+     "a scripted player reads, considers, chooses and actuates over a run bound to an emulated world; the measured metric follows (R-16). The execute's results move no state except through the player's actuated moves."),
+    # --- section 3.1 (RF edited the first cells of rows 2.3, 2.4, 4.5 and 4.8 only)
+    ("the update table has landed, no-write, declared outcome, measurement and refused rows | $A$ holds three kinds: write, read, execute. A read or execute is a proposal like any other,",
+     "the update table has actuated, no-write, declared outcome, measurement and refused rows | $A$ holds three kinds: write, read, execute. A read or execute is a move like any other,"),
+    ("a proposal is $(a, p, c)$, a relaxation or $a_y$;", "a move is $(a, p, c)$, a relaxation or $a_y$;"),
+    ("A panel is composed of grants, affordances and $\\mathrm{Rel}_a$, as $\\mathrm{Reach}$ is composed", "The listed variables are composed of grants, affordances and $\\mathrm{Rel}_a$, as $\\mathrm{Reach}$ is composed"),
+    ("reaches reply on W-54 as part of Processed, on a permit and filtered to its proposal (I-3). Still no wire takes it to decide, land or advance.",
+     "reaches reply on W-54 as part of Processed, on a permissible decision and filtered to its move (I-3). Still no wire takes it to decide, actuate or advance."),
+    ("The estimate is the loss metric's one filling of the processor pattern |", "The estimate is the metric's one filling of the oracle pattern |"),
+    ("| Raise events reads the decision, the answer, held state, estimate, reports;", "| Raise events reads the decision, the move result, held state, estimate, reports;"),
+    ("so a logging rule or verbose persistence (a persisting hookup bound) may record what informed a decision (CON-20). A read's or execute's landing is recorded exactly when a rule names its kind",
+     "so a ledger rule or verbose persistence (a persisting hookup bound) may record what informed a decision (CON-20). A read's or execute's actuation is recorded exactly when a rule names its kind"),
+    ("| A grant $(r, \\iota(u), s)$ permits a role to take an action or place at stage $s$ | Read and execute actions are granted in the same form. A seat's panel at a stage, by role, is the union of $\\mathrm{Rel}_a$ over the actions the role is granted there (item 1) |",
+     "| A grant $(r, \\iota(u), s)$ allows a role to take an action or place at stage $s$ | Read and execute actions are granted in the same form. The listed variables of a role at a stage are the union of $\\mathrm{Rel}_a$ over the actions the role is granted there (item 1) |"),
+    ("Stage 5 also runs for an execute: its blocks compute the processor pattern, and `processed` reaches reply", "Stage 5 also runs for an execute: its blocks compute the oracle pattern, and `processed` reaches reply"),
+    ("The three metric blocks are components of the processor pattern. Observe reads $\\mathrm{Rel}_a$.", "The three metric blocks are components of the oracle pattern. Observation reads $\\mathrm{Rel}_a$."),
+    ("47 wires inside the step |", "47 wires inside the resolution |"),
+    ("and none of them reaches decide, land or advance. W-54:", "and none of them reaches decide, actuate or advance. W-54:"),
+    ("| The estimate reaches raise events on W-31; the step's outputs are reply's `result` and the entries | Processed reaches raise events on W-55 beside the estimate; the result reply returns carries the listing or execute's result on a permit. A processor result persists only by a rule",
+     "| The estimate reaches raise events on W-31; the resolution's outputs are reply's `result` and the entries | Processed reaches raise events on W-55 beside the estimate; the result reply returns carries the listing or execute's result on a permissible decision. An oracle's result persists only by a rule"),
+    ("| Reduced step: W-1 to W-5, W-7, ..., W-53; no measurement; loss blocks null-filled | Unchanged for a class declaring no execute: no W-54, W-55 and no loss blocks. A minimal class with an execute declared has",
+     "| Reduced resolution: W-1 to W-5, W-7, ..., W-53; no measurement; metric blocks null-filled | Unchanged for a game declaring no execute: no W-54, W-55 and no metric blocks. A minimal game with an execute declared has"),
+    ("a lookup of what is held, started by no step, gaining $\\mathrm{Rel}_a$'s values (the panel).", "a lookup of what is held, started by no resolution, gaining $\\mathrm{Rel}_a$'s values (the listed variables)."),
+    ("the step's request is a BoundaryAction; no information arc has a wire inside the step |", "the resolution's request is a BoundaryAction; no information arc has a wire inside the resolution |"),
+    ("`reply.listing` is null-filled in section 4's step alone and fed in the closed loop (I-5).", "`reply.listing` is null-filled in section 4's resolution alone and fed in the closed loop (I-5)."),
+    ("every arc but those into N-5 and N-6 maps into section 4's step;", "every arc but those into N-5 and N-6 maps into section 4's resolution;"),
+    ("6.2: a strategy maps listings and results to a proposal;", "6.2: a strategy maps listings and results to a move;"),
+    ("expected reduction sums the estimates of the actions that landed |", "expected reduction sums the estimates of the actions that were actuated |"),
+    ("6.5: a processor's behaviour (a function of its inputs or not) is a datum, as the oracle's. 6.6: the estimates of considered actions that did not land do not enter $\\mathrm{Exp}_j$; those of landed actions of $\\operatorname{dom}(\\mathrm{rule})$ do, as before.",
+     "6.5: an oracle's behaviour (a function of its inputs or not) is a datum, for any oracle. 6.6: the estimates of considered actions that were not actuated do not enter $\\mathrm{Exp}_j$; those of actuated actions of $\\operatorname{dom}(\\mathrm{rule})$ do, as before."),
+    ("left to the surface's query (C-B5.3) |", "left to the adapter's query (C-B5.3) |"),
+    # --- section 3.2
+    ("never decide, land or advance | The estimate is computed for any considered action (an execute), and reaches reply, on a permit and filtered to the proposal, on W-54, and raise events on W-55; it still reaches decide, land and advance on no wire",
+     "never decide, actuate or advance | The estimate is computed for any considered action (an execute), and reaches reply, on a permissible decision and filtered to the move, on W-54, and raise events on W-55; it still reaches decide, actuate and advance on no wire"),
+    ("A closed-loop port null in section 4's step is a third case: `reply.listing` is null-filled in the step alone and fed by CL-5 in the loop", "A closed-loop port null in section 4's resolution is a third case: `reply.listing` is null-filled in the resolution alone and fed by CL-5 in the loop"),
+    ("| The common operating picture is formed outside the step, by readers of the positions and the stores, which read and never write | The operating picture is read through read actions, which land and write nothing (I-2);",
+     "| The common operating picture is formed outside the resolution, by readers of the positions and the stores, which read and never write | The operating picture is read through read actions, which actuate and write nothing (I-2);"),
+    ("(none from the loss blocks when the metric part is null); a slot is null exactly when the part or coupling that owns it is | With an execute declared, the loss blocks are filled by the processor pattern,",
+     "(none from the metric blocks when the metric part is null); a slot is null exactly when the part or coupling that owns it is | With an execute declared, the metric blocks are filled by the oracle pattern,"),
+    ("| Each loss reads the observation through C-K3 and the positions through C-K4; with neither, it reads nothing | A processor reads, through W-25 and W-26, what its hooks scope; the loss is one filling |",
+     "| Each metric reads the observation through C-K3 and the positions through C-K4; with neither, it reads nothing | An oracle reads, through W-25 and W-26, what its hooks scope; the metric is one filling |"),
+    ("| An oracle output that is malformed or cannot be evaluated refuses on the port metric evaluation was computing (`estimate` or `metrics`) | A processor's refusals are carried", "| A measure output that is malformed or cannot be evaluated refuses on the port metric evaluation was computing (`estimate` or `metrics`) | An oracle's refusals are carried"),
+    ("| Raise events raises the step's raw events on every path,", "| Raise events raises the resolution's raw events on every path,"),
+    ("so a logging rule may record it as the justification | It carries Processed too,", "so a ledger rule may record it as the justification | It carries Processed too,"),
+    ("| The step ends in reply's result with the entries; reply runs beside the persisting blocks | The result carries the listing or execute's result on a permit (I-3) |", "| The resolution ends in reply's result with the entries; reply runs beside the persisting blocks | The result carries the listing or execute's result on a permissible decision (I-3) |"),
+    ("the 47 wires of section 4.3 and the six cross-step wires | Still twenty blocks. The inside wires gain W-54 and W-55, present with an execute (so the 47 is for a class with none), and W-25 and W-26 present with one. CL-5 is a closed-loop wire, not one of the step's |",
+     "the 47 wires of section 4.3 and the six cross-resolution wires | Still twenty blocks. The inside wires gain W-54 and W-55, present with an execute (so the 47 is for a game with none), and W-25 and W-26 present with one. CL-5 is a closed-loop wire, not one of the resolution's |"),
+    ("| Reply returns the decision with the answer | Reply also returns, on a permit and filtered to its proposal,", "| Reply returns the decision with the move result | Reply also returns, on a permissible decision and filtered to its move,"),
+    ("| Strategies map an actor's listing to a proposal or none; request has no input inside the step |", "| Strategies map an actor's listing to a move or none; request has no input inside the resolution |"),
+    ("computed by the act's own blocks, landing nothing | The listing is a read action's result: its rows gain $\\mathrm{Rel}_a$'s values, the seat's panel;", "computed by the act's own blocks, actuating nothing | The listing is a read action's result: its rows gain $\\mathrm{Rel}_a$'s values, the role's listed variables;"),
+    ("| The step and each reduction translate into a gds-core GDSSpec |", "| The resolution and each reduction translate into a gds-core GDSSpec |"),
+    # --- section 4
+    ("| operators, at `reply.processed`: the result out |", "| players, at `reply.processed`: the result out |"),
+    ("| abstract wire; fed by listing evaluation, bound | operators: the listing out |", "| abstract wire; fed by listing evaluation, bound | players: the listing out |"),
+    ("| abstract | operators, at `reply.processed` only; none elsewhere |", "| abstract | players, at `reply.processed` only; none elsewhere |"),
+    ("| abstract (FA-1 tiers it, spec 4.3) | operators |", "| abstract (FA-1 tiers it, spec 4.3) | players |"),
+    ("| custodian, at `oracle calls.questions` (hosted processors) |", "| custodian, at `oracle calls.questions` (hosted oracles) |"),
+    ("| concrete (fixed by the class's interpret hook) | custodian, at `oracle calls.raw` (hosted processors) |", "| concrete (fixed by the game's interpret hook) | custodian, at `oracle calls.raw` (hosted oracles) |"),
+    ("| rows of the pattern's generic types | n/a | abstract | operators |", "| rows of the pattern's generic types | n/a | abstract | players |"),
+    ("| $d$ with the answer, and on a permit the listing or `processed`, filtered | n/a | abstract | operators |", "| $d$ with the move result, and on a permissible decision the listing or `processed`, filtered | n/a | abstract | players |"),
+    ("| none (declarations of the process ontology; they arrive as versioned mandate through the custodian) |", "| none (declarations of the rules; they arrive as versioned mandate through the custodian) |"),
+    ("| none (as $\\mathrm{Rel}_a$: with the process ontology's declarations) |", "| none (as $\\mathrm{Rel}_a$: with the declarations of the rules) |"),
+    ("| none for the declaration (with the process ontology's); the hosted processor is the custodian's, at `oracle calls` |", "| none for the declaration (with the declarations of the rules); the hosted oracle is the custodian's, at `oracle calls` |"),
+    ("`Loss.beta` and `Loss.eps` are a loss's input names and its tolerance, and", "`Metric.beta` and `Metric.eps` are a metric's input names and its acceptable range, and"),
+]
+
+FHAND += [
+    # --- section 5 (RL-1 edited the cells panel, processor pattern, expected-loss impact: not repeated here)
+    ("| an action that kicks off a processor's run; its result comes at once or later, at a latency the class declares", "| an action that kicks off an oracle's run; its result comes at once or later, at a latency the game declares"),
+    ("| processor | | the bound code a processor pattern runs, hosted by the custodian; any oracle |", "| oracle | | the bound code an oracle pattern runs, hosted by the custodian: a machine outside the game |"),
+    ("when: stage, affordance, grants and guards; scope: what the processor is given, from the domain and the process state;", "when: stage, affordance, grants and guards; scope: what the oracle is given, from the domain and the process state;"),
+    ("| what the board attaches to a processor's input from the domain and process state |", "| what the board attaches to an oracle's input from the domain and process state |"),
+    ("| the run a long-running processor holds, answered by a later execute that asks that processor |", "| the run a long-running oracle holds, answered by a later execute that asks that oracle |"),
+    ("driven by a class's declarations in forms the base fixes;", "driven by a game's declarations in forms the base fixes;"),
+    ("a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map); distinct from the glossary's policy-map, role policy and logging policy |",
+     "a concrete block whose declaration carries a map the game writes (a named condition, a conditioning map, a position map); distinct from the glossary's policy-map, the roles slot and the ledger slot |"),
+    ("the kinds of slot: policy, sensor, actuator, processor, custodian (and request", "the kinds of slot: function, sensor, actuator, oracle, custodian (and request"),
+    # --- section 6
+    ("at a latency the class declares (the scope's \"cost\"; `Hooks.latency`). The additions list has no declaration", "at a latency the game declares (the scope's \"cost\"; `Hooks.latency`). The additions list has no declaration"),
+    ("needs a parameter value that is a set of proposals; the widened types name MeasureInputs, Measures, the listing's rows and Result, not Draft or Proposal.",
+     "needs a parameter value that is a set of moves; the widened types name MeasureInputs, Measures, the listing's rows and Result, not Draft or Move."),
+    ("- **F-4. W-25 and W-26 in a minimal class with an execute (resolved: present, `step.minimal(execute=True)`, section 7).** The amendment makes them present with an execute, which conflicts with wiring rule 2 and with the minimal class's removal of them.",
+     "- **F-4. W-25 and W-26 in a minimal game with an execute (resolved: present, `resolution.minimal(execute=True)`, section 7).** The amendment makes them present with an execute, which conflicts with wiring rule 2 and with the minimal game's removal of them."),
+    ("(resolved: the existing landing event, no partition without a case; 26 Dec 22:29).** A read and an execute name a case or not: a lookup of positions, or of the listing, names no case, like the measurement (DEP-20), and its landing event's partition is open,",
+     "(resolved: the existing actuation event, no partition without a case; 26 Dec 22:29).** A read and an execute name a case or not: a lookup of positions, or of the listing, names no case, like the measurement (DEP-20), and its actuation event's partition is open,"),
+    ("whether such a read passes through observe's `last` or by another path", "whether such a read passes through observation's `last` or by another path"),
+    ("- **F-10. Execute's landing without a case (resolved: section 7, \"No case\"; 26 Dec 21:35 (4)).** An execute of no case or of a placeless proposal at $\\varnothing$",
+     "- **F-10. Execute's actuation without a case (resolved: section 7, \"No case\"; 26 Dec 21:35 (4)).** An execute of no case or of a placeless move at $\\varnothing$"),
+    ("Because the expected-loss execute checks neither a candidate's affordance nor its grant (section 7),", "Because the expected-metric execute checks neither a candidate's affordance nor its grant (section 7),"),
+    ("The actor's loss estimate of an ungranted candidate is its own view of the state and writes nothing (I-2, I-4); granting is unchanged. A seat that wants candidates filtered to its grants chooses them itself.",
+     "The actor's metric estimate of an ungranted candidate is its own view of the state and writes nothing (I-2, I-4); granting is unchanged. A role at a stage that wants candidates filtered to its grants chooses them itself."),
+    # --- section 7
+    ("`ClassDecl.rel(name)` gives it or the default of section 1.1", "`GameDeclaration.rel(name)` gives it or the default of section 1.1"),
+    ("`ClassDecl.panel(role, stage)` is the union over the actions granted there,", "`GameDeclaration.listed_variables(role, stage)` is the union over the actions granted there,"),
+    ("- **A read takes the existing outcome that writes nothing.** The systems answer `no write` (already in `LANDED`), so the landing event is the step's existing `landing` event, recorded by a rule naming `landing` or by verbose persistence",
+     "- **A read takes the existing move result that writes nothing.** The systems of record answer `no write` (already in `ACTUATED`), so the actuation event is the resolution's existing `actuation` event, recorded by a rule naming `actuation` or by verbose persistence"),
+    ("- **Observe reads Rel_a for a class that declares a read.** The sensors' reads (`ClassDecl.reads`, `records`) gain the K variables of Rel_a only then, so a class with no read keeps",
+     "- **Observation reads Rel_a for a game that declares a read.** The sensors' reads (`GameDeclaration.reads`, `records`) gain the K variables of Rel_a only then, so a game with no read keeps"),
+    ("a row is the step's check of the action proposed with no parameter values (G-11), so its verdict reflects Aff_S, which observe computes for that proposal, and",
+     "a row is the resolution's check of the action moved with no parameter values (G-11), so its verdict reflects Aff_S, which observation computes for that move, and"),
+    ("with `listing` fed and a permit it returns the rows filtered to the proposal; otherwise the plain decision with the answer.", "with `listing` fed and a permissible decision it returns the rows filtered to the move; otherwise the plain decision with the move result."),
+    ("T-14 to T-17 (executes, processors, W-54 and W-55)", "T-14 to T-17 (executes, oracles, W-54 and W-55)"),
+    ("`scope` (the context to the items the processor is given), `interpret` (the processor's output in context, to a Processed value),", "`scope` (the context to the items the oracle is given), `interpret` (the oracle's output in context, to a Processed value),"),
+    ("*process* is the instance's bound slot:", "*process* is the deployment's bound slot:"),
+    ("A class with an execute and no metric part has the loss blocks filled by the hooks, with C-K3 and C-K4 cut (as `step.minimal(execute=True)`);",
+     "A game with an execute and no metric part has the metric blocks filled by the hooks, with C-K3 and C-K4 cut (as `resolution.minimal(execute=True)`);"),
+    ("The scoped context is `Scoped` (items with the oracle inputs now and as if), the process output is `OracleRaw`, and the Processed value is `ProcessedResult`, one `Finding` per item: candidate, case, value (`Estimated` for the expected loss) and ruling.",
+     "The scoped context is `Scoped` (items with the measure inputs now and as if), the process output is `OracleRaw`, and the Processed value is `ProcessedResult`, one `Answer` per item: candidate, case, value (`Estimated` for the expected metric) and ruling."),
+    ("- **The expected loss is one computation.** `oracles.queries_for`, `estimate` and `rule_verdict` are what the step's measure inputs, metric evaluation and rule check run, so an action under a rule has the step's estimate in whole",
+     "- **The expected metric is one computation.** `oracles.questions_for`, `estimate` and `rule_verdict` are what the resolution's measure inputs, metric evaluation and rule check run, so an action under a rule has the resolution's estimate in whole"),
+    ("and a seat that wants only the permitted candidates reads the listing.", "and a role at a stage that wants only the permissible candidates reads the listing."),
+    ("- **Reply filters by the proposal.** `reply` returns `processed` on a permit only, filtered by `ProcessedResult.filtered`: the findings of the proposal's named candidates,",
+     "- **Reply filters by the move.** `reply` returns `processed` on a permissible decision only, filtered by `ProcessedResult.filtered`: the answers of the move's named candidates,"),
+    ("- **Raise events and the logging rules.** The decision's event carries `processed` only when one was computed, so every class with no execute has the payloads it had. A log rule may name the field `processed` (none for a decision with no result), and an event kind may name it in its fields; no other event carries it. A read's or execute's landing is the existing `landing` event.",
+     "- **Raise events and the ledger rules.** The decision's event carries `processed` only when one was computed, so every game with no execute has the payloads it had. A log rule may name the field `processed` (none for a decision with no result), and an event kind may name it in its fields; no other event carries it. A read's or execute's actuation is the existing `actuation` event."),
+    ("- **Long-running processors.** `oracles.Jobs` stands for the custodian-hosted processor:", "- **Long-running oracles.** `oracles.Jobs` stands for the custodian-hosted oracle:"),
+    ("`step.py` gives W-54 and W-55 no coupling to cut, so they remain in the reduced step and carry none; T-14's \"absent otherwise\" holds for a class with neither a metric part nor an execute.",
+     "`resolution.py` gives W-54 and W-55 no coupling to cut, so they remain in the reduced resolution and carry none; T-14's \"absent otherwise\" holds for a game with neither a metric part nor an execute."),
+    ("process hook (the instance's binding of an execute), latency (immediate or later; not the loss, whose functional alias is `cost`).", "process hook (the deployment's binding of an execute), latency (immediate or later; not the metric, whose functional alias is `cost`)."),
+    ("- **Board configuration options, not additions.** `ClassDecl.rule_reads`, `role_reads`,", "- **Board configuration options, not additions.** `GameDeclaration.rule_reads`, `role_reads`,"),
+    ("which positions the checks' permits read, every held position or the proposal's case only;", "which positions the checks read, every held position or the move's case only;"),
+    ("which clashes with the functional glossary's alias `cost` of the loss, and is renamed", "which clashes with the functional glossary's alias `cost` of the metric, and is renamed"),
+    ("- **The listing rides on any permit, on the state before the step.** Listing evaluation reads the state before the step. A permitted write returns the rows as they stood before its landing, and a permit that does not land (the systems' answer is not a landing) still returns the rows. A measurement proposal, which names no case, gets the whole listing.",
+     "- **The listing rides on any permissible decision, on the state before the resolution.** Listing evaluation reads the state before the resolution. A permissible write returns the rows as they stood before its actuation, and a permissible decision that is not actuated (the move result of the systems of record is not an actuation) still returns the rows. A measurement move, which names no case, gets the whole listing."),
+    ("A candidate's affordance and guards are not checked by the expected-loss execute:", "A candidate's affordance and guards are not checked by the expected-metric execute:"),
+    ("(lookup, stage 5 none, answer no write) and an execute (stage 5 the pattern, answer no write, `processed` on W-54 and W-55)", "(lookup, stage 5 none, move result no write) and an execute (stage 5 the pattern, move result no write, `processed` on W-54 and W-55)"),
+    ("readers of the stores, outside the step, remain |", "readers of the stores, outside the resolution, remain |"),
+    ("the \"cost\" FA-1 item 2 says a class declares)", "the \"cost\" FA-1 item 2 says a game declares)"),
+    ("no stage changes and no variable lands.", "no stage changes and no variable is actuated."),
+    ("Taken by WP14d-U8c2 (review findings); each is inside", "Taken by WP14d-U8c2 (the review's results); each is inside"),
+    ("| a seat's reads at a stage: the union of $\\mathrm{Rel}_a$ over the actions the role is granted there |", "| a role's reads at a stage: the union of $\\mathrm{Rel}_a$ over the actions the role is granted there |"),
+    ("| a processor named by its hooks, with generic types; the metric is one filling |", "| an oracle named by its hooks, with generic types; the metric is one filling |"),
+]
+================== rules/phand.py
+# placement.md: the hand edits (old text exactly once -> new text)
+PHAND = [
+    ('| **What it is** | For each common policy: whether the class can express it and, if so, which slot, part (domain, process, role, logging, metric) or coupling (C-K1 to C-K6) carries it, with the declarations that say it |',
+     '| **What it is** | For each common rule: whether the game can express it and, if so, which slot, part (domain, process, role, ledger, metric) or coupling (C-K1 to C-K6) carries it, with the declarations that say it |'),
+    ('live in the process ontology, coupled with roles) and 19:45 (common policies are placed in a part or a cross term)',
+     'live in the rules, coupled with roles) and 19:45 (common rules are placed in a part or a cross term)'),
+    ('Each policy is declarations and slot content only;',
+     'Each common rule is declarations and slot content only;'),
+    ("byoo stays abstract: it holds no policy of its own, and everything a class cares about sits in one of the parts or in a cross term (19:43, 19:45). A policy here is natural to declare and none is required: a class that declares none of them runs, with its parts null (spec 2.1). Each policy is a class function of `logical.examples.placement`, built by filling the named slots alone (R-3's check passes on its source), bound over an emulated world (test support, not a part of byoo) and run through the board, so each policy's effect is shown and not only declared.",
+     "byoo stays abstract: it holds no common rule of its own, and everything a game cares about sits in one of the parts or in a cross term (19:43, 19:45). A common rule here is natural to declare and none is required: a game that declares none of them runs, with its parts null (spec 2.1). Each common rule is a game function of `logical.examples.placement`, built by filling the named slots alone (R-3's check passes on its source), bound over an emulated world (test support, not a part of byoo) and run through the board, so what each common rule does is shown and not only declared."),
+    ("The slots a class fills are ClassDecl's:",
+     "The slots a game fills are GameDeclaration's:"),
+    ('**losses** with tolerances and the C-K4 condition read (the metric part, C-K3 and C-K4), **log rules** (the logging part, C-K5 and C-K6)',
+     '**metrics** with acceptable ranges and the C-K4 condition read (the metric part, C-K3 and C-K4), **log rules** (the ledger part, C-K5 and C-K6)'),
+    ('| Policy | Expressible | Class function | Parts | Couplings | Slot, and why |',
+     '| Common rule | Expressible | Game function | Parts | Couplings | Slot, and why |'),
+    ('validation is an action granted to a role; the class chooses which role |',
+     'validation is an action granted to a role; the game chooses which role |'),
+    ('| A loss on a consumed resource, its tolerance the cap, and a guard that reads the measurement |',
+     '| A metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement |'),
+    ('| A loss on a defect measure, its tolerance the target, a gate on the measurement and a rule on the action |',
+     '| A metric on a defect measure, its acceptable range the target, a gate on the measurement and a rule on the action |'),
+    ('Humans validate: validation is an action granted to a role, which is a class choice. One function takes that choice as its argument, so the two classes differ in a single grant',
+     "Humans validate: validation is an action granted to a role, which is a game's choice. One function takes that choice as its argument, so the two games differ in a single grant"),
+    ('**Slot.** The process ontology gives each stage its action,',
+     '**Slot.** The rules give each stage its action,'),
+    ('This is the policy as far as the class can say it.',
+     'This is the common rule as far as the game can say it.'),
+    ('so time enters through the ontologies and byoo holds no clock (19:26 to 19:31).',
+     'so time enters through the world model and the rules and byoo holds no clock (19:26 to 19:31).'),
+    ('and its landing writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the instance binds `clock`',
+     'and its actuation writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the deployment binds `clock`'),
+    ('it is permitted when a day or more has passed,',
+     'it is allowed when a day or more has passed,'),
+    ('*A clock-guarded permit is outside the staleness proposition.* Since the actuator leaves clock-claimed variables out of its stale test, a permit whose guard reads a clock is outside Proposition 3 of `notes/mission-2/functional/spec.md` (landings conditional on every token the checks read): the time of the check is not the time of use at landing.',
+     '*A clock-guarded permissible decision is outside the staleness proposition.* Since the actuator leaves clock-claimed variables out of its stale test, a permissible decision whose guard reads a clock is outside Proposition 3 of `notes/mission-2/functional/spec.md` (actuations conditional on every token the checks read): the time of the check is not the time of use at actuation.'),
+    ("the tank's `open_valve` permit formed at 119 s (deadline 120 s) lands at 129 s as `no write`,",
+     "the tank's `open_valve` permissible decision formed at 119 s (deadline 120 s) is actuated at 129 s as `no write`,"),
+    ('Inside the atomic executable step the two agree; interleaved checks and landings, which the physical level has, can disagree. The remedies are listed for the physical level (boundaries.md, P-1): re-check clock-reading guards at landing,',
+     'Inside the atomic executable resolution the two agree; interleaved checks and actuations, which the physical level has, can disagree. The remedies are listed for the physical level (boundaries.md, P-1): re-check clock-reading guards at actuation,'),
+    ("and confirming needs a second sensor's reading within a tolerance of the first (MUST corroborated).",
+     "and confirming needs a second sensor's reading within an acceptable range of the first (MUST corroborated)."),
+    ("A budget is a loss on a consumed resource whose tolerance is the cap; the measurement `a_y` evaluates it, and a guard that reads the last measurement (`y=True`) refuses the spending action when the measured loss lies above the tolerance, or cannot be determined before a measurement. The gate reads the last measurement, not the world, so exhaustion is seen when it is next measured; that is C-K4's stated behaviour. The oracle that computes the loss is the instance's bound processor, not a declaration.",
+     "A budget is a metric on a consumed resource whose acceptable range is the cap; the measurement `a_y` evaluates it, and a guard that reads the last measurement (`y=True`) refuses the spending action when the measured metric lies above the acceptable range, or cannot be determined before a measurement. The gate reads the last measurement, not the world, so exhaustion is seen when it is next measured; that is C-K4's stated behaviour. The oracle that computes the measure is the deployment's bound oracle, not a declaration."),
+    ('**Slot.** The same slots as a budget with different variables: a loss on a defect measure whose tolerance is the target, and a gate on the measurement that holds the shipping action until the last measurement lies within it. A quality target also takes a rule (C-K4): rework carries an elementwise improvement rule, so rework that would raise the defects is refused on the estimate before it lands.',
+     '**Slot.** The same slots as a budget with different variables: a metric on a defect measure whose acceptable range is the target, and a gate on the measurement that holds the shipping action until the last measurement lies within it. A quality target also takes a rule (C-K4): rework carries an elementwise improvement rule, so rework that would raise the defects is refused on the estimate before it is actuated.'),
+    ("**Slot.** The logging part. Log rules name the kinds that persist, and nothing else does: the trail is exactly what the rules name (C-P4.1). Here the decisions, the refusals and the stage entries persist, and the position before a stage entry is recorded through C-K5 (`sigma=True`). The landing event and the class's `noted` kind are raised and never named,",
+     "**Slot.** The ledger part. Log rules name the kinds that persist, and nothing else does: the trail is exactly what the rules name (C-P4.1). Here the decisions, the refusals and the stage entries persist, and the position before a stage entry is recorded through C-K5 (`sigma=True`). The actuation event and the game's `noted` kind are raised and never named,"),
+    ("That is the class's choice: a condition reads the recorded cause and never the proposal's parameter (section 11),",
+     "That is the game's choice: a condition reads the recorded cause and never the move's parameter (section 11),"),
+    ('## 10. Where a policy of a kind not listed goes',
+     '## 10. Where a common rule of a kind not listed goes'),
+    ('how good (a loss with a tolerance), what is kept (a log rule). A policy between two parts is a cross term:',
+     'how good (a metric with an acceptable range), what is kept (a log rule). A common rule between two parts is a cross term:'),
+    ("and a condition never reads a proposal's parameters. So a class can keep the roles that prepare and approve apart and no more:",
+     "and a condition never reads a move's parameters. So a game can keep the roles that prepare and approve apart and no more:"),
+    ("the role check reads the actor's roles, the name and the stage, never the actor, and a condition reads the proposal's case,",
+     "the role check reads the actor's roles, the name and the stage, never the actor, and a condition reads the move's case,"),
+    ('The policy is expressible outside the class. The log attributes every landing to its actor, so a reviewer of the trail or an operator above the class can see a case prepared and approved by one person (the audit trail, section 8).',
+     'The common rule is expressible outside the game. The log attributes every actuation to its actor, so a reviewer of the trail or a participant outside the game can see a case prepared and approved by one person (the audit trail, section 8).'),
+    ('an instance that needs it must arrange,',
+     'a deployment that needs it must arrange,'),
+    ('a clock is a sensor, bound through observe, and a condition reads it',
+     'a clock is a sensor, bound through observation, and a condition reads it'),
+    ("the enforcement lies outside the class and outside byoo's specification,",
+     "the enforcement lies outside the game and outside byoo's specification,"),
+    ("a class that wants a cause required would guard", "a game that wants a cause required would guard"),
+]
+================== rules/thand.py
+# the strings of the readers, and the quotations of the logical records in the physical records' generators
+THAND_REC = [
+    ('assert "tolerance" in tol and "inform-only" in tol and "crew-stations.md" in tol', 'assert "acceptable range" in tol and "inform-only" in tol and "crew-stations.md" in tol'),
+]
+THAND_PLC = [
+    ('if line.startswith("| ") and not line.startswith("| Policy") and "---" not in line', 'if line.startswith("| ") and not line.startswith("| Common rule") and "---" not in line'),
+]
+THAND_TRC = [
+    ('"policy versions published and refused": "K-5",', '"rules versions published and refused": "K-5",'),
+    ('"policy versions: the refusal (WP14d ruling 5, LR-17)": "LR-17",', '"rules versions: the refusal (WP14d ruling 5, LR-17)": "LR-17",'),
+    ('"policy versions: published and refused (WP14d ruling 5, K-5)": "K-5",', '"rules versions: published and refused (WP14d ruling 5, K-5)": "K-5",'),
+    ('"policy versions: a past entry keeps its version (WP14d ruling 5, C-6)": "C-6",', '"rules versions: a past entry keeps its version (WP14d ruling 5, C-6)": "C-6",'),
+    ('"tolerance staleness (boundaries.md section 8, flag 9)": "P-2",', '"acceptable-range staleness (boundaries.md section 8, flag 9)": "P-2",'),
+]
+THAND_TR = [
+    ('"boundaries.md section 7, P-2: tolerance-based staleness",', '"boundaries.md section 7, P-2: acceptable-range staleness",'),
+    ('"boundaries.md section 8, flag 3: listing evaluation placed at the operators\' boundary",', '"boundaries.md section 8, flag 3: listing evaluation placed at the players\' boundary",'),
+    ('"boundaries.md section 8, flag 9: tolerance staleness (P-2)",', '"boundaries.md section 8, flag 9: acceptable-range staleness (P-2)",'),
+]
+================== end
