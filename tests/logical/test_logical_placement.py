@@ -437,7 +437,7 @@ def table():
     rows = [
         [c.strip() for c in line.strip().strip("|").split("|")]
         for line in section.splitlines()
-        if line.startswith("| ") and not line.startswith("| Policy") and "---" not in line
+        if line.startswith("| ") and not line.startswith("| Common rule") and "---" not in line
     ]
     return {r[2].strip("`"): r for r in rows}
 
