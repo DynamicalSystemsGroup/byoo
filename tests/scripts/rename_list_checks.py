@@ -862,8 +862,11 @@ def blank_syntax(line: str, keywords: list[tuple[int, int]]) -> str:
 
 
 def stem(term: tuple[str, ...]) -> tuple[str, ...]:
-    """The words a line must hold, in order, for the term to hit it: the last word's `e` is not kept."""
+    """The words a line must hold, in order, for the term to hit it: the last word's `e` is not kept, nor the
+    `y` that follows a consonant (`carries` and `carried` hold `carr`)."""
     last = term[-1].removesuffix("e") if term and len(term[-1]) > 1 else ""
+    if VOCABULARY._ends_in_consonant_y(term[-1] if term else ""):
+        last = term[-1][:-1]
     return (*term[:-1], last) if term and last else term
 
 
@@ -877,7 +880,7 @@ def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
     found: dict[str, dict[str, int]] = {term: {} for term in terms}
     if not terms:
         return found
-    # the last word of a term ending in `e` loses it in `-ed` and `-ing`: the prefilter takes the stem
+    # the last word of a term ending in `e` loses it in `-ed` and `-ing`, and a `y` after a consonant becomes `-ies` and `-ied`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
     done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
     assert done.returncode in (0, 1), done.stderr
