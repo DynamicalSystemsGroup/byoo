@@ -1,5 +1,5 @@
 WP20-L5, the closing unit of WP20: the builder's record.
-Written Tue 29 Dec 2026, 12:05 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5, branch WP20-L5, cut from dev 2076db40 (the merge of L-4).
+Written Tue Dec 29 12:33:44 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP20-L5, branch WP20-L5, cut from dev 2076db40 (the merge of L-4).
 Commits: 62827809 (totals, hand-over closed, Units rows), 772bcf61 (the Units check reads the merges in the history that leads to the head),
 21280560 (the package check, the index row and the driver log entry), and the commit that adds this record and the package check's full-check section.
 FIX ROUND 1 (the PM's consolidated round, with the ACE's rulings on the code review and the senses review): section 13; its commits are listed there. Sections 1 to 12
@@ -46,7 +46,7 @@ checker's own file, whose ids are outside the comparison), so the Units table ne
 
 
 ======================================================================
-2. A DEFECT FOUND AND FIXED (not in the brief): the Units check was red on `main` and on a pull request's merge ref [the fix of this section, `--topo-order`, is REPLACED by fix round 1 (section 13, C-D1): the first-parent line again, and the second parent's where the head merges the units into another branch]
+2. A DEFECT FOUND AND FIXED (not in the brief): the Units check was red on `main` and on a pull request's merge ref [the fix of this section, `--topo-order`, is REPLACED by fix round 1 (section 13, C-D1) and that by fix round 2 (section 14: the code of both is cut, the first-parent read of the head is restored): the first-parent line again, and the second parent's where the head merges the units into another branch]
 ======================================================================
  Running the chain check on a simulated merge of the unit line into a branch cut at Q2 (a scratch clone, `git merge --no-ff`) showed that `unit_problems` read
  `git log --first-parent`: after the milestone merge to main, and on the merge ref that CI runs for a pull request (`on: pull_request: branches: [main]`), the first-parent
@@ -209,8 +209,12 @@ FAILED tests/scripts/test_rename_list.py::test_a_totals_row_of_the_wrong_width_o
   (h) THE TINY REVIEW OF L-5F WILL CONFIRM (the ACE's point 2): that X is the reviewed head; that each comparison runs and passes at X and at Y; that a plant at the frozen commit goes red;
       that `closing_problems` at Y reads its names at X by `git show` and not in the checkout, with the plant (a later rename of a named test turns nothing red; a wrong name at X does);
       and that nothing else in the checks and tests is weakened.
+  (i) THE UNITS CHECK FREEZES TOO (fix round 2, the ACE's ruling; it replaces the fallback to the second parent, which is cut): before the freeze `unit_problems` reads `git log --first-parent` from
+      the head, as it did before this unit (`dev`'s own line). At L-5F it reads the first-parent line FROM THE FROZEN COMMIT X (a fixed point on `dev`'s line): a later commit, the merge to `main`,
+      the merge ref of a pull request and a squash cannot change what it reads. A shallow clone that lacks X skips, with its message (as the shallow skip does now). Its tests: a later commit on
+      top, a merge-to-main shape and a squash: each green at the frozen read; a deleted row red; a unit's own commit as a row red.
  What does not change: totals_problems, closing_problems, the chain checks (they read git history, not the tree), the units table, the identifier check, the generators.
- What the tiny review should check: that X is the reviewed head (`git diff X <reviewed head>` empty); each comparison passes at X and at Y; a plant at X is red for each; the static
+ What the tiny review should check (L-5L's list): the Units check reads first-parent from the frozen commit; plants: a later commit on top, a merge-to-main shape, a squash: all green at the frozen read; a deleted row red. And: that X is the reviewed head (`git diff X <reviewed head>` empty); each comparison passes at X and at Y; a plant at X is red for each; the static
  readings catch a plant on a row; nothing else in tests/scripts is weakened (`git diff X Y -- tests scripts` shows the constant, the reader, the changed tests and the new test only).
 
 
@@ -301,11 +305,12 @@ UNITS_PREV = (
     "the commits lie among those from Q2 to the head in this order (ancestry order: on the first-parent line of `dev`, and "
     "on the second parent of the merge of `dev` into the main branch or of a pull request's merge ref), "
 )
-UNITS_NEW = (
+UNITS_LATEST = (
     "the commits are on the first-parent line after Q2 in this order (where the head is the merge of `dev` into the "
     "main branch or a pull request's merge ref, and no row lies on its first-parent line, on the first-parent line of "
     "its second parent, the branch that took the units), "
 )
+UNITS_NEW = UNITS_OLD  # fix round 2: the pre-L-5 sentence again (the check reads the first-parent line of the head)
 
 GLOSSARY_TESTS = "tests/scripts/test_glossary_gaps.py"
 STATUS_TESTS = "tests/scripts/test_status_lines.py"
@@ -429,7 +434,7 @@ def main(argv: list[str]) -> int:
     if SENTENCE not in text:
         assert text.count(AFTER) == 1, "the sentence it follows is not there exactly once"
         text = text.replace(AFTER, AFTER + SENTENCE)
-    for old in (UNITS_OLD, UNITS_PREV):
+    for old in (UNITS_PREV, UNITS_LATEST):
         if old in text:
             assert text.count(old) == 1
             text = text.replace(old, UNITS_NEW)
@@ -567,7 +572,7 @@ run $G pytest -v -p no:cacheprovider tests/scripts/test_glossary_gaps.py tests/s
 echo "== R-7"
 run $G pytest -v -p no:cacheprovider tests/scripts/test_status_lines.py
 echo "== R-8"
-run $G pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit tests/scripts/test_rename_list.py::test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line tests/scripts/test_rename_list.py::test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found
+run $G pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line
 echo; echo "\$ R-8 added-line search: the files added after Q2, the lines that hold an id pattern"
 PAT='WP[0-9]|unit [A-Z]\b|R0\b|RL-[0-9]|\bW[0-9]+[a-z]?\b|(^|[^A-Za-z-])L-?[1-5]([^A-Za-z0-9-]|$)|\bR-[0-9]|\bD-[0-9]'
 ALL=$( (git diff -M --diff-filter=A --name-only 5637f533 HEAD -- spec tests scripts; echo scripts/check_vocabulary.py) | xargs git grep -n -E "$PAT" -- )
@@ -807,6 +812,11 @@ sub(C + "couplings.md", [
     ("one condition per level over a tier's derived kind", "one condition per level over a derived kind"),
     ("one metric per tier and the level never enters an oracle", "one metric per level of the ladder and the level never enters an oracle"),
 ])
+# fix round 2 (the ACE's rule for the authority's replies: a reply from outside the game is a 'reply'; only an oracle's per-item value keeps 'answer')
+sub(C + "bindings.md", [
+    ("and gets exactly one answer (rec 7,", "and gets exactly one reply (rec 7,"),
+    ("A stub for each answer: the base continues, refuses credential not verified, refuses authority unreachable. An answer of any other shape is a code failure of the authority adapter.", "A stub for each reply: the base continues, refuses credential not verified, refuses authority unreachable. A reply of any other shape is a code failure of the authority adapter."),
+])
 sub("physical/deployment.md", [("| Adapter | Reaches | Token | Failure answer | Cited |", "| Adapter | Reaches | Token | Failure reply | Cited |")])
 sub("physical/decisions/PD-6-adapters.md", [
     ('"cannot say, re-read" is an answer', '"cannot say, re-read" is a reply'),
@@ -827,7 +837,7 @@ EDITS = {  # (path, term): (count or None to delete, reason)
     (N + "architecture/contracts/README.md", "finding"): (
         4, "the conformance finding (D6): the refusal type of the section 5 table (74, 80, 81) and its use at 87"),
     (N + "architecture/contracts/bindings.md", "answer"): (
-        8, "an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) and the authority's one answer to a credential (129, 143)"),
+        6, "an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115)"),
     (N + "architecture/contracts/adapter.md", "answer"): (
         4, "ordinary English: the verb of a stub authority that answers 'not verified' (27) and of the base's own 'answered as cannot be determined' (46, 72), and an answer to a question (71)"),
     (N + "architecture/contracts/couplings.md", "tier"): (None, ""),
@@ -887,11 +897,11 @@ EDITS = {  # (path, term): (count or None to delete, reason)
     (N + "functional/requirements.yaml", "effect"): (
         2, "ordinary English: 'sharing no side effect' (FR-43) and the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity)"),
     (N + "functional/requirements.md", "answer"): (
-        5, "ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and what the oracles and the authority give to the same input (29); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names"),
+        5, "ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and an oracle's answer: the same answer to the same input that the oracles and the authority give (29; the oracle is in the list); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names"),
     (N + "functional/requirements.yaml", "answer"): (
-        5, "ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and what the oracles and the authority give to the same input (218); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names"),
+        5, "ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and an oracle's answer: the same answer to the same input that the oracles and the authority give (218; the oracle is in the list); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names"),
     (N + "functional/spec.md", "answer"): (
-        7, "ordinary English: the verb (what the authority, the adapters and the oracles answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), what the authority, the adapters and the oracles give to an input (619, 841) and a gap's one answer (627); an oracle's different answers to the same inputs (913)"),
+        7, "ordinary English: the verb (what two Policies, identify and observation, answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913)"),
     (N + "functional/spec.md", "effect"): (
         3, "ordinary English: 'share no side effect' (308, 395) and 'in effect' (850)"),
     (N + "logical/FA-1.md", "surface"): (
@@ -923,7 +933,7 @@ def main() -> int:
             out.append(new)
             continue
         out.append(line)
-    missing = set(EDITS) - done
+    missing = {k for k in set(EDITS) - done if EDITS[k][0] is not None}  # deleted rows stay deleted
     assert not missing, sorted(missing)
     LIST.write_text("\n".join(out), encoding="utf-8")
     print("\n".join(log))
@@ -1045,6 +1055,13 @@ cmp "$OUT/../rowedit.replay.log" "$R/rowedit.log" && echo "same: the rows' befor
  Base: 9b7bdd64, the merge of dev into this branch (only the ACE's and the PM's record commits came in; the one conflict, work-packages/driver-log.md, kept both entries).
  The ACE accepted the round's size in advance for the listed fixes and Part B's findings (WP20-decisions.md, the row of Tue 29 Dec 2026, 11:25). Nothing is pushed.
  The commits of the round (the head at the time of this record is the last of them; the commit of this record follows):
+   26b3c901 WP20: the package check holds the full check at 3c9c4b6f (L-5 fix round 2)
+   3c9c4b6f WP20: the package check regenerated at the cut of the fallback (L-5 fix round 2)
+   c77e6872 WP20: the proposals note stamped at the last content commit (L-5 fix round 2)
+   a4ee0616 WP20: the Units check reads the first-parent line of the head again; the fallback and its tests cut (L-5 fix round 2)
+   e1ce10c3 WP20: the proposals note's figures measured once, at the last content commit (L-5 fix round 2)
+   e91514c1 WP20: the authority's replies in bindings are replies; the answer rows narrowed (L-5 fix round 2)
+   a899c4d1 WP20-L5 fix round: the driver record's section 13, and the package check with the full check of the round's head
    67afaa10 WP20-L5 fix round: the package check regenerated at the round's head; the driver-log entry says the Units check as it now is
    786edd23 WP20-L5 fix round: the proposals note's counts recounted at the round's head
    86dc91ef WP20-L5 fix round: a count of one ASCII digit and one full-width digit is refused
@@ -1431,5 +1448,219 @@ same: the rows' before and after log
  h. R0 has two rows in the package check's R-8 table because the list's 'Units' table has two R0 merges; the table is that table's replica.
  i. The proposals note's counts were recounted at 86dc91ef, the last commit that touched spec/, tests/ or the design records; the note says so. The tier design count moved (491/17 to 488/16): couplings.md lost its three `tier` hits.
  j. Nothing was needed from the ACE for the three sense rulings: all three applied as given. I disagree with none of the rulings.
+
+
+======================================================================
+14. FIX ROUND 2 (the PM's messages: the authority's replies, the proposals note's counts, then the cut of the Units fallback; the ACE's rulings)
+======================================================================
+ Base: a899c4d1 (the head of fix round 1). Nothing is pushed. The commits of the round (the commit of this record follows):
+   26b3c901 WP20: the package check holds the full check at 3c9c4b6f (L-5 fix round 2)
+   3c9c4b6f WP20: the package check regenerated at the cut of the fallback (L-5 fix round 2)
+   c77e6872 WP20: the proposals note stamped at the last content commit (L-5 fix round 2)
+   a4ee0616 WP20: the Units check reads the first-parent line of the head again; the fallback and its tests cut (L-5 fix round 2)
+   e1ce10c3 WP20: the proposals note's figures measured once, at the last content commit (L-5 fix round 2)
+   e91514c1 WP20: the authority's replies in bindings are replies; the answer rows narrowed (L-5 fix round 2)
+ Not in the order of the messages: the third message (cut the by-content line chooser) came while the first two were being built and replaced the code half; the commit a4ee0616 is that cut.
+
+ 14.1 THE AUTHORITY'S REPLIES: text, then the pins red, then the rows (the rows by rowedit.py, the totals by l5rows.py, run twice)
+ Text edits (srcedit.py, two substitutions in bindings.md: 129 'exactly one reply', 143 'A stub for each reply ... A reply of any other shape').
+ Red, after the text edit and before the rows (the kept-hit pin, `rename_list_checks.py` and the test):
+E       AssertionError: assert ['answer: not...e tree has 6'] == []
+E         
+E         Left contains one more item: 'answer: notes/mission-2/architecture/contracts/bindings.md: the row says 8, the tree has 6'
+E         Use -v to get more diff
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+1 failed, 1 passed, 339 deselected in 17.15s
+ Rows (rowedit.py's log, the new run; the rows of round 1 are in 13.4):
+EDIT ('notes/mission-2/architecture/contracts/bindings.md', 'answer')
+  before: | RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 8 | an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) and the authority's one answer to a credential (129, 143) |
+  after:  | RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 6 | an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) |
+EDIT ('notes/mission-2/functional/requirements.md', 'answer')
+  before: | RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and what the oracles and the authority give to the same input (29); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names |
+  after:  | RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and an oracle's answer: the same answer to the same input that the oracles and the authority give (29; the oracle is in the list); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names |
+EDIT ('notes/mission-2/functional/requirements.yaml', 'answer')
+  before: | RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and what the oracles and the authority give to the same input (218); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names |
+  after:  | RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and an oracle's answer: the same answer to the same input that the oracles and the authority give (218; the oracle is in the list); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names |
+EDIT ('notes/mission-2/functional/spec.md', 'answer')
+  before: | RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what the authority, the adapters and the oracles answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), what the authority, the adapters and the oracles give to an input (619, 841) and a gap's one answer (627); an oracle's different answers to the same inputs (913) |
+  after:  | RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what the authority, the adapters and the oracles answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913) |
+EDIT ('notes/mission-2/functional/spec.md', 'answer')
+  before: | RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what the authority, the adapters and the oracles answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913) |
+  after:  | RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what two Policies, identify and observation, answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913) |
+ Red, after the rows and before the totals (the totals pin):
+E       AssertionError: assert ['kept hits: ...es hold 6081'] == []
+E         
+E         Left contains 3 more items, first extra item: 'kept hits: records table: the list says 3196, its tables give 3194'
+E         Use -v to get more diff
+FAILED tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give
+1 failed, 36 passed, 304 deselected in 23.77s
+ Green, after l5rows.py (twice: the second printed '0 changes'): the final search prints `6081 hits, every one a kept row`; the totals are kept hits (records) 3,194 and both tables 6,081 (the checker's own
+ `totals`); the package check holds 6081 (proofs4.out, R-2).
+
+ 14.2 THE PROPOSALS NOTE (count_note.py, the note's method; output at a4ee0616)
+binding: design 151 lines in 29 files; spec and tests 689 lines in 84 files
+tier: design 488 lines in 16 files; spec and tests 254 lines in 40 files
+measurement: design 240 lines in 27 files; spec and tests 204 lines in 46 files
+adapter: design 445 lines in 35 files; spec and tests 236 lines in 41 files
+resolution: design 467 lines in 34 files; spec and tests 888 lines in 84 files
+ The figures of the note: binding 151/29 and 689/84; tier 488/16 and 254/40; measurement 240/27 and 204/46; adapter 445/35 and 236/41; resolution 467/34 and 888/84. Every one grepped in the note: 488 appears three times (lines 57, 62, 67), 445 and 240 twice, each other
+ figure once, and no line carries another number for the same count (491 and 442 are gone). Same as at 86dc91ef.
+
+ 14.3 THE CUT OF THE FALLBACK
+ Code deleted: in `unit_problems`, the nested `first_parents(tip)`, the `head^2` fallback with its `tip`, and the docstring sentence (+8 -20 against a899c4d1; against 2076db40 the function is identical).
+ Tests deleted: test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history, test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found (+0 -33).
+ The tests of the Units check that remain and pass (tests/scripts/test_rename_list.py: 338 passed, 1 skipped): the table equals the merges git shows, the order, the subjects, a row for a unit that is none, the own-commit
+ plant (red from the head line: 'is not on the first-parent line'), the fake `Merge C:` of a unit's side branch (green), the shallow skip, and the three real-list tests (green at this head).
+ Plants in the REAL Units table (mut3.py: in memory, the checker reading the first-parent line of HEAD):
+the real table at HEAD: green (0 faults) as wanted
+L4's row names the unit's own commit (Joined fast-forward): red (1 faults) as wanted; L4: 1f7cb4ce42f0ddfebe8ac40c4d1f19e026645ef5 is not on the first-parent line of HEAD
+a deleted row (W5): red (1 faults) as wanted; W5: the merge 225fac14e64ed34cf70ab434d9e3898833412330 is not a row of the table
+W4 and W5 swapped: red (1 faults) as wanted; W4: 225fac14e64ed34cf70ab434d9e3898833412330 (of W5) is not an ancestor of 9e2e6026e722ba10d9ee02fd92a27e83e791b2df: not in merge order
+W5's row duplicated: red (1 faults) as wanted; W5: 225fac14e64ed34cf70ab434d9e3898833412330 is listed twice
+W5's hash wrong (W4's hash): red (2 faults) as wanted; W5: 9e2e6026e722ba10d9ee02fd92a27e83e791b2df is listed twice
+all as wanted: True
+ (The plants first written for it tried the first row of that name in the file, which is a row of another table; the second run, above, restricts them to the section 'Units'.)
+
+ 14.4 THE FREEZE SPEC AND L-5L'S LIST (section 8 (i) and its last paragraph, above): the Units check reads first-parent from the frozen commit; plants for L-5L: a later commit on top, a merge-to-main shape, a squash:
+ all green at the frozen read; a deleted row red. A shallow clone without the frozen commit skips with its message.
+
+ 14.5 THE PROSE: the list's Units sentence (the sentence of 2076db40 again); the package check's item 3 for the chief engineer (a merge commit for the glossary move's history, not because the check needs it; and what the
+ freeze does); R-8's text did not name the fallback. The driver log's entry of the unit says the same.
+
+ 14.6 THE PROOFS, THE FULL CHECK AND THE REPLAY
+ The proofs (18 commands, every exit 0) at c77e6872, in the package check (proofs4.out; the run at e1ce10c3, proofs3.out, is superseded by the cut). The nine generators' `--check`, `scripts/check.sh --checks`
+ and the records tests are among them (R-1, R-4).
+head: 3c9c4b6fb455a7bdb92df2c75b6b70cd8ffa3a9f
+$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
+==> tests
+============ 2969 passed, 3 skipped, 6 xfailed in 238.81s (0:03:58) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 14ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+ (2969 passed: 2971 of round 1 less the two deleted tests.) The commit after 3c9c4b6f changes only work-packages/WP20-package-check.md (the pasted run).
+ Replay (replay3.sh: a clone WITH history at 9b7bdd64, Q2 5637f533c1948453c9b321489eddae00529d74fc in it; the three hand files copied from the head; srcedit.py, the two glossary generators, rowedit.py,
+ l5rows.py twice, pc.py; then diff -rq):
+Q2 is in the clone: 6703 commits, at 9b7bdd64
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 80ms
+done
+wrote the sections
+0 changes
+wrote work-packages/WP20-package-check.md
+same: tests/scripts
+same: notes
+same: work-packages/WP20-rename-list.md
+same: work-packages/WP20-package-check.md
+same: work-packages/WP20-glossary-proposals.md
+(the rows log of a replay from the base is in /private/tmp/claude-501/s/139381849355/scratchpad/l5/replay3/../rowedit.replay.log)
+
+ 14.7 THE COUNT OF THE ROUND
+git diff --numstat a899c4d1 HEAD (added, deleted, file):
+2	2	notes/mission-2/architecture/contracts/bindings.md
+8	20	tests/scripts/rename_list_checks.py
+0	33	tests/scripts/test_rename_list.py
+6	6	work-packages/WP20-glossary-proposals.md
+25	29	work-packages/WP20-package-check.md
+8	8	work-packages/WP20-rename-list.md
+Hand-edited: bindings.md +2 -2; the proposals note +6 -6 (three counts and the stamp); rename_list_checks.py +8 -20 (the function restored); test_rename_list.py +0 -33 (the two tests). Hand total +16 -61: net -45 lines.
+Generated, by script: the list's 8 lines (the kept rows of bindings.md, spec.md, requirements.md and .yaml, the Totals' three numbers, the Units sentence) by rowedit.py and l5rows.py; the package check (25 +, 29 -) by pc.py.
+Not counted: this record and the driver log's entry.
+
+ 14.8 CALLS, AND WHAT I DISAGREE WITH
+ 1. bindings.md 129 and 143: the authority is a system outside the game and what it sends back is a reply (the ACE's rule); the edit is two lines, as the PM named them. The `answer` row is now 6 hits
+    (an oracle's reply at 54, 61, 66; the plain verb at 20, 38, 115) and says only that.
+ 2. spec.md 619 and 841, requirements.md 29 and requirements.yaml 218 name the oracles and the authority in one list ('the oracles, the authority and observation's adapters give the same answer to the same input';
+    'fix also the answers of the authority, the adapters and the oracles'). The hit is the oracle's per-item value as much as the authority's, and the sentence is about the list; the text stays and each row now
+    says 'an oracle's answer' and 'the oracle is in the list'. (My call: I did not split the lists to say 'reply' for the authority alone; the three sentences are the requirement's own, and a split would change
+    the requirement's wording, which the PM's rule does not ask for.) Reading these rows again I found a fault of my round 1: the spec.md row said that line 370 is about 'what the authority, the adapters and
+    the oracles answer', but 370 is about what the two Policies (identify and observation) answer; the row now says so. The count of the row is unchanged (7).
+ 3. The proposals note: every figure was measured once, at a4ee0616, with count_note.py (the note's method); the figures are the same as at 86dc91ef (count_note3.out equals count_note4.out), the note's lines 62 and 67
+    (491) are 488, line 112 (442) is 445, and the Counts paragraph says in one sentence where they were measured and that later edits do not reopen them. Each figure was grepped in the note (one sentence for each).
+    The package check does not state those counts. The stamp is the commit before the note's last edit; the first stamp (e91514c1) was moved to a4ee0616 because the cut of the fallback (item 4) touched tests/.
+ 4. THE CUT OF THE FALLBACK (the PM's second message, the ACE's ruling: no fourth version). `unit_problems` is the function of 2076db40 again, byte for byte (the first-parent line of the head; the message
+    '... is not on the first-parent line of <head>'), and the two tests of the branch shapes that needed the fallback are deleted (test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history
+    and test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found). Kept: branch_unit, the own-commit plant (test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found: red from the head
+    line) and the fake `Merge C:` made on a unit's branch (test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line: green); the shallow skip is in the tests that read the real repository, as before.
+    The list's Units sentence is the sentence of 2076db40 again (l5rows.py: UNITS_NEW = UNITS_OLD, the two later wordings are replaced by it). The package check's item 3 for the chief engineer says what the ruling
+    says: a merge commit, not a squash, for the glossary move's history, and the check does not need it.
+ 5. WHAT THIS LEAVES (for the PM and the ACE to hold until L-5F): before the freeze the Units check is red on any checkout whose head is not on `dev`'s own first-parent line after the last row: the merge of `dev`
+    into `main`, the merge ref of a pull request, a commit on top of that merge, a squash. It is green on `dev` and on this branch (cut at 2076db40, the tip of `dev`, which holds every row on its own first-parent line). So the freeze L-5F
+    (section 8 (i): the check reads the line from the frozen commit) must be on `dev` before the M6 pull request is opened, or its CI is red. The two reviewers' cases (a main with a later commit, dev merged into a
+    mid-line unit branch, main fast-forwarded and then merged) are exactly the cases this leaves to the frozen read; I did not try to satisfy them in the code, as the ruling says.
+ 6. The C-D3 note of the code delta review (a method of a nested `Test` class reads 'not defined' in the hand-over check): left as is, not used in the repository.
+ 7. What I disagree with: nothing in the round. One request I did not follow to the letter: the PM's list of the cut says 'the main-back-merge/squash-red/own-commit-from-head^2 variants'; the own-commit plant
+    from the head line is kept (it is red from the head line, as the PM's point (3) asks) and only the two tests that needed head^2 are deleted.
+
+ 14.9 SCRIPTS OF THE ROUND (the others, changed, are in section 12: srcedit.py, rowedit.py, l5rows.py, proofs.sh, pc.py)
+================== mut3.py
+"""Fix round 2: plants in the real Units table (in memory); the Units check reads the first-parent line of HEAD as before L-5."""
+import subprocess, sys
+from pathlib import Path
+sys.path.insert(0, "tests/scripts")
+import rename_list_checks as rl
+
+text = Path("work-packages/WP20-rename-list.md").read_text(encoding="utf-8")
+repo = Path(".").resolve()
+lines = text.splitlines()
+rows = [l for l in lines if l.startswith("| ") and rl.unit_rows(rl.parse(text))[0] and any(l.startswith(f"| {u.name} |") for u in rl.unit_rows(rl.parse(text))[0])]
+def show(name, new, want_red):
+    problems = rl.unit_problems(rl.parse(new), repo)
+    ok = bool(problems) == want_red
+    print(f"{name}: {'red' if problems else 'green'} ({len(problems)} faults) {'as wanted' if ok else 'NOT AS WANTED'}" + (f"; {problems[0][:150]}" if problems else ""))
+    return ok
+units_at = lines.index("## Units")
+def row(name): return next(l for l in lines[units_at:] if l.startswith(f"| {name} | `"))
+def sub1(old, new):  # replace in the Units section only
+    head = "\n".join(lines[:units_at]); tail = "\n".join(lines[units_at:])
+    assert tail.count(old) >= 1, old
+    return head + "\n" + tail.replace(old, new, 1)
+res = [show("the real table at HEAD", text, False)]
+l4 = row("L4"); own = subprocess.run(["git", "rev-parse", "1f7cb4ce"], capture_output=True, text=True).stdout.strip()
+res.append(show("L4's row names the unit's own commit (Joined fast-forward)", sub1(l4, f"| L4 | `{own}` | L4 | fast-forward |"), True))
+res.append(show("a deleted row (W5)", sub1(row("W5") + "\n", ""), True))
+w4, w5 = row("W4"), row("W5")
+res.append(show("W4 and W5 swapped", sub1(w4 + "\n" + w5, w5 + "\n" + w4), True))
+res.append(show("W5's row duplicated", sub1(w5, w5 + "\n" + w5), True))
+res.append(show("W5's hash wrong (W4's hash)", sub1(w5, w5.replace(w5.split("`")[1], w4.split("`")[1])), True))
+print("all as wanted:", all(res))
+================== replay3.sh
+#!/bin/bash
+# The fix round's generated files, replayed from a fresh clone WITH HISTORY at the round's base (the merge of dev into the unit
+# branch): the hand-written files are copied from the round's head; srcedit.py, the generators, rowedit.py, l5rows.py (twice)
+# and pc.py make the rest; then diff -rq.   bash replay2.sh OUT   (the scripts are in this folder)
+W=<worktree>
+BASE=9b7bdd64
+Q2=5637f533c1948453c9b321489eddae00529d74fc
+R=$(cd "$(dirname "$0")" && pwd)
+OUT=$1
+rm -rf "$OUT"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q $BASE || exit 1
+cd "$OUT" || exit 1
+git cat-file -e $Q2 && echo "Q2 is in the clone: $(git rev-list --count HEAD) commits, at $(git rev-parse --short HEAD)"
+for f in tests/scripts/rename_list_checks.py tests/scripts/test_rename_list.py work-packages/WP20-glossary-proposals.md; do git -C "$W" show HEAD:$f > $f; done   # the hand-written files
+uv run --frozen python -B "$R/srcedit.py"                      # the counted text edits of the design records
+uv run --frozen python -B spec/functional/glossary.py           # the mirrors of the two functional yaml files
+uv run --frozen python -B spec/functional/requirements.py
+uv run --frozen python -B "$R/rowedit.py" > "$OUT/../rowedit.replay.log"   # the kept rows' reasons and counts
+uv run --frozen python -B "$R/l5rows.py"                        # the totals and the sentences
+uv run --frozen python -B "$R/l5rows.py"                        # the second run
+uv run --frozen python -B "$R/pc.py" "$R/proofs4.out" --full "$R/full3.trim"   # the package check
+for p in tests/scripts notes work-packages/WP20-rename-list.md work-packages/WP20-package-check.md work-packages/WP20-glossary-proposals.md; do
+  diff -rq -x __pycache__ -x .venv "$OUT/$p" "$W/$p" && echo "same: $p"
+done
+echo "(the rows log of a replay from the base is in $OUT/../rowedit.replay.log)"
 
 
