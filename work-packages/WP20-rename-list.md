@@ -796,7 +796,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `spec/functional/model.py` | `policy` | 1 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here its definition, `POLICY = "Policy"` |
 | W16 | `spec/physical/component_map.py` | `policy` | 1 | pycasbin's own word, 'a second policy format': an outside tool's name for its rule file format |
 | W16 | `spec/physical/replaces.yaml` | `policy` | 4 | the concept audit's verdict 'moved out (coupling policies)', quoted in its own words (CN-46): the first mission's disposition string, compared with the audit |
-| W16 | `spec/physical/trace.py` | `policy` | 3 | the records' own words, quoted (D7): the text of LR-17 ('an undeclared policy, metric or schema version' from the inspection text of requirements.yaml:291, 'is refused by the custodian, at the physical level' from the statement of requirements.md:36), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together |
+| W16 | `spec/physical/trace.py` | `policy` | 2 | the records' own words, quoted (D7): the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English) |
 | W16 | `tests/functional/test_byoo_resolution.py` | `policy` | 3 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds and the name of a test that refuses a disturbance into a Policy-role block |
 | W16 | `tests/functional/test_derivation_trials.py` | `policy` | 1 | the frozen trial's own words, quoted in marks (D7): "the empty role policy" of trial A, a record not rewritten |
 | W16 | `tests/functional/test_diagram.py` | `policy` | 2 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the rendered label 'Policy · concrete' and the role of a block the test builds |
@@ -883,6 +883,7 @@ Finished folders:
 - `notes/mission-2/architecture`
 - `notes/mission-2/physical`
 - `notes/mission-2/functional`
+- `notes/mission-2/logical`
 
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
@@ -987,7 +988,7 @@ Finished folders:
 | RP | `notes/mission-2/physical/component-map.md` | `class` | 3 | the concept audit's own words, quoted: the first mission's SCAT classes |
 | RP | `notes/mission-2/physical/component-map.md` | `surface` | 16 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject; and the quoted old part-class path `part/representation/surface` of the concept audit's dispositions |
 | RP | `notes/mission-2/physical/component-map.md` | `finding` | 3 | ordinary English: what a derivation or a check finds (the heading 'Findings of this derivation', the component map's rule that a row without a record is a finding); and the review sense: a study's or a review's finding (RS4 finding 9, RS5 finding 12, RS1's source-level finding), ordinary English |
-| RP | `notes/mission-2/physical/component-map.md` | `tier` | 25 | the first mission's `tiers/` package: its module paths (`tiers/...`, `assembly/tiers.py`) and the words 'tiers modules', quoted as the record's subject; and a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
+| RP | `notes/mission-2/physical/component-map.md` | `tier` | 25 | the first mission's `tiers/` package: its module paths (`tiers/...`, `assembly/tiers.py`) and the words 'tiers modules', quoted as the record's subject; and a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
 | RP | `notes/mission-2/physical/component-map.md` | `verbose` | 7 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | RP | `notes/mission-2/physical/component-map.md` | `Port` | 9 | the first mission's port names (`records/port.py`, `records_port`, `process/port.py`, its state port, `TrialPort`), quoted as the record's subject |
 | RP | `notes/mission-2/physical/component-map.md` | `policy` | 5 | pycasbin's and cerbos' own word, 'a policy format': an outside tool's name for its rule file format; and the concept audit's verdict 'moved out (coupling policies)', quoted in its own words (CN-46) |
@@ -1105,12 +1106,12 @@ Finished folders:
 | RP | `notes/mission-2/physical/trace.md` | `surface` | 7 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject; and the id `d8-surface-package-name` of an open gap named for the first mission's package |
 | RP | `notes/mission-2/physical/trace.md` | `permit` | 4 | the id `d8-permit-clock-data`, a record's id (D5) |
 | RP | `notes/mission-2/physical/trace.md` | `proposal` | 2 | the D-8 proposals of the records (a proposed revision): the id `d8_proposals` and its `Proposal` column |
-| RP | `notes/mission-2/physical/trace.md` | `tier` | 10 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
+| RP | `notes/mission-2/physical/trace.md` | `tier` | 10 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
 | RP | `notes/mission-2/physical/trace.md` | `verbose` | 10 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | RP | `notes/mission-2/physical/trace.md` | `Port` | 10 | a block's ports, in the titles of boundaries.md section 6 and section 8 quoted as read (the credential, actor and verdict ports of identify, the two ports of `actuate.world`); and the network port of the container, an outside interface (the HTTP bind address and port, a test helper that finds a free port) |
 | RP | `notes/mission-2/physical/trace.md` | `measurement` | 2 | the game's own measurement (D4): the metrics' vector against their ranges, held as y, and the measurement index; not a sensor's output |
 | RP | `notes/mission-2/physical/trace.md` | `effect` | 2 | ordinary English (an effect on a hash, a redeclaration that takes effect) |
-| RP | `notes/mission-2/physical/trace.md` | `policy` | 6 | a quotation of the text of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the text of LR-17 that trace.py takes from two places of the live record: 'an undeclared policy, metric or schema version' from the inspection text of `requirements.yaml` (:291) and 'is refused by the custodian, at the physical level' from the statement of `requirements.md` (:36); and the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |
+| RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |
 | RP | `notes/mission-2/physical/trace.md` | `system` | 2 | the precise term the glossary asks for: 'systems of record' (D5) |
 | RP | `notes/mission-2/physical/trace.md` | `mode` | 4 | the id `d8-listing-mode-flag`, a record's id, and the rejected alternative it names, 'an explicit listing-mode flag', quoted |
 | RP | `notes/mission-2/physical/trace.md` | `score` | 2 | ordinary English: the scores of the trade studies' options (W17 D8 kept `score`) |
@@ -1354,6 +1355,79 @@ Finished folders:
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `step` | 1 | the term `step` of the functional glossary, named in an overlap with it |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `system` | 2 | the phrase 'systems of record' (W15 D5) |
 | RL1 | `notes/mission-2/logical/glossary.yaml` | `tier` | 4 | a level of abstraction (abstract, concrete, bound): D-5 is the glossaries unit's |
+| RL-3 | `notes/mission-2/logical/board.md` | observe | 1 | ordinary English: the verb 'observes' ('a variable it observes'); the block is `observation` |
+| RL-3 | `notes/mission-2/logical/board.md` | Outcome | 1 | the specification's own term, ordinary English: 'a declared outcome' (spec 1.4) |
+| RL-3 | `notes/mission-2/logical/board.md` | answer | 3 | ordinary English: the verbs 'answers a question' (an oracle), 'the answering systems of record' and 'answer, and decline' (the actuators) |
+| RL-3 | `notes/mission-2/logical/board.md` | oracle | 13 | the glossary's word: a machine outside the game that computes the measures: the block `oracle calls`, the kind `oracle` (the board's kind list and its yaml), the oracle pattern |
+| RL-3 | `notes/mission-2/logical/board.md` | finding | 1 | the conformance finding of spec 4.7 (a check's own finding that ends an action), a different sense from the oracle's per-item result renamed `answer` (ACE D3) |
+| RL-3 | `notes/mission-2/logical/board.md` | tier | 30 | a level of abstraction (abstract, concrete, bound), kept (ACE D4); D-5 is the glossaries unit's: the board's `tier` column, the heading '4. Consistency with the tier' and its anchor stay |
+| RL-3 | `notes/mission-2/logical/board.md` | verbose | 4 | the block `verbose persistence`, a block of the specification, kept (its row, its slot and its yaml entry) |
+| RL-3 | `notes/mission-2/logical/board.md` | Port | 4 | a block's typed connection point (W0 call 1): 'port' and 'ports' of a block, in prose ('Ports are in the spec's 4.2', 'the closed-loop port `listing`') |
+| RL-3 | `notes/mission-2/logical/board.md` | measurement | 2 | the game's own measurement a_y (W15): 'the measurement $a_y$' and 'the measurement's' stage, in the role check's rows |
+| RL-3 | `notes/mission-2/logical/board.md` | effect | 1 | ordinary English: the effect of an actuated write |
+| RL-3 | `notes/mission-2/logical/board.md` | policy | 12 | the GDS role `Policy`, the column of the block table (the standard's name, an outside interface), and the sentence that names the functional glossary's own term `policy` (the base's checks) |
+| RL-3 | `notes/mission-2/logical/board.md` | control | 5 | the GDS role `ControlAction`, the column of the block table (the standard's name, kept: outside interface) |
+| RL-3 | `notes/mission-2/logical/board.md` | system | 8 | the precise term the glossary asks for: 'systems of record' (D5) |
+| RL-3 | `notes/mission-2/logical/board.md` | socket | 1 | the chip-socket analogy, drawn explicitly (ACE D9) |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | answer | 2 | the term `answer` in test names ('processed_answers', 'one_answer_per_candidate'), data read by the tests; the glossary keeps the word |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | oracle | 5 | the glossary's word: a machine outside the game that computes the measures: the kind `oracle`, 'the oracles' measures', 'the user's oracle', 'the oracle holding the job', and a test name |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | tier | 8 | a level of abstraction (abstract, concrete, bound), kept (ACE D4); D-5 is the glossaries unit's: 'the block's tier', 'a type of a tier' and the test names that carry them |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | verbose | 2 | the block `verbose persistence`, a block of the specification, kept: 'verbose persistence is on' |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | Port | 22 | a block's typed connection point (W0 call 1): 'port', 'ports' and 'port type' in prose, and the test names that carry them |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | measurement | 5 | the game's own measurement a_y (W15): 'the last measurement that observation carries', 'a measurement or an observation' |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | cause | 2 | a test name that carries a quarantine's `cause`, a field of the game's declaration |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | control | 2 | a test name: 'no_control_action_feeds_a_check' (the standard's ControlAction role) |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | model | 1 | a test name: 'the_logical_data_model_of_listing_rows' (the model of the records' data) |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | system | 2 | the precise term the glossary asks for: 'systems of record' (D5) |
+| RL-3 | `notes/mission-2/logical/requirements.yaml` | mode | 1 | the flag sense in a test name: 'neither_a_mode_nor_a_seal' (ACE D10) |
+| RL-3 | `notes/mission-2/logical/requirements.md` | answer | 2 | the term `answer` in test names ('processed_answers', 'one_answer_per_candidate'), data read by the tests; the glossary keeps the word |
+| RL-3 | `notes/mission-2/logical/requirements.md` | oracle | 4 | the glossary's word: a machine outside the game that computes the measures: the kind `oracle`, 'the oracles' measures', 'the user's oracle', 'the oracle holding the job' |
+| RL-3 | `notes/mission-2/logical/requirements.md` | tier | 5 | a level of abstraction (abstract, concrete, bound), kept (ACE D4); D-5 is the glossaries unit's: 'the block's tier', 'a type of a tier' and the test names that carry them |
+| RL-3 | `notes/mission-2/logical/requirements.md` | verbose | 2 | the block `verbose persistence`, a block of the specification, kept: 'verbose persistence is on' |
+| RL-3 | `notes/mission-2/logical/requirements.md` | Port | 10 | a block's typed connection point (W0 call 1): 'port', 'ports' and 'port type' in prose, and the test names that carry them |
+| RL-3 | `notes/mission-2/logical/requirements.md` | measurement | 3 | the game's own measurement a_y (W15): 'the last measurement that observation carries', 'a measurement or an observation' |
+| RL-3 | `notes/mission-2/logical/requirements.md` | cause | 1 | a test name that carries a quarantine's `cause`, a field of the game's declaration |
+| RL-3 | `notes/mission-2/logical/requirements.md` | control | 2 | a test name: 'no_control_action_feeds_a_check' (the standard's ControlAction role) |
+| RL-3 | `notes/mission-2/logical/requirements.md` | model | 1 | a test name: 'the_logical_data_model_of_listing_rows' (the model of the records' data) |
+| RL-3 | `notes/mission-2/logical/requirements.md` | system | 1 | the precise term the glossary asks for: 'systems of record' (D5) |
+| RL-3 | `notes/mission-2/logical/requirements.md` | mode | 1 | the flag sense in a test name: 'neither_a_mode_nor_a_seal' (ACE D10) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | step | 1 | ordinary English: 'step 2' and 'step 5' of the loop table (the order of a player's cycle, not the block graph's resolution) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | observe | 1 | ordinary English: 'as observed' (the value read is the belief's) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | answer | 2 | ordinary English: the verbs 'answering for the declared writes' and 'Answered (crew flag 5 ...)'; the glossary's term `answer` is not used in this file |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | oracle | 11 | the glossary's word: a machine outside the game that computes the measures: the oracle pattern, 'oracles' and 'the oracle chain', the block `oracle calls` and the parameter `oracle_calls` of `bind` |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | seat | 3 | the picture's analogy: the head note and section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | knob | 2 | the picture's analogy: section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | panel | 2 | the picture's analogy: section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | instrument | 2 | the picture's analogy: section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | interlock | 1 | the picture's analogy: section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | verbose | 1 | the block `verbose persistence`, a block of the specification, kept: 'a ledger rule or verbose persistence' |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | measurement | 18 | the game's own measurement a_y (W15): the action, the section title, the table column 'Measurement listed variables' |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | control | 1 | ordinary English: 'controllers' and 'what the loop controls' (the closed-loop paradigm, CON-33) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | model | 2 | ordinary English: 'modelled strategies' |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | system | 3 | the precise term the glossary asks for: 'systems of record' (D5) |
+| RL-3 | `notes/mission-2/logical/crew-stations.md` | mode | 4 | the flag sense ('names no mode of byoo', 'no mode and no seal', 'a mode or a seal', ACE D10) and this script's own `print mode` |
+| RL-3 | `notes/mission-2/logical/figures/gds-spec.mmd` | oracle | 3 | the glossary's word: the block `oracle calls` (its node and its id) |
+| RL-3 | `notes/mission-2/logical/figures/gds-spec.mmd` | class | 10 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/gds-spec.mmd` | verbose | 2 | the block `verbose persistence`, a block of the specification, kept (its node and its id) |
+| RL-3 | `notes/mission-2/logical/figures/gds-spec.mmd` | policy | 14 | the GDS role `Policy`: the subgraph 'Policy (g)', `classDef policy` and the nodes of that class (the standard's name, an outside interface) |
+| RL-3 | `notes/mission-2/logical/figures/gds-spec.mmd` | control | 8 | the GDS role `ControlAction`: `classDef control` and the nodes of that class (the standard's name, an outside interface) |
+| RL-3 | `notes/mission-2/logical/figures/loop.mmd` | oracle | 1 | the glossary's word: the block `oracle calls`, in the label of the checks node |
+| RL-3 | `notes/mission-2/logical/figures/loop.mmd` | class | 22 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/loop.mmd` | system | 1 | the precise term the glossary asks for: 'systems of record' (D5) |
+| RL-3 | `notes/mission-2/logical/figures/stage-view.mmd` | oracle | 5 | the glossary's word: the block `oracle calls`, the kind `oracle` of its slot, the class `slot_oracle` and the types `OracleInputs` and `OracleOutput` |
+| RL-3 | `notes/mission-2/logical/figures/stage-view.mmd` | class | 18 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/stage-view.mmd` | verbose | 1 | the block `verbose persistence`, a block of the specification, kept |
+| RL-3 | `notes/mission-2/logical/figures/listing-eligibility.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-eligibility.mmd` | measurement | 1 | the game's own measurement a_y (W15): the node 'measurement a_y' |
+| RL-3 | `notes/mission-2/logical/figures/listing-game.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-game.mmd` | measurement | 2 | the game's own measurement a_y (W15): the node 'measurement a_y' |
+| RL-3 | `notes/mission-2/logical/figures/listing-letters.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-letters.mmd` | measurement | 2 | the game's own measurement a_y (W15): the node 'measurement a_y' |
+| RL-3 | `notes/mission-2/logical/figures/listing-sensing.mmd` | class | 3 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-traceability.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-traceability.mmd` | measurement | 2 | the game's own measurement a_y (W15): the node 'measurement a_y' |
+| RL-3 | `notes/mission-2/logical/figures/listing-tuning.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
+| RL-3 | `notes/mission-2/logical/figures/listing-tuning.mmd` | measurement | 1 | the game's own measurement a_y (W15): the node 'measurement a_y' |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `answer` | 8 | the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`; the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3) |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `effect` | 2 | ordinary English ('takes effect', 'side effects') |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `finding` | 1 | ordinary English: what a review finds (the reviews' findings) |
