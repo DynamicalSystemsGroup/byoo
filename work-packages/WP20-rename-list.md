@@ -911,7 +911,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/README.md` | `operator` | 6 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `Outcome` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `permit` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/README.md` | `policy` | 7 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the standard's block role Policy (kept: outside interface) |
+| RF | `notes/mission-2/functional/README.md` | `policy` | 6 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/README.md` | `Port` | 2 | a block's typed connection point (kept, D1) |
 | RF | `notes/mission-2/functional/README.md` | `process ontology` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `processor` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
@@ -920,9 +920,9 @@ Finished folders:
 | RF | `notes/mission-2/functional/README.md` | `step` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `system` | 12 | systems of record (W15 D5); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `tier` | 4 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a level of abstraction (kept; defined here) |
-| RF | `notes/mission-2/functional/README.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/README.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); the ruling's own words (verbose mode, 10:47/10:48; CON-21); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/conceptual.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
-| RF | `notes/mission-2/functional/conceptual.md` | `control` | 3 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names) |
+| RF | `notes/mission-2/functional/conceptual.md` | `control` | 3 | an outside name (access control, control theory, control input); control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33) |
 | RF | `notes/mission-2/functional/conceptual.md` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/conceptual.md` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
 | RF | `notes/mission-2/functional/conceptual.md` | `mode` | 1 | the ruling's own words (verbose mode, debug mode, simulator mode) |
@@ -932,10 +932,10 @@ Finished folders:
 | RF | `notes/mission-2/functional/conceptual.md` | `Outcome` | 2 | ordinary English (an outcome in the real world; not an outcome; one outcome) |
 | RF | `notes/mission-2/functional/conceptual.md` | `step` | 1 | ordinary English ('checks each step', 'the last step of every path') |
 | RF | `notes/mission-2/functional/conceptual.md` | `system` | 5 | a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); a systems concept (discrete event system, system identification: kept) |
-| RF | `notes/mission-2/functional/conceptual.md` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/conceptual.md` | `verbose` | 1 | the ruling's own words (verbose mode, 10:47/10:48; CON-21) |
 | RF | `notes/mission-2/functional/glossary.md` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
 | RF | `notes/mission-2/functional/glossary.md` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
-| RF | `notes/mission-2/functional/glossary.md` | `control` | 44 | an outside name (access control, control theory, control input); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); controller / controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/glossary.md` | `control` | 44 | an outside name (access control, control theory, control input); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/glossary.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/glossary.md` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `effect` | 1 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
@@ -966,7 +966,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
-| RF | `notes/mission-2/functional/glossary.yaml` | `control` | 52 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `control` | 52 | an outside name (access control, control theory, control input); control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `effect` | 3 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
@@ -994,12 +994,12 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.yaml` | `system` | 36 | a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an id of the glossary built from systems of record |
 | RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 235 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
-| RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); an id of the glossary, kept (the persisting hookup bound; as the `mode` row of the file); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.md` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
-| RF | `notes/mission-2/functional/requirements.md` | `effect` | 4 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
-| RF | `notes/mission-2/functional/requirements.md` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
+| RF | `notes/mission-2/functional/requirements.md` | `effect` | 4 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect'); ordinary English: the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
+| RF | `notes/mission-2/functional/requirements.md` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept); the requirements record's own section and key `findings` (gaps where the spec is silent; generated by `spec/functional/requirements.py`) |
 | RF | `notes/mission-2/functional/requirements.md` | `measurement` | 17 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
 | RF | `notes/mission-2/functional/requirements.md` | `model` | 3 | the glossary's own world model |
 | RF | `notes/mission-2/functional/requirements.md` | `oracle` | 10 | an oracle: the machine outside the game that computes a measure (D3); the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
@@ -1014,8 +1014,8 @@ Finished folders:
 | RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
-| RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 5 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
-| RF | `notes/mission-2/functional/requirements.yaml` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 5 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect'); ordinary English: the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept); the requirements record's own section and key `findings` (gaps where the spec is silent; generated by `spec/functional/requirements.py`) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `measurement` | 29 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `model` | 18 | the glossary's own world model; a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `oracle` | 16 | an oracle: the machine outside the game that computes a measure (D3); the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour) |
@@ -1030,10 +1030,10 @@ Finished folders:
 | RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | the ordinary verb: what a machine answers (the authority, the adapters, the oracles); the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
 | RF | `notes/mission-2/functional/spec.md` | `cause` | 1 | ordinary English |
 | RF | `notes/mission-2/functional/spec.md` | `class` | 3 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
-| RF | `notes/mission-2/functional/spec.md` | `control` | 11 | an outside name (access control, control theory, control input); controller / controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
+| RF | `notes/mission-2/functional/spec.md` | `control` | 11 | an outside name (access control, control theory, control input); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/spec.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `domain ontology` | 3 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
-| RF | `notes/mission-2/functional/spec.md` | `effect` | 11 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
+| RF | `notes/mission-2/functional/spec.md` | `effect` | 10 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
 | RF | `notes/mission-2/functional/spec.md` | `finding` | 1 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
 | RF | `notes/mission-2/functional/spec.md` | `instance` | 2 | ordinary English ('for instance') |
 | RF | `notes/mission-2/functional/spec.md` | `land` | 2 | the LaTeX connective \land (logical and), not the word |
@@ -1056,7 +1056,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/spec.md` | `surface` | 2 | a quoted record: the file contracts/surface.md or the contracts record's own words (C-B5.3) |
 | RF | `notes/mission-2/functional/spec.md` | `system` | 44 | systems of record (W15 D5); a systems concept (discrete event system, system identification: kept); a control / dynamical / discrete event / hybrid system (kept: systems concepts) |
 | RF | `notes/mission-2/functional/spec.md` | `tier` | 18 | a level of abstraction (kept; defined here) |
-| RF | `notes/mission-2/functional/spec.md` | `verbose` | 21 | verbose persistence / verbose store (the block: kept) |
+| RF | `notes/mission-2/functional/spec.md` | `verbose` | 21 | verbose persistence / verbose store (the block: kept); the ruling's own words (verbose mode, 10:47/10:48; CON-21) |
 | RF | `notes/mission-2/functional/figures/influence.mmd` | `class` | 10 | Mermaid's own statement `class` / `classDef` in a figure's source |
 | RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `class` | 8 | Mermaid's own statement `class` / `classDef` in a figure's source |
 | RF | `notes/mission-2/functional/figures/resolution.mmd` | `class` | 8 | Mermaid's own statement `class` / `classDef` in a figure's source |
@@ -1073,7 +1073,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `system` | 1 | systems of record (W15 D5) |
 | RF | `notes/mission-2/functional/figures/influence.mmd` | `system` | 1 | systems of record (W15 D5) |
 | RF | `notes/mission-2/functional/figures/influence-to-resolution.md` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
-| RF | `notes/mission-2/functional/figures/influence.mmd` | `verbose` | 1 | a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
+| RF | `notes/mission-2/functional/figures/influence.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept); a block's name in a figure's node (the block `oracle calls`, `verbose persistence`, the base's measurement action) |
 | RF | `notes/mission-2/functional/figures/minimal-resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
 | RF | `notes/mission-2/functional/figures/resolution.mmd` | `verbose` | 1 | verbose persistence / verbose store (the block: kept) |
 

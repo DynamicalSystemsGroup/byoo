@@ -906,7 +906,7 @@ $$
 |---|---|---|
 | outside change | $\xi^{+} = \delta_{a,p}(w(\xi))$ moves the metrics' inputs | outside change within $\mathcal W$, and no variable the metrics read is in $K^{\mathrm{ext}}$ |
 | the world model's dynamics | the world violates the declared dynamics: an outside change beyond $K^{\mathrm{ext}}$, or a transition outside $\Upsilon_D$, moves the metrics' inputs (section 1.3) | the world keeps to $K^{\mathrm{ext}}$ and $\Upsilon_D$ where the metrics read |
-| actuated actions with no estimate | their whole effect on the metrics | every action whose writes or moves the metrics read has a rule; an inform-only rule suffices |
+| actuated actions with no estimate | their whole change to the metrics | every action whose writes or moves the metrics read has a rule; an inform-only rule suffices |
 | the as-if belief | $\tilde x$ takes the declared write values, not $\delta_{a,p}$, and leaves derived variables as they were (gap G-3) | the declared values are what is actuated, and no metric reads a variable derived from a written one |
 | declared outcomes | deferred, staged or compensated in place of the write (C-B5.15) | none occurs in the window |
 | partial actuations | an action of several writes refused after some were actuated: the actuated writes stand and move the metrics' inputs, while the action counts as refused and adds no estimate (gap G-9) | every actuation makes at most one write, or no action is refused partway |
