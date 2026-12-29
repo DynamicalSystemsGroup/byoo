@@ -26,17 +26,21 @@
 #   instrument -> listing                interlock -> guard
 #   (the picture's words: `crew-stations.md` keeps them as its rows; spec/ and tests/ name the code by the glossary's words)
 # In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
-# In, by the ACE's call, for one kind: `attribute: logging`, the ledger slot's attribute (`d.logging`, and so
-# `logging_pipeline` and `logging_rules` as attributes). A term written `kind: words` is a hit in names of that
-# kind only (the kinds are those of the extractor: attribute, function, keyword argument, ...), so the standard
-# library's `logging` (`import logging`, `logging.getLogger`, which are an import and a name) and the custodian's
-# logs are not hits and need no allow row. The ledger slot's other names (`logging_slot`, a `logging=` keyword) are
-# found by the sorted search and the review.
+# In, by the ACE's call, for one kind: `attribute: logging`, the attribute `d.logging`, the ledger slot's old
+# name. A term written `kind: words` is a hit in names of that kind only (the kinds are those of the extractor:
+# attribute, function, keyword argument, ...), so the standard library's `logging` (`import logging`,
+# `logging.getLogger`, which are an import and a name) and the custodian's logs are not hits and need no allow row.
+# The ledger slot's other names (`logging_slot`, a `logging=` keyword) are found by the sorted search and the review.
 #
-# Out, with the reason (R-1 limits this file to the names retired in every sense; the rest is the sorted
-# search's and the review's, because a word kept in another sense is ordinary and a script cannot tell):
+# In, by the ACE's call, two words of Kind `one sense`: `loss` and `permit`. No name in `spec/` or `tests/` holds
+# either (the identifier check finds none), and neither keeps a sense in code, so they need no allow row and a
+# later name that holds one is a hit.
+#
+# Out, with the reason (R-1 limits this file to the names retired in every sense, and the two words above; the
+# rest is the sorted search's and the review's, because a word kept in another sense is ordinary and a script
+# cannot tell):
 #   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,
-#   logging (as any name but the attribute above), loss, surface, permit, finding, proposal: Kind `one sense`.
+#   logging (as any name but the attribute above), surface, finding, proposal: Kind `one sense`.
 #   tier: Kind `one sense`; kept as a level of abstraction.
 #   Port, port: Kind `avoid`; `Port` is kept as a block's typed connection point (call 1).
 #   operator, measurement, cause, effect, policy, protocol, control, model, system, score: Kind `avoid`;
@@ -67,6 +71,8 @@ process ontology
 event log
 verbose
 attribute: logging
+loss
+permit
 seat
 knob
 panel

@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from terms_from_list import TERM_KINDS, pin_problems, table_terms
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "check_vocabulary.py"
@@ -577,18 +578,78 @@ def test_no_transitional_entry_remains_when_the_renaming_is_done():
 # the terms file
 
 
-def test_the_terms_file_holds_the_retired_names_and_the_allowed_names():
+# What a decision adds to the terms the rename table names: a term of one kind of name only, and two words that
+# the table retires in one sense but that no name of the tree holds and no sense of code keeps.
+DECIDED_TERMS = {
+    "attribute: logging": "the ledger slot's attribute, a hit in names of that kind only",
+    "loss": "retired in one sense, held by no name of the tree, kept by no sense of code",
+    "permit": "retired in one sense, held by no name of the tree, kept by no sense of code",
+}
+
+
+def test_the_terms_file_is_what_the_rename_table_and_the_decisions_say():
     terms, allowed = MOD.read_identifier_terms(TERMS)
-    assert {
-        "step",
-        "land",
-        "observe",
-        "class decl",
-        "plant",
-        "outcome",
-        "verbose",
-        "attribute: logging",
-    } <= set(terms)
+    table = table_terms(RENAME_LIST.read_text(encoding="utf-8"))
+    assert pin_problems(terms, table, DECIDED_TERMS) == []
     assert allowed == ["verbose store", "verbose persistence", "planted", "planting"]
     assert "port" not in terms and "tier" not in terms and "answer" not in terms
     assert "logging" not in terms  # the standard library's own name is not a hit
+
+
+def test_a_term_deleted_from_the_file_is_found_for_every_term_of_the_file():
+    terms, _ = MOD.read_identifier_terms(TERMS)
+    table = table_terms(RENAME_LIST.read_text(encoding="utf-8"))
+    assert len(terms) == len(set(terms)) > len(DECIDED_TERMS)
+    for term in terms:
+        problems = pin_problems([t for t in terms if t != term], table, DECIDED_TERMS)
+        assert problems == [
+            f"{term}: named by the rename table or a decision, not in the terms file"
+        ]
+
+
+def test_a_term_in_the_file_that_no_row_and_no_decision_names_is_found():
+    terms, _ = MOD.read_identifier_terms(TERMS)
+    table = table_terms(RENAME_LIST.read_text(encoding="utf-8"))
+    problems = pin_problems([*terms, "zeta"], table, DECIDED_TERMS)
+    assert problems == ["zeta: in the terms file, and no row and no decision names it"]
+    problems = pin_problems([*terms, terms[0]], table, DECIDED_TERMS)
+    assert problems == [f"{terms[0]}: in the terms file twice"]
+    for term in DECIDED_TERMS:  # a decision taken away leaves its term unnamed
+        left = {k: v for k, v in DECIDED_TERMS.items() if k != term}
+        assert pin_problems(terms, table, left) == [
+            f"{term}: in the terms file, and no row and no decision names it"
+        ]
+
+
+def test_a_row_deleted_from_the_rename_table_leaves_its_term_unnamed_unless_another_row_names_it():
+    terms, _ = MOD.read_identifier_terms(TERMS)
+    text = RENAME_LIST.read_text(encoding="utf-8")
+    rows = [
+        line
+        for line in text.split("## Rename table")[1].split("\n## ")[0].splitlines()
+        if line.startswith("| `") and line.split("|")[4].strip() in TERM_KINDS
+    ]
+    assert len(rows) == 21
+    table = table_terms(text)
+    twins = []
+    for row in rows:
+        left = table_terms(text.replace(row + "\n", "", 1))
+        problems = pin_problems(terms, left, DECIDED_TERMS)
+        if left == table:  # the same word spelt in the other case is still a row
+            twins.append(row.split("|")[1].strip())
+            assert problems == []
+        else:
+            assert len(problems) == 1
+            assert "in the terms file, and no row and no decision names it" in problems[0]
+    assert sorted(twins) == ["`Plant`", "`plant`"]
+
+
+def test_the_terms_of_a_small_table_are_read_by_the_words_of_the_old_names():
+    text = (
+        "## Rename table\n\n| Old | New | Glossary row | Kind | Kept senses | Call |\n|---|---|---|---|---|---|\n"
+        "| `ClassDecl` | `x` | r | every sense | - | - |\n| `Plant` | `x` | r | every sense | - | - |\n"
+        "| `plant` | `x` | r | every sense | - | - |\n| `seat` | `x` | r | picture | - | - |\n"
+        "| `verbose` | retired | r | verbose | - | - |\n| `answer` | `x` | r | one sense | - | - |\n"
+        "| `port` | `x` | r | avoid | - | - |\n"
+    )
+    assert table_terms(text) == {"class decl", "plant", "seat", "verbose"}
