@@ -1077,7 +1077,7 @@ DRAFT, as WP19's and WP20's do after their approval: the approval is the row of 
 - WP20's open items (its list for the chief engineer: the glossary proposals, the slot checker's two edges, the architecture records' status lines).
 - The builders' reports of U0, U1 and U2 are not in the repository: their red and green runs cannot be re-read (R-8).
 
-**(d) Found false or stale in the records while writing this check.** Items 1 (the ACE's ruling of the 15:49 round has no row in `WP21-decisions.md`; it is the ACE's to record, and the progress line now says so), 2, 4 (wording) and item 3 (the identifiers step in the record) were fixed by the PM after this check was written; items 5 and 6 are true at their dates and stay. The list as found:
+**(d) Found false or stale in the records while writing this check.** Items 1 (the ACE's ruling of the 15:49 round had no row in `WP21-decisions.md`; the ACE recorded it late at `decisions:15`, and the progress line cites it), 2, 4 (wording) and item 3 (the identifiers step in the record) were fixed by the PM after this check was written; items 5 and 6 are true at their dates and stay. The list as found:
 
 1. `WP21-progress.md:7` says U3's paragraph 'is now a command that finds them ... as the ACE ruled', and `wp21-u3b-driver.txt` section 9 is headed 'the PM's review and the ACE's ruling' (Tue 29 Dec, 15:49): `WP21-decisions.md` has no row for that
    ruling (its last row is Tue 29 Dec, 09:20), though `AGENTS.md` ('Where state lives') puts calls and approvals in the decisions files. The call stands in the progress file and the driver record only.
