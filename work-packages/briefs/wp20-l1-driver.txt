@@ -1078,6 +1078,28 @@ exit 0
 
   `scripts/check.sh --full` at the committed head, clean tree: the result is in the builder's report.
 
+================================================================================================================================
+10. ROUND 4 (Tue 29 Dec 2026, TZ=America/New_York date): the delta review of d8adc86d. The checker holds (14 planted deletions red; the gate merge green); one test defect.
+
+  THE FINDING. `test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say` deleted every fourth merge row and the LAST one. Once the regenerated table has a last row that
+  no label names (the L1 row at the gate, the next unit's after it), deleting that row is legitimately green (a merge after the last row waits while no label names it), and the test failed with 'nothing was found'.
+  THE FIX (3 lines): the last deletion is the last row whose unit a label names (`named_merges[-1:]`), and the every-fourth sample is taken from the rows before the last (`merges[:-1][::4]`), so that no
+  sampled row can be the one that waits.
+  TEST FIRST, on a scratch gate clone (dev 5b9e753e, `git merge --no-ff` of the branch, subject `Merge WP20-L1: ...`, then units.py: the table has 39 rows, the new row `| L1 | <merge> | L1 | merge |` last and named by no label):
+  RED, the test of d8adc86d there:
+tests/scripts/test_rename_list.py:370: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say
+1 failed, 267 deselected in 15.10s
+  GREEN, the fixed test there (`-k "units or chain or merge"`), and the same selection in the branch's worktree (11 passed):
+...........                                                              [100%]
+11 passed, 257 deselected in 24.98s
+  Hand lines: tests/scripts/test_rename_list.py +3 -1.
+
+  THE GATE STEPS, exactly (the gate worktree is the PM's): 1. `git merge --no-ff <branch>` into dev in the gate worktree, with a subject `Merge WP20-<unit>: ...`; 2. only if the id rows of a LATER unit are labelled
+  with its own name (a label then names the merge that the line holds after the last row), regenerate the Units rows with `units.py` (run from the gate worktree: it adds the rows that the line holds and is idempotent),
+  and commit the list. This unit's id rows are not labelled L1, so its merge needs no row at the gate; the row of L1 is added when a later unit's labels or the next regeneration need it.
+
 ================== mut3_r3.py and mut_r3.py differ from the reviewer's mut3.py and from mut_r2.py (section 8) by: the `U(t, "G1")` of the HEAD plants is `U(t, "L2")`; mut_r3.py's ROOT is the clone of this head, with the added 6b and 6c:
 @mut("6b DELETE THE LAST Units row (L2)")
 def _(t): return rep(t, U(t, "L2") + "\n", "")

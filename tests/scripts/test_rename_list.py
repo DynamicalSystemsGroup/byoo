@@ -198,7 +198,9 @@ def test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_
         for line in text.splitlines()
         if re.fullmatch(r"\| \S+ \| `\w{40}` \| \S+ \| merge \|", line)
     ]
-    for row in merges[::4] + merges[-1:]:
+    named = {label for row in rl.id_rows(rl.parse(text))[0] for label in row.unit.split(", ")}
+    named_merges = [row for row in merges if row.split("|")[1].strip() in named]
+    for row in merges[:-1][::4] + named_merges[-1:]:
         doc = rl.parse(text.replace(row + "\n", "", 1))
         only(rl.unit_problems(doc, ROOT), "is not a row of the table")
 
