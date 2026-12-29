@@ -7,7 +7,7 @@
 | **Frame** | A minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; a core as small and simple as it can be made (directions 55 to 57). A contract adds no part, coupling, block or term the architecture lacks (direction 57; WP14 R-4). |
 | **Written against** | `notes/mission-2/architecture/`: `functional.md` (F-ids), `logical.md` (LB, OB, LR), `coupling-analysis.md` (CA-ids), `terms.md`, the seven trade-study recommendations ("rec 1 to 7") and items (a) to (d) of `work-packages/WP13-decisions.md`, 26 Dec, 04:10. |
 
-**How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n", "WP14 D-n" and "WP14 default n" are the scope's. Terms are used in the sense of `terms.md`; where a contract needs a word that file lacks, the writer reports it and does not coin it. The first mission's surface is named only as that package; nothing Mission 2 delivers takes its name (direction 55).
+**How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n", "WP14 D-n" and "WP14 default n" are the scope's. Terms are used in the sense of the approved glossary (`notes/mission-2/glossary-draft.md`), and `terms.md` is where the older words came from; where a contract needs a word that glossary lacks, the writer reports it and does not coin it. The first mission's surface is named only as that package; nothing Mission 2 delivers takes its name (direction 55).
 
 ## 1. The ids
 
@@ -90,4 +90,4 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 
 - A part refers to no other part and no coupling; a coupling refers to its two parts and to nothing else (F-B2, mission R-17). A contract that would break this is wrong.
 - Each part and game declaration carries a label, a name and a version, read once at assembly (LB1), and the versions in force are recorded with what runs under them (F-B35).
-- Nothing in a contract assumes a representation, an MCP adapter or a local store (F-B4, F-B27, mission G1).
+- Nothing in a contract assumes a representation, an MCP or command-line adapter or a local store (F-B4, F-B27, mission G1).

@@ -8,7 +8,7 @@
 
 ## What D-2 is
 
-Mission D-2 (`MISSION-2.md`, Deliverables) is the architecture record for phase 2: what the base, a class and an instance must do and refuse; the parts, blocks and their relations across the three levels; the architecture trade studies; and the coupling analysis of the five parts. It serves mission G1 to G6, G8 and G9. It feeds WP14, which writes the interface contracts (mission D-3), checks the catalogue outlines against them (mission R-13) and prepares the review. This index is the way in; every other file here is a record it points to.
+Mission D-2 (`MISSION-2.md`, Deliverables) is the architecture record for phase 2, in the mission's words "what the base, a class and an instance must do and refuse" and "the parts, blocks and their relations across the three levels", the architecture trade studies, and the coupling analysis of the five parts. It serves mission G1 to G6, G8 and G9. It feeds WP14, which writes the interface contracts (mission D-3), checks the catalogue outlines against them (mission R-13) and prepares the review. This index is the way in; every other file here is a record it points to.
 
 ## Where each clause of mission D-2 lives (WP13 R-1)
 
@@ -46,7 +46,7 @@ Each is a recommendation, for the ACE's call and held to M5; none is decided.
 | `mcp-image.md` | The core does not need the MCP SDK; reuse the SDK as is in the MCP adapter behind one seam (the line, 1.x or 2.x, is D-4's); one image per game, one process per deployment |
 | `role-policy-authority.md` | Build core role-based access control as a lookup of (role, action) over the role–process coupling; a typed drop-in authority interface returning a verified identity with claims or groups, or "not verified" or "cannot be determined"; a declared mapping from claims or groups to roles |
 
-**Problem-level items the studies raise for the ACE:** the mission's allowance for the MCP SDK in the core goes unused (`mcp-image.md`); a verified identity that maps to no role is read as "not permissible to the role" (`role-policy-authority.md`); no source fixes a canonical byte form for hashing events, and a log without a chain cannot gain one for its past (`logging-form.md`).
+**Problem-level items the studies raise for the ACE:** the mission's allowance for the MCP SDK in the core goes unused (`mcp-image.md`); a verified identity that maps to no role is read as the type not permissible to the role (the study's "not permitted to the role", `role-policy-authority.md`); no source fixes a canonical byte form for hashing events, and a log without a chain cannot gain one for its past (`logging-form.md`).
 
 ## Open points handed to WP14
 

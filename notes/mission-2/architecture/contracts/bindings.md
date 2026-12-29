@@ -6,7 +6,7 @@
 | **Contracts** | C-B1 domain adapter, C-B2 oracle, C-B3 log store with the event schema, C-B4 identity and role authority. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the parts these bindings serve are C-P1, C-P3, C-P4 and C-P5 in `parts.md`, cited by id. |
 | **Not here** | C-B5, the MCP adapter with the operations interface and the action contract (`surface.md`): the order of the checks, what an action does when a binding refuses, and the form of "stale" at actuation are cited there by id. The couplings (`couplings.md`). |
 
-**How to read it.** Each contract has the five fields of `README.md` section 2; the last column of an invariant table is its test form. A binding is a part's drop-in interface to one kind of outside system of record (`coupling-analysis.md` section 3; F-I2): it swaps on its own, and the core needs no library of any representation, provider or store (F-B3, F-B4). Declarations are read once at assembly (LB1); an outside system of record is called only at run time, except one probe call to an oracle (C-B2). Refusals name the check, the kind and the declared names and never copy a value (LR-6). Where a word is not in `terms.md`, the section "Gaps and terms" says so; none is coined.
+**How to read it.** Each contract has the five fields of `README.md` section 2; the last column of an invariant table is its test form. A binding is a part's drop-in interface to one kind of outside system of record (`coupling-analysis.md` section 3; F-I2): it swaps on its own, and the core needs no library of any representation, provider or store (F-B3, F-B4). Declarations are read once at assembly (LB1); an outside system of record is called only at run time, except one probe call to an oracle (C-B2). Refusals name the check, the kind and the declared names and never copy a value (LR-6). Where a word is not in the approved glossary (`notes/mission-2/glossary-draft.md`; `terms.md` is where the older words came from), the section "Gaps and terms" says so; none is coined.
 
 ## C-B1 Domain adapter
 
@@ -20,7 +20,7 @@
   - any call may answer unreachable (cannot be determined).
 - **Version token.** Opaque, per record (grain of notice G-key), compared for equality only. Where a system of record offers none, the adapter may compute one from a content digest of the read value. byoo adds nothing to a system of record it does not own (F-I3): a version column or trigger is its owner's choice.
 - **Consistency scope.** The set of kinds of record one write checks and changes as one. The adapter declares it per declared write; the write is actuated whole or leaves its declared outcome.
-- **Left out.** LB12 also lists "conform" and "read as if an action had been actuated"; rec 2 gives neither an adapter side, a gap (section "Gaps and terms"). Per-field notice is not offered: a kind needing it compares two reads in its own terms (rec 2; point 12 is U5's).
+- **Left out.** LB12 also lists "conform" and "read as if an action had landed"; rec 2 gives neither an adapter side, a gap (section "Gaps and terms"). Per-field notice is not offered: a kind needing it compares two reads in its own terms (rec 2; point 12 is U5's).
 
 **Invariants.**
 
@@ -88,7 +88,7 @@
 | content hash | Built by the core over the envelope (not the hash, not the link) and the payload |
 | provenance kind | Actuated, observed, reported (with evidence) or deviation (F-B34) |
 | versions in force | The name and version of each part and of the game, and of the metric vector for a computation (point 4, C-B3.3). Trace: F-B30, F-B35; mission R-7 |
-| kind and payload | The event kind (a name unique in its declaring part, C-P1.5, C-P2.9) and a payload in that part's terms, opaque to the store. Trace: `coupling-analysis.md` 6 question 3; F-C1, F-C2 |
+| kind and payload | The event kind (a name unique in its declaring part, C-P1.5, C-P2.9) and a payload in the world model's or the rules' terms, opaque to the store. Trace: `coupling-analysis.md` 6 question 3; F-C1, F-C2 |
 
 - **One system of record, two bindings.** A log store and a domain adapter (C-B1) are two bindings that may name one system of record. Its own record stays the domain fact; the base's log stays a copy, never read back as the fact (C-K6.7).
 - **The store interface** (`logging-form.md`, common to all four options): append one event; read by case and time range, bounded to partitions; verify a partition; list partitions; declare and apply retention to whole partitions; seal a closed partition; refuse any rewrite or delete outside retention. A store declares at assembly which of these it supports; the base assumes none that is not declared.
@@ -100,7 +100,7 @@
 
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
-| C-B3.1 | Every event carries every envelope field, built by the base whatever the ledger slot says; an event missing one is refused at append. | F-B32, F-B34; LB10; C-P4.4; rec 5 | Run a fixture under two ledger slots: every event has every field. Append an event with a field removed: refused as a conformance finding naming the field. |
+| C-B3.1 | Every event carries every envelope field, built by the base whatever the ledger slot says; an event missing one is refused at append. | F-B32, F-B34; LB10; C-P4.4; rec 5 | Run a fixture under two ledger slot declarations: every event has every field. Append an event with a field removed: refused as a conformance finding naming the field. |
 | C-B3.2 | The provenance kind is one of actuated, observed, reported or deviation, and tells them apart. | F-B34; mission R-8 | One event of each kind: each reads back its kind. A fifth value: refused. |
 | C-B3.3 | Each event carries the versions in force of the game's declarations, and of the vector for a metric computation, so that one event read alone names them. | F-B30, F-B35; mission R-7; point 4; F-I8 | Assemble the game at two versions and run: events name each. Read one event with the rest of the log removed: its versions are readable. |
 | C-B3.4 | The content hash is built by the core over a canonical byte form that exists and is versioned with the schema version: equal content gives an equal hash and a changed field a different one. | rec 5; item (b); F-B32 | Build the hash of one event twice: equal. Change one field or the payload: different. Raise the schema version in a fixture: the form's version moves with it. |

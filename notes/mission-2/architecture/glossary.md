@@ -27,12 +27,12 @@
 |---|---|---|---|---|
 | Functional architecture | What byoo must do and refuse, as mathematics, block diagrams and influence diagrams | `functional.md`; `math-spec.md` | a GDSSpec and its canonical form | the diagram of a game |
 | Logical architecture | The modules and the typed wires between them: any implementation works if it meets its data standard and every wire's types match | `logical.md`; the contracts | blocks and wiring | — |
-| Physical architecture | The package: abstract base classes, and worked examples showing a user can bring their own world model and rules | Mission 2's package; the catalogue examples | — | — |
+| Physical architecture | The package: abstract base classes, and worked examples showing a user can bring their own ontology | Mission 2's package; the catalogue examples | — | — |
 | Reference architecture | The canonical form: the types, the order of checks, the resolution map and the wirings that may exist | byoo, the base | the GDS framework | — |
 | Game | Players with admissible actions, shared dynamics and one shared objective | a concrete game, with a deployment's actors | a GDSSpec with agents as Policies (reading 2) | a multi-agent influence diagram |
 | Deployment of the game | One running game, with actual players and the world | deployment | — | — |
 
-## 3. The control system and its state
+## 3. The world, the world model and the state
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
@@ -120,7 +120,7 @@
 | Interconnection | A declared relation letting one component's map read another's; it fills parameters of block slots, and carries no data itself | $\Gamma$, $K_\varphi$, $\mathrm{Sc}$, $\beta$, $\mathrm{rule}$, $N_P$, $N_D$ | coupling (C-K1 to C-K6) | block parameters | arcs between parts' nodes |
 | Interconnection matrix | Which pairs of components may be interconnected | $M$ | the dependency matrix (`coupling-analysis.md` 2.1) | — | — |
 | Cross term | The dependence an interconnection adds to a map | | what a coupling lets a part read | — | — |
-| Interface | Where the controller meets the world or an outside system of record | | adapter (domain); oracle (measures); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
+| Interface | Where the controller meets the world or an outside machine or service | | adapter (domain); oracle (measures); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
 | Block; computation slot | A place in the reference architecture that a computation fills, by the base, the game or the deployment | ranks 0 to 9 (`math-spec.md` 5.3) | a check or step of the order of checks. `terms.md`'s "block" means something else: a lifecycle or an AICC loop, or a logical block LB; it does not take `gds-core`'s block | block | a node |
 | Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W20 (`math-spec.md` 5.3) | — | wiring; port | an arc |
 | Type | The set the output of a Policy-role block lies in | $\mathbb B_?$, $\mathbb R_{\ge 0}$ | the base's declaration forms | TypeDef | — |
