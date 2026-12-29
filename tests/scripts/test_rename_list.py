@@ -2604,6 +2604,19 @@ def test_the_names_a_hand_over_row_gives_are_read_at_the_frozen_commit_and_not_i
     only(rl.closing_problems(doc, repo, head, at=head), "is not defined in tests/test_a.py at")
 
 
+def test_the_commit_of_a_hand_over_row_is_an_ancestor_of_the_frozen_commit_not_of_the_head(mini):
+    repo, x = repo_of(mini), mini["later"]
+    doc = closed_doc(mini, *closed_rows(mini, A_TEST, x))
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    assert rl.git(repo, "checkout", "-q", "-b", "squashed", mini["q"]).returncode == 0
+    assert rl.git(repo, *config, "merge", "--squash", "-q", x).returncode == 0
+    squash = commit(repo, "the squash of the line: the head holds no row commit in its history")
+    only(rl.closing_problems(doc, repo, squash), f"{x} is not an ancestor of {squash}")
+    assert rl.closing_problems(doc, repo, squash, at=x) == []
+    other = closed_doc(mini, *closed_rows(mini, A_TEST, squash))
+    only(rl.closing_problems(other, repo, squash, at=x), f"{squash} is not an ancestor of {x}")
+
+
 def test_a_name_the_frozen_commit_does_not_hold_is_found_though_the_row_commit_holds_it(mini):
     repo = repo_of(mini)
     write(repo, "tests/test_a.py", "def test_renamed():\n    pass\n")

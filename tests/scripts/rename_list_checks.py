@@ -1141,7 +1141,7 @@ def closing_problems(doc: Doc, repo: Path, head: str = "HEAD", at: str | None = 
     """Each row of 'Hand-over' has exactly one row of 'Hand-over closed', and each closing row names, in backticks,
     at least one test (`path::function`) and perhaps records (`path`) that exist in the checkout (at the commit
     `at`, read through git, when that is given) and at the commit the row gives, a commit that is an ancestor of
-    `head`."""
+    `head` (of `at` when that is given: a frozen history does not move with the head)."""
     closing = [cells for cells in table_rows(doc.sections.get(CLOSED, [])) if cells]
     items = [cells[0] for cells in table_rows(doc.sections.get(HAND, [])) if cells]
     given = Counter(cells[0] for cells in closing)
@@ -1171,8 +1171,8 @@ def closing_problems(doc: Doc, repo: Path, head: str = "HEAD", at: str | None = 
             problems.append(f"{item}: {commit!r} is not a full commit hash")
         elif not has_commit(repo, commit):
             problems.append(f"{item}: {commit} is not a commit of this repository")
-        elif not is_ancestor(repo, commit, head):
-            problems.append(f"{item}: {commit} is not an ancestor of {head}")
+        elif not is_ancestor(repo, commit, at or head):
+            problems.append(f"{item}: {commit} is not an ancestor of {at or head}")
         else:
             for entry in entries:
                 path = entry.partition("::")[0]
