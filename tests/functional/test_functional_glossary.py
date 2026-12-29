@@ -74,9 +74,17 @@ def test_check_passes_on_the_real_files():
     assert glossary.main(["--check"]) == 0
 
 
-def test_check_finds_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path):
+@pytest.mark.parametrize("drift", ["trailing space", "trailing newline", "changed character"])
+def test_check_finds_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path, drift):
+    text = glossary.render(data)
+    drifted = {
+        "trailing space": text.rstrip("\n") + " \n",
+        "trailing newline": text + "\n",
+        "changed character": text.replace("glossary", "glossarv", 1),
+    }[drift]
+    assert drifted != text
     target = tmp_path / "glossary.md"
-    target.write_text(glossary.render(data) + "a hand edit\n", encoding="utf-8")
+    target.write_text(drifted, encoding="utf-8")
     before = target.read_bytes()
     assert glossary.main(["--check"], target=target) == 1
     assert target.read_bytes() == before
@@ -105,6 +113,28 @@ def test_the_module_runs_as_a_script_path_with_check():
         env={},
     )
     assert run.returncode == 0, run.stderr
+
+
+def test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path):
+    script = tmp_path / "spec" / "functional" / "glossary.py"
+    source = tmp_path / "notes" / "mission-2" / "functional" / "glossary.yaml"
+    script.parent.mkdir(parents=True)
+    source.parent.mkdir(parents=True)
+    script.write_bytes(glossary.ROOT.joinpath("spec", "functional", "glossary.py").read_bytes())
+    source.write_bytes(glossary.SOURCE.read_bytes())
+    target = source.with_suffix(".md")
+    target.write_text(glossary.render(data) + " ", encoding="utf-8")
+    before = target.read_bytes()
+    run = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={},
+    )
+    assert run.returncode == 1, run.stderr
+    assert "stale" in run.stderr
+    assert target.read_bytes() == before
 
 
 def test_every_source_is_a_con_id_a_record_id_or_a_ruling_time(data):

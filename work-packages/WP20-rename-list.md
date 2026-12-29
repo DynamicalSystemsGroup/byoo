@@ -2746,10 +2746,13 @@ The units that rename a test add one row per id they re-id, from the collection 
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused` |
 | G1 | added | - | `tests/scripts/test_glossary_gaps.py::test_a_reason_that_cites_what_does_not_exist_is_refused` |
 | L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_passes_on_the_real_files` |
-| L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was` |
+| L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was[trailing space]` |
+| L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was[trailing newline]` |
+| L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was[changed character]` |
 | L3 | added | - | `tests/functional/test_functional_glossary.py::test_check_finds_a_missing_copy_and_does_not_create_it` |
 | L3 | added | - | `tests/functional/test_functional_glossary.py::test_without_check_the_copy_is_written_and_then_passes` |
 | L3 | added | - | `tests/functional/test_functional_glossary.py::test_the_module_runs_as_a_script_path_with_check` |
+| L3 | added | - | `tests/functional/test_functional_glossary.py::test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was` |
 
 ## Hand-over
 
