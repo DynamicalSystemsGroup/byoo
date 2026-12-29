@@ -168,7 +168,7 @@ requirements:
       blocks: [state check, observation]
       wires: [W-7, W-18, W-21, W-23]
     verified_by:
-      - tests/functional/test_example_minimal.py::test_a_false_guard_refuses_as_not_permitted
+      - tests/functional/test_example_minimal.py::test_a_false_guard_refuses_as_not_admissible
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
@@ -201,10 +201,10 @@ requirements:
       blocks: [actuate]
       wires: [W-33, W-48, W-51]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on
+      - tests/functional/test_functional_requirements.py::test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it_actuates_on
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent
-      - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_eligibility.py::test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
@@ -418,7 +418,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_a_metric_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
-      - tests/functional/test_example_eligibility.py::test_the_metric_reads_every_held_case_not_only_the_proposal_s
+      - tests/functional/test_example_eligibility.py::test_the_metric_reads_every_held_case_not_only_the_move_s
       - tests/functional/test_example_traceability.py::test_the_measurement_actuates_y_over_every_case
       - "inspection: spec.md 2.3, the loss and its object table, for a loss with neither binding"
     dep: [DEP-5]
@@ -936,8 +936,8 @@ requirements:
       wires: [W-10, W-30, W-33 to W-36, W-40]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
-      - tests/functional/test_functional_base.py::test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit
-      - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_functional_base.py::test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision
+      - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale
       - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
@@ -961,7 +961,7 @@ requirements:
       - tests/functional/test_model.py::test_a_wire_whose_types_differ_is_refused_when_built
       - tests/functional/test_model.py::test_a_cycle_inside_a_resolution_is_refused
       - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
-      - tests/functional/test_example_minimal.py::test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept
+      - tests/functional/test_example_minimal.py::test_a_bad_game_runs_every_move_refused_and_the_record_still_kept
       - tests/functional/test_example_letters.py::test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs
       - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
       - tests/functional/test_game_deployment.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium

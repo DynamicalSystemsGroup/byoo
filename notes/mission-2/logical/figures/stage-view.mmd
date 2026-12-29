@@ -38,22 +38,22 @@ flowchart TB
         b18{{"ledger pipeline<br/>slot · custodian<br/>boundary: custodian"}}
         b19["reply<br/>soldered<br/>boundary: operators"]
     end
-    g2>"gate: verdicts must all permit<br/>W-3 intake"]
+    g2>"gate: verdicts must all allow<br/>W-3 intake"]
     s1 ==> g2 ==> s2
-    g3>"gate: verdicts must all permit<br/>W-13 identify"]
+    g3>"gate: verdicts must all allow<br/>W-13 identify"]
     s2 ==> g3 ==> s3
-    g5>"gate: verdicts must all permit<br/>W-24 state check"]
+    g5>"gate: verdicts must all allow<br/>W-24 state check"]
     s4 ==> g5 ==> s5
-    g6>"gate: verdicts must all permit<br/>W-4 intake<br/>W-14 identify<br/>W-22 role check<br/>W-23 state check<br/>W-32 rule check"]
+    g6>"gate: verdicts must all allow<br/>W-4 intake<br/>W-14 identify<br/>W-22 role check<br/>W-23 state check<br/>W-32 rule check"]
     s5 ==> g6 ==> s6
     b0 -- "Credential" --> b3
     b0 -- "Draft" --> b2
-    b2 -- "Proposal" --> b5
-    b2 -- "Proposal" --> b6
-    b2 -- "Proposal" --> b7
-    b2 -- "Proposal" --> b8
-    b2 -- "Proposal" --> b11
-    b2 -- "Proposal" --> b12
+    b2 -- "Move" --> b5
+    b2 -- "Move" --> b6
+    b2 -- "Move" --> b7
+    b2 -- "Move" --> b8
+    b2 -- "Move" --> b11
+    b2 -- "Move" --> b12
     b3 -- "Actor" --> b4
     b4 -- "RoleSet" --> b6
     b5 -- "Positions" --> b6

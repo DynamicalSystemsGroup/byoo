@@ -144,7 +144,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | identify.actor | port | custodian | the verified actor out |
 | identify.verdict | port | custodian | permit or refusal |
 | observation | block | world | the sensors |
-| observation.proposal | port | world | the proposal that names what to read |
+| observation.move | port | world | the proposal that names what to read |
 | observation.after | port | world | the identify verdict, ordering only |
 | observation.held | port | world | $\sigma$ and $\mathrm{idx}(y)$, from the held state |
 | observation.world | port | world | the systems' state, by handle |
@@ -196,7 +196,7 @@ items:
   - {item: identify.actor, kind: port, boundary: custodian}
   - {item: identify.verdict, kind: port, boundary: custodian}
   - {item: observation, kind: block, boundary: world}
-  - {item: observation.proposal, kind: port, boundary: world}
+  - {item: observation.move, kind: port, boundary: world}
   - {item: observation.after, kind: port, boundary: world}
   - {item: observation.held, kind: port, boundary: world}
   - {item: observation.world, kind: port, boundary: world}

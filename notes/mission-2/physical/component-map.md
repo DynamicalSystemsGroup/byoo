@@ -858,10 +858,10 @@ component_map:
     logical: LR-42
     basis: cross
     kind: thin
-    reason: Permit data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of
-      reads
-    why_not_import: The stale test, the conditions and the permit are byoo's own and the clock is the deployment's
-      sensor; nothing to import
+    reason: The permissible decision's data for clock-reading guards, the re-check at actuation, and the compared/uncompared
+      split of reads
+    why_not_import: The stale test, the conditions and the permissible decision are byoo's own and the clock is
+      the deployment's sensor; nothing to import
     lines: 65
     location: core
     pd: PD-10
