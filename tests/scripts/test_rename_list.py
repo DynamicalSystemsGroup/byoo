@@ -1399,6 +1399,14 @@ def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_p
     assert rl.kept_hits(doc, repo)[1] == []  # no count asked: none held
 
 
+def test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count(monkeypatch, capsys):
+    needs_history()
+    assert rl.main() == 0
+    monkeypatch.setattr(rl, "DESIGN_FILES", rl.DESIGN_FILES - 1)
+    assert rl.main() == 1
+    assert "50 are expected" in capsys.readouterr().out
+
+
 def test_the_real_design_set_resolves_to_the_fixed_count():
     needs_history()
     assert len(rl.design_files(load())) == rl.DESIGN_FILES

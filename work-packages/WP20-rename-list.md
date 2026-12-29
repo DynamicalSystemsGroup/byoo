@@ -882,8 +882,9 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | G1 | `tests/scripts/glossary_gaps.py` | `proposal` | 7 | ordinary English: the proposals note for the chief engineer (the file `WP20-glossary-proposals.md`, named so by the scope), not a game's proposal |
 | G1 | `tests/scripts/glossary_gaps.py` | `tier` | 1 | a level of abstraction, kept (ACE D4): the entry `tier` that the proposals note puts to the chief engineer |
 | G1 | `tests/scripts/glossary_gaps.py` | `measurement` | 1 | the game's own measurement a_y (W15): the entry `measurement` that the proposals note puts to the chief engineer |
-| L2 | `tests/scripts/test_record_pointers.py` | `surface` | 4 | the retired word quoted as the subject: the old name of the moved file (`surface.md`, `contracts/surface.md`), which the test shows is gone: the data of its checks |
+| L2 | `tests/scripts/test_record_pointers.py` | `surface` | 7 | the retired word quoted as the subject: the old name of the moved file (`surface.md`, `contracts/surface.md`), which the test shows is gone: the data of its checks |
 | L2 | `tests/scripts/test_record_pointers.py` | `plant` | 1 | the verb 'plant', for a pointer put in a test's small tree to show the check red |
+| L2 | `tests/scripts/test_record_pointers.py` | `oracle` | 2 | an outside name: the file `oracles.md` of the trade-studies, named as data in the tree a test builds |
 
 ## Kept hits (records)
 
@@ -2757,6 +2758,7 @@ The units that rename a test add one row per id they re-id, from the collection 
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists` |
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists` |
 | L2 | added | - | `tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red` |
+| L2 | added | - | `tests/scripts/test_record_pointers.py::test_a_stray_file_of_the_same_name_elsewhere_does_not_satisfy_a_contracts_pointer` |
 | L2 | added | - | `tests/scripts/test_pruning_list.py::test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit` |
 
 ## Hand-over
