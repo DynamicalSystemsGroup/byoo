@@ -160,7 +160,7 @@ The table gives, for the examples that declare roles, each role at each position
 
 ### 7.1 Seats by position
 
-| Example | Role | Position | Knobs (granted) | Live (afforded) | Interlocks on the live knobs | Panel |
+| Example | Role | Position | Actions (granted) | Live (afforded) | Guards on the live actions | Listed variables |
 |---|---|---|---|---|---|---|
 | letters | requester | ∅ | open | open | none | request, σ |
 | letters | requester | intake | submit | submit | none | σ |
@@ -192,7 +192,7 @@ The table gives, for the examples that declare roles, each role at each position
 
 A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement at every position. Its default panel is $\{y, \sigma\}$, which joins the role's panel (`ClassDecl.panel`) and is shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the losses read ($\beta_i$), which observe reads for the measurement but which the default $\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 9).
 
-| Example | Role | Measurement panel | Measure inputs read, not in the default panel |
+| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |
 |---|---|---|---|
 | letters | drafter | y, σ | draft, request, signature, σ |
 | letters | signer | y, σ | draft, request, signature, σ |
@@ -213,9 +213,9 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 
 ### 7.4 The checking script and its output
 
-**The check today.** The generator `support.seats` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows), run from the repository root as `uv run --frozen pytest -q tests/support/test_support_seats.py`. The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
+**The check today.** The generator `support.listings` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_listings.py` is the check against them (the 25 seat rows and the 7 measurement rows), run from the repository root as `uv run --frozen pytest -q tests/support/test_support_listings.py`. The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
 
-The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory (a file of its own, not the generator `tests/support/seats.py`), as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
+The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory (a file of its own, not the generator `tests/support/listings.py`), as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
 
 ```python
 """Derive each role-bearing example's seat table from its declarations; compare with D-3's table.
@@ -421,7 +421,7 @@ Two consequences. First, a crew trained and tested over an emulated world meets 
 
 What the generator and the tests check, numbered for R-7 and R-16 and the requirements they lean on.
 
-1. **Seat view generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator (`tests/support/seats.py`) produces per role and stage the knobs, the live set, the procedures (interlocks, destination, write scope, rule form) and the panel from its declarations, and the result equals this file's table (section 7), as `tests/support/test_support_seats.py` checks; the script of 7.4 passes on the file.
+1. **Seat view generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator (`tests/support/listings.py`) produces per role and stage the knobs, the live set, the procedures (interlocks, destination, write scope, rule form) and the panel from its declarations, and the result equals this file's table (section 7), as `tests/support/test_support_listings.py` checks; the script of 7.4 passes on the file.
 2. **Knobs are the grant slice.** $\mathrm{Kn}(r, s)$ equals the $\Gamma^{\ast}$ slice; a mutated grant changes the knobs, live set and panel of that role and stage and of no other.
 3. **Default panel (R-7).** With no $\mathrm{Rel}_a$ declared, $\mathrm{Rel}_a$ is the action's guard reads, its writes and $\sigma$, with $y$ where a guard reads it; the panel is the union over the knobs (T-13).
 4. **Override replaces (R-7).** A declared $\mathrm{Rel}_a$ replaces the default whole: the panel is exactly the union with the override, with none of the default's variables unless the override names them. Tested on one action of each of two examples (T-13).
@@ -438,7 +438,7 @@ What the generator and the tests check, numbered for R-7 and R-16 and the requir
 15. **One view over a second source (R-10).** A seat's view is identical under the first emulated binding and a second emulated source, class unchanged: the same class bound over a second source gives the same seat view. No binding carries a mode or a seal (LR-40).
 16. **Folded and empty role parts.** Under the null role part and under the empty role policy the one seat $\mathrm{none}$ has the same live set at every position.
 17. **Diagnostics, never refusals.** A seat with a panel and no read grant, and a knob granted but never afforded (traceability's operator holding `reopen` at the start), are listed as diagnostics; the class still builds and runs (CON-31).
-18. **Seat views drawn (D-6).** The seat view figure per role-bearing example is generated from the same derivation (documentation, by `tests/support/seat_figures.py`) and regenerates unchanged.
+18. **Seat views drawn (D-6).** The seat view figure per role-bearing example is generated from the same derivation (documentation, by `tests/support/listing_figures.py`) and regenerates unchanged.
 
 ## 10. Flagged
 
