@@ -1367,7 +1367,7 @@ Finished folders:
 | RL2 | `notes/mission-2/logical/boundaries.md` | `query` | 1 | the logical level's query form of $\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a) |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `surface` | 7 | the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept) |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `system` | 11 | systems of record (W15 D5) |
-| RL2 | `notes/mission-2/logical/boundaries.md` | `tier` | 5 | a level of abstraction: abstract, concrete, bound (the heading `4. Consistency with the tier` of board.md and its anchor, and `functional.model.Tier`; kept, D4) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `tier` | 5 | a level of abstraction: abstract, concrete, bound (`tier` of the spec, and `functional.model.Tier` in the coverage check at :247 and :253; kept, D4) |
 | RL2 | `notes/mission-2/logical/boundaries.md` | `verbose` | 13 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `answer` | 7 | a test's name (`test_..._one_answer_per_candidate_in_order`), held as data: the code units' tests keep or rename their names; the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`; the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3); the glossary's term `answer`, named in the list of new terms (an oracle's per-item value; D3) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `class` | 1 | the code's classes: the declaration classes of `logical.declarations` are Python classes (the word of the language) |
@@ -1379,9 +1379,9 @@ Finished folders:
 | RL2 | `notes/mission-2/logical/FA-1.md` | `query` | 4 | the logical level's query form of $\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a); the adapter's query (a read at the logical level: C-B5.3; kept, W11a) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `surface` | 1 | the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `system` | 2 | systems of record (W15 D5) |
-| RL2 | `notes/mission-2/logical/FA-1.md` | `tier` | 12 | a level of abstraction: abstract, concrete, bound (the heading `4. Consistency with the tier` of board.md and its anchor, and `functional.model.Tier`; kept, D4) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `tier` | 12 | a level of abstraction: abstract, concrete, bound (the `tier` of spec 4.2's tier rule; kept, D4) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `verbose` | 5 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
-| RL2 | `notes/mission-2/logical/placement.md` | `cause` | 8 | ordinary English: the cause an action records, and a cause that is required |
+| RL2 | `notes/mission-2/logical/placement.md` | `cause` | 8 | ordinary English: the cause an action records, and a cause that is required; the quarantine example's own data variable `cause`, the recorded cause of a quarantine, in the embedded source (D6) |
 | RL2 | `notes/mission-2/logical/placement.md` | `measurement` | 10 | the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15) |
 | RL2 | `notes/mission-2/logical/placement.md` | `model` | 1 | the glossary's own 'world model' |
 | RL2 | `notes/mission-2/logical/placement.md` | `observe` | 1 | the verb 'observe' and the provenance value 'observed' (the glossary's own verb; W5 kept) |
