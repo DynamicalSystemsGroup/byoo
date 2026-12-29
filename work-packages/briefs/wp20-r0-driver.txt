@@ -134,7 +134,19 @@ THE TERM SET (the decision, and why). The terms of the rename table that the sea
 
 HOW THE LAST UNIT SWITCHES THE 'ALL FOLDERS' CHECK ON. In tests/scripts/rename_list_checks.py the line `ALL_FOLDERS = False` becomes `ALL_FOLDERS = True`: kept_hits, the CLI and test_the_kept_hits_equal_the_tree then also report every design file that lies outside a finished folder ('<file>: its folder is not on the list of finished folders'); by then the four folders (notes/mission-2/functional, logical, physical, architecture) are on the list. With the constant False the real list passes now (no folder is on the list): measured here with `all_folders=True` on the real list: 51 faults, one for each design file, and with the folder `notes/mission-2/functional` listed 226 faults of missing rows, which is what a records unit has to turn into rows.
 
-THE PLANTS (red against the head c0885fda's tool, commit 2b79982d). 6 failed (the cases (1), (4), (5) and (6) of the call and the switch; (2) and (3) pass on both: they guard over-reach):
+THE PLANTS (red against the tool of c0885fda, commit 2b79982d; the switch's second test, the monkeypatch one, was added with the change and is not in this run). 5 failed, 215 passed, 1 skipped: the cases (1), (4), (5), (6) of the call and the switch's argument; (2) and (3) pass on both, and guard over-reach:
+.........s.............................................................. [ 32%]
+.......................FF..FFF.......................................... [ 65%]
+........................................................................ [ 97%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
+    assert []
+/Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
+E   AssertionError: nothing was found
     assert []
 /Users/z/Documents/GitHub/byoo-wt/WP20-R0/tests/scripts/test_rename_list.py:324: AssertionError: nothing was found
 E   AssertionError: nothing was found
@@ -147,13 +159,15 @@ FAILED tests/scripts/test_rename_list.py::test_a_folder_on_the_list_needs_a_row_
 FAILED tests/scripts/test_rename_list.py::test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too
 FAILED tests/scripts/test_rename_list.py::test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too
 FAILED tests/scripts/test_rename_list.py::test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one
+FAILED tests/scripts/test_rename_list.py::test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed
+5 failed, 215 passed, 1 skipped in 66.36s (0:01:06)
  (1) test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table and test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too: a folder on the list with a design file holding a term that has NO row anywhere is red ('step: notes/design.md has 1 lines of it, no row'; 'gamify: other/g.md ...' for a word with no code form); a folder with half its rows is red for the other half.
  (2) the same folder off the list does not (test_a_folder_off_the_list_is_not_checked_for_the_terms_with_no_row; and in the no-code-form test the file of an unlisted folder stays unchecked).
  (3) test_a_folder_on_the_list_whose_hits_are_all_kept_rows_has_no_problem: (4, []).
  (4) and (5) test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too: tests, notes/missing and spec are each 'a finished folder holds no design file', a duplicate 'is listed twice'.
  (6) test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one: the lines are read from the section's text, no line is an empty list.
  The switch: test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed (the argument) and test_the_constant_is_the_switch_the_last_unit_sets (the constant, by monkeypatch). Red here on the head's missing name (AttributeError for ALL_FOLDERS, the new parameter); the other four are assertions ('nothing was found').
-GREEN: tests/scripts/test_rename_list.py 221 passed, 1 skipped (after the last test was added); the old-against-new equality over spec and tests: 36 terms, 2982 hit lines both ways, equal; 109 census terms equal (14904 lines); 51 design files.
+GREEN: tests/scripts/test_rename_list.py 221 passed, 1 skipped; the old-against-new equality over spec and tests: 36 terms, 2982 hit lines both ways, equal; 109 census terms equal (14904 lines); 51 design files.
 
 MUTATIONS of the new code (the folder tests, run with -k folder, records, kept, section, word, entry; each red): the extra terms emptied: 3 failed; the finished folders' files not searched: 3 failed; the no-code-form words left out of the term set: 1 failed; the duplicate test removed: 1 failed; the 'holds no design file' test removed: 2 failed; the all-folders fault removed: 1 failed; the constant ignored (always False): 1 failed; only the first extra term searched: 1 failed; the list's lines never read: 5 failed. Nine mutations, nine red.
 
