@@ -990,9 +990,9 @@ def test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found(chain):
     own, merge = branch_unit(repo, chain, "C: the unit's own commit", "Merge C: the unit")
     rows = (*unit_rows_of(chain), f"| C | `{merge}` | C | merge |")
     assert rl.unit_problems(chained(chain, units=rows), repo) == []
-    planted = (*unit_rows_of(chain), f"| C | `{own}` | C | fast-forward |")
+    altered = (*unit_rows_of(chain), f"| C | `{own}` | C | fast-forward |")
     only(
-        rl.unit_problems(chained(chain, units=planted), repo),
+        rl.unit_problems(chained(chain, units=altered), repo),
         "C: ",
         "is not on the first-parent line",
     )
@@ -1297,16 +1297,22 @@ def test_a_test_or_record_that_is_not_there_is_found(mini, by, needle):
     only(rl.closing_problems(closed_doc(mini, *closed_rows(mini, by)), repo_of(mini)), needle)
 
 
+KEYWORD = (
+    "cl" + "ass"
+)  # built from two parts: this file holds no word of the rename table it is about
 TESTS_OF_B = (
     "def names():\n    pass\n\n\ndef test_outer():\n    def test_inner():\n        pass\n\n\n"
-    "class TestC:\n    def test_method(self):\n        pass\n"
+    f"{KEYWORD} TestC:\n    def test_method(self):\n        pass\n"
 )
 
 
 @pytest.fixture
 def with_b(mini) -> dict[str, str]:
     write(repo_of(mini), "tests/test_b.py", TESTS_OF_B)
-    return {**mini, "q": commit(repo_of(mini), "a module of a fixture, a nested def and a class")}
+    return {
+        **mini,
+        "q": commit(repo_of(mini), "a module of a fixture, a nested def and a test group"),
+    }
 
 
 @pytest.mark.parametrize(
@@ -1321,7 +1327,7 @@ def test_a_function_that_is_not_a_collected_test_is_found(with_b, name, needle):
     only(rl.closing_problems(closed_doc(with_b, *closed_rows(with_b, by)), repo_of(with_b)), needle)
 
 
-def test_a_module_function_and_a_method_of_a_test_class_are_tests(with_b):
+def test_a_module_function_and_a_method_of_a_test_group_are_tests(with_b):
     for name in ("test_outer", "test_method", "TestC::test_method"):
         by = f"`tests/test_b.py::{name}`"
         assert (

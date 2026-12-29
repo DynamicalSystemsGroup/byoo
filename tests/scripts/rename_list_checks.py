@@ -1112,7 +1112,7 @@ def defined_names(source: str) -> set[str]:
 def entry_problems(item: str, entry: str, source: str | None, where: str) -> list[str]:
     """The faults of one thing a closing row names (`path` or `path::function`) in the file `source`, which is
     None when there is no such file; `where` says where it was read (the checkout, or a commit). A function is a
-    test the run collects: a module function or a method of a `Test` class, whose name begins with `test`."""
+    test the run collects: a module function or a method of a `Test...` group, whose name begins with `test`."""
     path, _, name = entry.partition("::")
     if source is None:
         return [f"{item}: {path} is not a file{where}"]
