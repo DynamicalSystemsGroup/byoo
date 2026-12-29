@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 02:59: RA, RP and RF merged; RL-1 writes its rows; RL-2 and RL-3 started
+
+- **Merged to dev (each through a separate gate worktree: `check.sh --full` green there, `ci/<unit>` green, then fast-forward and push; CI green on the pushed head):** WP20-R0 (`07090854`), WP20-RA (`7a7655b1`), WP20-RP (`82967f20`), WP20-RF (`f886b8b3`). Each records unit's rows commit went through a fresh delta review that read every kept reason against its hit lines; RA/RP/RF each needed one or two rounds of reason fixes, and RP/RF each had one retired-sense hit behind a row (fixed in the source: 'resolution lock', 'move results', 'Eligibility amendment', 'rules versions').
+- **State:** RL-1 (logical glossary, README, glossary test: reviews passed) merges dev and writes its id rows and glossary-test rows, then a small delta review and the gate. RL-2 (boundaries, FA-1, placement, test_logical_records, the quotations of those records in trace.py/trace test) and RL-3 (board, requirements, crew-stations, listings tests, quotations of those records) are built beside each other from dev `f886b8b3`; each builds from RL-1's glossary words and merges dev after RL-1 lands. Only the last of the three adds notes/mission-2/logical to Finished folders.
+- **Rework:** one or two small rounds per records unit; none was a design problem. **Blockers:** none. **Deferrals:** none.
+- **Queue:** RL-1 rows and gate; RL-2/RL-3 builds, reviews, gates; the glossaries unit (D-5 `binding`/`tier`, D-6 status lines, `function slot` overlap); the last unit; WP20 acceptance; WP21 U3.
+
 ## Tue 29 Dec 2026, 01:38: R0 merged; the three records units write their rows; RL-1 and RF in delta review
 
 - **Merged:** WP20-R0 (`07090854` on dev, CI green): the kept-hits search reads the design set per finished folder, resolves renamed design files (`-M30%`: W17's three low-similarity figures), and says when Q2 cannot be read. Gate merge ran in the shared checkout (ACE: from the next unit on, gate merges run in a separate gate worktree).
