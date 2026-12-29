@@ -2587,6 +2587,24 @@ def test_the_kept_hits_are_the_tree_at_the_commit_given_and_a_later_edit_does_no
     only(rl.kept_hits(kept_doc(mini, KEPT_ROWS[0]), repo, at=x)[1], "tests/test_a.py", "no row")
     wrong = kept_doc(mini, KEPT_ROWS[0], KEPT_ROWS[1].replace(" 3 ", " 4 "))
     only(rl.kept_hits(wrong, repo, at=x)[1], "the row says 4", "the tree has 3")
+    assert rl.git(repo, "rm", "-q", "notes/design.md").returncode == 0
+    commit(repo, "and the design file removed")
+    assert rl.kept_hits(doc, repo, design_count=1, at=x) == (4, [])
+    only(
+        rl.kept_hits(doc, repo, design_count=1)[1], "notes/design.md: a design file that is neither"
+    )
+
+
+def test_the_entry_reads_the_commit_it_is_given(mini, capsys):
+    repo = repo_of(mini)
+    write(repo, "work-packages/WP20-rename-list.md", list_text(mini, tables={rl.KEPT: KEPT_ROWS}))
+    x = commit(repo, "the list")
+    source = (repo / "tests" / "test_a.py").read_text(encoding="utf-8")
+    write(repo, "tests/test_a.py", source + source)
+    commit(repo, "a later edit that doubles a test file")
+    assert rl.main(repo, at=x) == 0
+    assert capsys.readouterr().out.strip() == "4 hits, every one a kept row"
+    assert rl.main(repo) == 1
 
 
 def test_the_names_a_hand_over_row_gives_are_read_at_the_frozen_commit_and_not_in_the_checkout(
