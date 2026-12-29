@@ -383,7 +383,7 @@ parameter `at` (a commit, read through git) of the checks below; the commands th
 | the hand-over's closing rows (`test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit`) | the named tests and records at X and at the row's commit; each row's commit an ancestor of X | `at=X` |
 | the Totals (`test_every_total_of_the_list_is_what_its_tables_give`), with the new row 'test ids at the frozen commit' | the list and the two data files | no tree, no git |
 
-Each of these runs and passes on every later commit and keeps proving X: a later edit of the specification, the tests or the design records,
+Each of these runs and passes on every later commit and keeps proving X (the ACE's decision, `WP20-decisions.md:122`: they read X through git and do not skip): a later edit of the specification, the tests or the design records,
 a renamed test, the merge of `dev` into `main`, a commit on top of it and a squash move none of them. Only a clone that lacks X skips,
 with the reason 'this clone lacks the frozen commit ea7592eb2da7bbae320d6b442b50e64da76ca0ef'. Not frozen, as before: the exemption table's two files must exist
 (`test_the_exemption_table_names_whole_files_that_are_new_since_q2`), the identifier check of `scripts/check.sh` and the generators' `--check`
