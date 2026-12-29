@@ -442,7 +442,6 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W10 | `tests/scripts/test_rename_list.py` | `verbose` | 5 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_rename_tools.py` | `verbose` | 3 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_vocabulary_identifiers.py` | `verbose` | 11 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| L1 | `tests/scripts/terms_from_list.py` | `verbose` | 1 | the retired word quoted as the subject: the name of the rename table's kind for the retired switch, read by the pin of the terms file |
 | W10 | `tests/support/hookup.py` | `verbose` | 4 | the block's own names `verbose persistence` and `verbose store` (and their component ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | W10 | `tests/conftest.py` | `logging` | 9 | an outside interface's own name: the standard library's `logging` (the process-wide logging state the tests give back) |
 | W10 | `tests/scripts/rename_list_checks.py` | `logging` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |

@@ -12,8 +12,9 @@ from collections import Counter
 
 import rename_list_checks as rc
 
-# The kinds of row whose old name the terms file holds: retired in every sense, the picture's words, the retired switch.
-TERM_KINDS = ("every sense", "picture", "verbose")
+# The kinds of row whose old name the terms file holds: every kind but the words retired in one sense and the avoid list
+# (retired in every sense, the picture's words, the retired switch).
+TERM_KINDS = tuple(kind for kind in rc.KINDS if kind not in ("one sense", "avoid"))
 
 
 def table_terms(list_text: str) -> set[str]:
