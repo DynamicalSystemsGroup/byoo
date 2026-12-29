@@ -747,3 +747,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** design before code holds (no behaviour added; R-18); no dependency added; the spine unchanged. **Watch item, acted on:** tooling. W11-K took four parts and W13's Part 0 three rounds, hardening tools the last unit removes unless a standing check imports them. Each round fixed a real defect, but the measure is units, and the tools now meet their need: the rule table's output reproduces, writes are all or nothing, and the floor is checked. **Call (recorded in WP20-decisions.md):** after Part 0 merges, WP20's tools are frozen; a further tool change is made only if a tool produces a wrong tree or a check passes something it should refuse.
 - **Stale state:** none of mine. One live worktree (WP20-W13), one unmerged local branch (`WP20-W13`); the PM's scratch worktree is gone.
 - **PM rotation:** not at a quiet point (W13 Part 0 about to merge); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 21:13
+
+- **Measured (two hours):** three merges into `dev`: W13 Part 0 (19:18, the stock rule-table applier; all-or-nothing writes; the doubled consonant), W13b (20:21, `permit` to admissible, permissible and allowed by sense; `proposal` to move; one fix round for a renamer that respelled digit-bearing names, fixed under the freeze's exception), W14 (20:51, `tier` as certainty to `certainty_counted`; `finding` unchanged). W15 (the first nine avoid-list words) has its calls and is building. CI on `dev` green on every merge. No package accepted.
+- **Burn-down:** 22 merged, 9 left (W15, W16, W17, four records units, the glossaries, the last unit). The pace recovered after the freeze: two merges in thirty minutes, against one in two hours before it.
+- **Strategy:** on track. Design before code holds (renames and checker fixes only; R-18). No dependency added. The spine unchanged. The freeze held: one tool change since, and it was the exception (a wrong tree). M6 proposals to the chief engineer now: `binding`, `tier`, and a glossary row for 'measurement' (the metrics against their ranges, W15 D4).
+- **Stale state:** none of mine. One live worktree (WP20-W15); no merged local branches.
+- **PM rotation:** not at a quiet point (W15 building); next boundary M6.
