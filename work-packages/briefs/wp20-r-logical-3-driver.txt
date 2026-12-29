@@ -45,13 +45,13 @@ ontology | 3 | 1 | 0 | 0 | 2 | 0
 socket | 7 | 3 | 2 | 2 | 0 | 0
 total 852 lines over 38 of the 58 terms. The census helpers read 135 'class' lines of which 73 are in the figures (Mermaid `class` and `classDef` lines, an outside syntax, kept).
 
-2. THE CALLS APPLIED (ACE, recorded in WP20-decisions.md): D1(a) crew-stations.md keeps the picture's words in the head note and in section 1 (its introducing sentences and its analogy table) and renames everything else (the metadata table at the head, sections 2 to 10); the sentence after the table, added, maps each picture word to the glossary's word. D3 names: seat -> role at a stage (a role's listing for the view), knob -> granted action (live action), panel -> listed variables (symbol Listed), interlock -> guard, instrument -> listing, processor -> oracle (oracle pattern), finding -> answer (oracle items; the conformance finding of spec 4.7 is another sense, kept), expected-loss impact -> expected-metric impact, execute-declared step -> execute-declared resolution. D4 `tier` kept (the heading '4. Consistency with the tier' stays). D5 'surfaces at' and the key `fa1_surface` kept. D6 boundary 'operators' -> 'players'. D7 example roles by job word (traceability's 'operator' role is the preparer). D8 loss family -> metric and measure. D9 `ontology` by sense (the rules; systems of record), `socket` only where the line draws the analogy (the board's first paragraph), else `slot`. D10 `mode`, 'cooperative potential game', `score` kept. D12 stale pointers: the script of crew-stations 7.4 asked for the header '| Example | Role | Measurement panel' while the table's header was '| Example | Role | Measurement listed variables' (the script stopped on a StopIteration); fixed, and the script is saved under a new scratch name `listing_tables.py` (not `listings.py`, the generator) and run: 25 listing rows and 7 measurement rows match. D14: LR-9 'proposal' -> 'move'; ids, statuses, traces_to and verified_by are byte-equal to the base (checks.py); requirements.md regenerated; `Panel(r,s)`/ClassDecl.panel -> `GameDeclaration.listed_variables`.
+2. THE CALLS APPLIED (ACE, recorded in WP20-decisions.md): D1(a) crew-stations.md keeps the picture's words in the head note and in section 1 (its introducing sentences and its analogy table) and renames everything else (the metadata table at the head, sections 2 to 10); the sentence after the table, added, maps each picture word to the glossary's word. D3 names: seat -> role at a stage (a role's listing for the view), knob -> granted action (live action), panel -> listed variables (symbol Listed), interlock -> guard, instrument -> listing, processor -> oracle (oracle pattern), finding -> answer (oracle items; the conformance finding of spec 4.7 is another sense, kept), expected-loss impact -> expected-metric impact, execute-declared step -> execute-declared resolution. D4 `tier` kept (the heading '4. Consistency with the tier' stays). D5 'surfaces at' and the key `fa1_surface` kept. D6 boundary 'operators' -> 'players'. D7 example roles by job word (traceability's 'operator' role is the preparer). D8 loss family -> metric and measure. D9 `ontology` by sense (the rules; systems of record), `socket` only where the line draws the analogy (the board's first paragraph), else `slot`. D10 `mode`, 'cooperative potential game', `score` kept. D12 stale pointers: the script of crew-stations 7.4 asked for the header '| Example | Role | Measurement panel' while the table's header was '| Example | Role | Measurement listed variables' (the script stopped on a StopIteration); fixed, and the script is saved under a new scratch name `listing_tables.py` (not `listings.py`, the generator) and run: 25 listing rows and 7 measurement rows match. D14: LR-9 'proposal' -> 'move'; ids, statuses, traces_to and the test references (verified_by) are byte-equal to the base (checks.py); four `inspection:` strings of requirements.yaml are reworded (LR-14 and LR-39 step -> resolution; LR-15 operators -> players; LR-17 policy -> rules); requirements.md regenerated; `Panel(r,s)`/ClassDecl.panel -> `GameDeclaration.listed_variables`.
 
 3. WHAT THE SCRIPT DOES: recs.py holds counted regex rules (class -> game: board 27, requirements.yaml 15, crew 21; instance -> deployment; step -> resolution: board 5, requirements.yaml 13, crew 8 (but 'step 2' and 'step 5', the loop table's numbers, stay); logging rules/pipeline -> ledger; \mathrm{Panel} -> \mathrm{Listed} (3, crew; RL-1 edits the same three places, so on a merge the rule is idempotent and the replay of this script on dev's file resolves a conflict)) and a hand list of exact-once old/new texts (board 77, requirements.yaml 37, crew 130, trace.py 1; and 13 counted rules). It reads every file before writing, refuses (nothing written) on any count or old-text mismatch or on a failed structure check (checks.before), and edits nothing when run again. The generated files are written by their generators (requirements.md, trace.md, component-map.md; the figures and the glossary are checked). kept.py derives the kept rows with R0's functions and edits the rename list (the rows of W16 and RP that quoted LR-17, the two RP rows of the `tier` anchor), and checks.py (after) asserts the register unchanged, the board's sections 6 and 7, crew section 7's tables, every pointer, and a row for every hit.
 
-4. SIZES: hand-edited lines (git diff --numstat, the three sources and trace.py): board.md 73, requirements.yaml 73, crew-stations.md 132, spec/physical/trace.py 1: 279 lines changed, under 600. Generated and mirrored: requirements.md 44, trace.md 2; the rename list 73 rows added and 3 rows edited.
+4. SIZES: hand-edited lines (git diff --numstat, the three sources and trace.py): board.md 73, requirements.yaml 73, crew-stations.md 131, spec/physical/trace.py 1: 278 lines changed, under 600. Generated and mirrored: requirements.md 44, trace.md 2; the rename list 73 rows added and 4 rows edited (the W16 policy row, the RP policy row, the two RP tier rows).
 
-5. KEPT HITS (records): 73 rows, 340 lines in the nine figures and the four docs: `tier` (D4), `Port`, `verbose`, `measurement`, `oracle`, `policy`/`control` (GDS roles `Policy` and `ControlAction`, the figure gds-spec and the board's block table), `system` ('systems of record'), `answer`, `class` (Mermaid), the picture words of crew-stations (seat 3, knob 2, panel 2, instrument 2, interlock 1: the head note and section 1), `socket` 1 (the analogy), ordinary English (step 2/5, effect, Outcome, observe, cause, model, mode, finding). The folder is NOT added to 'Finished folders' (the last unit does it).
+5. KEPT HITS (records): 73 rows, 340 lines in the nine figures and the four docs: `tier` (D4), `Port`, `verbose`, `measurement`, `oracle`, `policy`/`control` (GDS roles `Policy` and `ControlAction`, the figure gds-spec and the board's block table), `system` ('systems of record'), `answer`, `class` (Mermaid), the picture words of crew-stations (seat 3: the head note and section 1; knob 2, panel 2, instrument 2, interlock 1: section 1 alone), `socket` 1 (the analogy), ordinary English (step 2/5, effect, Outcome, observe, cause, model, mode, finding). The folder is NOT added to 'Finished folders' (the last unit does it).
 
 6. CHECKS: scripts/check.sh --full at the committed head: see the unit report; the one red that waits on RL-1 is tests/logical/test_logical_requirements_glossary.py::test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind[crew-stations.md] (the glossary on dev binds `Panel`, not `Listed`; RL-1 renames it). In a scratch merge with WP20-RL it is green (see the report).
 
@@ -63,6 +63,12 @@ total 852 lines over 38 of the 58 terms. The census helpers read 135 'class' lin
  F3. The hand-over row of the rename list (line ~2539, '`operator`, `seat` and `knob` in `crew-stations.md`') now reads as done in part: the picture words stay (call 4) and the rest is renamed; the row is R0's, not edited. Lean: the closing unit retires the hand-over rows.
  F4. Tool points (frozen, noted only): the rename list's 'Files' section still names the six seat-view-*.mmd (now listing-*.mmd; D13, R0's generator); `classDef` counts as `class`, so 22 kept lines of one Mermaid file are one row of one hit each.
  F5. The nine figures need no edit (the generators write them from the declarations; their `--check` passes), so the seat/panel words of the picture live only in crew-stations.md.
+
+D. FIX ROUND (the reviews of 9b3fde7a: board, requirements and mechanics passed; crew-stations senses failed on reasons and two lines; written Tue Dec 29 03:43:42 EST 2026 from TZ=America/New_York date):
+ (A) crew-stations.md: 'the live set differs (section 6)' -> '(section 7.3)' (a pointer stale in the base: the live set is read in 7.3), and 'the role's listings are documentation' -> 'a role's listing is documentation (the note at the head of this record)' (line 416; the hand edit of the base's 'the seat views are documentation' now says it directly).
+ (B) the rows: every reason is now per file and term and names only the senses of that file's counted lines (kept.py: OWN by file and term, FIGS by figure). The five picture rows say: section 1 (its introducing paragraph and its analogy table) keeps the picture's words, and the last sentence of the introducing paragraph names the glossary's word for each; only `seat` adds 'the head note'. crew-stations: observe 'as observed'; answer the verbs 'answering for the declared writes' and 'Answered (crew flag 5 ...)' (the term `answer` is not used in this file); verbose `verbose persistence`; control 'controllers' and 'what the loop controls'; model 'modelled strategies'; mode the flag sense and this script's `print mode`; oracle without the kind `oracle`. The other files and figures likewise (board: kind `oracle` yes; requirements: test names; the figures: nodes, `classDef policy`/`classDef control`, `slot_oracle`). The two policy rows (W16 trace.py 2, RP trace.md 4) lose the clause about LR-17's new text (kept.py's STAGE2 drops it from the first commit's rows). kept.py rewrites changed reasons (it removes the unit's rows first); a second run changes nothing (cmp).
+ (C) mechanics: checks.py `metadata_problems` forbids the picture words on the '|' lines before the first '## ' (the head table; M7 shows it refuse); recs.py's refusal message for a rule now names the pattern (M8); this section and section 2 (the inspection strings) and section 4 (sizes: 278; 131; 4 rows edited) say what the diff does.
+ The mutation script mut.sh now reads its originals from dev 3fe1b2d1 (its first form read HEAD, which after the work is already done and would not refuse); M1 to M8 refuse, M7 and M8 are new.
 
 B. REPLAY (from this text alone): unpack the files below (delimiters `================== rules/NAME`, up to `================== end`) into DIR/rules; the unit's worktree W must hold the virtual environment (uv sync) and the branch; `bash DIR/rules/replay.sh OUT` clones W at the base f886b8b3 twice (the second clone is checks.py's base), runs recs.py twice, the generators and their --check, kept.py twice, checks.py, and `cmp`s the eight files with W's (exit 1 if any differs). mut.sh (M1 to M6) runs on a mini-root of the three files and trace.py from the base.
 
@@ -560,7 +566,7 @@ cw("| processors | the same slot, hosted by the custodian | the same slot, hoste
 cw("| the operators: request | scripted or modelled strategies $\\pi_\\alpha$ and an arrival order $\\psi$ (spec 5.2, 6.5) | people and agents at the seats |", "| the players: request | scripted or modelled strategies $\\pi_\\alpha$ and an arrival order $\\psi$ (spec 5.2, 6.5) | people and agents in the roles |")
 cw("| the seat's view | $\\mathrm{Kn}$, $\\mathrm{Live}$, $\\mathrm{Listed}$ from the declarations | identical |", "| a role's listing | $\\mathrm{Kn}$, $\\mathrm{Live}$, $\\mathrm{Listed}$ from the declarations | identical |")
 cw("| where panel values come from | the emulated sensors | real sensors |", "| where the values of the listed variables come from | the emulated sensors | real sensors |")
-cw("not a component of byoo; the seat views are documentation (the note at the head of this record).", "not a component of byoo; the role's listings are documentation (the note at the head of this record).")
+cw("not a component of byoo; the seat views are documentation (the note at the head of this record).", "not a component of byoo; a role's listing is documentation (the note at the head of this record).")
 cw(
     "meets the same knobs, panels and procedures over a real system: the same game bound over a second source gives the same seat view (R-10), and the only change is the source of the numbers on the instruments.",
     "meets the same granted actions, listed variables and procedures over the real world: the same game bound over a second source gives the same role's listing (R-10), and the only change is the source of the numbers in the listing.",
@@ -661,6 +667,10 @@ HAND.append(
 )
 
 
+# ---- the fix round (the review of 9b3fde7a): a stale pointer of the base --------------------------------------------
+cw("same at both review statuses and the live set differs (section 6)", "same at both review statuses and the live set differs (section 7.3)")
+
+
 # ---- the engine ------------------------------------------------------------------------------------------------
 
 
@@ -676,7 +686,7 @@ def apply(texts: dict[str, str]):
         elif count == 0 and present >= 1:
             report.append(f"rule {i} {path.rsplit('/', 1)[-1]}: 0, already done ({present} of the probe)")
         else:
-            problems.append(f"rule {i} {path}: {count} matches, expected {expected}")
+            problems.append(f"rule {i} {path} {pattern[:40]!r}: {count} matches, expected {expected}")
     for path, old, new in HAND:
         n = out[path].count(old)
         if (n == 0 and new in out[path]) or (old in new and out[path].count(new) == 1):
@@ -844,11 +854,24 @@ def retired_problems(name: str, text: str, skip_before: int = 0) -> list[str]:
     return out
 
 
+def metadata_problems(a: str) -> list[str]:
+    """The head table of crew-stations.md (the lines before the first `## `, those that begin with `|`) holds no word of the
+    picture: only the head note (the `>` line) and section 1 keep them (ACE D1)."""
+    out = []
+    for i, ln in enumerate(a.split("\n")):
+        if ln.startswith("## "):
+            break
+        if ln.startswith("|") and re.search(r"\b(seats?|knobs?|panels?|instruments?|interlocks?)\b", ln, re.I):
+            out.append(f"crew-stations.md:{i + 1}: a word of the picture in the head table: {ln[:60]!r}")
+    return out
+
+
 def before(b: dict[str, str], a: dict[str, str]) -> list[str]:
     out = requirements_problems(b[REQS], a[REQS]) + board_problems(a[BOARD], b[BOARD]) + crew_problems(a[CREW])
     cut = next((i for i, ln in enumerate(a[CREW].split("\n")) if ln.startswith("## 2.")), 0)
     out += retired_problems("board.md", a[BOARD]) + retired_problems("requirements.yaml", a[REQS])
     out += retired_problems("crew-stations.md", a[CREW], cut)
+    out += metadata_problems(a[CREW])
     return out
 
 
@@ -907,7 +930,7 @@ def after(root: Path, base: Path | None) -> list[str]:
 
     rec = {f: (root / f).read_text(encoding="utf-8") for f in (BOARD, REQS, CREW)}
     old = {f: (base / f).read_text(encoding="utf-8") for f in (BOARD, REQS, CREW)} if base else None
-    out = board_problems(rec[BOARD], old[BOARD] if old else None) + crew_problems(rec[CREW])
+    out = board_problems(rec[BOARD], old[BOARD] if old else None) + crew_problems(rec[CREW]) + metadata_problems(rec[CREW])
     out += requirements_problems(old[REQS], rec[REQS]) if old else []
     out += pointer_problems(root) + kept_problems(root)
     reqs = yaml.safe_load(rec[REQS])
@@ -966,38 +989,92 @@ FIG = [L + "figures/" + n for n in ("gds-spec", "loop", "stage-view")] + [
 FILES = tuple(L + f for f in ("board.md", "requirements.yaml", "requirements.md", "crew-stations.md")) + tuple(
     f + ".mmd" for f in FIG
 )
-PICTURE = "the picture's analogy (ACE D1, call 4): the head note and section 1 of crew-stations.md keep the words of the simulator picture, and the sentence after the table names the glossary's word for each"
+PICTURE_P = "section 1 (its introducing paragraph and its analogy table) keeps the words of the simulator picture, and the last sentence of the introducing paragraph names the glossary's word for each (ACE D1, call 4)"
+PICTURE = {
+    "seat": "the picture's analogy: the head note and " + PICTURE_P,
+    "knob": "the picture's analogy: " + PICTURE_P,
+    "panel": "the picture's analogy: " + PICTURE_P,
+    "instrument": "the picture's analogy: " + PICTURE_P,
+    "interlock": "the picture's analogy: " + PICTURE_P,
+}
 MERMAID = "a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax)"
 SOR = "the precise term the glossary asks for: 'systems of record' (D5)"
-WHY = {  # term -> reason (a file's own reason is in OWN, by (file name, term))
-    "answer": "the glossary's term `answer`, an oracle's own reply (also in a test name), and ordinary English, the verb 'answers', 'answering for the declared writes'",
-    "Outcome": "the specification's own term, ordinary English: 'a declared outcome' (spec 1.4)",
-    "oracle": "the glossary's word: a machine outside the game that computes the measures, the block `oracle calls`, the kind `oracle`, the oracle pattern",
-    "tier": "a level of abstraction (abstract, concrete, bound), kept (ACE D4): the board's `tier` column, the heading '4. Consistency with the tier' and its anchor stay; D-5 is the glossaries unit's",
-    "verbose": "the block's and slot's own names `verbose persistence` and `verbose store` (and their ids), a block of the specification, kept",
-    "Port": "a block's typed connection point (W0 call 1): the class `Port`, the port names, the ports of a block; and the test names that carry them",
-    "cause": "ordinary English, and a test name that carries a quarantine's `cause`, a field of the game's declaration",
-    "effect": "ordinary English: the effect of an actuated write",
-    "policy": "the GDS role `Policy` of a block (the standard's name for a block that decides, an outside interface), and the sentence that names the functional glossary's own term `policy` (the base's checks)",
-    "control": "the GDS role `ControlAction` of a block (the standard's name, kept: outside interface) and the test names that carry it; ordinary English, control theory's 'controllers' (the closed-loop paradigm, CON-33)",
-    "model": "ordinary English: 'modelled strategies' and the test name of the logical data model",
-    "system": SOR,
-    "mode": "the flag sense (a binding carries 'no mode and no seal', ACE D10; a test name) and this script's own `print mode`",
-    "socket": "the chip-socket analogy, drawn explicitly (ACE D9)",
-    "step": "ordinary English: 'step 2' and 'step 5' of the loop table (the order of a player's cycle, not the block graph's resolution)",
-    "observe": "ordinary English: 'as observed' (the value read is the belief's) and 'a variable it observes' (the verb of the block `observation`)",
-    "finding": "the conformance finding of spec 4.7 (a check's own finding that ends an action), a different sense from the oracle's per-item result renamed `answer` (ACE D3)",
-    "class": MERMAID,
-    "measurement": "the game's own measurement a_y and L(x-hat), kept (W15): the action, the table column, the metric's vector held as y",
-}
+ORACLE = "the glossary's word: a machine outside the game that computes the measures"
+TIER = "a level of abstraction (abstract, concrete, bound), kept (ACE D4); D-5 is the glossaries unit's"
+PORT = "a block's typed connection point (W0 call 1): "
+VERB = "the block `verbose persistence`, a block of the specification, kept"
+# one reason per file and term, naming the senses of that file's counted lines (a group's reason is the default of its files)
+B, Y, M, C = "board.md", "requirements.yaml", "requirements.md", "crew-stations.md"
 OWN = {
-    ("crew-stations.md", "seat"): PICTURE,
-    ("crew-stations.md", "knob"): PICTURE,
-    ("crew-stations.md", "panel"): PICTURE,
-    ("crew-stations.md", "instrument"): PICTURE,
-    ("crew-stations.md", "interlock"): PICTURE,
-    ("crew-stations.md", "tier"): None,
+    (B, "observe"): "ordinary English: the verb 'observes' ('a variable it observes'); the block is `observation`",
+    (B, "Outcome"): "the specification's own term, ordinary English: 'a declared outcome' (spec 1.4)",
+    (B, "answer"): "ordinary English: the verbs 'answers a question' (an oracle), 'the answering systems of record' and 'answer, and decline' (the actuators)",
+    (B, "oracle"): ORACLE + ": the block `oracle calls`, the kind `oracle` (the board's kind list and its yaml), the oracle pattern",
+    (B, "finding"): "the conformance finding of spec 4.7 (a check's own finding that ends an action), a different sense from the oracle's per-item result renamed `answer` (ACE D3)",
+    (B, "tier"): TIER + ": the board's `tier` column, the heading '4. Consistency with the tier' and its anchor stay",
+    (B, "verbose"): VERB + " (its row, its slot and its yaml entry)",
+    (B, "Port"): PORT + "'port' and 'ports' of a block, in prose ('Ports are in the spec's 4.2', 'the closed-loop port `listing`')",
+    (B, "measurement"): "the game's own measurement a_y (W15): 'the measurement $a_y$' and 'the measurement's' stage, in the role check's rows",
+    (B, "effect"): "ordinary English: the effect of an actuated write",
+    (B, "policy"): "the GDS role `Policy`, the column of the block table (the standard's name, an outside interface), and the sentence that names the functional glossary's own term `policy` (the base's checks)",
+    (B, "control"): "the GDS role `ControlAction`, the column of the block table (the standard's name, kept: outside interface)",
+    (B, "system"): SOR,
+    (B, "socket"): "the chip-socket analogy, drawn explicitly (ACE D9)",
+    (Y, "answer"): "the term `answer` in test names ('processed_answers', 'one_answer_per_candidate'), data read by the tests; the glossary keeps the word",
+    (M, "answer"): "the term `answer` in test names ('processed_answers', 'one_answer_per_candidate'), data read by the tests; the glossary keeps the word",
+    (Y, "oracle"): ORACLE + ": the kind `oracle`, 'the oracles' measures', 'the user's oracle', 'the oracle holding the job', and a test name",
+    (M, "oracle"): ORACLE + ": the kind `oracle`, 'the oracles' measures', 'the user's oracle', 'the oracle holding the job'",
+    (Y, "tier"): TIER + ": 'the block's tier', 'a type of a tier' and the test names that carry them",
+    (M, "tier"): TIER + ": 'the block's tier', 'a type of a tier' and the test names that carry them",
+    (Y, "verbose"): VERB + ": 'verbose persistence is on'",
+    (M, "verbose"): VERB + ": 'verbose persistence is on'",
+    (Y, "Port"): PORT + "'port', 'ports' and 'port type' in prose, and the test names that carry them",
+    (M, "Port"): PORT + "'port', 'ports' and 'port type' in prose, and the test names that carry them",
+    (Y, "measurement"): "the game's own measurement a_y (W15): 'the last measurement that observation carries', 'a measurement or an observation'",
+    (M, "measurement"): "the game's own measurement a_y (W15): 'the last measurement that observation carries', 'a measurement or an observation'",
+    (Y, "cause"): "a test name that carries a quarantine's `cause`, a field of the game's declaration",
+    (M, "cause"): "a test name that carries a quarantine's `cause`, a field of the game's declaration",
+    (Y, "control"): "a test name: 'no_control_action_feeds_a_check' (the standard's ControlAction role)",
+    (M, "control"): "a test name: 'no_control_action_feeds_a_check' (the standard's ControlAction role)",
+    (Y, "model"): "a test name: 'the_logical_data_model_of_listing_rows' (the model of the records' data)",
+    (M, "model"): "a test name: 'the_logical_data_model_of_listing_rows' (the model of the records' data)",
+    (Y, "system"): SOR,
+    (M, "system"): SOR,
+    (Y, "mode"): "the flag sense in a test name: 'neither_a_mode_nor_a_seal' (ACE D10)",
+    (M, "mode"): "the flag sense in a test name: 'neither_a_mode_nor_a_seal' (ACE D10)",
+    (C, "step"): "ordinary English: 'step 2' and 'step 5' of the loop table (the order of a player's cycle, not the block graph's resolution)",
+    (C, "observe"): "ordinary English: 'as observed' (the value read is the belief's)",
+    (C, "answer"): "ordinary English: the verbs 'answering for the declared writes' and 'Answered (crew flag 5 ...)'; the glossary's term `answer` is not used in this file",
+    (C, "oracle"): ORACLE + ": the oracle pattern, 'oracles' and 'the oracle chain', the block `oracle calls` and the parameter `oracle_calls` of `bind`",
+    (C, "verbose"): "the block `verbose persistence`, a block of the specification, kept: 'a ledger rule or verbose persistence'",
+    (C, "measurement"): "the game's own measurement a_y (W15): the action, the section title, the table column 'Measurement listed variables'",
+    (C, "control"): "ordinary English: 'controllers' and 'what the loop controls' (the closed-loop paradigm, CON-33)",
+    (C, "model"): "ordinary English: 'modelled strategies'",
+    (C, "system"): SOR,
+    (C, "mode"): "the flag sense ('names no mode of byoo', 'no mode and no seal', 'a mode or a seal', ACE D10) and this script's own `print mode`",
 }
+FIGS = {
+    "gds-spec": {"oracle": "the glossary's word: the block `oracle calls` (its node and its id)", "policy": "the GDS role `Policy`: the subgraph 'Policy (g)', `classDef policy` and the nodes of that class (the standard's name, an outside interface)",
+                 "control": "the GDS role `ControlAction`: `classDef control` and the nodes of that class (the standard's name, an outside interface)", "verbose": VERB + " (its node and its id)"},
+    "loop": {"oracle": "the glossary's word: the block `oracle calls`, in the label of the checks node", "system": SOR},
+    "stage-view": {"oracle": "the glossary's word: the block `oracle calls`, the kind `oracle` of its slot, the class `slot_oracle` and the types `OracleInputs` and `OracleOutput`", "verbose": VERB},
+}
+
+
+def reason(f, t):
+    base = f.rsplit("/", 1)[-1]
+    if base.endswith(".mmd"):
+        key = base[:-4]
+        if t == "class":
+            return MERMAID
+        if t == "measurement":
+            return "the game's own measurement a_y (W15): the node 'measurement a_y'"
+        return FIGS.get(key, {}).get(t)
+    if base == C and t in PICTURE:
+        return PICTURE[t]
+    return OWN.get((base, t))
+
+
 doc = rc.parse(LIST.read_text(encoding="utf-8"))
 terms = rc.search_terms(doc)
 hits = rc.tree_hits(repo, terms, FILES)
@@ -1007,23 +1084,26 @@ for f in FILES:
         n = hits[t].get(f, 0)
         if not n:
             continue
-        why = OWN.get((f.rsplit("/", 1)[-1], t)) or WHY.get(t)
+        why = reason(f, t)
         if why is None:
             bad.append((f, t, n))
         rows.append((f, t, n, why or "?"))
 out = [f"| RL-3 | `{f}` | {t} | {n} | {why} |" for f, t, n, why in rows]
 
 # the rows of the rename list that quote these records
-new_lr17 = "(the text of LR-17, 'an undeclared rules, metric or schema version', was renamed with the live record by RL-3)"
 EDITS = [  # (old, new), each exactly once
     (
         "| W16 | `spec/physical/trace.py` | `policy` | 3 | the records' own words, quoted (D7): the text of LR-17 ('an undeclared policy, metric or schema version' from the inspection text of requirements.yaml:291, 'is refused by the custodian, at the physical level' from the statement of requirements.md:36), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together |",
-        "| W16 | `spec/physical/trace.py` | `policy` | 2 | the records' own words, quoted (D7): the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the text of LR-17 now reads 'an undeclared rules, metric or schema version', renamed with the live record by RL-3 |",
+        "| W16 | `spec/physical/trace.py` | `policy` | 2 | the records' own words, quoted (D7): the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English) |",
     ),
     (
         "| RP | `notes/mission-2/physical/trace.md` | `policy` | 6 | a quotation of the text of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the text of LR-17 that trace.py takes from two places of the live record: 'an undeclared policy, metric or schema version' from the inspection text of `requirements.yaml` (:291) and 'is refused by the custodian, at the physical level' from the statement of `requirements.md` (:36); and the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |",
-        "| RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's); the text of LR-17, which trace.py takes from the live record, now reads 'an undeclared rules, metric or schema version' (renamed with that record by RL-3) |",
+        "| RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |",
     ),
+]
+STAGE2 = [  # the first commit of RL-3 wrote a clause about LR-17's new text in the two policy rows: it is dropped (no longer a hit)
+    ("; the text of LR-17 now reads 'an undeclared rules, metric or schema version', renamed with the live record by RL-3 |", " |"),
+    ("; the text of LR-17, which trace.py takes from the live record, now reads 'an undeclared rules, metric or schema version' (renamed with that record by RL-3) |", " |"),
 ]
 TIER_OLD = "renamed with that record by the logical unit, which edits the row: the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`"
 TIER_NEW = "kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`"
@@ -1031,6 +1111,8 @@ text = LIST.read_text(encoding="utf-8")
 kept = [ln for ln in text.split("\n") if not ln.startswith("| RL-3 |")]
 text = "\n".join(kept)
 problems = []
+for old, new in STAGE2:
+    text = text.replace(old, new)
 for old, new in EDITS:
     n = text.count(old)
     if n == 1:
@@ -1105,9 +1187,9 @@ run() { # name, sed-expr on recs.py
   rm -rf $S/mrules && mkdir $S/mrules && cp $S/rules/checks.py $S/mrules/ && sed "$2" $S/rules/recs.py > $S/mrules/recs.py
   cmp -s $S/rules/recs.py $S/mrules/recs.py && { echo "$1: MUTATION DID NOT CHANGE THE SCRIPT"; return; }
   rm -rf $S/mroot && mkdir -p $S/mroot/notes/mission-2/logical $S/mroot/spec/physical
-  for f in board.md requirements.yaml crew-stations.md; do git -C $R show HEAD:notes/mission-2/logical/$f > $S/mroot/notes/mission-2/logical/$f; done
-  git -C $R show HEAD:spec/physical/trace.py > $S/mroot/spec/physical/trace.py
-  echo "== $1"; (cd $S/mroot && python3 -B $S/mrules/recs.py . | grep -v "applied\|already" | cut -c1-170; n=0; for f in notes/mission-2/logical/board.md notes/mission-2/logical/requirements.yaml notes/mission-2/logical/crew-stations.md spec/physical/trace.py; do git -C $R show HEAD:$f | cmp -s - $f || n=$((n+1)); done; echo "files changed from the base: $n")
+  for f in board.md requirements.yaml crew-stations.md; do git -C $R show 3fe1b2d1:notes/mission-2/logical/$f > $S/mroot/notes/mission-2/logical/$f; done
+  git -C $R show 3fe1b2d1:spec/physical/trace.py > $S/mroot/spec/physical/trace.py
+  echo "== $1"; (cd $S/mroot && python3 -B $S/mrules/recs.py . | grep -v "applied\|already" | cut -c1-170; n=0; for f in notes/mission-2/logical/board.md notes/mission-2/logical/requirements.yaml notes/mission-2/logical/crew-stations.md spec/physical/trace.py; do git -C $R show 3fe1b2d1:$f | cmp -s - $f || n=$((n+1)); done; echo "files changed from the base: $n")
 }
 run "M1 a rule's count (crew class 21 -> 20)" 's/(CREW, r"\\bclass\\b", "game", 21, "game")/(CREW, r"\\bclass\\b", "game", 20, "game")/'
 run "M2 a hand edit's old text (LR-9 move)" 's/the role check shall take only the proposal, the/the role check shall take only the proposals, the/'
@@ -1115,4 +1197,6 @@ run "M3 a retired word put back (operators in LR-7)" 's/and the reply.s two\\n  
 run "M4 the register changes (LR-13 id)" 's/\(rq("Only observe and land shall have\)/HAND.append((REQS, "  - id: LR-13\\n", "  - id: LR-13b\\n"))\n\1/'
 run "M5 the picture word outside section 1 (a knob in section 3)" 's/"3. \*\*Live actions.\*\* At a position/"3. **Live knobs.** At a position/'
 run "M6 the table header string of the script (listing tables not found)" 's/"| Example | Role | Measurement listed variables"/"| Example | Role | Measurement panel"/'
+run "M7 a picture word in the head table (D1: a knob in the metadata table)" 's/with its granted actions, its listing, its procedures by state/with its knobs, its listing, its procedures by state/'
+run "M8 a rule's pattern is named in the refusal (instance count 11 -> 10)" 's/(BOARD, r"\\binstance\\b", "deployment", 11, "deployment")/(BOARD, r"\\binstance\\b", "deployment", 10, "deployment")/'
 ================== end

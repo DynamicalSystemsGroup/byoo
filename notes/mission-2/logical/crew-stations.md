@@ -85,7 +85,7 @@ The rules are the procedure book (18:13). A procedure is a state, an action the 
 | the same position | what an action's estimate must show, where a rule is declared | $\mathrm{rule}(a)$ on $\Delta$ (spec 2.3, 1.5) |
 | none live | nothing to take: the role watches, reads and, if granted, considers | $\mathrm{Live}(r, \zeta) = \varnothing$ |
 
-The procedure changes only when an actuation moves the case (C-B5.16, spec 1.4), and the role sees the change in its next listing. A closed case may still be afforded actions and re-entered (spec 1.4), so a game with re-entry has no stage at which every role stands down (R-16's game). Statuses refine $\mathrm{Aff}_P$ but not grants, which name a stage only: in the eligibility example the granted actions are the same at both review statuses and the live set differs (section 6).
+The procedure changes only when an actuation moves the case (C-B5.16, spec 1.4), and the role sees the change in its next listing. A closed case may still be afforded actions and re-entered (spec 1.4), so a game with re-entry has no stage at which every role stands down (R-16's game). Statuses refine $\mathrm{Aff}_P$ but not grants, which name a stage only: in the eligibility example the granted actions are the same at both review statuses and the live set differs (section 7.3).
 
 ## 4. The loop through the crew
 
@@ -413,7 +413,7 @@ The game is one object, and one `bind(decl, sensors, actuators, custodian, *, or
 | a role's listing | $\mathrm{Kn}$, $\mathrm{Live}$, $\mathrm{Listed}$ from the declarations | identical |
 | where the values of the listed variables come from | the emulated sensors | real sensors |
 
-The emulated world is a tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo; the role's listings are documentation (the note at the head of this record).
+The emulated world is a tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo; a role's listing is documentation (the note at the head of this record).
 
 Two consequences. First, a crew trained and tested over an emulated world meets the same granted actions, listed variables and procedures over the real world: the same game bound over a second source gives the same role's listing (R-10), and the only change is the source of the numbers in the listing. Second, an example's sensors and actuators rebind to a second source with the game unchanged (R-10), and the binding is the same call over either.
 
