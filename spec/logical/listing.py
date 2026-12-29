@@ -7,7 +7,7 @@ same index and for the actor processed (I-4).
 :func:`evaluate` is listing evaluation: from the held state and the world carried in and the actor's credential
 it computes the actor's rows, one for each case's action that is afforded (Aff_P) and granted to the actor's
 roles (Gamma), and for the measurement where the actor holds it, each with its parameters' names and the values
-of its Rel_a: the seat's panel values. It reads through the deployment's sensor (the one observation is bound to) and
+of its Rel_a: the listing's values. It reads through the deployment's sensor (the one observation is bound to) and
 writes nothing. :func:`run_with_listing` is one slice of the loop, the resolution with CL-5 fed, and :func:`run_read`
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
 the resolution's, and a refusal returns no listing (I-3).

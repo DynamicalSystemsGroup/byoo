@@ -5,7 +5,7 @@ with re-entry and no terminal stage, two conflicting metrics, and an emulated wo
 declared writes. Each round the strategy
 
 1. lets an interval pass (a read that carries the world's drift),
-2. reads: the listing of its seat, which is its panel's values (CL-5, CL-3),
+2. reads: its listing, which is its listed variables' values (CL-5, CL-3),
 3. considers several alternative adjustments: the expected-metric execute, whose result returns on reply (W-54, CL-4),
 4. chooses the one whose forecast nu^T Delta is least, and actuates it as a write,
 5. measures: ``a_y`` writes y, the metric after the actuation.
@@ -121,14 +121,14 @@ class Run:
         )  # the kinds are actuate's move results, read off the resolution's port
         return v
 
-    # the tuner's instruments and knobs
+    # the tuner's listing
 
     def interval(self):
         """Time passes: a read carries the world's drift (the permissible decision of a read relies on no record)."""
         return self.resolve("inspect", tick=True)
 
     def read_setting(self):
-        """The setting on the seat's panel: the ``inspect`` row of the listing the reply returns."""
+        """The setting among the listed variables: the ``inspect`` row of the listing the reply returns."""
         v = self.resolve("inspect")
         row = next(r for r in v["reply.result"].listing.rows if r.action == "inspect")
         return row.rel["setting"].value

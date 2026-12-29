@@ -764,3 +764,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Record times:** the PM's items file dates several entries '29 Dec' by hand (it is 28 Dec); the PM corrects them from the commits, as it did the progress headings.
 - **Stale state:** none of mine. One live worktree (WP20-W17); no merged local branches.
 - **PM rotation:** not at a quiet point; next boundary M6.
+
+### Step-back, Tue 29 Dec 2026, 01:13 (ACE)
+
+- **Measured (two hours):** one merge, W17 (00:31). No package accepted. CI green on every `dev` run. Load 8 to 20, under the cap; the PM held starts above 20 for one stretch.
+- **Remaining:** 7 units at 23:00, now 9: W17 merged (−1); R0 added, because the kept-hits search could not see the design records (+1); the logical records unit split in three for size (+2). Seven units are in flight: R0, the four records units (RL as RL-1, with RL-2 and RL-3 to start after RF) and their reviews. Remaining went up, not down: the cause is one gate (R0) holding three built records units, and two size-driven splits, not new scope.
+- **Strategy:** WP20 is phase 0's vocabulary package, which MISSION-3.md puts before any design or code of later phases (R-18 untouched; no new dependency; the spine unchanged). The list is frozen: from here only defects found by review enter it, each placed in an existing unit or the last unit's items. R0's merge is the first priority, then the records units' rows, each with a small review.
+- **Rework:** fix rounds on every unit this window, all from fresh reviews; R0 reached a third round on an optional hint, now bounded (the hint is dropped if it fails again).
+- **M6:** promised for the chief engineer's morning; the morning report says whether it is ready and, if not, why.
+- **Clean-up:** no processes of mine running; W17's worktree is gone; no merged local branch is left; the milestone branches are history, untouched.
+- **PM:** PM10 stays through M6 (a phase boundary), with seven units in flight it is not a quiet point.

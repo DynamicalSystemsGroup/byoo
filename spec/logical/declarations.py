@@ -357,11 +357,11 @@ class GameDeclaration:
             return name != A_Y or self.metric is not None
         return any((r, name, s) in self.roles.grants for r in roles for s in (stage, "*"))
 
-    def panel(self, role: str, stage: str | None) -> frozenset[str]:
-        """Panel(r, s): the union of Rel_a over the actions the role is granted at the stage.
+    def listed_variables(self, role: str, stage: str | None) -> frozenset[str]:
+        """The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.
 
         The measurement is granted at no case (its grant names ``None`` or ``"*"``), so it joins every
-        stage's panel where the role holds it.
+        stage's listed variables where the role holds it.
         """
         names = [a.name for a in self.actions if self.holds({role}, a.name, stage)]
         if self.metric is not None and self.holds({role}, A_Y, None):
