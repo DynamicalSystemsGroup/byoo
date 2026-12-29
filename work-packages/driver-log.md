@@ -739,3 +739,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** on track. Design before code holds: renames and checker fixes only, no behaviour added (R-18). Lean stack: no dependency added; the gds-proof demonstration ran outside the repository and is recorded as future work. The spine is unchanged. Rework this window: W11b's and W12's one fix round each, both found by fresh reviews, sized to the delta.
 - **Stale state:** none of mine. One live worktree (WP20-W12); no merged local branches; the pytest processes running belong to the PM's W12 reviewer. The remote `milestone/m1` to `m5` branches are milestone records, left as they are.
 - **PM rotation:** not at a quiet point (W12 in its fix round); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 19:13
+
+- **Measured (two hours):** one merge into `dev`: W12 (17:34, `class` to game and `instance` to deployment, one fix round). W13 in flight: Part 0 (the stock rule-table applier, all-or-nothing writes in it and in the renamer, the shared rule's doubled consonant) passed its fresh review's delta on every requirement; one plant for the renamer's failed-undo branch is being added, then it merges alone. W13's sense calls are made (D1 to D9). CI on `dev` and `ci/WP20-W13` green. No package accepted.
+- **Burn-down:** 20 merged, 11 left. The pace slowed to one merge in two hours, against one per 40 to 50 minutes in the window before.
+- **Strategy:** design before code holds (no behaviour added; R-18); no dependency added; the spine unchanged. **Watch item, acted on:** tooling. W11-K took four parts and W13's Part 0 three rounds, hardening tools the last unit removes unless a standing check imports them. Each round fixed a real defect, but the measure is units, and the tools now meet their need: the rule table's output reproduces, writes are all or nothing, and the floor is checked. **Call (recorded in WP20-decisions.md):** after Part 0 merges, WP20's tools are frozen; a further tool change is made only if a tool produces a wrong tree or a check passes something it should refuse.
+- **Stale state:** none of mine. One live worktree (WP20-W13), one unmerged local branch (`WP20-W13`); the PM's scratch worktree is gone.
+- **PM rotation:** not at a quiet point (W13 Part 0 about to merge); next boundary M6.
