@@ -97,7 +97,7 @@ row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["
 engine(
     "b-state-check",
     "state check",
-    note="PD-10's permit data and actuation re-check are their own row (staleness_recheck)",
+    note="PD-10's permissible-decision data and actuation re-check are their own row (staleness_recheck)",
 )
 engine("b-measure-inputs", "measure inputs")
 row(
@@ -116,7 +116,7 @@ engine(
     "rule check",
     note="PD-10's compared and uncompared reads are in staleness_recheck",
 )
-engine("b-decide", "decide", note="PD-10 adds the permit's clock-guard data, counted in ")
+engine("b-decide", "decide", note="PD-10 adds the permissible decision's clock data, counted in ")
 row(
     "b-actuate",
     "actuate",
@@ -206,7 +206,7 @@ row(
     licence="public domain (SQLite); PSF (module)",
     reason="Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20 and 3.40)",
     hookup_lines=120,
-    why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)",
+    why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the resolution lock, order and startup guard (30), the batched read (15)",
     dependency=["sqlite3"],
     serves=["held_state", "LR-13", "K-4", "P-4", "7.3-row-6", "7.3-row-11"],
     note="The SQLite hookup of the held state, outside the base: the base ships an in-memory default (no estimate in PD-5) and the hookup is no pip extra, as `sqlite3` is standard library",
@@ -344,7 +344,7 @@ row(
     "core",
     "PD-3",
     realised_by=["canonical_hash"],
-    note="A declaration of the process ontology; part of the data fingerprinted by PD-3's tagged tree",
+    note="A declaration of the rules; part of the data fingerprinted by PD-3's tagged tree",
 )
 row(
     "a-action-kind",

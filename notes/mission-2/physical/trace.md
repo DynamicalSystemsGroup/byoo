@@ -39,7 +39,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
 | `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side |
-| `K-5` | boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
+| `K-5` | boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
 | `C-6` | boundaries.md section 4, C-6: a redeclaration takes effect only as a new version, and a past entry keeps its version | carried | WP17 | boundaries.md marks it custodian-owned, physical level, as K-5 (section 7's metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check |
 | `LR-17` | requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
 | `flag-1` | boundaries.md section 8, flag 1: rows 1 and 2 are record revisions | carried | WP14d | as rows 1 and 2 |
@@ -72,18 +72,18 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `gap-5` | deployment.md gap 5: the existing Containerfile against PD-9 | carried | phase-4 | PD-9 routes the replacement to its phase-4 unit |
 | `gap-6` | deployment.md gap 6: Python 3.13 in the image, 3.12 in CI | carried | phase-4 | PD-9 flags it; CI and image move together at build |
 | `gap-7` | deployment.md gap 7: `/healthz` and authentication | carried | phase-4 | the route belongs to the adapter's Starlette app built there |
-| `gap-8` | deployment.md gap 8: the step lock's owner | carried | WP17 | PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call |
+| `gap-8` | deployment.md gap 8: the resolution lock's owner | carried | WP17 | PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call |
 | `gap-9` | deployment.md gap 9: where the stand-in file sits | carried | WP17 | PD-7 owns it, PD-9's two volumes do not hold it; a layout call |
 | `gap-10` | deployment.md gap 10: reconciliation of a divergence | carried | WP17 | PD-5 requires the custodian to reconcile and no record gives the procedure |
 | `gap-11` | deployment.md gap 11: command's read path and the log volume's mount | carried | WP17 | as flag-5 |
-| `gap-12` | deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared) | carried | WP17 | K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16 |
+| `gap-12` | deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared) | carried | WP17 | K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16 |
 | `gap-13` | deployment.md gap 13: mounts for the RDF temp file and a SQLite world file | carried | phase-4 | the image's phase-4 unit fixes the mounts, with PD-9's volumes |
-| `gap-14` | deployment.md gap 14: secret delivery for world systems and the stdio credential | carried | WP17 | no record decides it |
+| `gap-14` | deployment.md gap 14: secret delivery for systems of record and the stdio credential | carried | WP17 | no record decides it |
 | `gap-15` | deployment.md gap 15: the `rdf` extra pulls pyshacl for an adapter that does not need it | carried | phase-4 | PD-8 accepts the cost; the split's build measures it |
 | `gap-16` | deployment.md gap 16: the clock source in a container | carried | phase-4 | as flag-7: the sensor's physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()` |
 | `gap-17` | deployment.md gap 17: PID 1 and the init | carried | phase-4 | PD-9 asks for both an exec-form entrypoint as PID 1 and an init that reaps a job's children; the image's phase-4 unit reconciles them |
 | `gap-18` | deployment.md gap 18: the command line in a distroless image (a second entrypoint, a second image, or `docker exec`) | carried | WP17 | which start is used is a design call; `docker exec` is a second writer, so it is decided with gap 3; mission R-2 needs the command line to run each example from the image |
-| `gap-19` | deployment.md gap 19: two instances and the volumes (mission R-14) | carried | WP17 | the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers |
+| `gap-19` | deployment.md gap 19: two deployments and the volumes (mission R-14) | carried | WP17 | the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers |
 | `gap-20` | deployment.md gap 20: the adapter's git store against the distroless final stage | carried | WP17 | whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does |
 | `gap-21` | deployment.md gap 21: keys, backup and restore of the two volumes | carried | WP17 | no record places keys or orders a restore against a log that is ahead of the held state (PD-5's divergence); a design call with gaps 10 and 14 |
 | `gap-22` | deployment.md gap 22: schema upgrades and migrations of existing volumes | carried | WP17 | PD-5's `user_version` and PD-2's `byooschema` version the stores, and no record says who migrates an older volume; a design call |
@@ -291,7 +291,7 @@ trace:
     pd: PD-5
     reason: '`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side'
   - id: K-5
-    source: 'boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared'
+    source: 'boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared'
     disposition: carried
     to: WP17
     reason: 'custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design'
@@ -466,7 +466,7 @@ trace:
     to: phase-4
     reason: the route belongs to the adapter's Starlette app built there
   - id: gap-8
-    source: 'deployment.md gap 8: the step lock''s owner'
+    source: 'deployment.md gap 8: the resolution lock''s owner'
     disposition: carried
     to: WP17
     reason: PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call
@@ -486,7 +486,7 @@ trace:
     to: WP17
     reason: as flag-5
   - id: gap-12
-    source: 'deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared)'
+    source: 'deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared)'
     disposition: carried
     to: WP17
     reason: K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16
@@ -496,7 +496,7 @@ trace:
     to: phase-4
     reason: the image's phase-4 unit fixes the mounts, with PD-9's volumes
   - id: gap-14
-    source: 'deployment.md gap 14: secret delivery for world systems and the stdio credential'
+    source: 'deployment.md gap 14: secret delivery for systems of record and the stdio credential'
     disposition: carried
     to: WP17
     reason: no record decides it
@@ -521,10 +521,10 @@ trace:
     to: WP17
     reason: which start is used is a design call; `docker exec` is a second writer, so it is decided with gap 3; mission R-2 needs the command line to run each example from the image
   - id: gap-19
-    source: 'deployment.md gap 19: two instances and the volumes (mission R-14)'
+    source: 'deployment.md gap 19: two deployments and the volumes (mission R-14)'
     disposition: carried
     to: WP17
-    reason: the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers
+    reason: the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers
   - id: gap-20
     source: 'deployment.md gap 20: the adapter''s git store against the distroless final stage'
     disposition: carried

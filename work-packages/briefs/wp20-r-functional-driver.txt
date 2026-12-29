@@ -107,7 +107,7 @@ RF-2 and RF-3 are independent after RF-1.
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
 ##############################################################################################################
-PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 02:35:43 EST 2026.
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 02:47:40 EST 2026.
 ##############################################################################################################
 Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
@@ -1587,3 +1587,8 @@ Rows that moved (against ed4f8e59): README.md `policy` 7->6 (the block-role reas
 ================================================================================================================
 `git merge dev` (plain) conflicted in work-packages/WP20-rename-list.md only: RA and this unit both wrote 'Finished folders:' and the rows of 'Kept hits (records)'. No hand resolution of the table: the file was taken as dev has it (`git checkout --theirs`), and `rules/kept.py . tests/scripts/rename_list_checks.py --write` put this unit's part in again: its 186 rows (186 rows, 1,612 lines, 0 faults, unchanged by RA's merge), the item `- \`notes/mission-2/functional\`` after RA's item in 'Finished folders:', and the removal of the two stale rows of the first table. The diff of the file against dev is those rows, the one item and the two removed rows, nothing else. R0's checker: "5045 hits, every one a kept row" (RA's rows and this unit's), no fault.
 kept.py's write was changed for a list that already holds an item: it puts this unit's item after the existing ones, one line each (the earlier version added a blank line between items); a second run takes the item out and writes it again (cmp equal), on a list that holds only this unit's item and on one that holds RA's as well (both tried).
+
+================================================================================================================
+20. THE MERGE OF RP (dev 82967f20 merged into this branch)
+================================================================================================================
+The same plain `git merge dev`, the same conflict in work-packages/WP20-rename-list.md only, the same way out: dev's file taken (`git checkout --theirs`), `rules/kept.py ... --write` run again. Result: 186 rows, 1,612 lines, 0 faults (unchanged by RP's merge); 'Finished folders:' holds three items, one line each, architecture, physical, functional; R0's checker: "5485 hits, every one a kept row", no fault; a second --write leaves the file unchanged (cmp). The file's diff against dev is this unit's 186 rows, its item and the two removed rows of the first table.

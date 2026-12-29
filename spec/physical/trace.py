@@ -163,7 +163,7 @@ H = {
         ),
     ),
     "K-5": (
-        "boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared",
+        "boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared",
         C(
             "WP17",
             "custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design",
@@ -326,7 +326,7 @@ H = {
         C("phase-4", "the route belongs to the adapter's Starlette app built there"),
     ),
     "gap-8": (
-        "deployment.md gap 8: the step lock's owner",
+        "deployment.md gap 8: the resolution lock's owner",
         C(
             "WP17",
             "PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call",
@@ -345,7 +345,7 @@ H = {
         C("WP17", "as flag-5"),
     ),
     "gap-12": (
-        "deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared)",
+        "deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared)",
         C(
             "WP17",
             "K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16",
@@ -356,7 +356,7 @@ H = {
         C("phase-4", "the image's phase-4 unit fixes the mounts, with PD-9's volumes"),
     ),
     "gap-14": (
-        "deployment.md gap 14: secret delivery for world systems and the stdio credential",
+        "deployment.md gap 14: secret delivery for systems of record and the stdio credential",
         C("WP17", "no record decides it"),
     ),
     "gap-15": (
@@ -385,10 +385,10 @@ H = {
         ),
     ),
     "gap-19": (
-        "deployment.md gap 19: two instances and the volumes (mission R-14)",
+        "deployment.md gap 19: two deployments and the volumes (mission R-14)",
         C(
             "WP17",
-            "the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers",
+            "the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers",
         ),
     ),
     "gap-20": (
