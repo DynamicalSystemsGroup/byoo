@@ -33,7 +33,7 @@ BYPASSES = {
     "block body, positional-only i": "def body(i, /):\n    return {}\n",
     "async block body": "async def body(inp):\n    return {}\n",
     "lambda i": "f = lambda i: {}\n",
-    "subscripts i": "x = i['proposal']\n",
+    "subscripts i": "x = i['move']\n",
     "Wire through a module attribute": "from functional import model as mm\nW = mm.Wire\n",
     "import functional.model": "import functional.model\nW = functional.model.CrossWire\n",
     "aliased from-import": "from functional.model import Wire as W2\n",

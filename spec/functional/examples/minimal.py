@@ -26,7 +26,7 @@ The game, :class:`Review`, declares:
   metric is declared. Raise events here raises decision, actuation and refusal events. Each check's
   verdict and reads travel in the decision's payload d, and no separate check event is raised;
 - null parts:
-  - roles: role assignment gives {none}, and role check permits;
+  - roles: role assignment gives {none}, and role check allows;
   - the metric part: no metrics, no measurement ``a_y``, no rules;
   - ledger: ledger rules and the pipeline are dropped;
 - couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
@@ -57,7 +57,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
@@ -81,7 +81,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
-    """The values a proposal declares for its writes; Wr(a, p) is their variables."""
+    """The values a move declares for its writes; Wr(a, p) is their variables."""
     if action == "write":
         return {"text": p["text"]} if "text" in p else {}
     return {"note": p.get("note", ""), **({"text": p["edit"]} if "edit" in p else {})}
@@ -142,43 +142,43 @@ class Review:
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        verdict = ex.refused(found) if found else PERMIT
-        return {"proposal": None if found else d, "verdict": verdict}
+        verdict = ex.refused(found) if found else ALLOWED
+        return {"move": None if found else d, "verdict": verdict}
 
     def state_check(self, i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         at, found, warn = i["positions"].get(u.case), [], []
         if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
         if beyond := set(self.writes(u.action, u.params)) - self.scope(at, u.action, u.params):
-            found += [("not permitted", k) for k in sorted(beyond)]
+            found += [("not admissible", k) for k in sorted(beyond)]
         x = ex.Belief(u.case, i["positions"], i.get("observation", {}), None)
         for strength, phi in self.guards.get(u.action, ()):
             v, soft = phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
                 kind = (
-                    "cannot be determined" if v is None else "not met" if soft else "not permitted"
+                    "cannot be determined" if v is None else "not met" if soft else "not admissible"
                 )
                 (warn if soft else found).append((kind, phi.__name__))
         keys = [(u.case, k) for k in sorted(self.reads())]  # a record absent when read has token 0
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         kw = {"warnings": tuple(warn), "reads": {"positions": x.positions, "tokens": tokens}}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
-            u = d.proposal
+        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+            u = d.move
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, held.y, held.n + 1)}  # n counts the actions processed
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
-        case = d.proposal.case if d.proposal else None
+        case = d.move.case if d.move else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
@@ -194,9 +194,9 @@ class Review:
         """The game's filling of byoo's resolution."""
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "ledger rules": None}
-        fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+        fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
         fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
-        fills |= {"rule check": NullFill("permit")}
+        fills |= {"rule check": NullFill("allowed")}
         null = ("role", "metric", "ledger")
         return Filling(
             b.RESOLUTION, "document review", fills, null, () if self.coupled else ("C-K2",)
@@ -228,11 +228,11 @@ class Desk:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.tokens.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
@@ -245,14 +245,14 @@ class Desk:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u = d.proposal
+        u = d.move
         for k, value in (writes := self.review.writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         move_result = MoveResult("actuated" if writes else "no write", tuple(sorted(writes)))

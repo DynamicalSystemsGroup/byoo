@@ -106,6 +106,50 @@ def test_the_renamer_keeps_the_inflection_and_the_form(tmp_path):
     assert (tree / "src/a.py").read_text() == "GameDeclaration = game_declaration\n"
 
 
+def test_a_whole_name_entry_keeps_its_own_spelling_of_a_digit_glued_to_a_letter(tmp_path):
+    source = (
+        "def test_x_fa1_a_alpha(): pass\n"
+        "def test_x_p1_a_alpha(): pass\n"
+        "TestXFa1AAlpha = 1\n"
+        "TEST_X_FA1_A_ALPHA = 1\n"
+    )
+    maps = (
+        "test_x_fa1_a_alpha=test_x_fa1_a_beta",
+        "test_x_p1_a_alpha=test_x_p1_a_beta",
+        "alpha=beta",
+    )
+    res, tree = rename(tmp_path, {"a.py": source}, *maps)
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == (
+        "def test_x_fa1_a_beta(): pass\n"
+        "def test_x_p1_a_beta(): pass\n"
+        "TestXFa1ABeta = 1\n"
+        "TEST_X_FA1_A_BETA = 1\n"
+    )
+
+
+def test_a_whole_name_entry_keeps_an_underscore_before_a_digit_where_the_entry_writes_one(tmp_path):
+    source = (
+        "def test_iso_8601_alpha(): pass\ndef test_exit_2_alpha(): pass\nTEST_ISO_8601_ALPHA = 1\n"
+    )
+    maps = (
+        "test_iso_8601_alpha=test_iso_8601_beta",
+        "test_exit_2_alpha=test_exit_2_beta",
+        "alpha=beta",
+    )
+    res, tree = rename(tmp_path, {"a.py": source}, *maps)
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == (
+        "def test_iso_8601_beta(): pass\ndef test_exit_2_beta(): pass\nTEST_ISO_8601_BETA = 1\n"
+    )
+
+
+def test_a_whole_name_entry_that_changes_a_digit_word_follows_the_entry_s_spelling(tmp_path):
+    maps = ("test_x_fa1_a_alpha=test_x_fa2_a_beta", "alpha=beta")
+    _, tree = rename(tmp_path, {"a.py": "def test_x_fa1_a_alpha(): pass\n"}, *maps)
+    assert (tree / "src/a.py").read_text() == "def test_x_fa2_a_beta(): pass\n"
+
+
 def test_the_renamer_leaves_the_allowed_names_and_the_dunder_names(tmp_path):
     source = "planted = plant\n__step__ = 1\n"
     _, tree = rename(tmp_path, {"a.py": source}, "plant=world", "step=resolve")

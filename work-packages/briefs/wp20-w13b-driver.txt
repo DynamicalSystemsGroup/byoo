@@ -1,0 +1,775 @@
+RECORD OF THE UNIT'S PHASE B (WP20-W13b: `permit`, `proposal`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 19:43:50 EST 2026.
+
+Old tree: 69368e82 (dev). Branch WP20-W13b. The ACE's calls D1-D9 (wp20-w13-driver.txt) bind; the scratch files are in scratchpad/w13b/ (maps.txt, rules/{rules,hand,hand_code,rec,merge_rows}.py, rules/regen.sh, left.py, rows.txt, proof1.txt, proof2.txt, red1_all.txt, green1_all.txt, green2_all.txt, full.txt).
+
+DIGEST (D9, for the merge message): `canonical()` hashes the type name and the field names, so renaming the class `Permit` to `Permissible` and the field `proposal` to `move` changes the digest of every logged decision. No stored digest holds either name (nothing on disk is compared to a stored digest of them).
+First mission: nothing in the first mission's engine (b19acf7a) is relevant to this rename.
+
+================================================================================================================
+0. RE-COUNT (Phase A, before editing; the shared inflection rule now reads a doubled final consonant: permitted, permitting)
+================================================================================================================
+kept-hits search on the old tree: permit 498 lines in 57 files (the old 388 plus permitted/permitting); proposal 229 lines in 44 files.
+NAME-token census (scratchpad names.py): Permit 111 tokens / 31 files, PERMIT 62 / 18, permit 40 / 6, permitted 39 / 13, permit_formed_at 3, permit_for_adjust 3, 41 test-name tokens; proposal 52 / 14, Proposal 12 / 4, proposals 6 / 2, decide_proposal 2, 8 test names. 48 test functions carry a word in the name (two `..._permits_proposal` names carry both).
+No transitional allow row exists for either term (they are not in scripts/vocabulary-terms.txt).
+
+================================================================================================================
+1. RED (after the renamer, before the rule table; red1_all.txt)
+================================================================================================================
+uv run --frozen pytest -q tests: 29 failed, 2833 passed, 4 skipped, 6 xfailed, 2 errors in 139.37s.
+The failures are the readers of the records, by assertion (not typos): test_byoo_resolution (blocks, types, wires tables), test_derivation_trials (4), test_functional_figures, test_functional_requirements (4), test_gds_bridge, test_model (the toy `Proposal` type), test_logical_components, test_logical_figures, test_logical_requirements_glossary (7), two test_phys_* (labels and kinds), test_rename_list (4: ids). The 2 errors: collection of two parametrize argnames (test_example_letters, test_phys_unit_role_policy: "function uses no argument 'permitted'"), mended by hand.
+After the rule table and the hand edits (green1_all.txt): 31 failed (the records not yet changed): the same readers plus test_logical_core (2: `observation.proposal` in boundaries.md), test_logical_placement (the guide's code blocks), the physical generators (3).
+After the records and the generated files (green2_all.txt): 3 failed, the ids of test_rename_list (the rows close them). After the rows: green.
+
+================================================================================================================
+2. THE RENAMER (stock tool; run_renamer.sh)
+================================================================================================================
+MAPS (maps.txt; one list for the renamer, the rows and the proof). Words entries and limits:
+permit=permissible
+permitted=permissible
+PERMIT=ALLOWED@*
+permit_formed_at=decision_formed_at
+permit_for_adjust=decision_for_adjust
+permitted=allowed@tests/functional/test_example_letters.py
+permitted=permissible_resolutions@tests/logical/test_logical_fa1_crew_loop.py
+proposal=move
+proposals=moves
+proposals=proposals@tests/physical/test_physical_trace.py
+  and 41 whole-name entries of the permit-named and proposal-named tests (test_..._permit... -> test_..._permissible_decision..., ..._permits... -> ..._allows..., ..._not_permitted... -> ..._not_admissible... (the state check) or ..._not_permissible... (the tank test: the role), ..._a_permitted_write -> ..._a_permissible_write; proposal -> move; the entries are in maps.txt, listed here):
+     test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one=test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permissible_decision_a_refusal_and_an_unverified_one
+     test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one=test_a_credential_occurs_in_no_warning_of_a_permissible_decision_that_carries_one
+     test_a_false_guard_refuses_as_not_permitted=test_a_false_guard_refuses_as_not_admissible
+     test_a_grant_at_a_stage_permits_at_that_stage_only=test_a_grant_at_a_stage_allows_at_that_stage_only
+     test_a_grant_at_star_permits_at_every_stage=test_a_grant_at_star_allows_at_every_stage
+     test_a_grant_for_another_action_is_not_a_permit_to_this_one=test_a_grant_for_another_action_does_not_allow_this_one
+     test_a_late_change_makes_the_permit_stale_on_both=test_a_late_change_makes_the_permissible_decision_stale_on_both
+     test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted=test_a_measured_total_over_the_limit_refuses_the_close_as_not_admissible
+     test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them=test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_and_actuate_stale_tests_them
+     test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands=test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands
+     test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits=test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows
+     test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted=test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible
+     test_a_write_beyond_the_stages_scope_is_not_permitted=test_a_write_beyond_the_stages_scope_is_not_admissible
+     test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on=test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it_actuates_on
+     test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale=test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_decision_stale
+     test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale=test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale
+     test_an_elementwise_rule_permits_no_change_and_refuses_a_rise=test_an_elementwise_rule_allows_no_change_and_refuses_a_rise
+     test_an_inform_only_rule_always_permits_with_the_estimate_shown=test_an_inform_only_rule_always_allows_with_the_estimate_shown
+     test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands=test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands
+     test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses=test_current_p1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses
+     test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit=test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision
+     test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates=test_guard_p1_a_permissible_decision_actuated_before_its_deadline_still_actuates
+     test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit=test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision
+     test_logical_fa1_a_permit_not_actuated_still_returns_the_rows=test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows
+     test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation=test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation
+     test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal=test_logical_fa1_reply_filters_the_considered_result_to_the_permissible_decisions_move
+     test_logical_fa1_reply_filters_the_result_to_the_permits_proposal=test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move
+     test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit=test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision
+     test_open_valve_with_no_outflow_is_permitted_and_writes_nothing=test_open_valve_with_no_outflow_is_permissible_and_writes_nothing
+     test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it=test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it
+     test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation=test_remedy_p1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation
+     test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permit_cannot_be_determined=test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined
+     test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_stale=test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale
+     test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permit_stale=test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale
+     test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permit_stale=test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale
+     test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after=test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after
+     test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_it_after=test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it_after
+     test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_permits_one_that_lowers_it=test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_allows_one_that_lowers_it
+     test_the_metrics_port_never_takes_a_permit=test_the_metrics_port_never_takes_a_permissible_decision
+     test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows=test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows
+     test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_permits_one_that_does_not=test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_allows_one_that_does_not
+     test_d8_proposals_are_raised_by_a_decision_record=test_d8_proposals_are_raised_by_a_decision_record@tests/physical/test_physical_trace.py
+Collision allowances (the renamer's --allow-collision, per file; each with its reason):
+     tests/logical/test_logical_binding.py:move, tests/logical/test_logical_components.py:move: a loop variable `move` that cannot clash with the attribute that replaces `d.proposal` (an attribute is not the local).
+     tests/physical/test_phys_contract_operators.py:permissible: a local and a call of another object's attribute (`kit.permissible(permissible)`).
+Result: 375 name tokens renamed, 0 file moves, 0 collisions after the allowances, 0 inflected forms without an entry (the first run counted 376: a words keep re-spelt `test_d8_proposals_are_raised_by_a_decision_record` as `test_d_8_...`, fixed by the exact limited keep in maps.txt, commit 44c5771b). ruff format then wrapped 13 files.
+Notes on the tools: (a) a words entry composed a name from its words with an underscore, so `d8` became `d_8` (the exact limited keep `NAME=NAME@PATH` for the D-8 test stays) and, found in review, 12 names came out `fa_1`/`p_1`: a TOOL DEFECT, fixed in the fix round at the end of this record (commit d04be8af and the camel-case guard after it); (b) `Permit=Permissible` must not be given beside `permit=permissible` ("a term is mapped twice").
+
+================================================================================================================
+3. THE RULE TABLE (stock applier, scripts/apply_rule_table.py rules.py; verbatim below)
+================================================================================================================
+'319 tokens edited in 66 files'; the second run '0 tokens edited in 0 files'. Per rule (in order): 21, 36, 58, 7, 2, 10, 3, 46, 0, 2, 6, 154 (the ninth rule, the possessive `permit's` without an article, matched nothing: kept as a guard). The KEEP_LINES are the lines whose `permit` is the RULING (not the decision) or a record's words, and are hand-edited or kept (list in the file).
+The unit ids in a line the rules edit: stripped by the four AFTER rules (none left; checked below).
+
+4. HAND EDITS (hand.py, verbatim below; 39 exact-once edits) and hand_code.py (the two retired-name entries of the derivation trials, and one comment moved above a `for` that ruff would have wrapped): the ruling that passed (a verdict) says `allowed`, the decision that passed says `permissible decision`; a check's verb `allows`; the decision labels in tests (`"permit"` as a test's own label of the decision) are `"permissible"`; the Mermaid labels 'must all allow' and 'permissible writes'.
+   The edit of tests/functional/test_derivation_trials.py (RETIRED_PORTS gains "proposal": "move", RETIRED_TYPES gains "Proposal": "Move": the names the frozen trial records used) is a deviation file for the proof (run 1 below).
+
+5. RECORDS A TEST OR GENERATOR READS (rec.py, verbatim below; 37 replacements): the renamed tests' ids in functional/requirements.yaml (7), logical/requirements.yaml (3), functional/README.md (2), logical/FA-1.md (2), functional/spec.md (1); the tables of functional/spec.md (16 lines: the blocks, the type, the wires W-5..W-10, the nodes N-6 and N-7); the aka 'Proposal' -> 'Move' in functional/glossary.yaml:714; `observation.proposal` -> `observation.move` in logical/boundaries.md (2); the board's typed port in logical/board.md:83; the guide's code blocks (logical/placement.md 303-304: `("proposal",)` -> `("move",)`, copies of source).
+   Then the eight generators by their own commands (regen.sh), each `--check` exit 0 (check_gen.sh): requirements.md and glossary.md (functional and logical), the figures (the resolution Mermaid files and the influence figure; loop.mmd, stage-view.mmd), component-map.md, trace.md.
+   NOT changed (history, the records units): every prose line of notes/mission-2, decisions files, the approved glossary, the crosswalk, MISSION-2*.md, the old-id lists (WP18-kept-battery-ids.txt, WP19-*-ids.txt, WP20-baseline-ids.txt).
+
+6. ROWS: `--collect` of the old tree (a copy of 69368e82) and of the worktree (2358 ids each), `--rows OLD NEW W13 MAPS`: 53 rows; merge_rows.py chains 26 of them into earlier rows of the 'Test ids' table (unit label ', W13') and appends 27 (rows.txt). tests/scripts/test_rename_list.py: 180 passed, 1 skipped.
+
+7. KEPT ROWS (work-packages/WP20-rename-list.md, 'Kept hits'; 10 rows, 32 lines): uv run python tests/scripts/rename_list_checks.py -> '1651 hits, every one a kept row' (1619 before; +32).
+   permit: spec/physical/component_map.py 2 and spec/physical/replaces.yaml 1 (PD-10's quoted words, D5); spec/physical/trace.py 2 (the id `d8-permit-clock-data`, D5); tests/scripts/rename_list_checks.py 2, test_rename_list.py 8, test_vocabulary_identifiers.py 6 (planted data and example terms of the tools' own tests).
+   proposal: spec/physical/trace.py 2 and tests/physical/test_physical_trace.py 6 (the D-8 proposals of the records, D6: `d8_proposals`, the `Proposal` column, the test); tests/functional/test_derivation_trials.py 2 (the retired names as the subject, mapped to today's); tests/scripts/rename_list_checks.py 1 (the term list).
+   The rename table's `permit` row 'Kept senses' cell, '-', now says 'a record's id and the words it quotes'. NO retired-sense hit is behind a row: every line of left_permit.txt and left_proposal.txt was read. The verb `propose` (D7) is no hit.
+
+8. PROOF (the stock tool from the repository, the maps above):
+     uv run --frozen python scripts/check_rename_equivalence.py --old-tree 69368e82 --new-tree . MAPS
+       run 1: exit 1: differs 1 unit, tests/functional/test_derivation_trials.py::<module> (the two dict entries of the hand edit: two Constant elements added in RETIRED_PORTS and RETIRED_TYPES); nothing else; missing 0, added 0.
+     the same with the old tree's one file replaced by the new one (a copy of 69368e82, test_derivation_trials.py replaced):
+       run 2: exit 0: compared 3000, differ 0, missing 0, added 0, docstrings changed 80, unmapped string changes 237.
+     The import order that `ruff check --fix` changed (2 files: the renamed names sort differently) is tolerated by the proof (differ 0).
+     The strings by sense (proof2.txt): 'permit' -> 'allowed' 59; 'not permitted' -> 'not admissible' 36; 'not permitted to the role' -> 'not permissible to the role' 20; 'proposal' -> 'move' 75 and the port ends 'x.proposal' -> 'x.move' (14); 'permit' -> 'permissible' 6 (a test's decision label); 'Permit' -> 'Permissible' 6 (a name in a string); 'permits' -> 'allows' 1; the PD-10 reason texts (component_map.py 603-604, trace.py 443) say 'the permissible decision'.
+
+9. REPRODUCTION: replay/ (git archive of 69368e82 made a repository): the renamer with the maps and the three allowances, ruff format, the rule table, hand.py, ruff format, ruff check --fix, hand_code.py, rec.py, regen.sh: `diff -rq` of spec/, tests/ and notes/ against the worktree: no difference.
+
+10. GATE: scripts/check.sh --full: 2894 passed, 4 skipped, 6 xfailed in 131.54s; lint, format (222 files), lock, attribution, crosswalk, vocabulary, identifiers ('no retired name ... (16 terms, 36 allowed hits)') pass: 'check passed'. scripts/check.sh --checks: exit 0, 'check passed'. ruff check: all checks passed. ruff format --check .: 222 files already formatted. The eight generators' --check exit 0.
+
+11. SIZE: the added lines of spec/ and tests/ (git diff 69368e82 HEAD -U0, '+' lines, sorted -u): 591 (761 unsorted; 692 removed); of them 42 are by hand (hand.py 39, hand_code 3) and the rest by the renamer (375 tokens) and the rule table (319 tokens). Under 600 (near the line).
+    No unit or package id in a line added under spec/ or tests/ (grep of the added lines for WPn, Wn: none).
+
+12. WORDS OF W14-W17 IN THE LINES I EDIT (left untouched; counts of sorted added lines): tier 3, policy 11 (the name `test_phys_unit_role_policy` and the block 'role policy'), port 34 (`port` and the 'metrics port'), operator 1 ('operator-1' in a test's data), protocol 1 ('the protocol's restriction'), effect 2 (`effect()`, `self.effect`), measurement 8, and `cause` in the test name `..._a_cleared_cause_allows`.
+
+JUDGEMENT CALLS
+  1. The ruling's status value is `allowed` ("allowed", "refused", "not evaluated"); a check's verb is `allows`; a decision is a `permissible decision` (class `Permissible`); a check of the role says `permissible`, a check of the state says `admissible` (D1-D4 as given).
+  2. A rule-check bool in test_example_letters is `allowed`; a local that holds a decision is `permissible`; the list of resolutions with a permissible decision is `permissible_resolutions` (test_logical_fa1_crew_loop).
+  3. The test decision labels `"permit"` (a test's own label of the decision) become `"permissible"` (placement, reads, binding:125); the ruling status becomes `"allowed"`.
+  4. PD-10's quoted words (component_map.py 100 and 119, replaces.yaml 151) are kept (D5); the row's own reason/why_not_import and trace.py 443 are our words and are renamed.
+  5. The planted source `"x = i['proposal']\n"` in test_logical_slots.py is renamed to `i['move']`: a key name in planted source, not the retired word as the subject.
+  6. The frozen trial records (work-packages/WP14c-trials) are not edited: test_derivation_trials maps their `proposal`/`Proposal` to the code's `move`/`Move`, as it does for the other retired names (a code edit, so the proof's run 2).
+  7. Ids of tests renamed in tests/support and elsewhere: no file moved; the rename list's 'Files' rules are unchanged.
+
+================================================================================================================
+FILES (verbatim)
+================================================================================================================
+================== maps.txt (one --map per line)
+     permit=permissible
+     permitted=permissible
+     PERMIT=ALLOWED@*
+     permit_formed_at=decision_formed_at
+     permit_for_adjust=decision_for_adjust
+     permitted=allowed@tests/functional/test_example_letters.py
+     permitted=permissible_resolutions@tests/logical/test_logical_fa1_crew_loop.py
+     proposal=move
+     proposals=moves
+     proposals=proposals@tests/physical/test_physical_trace.py
+     (and the 41 test-name lines listed in section 2)
+================== run_renamer.sh
+#!/bin/bash
+cd /Users/z/Documents/GitHub/byoo-wt/WP20-W13b
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w13b
+eval "uv run --frozen python scripts/rename_identifiers.py $(bash $S/margs.sh $S/maps.txt) --allow-collision tests/logical/test_logical_binding.py:move --allow-collision tests/logical/test_logical_components.py:move --allow-collision tests/physical/test_phys_contract_operators.py:permissible $*"
+================== rules.py (the rule file)
+"""The rule table of the unit that renames `permit` and `proposal`: strings, docstrings and comments by sense.
+
+Run from the repository's top, after the renamer, by `scripts/apply_rule_table.py`. Lines that the rules cannot
+tell by their words are in KEEP_LINES and edited by hand afterwards (hand.py of the unit).
+"""
+import re
+
+EXCLUDED = (
+    "tests/scripts/",  # the tools' own tests: planted data quoting the retired words (kept rows)
+    "tests/physical/test_physical_trace.py",  # D-8's proposals of the records (a proposed revision: kept)
+)
+MERMAID = set()
+
+# lines (numbered as in the files before the run) that hold both senses, or a record's words: edited by hand
+KEEP_LINES = {
+    # the ruling's status in prose (a verdict that passed), or a label of the decision, or a record's words
+    "spec/functional/base.py": {9, 56, 325, 378},
+    "spec/functional/byoo.py": {47},
+    "spec/logical/declarations.py": {266, 269},
+    "spec/functional/examples/game.py": {431},
+    "spec/physical/component_map.py": {100, 119, 604},
+    "spec/physical/trace.py": {607},
+    "tests/logical/test_logical_binding.py": {125},
+    "tests/logical/test_logical_placement.py": {69, 77, 100, 101},
+    "tests/logical/test_logical_reads.py": {160, 167},
+    "tests/physical/test_phys_example_tuning.py": {90},
+}
+
+PROTECTED = [
+    re.compile(r"d8-permit-clock-data"),  # a record's id
+    re.compile(r"d8_proposals"),  # the D-8 proposals' key (a proposed revision)
+]
+PLANTED = None
+
+_ART = r"(?:A|An|The|a|an|the|its|their|any|each|every|one|no|whose)"
+
+RULES = [
+    # the refusal kinds: the role check's, then the state check's
+    (re.compile(r"\bnot permitted to the role\b"), "not permissible to the role"),
+    (re.compile(r"\bnot permitted\b"), "not admissible"),
+    # the ruling's status value, as data: the quoted word
+    (re.compile(r"(?<=[\"'])permit(?=[\"'])"), "allowed"),
+    # the decision's class name, quoted or in prose
+    (re.compile(r"\bPermit\b"), "Permissible"),
+    # a function named in backticks or a role
+    (re.compile(r"(?<=`)permit(?=`)"), "permissible"),
+    # the verb of a check that lets a move pass
+    (re.compile(r"\bpermits\b"), "allows"),
+    # the noun: the decision that every check passed
+    (re.compile(rf"\b({_ART}) permit's\b"), r"\1 permissible decision's"),
+    (re.compile(rf"\b({_ART}) permit\b"), r"\1 permissible decision"),
+    (re.compile(r"\bpermit's\b"), "permissible decision's"),
+    # the port and the datum: a move
+    (re.compile(r"\bproposals\b"), "moves"),
+    (re.compile(r"\bProposal\b"), "Move"),
+    (re.compile(r"\bproposal\b"), "move"),
+]
+
+AFTER = [
+    (re.compile(r" \(WP\d+[a-z]?-U\d+[a-z]?\)"), ""),
+    (re.compile(r"\(WP\d+[a-z]?-U\d+[a-z]?, "), "("),
+    (re.compile(r"\(WP\d+[a-z]?, "), "("),
+    (re.compile(r" \(WP\d+[a-z]?\)"), ""),
+]
+================== hand.py
+"""Hand edits of the unit that renames `permit` and `proposal`: run from the repository's top, after the rule table.
+
+Each edit is a line (or a phrase of one) that the rules cannot tell by its words: the ruling that passed and the
+decision that passed, a check's verb, a label of a test's own, a record's words kept. Each `old` is found exactly once.
+"""
+from pathlib import Path
+
+DONE = 0
+
+
+def edit(path, old, new):
+    global DONE
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    assert t.count(old) == 1, (path, old, t.count(old))
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    DONE += 1
+
+
+# the ruling that passed (a verdict), not the decision
+edit("spec/functional/base.py", "was not evaluated, never a permit.", "was not evaluated, never allowed.")
+edit("spec/functional/base.py", "A verdict: permit, refused or not evaluated;", "A verdict: allowed, refused or not evaluated;")
+edit("spec/functional/base.py", "if a ruling read is not a permit: an earlier", "if a ruling read is not allowed: an earlier")
+edit("spec/functional/base.py", "or was not evaluated: never a permit.", "or was not evaluated: never allowed.")
+edit("spec/functional/base.py", 'raise TypeError("a permit is not a value of the metrics port")', 'raise TypeError("an allowed ruling is not a value of the metrics port")')
+edit("spec/functional/byoo.py", '"""Permit, typed refusals, or not evaluated with its reason;', '"""Allowed, typed refusals, or not evaluated with its reason;')
+edit("spec/logical/declarations.py", "Whether a role check's permit records the position it read", "Whether a role check's allowed ruling records the position it read")
+edit("spec/logical/declarations.py", "(the default, as its permit does)", "(the default, as its allowed ruling does)")
+edit("spec/functional/examples/game.py", '"""The checks whose permits make U_α:', '"""The checks whose rulings are allowed make U_α:')
+edit("spec/logical/oracles.py", "on an action's estimate: permit, or the rule broken.", "on an action's estimate: allowed, or the rule broken.")
+edit("tests/physical/test_phys_example_tuning.py", 'assert answer.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit', 'assert answer.ruling.status == "allowed"  # inform only: the ruling on the forecast is allowed')
+edit("tests/logical/test_logical_fa1_expected_metric.py", "the rule check's: permit where the resolution permitted, the refusal's kind otherwise", "the rule check's: allowed where the resolution was permissible, the refusal's kind otherwise")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "# nothing changes: permitted", "# nothing changes: allowed")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "= 0: permitted", "= 0: allowed")
+edit("tests/functional/test_example_letters.py", '("form", "nu", "permitted"),', '("form", "nu", "allowed"),')
+
+# the decision that passed
+edit("spec/functional/base.py", "    permit carries the reads of every verdict", "    permissible decision carries the reads of every verdict")
+edit("spec/physical/component_map.py", 'reason="Permit data for clock-reading guards,', 'reason="The permissible decision\'s data for clock-reading guards,')
+edit("spec/physical/trace.py", "the action staying permitted;", "the action staying permissible;")
+edit("tests/logical/test_logical_binding.py", "# reject is permitted on the contradiction", "# reject is permissible on the contradiction")
+edit("tests/logical/test_logical_fa1_crew_loop.py", "permit (spec 4.9, DEP-11), so", "permissible decision (spec 4.9, DEP-11), so")
+edit("tests/logical/test_logical_fa1_expected_metric.py", "# the execute itself is permitted", "# the execute itself is permissible")
+edit("tests/logical/test_logical_fa1_expected_metric.py", "# only the permitted execute ran the oracle", "# only the permissible execute ran the oracle")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "granted at closed: permitted there", "granted at closed: permissible there")
+edit("tests/physical/test_phys_contract_world.py", "a write permitted on a record whose token", "a permissible write on a record whose token")
+edit("tests/physical/test_phys_example_eligibility.py", "so the release permit reads the measurement index", "so the release's permissible decision reads the measurement index")
+edit("tests/physical/test_phys_example_eligibility.py", "in which release is permitted.", "in which release is permissible.")
+edit("tests/physical/test_phys_unit_role_policy.py", '("stage", "permitted")', '("stage", "permissible")')
+edit("tests/physical/test_physical_staleness_limits.py", "The tank's ``open_valve`` permit, formed at", "The tank's ``open_valve`` permissible decision, formed at")
+
+# a label of the test's own for a decision that passed
+edit("tests/logical/test_logical_binding.py", 'else ("permit",)', 'else ("permissible",)')
+edit("tests/logical/test_logical_placement.py", 'returns the decision as ``"permit"`` or its refusals', 'returns the decision as ``"permissible"`` or its refusals')
+edit("tests/logical/test_logical_placement.py", '            "permit"\n            if isinstance(d, Permissible)', '            "permissible"\n            if isinstance(d, Permissible)')
+edit("tests/logical/test_logical_placement.py", 'OK = ("permit", "no write")', 'OK = ("permissible", "no write")')
+edit("tests/logical/test_logical_placement.py", 'ACTUATED = ("permit", "actuated")', 'ACTUATED = ("permissible", "actuated")')
+edit("tests/logical/test_logical_reads.py", 'else "permit"', 'else "permissible"')
+edit("tests/logical/test_logical_reads.py", 'assert refusal_of(ev, x, "ana") == "permit"', 'assert refusal_of(ev, x, "ana") == "permissible"')
+
+# the verb of a check that lets a move pass
+edit("spec/functional/examples/game.py", "that the checks permit and that", "that the checks allow and that")
+edit("spec/logical/figures.py", "must all permit<br/>", "must all allow<br/>")
+edit("spec/logical/figures.py", '"permitted writes"', '"permissible writes"')
+edit("tests/physical/test_physical_staleness_limits.py", "would not permit the write", "would not allow the write")
+
+print(f"{DONE} hand edits")
+================== hand_code.py
+"""The two code edits of the unit that renames `permit` and `proposal` that are neither names nor strings of a rule.
+
+Run from the repository's top. The derivation-trials test maps the names the frozen trial records used to today's
+names (`RETIRED_PORTS`, `RETIRED_TYPES`); the trials call the port and the type of a move `proposal` and `Proposal`.
+"""
+from pathlib import Path
+
+p = Path("tests/functional/test_derivation_trials.py")
+t = p.read_text(encoding="utf-8")
+for old, new in (
+    ('    "answer": "move_result",\n    "queries": "questions",', '    "answer": "move_result",\n    "proposal": "move",\n    "queries": "questions",'),
+    ('    "Answer": "MoveResult",\n    "OracleInputs": "MeasureInputs",', '    "Answer": "MoveResult",\n    "Proposal": "Move",\n    "OracleInputs": "MeasureInputs",'),
+):
+    assert t.count(old) == 1, old
+    t = t.replace(old, new)
+p.write_text(t, encoding="utf-8")
+
+# a comment moved above the `for` that ruff would have wrapped around it
+p = Path("tests/functional/test_game_deployment.py")
+t = p.read_text(encoding="utf-8")
+old = "    for (\n        key,\n        value,\n    ) in metrics.reads.items():  # DEP-11: the permissible decision carries them, so they persist\n"
+new = "    # DEP-11: the permissible decision carries them, so they persist\n    for key, value in metrics.reads.items():\n"
+assert t.count(old) == 1, old
+p.write_text(t.replace(old, new), encoding="utf-8")
+================== rec.py (records)
+"""Machine-read records of the unit that renames `permit` and `proposal` (run from the repository's top, after hand.py).
+
+Only what a test or a generator reads: the renamed tests' ids, the port and type names in the specification's
+tables, the glossary's aka of the type, the boundaries' port id, the board's typed ports, the guide's code blocks
+(copies of source). Prose is left to the records units.
+"""
+import json
+import re
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+ROOT = Path("notes/mission-2")
+names = json.loads((S / "testnames.json").read_text())
+names.pop("test_d8_proposals_are_raised_by_a_decision_record", None)  # kept: the D-8 proposals of the records
+names = dict(sorted(names.items(), key=lambda kv: -len(kv[0])))
+total = 0
+
+
+def sub_lines(path, numbers, pairs):
+    """Replace, on the given 1-based lines of a file, each (regex, replacement); every line must change."""
+    global total
+    p = ROOT / path
+    lines = p.read_text(encoding="utf-8").split("\n")
+    for n in numbers:
+        old = lines[n - 1]
+        new = old
+        for rx, rep in pairs:
+            new = re.sub(rx, rep, new)
+        assert new != old, (path, n, old)
+        lines[n - 1] = new
+        total += 1
+    p.write_text("\n".join(lines), encoding="utf-8")
+
+
+# 1. the renamed tests' ids (names only; the paths are unchanged)
+for f in ("functional/requirements.yaml", "logical/requirements.yaml", "functional/README.md", "logical/FA-1.md", "functional/spec.md"):
+    p = ROOT / f
+    t = p.read_text(encoding="utf-8")
+    n = 0
+    for old, new in names.items():
+        c = len(re.findall(rf"\b{re.escape(old)}\b", t))
+        if c:
+            t = re.sub(rf"\b{re.escape(old)}\b", new, t)
+            n += c
+    p.write_text(t, encoding="utf-8")
+    total += n
+    print(f, n)
+
+# 2. the specification's tables (blocks, types, wires, nodes): the port and the type
+PORT = [(r"\bproposal\b", "move"), (r"\bProposal\b", "Move")]
+sub_lines("functional/spec.md", [409, 412, 413, 414, 415, 418, 419, 444, 486, 487, 488, 489, 490, 491, 661, 662], PORT)
+
+# 3. the glossary's aka of the type, read by the test that binds every type name
+sub_lines("functional/glossary.yaml", [714], [(r"\{name: 'Proposal',", "{name: 'Move',")])
+
+# 4. the boundaries' port ids, the board's typed ports, the guide's code blocks
+sub_lines("logical/boundaries.md", [147, 199], [(r"observation\.proposal", "observation.move")])
+sub_lines("logical/board.md", [83], [(r"`proposal: Proposal`", "`move: Move`")])
+sub_lines("logical/placement.md", [303, 304], [(r'\("proposal",\)', '("move",)')])
+print(total, "replacements")
+================== regen.sh
+#!/bin/sh
+# each generated file by its own command (run from the repository's top)
+uv run --frozen python spec/functional/requirements.py
+uv run --frozen python spec/functional/glossary.py
+PYTHONPATH=spec uv run --frozen python -m logical.requirements
+PYTHONPATH=spec uv run --frozen python -m logical.glossary
+PYTHONPATH=spec uv run --frozen python -m functional.figures
+PYTHONPATH=spec uv run --frozen python -m logical.figures
+PYTHONPATH=spec uv run --frozen python -m physical.component_map
+PYTHONPATH=spec uv run --frozen python -m physical.trace
+================== check_gen.sh
+#!/bin/sh
+uv run --frozen python spec/functional/requirements.py --check && uv run --frozen python spec/functional/glossary.py --check && PYTHONPATH=spec uv run --frozen python -m logical.requirements --check && PYTHONPATH=spec uv run --frozen python -m logical.glossary --check && PYTHONPATH=spec uv run --frozen python -m functional.figures --check && PYTHONPATH=spec uv run --frozen python -m logical.figures --check && PYTHONPATH=spec uv run --frozen python -m physical.component_map --check && PYTHONPATH=spec uv run --frozen python -m physical.trace --check
+================== merge_rows.py
+"""Chains the unit's id rows into the rename list's 'Test ids' table (scratch; run from the repository's top)."""
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+start = lines.index("## Test ids")
+end = lines.index("## Hand-over")
+
+
+def cells(l):
+    return [c.strip() for c in l.strip().strip("|").split("|")]
+
+
+index = {}
+for i in range(start, end):
+    if lines[i].startswith("| W") and "`" in lines[i]:
+        c = cells(lines[i])
+        if len(c) == 4:
+            index[c[3].strip("`")] = i
+chained = appended = 0
+new_rows = []
+for l in (S / "rows.txt").read_text().splitlines():
+    c = cells(l)
+    unit, disp, old, new = c[0], c[1], c[2].strip("`"), c[3].strip("`")
+    if old in index:
+        i = index.pop(old)
+        cc = cells(lines[i])
+        cc[0] = cc[0] if cc[0].split(", ")[-1] == unit else cc[0] + ", " + unit
+        cc[3] = f"`{new}`"
+        lines[i] = "| " + " | ".join(cc) + " |"
+        index[new] = i
+        chained += 1
+    else:
+        new_rows.append(l)
+        appended += 1
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = new_rows
+p.write_text("\n".join(lines), encoding="utf-8")
+print("chained", chained, "appended", appended)
+================== testnames.json (the renamer's old -> new for the tests; the input of rec.py)
+{
+"test_the_metric_reads_every_held_case_not_only_the_proposal_s": "test_the_metric_reads_every_held_case_not_only_the_move_s",
+"test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept": "test_a_bad_game_runs_every_move_refused_and_the_record_still_kept",
+"test_a_false_guard_refuses_as_not_permitted": "test_a_false_guard_refuses_as_not_admissible",
+"test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale": "test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale",
+"test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals": "test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_moves",
+"test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit": "test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision",
+"test_the_metrics_port_never_takes_a_permit": "test_the_metrics_port_never_takes_a_permissible_decision",
+"test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on": "test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it_actuates_on",
+"test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them": "test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_and_actuate_stale_tests_them",
+"test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale": "test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_decision_stale",
+"test_a_late_change_makes_the_permit_stale_on_both": "test_a_late_change_makes_the_permissible_decision_stale_on_both",
+"test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit": "test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision",
+"test_logical_fa1_a_measurement_proposal_gets_the_whole_listing": "test_logical_fa1_a_measurement_move_gets_the_whole_listing",
+"test_logical_fa1_a_permit_not_actuated_still_returns_the_rows": "test_logical_fa_1_a_permissible_decision_not_actuated_still_returns_the_rows",
+"test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation": "test_logical_fa_1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation",
+"test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case": "test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_moves_case",
+"test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal": "test_logical_fa_1_reply_filters_the_considered_result_to_the_permissible_decisions_move",
+"test_logical_fa1_reply_filters_the_result_to_the_permits_proposal": "test_logical_fa_1_reply_filters_the_result_to_the_permissible_decisions_move",
+"test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit": "test_logical_fa_1_reply_returns_a_listing_or_result_only_on_a_permissible_decision",
+"test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows": "test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows",
+"test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits": "test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows",
+"test_a_grant_for_another_action_is_not_a_permit_to_this_one": "test_a_grant_for_another_action_does_not_allow_this_one",
+"test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted": "test_a_measured_total_over_the_limit_refuses_the_close_as_not_admissible",
+"test_a_write_beyond_the_stages_scope_is_not_permitted": "test_a_write_beyond_the_stages_scope_is_not_admissible",
+"test_an_elementwise_rule_permits_no_change_and_refuses_a_rise": "test_an_elementwise_rule_allows_no_change_and_refuses_a_rise",
+"test_an_inform_only_rule_always_permits_with_the_estimate_shown": "test_an_inform_only_rule_always_allows_with_the_estimate_shown",
+"test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated": "test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is_not_evaluated",
+"test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted": "test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible",
+"test_open_valve_with_no_outflow_is_permitted_and_writes_nothing": "test_open_valve_with_no_outflow_is_permissible_and_writes_nothing",
+"test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_it_after": "test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it_after",
+"test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one": "test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permissible_decision_a_refusal_and_an_unverified_one",
+"test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one": "test_a_credential_occurs_in_no_warning_of_a_permissible_decision_that_carries_one",
+"test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands": "test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands",
+"test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands": "test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands",
+"test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it": "test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it",
+"test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_permits_one_that_does_not": "test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_allows_one_that_does_not",
+"test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_permits_one_that_lowers_it": "test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_allows_one_that_lowers_it",
+"test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after": "test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after",
+"test_a_grant_at_a_stage_permits_at_that_stage_only": "test_a_grant_at_a_stage_allows_at_that_stage_only",
+"test_a_grant_at_star_permits_at_every_stage": "test_a_grant_at_star_allows_at_every_stage",
+"test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses": "test_current_p_1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses",
+"test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates": "test_guard_p_1_a_permissible_decision_actuated_before_its_deadline_still_actuates",
+"test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation": "test_remedy_p_1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation",
+"test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permit_cannot_be_determined": "test_remedy_p_1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined",
+"test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_stale": "test_remedy_p_1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale",
+"test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permit_stale": "test_remedy_p_1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale",
+"test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permit_stale": "test_remedy_p_1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale",
+"test_d8_proposals_are_raised_by_a_decision_record": "test_d_8_proposals_are_raised_by_a_decision_record"
+}================== kept rows (inline python, as run)
+rows = [("spec/physical/component_map.py","permit",2), ("spec/physical/replaces.yaml","permit",1), ("spec/physical/trace.py","permit",2), ("tests/scripts/rename_list_checks.py","permit",2), ("tests/scripts/test_rename_list.py","permit",8), ("tests/scripts/test_vocabulary_identifiers.py","permit",6), ("spec/physical/trace.py","proposal",2), ("tests/physical/test_physical_trace.py","proposal",6), ("tests/functional/test_derivation_trials.py","proposal",2), ("tests/scripts/rename_list_checks.py","proposal",1)]
+  inserted as '| W13b | `file` | `term` | count | reason |' after the last W12 row of 'Kept hits' (counts from left.py on the finished tree)
+================== left.py
+import subprocess, sys
+sys.path.insert(0,"tests/scripts")
+import rename_list_checks as rl
+from pathlib import Path
+term=sys.argv[1]
+root=Path.cwd()
+w=rl.words(term)
+spans={}
+out=subprocess.run(["git","grep","-z","-n","-I","-i","-E","-e",".*".join(rl.stem(w)),"--","spec","tests"],capture_output=True,text=True).stdout
+for e in out.split("\n"):
+    p,nul,rest=e.partition("\0"); n,nul2,line=rest.partition("\0")
+    if not(nul and nul2): continue
+    if p.endswith(".py") and p not in spans: spans[p]=rl.keyword_spans(root/p)
+    l2=rl.blank_syntax(line,spans.get(p,{}).get(int(n),[]))
+    if rl.hits_term(l2,w): print(f"{p}:{n}: {line.rstrip()}")
+================== COMMANDS
+uv run --frozen pytest -q tests                                  # red, then green
+bash run_renamer.sh ; ruff format .
+uv run --frozen python scripts/apply_rule_table.py rules/rules.py  (twice: the second writes nothing)
+uv run --frozen python rules/hand.py ; ruff format . ; ruff check --fix . ; python rules/hand_code.py
+uv run --frozen python rules/rec.py ; sh rules/regen.sh ; sh rules/check_gen.sh
+uv run --frozen python scripts/rename_identifiers.py --collect OLD ids_old.txt ; --collect . ids_new.txt
+uv run --frozen python scripts/rename_identifiers.py --rows ids_old.txt ids_new.txt W13 MAPS > rows.txt ; python rules/merge_rows.py
+uv run --frozen python tests/scripts/rename_list_checks.py        # 1651 hits, every one a kept row
+uv run --frozen python scripts/check_rename_equivalence.py --old-tree 69368e82 --new-tree . MAPS   # run 1
+uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD2 --new-tree . MAPS       # run 2
+scripts/check.sh --full ; scripts/check.sh --checks ; ruff check . ; ruff format --check .
+
+================================================================================================================
+FIX ROUND (the reviews of 28 Dec 2026: mechanics one defect, senses two). Run on Mon Dec 28 20:10:08 EST 2026.
+================================================================================================================
+1. CAUSE AND TOOL FIX (the freeze's exception: the renamer produced a wrong tree). `Namer._form` joined the new side's words with `_` (or glued them for a CamelCase name), and `cv.name_words` reads `fa1` as the words `fa`, `1`: a whole-name entry `test_logical_fa1_...=test_logical_fa1_...` came out `test_logical_fa_1_...` (12 names: 5 `fa1`, 7 `p1`; 81 siblings kept `fa1`/`p1`). The same effect as `d8`.
+   TEST FIRST (tests/scripts/test_rename_tools.py, three plants; red pasted: plant_red.txt): `test_x_fa1_a_alpha=test_x_fa1_a_beta`, a `p1` form, a CamelCase `TestXFa1AAlpha` and a CONSTANT `TEST_X_FA1_A_ALPHA` keep `fa1`/`p1`; a natural form with an underscore before the digits (`test_iso_8601_alpha`, `test_exit_2_alpha`, `TEST_ISO_8601_ALPHA`) keeps its underscore (this plant is green before and after: it guards the fix against joining); an entry that changes a digit word (`fa1` -> `fa2`) follows the entry's spelling.
+     RED (the renamer of 69368e82): 2 failed, 1 passed: 'def test_x_fa_1_a_beta' for 'def test_x_fa1_a_beta', 'test_x_p_1_a_beta', 'test_x_fa_2_a_beta' (the CamelCase line 'Test_X_Fa_1_A_Beta' for 'TestXFa1ABeta' is in the same failure).
+     GREEN (the fixed renamer): 3 passed; tests/scripts/test_rename_tools.py 120 passed; tests/scripts 752 passed, 4 skipped.
+   THE FIX (scripts/rename_identifiers.py, nothing else of the tools): `Rule` stores `joins`, the text the new side as written has before each of its words (`_joins(new)`); `_form` joins a DIGIT word with the join the entry wrote (glued `fa1`, or `_` as in `iso_8601`); every other join is as before; the old side is matched as before (the digit split stays for matching). A second change, found by the CamelCase plant: a digit has no case, so a CamelCase name holding a digit (`TestXFa1AAlpha`) is glued as before (it was read as 'not all title' and came out `Test_X_Fa_1_A_Beta`): `glued` reads the letters' cases only. The unit's tree shows no other effect of either change (below).
+2. REGENERATED from the SAME maps (one line changed, see 3) on a fresh old tree with the fixed tool: replay.sh (below): the renamer (375 tokens, 0 collisions, 0 without an entry), ruff format, the rule table (319 tokens in 66 files), hand.py (now 41 edits), ruff format, ruff check --fix, hand_code.py, rec.py (37 replacements), regen.sh; mk_testnames.py (below) rebuilt testnames.json (47 names: the d8 name no longer is re-spelt).
+   TREE DIFF against 265ea4f2 (git diff HEAD): spec/ unchanged; the 12 names `fa1`/`p1` (tests/logical/test_logical_fa1_invariants.py 5, tests/physical/test_physical_staleness_limits.py 7) and their ids in notes/mission-2/logical/FA-1.md, requirements.yaml, requirements.md; the metrics-port test and its comment (tests/functional/test_functional_base.py); the one wording (tests/logical/test_logical_fa1_invariants.py: 'even for a read'); the 13 lines of the rename list's 'Test ids' (the 12 new-id columns and the metrics-port row); tests/scripts/test_rename_tools.py (the plants) and scripts/rename_identifiers.py. NOTHING ELSE. The replay's tree equals the worktree's (`diff -rq` of spec/, tests/, notes/: only tests/scripts/test_rename_tools.py, the plants).
+   The rename list: restored from 69368e82 and rebuilt: --collect (2358 ids), --rows (53), merge_rows.py (chained 26, appended 27), kept.py (the 10 kept rows and the permit cell): rename_list_checks 1651 hits, every one a kept row (the same counts: the plants use `alpha` and `beta`, no term of the table).
+3. SENSES: (D2) the test of the metrics port plants `ALLOWED`, a ruling and not a decision (the assertion is match="allowed": 'an allowed ruling is not a value of the metrics port'): test_the_metrics_port_never_takes_a_permit -> test_the_metrics_port_never_takes_an_allowed_ruling (the map line changed; the id row is the unit's own), the comment 'planted: an allowed ruling on the metrics port' (hand.py). (Wording) tests/logical/test_logical_fa1_invariants.py: 'even on a permissible decision to a read' -> 'even for a read' (hand.py).
+   Not done, the optional notes: the name `proposers` (a word of the test data, not the retired word) and the name of the `permissible(...)` helper (tests/support/harness.py, kit): both read as the decision's test, kept.
+   The mechanics reviewer's M8 (a chained row's unit label text guards nothing) is in the last unit's items (the ACE).
+4. PROOF (the stock tool, the same maps):
+     run 1 (old tree 69368e82): exit 1: differs tests/functional/test_derivation_trials.py::<module> (as before), and added 3: the three plants of tests/scripts/test_rename_tools.py (a tool test the fix edits); compared 3000, missing 0, docstrings changed 80, unmapped string changes 237.
+     run 2 (a copy of 69368e82 with those two files replaced by the new ones): exit 0: compared 3003, differ 0, missing 0, added 0, docstrings changed 80, unmapped string changes 237.
+5. GATE: scripts/check.sh --full: 2897 passed, 4 skipped, 6 xfailed in 130.03s, 'check passed' (identifiers: 16 terms, 36 allowed hits); --checks: check passed; tests/scripts: 752 passed, 4 skipped; ruff check: all checks passed; ruff format --check: 222 files already formatted; the eight generators' --check exit 0.
+================== rules/hand.py (verbatim; the fix round's version)
+"""Hand edits of the unit that renames `permit` and `proposal`: run from the repository's top, after the rule table.
+
+Each edit is a line (or a phrase of one) that the rules cannot tell by its words: the ruling that passed and the
+decision that passed, a check's verb, a label of a test's own, a record's words kept. Each `old` is found exactly once.
+"""
+from pathlib import Path
+
+DONE = 0
+
+
+def edit(path, old, new):
+    global DONE
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    assert t.count(old) == 1, (path, old, t.count(old))
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    DONE += 1
+
+
+# the ruling that passed (a verdict), not the decision
+edit("spec/functional/base.py", "was not evaluated, never a permit.", "was not evaluated, never allowed.")
+edit("spec/functional/base.py", "A verdict: permit, refused or not evaluated;", "A verdict: allowed, refused or not evaluated;")
+edit("spec/functional/base.py", "if a ruling read is not a permit: an earlier", "if a ruling read is not allowed: an earlier")
+edit("spec/functional/base.py", "or was not evaluated: never a permit.", "or was not evaluated: never allowed.")
+edit("spec/functional/base.py", 'raise TypeError("a permit is not a value of the metrics port")', 'raise TypeError("an allowed ruling is not a value of the metrics port")')
+edit("spec/functional/byoo.py", '"""Permit, typed refusals, or not evaluated with its reason;', '"""Allowed, typed refusals, or not evaluated with its reason;')
+edit("spec/logical/declarations.py", "Whether a role check's permit records the position it read", "Whether a role check's allowed ruling records the position it read")
+edit("spec/logical/declarations.py", "(the default, as its permit does)", "(the default, as its allowed ruling does)")
+edit("spec/functional/examples/game.py", '"""The checks whose permits make U_α:', '"""The checks whose rulings are allowed make U_α:')
+edit("spec/logical/oracles.py", "on an action's estimate: permit, or the rule broken.", "on an action's estimate: allowed, or the rule broken.")
+edit("tests/physical/test_phys_example_tuning.py", 'assert answer.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit', 'assert answer.ruling.status == "allowed"  # inform only: the ruling on the forecast is allowed')
+edit("tests/logical/test_logical_fa1_expected_metric.py", "the rule check's: permit where the resolution permitted, the refusal's kind otherwise", "the rule check's: allowed where the resolution was permissible, the refusal's kind otherwise")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "# nothing changes: permitted", "# nothing changes: allowed")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "= 0: permitted", "= 0: allowed")
+edit("tests/functional/test_example_letters.py", '("form", "nu", "permitted"),', '("form", "nu", "allowed"),')
+
+# the decision that passed
+edit("spec/functional/base.py", "    permit carries the reads of every verdict", "    permissible decision carries the reads of every verdict")
+edit("spec/physical/component_map.py", 'reason="Permit data for clock-reading guards,', 'reason="The permissible decision\'s data for clock-reading guards,')
+edit("spec/physical/trace.py", "the action staying permitted;", "the action staying permissible;")
+edit("tests/logical/test_logical_binding.py", "# reject is permitted on the contradiction", "# reject is permissible on the contradiction")
+edit("tests/logical/test_logical_fa1_crew_loop.py", "permit (spec 4.9, DEP-11), so", "permissible decision (spec 4.9, DEP-11), so")
+edit("tests/logical/test_logical_fa1_expected_metric.py", "# the execute itself is permitted", "# the execute itself is permissible")
+edit("tests/logical/test_logical_fa1_expected_metric.py", "# only the permitted execute ran the oracle", "# only the permissible execute ran the oracle")
+edit("tests/logical/test_logical_roles_metric_ledger.py", "granted at closed: permitted there", "granted at closed: permissible there")
+edit("tests/physical/test_phys_contract_world.py", "a write permitted on a record whose token", "a permissible write on a record whose token")
+edit("tests/physical/test_phys_example_eligibility.py", "so the release permit reads the measurement index", "so the release's permissible decision reads the measurement index")
+edit("tests/physical/test_phys_example_eligibility.py", "in which release is permitted.", "in which release is permissible.")
+edit("tests/physical/test_phys_unit_role_policy.py", '("stage", "permitted")', '("stage", "permissible")')
+edit("tests/physical/test_physical_staleness_limits.py", "The tank's ``open_valve`` permit, formed at", "The tank's ``open_valve`` permissible decision, formed at")
+
+# a label of the test's own for a decision that passed
+edit("tests/logical/test_logical_binding.py", 'else ("permit",)', 'else ("permissible",)')
+edit("tests/logical/test_logical_placement.py", 'returns the decision as ``"permit"`` or its refusals', 'returns the decision as ``"permissible"`` or its refusals')
+edit("tests/logical/test_logical_placement.py", '            "permit"\n            if isinstance(d, Permissible)', '            "permissible"\n            if isinstance(d, Permissible)')
+edit("tests/logical/test_logical_placement.py", 'OK = ("permit", "no write")', 'OK = ("permissible", "no write")')
+edit("tests/logical/test_logical_placement.py", 'ACTUATED = ("permit", "actuated")', 'ACTUATED = ("permissible", "actuated")')
+edit("tests/logical/test_logical_reads.py", 'else "permit"', 'else "permissible"')
+edit("tests/logical/test_logical_reads.py", 'assert refusal_of(ev, x, "ana") == "permit"', 'assert refusal_of(ev, x, "ana") == "permissible"')
+
+# the verb of a check that lets a move pass
+edit("spec/functional/examples/game.py", "that the checks permit and that", "that the checks allow and that")
+edit("spec/logical/figures.py", "must all permit<br/>", "must all allow<br/>")
+edit("spec/logical/figures.py", '"permitted writes"', '"permissible writes"')
+edit("tests/physical/test_physical_staleness_limits.py", "would not permit the write", "would not allow the write")
+
+# fix round (review): the metrics port's test plants a ruling, not a decision; a read's reply has no decision to name
+edit("tests/functional/test_functional_base.py", "# planted: a permissible decision on the metrics port", "# planted: an allowed ruling on the metrics port")
+edit("tests/logical/test_logical_fa1_invariants.py", "even on a permissible decision to a read", "even for a read")
+
+print(f"{DONE} hand edits")
+================== rules/kept.py (verbatim; the fix round's version)
+"""The unit's kept rows and the `permit` row's kept-senses cell, in the rename list (scratch; run from the top, after merge_rows.py)."""
+from pathlib import Path
+
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+i = next(k for k, l in enumerate(lines) if l.startswith("| W12 | `tests/test_check_vocabulary.py` | `instance`"))
+PD = "PD-10's own quoted words, kept as a record's text (D5)"
+ID = "the id `d8-permit-clock-data`, a record's id (D5)"
+TOOL = "the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests"
+D8 = "the D-8 proposals of the records (a proposed revision, D6): the id `d8_proposals`, its `Proposal` column, and the test of them"
+rows = [
+    ("spec/physical/component_map.py", "permit", 2, PD),
+    ("spec/physical/replaces.yaml", "permit", 1, PD),
+    ("spec/physical/trace.py", "permit", 2, ID),
+    ("tests/scripts/rename_list_checks.py", "permit", 2, TOOL),
+    ("tests/scripts/test_rename_list.py", "permit", 8, TOOL),
+    ("tests/scripts/test_vocabulary_identifiers.py", "permit", 6, TOOL),
+    ("spec/physical/trace.py", "proposal", 2, D8),
+    ("tests/physical/test_physical_trace.py", "proposal", 6, D8),
+    ("tests/functional/test_derivation_trials.py", "proposal", 2, "the retired word quoted as the subject: the names the frozen trial records used for the port and the type of a move, mapped to today's"),
+    ("tests/scripts/rename_list_checks.py", "proposal", 1, TOOL),
+]
+lines[i + 1 : i + 1] = [f"| W13b | `{f}` | `{t}` | {c} | {r} |" for f, t, c, r in rows]
+text = "\n".join(lines)
+old = "| one sense | - | 5e |"
+assert text.count(old) == 1
+text = text.replace(old, "| one sense | a record's id and the words it quotes (the id `d8-permit-clock-data`, PD-10's words) | 5e |")
+p.write_text(text, encoding="utf-8")
+
+================== mk_testnames.py (verbatim; the fix round's version)
+"""testnames.json: the renamer's report of the renamed tests (old -> new), the input of rec.py. Usage: mk_testnames.py REPORT"""
+import json
+import re
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w13b")
+names = {}
+for l in Path(sys.argv[1]).read_text().splitlines():
+    m = re.match(r"^    (test_\w+) -> (test_\w+) x\d+$", l)
+    if m:
+        names[m.group(1)] = m.group(2)
+(S / "testnames.json").write_text(json.dumps(names, indent=0))
+print(len(names), "test names")
+================== replay.sh (verbatim; the fix round's version)
+#!/bin/bash
+# the whole unit from the commit before it: replay.sh DIR  (the fixed renamer of the worktree, the unit's scripts)
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w13b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W13b
+PY=$W/.venv/bin/python
+D=$1
+rm -rf $D && mkdir $D && (cd $W && git archive 69368e82 | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
+eval "$PY $W/scripts/rename_identifiers.py $(bash $S/margs.sh $S/maps.txt) --allow-collision tests/logical/test_logical_binding.py:move --allow-collision tests/logical/test_logical_components.py:move --allow-collision tests/physical/test_phys_contract_operators.py:permissible --report $S/renamer_report2.txt" | grep -E "tokens|collisions|without"
+$PY $S/mk_testnames.py $S/renamer_report2.txt
+$PY -m ruff format . | tail -1
+$PY $W/scripts/apply_rule_table.py $S/rules/rules.py | tail -1
+$PY $S/rules/hand.py | tail -1
+$PY -m ruff format . | tail -1
+$PY -m ruff check --fix . | tail -1
+$PY $S/rules/hand_code.py
+$PY $S/rules/rec.py | tail -1
+sed "s#uv run --frozen python#$PY#" $S/rules/regen.sh > $S/regen_replay.sh && sh $S/regen_replay.sh 2>&1 | tail -3
+================== maps.txt: the one changed line
+test_the_metrics_port_never_takes_a_permit=test_the_metrics_port_never_takes_an_allowed_ruling   (was ...=test_the_metrics_port_never_takes_a_permissible_decision)
+================== rules/rec.py, rules.py, hand_code.py, merge_rows.py, regen.sh, check_gen.sh: unchanged. testnames.json: the 12 names read fa1/p1 and the metrics-port test reads an_allowed_ruling; its 47 entries:
+{
+"test_the_metric_reads_every_held_case_not_only_the_proposal_s": "test_the_metric_reads_every_held_case_not_only_the_move_s",
+"test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept": "test_a_bad_game_runs_every_move_refused_and_the_record_still_kept",
+"test_a_false_guard_refuses_as_not_permitted": "test_a_false_guard_refuses_as_not_admissible",
+"test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale": "test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale",
+"test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals": "test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_moves",
+"test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit": "test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision",
+"test_the_metrics_port_never_takes_a_permit": "test_the_metrics_port_never_takes_an_allowed_ruling",
+"test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on": "test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it_actuates_on",
+"test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them": "test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_and_actuate_stale_tests_them",
+"test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale": "test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_decision_stale",
+"test_a_late_change_makes_the_permit_stale_on_both": "test_a_late_change_makes_the_permissible_decision_stale_on_both",
+"test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit": "test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision",
+"test_logical_fa1_a_measurement_proposal_gets_the_whole_listing": "test_logical_fa1_a_measurement_move_gets_the_whole_listing",
+"test_logical_fa1_a_permit_not_actuated_still_returns_the_rows": "test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows",
+"test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation": "test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation",
+"test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case": "test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_moves_case",
+"test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal": "test_logical_fa1_reply_filters_the_considered_result_to_the_permissible_decisions_move",
+"test_logical_fa1_reply_filters_the_result_to_the_permits_proposal": "test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move",
+"test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit": "test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision",
+"test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows": "test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows",
+"test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits": "test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows",
+"test_a_grant_for_another_action_is_not_a_permit_to_this_one": "test_a_grant_for_another_action_does_not_allow_this_one",
+"test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted": "test_a_measured_total_over_the_limit_refuses_the_close_as_not_admissible",
+"test_a_write_beyond_the_stages_scope_is_not_permitted": "test_a_write_beyond_the_stages_scope_is_not_admissible",
+"test_an_elementwise_rule_permits_no_change_and_refuses_a_rise": "test_an_elementwise_rule_allows_no_change_and_refuses_a_rise",
+"test_an_inform_only_rule_always_permits_with_the_estimate_shown": "test_an_inform_only_rule_always_allows_with_the_estimate_shown",
+"test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated": "test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is_not_evaluated",
+"test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted": "test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible",
+"test_open_valve_with_no_outflow_is_permitted_and_writes_nothing": "test_open_valve_with_no_outflow_is_permissible_and_writes_nothing",
+"test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_it_after": "test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it_after",
+"test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one": "test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permissible_decision_a_refusal_and_an_unverified_one",
+"test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one": "test_a_credential_occurs_in_no_warning_of_a_permissible_decision_that_carries_one",
+"test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands": "test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands",
+"test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands": "test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands",
+"test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it": "test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it",
+"test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_permits_one_that_does_not": "test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_allows_one_that_does_not",
+"test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_permits_one_that_lowers_it": "test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_allows_one_that_lowers_it",
+"test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after": "test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after",
+"test_a_grant_at_a_stage_permits_at_that_stage_only": "test_a_grant_at_a_stage_allows_at_that_stage_only",
+"test_a_grant_at_star_permits_at_every_stage": "test_a_grant_at_star_allows_at_every_stage",
+"test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses": "test_current_p1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses",
+"test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates": "test_guard_p1_a_permissible_decision_actuated_before_its_deadline_still_actuates",
+"test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation": "test_remedy_p1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation",
+"test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permit_cannot_be_determined": "test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined",
+"test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_stale": "test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale",
+"test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permit_stale": "test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale",
+"test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permit_stale": "test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale"
+}================== the tool's diff (git diff 69368e82 -- scripts/rename_identifiers.py)
+diff --git a/scripts/rename_identifiers.py b/scripts/rename_identifiers.py
+index b1d9f3db..e5f736ef 100644
+--- a/scripts/rename_identifiers.py
++++ b/scripts/rename_identifiers.py
+@@ -95,6 +95,7 @@ import argparse
+ import ast
+ import fnmatch
+ import io
++import itertools
+ import keyword
+ import re
+ import subprocess
+@@ -131,6 +132,7 @@ class Rule:
+     old: tuple[str, ...]
+     new: tuple[str, ...]
+     spelled: str = ""  # the old side as written, for the check against an exact keep
++    joins: tuple[str, ...] = ()  # the text the new side has before each of its words, as written
+ 
+ 
+ NAME = re.compile(r"[A-Za-z_]\w*")
+@@ -177,7 +179,7 @@ def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
+         if eq and "@" in new:
+             rules.append(_scoped(spec, old, new))
+             continue
+-        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old)
++        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old, _joins(new))
+         if not (eq and rule.old and rule.new):
+             die(f"a map is old=new, not {spec!r}")
+         if new == "keep":
+@@ -200,6 +202,13 @@ def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
+     return rules, frozenset(keeps)
+ 
+ 
++def _joins(new: str) -> tuple[str, ...]:
++    """What the new side as written has before each of its words after the first: `_`, or nothing where a digit is
++    glued to a letter (`fa1`), so that a name composed from the entry keeps the entry's own spelling."""
++    spans = list(cv._WORD.finditer(new))
++    return tuple(new[a.end() : b.start()] for a, b in itertools.pairwise(spans))
++
++
+ def _scoped(spec: str, old: str, rest: str) -> Scoped:
+     new, *where = rest.split("@")
+     scopes = []
+@@ -332,8 +341,16 @@ class Namer:
+             cased.append(
+                 word.upper() if case == "upper" else word.capitalize() if case == "title" else word
+             )
+-        glued = all(c == "title" for c in cases) and "_" not in old_text
+-        return ("" if glued else "_").join(cased)
++        letters = [c for m, c in zip(old, cases) if not m.group().isdigit()]  # a digit has no case
++        glued = bool(letters) and all(c == "title" for c in letters) and "_" not in old_text
++        if glued:
++            return "".join(cased)
++        out = [cased[0]]
++        # a digit word keeps the join the entry wrote: `fa1` glued, `iso_8601` with its underscore
++        for i, word in enumerate(cased[1:], 1):
++            digit = new[i][:1].isdigit() and len(rule.joins) >= i
++            out += [rule.joins[i - 1] if digit else "_", word]
++        return "".join(out)
+ 
+ 
+ # ---- what an outside import binds ----

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, HeldState, MoveResult, Permit, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permissible, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
@@ -90,7 +90,7 @@ VARIANTS = {
 }
 
 
-def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
+def test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_decision_stale():
     """As the functional example's test: a condition reading another case's position, run on the reduced game."""
     desk = fx.Desk(lx.review(guards={**fx.GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(lx.board(desk), **BASE)
@@ -195,12 +195,12 @@ def measured(decl):
 
     def actuate(i):  # the systems' move result for the measurement: it actuates and writes nothing
         d = i["decision"]
-        if isinstance(d, Permit) and d.proposal.action == "a_y":
+        if isinstance(d, Permissible) and d.move.action == "a_y":
             return {"move_result": MoveResult("actuated"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the metrics' variables of every held case
-        out, u, held = desk.observation(i), i["proposal"], i["held"]
+        out, u, held = desk.observation(i), i["move"], i["held"]
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
@@ -226,7 +226,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
         x, v = ev.resolve(x, ask(*m))
         out.append(v)
     kinds = [type(v["decide.decision"]).__name__ for v in out]
-    assert kinds == ["Permit", "Permit", "Refusal", "Permit"]
+    assert kinds == ["Permissible", "Permissible", "Refusal", "Permissible"]
     assert out[0]["metric evaluation.estimate"].delta == (
         -4.0,
     )  # ten, then six, short on the text of c1

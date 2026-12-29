@@ -13,10 +13,10 @@ declared writes. Each round the strategy
 The measured potential J = nu^T L follows the choice: it does not rise over the rounds for the strategy that follows
 the considering result, and it does for a control that considers and then chooses at random, with a fixed seed.
 
-Drift moves a record between a resolution's observation and its actuation, so a permit that relied on it goes stale (spec 4.2).
-The interval therefore passes in a read, whose permit relies on no record; a test shows the actuation that does not.
+Drift moves a record between a resolution's observation and its actuation, so a permissible decision that relied on it goes stale (spec 4.2).
+The interval therefore passes in a read, whose permissible decision relies on no record; a test shows the actuation that does not.
 Drift acts between rounds in this run, never on the actuation's own resolution: an inform-only rule's estimate reads enter the
-permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
+permissible decision (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
 index would stale every actuation, a livelock of the actuator path. The physical level owns that remedy (an acceptable range
 for staleness in continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pytest
 from functional import base as ex
-from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.base import ALLOWED, Act, HeldState, Permissible, Pos, Who
 from logical import components, listing
 from logical.declarations import A_Y
 from logical.examples import tuning as tu
@@ -57,7 +57,7 @@ class Rig:
             return {"actor": None, "verdict": stop}
         who = Who("operator-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
         refused = ex.refused([("credential not verified", "credential")])
-        return {"actor": who, "verdict": PERMIT if who else refused}
+        return {"actor": who, "verdict": ALLOWED if who else refused}
 
 
 def world(*, drift=True, depart=True, seed=7, state=None):
@@ -124,7 +124,7 @@ class Run:
     # the operator's instruments and knobs
 
     def interval(self):
-        """Time passes: a read carries the world's drift (the permit of a read relies on no record)."""
+        """Time passes: a read carries the world's drift (the permissible decision of a read relies on no record)."""
         return self.resolve("inspect", tick=True)
 
     def read_setting(self):
@@ -139,7 +139,7 @@ class Run:
             {"candidates": tuple(Act("adjust", tu.CASE, {"setting": s}) for s in settings)},
             case=None,
         )
-        assert isinstance(v["decide.decision"], Permit)
+        assert isinstance(v["decide.decision"], Permissible)
         return v["reply.result"].processed.answers
 
     def adjust(self, setting, *, tick=False):
@@ -147,7 +147,7 @@ class Run:
 
     def take_reading(self):
         v = self.resolve(A_Y, case=None)
-        assert isinstance(v["decide.decision"], Permit)
+        assert isinstance(v["decide.decision"], Permissible)
         return v["decide.decision"].metrics.values
 
 
@@ -292,13 +292,13 @@ def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_i
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates
     assert run.move_result_kinds[-1] == "stale"
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert run.world.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet resolution the same actuation goes through
     assert run.move_result_kinds[-1] == "actuated" and run.world.values()[KEY] == 5.0
 
 
-def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
+def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision():
     """MAJOR 4: with no rule the actuation on a drifting resolution goes through; under inform only it goes stale."""
     ruled = Run(world(depart=False))
     v = ruled.adjust(5.0, tick=True)
@@ -359,7 +359,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
     refused = [
         v
         for d, v in run.resolutions
-        if d.action == "adjust" and not isinstance(v["decide.decision"], Permit)
+        if d.action == "adjust" and not isinstance(v["decide.decision"], Permissible)
     ]
     assert refused  # the rule refused adjustments whose nu^T Delta was positive
     assert all(r["decide.decision"].refusals[0][0] == "rule check" for r in refused)
@@ -395,13 +395,17 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     # CL-5 and CL-3: listing evaluation ran once per resolution and the reply carried the actor's own rows
     assert len(run.listings) == len(resolutions)
     assert all(rows.actor == Who("operator-1", (tu.ROLE,)) for rows in run.listings)
-    permitted = [v for _, v in resolutions if isinstance(v["decide.decision"], Permit)]
-    assert len(permitted) == len(resolutions)
-    assert all(v["reply.result"].listing.actor.subject == "operator-1" for v in permitted)
+    permissible_resolutions = [
+        v for _, v in resolutions if isinstance(v["decide.decision"], Permissible)
+    ]
+    assert len(permissible_resolutions) == len(resolutions)
+    assert all(
+        v["reply.result"].listing.actor.subject == "operator-1" for v in permissible_resolutions
+    )
     assert [r.n for r in run.listings] == list(
         range(len(resolutions))
     )  # each at the index of its resolution
-    # CL-4: the considering result came back on reply's processed port, on the permit only
+    # CL-4: the considering result came back on reply's processed port, on the permissible decision only
     considered = [i for i in run.replies if i.get("processed") is not None]
     assert len(considered) == sum(d.action == "consider" for d, _ in resolutions) == 5
     assert all(len(i["processed"].answers) == len(CANDIDATE_INCREMENTS) for i in considered)
@@ -445,7 +449,7 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
             tu.wear(then) - tu.wear(now),
         )
         assert answer.value.delta == pytest.approx(want)
-        assert answer.ruling.status == "permit"  # inform only: the rule reads Delta and permits
+        assert answer.ruling.status == "allowed"  # inform only: the rule reads Delta and allows
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.world.values()[KEY] == START  # considering writes nothing to the world

@@ -84,7 +84,7 @@ def observation(
         return observation(decl, [s.apart() for s in sensors], afforded)
 
     def fill(i: Mapping[str, object]) -> dict:
-        u, held = i["proposal"], i["held"]
+        u, held = i["move"], i["held"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         news = [(s, k) for s in sensors for k in s.news(held.n)]

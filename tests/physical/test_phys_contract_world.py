@@ -1,7 +1,7 @@
 """CT-WO-1 and CT-WO-2 (test design 3.1): the world's boundary.
 
-* CT-WO-1 (WB-3, affordance 2): a write permitted on a record whose token an outside change has since moved actuates as
-  stale, writes nothing, and the outside change stands: byoo never overwrites an outside change. A record the permit
+* CT-WO-1 (WB-3, affordance 2): a permissible write on a record whose token an outside change has since moved actuates as
+  stale, writes nothing, and the outside change stands: byoo never overwrites an outside change. A record the permissible decision
   did not rely on does not stale it.
 * CT-WO-2 (P-3 of PD-6): a listing evaluation is a read that starts nothing. Repeated, it returns the same rows, values
   and tokens, and leaves every sensor's report memory (``seen``) and a clock sensor's token where they were; the news of
@@ -32,10 +32,10 @@ def desk() -> kit.Run:
     return kit.Run(minimal.review(), world, None, ANA, {D1: Pos("drafting")})
 
 
-def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands():
+def test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
-    assert kit.permitted(v)  # the check at the time of check permits
+    assert kit.permissible(v)  # the check at the time of check allows
     assert kit.actuated(v) == "stale" and v["actuate.move_result"].written == ()
     assert run.world.values() == {
         (D1, "text"): "theirs",
@@ -56,7 +56,7 @@ def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_
     assert kit.actuated(retried) == "actuated" and run.world.values()[(D1, "text")] == "mine"
 
 
-def test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands():
+def test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
     assert kit.actuated(v) == "actuated"

@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 from functional import base as ex
-from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permissible, Pos, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import letters as fx
 from functional.examples import sensing as sx
@@ -29,7 +29,7 @@ from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
-from support.harness import actuate, permit
+from support.harness import actuate, permissible
 from support.hookup import drop
 from support.world import Actuator, EmulatedWorld, Sensor, emulated_world
 
@@ -61,11 +61,13 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     for _ in range(3):
         clock.read(0)  # the count is 3, and the emulated world holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
-    assert actuate(act, permit(tokens=held))["move_result"] == MoveResult("actuated", ("accepted",))
+    assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult(
+        "actuated", ("accepted",)
+    )
     world.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
-    assert actuate(act, permit(tokens=held))["move_result"] == MoveResult("stale")
+    assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult("stale")
     only_clock = {("c1", "clock"): clock.count}
-    assert actuate(act, permit(tokens=only_clock))["move_result"] == MoveResult(
+    assert actuate(act, permissible(tokens=only_clock))["move_result"] == MoveResult(
         "actuated", ("accepted",)
     )
 
@@ -120,7 +122,7 @@ ANOMALY = [("accept", JUMP), ("flag", None), ("confirm", None)]
 
 def kinds(v):
     d = v["decide.decision"]
-    return d.refusals[0][1] if isinstance(d, ex.Refusal) else ("permit",)
+    return d.refusals[0][1] if isinstance(d, ex.Refusal) else ("permissible",)
 
 
 def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
@@ -141,14 +143,14 @@ def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_c
     world, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[1]["actuate.move_result"].kind == "no write"
-    assert vs[2]["decide.decision"].refusals[0][1] == ("not permitted",)
+    assert vs[2]["decide.decision"].refusals[0][1] == ("not admissible",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     assert vs[2]["actuate.move_result"] is None and world.values()[("c1", "accepted")] == 10.0
     assert (
         vs[3]["actuate.move_result"].kind == "no write"
         and x["held"].sigma["c1"].stage == "monitoring"
     )
-    assert isinstance(vs[3]["decide.decision"], Permit)
+    assert isinstance(vs[3]["decide.decision"], Permissible)
     seen = vs[2]["observation.observation"]
     assert seen[("c1", "reading_a")].value == 30.0  # sensor a kept reading the truth
     assert (
@@ -160,10 +162,10 @@ def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_game_
     world, _, b = sensing_parts(stuck_b=10.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
-    # reject is permitted on the contradiction, but the stuck sensor's record keeps its old token, so the
+    # reject is permissible on the contradiction, but the stuck sensor's record keeps its old token, so the
     # systems' stale test refuses the actuation: the case waits at corroborating
     assert (
-        isinstance(vs[3]["decide.decision"], Permit)
+        isinstance(vs[3]["decide.decision"], Permissible)
         and vs[3]["actuate.move_result"].kind == "stale"
     )
     assert x["held"].sigma["c1"].stage == "corroborating"
@@ -519,7 +521,7 @@ def _functional_bindings():
     held = m.Filling(
         byoo.RESOLUTION,
         "held",
-        byoo.full().filling.fills | {"rule check": m.NullFill("permit")},
+        byoo.full().filling.fills | {"rule check": m.NullFill("allowed")},
         (),
         ("C-K4:rule",),
     )
@@ -534,10 +536,8 @@ def _functional_bindings():
             minimal.binds,
         )
 
-    decide_proposal = [
-        k
-        for k, w in byoo.WIRES.items()
-        if w.target.name == "decide" and w.target_port == "proposal"
+    decide_move = [
+        k for k, w in byoo.WIRES.items() if w.target.name == "decide" and w.target_port == "move"
     ]
     return {
         "full": byoo.full(),
@@ -550,7 +550,7 @@ def _functional_bindings():
         "eligibility": eligibility.Board().binding(),
         "game": drop(game.Floor().binding()),
         "state check unfed": without({"W-18"}),
-        "decide.proposal unfed": without(decide_proposal),
+        "decide.move unfed": without(decide_move),
     }
 
 
@@ -608,9 +608,9 @@ def _state_of(obj):
 
 def _observation_inputs():
     return {
-        "proposal": Act("accept", "c1", {}),
+        "move": Act("accept", "c1", {}),
         "held": HeldState({"c1": Pos("holding")}),
-        "after": ex.PERMIT,
+        "after": ex.ALLOWED,
     }
 
 
@@ -775,9 +775,9 @@ class DictActuator:
         d, shock = i["decision"], i["disturbance"]
         for key, value in shock.change.items():
             self.world.put(key, value)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": self.world.snapshot()}
-        u = d.proposal
+        u = d.move
         a = self.decl.action(u.action)
         names = a.written(u.params) if a and self.decl.coupled else frozenset()
         values = dict(self.decl.writes(u.action, u.params))

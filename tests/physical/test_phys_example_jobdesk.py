@@ -109,7 +109,7 @@ def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_i
     refused = run.resolve(
         "abe", "start_job", "j1", {"size": 3}
     )  # the approver is not granted the execute
-    assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
+    assert kit.refusals(refused)[0][:2] == ("role check", ("not permissible to the role",))
     opened = run.resolve(
         "rae", "open", "j3", {"title": "three"}
     )  # C-K2: open writes the title, scoped to a stage
@@ -142,7 +142,7 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     assert kit.actuated(collected) == "no write" and run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
-    assert kit.permitted(accepted) and run.position("j1") == Pos("done", status="closed")
+    assert kit.permissible(accepted) and run.position("j1") == Pos("done", status="closed")
 
 
 @kit.covers(

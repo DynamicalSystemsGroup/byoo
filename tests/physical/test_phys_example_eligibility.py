@@ -1,7 +1,7 @@
 """EX-2 (test design 5.2): an amendment that must change nothing it does not intend.
 
 ``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_acceptable_range`` that reads the
-last measurement ``y``, so the release permit reads the measurement index. Bound over an emulated world, the rule refuses an
+last measurement ``y``, so the release's permissible decision reads the measurement index. Bound over an emulated world, the rule refuses an
 amendment whose forecast raises the metric, and a release whose measurement has since been replaced actuates as stale.
 """
 
@@ -56,7 +56,7 @@ def desk(rules=None):
     "kind_write",
     "emulated_bound",
 )
-def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_permits_one_that_does_not():
+def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_allows_one_that_does_not():
     run = desk()
     before = run.world.snapshot()
     refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
@@ -77,12 +77,12 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind actuate
-    # the metric part's reads are its metrics' own variables: the permit relies on their records
+    # the metric part's reads are its metrics' own variables: the permissible decision relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 
 
 def released_after_measuring(run):
-    """To release: amend, submit, review, then a measurement; returns the state in which release is permitted."""
+    """To release: amend, submit, review, then a measurement; returns the state in which release is permissible."""
     run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     run.resolve("ivy", "submit", CASE)
     run.resolve("ivy", "review", CASE, {"verdict": "pass"})
@@ -101,7 +101,7 @@ def released_after_measuring(run):
     "kind_write",
     "emulated_bound",
 )
-def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it():
+def test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it():
     run = desk()
     unmeasured = released_after_measuring(run)
     # the guard reads y (C-K4's condition read): with no measurement it cannot be determined
@@ -109,11 +109,11 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
         ("state check", ("cannot be determined",), ("within_acceptable_range",)),
     )
     measured = run.x
-    permitted = run.resolve("ivy", "release", CASE)
-    assert kit.actuated(permitted) == "actuated" and run.position(CASE).stage == "released"
-    index = permitted["decide.decision"].reads[
+    permissible = run.resolve("ivy", "release", CASE)
+    assert kit.actuated(permissible) == "actuated" and run.position(CASE).stage == "released"
+    index = permissible["decide.decision"].reads[
         "index"
-    ]  # the permit names the measurement it relied on
+    ]  # the permissible decision names the measurement it relied on
     assert index == {"y": measured["held"].y[1]}
     # the same release, its actuation meeting a state in which the measurement has been taken again
     run.x = measured
@@ -122,5 +122,5 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     later = run.x
     run.x = measured
     stale = run.resolve("ivy", "release", CASE, late=later)
-    assert kit.permitted(stale) and kit.actuated(stale) == "stale"
+    assert kit.permissible(stale) and kit.actuated(stale) == "stale"
     assert run.world.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing

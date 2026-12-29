@@ -41,7 +41,7 @@ def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dic
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = tokens.get(i["credential"])
-        verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     return identify
@@ -189,12 +189,12 @@ def decision(v: Mapping[str, object]) -> object:
     return v["decide.decision"]
 
 
-def permitted(v: Mapping[str, object]) -> bool:
-    return isinstance(v["decide.decision"], ex.Permit)
+def permissible(v: Mapping[str, object]) -> bool:
+    return isinstance(v["decide.decision"], ex.Permissible)
 
 
 def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
-    """The refusals of a resolution's decision as (check, kinds, names); empty on a permit."""
+    """The refusals of a resolution's decision as (check, kinds, names); empty on a permissible decision."""
     d = v["decide.decision"]
     return d.refusals if isinstance(d, ex.Refusal) else ()
 

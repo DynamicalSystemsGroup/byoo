@@ -24,7 +24,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-3` | spec 7.3 row 3 / G-11: the parameterised listing form (a row evaluated for named parameters; `unevaluated`) | carried | WP17 | boundaries.md sets the whole-listing form as the default and the parameterised form as physical and future; PD-6 finds it no adapter matter (same reads under its clause 6), so it is a component design, not a library choice |
 | `7.3-row-4` | spec 7.3 row 4: the predecessor link of an entry | settled | PD-4 | no link field is kept; no hash chain; deletion detection reopens it |
 | `7.3-row-5` | spec 7.3 row 5: the schema version and the hash's byte form | settled | PD-3 | `byooschema` `byoo.entry/1` selects the hash rule; the byte form is RFC 8785 text over a type-tagged tree |
-| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case |
+| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case |
 | `7.3-row-7` | spec 7.3 row 7: the partition of the measurement's and refusal's events | settled | PD-4 | the `no-case` partition by date, `date=<UTC date>/no-case/` |
 | `7.3-row-8` | spec 7.3 row 8: the transport of a game's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
 | `7.3-row-9` | spec 7.3 row 9: the wire format and encoding of each wire's type | settled | PD-2 | stdlib `json` codec over a tagged layer for the 19 types that cross; PD-1 carries them in the envelope |
@@ -35,8 +35,8 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-14` | spec 7.3 row 14: how the adapter gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
-| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data) |
-| `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions) |
+| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data) |
+| `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
 | `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side |
 | `K-5` | boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
@@ -95,7 +95,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 
 | Id | Raised by | Subject | Proposal |
 |---|---|---|---|
-| `d8-permit-clock-data` | PD-10 | clock-reading guards | the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it |
+| `d8-permit-clock-data` | PD-10 | clock-reading guards | the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it |
 | `d8-staleness-propositions` | PD-10 | Proposition | spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck |
 | `d8-issuer-in-who` | PD-7, PD-3 | issuer | the issuer becomes a first-class field of `Who`; today it rides in `Who.subject` as `<iss>#<sub>` |
 | `d8-missing-token-in-trail` | PD-1, PD-7 | 401 | an absent token over HTTP is a bare 401 outside the trail, a gap against C-B5.2 and C-P4.1 |
@@ -222,7 +222,7 @@ trace:
     source: 'spec 7.3 row 6: the refusal type for a store that declines an append'
     disposition: settled
     pd: PD-4
-    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case'
+    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case'
   - id: 7.3-row-7
     source: 'spec 7.3 row 7: the partition of the measurement''s and refusal''s events'
     disposition: settled
@@ -274,12 +274,12 @@ trace:
     source: 'boundaries.md section 7, P-1: clock-reading guards and the stale test'
     disposition: settled
     pd: PD-10
-    reason: re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data)
+    reason: re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data)
   - id: P-2
     source: 'boundaries.md section 7, P-2: tolerance-based staleness'
     disposition: settled
     pd: PD-10
-    reason: an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions)
+    reason: an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)
   - id: P-3
     source: 'boundaries.md section 7, P-3: listing reads of a stateful source'
     disposition: settled
@@ -560,7 +560,7 @@ trace:
     origin:
     - PD-10
     subject: clock-reading guards
-    what: the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it
+    what: the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it
   - id: d8-staleness-propositions
     origin:
     - PD-10

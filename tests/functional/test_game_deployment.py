@@ -9,7 +9,7 @@ import random
 from itertools import pairwise
 
 import pytest
-from functional.base import BASE, Act, Permit
+from functional.base import BASE, Act, Permissible
 from functional.evaluate import Evaluator
 from functional.examples import game as g
 from support.hookup import drop, keep, own
@@ -92,7 +92,7 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert len(g.reachable(p.floor)) == 100  # finitely many states, so finitely many values of J
     d = g.diagnose(p)
     assert d.failed == ()  # the conditions held, and what followed:
-    assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving proposal
+    assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving move
     assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
     assert len(p.floor.store) == sum(
         len(v["raise events.events"]) for v in p.resolutions
@@ -123,7 +123,7 @@ def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_ru
 def test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears():
     p = g.play(g.Floor(lag=2))
     assert max(p.ages) == 2 and 0 in p.ages[3:]  # stale listings, and fresh ones after a refusal
-    assert any(not isinstance(v["decide.decision"], Permit) for v in p.resolutions)
+    assert any(not isinstance(v["decide.decision"], Permissible) for v in p.resolutions)
     d = g.diagnose(p)
     assert d.failed == () and d.weakened["wasted moves"] > 0  # 6.7's weakening, not a failure
     assert d.followed["admissible equilibrium"]
@@ -160,13 +160,18 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
 
 
-def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them():
+def test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_and_actuate_stale_tests_them():
     ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y)))
     d, metrics = out["decide.decision"], out["metric evaluation.metrics"]
-    assert isinstance(d, Permit) and metrics.within == (False, True, False)  # none waits: ε = 0
+    assert isinstance(d, Permissible) and metrics.within == (
+        False,
+        True,
+        False,
+    )  # none waits: ε = 0
     assert set(metrics.reads["tokens"]) == set(x["world"])  # the measurement read every record
-    for key, value in metrics.reads.items():  # DEP-11: the permit carries them, so they persist
+    # DEP-11: the permissible decision carries them, so they persist
+    for key, value in metrics.reads.items():
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
@@ -190,8 +195,8 @@ def test_a_grant_of_the_measurement_at_no_case_lets_only_that_role_measure():
     ev = Evaluator(g.Floor(queue=g.WorkQueue(grants=frozenset(grants))).binding(), **BASE)
     for actor, ok in [("cy", True), ("ana", False)]:  # cy reviews; ana works
         _, out = ev.resolve(g.x0(), g.ask(actor, Act(g.A_Y)))
-        assert isinstance(out["decide.decision"], Permit) is ok, actor
-        assert (out["role check.verdict"].status == "permit") is ok
+        assert isinstance(out["decide.decision"], Permissible) is ok, actor
+        assert (out["role check.verdict"].status == "allowed") is ok
 
 
 def test_a_non_default_grant_set_changes_the_menu_and_the_better_replies_with_the_role_check():

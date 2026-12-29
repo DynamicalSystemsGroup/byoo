@@ -3,7 +3,7 @@
 The exact wire check is :class:`~functional.model.Wire`'s, made when a wire is built. gds-core's G-005
 is a cross-check at block level: it types a port by the tokens of its name and compares a wire's label
 with the whole signature of each block, not with the wire's own ports. So each GDS port is named by
-its type and the type's supertypes (``"Relaxation + Proposal"``) and each wire is labelled by its
+its type and the type's supertypes (``"Relaxation + Move"``) and each wire is labelled by its
 target's port: a conforming wire then always passes G-005, and a mismatch fails it unless the source
 block has another output of the target's type. Wires across resolutions become a temporal loop, which G-005
 and G-006 leave out. A disturbance block carries gds-core's disturbance tag, so DST-001 applies to it.

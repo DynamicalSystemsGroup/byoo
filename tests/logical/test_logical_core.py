@@ -332,7 +332,7 @@ def test_o1_k3_only_request_and_identify_have_a_credential_port_and_nothing_carr
 
 def test_o2_the_role_check_reads_no_actor():
     rc = next(b for b in RESOLUTION.blocks if b.name == "role check")
-    assert {p.name for p in rc.inputs} == {"proposal", "roles", "positions"}
+    assert {p.name for p in rc.inputs} == {"move", "roles", "positions"}
     assert not any(issubclass(p.type, byoo.Actor) for p in rc.inputs)
 
 

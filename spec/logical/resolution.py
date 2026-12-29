@@ -52,7 +52,7 @@ class OracleOutput(byoo.Measures):
 
 
 class ReplyResult(byoo.Result):
-    """The decision with the move result and, on a permit, the listing or `processed`, filtered (widens Result)."""
+    """The decision with the move result and, on a permissible decision, the listing or `processed`, filtered (widens Result)."""
 
 
 NEW_TYPES = (Processed, Listing, OracleInputs, OracleOutput, ReplyResult)
@@ -257,8 +257,8 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
     LoopBinding
         Its binding.
     """
-    fills = {**byoo._GAME, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"rule check": NullFill("permit"), "ledger rules": None}
+    fills = {**byoo._GAME, "role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
+    fills |= {"rule check": NullFill("allowed"), "ledger rules": None}
     binds = {**byoo._DEPLOYMENT, "ledger pipeline": None}
     if execute:
         parts, cut = ("role", "ledger"), ("C-K3", "C-K4", *null_couplings)

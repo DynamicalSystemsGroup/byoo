@@ -31,11 +31,13 @@ RETIRED = {
 }  # the frozen trial records are not edited: they name the block as it was called
 RETIRED_PORTS = {
     "answer": "move_result",
+    "proposal": "move",
     "queries": "questions",
     "losses": "metrics",
 }  # a port, and a type, as the trials called them
 RETIRED_TYPES = {
     "Answer": "MoveResult",
+    "Proposal": "Move",
     "OracleInputs": "MeasureInputs",
     "RawLosses": "Measures",
     "Losses": "MetricVector",

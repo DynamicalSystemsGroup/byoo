@@ -1,7 +1,7 @@
 """FA-1's invariants for reads (WP14d-U8a; T-5 and T-7 to T-12 of ``notes/mission-2/logical/FA-1.md``).
 
 A read is a granted tool call that actuates, writes nothing and moves no case (I-2); reply returns the listing only
-on a permit, filtered to the permit's proposal (I-3); the listing is the actor's own (I-4); the logical run
+on a permissible decision, filtered to the permissible decision's move (I-3); the listing is the actor's own (I-4); the logical run
 runs listing evaluation, so a granted read returns its rows with the values of Rel_a, and only section 4's resolution
 alone null-fills ``reply.listing`` (I-5). The game is the letters example (``logical.examples.letters``) with a
 read added by ``dataclasses.replace``: ``view`` (afforded at every stage a case has) and ``overview`` (no case).
@@ -14,7 +14,17 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Refusal, Ruling, Shock
+from functional.base import (
+    Act,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Pos,
+    Read,
+    Refusal,
+    Ruling,
+    Shock,
+)
 from functional.evaluate import Evaluator
 from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
@@ -101,7 +111,7 @@ def test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case():
         ("dov", "overview", None),
     ):
         _, _, nxt, v = read(x, who, action, case)
-        assert isinstance(v["decide.decision"], Permit)
+        assert isinstance(v["decide.decision"], Permissible)
         assert v["actuate.move_result"] == MoveResult(
             "no write", ()
         )  # the existing move result that writes nothing
@@ -180,10 +190,10 @@ def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_
 # I-3
 
 
-def test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit():
+def test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision():
     x = play(TO_DRAFTING)
     *_, ok = read(x, "dov", "view")
-    assert isinstance(ok["decide.decision"], Permit) and rows_of(ok) is not None
+    assert isinstance(ok["decide.decision"], Permissible) and rows_of(ok) is not None
     refused = {
         "role": ("rae", "view", "c1"),  # requesters are not granted the read
         "state": ("dov", "overview", "c1"),  # overview is afforded for no case, not at drafting
@@ -231,21 +241,21 @@ def two_cases():
     )
 
 
-def test_logical_fa1_reply_filters_the_result_to_the_permits_proposal():
+def test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move():
     x = two_cases()
     *_, v = read(x, "sol", "view", "c1")
     shown = rows_of(v)
     assert {r.case for r in shown.rows} == {
         "c1",
         None,
-    }  # c2's rows are not the proposal's; the measurement names none
+    }  # c2's rows are not the move's; the measurement names none
     assert {r.action for r in shown.rows if r.case == "c1"} == {"view", "sign", "return", "send"}
     *_, w = read(x, "sol", "view", "c2")
     assert {r.case for r in rows_of(w).rows} == {"c2", None}
     # a read of no case is the whole listing, every case's rows
     *_, o = read(x, "dov", "overview", None)
     assert {r.case for r in rows_of(o).rows} >= {"c1", "c2", None}
-    assert isinstance(o["decide.decision"], Permit)
+    assert isinstance(o["decide.decision"], Permissible)
 
 
 # I-4
@@ -318,14 +328,14 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
     assert decl.rel_reads(decl.action("write")) == {"draft"}
 
 
-# The listing is computed on the state before the resolution, and rides on any permit (FA-1 section 7)
+# The listing is computed on the state before the resolution, and rides on any permissible decision (FA-1 section 7)
 
 
-def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation():
+def test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation():
     x = play(TO_DRAFTING)
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert v["actuate.move_result"].kind in ("actuated", "no write")
     shown = rows_of(v)
     assert shown.n == x["held"].n
@@ -333,22 +343,22 @@ def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its
     assert write.rel["σ"] == Pos("drafting")  # finish moved c1 to signing; the rows do not show it
 
 
-def test_logical_fa1_a_permit_not_actuated_still_returns_the_rows():
+def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows():
     x = play(TO_DRAFTING)
     _, binding = machine()
     shock = Shock(disposition="down")
     nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert v["actuate.move_result"].kind == "cannot be determined"
     assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
     assert rows_of(v) is not None and rows_of(v).rows
 
 
-def test_logical_fa1_a_measurement_proposal_gets_the_whole_listing():
+def test_logical_fa1_a_measurement_move_gets_the_whole_listing():
     x = two_cases()
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-sol", Act(A_Y, None))
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert {r.case for r in rows_of(v).rows} >= {"c1", "c2", None}
 
 
@@ -413,9 +423,9 @@ def test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port():
         UnfedInputError
     ):  # a binding that does not accept the loop's port refuses it
         Binding(binding.filling, binding.by, dict(binding.binds)).reduce()
-    # alone, the resolution returns the plain reply: no listing, even on a permit to a read
+    # alone, the resolution returns the plain reply: no listing, even for a read
     _, alone = Evaluator(binding, **BASE).resolve(x, ask("dov", "view", "c1"))
-    assert isinstance(alone["decide.decision"], Permit)
+    assert isinstance(alone["decide.decision"], Permissible)
     assert getattr(alone["reply.result"], "listing", None) is None
     # with CL-5 it is fed
     *_, fed = read(x, "dov", "view")
@@ -529,7 +539,7 @@ def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters():
         for call in calls:  # any number of executes between the writes
             before = plain
             plain, v = ev.resolve(plain, ask(*call))
-            assert isinstance(v["decide.decision"], Permit), call
+            assert isinstance(v["decide.decision"], Permissible), call
             assert strip(plain) == strip(before)
             assert plain["held"].n == before["held"].n + 1  # only the index and the record move
         assert strip(plain) == strip(quiet)
@@ -592,7 +602,7 @@ def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_exa
         for k in range(2):  # any number of executes between the resolutions
             before = plain
             plain, v = ev.resolve(plain, ask(peeker, "peek", None, {"q": k}))
-            assert isinstance(v["decide.decision"], Permit), (name, action)
+            assert isinstance(v["decide.decision"], Permissible), (name, action)
             assert v["actuate.move_result"] == MoveResult("no write", ())
             assert strip(plain) == strip(before)
             assert plain["held"].n == before["held"].n + 1
@@ -609,7 +619,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check()
     bad = Act(
         "write", "c1", {"draft": {"purpose": "Why"}}
     )  # fewer parts than before: Delta is positive
-    for rules, verdict in (({"write": "directional"}, Refusal), ({}, Permit)):
+    for rules, verdict in (({"write": "directional"}, Refusal), ({}, Permissible)):
         decl = thinking()
         decl = replace(
             decl,
@@ -642,17 +652,17 @@ def processed_of_resolution(values):
 
 def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
     x = play(TO_DRAFTING)
-    named = (LogRule("decision", "case log", ("proposal", "processed")),)
+    named = (LogRule("decision", "case log", ("move", "processed")),)
     office, _, v = run_execute(x, decl=thinking(ledger=named), bind=drop)
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
     assert z.payload["processed"].answers[0].act == FINISH_ACT
     assert office.store == []
     # without the field the decision is recorded and the result is not
-    unnamed = (LogRule("decision", "case log", ("proposal", "estimate")),)
+    unnamed = (LogRule("decision", "case log", ("move", "estimate")),)
     office, _, v = run_execute(x, decl=thinking(ledger=unnamed), bind=drop)
     (z,) = office.stores["case log"]
-    assert set(z.payload) == {"proposal", "estimate"} and processed_of_resolution(v) is not None
+    assert set(z.payload) == {"move", "estimate"} and processed_of_resolution(v) is not None
     # the persisting hookup records it whole in the decision's event, and in no other
     office, _, v = run_execute(x, decl=thinking(ledger=()), bind=keep)
     kinds = {z.env.kind: z.payload for z in office.store}
@@ -700,7 +710,7 @@ def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
         ("sol", "peek", "c1", {"q": 3}),
     ):
         _, nxt, v = run_execute(x, who, name, case, params)
-        assert isinstance(v["decide.decision"], Permit), name
+        assert isinstance(v["decide.decision"], Permissible), name
         assert v["actuate.move_result"] == MoveResult("no write", ())
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
@@ -732,7 +742,7 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
 FAMILY = (
     oracles.Answer(FINISH_ACT, "c1", "kept", None),
     oracles.Answer(WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))),
-    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    oracles.Answer(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("allowed")),
     oracles.Answer(Act("write", "c2"), "c2", "the other case's", None),
 )
 
@@ -748,7 +758,7 @@ def family_execute():
     )
 
 
-def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal():
+def test_logical_fa1_reply_filters_the_considered_result_to_the_permissible_decisions_move():
     base = thinking()
     decl = replace(
         base,
@@ -770,17 +780,17 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
     shown = processed_of(v)
     assert [answer.act for answer in shown.answers] == list(
         asked
-    )  # the permit's proposal names two
-    assert [answer.ruling for answer in shown.answers] == [None, Ruling("permit")]
+    )  # the permissible decision's move names two
+    assert [answer.ruling for answer in shown.answers] == [None, Ruling("allowed")]
     both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
     _, w = ev.resolve(x, ask("dov", "family", "c1", {"candidates": both}))
     assert [answer.ruling for answer in processed_of(w).answers] == [None, FAMILY[1].ruling]
-    # a refused proposal returns no result at all (I-3)
+    # a refused move returns no result at all (I-3)
     _, r = ev.resolve(x, ask("rae", "family", "c1", {"candidates": asked}))
     assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
 
 
-def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case():
+def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_moves_case():
     done = oracles.ProcessedResult(
         "x",
         (

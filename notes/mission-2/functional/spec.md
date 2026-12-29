@@ -406,17 +406,17 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 |---|---|---|---|---|---|---|---|
 | request | BoundaryAction | bound | none | `credential: Credential`; `draft: Draft` | the agent, once per action | never null | CON-12, CON-24; C-B5.6 |
 | disturbance input | BoundaryAction | bound | none | `disturbance: Disturbance` | the world (its outside change $w$, which the model assumes lies in $\mathcal W$) and the answering systems ($\Omega$) | never null | CON-5, CON-7; F-B23; C-B1.7 |
-| intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$; the instance's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
+| intake | Policy | concrete | `draft: Draft`; `held: Held` | `move: Move`; `verdict: Verdict` | the process's $A$ and $P_a$; the instance's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the instance's authority | never null: verification applies whatever the role policy | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
-| observation | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
-| role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant permit for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
-| state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
-| measure inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
+| observation | Policy | bound | `move: Move`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
+| role check | Policy | concrete | `move: Move`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant permit for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
+| state check | Policy | concrete | `move: Move`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
+| measure inputs | Policy | concrete | `move: Move`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
 | oracle calls | Policy | bound | `questions: MeasureInputs` | `raw: Measures` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
 | metric evaluation | Policy | concrete | `raw: Measures` | `estimate: Estimate`; `metrics: MetricVector` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `metrics` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
-| rule check | Policy | concrete | `proposal: Proposal`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
-| decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `metrics: MetricVector` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
+| rule check | Policy | concrete | `move: Move`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
+| decide | Policy | abstract | `move: Move`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `metrics: MetricVector` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
 | actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
 | advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
 | raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `move_result: MoveResult`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
@@ -441,7 +441,7 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 |---|---|---|---|
 | Credential | bound | $\kappa$ | 2.5 |
 | Draft | abstract | an action's name, a case and parameter values, as sent | 4.1 |
-| Proposal | abstract | $u \in \mathcal U$, well formed | 1.4 |
+| Move | abstract | $u \in \mathcal U$, well formed | 1.4 |
 | Verdict | abstract | permit, a finite set of typed refusals, or not evaluated with its reason; with $\mathrm{Warn}$ and the reads the check relied on (positions, tokens and $\mathrm{idx}(y)$) | 4.7 |
 | Actor | abstract | $\alpha$ with its claims $\gamma$ | 2.5 |
 | RoleSet | abstract | $\rho(\alpha) \subseteq R$ | 2.5 |
@@ -483,12 +483,12 @@ The wiring rules:
 | W-2 | `request.draft` | `intake.draft` | Draft | always |
 | W-3 | `intake.verdict` | `identify.after` | Verdict | always |
 | W-4 | `intake.verdict` | `decide.intake` | Verdict | always |
-| W-5 | `intake.proposal` | `observation.proposal` | Proposal | always |
-| W-6 | `intake.proposal` | `role check.proposal` | Proposal | always |
-| W-7 | `intake.proposal` | `state check.proposal` | Proposal | always |
-| W-8 | `intake.proposal` | `measure inputs.proposal` | Proposal | always |
-| W-9 | `intake.proposal` | `rule check.proposal` | Proposal | always |
-| W-10 | `intake.proposal` | `decide.proposal` | Proposal | always |
+| W-5 | `intake.move` | `observation.move` | Move | always |
+| W-6 | `intake.move` | `role check.move` | Move | always |
+| W-7 | `intake.move` | `state check.move` | Move | always |
+| W-8 | `intake.move` | `measure inputs.move` | Move | always |
+| W-9 | `intake.move` | `rule check.move` | Move | always |
+| W-10 | `intake.move` | `decide.move` | Move | always |
 | W-11 | `identify.actor` | `role assignment.actor` | Actor | always |
 | W-12 | `identify.actor` | `raise events.actor` | Actor | always |
 | W-13 | `identify.verdict` | `observation.after` | Verdict | always |
@@ -620,7 +620,7 @@ Proposition 3. Take an execution in which the checks and landings of several pro
 
 Proof. Order the landed proposals by landing. A proposal lands only if what its checks and estimate read is unchanged at landing. So its checks, evaluated at landing, read the same arguments and give the same verdicts: each check is a function of its input wires alone (Proposition 2's argument). Refused proposals move neither $\sigma$ nor $y$, and change $\xi$ only by outside change, which a declared outcome's change joins by premise. $\square$
 
-The index $n$ is fixed at landing (section 1.4), so the measured losses follow landing order. A run of two interleaved landings against their serial run checks it (`test_example_minimal.py::test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals`).
+The index $n$ is fixed at landing (section 1.4), so the measured losses follow landing order. A run of two interleaved landings against their serial run checks it (`test_example_minimal.py::test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_moves`).
 
 Departure DEP-11. The stale test of C-B5.14 asks that the case's position and each observed token still hold at landing. Here it asks the same of every position and of the measurement index a check or the estimate read, and compares the tokens after the step's outside change, $w(\xi)$, so that an outside change after the reads refuses the action as stale and is never overwritten (F-B23). A condition or loss may read any case's position (DEP-5, DEP-6; 10:23), and a condition may read $\mathrm{idx}(y)$ (10:26). Without the wider test, Proposition 3 fails for such classes.
 
@@ -658,8 +658,8 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-3 | $\omega_n$, the systems' disposition | chance | | disturbance input | `disturbance` |
 | N-4 | $\psi_n$, the arrival order | chance | | request | `credential`; `draft` |
 | N-5 | $\Lambda_n^\alpha$, the listing | deterministic | actor | listing evaluation (5.2) | `listing` |
-| N-6 | $u_n^\alpha$, the actor's proposal | decision, owned by $\alpha$ | actor | request | `draft` |
-| N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic | | intake | `proposal`; `verdict` |
+| N-6 | $u_n^\alpha$, the actor's move | decision, owned by $\alpha$ | actor | request | `draft` |
+| N-7 | $u_n$, the move processed, with intake's verdict | deterministic | | intake | `move`; `verdict` |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
 | N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
 | N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports` |

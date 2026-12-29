@@ -13,12 +13,12 @@ class Verdict(m.DataType):
     """What a check returns."""
 
 
-class Proposal(m.DataType):
+class Move(m.DataType):
     """What a decision weighs."""
 
 
-class Relaxation(Proposal):
-    """A narrower proposal."""
+class Relaxation(Move):
+    """A narrower move."""
 
 
 SENSE = Block("sense", Role.BOUNDARY, Tier.BOUND, outputs=(Port("seen", View),))
@@ -36,8 +36,8 @@ def resolution(**kw):
 
 
 def test_a_wire_whose_types_differ_is_refused_when_built():
-    decide = Block("decide", Role.POLICY, Tier.BOUND, (Port("p", Proposal),))
-    with pytest.raises(m.WireTypeError, match=r"check\.v: Verdict -> decide\.p: Proposal"):
+    decide = Block("decide", Role.POLICY, Tier.BOUND, (Port("p", Move),))
+    with pytest.raises(m.WireTypeError, match=r"check\.v: Verdict -> decide\.p: Move"):
         Wire(CHECK, "v", decide, "p")
     with pytest.raises(m.WireTypeError):
         m.CrossWire(APPLY, "now", APPLY, "v", name="state")
@@ -45,7 +45,7 @@ def test_a_wire_whose_types_differ_is_refused_when_built():
 
 def test_a_wire_may_narrow_its_type_but_not_widen_it():
     narrow = Block("n", Role.POLICY, Tier.BOUND, (Port("p", Relaxation),), (Port("p", Relaxation),))
-    broad = Block("b", Role.POLICY, Tier.BOUND, (Port("p", Proposal),), (Port("p", Proposal),))
+    broad = Block("b", Role.POLICY, Tier.BOUND, (Port("p", Move),), (Port("p", Move),))
     assert Wire(narrow, "p", broad, "p").source_type is Relaxation
     with pytest.raises(m.WireTypeError):
         Wire(broad, "p", narrow, "p")

@@ -4,7 +4,7 @@ A row is computed by the act's own blocks, intake to rule check, and stops befor
 for the actor's parameters unknown (G-11), so a row's verdict is the resolution's decision on the action proposed with no
 parameter values, on the same state; its estimate is the one the resolution's measure and metric blocks give for it. Twenty rows, drawn
 at random over letters, eligibility, the game and tuning, are each compared with the real resolution run on that
-proposal.
+move.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import fields, replace
 
-from functional.base import PERMIT, Act, Estimated, Permit, Refusal, Shock
+from functional.base import ALLOWED, Act, Estimated, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import eligibility as fe
 from functional.examples import game as fg
@@ -92,15 +92,15 @@ def proposed(binding, x, cred, row):
 
 
 def without_the_rule(v, row):
-    """The resolution's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
+    """The resolution's decision on the move with the rule held out: the grant, the identity and the guards alone."""
     return BASE["base"]["decide"](
         {
-            "proposal": Act(row.action, row.case, {}),
-            "intake": PERMIT,
+            "move": Act(row.action, row.case, {}),
+            "intake": ALLOWED,
             "identity": v["identify.verdict"],
             "role": v["role check.verdict"],
             "state": v["state check.verdict"],
-            "rule": PERMIT,
+            "rule": ALLOWED,
             "metrics": None,
         }
     )["decision"]
@@ -140,9 +140,9 @@ def test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values
     assert all(r.unevaluated == () for (a, _), r in game_rows.items() if a in ("take", "submit"))
 
 
-def test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows():
+def test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows():
     kinds = {type(r.verdict) for *_, r in ROWS}
-    assert kinds == {Permit, Refusal}
+    assert kinds == {Permissible, Refusal}
     assert any(r.warnings for *_, r in ROWS)
     assert any(isinstance(r.estimate, Estimated) for *_, r in ROWS)
 
@@ -181,7 +181,7 @@ def test_a_row_s_verdict_is_the_decision_the_real_resolution_gives_when_the_acti
         v = proposed(binding, x, cred, row)
         resolution_says = v["decide.decision"]
         if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
-            continue  # the proposal with no values is malformed for the resolution's intake; the row has no values to check
+            continue  # the move with no values is malformed for the resolution's intake; the row has no values to check
         if has_values(
             binding, row
         ):  # a row's values come from parameters: the rule is not evaluated
@@ -222,7 +222,7 @@ def test_an_estimate_equals_the_value_of_the_oracles_questions_and_estimate():
         assert not has_values(binding, row)
         d, u = binding.decl, Act(row.action, row.case, {})
         sensed = listing._reading(binding.binds["observation"])(
-            {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
+            {"move": u, "after": ALLOWED, "held": x["held"], "world": x["world"]}
         )
         q = oracles.questions_for(d, sensed["positions"], sensed["observation"], u)
         raw = binding.binds["oracle calls"]({"questions": q})["raw"]
@@ -238,15 +238,13 @@ def test_an_action_not_granted_to_the_actor_is_still_absent_from_the_listing():
 
 
 def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_by_grant_and_guards():
-    """The game's ``fix c1`` row: the rule is not run (so no Permit is claimed from it), nor are its measure inputs."""
+    """The game's ``fix c1`` row: the rule is not run (so no Permissible is claimed from it), nor are its measure inputs."""
     binding, x, who = next(t for t in game() if t[2] == "ana")
     fills, spied = dict(binding.filling.fills), []
 
     def spy(block):
         real = fills[block]
-        fills[block] = lambda given: (spied.append((block, given["proposal"].action)), real(given))[
-            1
-        ]
+        fills[block] = lambda given: (spied.append((block, given["move"].action)), real(given))[1]
 
     for block in ("rule check", "measure inputs"):
         spy(block)

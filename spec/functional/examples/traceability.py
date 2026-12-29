@@ -88,7 +88,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -134,7 +134,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
-    """The values a proposal declares for its writes: Wr(a, p) is the parameter of that name."""
+    """The values a move declares for its writes: Wr(a, p) is the parameter of that name."""
     return {k: p[k] for k in ("evidence", "attestation") if k in p}
 
 
@@ -222,7 +222,7 @@ class Trace:
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
-        """What observation reads for a proposal: the variables K_φ and β_i name. Log's reads (C-K6)
+        """What observation reads for a move: the variables K_φ and β_i name. Log's reads (C-K6)
         are added by the adapters for each case they report a change to."""
         guards = self.guards.get(u.action, ())
         keys = {(u.case, k) for _, phi in guards for k in K_PHI[phi.__name__]}
@@ -240,7 +240,10 @@ class Trace:
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+        return {
+            "move": None if found else d,
+            "verdict": ex.refused(found) if found else ALLOWED,
+        }
 
     def role_assignment(self, i: Mapping) -> dict:
         a = i["actor"]  # ρ(α): the union of μ over the claims
@@ -248,25 +251,27 @@ class Trace:
         return {"roles": roles}
 
     def role_check(self, i: Mapping) -> dict:
-        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = None if u.action == A_Y else positions[u.case]
         if any((r, u.action, s) in self.grants for r in roles for s in (at and at.stage, "*")):
-            return {"verdict": ex.Ruling("permit", reads={"positions": {u.case: at}} if at else {})}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+            return {
+                "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
+            }
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         at, found, warn = i["positions"].get(u.case), [], []
         if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
-        found += [("not permitted", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
+        found += [("not admissible", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
         x, guards = (
             ex.Belief(u.case, i["positions"], i["observation"], None),
             self.guards.get(u.action, ()),
@@ -275,18 +280,22 @@ class Trace:
             v, soft = phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
                 kind = (
-                    "cannot be determined" if v is None else "not met" if soft else "not permitted"
+                    "cannot be determined" if v is None else "not met" if soft else "not admissible"
                 )
                 (warn if soft else found).append((kind, phi.__name__))
         keys = [(u.case, k) for _, phi in guards for k in sorted(K_PHI[phi.__name__])]
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         reads = {"positions": {u.case: at}, "tokens": tokens}  # no condition reads a position
         kw = {"warnings": tuple(warn), "reads": reads}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def measure_inputs(self, i: Mapping) -> dict:
-        u, after = i["proposal"], i["after"]
-        if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
+        u, after = i["move"], i["after"]
+        if (
+            u is None
+            or after.status != "allowed"
+            or not (u.action == A_Y or u.action in self.rules)
+        ):
             return {"questions": None}
         obs = i["observation"]
         now = {key: r.value for key, r in obs.items()}
@@ -312,24 +321,24 @@ class Trace:
         return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (form := self.rules.get(u.action)) is None:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):
             return {"verdict": est}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
         if form == "inform only" or (form == "elementwise" and all(d <= 0 for d in est.delta)):
-            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+            return {"verdict": ex.Ruling("allowed", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
 
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
-            u = d.proposal
+        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+            u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)
             else:
@@ -339,7 +348,7 @@ class Trace:
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
-        u = d.proposal
+        u = d.move
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
@@ -429,11 +438,11 @@ class Office:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.tokens.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):  # no system is read (W-13): report it next time
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
@@ -464,14 +473,14 @@ class Office:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads.get("positions", {}).items())
         if moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u = d.proposal
+        u = d.move
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"

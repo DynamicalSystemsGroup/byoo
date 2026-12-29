@@ -14,7 +14,7 @@ from logical.examples import sensing as ls
 from logical.examples import tuning as tu
 
 from support.faults import Bias
-from support.harness import actuate, permit
+from support.harness import actuate, permissible
 from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world
 
 KEY = (tu.CASE, "setting")
@@ -125,18 +125,18 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
 def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), world, supply=lambda p, case, action, params: {"accepted": 12.0})
-    ok = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
+    ok = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
     assert ok["move_result"] == MoveResult("actuated", ("accepted",))
     assert world.values()[("c1", "accepted")] == 12.0
-    stale = actuate(act, permit(tokens={("c1", "reading_a"): 9}))
+    stale = actuate(act, permissible(tokens={("c1", "reading_a"): 9}))
     assert stale["move_result"] == MoveResult("stale")
-    moved = actuate(act, permit(positions={"c1": Pos("corroborating")}))
+    moved = actuate(act, permissible(positions={"c1": Pos("corroborating")}))
     assert moved["move_result"] == MoveResult("stale")
     indexed = actuate(
-        act, permit(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5)
+        act, permissible(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5)
     )
     assert indexed["move_result"] == MoveResult("stale")
-    assert actuate(act, permit("flag"))["move_result"] == MoveResult(
+    assert actuate(act, permissible("flag"))["move_result"] == MoveResult(
         "no write"
     )  # flag writes nothing
 
@@ -145,13 +145,13 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), world, supply=lambda *a: {"accepted": 12.0})
     out = actuate(
-        act, permit(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
+        act, permissible(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
     )
     assert out["move_result"] == MoveResult(
         "stale"
-    )  # the change moved the token the permit relied on
+    )  # the change moved the token the permissible decision relied on
     assert out["world"] == world.snapshot() and world.values()[("c1", "reading_a")] == 40.0
-    nope = actuate(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
+    nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
     assert nope["move_result"] == MoveResult("cannot be determined")
     assert (
         world.values()[("c1", "accepted")] == 1.0
@@ -167,7 +167,7 @@ def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_an
         ),  # the emulated world never takes the write
     )
     act = Actuator(ls.watch(), world, supply=lambda *a: {"accepted": 12.0})
-    out = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
+    out = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
     assert out["move_result"] == MoveResult("actuated", ("accepted",))
     assert world.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
 

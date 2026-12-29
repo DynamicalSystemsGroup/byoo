@@ -5,7 +5,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
 from functional.model import Binding, Filling, Tier, WrongTierError
@@ -21,7 +21,7 @@ FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
 RELEASE = ("ivy", "release", "p1")
 TAKE_READING = ("oto", "a_y", None)
 UNDETERMINED = ("state check", ("cannot be determined",), ("within_acceptable_range",))
-OVER = ("state check", ("not permitted",), ("within_acceptable_range",))
+OVER = ("state check", ("not admissible",), ("within_acceptable_range",))
 
 
 def ask(who, action, case, params=None):
@@ -118,7 +118,7 @@ def test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unv
 def test_the_author_may_review_and_release_their_own_amendment():
     board = Board()
     r = play(board, [AMEND, SUBMIT, PASS, TAKE_READING, RELEASE])
-    assert all(isinstance(decision(o), Permit) for o in r.outputs)
+    assert all(isinstance(decision(o), Permissible) for o in r.outputs)
     actuations = [z for z in board.store if z.env.kind == "actuation"]
     actuated = {z.payload["position"]: z.env.actor.subject for z in actuations}
     assert actuated[Pos("amend")] == actuated[Pos("review", status="approved")] == "ivy"
@@ -135,7 +135,7 @@ def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_ac
     assert r.trajectory[6]["held"].sigma["p1"] == Pos("amend")  # a failed review re-enters amend
     assert refusals(r.outputs[9]) == (OVER,)  # fixed, but the last measurement still says 1
     assert r.trajectory[11]["held"].y == ((0.0,), 10)
-    assert isinstance(decision(r.outputs[11]), Permit)
+    assert isinstance(decision(r.outputs[11]), Permissible)
     assert decision(r.outputs[11]).reads["index"] == {"y": 10}
     assert decision(r.outputs[11]).reads["tokens"] == {}  # the guard reads y alone, no variable
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
@@ -144,7 +144,7 @@ def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_ac
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit)
+        isinstance(values["decide.decision"], Permissible)
         and values["actuate.move_result"].kind == "stale"
     )
 
@@ -162,7 +162,7 @@ def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric():
     assert r.trajectory[-1]["held"].y is None  # an estimate is never written to X
 
 
-def test_the_metric_reads_every_held_case_not_only_the_proposal_s():
+def test_the_metric_reads_every_held_case_not_only_the_move_s():
     x = initial()
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
     world[("p2", "draft")] = (BAD, 2)  # a second, unstarted case: one unexpected change

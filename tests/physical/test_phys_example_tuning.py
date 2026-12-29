@@ -41,7 +41,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
     world_state, held = run.world.snapshot(), run.held
     read = run.resolve("operator", "inspect", CASE)
-    assert kit.permitted(read) and kit.actuated(read) == "no write"
+    assert kit.permissible(read) and kit.actuated(read) == "no write"
     assert read["actuate.move_result"].written == ()
     assert run.world.snapshot() == world_state  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
@@ -49,7 +49,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     assert row.rel[SIGMA] == Pos("holding")
     assert row.rel["setting"].value == 2.0  # the panel the seat sees is what is held
     guest = run.resolve("guest", "inspect", CASE)  # the grant is the operator's: C-K1
-    assert kit.refusals(guest)[0][:2] == ("role check", ("not permitted to the role",))
+    assert kit.refusals(guest)[0][:2] == ("role check", ("not permissible to the role",))
 
 
 @kit.covers(
@@ -68,7 +68,7 @@ def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_
     world_state, held = run.world.snapshot(), run.held
     asked = candidates(5.0, 9.0)
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
-    assert kit.permitted(considered) and kit.actuated(considered) == "no write"
+    assert kit.permissible(considered) and kit.actuated(considered) == "no write"
     answers = considered["reply.result"].processed.answers
     assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
     # the metric responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
@@ -87,9 +87,9 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     considered = run.resolve("operator", "consider", None, {"candidates": candidates(worse)})
     (answer,) = considered["reply.result"].processed.answers
     assert sum(n * d for n, d in zip(tu.NU, answer.value.delta, strict=True)) > 0
-    assert answer.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
+    assert answer.ruling.status == "allowed"  # inform only: the ruling on the forecast is allowed
     actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
-    assert kit.permitted(actuated) and kit.actuated(actuated) == "actuated"
+    assert kit.permissible(actuated) and kit.actuated(actuated) == "actuated"
     assert run.world.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
     refused = gated.resolve("operator", "adjust", CASE, {"setting": worse})

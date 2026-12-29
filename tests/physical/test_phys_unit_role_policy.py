@@ -1,8 +1,8 @@
 """UT-7 (test design 2): PD-7's role lookup, on the base components' role assignment and role check.
 
 ``role_assignment`` is the union of the declared claim-to-role map over the actor's claims; a claim that maps to
-nothing gives no role, and the role check then refuses "not permitted to the role"; under the null role policy every
-verified actor holds the one role ``none``. A grant at a stage permits at that stage only, one at ``*`` at every stage.
+nothing gives no role, and the role check then refuses "not permissible to the role"; under the null role policy every
+verified actor holds the one role ``none``. A grant at a stage allows at that stage only, one at ``*`` at every stage.
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ def roles_of(*claims: str, d: GameDeclaration | None = None):
 
 def check(action: str, roles, stage: str | None, d: GameDeclaration | None = None):
     at = None if stage is None else Pos(stage)
-    i = {"proposal": Act(action, "c1"), "roles": roles, "positions": {"c1": at}}
+    i = {"move": Act(action, "c1"), "roles": roles, "positions": {"c1": at}}
     return components.role_check(d or decl())(i)["verdict"]
 
 
@@ -54,7 +54,7 @@ def test_a_claim_that_maps_to_nothing_gives_no_role_and_the_check_refuses_the_ro
     assert roles_of("ghost") == frozenset()
     assert roles_of("ghost", "staff") == frozenset({"agent"})  # the unmapped claim adds nothing
     verdict = check("triage", roles_of("ghost"), "new")
-    assert verdict.status == "refused" and verdict.kinds == ("not permitted to the role",)
+    assert verdict.status == "refused" and verdict.kinds == ("not permissible to the role",)
     assert verdict.names == ("triage",)
     assert roles_of(d=decl()) == frozenset()  # no claim at all: no role
 
@@ -67,25 +67,27 @@ def test_under_the_null_role_policy_every_verified_actor_holds_the_one_role_none
     d = decl(mu=None, grants={("none", "triage", "new")})
     for claims in ((), ("staff",), ("staff", "ghost")):
         assert roles_of(*claims, d=d) == frozenset({"none"})
-    assert check("triage", frozenset({"none"}), "new", d).status == "permit"
+    assert check("triage", frozenset({"none"}), "new", d).status == "allowed"
     assert (
         check("close", frozenset({"none"}), "new", d).status == "refused"
     )  # none is granted what is declared
 
 
-@pytest.mark.parametrize(("stage", "permitted"), [("new", True), ("triaged", False), (None, False)])
-def test_a_grant_at_a_stage_permits_at_that_stage_only(stage, permitted):
+@pytest.mark.parametrize(
+    ("stage", "permissible"), [("new", True), ("triaged", False), (None, False)]
+)
+def test_a_grant_at_a_stage_allows_at_that_stage_only(stage, permissible):
     verdict = check("triage", frozenset({"agent"}), stage)
-    assert (verdict.status == "permit") is permitted
-    assert permitted or verdict.kinds == ("not permitted to the role",)
+    assert (verdict.status == "allowed") is permissible
+    assert permissible or verdict.kinds == ("not permissible to the role",)
 
 
 @pytest.mark.parametrize("stage", ["new", "triaged", "closed", None])
-def test_a_grant_at_star_permits_at_every_stage(stage):
-    assert check("close", frozenset({"approver"}), stage).status == "permit"
+def test_a_grant_at_star_allows_at_every_stage(stage):
+    assert check("close", frozenset({"approver"}), stage).status == "allowed"
 
 
 def test_a_grant_belongs_to_its_role_and_a_grant_at_none_is_for_no_case_yet():
     assert check("close", frozenset({"agent"}), "new").status == "refused"  # approver's grant
-    assert check("open", frozenset({"agent"}), None).status == "permit"
+    assert check("open", frozenset({"agent"}), None).status == "allowed"
     assert check("open", frozenset({"agent"}), "new").status == "refused"  # a case now exists

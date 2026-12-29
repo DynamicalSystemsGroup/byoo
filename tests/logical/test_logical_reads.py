@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from functional.base import Act, HeldState, Permit, Refusal, Shock
+from functional.base import Act, HeldState, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as game_fx
 from functional.examples.letters import Office
@@ -98,7 +98,7 @@ def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
     x = played(DRAFTING, decl)
     binding = letters.board(Office(), decl)
     _, v = listing.run_read(binding, x, "tok-dov", "view", "c1")
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     rows = v["reply.result"].listing.rows
     row = next(r for r in rows if r.action == "view")
     assert set(row.rel) == {"draft", "request"} == set(decl.rel("view"))
@@ -140,7 +140,7 @@ def test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_actio
     _, v = listing.run_read(binding, x, "tok-dov", "view", "c9")  # a case the state does not hold
     assert isinstance(v["decide.decision"], Refusal)
     assert isinstance(
-        listing.run_read(binding, x, "tok-dov", "view", "c1")[1]["decide.decision"], Permit
+        listing.run_read(binding, x, "tok-dov", "view", "c1")[1]["decide.decision"], Permissible
     )
 
 
@@ -157,14 +157,14 @@ def refusal_of(ev, x, who):
         x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)}))
     )
     d = v["decide.decision"]
-    return d.refusals[0][0] if isinstance(d, Refusal) else "permit"
+    return d.refusals[0][0] if isinstance(d, Refusal) else "permissible"
 
 
 def test_an_execute_not_granted_or_not_afforded_is_refused_like_any_action():
     """LR-26: considering is a knob; granted to the worker alone it is the reviewer's role check that refuses."""
     decl, ev = machine((None,), frozenset({("worker", "consider", "*")}))
     x = game_fx.x0({"c1": 0})
-    assert refusal_of(ev, x, "ana") == "permit"
+    assert refusal_of(ev, x, "ana") == "permissible"
     assert refusal_of(ev, x, "cy") == "role check"  # not granted
     afforded_nowhere, ev2 = machine(("review",), frozenset({("worker", "consider", "*")}))
     assert refusal_of(ev2, x, "ana") == "state check"  # not afforded at no case

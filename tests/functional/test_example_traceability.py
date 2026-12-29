@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.traceability import (
     GUARDS,
@@ -35,7 +35,7 @@ TO_ATTEST = [
 ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
 TAKE_READING = ("eli", "a_y", None)
 REOPEN = ("eli", "reopen", "c1")
-NO_ROLE = ("role check", ("not permitted to the role",), ("attest",))
+NO_ROLE = ("role check", ("not permissible to the role",), ("attest",))
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -116,7 +116,7 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
         assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")
     early = play(Office(), [*TO_ATTEST[:2], ATTEST])
     assert NO_ROLE in refusals(early.outputs[-1])  # the engineer's grant names the attest stage
-    assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permit)
+    assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permissible)
     assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
     assert move_result_kinds(play(Office(), [("ivy", "a_y", None)])) == [
         "actuated"
@@ -132,7 +132,7 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
 def test_the_attest_guard_refuses_a_requirement_without_evidence():
     partial = ("ash", "record", "c1", {"evidence": {"R1": EVIDENCE["R1"]}})
     r = play(Office(), [TO_ATTEST[0], partial, *TO_ATTEST[2:], ATTEST])
-    assert refusals(r.outputs[-1]) == (("state check", ("not permitted",), ("all_evidenced",)),)
+    assert refusals(r.outputs[-1]) == (("state check", ("not admissible",), ("all_evidenced",)),)
     assert ("c1", "attestation") not in r.trajectory[-1]["world"]
     warned = decision(r.outputs[2]).warnings  # submit's SHOULD on the same condition only warns
     assert warned == (("not met", "all_evidenced"),)
@@ -151,14 +151,14 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     r = play(Office(), stale_attest())
     out = r.outputs[-1]["reply.result"]
     assert (
-        isinstance(out.decision, Permit) and out.move_result.kind == "stale"
+        isinstance(out.decision, Permissible) and out.move_result.kind == "stale"
     )  # checked on the old
     after = r.trajectory[-1]
     assert after["world"][("c1", "requirements")] == (REVISED, 2)  # the outside value is kept
     assert ("c1", "attestation") not in after["world"]
     assert after["held"].sigma["c1"] == Pos("attest") and after["held"].n == 5
     again = play(Office(), [ATTEST], x0=after)  # re-checked on the new: the evidence is outdated
-    outdated = (("state check", ("not permitted",), ("outdated",)),)
+    outdated = (("state check", ("not admissible",), ("outdated",)),)
     assert refusals(again.outputs[0]) == outdated
     ruleless = play(Office(Trace(rules={})), stale_attest())  # the state check's reads alone
     assert move_result_kinds(ruleless)[-1] == "stale"
@@ -208,12 +208,12 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
 
 
 def test_inform_only_rules_never_refuse_a_rising_estimate():
-    for trace, permitted in ((Trace(), True), (Trace(rules={"record": "elementwise"}), False)):
+    for trace, permissible in ((Trace(), True), (Trace(rules={"record": "elementwise"}), False)):
         ev = Evaluator(Office(trace).binding(), **BASE)
         x, _ = ev.resolve(X0, ask(*TO_ATTEST[0]))
         _, values = ev.resolve(x, ask(*TO_ATTEST[1]))
         assert values["metric evaluation.estimate"].delta == (-2.0, 1.0)  # both traced, R2 short
-        assert isinstance(values["decide.decision"], Permit) is permitted
+        assert isinstance(values["decide.decision"], Permissible) is permissible
     office = Office()
     play(office, [*TO_ATTEST, ATTEST])
     [z] = office.stores["attestations"]
@@ -272,7 +272,7 @@ def test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs():
     never = (("MUST", all_evidenced), ("MUST NOT", all_evidenced))  # unsatisfiable
     game = Trace(guards={**GUARDS, "attest": never})
     r = play(Office(game), [*TO_ATTEST, ATTEST, ATTEST])
-    guard = ("state check", ("not permitted",), ("all_evidenced",))
+    guard = ("state check", ("not admissible",), ("all_evidenced",))
     assert refusals(r.outputs[-1]) == refusals(r.outputs[-2]) == (guard,)
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")  # nothing can close
 
@@ -289,7 +289,7 @@ def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
 
 @pytest.mark.parametrize(
     ("block", "out"),
-    [("state check", {"verdict": "permit"}), ("measure inputs", {"questions": [0]})],
+    [("state check", {"verdict": "allowed"}), ("measure inputs", {"questions": [0]})],
 )
 def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, out):
     f = Trace().filling()

@@ -5,7 +5,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, MissingFillError, run
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
@@ -80,9 +80,7 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert (
-        r.outputs[-1]["reply.result"].move_result.kind == "no write"
-    )  # the warned proposal actuated
+    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned move actuated
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -95,9 +93,9 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
         (("ana", "write", "c1", {"colour": "red"}), ("intake", ("malformed draft",), ("write",))),
         (
             ("ana", "decide", "c2", {"verdict": "accept"}),
-            ("state check", ("not afforded", "not permitted", "cannot be determined"), ("decide", "note", "has_text")),
+            ("state check", ("not afforded", "not admissible", "cannot be determined"), ("decide", "note", "has_text")),
         ),
-        (("ben", "decide", "c1", {"verdict": "accept", "edit": "y"}), ("state check", ("not permitted",), ("text",))),
+        (("ben", "decide", "c1", {"verdict": "accept", "edit": "y"}), ("state check", ("not admissible",), ("text",))),
     ],
 )  # fmt: skip
 def test_each_refusal_is_typed_named_and_moves_nothing(move, refusals):
@@ -114,11 +112,11 @@ def test_each_refusal_is_typed_named_and_moves_nothing(move, refusals):
         assert d.skipped == tuple((c, ENDED) for c in checks)
 
 
-def test_a_false_guard_refuses_as_not_permitted():
+def test_a_false_guard_refuses_as_not_admissible():
     empty = [("ana", "write", "c2", {"text": ""}), ("ana", "write", "c2", {"submit": True})]
     r = play(Desk(), [*empty, ("ben", "decide", "c2", {"verdict": "accept"})])
     d = decision(r.outputs[-1])
-    assert d.refusals == (("state check", ("not permitted",), ("has_text",)),)
+    assert d.refusals == (("state check", ("not admissible",), ("has_text",)),)
     assert r.trajectory[-1]["held"].sigma["c2"] == Pos("review")
 
 
@@ -127,7 +125,7 @@ def test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
     y = run(Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, edit)], **BASE)
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.move_result.kind == "stale"
+    assert isinstance(out.decision, Permissible) and out.move_result.kind == "stale"
     assert last["held"].sigma == x["held"].sigma
     assert last["world"][("c1", "text")][0] == "Changed outside"  # w(ξ), never overwritten
 
@@ -147,7 +145,7 @@ def test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_n
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.move_result.kind == "cannot be determined"
+    assert isinstance(out.decision, Permissible) and out.move_result.kind == "cannot be determined"
     assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
 
 
@@ -161,15 +159,15 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     x4, values = ev.resolve(
         x2, ana, late=x3
     )  # ana's checks read x2; her actuation meets x3 (DEP-11)
-    assert isinstance(values["decide.decision"], Permit)
+    assert isinstance(values["decide.decision"], Permissible)
     assert values["actuate.move_result"].kind == "stale" and same(
         x4, x3
     )  # as the serial run of ben's
-    _, serial = ev.resolve(x3, ana)  # the same proposal on the current state: its own checks refuse
+    _, serial = ev.resolve(x3, ana)  # the same move on the current state: its own checks refuse
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
 
-def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals():
+def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_moves():
     desk = Desk()
     drafts = [("ana", "write", c, {"text": t}) for c, t in (("c1", "One"), ("c2", "Two"))]
     x = play(desk, drafts).trajectory[-1]  # both cases at drafting
@@ -194,7 +192,7 @@ def c2_unstarted(x):
     return x.positions.get("c2") is None
 
 
-def test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
+def test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decision_stale():
     desk = Desk(Review(guards={**GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(desk.binding(), **BASE)
     x2 = play(desk, TO_REVIEW).trajectory[-1]
@@ -257,7 +255,7 @@ def never(belief):
     return False
 
 
-def test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept():
+def test_a_bad_game_runs_every_move_refused_and_the_record_still_kept():
     desk = Desk(Review(guards={"write": (("MUST", never),), "decide": (("MUST", never),)}))
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert all(isinstance(decision(o), Refusal) for o in r.outputs)

@@ -711,7 +711,7 @@ terms:
     meaning: 'Proposals, an ordinary (a, p, c), a relaxation (a, p, c, ϖ, why), or the measurement.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'proposals; constraint relaxation as deviation', in: 'byoo records (terms.md)'}, {name: 'exogenous signal z', in: 'gds-core (glossary.md)'}, {name: 'Proposal', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'proposals; constraint relaxation as deviation', in: 'byoo records (terms.md)'}, {name: 'exogenous signal z', in: 'gds-core (glossary.md)'}, {name: 'Move', in: 'executable specification (spec/functional)'}]
     sources: ['C-B5.6', 'C-B5.13']
   - id: 'proposal'
     term: 'control input'

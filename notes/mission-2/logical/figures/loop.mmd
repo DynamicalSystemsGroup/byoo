@@ -20,7 +20,7 @@ flowchart LR
     end
     req -- "credential: Credential<br/>(W-1)" --> ident
     req -- "draft: Draft (W-2)" --> intake
-    intake -- "verdict, proposal" --> ident
+    intake -- "verdict, move" --> ident
     ident -- "verdict, actor" --> obs
     obs -- "positions, observation" --> checks
     checks -- "verdicts, metrics" --> dec
@@ -32,7 +32,7 @@ flowchart LR
     checks -- "processed (W-54)" --> rep
     le -- "CL-3: listing, from n′ ≤ n" --> req
     le -- "CL-5: listing, same index" --> rep
-    actuate -- "permitted writes" --> world_node
+    actuate -- "permissible writes" --> world_node
     world_node -- "observation, reports" --> obs
     dist -- "disturbance: Disturbance (W-37)" --> actuate
     subgraph earlier ["an earlier resolution"]

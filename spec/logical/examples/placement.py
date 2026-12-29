@@ -251,8 +251,8 @@ def audit_trail() -> GameDeclaration:
         lambda a, at, p: Pos({"file": "filed", "close": "closed"}[a]),
         {"new": {"note"}},
         ledger=(
-            LogRule("decision", "audit", ("proposal",)),
-            LogRule("refusal", "audit", ("proposal",)),
+            LogRule("decision", "audit", ("move",)),
+            LogRule("refusal", "audit", ("move",)),
             LogRule("stage entered", "audit", ("stage",), sigma=True),
         ),
         events=(

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from functional import base as ex
-from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.base import ALLOWED, Act, HeldState, Permissible, Pos, Who
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import components
@@ -54,7 +54,7 @@ class Rig:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.claims.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def pipeline(self, i):
@@ -66,16 +66,16 @@ class Rig:
         return {"entries": tuple(out)}
 
     def resolve(self, who, action, case="c1", params=None, outside=None):
-        """One resolution; returns the decision as ``"permit"`` or its refusals, and the actuation's kind."""
+        """One resolution; returns the decision as ``"permissible"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.world.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
         d, move_result = v["decide.decision"], v["actuate.move_result"]
-        refusals = () if isinstance(d, Permit) else d.refusals
+        refusals = () if isinstance(d, Permissible) else d.refusals
         verdict = (
-            "permit"
-            if isinstance(d, Permit)
+            "permissible"
+            if isinstance(d, Permissible)
             else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
         )
         return verdict, move_result and move_result.kind
@@ -93,12 +93,12 @@ def total(cases):
     return sum(next(iter(v.values())) for v in cases.values())
 
 
-ROLE = ("role check", "not permitted to the role")
-GUARD = ("state check", "not permitted")
+ROLE = ("role check", "not permissible to the role")
+GUARD = ("state check", "not admissible")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
-OK = ("permit", "no write")
-ACTUATED = ("permit", "actuated")
+OK = ("permissible", "no write")
+ACTUATED = ("permissible", "actuated")
 
 # Who verifies and who validates.
 
@@ -321,7 +321,7 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 # Quarantine with re-entry (19:45).
 
 
-def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
+def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert rig.resolve("wo", "work", params={"output": "o"}) == ACTUATED

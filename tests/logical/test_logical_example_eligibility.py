@@ -167,7 +167,7 @@ def test_the_metric_reads_every_held_case_on_both():
     assert new.store == old.store
 
 
-def test_a_late_change_makes_the_permit_stale_on_both():
+def test_a_late_change_makes_the_permissible_decision_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [AMEND])
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)

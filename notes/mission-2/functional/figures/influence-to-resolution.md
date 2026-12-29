@@ -12,8 +12,8 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-3 | $\omega_n$, the systems' disposition | chance |  | disturbance input | n | disturbance |
 | N-4 | $\psi_n$, the arrival order | chance |  | request | n | credential, draft |
 | N-5 | $\Lambda_n^\alpha$, the listing | deterministic | actor | listing evaluation | n | listing |
-| N-6 | $u_n^\alpha$, the actor's proposal | decision | actor | request | n | draft |
-| N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic |  | intake | n | proposal, verdict |
+| N-6 | $u_n^\alpha$, the actor's move | decision | actor | request | n | draft |
+| N-7 | $u_n$, the move processed, with intake's verdict | deterministic |  | intake | n | move, verdict |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic |  | identify | n | actor, verdict |
 | N-9 | $\rho(\alpha_n)$ | deterministic |  | role assignment | n | roles |
 | N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic |  | observation | n | positions, observation, last, afforded, reports |
