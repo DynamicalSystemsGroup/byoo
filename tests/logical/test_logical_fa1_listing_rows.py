@@ -128,7 +128,7 @@ def test_a_row_carries_a_verdict_warnings_an_estimate_and_the_checks_it_did_not_
 
 
 def test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values_come_from_parameters():
-    """A seat can tell a verdict that covers the grant and guards only from one the rule also decided."""
+    """A player can tell a verdict that covers the grant and guards only from one the rule also decided."""
     assert {"fix", "adjust"} <= {r.action for *_, r in ROWS if r.unevaluated}
     for n, b, _, _, r in ROWS:
         assert r.unevaluated == unevaluated_rule(b, r), (n, r.action)
@@ -148,7 +148,7 @@ def test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows():
 
 
 def test_a_write_whose_values_come_from_its_parameters_has_no_estimate_on_its_row():
-    """Nothing is declared written with no parameter values, and a delta of zero would mislead a seat."""
+    """Nothing is declared written with no parameter values, and a delta of zero would mislead a player."""
     parameterised = {(n, r.action) for n, b, _, _, r in ROWS if has_values(b, r)}
     assert {("tuning", "adjust"), ("game", "fix"), ("letters", "write")} <= parameterised
     for n, b, x, cred, r in ROWS:

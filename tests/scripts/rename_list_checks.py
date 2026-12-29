@@ -65,6 +65,7 @@ TABLE = "Rename table"
 CALLS = "Calls for the ACE"
 FILES = "Files"
 KEPT = "Kept hits"
+KEPT_RECORDS = "Kept hits (records)"
 CENSUS = "Census at Q2"
 IDS = "Test ids"
 HAND = "Hand-over"
@@ -73,6 +74,7 @@ HEADERS = {
     CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
     FILES: ["pattern", "disposition", "reason"],
     KEPT: ["unit", "file", "term", "count", "reason"],
+    KEPT_RECORDS: ["unit", "file", "term", "count", "reason"],
     CENSUS: [
         "term",
         "role",
@@ -870,19 +872,22 @@ def stem(term: tuple[str, ...]) -> tuple[str, ...]:
     return (*term[:-1], last) if term and last else term
 
 
-def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
-    """For each term, the lines of each tracked text file of `spec/` and `tests/` (as the working tree is
-    now) that hit it: a line hits a term when the term's words are a run of the words of a name or of
-    the prose on it, whatever the case (see the module note); a line with two hits counts once.
+def tree_hits(
+    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests")
+) -> dict[str, dict[str, int]]:
+    """For each term, the lines of each tracked text file under the roots (folders or file paths; by
+    default `spec/` and `tests/`; as the working tree is now) that hit it: a line hits a term when the
+    term's words are a run of the words of a name or of the prose on it, whatever the case (see the
+    module note); a line with two hits counts once. Only a Python file has its keyword blanked.
 
     `git grep -i` lists the lines that hold the term's words in order, and the words decide."""
     wanted = {term: words(term) for term in terms}
     found: dict[str, dict[str, int]] = {term: {} for term in terms}
-    if not terms:
+    if not terms or not roots:
         return found
     # the last word of a term ending in `e` loses it in `-ed` and `-ing`, and a `y` after a consonant becomes `-ies` and `-ied`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
-    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
+    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", *roots)
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
     spans: dict[
@@ -902,14 +907,15 @@ def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
     return found
 
 
-def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
-    """The rows of 'Kept hits' as term -> file -> count, and the faults of their form."""
+def kept_rows(doc: Doc, section: str = KEPT) -> tuple[dict[str, dict[str, int]], list[str]]:
+    """The rows of a kept-hits table (by default 'Kept hits') as term -> file -> count, and the faults of
+    their form."""
     wanted: dict[str, dict[str, int]] = {}
     spelt: dict[
         tuple[str, ...], str
     ] = {}  # a term's rows are one term's whatever the case it is written in
     problems: list[str] = []
-    for cells in table_rows(doc.sections.get(KEPT, [])):
+    for cells in table_rows(doc.sections.get(section, [])):
         label = " | ".join(cells)
         if len(cells) != 5:
             problems.append(f"a kept row has 5 cells: {label}")
@@ -936,17 +942,62 @@ def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
     return wanted, problems
 
 
-def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[str]:
-    """For each term that has a row, each file's lines in the tree equal the row's count; a term with no
-    row is not checked (units add the terms one by one; the last checks every term of R-2)."""
-    wanted, problems = kept_rows(doc)
+def design_files(doc: Doc) -> list[str]:
+    """The design set as the rules of 'Files' name it: the paths (at Q2) that they mark `design`, in order."""
+    rules, _ = rules_of(doc)
+    return sorted(r.pattern for r in rules if r.disposition == "design")
+
+
+def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
+    """The design set where it is now: a path of the rules that is not tracked (the index, with what is
+    staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
+    searched under its new name (a file much changed in the move still counts: the similarity asked
+    for is 30%, below git's default of 50%). A path that is neither tracked nor renamed is a fault."""
+    paths = design_files(doc)
+    here = set(git(repo, "ls-files").stdout.splitlines())
+    moved: dict[str, str] = {}
+    hint = ""
+    if any(path not in here for path in paths):
+        done = git(repo, "diff", "--cached", "-M30%", "--name-status", q_commit(doc))
+        hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
+        for line in done.stdout.splitlines():
+            cells = line.split("\t")
+            if len(cells) == 3 and cells[0].startswith("R"):
+                moved[cells[1]] = cells[2]
+    now = sorted(moved.get(path, path) for path in paths)
+    return now, [
+        f"{p}: a design file that is neither tracked nor renamed{hint}"
+        for p in now
+        if p not in here
+    ]
+
+
+def table_problems_against_tree(
+    wanted: dict[str, dict[str, int]],
+    files_lines: dict[str, dict[str, int]],
+    design: set[str],
+    records: bool,
+    scope: set[str] | None = None,
+) -> list[str]:
+    """For each term that has a row, each file's lines in the tree equal the row's count, and a row has a
+    hit. A hit with no row is a fault in the files of the scope (every file when there is none). The rows
+    of the records table name design files and those of the code table name none."""
+    problems: list[str] = []
     by_words = {words(term): lines for term, lines in files_lines.items()}
     for term, rows in wanted.items():
         tree = by_words.get(words(term), {})
         for file in sorted(rows.keys() | tree.keys()):
             here, row = tree.get(file, 0), rows.get(file)
-            if row is None:
-                problems.append(f"{term}: {file} has {here} lines of it, no row")
+            if row is not None and (file in design) != records:
+                if records:
+                    problems.append(f"{term}: {file} is not a design file, its row is a code row")
+                else:
+                    problems.append(
+                        f"{term}: {file} is a design file: its row belongs in {KEPT_RECORDS!r}"
+                    )
+            elif row is None:
+                if scope is None or file in scope:
+                    problems.append(f"{term}: {file} has {here} lines of it, no row")
             elif not here:
                 problems.append(f"{term}: {file} has a row, and no hit in the tree")
             elif here != row:
@@ -954,16 +1005,117 @@ def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[
     return problems
 
 
-def kept_hits(doc: Doc, repo: Path) -> tuple[int, list[str]]:
-    """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree."""
-    wanted, _ = kept_rows(doc)
-    problems = kept_hit_problems(doc, tree_hits(repo, sorted(wanted)))
-    return sum(sum(rows.values()) for rows in wanted.values()), problems
+# The last records unit sets this to True: then every design file must lie in a finished folder.
+ALL_FOLDERS = False
+FOLDER = re.compile(r"^- `([^`]+)`\s*$")
+
+
+def finished_folders(doc: Doc, design: list[str] | None = None) -> tuple[list[str], list[str]]:
+    """The folders on the list of finished folders of 'Kept hits (records)' (a line `- `path``, one folder
+    to a line; no such line is an empty list), and the faults of the list: a folder listed twice, and a
+    folder that holds no design file (of `design`, by default the paths of the rules)."""
+    design = design_files(doc) if design is None else design
+    folders: list[str] = []
+    problems: list[str] = []
+    for line in doc.sections.get(KEPT_RECORDS, []):
+        found = FOLDER.match(line.strip())
+        if not found:
+            continue
+        folder = found.group(1)
+        if folder in folders:
+            problems.append(f"{folder}: a finished folder is listed twice")
+            continue
+        folders.append(folder)
+        if not any(path.startswith(folder + "/") for path in design):
+            problems.append(f"{folder}: a finished folder holds no design file")
+    return folders, problems
+
+
+def in_folders(path: str, folders: list[str]) -> bool:
+    return any(path.startswith(folder + "/") for folder in folders)
+
+
+def search_terms(doc: Doc) -> list[str]:
+    """Every term of the rename table that the search knows: the old names of its rows (every kind: retired
+    in every sense, in one sense, the avoid list, the picture's words) and the avoid-list words that the
+    table's note says have no code form, each once whatever its case. The vocabulary terms file holds the
+    rows of the every-sense kind, so it adds none."""
+    lines = doc.sections.get(TABLE, [])
+    listed = [w for found in NO_FORM.findall("\n".join(lines)) for w in ticked(found)]
+    terms: dict[tuple[str, ...], str] = {}
+    for cells in table_rows(lines):
+        if cells and bare(cells[0]):
+            terms.setdefault(words(bare(cells[0])), bare(cells[0]))
+    for word in listed:
+        terms.setdefault(words(word), word)
+    return list(terms.values())
+
+
+def kept_hit_problems(
+    doc: Doc,
+    files_lines: dict[str, dict[str, int]],
+    record_lines: dict[str, dict[str, int]] | None = None,
+    finished_lines: dict[str, dict[str, int]] | None = None,
+    all_folders: bool = False,
+    design_paths: list[str] | None = None,
+) -> list[str]:
+    """The faults of both tables. A row is checked wherever its file is: the tree's lines in the file
+    (`files_lines` for the code table, `record_lines` for the records table) equal the row's count. A hit
+    with no row is a fault in the code table's files for a term that has a row there, and in the records
+    table only in a finished folder, for every term of the rename table (`finished_lines`: its hits in the
+    design files of the finished folders), so that the folders may be finished one at a time. With
+    `all_folders`, every design file counts as finished and a design file outside the folders is a fault."""
+    code, problems = kept_rows(doc)
+    records, more = kept_rows(doc, KEPT_RECORDS)
+    paths = design_files(doc) if design_paths is None else design_paths
+    design = set(paths)
+    folders, listed = finished_folders(doc, paths)
+    problems += more + listed
+    problems += table_problems_against_tree(code, files_lines, design, False)
+    scope = design if all_folders else {path for path in design if in_folders(path, folders)}
+    problems += table_problems_against_tree(records, record_lines or {}, design, True, scope)
+    lines = finished_lines or {}
+    had = {words(term) for term in records}
+    extra = {term: {} for term in lines if words(term) not in had}
+    problems += table_problems_against_tree(extra, lines, design, True, scope)
+    if all_folders:
+        problems += [
+            f"{path}: its folder is not on the list of finished folders"
+            for path in sorted(design)
+            if not in_folders(path, folders)
+        ]
+    return problems
+
+
+def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[int, list[str]]:
+    """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
+    table against `spec/` and `tests/`, the records table's rows against the design files, and every term of
+    the rename table against the design files of the finished folders). `all_folders` (default `ALL_FOLDERS`)
+    asks that every design file lie in a finished folder."""
+    code, _ = kept_rows(doc)
+    records, _ = kept_rows(doc, KEPT_RECORDS)
+    now, lost = design_files_now(doc, repo)
+    design = tuple(now)
+    folders, _ = finished_folders(doc, now)
+    every = ALL_FOLDERS if all_folders is None else all_folders
+    done = design if every else tuple(path for path in design if in_folders(path, folders))
+    had = {words(term) for term in records}
+    extra = [term for term in search_terms(doc) if words(term) not in had]
+    problems = kept_hit_problems(
+        doc,
+        tree_hits(repo, sorted(code)),
+        tree_hits(repo, sorted(records), design),
+        tree_hits(repo, extra, done),
+        every,
+        now,
+    )
+    problems += lost
+    return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
 
 def main(root: Path | None = None) -> int:
     """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
-    terms that have rows in the list's 'Kept hits', or each fault and exit status 1."""
+    terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
     n, problems = kept_hits(doc, root)
