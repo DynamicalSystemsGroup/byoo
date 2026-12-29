@@ -107,7 +107,7 @@ RF-2 and RF-3 are independent after RF-1.
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
 ##############################################################################################################
-PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 02:26:46 EST 2026.
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 02:35:43 EST 2026.
 ##############################################################################################################
 Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
@@ -1163,12 +1163,22 @@ def main(argv: list[str]) -> int:
         head, _, rest_text = text.partition("\n## Kept hits (records)\n")
         body, sep, tail = rest_text.partition("\n## Census at Q2")
         old = [ln for ln in body.split("\n") if not ln.startswith(f"| {UNIT} | `{FOLDER}/")]
-        if f"- `{FOLDER}`" in old:  # a second run: take out the item and the blank line that it brought
-            k = old.index(f"- `{FOLDER}`")
-            del old[k:k + 2]
+        item = f"- `{FOLDER}`"
+        if item in old:  # a second run: take out the item (and the blank line after it, when it was the only one)
+            k = old.index(item)
+            only = not (old[k - 1].startswith("- ") or old[k + 1].startswith("- "))
+            del old[k:k + (2 if only else 1)]
         i = max(i for i, ln in enumerate(old) if ln.startswith("| ") or ln.startswith("|---")) + 1
         folders = [i for i, ln in enumerate(old) if ln.startswith("Finished folders:")]
-        out = old[:folders[0] + 1] + ["", f"- `{FOLDER}`"] + old[folders[0] + 1:] if folders else old
+        out = old
+        if folders:
+            k = folders[0] + 1
+            if old[k] == "":
+                k += 1
+            empty = not old[k].startswith("- ")
+            while old[k].startswith("- "):
+                k += 1
+            out = old[:k] + [item] + ([""] if empty else []) + old[k:]
         j = max(k for k, ln in enumerate(out) if ln.startswith("|")) + 1
         out[j:j] = rows
         path.write_text(head + "\n## Kept hits (records)\n" + "\n".join(out) + sep + tail, encoding="utf-8")
@@ -1571,3 +1581,9 @@ Two hand entries (the hand list is now 168; 1439 tokens: 1271 by 114 rules, 168 
   D4. `control`: glossary.md:28 and glossary.yaml:201 ('what is controlled'), conceptual.md:17 ('controllers in the loop') and glossary.yaml:4 ('control, cooperative-control or game language') carry the reason "control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33)"; the gds-core reason is left to 'controlled inputs', 'control inputs' and 'controls' (the glossary's ids and terms `controlled-inputs`, `control inputs`). 'controller log' (glossary term of the functional records, Z): the line is no hit of `control` at all (R0 reads the word `controller` as a different word, not an inflection of `control`), so it has no row and no reason to give; the earlier reason's word 'controller' matched only the masked aka 'controller event stream'.
   E1 (the ACE's answer on `effect`). spec.md:909 'their whole effect on the metrics' -> 'their whole change to the metrics' (hand entry; no test reads the string: tests/functional, tests/logical and tests/scripts/test_rename_list.py pass). requirements.yaml:1201 / requirements.md:221 (`retired: FR-13`, 'The null metric part's effects, already stated by the state, the null filling and the measurement.'): kept, with a reason of its own: the note says what follows from a null metric part (its consequences: the state, the null filling and the measurement, the three places that state them: FR-1a, FR-12, FR-30), not a change in a quantity, so 'consequences' is the meaning and 'effect' is the ordinary word; the kept row says so ("ordinary English: the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity)"). The other `effect` lines are unchanged and keep their reasons.
 Rows that moved (against ed4f8e59): README.md `policy` 7->6 (the block-role reason dropped), README.md `verbose` (the ruling's-words reason added), conceptual.md `control` (the closed-loop reason replaces the gds-core one), conceptual.md `verbose` (the block reason replaced by the ruling's own words), glossary.md and glossary.yaml `control` (the closed-loop reason added), glossary.yaml `verbose` (the id reason added), requirements.md and requirements.yaml `effect` (the consequences reason added), requirements.md and requirements.yaml `finding` (the requirements record's key reason added), spec.md `control` (the gds-core reason is now about controlled inputs only), spec.md `effect` 11->10, spec.md `verbose` (the ruling's own words added), figures/influence.mmd `verbose` (the block's own reason added). Total: 1,614 -> 1,612 lines (README `policy` and spec `effect`).
+
+================================================================================================================
+19. THE MERGE OF RA (dev 7a7655b1 merged into this branch)
+================================================================================================================
+`git merge dev` (plain) conflicted in work-packages/WP20-rename-list.md only: RA and this unit both wrote 'Finished folders:' and the rows of 'Kept hits (records)'. No hand resolution of the table: the file was taken as dev has it (`git checkout --theirs`), and `rules/kept.py . tests/scripts/rename_list_checks.py --write` put this unit's part in again: its 186 rows (186 rows, 1,612 lines, 0 faults, unchanged by RA's merge), the item `- \`notes/mission-2/functional\`` after RA's item in 'Finished folders:', and the removal of the two stale rows of the first table. The diff of the file against dev is those rows, the one item and the two removed rows, nothing else. R0's checker: "5045 hits, every one a kept row" (RA's rows and this unit's), no fault.
+kept.py's write was changed for a list that already holds an item: it puts this unit's item after the existing ones, one line each (the earlier version added a blank line between items); a second run takes the item out and writes it again (cmp equal), on a list that holds only this unit's item and on one that holds RA's as well (both tried).

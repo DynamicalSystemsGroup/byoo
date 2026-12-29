@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 01:38: R0 merged; the three records units write their rows; RL-1 and RF in delta review
+
+- **Merged:** WP20-R0 (`07090854` on dev, CI green): the kept-hits search reads the design set per finished folder, resolves renamed design files (`-M30%`: W17's three low-similarity figures), and says when Q2 cannot be read. Gate merge ran in the shared checkout (ACE: from the next unit on, gate merges run in a separate gate worktree).
+- **State:** RA, RP, RF: review rounds passed; each now merges dev, writes its rows from R0's own functions and finishes its folder (order RA, RP, RF), then a small delta review of the rows commit before merge. RL-1 (logical glossary, README, glossary test; ACE's calls D1-D14, `processor` into `oracle pattern`): fix round done, delta review running; it merges after RF (the new `answer` clashes with the functional one until RF removes it). RL-2 and RL-3 start after RF merges.
+- **Rework:** R0 needed three small rounds after its first review (design-set scope, rename threshold, hint wording); RF two. **Blockers:** none. **Deferrals:** none.
+- **Queue:** RA, RP, RF rows and merges; RL-1 rows (ids B6, glossary test rows) and merge; RL-2/RL-3; glossaries unit; last unit; WP20 acceptance; WP21 U3.
+
 ## Tue 29 Dec 2026, 00:30: the five Phase B units built and in review; R0 is the gate
 
 - **State:** W17 (fix round and gate fix at `91077c54`: field `listed_variables`, six figures' digests by an independent edit, the carve/pruning lists' fallout; pushed `ci/WP20-W17`, delta review running). RA (records, architecture folder) passed its delta reviews at `18329661`; waits for R0 to write rows. RP (physical) and RF (functional) built; their senses and mechanics reviews failed on small text defects (RP 4 + the quoted logical-record lines to get rows + an id/heading check; RF 19 across three senses groups) and their builders are in fix rounds. R0 (kept-hits search over the design set, finished-folders list) failed review on two defects (the per-term 'no row' ranges over all design files, so the first records unit to merge would turn the list red; three design files renamed by W3 are never searched) and is in a fix round.
