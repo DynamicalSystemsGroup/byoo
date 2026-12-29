@@ -888,8 +888,103 @@ The kept hits of the design records, a second table of the same form as 'Kept hi
 
 Finished folders:
 
+- `notes/mission-2/architecture`
+
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
+| RA | `notes/mission-2/architecture/README.md` | `class` | 3 | the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at class level' (29) |
+| RA | `notes/mission-2/architecture/README.md` | `control` | 4 | 'access control' (an outside standard's name, 27, 47, 77) and 'control theory', 'cooperative control' (the glossary's field names, 85) |
+| RA | `notes/mission-2/architecture/README.md` | `cooperative` | 2 | 'a cooperative game' and 'cooperative control': the formal field's own names (the `control` rows cover the same lines; `cooperative` has its own) |
+| RA | `notes/mission-2/architecture/README.md` | `finding` | 2 | a finding in ordinary English, not the conformance finding: the pipeline judge's findings (63) and the unit reviews' findings (89) |
+| RA | `notes/mission-2/architecture/README.md` | `instance` | 3 | the mission's own words of its clause, quoted: 'a class and an instance' (11, 19) and 'at instance level' (30) |
+| RA | `notes/mission-2/architecture/README.md` | `logging` | 4 | the study's title (24) and the file name `logging-form.md` (44, 49, 72) |
+| RA | `notes/mission-2/architecture/README.md` | `model` | 1 | 'The NIST core model', an outside standard's title |
+| RA | `notes/mission-2/architecture/README.md` | `observe` | 1 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/README.md` | `oracle` | 4 | the outside machine (D2: oracle stays) |
+| RA | `notes/mission-2/architecture/README.md` | `outcome` | 1 | the declared refused-confirm outcome of a write (the world's outcome) |
+| RA | `notes/mission-2/architecture/README.md` | `permit` | 1 | the study's own words, quoted as the study says them ('not permitted to the role', `role-policy-authority.md`), beside the records' own type 'not permissible to the role' |
+| RA | `notes/mission-2/architecture/README.md` | `policy` | 9 | a study's title ('the logging policy's form', 'the role policy against role-based access control standards': 24, 27), the file name `role-policy-authority.md` (27, 28, 47, 49, 58, 69, 77) and the mission's clause 'the coupling policy that joins each pair' (29) |
+| RA | `notes/mission-2/architecture/README.md` | `proposal` | 2 | 'a proposal for the chief engineer's architecture review': ordinary English |
+| RA | `notes/mission-2/architecture/README.md` | `step` | 1 | the file name `f9-step-dag.svg` |
+| RA | `notes/mission-2/architecture/README.md` | `system` | 1 | 'multi-agent dynamical system': the formal field's term |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `finding` | 4 | the conformance finding (D6) and the review's finding |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `model` | 2 | new phrase 'world model' |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `oracle` | 2 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `step` | 2 | the AICC step of a lifecycle stage ('each stage and step', 'beyond the stage and step'): the AICC's own word |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 2 | 'the first mission's surface' (a name for that package, 10) and the file name `surface.md` (33; D5, the last unit moves it) |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `system` | 1 | new phrase 'system of record' |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 12 | the answer of an oracle, an adapter, a stub or the authority (a reply; the glossary keeps 'answer') |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `finding` | 7 | the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `land` | 2 | 'read as if an action had landed' (23): LB12's own words in `logical.md`, quoted (the logical records unit renames them later); 'two cases land in two partitions' (109): ordinary English |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `logging` | 7 | the file name `logging-form.md` |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `mode` | 1 | 'three modes' of a stub: ordinary English |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `model` | 3 | the new phrase 'world model' (15, 36, 91) |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `observe` | 4 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `oracle` | 17 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `outcome` | 9 | the world's outcome of a write and the declared refused-confirm outcome (the glossary's outcome), and the append's outcome |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `policy` | 4 | the file name `role-policy-authority.md` |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' (the Status line): ordinary English |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `protocol` | 1 | 'no provider, protocol or credential form': ordinary English |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `surface` | 1 | the file name `surface.md` (D5) |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `system` | 13 | new phrase 'system of record' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `control` | 1 | 'access control' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `finding` | 9 | the conformance finding (D6) |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `logging` | 2 | 'the logging form': the name of recommendation 5 of the trade study |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `model` | 15 | new phrase 'world model' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `observe` | 11 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `oracle` | 11 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `plant` | 16 | the verb 'plant' (a test plants a name in a declaration) |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `step` | 17 | the AICC step of a lifecycle stage ('each stage and step', 'the confirm step of an AICC loop'): the AICC's own word |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `surface` | 1 | the file name `surface.md` (D5) |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `system` | 5 | new phrase 'system of record' |
+| RA | `notes/mission-2/architecture/contracts/couplings.md` | `tier` | 3 | 'a tier's derived kind', 'one metric per tier': the example's data word |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `control` | 1 | 'access control' |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `finding` | 6 | the conformance finding (D6) |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `logging` | 2 | the file name `logging-form.md` (107) and 'the logging form' (114: the name of recommendation 5) |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `model` | 9 | new phrase 'world model' |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `observe` | 5 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `oracle` | 7 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `outcome` | 3 | the declared refused-confirm outcome of a write |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `plant` | 7 | the verb 'plant' |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `step` | 9 | the AICC step of a lifecycle stage ('loops of steps inside stages', 'a stage and, inside it, a step'): the AICC's own word |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `surface` | 1 | the file name `surface.md` (D5) |
+| RA | `notes/mission-2/architecture/contracts/parts.md` | `system` | 3 | new phrase 'system of record' |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `answer` | 6 | the answer of an oracle, a stub or an adapter |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `cause` | 1 | 'an outcome the authority caused': ordinary English |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a finding in ordinary English at 47 ('a finding already present in a system of record', which no guard names), 73 (the judge refusing 'findings an action introduced'), 82 and 89 (the unit's findings for the ACE) |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `land` | 2 | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94) |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `logging` | 3 | the act of logging, in the order 'checks, actuation, logging' |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `observe` | 4 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `oracle` | 4 | the outside machine |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `outcome` | 7 | the declared refused-confirm outcome of a write and the world's outcome (16, 45, 62, 64, 87), and an append of unknown outcome (48, 101) |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `plant` | 2 | the verb 'plant' |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `protocol` | 1 | 'protocol-free': ordinary English |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `step` | 6 | the last step on every path (ordinary English), AICC step, 'Step 4' quoted |
+| RA | `notes/mission-2/architecture/contracts/surface.md` | `system` | 13 | new phrase 'system of record' and 'system-of-record stub' |
+| RA | `notes/mission-2/architecture/glossary.md` | `answer` | 1 | 'the answering systems of record': ordinary English |
+| RA | `notes/mission-2/architecture/glossary.md` | `class` | 1 | 'abstract base classes': the Python class |
+| RA | `notes/mission-2/architecture/glossary.md` | `control` | 7 | 'control theory' and 'cooperative control' (6, 18), 'Controlled world' (44), the aka 'control input' (60), 'the control sense' (70), gds-core's ControlAction (82) and 'Role-based access control' (109): the field's and the sources' own names |
+| RA | `notes/mission-2/architecture/glossary.md` | `cooperative` | 2 | 'cooperative control' and 'Cooperative control problem': the field's own name (the `control` rows cover the same lines; `cooperative` has its own) |
+| RA | `notes/mission-2/architecture/glossary.md` | `effect` | 1 | 'the expected effect': ordinary English |
+| RA | `notes/mission-2/architecture/glossary.md` | `event log` | 2 | the control-theory names kept once as akas, in the cells with the canonical terms (D3 a: 'Raw log; raw event log' at 83, 'Log; controller event log, audit trail' at 85) |
+| RA | `notes/mission-2/architecture/glossary.md` | `loss` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Metric; cost, loss') |
+| RA | `notes/mission-2/architecture/glossary.md` | `measurement` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a: 'Reading; measurement, observation') |
+| RA | `notes/mission-2/architecture/glossary.md` | `mode` | 1 | 'Discrete mode': the hybrid system's own term |
+| RA | `notes/mission-2/architecture/glossary.md` | `model` | 4 | the new phrase 'world model' (35, 40, 47), the aka 'model' (40) and 'a model of the systems of record' (22: the row's point, that the state is a model and not the world) |
+| RA | `notes/mission-2/architecture/glossary.md` | `observe` | 5 | the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed' |
+| RA | `notes/mission-2/architecture/glossary.md` | `ontology` | 1 | the name's sense: the ontology the user brings (the glossary keeps `ontology` in the name and in 'the ontology the user brings'; ACE). `ontology` is an avoid-list word with no code form, which R0's search takes from the table's note, so the row is required |
+| RA | `notes/mission-2/architecture/glossary.md` | `operator` | 1 | `terms.md`'s own name for the actor ('actor; operator (`terms.md`)') |
+| RA | `notes/mission-2/architecture/glossary.md` | `oracle` | 3 | the outside machine |
+| RA | `notes/mission-2/architecture/glossary.md` | `outcome` | 2 | 'Realised outcome' (what happened in the world) and 'declared outcomes' (the world's outcome of a write) |
+| RA | `notes/mission-2/architecture/glossary.md` | `plant` | 1 | the control-theory name kept once as an aka, in the cell with the canonical term (D3 a, RF-D5: 'Controlled world; plant') |
+| RA | `notes/mission-2/architecture/glossary.md` | `policy` | 8 | gds-core's own name (Policy, 'GDSSpec with agents as Policies' 10, 18, 32; 'policy then update' 58; 'a Policy' 91, 105; 'Feedback policy; decision rule' 113; 'Policy-role block' 126) in the source's column, in the control-theory term, or quoted |
+| RA | `notes/mission-2/architecture/glossary.md` | `port` | 1 | gds-core's 'port' in the GDS column |
+| RA | `notes/mission-2/architecture/glossary.md` | `step` | 4 | 'checks each step' (a procedure's step), AICC step, the aka 'step map', 'a check or step of the order of checks' |
+| RA | `notes/mission-2/architecture/glossary.md` | `system` | 8 | 'discrete event system' and 'hybrid system' (21, 48: the formal field's term), the new phrase 'system of record' (22, 39, 44, 62, 63, 69) and the GDS column's 'the system' (44: gds-core's own name) |
 
 ## Census at Q2
 
