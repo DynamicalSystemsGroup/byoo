@@ -95,6 +95,7 @@ import argparse
 import ast
 import fnmatch
 import io
+import itertools
 import keyword
 import re
 import subprocess
@@ -131,6 +132,7 @@ class Rule:
     old: tuple[str, ...]
     new: tuple[str, ...]
     spelled: str = ""  # the old side as written, for the check against an exact keep
+    joins: tuple[str, ...] = ()  # the text the new side has before each of its words, as written
 
 
 NAME = re.compile(r"[A-Za-z_]\w*")
@@ -177,7 +179,7 @@ def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
         if eq and "@" in new:
             rules.append(_scoped(spec, old, new))
             continue
-        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old)
+        rule = Rule(tuple(cv.name_words(old)), tuple(cv.name_words(new)), old, _joins(new))
         if not (eq and rule.old and rule.new):
             die(f"a map is old=new, not {spec!r}")
         if new == "keep":
@@ -198,6 +200,13 @@ def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
             if one.old == two.old and set(one.scopes) & set(two.scopes):
                 die("a term is mapped twice: run one sense at a time")
     return rules, frozenset(keeps)
+
+
+def _joins(new: str) -> tuple[str, ...]:
+    """What the new side as written has before each of its words after the first: `_`, or nothing where a digit is
+    glued to a letter (`fa1`), so that a name composed from the entry keeps the entry's own spelling."""
+    spans = list(cv._WORD.finditer(new))
+    return tuple(new[a.end() : b.start()] for a, b in itertools.pairwise(spans))
 
 
 def _scoped(spec: str, old: str, rest: str) -> Scoped:
@@ -333,7 +342,14 @@ class Namer:
                 word.upper() if case == "upper" else word.capitalize() if case == "title" else word
             )
         glued = all(c == "title" for c in cases) and "_" not in old_text
-        return ("" if glued else "_").join(cased)
+        if glued:
+            return "".join(cased)
+        out = [cased[0]]
+        # a digit word keeps the join the entry wrote: `fa1` glued, `iso_8601` with its underscore
+        for i, word in enumerate(cased[1:], 1):
+            digit = new[i][:1].isdigit() and len(rule.joins) >= i
+            out += [rule.joins[i - 1] if digit else "_", word]
+        return "".join(out)
 
 
 # ---- what an outside import binds ----
