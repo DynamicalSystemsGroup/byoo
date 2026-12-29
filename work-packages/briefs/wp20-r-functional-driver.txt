@@ -107,7 +107,7 @@ RF-2 and RF-3 are independent after RF-1.
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
 ##############################################################################################################
-PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 01:17:53 EST 2026.
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 01:34:08 EST 2026.
 ##############################################################################################################
 Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
@@ -1245,6 +1245,7 @@ REFUSED: glossary: a symbol changed: glossary.yaml: loss: its symbol changed
 REFUSED: glossary: a term lost: glossary.yaml: 230 terms became 228; only plant may go, merged into world
 REFUSED: glossary: an id duplicated: glossary.yaml: an id or a term is not unique
 REFUSED: glossary: an aka name lost: glossary.yaml: model: an aka name was lost or edited
+REFUSED: glossary: the aka `oracle` of the oracle calls lost: glossary.yaml: block-oracle-calls: an aka name was lost or edited
 REFUSED: glossary: a source changed: glossary.yaml: model: its sources changed
 REFUSED: requirements: a test id changed: requirements.yaml: FR-1a: a test id changed
 REFUSED: requirements: not yaml: requirements.yaml: does not parse (while scanning a block scalar
@@ -1262,12 +1263,12 @@ The logical quote reader: the row 8 quote of boundaries.md put back to "a class'
 ================================================================================================================
 Generated, never written by hand, by rules/kept.py (section 10) from R0's own functions: `search_terms` (the 58 terms: the rename table's old names and the avoid-list words that have no code form), `design_files_now` (the design files of the rename list's 'Files', at their current names: the seven files and the four figures of this folder), `hits_term` and `blank_syntax` (a line that holds the term counts once), the totals checked against `tree_hits`. A hit gets its sense from where it sits (an aka name of the glossary, by its source; the README's column of rulings; the quoted titles of spec 7.2; a test id) and from the words round it (the SENSES table of kept.py, read by whole lines with those spans taken out); a hit line with no kept sense is a fault and the script exits 1, so the table cannot hide a changed term. The rows are the table of the replay below: R0 is not on dev yet; the check was made in a scratch clone of this branch with R0's head 0fa58f4e merged:
     git clone --no-hardlinks <the unit's worktree> SCRATCH; cd SCRATCH; git checkout -b scratch WP20-RF; git merge 0fa58f4e   (the working tree of the folder copied over, as it is uncommitted)
-    python rules/kept.py . tests/scripts/rename_list_checks.py            -> "186 rows, 1615 lines, 0 faults"
+    python rules/kept.py . tests/scripts/rename_list_checks.py            -> "186 rows, 1614 lines, 0 faults"
     python rules/kept.py . tests/scripts/rename_list_checks.py --write   (rows and the finished-folder line into work-packages/WP20-rename-list.md)
     R0's kept_hits(doc, repo): 4615 hits, 2 faults: the rows of the two code tests the unit changed (W3 `step` of tests/functional/test_byoo_resolution.py and W12 `instance` of tests/functional/test_functional_glossary.py: "has a row, and no hit in the tree"), and none for the functional folder (the folder is on the finished list and every hit line of its eleven design files has a row).
     Mutation: the word `operator` put into a spec line of the scratch tree: kept.py printed "FAULT ...spec.md:20: operator: no kept sense" and exited 1; restored: 0 faults.
 After R0 merges: git merge dev; run kept.py --write in the worktree; drop the two stale code rows (the generator of the code table is R0's; they are the rows of this unit's test strings); run the search.
-The rows (186 rows, 1,615 lines):
+The rows (186 rows, 1,614 lines):
 | RF | `notes/mission-2/functional/README.md` | `answer` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `autonomous` | 1 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/README.md` | `cause` | 1 | ordinary English |
@@ -1458,8 +1459,8 @@ The rows (186 rows, 1,615 lines):
 ================================================================================================================
 13. THE REPLAY (from this record alone) AND THE GATES
 ================================================================================================================
-Unpacked the seven files of section 10 by the stated convention into `rules/` (each equal to the file the unit ran: cmp), then `bash rules/replay.sh OUT` (BASE=785919e4, W the unit's worktree for its virtualenv and the comparison): git archive of the base into OUT; recs.py twice; tests_edit.py; logical_lines.py twice; the two generators; the figures, glossary and requirements --check; then diff -rq of OUT's notes/mission-2/functional and notes/mission-2/logical, and the two tests, against the worktree's. Output:
-  1436 tokens edited in 5 files: 1271 by 114 rules, 165 hand edits
+Unpacked the nine files of section 10 by the stated convention into `rules/` (each equal to the file the unit ran: cmp), then `bash rules/replay.sh OUT` (BASE=785919e4, W the unit's worktree for its virtualenv and the comparison): git archive of the base into OUT; recs.py twice; tests_edit.py; logical_lines.py twice; the two generators; the figures, glossary and requirements --check; then diff -rq of OUT's notes/mission-2/functional and notes/mission-2/logical, and the two tests, against the worktree's. Output:
+  1437 tokens edited in 5 files: 1271 by 114 rules, 166 hand edits
   already applied: 0 tokens edited in 0 files
   3 test strings edited
   8 logical lines edited
@@ -1469,9 +1470,9 @@ Unpacked the seven files of section 10 by the stated convention into `rules/` (e
 (the diff is empty: the worktree's folder, the logical folder and two tests are byte-equal to the replay).
 The eight generators' --check (rules/check_gen.sh): exit 0; functional.figures --check: exit 0 (the four figures are unchanged); `PYTHONPATH=tests:spec python -m support.seat_figures --check`: exit 0, no output. Caution: spec/functional/glossary.py's `--check` rewrites glossary.md (flag F4); the proof that glossary.md is current is the regeneration followed by a clean diff (the replay's diff -rq) and test_glossary_md_is_the_rendering_of_the_yaml, which passes.
 scripts/check.sh --checks (lint, format 222 files, lock, attribution, crosswalk, vocabulary, identifiers): `check passed`, exit 0. ruff check: All checks passed; ruff format --check: 222 files already formatted.
-scripts/check.sh --full on the tree of the fix round, last lines (1 failed, 2,951 passed, 4 skipped, 6 xfailed in 163 s; the one failure is the known cross-unit one of the flags, F2):
+scripts/check.sh --full on the tree of the second fix round (85b1f5fe), last lines (1 failed, 2,951 passed, 4 skipped, 6 xfailed in 325 s; the one failure is the known cross-unit one of the flags, F2):
   FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
-  ======= 1 failed, 2951 passed, 4 skipped, 6 xfailed in 162.90s (0:02:42) =======
+  ======= 1 failed, 2951 passed, 4 skipped, 6 xfailed in 325.21s (0:05:25) =======
   (E: 'step: tests/functional/test_byoo_resolution.py has a row, and no hit in the tree' and the same for `instance` in tests/functional/test_functional_glossary.py)
 tests/logical, with test_logical_records.py: 1,301 passed.
 
