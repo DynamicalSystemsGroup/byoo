@@ -1278,12 +1278,17 @@ def test_a_term_with_no_row_is_read_in_every_folder_once_all_folders_are_asked_f
     only(rl.kept_hits(doc, repo)[1], "Plant: other/b.md has 1 lines of it, no row")
 
 
-def test_a_clone_without_q2_says_so_when_a_design_file_is_missing(mini):
+def test_a_design_file_is_missing_and_q2_cannot_be_read_says_so_and_no_more(mini):
     repo = repo_of(mini)
     assert rl.git(repo, "rm", "-q", "notes/design.md").returncode == 0
     commit(repo, "the design file is removed")
-    text = list_text(mini).replace(mini["q"], "0" * 40)
-    only(rl.kept_hits(rl.parse(text), repo)[1], "Q2 is not in this clone's history")
+    fault = "notes/design.md: a design file that is neither tracked nor renamed"
+    hedged = [f"{fault} (Q2 could not be read in this clone)"]
+    absent = list_text(mini).replace(mini["q"], "0" * 40)
+    assert rl.kept_hits(rl.parse(absent), repo)[1] == hedged
+    empty = list_text(mini).replace(mini["q"], "")
+    assert rl.kept_hits(rl.parse(empty), repo)[1] == hedged
+    assert rl.kept_hits(small(mini), repo)[1] == [fault]
 
 
 # The search reads a name by its words and a line by its whole words, in any case.
