@@ -2483,3 +2483,15 @@ def test_the_final_search_the_note_quotes_is_the_kept_hits_of_the_list(mini):
         rl.totals_problems(totals_doc(mini, rows, wrong), BASE), "6312 hits, but the tables hold 5"
     )
     only(rl.totals_problems(totals_doc(mini, rows, "no search"), BASE), "the final search")
+
+
+def test_the_functional_glossary_names_what_an_actuated_write_does_an_actuated_change():
+    """What an actuated write does to the world is its `actuated change` (id `actuated-change`, symbol delta), and the
+    glossary has no term of the retired name."""
+    from functional import glossary
+
+    terms = {t["id"]: t for t in glossary.load()["terms"]}
+    assert terms["actuated-change"]["term"] == "actuated change"
+    assert terms["actuated-change"]["symbol"] == r"\delta_{a,p}"
+    assert "write-effect" not in terms
+    assert "actuation effect" not in {t["term"] for t in terms.values()}
