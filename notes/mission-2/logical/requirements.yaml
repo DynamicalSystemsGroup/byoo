@@ -37,7 +37,7 @@ requirements:
     statement: >-
       The board shall classify each of the twenty blocks exactly once, as soldered, a base component
       or a slot, consistently with the block's tier: abstract blocks soldered, concrete blocks base
-      components or policy slots, bound blocks slots of the sensor, actuator, processor, custodian or
+      components or function slots, bound blocks slots of the sensor, actuator, processor, custodian or
       unassigned kind.
     traces_to: [FR-46, FR-47, "18:08", "18:14"]
     serves: [R-1]
@@ -104,7 +104,7 @@ requirements:
     statement: >-
       A reduced example shall fill only slots: it shall define no block body, wire, port type or
       structural name, and shall pass a function to the base only as the content of a declared
-      policy slot.
+      function slot.
     traces_to: [FR-67, FR-46, "18:08"]
     serves: [R-3]
     records: [board.md]

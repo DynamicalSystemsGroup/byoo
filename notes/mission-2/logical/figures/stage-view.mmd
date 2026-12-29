@@ -16,12 +16,12 @@ flowchart TB
     end
     subgraph s4 ["4 · Checks"]
         b6("role check<br/>component")
-        b7{{"state check<br/>slot · policy"}}
+        b7{{"state check<br/>slot · function"}}
     end
     subgraph s5 ["5 · Estimate"]
         b8("measure inputs<br/>component")
         b9{{"oracle calls<br/>slot · oracle<br/>boundary: custodian"}}
-        b10{{"metric evaluation<br/>slot · policy"}}
+        b10{{"metric evaluation<br/>slot · function"}}
         b11("rule check<br/>component")
     end
     subgraph s6 ["6 · Decide"]
@@ -29,7 +29,7 @@ flowchart TB
     end
     subgraph s7 ["7 · Actuate"]
         b13{{"actuate<br/>slot · actuator<br/>boundary: world"}}
-        b14{{"advance<br/>slot · policy"}}
+        b14{{"advance<br/>slot · function"}}
     end
     subgraph s8 ["8 · Record"]
         b15("raise events<br/>component")
@@ -89,7 +89,7 @@ flowchart TB
     class p0,p1 previous
     classDef soldered fill:#eeeeee,stroke:#333333,stroke-width:3px
     classDef component fill:#dde8f6,stroke:#2b5797
-    classDef slot_policy fill:#f6eedd,stroke:#97652b,stroke-width:2px
+    classDef slot_function fill:#f6eedd,stroke:#97652b,stroke-width:2px
     classDef slot_sensor fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px
     classDef slot_actuator fill:#f9e0e0,stroke:#a33,stroke-width:2px
     classDef slot_oracle fill:#efe2f6,stroke:#7a2b97,stroke-width:2px
@@ -97,7 +97,7 @@ flowchart TB
     classDef slot_unassigned fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2
     class b12,b19 soldered
     class b2,b4,b6,b8,b11,b15,b17 component
-    class b7,b10,b14 slot_policy
+    class b7,b10,b14 slot_function
     class b5 slot_sensor
     class b13 slot_actuator
     class b9 slot_oracle

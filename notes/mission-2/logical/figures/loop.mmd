@@ -11,7 +11,7 @@ flowchart LR
         checks["checks, stages 4 and 5<br/>role check · state check · measure inputs<br/>oracle calls · metric evaluation · rule check"]
         dec["decide<br/>soldered"]
         actuate{{"actuate<br/>slot · actuator<br/>boundary: world"}}
-        adv{{"advance<br/>slot · policy"}}
+        adv{{"advance<br/>slot · function"}}
         rep["reply<br/>soldered<br/>boundary: players"]
     end
     subgraph world ["world: what lies beyond the game"]
@@ -66,14 +66,14 @@ flowchart LR
     class checks loopblock
     classDef soldered fill:#eeeeee,stroke:#333333,stroke-width:3px
     classDef component fill:#dde8f6,stroke:#2b5797
-    classDef slot_policy fill:#f6eedd,stroke:#97652b,stroke-width:2px
+    classDef slot_function fill:#f6eedd,stroke:#97652b,stroke-width:2px
     classDef slot_sensor fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px
     classDef slot_actuator fill:#f9e0e0,stroke:#a33,stroke-width:2px
     classDef slot_custodian fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px
     classDef slot_unassigned fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2
     class dec,rep soldered
     class intake component
-    class adv slot_policy
+    class adv slot_function
     class obs slot_sensor
     class actuate slot_actuator
     class ident slot_custodian

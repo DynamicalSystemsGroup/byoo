@@ -313,16 +313,16 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
 
 def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     by = {t["term"]: {lg.norm(o["with"]): o["how"] for o in t["overlaps"]} for t in terms["terms"]}
-    assert by["policy slot"]["policy"] == "distinct"
+    assert by["function slot"]["policy"] == "distinct"
     assert by["base component"]["component"] == "distinct"
     assert (
         by["slot"]["computation slot"] == "distinct" and by["slot"]["data flow slot"] == "distinct"
     )
     assert by["read action"]["action"] == "specialises"
     broken = copy.deepcopy(terms)
-    next(t for t in broken["terms"] if t["term"] == "policy slot")["overlaps"] = []
-    assert any("policy" in p and "overlaps" in p for p in lg.check(broken))
-    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["policy slot"]
+    next(t for t in broken["terms"] if t["term"] == "base component")["overlaps"] = []
+    assert any("component" in p and "overlaps" in p for p in lg.check(broken))
+    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["function slot"]
     assert "role policy" in meaning and "logging policy" in meaning
 
 
@@ -344,7 +344,7 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
         "declaration", "pre-soldered", "slot content", "assembly function", "widened type",
         "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",
         "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",
-        "policy slot", "slot kinds",
+        "function slot", "slot kinds",
         # FA-1 section 7's new terms for D-7, and the terms of the review round
         "hooks", "scoped items", "finding", "candidate", "process hook", "latency",
         "emulated world", "battery", "board configuration option", "declared reads",

@@ -240,10 +240,10 @@ terms:
     sources: ['board.md 1', '18:14', '18:25']
     overlaps: [{with: 'slot', how: 'specialises'}]
     section: 'board'
-  - id: 'policy-slot'
-    term: 'policy slot'
+  - id: 'function-slot'
+    term: 'function slot'
     symbol: ''
-    meaning: 'A slot of kind policy: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), role policy and logging policy.'
+    meaning: 'A slot of kind function: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), role policy and logging policy.'
     aka: []
     sources: ['board.md 1', 'FA-1.md 5']
     overlaps: [{with: 'policy', how: 'distinct'}, {with: 'slot', how: 'specialises'}]
@@ -267,7 +267,7 @@ terms:
   - id: 'declaration'
     term: 'declaration'
     symbol: ''
-    meaning: 'What a class supplies, as data in a form the base fixes, or as the content of a policy slot; the base computes every component from declarations alone.'
+    meaning: 'What a class supplies, as data in a form the base fixes, or as the content of a function slot; the base computes every component from declarations alone.'
     aka: []
     sources: ['board.md 1', 'FA-1.md 4']
     overlaps: []
@@ -275,7 +275,7 @@ terms:
   - id: 'slot-content'
     term: 'slot content'
     symbol: ''
-    meaning: 'The function a class writes for a policy slot: a named condition, a conditioning map or a position map. It is passed to a declaration, never run as a block body.'
+    meaning: 'The function a class writes for a function slot: a named condition, a conditioning map or a position map. It is passed to a declaration, never run as a block body.'
     aka: []
     sources: ['board.md 2.3']
     overlaps: [{with: 'slot', how: 'specialises'}]

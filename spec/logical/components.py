@@ -2,7 +2,7 @@
 
 :func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
 the binding, so that a game wires nothing. Seven blocks are components (intake, role assignment, role
-check, measure inputs, rule check, raise events, ledger rules); three are policy slots whose body here is
+check, measure inputs, rule check, raise events, ledger rules); three are function slots whose body here is
 the base's fixed glue around the game's content (state check over the named conditions, advance over
 tau, metric evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
 """

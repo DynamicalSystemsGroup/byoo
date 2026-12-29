@@ -216,15 +216,16 @@ def test_each_classification_is_consistent_with_the_blocks_tier():
                 assert (e.classification, e.kind) == ("soldered", "none"), b.name
             case Tier.BOUND:
                 assert e.classification == "slot" and e.kind in board.KINDS, b.name
-                assert e.kind != "policy", b.name
+                assert e.kind != "function", b.name
             case Tier.CONCRETE:
-                assert (e.classification, e.kind) in {("component", "none"), ("slot", "policy")}, (
-                    b.name
-                )
+                assert (e.classification, e.kind) in {
+                    ("component", "none"),
+                    ("slot", "function"),
+                }, b.name
 
 
 def test_the_kinds_are_the_boards_six():
-    assert board.KINDS == ("policy", "sensor", "actuator", "oracle", "custodian", "unassigned")
+    assert board.KINDS == ("function", "sensor", "actuator", "oracle", "custodian", "unassigned")
     assert Counter(e.classification for e in board.BOARD.values()) == {
         "slot": 11,
         "component": 7,
@@ -276,7 +277,7 @@ BOUND_KINDS = {
     "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
-POLICY_SLOTS = {"state check", "metric evaluation", "advance"}
+FUNCTION_SLOTS = {"state check", "metric evaluation", "advance"}
 
 
 def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_players():
@@ -292,13 +293,13 @@ def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation
 
 def test_the_boards_kinds_are_the_expected_ones_block_by_block():
     assert {n: board.BOARD[n].kind for n in BOUND_KINDS} == BOUND_KINDS
-    assert {n for n, e in board.BOARD.items() if e.kind == "policy"} == POLICY_SLOTS
+    assert {n for n, e in board.BOARD.items() if e.kind == "function"} == FUNCTION_SLOTS
     assert {n for n, e in board.BOARD.items() if e.kind == "none"} == {
         n for n, e in board.BOARD.items() if e.classification != "slot"
     }
     assert {n for n, e in board.BOARD.items() if e.classification == "slot"} == {
         *BOUND_KINDS,
-        *POLICY_SLOTS,
+        *FUNCTION_SLOTS,
     }
 
 

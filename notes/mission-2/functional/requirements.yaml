@@ -78,7 +78,7 @@ requirements:
       wires: [W-37]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
-      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
+      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy_role_block
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
@@ -97,7 +97,7 @@ requirements:
       blocks: [disturbance input, actuate]
       wires: [W-37]
     verified_by:
-      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
+      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy_role_block
       - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
     dep: []

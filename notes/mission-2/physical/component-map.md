@@ -7,7 +7,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 ## 1. How to read it
 
 - **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
-- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles slot and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
+- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles-slot core and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
 - **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
 - **Record.** The decision, or `default` with its paragraph. A default row is a block whose code no decision estimates: its lines are the kept core or phase 4's rewrite, inside the baseline.
@@ -1056,7 +1056,7 @@ component_map:
     adds_core: 120
     modules: []
     note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_contract
-      (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
+      (CN-54 gives the first mission's state port's implementations to the domain adapters, not to a byoo-held store).
   - component: s-oracle-jobs
     pd: PD-5
     adds_core: 35
@@ -1079,7 +1079,7 @@ component_map:
         CN-28 ''moved out'' to the role-process coupling, status/stage keys dropped; PD-7 builds that role check
         directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded
         from likely (WP15-Uf): CN-28 says ''moved out'', not removed; kept process/status.py and tiers/waiver.py
-        import it; PD-7''s 50-line roles slot is not a drop-in'
+        import it; PD-7''s 50-line roles-slot core is not a drop-in'
   - component: wire_codec
     pd: PD-2
     adds_core: 130
@@ -1442,9 +1442,9 @@ component_map:
     lines: 748
     audit_verdict: moved out (partly; the hardening stays)
     unquantified: true
-    why: notes/mission-2/research/concept-audit.md CN-54 gives the state port's implementations to the domain adapters
-      (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays; no record sizes
-      the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
+    why: notes/mission-2/research/concept-audit.md CN-54 gives the first mission's state port's implementations
+      to the domain adapters (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that
+      stays; no record sizes the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
   - path: step/step.py
     lines: 941
     audit_verdict: kept
