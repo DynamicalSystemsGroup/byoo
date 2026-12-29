@@ -955,15 +955,19 @@ def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
     paths = design_files(doc)
     here = set(git(repo, "ls-files").stdout.splitlines())
     moved: dict[str, str] = {}
+    hint = ""
     if any(path not in here for path in paths):
         done = git(repo, "diff", "--cached", "-M", "--name-status", q_commit(doc))
+        hint = "" if done.returncode == 0 else " (Q2 is not in this clone's history)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
             if len(cells) == 3 and cells[0].startswith("R"):
                 moved[cells[1]] = cells[2]
     now = sorted(moved.get(path, path) for path in paths)
     return now, [
-        f"{p}: a design file that is neither tracked nor renamed" for p in now if p not in here
+        f"{p}: a design file that is neither tracked nor renamed{hint}"
+        for p in now
+        if p not in here
     ]
 
 
