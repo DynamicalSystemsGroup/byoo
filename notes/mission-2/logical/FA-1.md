@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14d, deliverable D-10 (`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). Draft until WP14d is accepted |
+| **Status** | WP14d, deliverable D-10 (`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
 | **What it is** | The functional amendment FA-1: the changes to `notes/mission-2/functional/spec.md` and `requirements.yaml` that read, write and execute make, recorded beside WP14c's records, which stay untouched (19:18) |
 | **Source of truth** | The scope's FA-1 section (three items, invariants I-1 to I-5, the additions list) and the rulings of 18:16 to 18:31 in `work-packages/WP14c-decisions.md` and of 18:32 to 18:41, 19:18 and 19:39 in `work-packages/WP14d-decisions.md`. Nothing here goes beyond the additions list; what might is under Flagged (section 6) |
 | **Encoded by** | `spec/logical/` (the subtypes) and `tests/logical/` (the `test_logical_fa1_*` list of section 2) |

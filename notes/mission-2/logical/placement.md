@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14d, deliverable D-11 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
+| **Status** | WP14d, deliverable D-11 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
 | **What it is** | For each common rule: whether the game can express it and, if so, which slot, part (domain, process, role, ledger, metric) or coupling (C-K1 to C-K6) carries it, with the declarations that say it |
 | **Serves** | G1; R-18 (LR-44) |
 | **Traces to** | the chief engineer's statements of 19:43 (verification and validation, and separation of concerns, live in the rules, coupled with roles) and 19:45 (common rules are placed in a part or a cross term); `notes/mission-2/functional/spec.md` 2.1, 2.2 and 2.5; CON-11 of `notes/mission-2/functional/conceptual.md` |
