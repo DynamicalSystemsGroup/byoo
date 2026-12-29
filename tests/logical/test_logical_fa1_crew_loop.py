@@ -387,7 +387,7 @@ def test_each_cycle_shows_the_order_interval_read_consider_actuate_measure():
     assert i == len(actions)
 
 
-def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back(
+def test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back(
     monkeypatch,
 ):
     run, mine = play(5, monkeypatch=monkeypatch)

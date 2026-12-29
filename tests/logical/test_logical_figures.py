@@ -188,7 +188,7 @@ def test_each_cross_resolution_wire_appears_once_from_a_previous_resolution_node
     assert len(re.findall(r" -\. ", loop)) == len(RESOLUTION.cross) + 3  # nothing else is dotted
 
 
-def test_the_loop_shows_the_operators_the_resolution_and_the_world():
+def test_the_loop_shows_the_players_the_resolution_and_the_world():
     loop = TEXT["loop.mmd"]
     for needle in ("operators", "listing evaluation", "request", "resolution n", "world", "systems, sensors, actuators",
                    "CL-3", "CL-5", "disturbance input", "actuate", "observation"):  # fmt: skip
@@ -227,5 +227,5 @@ def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_fram
     assert "reply" not in prev
 
 
-def test_the_cl4_link_is_long_so_its_label_clears_the_operators_title():
+def test_the_cl4_link_is_long_so_its_label_clears_the_players_title():
     assert 'Result, from an earlier resolution" -..-> req' in TEXT["loop.mmd"]

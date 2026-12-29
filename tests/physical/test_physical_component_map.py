@@ -356,7 +356,7 @@ def test_the_four_hookups_are_apart_from_the_core(rows, pd_yaml, table):
     }
 
 
-def test_the_adapter_protocol_row_has_no_retired_name_in_its_id(rows):
+def test_the_adapter_contract_row_has_no_retired_name_in_its_id(rows):
     ids = {r["id"] for r in rows}
     assert "adapter_protocol" in ids and "adapter_flight" not in ids
     r = next(r for r in rows if r["id"] == "adapter_protocol")

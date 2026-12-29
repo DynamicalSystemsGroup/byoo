@@ -108,7 +108,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("sent", status="closed") if action == "send" else Pos(MOVES[action])
 
 
-def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
     """The values a move declares for its writes."""
     k = WRITES.get(action)
     return {k: p[k]} if k in p else {}
@@ -241,7 +241,9 @@ class Letters:
         if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
-        found += [("not admissible", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
+        found += [
+            ("not admissible", k) for k in sorted(set(declared_writes(u.action, u.params)) - scope)
+        ]
         x = ex.Belief(u.case, i["positions"], i.get("observation", {}), i.get("last"))
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
@@ -272,7 +274,7 @@ class Letters:
         as_if = None
         if u.action != A_Y:  # x̃: the declared write values, and the case moved by τ_a
             moved = {**positions, u.case: tau(u.action, positions[u.case], u.params)}
-            declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
+            declared = {(u.case, k): v for k, v in declared_writes(u.action, u.params).items()}
             as_if = _inputs(moved, now | declared)
         reads = {"positions": dict(positions), "tokens": tokens}
         return {"questions": ex.Questions(_inputs(positions, now), as_if, reads)}
@@ -458,7 +460,7 @@ class Office:
         if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
             return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
-        for k, value in (writes := effect(u.action, u.params)).items():
+        for k, value in (writes := declared_writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}

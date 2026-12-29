@@ -279,7 +279,7 @@ BOUND_KINDS = {
 POLICY_SLOTS = {"state check", "metric evaluation", "advance"}
 
 
-def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_operators():
+def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_players():
     assert BLOCK_BOUNDARY.keys() == {b.name for b in RESOLUTION.blocks if b.tier is Tier.BOUND}
     for b in RESOLUTION.blocks:
         if b.name in BLOCK_BOUNDARY:

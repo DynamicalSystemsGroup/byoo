@@ -148,7 +148,9 @@ def machine(consider_at, grants):
     base = game.work_queue(grants=frozenset(game_fx.GRANTS) | grants)
     decl = replace(base, actions=(*base.actions, oracles.consider(at=consider_at)))
     floor = game_fx.Floor()
-    floor.effect = lambda u: {} if u.action == "consider" else game_fx.Floor.effect(floor, u)
+    floor.declared_writes = lambda u: (
+        {} if u.action == "consider" else game_fx.Floor.declared_writes(floor, u)
+    )
     return decl, Evaluator(drop(game.board(floor, decl)), **BASE)
 
 

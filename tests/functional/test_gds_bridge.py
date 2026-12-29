@@ -56,13 +56,13 @@ def test_a_well_formed_resolution_passes_every_gds_check():
 
 
 def test_the_translation_keeps_roles_tiers_traces_and_wires():
-    spec, system = build(resolution())
+    spec, control_system = build(resolution())
     roles = {n: type(b).__name__ for n, b in spec.blocks.items()}
     assert roles == {b.name: b.role.value for b in resolution().blocks}
     assert spec.blocks["propose"].tags == {"tier": "concrete", "trace": "R-4 R-7"}
-    edges = {(w.source, w.target, w.is_temporal) for w in system.wirings}
+    edges = {(w.source, w.target, w.is_temporal) for w in control_system.wirings}
     assert ("apply", "propose", True) in edges and ("propose", "decide", False) in edges
-    assert len(system.wirings) == 5
+    assert len(control_system.wirings) == 5
     assert port_name(Relaxation) == "Relaxation + Move"
 
 

@@ -54,7 +54,7 @@ def test_logical_fa1_the_default_rel_is_guards_reads_writes_and_positions_with_y
     assert isinstance(d.rel("write"), frozenset)
 
 
-def test_logical_fa1_the_default_rel_of_a_system_written_action_uses_its_fixed_wr():
+def test_logical_fa1_the_default_rel_of_an_action_whose_values_a_system_of_record_supplies_uses_its_fixed_wr():
     d = eligibility_ex.eligibility()
     assert d.rel("release") == {"released", "y", S}  # wr fixed; within_acceptable_range reads y
     assert d.rel("submit") == {"changed", S}  # SHOULD changes_something reads changed

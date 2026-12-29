@@ -80,7 +80,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("accepted", status="closed") if p.get("verdict") == "accept" else Pos("drafting")
 
 
-def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
     """The values a move declares for its writes; Wr(a, p) is their variables."""
     if action == "write":
         return {"text": p["text"]} if "text" in p else {}
@@ -123,7 +123,7 @@ class Review:
 
     def writes(self, action: str, p: Mapping[str, object]) -> dict[str, object]:
         """The declared write values; none with C-K2 null."""
-        return effect(action, p) if self.coupled else {}
+        return declared_writes(action, p) if self.coupled else {}
 
     def reads(self) -> set[str]:
         """The variables the conditions read, which observation reads; none with C-K2 null."""

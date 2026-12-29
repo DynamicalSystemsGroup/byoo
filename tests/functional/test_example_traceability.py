@@ -123,8 +123,8 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
     ]  # the reviewer measures
     engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
     assert move_result_kinds(play(Office(), engineer)) == ["no write", "actuated", "no write"]
-    operator = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
-    assert operator.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
+    preparer = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
+    assert preparer.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
     unheld = play(Office(), [("ash", "open", "c9")])
     assert refusals(unheld.outputs[0]) == (("intake", ("case not held",), ("open",)),)
 

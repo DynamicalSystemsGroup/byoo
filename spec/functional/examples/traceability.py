@@ -133,7 +133,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("closed", status="closed") if action == "attest" else Pos(MOVES[action])
 
 
-def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
     """The values a move declares for its writes: Wr(a, p) is the parameter of that name."""
     return {k: p[k] for k in ("evidence", "attestation") if k in p}
 
@@ -271,7 +271,9 @@ class Trace:
         if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
-        found += [("not admissible", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
+        found += [
+            ("not admissible", k) for k in sorted(set(declared_writes(u.action, u.params)) - scope)
+        ]
         x, guards = (
             ex.Belief(u.case, i["positions"], i["observation"], None),
             self.guards.get(u.action, ()),
@@ -299,7 +301,7 @@ class Trace:
             return {"questions": None}
         obs = i["observation"]
         now = {key: r.value for key, r in obs.items()}
-        declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
+        declared = {(u.case, k): v for k, v in declared_writes(u.action, u.params).items()}
         as_if = None if u.action == A_Y else _inputs(now | declared)  # x̃; σ is not read
         reads = {"tokens": {key: r.token for key, r in obs.items()}}
         return {"questions": ex.Questions(_inputs(now), as_if, reads)}
@@ -481,7 +483,7 @@ class Office:
         if moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items()):
             return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
-        for k, value in (writes := effect(u.action, u.params)).items():
+        for k, value in (writes := declared_writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}

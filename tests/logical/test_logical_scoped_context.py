@@ -27,8 +27,8 @@ PLAIN = ("plain output",)
 class QueueFloor(g.Floor):
     """The functional floor, told that the probe actuates no write."""
 
-    def effect(self, u):
-        return {} if u.action == PROBE else super().effect(u)
+    def declared_writes(self, u):
+        return {} if u.action == PROBE else super().declared_writes(u)
 
 
 def rig():

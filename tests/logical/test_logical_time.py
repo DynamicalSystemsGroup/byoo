@@ -412,7 +412,7 @@ def test_the_metric_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflo
     assert level.take_reading() == 0.0 and level.emulated.values()[(CASE, "level")] == 10.0
 
 
-def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_control_action():
+def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actuation():
     """MINOR 5: the tank drains by the operator's action; without it J is constant in every action."""
     run = Run()  # filling at 0.5, draining at 0.1: the margin shrinks
     run.start(deadline=120)

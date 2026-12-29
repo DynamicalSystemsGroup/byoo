@@ -169,7 +169,7 @@ class Verdict:
         return not self.spec_errors and not self.failures
 
 
-def verify(spec: gds.GDSSpec, system: gds.SystemIR) -> Verdict:
+def verify(spec: gds.GDSSpec, control_system: gds.SystemIR) -> Verdict:
     """Run gds-core's checks on a translated resolution.
 
     Parameters
@@ -184,4 +184,4 @@ def verify(spec: gds.GDSSpec, system: gds.SystemIR) -> Verdict:
         generic checks G-001 to G-006.
     """
     findings = [f for check in SPEC_CHECKS for f in check(spec)]
-    return Verdict(spec.validate_spec(), findings + gds.verify(system).findings)
+    return Verdict(spec.validate_spec(), findings + gds.verify(control_system).findings)

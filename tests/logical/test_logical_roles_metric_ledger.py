@@ -331,7 +331,7 @@ def test_under_the_empty_role_policy_every_actor_holds_the_one_role_none():
 # The state check: positions afford, the systems afford, scope, a condition reading y.
 
 
-def test_an_action_is_afforded_by_its_position_and_by_the_systems():
+def test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record():
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert refused(out[1], "state check") == [
         ("state check", ("not afforded",), ("triage",))

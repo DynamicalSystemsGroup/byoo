@@ -317,7 +317,7 @@ class Floor:
         change = {(k := rng.choice(keys)): world[k][0] + 1} if hit else {}
         return Shock(change, self.disposition)
 
-    def effect(self, u: Act) -> dict[str, object]:
+    def declared_writes(self, u: Act) -> dict[str, object]:
         """δ_{a,p}: the systems' effect, here exactly the declared write."""
         return {} if u.action == A_Y else self.queue.writes(u)
 
@@ -362,7 +362,7 @@ class Floor:
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u, writes = d.move, self.effect(d.move)
+        u, writes = d.move, self.declared_writes(d.move)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
@@ -394,7 +394,7 @@ class Floor:
         ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
         left unbound in it. The default is the deployment's own, ``self.binding()``.
         """
-        world = {"outside change": self.law, "K_ext": K, "effects": self.effect}
+        world = {"outside change": self.law, "K_ext": K, "effects": self.declared_writes}
         world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)

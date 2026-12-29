@@ -34,8 +34,8 @@ HELD_BY = ("worker", "reviewer")
 class QueueFloor(g.Floor):
     """The functional floor, told that an execute actuates no write (its systems have no effect for it)."""
 
-    def effect(self, u):
-        return {} if u.action in EXECUTES else super().effect(u)
+    def declared_writes(self, u):
+        return {} if u.action in EXECUTES else super().declared_writes(u)
 
 
 def declared(nu=lx.NU, extra=(), grants=()):
