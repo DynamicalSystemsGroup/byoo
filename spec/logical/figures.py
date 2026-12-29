@@ -339,7 +339,7 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
     -------
     int
         0 on success; 1 when, with ``--check``, any figure is missing or differs, or another
-        file, neither hidden nor named ``seat-view-*.mmd``, is in the folder.
+        file, neither hidden nor named ``listing-*.mmd``, is in the folder.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare with the files on disk")
@@ -350,7 +350,7 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
                  or (target / n).read_text(encoding="utf-8") != t]  # fmt: skip
         extra = sorted(p.name for p in target.glob("*")
                        if p.name not in shown and not p.name.startswith(".")
-                       and not p.match("seat-view-*.mmd"))  # fmt: skip
+                       and not p.match("listing-*.mmd"))  # fmt: skip
         for name in stale:
             print(f"{name} is stale: run without --check", file=sys.stderr)
         for name in extra:

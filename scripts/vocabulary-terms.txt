@@ -22,6 +22,9 @@
 #   Outcome -> move_result (also catches the lower-case `outcome`, which the one-sense row below keeps in
 #   some senses: the allow table says which)
 #   domain ontology -> world_model       process ontology -> rules      event log -> logs
+#   seat -> role_at_stage, listings      knob -> action      panel -> listed_variables
+#   instrument -> listing                interlock -> guard
+#   (the picture's words: `crew-stations.md` keeps them as its rows; spec/ and tests/ name the code by the glossary's words)
 # In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
 # In, by the ACE's call, for one kind: `attribute: logging`, the ledger slot's attribute (`d.logging`, and so
 # `logging_pipeline` and `logging_rules` as attributes). A term written `kind: words` is a hit in names of that
@@ -35,8 +38,6 @@
 #   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,
 #   logging (as any name but the attribute above), loss, surface, permit, finding, proposal: Kind `one sense`.
 #   tier: Kind `one sense`; kept as a level of abstraction.
-#   seat, knob, panel, instrument, interlock: Kind `picture`; `crew-stations.md` keeps them as its rows and the
-#   renaming of the code is the picture's unit; they are searched and reviewed, not entries of this check.
 #   Port, port: Kind `avoid`; `Port` is kept as a block's typed connection point (call 1).
 #   operator, measurement, cause, effect, policy, protocol, control, model, system, score: Kind `avoid`;
 #   several say-instead words by sense, each kept where the glossary or an outside interface keeps it.
@@ -66,6 +67,11 @@ process ontology
 event log
 verbose
 attribute: logging
+seat
+knob
+panel
+instrument
+interlock
 
 [allowed]
 verbose store

@@ -178,7 +178,7 @@ class Run:
         return v
 
     def rows(self, who: str) -> components.Rows:
-        """The actor's listing on the state as it stands: its seat's rows (the resolution is not taken)."""
+        """The actor's listing on the state as it stands: its role's rows (the resolution is not taken)."""
         return listing.evaluate(self.binding, self.x, f"tok-{who}")
 
 

@@ -34,11 +34,11 @@ def test_check_mode_exits_non_zero_on_any_difference_or_extra_file(tmp_path):
     assert figures.main(["--check"], target=tmp_path) == 1
 
 
-def test_the_specifications_check_leaves_the_seat_views_to_their_own_generator(tmp_path):
+def test_the_specifications_check_leaves_the_listing_figures_to_their_own_generator(tmp_path):
     assert sorted(TEXT) == ["gds-spec.mmd", "loop.mmd", "stage-view.mmd"]
     assert figures.main([], target=tmp_path) == 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(TEXT)  # no seat view is written
-    (tmp_path / "seat-view-x.mmd").write_text("not a figure of this generator\n", encoding="utf-8")
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(TEXT)  # no listing is written
+    (tmp_path / "listing-x.mmd").write_text("not a figure of this generator\n", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 0  # neither stale nor an extra file
     (tmp_path / "old.mmd").write_text("", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 1  # any other extra file is reported
