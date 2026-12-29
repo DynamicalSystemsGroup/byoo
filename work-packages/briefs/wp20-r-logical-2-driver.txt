@@ -55,9 +55,16 @@ Choices of the unit (flags, with the lean taken; none needs a call):
 ================ MERGE OF dev 18d78df9 (RL-3 merged; the last of the three logical units); written Tue Dec 29 04:09:10 EST 2026 (TZ=America/New_York date)
  Commits: d0dcdb35 (the merge) and the commit of this record. Conflicts: work-packages/WP20-rename-list.md alone (notes/mission-2/physical/trace.md and spec/physical/trace.py merged without conflict: RL-3's LR-17 line :180 and my :145 :199 :229 are different lines); the rename list was taken from dev (`git checkout --theirs`), then recs.py (0 to apply), the generators physical.trace and physical.component_map (each then --check: clean) and kept.py --write were run again, no hand resolution.
  FINISHED FOLDER: kept.py --write now adds `- `notes/mission-2/logical`` after the existing items of 'Finished folders:' (a second run leaves it where it is). With the folder finished R0's check holds EVERY hit of the 58 terms in notes/mission-2/logical to a kept row (RL-1's, RL-3's and this unit's): rl.kept_hits(...)[1] == [] and tests/scripts/test_rename_list.py green (M11 below: taking one RL2 row out makes it name the hit).
- THE HAND-OVER ROW (`operator`, `seat` and `knob` in `crew-stations.md`, 'Hand-over' table): NOT retired: R0's whole-folder check passes with the row in place, and tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2 fails when the row is taken out (the table holds a row for each thing the previous package handed over); the picture words stay under RL-3's rows. The unit tried it (kept.py with the row dropped), saw the failure and put the file back from dev.
+ THE HAND-OVER ROW (`operator`, `seat` and `knob` in `crew-stations.md`, 'Hand-over' table): NOT retired. The check passes without the folder's hits being the cause, but tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2 fails when the row is taken out (the table holds a row for each thing the previous package handed over); the picture words stay under RL-3's rows. The unit tried it (kept.py with the row dropped), saw the failure and put the file back from dev.
  Replay from the record's text (extract.py cut every script out of the record; each is the file that was run) at dev 18d78df9: 10 of 10 files the same as the worktree's; the second recs.py run applies 0; the second kept.py run leaves the list as it was.
- Mutations re-run (mutate.sh, now 11 M cases plus faults.py's 39: 39 cases, 0 not as expected; M11 new):
+
+================ DELTA ROUND (the delta review of 293c59c7: pass, with one defect and three small ones; checks.py, faults.py and this record only, no row, hit or gate changed); written Tue Dec 29 04:48:30 EST 2026 (TZ=America/New_York date)
+ D1: the heading comparison had no fault case that failed without it (F1 and F2 are caught by the required-heading loop). New cases: F8 (a heading outside the four renumbered: ### 1.2 -> ### 1.9) and F9 (a prose line turned into a heading), both expecting 'renumbered'; F1 now says in its name that the required-heading loop reads it. Proof: with the comparison disabled in a copy of checks.py (mutate.sh, section D) F8 and F9 go BAD, and no other case does.
+ W5: a `module.attr` pointer must be the module's own attribute: `attr in vars(m)` and `getattr(vars(m)[attr], "__module__", m.__name__) == m.__name__`. New cases Q7 (oracles.GameDeclaration), Q8 (oracles.dataclass), Q9 (oracles.annotations); Q4 and Q5 expect the new message. Proof (section D): with the old `hasattr` test Q7, Q8 and Q9 go BAD; Q4 and Q5 fail with either test (a name the module does not hold at all is refused by both), which the label says.
+ Malformed yaml in boundaries.md: `yaml.safe_load` is wrapped (`yaml.YAMLError` is a message 'the yaml does not parse', and an early return); case B14; with the guard disabled B14 goes BAD (a Traceback).
+ Section 4's items check: F4's remark was only partly right. The check reads the whole first cell (a word added next to an id), the id reading of the shape check reads the id alone. F4 now says 'loses its id' (the shape check's message) and the new case F10 ('| W-54 | wire |' -> '| W-54 x | wire |', the id kept) reaches the items check alone: it expects 'the items of section 4'; with the comparison disabled F10 goes BAD.
+ faults.py now holds 46 cases; mutate.sh has the section D (each guard disabled once in a copy of checks.py, the cases that must go BAD named). Replay re-verified from this record's text (extract.py, each script identical to the one run) at dev 18d78df9: 10 of 10 files the same, second recs.py run applies 0, second kept.py run changes nothing.
+ Mutations (mutate.sh M1-M11, faults.py's 46 cases and section D), re-run from the record's text:
 
 --- M1: rule 0 expects 4 matches, not 5 (run on the base's own tree)
 REFUSED, nothing written:
@@ -76,7 +83,7 @@ boundaries.md: sections ['1', '2', '3', '4', '5', '6', '7', '9']
 exit 1
 
 --- M4: a pointer to a name that does not exist (oracles.Jobs -> oracles.Tickets)
-FA-1.md: logical.oracles.Tickets does not exist
+FA-1.md: logical.oracles.Tickets is not an attribute the module defines
 exit 1
 
 --- M5: a retired word taken in on a changed line (the seat)
@@ -114,6 +121,7 @@ ok  B3 section 7 heading goes (early return, no crash): exit 1 | boundaries.md: 
 ok  B4 'What may never cross' goes from section 3: exit 1 | boundaries.md: section 2 lost 'What may never cross'
 ok  B5 a statement prefix skips a number (the ids of the line are read first): exit 1 | notes/mission-2/logical/boundaries.md:35: the ids named by the line changed
 ok  B6 the yaml key fa1_surface renamed (early return, no crash): exit 1 | boundaries.md: the yaml's keys ['closed_loop', 'fa1_surfaces', 'items']
+ok  B14 the yaml does not parse (a message, no Traceback): exit 1 | boundaries.md: the yaml does not parse: while parsing a flow node
 ok  B7 a yaml boundary is none of the four: exit 1 | boundaries.md: a boundary of the yaml is none of the four (+1 more)
 ok  B8 table and yaml name different items: exit 1 | boundaries.md: section 6's table and the yaml name different items (+1 more)
 ok  B9 a table cell goes back to the retired word: exit 1 | boundaries.md: request is operators in the table and players in the yaml
@@ -121,10 +129,13 @@ ok  B10 row 14 numbered 15: exit 1 | boundaries.md: section 7 has no fourteen ro
 ok  B11 row 1 quotes spec 7.3 differently: exit 1 | boundaries.md: row 1 quotes spec 7.3 differently
 ok  B12 the count line goes: exit 1 | boundaries.md: the count line is gone
 ok  B13 P-2 loses its acceptable range: exit 1 | boundaries.md: P-2 no longer names an acceptable range
-ok  F1 a heading renumbered: exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not) (+1 more)
+ok  F1 a required heading renumbered (the required-heading loop reads it): exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not) (+1 more)
 ok  F2 section 4's heading goes (early return, no crash): exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not) (+1 more)
+ok  F8 a heading outside the four renumbered (only the heading comparison reads it): exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not)
+ok  F9 a prose line turned into a heading (only the heading comparison reads it): exit 1 | FA-1.md: a heading was added, removed or renumbered (a title may change, a marker and a number may not)
 ok  F3 a first cell of 3.1 changed: exit 1 | FA-1.md: a first cell of ### 3.1 changed
-ok  F4 an item of section 4 changed (the items are ids: the ids of the line are read first): exit 1 | notes/mission-2/logical/FA-1.md:163: the ids named by the line changed
+ok  F4 an item of section 4 loses its id (the ids of the line are read first): exit 1 | notes/mission-2/logical/FA-1.md:163: the ids named by the line changed
+ok  F10 an item of section 4 gains a word, its id kept (only the items check reads it): exit 1 | FA-1.md: the items of section 4 (the first column the component map reads) changed
 ok  F5 section 5 loses a cell: exit 1 | FA-1.md: section 5 has 18 cells, not 19
 ok  F6 the list of new terms for D-7 goes: exit 1 | FA-1.md: the list of new terms for D-7 is gone
 ok  F7 positive control: a heading retitled passes: exit 0 | checks: every structure check holds
@@ -138,11 +149,33 @@ ok  R2 a retired word in trace.py: exit 1 | spec/physical/trace.py:229: the line
 ok  Q1 a test name that is only a prefix of a real test: exit 1 | FA-1.md: no test test_logical_fa1_considering_one_candidate_returns_its
 ok  Q2 a test file that does not exist: exit 1 | FA-1.md: no test file test_logical_fa1_invariantz.py
 ok  Q3 a path that does not exist: exit 1 | FA-1.md: no file spec/logicalx/
-ok  Q4 a module attribute that does not exist: exit 1 | FA-1.md: logical.oracles.Tickets does not exist
-ok  Q5 a module attribute that is only a GameDeclaration attribute: exit 1 | FA-1.md: logical.oracles.listed_variables does not exist
+ok  Q4 a module attribute that does not exist: exit 1 | FA-1.md: logical.oracles.Tickets is not an attribute the module defines
+ok  Q5 a module attribute that is only a GameDeclaration attribute: exit 1 | FA-1.md: logical.oracles.listed_variables is not an attribute the module defines
+ok  Q7 a name the module imports from another (oracles.GameDeclaration): exit 1 | FA-1.md: logical.oracles.GameDeclaration is not an attribute the module defines
+ok  Q8 a name the module imports from the library (oracles.dataclass): exit 1 | FA-1.md: logical.oracles.dataclass is not an attribute the module defines
+ok  Q9 the future flag the module imports (oracles.annotations): exit 1 | FA-1.md: logical.oracles.annotations is not an attribute the module defines
 ok  Q6 a class attribute that does not exist: exit 1 | FA-1.md: GameDeclaration.rule_readz does not exist
-39 cases, 0 not as expected
+46 cases, 0 not as expected
 faults.py exit 0
+
+--- D: the heading comparison disabled in a copy of checks.py
+BAD F8 a heading outside the four renumbered (only the heading compari
+BAD F9 a prose line turned into a heading (only the heading comparison
+(the cases that must go BAD: F8, F9)
+
+--- D: the section 4 items comparison disabled in a copy of checks.py
+BAD F10 an item of section 4 gains a word, its id kept (only the items
+(the cases that must go BAD: F10)
+
+--- D: the module's own-attribute test disabled in a copy of checks.py
+BAD Q7 a name the module imports from another (oracles.GameDeclaration
+BAD Q8 a name the module imports from the library (oracles.dataclass):
+BAD Q9 the future flag the module imports (oracles.annotations): exit 
+(the cases that must go BAD: Q7, Q8, Q9; Q4 and Q5 fail with either test)
+
+--- D: the yaml's parse guard disabled in a copy of checks.py
+BAD B14 the yaml does not parse (a message, no Traceback): exit 1 | Tr
+(the cases that must go BAD: B14)
 
 --- M10: kept.py without the sense of 'takes effect' and 'side effects'
 FAULT notes/mission-2/logical/boundaries.md:91: effect: no kept sense: - C-6. A redeclaration takes effect only as a new
@@ -164,7 +197,7 @@ same as the worktree: tests/logical/test_logical_records.py
 same as the worktree: tests/physical/test_physical_trace.py
 same as the worktree: work-packages/WP20-rename-list.md
 
- (C) Checks at the committed head of this record: scripts/check.sh --full: `check passed` at 8f7f82a0 (the record's first commit of this section) and again at the final head; the .txt is read by no check. R0's check: no fault for the whole folder.
+ (C) Checks at the committed head of this record: scripts/check.sh --full: `check passed` (the head is named in the unit's report; the .txt is read by no check). R0's check: no fault for the whole folder.
 
 ================== rules/recs.py
 """The record script of the logical records unit RL-2 (WP20): boundaries.md, FA-1.md and placement.md of
@@ -380,7 +413,11 @@ def boundaries(text: str, spec: str | None) -> list[str]:
     import yaml
 
     found = re.search(r"```yaml\n(.*?)```", text, re.S)
-    y = yaml.safe_load(found.group(1)) if found else None
+    try:
+        y = yaml.safe_load(found.group(1)) if found else None
+    except yaml.YAMLError as e:
+        problems.append(f"boundaries.md: the yaml does not parse: {str(e).splitlines()[0]}")
+        return problems
     if not isinstance(y, dict) or set(y) != {"items", "closed_loop", "fa1_surface"}:
         problems.append(f"boundaries.md: the yaml's keys {sorted(y) if isinstance(y, dict) else y}")
         return problems
@@ -515,8 +552,9 @@ def pointers(name: str, text: str, tests: set[str], root: Path) -> list[str]:
             if not (root / "spec" / "logical" / f"{mod}.py").exists():
                 problems.append(f"{name}: no file spec/logical/{mod}.py")
             continue
-        if not hasattr(m, attr):
-            problems.append(f"{name}: logical.{mod}.{attr} does not exist")
+        # the module's own attribute: defined in it, not imported into it (`oracles.GameDeclaration`, `oracles.dataclass` are refused)
+        if attr not in vars(m) or getattr(vars(m)[attr], "__module__", m.__name__) != m.__name__:
+            problems.append(f"{name}: logical.{mod}.{attr} is not an attribute the module defines")
     for cls, attr in sorted(set(re.findall(r"`(GameDeclaration|Hooks|Action|Metric|Condition|EventKind|LogRule)\.([A-Za-z_]+)", text))):
         from logical import declarations as d
 
@@ -601,6 +639,7 @@ CASES = [
     ("B4 'What may never cross' goes from section 3", BD, "**What may never cross.**", "**What can cross.**", "lost 'What may never cross'"),
     ("B5 a statement prefix skips a number (the ids of the line are read first)", BD, "- O-2. Permission", "- O-3. Permission", "ids named by the line"),
     ("B6 the yaml key fa1_surface renamed (early return, no crash)", BD, "fa1_surface:\n", "fa1_surfaces:\n", "the yaml's keys"),
+    ("B14 the yaml does not parse (a message, no Traceback)", BD, "fa1_surface:\n", "fa1_surface: [\n", "the yaml does not parse"),
     ("B7 a yaml boundary is none of the four", BD, "{item: observation, kind: block, boundary: world}", "{item: observation, kind: block, boundary: wurld}", "none of the four"),
     ("B8 table and yaml name different items", BD, "| observation.afforded | port |", "| observation.affordedx | port |", "different items"),
     ("B9 a table cell goes back to the retired word", BD, "| request | block | players |", "| request | block | operators |", "in the table and"),
@@ -609,10 +648,13 @@ CASES = [
     ("B12 the count line goes", BD, "Count: fourteen rows", "Count: thirteen rows", "the count line"),
     ("B13 P-2 loses its acceptable range", BD, p2, None, "P-2 no longer"),
     # FA-1.md
-    ("F1 a heading renumbered", FA, "### 3.2 ", "### 3.9 ", "the heading '### 3.2' is gone"),
+    ("F1 a required heading renumbered (the required-heading loop reads it)", FA, "### 3.2 ", "### 3.9 ", "the heading '### 3.2' is gone"),
     ("F2 section 4's heading goes (early return, no crash)", FA, "## 4. New wires", "## 4x New wires", "is gone"),
+    ("F8 a heading outside the four renumbered (only the heading comparison reads it)", FA, "### 1.2 ", "### 1.9 ", "renumbered"),
+    ("F9 a prose line turned into a heading (only the heading comparison reads it)", FA, "An oracle is named by four hooks", "## An oracle is named by four hooks", "renumbered"),
     ("F3 a first cell of 3.1 changed", FA, "### 3.1 Sections of `spec.md`\n\n| ", "### 3.1 Sections of `spec.md`\n\n| x", "a first cell of ### 3.1 changed"),
-    ("F4 an item of section 4 changed (the items are ids: the ids of the line are read first)", FA, item4, None, "ids named by the line"),
+    ("F4 an item of section 4 loses its id (the ids of the line are read first)", FA, item4, None, "ids named by the line"),
+    ("F10 an item of section 4 gains a word, its id kept (only the items check reads it)", FA, "| W-54 | wire |", "| W-54 x | wire |", "the items of section 4"),
     ("F5 section 5 loses a cell", FA, "| oracle pattern |", "|  |", "section 5 has"),
     ("F6 the list of new terms for D-7 goes", FA, "- **New terms for D-7:**", "- **New terms for D7:**", "for D-7 is gone"),
     ("F7 positive control: a heading retitled passes", FA, "### 3.1 Sections of `spec.md`", "### 3.1 Sections of the spec, retitled", None),
@@ -629,8 +671,11 @@ CASES = [
     ("Q1 a test name that is only a prefix of a real test", FA, "`test_logical_fa1_considering_one_candidate_returns_its_estimate_alone`", "`test_logical_fa1_considering_one_candidate_returns_its`", "no test"),
     ("Q2 a test file that does not exist", FA, "`test_logical_fa1_invariants.py", "`test_logical_fa1_invariantz.py", "no test file"),
     ("Q3 a path that does not exist", FA, "`spec/logical/", "`spec/logicalx/", "no file"),
-    ("Q4 a module attribute that does not exist", FA, "oracles.Jobs", "oracles.Tickets", "does not exist"),
-    ("Q5 a module attribute that is only a GameDeclaration attribute", FA, "oracles.Jobs", "oracles.listed_variables", "does not exist"),
+    ("Q4 a module attribute that does not exist", FA, "oracles.Jobs", "oracles.Tickets", "not an attribute the module defines"),
+    ("Q5 a module attribute that is only a GameDeclaration attribute", FA, "oracles.Jobs", "oracles.listed_variables", "not an attribute the module defines"),
+    ("Q7 a name the module imports from another (oracles.GameDeclaration)", FA, "oracles.Jobs", "oracles.GameDeclaration", "not an attribute the module defines"),
+    ("Q8 a name the module imports from the library (oracles.dataclass)", FA, "oracles.Jobs", "oracles.dataclass", "not an attribute the module defines"),
+    ("Q9 the future flag the module imports (oracles.annotations)", FA, "oracles.Jobs", "oracles.annotations", "not an attribute the module defines"),
     ("Q6 a class attribute that does not exist", FA, "`GameDeclaration.rule_reads`", "`GameDeclaration.rule_readz`", "does not exist"),
 ]
 
@@ -946,6 +991,18 @@ mut "M9: trace.py quotes P-2 by its old title" spec/physical/trace.py "P-2: acce
 say "F: the fault cases of checks.py (each on the applied tree against the base's, undone after)"
 "$PY" -B "$D/faults.py" "$C" "$B" "$D/checks.py"
 echo "faults.py exit $?"
+# each guard of checks.py disabled once: the cases that read it must then fail (BAD), the others stay ok
+disable() {  # name, old text of checks.py, new text, the case names that must go BAD
+  local name=$1 old=$2 new=$3 cases=$4
+  say "D: $name disabled in a copy of checks.py"
+  cp "$D/checks.py" "$T/checks_d.py"; sub "$T/checks_d.py" "$old" "$new"
+  "$PY" -B "$D/faults.py" "$C" "$B" "$T/checks_d.py" 2>&1 | grep "^BAD" | cut -c1-70
+  echo "(the cases that must go BAD: $cases)"
+}
+disable "the heading comparison" 'if heads(b) != heads(a):' 'if False:' "F8, F9"
+disable "the section 4 items comparison" 'if items != itemsb:' 'if False:' "F10"
+disable "the module's own-attribute test" 'if attr not in vars(m) or getattr(vars(m)[attr], "__module__", m.__name__) != m.__name__:' 'if not hasattr(m, attr):' "Q7, Q8, Q9; Q4 and Q5 fail with either test"
+disable "the yaml's parse guard" 'except yaml.YAMLError as e:' 'except ZeroDivisionError as e:' "B14"
 # kept.py: a hit with no kept sense is a fault
 cp -r "$D" "$T/r3"; sub "$T/r3/kept.py" '(["effect"], r"takes effect|side effects",' '(["effect"], r"takes effectx|side effectsx",'
 say "M10: kept.py without the sense of 'takes effect' and 'side effects'"
