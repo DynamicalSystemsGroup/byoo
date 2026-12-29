@@ -343,13 +343,28 @@ one row for each of its 40 rows, and the test above equals the table to git.
 
 ## R-9: new prose and vocabulary reviewed by sense
 
-Pending the fresh senses review. The method, as the scope fixes it: a reviewer who has not worked on the package reads the
-specification, the tests and the design set at the head, and the package's own new prose (the list's prose, the proposals note, the
-progress and board lines of the closing unit), one row per kind: the 21 words retired in every sense, the 14 retired in one sense,
-the 13 on the avoid list, the 5 picture words and the 13 words with no code form; each row has the hit count in `spec/`, `tests/` and
-the design set, the senses found, and a sample of the kept rows' reasons read against the glossary and the decided calls. A hit in a
-retired sense behind a kept row is a defect and so is a renamed kept sense; each is fixed before acceptance. The review's table is
-added by the PM before acceptance.
+Three fresh reviewers who had not worked on the package read the specification, the tests and the design set at `6545f786`, the head of the
+closing unit before its review fixes: one on the words retired in every sense, the picture's words and the words with no code form, with a
+sample of the kept rows and the package's own new prose; and two on the words with the most hits (the retired-in-one-sense words and
+the avoid list), reading each hit in context. The fixes below were made in the closing unit's review rounds; a fresh delta review read each round.
+
+| Kind | Words | Hits in `spec/`, `tests/`, design set (lines) | Senses found | Result |
+|---|---|---|---|---|
+| Retired in every sense | 21 words, with `outcome` and `logging` | none outside kept quotation, history rows, first-mission paths and ordinary English | the AICC step, "each step of the work", the verb *land*, the provenance value "observed", the Python `logging` module, file names, aka entries with their sources | no hit in the records' own voice |
+| Retired in one sense | 14 words | `answer` 28/108/104, `finding` 28/18/54, `tier` 96/158/491, `class` 216/272/135, `instance` 6/9/12, `surface` 22/35/47, `proposal` 2/31/16, `measurement` 91/113/240, `policy`, `port`, `oracle` and the rest, read in context | the kept senses of each word as the glossary and the decided calls keep them | three retired-sense clusters found, fixed in the closing unit: `tier` as a strictness level (`couplings.md`, three lines, now `level`); an adapter's report as `answer` (`bindings.md`, now `receipt` and `reply`, with the authority's two lines); `effect` as what a write changes (about fourteen lines and the glossary term, now *actuated change*, id `actuated-change`); one `finding` reading was judged a kept sense on a second reading and left |
+| Avoid list | 13 words as the scope counts them, with their forms | `system`, `model`, `control`, `port`, `effect` and `cause` read in full in the design set; the others counted | the kept uses (systems of record, world model, closed-loop control, a block's port, the game's own measurement, the quoted ruling columns) | none outside the kept uses and the effect cluster above |
+| The picture's five words | `seat`, `knob`, `panel`, `instrument`, `interlock` | only `crew-stations.md` section 1, the quoted ruling columns and the checker's own data | the picture as an analogy, by call 4 | none |
+| No code form | `optimise`, `maximise`, `gamify` and their derived nouns | 0 in the 51 design files | none | none |
+
+The 60 kept rows drawn at random (stratified by kind; the draw is seeded with the date of the review) were each read against their hits:
+53 were true of every hit counted, 3 named a sense the file lacks, and 4 were quoted-ruling rows, kept by the decisions of 29 December.
+Thirty-six kept rows were edited and four deleted in the closing unit so that each reason is true of every hit it counts (the senses
+reviewers' own scan found about twenty-five more with a shared reason that named senses a file lacks). The new prose of the package's
+documents uses the glossary's words in its own voice. The review also read three design records as the chief engineer would
+(`functional/spec.md` sections 1 to 3, `logical/crew-stations.md`, `logical/boundaries.md`): no retired or avoided word, no leftover of the
+renaming that no longer reads. What the reviewers did not read line by line, and say so: the larger code-hit groups of `measurement`
+(judged by the kept row and a search for the sensor cue), the planted data of the checker's own tests, and the history records outside
+the design set.
 
 ## For the chief engineer (M6)
 
