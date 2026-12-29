@@ -977,32 +977,32 @@ component_map:
       possible: 1374
     figures:
     - reading: extras_counted
-      tier: firm
+      certainty_counted: firm
       removed: 404
       total: 16580
       gap_to_limit: 1582
     - reading: extras_excluded
-      tier: firm
+      certainty_counted: firm
       removed: 404
       total: 15245
       gap_to_limit: 247
     - reading: extras_counted
-      tier: firm_plus_likely
+      certainty_counted: firm_plus_likely
       removed: 404
       total: 16580
       gap_to_limit: 1582
     - reading: extras_excluded
-      tier: firm_plus_likely
+      certainty_counted: firm_plus_likely
       removed: 404
       total: 15245
       gap_to_limit: 247
     - reading: extras_counted
-      tier: all
+      certainty_counted: all
       removed: 1778
       total: 15206
       gap_to_limit: 208
     - reading: extras_excluded
-      tier: all
+      certainty_counted: all
       removed: 1778
       total: 13871
       gap_to_limit: -1127
