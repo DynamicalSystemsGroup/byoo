@@ -1136,9 +1136,11 @@ def kept_hits(
 def main(root: Path | None = None) -> int:
     """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
     terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
+    # this checkout's design set has a fixed size; a root that is given is a small repository
+    count = DESIGN_FILES if root is None else None
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
-    n, problems = kept_hits(doc, root, design_count=DESIGN_FILES)
+    n, problems = kept_hits(doc, root, design_count=count)
     for problem in problems:
         print(problem)
     if not problems:
