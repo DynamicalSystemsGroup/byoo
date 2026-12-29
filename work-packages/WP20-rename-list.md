@@ -1315,7 +1315,7 @@ Finished folders:
 | RL2 | `notes/mission-2/logical/FA-1.md` | `answer` | 6 | a test's name (`test_..._one_answer_per_candidate_in_order`), held as data: the code units' tests keep or rename their names; the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`; the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `class` | 1 | the code's classes: the declaration classes of `logical.declarations` are Python classes (the word of the language) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `measurement` | 14 | the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15) |
-| RL2 | `notes/mission-2/logical/FA-1.md` | `oracle` | 37 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `oracle` | 38 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `Outcome` | 1 | the world's outcome: a write's declared outcome (deferred, staged, compensated; W6 precedent) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `policy` | 1 | the glossary's `policy-map`, the standard's policy map g (kept, W16) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `Port` | 9 | a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1) |

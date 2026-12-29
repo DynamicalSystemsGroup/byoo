@@ -183,14 +183,14 @@ The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Conditio
 | Term | Symbol | Meaning |
 |---|---|---|
 | relevant information | $\mathrm{Rel}_a$ | the variables, among $K$, $\sigma$ and $y$, relevant to taking action $a$; declared beside its writes; by default its guards' reads (with $y$ where a condition reads it), its writes and the positions, and $y$ for $a_y$ |
-| panel | $\mathrm{Panel}$ | a seat's reads at a stage: the union of $\mathrm{Rel}_a$ over the actions the role is granted there |
+| panel | $\mathrm{Panel}$ | a role's reads at a stage: the union of $\mathrm{Rel}_a$ over the actions the role is granted there |
 | action kind | | write, read or execute: what an action is expected to do; each is a tool call |
 | write action | | an action that changes the state: today's actions |
 | read action | | a lookup of what is held; starts nothing, returns at once, writes nothing; the listing is its query form |
 | execute action | | an action that kicks off an oracle's run; its result comes at once or later, at a latency the game declares (the scope's "cost"; `Hooks.latency`); writes nothing to the domain |
 | considering | | an execute over one candidate action or several, returning each one's result to inform the choice |
 | oracle | | the bound code an oracle pattern runs, hosted by the custodian: a machine outside the game |
-| processor pattern | | a processor named by its hooks, with generic types; the metric is one filling |
+| processor pattern | | an oracle named by its hooks, with generic types; the metric is one filling |
 | hook: when, scope, process, interpret | | when: stage, affordance, grants and guards; scope: what the oracle is given, from the domain and the process state; process: the run; interpret: the processed result, in context |
 | scoped context | | what the board attaches to an oracle's input from the domain and process state |
 | Processed | | the type of an interpreted result, a ruling, or none |
