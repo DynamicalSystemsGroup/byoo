@@ -27,6 +27,7 @@ small repository and shows that it fails on the fault it is for. The real tests 
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -1081,3 +1082,111 @@ def test_a_build_checks_table_that_lacks_a_check_a_cell_or_a_phase_is_found(rows
 )
 def test_questions_that_skip_a_number_a_recommendation_or_fall_short_are_found(doc, expected):
     assert any(expected in t for t in question_problems(doc, 3))
+
+
+# --- the move of the approved glossary and its crosswalk (D-3, R-6) ---------------------------------
+
+NEW_GLOSSARY = "docs/vocabulary/glossary.md"
+NEW_CROSSWALK = "docs/vocabulary/crosswalk"
+CROSSWALK_FILES = ("build.py", "crosswalk.md", "crosswalk.ttl", "sources.md")
+OLD_GLOSSARY = "notes/mission-2/glossary-draft.md"
+OLD_CROSSWALK = "notes/mission-2/crosswalk"
+OLD_NAMES = ("glossary-draft", OLD_CROSSWALK)
+# The commit that created each moved file, which `git log --follow` must reach from the new path.
+CREATED = {
+    NEW_GLOSSARY: "7ef6bfc9",
+    f"{NEW_CROSSWALK}/build.py": "bbfb897c",
+    f"{NEW_CROSSWALK}/crosswalk.md": "bbfb897c",
+    f"{NEW_CROSSWALK}/crosswalk.ttl": "bbfb897c",
+    f"{NEW_CROSSWALK}/sources.md": "cc5115d7",
+}
+FIGURES = [
+    f"docs/images/{name}.svg"
+    for name in ("abstraction-levels", "action-arena", "dependency-structure")
+]
+# Where an old path may still be named: the records of history, the two pointers, this record and this test's data.
+POINTERS = (OLD_GLOSSARY, f"{OLD_CROSSWALK}/README.md")
+ALLOWED_OLD = (
+    *POINTERS,
+    "notes/mission-3/documentation-scope.md",
+    "tests/scripts/test_documentation_scope.py",
+)
+
+
+def git(*args: str, repo: Path = ROOT) -> str:
+    done = subprocess.run(["git", *args], cwd=repo, check=False, capture_output=True, text=True)
+    return done.stdout
+
+
+def is_history(path: str) -> bool:
+    """The history set of R-6: the work packages, the first two missions' documents and the mission's."""
+    name = path.split("/")[-1]
+    return path.startswith("work-packages/") or (
+        "/" not in path
+        and (name == "MISSION-3.md" or (name.startswith("MISSION-2") and name.endswith(".md")))
+    )
+
+
+def old_path_readers(repo: Path, files: list[str]) -> list[str]:
+    """The files, outside the places that may name them, that hold an old path of the glossary or the crosswalk."""
+    found = []
+    for name in files:
+        if is_history(name) or name in ALLOWED_OLD:
+            continue
+        path = repo / name
+        if path.is_file() and any(
+            old in path.read_text(encoding="utf-8", errors="ignore") for old in OLD_NAMES
+        ):
+            found.append(name)
+    return found
+
+
+def test_the_glossary_and_the_crosswalk_are_at_their_new_paths_and_the_glossarys_link_holds():
+    glossary = ROOT / NEW_GLOSSARY
+    assert glossary.is_file()
+    for name in CROSSWALK_FILES:
+        assert (ROOT / NEW_CROSSWALK / name).is_file(), name
+    links = [
+        target.split("#")[0]
+        for target in re.findall(r"\]\(([^)\s]+)\)", glossary.read_text(encoding="utf-8"))
+        if not target.startswith(("http:", "https:", "#", "mailto:"))
+    ]
+    assert links  # the crosswalk's
+    for target in links:
+        assert (glossary.parent / target).exists(), target
+
+
+def test_each_old_path_is_a_pointer_to_the_new_one():
+    old = (ROOT / OLD_GLOSSARY).read_text(encoding="utf-8")
+    assert len(old.splitlines()) == 1 and NEW_GLOSSARY in old
+    assert git("ls-files", OLD_CROSSWALK).split() == [f"{OLD_CROSSWALK}/README.md"]
+    assert NEW_CROSSWALK in (ROOT / OLD_CROSSWALK / "README.md").read_text(encoding="utf-8")
+
+
+def test_no_file_outside_the_records_of_history_names_an_old_path():
+    assert old_path_readers(ROOT, git("ls-files").splitlines()) == []
+
+
+def test_a_file_that_names_an_old_path_is_found(tmp_path):
+    for name in ("live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(
+            f"see {OLD_GLOSSARY} and {OLD_CROSSWALK}/build.py\n", encoding="utf-8"
+        )
+    names = ["live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"]
+    assert old_path_readers(tmp_path, names) == ["live.md", "sub/MISSION-3.md"]
+
+
+@pytest.mark.parametrize("new", CREATED)
+def test_git_log_follows_each_moved_file_back_through_its_old_path(new):
+    created = CREATED[new]
+    if not git("rev-parse", "--verify", "--quiet", f"{created}^{{commit}}"):
+        pytest.skip(f"commit {created} is not in this clone (a shallow clone)")
+    history = git("log", "--follow", "--format=%H", "--", new).split()
+    assert any(commit.startswith(created) for commit in history), (
+        f"{new}: {len(history)} commits, none is {created}"
+    )
+
+
+def test_the_figures_are_the_only_images_the_documentation_holds():
+    assert git("ls-files", "docs/images").split() == FIGURES
