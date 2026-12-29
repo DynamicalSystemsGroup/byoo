@@ -943,9 +943,28 @@ def kept_rows(doc: Doc, section: str = KEPT) -> tuple[dict[str, dict[str, int]],
 
 
 def design_files(doc: Doc) -> list[str]:
-    """The design set: the paths that the rules of 'Files' mark `design`, in order."""
+    """The design set as the rules of 'Files' name it: the paths (at Q2) that they mark `design`, in order."""
     rules, _ = rules_of(doc)
     return sorted(r.pattern for r in rules if r.disposition == "design")
+
+
+def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
+    """The design set where it is now: a path of the rules that is not tracked (the index, with what is
+    staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
+    searched under its new name. A path that is neither tracked nor renamed is a fault."""
+    paths = design_files(doc)
+    here = set(git(repo, "ls-files").stdout.splitlines())
+    moved: dict[str, str] = {}
+    if any(path not in here for path in paths):
+        done = git(repo, "diff", "--cached", "-M", "--name-status", q_commit(doc))
+        for line in done.stdout.splitlines():
+            cells = line.split("\t")
+            if len(cells) == 3 and cells[0].startswith("R"):
+                moved[cells[1]] = cells[2]
+    now = sorted(moved.get(path, path) for path in paths)
+    return now, [
+        f"{p}: a design file that is neither tracked nor renamed" for p in now if p not in here
+    ]
 
 
 def table_problems_against_tree(
@@ -986,11 +1005,11 @@ ALL_FOLDERS = False
 FOLDER = re.compile(r"^- `([^`]+)`\s*$")
 
 
-def finished_folders(doc: Doc) -> tuple[list[str], list[str]]:
+def finished_folders(doc: Doc, design: list[str] | None = None) -> tuple[list[str], list[str]]:
     """The folders on the list of finished folders of 'Kept hits (records)' (a line `- `path``, one folder
     to a line; no such line is an empty list), and the faults of the list: a folder listed twice, and a
-    folder that holds no design file."""
-    design = design_files(doc)
+    folder that holds no design file (of `design`, by default the paths of the rules)."""
+    design = design_files(doc) if design is None else design
     folders: list[str] = []
     problems: list[str] = []
     for line in doc.sections.get(KEPT_RECORDS, []):
@@ -1033,6 +1052,7 @@ def kept_hit_problems(
     record_lines: dict[str, dict[str, int]] | None = None,
     finished_lines: dict[str, dict[str, int]] | None = None,
     all_folders: bool = False,
+    design_paths: list[str] | None = None,
 ) -> list[str]:
     """The faults of both tables. A row is checked wherever its file is: the tree's lines in the file
     (`files_lines` for the code table, `record_lines` for the records table) equal the row's count. A hit
@@ -1042,8 +1062,9 @@ def kept_hit_problems(
     `all_folders`, every design file counts as finished and a design file outside the folders is a fault."""
     code, problems = kept_rows(doc)
     records, more = kept_rows(doc, KEPT_RECORDS)
-    design = set(design_files(doc))
-    folders, listed = finished_folders(doc)
+    paths = design_files(doc) if design_paths is None else design_paths
+    design = set(paths)
+    folders, listed = finished_folders(doc, paths)
     problems += more + listed
     problems += table_problems_against_tree(code, files_lines, design, False)
     scope = design if all_folders else {path for path in design if in_folders(path, folders)}
@@ -1068,8 +1089,9 @@ def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[in
     asks that every design file lie in a finished folder."""
     code, _ = kept_rows(doc)
     records, _ = kept_rows(doc, KEPT_RECORDS)
-    design = tuple(design_files(doc))
-    folders, _ = finished_folders(doc)
+    now, lost = design_files_now(doc, repo)
+    design = tuple(now)
+    folders, _ = finished_folders(doc, now)
     every = ALL_FOLDERS if all_folders is None else all_folders
     done = design if every else tuple(path for path in design if in_folders(path, folders))
     had = {words(term) for term in records}
@@ -1080,7 +1102,9 @@ def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[in
         tree_hits(repo, sorted(records), design),
         tree_hits(repo, extra, done),
         every,
+        now,
     )
+    problems += lost
     return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
 

@@ -1034,7 +1034,7 @@ def test_a_design_file_is_read_by_whole_lines_whatever_its_extension(mini):
     write(repo, "notes/fig.mmd", "classDiagram\n  class Plant\n")
     write(repo, "notes/k.yaml", "kind: class\nname: nothing\n")
     commit(repo, "design files that hold the word class")
-    files = (*FILE_ROWS, *DESIGN_RULES[2:])
+    files = (*FILE_ROWS, *DESIGN_RULES[2:5])
     rows = (kept("notes/doc.md", "class", 2), kept("notes/fig.mmd", "class", 2))
     rows += (kept("notes/k.yaml", "class", 1),)
     doc = small(mini, tables={rl.FILES: files, RECORDS: rows})
