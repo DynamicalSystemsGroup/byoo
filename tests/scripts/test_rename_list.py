@@ -187,6 +187,7 @@ def test_the_exemption_table_names_whole_files_that_are_new_since_q2():
         "tests/scripts/test_documentation_scope.py",
         "tests/scripts/test_vocabulary_identifiers.py",
         "tests/scripts/test_rename_tools.py",
+        "tests/scripts/test_apply_rule_table.py",
     }
 
 
@@ -350,9 +351,11 @@ def test_the_words_of_a_glossary_table_are_its_first_cells_less_what_follows_a_c
     ]
 
 
-def test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it(mini):
-    with pytest.raises(AssertionError, match="3.12"):
+def test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it(mini, capsys):
+    with pytest.raises(SystemExit) as stop:
         rl.require_python((3, 9))
+    assert stop.value.code == 2
+    assert "Python 3.12 or later (this is 3.9" in capsys.readouterr().err
     rl.require_python((3, 12))
     repo = repo_of(mini)
     write(repo, "spec/bad.py", "def (:\n")
@@ -979,6 +982,14 @@ HIT_CASES = {
     "a participle of a word that ends in e": ("losing = 1\nlosed = 2\n", "lose", 2),
     "the plural of a word that ends in e": ("instances = 1\n", "instance", 1),
     "a term already in the plural": ("losses = 1\n", "losses", 1),
+    "a doubled final consonant before ing": ("stepping = 1\n", "step", 1),
+    "a doubled final consonant before ed": ("permitted = 1\n", "permit", 1),
+    "a doubled one before ing, in a snake name": (
+        "def permitting_roles():\n    pass\n",
+        "permit",
+        1,
+    ),
+    "an undoubled form of a word that doubles": ("opened = 1\nvisiting = 2\n", "open", 1),
 }
 NON_HITS = {
     "a longer word": ("glossary = 1\n", "loss"),
@@ -989,7 +1000,7 @@ NON_HITS = {
     "a multi-word term split by a comma": ("# event, log\n", "event log"),
     "an inner word of a multi-word term in the plural": ("events_log = 1\n", "event log"),
     "a word that runs on": ("stepwise = 1\n", "step"),
-    "a doubled final letter, which the rule does not read": ("stepping = 1\n", "step"),
+    "a doubled form of a word that does not double": ("heatted = 1\nparkked = 2\n", "heat"),
     "the words in the other order": ("log_event = 1\n", "event log"),
     "another word that starts with the word": ("portal = 1\nreport = 2\n", "port"),
 }
@@ -1100,6 +1111,23 @@ NAMES = [
     "stepped",
     "stepping",
     "stepwise",
+    "permit",
+    "permitted",
+    "permitting",
+    "get_permitted_ids",
+    "opened",
+    "opening",
+    "openned",
+    "visited",
+    "visiting",
+    "visitted",
+    "heated",
+    "heatted",
+    "parked",
+    "parkked",
+    "planned",
+    "planning",
+    "planet",
     "steps_taken",
     "StepsTaken",
     "STEPS",
@@ -1146,6 +1174,12 @@ NAMES = [
 ]
 TERMS = [
     "step",
+    "permit",
+    "plan",
+    "open",
+    "visit",
+    "heat",
+    "park",
     "loss",
     "losses",
     "lose",

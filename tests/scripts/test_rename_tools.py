@@ -223,6 +223,22 @@ def test_the_renamer_refuses_an_inflected_form_that_no_entry_covers(tmp_path):
     assert (tree / "src/a.py").read_text() == source
 
 
+def test_the_renamer_refuses_a_doubled_form_that_no_entry_covers_and_keep_gives_the_plain_suffix(
+    tmp_path,
+):
+    source = "stepped = stepping = step\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "step=resolve")
+    assert res.returncode == 1
+    for form in ("stepped", "stepping"):
+        assert f"src/a.py:1 {form}" in res.stdout
+    assert (tree / "src/a.py").read_text() == source
+    res, tree = rename(
+        tmp_path / "b", {"a.py": source}, "step=resolve", "stepped=keep", "stepping=resolving"
+    )
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "resolved = resolving = resolve\n"
+
+
 FORMS = ["observed=seen", "observing=seeing", "observes=keep", "observe=observation"]
 
 
@@ -503,6 +519,19 @@ def test_the_proof_takes_the_old_tree_from_a_git_revision(tmp_path):
     args = ["--old-tree", "HEAD", "--new-tree", str(tmp_path / "new"), "--map", "step=resolve"]
     res = run(PROOF, *args, "--terms", str(tmp_path / "terms.txt"), cwd=tmp_path / "old")
     assert res.returncode == 0, res.stdout + res.stderr
+
+
+def test_the_proof_reads_a_file_of_a_git_revision_whose_name_git_would_quote(tmp_path):
+    write(tmp_path / "old", {"tests/test_\u00e9_step.py": OLD_SRC})
+    git(tmp_path / "old", "init", "-q")
+    git(tmp_path / "old", "add", "tests")
+    git(tmp_path / "old", "commit", "-q", "-m", "x")
+    write(tmp_path / "new", {"tests/test_\u00e9_resolve.py": NEW_SRC})
+    (tmp_path / "terms.txt").write_text(TERMS)
+    args = ["--old-tree", "HEAD", "--new-tree", str(tmp_path / "new"), "--map", "step=resolve"]
+    res = run(PROOF, *args, "--terms", str(tmp_path / "terms.txt"), cwd=tmp_path / "old")
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "compared: 4" in res.stdout
 
 
 CHANGES = {

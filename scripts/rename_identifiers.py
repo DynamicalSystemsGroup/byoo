@@ -19,7 +19,7 @@ own rule (`_runs`: the last word of the old term or its `s`, `es`, `ed`, `ing` f
 `[allowed]` are not renamed, nor are `__dunder__` names.
 
 Inflected forms fail closed. A name that holds the term only in an inflected form (`steps`, `observed`, `observing`;
-the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped) is refused (exit 1, nothing written, like a collision)
+the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped, a final consonant doubled: `permitted`, `stepping`) is refused (exit 1, nothing written, like a collision)
 unless the maps give that exact form an entry: `--map observed=seen` renames that form to the given name, and
 `--map steps=keep` says that the plain suffix on the new name reads right (`resolves`). The summary names every
 refused name (file:line) and lists the forms that still need an entry. A name that holds only the base form is
@@ -83,7 +83,10 @@ back). `--pairs FILE` (lines `old<TAB>new`) gives the pairs of tests renamed by 
 `--collect` writes the ids that `pytest --collect-only -q tests` collects in a tree, less the ids of this
 package's own checkers (`--exclude`, repeatable, replaces the default prefixes).
 
-Exit status: 0 done, 1 a collision or a refusal, 2 a usage or a read error.
+Exit status: 0 done, 1 a collision or a refusal, 2 a usage, a read or a write error. The run plans every file before
+it writes any, and the files and the moves are done all or none (a file that cannot be written, a `git mv` that
+fails or an interrupt leaves the tree as it was: the moves made are made back and the files put back; if that fails
+too the run says the tree is half applied); the interpreter floor (Python 3.12 or later) is said first, as in the proof and the rule-table applier.
 """
 
 from __future__ import annotations
@@ -102,11 +105,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scaffold_safety
+
+scaffold_safety.require()  # the interpreter floor, before an import that an older Python cannot parse
 import check_vocabulary as cv
 import yaml
 
 TERMS = Path(__file__).resolve().with_name("vocabulary-terms.txt")
 OWN = (
+    "tests/scripts/test_apply_rule_table.py::",
     "tests/scripts/test_rename_list.py::",
     "tests/scripts/test_rename_tools.py::",
     "tests/scripts/test_vocabulary_identifiers.py::",
@@ -209,6 +216,9 @@ def _scoped(spec: str, old: str, rest: str) -> Scoped:
 def _suffix(word: str, base: str) -> str:
     for suffix in ("", "s", "es", "ed", "ing"):
         if word == base + suffix:
+            return suffix
+    for suffix in ("ed", "ing"):  # the final consonant doubled: `permitted`, `stepping`
+        if cv._doubles(base) and word == base + base[-1] + suffix:
             return suffix
     return word[len(base) - 1 :]  # the base's final `e` dropped before `ed` or `ing`
 
@@ -600,15 +610,48 @@ def _tracked(path: Path) -> bool:
     return bool(done.stdout.strip())
 
 
+def _move(old: Path, new: Path) -> None:
+    """Move a file or folder: `git mv` when git tracks it, else a rename."""
+    if _tracked(old):
+        subprocess.run(["git", "mv", str(old), str(new)], check=True, capture_output=True)
+    else:
+        old.rename(new)
+
+
 def apply(plan: Plan) -> None:
-    for path, res in plan.results.items():
-        if res.renames:
-            path.write_bytes(res.text.encode())
-    for old, new in plan.moves:
-        if _tracked(old):
-            subprocess.run(["git", "mv", str(old), str(new)], check=True, capture_output=True)
-        else:
-            old.rename(new)
+    """Write the changed files and make the moves, all or none.
+
+    The files go through `scaffold_safety.write_all`. If a move then fails (a `git mv` that cannot take the index,
+    an interrupt), the moves already made are made back, in reverse, and the files are put back as they were read
+    through `write_all` again, and the failure is raised again with the tree as it was. If the undoing itself
+    fails the tree is half applied: that is said, naming what could not be undone, and no file is called unchanged.
+    """
+    files = {path: res.text.encode() for path, res in plan.results.items() if res.renames}
+    before = {path: path.read_bytes() for path in files}
+    scaffold_safety.write_all(files)
+    made: list[tuple[Path, Path]] = []
+    try:
+        for old, new in plan.moves:
+            _move(old, new)
+            made.append((old, new))
+    except BaseException:
+        stuck = []
+        for old, new in reversed(made):
+            try:
+                _move(new, old)
+            except (OSError, subprocess.CalledProcessError) as exc:
+                stuck.append(f"{new} -> {old}: {exc}")
+        try:
+            scaffold_safety.write_all(before)
+        except OSError as exc:
+            stuck.append(f"the files: {exc}")
+        if stuck:
+            raise Unfinished("; ".join(stuck)) from None
+        raise
+
+
+class Unfinished(Exception):
+    """A move failed and the undoing failed too: the tree is half applied."""
 
 
 def summary(plan: Plan) -> tuple[str, str]:
@@ -792,7 +835,18 @@ def main(argv: list[str] | None = None) -> int:
         print("refused: nothing was written", file=sys.stderr)
         return 1
     if not args.dry_run:
-        apply(plan)
+        try:
+            apply(plan)
+        except Unfinished as exc:
+            die(
+                f"cannot write or move, and cannot undo: {exc}; the tree is half applied: git status shows it"
+            )
+        except (OSError, subprocess.CalledProcessError) as exc:
+            if isinstance(exc, subprocess.CalledProcessError):
+                detail = f"{' '.join(exc.cmd)}: {exc.stderr.decode().strip()}"
+            else:
+                detail = str(exc)
+            die(f"cannot write or move: {detail}; no file was changed")
     return 0
 
 

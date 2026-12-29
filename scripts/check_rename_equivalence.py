@@ -50,6 +50,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scaffold_safety
+
+scaffold_safety.require()  # the interpreter floor, before an import that an older Python cannot parse
 import check_vocabulary as cv
 import rename_identifiers as ri
 
@@ -97,7 +100,7 @@ def read_tree(where: str, roots: list[str], repo: Path) -> dict[str, str]:
             except UnicodeDecodeError as exc:
                 ri.die(f"cannot read {p}: {exc}")
         return found
-    names = git(repo, "ls-tree", "-r", "--name-only", where, "--", *roots).splitlines()
+    names = git(repo, "ls-tree", "-r", "--name-only", "-z", where, "--", *roots).split("\0")
     return {n: git(repo, "show", f"{where}:{n}") for n in names if n.endswith(".py")}
 
 
