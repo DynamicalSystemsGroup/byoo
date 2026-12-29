@@ -35,7 +35,7 @@ from support.world import Actuator, EmulatedWorld, Sensor
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
 CUSTODIAN_TZ = timezone(timedelta(hours=9))
-TOKENS = {"tok-ops": Who("ops", ("ops",))}
+TOKENS = {"tok-valve_keeper": Who("valve_keeper", ("valve_keepers",))}
 
 
 @dataclass
@@ -103,7 +103,7 @@ class World:
 
 
 class Run:
-    """One run: a world, the game bound to it, and the operator's resolutions."""
+    """One run: a world, the game bound to it, and the valve keeper's resolutions."""
 
     def __init__(self, decl=None, *, read_clock=True, **world):
         self.world = World(**world)
@@ -133,7 +133,7 @@ class Run:
         self.world.wait(seconds)
         self.emulated.apply(self.emulated.disturbance())
 
-    def do(self, action, case=CASE, params=None, who="ops"):
+    def do(self, action, case=CASE, params=None, who="valve_keeper"):
         act = Act(action, case, params or {})
         request = {"credential": f"tok-{who}", "draft": act}
         i = {"request": request, "disturbance input": {"disturbance": self.emulated.disturbance()}}
@@ -413,7 +413,7 @@ def test_the_metric_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflo
 
 
 def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actuation():
-    """MINOR 5: the tank drains by the operator's action; without it J is constant in every action."""
+    """MINOR 5: the tank drains by the valve keeper's action; without it J is constant in every action."""
     run = Run()  # filling at 0.5, draining at 0.1: the margin shrinks
     run.start(deadline=120)
     run.elapse(30)

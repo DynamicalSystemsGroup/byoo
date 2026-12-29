@@ -1,7 +1,7 @@
 """The tank game, in which time is salient (R-17): declarations and slot content only.
 
-A tank fills and drains in the emulated world: it fills at ``inflow``, and the operator's ``open_valve`` writes the
-``outflow`` (a declared write, the parameter of that name), so the metric responds to the control action. Given no
+A tank fills and drains in the emulated world: it fills at ``inflow``, and the valve keeper's ``open_valve`` writes the
+``outflow`` (a declared write, the parameter of that name), so the metric responds to the actuation. Given no
 outflow the action writes nothing. The game declares time and the rates as domain variables and
 holds no clock of its own: byoo bakes in no temporal concept, and the ontologies declare what they need.
 
@@ -72,9 +72,9 @@ AT = {"start": (None,), "check_up": ("filling",), "open_valve": ("filling", "ins
 K_PHI = {"check_up_due": frozenset({"now", "entered_at", "interval"})}
 K_PHI["past_deadline"] = frozenset({"now", "deadline"})
 """The variables each condition reads (C-K2); both read the clock variable."""
-MU = {"ops": {"operator"}}
-GRANTS = frozenset(("operator", a, "*") for a in (*MOVES, A_Y))
-"""mu and Gamma (C-K1): the operator is granted every action and the measurement at every stage."""
+MU = {"valve_keepers": {"valve_keeper"}}
+GRANTS = frozenset(("valve_keeper", a, "*") for a in (*MOVES, A_Y))
+"""mu and Gamma (C-K1): the valve keeper is granted every action and the measurement at every stage."""
 
 
 def _valid(p: Mapping[str, object]) -> bool:

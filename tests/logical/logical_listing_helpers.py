@@ -94,4 +94,4 @@ def tuning_kept(*make):
         oracle_calls=components.oracle_calls(tu.MEASURES),
     )
     x = {"world": world.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
-    return binding, x, "tok-operator", sensors
+    return binding, x, "tok-tuner", sensors

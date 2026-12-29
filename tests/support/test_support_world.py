@@ -155,7 +155,7 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
     assert nope["move_result"] == MoveResult("cannot be determined")
     assert (
         world.values()[("c1", "accepted")] == 1.0
-    )  # outside change arrives even when the systems are silent
+    )  # outside change arrives even when the systems of record are silent
     assert actuate(act, ex.Refusal(None, ()))["move_result"] is None
 
 

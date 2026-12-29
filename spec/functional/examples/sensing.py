@@ -41,13 +41,13 @@ The game, :class:`Watch`, declares:
 
 The deployment, :class:`Post`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
+- request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - sensor a and sensor b are each reading's source. The adapters remember each reading's token,
     and report a change as ``reading reported`` the first time they see it;
   - observation reads what K_φ names for the move's case, and each reported reading for Log;
-  - Aff_S: the systems afford every action, and observation reports that;
+  - Aff_S: the systems of record afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
 - the watch log;
@@ -70,7 +70,7 @@ VERSION = {"sensing": "1"}
 """The game's version, in force in every entry it persists."""
 K_EXT = ("reading_a", "reading_b")
 SOURCE = {"reading_a": "sensor a", "reading_b": "sensor b", "accepted": "watch record"}
-"""Each record's system: the adapters read each reading from its own sensor."""
+"""Each record's system of record: the adapters read each reading from its own sensor."""
 AFFORDED = {"monitoring": {"accept", "flag"}, "corroborating": {"confirm", "reject"}}
 MOVES = {"accept": "monitoring", "flag": "corroborating", "confirm": "monitoring"}
 MOVES["reject"] = "monitoring"
@@ -222,7 +222,7 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 
 @dataclass
 class Post:
-    """The deployment: an authority, two sensors' adapters, systems and the watch log in memory; no persisting hookup bound."""
+    """The deployment: an authority, two sensors' adapters, systems of record and the watch log in memory; no persisting hookup bound."""
 
     watch: Watch = field(default_factory=Watch)
     store: list[ex.Entry] = field(default_factory=list)
@@ -285,7 +285,7 @@ class Post:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

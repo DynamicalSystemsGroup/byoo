@@ -587,7 +587,7 @@ def _example(name):
     script = [("ash", "open", "c1"), ("ash", "record", "c1", {"evidence": ev})]
     script += [("ash", "submit", "c1"), ("ivy", "pass", "c1"), ("eli", "a_y", None)]
     script += [("eli", "attest", "c1", {"attestation": "Meets intent"})]
-    board = ex_tr.board(office, _with_peek(decl, "operator", "operator"))
+    board = ex_tr.board(office, _with_peek(decl, "preparer", "preparer"))
     return bind(board, office.measures), x0, script, "ash"
 
 

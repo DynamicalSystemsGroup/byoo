@@ -174,7 +174,7 @@ def verify(spec: gds.GDSSpec, control_system: gds.SystemIR) -> Verdict:
 
     Parameters
     ----------
-    spec, system
+    spec, control_system
         What :func:`build` returned.
 
     Returns

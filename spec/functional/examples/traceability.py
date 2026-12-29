@@ -4,7 +4,7 @@ The game, :class:`Trace`, declares:
 
 - the domain, per case, with the value sets X_k:
   - ``requirements``: a mapping of requirement ids to :class:`Req`, each a floor (a real) and a
-    revision (an integer) its system raises;
+    revision (an integer) its system of record raises;
   - ``evidence``: a mapping keyed by the requirement each record evidences, to :class:`Ev`. Each
     record holds its id, the measured value (a real) and the revision it covers (an integer);
   - ``attestation``: the engineer's rationale, as text.
@@ -31,14 +31,14 @@ The game, :class:`Trace`, declares:
   - ``outdated``: some requirement's revision is above the one its evidence covers;
   - ``attest`` MUST all_evidenced and MUST NOT outdated; ``submit`` SHOULD all_evidenced;
     ``reopen`` MUST outdated, so re-entry needs a change;
-- the roles operator, reviewer and engineer, with μ mapping the claims operators, reviewers and
+- the roles preparer, reviewer and engineer, with μ mapping the claims preparers, reviewers and
   engineers to them. The grants name a stage, ∅, or every stage (C-K1):
-  - operator, which an assistant may hold: open at ∅, record and submit at analyse, reopen at every
+  - preparer, which an assistant may hold: open at ∅, record and submit at analyse, reopen at every
     stage;
   - reviewer: pass and redirect at review;
   - engineer: record and submit at analyse, attest at attest, reopen at every stage;
   - ``a_y``: the reviewer and the engineer, at ∅, which the measurement reads. Only the engineer
-    attests, and the operator may neither attest nor measure;
+    attests, and the preparer may neither attest nor measure;
 - two metrics read from the domain alone, over every held case. β binds requirements and evidence
   for each (C-K3), and each cond_i reads a non-negative number as a real:
   - untraced: the requirements with no evidence for their current revision;
@@ -61,14 +61,14 @@ The game, :class:`Trace`, declares:
 
 The deployment, :class:`Office`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
-- identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
+- request, to the agent, and the disturbance input, to the world and the systems of record;
+- identify, to a toy authority over a fixed token table: assistant-1 (preparers), ivy (reviewers)
   and eli (engineers);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the adapters remember each requirements record's token, and report a change as
     ``changed outside`` the first time they see it. For Log they read that case's requirements and
     evidence;
-  - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observation reports
+  - Aff_S: the systems of record do not afford an ``attest`` with an empty attestation, and observation reports
     that;
   - an absent record is read as none with token 0;
   - actuate stale-tests the positions and tokens read;
@@ -102,7 +102,7 @@ K_EXT = {"requirements"}
 
 
 class Req(NamedTuple):
-    """A requirement: the least acceptable measured value, and a revision its system raises."""
+    """A requirement: the least acceptable measured value, and a revision its system of record raises."""
 
     floor: float
     rev: int
@@ -171,11 +171,11 @@ GUARDS: Guards = {
 """guard(a): attest needs every requirement evidenced and none outdated; re-entry needs a change."""
 K_PHI = {"all_evidenced": {"requirements", "evidence"}, "outdated": {"requirements", "evidence"}}
 """The variables each condition reads (C-K2)."""
-MU = {"operators": {"operator"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
+MU = {"preparers": {"preparer"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
 """μ: the authority's claims to roles."""
 GRANTS = frozenset(
-    {("operator", "open", None), ("operator", "reopen", "*")}
-    | {(r, a, "analyse") for r in ("operator", "engineer") for a in ("record", "submit")}
+    {("preparer", "open", None), ("preparer", "reopen", "*")}
+    | {(r, a, "analyse") for r in ("preparer", "engineer") for a in ("record", "submit")}
     | {("reviewer", "pass", "review"), ("reviewer", "redirect", "review")}
     | {("engineer", "attest", "attest"), ("engineer", "reopen", "*")}
     | {("reviewer", A_Y, None), ("engineer", A_Y, None)}
@@ -415,16 +415,16 @@ def _put(world: dict, key: tuple[str, str], value: object) -> None:
 
 
 TOKENS = {
-    "tok-ash": ex.Who("assistant-1", ("operators",)),
+    "tok-ash": ex.Who("assistant-1", ("preparers",)),
     "tok-ivy": ex.Who("ivy", ("reviewers",)),
     "tok-eli": ex.Who("eli", ("engineers",)),
 }
-"""The toy authority's fixed token table: an assistant operator, a reviewer and an engineer."""
+"""The toy authority's fixed token table: an assistant preparer, a reviewer and an engineer."""
 
 
 @dataclass
 class Office:
-    """The deployment: an authority, adapters, systems, measures and stores in memory; no persisting hookup bound."""
+    """The deployment: an authority, adapters, systems of record, measures and stores in memory; no persisting hookup bound."""
 
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -445,7 +445,9 @@ class Office:
 
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
-        if u is None or ex.ended(i["after"]):  # no system is read (W-13): report it next time
+        if u is None or ex.ended(
+            i["after"]
+        ):  # no system of record is read (W-13): report it next time
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
         news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
@@ -503,7 +505,7 @@ class Office:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

@@ -2,8 +2,8 @@
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a game of ``logical.examples.placement`` built from
 declarations alone (GameDeclaration: actions, grants, conditions, metrics, log rules, event kinds), bound to the emulated
-world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show the
-policy's effect. The guide's code blocks are the source of those games, and its table is checked against what each
+world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show what the
+policy does. The guide's code blocks are the source of those games, and its table is checked against what each
 game declares. Person-level separation of duty is listed with its reason.
 """
 

@@ -172,16 +172,16 @@ The table gives, for the examples that declare roles, each role at each position
 | eligibility | none | review/approved | amend, release, review, submit | release, review | release: MUST within_acceptable_range | changed, draft, released, y, σ |
 | eligibility | none | released/closed | amend, release, review, submit | none | none | changed, draft, released, y, σ |
 | traceability | engineer | ∅ | reopen | none | none | evidence, requirements, σ |
-| traceability | operator | ∅ | open, reopen | open | none | evidence, requirements, σ |
+| traceability | preparer | ∅ | open, reopen | open | none | evidence, requirements, σ |
 | traceability | engineer | analyse | record, reopen, submit | record, submit | submit: SHOULD all_evidenced | evidence, requirements, σ |
-| traceability | operator | analyse | record, reopen, submit | record, submit | submit: SHOULD all_evidenced | evidence, requirements, σ |
+| traceability | preparer | analyse | record, reopen, submit | record, submit | submit: SHOULD all_evidenced | evidence, requirements, σ |
 | traceability | engineer | review | reopen | none | none | evidence, requirements, σ |
-| traceability | operator | review | reopen | none | none | evidence, requirements, σ |
+| traceability | preparer | review | reopen | none | none | evidence, requirements, σ |
 | traceability | reviewer | review | pass, redirect | pass, redirect | none | σ |
 | traceability | engineer | attest | attest, reopen | attest, reopen | attest: MUST all_evidenced, MUST NOT outdated; reopen: MUST outdated | attestation, evidence, requirements, σ |
-| traceability | operator | attest | reopen | reopen | reopen: MUST outdated | evidence, requirements, σ |
+| traceability | preparer | attest | reopen | reopen | reopen: MUST outdated | evidence, requirements, σ |
 | traceability | engineer | closed | reopen | reopen | reopen: MUST outdated | evidence, requirements, σ |
-| traceability | operator | closed | reopen | reopen | reopen: MUST outdated | evidence, requirements, σ |
+| traceability | preparer | closed | reopen | reopen | reopen: MUST outdated | evidence, requirements, σ |
 | game | worker | queued | take | take | none | σ |
 | game | worker | doing | fix, submit | fix, submit | submit: MUST no_defects | defects, σ |
 | game | reviewer | review | approve | approve | approve: MUST no_defects | defects, σ |

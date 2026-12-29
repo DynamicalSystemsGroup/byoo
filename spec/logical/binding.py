@@ -119,7 +119,7 @@ def bind(
 
     ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
     (see the module's docstring); ``actuators`` is any object that offers ``actuate``. No filling's type or origin is
-    checked: the claim checks of :func:`observation` are about the declarations. ``afforded`` is the systems' Aff_S,
+    checked: the claim checks of :func:`observation` are about the declarations. ``afforded`` is the Aff_S of the systems of record,
     which observation reports.
 
     The clock exclusion is set from the sensors' claims: when the actuator has a ``clocks`` attribute, ``bind``

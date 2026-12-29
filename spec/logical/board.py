@@ -22,7 +22,7 @@ KINDS = ("policy", "sensor", "actuator", "oracle", "custodian", "unassigned")
 CLASSIFICATIONS = ("soldered", "component", "slot")
 """The three classifications of a block."""
 
-BOUNDARIES = ("operators", "world", "command", "custodian")
+BOUNDARIES = ("players", "world", "command", "custodian")
 """The four boundaries of boundaries.md."""
 
 

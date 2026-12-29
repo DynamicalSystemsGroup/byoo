@@ -76,7 +76,7 @@ class Pos:
 
 @dataclass(frozen=True)
 class Read:
-    """A reading: a value with its record's token, its source and its time (spec 1.1): the system the
+    """A reading: a value with its record's token, its source and its time (spec 1.1): the system of record the
     adapter read it from, and the index n of the resolution that read it."""
 
     value: object
@@ -141,7 +141,7 @@ class Refusal:
 
 @dataclass(frozen=True)
 class Shock:
-    """A resolution's disturbances: outside change to records, and the systems' disposition."""
+    """A resolution's disturbances: outside change to records, and the disposition of the systems of record."""
 
     change: Mapping[tuple[str, str], object] = field(default_factory=dict)
     disposition: str = "answer"
@@ -204,7 +204,7 @@ def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
 
     No actor made an outside change, so its event carries neither actor nor roles (spec 2.4). Each
     is marked reported, so that :func:`entry` persists it with provenance ``"observed"``: an
-    adapter observed the change, and ``"reported"`` is an operator's report with evidence (R-8).
+    adapter observed the change, and ``"reported"`` is a participant's report with evidence (R-8).
     """
     return tuple(Event(r.kind, r.case, n, None, None, dict(r.change), True) for r in reports or ())
 

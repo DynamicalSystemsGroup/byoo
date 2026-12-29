@@ -151,7 +151,9 @@ class Reporting(Office):
 
     def observation(self, i):
         out, world = super().observation(i), i["world"]
-        if out["reports"] is None:  # the action ended: no system is read (W-13); report next time
+        if (
+            out["reports"] is None
+        ):  # the action ended: no system of record is read (W-13); report next time
             return out
         changed = [k for k, (_, t) in world.items() if k[1] in K_EXT and self.seen.get(k, t) != t]
         self.seen |= {k: t for k, (_, t) in world.items()}

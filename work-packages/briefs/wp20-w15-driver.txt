@@ -184,3 +184,698 @@ Sorted edits (lines of spec/ and tests/ that change, from dispose.py), by lean:
    5. Kept rows (about 100) and the rename table's cells ('Kept senses' of the nine; a `mode` row if D9 says so); the kept-hits command prints 'N hits, every one a kept row'.
    6. Proof (stock tool, the maps and `--string-map`s of the unit, deviations by file::unit), `scripts/check.sh --full` and `--checks`, ruff check, ruff format --check; the readers' list; the over-reach sweep of the diff (lines whose subject is not the unit's thing: 'the systems' that are the game's, a role that is not an operator).
    Tool notes (frozen tools; none is a wrong tree or a check passing what it should refuse, so these are notes only): (i) `operator=player` alone asks for entries for `STANDARD_OPERATORS` and `operators` (the inflected form and the outside name): the maps above carry them; (ii) a words entry for `system` would rename gds-core's attribute names `compile_system`/`SystemIR` (3 skipped as outside attributes, 13 tokens renamed otherwise): the entry must be exact and limited to two files; (iii) the dry-run's 'strings holding a renamed term' list (68) is the rule table's work list, as in W13b.
+
+================================================================================================================
+PHASE B (WP20-W15). Run on Mon Dec 28 21:25:18 EST 2026. Old tree: 24d61e2c (dev before the branch; spec/ and tests/ of that tree are the branch's at the start of Phase B). Branch WP20-W15.
+================================================================================================================
+The ACE's calls D1-D9 (WP20-decisions.md, 'W15's calls (ACE)') bind. The tools are the frozen ones (renamer, applier, proof, kept-hits search); no tool was edited. Scratch: scratchpad/w15b/ (maps.txt, rules/*, run_renamer.sh, run_rules.sh, replay.sh, left_*.txt, rows.txt, proof1.txt, red1_all.txt, red2.txt, check_full2.txt).
+Re-count first (Phase B start): operator 91, measurement 203, cause 21, effect 29, protocol 22, socket 5, mode 79, system 115, control 40 lines: the Phase A counts; nothing moved.
+
+================================================================================================================
+1. THE PER-EXAMPLE JOB WORDS (D2): ONE EACH, WITH THE LINE OF PROSE THAT GIVES THE JOB
+================================================================================================================
+A role is a position a player holds (glossary), so the example role `operator` is not renamed `player`: each example's role takes the word for the job its own prose gives. The claim group, the token and the subject follow.
+  traceability   `preparer`   spec/functional/examples/traceability.py:36-41: "operator, which an assistant may hold: open at ∅, record and submit at analyse, reopen at every stage; ... the operator may neither attest nor measure". The job is to prepare the case for review: open it, record the evidence, submit it, reopen it. (Not `clerk`: a rank, not a job; not `analyst`: `analyse` is a stage name here.)
+                 follows: claim group `operators` -> `preparers` (MU in both examples, the token table `tok-ash`, the docstring line 'assistant-1 (preparers)'); 'an assistant operator' -> 'an assistant preparer'; the panel/peek tests (`panel(d, "preparer", "analyse")`, `_with_peek(decl, "preparer", "preparer")`); the param label `no operator grants` -> `no preparer grants` (36 re-id'd ids); the seat rows of crew-stations.md and seat-view-traceability.mmd (regenerated).
+  tuning         `tuner`      spec/logical/examples/tuning.py:12 and :19: "the forecast reaches the decision through the operator, who reads the considering result and chooses"; "One role, `operator`, holds the read, the execute, the write (`adjust`), the stand-down `hold` and the measurement". The job is to tune the rig: read the forecast and adjust its setting (tests/physical/test_phys_example_tuning.py drives `adjust` with a `setting`).
+                 follows: ROLE = "tuner"; token `tok-operator` -> `tok-tuner`; subjects `operator-1`, `op-1` -> `tuner-1`; `who="operator"` in the listing-state test; the whole test name `test_the_listing_the_operator_reads_...` -> `..._the_tuner_reads_...`; seat-view-tuning.mmd (regenerated).
+  tank           `valve_keeper` spec/logical/examples/tank.py:3 and :77: "the operator's `open_valve` writes the `outflow`" and "the operator is granted every action and the measurement at every stage". The job is to keep the valve (`open_valve` is its one write besides `start`).
+                 follows: MU = {"valve_keepers": {"valve_keeper"}}; the claim group and subject `ops` -> `valve_keepers` / `valve_keeper`; token `tok-ops` -> `tok-valve_keeper` (phys_kit builds the credential as `tok-<who>`, so the token's tail is the subject's own name); prose 'the valve keeper'.
+`base.py:207` "an operator's report" -> "a participant's report" (D2; a person who reports on the world).
+
+================================================================================================================
+2. THE MAPS (maps.txt; one list for the renamer, the rows and the proof)
+================================================================================================================
+operator=player
+operators=players
+operator=preparer@tests/functional/test_example_traceability.py
+STANDARD_OPERATORS=STANDARD_OPERATORS
+test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back=test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
+effect=declared_writes
+system=control_system@spec/functional/gds_bridge.py@tests/functional/test_gds_bridge.py
+test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves=test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves
+test_an_action_is_afforded_by_its_position_and_by_the_systems=test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record
+test_logical_fa1_the_default_rel_of_a_system_written_action_uses_its_fixed_wr=test_logical_fa1_the_default_rel_of_an_action_whose_values_a_system_of_record_supplies_uses_its_fixed_wr
+test_outside_change_and_silent_systems_give_the_same_values=test_outside_change_and_silent_systems_of_record_give_the_same_values
+test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_control_action=test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actuation
+test_the_adapter_protocol_row_has_no_retired_name_in_its_id=test_the_adapter_contract_row_has_no_retired_name_in_its_id
+
+   Notes: (a) the whole-name entries are the test names that D5, D1 and D2 read (digits as written, `o7`, `cl4` kept by the renamer's joins): a test name that means the boundary becomes `players`, the crew-loop test name takes the tuner; (b) `operator=player` and `operators=players` reach names only for the boundary (five test names and the file path test_phys_contract_operators.py -> test_phys_contract_players.py, 6 ids); the role names are strings and go through the rule files; (c) `system=control_system` is scoped to the two gds-core files and exact; (d) `effect=declared_writes`: 20 tokens in 9 files, no collision; (e) `STANDARD_OPERATORS=STANDARD_OPERATORS` keeps the glossary checker's constant; (f) `operator=preparer` scoped to tests/functional/test_example_traceability.py renames that file's local variable.
+
+================================================================================================================
+3. RED: THE READERS AFTER THE RENAMER (red1_all.txt: 16 failed, 2881 passed)
+================================================================================================================
+Renamer: 22 files changed of 143 scanned, 39 tokens renamed, 1 file move, 68 strings holding a renamed term (22 docstrings), collisions 0, inflected forms without an entry 0. Then 'ruff format spec tests' (3 files).
+uv run --frozen pytest -q tests (after the renamer):
+FAILED tests/functional/test_functional_requirements.py::test_the_source_passes_every_check
+FAILED tests/functional/test_functional_requirements.py::test_every_verified_by_names_an_existing_test_or_what_to_inspect
+FAILED tests/functional/test_functional_requirements.py::test_check_mode_compares_with_the_file_on_disk
+FAILED tests/functional/test_functional_requirements.py::test_the_module_runs_as_a_script_path
+FAILED tests/logical/test_logical_records.py::test_every_never_crosses_statement_of_the_record_is_mapped_to_a_test_or_an_inspection
+FAILED tests/logical/test_logical_requirements_glossary.py::test_the_requirements_source_passes_every_check
+FAILED tests/logical/test_logical_requirements_glossary.py::test_a_requirement_marked_tested_names_only_existing_tests
+FAILED tests/logical/test_logical_requirements_glossary.py::test_a_requirement_may_cite_a_test_of_the_emulated_world_under_tests_support
+FAILED tests/logical/test_logical_requirements_glossary.py::test_a_planned_requirement_may_name_a_test_that_does_not_exist_yet
+FAILED tests/logical/test_logical_requirements_glossary.py::test_every_test_that_fa1_names_in_any_section_exists
+FAILED tests/logical/test_logical_requirements_glossary.py::test_the_requirements_markdown_equals_the_generated_text
+FAILED tests/logical/test_logical_requirements_glossary.py::test_a_stale_requirements_file_fails_the_check_mode
+FAILED tests/scripts/test_rename_list.py::test_every_test_id_row_is_true
+FAILED tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_the_list_maps_it
+FAILED tests/scripts/test_rename_list.py::test_a_live_added_row_taken_away_is_found_on_the_real_collection
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+16 failed, 2881 passed, 4 skipped, 6 xfailed in 134.93s (0:02:14)
+
+After the rule passes and the records, before the token fix (red2.txt): 26 failed (the rows of the tank tokens, 'tok-valve-keeper' vs the credential 'tok-valve_keeper': 22 tests of the tank; and the 4 rename-list tests, then red):
+FAILED tests/logical/test_logical_time.py::test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_a_check_up_after_a_set_time
+FAILED tests/logical/test_logical_time.py::test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it_after
+FAILED tests/logical/test_logical_time.py::test_the_check_up_is_afforded_by_its_guard_alone_not_before_the_stage_is_entered
+FAILED tests/logical/test_logical_time.py::test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary
+FAILED tests/logical/test_logical_time.py::test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry
+FAILED tests/logical/test_logical_time.py::test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form
+FAILED tests/logical/test_logical_time.py::test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed
+FAILED tests/logical/test_logical_time.py::test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact
+FAILED tests/logical/test_logical_time.py::test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible
+FAILED tests/logical/test_logical_time.py::test_the_time_to_threshold_metric_is_measured_and_changes_with_the_rate
+FAILED tests/logical/test_logical_time.py::test_the_metric_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow
+FAILED tests/logical/test_logical_time.py::test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actuation
+FAILED tests/logical/test_logical_time.py::test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves[x]
+FAILED tests/logical/test_logical_time.py::test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves[-1.0]
+FAILED tests/logical/test_logical_time.py::test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves[True]
+FAILED tests/logical/test_logical_time.py::test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves[None]
+FAILED tests/logical/test_logical_time.py::test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves[nan]
+FAILED tests/logical/test_logical_time.py::test_open_valve_with_no_outflow_is_permissible_and_writes_nothing
+FAILED tests/physical/test_phys_contract_world.py::test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_reads_the_same_instant
+FAILED tests/physical/test_phys_example_tank.py::test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game_declares_none
+FAILED tests/physical/test_phys_example_tank.py::test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after
+FAILED tests/physical/test_phys_example_tank.py::test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_decision_is_logged
+FAILED tests/scripts/test_rename_list.py::test_every_test_id_row_is_true
+FAILED tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_the_list_maps_it
+FAILED tests/scripts/test_rename_list.py::test_a_live_added_row_taken_away_is_found_on_the_real_collection
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+26 failed, 2871 passed, 4 skipped, 6 xfailed in 133.82s (0:02:13)
+
+================================================================================================================
+4. THE RULE TABLE (stock applier, the unit's rule files; roots by example; every file below is listed VERBATIM)
+================================================================================================================
+Order and roots (run_rules.sh):
+#!/bin/bash
+# the unit's rule passes, by the stock applier, from the repository's top; $1 = extra flags (--dry-run --counts)
+cd /Users/z/Documents/GitHub/byoo-wt/WP20-W15
+R=/private/tmp/claude-501/s/139381849355/scratchpad/w15b/rules
+A="uv run --frozen python scripts/apply_rule_table.py"
+$A $R/rules_trace.py --roots spec/functional/examples/traceability.py spec/logical/examples/traceability.py tests/functional/test_example_traceability.py tests/logical/test_logical_example_traceability.py tests/logical/test_logical_fa1_invariants.py tests/logical/test_logical_fa1_panel_and_types.py $1
+$A $R/rules_tuner.py --roots spec/logical/examples/tuning.py tests/logical/logical_listing_helpers.py tests/logical/test_logical_fa1_crew_loop.py tests/physical/test_phys_example_tuning.py $1
+$A $R/rules_tank.py --roots spec/logical/examples/tank.py tests/logical/test_logical_time.py tests/physical/test_phys_contract_world.py tests/physical/test_phys_example_tank.py $1
+$A $R/rules_both.py --roots tests/physical/test_physical_staleness_limits.py tests/logical/test_logical_fa1_listing_state.py $1
+$A $R/rules_boundary.py --roots spec/functional/base.py spec/functional/influence.py spec/logical/board.py spec/logical/figures.py spec/logical/listing.py tests/logical/test_logical_core.py tests/logical/test_logical_figures.py tests/logical/test_logical_records.py tests/physical/test_physical_deployment.py tests/physical/test_phys_contract_players.py $1
+$A $R/rules_words.py $1
+Counts (replay1; the second run of every pass prints '0 tokens edited in 0 files'):
+   rules_trace    19 tokens in 6 files
+   rules_tuner    22 tokens in 4 files
+   rules_tank     27 tokens in 4 files
+   rules_both     11 tokens in 2 files
+   rules_boundary 22 tokens in 10 files
+   rules_words    89 tokens in 37 files
+================== rules/rules_trace.py
+"""The rule table of the unit's `operator` pass for the traceability example: its role is the preparer (the job
+its own prose gives: it opens the case, records the evidence and submits it, and reopens it), and the claim
+group, token and subject names follow. Run with `--roots` of the example's files."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+RULES = [
+    (re.compile(r"\boperators\b"), "preparers"),
+    (re.compile(r"\boperator\b"), "preparer"),
+]
+================== rules/rules_tuner.py
+"""The rule table of the unit's `operator` pass for the tuning rig: its role is the tuner (the job its own prose
+gives: it reads the considering result and chooses the rig's setting), and the token and subject names follow."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+RULES = [
+    (re.compile(r"\boperator-1\b"), "tuner-1"),
+    (re.compile(r"\bop-1\b"), "tuner-1"),
+    (re.compile(r"\boperators\b"), "tuners"),
+    (re.compile(r"\boperator\b"), "tuner"),
+]
+================== rules/rules_tank.py
+"""The rule table of the unit's `operator` and `ops` pass for the tank example: its role is the valve keeper (the
+job its own prose gives: its `open_valve` writes the outflow), its claim group the valve keepers, and the token
+and subject names follow. Prose says `valve keeper`; strings say `valve_keeper`."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+RULES = [
+    (re.compile(r"the operator's"), "the valve keeper's"),
+    (re.compile(r"the operator is granted"), "the valve keeper is granted"),
+    (re.compile(r'Who\("ops", \("ops",\)\)'), 'Who("valve_keeper", ("valve_keepers",))'),
+    (re.compile(r'MU = \{"ops": \{"operator"\}\}'), 'MU = {"valve_keepers": {"valve_keeper"}}'),
+    (re.compile(r"\btok-ops\b"), "tok-valve_keeper"),
+    (re.compile(r'"ops"'), '"valve_keeper"'),
+    (re.compile(r'"operator"'), '"valve_keeper"'),
+]
+================== rules/rules_both.py
+"""The rule table of the unit's `operator` and `ops` pass for the two files that bind both the tank (the valve
+keeper) and the tuning rig (the tuner)."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+RULES = [
+    (re.compile(r"\btok-ops\b"), "tok-valve_keeper"),
+    (re.compile(r'"ops"'), '"valve_keeper"'),
+    (re.compile(r"\btok-operator\b"), "tok-tuner"),
+    (re.compile(r"\boperator-1\b"), "tuner-1"),
+    (re.compile(r'"operator"'), '"tuner"'),
+]
+================== rules/rules_boundary.py
+"""The rule table of the unit's `operator` pass for the files where the word names the boundary where those who
+make moves stand (the glossary's players), or a person who reports (a participant)."""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+RULES = [
+    (re.compile(r"\ban operator's report\b"), "a participant's report"),
+    (re.compile(r"operators: the controllers \(humans and agents\)"), "players: those who make moves (humans and agents)"),
+    (re.compile(r"The operators' loop is the system's:"), "The players' loop is the game's:"),
+    (re.compile(r"the_operators_see"), "the_players_see"),
+    (re.compile(r"\bOperators\b"), "Players"),
+    (re.compile(r"\boperators\b"), "players"),
+]
+================== rules/rules_words.py
+"""The rule table of the unit that sorts `system`, `effect`, `control`, `socket` and `protocol` by sense:
+strings, docstrings and comments, by the stock applier, from the repository's top, after the renamer.
+
+`system` is the bare word for the outside systems that hold the world's records: the precise term is
+'systems of record'. A possessive is turned into an `of` phrase by its exact words; a leftover `systems'` is a
+hand edit (hand.py). `effect` is what a move declares for its writes (`declared_writes`). The standard's role
+name, gds-core's and Python's own names, the tools' planted data and the records' own titles are protected or
+excluded.
+"""
+import re
+
+EXCLUDED = (
+    "tests/scripts/",  # the tools' own tests: planted data quoting the retired words (kept rows)
+)
+MERMAID = set()
+KEEP_LINES = {}
+
+PROTECTED = [
+    re.compile(r"secret delivery for world systems"),  # a record's own title (deployment.md gap 14)
+    re.compile(r"OMG Systems Modeling API"),  # a standard's title
+    re.compile(r"SystemExit|SystemIR|compile_system|system Python"),
+    re.compile(r"systems of record"),  # idempotent
+]
+PLANTED = None
+
+RULES = [
+    # effect: what a move declares for its writes, then the sentences that said it with `system`
+    (re.compile(r'"effects"'), '"declared_writes"'),
+    (re.compile(r"δ_\{a,p\}: the systems' effect, here exactly the declared write\."),
+     "δ_{a,p}: what the systems of record apply for a move, here exactly the declared write."),
+    (re.compile(r"\(for a system's effect\)"), "(for what a system of record applies)"),
+    (re.compile(r"\(its systems have no effect for it\)"), "(its systems of record apply nothing for it)"),
+    (re.compile(r"whose effect is told that"), "whose ``declared_writes`` is told that"),
+    # control: the action of a control, an actuation
+    (re.compile(r"responds to the control action"), "responds to the actuation"),
+    # socket: a block drawn in a figure is a block, its picture a node
+    (re.compile(r"A block is a socket drawn by"), "A block is drawn by"),
+    (re.compile(r"a block's socket:"), "a block's node:"),
+    (re.compile(r"its blocks as sockets;"), "its blocks as nodes;"),
+    # protocol: the game's rules (the U_alpha check)
+    (re.compile(r"the protocol's restriction"), "the rules' restriction"),
+    # the adapter's interface terms
+    (re.compile(r"adapter_protocol"), "adapter_contract"),
+    (re.compile(r"\badapter protocol\b"), "adapter contract"),
+    (re.compile(r"beyond the protocol:"), "beyond the contract:"),
+    (re.compile(r"for the protocol and its fillings"), "for the contract and its fillings"),
+    (re.compile(r'\("protocol", "sqlite"'), '("contract", "sqlite"'),
+    # system: possessives by their exact words
+    (re.compile(r"\b([Tt])he systems' disposition"), r"\1he disposition of the systems of record"),
+    (re.compile(r"\b([Tt])he systems' Aff_S"), r"\1he Aff_S of the systems of record"),
+    (re.compile(r"\bThe systems' ``changed``"), "The ``changed`` of the systems of record"),
+    (re.compile(r"\bThe systems' authority for"), "The authority of the systems of record for"),
+    (re.compile(r"\bthe systems' delta"), "the delta of the systems of record"),
+    (re.compile(r"\bthe systems' move result"), "the move result of the systems of record"),
+    (re.compile(r"\bthe systems' own change signal"), "the own change signal of the systems of record"),
+    (re.compile(r"\bthe systems' state\b"), "the state of the systems of record"),
+    # system: singular
+    (re.compile(r"\bthe system the adapter\b"), "the system of record the adapter"),
+    (re.compile(r"\bEach record's system:"), "Each record's system of record:"),
+    (re.compile(r"\bits system raises\b"), "its system of record raises"),
+    (re.compile(r"\bno system is read\b"), "no system of record is read"),
+    (re.compile(r"\ba real system\b(?! of record)"), "a real system of record"),
+    (re.compile(r"\ba system supplies\b"), "a system of record supplies"),
+    (re.compile(r"\bThe system affordance Aff_S\(a, p\)\."), "The affordance of the systems of record, Aff_S(a, p)."),
+    (re.compile(r"for a system owner's SQLite file"), "for the SQLite file of a system of record's owner"),
+    # system: the bare plural, last
+    (re.compile(r"(?<![\w'`])systems(?![\w']| of record)"), "systems of record"),
+]
+
+AFTER = []
+
+================================================================================================================
+5. HAND EDITS (rules/hand.py, 12 edits, each with its expected count), RECORDS BY SCRIPT (rules/rec.py 9 edits, rules/rec_ids.py 10 test names in 4 records), THE GENERATORS
+================================================================================================================
+================== rules/hand.py
+"""The unit's hand edits, each an exact replacement with its expected count (run from the repository's top)."""
+import sys
+from pathlib import Path
+
+EDITS = [
+    # the tank's claim group is the valve keepers (a Who's claims name a group, its subject the one)
+    ("spec/logical/examples/tank.py", 'MU = {"valve_keeper": {"valve_keeper"}}', 'MU = {"valve_keepers": {"valve_keeper"}}', 1),
+    ("tests/logical/test_logical_time.py", 'Who("valve_keeper", ("valve_keeper",))', 'Who("valve_keeper", ("valve_keepers",))', 1),
+    ("tests/physical/test_phys_contract_world.py", 'Who("valve_keeper", ("valve_keeper",))', 'Who("valve_keeper", ("valve_keepers",))', 1),
+    ("tests/physical/test_phys_example_tank.py", 'Who("valve_keeper", ("valve_keeper",))', 'Who("valve_keeper", ("valve_keepers",))', 1),
+    ("tests/physical/test_physical_staleness_limits.py", 'Who("valve_keeper", ("valve_keeper",))', 'Who("valve_keeper", ("valve_keepers",))', 1),
+    # the adapter family's id, built from the names of its members
+    ("spec/physical/trace.py", 'for n in ("protocol", "sqlite"', 'for n in ("contract", "sqlite"', 1),
+    # the docstring names the parameter
+    ("spec/functional/gds_bridge.py", "    spec, system\n", "    spec, control_system\n", 1),
+    # the digests of the two seat views whose role is renamed (the pictures differ by the role's name)
+    ("tests/support/test_support_seat_figures.py", "f1b5e0fb43852042fb8bb283364d5826a3d8437fd7d80c9da47c00dcc4b77843", "347e1ce63fdabaa403e0cb3e2e346cdb8df2348e1e204b80682bff01f1e73bc5", 1),
+    ("tests/support/test_support_seat_figures.py", "6725bf6d4ba4a6907ff5962cac9c338219da6e3b7cd0e71bd88c5d8bf8635d76", "cc0c4cd15e22c01bb940d40dbe68aecbded2766c4fefc1d60ee5ddc5e45ce8a2", 1),
+    # a sentence that runs over a line break (the rules read one line)
+    ("spec/functional/base.py", "its time (spec 1.1): the system the\n    adapter read it from", "its time (spec 1.1): the system of record the\n    adapter read it from", 1),
+    ("tests/logical/test_logical_placement.py", "to show the\npolicy's effect. The guide's", "to show what the\npolicy does. The guide's", 1),
+    # a possessive of the plural, by its words
+    ("tests/logical/test_logical_binding.py", "# systems' stale test refuses the actuation", "# the stale test of the systems of record refuses the actuation", 1),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/rec.py
+"""The unit's records by script: the machine-read ids and paths of the records (run from the repository's top, after the
+renamer and the rule table). Each edit is an exact replacement with its expected count."""
+import re
+import sys
+from pathlib import Path
+
+B = "notes/mission-2/logical/boundaries.md"
+D = "notes/mission-2/physical/deployment.md"
+T = "notes/mission-2/physical/test-design.md"
+R = "spec/physical/replaces.yaml"
+
+EDITS = [
+    # the boundary's id in the yaml read by spec/logical/board.py (the first yaml block), and in the check that block's text carries
+    (B, "boundary: operators}", "boundary: players}", 9),
+    (B, "<= {'operators','world','command','custodian'}", "<= {'players','world','command','custodian'}", 1),
+    (B, "{'operators': 3, 'world': 19, 'custodian': 19}", "{'players': 3, 'world': 19, 'custodian': 19}", 1),
+    # the deployment's boundary row and its heading
+    (D, "{id: operators, pd:", "{id: players, pd:", 1),
+    (D, "### Operators\n", "### Players\n", 1),
+    # the moved test file
+    (T, "test_phys_contract_operators.py", "test_phys_contract_players.py", 6),
+    # the seat tables are the generator's rows: the role's name in them
+    ("notes/mission-2/logical/crew-stations.md", "| traceability | operator |", "| traceability | preparer |", 5),
+    # the influence map's node table, which spec/functional/influence.py is compared with row by row
+    ("notes/mission-2/functional/spec.md", "| N-3 | $\\omega_n$, the systems' disposition |", "| N-3 | $\\omega_n$, the disposition of the systems of record |", 1),
+    # the component row's id, in the data the map generator reads
+    (R, "adapter_protocol", "adapter_contract", 2),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/rec_ids.py
+"""The unit's renamed test names in the records that cite them (run from the repository's top; pairs from the renamer's report).
+
+Reads `pairs.txt` (`old -> new`, one per line) beside this file; replaces each whole test name in the files the
+records' readers or live pointers name, with its count."""
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+FILES = [
+    "notes/mission-2/functional/requirements.yaml",
+    "notes/mission-2/logical/requirements.yaml",
+    "notes/mission-2/logical/README.md",
+    "notes/mission-2/logical/FA-1.md",
+]
+pairs = [l.split(" -> ") for l in (HERE / "pairs.txt").read_text().splitlines() if " -> " in l]
+for f in FILES:
+    p = Path(f)
+    t = p.read_text(encoding="utf-8")
+    n = 0
+    for old, new in pairs:
+        t, k = re.subn(re.escape(old.strip()) + r"(?![A-Za-z0-9_])", new.strip(), t)
+        n += k
+    p.write_text(t, encoding="utf-8")
+    print(f"{f}: {n} test names")
+================== rules/regen.sh
+#!/bin/sh
+# each generated file by its own command (run from the repository's top)
+uv run --frozen python spec/functional/requirements.py
+uv run --frozen python spec/functional/glossary.py
+PYTHONPATH=spec uv run --frozen python -m logical.requirements
+PYTHONPATH=spec uv run --frozen python -m logical.glossary
+PYTHONPATH=spec uv run --frozen python -m functional.figures
+PYTHONPATH=spec uv run --frozen python -m logical.figures
+PYTHONPATH=spec uv run --frozen python -m physical.component_map
+PYTHONPATH=spec uv run --frozen python -m physical.trace
+================== rules/check_gen.sh
+#!/bin/sh
+uv run --frozen python spec/functional/requirements.py --check && uv run --frozen python spec/functional/glossary.py --check && PYTHONPATH=spec uv run --frozen python -m logical.requirements --check && PYTHONPATH=spec uv run --frozen python -m logical.glossary --check && PYTHONPATH=spec uv run --frozen python -m functional.figures --check && PYTHONPATH=spec uv run --frozen python -m logical.figures --check && PYTHONPATH=spec uv run --frozen python -m physical.component_map --check && PYTHONPATH=spec uv run --frozen python -m physical.trace --check
+
+The records (machine-read ids and paths only; their prose is the records units' work). Files changed under notes/: functional/{requirements.yaml,.md,spec.md (the N-3 row of the influence table that test_influence_map reads),figures/influence.mmd,figures/influence-to-resolution.md}, logical/{boundaries.md (yaml block + the inline check and its output),crew-stations.md (5 seat rows),FA-1.md and README.md (one test-name pointer each),requirements.yaml,.md,figures/{loop,stage-view,seat-view-traceability,seat-view-tuning}.mmd}, physical/{deployment.md (id + heading),test-design.md (6 file pointers),component-map.md,trace.md (generated)}, and spec/physical/replaces.yaml.
+The eight generators --check: all pass (check_gen.sh, exit 0); the seat figures: 'python -m support.seat_figures --check' exit 0.
+Records whose PROSE names the words (not edited; the records units' list): operators in 41 files of notes/ (logical/boundaries.md 26 lines, FA-1.md, crew-stations.md, README.md, board.md, placement.md, requirements.*, physical/deployment.md, test-design.md, the architecture/ set, audits/, terminology-proposal.md, game-vernacular.md ...); systems 61 files; effect 32; protocol 39; socket 15.
+
+================================================================================================================
+6. ROWS, KEPT ROWS AND THE TABLE
+================================================================================================================
+Rows: --collect of the old tree (2358 ids) and of the worktree (2358), --rows ... W15 MAPS: 68 rows; merge_rows.py chained 53 into earlier rows (unit label ', W15') and appended 15 (rows.txt). The 68 rows: 12 `silent systems of record` labels, 36 `no preparer grants` labels, 6 ids of the moved file, and 14 ids of the 11 renamed tests (two of them parametrised, in two files each).
+Kept rows (rules/kept.py): 141 rows, every one with its own reason: measurement 45, system 44, control 16, mode 15, operator 7, cause 4, effect 4, protocol 4, socket 2. The W5 row of the moved file follows the file. The table (rules/table.py): a `mode` row (D9: its three kept senses and the records' own id) and its census row (4/0/53/22/22/42/353, recomputed from Q2), and the kept-senses cell of operator, measurement, cause, effect, protocol, control and system.
+   rename_list_checks: 2387 hits, every one a kept row
+================== rules/merge_rows.py
+"""Chains the unit's id rows into the rename list's 'Test ids' table (scratch; run from the repository's top)."""
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w15b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+start = lines.index("## Test ids")
+end = lines.index("## Hand-over")
+
+
+def cells(l):
+    return [c.strip() for c in l.strip().strip("|").split("|")]
+
+
+index = {}
+for i in range(start, end):
+    if lines[i].startswith("| W") and "`" in lines[i]:
+        c = cells(lines[i])
+        if len(c) == 4:
+            index[c[3].strip("`")] = i
+chained = appended = 0
+new_rows = []
+for l in (S / "rows.txt").read_text().splitlines():
+    c = cells(l)
+    unit, disp, old, new = c[0], c[1], c[2].strip("`"), c[3].strip("`")
+    if old in index:
+        i = index.pop(old)
+        cc = cells(lines[i])
+        cc[0] = cc[0] if cc[0].split(", ")[-1] == unit else cc[0] + ", " + unit
+        cc[3] = f"`{new}`"
+        lines[i] = "| " + " | ".join(cc) + " |"
+        index[new] = i
+        chained += 1
+    else:
+        new_rows.append(l)
+        appended += 1
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = new_rows
+p.write_text("\n".join(lines), encoding="utf-8")
+print("chained", chained, "appended", appended)
+================== rules/kept.py
+"""The unit's kept rows, the `mode` row of the rename table, and the changed kept-senses cells, in the rename list
+(scratch; run from the repository's top, after merge_rows.py). The counts come from the checker's own search (left_TERM.txt:
+the lines `rename_list_checks.hits_term` finds in the tree, one file:line per line)."""
+import collections
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w15b")
+p = Path("work-packages/WP20-rename-list.md")
+text = p.read_text(encoding="utf-8")
+lines = text.split("\n")
+
+TOOL = "the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests"
+OUTSIDE_FILES = {"tests/scripts/rename_list_checks.py", "tests/scripts/test_rename_list.py", "tests/scripts/test_apply_rule_table.py",
+                 "tests/scripts/test_vocabulary_identifiers.py"}
+
+MEAS = "the game's measurement (D4): the `a_y` action and `Measurement`, the metrics' vector L(x̂) against their ranges, computed from the state of play and held as y; not a sensor's output, which is a reading"
+SYS = "the precise term the glossary asks for: 'systems of record' (the outside systems that hold the world's records; D5), in prose, labels and the names of tests"
+CTRL_ROLE = "the standard's block role `Role.CONTROL` (the value `ControlAction`), gds-core's and the model's own name for the role: an outside interface's name"
+REASONS = {
+    ("operator", "spec/functional/glossary.py"): "the formula language's own `\\operatorname` and the glossary checker's `STANDARD_OPERATORS`, the standard operators (`dom`) it accepts: an outside notation's word",
+    ("operator", "tests/functional/test_functional_glossary.py"): "the plant of the glossary checker's test: a formula with `\\operatorname{dom}`, a standard operator of the notation",
+    ("operator", "spec/logical/slots.py"): "Python's standard-library `operator` module, which the slot check closes in its docstring: an outside interface's name",
+    ("operator", "tests/logical/test_logical_slots.py"): "the plants of the slot check: source text that imports the standard-library `operator` module",
+    ("operator", "spec/physical/trace.py"): "the heading of boundaries.md section 8, flag 3, quoted in its own words ('the operators' boundary'): the records unit that edits that record renames both (D8)",
+    ("operator", "tests/scripts/test_documentation_scope.py"): "a planted audience word in the documentation-scope check's own test",
+    ("effect", "spec/physical/trace.py"): "ordinary English quoted from boundaries.md C-6: a redeclaration 'takes effect' as a new version (D8)",
+    ("effect", "tests/physical/test_physical_sprint_records.py"): "a sprint record's own heading, 'Dependency effect', that the test requires of every record (the records' words)",
+    ("protocol", "spec/physical/component_map.py"): "`typing.Protocol`, an outside interface: 'only a protocol' says the SDK's `TokenVerifier` is a structural type",
+    ("protocol", "tests/logical/test_logical_one_binding.py"): "the retired sense quoted as the subject of the one-binding check: the old definition of `Fault`, a structural type (`typing.Protocol`)",
+    ("protocol", "tests/support/faults.py"): "`typing.Protocol`, an outside interface: the import and the base class of `Fault`",
+    ("cause", "spec/logical/examples/placement.py"): "the quarantine example's own data variable `cause`, the recorded cause of a quarantine (D6): a name the example gives its game, not the world's cause and effect",
+    ("cause", "tests/logical/test_logical_placement.py"): "the quarantine example's own data variable `cause` and a test that sets it (D6): not the world's cause and effect",
+    ("system", "spec/functional/gds_bridge.py"): "gds-core's `SystemIR` and `compile_system`, and the system it compiles: an outside interface's names; the parameter `control_system` is the glossary's own term *control system*",
+    ("system", "tests/functional/test_gds_bridge.py"): "gds-core's `SystemIR`, and the local `control_system` (the glossary's own term *control system*) that holds it",
+    ("system", "spec/physical/component_map.py"): SYS + "; and the standard's title 'OMG Systems Modeling API', an outside interface's name",
+    ("system", "tests/physical/test_physical_component_map.py"): "the standard's title 'OMG Systems Modeling API' in the assertions about a row's licence: an outside interface's name",
+    ("system", "spec/physical/trace.py"): "the title of deployment.md gap 14, 'secret delivery for world systems', quoted in its own words (D8): the records unit that edits that record renames both",
+    ("system", "tests/scripts/rename_list_checks.py"): TOOL + "; and `SystemExit`, Python's own exception",
+    ("system", "tests/scripts/test_apply_rule_table.py"): "`SystemExit`, Python's own exception, and a comment that names the system Python (the interpreter of the machine)",
+    ("system", "tests/scripts/test_rename_list.py"): "`SystemExit`, Python's own exception, in the tool's own test",
+    ("mode", "spec/physical/component_map.py"): "SQLite's read-only connection mode, `mode=ro`, in a row's reason: an outside interface",
+    ("mode", "spec/physical/trace.py"): "the id `d8-listing-mode-flag`, its alternative `listing-mode` and the proposal's own words: a record's id and the words it quotes (D8)",
+    ("mode", "tests/logical/test_logical_binding.py"): "the one-binding check's subject: the test says a binding carries no mode and no seal",
+    ("mode", "tests/logical/test_logical_one_binding.py"): "the one-binding check's own subject: the mode, the seal and the verbose switch it forbids, its plants, its excluded lines and the names of tests it checks; and SQLite's `mode=ro`, and a file's permission bits (`chmod`)",
+    ("mode", "tests/physical/test_physical_deployment.py"): "a volume's file permission mode ('0600'), a record's data of the state volume: an outside interface (the file system)",
+    ("mode", "tests/scripts/test_count_core.py"): "a file's permission bits (`chmod`), the parameter of the tests of unreadable folders: an outside interface",
+    ("mode", "tests/scripts/test_apply_rule_table.py"): "a file's permission bits (`stat().st_mode`): an outside interface, kept by the tool's own test",
+    ("mode", "tests/test_unique_test_basenames.py"): "pytest's `prepend` import mode: an outside interface's name",
+    ("control", "tests/logical/test_logical_fa1_crew_loop.py"): "the experimental control of the test: a run that ignores the forecast, against which the run that follows it is compared (not the world's control)",
+    ("control", "spec/functional/gds_bridge.py"): "`control_system`, the glossary's own term *control system*: gds-core's compiled system, named as the glossary names a game",
+    ("control", "tests/functional/test_gds_bridge.py"): "`control_system`, the glossary's own term *control system* (gds-core's compiled system), and `Role.CONTROL`, the standard's block role",
+    ("control", "tests/functional/test_functional_requirements.py"): "the set of the blocks that hold the standard's block role `Role.CONTROL`: an outside interface's name",
+}
+DEFAULTS = {
+    "measurement": MEAS,
+    "operator": TOOL,
+    "effect": TOOL,
+    "protocol": TOOL,
+    "cause": TOOL,
+    "socket": TOOL,
+    "control": CTRL_ROLE,
+    "system": SYS,
+    "mode": TOOL,
+}
+FILE_DEFAULTS = {
+    ("measurement", "tests/support/seats.py"): MEAS + ", and the `measurement_table` of the seat views",
+    ("control", "tests/logical/test_logical_core.py"): CTRL_ROLE + "; and the name of a test that says 'no control action feeds a check'",
+    ("control", "tests/logical/test_logical_records.py"): "the name of a test, 'no control action feeds a check', held as data in the records' statements: it names the standard's block role `Role.CONTROL`",
+    ("mode", "tests/functional/test_functional_figures.py"): "this tool's own `--check` run mode (a test of the generator's check mode)",
+    ("mode", "tests/functional/test_functional_requirements.py"): "this tool's own `--check` run mode (a test of the generator's check mode)",
+    ("mode", "tests/logical/test_logical_figures.py"): "this tool's own `--check` run mode (a test of the generator's check mode)",
+    ("mode", "tests/logical/test_logical_requirements_glossary.py"): "this tool's own `--check` run mode (a test of the generator's check mode)",
+    ("mode", "tests/support/test_support_seat_figures.py"): "this tool's own `--check` run mode (a test of the generator's check mode)",
+    ("mode", "tests/scripts/test_vocabulary_identifiers.py"): TOOL,
+}
+
+rows = []
+for term in ("operator", "measurement", "cause", "effect", "protocol", "socket", "mode", "system", "control"):
+    count = collections.Counter(l.split(":")[0] for l in (S / f"left_{term}.txt").read_text().splitlines() if l)
+    for f in sorted(count):
+        reason = REASONS.get((term, f)) or FILE_DEFAULTS.get((term, f))
+        if reason is None:
+            reason = TOOL if f in OUTSIDE_FILES else DEFAULTS[term]
+        rows.append((f, term, count[f], reason))
+
+# the end of the Kept hits table
+start = lines.index("## Kept hits")
+end = lines.index("## Census at Q2")
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = [f"| W15 | `{f}` | `{t}` | {c} | {r} |" for f, t, c, r in rows]
+text = "\n".join(lines)
+
+# the moved file's row follows the file
+old = "| W5 | `tests/physical/test_phys_contract_operators.py` | `observe` |"
+assert text.count(old) == 1
+text = text.replace(old, "| W5 | `tests/physical/test_phys_contract_players.py` | `observe` |")
+p.write_text(text, encoding="utf-8")
+print(len(rows), "kept rows;", collections.Counter(t for _, t, _, _ in rows))
+================== rules/table.py
+"""The unit's changes to the rename list's table and census: the `mode` row, its census row, and the kept-senses cells of the
+words the unit sorted (scratch; run from the repository's top, after kept.py)."""
+from pathlib import Path
+
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+
+ADD = {
+    "operator": "an example's role is named by its job, a role being a position a player holds (`preparer` for traceability, `tuner` for the tuning rig, `valve_keeper` for the tank), and the boundary where the players stand is `players`; Python's standard-library `operator` module and the formula language's `\\operatorname` are outside interfaces",
+    "measurement": "the game's own measurement (the `a_y` action, `Measurement`, the metrics' vector L(x̂) against their ranges) is kept, with a reason per file: the ACE's proposal to the chief engineer to add it to the glossary (M6); a sensor's output is a reading",
+    "cause": "the quarantine example's own data variable `cause`",
+    "effect": "what a move declares for the world's writes is `declared_writes`; 'takes effect' and a record's own heading are ordinary English or the records' words, kept",
+    "protocol": "the adapter's shared interface is `adapter_contract`; an agreed way of working is `rules`",
+    "control": "an experimental control of a test, and `control_system` (the glossary's *control system*, gds-core's compiled system)",
+    "system": "'systems of record' is the precise term for the outside systems that hold the world's records, in prose, labels and the names of tests; gds-core's `SystemIR` and `compile_system`; `control_system` names its compiled system",
+}
+for term, add in ADD.items():
+    idx = [i for i, l in enumerate(lines) if l.startswith(f"| `{term}` | ") and not l.startswith(f"| `{term}` | avoid |") and "| avoid |" in l]
+    assert len(idx) == 1, (term, idx)
+    cells = lines[idx[0]].split(" | ")
+    # | `old` | new | glossary | kind | kept | call |   -> split on ' | ' gives 6 cells
+    assert len(cells) == 6, (term, len(cells))
+    kept = cells[4]
+    cells[4] = add if kept in ("-",) else kept + "; " + add
+    lines[idx[0]] = " | ".join(cells)
+
+MODE = (
+    "| `mode` | `mode` | 8: simulation mode, production mode is 'a game played at a fieldsite, or in a test' (byoo cannot tell the two apart); no hit has either phrase "
+    "| avoid | kept in three senses: the one-binding check's subject (a binding has no mode and no seal); this tool's own `--check` run mode; an outside interface's mode "
+    "(a file's permission bits, SQLite's `mode=ro`, pytest's import mode); and a record's id and its words (`d8-listing-mode-flag`, `listing-mode`) | - |"
+)
+i = next(k for k, l in enumerate(lines) if l.startswith("| `system` | `control_system`"))
+lines.insert(i + 1, MODE)
+j = next(k for k, l in enumerate(lines) if l.startswith("| `system` | avoid |"))
+lines.insert(j + 1, "| `mode` | avoid | 4 | 0 | 53 | 22 | 22 | 42 | 353 |")
+p.write_text("\n".join(lines), encoding="utf-8")
+print("ok")
+
+================================================================================================================
+7. PROOF (stock tool, run from the worktree; MAPS = maps.txt as --map; no --string-map: the strings are listed, not mapped)
+================================================================================================================
+uv run --frozen python scripts/check_rename_equivalence.py --old-tree 24d61e2c --new-tree . MAPS
+   run 1: exit 0. The tool's own count lines:
+   compared: 3003
+   differ: 0
+   missing: 0
+   added: 0
+   docstrings changed: 59
+   unmapped string changes: 123
+   seconds: 4.3
+   run 2 is not needed: run 1 has no deviation (no code line of the unit is outside the maps: the hand edits are all strings, a docstring and digests in a test's data). The per-file string lines of run 1 (path: N string changes, M docstring changes):
+   spec/functional/base.py: 0 string changes, 3 docstring changes
+   spec/functional/byoo.py: 2 string changes, 2 docstring changes
+   spec/functional/examples/eligibility.py: 2 string changes, 3 docstring changes
+   spec/functional/examples/game.py: 5 string changes, 5 docstring changes
+   spec/functional/examples/letters.py: 1 string changes, 2 docstring changes
+   spec/functional/examples/minimal.py: 1 string changes, 2 docstring changes
+   spec/functional/examples/sensing.py: 2 string changes, 2 docstring changes
+   spec/functional/examples/traceability.py: 8 string changes, 3 docstring changes
+   spec/functional/gds_bridge.py: 0 string changes, 1 docstring changes
+   spec/functional/influence.py: 1 string changes, 1 docstring changes
+   spec/logical/binding.py: 0 string changes, 1 docstring changes
+   spec/logical/board.py: 1 string changes, 0 docstring changes
+   spec/logical/components.py: 1 string changes, 0 docstring changes
+   spec/logical/declarations.py: 0 string changes, 2 docstring changes
+   spec/logical/examples/eligibility.py: 0 string changes, 1 docstring changes
+   spec/logical/examples/game.py: 0 string changes, 1 docstring changes
+   spec/logical/examples/letters.py: 0 string changes, 1 docstring changes
+   spec/logical/examples/minimal.py: 0 string changes, 1 docstring changes
+   spec/logical/examples/sensing.py: 0 string changes, 1 docstring changes
+   spec/logical/examples/tank.py: 4 string changes, 1 docstring changes
+   spec/logical/examples/traceability.py: 5 string changes, 1 docstring changes
+   spec/logical/examples/tuning.py: 2 string changes, 1 docstring changes
+   spec/logical/figures.py: 4 string changes, 4 docstring changes
+   spec/logical/listing.py: 0 string changes, 1 docstring changes
+   spec/physical/component_map.py: 14 string changes, 0 docstring changes
+   spec/physical/trace.py: 1 string changes, 0 docstring changes
+   tests/functional/test_game_deployment.py: 1 string changes, 0 docstring changes
+   tests/logical/logical_listing_helpers.py: 1 string changes, 0 docstring changes
+   tests/logical/test_logical_binding.py: 1 string changes, 0 docstring changes
+   tests/logical/test_logical_core.py: 3 string changes, 0 docstring changes
+   tests/logical/test_logical_example_eligibility.py: 0 string changes, 1 docstring changes
+   tests/logical/test_logical_example_traceability.py: 2 string changes, 0 docstring changes
+   tests/logical/test_logical_fa1_crew_loop.py: 4 string changes, 3 docstring changes
+   tests/logical/test_logical_fa1_expected_metric.py: 0 string changes, 2 docstring changes
+   tests/logical/test_logical_fa1_invariants.py: 2 string changes, 0 docstring changes
+   tests/logical/test_logical_fa1_listing_state.py: 5 string changes, 0 docstring changes
+   tests/logical/test_logical_fa1_panel_and_types.py: 2 string changes, 0 docstring changes
+   tests/logical/test_logical_figures.py: 2 string changes, 0 docstring changes
+   tests/logical/test_logical_placement.py: 0 string changes, 1 docstring changes
+   tests/logical/test_logical_records.py: 4 string changes, 0 docstring changes
+   tests/logical/test_logical_roles_metric_ledger.py: 0 string changes, 1 docstring changes
+   tests/logical/test_logical_time.py: 4 string changes, 2 docstring changes
+   tests/physical/phys_kit.py: 0 string changes, 2 docstring changes
+   tests/physical/test_phys_contract_operators.py: 0 string changes, 1 docstring changes
+   tests/physical/test_phys_contract_world.py: 7 string changes, 0 docstring changes
+   tests/physical/test_phys_example_eligibility.py: 0 string changes, 1 docstring changes
+   tests/physical/test_phys_example_tank.py: 9 string changes, 0 docstring changes
+   tests/physical/test_phys_example_tuning.py: 8 string changes, 1 docstring changes
+   tests/physical/test_phys_unit_emulated_bind.py: 0 string changes, 1 docstring changes
+   tests/physical/test_physical_component_map.py: 2 string changes, 0 docstring changes
+   tests/physical/test_physical_deployment.py: 4 string changes, 0 docstring changes
+   tests/physical/test_physical_staleness_limits.py: 6 string changes, 0 docstring changes
+   tests/support/test_support_seat_figures.py: 2 string changes, 0 docstring changes
+   tests/support/world.py: 0 string changes, 3 docstring changes
+   unmapped string changes: 123
+
+================================================================================================================
+8. THE GATES (final tree)
+================================================================================================================
+scripts/check.sh --full: exit 0: check passed
+scripts/check.sh --checks: exit 0 (ruff check, ruff format --check . 222 files, lock, attribution, crosswalk, vocabulary, identifiers: 16 terms, 36 allowed hits).
+ruff check .: All checks passed. ruff format --check .: 222 files already formatted.
+Replay (replay.sh, a fresh git archive of 24d61e2c): the renamer, ruff format, the six rule passes, hand.py, ruff format, rec.py, rec_ids.py, regen.sh, seat_figures, the rows; then merge_rows, kept, table: diff -rq of spec/, tests/, notes/ against the worktree: empty; the rename list: identical; rows: identical.
+================== replay.sh
+#!/bin/bash
+# the whole unit from the commit before it: replay.sh DIR  (the renamer, proof and applier of the worktree, the unit's scripts)
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w15b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W15
+PY=$W/.venv/bin/python
+D=$1
+rm -rf $D && mkdir $D && (cd $W && git archive 24d61e2c | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
+export UV_PROJECT_ENVIRONMENT=$W/.venv
+eval "$PY $W/scripts/rename_identifiers.py $(bash $S/margs.sh $S/maps.txt) --report $S/replay_report.txt" | tail -3
+$PY -m ruff format spec tests | tail -1
+for r in trace tuner tank both boundary words; do :; done
+A="$PY $W/scripts/apply_rule_table.py"
+R=$S/rules
+$A $R/rules_trace.py --roots spec/functional/examples/traceability.py spec/logical/examples/traceability.py tests/functional/test_example_traceability.py tests/logical/test_logical_example_traceability.py tests/logical/test_logical_fa1_invariants.py tests/logical/test_logical_fa1_panel_and_types.py | tail -1
+$A $R/rules_tuner.py --roots spec/logical/examples/tuning.py tests/logical/logical_listing_helpers.py tests/logical/test_logical_fa1_crew_loop.py tests/physical/test_phys_example_tuning.py | tail -1
+$A $R/rules_tank.py --roots spec/logical/examples/tank.py tests/logical/test_logical_time.py tests/physical/test_phys_contract_world.py tests/physical/test_phys_example_tank.py | tail -1
+$A $R/rules_both.py --roots tests/physical/test_physical_staleness_limits.py tests/logical/test_logical_fa1_listing_state.py | tail -1
+$A $R/rules_boundary.py --roots spec/functional/base.py spec/functional/influence.py spec/logical/board.py spec/logical/figures.py spec/logical/listing.py tests/logical/test_logical_core.py tests/logical/test_logical_figures.py tests/logical/test_logical_records.py tests/physical/test_physical_deployment.py tests/physical/test_phys_contract_players.py | tail -1
+$A $R/rules_words.py | tail -1
+$PY $R/hand.py | tail -1
+$PY -m ruff format spec tests | tail -1
+$PY $R/rec.py | tail -1
+$PY $R/rec_ids.py | tail -1
+sh $R/regen.sh
+PYTHONPATH=spec:tests $PY -m support.seat_figures
+$PY $W/scripts/rename_identifiers.py --collect $D $S/replay_ids_new.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_old.txt $S/replay_ids_new.txt W15 $(bash $S/margs.sh $S/maps.txt)" > $S/replay_rows.txt
+
+================================================================================================================
+9. WHOLE-NAME READS, OVER-REACH SWEEP, SIZE
+================================================================================================================
+Whole-name results (each read in full): test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves (says what it tests); test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record; test_logical_fa1_the_default_rel_of_an_action_whose_values_a_system_of_record_supplies_uses_its_fixed_wr (the old 'a system written action' said the same: an action whose values the system supplies); test_outside_change_and_silent_systems_of_record_give_the_same_values (two files); test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actuation; test_the_adapter_contract_row_has_no_retired_name_in_its_id (the D7 row id); the five operator names: ..._listing_evaluation_at_players, test_the_listing_the_tuner_reads_..., test_the_cl4_link_is_long_so_its_label_clears_the_players_title, test_the_loop_shows_the_players_the_resolution_and_the_world, test_o7_the_raw_log_the_players_see_is_...; digits kept (o7, cl4, fa1, c2_k1_k2). A test name that holds `control_action` (test_c2_k1_k2_o7_..._no_control_action_feeds_a_check) names the ControlAction role: kept (a kept row for its files). No name now says something it does not test.
+Over-reach sweep: git diff 24d61e2c -U0 over spec/ and tests/ read line by line: every changed line is a rename of one of the nine words, or a hand edit above. Changed outside the nine words (listed): spec/functional/examples/game.py `declared_writes` key and its callers; `test_logical_placement.py:5-6` 'to show the policy's effect' -> 'to show what the policy does' (a hand edit: the sentence's `effect` was not the write sense, so it was reworded rather than kept, and `policy` is another unit's word); `base.py:79` 'the system the adapter' -> 'the system of record the adapter' (a sentence that runs over a line break: the applier reads one line).
+Size: git diff 24d61e2c --shortstat over spec/ and tests/: 64 files changed, 261 insertions, 234 deletions (about 260 sorted lines; the brief's 600 is not near); over the whole tree 86 files (749 insertions, 376 deletions: the records, the generated files and the rename list). The unit is one unit, not split.
+
+================================================================================================================
+10. FLAGS, JUDGEMENT CALLS AND TOOL NOTES
+================================================================================================================
+FLAGS (for the ACE)
+ 1. spec/physical/trace.py:199 quotes boundaries.md section 8 flag 3 in its own words ('the operators' boundary'), and so does the generated trace.md; a kept row (operator, D8's rule of records' own words). It IS the retired sense, so it is a record's text kept for the records unit that edits boundaries.md prose: that unit renames both the heading and this quotation. The boundaries.md prose tables (the 'operators' column, section 2's heading) still say operators while its yaml says players until then.
+ 2. The tank token is `tok-valve_keeper` (underscore): phys_kit builds the credential as `tok-<who>`, so the token must end in the subject's name; the other tokens (`tok-tuner`, `tok-ash`) have no such coupling.
+ 3. tests/support/test_support_seat_figures.py holds the sha256 of each seat figure in a test named '..._are_those_of_before_the_header_was_corrected'; the two role-bearing figures whose role is renamed (traceability, tuning) now have new digests (hand.py), because the picture has the role's name in it. The test name is left (a name another unit may own); it is now true 'but for the role name'.
+ 4. notes/mission-2/functional/spec.md (a design record) has one machine-read row, N-3 of the influence map, which test_influence_map compares with spec/functional/influence.py: edited by script (rec.py); the prose of spec.md is untouched.
+ 5. The records' test-name pointers (functional and logical requirements.yaml, logical/README.md and FA-1.md: 10 names) follow the renamed tests; history files (WP14d-review.md and the like) are not touched.
+ 6. `mode`: kept in its three senses, with a rename-table row and a census row (D9). No hit has 'simulation mode' or 'production mode'.
+JUDGEMENT CALLS
+ - the figure label for the boundary: 'players: those who make moves (humans and agents)' (the glossary's definition of a player), instead of 'the controllers'.
+ - 'systems of record' is applied by exact phrases (the rule table lists each possessive by its own words) and a last rule for the bare plural; a singular `system` that meant an outside system became 'system of record' in nine lines; gds-core's names are protected by being left (kept rows).
+ - tests/logical/test_logical_one_binding.py:95 ('the protocol of a sensor's fault'): the retired definition of `Fault`, which was the typing Protocol of the sensor's fault: kept (a typing term).
+ - `Who("ops", ("ops",))` had one string for the claim group and the subject; the unit gives them two names (`valve_keepers`, `valve_keeper`), as the traceability example does (`preparers`, `preparer`).
+TOOL NOTES (frozen; none is a wrong tree or a check passing what it should refuse)
+ (i) The applier reads a string at a time, so a pair that must change together across two strings of one line (`Who("ops", ("ops",))`: the subject and the group) cannot be told apart: hand.py does it, with a count. (ii) It reads one line at a time: a sentence broken over two lines (base.py:79, test_logical_placement.py:5) is a hand edit. (iii) A singular rule whose new text still holds its own pattern is not idempotent ('a real system' -> 'a real system of record' again); the second-run '0 tokens' check caught it in the live tree (one file, repaired from git), and the rule now carries a lookahead. (iv) The renamer's words entry `operator=...` asks for an exact keep of `STANDARD_OPERATORS` and, for a role that is a string, does nothing: the roles go through the rule files. (v) The proof lists strings and does not fail them, so a role renamed in strings is covered by the tests, not the proof. (vi) `--collect` read a relative path wrongly when given `../..` from a deeper cwd (my command; not a tool defect).

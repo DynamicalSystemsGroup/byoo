@@ -104,7 +104,7 @@ The records name roles that an environment variable or a flag must fill, and non
 
 ## 8. The four boundaries, physically
 
-### Operators
+### Players
 
 Lives behind the MCP surface (HTTP or stdio) and the command line, whose placement is open (gap 3) (PD-1; `boundaries.md` section 2). Over HTTP the network edge is the bearer token and the surface's Starlette app; over stdio, the process's parent. **In:** a credential and a draft. **Out:** one envelope (outcome, result, entries, listing, processed), with no credential in any field (PD-1; O-1). **Fails how:** a token not verified is 401; an unreachable authority is 503, the typed outcome in the body and the diagnostic log and not the trail (PD-1, PD-7, R-J). A missing token is a bare 401 outside the trail: a gap against C-B5.2 and C-P4.1, carried to D-8 as a proposed revision (PD-1, PD-7). On stdio and the command line the envelope carries `cannot_be_determined` for an unreachable authority (PD-7). A store's declined append leaves the outcome `permitted`, with the cannot-be-determined in `entries` (PD-1; `boundaries.md` section 7, row 6).
 
@@ -191,7 +191,7 @@ deployment:
     - {id: rdf, pd: [PD-6, PD-8], brings: [rdflib, pyshacl]}
     - {id: mongo, pd: [PD-6], brings: [pymongo, dnspython]}
   boundaries:
-    - {id: operators, pd: [PD-1, PD-7], hosted_by: [deployment_process, cli_adapter], fails: {http_unverified: 401, http_authority_unreachable: 503}}
+    - {id: players, pd: [PD-1, PD-7], hosted_by: [deployment_process, cli_adapter], fails: {http_unverified: 401, http_authority_unreachable: 503}}
     - {id: world, pd: [PD-6], hosted_by: [deployment_process], fails: {refused: stale, unreachable: cannot_be_determined}}
     - {id: command, pd: [PD-1], hosted_by: [image_build], fails: {}}
     - {id: custodian, pd: [PD-4, PD-5, PD-7, PD-9], hosted_by: [deployment_process, state_volume, log_volume, image_build], fails: {divergence: cannot_be_determined}}

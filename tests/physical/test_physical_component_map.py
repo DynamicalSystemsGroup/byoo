@@ -358,8 +358,8 @@ def test_the_four_hookups_are_apart_from_the_core(rows, pd_yaml, table):
 
 def test_the_adapter_contract_row_has_no_retired_name_in_its_id(rows):
     ids = {r["id"] for r in rows}
-    assert "adapter_protocol" in ids and "adapter_flight" not in ids
-    r = next(r for r in rows if r["id"] == "adapter_protocol")
+    assert "adapter_contract" in ids and "adapter_flight" not in ids
+    r = next(r for r in rows if r["id"] == "adapter_contract")
     assert r["lines"] == 330 and r["location"] == "core" and r["pd"] == "PD-6"
     assert "estimate not revisited by the carve" in r["reason"] + r["why_not_import"]
     for other in rows:

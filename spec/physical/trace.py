@@ -499,7 +499,7 @@ EXTRA_TRACES: dict[str, list[tuple[str, str]]] = {}
 # and actuate a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
 MAP_LINKS = {
     f"adapter_{n}": ["7.3-row-10", "7.3-row-11"]
-    for n in ("protocol", "sqlite", "sysml", "rdf", "mongo")
+    for n in ("contract", "sqlite", "sysml", "rdf", "mongo")
 }
 
 serving = {}

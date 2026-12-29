@@ -74,7 +74,11 @@ class Tank:
 
     @staticmethod
     def _identify(i):
-        who = Who("ops", ("ops",)) if i["credential"] == "tok-ops" else None
+        who = (
+            Who("valve_keeper", ("valve_keepers",))
+            if i["credential"] == "tok-valve_keeper"
+            else None
+        )
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
@@ -93,7 +97,7 @@ class Tank:
         self.at = datetime.fromisoformat(START) + timedelta(seconds=seconds)
 
     def do(self, action, params=None, case=CASE):
-        request = {"credential": "tok-ops", "draft": Act(action, case, params or {})}
+        request = {"credential": "tok-valve_keeper", "draft": Act(action, case, params or {})}
         i = {"request": request, "disturbance input": {"disturbance": self.world.disturbance()}}
         self.x, v = Evaluator(self.binding, **BASE).resolve(self.x, i)
         return v
@@ -187,7 +191,7 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
 # P-2.
 
 KEY = (tu.CASE, "setting")
-TOKEN = "tok-operator"
+TOKEN = "tok-tuner"
 ROUNDS = 8
 
 
@@ -210,7 +214,7 @@ class Rig:
 
     @staticmethod
     def _identify(i):
-        who = Who("operator-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
+        who = Who("tuner-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         refused = ex.refused([("credential not verified", "credential")])

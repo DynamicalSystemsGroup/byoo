@@ -110,8 +110,8 @@ def test_logical_fa1_the_panels_of_traceability_follow_its_grants():
     # pass and redirect write nothing and have no guard: sigma; the measurement adds y
     assert panel(d, "reviewer", "review") == {"y", S}
     assert panel(d, "engineer", "attest") == {"attestation", "evidence", "requirements", "y", S}
-    assert panel(d, "operator", "analyse") == {"evidence", "requirements", S}  # no measurement
-    assert panel(d, "operator", "closed") == {"evidence", "requirements", S}  # reopen at "*"
+    assert panel(d, "preparer", "analyse") == {"evidence", "requirements", S}  # no measurement
+    assert panel(d, "preparer", "closed") == {"evidence", "requirements", S}  # reopen at "*"
 
 
 def test_logical_fa1_the_null_role_policy_grants_every_action_the_process_declares():

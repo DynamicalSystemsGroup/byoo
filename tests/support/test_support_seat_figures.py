@@ -26,8 +26,8 @@ PICTURES = {
     "seat-view-game.mmd": "a8a792aabc4864376b2bfbf6eb08316f234f554871191bc39e065dd6a64c96e1",
     "seat-view-letters.mmd": "1a496eecdbd36009e3333e91a822a193cf3a90481f6712532fbd234650cd0dde",
     "seat-view-sensing.mmd": "20272b4effc04edfa484a27bfea1ba03369cff5f39360d491679ca52377b4e00",
-    "seat-view-traceability.mmd": "f1b5e0fb43852042fb8bb283364d5826a3d8437fd7d80c9da47c00dcc4b77843",
-    "seat-view-tuning.mmd": "6725bf6d4ba4a6907ff5962cac9c338219da6e3b7cd0e71bd88c5d8bf8635d76",
+    "seat-view-traceability.mmd": "347e1ce63fdabaa403e0cb3e2e346cdb8df2348e1e204b80682bff01f1e73bc5",
+    "seat-view-tuning.mmd": "cc0c4cd15e22c01bb940d40dbe68aecbded2766c4fefc1d60ee5ddc5e45ce8a2",
 }
 """The sha256 of each figure with its provenance line removed, computed from the figures before the carve."""
 

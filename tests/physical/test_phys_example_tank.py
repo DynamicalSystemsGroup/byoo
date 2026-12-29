@@ -18,7 +18,7 @@ from support.world import Actuator, EmulatedWorld, Sensor
 CASE = "t1"
 START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
 DEADLINE = 120  # seconds after the start
-TOKENS = {"tok-ops": Who("ops", ("ops",))}
+TOKENS = {"tok-valve_keeper": Who("valve_keeper", ("valve_keepers",))}
 
 
 class Yard:
@@ -39,7 +39,7 @@ class Yard:
 
     def started(self):
         deadline = (START + timedelta(seconds=DEADLINE)).isoformat()
-        self.run.resolve("ops", "start", CASE, {"deadline": deadline, "interval": 60})
+        self.run.resolve("valve_keeper", "start", CASE, {"deadline": deadline, "interval": 60})
         return self
 
     def at(self, seconds):
@@ -51,7 +51,7 @@ class Yard:
 def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game_declares_none():
     yard = Yard().started()
     yard.at(100)
-    probe = yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
+    probe = yard.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     now = probe["observation.observation"][(CASE, "now")]
     assert now.source == "clock" and datetime.fromisoformat(now.value) == START + timedelta(
         seconds=100
@@ -86,10 +86,10 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game
 )
 def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after():
     before = Yard().started().at(DEADLINE - 1)
-    permissible = before.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
+    permissible = before.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     assert kit.permissible(permissible) and kit.actuated(permissible) == "actuated"
     after = Yard().started().at(DEADLINE + 1)
-    refused = after.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
+    refused = after.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not admissible",), ("past_deadline",)),)
     assert after.world.values()[(CASE, "outflow")] == 0.1  # nothing was written
     assert after.run.position(CASE).stage == "filling"
@@ -100,10 +100,12 @@ def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it
 )
 def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)
-    take_reading = lambda: yard.run.resolve("ops", "a_y")["decide.decision"].metrics.values
+    take_reading = lambda: yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.values
     # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
     assert take_reading() == (75.0,)
-    yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})  # the net rate falls to nothing
+    yard.run.resolve(
+        "valve_keeper", "open_valve", CASE, {"outflow": 0.5}
+    )  # the net rate falls to nothing
     assert take_reading() == (0.0,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]

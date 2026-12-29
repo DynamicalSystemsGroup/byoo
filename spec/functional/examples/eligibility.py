@@ -8,7 +8,7 @@ The game, :class:`Eligibility`, declares:
   - ``released``: the released rule version, of the same form;
   - ``cases``: a fixed mapping of applicants to their facts, age and income;
   - ``changed``, derived (K^der, with in = {draft, released, cases}): the set of applicants whose
-    eligibility differs under the draft and the released version. The systems compute it behind
+    eligibility differs under the draft and the released version. The systems of record compute it behind
     actuate, and no action writes it.
 
   K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
@@ -53,14 +53,14 @@ The game, :class:`Eligibility`, declares:
 
 The deployment, :class:`Board`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
+- request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
   oto, with none;
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
-  - the systems recompute ``changed`` behind actuate;
+  - the systems of record recompute ``changed`` behind actuate;
   - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
     reads as none with token 0;
-  - Aff_S: the systems do not afford an ``amend`` without a draft, and observation reports that;
+  - Aff_S: the systems of record do not afford an ``amend`` without a draft, and observation reports that;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the measure;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -93,7 +93,7 @@ A_Y = "a_y"
 K = ("draft", "released", "cases", "changed")
 """The domain's variables, held per policy case."""
 K_DER = {"changed": {"draft", "released", "cases"}}
-"""The derived variables and their inputs, computed by the systems and never written."""
+"""The derived variables and their inputs, computed by the systems of record and never written."""
 K_EXT: frozenset[str] = frozenset()
 """Nothing changes outside byoo: the case set is fixed."""
 PARAMS = {"amend": {"draft"}, "submit": set(), "review": {"verdict"}, "release": set()}
@@ -374,7 +374,7 @@ def _put(world: dict, key: tuple[str, str], value: object) -> None:
 
 
 def derive(world: dict) -> dict:
-    """The systems' authority for ``changed``: recomputed from its inputs, its token moved on change."""
+    """The authority of the systems of record for ``changed``: recomputed from its inputs, its token moved on change."""
     for c in {c for c, k in world if k == "cases"}:
         now = changed(*(world.get((c, k), (None, 0))[0] for k in BETA))
         if (c, "changed") not in world or world[(c, "changed")][0] != now:
@@ -404,7 +404,7 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
 
 @dataclass
 class Board:
-    """The deployment: an authority, adapters, systems and a measure in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
 
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -469,7 +469,7 @@ class Board:
 
     def binding(self) -> Binding:
         """The deployment's binding: no ledger pipeline, since the game has no ledger part."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

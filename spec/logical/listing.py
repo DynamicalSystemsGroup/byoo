@@ -1,6 +1,6 @@
 """Listing evaluation, the closed loop's block, and the reads it serves (WP14d, FA-1, I-3 to I-5).
 
-The operators' loop is the system's: ``spec/logical`` runs it, so that a granted read returns its rows. Only
+The players' loop is the game's: ``spec/logical`` runs it, so that a granted read returns its rows. Only
 section 4's resolution alone null-fills ``reply.listing`` (FR-48's third case); the loop feeds it on CL-5, at the
 same index and for the actor processed (I-4).
 

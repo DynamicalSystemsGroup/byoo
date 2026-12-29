@@ -92,7 +92,7 @@ class Action:
 
     ``at`` is Aff_P for this action: the position keys at which it is afforded. ``values`` gives the
     declared write values from the parameters (they form the as-if belief, and Wr when ``wr`` is not
-    given); ``wr`` is Wr(a) when the variables are fixed and a system supplies the values. ``valid``
+    given); ``wr`` is Wr(a) when the variables are fixed and a system of record supplies the values. ``valid``
     checks the parameters' values (X_k; a false result is a malformed draft). ``guards`` are pairs of a
     strength (MUST, MUST NOT, SHOULD, SHOULD NOT) and a condition's name.
 
@@ -475,7 +475,7 @@ class GameDeclaration:
         return sorted(near_case | {(c, k) for c in cases for k in metric_variables})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
-        """The declared write values (for a system's effect); none with C-K2 null or for no action."""
+        """The declared write values (for what a system of record applies); none with C-K2 null or for no action."""
         a = self.action(action)
         return a.declared(params) if a and self.coupled else {}
 

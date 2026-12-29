@@ -1,6 +1,6 @@
 """The physical kit's ``emulated_bind`` binds the kit's own fillings and refuses any other.
 
-``bind`` checks no filling's type or origin, so the guarantee that no case reaches a real system lives in the
+``bind`` checks no filling's type or origin, so the guarantee that no case reaches a real system of record lives in the
 kit's helper: it asserts every sensor is the kit's ``Sensor`` or ``ClockSensor`` and the actuator the kit's
 ``Actuator`` with its own ``actuate``.
 """

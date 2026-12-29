@@ -145,7 +145,7 @@ def test_malformed_measure_outputs_refuse_the_same_way(name):
 
 
 def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
-    """No case set, so the systems derive no ``changed``: submit's SHOULD condition cannot be determined."""
+    """No case set, so the systems of record derive no ``changed``: submit's SHOULD condition cannot be determined."""
     x = initial()
     world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
     old, ob, new, nb = pair()

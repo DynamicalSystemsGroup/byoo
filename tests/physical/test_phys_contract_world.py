@@ -151,13 +151,13 @@ def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_r
     decl = tank.tank()
     supply = lambda p, case, action, params: {"entered_at": clock.instant()}
     run = kit.Run(
-        decl, world, [gauge, clock], {"tok-ops": Who("ops", ("ops",))}, {"t1": None},
+        decl, world, [gauge, clock], {"tok-valve_keeper": Who("valve_keeper", ("valve_keepers",))}, {"t1": None},
         actuator=Actuator(decl, world, supply=supply), measures=tank.MEASURES, log=True,
     )  # fmt: skip
     deadline = (START + timedelta(seconds=120)).isoformat()
-    run.resolve("ops", "start", "t1", {"deadline": deadline, "interval": 60})
+    run.resolve("valve_keeper", "start", "t1", {"deadline": deadline, "interval": 60})
     count = clock.count
-    first, again = run.rows("ops"), run.rows("ops")
+    first, again = run.rows("valve_keeper"), run.rows("valve_keeper")
     clock_reads = {
         (r.action, x.value, x.token) for r in first.rows for k, x in r.rel.items() if k == "now"
     }
@@ -165,7 +165,7 @@ def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_r
     now[0] = START + timedelta(
         seconds=30
     )  # time passes in the world: the next listing reads the new instant
-    later = run.rows("ops")
+    later = run.rows("valve_keeper")
     assert {x.value for r in later.rows for k, x in r.rel.items() if k == "now"} == {
         now[0].isoformat()
     }

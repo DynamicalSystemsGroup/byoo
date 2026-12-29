@@ -36,12 +36,12 @@ The game, :class:`Review`, declares:
 
 The deployment, :class:`Desk`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
+- request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
-  for the systems:
+  for the systems of record:
   - the adapters read the variables the guards read;
-  - Aff_S: the systems afford every action, and observation reports that;
+  - Aff_S: the systems of record afford every action, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions and tokens read;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -217,7 +217,7 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The deployment: an authority, adapters and systems in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters and systems of record in memory, and the persisting hookup."""
 
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -265,7 +265,7 @@ class Desk:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

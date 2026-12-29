@@ -3,9 +3,9 @@
 The functional example (:mod:`functional.examples.eligibility`) hand-writes a body for each concrete block.
 Here the game declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
-the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
+the delta of the systems of record) and their guards; the stages' write scopes; the position map tau; the two named conditions;
 the empty role policy with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
-No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems, measure,
+No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems of record, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
 

@@ -142,7 +142,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
 
 
 class Desk:
-    """The tests' own slots: authority, adapters, systems, measures and stores in memory."""
+    """The tests' own slots: authority, adapters, systems of record, measures and stores in memory."""
 
     def __init__(self, decl, reports=(), afforded=True):
         self.decl, self.reports, self.afforded = decl, reports, afforded
@@ -328,7 +328,7 @@ def test_under_the_empty_role_policy_every_actor_holds_the_one_role_none():
     assert refused(out[1], "role check") == [("role check", (NOT_ROLE,), ("triage",))]
 
 
-# The state check: positions afford, the systems afford, scope, a condition reading y.
+# The state check: positions afford, the systems of record afford, scope, a condition reading y.
 
 
 def test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record():

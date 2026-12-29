@@ -257,7 +257,7 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
 
 
 BLOCK_BOUNDARY = {
-    "request": "operators",
+    "request": "players",
     "disturbance input": "world",
     "observation": "world",
     "actuate": "world",
@@ -286,8 +286,8 @@ def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation
             assert board.BOUNDARY[b.name] == BLOCK_BOUNDARY[b.name], b.name
             for n, _ in ports(b):
                 assert board.BOUNDARY[f"{b.name}.{n}"] == BLOCK_BOUNDARY[b.name], (b.name, n)
-    assert board.BOUNDARY["listing evaluation"] == "operators"
-    assert board.BOUNDARY["reply.processed"] == board.BOUNDARY["reply.listing"] == "operators"
+    assert board.BOUNDARY["listing evaluation"] == "players"
+    assert board.BOUNDARY["reply.processed"] == board.BOUNDARY["reply.listing"] == "players"
 
 
 def test_the_boards_kinds_are_the_expected_ones_block_by_block():

@@ -53,13 +53,13 @@ The game, :class:`Letters`, declares:
 
 The deployment, :class:`Office`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems;
+- request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - observation reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
     variables;
-  - Aff_S: the systems do not afford an ``open`` with an empty request, and observation reports that;
+  - Aff_S: the systems of record do not afford an ``open`` with an empty request, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the two measures;
@@ -411,7 +411,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The deployment: an authority, adapters, systems, measures and stores in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters, systems of record, measures and stores in memory, and the persisting hookup."""
 
     letters: Letters = field(default_factory=Letters)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -480,7 +480,7 @@ class Office:
 
     def binding(self) -> Binding:
         """The deployment's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,

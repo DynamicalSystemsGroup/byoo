@@ -171,7 +171,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:wire_schema_builder` | LR-25 |
 | `map:canonical_hash` | 7.3-row-5 |
 | `map:hash_oracle_test` | 7.3-row-5 |
-| `map:adapter_protocol` | LB12 |
+| `map:adapter_contract` | LB12 |
 | `map:adapter_sqlite` | LB12 |
 | `map:adapter_sysml` | LB12 |
 | `map:adapter_rdf` | LB12 |
@@ -947,7 +947,7 @@ trace:
     logical: 7.3-row-5
     traces:
     - 7.3-row-5
-  - id: map:adapter_protocol
+  - id: map:adapter_contract
     pd: PD-6
     logical: LB12
     traces:

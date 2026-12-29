@@ -26,7 +26,7 @@ DECISIONS = {
     p.name.split("-", 2)[0] + "-" + p.name.split("-", 2)[1]: p
     for p in PHYSICAL.glob("decisions/PD-*.md")
 }
-BOUNDARIES = {"operators", "world", "command", "custodian"}
+BOUNDARIES = {"players", "world", "command", "custodian"}
 EXTRAS = {"rdf", "mongo"}
 
 
@@ -141,7 +141,7 @@ def test_http_failure_pair_is_pd7s(deployment):
     pd7, pd1 = _pd(7), _pd(1)
     assert re.search(r"answers 503 for unreachable and 401 for not verified", pd7)
     assert "401; 503 for an unreachable authority" in pd1
-    fails = next(b for b in deployment["boundaries"] if b["id"] == "operators")["fails"]
+    fails = next(b for b in deployment["boundaries"] if b["id"] == "players")["fails"]
     assert fails["http_unverified"] == 401
     assert fails["http_authority_unreachable"] == 503
     assert (
@@ -193,7 +193,7 @@ def test_boundary_hosts_are_the_processes_prose_names(deployment):
     procs = {p["id"]: p for p in deployment["processes"]}
     vols = {v["id"] for v in deployment["volumes"]}
     assert by_id["world"]["hosted_by"] == ["deployment_process"]
-    assert set(by_id["operators"]["hosted_by"]) == {"deployment_process", "cli_adapter"}
+    assert set(by_id["players"]["hosted_by"]) == {"deployment_process", "cli_adapter"}
     # command has no process of its own: it is the game package in the image
     assert by_id["command"]["hosted_by"] == ["image_build"]
     assert "Has no process of its own" in TEXT
@@ -241,7 +241,7 @@ def test_volume_files_and_modes_are_the_records(deployment):
 def test_section_headings_are_in_order():
     headings = re.findall(r"^## (\d+)\. ", TEXT, re.MULTILINE)
     assert headings == [str(n) for n in range(1, 11)]
-    for sub in ("Operators", "World", "Command", "Custodian"):
+    for sub in ("Players", "World", "Command", "Custodian"):
         assert f"### {sub}\n" in TEXT
     assert "## 9. Gaps and contradictions" in TEXT and "## 10. Machine-readable inventory" in TEXT
 
