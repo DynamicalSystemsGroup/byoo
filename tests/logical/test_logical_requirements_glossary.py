@@ -313,17 +313,34 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
 
 def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     by = {t["term"]: {lg.norm(o["with"]): o["how"] for o in t["overlaps"]} for t in terms["terms"]}
-    assert by["function slot"]["policy"] == "distinct"
+    assert by["function slot"].get("computation slot") == "specialises"
+    assert by["function slot"].get("slot") == "specialises"
+    assert "policy" not in by["function slot"]
     assert by["base component"]["component"] == "distinct"
-    assert (
-        by["slot"]["computation slot"] == "distinct" and by["slot"]["data flow slot"] == "distinct"
-    )
+    assert by["slot"].get("computation slot") == "specialises"
+    assert by["slot"].get("data flow slot") == "distinct"
+    assert by["fitting"].get("binding") == "specialises"
+    assert by["fitting"].get("adapter") == "specialises"
+    assert by["simulator binding"].get("binding") == "specialises"
+    assert by["execute-declared resolution"].get("resolution map") == "specialises"
+    assert "step" not in by["execute-declared resolution"]
+    for adapter in ("adapter outcomes", "how an adapter reports a change", "read through a domain adapter"):
+        assert by["adapter"].get(adapter) == "distinct"
     assert by["read action"]["action"] == "specialises"
     broken = copy.deepcopy(terms)
     next(t for t in broken["terms"] if t["term"] == "base component")["overlaps"] = []
     assert any("component" in p and "overlaps" in p for p in lg.check(broken))
     meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["function slot"]
-    assert "roles slot" in meaning and "ledger slot" in meaning
+    assert "roles slot" in meaning and "ledger slot" in meaning and "computation slot" in meaning
+
+
+def test_a_stale_citation_of_the_functional_wording_is_corrected(terms):
+    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}
+    assert "raw measure output" in meaning["widened type"] and "raw output" not in meaning["widened type"]
+    declaration = next(t for t in terms["terms"] if t["term"] == "declaration")
+    assert "game declaration" in declaration["aka"]
+    for term in ("bind", "adapter"):
+        assert term in meaning
 
 
 def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):

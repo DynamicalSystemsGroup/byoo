@@ -170,7 +170,7 @@ terms:
   - id: 'widened-type'
     term: 'widened type'
     symbol: ''
-    meaning: 'A functional data type that FA-1 widens to the oracle pattern''s generic types, by subtype and on the ports that carried it (the measure inputs, the raw output, the result); its tier is kept.'
+    meaning: 'A functional data type that FA-1 widens to the oracle pattern''s generic types, by subtype and on the ports that carried it (the measure inputs, the raw measure output, the result); its tier is kept.'
     aka: []
     sources: ['FA-1.md 4']
     overlaps: [{with: 'data type', how: 'specialises'}]
@@ -181,7 +181,7 @@ terms:
     meaning: 'A resolution of a game that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the metric blocks are filled by the hooks and not null-filled.'
     aka: []
     sources: ['FA-1.md 3.1']
-    overlaps: [{with: 'step', how: 'specialises'}]
+    overlaps: [{with: 'resolution map', how: 'specialises'}, {with: 'resolution', how: 'specialises'}]
     section: 'fa1'
   - id: 'loop-fed-input'
     term: 'loop-fed input'
@@ -219,10 +219,10 @@ terms:
   - id: 'slot'
     term: 'slot'
     symbol: ''
-    meaning: 'A block filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. Not a computation slot or a data-flow slot of the functional glossary, which are the places a block or a wire holds.'
+    meaning: 'A computation slot filled from outside the base, of one slot kind, where a user drops a function or binds a fitting, as a part drops into a socket on a pre-soldered board. The functional glossary''s computation slot is any place a block fills, in the base or in a game; its data-flow slot, which a wire holds, is another thing.'
     aka: []
     sources: ['board.md 1', '18:08']
-    overlaps: [{with: 'computation slot', how: 'distinct'}, {with: 'data-flow slot', how: 'distinct'}]
+    overlaps: [{with: 'computation slot', how: 'specialises'}, {with: 'data-flow slot', how: 'distinct'}]
     section: 'board'
   - id: 'slot-kind'
     term: 'slot kind'
@@ -235,10 +235,10 @@ terms:
   - id: 'function-slot'
     term: 'function slot'
     symbol: ''
-    meaning: 'A slot of kind function: a concrete block whose declaration carries a map the game writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), the roles slot and the ledger slot.'
+    meaning: 'A slot of kind function: a concrete block whose declaration carries a map the game writes (a named condition, a conditioning map, a position map): a computation slot that the game fills with a function it writes. Distinct from the functional glossary''s policy (the base''s checks, g), the roles slot and the ledger slot.'
     aka: []
     sources: ['board.md 1', 'FA-1.md 5']
-    overlaps: [{with: 'policy', how: 'distinct'}, {with: 'slot', how: 'specialises'}]
+    overlaps: [{with: 'computation slot', how: 'specialises'}, {with: 'slot', how: 'specialises'}]
     section: 'board'
   - id: 'sensor'
     term: 'sensor'
@@ -260,7 +260,7 @@ terms:
     term: 'declaration'
     symbol: ''
     meaning: 'What a game supplies, as data in a form the base fixes, or as the content of a function slot; the base computes every component from declarations alone.'
-    aka: []
+    aka: ['game declaration']
     sources: ['board.md 1', 'FA-1.md 4']
     overlaps: []
     section: 'board'
@@ -281,13 +281,21 @@ terms:
     sources: ['boundaries.md 1', '17:27', '17:36']
     overlaps: []
     section: 'boundaries'
+  - id: 'adapter'
+    term: 'adapter'
+    symbol: ''
+    meaning: 'A part of byoo that joins the game to an outside without changing the game: the MCP and command-line adapter, through which players and the custodian make their calls, and the adapters to the systems of record, to oracles and to stores. An adapter bound to a slot is a fitting.'
+    aka: []
+    sources: ['boundaries.md 5']
+    overlaps: [{with: 'adapter outcomes', how: 'distinct'}, {with: 'how an adapter reports a change', how: 'distinct'}, {with: 'read through a domain adapter', how: 'distinct'}]
+    section: 'boundaries'
   - id: 'fitting'
     term: 'fitting'
     symbol: ''
     meaning: 'A bound adapter of the engine to an outside, bound to a slot without changing the game: identity, storage, oracles, and the clock sensor are the custodian''s; the sensors and actuators are the world''s.'
     aka: ['binding of a slot']
     sources: ['boundaries.md 5', '18:14', '19:31']
-    overlaps: []
+    overlaps: [{with: 'binding', how: 'specialises'}, {with: 'adapter', how: 'specialises'}]
     section: 'boundaries'
   - id: 'never-crosses'
     term: 'never-crosses statement'
@@ -369,7 +377,15 @@ terms:
     meaning: 'Retired. There is one binding, `bind` (see fitting), whatever fills the slots: over real systems of record the game and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal. An emulated world is test support, a tool of the tests and the examples (see emulated world).'
     aka: ['simulator mode']
     sources: ['crew-stations.md 8', '17:46', '18:13']
-    overlaps: []
+    overlaps: [{with: 'binding', how: 'specialises'}]
+    section: 'spec'
+  - id: 'bind'
+    term: 'bind'
+    symbol: ''
+    meaning: 'The one call that makes a game''s binding in the executable specification, from the game declaration and whatever fills its sensor, actuator and custodian slots. It checks no filling''s type or origin: any object that offers what the slot''s contract asks of it is bound, so nothing in the binding says what filled it, and the game is bound the same way over an emulated world and over real systems of record.'
+    aka: []
+    sources: ['crew-stations.md 8', 'spec/logical/binding.py']
+    overlaps: [{with: 'binding', how: 'specialises'}]
     section: 'spec'
   - id: 'declared-reads'
     term: 'declared reads'

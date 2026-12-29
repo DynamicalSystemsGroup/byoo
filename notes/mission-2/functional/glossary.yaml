@@ -147,11 +147,20 @@ terms:
     section: 'front'
     aka: [{name: 'deployed instance', in: 'byoo records (terms.md)'}, {name: 'part usage', in: 'SysML v2'}]
     sources: ['CON-3']
+  - id: 'binding'
+    term: 'binding'
+    symbol: ''
+    type: 'concept'
+    meaning: 'How a game''s slots are filled: its hookups bound, by `bind`; one binding, whatever fills them (see fitting and emulated world in the logical glossary). The binding of one slot is that slot''s part of it. Not the measure input bindings, a map from input names to variables, and not the glossary''s own binding of a term to a symbol.'
+    tier: 'bound'
+    section: 'front'
+    aka: [{name: 'Binding', in: 'executable specification (spec/functional)'}]
+    sources: ['CON-3']
   - id: 'tier'
     term: 'tier'
     symbol: ''
     type: 'one of abstract, concrete, bound, n/a'
-    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a deployment, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only.'
+    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a deployment, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only. Not a guard''s strength (MUST, SHOULD), which the approved glossary says without the word.'
     tier: 'n/a'
     section: 'front'
     aka: [{name: 'definition against usage', in: 'SysML v2'}]
@@ -1460,6 +1469,15 @@ terms:
     sources: ['CON-11', 'F-B32', '09:50']
 
   # One resolution: the order, the blocks, the wires
+  - id: 'resolution'
+    term: 'resolution'
+    symbol: ''
+    type: 'concept'
+    meaning: 'One state update of the base: its blocks and wires from the request to the actuation, in order. A game fills the base''s resolution and a deployment runs it, one per action processed; the resolution index counts them, the state transition map is one full resolution, and the cross-resolution wires carry the world and the held state from one to the next.'
+    tier: 'abstract'
+    section: '4'
+    aka: []
+    sources: ['CON-25']
   - id: 'resolution-map'
     term: 'state transition map'
     symbol: 'h'
