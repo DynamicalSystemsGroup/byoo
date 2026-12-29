@@ -55,7 +55,7 @@ Choices of the unit (flags, with the lean taken; none needs a call):
 ================ MERGE OF dev 18d78df9 (RL-3 merged; the last of the three logical units); written Tue Dec 29 04:09:10 EST 2026 (TZ=America/New_York date)
  Commits: d0dcdb35 (the merge) and the commit of this record. Conflicts: work-packages/WP20-rename-list.md alone (notes/mission-2/physical/trace.md and spec/physical/trace.py merged without conflict: RL-3's LR-17 line :180 and my :145 :199 :229 are different lines); the rename list was taken from dev (`git checkout --theirs`), then recs.py (0 to apply), the generators physical.trace and physical.component_map (each then --check: clean) and kept.py --write were run again, no hand resolution.
  FINISHED FOLDER: kept.py --write now adds `- `notes/mission-2/logical`` after the existing items of 'Finished folders:' (a second run leaves it where it is). With the folder finished R0's check holds EVERY hit of the 58 terms in notes/mission-2/logical to a kept row (RL-1's, RL-3's and this unit's): rl.kept_hits(...)[1] == [] and tests/scripts/test_rename_list.py green (M11 below: taking one RL2 row out makes it name the hit).
- THE HAND-OVER ROW (`operator`, `seat` and `knob` in `crew-stations.md`, 'Hand-over' table): NOT retired. The check passes without the folder's hits being the cause, but tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2 fails when the row is taken out (the table holds a row for each thing the previous package handed over); the picture words stay under RL-3's rows. The unit tried it (kept.py with the row dropped), saw the failure and put the file back from dev.
+ THE HAND-OVER ROW (`operator`, `seat` and `knob` in `crew-stations.md`, 'Hand-over' table): NOT retired: R0's whole-folder check passes with the row in place, and tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2 fails when the row is taken out (the table holds a row for each thing the previous package handed over); the picture words stay under RL-3's rows. The unit tried it (kept.py with the row dropped), saw the failure and put the file back from dev.
  Replay from the record's text (extract.py cut every script out of the record; each is the file that was run) at dev 18d78df9: 10 of 10 files the same as the worktree's; the second recs.py run applies 0; the second kept.py run leaves the list as it was.
  Mutations re-run (mutate.sh, now 11 M cases plus faults.py's 39: 39 cases, 0 not as expected; M11 new):
 
@@ -164,7 +164,7 @@ same as the worktree: tests/logical/test_logical_records.py
 same as the worktree: tests/physical/test_physical_trace.py
 same as the worktree: work-packages/WP20-rename-list.md
 
- (C) Checks at the committed head of this record: scripts/check.sh --full: see the unit's report; the .txt is read by no check, so the run at the merge commit d0dcdb35 holds for it too. R0's check: no fault for the whole folder.
+ (C) Checks at the committed head of this record: scripts/check.sh --full: `check passed` at 8f7f82a0 (the record's first commit of this section) and again at the final head; the .txt is read by no check. R0's check: no fault for the whole folder.
 
 ================== rules/recs.py
 """The record script of the logical records unit RL-2 (WP20): boundaries.md, FA-1.md and placement.md of
