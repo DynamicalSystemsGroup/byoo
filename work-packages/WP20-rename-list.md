@@ -10,7 +10,7 @@ Reference commit Q2: `5637f533c1948453c9b321489eddae00529d74fc`, the `dev` head 
 
 **The baseline.** `WP20-baseline-ids.txt` holds the 2,191 test ids that `uv run --frozen pytest --collect-only -q tests` collects at Q2 (the whole `tests/` tree), one per line, in collection order. It is read through the rows of 'Test ids'; the ids of this package's own checker, `tests/scripts/test_rename_list.py`, are outside the comparison, and so are the ids of the whole test files that other packages created after Q2, which the checker's exemption table names by file with the package that made each (`test_documentation_scope.py`: the documentation scope record, WP21; `test_vocabulary_identifiers.py`: unit W1; `test_rename_tools.py`: unit W2), each of which still faces the vocabulary check; the baseline is never refreshed.
 
-**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests. The check that the ids collected equal the baseline as the rows map it is skipped while the marker line `RENAME IN PROGRESS` stands in this header; the last unit removes the line and the check runs. The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`).
+**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The check that the ids collected equal the baseline as the rows map it is skipped while the marker line `RENAME IN PROGRESS` stands in this header; the last unit removes the line and the check runs. The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`).
 
 **How a row is written.**
 
@@ -290,19 +290,19 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_list.py` | `step` | 119 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_tools.py` | `step` | 118 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 43 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 42 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `spec/functional/glossary.py` | `land` | 1 | an outside name: the TeX command `\land` (logical and) in the list of math symbol names |
 | W4 | `tests/functional/test_derivation_trials.py` | `land` | 1 | the retired word quoted as the subject: the frozen trial records name the block by it, read as data |
 | W4 | `tests/scripts/rename_list_checks.py` | `land` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `tests/scripts/test_rename_list.py` | `land` | 5 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `tests/scripts/test_rename_tools.py` | `land` | 10 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W4 | `tests/scripts/test_vocabulary_identifiers.py` | `land` | 6 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W4 | `tests/scripts/test_vocabulary_identifiers.py` | `land` | 5 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W5 | `tests/functional/test_derivation_trials.py` | `observe` | 4 | the retired word quoted as the subject: the frozen trial records name the block by it, read as data |
 | W5 | `tests/physical/test_phys_contract_players.py` | `observe` | 1 | ordinary English in prose: the glossary's own verb (a caller can observe the boundary) |
 | W5 | `tests/scripts/rename_list_checks.py` | `observe` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W5 | `tests/scripts/test_rename_list.py` | `observe` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W5 | `tests/scripts/test_rename_tools.py` | `observe` | 6 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W5 | `tests/scripts/test_vocabulary_identifiers.py` | `observe` | 5 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W5 | `tests/scripts/test_vocabulary_identifiers.py` | `observe` | 4 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `spec/functional/base.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
 | W6 | `spec/functional/examples/eligibility.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
 | W6 | `spec/functional/examples/game.py` | `answer` | 4 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
@@ -325,7 +325,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W6, W8 | `tests/physical/test_phys_example_jobdesk.py` | `answer` | 10 | ordinary English in prose: an oracle answers (the verb) that a job is unknown; and the function `answer`, which reads one item's answer, kept under the row `answer` for an oracle's reply; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), and the verb in a test name (`Jobs.ask` answers an unknown job) |
 | W6 | `tests/scripts/rename_list_checks.py` | `answer` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/scripts/test_rename_list.py` | `answer` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W6 | `tests/scripts/test_vocabulary_identifiers.py` | `answer` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_vocabulary_identifiers.py` | `answer` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/support/test_support_world.py` | `answer` | 4 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
 | W6 | `tests/support/world.py` | `answer` | 2 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
 | W6 | `tests/test_no_state_at_import.py` | `answer` | 1 | ordinary English in prose: an answer in the everyday sense (one answer of an evaluation, a known answer of a scanned text) |
@@ -342,11 +342,10 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W6 | `tests/physical/test_phys_contract_custodian.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
 | W6 | `tests/scripts/rename_list_checks.py` | `outcome` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W6 | `tests/scripts/test_rename_list.py` | `outcome` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W6 | `tests/scripts/test_vocabulary_identifiers.py` | `outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W7 | `tests/scripts/rename_list_checks.py` | `ClassDecl` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W7 | `tests/scripts/test_rename_list.py` | `ClassDecl` | 12 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W7 | `tests/scripts/test_rename_tools.py` | `ClassDecl` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W7 | `tests/scripts/test_vocabulary_identifiers.py` | `ClassDecl` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W7 | `tests/scripts/test_vocabulary_identifiers.py` | `ClassDecl` | 4 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W8 | `tests/scripts/rename_list_checks.py` | `processor` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W8 | `tests/scripts/test_vocabulary_identifiers.py` | `processor` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W8 | `spec/functional/requirements.py` | `finding` | 12 | the requirements records' finding (FND-n), a kind of record the glossary does not touch: the field, the check's messages and its column; and the requirements records' finding (FND-n): the column heading of the generated table; and the requirements records' `findings` (the FND-n records: where the spec is silent on a conceptual statement), the key of the requirements data and the sentences that name it |
@@ -402,7 +401,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W9 | `tests/scripts/rename_list_checks.py` | `plant` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W9 | `tests/scripts/test_rename_list.py` | `plant` | 34 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W9 | `tests/scripts/test_rename_tools.py` | `plant` | 13 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W9 | `tests/scripts/test_vocabulary_identifiers.py` | `plant` | 22 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W9 | `tests/scripts/test_vocabulary_identifiers.py` | `plant` | 25 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W13 | `tests/scripts/test_apply_rule_table.py` | `plant` | 7 | ordinary English: the verb to plant (put a fault or a word into a tree), in the tool's tests' prose, in a test name and in the rule file's `PLANTED` name that the applier reads; like the allowed `planted` and `planting` |
 | W9 | `tests/test_check_vocabulary.py` | `plant` | 29 | ordinary English: the verb to plant (put a fault or a word into a tree), like the allowed `planted` and `planting`: the helper `plant` that puts a fault into a synthetic tree, its calls, and the local `plant_text` (a line that keeps an identifier under the allow table is a hit too); and the verb to plant in its past form (`planted`, `PLANTED_TREE`, `planted_repo`: a fault or a word put into a tree, ordinary English), the terms file's allowed forms `planted` and `planting` |
 | W9b | `tests/logical/test_logical_slots.py` | `finding` | 6 | ordinary English: a finding of the slot checker, a violation it reports: the planted sources' comment, the expected message and its test's loop |
@@ -442,7 +441,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W10 | `tests/scripts/rename_list_checks.py` | `verbose` | 4 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_rename_list.py` | `verbose` | 5 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_rename_tools.py` | `verbose` | 3 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W10 | `tests/scripts/test_vocabulary_identifiers.py` | `verbose` | 10 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W10 | `tests/scripts/test_vocabulary_identifiers.py` | `verbose` | 11 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/support/hookup.py` | `verbose` | 4 | the block's own names `verbose persistence` and `verbose store` (and their component ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | W10 | `tests/conftest.py` | `logging` | 9 | an outside interface's own name: the standard library's `logging` (the process-wide logging state the tests give back) |
 | W10 | `tests/scripts/rename_list_checks.py` | `logging` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
@@ -465,7 +464,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W11b | `tests/functional/test_derivation_trials.py` | `loss` | 7 | the retired word quoted as the subject: the retired block names (`loss inputs`, `loss evaluation`), port (`losses`) and types (`RawLosses`, `Losses`) as the frozen trial records called them, in the tables `RETIRED`, `RETIRED_PORTS` and `RETIRED_TYPES` and in two planted rows of a trial's wire table |
 | W11b | `tests/scripts/rename_list_checks.py` | `loss` | 4 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W11b | `tests/scripts/test_rename_list.py` | `loss` | 32 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W13 | `tests/scripts/test_vocabulary_identifiers.py` | `loss` | 2 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W13 | `tests/scripts/test_vocabulary_identifiers.py` | `loss` | 3 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | K | `tests/scripts/test_rename_list.py` | `event log` | 17 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | K | `tests/logical/test_logical_one_binding.py` | `logging` | 2 | planted as test data: two retired test names (`test_logging_rules_persist_...`) in the table of names that state the verbose switch, the check's planted subjects (the tests themselves are renamed) |
 | K | `spec/logical/binding.py` | `oracle` | 2 | the new sense, kept under the row `oracle`: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* and *hookup* rows), the module `oracles`, the slot kind `oracle`, and the block `oracle calls` that calls the game's oracles |
@@ -533,11 +532,11 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W12 | `tests/logical/test_logical_records.py` | `class` | 1 | an outside name: `ast.ClassDef` |
 | W12 | `tests/logical/test_logical_requirements_glossary.py` | `class` | 2 | an outside name: `ast.ClassDef`; and a Python class in prose: 'the declaration classes', the dataclasses whose fields are named |
 | W12 | `tests/logical/test_logical_slots.py` | `class` | 7 | Python source planted as text: the cases the slot checker must refuse (`class Thing:`, `type('Port', ...)`); and outside names: `types.new_class`, `from types import new_class` |
-| W12 | `tests/scripts/rename_list_checks.py` | `class` | 17 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
+| W12 | `tests/scripts/rename_list_checks.py` | `class` | 25 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header), and the Python classes of the test files that the replay of git reads (`ast.ClassDef`, `Class::name`) |
 | W12 | `tests/scripts/test_carve_list.py` | `class` | 7 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
 | W12 | `tests/scripts/test_rename_list.py` | `class` | 59 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
 | W12 | `tests/scripts/test_rename_tools.py` | `class` | 16 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
-| W12 | `tests/scripts/test_vocabulary_identifiers.py` | `class` | 8 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
+| W12 | `tests/scripts/test_vocabulary_identifiers.py` | `class` | 9 | the retired word quoted as the subject: planted data and example terms of the renaming, carving and vocabulary tools' own tests, and the carve list's classification (its column `Class`, a history record's header) |
 | W12 | `tests/support/listings.py` | `class` | 4 | the diagram language's own word: Mermaid's `class` and `classDef` statements, in the figures' text and in the tests that read it (an outside tool's syntax) |
 | W12 | `tests/test_check_vocabulary.py` | `class` | 5 | Python source planted as text: the checkers' cases and their ids |
 | W12 | `tests/test_no_state_at_import.py` | `class` | 2 | a Python class in prose: 'a module's body and of its class bodies'; and Python source planted as text: `class C:` |
@@ -550,7 +549,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W13b | `spec/physical/trace.py` | `permit` | 2 | the id `d8-permit-clock-data`, a record's id (D5) |
 | W13b | `tests/scripts/rename_list_checks.py` | `permit` | 2 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
 | W13b | `tests/scripts/test_rename_list.py` | `permit` | 8 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
-| W13b | `tests/scripts/test_vocabulary_identifiers.py` | `permit` | 6 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
+| W13b | `tests/scripts/test_vocabulary_identifiers.py` | `permit` | 7 | the retired word quoted as the subject: planted data and example terms of the renaming and vocabulary tools' own tests |
 | W13b | `spec/physical/trace.py` | `proposal` | 2 | the D-8 proposals of the records (a proposed revision, D6): the id `d8_proposals`, its `Proposal` column, and the test of them |
 | W13b | `tests/physical/test_physical_trace.py` | `proposal` | 6 | the D-8 proposals of the records (a proposed revision, D6): the id `d8_proposals`, its `Proposal` column, and the test of them |
 | W13b | `tests/functional/test_derivation_trials.py` | `proposal` | 2 | the retired word quoted as the subject: the names the frozen trial records used for the port and the type of a move, mapped to today's |
@@ -787,7 +786,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/physical/test_physical_staleness_limits.py` | `port` | 1 | a block's typed connection point (D1): the class `Port`, `source_port` and `target_port` of the wires, the ports of a resolution, the names the specification gives them; no interface to a store and no network port is meant here, so nothing becomes `slot` |
 | W16 | `tests/scripts/rename_list_checks.py` | `port` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/scripts/test_rename_list.py` | `port` | 9 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests (the word list of the avoid-words, the planted `ports_of`, `ported` and `portal` cases and the table row `Port`) |
-| W16 | `tests/scripts/test_vocabulary_identifiers.py` | `port` | 1 | the term list of the vocabulary check's own test: 'port' is not an entry of the term list |
+| W16 | `tests/scripts/test_vocabulary_identifiers.py` | `port` | 2 | the term list of the vocabulary check's own test: 'port' is not an entry of the term list |
 | W16 | `tests/test_check_vocabulary.py` | `port` | 6 | a planted path of the first mission's layout, `process/port.py`, the subject of the import rule (D1) |
 | W16 | `spec/functional/byoo.py` | `policy` | 11 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the types table's role column of the byoo game's blocks |
 | W16 | `spec/functional/diagram.py` | `policy` | 1 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the figure's role label |
@@ -851,6 +850,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `seat` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `seat` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `seat` | 4 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
+| L1 | `tests/scripts/test_vocabulary_identifiers.py` | `seat` | 2 | the retired word quoted as the subject: a row of the small rename table that the pin of the terms file reads in its own test |
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `knob` | 3 | the retired word quoted as the subject: the test refuses it as a term, an aka or an id of the records' glossary |
 | W17 | `tests/scripts/rename_list_checks.py` | `knob` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W17 | `tests/scripts/test_rename_list.py` | `knob` | 3 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
@@ -1589,9 +1589,54 @@ Each cell is recomputed by the checker from the tree at Q2 (lines by `git grep -
 | `control system` | replacement | 0 | 0 | 0 | 0 | 0 | 3 | 15 |
 | `state of play` | replacement | 0 | 0 | 0 | 0 | 0 | 0 | 59 |
 
+## Units
+
+The units that merged into `dev` after Q2, in merge order, each with the commit that merged it: the merge of its pull request (Joined `merge`, the subject `Merge WP20-<unit>`), or the unit's own commit where it was merged by fast-forward (Joined `fast-forward`, the subject `WP20-<unit>`). The label is the name that the unit cell of a row of 'Test ids' carries (a part of a unit is labelled as the unit). The check of the labels (`chain_problems`) reads this table and equals it to git: the commits are on the first-parent line after Q2 in this order, each subject has the form of its Joined, every merge of that line named for a unit is a row unless no label names the unit yet, a label names units of this table in this order, each once, and the replay of git over the test files finds every unit that renamed a test or moved its file among the units of its row. A unit that has no merge yet is named in a label by its form only. The table was made once from git and is fixed data.
+
+| Unit | Merge commit | Label | Joined |
+|---|---|---|---|
+| W0a | `a3423ddf79a700cb3febd78523778eacb74e31ec` | W0a | merge |
+| W0 | `6caad23b750e3ba937323802b630f0c7ed6368ae` | W0 | merge |
+| W1 | `9944139c10054b409c3c39bf412ca9746d60c87d` | W1 | merge |
+| W2 | `13d9724573166223a7b667c90e5841209ab2ba96` | W2 | merge |
+| W3a | `954e2c08de57bc246b011ebf9986fbef05b1dc8a` | W3a | merge |
+| W3 | `11cb348c5280ed6122a1a04a0d75b3ee6e1693bd` | W3 | merge |
+| W4 | `9e2e6026e722ba10d9ee02fd92a27e83e791b2df` | W4 | merge |
+| W5 | `225fac14e64ed34cf70ab434d9e3898833412330` | W5 | merge |
+| W6 | `447b98784406e32e8adda0aa2aabfcefc2c036c5` | W6 | merge |
+| W7 | `c39769cfd81fa2f2e568851d4ef067a376a16039` | W7 | merge |
+| W8 | `eefb68eaecde9cd1361614f80745effaaebee008` | W8 | merge |
+| W9 | `b52875c2736b6cb3a64df2e364ad24b78bd45b14` | W9 | merge |
+| W9b | `1cc4579a671040476aee7bc1560611a4a503f35f` | W9b | merge |
+| W10 | `921fc31e2cff5a74731c40f70db5d93f088860c2` | W10 | merge |
+| W10b | `9febe6d88fa68c81c48f1b152d6e368f7098b9a2` | W10b | merge |
+| W9c | `b75cd84855c687f8df98bc791c6cf5ca743750fb` | W9c | merge |
+| W11a | `8a574aeb5838751e17b7ff814abb12f6bec3b35e` | W11a | merge |
+| K | `a3a9342937f652680982bb684ca709d46a1d4ab1` | K | merge |
+| W11b | `ce2c97e746f04086ece67bd2ac2c8459ae203b81` | W11b | merge |
+| W12 | `36949a02e4493f578a1f938d293e185421119c5d` | W12 | merge |
+| W13 | `4ba69b434cf58fdcf0231a6603c4fc4a11066c32` | W13 | merge |
+| W13b | `e2d8706d6917da41bc623e2bdb9431df004c1d1d` | W13 | merge |
+| W14 | `25e437ff46ad3d4704f3f37d8d896293e3bcbce0` | W14 | merge |
+| W15 | `f2e68c5c240f31a10dbe877769206b5a9cc86095` | W15 | merge |
+| W16 | `3292e6ba6c2e1cf6544789aff3ed7db6ffab71f6` | W16 | merge |
+| W17 | `9f0e415cf63013196d3b45dfe3a9325cc47140ff` | W17 | fast-forward |
+| R0 | `6724122d6eae55a0f49f337019f86af7e94d0cd6` | R0 | merge |
+| R0 | `07090854562417358406433dc2ae8164c95a1a53` | R0 | merge |
+| RA | `7a7655b12ddd854db3d4ea5f58d7cc47333b5c03` | RA | merge |
+| RP | `82967f205262300338513e5e2ef293f72b6eafff` | RP | merge |
+| RF | `f886b8b3012618c689f3f9a3e613da6dde700780` | RF | merge |
+| RL1 | `3fe1b2d19f867ba45d1456505671e5f2534d1078` | RL1 | merge |
+| RL3 | `18d78df9d6df512c2f548656405bf593a6ac8915` | RL3 | merge |
+| RL2 | `61e0a7e1a3c0fba812fc2a4c118af21f661a1cfc` | RL2 | merge |
+| G2 | `b082dd22f8f42f8c73940f59eb944f6b67edb612` | G2 | merge |
+| G1 | `013f91b059f92b896fc1e1c262bc542f11f97df2` | G1 | merge |
+| L3 | `72aaa55b50da779700623cb82fa1813aa27aa41b` | L3 | merge |
+| L2 | `5b9e753e712eac55a44a8d12f93f59bae1f68913` | L2 | merge |
+
 ## Test ids
 
-The units that rename a test add one row per id they re-id, from the collection before and after (`rename_identifiers.py --collect`, then `--rows`). The `added` rows below are the ids that other units of this package and the carve list's end-state freeze added inside files that exist at Q2, found by comparing a collection now with the baseline and the rows (old id a dash, the unit that added it); a unit that renames one of these tests writes the new id in its row. The test files that others created whole after Q2 have no rows: the checker's exemption table names them (below), by file.
+The units that rename a test add one row per id they re-id, from the collection before and after (`rename_identifiers.py --collect`, then `--rows`). The `added` rows below are the ids that other units of this package and the carve list's end-state freeze added inside files that exist at Q2, found by comparing a collection now with the baseline and the rows (old id a dash, the unit that added it); a unit that renames one of these tests writes the new id in its row. The test files that others created whole after Q2 have no rows: the checker's exemption table names them (below), by file. The unit cell of a row names the units that renamed the test or moved its file, in merge order (`W3, W12`: renamed by W3, then again by W12), each once; it may name a unit more, one that renamed only the data of a parameter, and it names a unit of the table 'Units', or one that has no merge yet by its form. The replay of git over the test files finds each unit that renamed the test and requires it in the cell, and requires that an added test is not labelled with a unit before the one that first holds it.
 
 | Unit | Disposition | Old id | New id |
 |---|---|---|---|
