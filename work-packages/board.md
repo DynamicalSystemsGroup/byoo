@@ -74,5 +74,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-L3 | Python developer | WP20-L3 | merged | | `functional/glossary.py --check` |
 | WP20-L4 | Python developer | WP20-L4 | merged | | `ALL_FOLDERS` on, the marker and the scaffold removed, the R-8 rewordings |
 | WP20-L5 | Python developer | WP20-L5 | merged | | |
-| WP20-L5F | Python developer | WP20-L5F | active | build | the freeze: ids saved at the reviewed head, three tree comparisons, the hand-over and Units checks read the frozen commit | totals, hand-over closed, the freeze, the final searches and the package check |
+| WP20-L5F | Python developer | WP20-L5F | merged | | |
 | WP21-U3 | Python developer | WP21-U3 | Phase A done | waits for WP20 acceptance | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits) |

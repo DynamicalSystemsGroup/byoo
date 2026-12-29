@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 14:30: L-5F merged; WP20 is complete and goes to the ACE
+
+- **Merged to dev (gate worktree, `check.sh --full` green there, `ci/WP20-L5F` and dev CI green on `fb11a5ca`):** L-5F, the freeze. The ids at the reviewed head `ea7592eb` are saved (`work-packages/WP20-final-ids.txt`, 2,639 ids); the kept hits, the design-set size, the hand-over check and the Units check read that commit through git, so they run and pass on every later commit and keep proving it; one comparison collects that commit's tests and runs only while the toolchain files are unchanged. A clone without that commit skips them with a message. A tiny fresh review passed (no defect); its one point (a comparison that imports the commit's code) is fixed.
+- **State:** all of WP20's units are merged (40 units in the list's table, then L-5 and L-5F). Mechanics (R-1 to R-8) and senses (R-9) reviews are passed and their findings fixed in the unit; a fresh drift check against the scope reads the package, then the ACE's acceptance. The milestone pull request (M6) can open after the acceptance and WP21's remaining records.
+- **Rework / blockers / deferrals:** none open. Out of WP20's scope and carried by WP21's U3 into the phase 6 to 7 inputs: the README and figures' retired words.
+
 ## Tue 29 Dec 2026, 12:57: L-5 merged after three review rounds; the freeze builds
 
 - **Merged to dev (gate worktree, `check.sh --full` 2,969 passed there, `ci/WP20-L5` and dev CI green):** L-5 (`ea7592eb`): the list's Totals (53 rows, each recomputed from the list's own tables), the 'Hand-over closed' section (each closing test found by name, at the commit that closed it), the derived-noun record, the final search (6,081 hits, every one a kept row), the package check for R-1 to R-9 with output pasted and the senses review's table (R-9), and the list for the chief engineer's merge.
