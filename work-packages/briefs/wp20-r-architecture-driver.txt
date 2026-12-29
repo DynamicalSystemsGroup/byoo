@@ -876,7 +876,7 @@ EXPECT_ADDED = {  # the akas the glossary keeps once, in the same cell, as the s
     ("glossary.md", "plant"): 1,
     ("glossary.md", "observe"): 1,  # glossary.md:39 "which the game can only observe and actuate": the approved glossary's own words for the world
     ("glossary.md", "measurement"): 1,  # "Reading; measurement, observation": the control-theory name kept once as an aka
-    ("glossary.md", "policy"): 1,  # glossary.md:126 "the output of a Policy-role block": gds-core's own role name
+    ("glossary.md", "policy"): 1,  # glossary.md:125 "the output of a Policy-role block": gds-core's own role name
     ("README.md", "policy"): 1,  # README.md:49, the file name `role-policy-authority.md`, moved inside the study's quoted words
 }
 segs = {}
