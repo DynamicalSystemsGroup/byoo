@@ -107,7 +107,7 @@ RF-2 and RF-3 are independent after RF-1.
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
 ##############################################################################################################
-PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 01:34:08 EST 2026.
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 01:46:19 EST 2026.
 ##############################################################################################################
 Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
@@ -876,6 +876,13 @@ EDITS = [
     ("FA-1.md", "| 4.8 The minimal class |", "| 4.8 The minimal game |"),
 ]
 
+if "--held" in sys.argv:
+    # after the logical records unit merged: the unit's lines are the logical unit's now; each carried line's new text (its first 40
+    # characters, the length that the quote reader compares) must be held by the merged file
+    root = Path(sys.argv[sys.argv.index("--held") + 1])
+    held = sum(new[:40] in (root / LOGICAL / f).read_text(encoding="utf-8") for f, _, new in EDITS)
+    print(f"{held} of {len(EDITS)} carried logical lines held by the merged files")
+    raise SystemExit(0 if held == len(EDITS) else 1)
 root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 made = 0
 for f, old, new in EDITS:
@@ -964,7 +971,9 @@ A hit line with no kept sense is a fault (the script exits 1 and lists it): the 
 One row for each file and term, the reasons joined in the order of SENSES.
 
   kept.py REPO R0_CHECKS            print the rows (and the counts checked against tree_hits)
-  kept.py REPO R0_CHECKS --write    put the rows and the finished folder into REPO's work-packages/WP20-rename-list.md
+  kept.py REPO R0_CHECKS --write    put the rows and the finished folder into REPO's work-packages/WP20-rename-list.md, and drop the two
+                                    rows of the first table that the renames emptied (W3 `step` of test_byoo_resolution.py, W12 `instance`
+                                    of test_functional_glossary.py)
 REPO is a checkout holding the rename list (R0's) and the folder; R0_CHECKS is R0's tests/scripts/rename_list_checks.py.
 """
 
@@ -1137,10 +1146,19 @@ def main(argv: list[str]) -> int:
     if "--write" in argv[2:] and not faults:
         path = repo / "work-packages" / "WP20-rename-list.md"
         text = path.read_text(encoding="utf-8")
+        # the two rows of the first table that this unit's renames emptied (the tests' patterns no longer hit): exactly one each
+        for stale in ("| W3 | `tests/functional/test_byoo_resolution.py` | `step` | ", "| W12 | `tests/functional/test_functional_glossary.py` | `instance` | "):
+            lines = text.split("\n")
+            kept_lines = [ln for ln in lines if not ln.startswith(stale)]
+            if len(lines) - len(kept_lines) not in (0, 1):
+                raise SystemExit(f"{stale!r}: more than one row")
+            text = "\n".join(kept_lines)
         head, _, rest_text = text.partition("\n## Kept hits (records)\n")
         body, sep, tail = rest_text.partition("\n## Census at Q2")
         old = [ln for ln in body.split("\n") if not ln.startswith(f"| {UNIT} | `{FOLDER}/")]
-        old = [ln for ln in old if ln != f"- `{FOLDER}`"]
+        if f"- `{FOLDER}`" in old:  # a second run: take out the item and the blank line that it brought
+            k = old.index(f"- `{FOLDER}`")
+            del old[k:k + 2]
         i = max(i for i, ln in enumerate(old) if ln.startswith("| ") or ln.startswith("|---")) + 1
         folders = [i for i, ln in enumerate(old) if ln.startswith("Finished folders:")]
         out = old[:folders[0] + 1] + ["", f"- `{FOLDER}`"] + old[folders[0] + 1:] if folders else old
@@ -1179,9 +1197,9 @@ cd "$OUT"
 PYTHONPATH=spec "$PY" -m functional.figures --check
 "$PY" spec/functional/glossary.py --check
 "$PY" spec/functional/requirements.py --check
-echo "--- diff -rq over the folder, the logical folder and the two tests (nothing below is a pass)"
+"$PY" "$D/logical_lines.py" --held "$W"   # the logical folder is the logical records unit's since it merged: only the carried lines are checked
+echo "--- diff -rq over the folder and the two tests (nothing below is a pass)"
 diff -rq "$OUT/notes/mission-2/functional" "$W/notes/mission-2/functional"
-diff -rq "$OUT/notes/mission-2/logical" "$W/notes/mission-2/logical"
 diff -q "$OUT/tests/functional/test_byoo_resolution.py" "$W/tests/functional/test_byoo_resolution.py"
 diff -q "$OUT/tests/functional/test_functional_glossary.py" "$W/tests/functional/test_functional_glossary.py"
 echo "--- end of diff"
@@ -1465,7 +1483,8 @@ Unpacked the nine files of section 10 by the stated convention into `rules/` (ea
   3 test strings edited
   8 logical lines edited
   0 logical lines edited
-  --- diff -rq over the folder, the logical folder and the two tests (nothing below is a pass)
+  8 of 8 carried logical lines held by the merged files
+  --- diff -rq over the folder and the two tests (nothing below is a pass)
   --- end of diff
 (the diff is empty: the worktree's folder, the logical folder and two tests are byte-equal to the replay).
 The eight generators' --check (rules/check_gen.sh): exit 0; functional.figures --check: exit 0 (the four figures are unchanged); `PYTHONPATH=tests:spec python -m support.seat_figures --check`: exit 0, no output. Caution: spec/functional/glossary.py's `--check` rewrites glossary.md (flag F4); the proof that glossary.md is current is the regeneration followed by a clean diff (the replay's diff -rq) and test_glossary_md_is_the_rendering_of_the_yaml, which passes.
@@ -1522,3 +1541,15 @@ FIX ROUND 2 (the delta review of 13af2b43; four hand entries, one change of an e
   5. The append's outcome (spec.md:465, :559, :973) KEEPS its word, by the ACE's call: it is the custodian's own word for what an append leaves, the `outcome` key of the envelope it writes (W6's kept row on byoo.py; D11), and a move's result, the glossary's 'result', is not that; the kept row's reason now says so. boundaries.md:290 is not flagged.
   6. glossary.yaml `measure` (l_i): its aka `oracle` ('in: byoo records (contracts)') is removed, by the ACE's call (one counted hand entry; `aka: []`). Since D2/D3 the contracts' word for l_i is `measure` and `oracle` names the machine; the block `oracle calls` keeps its aka `oracle`. glossary.md regenerated. Readers: no test reads the aka `oracle` of `measure`. The one reader of aka names is the logical glossary's `functional_names` (spec/logical/glossary.py), which binds every term, id and aka name to an entry id with `setdefault`; with the aka gone `oracle` is still bound, now only through `block-oracle-calls`, so an overlap `oracle` still resolves (RL-1's `oracle pattern`). Checked in a scratch clone of this head with RL-1 (27fb3786) merged and R0 (d33ffb62) merged: tests/logical 1304 passed, `python -m logical.glossary --check` exit 0. checks.py lets exactly this one aka go (the entry whose id was `oracle` before the renames, now the term `measure`; name `oracle`), and mutate_checks.py has a new mutation (the aka of `oracle calls` lost) that it refuses.
 Fix round 2, git diff --stat 13af2b43 over notes/: 6 files, 7 insertions, 7 deletions (the record is a further file).
+
+================================================================================================================
+17. THE ROWS COMMITTED (after R0 merged into dev as 07090854; this branch merged dev as 3a3594f1)
+================================================================================================================
+Run from the worktree's top: `python rules/kept.py . tests/scripts/rename_list_checks.py --write` (R0's own checker and functions, now on the branch). It printed "186 rows, 1614 lines, 0 faults" and wrote work-packages/WP20-rename-list.md:
+  - the 186 rows of this unit under 'Kept hits (records)', one row for each file and term of the 11 design files of notes/mission-2/functional (the seven files and the four figures), counted in lines, 1,614 lines in all (the logical folder's figures belong to the logical unit: the script reads only this folder, and the files of other folders that rename detection lists are that unit's to read);
+  - `- \`notes/mission-2/functional\`` added to 'Finished folders:' (the same commit);
+  - the two rows of the first table that this unit's renames emptied dropped by the script, exactly one each: W3 `step` of tests/functional/test_byoo_resolution.py (its pattern now reads 'reduced resolution') and W12 `instance` of tests/functional/test_functional_glossary.py (its pattern now reads 'the deployments ...').
+A second run writes the same file (cmp equal: the script takes out the folder's item and rows before it writes them). `uv run python tests/scripts/rename_list_checks.py` prints "4658 hits, every one a kept row", no fault.
+The reasons are built from the lines they cover: a row's reasons are only those whose sense matched a hit line of that file (the whole-line sense of a term is used only when no other sense of the term matched the line), so every reason is true of at least one line of its row; the senses are the ones of section 12, read against the lines in the senses and fix rounds. The one change of kept.py in this step is the write: it drops the two rows and keeps the folder's item once.
+Gates on the tree of this commit (the record apart): scripts/check.sh --full green: 2,983 passed, 4 skipped, 6 xfailed in 165 s, exit 0 (the one red of the earlier rounds, test_the_kept_hits_equal_the_tree, is gone: R0 and the rows are in); ruff check and ruff format --check pass; the generators' --check and the replay are unchanged for the folder and the two tests (the folder is not touched in this step).
+The replay's logical-folder comparison is changed: dev now holds the logical records unit's own rewrite of notes/mission-2/logical (the same lines this unit carried, and the rest), so `diff -rq` of that folder against the replay of the base is no longer a comparison of this unit's lines. Rules/replay.sh now prints, before the diff, `8 of 8 carried logical lines held by the merged files` (logical_lines.py --held: the first 40 characters of each carried line's new text, the length that the quote reader compares, are in the merged file), and diffs the functional folder and the two tests as before.
