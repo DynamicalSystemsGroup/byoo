@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 12:57: L-5 merged after three review rounds; the freeze builds
+
+- **Merged to dev (gate worktree, `check.sh --full` 2,969 passed there, `ci/WP20-L5` and dev CI green):** L-5 (`ea7592eb`): the list's Totals (53 rows, each recomputed from the list's own tables), the 'Hand-over closed' section (each closing test found by name, at the commit that closed it), the derived-noun record, the final search (6,081 hits, every one a kept row), the package check for R-1 to R-9 with output pasted and the senses review's table (R-9), and the list for the chief engineer's merge.
+- **Reviews:** three fresh whole-package reviews (mechanics R-1 to R-8: pass; senses R-9: three reviewers; code of the unit) and three delta reviews of the fix rounds. Findings fixed in the unit: three retired-sense clusters in the design set (`tier` as a strictness level in `couplings.md`; an adapter's report called `answer` in `bindings.md`, now `receipt` and `reply`; `effect` for what a write changes, now *actuated change*); 36 kept rows made true of their hits and 4 deleted; four checker faults (a Units regression, a closing row that closed nothing, two lax checks). The Units line-chooser was built three times and cut by the ACE (rework: one unit's check, about 3 rounds); the check reads the first-parent line, and will read it at the frozen commit.
+- **State:** L-5F, the freeze (the ids saved at the reviewed head `ea7592eb`; the three tree comparisons, the hand-over check and the Units check read the frozen commit), builds as a tiny last step with its own tiny review; then the ACE's acceptance. L-5F must be on dev before the milestone pull request opens.
+- **Rework / blockers / deferrals:** none open. Out of WP20's scope and carried by WP21's U3 into the phase 6 to 7 inputs: the README and figures' retired words.
+
 ## Tue 29 Dec 2026, 10:29: L-4 merged; L-5 builds
 
 - **Merged to dev (gate worktree, `check.sh --full` green there, `ci/WP20-L4` green, CI green on the pushed head):** L-4 (`2076db40`): `ALL_FOLDERS` is on and the whole-tree search holds (6,112 hits, every one a kept row); the marker and the renaming scaffold (six files, about 3,340 lines, with their 12 kept rows) are removed, the tools staying readable at `902f3d74`; the package and unit ids are out of the source lines. One fresh review: no defect; the only test ids that disappeared are the removed tools' own tests, the marker test and the two replaced switch tests.
