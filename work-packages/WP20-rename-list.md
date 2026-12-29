@@ -8,7 +8,7 @@ Reference commit Q2: `5637f533c1948453c9b321489eddae00529d74fc`, the `dev` head 
 
 **The baseline.** `WP20-baseline-ids.txt` holds the 2,191 test ids that `uv run --frozen pytest --collect-only -q tests` collects at Q2 (the whole `tests/` tree), one per line, in collection order. It is read through the rows of 'Test ids'; the ids of this package's own checker, `tests/scripts/test_rename_list.py`, are outside the comparison, and so are the ids of the whole test files that other packages created after Q2, which the checker's exemption table names by file with the package that made each (`test_documentation_scope.py`: the documentation scope record, WP21; `test_vocabulary_identifiers.py`: unit W1), each of which still faces the vocabulary check; the baseline is never refreshed.
 
-**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`).
+**What checks the list.** `tests/scripts/test_rename_list.py` (its checks are in `tests/scripts/rename_list_checks.py`) reads the table, the calls, the files rules, the census and the test-id rows against git, the glossary and the collected tests; the unit cell of a test-id row is read against the section 'Units' and the history of git (below). The section 'Kept hits' lists each retired word that stays in a string, a docstring or a comment, and a check in the same file holds each term that has rows to the tree (`uv run python tests/scripts/rename_list_checks.py`). The section 'Totals' states every count of the list, and `totals_problems` recomputes each one from the list's own tables (no tree, no git); 'Hand-over closed' names, for each row of 'Hand-over', the tests or records that closed it and the commit, and `closing_problems` reads each name in the checkout and at that commit.
 
 **How a row is written.**
 
@@ -384,7 +384,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W8 | `spec/logical/oracles.py` | `answer` | 17 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the prose and the names of one item's answer; and an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the class of one item's answer and its uses; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply) in the class's field and its docstring, and the verb (a ticket of another case answers as one that does not exist) |
 | W8 | `tests/logical/test_logical_fa1_crew_loop.py` | `answer` | 12 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the parameter that holds one item's answer; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), read as `processed(v).answers` and the locals that hold them |
 | W8 | `tests/logical/test_logical_fa1_expected_metric.py` | `answer` | 26 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the docstring's one answer's value; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), read as `processed(v).answers` and the locals that hold them |
-| W8 | `tests/physical/test_phys_example_tuning.py` | `answer` | 7 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the local that holds one item's answer and its prose; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), read as `processed(v).answers` and the locals that hold them |
+| W8 | `tests/physical/test_phys_example_tuning.py` | `answer` | 7 | an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply): the locals that hold them and the comment 'one answer per candidate' (72 to 90) |
 | W8 | `tests/logical/test_logical_fa1_invariants.py` | `answer` | 15 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the loop variable that holds one item's answer; and an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the class of one item's answer and its uses; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), read as `processed(v).answers` and the locals that hold them |
 | W8 | `tests/logical/test_logical_records.py` | `answer` | 3 | an oracle's answer, kept under the row `answer` (the glossary's *oracle* row: a question in and an answer out): the class of one item's answer and its uses; and an oracle's per-item answers (`ProcessedResult.answers`, the glossary's *answer*, kept as an oracle's reply), in a test name and its docstring |
 | W9 | `tests/logical/test_logical_one_binding.py` | `plant` | 16 | ordinary English: the verb to plant (put a fault or a word into a tree), like the allowed `planted` and `planting`: two lines of prose, the check's docstring and a reason in its table of subject files; and the verb to plant in its past form (`planted`, `PLANTED_TREE`, `planted_repo`: a fault or a word put into a tree, ordinary English), the terms file's allowed forms `planted` and `planting` |
@@ -634,7 +634,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W15 | `spec/physical/trace.py` | `effect` | 1 | ordinary English quoted from boundaries.md C-6: a redeclaration 'takes effect' as a new version (D8) |
 | W15 | `tests/physical/test_physical_sprint_records.py` | `effect` | 1 | a sprint record's own heading, 'Dependency effect', that the test requires of every record (the records' words) |
 | W15 | `tests/scripts/rename_list_checks.py` | `effect` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
-| W15 | `tests/scripts/test_rename_list.py` | `effect` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
+| W15 | `tests/scripts/test_rename_list.py` | `effect` | 4 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests, and the pin that the glossary names an actuated write's change and not an effect |
 | W15 | `spec/physical/component_map.py` | `protocol` | 1 | `typing.Protocol`, an outside interface: 'only a protocol' says the SDK's `TokenVerifier` is a structural type |
 | W15 | `tests/logical/test_logical_one_binding.py` | `protocol` | 1 | a typing term quoted in the check's description: the old definition of `Fault`, a structural type (`typing.Protocol`) |
 | W15 | `tests/scripts/rename_list_checks.py` | `protocol` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
@@ -898,14 +898,14 @@ Finished folders:
 | RA | `notes/mission-2/architecture/README.md` | `proposal` | 2 | 'a proposal for the chief engineer's architecture review': ordinary English |
 | RA | `notes/mission-2/architecture/README.md` | `step` | 1 | the file name `f9-step-dag.svg` |
 | RA | `notes/mission-2/architecture/README.md` | `system` | 1 | 'multi-agent dynamical system': the formal field's term |
-| RA | `notes/mission-2/architecture/contracts/README.md` | `finding` | 4 | the conformance finding (D6) and the review's finding |
+| RA | `notes/mission-2/architecture/contracts/README.md` | `finding` | 4 | the conformance finding (D6): the refusal type of the section 5 table (74, 80, 81) and its use at 87 |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `model` | 2 | new phrase 'world model' |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `oracle` | 2 | the outside machine |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `step` | 2 | the AICC step of a lifecycle stage ('each stage and step', 'beyond the stage and step'): the AICC's own word |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 1 | 'the first mission's surface' (a name for that package, 10) |
 | RA | `notes/mission-2/architecture/contracts/README.md` | `system` | 1 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 12 | the answer of an oracle, an adapter, a stub or the authority (a reply; the glossary keeps 'answer') |
+| RA | `notes/mission-2/architecture/contracts/bindings.md` | `answer` | 6 | an oracle's reply: the three kinds of answer of an oracle's output (54), a row answering its own state (61), a stub oracle that answers late or never (66); ordinary English: the verb of a call to an adapter, a system of record or a store (20, 38, 115) |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `finding` | 7 | the conformance finding (D6) at 45, 63, 73, 103, 123 and 156; 'RS4 finding 10' (110), a study's finding as the study cites it |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `land` | 2 | 'read as if an action had landed' (23): LB12's own words in `logical.md`, a history record kept as its day wrote it (quoted); 'two cases land in two partitions' (109): ordinary English |
 | RA | `notes/mission-2/architecture/contracts/bindings.md` | `logging` | 7 | the file name `logging-form.md` |
@@ -928,7 +928,6 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `step` | 17 | the AICC step of a lifecycle stage ('each stage and step', 'the confirm step of an AICC loop'): the AICC's own word |
 | RA | `notes/mission-2/architecture/contracts/couplings.md` | `system` | 5 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/couplings.md` | `tier` | 3 | a data word: 'a tier's criteria' (65, a parenthetical example), 'a tier's derived kind' (71, the test form column), 'one metric per tier' (103, the Rests-on line) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `control` | 1 | 'access control' |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `finding` | 6 | the conformance finding (D6) |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `logging` | 2 | the file name `logging-form.md` (107) and 'the logging form' (114: the name of recommendation 5) |
@@ -940,7 +939,7 @@ Finished folders:
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `proposal` | 1 | 'a proposal for the chief engineer's architecture review' |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `step` | 9 | the AICC step of a lifecycle stage ('loops of steps inside stages', 'a stage and, inside it, a step'): the AICC's own word |
 | RA | `notes/mission-2/architecture/contracts/parts.md` | `system` | 3 | new phrase 'system of record' |
-| RA | `notes/mission-2/architecture/contracts/adapter.md` | `answer` | 6 | the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71) |
+| RA | `notes/mission-2/architecture/contracts/adapter.md` | `answer` | 4 | ordinary English: the verb of a stub authority that answers 'not verified' (27) and of the base's own 'answered as cannot be determined' (46, 72), and an answer to a question (71) |
 | RA | `notes/mission-2/architecture/contracts/adapter.md` | `cause` | 1 | 'an outcome the authority caused': ordinary English |
 | RA | `notes/mission-2/architecture/contracts/adapter.md` | `finding` | 7 | the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English |
 | RA | `notes/mission-2/architecture/contracts/adapter.md` | `land` | 2 | quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94) |
@@ -975,12 +974,12 @@ Finished folders:
 | RP | `notes/mission-2/physical/component-map.md` | `waiver` | 8 | the first mission's module `tiers/waiver.py` and the concept audit's own words about its waiver ledger, quoted as the record's subject |
 | RP | `notes/mission-2/physical/component-map.md` | `Outcome` | 3 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
 | RP | `notes/mission-2/physical/component-map.md` | `process ontology` | 6 | the concept audit's dispositions 'moved out (process ontology part)', quoted as the record's subject |
-| RP | `notes/mission-2/physical/component-map.md` | `answer` | 1 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/component-map.md` | `answer` | 1 | ordinary English: the verb 'answers' (stock middleware answers only 401, 799) |
 | RP | `notes/mission-2/physical/component-map.md` | `oracle` | 18 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
 | RP | `notes/mission-2/physical/component-map.md` | `query` | 1 | ordinary English, quoted from the concept audit's disposition of a first-mission check |
 | RP | `notes/mission-2/physical/component-map.md` | `class` | 3 | the concept audit's own words, quoted: the first mission's SCAT classes |
 | RP | `notes/mission-2/physical/component-map.md` | `surface` | 16 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject; and the quoted old part-class path `part/representation/surface` of the concept audit's dispositions |
-| RP | `notes/mission-2/physical/component-map.md` | `finding` | 3 | ordinary English: what a derivation or a check finds (the heading 'Findings of this derivation', the component map's rule that a row without a record is a finding); and the review sense: a study's or a review's finding (RS4 finding 9, RS5 finding 12, RS1's source-level finding), ordinary English |
+| RP | `notes/mission-2/physical/component-map.md` | `finding` | 3 | ordinary English: what a derivation or a check finds (the heading 'Findings of this derivation', the rule that a row without a record is a finding, 'finding 1') |
 | RP | `notes/mission-2/physical/component-map.md` | `tier` | 25 | the first mission's `tiers/` package: its module paths (`tiers/...`, `assembly/tiers.py`) and the words 'tiers modules', quoted as the record's subject; and a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
 | RP | `notes/mission-2/physical/component-map.md` | `verbose` | 7 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | RP | `notes/mission-2/physical/component-map.md` | `Port` | 9 | the first mission's port names (`records/port.py`, `records_port`, `process/port.py`, its state port, `TrialPort`), quoted as the record's subject |
@@ -991,7 +990,7 @@ Finished folders:
 | RP | `notes/mission-2/physical/component-map.md` | `mode` | 1 | an outside interface: SQLite's read-only connection mode `mode=ro` and a file's permission mode (0600) |
 | RP | `notes/mission-2/physical/component-map.md` | `ontology` | 7 | the first mission's module `process/ontology.py` and the concept audit's dispositions 'moved out (process ontology part)', quoted as the record's subject |
 | RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `Outcome` | 3 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
-| RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `answer` | 1 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `answer` | 1 | ordinary English: a transport's answer, an HTTP status code (9) |
 | RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `surface` | 2 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject |
 | RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `Port` | 1 | the network port of the container, an outside interface (the HTTP bind address and port, a test helper that finds a free port) |
 | RP | `notes/mission-2/physical/decisions/PD-1-mcp-sdk.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
@@ -1002,19 +1001,19 @@ Finished folders:
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `observe` | 1 | ordinary English (observed values, a caller can observe) and the provenance value "observed" of a log entry |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `Outcome` | 1 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `event log` | 1 | ordinary English: a verb ('the decision event logs the estimate') |
-| RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `answer` | 2 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `answer` | 2 | ordinary English: the verb 'answers' (the stale test, a guard's kind that changes, a clock that cannot be read, 8; a re-evaluation, 13) |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `Port` | 1 | a block's ports: the connection points of a block of the specification (`decision`, `held`, `disturbance`) |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `effect` | 3 | ordinary English (an effect on a hash, a redeclaration that takes effect); and ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `model` | 2 | the glossary's term 'world model and rules' |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `system` | 2 | the precise term the glossary asks for: 'systems of record' (D5) |
 | RP | `notes/mission-2/physical/decisions/PD-10-staleness.md` | `score` | 1 | ordinary English: the scores of the trade studies' options (W17 D8 kept `score`) |
-| RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `answer` | 1 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `answer` | 1 | an oracle's reply: the type `Answer`, named in the list of the logical data model (30; the glossary's *oracle* row) |
 | RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `class` | 1 | ordinary English (`first-class`) |
 | RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `model` | 1 | ordinary English ('the logical data model') |
 | RP | `notes/mission-2/physical/decisions/PD-2-data-standard.md` | `score` | 2 | ordinary English: the scores of the trade studies' options (W17 D8 kept `score`) |
 | RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `observe` | 3 | ordinary English (observed values, a caller can observe) and the provenance value "observed" of a log entry |
-| RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `answer` | 1 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `answer` | 1 | an oracle's reply: the type `Answer`, in a scratch round-trip transcript (81; the glossary's *oracle* row) |
 | RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `oracle` | 3 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
 | RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `class` | 4 | ordinary English (`first-class`); and PD-3's worked output of its day: the `versions` key of an entry and its digest (`class`, hash 8f4bfc55...), kept as a worked example (D7) |
 | RP | `notes/mission-2/physical/decisions/PD-3-canonical-encoding.md` | `logging` | 1 | the file name of a trade study (a history record), quoted |
@@ -1030,17 +1029,17 @@ Finished folders:
 | RP | `notes/mission-2/physical/decisions/PD-4-log-store.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/decisions/PD-4-log-store.md` | `score` | 1 | ordinary English: the scores of the trade studies' options (W17 D8 kept `score`) |
 | RP | `notes/mission-2/physical/decisions/PD-4-log-store.md` | `win` | 2 | ordinary English: a trade study's leading option 'wins' (the same sense as its `score`; D8) |
-| RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `answer` | 2 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `answer` | 2 | ordinary English: the verb 'answers' (a resolution that gives `cannot_be_determined`, 7; a mismatch that gives 'unknown job', 9) |
 | RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `oracle` | 7 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
 | RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `loss` | 1 | ordinary English (a power-loss test, the loss of a test identity's consumer) |
-| RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `cause` | 1 | ordinary English ('causes this record adds', 'the cause is') |
+| RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `cause` | 1 | ordinary English ('causes this record adds') |
 | RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `mode` | 1 | an outside interface: SQLite's read-only connection mode `mode=ro` and a file's permission mode (0600); and an outside interface: the `mode` argument of `open(path, mode)` |
 | RP | `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | `win` | 1 | ordinary English: a trade study's leading option 'wins' (the same sense as its `score`; D8) |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `land` | 1 | ordinary English (a fix that lands, an append that lands whole) |
-| RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `answer` | 6 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `answer` | 3 | ordinary English: the verb 'answers' (a specification page that answered 403, 13; a store that answers 'cannot say', 57, 89) |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `oracle` | 2 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
-| RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `class` | 1 | a Python class (the `AdapterContract` base class; PD-5's and the world adapter's helper classes) |
+| RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `class` | 1 | a Python class (PD-5's and the world adapter's two classes) |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `surface` | 1 | ordinary English (a service's API surface, about ten routes) |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `finding` | 1 | the review sense: a study's or a review's finding (RS4 finding 9, RS5 finding 12, RS1's source-level finding), ordinary English |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
@@ -1049,7 +1048,7 @@ Finished folders:
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `mode` | 4 | an outside interface: SQLite's read-only connection mode `mode=ro` and a file's permission mode (0600); and the id `d8-listing-mode-flag`, a record's id, and the rejected alternative it names, 'an explicit listing-mode flag', quoted |
 | RP | `notes/mission-2/physical/decisions/PD-6-adapters.md` | `score` | 1 | ordinary English: the scores of the trade studies' options (W17 D8 kept `score`) |
 | RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `Outcome` | 2 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
-| RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `answer` | 3 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `answer` | 3 | ordinary English: the verb 'answers' (stock middleware and `on_error`, 9; the authority callable and the adapter, with a status code or 'credential not verified', 10, 11) |
 | RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `class` | 1 | ordinary English (`first-class`) |
 | RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `loss` | 1 | ordinary English (a power-loss test, the loss of a test identity's consumer) |
 | RP | `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | `surface` | 2 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject |
@@ -1061,9 +1060,9 @@ Finished folders:
 | RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `step` | 3 | the first mission's `step` package (its module paths and its count of failing imports), quoted as the record's subject |
 | RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `pairing` | 1 | a first-mission file name (`pairing.py`), quoted as the record's subject |
 | RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `surface` | 2 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject |
-| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `finding` | 1 | the review sense: a study's or a review's finding (RS4 finding 9, RS5 finding 12, RS1's source-level finding), ordinary English; and a checker's violation, the conformance engine's own output (PD-8: the engine 'types the finding itself', LB3), the sense the rename table's `finding` row keeps (RA D6; W8, W9b, W14) |
-| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `Port` | 1 | the first mission's port names (`records/port.py`, `records_port`, `process/port.py`, its state port, `TrialPort`), quoted as the record's subject |
-| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `cause` | 1 | ordinary English ('causes this record adds', 'the cause is') |
+| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `finding` | 1 | a checker's violation, the conformance engine's own output (PD-8: the engine 'types the finding itself', LB3), the sense the rename table's `finding` row keeps (RA D6; W8, W9b, W14) |
+| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `Port` | 1 | the first mission's module name `records_port`, quoted as the record's subject |
+| RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `cause` | 1 | ordinary English ('The cause is partly') |
 | RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/decisions/PD-8-conformance-engine.md` | `model` | 5 | ordinary English: 'the graph-free model' (PD-8's words for the RDF adapter's data lines), the model module that stays in the core |
 | RP | `notes/mission-2/physical/decisions/PD-9-image-base.md` | `oracle` | 2 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
@@ -1071,12 +1070,12 @@ Finished folders:
 | RP | `notes/mission-2/physical/decisions/PD-9-image-base.md` | `finding` | 1 | the review sense: a study's or a review's finding (RS4 finding 9, RS5 finding 12, RS1's source-level finding), ordinary English |
 | RP | `notes/mission-2/physical/decisions/PD-9-image-base.md` | `effect` | 1 | ordinary English: the heading 'Dependency effect' of the decision records (D4) |
 | RP | `notes/mission-2/physical/deployment.md` | `Outcome` | 4 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
-| RP | `notes/mission-2/physical/deployment.md` | `answer` | 5 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/deployment.md` | `answer` | 4 | ordinary English: the verb 'answers' (a status code, 46; a resolution that gives `cannot_be_determined`, 69; a changed reading with no signal, 113; a record, 136) |
 | RP | `notes/mission-2/physical/deployment.md` | `oracle` | 5 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
 | RP | `notes/mission-2/physical/deployment.md` | `surface` | 4 | the first mission's package name `byoo-surface` (not a live package: 'No `byoo-surface`', MISSION-2.md), quoted as the subject |
 | RP | `notes/mission-2/physical/deployment.md` | `proposal` | 1 | ordinary English ('a proposal, not a call') |
 | RP | `notes/mission-2/physical/deployment.md` | `verbose` | 1 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
-| RP | `notes/mission-2/physical/deployment.md` | `Port` | 4 | the network port of the container, an outside interface (the HTTP bind address and port, a test helper that finds a free port) |
+| RP | `notes/mission-2/physical/deployment.md` | `Port` | 4 | the network port of the container, an outside interface (the HTTP bind address and port, 46, 100; gap 4's 'Ports and environment', 128; the `ports:` key of the container file, 188) |
 | RP | `notes/mission-2/physical/deployment.md` | `policy` | 1 | an outside tool's own word: a container runtime's 'restart policy' (Docker's) |
 | RP | `notes/mission-2/physical/deployment.md` | `model` | 1 | an outside standard's title, 'OMG Systems Modeling API 1.0', and the repositories named for it (`Systems-Modeling/...`) |
 | RP | `notes/mission-2/physical/deployment.md` | `system` | 10 | the precise term the glossary asks for: 'systems of record' (D5); and an outside standard's title, 'OMG Systems Modeling API', and the repositories named for it; and a quoted pipeline's words ('the readers of S_chi, S, held and the systems', the first mission's reporting pipeline), quoted as read |
@@ -1085,9 +1084,9 @@ Finished folders:
 | RP | `notes/mission-2/physical/test-design.md` | `land` | 2 | ordinary English (a fix that lands, an append that lands whole) |
 | RP | `notes/mission-2/physical/test-design.md` | `observe` | 4 | ordinary English (observed values, a caller can observe) and the provenance value "observed" of a log entry |
 | RP | `notes/mission-2/physical/test-design.md` | `Outcome` | 9 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
-| RP | `notes/mission-2/physical/test-design.md` | `answer` | 8 | ordinary English: the verb 'answers' (a status code, a store or a check; a resolution that gives `stale` or `cannot_be_determined`, where the noun is 'move result'), and an answer or a reply of a store, a transport, a test or a column; and the disposition value `answer` of the concept audit (PD-10: actuate's disposition answer, the value the code table keeps); and the oracle's reply (the type `Answer` and its `answers`: the glossary's *oracle* row) |
+| RP | `notes/mission-2/physical/test-design.md` | `answer` | 7 | an oracle's reply: the type `Answer` (28) and the processed result's answers (60; the glossary's *oracle* row); ordinary English: the verb 'answer' (a stale write, a ticket, an unreachable authority: 40, 41, 62, 144) and a store's HTTP answer (88) |
 | RP | `notes/mission-2/physical/test-design.md` | `oracle` | 4 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
-| RP | `notes/mission-2/physical/test-design.md` | `class` | 1 | a Python class (the `AdapterContract` base class; PD-5's and the world adapter's helper classes) |
+| RP | `notes/mission-2/physical/test-design.md` | `class` | 1 | a Python class (the `AdapterContract` base class) |
 | RP | `notes/mission-2/physical/test-design.md` | `measurement` | 2 | the game's own measurement (D4): the metrics' vector against their ranges, held as y, and the measurement index; not a sensor's output |
 | RP | `notes/mission-2/physical/test-design.md` | `model` | 1 | an outside standard's title, 'OMG Systems Modeling API 1.0', and the repositories named for it (`Systems-Modeling/...`) |
 | RP | `notes/mission-2/physical/test-design.md` | `system` | 2 | the precise term the glossary asks for: 'systems of record' (D5); and an outside standard's title, 'OMG Systems Modeling API', and the repositories named for it |
@@ -1101,7 +1100,7 @@ Finished folders:
 | RP | `notes/mission-2/physical/trace.md` | `proposal` | 2 | the D-8 proposals of the records (a proposed revision): the id `d8_proposals` and its `Proposal` column |
 | RP | `notes/mission-2/physical/trace.md` | `tier` | 10 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
 | RP | `notes/mission-2/physical/trace.md` | `verbose` | 10 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
-| RP | `notes/mission-2/physical/trace.md` | `Port` | 10 | a block's ports, in the titles of boundaries.md section 6 and section 8 quoted as read (the credential, actor and verdict ports of identify, the two ports of `actuate.world`); and the network port of the container, an outside interface (the HTTP bind address and port, a test helper that finds a free port) |
+| RP | `notes/mission-2/physical/trace.md` | `Port` | 10 | a block's ports, in the titles of boundaries.md section 6 and section 8 quoted as read (the credential, actor and verdict ports of identify, the two ports of `actuate.world`); and the container's network ports: gap 4's 'ports and environment names' (71, 449) |
 | RP | `notes/mission-2/physical/trace.md` | `measurement` | 2 | the game's own measurement (D4): the metrics' vector against their ranges, held as y, and the measurement index; not a sensor's output |
 | RP | `notes/mission-2/physical/trace.md` | `effect` | 2 | ordinary English (an effect on a hash, a redeclaration that takes effect) |
 | RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |
@@ -1144,19 +1143,18 @@ Finished folders:
 | RF | `notes/mission-2/functional/conceptual.md` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/conceptual.md` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
 | RF | `notes/mission-2/functional/conceptual.md` | `mode` | 1 | the ruling's own words (verbose mode, debug mode, simulator mode) |
-| RF | `notes/mission-2/functional/conceptual.md` | `model` | 11 | ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the glossary's own world model |
+| RF | `notes/mission-2/functional/conceptual.md` | `model` | 11 | the glossary's own world model; ordinary English: the verb 'modelled' (a game 'modelled as a potential game', 16) and 'useful models' (69) |
 | RF | `notes/mission-2/functional/conceptual.md` | `observe` | 2 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/conceptual.md` | `ontology` | 1 | the ontology the user brings (kept: glossary 'The name') |
 | RF | `notes/mission-2/functional/conceptual.md` | `Outcome` | 2 | ordinary English (an outcome in the real world; not an outcome; one outcome) |
 | RF | `notes/mission-2/functional/conceptual.md` | `step` | 1 | ordinary English ('checks each step', 'the last step of every path') |
 | RF | `notes/mission-2/functional/conceptual.md` | `system` | 5 | a control / dynamical / discrete event / hybrid system (kept: systems concepts); systems of record (W15 D5); a systems concept (discrete event system, system identification: kept) |
 | RF | `notes/mission-2/functional/conceptual.md` | `verbose` | 1 | the ruling's own words (verbose mode, 10:47/10:48; CON-21) |
-| RF | `notes/mission-2/functional/glossary.md` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/glossary.md` | `answer` | 2 | an oracle's reply: the verb ('each answering its measure input values', 250) and the noun ('each oracle's raw answer', 271); the glossary's *oracle* row |
 | RF | `notes/mission-2/functional/glossary.md` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/glossary.md` | `control` | 44 | an outside name (access control, control theory, control input); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/glossary.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/glossary.md` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
-| RF | `notes/mission-2/functional/glossary.md` | `effect` | 1 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
 | RF | `notes/mission-2/functional/glossary.md` | `event log` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `instance` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `land` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
@@ -1164,7 +1162,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.md` | `loss` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `measurement` | 22 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/glossary.md` | `mode` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); discrete mode(s) of a hybrid system (kept: control theory); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/glossary.md` | `model` | 17 | the glossary's own world model; an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the verb (the executable specification models no declared outcome; the runs model the strategies) |
+| RF | `notes/mission-2/functional/glossary.md` | `model` | 17 | the glossary's own world model; an outside name: an aka name kept as it is written in its source ('plant model', 'closed-loop model data'); the verb (modelled strategies; the runs model them) |
 | RF | `notes/mission-2/functional/glossary.md` | `observe` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/glossary.md` | `ontology` | 3 | the ontology the user brings (kept: glossary 'The name'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `operator` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
@@ -1182,12 +1180,11 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.md` | `tier` | 37 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/glossary.md` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.md` | `verbose` | 5 | verbose persistence / verbose store (the block: kept); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/glossary.yaml` | `answer` | 2 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/glossary.yaml` | `answer` | 2 | an oracle's reply: the verb ('each answering its measure input values', 1665) and the noun ('each oracle's raw answer', 1800); the glossary's *oracle* row |
 | RF | `notes/mission-2/functional/glossary.yaml` | `class` | 4 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `control` | 52 | an outside name (access control, control theory, control input); control-theory words of the closed-loop paradigm (the world is what is controlled; the players are controllers, CON-33); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `domain ontology` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
-| RF | `notes/mission-2/functional/glossary.yaml` | `effect` | 3 | the effect of a write on the world: ordinary English (the glossary's actuation names the act) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `event log` | 2 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `instance` | 2 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `land` | 3 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
@@ -1195,7 +1192,7 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.yaml` | `loss` | 3 | a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `measurement` | 30 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `mode` | 6 | discrete mode(s) of a hybrid system (kept: control theory); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an id of the glossary: the persisting hookup bound (the ruling's word kept in the id); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/glossary.yaml` | `model` | 20 | the glossary's own world model; an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the verb (the executable specification models no declared outcome; the runs model the strategies) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `model` | 20 | the glossary's own world model; an outside name: an aka name kept as it is written in its source ('plant model', 'closed-loop model data'); the verb (modelled strategies; the runs model them) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `observe` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `ontology` | 3 | the ontology the user brings (kept: glossary 'The name'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `operator` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
@@ -1213,10 +1210,10 @@ Finished folders:
 | RF | `notes/mission-2/functional/glossary.yaml` | `tier` | 237 | a level of abstraction (kept; defined here) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `tolerance` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `verbose` | 12 | verbose persistence / verbose store (the block: kept); an id of the glossary, kept (the persisting hookup bound; as the `mode` row of the file); a ruling quoted in the words of its day (the README's column of rulings, and the aka names that cite one) |
-| RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.md` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 19) and an oracle's answer: the same answer to the same input that the oracles and the authority give (29; the oracle is in the list); a test id's own word ('do_not_answer', 24, 28, 62), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.md` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
-| RF | `notes/mission-2/functional/requirements.md` | `effect` | 4 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect'); ordinary English: the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
+| RF | `notes/mission-2/functional/requirements.md` | `effect` | 2 | ordinary English: 'sharing no side effect' (FR-43) and the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
 | RF | `notes/mission-2/functional/requirements.md` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept); the requirements record's own section and key `findings` (gaps where the spec is silent; generated by `spec/functional/requirements.py`) |
 | RF | `notes/mission-2/functional/requirements.md` | `measurement` | 17 | a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names; the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
 | RF | `notes/mission-2/functional/requirements.md` | `model` | 3 | the glossary's own world model |
@@ -1229,10 +1226,10 @@ Finished folders:
 | RF | `notes/mission-2/functional/requirements.md` | `system` | 15 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `tier` | 8 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.md` | `verbose` | 13 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
-| RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for'); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
+| RF | `notes/mission-2/functional/requirements.yaml` | `answer` | 5 | ordinary English: the verb 'answer for' (what the systems of record answer for, 38) and an oracle's answer: the same answer to the same input that the oracles and the authority give (218; the oracle is in the list); a test id's own word ('do_not_answer', 138, 211, 852), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `class` | 1 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `control` | 2 | the standard's block role ControlAction (kept: outside interface) |
-| RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 5 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect'); ordinary English: the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
+| RF | `notes/mission-2/functional/requirements.yaml` | `effect` | 2 | ordinary English: 'sharing no side effect' (FR-43) and the consequences of a null metric part (the note of the retired FR-13; not a change in a quantity) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `finding` | 3 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept); the requirements record's own section and key `findings` (gaps where the spec is silent; generated by `spec/functional/requirements.py`) |
 | RF | `notes/mission-2/functional/requirements.yaml` | `measurement` | 29 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `model` | 18 | the glossary's own world model; a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
@@ -1245,13 +1242,13 @@ Finished folders:
 | RF | `notes/mission-2/functional/requirements.yaml` | `system` | 18 | systems of record (W15 D5); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `tier` | 80 | a level of abstraction (kept; defined here); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
 | RF | `notes/mission-2/functional/requirements.yaml` | `verbose` | 24 | verbose persistence / verbose store (the block: kept); a test id or a test's file name (`test_x.py::test_name`), a name held as data: the code units' tests keep or rename their names |
-| RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | the ordinary verb: what a machine answers (the authority, the adapters, the oracles); the ordinary verb (the answering systems; answers the direction; the oracle's answer; a refusal 'answer for') |
+| RF | `notes/mission-2/functional/spec.md` | `answer` | 7 | ordinary English: the verb (what two Policies, identify and observation, answer, 370; the answering systems of record, 408; a reading that answers the 09:05 direction, 822), a gap's one answer (627); an oracle's answer: the same answer to the same input that the oracles give, in a list with the authority's and the adapters' (619), the answers of the authority, the adapters and the oracles (841; the oracle is in the list) and an oracle's different answers to the same inputs (913) |
 | RF | `notes/mission-2/functional/spec.md` | `cause` | 1 | ordinary English |
 | RF | `notes/mission-2/functional/spec.md` | `class` | 3 | the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `control` | 11 | an outside name (access control, control theory, control input); controlled input / control input (gds-core names); the standard's block role ControlAction (kept: outside interface) |
 | RF | `notes/mission-2/functional/spec.md` | `cooperative` | 3 | cooperative control / cooperative potential game (technical term kept, D10); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `domain ontology` | 3 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
-| RF | `notes/mission-2/functional/spec.md` | `effect` | 10 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
+| RF | `notes/mission-2/functional/spec.md` | `effect` | 3 | ordinary English: 'share no side effect' (308, 395) and 'in effect' (850) |
 | RF | `notes/mission-2/functional/spec.md` | `finding` | 1 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
 | RF | `notes/mission-2/functional/spec.md` | `instance` | 2 | ordinary English ('for instance') |
 | RF | `notes/mission-2/functional/spec.md` | `land` | 2 | the LaTeX connective \land (logical and), not the word |
@@ -1354,7 +1351,6 @@ Finished folders:
 | RL-3 | `notes/mission-2/logical/board.md` | verbose | 4 | the block `verbose persistence`, a block of the specification, kept (its row, its slot and its yaml entry) |
 | RL-3 | `notes/mission-2/logical/board.md` | Port | 4 | a block's typed connection point (W0 call 1): 'port' and 'ports' of a block, in prose ('Ports are in the spec's 4.2', 'the closed-loop port `listing`') |
 | RL-3 | `notes/mission-2/logical/board.md` | measurement | 2 | the game's own measurement a_y (W15): 'the measurement $a_y$' and 'the measurement's' stage, in the role check's rows |
-| RL-3 | `notes/mission-2/logical/board.md` | effect | 1 | ordinary English: the effect of an actuated write |
 | RL-3 | `notes/mission-2/logical/board.md` | policy | 12 | the GDS role `Policy`, the column of the block table (the standard's name, an outside interface), and the sentence that names the functional glossary's own term `policy` (the base's checks) |
 | RL-3 | `notes/mission-2/logical/board.md` | control | 5 | the GDS role `ControlAction`, the column of the block table (the standard's name, kept: outside interface) |
 | RL-3 | `notes/mission-2/logical/board.md` | system | 8 | the precise term the glossary asks for: 'systems of record' (D5) |
@@ -1441,7 +1437,7 @@ Finished folders:
 | RL2 | `notes/mission-2/logical/FA-1.md` | `policy` | 1 | the glossary's `policy-map`, the standard's policy map g (kept, W16) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `Port` | 9 | a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `query` | 4 | the logical level's query form of $\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a); the adapter's query (a read at the logical level: C-B5.3; kept, W11a) |
-| RL2 | `notes/mission-2/logical/FA-1.md` | `surface` | 1 | the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `surface` | 1 | the verb 'surfaces at a boundary' (159) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `system` | 2 | systems of record (W15 D5) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `tier` | 12 | a level of abstraction: abstract, concrete, bound (the `tier` of spec 4.2's tier rule; kept, D4) |
 | RL2 | `notes/mission-2/logical/FA-1.md` | `verbose` | 5 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
@@ -1615,6 +1611,8 @@ The units that merged into `dev` after Q2, in merge order, each with the commit 
 | G1 | `013f91b059f92b896fc1e1c262bc542f11f97df2` | G1 | merge |
 | L3 | `72aaa55b50da779700623cb82fa1813aa27aa41b` | L3 | merge |
 | L2 | `5b9e753e712eac55a44a8d12f93f59bae1f68913` | L2 | merge |
+| L1 | `902f3d744086d1ec27a02082112cad686dc3265f` | L1 | merge |
+| L4 | `2076db409d721ab2cdb6eadf9bf15244c2f95266` | L4 | merge |
 
 ## Test ids
 
@@ -2798,3 +2796,80 @@ What the previous package hands over to this one (its carve list's leftovers and
 | The six status lines (D-6) | `notes/mission-2/functional/spec.md`, `notes/mission-2/logical/board.md`, `notes/mission-2/logical/FA-1.md`, `notes/mission-2/logical/placement.md`, `notes/mission-2/logical/crew-stations.md` and `notes/mission-2/physical/test-design.md` still read 'Draft' in their status lines at Q2, though WP14c, WP14d and WP15 are accepted | The search of the six status lines for 'Draft' and their comparison with the decisions files (R-7); this checker reads each file at Q2 and fails if one no longer reads 'Draft' there |
 | Moved code that kept its names | `tests/support/` (`world.py`: `Plant`, `emulated_world`, `Sensor`, `Actuator`; `faults.py`; `seats.py`, the seat views; `seat_figures.py`) moved from `spec/` with its old names | The rename table applied to `tests/support/` like the rest, with the vocabulary check finding no retired identifier there (R-1); the seat figures' bodies stay byte-equal (default 11) |
 | `operator`, `seat` and `knob` in `crew-stations.md` | The leftover words of the picture's record, which the previous package kept for its subject | Calls 2 and 4, and the sorted search over `crew-stations.md` with each kept hit a row (R-2) |
+
+## Hand-over closed
+
+The rows of 'Hand-over' stay as the record of what the previous package handed over (`handover_problems` reads them against Q2, where the six records read 'Draft'). This section says what closed each one: the tests (`path::function`) and records (`path`) that hold it closed, and the commit at which they stood. Each is read in the checkout and at that commit (`closing_problems`), and each row of 'Hand-over' has exactly one row here. The renaming tools that applied the by-name units are not a closing check: they are kept at `902f3d744086d1ec27a02082112cad686dc3265f`, the commit before the removal, as 'The renaming tools' says.
+
+| Item | Closed by | Commit |
+|---|---|---|
+| `binding` and `tier` (D-5) | the replacement terms of the rename table each have a home in the approved glossary, a records' glossary or the proposals note (R-6), and binding is defined: `tests/scripts/test_glossary_gaps.py::test_every_replacement_name_has_a_home`; `tests/scripts/test_glossary_gaps.py::test_binding_adapter_game_declaration_and_resolution_are_defined`; `work-packages/WP20-glossary-proposals.md` | `013f91b059f92b896fc1e1c262bc542f11f97df2` |
+| The six status lines (D-6) | each of the six status lines says accepted, by which package, when and where, and none reads 'Draft' (R-7): `tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where`; `tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record` | `b082dd22f8f42f8c73940f59eb944f6b67edb612` |
+| Moved code that kept its names | the identifier check reads the whole of spec/ and tests/, tests/support/ included, and finds no retired name (R-1); the picture's words of the seat figures were the last of it, and their bodies stay byte-equal to those before the renaming (default 11): `tests/scripts/test_vocabulary_identifiers.py::test_the_check_passes_this_checkout`; `tests/support/test_support_listing_figures.py::test_the_pictures_are_those_of_before_the_header_was_corrected`; `scripts/check_vocabulary.py` | `9f0e415cf63013196d3b45dfe3a9325cc47140ff` |
+| `operator`, `seat` and `knob` in `crew-stations.md` | the sorted search over the design files finds every hit of those words in the record and each one that stays is a row of 'Kept hits (records)' with its reason (seat 3, knob 2, the picture's analogy; operator has no hit left) (R-2): `tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree`; `notes/mission-2/logical/crew-stations.md` | `18d78df9d6df512c2f548656405bf593a6ac8915` |
+
+## Totals
+
+Every count below is recomputed from the list's own tables by `totals_problems` (the baseline's from `WP20-baseline-ids.txt`), with no tree and no git, so each stays true after the checks against the live tree are frozen. A test id row counts for each unit its label names (`W3, W12` counts for W3 and for W12).
+
+**The final searches (R-2, over `spec/`, `tests/` and the 51 design files, every design folder asked for).** `uv run --frozen python tests/scripts/rename_list_checks.py` printed `6,081 hits, every one a kept row`; the checker reads this number against 'kept hits: both tables'. The run, with the commit it ran at and the output as printed, is pasted in `WP20-package-check.md` (R-2); records written after it change only files outside the searched set.
+
+**The derived nouns (-isation, -ization, -ification) of the no-code-form words.** `git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]'` over the 51 design files (the list of `design_files_now`) finds 0 hits. Outside the set it finds only history and the words' own tables, each kept: `notes/mission-2/glossary-frame.md` ('optimisation's objective': a history record, read by `tests/scripts/test_glossary_gaps.py`), `notes/directions/corpus-catalogue.md` (a note on future directions), the approved glossary's avoid list, the crosswalk and the game vernacular note, the earlier packages' records, and the checkers' own word lists and plants.
+
+**Outside this package.** The words 'logging policy' in `README.md` and in three figures of `docs/images` are outside the scope of this package (the front doors and the site's figures are other packages'); the documentation scope record names them as vocabulary inputs for the site and the front doors. Two edges of the slot checker (a `type` annotation and `type` inside an `isinstance` union read as a false finding) stay hand-over candidates, as the ACE decided.
+
+| Count | Total | Counted from |
+|---|---|---|
+| rename table rows | 48 | Rename table |
+| rename table rows: every sense | 15 | Rename table |
+| rename table rows: one sense | 14 | Rename table |
+| rename table rows: avoid | 13 | Rename table |
+| rename table rows: picture | 5 | Rename table |
+| rename table rows: verbose | 1 | Rename table |
+| calls | 14 | Calls for the ACE |
+| files rules | 121 | Files |
+| files rules: code | 2 | Files |
+| files rules: design | 51 | Files |
+| files rules: history | 37 | Files |
+| files rules: deferred | 8 | Files |
+| files rules: generated | 1 | Files |
+| files rules: not text | 0 | Files |
+| files rules: other | 22 | Files |
+| census rows | 110 | Census at Q2 |
+| kept rows: code table | 605 | Kept hits |
+| kept hits: code table | 2,887 | Kept hits |
+| kept rows: records table | 566 | Kept hits (records) |
+| kept hits: records table | 3,194 | Kept hits (records) |
+| kept hits: both tables | 6,081 | Kept hits and Kept hits (records) |
+| test id rows | 1,165 | Test ids |
+| test id rows: re-id'd | 1,015 | Test ids |
+| test id rows: added | 150 | Test ids |
+| test id rows: unit W0a | 8 | Test ids |
+| test id rows: unit W0 | 14 | Test ids |
+| test id rows: unit W1 | 1 | Test ids |
+| test id rows: unit W3 | 585 | Test ids |
+| test id rows: unit W4 | 71 | Test ids |
+| test id rows: unit W5 | 20 | Test ids |
+| test id rows: unit W6 | 6 | Test ids |
+| test id rows: unit W8 | 40 | Test ids |
+| test id rows: unit W9 | 28 | Test ids |
+| test id rows: unit W9b | 35 | Test ids |
+| test id rows: unit W10 | 20 | Test ids |
+| test id rows: unit W10b | 50 | Test ids |
+| test id rows: unit W9c | 25 | Test ids |
+| test id rows: unit W11a | 5 | Test ids |
+| test id rows: unit W11b | 74 | Test ids |
+| test id rows: unit W12 | 623 | Test ids |
+| test id rows: unit W13 | 53 | Test ids |
+| test id rows: unit W15 | 68 | Test ids |
+| test id rows: unit W16 | 20 | Test ids |
+| test id rows: unit W17 | 41 | Test ids |
+| test id rows: unit RL1 | 11 | Test ids |
+| test id rows: unit G2 | 26 | Test ids |
+| test id rows: unit G1 | 16 | Test ids |
+| test id rows: unit L3 | 8 | Test ids |
+| test id rows: unit L2 | 6 | Test ids |
+| baseline ids | 2,191 | WP20-baseline-ids.txt |
+| hand-over rows | 4 | Hand-over |
+| hand-over closing rows | 4 | Hand-over closed |
+| units | 40 | Units |

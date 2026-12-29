@@ -245,6 +245,15 @@ def test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_dr
     assert rl.handover_problems(load(), ROOT, q) == []
 
 
+def test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit():
+    needs_units_history()
+    assert rl.closing_problems(load(), ROOT) == []
+
+
+def test_every_total_of_the_list_is_what_its_tables_give():
+    assert rl.totals_problems(load(), baseline_ids()) == []
+
+
 # --- the checks, run on a small repository and small data ---------------------------------------
 
 
@@ -348,6 +357,8 @@ def list_text(
         rl.UNITS: (),
         rl.IDS: (),
         rl.HAND: HAND_ROWS,
+        rl.CLOSED: (),
+        rl.TOTALS: (),
         **(tables or {}),
     }
     head = header or (
@@ -936,8 +947,44 @@ def test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found(chain):
     gone = (f"| A | `{'1' * 40}` | A | merge |", unit_rows_of(chain)[1])
     only(rl.unit_problems(chained(chain, units=gone), repo), "is not a commit of this repository")
     only(
-        rl.unit_problems(chained(chain), repo, chain["A"]), "B: ", "is not on the first-parent line"
+        rl.unit_problems(chained(chain), repo, chain["A"]),
+        "B: ",
+        "is not on the first-parent line",
     )
+
+
+def branch_unit(repo: Path, chain: dict[str, str], subject: str, merge: str) -> tuple[str, str]:
+    """A unit's own commit on a side branch of the line, then its merge into the line; returns both commits."""
+    line = rl.git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    assert rl.git(repo, "checkout", "-q", "-b", "side", chain["B"]).returncode == 0
+    write(repo, "side.txt", "the unit's own commit\n")
+    own = commit(repo, subject)
+    assert rl.git(repo, "checkout", "-q", line).returncode == 0
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    merged = rl.git(repo, *config, "merge", "--no-ff", "-q", "-m", merge, own)
+    assert merged.returncode == 0, merged.stderr
+    return own, rl.git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
+def test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found(chain):
+    """A unit that joined by a merge is its merge: its own commit, on the side branch, is not a row's commit."""
+    repo = repo_of(chain)
+    own, merge = branch_unit(repo, chain, "C: the unit's own commit", "Merge C: the unit")
+    rows = (*unit_rows_of(chain), f"| C | `{merge}` | C | merge |")
+    assert rl.unit_problems(chained(chain, units=rows), repo) == []
+    altered = (*unit_rows_of(chain), f"| C | `{own}` | C | fast-forward |")
+    only(
+        rl.unit_problems(chained(chain, units=altered), repo),
+        "C: ",
+        "is not on the first-parent line",
+    )
+
+
+def test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line(chain):
+    repo = repo_of(chain)
+    branch_unit(repo, chain, "Merge C: made inside the unit's branch", "the merge of the unit")
+    named = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B, C"))
+    assert rl.unit_problems(named, repo) == []
 
 
 def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
@@ -1146,6 +1193,157 @@ def test_a_status_file_that_does_not_read_draft_at_q2_is_found(mini):
     doc = small(mini, tables={rl.HAND: tuple(r.replace("README.md", "x") for r in HAND_ROWS)})
     only(
         rl.handover_problems(doc, repo, q, ("README.md",)), "README.md: the hand-over names no row"
+    )
+
+
+# The hand-over closed: each row of the hand-over is closed by a named test or record, at a commit.
+
+
+def closed_row(item: str, by: str, commit: str) -> str:
+    return f"| {item} | {by} | `{commit}` |"
+
+
+A_TEST = f"`{BASE[0]}`"  # the small repository's one test
+
+
+def closed_rows(mini, by: str = A_TEST, commit: str | None = None):
+    """One closing row for each row of the small hand-over."""
+    items = [row.split(" | ")[0].lstrip("| ") for row in HAND_ROWS]
+    return tuple(closed_row(item, by, commit or mini["q"]) for item in items)
+
+
+def closed_doc(mini, *rows: str, hand: tuple[str, ...] = HAND_ROWS) -> rl.Doc:
+    return small(mini, tables={rl.HAND: hand, rl.CLOSED: rows})
+
+
+def test_a_hand_over_closed_by_a_test_that_exists_at_its_commit_has_no_problem(mini):
+    doc = closed_doc(mini, *closed_rows(mini))
+    assert rl.closing_problems(doc, repo_of(mini)) == []
+    record = closed_rows(mini, f"{A_TEST}; `notes/design.md`")
+    assert rl.closing_problems(closed_doc(mini, *record), repo_of(mini)) == []
+
+
+def test_a_hand_over_row_with_no_closing_row_or_with_two_is_found(mini):
+    rows = closed_rows(mini)
+    only(
+        rl.closing_problems(closed_doc(mini, *rows[:3]), repo_of(mini)),
+        "`crew-stations.md` words: 0 closing rows",
+    )
+    only(
+        rl.closing_problems(closed_doc(mini, *rows, rows[0]), repo_of(mini)),
+        "`binding` in the glossaries: 2 closing rows",
+    )
+
+
+def test_a_closing_row_for_an_item_that_the_hand_over_does_not_have_is_found(mini):
+    rows = (*closed_rows(mini), closed_row("a thing nobody handed over", "`README.md`", mini["q"]))
+    only(
+        rl.closing_problems(closed_doc(mini, *rows), repo_of(mini)),
+        "a thing nobody handed over: closes no row of 'Hand-over'",
+    )
+
+
+def test_a_closing_row_of_the_wrong_width_or_naming_nothing_in_backticks_is_found(mini):
+    rows = closed_rows(mini)
+    short = f"{rows[0].rsplit(' | ', 1)[0]} |"
+    only(rl.closing_problems(closed_doc(mini, short, *rows[1:]), repo_of(mini)), "3 cells")
+    bare_row = closed_rows(mini, "the glossary test")
+    only(rl.closing_problems(closed_doc(mini, *bare_row), repo_of(mini)), "no test or record")
+
+
+@pytest.mark.parametrize(
+    ("by", "needle"),
+    [
+        (A_TEST.replace("test_a.py", "test_gone.py"), "tests/test_gone.py is not a file"),
+        ("`tests/test_a.py::test_gone`", "test_gone is not defined in tests/test_a.py"),
+        ("`notes/design.md::test_x`", "is not a Python file"),
+        ("`notes/gone.md`", "notes/gone.md is not a file"),
+    ],
+)
+def test_a_test_or_record_that_is_not_there_is_found(mini, by, needle):
+    only(rl.closing_problems(closed_doc(mini, *closed_rows(mini, by)), repo_of(mini)), needle)
+
+
+KEYWORD = (
+    "cl" + "ass"
+)  # built from two parts: this file holds no word of the rename table it is about
+TESTS_OF_B = (
+    "def names():\n    pass\n\n\ndef test_outer():\n    def test_inner():\n        pass\n\n\n"
+    f"{KEYWORD} TestC:\n    def test_method(self):\n        pass\n"
+)
+
+
+@pytest.fixture
+def with_b(mini) -> dict[str, str]:
+    write(repo_of(mini), "tests/test_b.py", TESTS_OF_B)
+    return {
+        **mini,
+        "q": commit(repo_of(mini), "a module of a fixture, a nested def and a test group"),
+    }
+
+
+@pytest.mark.parametrize(
+    ("name", "needle"),
+    [
+        ("names", "is not a test"),  # a fixture: a function that no test is
+        ("test_inner", "is not a test"),  # a nested def, which no run collects
+    ],
+)
+def test_a_function_that_is_not_a_collected_test_is_found(with_b, name, needle):
+    by = f"`tests/test_b.py::{name}`; `notes/design.md`"
+    only(rl.closing_problems(closed_doc(with_b, *closed_rows(with_b, by)), repo_of(with_b)), needle)
+
+
+def test_a_module_function_and_a_method_of_a_test_group_are_tests(with_b):
+    for name in ("test_outer", "test_method", "TestC::test_method"):
+        by = f"`tests/test_b.py::{name}`"
+        assert (
+            rl.closing_problems(closed_doc(with_b, *closed_rows(with_b, by)), repo_of(with_b)) == []
+        )
+
+
+def test_a_closing_row_that_names_only_records_is_found(mini):
+    for by in ("`notes/design.md`", "`notes/design.md`; `notes/history.md`"):
+        only(
+            rl.closing_problems(closed_doc(mini, *closed_rows(mini, by)), repo_of(mini)),
+            "names no test",
+        )
+
+
+def test_a_test_that_the_commit_does_not_yet_hold_is_found(mini):
+    repo = repo_of(mini)
+    name = BASE[0].split("::")[1]
+    write(repo, "tests/test_a.py", f"def {name}():\n    pass\n\n\ndef test_later():\n    pass\n")
+    write(repo, "notes/new.md", "a record written later\n")
+    head = commit(repo, "a test and a record added")
+    for by, needle in (
+        ("`tests/test_a.py::test_later`", "test_later is not defined in tests/test_a.py at"),
+        (f"{A_TEST}; `notes/new.md`", "notes/new.md is not a file at"),
+    ):
+        doc = closed_doc(mini, *closed_rows(mini, by))
+        only(rl.closing_problems(doc, repo, head), needle)
+        later = closed_rows(mini, by, head)
+        assert rl.closing_problems(closed_doc(mini, *later), repo, head) == []
+
+
+@pytest.mark.parametrize(
+    ("commit_cell", "needle"),
+    [
+        ("`not-a-hash`", "is not a full commit hash"),
+        ("`" + "1" * 40 + "`", "is not a commit of this repository"),
+    ],
+)
+def test_a_closing_commit_that_is_not_a_commit_is_found(mini, commit_cell, needle):
+    row = closed_row("`binding` in the glossaries", "`README.md`", "x").rsplit(" | ", 1)[0]
+    rows = (f"{row} | {commit_cell} |", *closed_rows(mini)[1:])
+    only(rl.closing_problems(closed_doc(mini, *rows), repo_of(mini)), needle)
+
+
+def test_a_closing_commit_that_is_not_an_ancestor_of_the_head_is_found(mini):
+    rows = closed_rows(mini, commit=mini["later"])
+    only(
+        rl.closing_problems(closed_doc(mini, *rows), repo_of(mini), mini["q"]),
+        "is not an ancestor of",
     )
 
 
@@ -2113,3 +2311,156 @@ def test_a_new_hit_by_a_name_and_a_stale_row_are_each_found_with_the_words_read(
 def test_the_prefilter_stem_drops_the_final_e_and_the_y_of_a_consonant_y_ending(term, stem):
     """The git-grep prefilter must find every line a form can hit: `carries` has no `carry` in it."""
     assert rl.stem(term) == stem
+
+
+# The totals: every count of the list is a row, recomputed from the list's own tables.
+
+TOTAL_ID_ROWS = (
+    re_id("tests/a.py::t_1", "tests/a.py::t_2", "U1"),
+    re_id("tests/a.py::t_3", "tests/b.py::t_3", "U1, U2"),
+    added("tests/a.py::t_4", "U2"),
+)
+TOTAL_KEPT = (kept("notes/design.md", "nothing", 1),)
+UNIT_COMMIT = "`" + "a" * 40 + "`"
+# Counted by hand from the small list below (the rename table has two rows; the files table five; and so on).
+MINI_TOTALS = {
+    **{f"rename table rows: {k}": 0 for k in rl.KINDS},
+    **{f"files rules: {d}": 0 for d in rl.DISPOSITIONS},
+    "rename table rows": 2,
+    "rename table rows: every sense": 2,
+    "calls": 1,
+    "files rules": 5,
+    "files rules: code": 2,
+    "files rules: design": 1,
+    "files rules: history": 1,
+    "files rules: deferred": 1,
+    "census rows": 4,
+    "kept rows: code table": 2,
+    "kept hits: code table": 4,
+    "kept rows: records table": 1,
+    "kept hits: records table": 1,
+    "kept hits: both tables": 5,
+    "test id rows": 3,
+    "test id rows: re-id'd": 2,
+    "test id rows: added": 1,
+    "test id rows: unit U1": 2,
+    "test id rows: unit U2": 2,
+    "baseline ids": 1,
+    "hand-over rows": 4,
+    "hand-over closing rows": 4,
+    "units": 2,
+}
+FINAL_SEARCH = "The last run printed `5 hits, every one a kept row`."
+
+
+def totals_text(counts: dict[str, int], **changed: int) -> tuple[str, ...]:
+    return tuple(f"| {k} | {changed.get(k, v)} | a table of the list |" for k, v in counts.items())
+
+
+def totals_doc(mini, rows: tuple[str, ...], note: str = FINAL_SEARCH) -> rl.Doc:
+    list_rows = {rl.CLOSED: closed_rows(mini), rl.TOTALS: rows}
+    doc = small(
+        mini,
+        tables={
+            rl.IDS: TOTAL_ID_ROWS,
+            rl.KEPT: KEPT_ROWS,
+            RECORDS: TOTAL_KEPT,
+            rl.UNITS: (
+                f"| U1 | {UNIT_COMMIT} | U1 | merge |",
+                f"| U2 | {UNIT_COMMIT} | U2 | merge |",
+            ),
+            **list_rows,
+        },
+    )
+    doc.sections[rl.TOTALS] = [note, "", *doc.sections[rl.TOTALS]]
+    return doc
+
+
+def test_the_totals_are_counted_from_the_tables_of_the_list(mini):
+    doc = totals_doc(mini, ())
+    assert rl.totals(doc, BASE) == MINI_TOTALS
+
+
+def test_totals_that_state_every_count_have_no_problem(mini):
+    doc = totals_doc(mini, totals_text(MINI_TOTALS))
+    assert rl.totals_problems(doc, BASE) == []
+    assert rl.section_problems(doc) == []
+
+
+@pytest.mark.parametrize("count", MINI_TOTALS)
+def test_a_wrong_cell_of_the_totals_is_found_for_each_count(mini, count):
+    rows = totals_text(MINI_TOTALS, **{count: MINI_TOTALS[count] + 1})
+    problems = rl.totals_problems(totals_doc(mini, rows), BASE)
+    assert problems == [
+        f"{count}: the list says {MINI_TOTALS[count] + 1}, its tables give {MINI_TOTALS[count]}"
+    ]
+
+
+def test_a_total_that_the_list_does_not_state_or_states_twice_or_does_not_count_is_found(mini):
+    rows = totals_text(MINI_TOTALS)
+    calls = next(r for r in rows if r.startswith("| calls |"))
+    without = tuple(r for r in rows if r != calls)
+    only(rl.totals_problems(totals_doc(mini, without), BASE), "calls: no row")
+    only(rl.totals_problems(totals_doc(mini, (*rows, calls)), BASE), "calls: two rows")
+    extra = "| apples | 3 | the orchard |"
+    only(rl.totals_problems(totals_doc(mini, (*rows, extra)), BASE), "apples: no such count")
+
+
+def test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found(mini):
+    rows = totals_text(MINI_TOTALS)
+    only(rl.totals_problems(totals_doc(mini, ("| calls | 1 |", *rows[1:])), BASE), "3 cells")
+    only(
+        rl.totals_problems(totals_doc(mini, ("| calls | many | x |", *rows[1:])), BASE),
+        "calls: 'many'",
+    )
+
+
+@pytest.mark.parametrize(
+    "cell", ["1,4", "14,", ",14", "014", "1,0000", "１", "1１", "1 000", "0,001"]
+)
+def test_a_count_that_is_not_written_whole_or_in_groups_of_three_is_found(mini, cell):
+    rows = totals_text(MINI_TOTALS)
+    wrong = tuple(r.replace("| baseline ids | 1 |", f"| baseline ids | {cell} |") for r in rows)
+    only(
+        rl.totals_problems(totals_doc(mini, wrong), BASE), f"baseline ids: {cell!r} is not a count"
+    )
+
+
+@pytest.mark.parametrize("cell", ["0", "1", "999", "1,000", "12,345", "1234567"])
+def test_a_count_written_whole_or_in_groups_of_three_is_read(cell):
+    assert rl.count_of(cell) == int(cell.replace(",", ""))
+
+
+def test_a_table_the_counts_read_that_changes_makes_its_total_wrong(mini):
+    doc = totals_doc(mini, totals_text(MINI_TOTALS))
+    for section, count in (
+        (rl.TABLE, "rename table rows"),
+        (rl.CALLS, "calls"),
+        (rl.FILES, "files rules"),
+    ):
+        lines = doc.sections[section]
+        last = max(i for i, line in enumerate(lines) if line.startswith("|"))
+        cut = rl.Doc(doc.header, {**doc.sections, section: [*lines[:last], *lines[last + 1 :]]})
+        only(rl.totals_problems(cut, BASE), f"{count}: the list says")
+    only(rl.totals_problems(doc, [*BASE, "tests/a.py::t_9"]), "baseline ids: the list says 1")
+
+
+def test_the_final_search_the_note_quotes_is_the_kept_hits_of_the_list(mini):
+    rows = totals_text(MINI_TOTALS)
+    wrong = "The last run printed `6,312 hits, every one a kept row`."
+    only(
+        rl.totals_problems(totals_doc(mini, rows, wrong), BASE), "6312 hits, but the tables hold 5"
+    )
+    only(rl.totals_problems(totals_doc(mini, rows, "no search"), BASE), "the final search")
+
+
+def test_the_functional_glossary_names_what_an_actuated_write_does_an_actuated_change():
+    """What an actuated write does to the world is its `actuated change` (id `actuated-change`, symbol delta), and the
+    glossary has no term of the retired name."""
+    from functional import glossary
+
+    terms = {t["id"]: t for t in glossary.load()["terms"]}
+    assert terms["actuated-change"]["term"] == "actuated change"
+    assert terms["actuated-change"]["symbol"] == r"\delta_{a,p}"
+    assert "write-effect" not in terms
+    assert "actuation effect" not in {t["term"] for t in terms.values()}

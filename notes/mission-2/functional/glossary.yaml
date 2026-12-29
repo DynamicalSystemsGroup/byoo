@@ -762,11 +762,11 @@ terms:
     sources: ['C-K2.7']
 
   # 1.4 The laws of motion
-  - id: 'write-effect'
-    term: 'actuation effect'
+  - id: 'actuated-change'
+    term: 'actuated change'
     symbol: '\delta_{a,p}'
     type: '$X_D \to X_D$'
-    meaning: 'The effect of action a''s writes when they are actuated, applied by the system of record; changes only Wr(a, p). The world model assumes it lies in the domain dynamics; a write outside them is a world model violation that shows as residual.'
+    meaning: 'The change that action a''s writes make when they are actuated, applied by the system of record; changes only Wr(a, p). The world model assumes it lies in the domain dynamics; a write outside them is a world model violation that shows as residual.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'a declared write landed', in: 'byoo records (contracts)'}, {name: 'Mechanism', in: 'gds-core (glossary.md)'}]

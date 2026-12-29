@@ -77,7 +77,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Stale | The state a check read has changed since, at actuation (F-B19) | Run time, actuation |
 | Improvement rule broken | The estimate fails the declared rule (F-B18) | Run time, the estimate |
 | Malformed measure output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
-| Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a finding and from malformed output (F-B29, F-I7) | Run time |
+| Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a conformance finding and from malformed output (F-B29, F-I7) | Run time |
 | Code failure | A fault in code, never a finding (F-B8) | Run time |
 | Not permissible to the role | The roles slot does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
 | Credential not verified | The authority does not verify the credential | Run time, identification |

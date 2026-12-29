@@ -6,9 +6,11 @@ Each entry has the glossary's own form (the word, its everyday sense, byoo's sen
 overlaps, the evidence in plain words, and the choice to be made, with the lean. The records' glossaries already define the
 words in byoo's sense, so the choice is only whether the approved glossary says it too.
 
-Counts are lines that hit the word, counted with the rename list's own reading of a line, at the head of the unit that
-wrote this note (WP20-G, G-1): the design records (the files the rename list marks `design`) and the specification and its
-tests (`spec/`, `tests/`). They include the glossaries' new entries.
+Counts are lines that hit the word, counted with the rename list's own reading of a line (`tree_hits` of
+`tests/scripts/rename_list_checks.py`): the design records (the files the rename list marks `design`) and the specification and
+its tests (`spec/`, `tests/`). They include the glossaries' new entries. Every figure below was
+measured once, at `a4ee0616` (the last commit of the closing unit's fix round that changes a file under `spec/`, `tests/` or
+the design records, and the commit before this note's last edit); later edits do not reopen the counts.
 
 The aka and overlaps of an entry here are in the approved glossary's own words: an overlap names an entry of that glossary
 or of this note, and an aka names a word of its text or of its sections 8 and 9. They differ on purpose from the aka and
@@ -28,7 +30,7 @@ overlaps: slot (what is filled), hookup (what the filling is), integration (the 
 Evidence. The records use the word in four ways, which a keyword reading of its 151 lines in 29 design files sorts as
 follows (the sorting is approximate, and each figure is "about"). The deployment's binding, the sense above, together with
 the outside bindings of the architecture's contracts, which are the same thing at the scale of one contract: about 113
-lines, and nearly all of the 686 lines in 83 files of the specification and its tests, where the code names it (`Binding`,
+lines, and nearly all of the 689 lines in 84 files of the specification and its tests, where the code names it (`Binding`,
 `bind`, `LoopBinding`). The measure input bindings, a game's map from input names to variables: about 29 lines, with their
 own term. The glossary's own binding of a term to a symbol: about 4. Outside uses (a ticket binding, a Rust binding):
 about 5. The approved glossary has no entry for the word; its neighbours are *hookup* and the logical glossary's
@@ -52,17 +54,17 @@ aka: definition against usage (SysML v2).
 overlaps: slot (a function slot is concrete, the other slots bound), game (concrete), deployment (bound).
 
 Evidence. The word has two senses across the corpus, and the approved glossary has only the second. The records' sense
-is the level of abstraction above: 491 lines in 17 design files, 254 lines in 40 files of the specification and its
+is the level of abstraction above: 488 lines in 16 design files, 254 lines in 40 files of the specification and its
 tests, and a definition in the functional glossary. The approved glossary's section 9 says `tier` is a guard's strength
 (MUST, SHOULD) and sends `waiver` to a warning; that was the first mission's sense, and only records written before the
 glossary still use it. Three other uses are not byoo's and stay out of the entry: `scripts/check.sh`'s fast and full
 tiers, the first mission's SCAT tier, and the component map's firm, likely and possible, which is now called `certainty`.
-Renaming the records' word would touch 491 lines, the board's `tier` column and the anchor of a heading (decided kept in
+Renaming the records' word would touch 488 lines, the board's `tier` column and the anchor of a heading (decided kept in
 the logical records unit).
 
 Choice. (a) Add *tier* as above and narrow section 9's row from `| tier, waiver | none: a guard's strength (MUST, SHOULD)
 and a warning |` to `| tier (for a guard's strength), waiver | none: a guard's strength (MUST, SHOULD) and a warning |`.
-(b) Give the records another word for the level (a rename of 491 design lines and the code). (c) Leave both as they
+(b) Give the records another word for the level (a rename of 488 design lines and the code). (c) Leave both as they
 stand: the glossary then tells a reader that a word the records use throughout is retired. Lean: (a), because it costs one
 entry and one reworded row, where (b) costs the whole corpus and (c) leaves a contradiction.
 
@@ -98,7 +100,7 @@ aka: surface (retired: the first mission's name for the MCP and command-line ada
 overlaps: hookup (how a game reaches outside itself; the adapter is the part that reaches), slot (what an adapter is bound to), integration (the activity that binds one).
 
 Evidence. Section 9 of the approved glossary renames `surface`, "for the MCP and command-line adapter", to a phrase and
-gives no entry; the rename table's replacement `adapter` appears in 442 lines of 35 design files and 251 lines of 41
+gives no entry; the rename table's replacement `adapter` appears in 445 lines of 35 design files and 236 lines of 41
 files of the specification and its tests. The logical glossary uses it undefined in *fitting*, *sensor* and *actuator*,
 and the functional glossary uses it undefined, in six meanings (for example *policy* and *move results*) and in five aka
 names. The logical glossary now defines it with no aka and with three `distinct` overlaps, one for each of the three aka
@@ -107,7 +109,7 @@ change*, *read through a domain adapter*): the overlaps are the ones its checker
 the approved glossary's own words.
 
 Choice. (a) Add the entry as above. (b) Keep the phrase "the MCP and command-line adapter" and leave the shorter word
-to the records. (c) Choose another word for the part (a rename of 442 design lines and the code). Lean: (a), because the
+to the records. (c) Choose another word for the part (a rename of 445 design lines and the code). Lean: (a), because the
 code and the records already say `adapter` throughout and the phrase is five words long.
 
 ## 5. resolution
@@ -122,7 +124,7 @@ overlaps: move (what is resolved), measurement (the game's own action, resolved 
 
 Evidence. The approved glossary uses the verb ("The game **resolves** a move"), and section 9 renames `step` to
 "resolving a move" (in code, `resolve`). The noun for one such update, which the records use throughout, has no entry. It
-is the most used word of the design: 467 lines in 34 design files and 896 lines in 85 files of the specification and its
+is the most used word of the design: 467 lines in 34 design files and 888 lines in 84 files of the specification and its
 tests, and five terms of the functional glossary are built on it (*one-resolution game*, *resolution index*, *reduced
 resolution*, *resolution DAG*, *cross-resolution wire*). The functional glossary now defines it, and the logical *execute
 declared resolution* specialises it.
