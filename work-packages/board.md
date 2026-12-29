@@ -69,4 +69,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-RL2 | Python developer | WP20-RL2 | merged | | boundaries, FA-1, placement and their quotations; the logical folder finished; reviews PASS |
 | WP20-G1 | Python developer | WP20-G | merged | | the records glossaries: `binding`, `tier`, `slot` relation, `adapter`, `resolution`; the proposals file for the chief engineer; R-6; size accepted at 714 |
 | WP20-G2 | Python developer | WP20-G2 | merged | | the six status lines restated from the decisions files; R-7 |
-| WP20-L | Python developer | WP20-L | active | Phase A | the last unit: tool pass, the move to `adapter.md`, derived nouns, scaffold removal, totals, final searches, package check |
+| WP20-L1 | Python developer | WP20-L1 | merged | | the chained-label check with the Units table (git replay), the terms pin, `loss` and `permit`; size accepted at 694 |
+| WP20-L2 | Python developer | WP20-L2 | merged | | the move of `contracts/surface.md` to `adapter.md`; two tool fixes (rename threshold and the fixed design-set size; renames in the pruning test) |
+| WP20-L3 | Python developer | WP20-L3 | merged | | `functional/glossary.py --check` |
+| WP20-L4 | Python developer | WP20-L4 | active | build | `ALL_FOLDERS` on, the marker and the scaffold removed, the R-8 rewordings |
+| WP20-L5 | | | waits for L-4 | | totals, hand-over closed, the freeze, the final searches and the package check |
+| WP21-U3 | Python developer | WP21-U3 | Phase A done | waits for WP20 acceptance | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits) |

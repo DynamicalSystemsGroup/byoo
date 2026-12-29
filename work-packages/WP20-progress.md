@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 09:32: L-1, L-2 and L-3 merged; L-4 builds
+
+- **Merged to dev (separate gate worktree, `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** L-3 (`72aaa55b`: the functional glossary's `--check`), L-2 (`5b9e753e`: `contracts/surface.md` moved to `adapter.md`, with two tool fixes the move met: the design-set rename threshold and a fixed design-set size, and rename detection in the pruning test) and L-1 (`902f3d74`: the chained-label check with the Units table, and the terms pin with `loss` and `permit`). L-1 took three fix rounds after its reviews (the table must equal the merges git shows; a wrong hash must fail, not skip; a merge before the last row must be a row; a brittle test); the ACE accepted its size at 694 hand lines and its second round at 111 gross.
+- **State:** L-4 (`ALL_FOLDERS` on, the marker and the scaffold tools removed, the R-8 rewordings) is building. L-5 (totals, the hand-over closed, the freeze, the final searches, the package check) waits for it; then two fresh whole-package reviews, a drift check, and the ACE's acceptance. WP21's U3 Phase A is done (its calls decided); its Phase B waits for WP20's acceptance.
+- **Rework / blockers / deferrals:** none open. Rework this stretch: L-1's three review rounds, L-2's second round (the `main()` wiring test, the pointer rule), L-3's second round (the exit status and whitespace drift).
+
 ## Tue 29 Dec 2026, 06:38: the glossaries units merged; the last unit's Phase A starts
 
 - **Merged to dev (separate gate worktree: `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** WP20-G2 (`b082dd22`: the six status lines restated from the decisions files, with the R-7 test) and WP20-G1 (`c9200448`: both records glossaries, the proposals note for the chief engineer, the R-6 test; size accepted by the ACE at 714 hand lines). G-1 took two fix rounds after its reviews (14 text defects in the proposals note, then three false claims and two overstatements); the note is the document the chief engineer reads at the merge.
