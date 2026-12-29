@@ -153,7 +153,8 @@ def test_world_and_custodian_failure_move_results_are_the_records(deployment):
     world = next(b for b in deployment["boundaries"] if b["id"] == "world")["fails"]
     assert world == {"refused": "stale", "unreachable": "cannot_be_determined"}
     assert "`Refused(current_token)`" in _pd(6) or "Refused(current_token)" in _pd(6)
-    assert "outcome `stale`" in _pd(6) and "`Unreachable` giving `cannot_be_determined`" in _pd(6)
+    assert "move result `stale`" in _pd(6)
+    assert "`Unreachable` giving `cannot_be_determined`" in _pd(6)
     cust = next(b for b in deployment["boundaries"] if b["id"] == "custodian")["fails"]
     assert cust == {"divergence": "cannot_be_determined"}
     assert "divergence" in _pd(5) and "cannot_be_determined" in _pd(5)
