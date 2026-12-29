@@ -77,12 +77,12 @@ from functional import base as ex
 from functional import byoo as b
 from functional.base import (
     BASE,
-    PERMIT,
+    ALLOWED,
     Act,
     Event,
     HeldState,
     MoveResult,
-    Permit,
+    Permissible,
     Pos,
     Read,
     Shock,
@@ -146,7 +146,10 @@ class WorkQueue:
             found = [("malformed draft", d.action)]
         elif (d.case is not None) if d.action == A_Y else d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+        return {
+            "proposal": None if found else d,
+            "verdict": ex.refused(found) if found else ALLOWED,
+        }
 
     def role_assignment(self, i: Mapping) -> dict:
         return {"roles": None if i["actor"] is None else _roles(i["actor"].claims)}
@@ -157,7 +160,7 @@ class WorkQueue:
             return {"verdict": ex.SKIPPED}
         stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
         if any((r, u.action, s) in self.grants for r in roles for s in stages):
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         return {"verdict": ex.refused([("not permitted to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
@@ -165,7 +168,7 @@ class WorkQueue:
         if u is None or sigma is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y ∈ U_P^1 always
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         at, found = sigma[u.case], []
         if at.stage != TAU[u.action][0] or not i["afforded"]:
             found.append(("not afforded", u.action))
@@ -207,7 +210,7 @@ class WorkQueue:
         if u is None:
             return {"verdict": ex.SKIPPED}
         if u.action not in self.nu:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
         if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
@@ -217,18 +220,18 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ACTUATED:
-            if d.proposal.action == A_Y:
+        if isinstance(d, Permissible) and o is not None and o.kind in ACTUATED:
+            if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
-                stage = TAU[d.proposal.action][1]
-                sigma[d.proposal.case] = Pos(stage, status="closed" if stage == "done" else "open")
+                stage = TAU[d.move.action][1]
+                sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
-        case = (u := d.proposal) and u.case
+        case = (u := d.move) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the measurement's actuation
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
@@ -323,7 +326,7 @@ class Floor:
             return {"actor": None, "verdict": stop}
         who = TOKENS.get(i["credential"])
         no = ex.refused([("credential not verified", "credential")])
-        return {"actor": who, "verdict": PERMIT if who else no}
+        return {"actor": who, "verdict": ALLOWED if who else no}
 
     def observation(self, i: Mapping) -> dict:
         """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
@@ -350,7 +353,7 @@ class Floor:
         """The systems: outside change, the stale test, then δ_{a,p} and the move result ans."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         world = outside(i["world"], shock)  # never overwritten by the actuation
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
@@ -359,7 +362,7 @@ class Floor:
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u, writes = d.proposal, self.effect(d.proposal)
+        u, writes = d.move, self.effect(d.move)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
@@ -506,7 +509,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     while len(resolutions) < limit:
         x, k = traj[-1], len(resolutions)
         now = offers(quiet, x)
-        last = resolutions[-1]["decide.decision"].proposal if resolutions else None
+        last = resolutions[-1]["decide.decision"].move if resolutions else None
         if not now and last is not None and last.action == A_Y:
             break  # a rest point, measured
         age = min(floor.lag, len(traj) - 1)
@@ -550,7 +553,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].move_result
-        if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in ACTUATED:
+        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in ACTUATED:
             out.append((d.metrics.values, x["held"].n))
     return out
 
@@ -605,9 +608,7 @@ def diagnose(p: Play) -> Diagnosis:
         if (o := v["actuate.move_result"]) and o.kind in ACTUATED
     }
     moves = {
-        k: a
-        for k, a in enumerate(p.ages)
-        if p.resolutions[k]["decide.decision"].proposal.action != A_Y
+        k: a for k, a in enumerate(p.ages) if p.resolutions[k]["decide.decision"].move.action != A_Y
     }
     ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
     falls = [pots[k + 1] <= pots[k] for k in actuated if not p.shocks[k].change]

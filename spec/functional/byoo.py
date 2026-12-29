@@ -39,7 +39,7 @@ class Draft(DataType):
     """An action's name, a case and parameter values, as sent."""
 
 
-class Proposal(DataType):
+class Move(DataType):
     """A well-formed proposal u."""
 
 
@@ -132,7 +132,7 @@ class Entries(DataType):
     """The persisted entries, with the append's outcome."""
 
 
-TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
+TYPES = (Credential, Draft, Move, Verdict, Actor, RoleSet, Positions, Observation)
 TYPES += (Measured, Affordance, Reports, MeasureInputs, Measures, Estimate, MetricVector, Decision)
 TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
@@ -142,7 +142,7 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 # starts with "    |" continues the one before.
 
 _PORT_TYPES = {
-    "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
+    "credential": Credential, "draft": Draft, "proposal": Move, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
     "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": Measures, "estimate": Estimate,
     "metrics": MetricVector, "decision": Decision, "disturbance": Disturbance, "world": World,

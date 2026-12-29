@@ -54,7 +54,7 @@ class Yard:
         who = TOKENS.get(i["credential"])
         return {
             "actor": who,
-            "verdict": ex.PERMIT
+            "verdict": ex.ALLOWED
             if who
             else ex.refused([("credential not verified", "credential")]),
         }
@@ -156,8 +156,8 @@ def refusal(v):
     return tuple((kinds, names) for _, kinds, names in getattr(d, "refusals", ()))
 
 
-def permitted(v):
-    return isinstance(v["decide.decision"], ex.Permit)
+def permissible(v):
+    return isinstance(v["decide.decision"], ex.Permissible)
 
 
 # LR-42: time and rates are declared domain variables read by sensors.
@@ -181,7 +181,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
-    assert permitted(v) and v["actuate.move_result"].kind == "no write"
+    assert permissible(v) and v["actuate.move_result"].kind == "no write"
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
@@ -192,21 +192,21 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(10.0 + 0.4 * 121)
 
 
-def test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_it_after():
+def test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it_after():
     early, late = Run(), Run()
     for run in (early, late):
         run.start(deadline=120)
     early.elapse(119)
     late.elapse(121)
     ok, no = early.do("open_valve"), late.do("open_valve")
-    assert permitted(ok) and ok["actuate.move_result"].kind == "no write"
+    assert permissible(ok) and ok["actuate.move_result"].kind == "no write"
     assert early.x["held"].sigma[CASE].stage == "draining"
     assert refusal(no) == ((("not permitted",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
     at = Run()
     at.start(deadline=120)
     at.elapse(120)  # the deadline itself is not late: the action must not be taken after it
-    assert permitted(at.do("open_valve"))
+    assert permissible(at.do("open_valve"))
 
 
 def test_the_check_up_is_afforded_by_its_guard_alone_not_before_the_stage_is_entered():
@@ -214,7 +214,7 @@ def test_the_check_up_is_afforded_by_its_guard_alone_not_before_the_stage_is_ent
     assert refusal(run.do("check_up"))  # no stage yet: refused
     run.start()
     run.elapse(60)
-    assert permitted(run.do("check_up"))
+    assert permissible(run.do("check_up"))
     assert refusal(run.do("check_up"))[0][0] == (
         "not afforded",
     )  # once inspected, no second check-up
@@ -229,7 +229,7 @@ def test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary():
     long.start(interval=600)
     for run in (short, long):
         run.elapse(30)
-    assert permitted(short.do("check_up"))
+    assert permissible(short.do("check_up"))
     assert refusal(long.do("check_up")) == ((("not permitted",), ("check_up_due",)),)
     assert short.binding.decl is long.binding.decl is decl  # one game, bound to two clocks
 
@@ -317,12 +317,12 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
     assert not hasattr(stale.env, "time")  # a functional entry made without the factory has none
 
 
-def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted():
+def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible():
     run = Run(read_clock=False)
     run.start()
     run.elapse(600)  # long past any interval
     v = run.do("check_up")
-    assert not permitted(v)
+    assert not permissible(v)
     assert (CASE, "now") not in v["observation.observation"]
     assert refusal(v) and all(kinds == ("cannot be determined",) for kinds, _ in refusal(v)), (
         refusal(v)
@@ -420,7 +420,7 @@ def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_cont
     before = run.take_reading()
     assert before > 0.0
     v = run.do("open_valve", params={"outflow": 0.9})
-    assert permitted(v) and v["actuate.move_result"].kind == "actuated"
+    assert permissible(v) and v["actuate.move_result"].kind == "actuated"
     assert v["actuate.move_result"].written == ("outflow",)
     assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
@@ -435,18 +435,18 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve", params={"outflow": bad})
-    assert not permitted(v) and "malformed draft" in str(v["decide.decision"])
+    assert not permissible(v) and "malformed draft" in str(v["decide.decision"])
     assert run.emulated.values()[(CASE, "outflow")] == 0.1  # nothing written
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
-    assert permitted(ok) and ok["actuate.move_result"].kind == "actuated"
+    assert permissible(ok) and ok["actuate.move_result"].kind == "actuated"
 
 
-def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
+def test_open_valve_with_no_outflow_is_permissible_and_writes_nothing():
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve")
-    assert permitted(v) and v["actuate.move_result"].kind == "no write"
+    assert permissible(v) and v["actuate.move_result"].kind == "no write"
 
 
 def test_the_measure_is_a_pure_function_over_readings():

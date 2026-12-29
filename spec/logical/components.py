@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 from functional import base as ex
-from functional.base import PERMIT, Event, HeldState, Pos
+from functional.base import ALLOWED, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import oracles, resolution
@@ -58,7 +58,7 @@ class Row:
     case: str | None
     params: tuple[str, ...]
     rel: Mapping[str, object]
-    verdict: ex.Permit | ex.Refusal
+    verdict: ex.Permissible | ex.Refusal
     warnings: tuple[tuple[str, str], ...]
     estimate: ex.Estimated | None
     unevaluated: tuple[str, ...] = ()
@@ -72,9 +72,9 @@ class Rows:
     n: int
     rows: tuple[Row, ...]
 
-    def filtered(self, proposal: ex.Act) -> Rows:
+    def filtered(self, move: ex.Act) -> Rows:
         """The rows of the proposal's case, and those naming no case; every row for a proposal of no case."""
-        keep = tuple(r for r in self.rows if proposal.case in (None, r.case) or r.case is None)
+        keep = tuple(r for r in self.rows if move.case in (None, r.case) or r.case is None)
         return Rows(self.actor, self.n, keep)
 
 
@@ -94,10 +94,10 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
     """
     dec, move_result, shown = i["decision"], i["move_result"], i.get("listing")
     done = i.get("processed")
-    if not isinstance(dec, ex.Permit) or (shown is None and done is None):
+    if not isinstance(dec, ex.Permissible) or (shown is None and done is None):
         return {"result": ex.Reply(dec, move_result)}
-    rows = None if shown is None else shown.filtered(dec.proposal)
-    result = None if done is None else done.filtered(dec.proposal)
+    rows = None if shown is None else shown.filtered(dec.move)
+    result = None if done is None else done.filtered(dec.move)
     return {"result": Replied(dec, move_result, rows, result)}
 
 
@@ -165,7 +165,7 @@ def intake(d: GameDeclaration) -> Fill:
             found = [("malformed draft", dr.action)]
         elif dr.case not in i["held"].sigma and not (a.kind != "write" and dr.case is None):
             found = [("case not held", dr.action)]
-        verdict = ex.refused(found) if found else PERMIT
+        verdict = ex.refused(found) if found else ALLOWED
         return {"proposal": None if found else dr, "verdict": verdict}
 
     return fill
@@ -211,7 +211,7 @@ def state_check(d: GameDeclaration) -> Fill:
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y is always in U_P^1
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         a, at = d.action(u.action), i["positions"].get(u.case)
         found, warn = [], []
         if not a.afforded_at(at) or not i["afforded"]:
@@ -303,7 +303,7 @@ def rule_check(d: GameDeclaration) -> Fill:
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (a := d.action(u.action)) is None or a.rule is None:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
@@ -319,8 +319,8 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permit) and o is not None and o.kind in ACTUATED:
-            u = dec.proposal
+        if isinstance(dec, ex.Permissible) and o is not None and o.kind in ACTUATED:
+            u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
@@ -351,7 +351,7 @@ def raise_events(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
-        u = dec.proposal
+        u = dec.move
         case = u.case if u else None
         made = i.get(
             "processed"
@@ -397,7 +397,7 @@ def ledger_rules(d: GameDeclaration) -> Fill:
         for e in (e for e in i["events"] if e.kind in rules):
             r, ctx = rules[e.kind], dict(e.payload)
             if "decision" in ctx:
-                ctx["proposal"] = ctx["decision"].proposal
+                ctx["proposal"] = ctx["decision"].move
             payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
             if r.sigma:  # Log reads sigma before the resolution (C-K5)
                 payload["from"] = positions.get(e.case)

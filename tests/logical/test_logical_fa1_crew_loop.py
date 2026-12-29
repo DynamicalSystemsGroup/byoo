@@ -30,7 +30,7 @@ from pathlib import Path
 
 import pytest
 from functional import base as ex
-from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.base import ALLOWED, Act, HeldState, Permissible, Pos, Who
 from logical import components, listing
 from logical.declarations import A_Y
 from logical.examples import tuning as tu
@@ -57,7 +57,7 @@ class Rig:
             return {"actor": None, "verdict": stop}
         who = Who("operator-1", (tu.ROLE,)) if i["credential"] == TOKEN else None
         refused = ex.refused([("credential not verified", "credential")])
-        return {"actor": who, "verdict": PERMIT if who else refused}
+        return {"actor": who, "verdict": ALLOWED if who else refused}
 
 
 def world(*, drift=True, depart=True, seed=7, state=None):
@@ -139,7 +139,7 @@ class Run:
             {"candidates": tuple(Act("adjust", tu.CASE, {"setting": s}) for s in settings)},
             case=None,
         )
-        assert isinstance(v["decide.decision"], Permit)
+        assert isinstance(v["decide.decision"], Permissible)
         return v["reply.result"].processed.answers
 
     def adjust(self, setting, *, tick=False):
@@ -147,7 +147,7 @@ class Run:
 
     def take_reading(self):
         v = self.resolve(A_Y, case=None)
-        assert isinstance(v["decide.decision"], Permit)
+        assert isinstance(v["decide.decision"], Permissible)
         return v["decide.decision"].metrics.values
 
 
@@ -292,13 +292,13 @@ def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_i
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates
     assert run.move_result_kinds[-1] == "stale"
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert run.world.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet resolution the same actuation goes through
     assert run.move_result_kinds[-1] == "actuated" and run.world.values()[KEY] == 5.0
 
 
-def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
+def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permissible_decision():
     """MAJOR 4: with no rule the actuation on a drifting resolution goes through; under inform only it goes stale."""
     ruled = Run(world(depart=False))
     v = ruled.adjust(5.0, tick=True)
@@ -359,7 +359,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
     refused = [
         v
         for d, v in run.resolutions
-        if d.action == "adjust" and not isinstance(v["decide.decision"], Permit)
+        if d.action == "adjust" and not isinstance(v["decide.decision"], Permissible)
     ]
     assert refused  # the rule refused adjustments whose nu^T Delta was positive
     assert all(r["decide.decision"].refusals[0][0] == "rule check" for r in refused)
@@ -395,9 +395,13 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     # CL-5 and CL-3: listing evaluation ran once per resolution and the reply carried the actor's own rows
     assert len(run.listings) == len(resolutions)
     assert all(rows.actor == Who("operator-1", (tu.ROLE,)) for rows in run.listings)
-    permitted = [v for _, v in resolutions if isinstance(v["decide.decision"], Permit)]
-    assert len(permitted) == len(resolutions)
-    assert all(v["reply.result"].listing.actor.subject == "operator-1" for v in permitted)
+    permissible_resolutions = [
+        v for _, v in resolutions if isinstance(v["decide.decision"], Permissible)
+    ]
+    assert len(permissible_resolutions) == len(resolutions)
+    assert all(
+        v["reply.result"].listing.actor.subject == "operator-1" for v in permissible_resolutions
+    )
     assert [r.n for r in run.listings] == list(
         range(len(resolutions))
     )  # each at the index of its resolution

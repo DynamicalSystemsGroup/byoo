@@ -43,7 +43,7 @@ class Ruling:
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
 
 
-PERMIT = Ruling("permit")
+ALLOWED = Ruling("permit")
 SKIPPED = Ruling("not evaluated", ("an earlier stage ended the action",))
 
 
@@ -121,10 +121,10 @@ class Measurement(NamedTuple):
 
 
 @dataclass(frozen=True)
-class Permit:
+class Permissible:
     """A permit: the proposal, the reads its checks relied on, the warnings, and any metrics."""
 
-    proposal: Act
+    move: Act
     reads: Mapping[str, Mapping[object, object]]
     warnings: tuple[tuple[str, str], ...] = ()
     metrics: object = None
@@ -134,7 +134,7 @@ class Permit:
 class Refusal:
     """The refusals, as (check, kinds, names), in decide's order; the stages not evaluated."""
 
-    proposal: Act | None
+    move: Act | None
     refusals: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]
     skipped: tuple[tuple[str, str], ...] = ()
 
@@ -168,7 +168,7 @@ class MoveResult:
 class Reply:
     """Reply's result: the decision with the move result."""
 
-    decision: Permit | Refusal
+    decision: Permissible | Refusal
     move_result: MoveResult | None
 
 
@@ -342,20 +342,20 @@ def _reads(v: object) -> bool:
 
 
 CONFORMS = {
-    b.Credential: _is(str), b.Draft: _is(Act), b.Proposal: _is(Act, none=True),
+    b.Credential: _is(str), b.Draft: _is(Act), b.Move: _is(Act, none=True),
     b.Verdict: _is(Ruling), b.Actor: _is(Who, none=True), b.RoleSet: _is(frozenset, none=True),
     b.Positions: _is(Mapping, none=True), b.Observation: _reads,
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
     b.Reports: lambda v: v is None or _all(Report)(v),
     b.MeasureInputs: _is(tuple, none=True), b.Measures: _is(tuple, none=True),
     b.Estimate: _refusal_or(tuple), b.MetricVector: _refusal_or(tuple),
-    b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
+    b.Decision: _is(Permissible, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
     b.Held: _is(HeldState), b.MoveResult: _is(MoveResult, none=True), b.Result: _is(Reply),
     b.Events: _all(Event), b.Payloads: _is(tuple), b.Entries: _all(Entry),
 }  # fmt: skip
 """A predicate per data type of byoo's resolution."""
 
-CONSTANTS = {"{none}": frozenset({"none"}), "permit": PERMIT, "no question": (), "none": None}
+CONSTANTS = {"{none}": frozenset({"none"}), "permit": ALLOWED, "no question": (), "none": None}
 CONSTANTS["the empty family"] = ()
 """The value of each null filling's words in :func:`functional.byoo.minimal`."""
 
@@ -386,7 +386,7 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
             for key, value in r.items():
                 reads.setdefault(key, {}).update(value)
         warnings = tuple(w for _, r in rulings for w in r.warnings)
-        return {"decision": Permit(i["proposal"], reads, warnings, metrics)}
+        return {"decision": Permissible(i["proposal"], reads, warnings, metrics)}
     found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
     skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
     return {"decision": Refusal(i["proposal"], found, skipped)}

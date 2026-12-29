@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
-from functional.base import Act, HeldState, Permit, Pos, Shock
+from functional.base import Act, HeldState, Permissible, Pos, Shock
 from logical import binding as bd
 from logical import components
 from logical.declarations import GameDeclaration
@@ -62,8 +62,8 @@ def actuate(actuator, decision, held=None, shock=None, world=None):
     )
 
 
-def permit(action="accept", case="c1", tokens=None, positions=None, index=None):
+def permissible(action="accept", case="c1", tokens=None, positions=None, index=None):
     reads = {"positions": positions or {case: Pos("monitoring")}, "tokens": tokens or {}}
     if index is not None:
         reads["index"] = index
-    return Permit(Act(action, case, {}), reads)
+    return Permissible(Act(action, case, {}), reads)

@@ -142,7 +142,7 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     assert kit.actuated(collected) == "no write" and run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
-    assert kit.permitted(accepted) and run.position("j1") == Pos("done", status="closed")
+    assert kit.permissible(accepted) and run.position("j1") == Pos("done", status="closed")
 
 
 @kit.covers(

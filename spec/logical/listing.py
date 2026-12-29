@@ -24,7 +24,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 
 from functional import base as ex
-from functional.base import PERMIT, Act, Shock
+from functional.base import ALLOWED, Act, Shock
 from functional.evaluate import Evaluator
 
 from logical import components
@@ -70,7 +70,7 @@ def _checked(
     roles: object,
     sensed: Mapping[str, object],
 ) -> tuple[
-    ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None, tuple[str, ...]
+    ex.Permissible | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None, tuple[str, ...]
 ]:
     """The resolution's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
@@ -88,9 +88,9 @@ def _checked(
         return fill(given) if callable(fill) else null
 
     ins = {"proposal": u, "positions": sensed["positions"], "roles": roles}
-    role = run("role check", ins, {"verdict": PERMIT})["verdict"]
-    state = run("state check", {**sensed, "proposal": u}, {"verdict": PERMIT})["verdict"]
-    after = ex.ended(role, state) or PERMIT
+    role = run("role check", ins, {"verdict": ALLOWED})["verdict"]
+    state = run("state check", {**sensed, "proposal": u}, {"verdict": ALLOWED})["verdict"]
+    after = ex.ended(role, state) or ALLOWED
     a = d.action(u.action)
     estimate = rule = metrics = None
     parameterised = a is not None and a.kind == "write" and bool(a.values)
@@ -102,16 +102,16 @@ def _checked(
         out = run("metric evaluation", {"raw": raw}, {"estimate": None, "metrics": None})
         estimate, metrics = out["estimate"], out["metrics"]
         if u.action != A_Y:
-            rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": PERMIT})
+            rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": ALLOWED})
             rule = rule["verdict"]
     decided = components.BASE["base"]["decide"](
         {
             "proposal": u,
-            "intake": PERMIT,
+            "intake": ALLOWED,
             "identity": who["verdict"],
             "role": role,
             "state": state,
-            "rule": PERMIT if rule is None else rule,
+            "rule": ALLOWED if rule is None else rule,
             "metrics": metrics,
         }
     )["decision"]
@@ -143,7 +143,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         The actor's rows, with its identity; none, and no actor, for a credential identify does not verify.
     """
     d, held, world = binding.decl, state["held"], state["world"]
-    who = binding.binds["identify"]({"credential": credential, "after": PERMIT})
+    who = binding.binds["identify"]({"credential": credential, "after": ALLOWED})
     if who["verdict"].status != "permit":
         return Rows(None, held.n, ())
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
@@ -155,7 +155,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
             if not (d.holds(roles, a.name, stage) and a.afforded_at(at)):
                 continue
             sensed = _reading(observation)(
-                {"proposal": Act(a.name, case), "after": PERMIT, "held": held, "world": world}
+                {"proposal": Act(a.name, case), "after": ALLOWED, "held": held, "world": world}
             )
             seen = sensed["observation"] or {}
             vals = {k: _value(k, case, held.sigma, held, seen) for k in sorted(d.rel(a.name))}
@@ -169,7 +169,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
         u = Act(A_Y, None)
         sensed = _reading(observation)(
-            {"proposal": u, "after": PERMIT, "held": held, "world": world}
+            {"proposal": u, "after": ALLOWED, "held": held, "world": world}
         )
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))

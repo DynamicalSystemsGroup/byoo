@@ -5,7 +5,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock
+from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.letters import GRANTS, Letters, Office, upsilon
 from functional.model import Binding, Filling, Tier, WrongTierError
@@ -76,7 +76,7 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
         None, Pos("intake"), Pos("drafting"), Pos("drafting"), Pos("signing"), Pos("signing"),
         Pos("signing"), Pos("sent", status="closed"),
     ]  # fmt: skip
-    assert all(isinstance(decision(o), Permit) for o in r.outputs)
+    assert all(isinstance(decision(o), Permissible) for o in r.outputs)
     kinds = [o["reply.result"].move_result.kind for o in r.outputs]
     assert kinds == [
         "actuated",
@@ -103,7 +103,7 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
 def test_the_signer_may_sign_only_at_the_signing_stage():
     early = play(Office(), [*TO_SIGNING[:3], SIGN])
     assert NO_ROLE in refusals(early.outputs[-1])
-    assert isinstance(decision(play(Office(), [*TO_SIGNING, SIGN]).outputs[-1]), Permit)
+    assert isinstance(decision(play(Office(), [*TO_SIGNING, SIGN]).outputs[-1]), Permissible)
     drafter = play(Office(), [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})])
     assert refusals(drafter.outputs[-1]) == (NO_ROLE,)  # afforded, but no grant of the drafter's
     anywhere = Letters(grants=GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")})
@@ -132,7 +132,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     office = Office()
     r = play(office, [*TO_SIGNING, TAKE_READING])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.decision.metrics.values == (1.0, 5.0)
+    assert isinstance(out.decision, Permissible) and out.decision.metrics.values == (1.0, 5.0)
     assert out.move_result.kind == "actuated" and out.move_result.written == ()
     assert after["held"].y == ((1.0, 5.0), 4) and before["held"].y is None
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
@@ -141,7 +141,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     [z] = [z for z in office.store if z.env.kind == "measurement"]
     assert z.env.case is None and z.env.n == 4 and z.payload["y"] == ((1.0, 5.0), 4)
     by_drafter = play(Office(), [("dov", "a_y", None)])  # the drafter's grant at every stage
-    assert isinstance(decision(by_drafter.outputs[0]), Permit)
+    assert isinstance(decision(by_drafter.outputs[0]), Permissible)
     amend = Shock({("c1", "request"): "An amended request"})  # outside change to a read input
     stale = run(Office().binding(), before, [ask(*TAKE_READING, shock=amend)], **BASE)
     assert stale.outputs[0]["reply.result"].move_result.kind == "stale"
@@ -153,7 +153,7 @@ def test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_z
     undetermined = ("state check", ("cannot be determined",), ("measured_complete",))
     assert refusals(r.outputs[4]) == (undetermined,)  # nothing measured yet
     assert refusals(r.outputs[6]) == (("state check", ("not permitted",), ("measured_complete",)),)
-    assert isinstance(decision(r.outputs[9]), Permit)
+    assert isinstance(decision(r.outputs[9]), Permissible)
     assert decision(r.outputs[9]).reads["index"] == {"y": 8}
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("sent", status="closed")
     office = Office()
@@ -163,7 +163,7 @@ def test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_z
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit)
+        isinstance(values["decide.decision"], Permissible)
         and values["actuate.move_result"].kind == "stale"
     )
 
@@ -206,12 +206,12 @@ OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})  # Δ = (4, -1
         ("inform only", (1.0, 1.0), True),  # Δ_1 > 0, shown and not gated
     ],
 )
-def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, permitted):
+def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, allowed):
     office = Office(Letters(rules={"open": form}, nu=nu))
     r = play(office, [OPEN])
     assert estimates(office, 0)[0].delta == (4.0, -1.0)
     broken = (("rule check", ("improvement rule broken",), ("open",)),)
-    assert refusals(r.outputs[0]) == (() if permitted else broken)
+    assert refusals(r.outputs[0]) == (() if allowed else broken)
 
 
 def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():

@@ -83,7 +83,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
@@ -218,7 +218,10 @@ class Eligibility:
             found = [("malformed draft", d.action)]  # or a draft value outside X_draft
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+        return {
+            "proposal": None if found else d,
+            "verdict": ex.refused(found) if found else ALLOWED,
+        }
 
     def role_assignment(self, i: Mapping) -> dict:
         """ρ(α) under the empty role policy: {none} for every verified actor, whatever its claims."""
@@ -238,7 +241,7 @@ class Eligibility:
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y is in U_P^1 always
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         at, found, warn = i["positions"].get(u.case), [], []
         if u.action not in AFFORDED[at and (at.stage, at.status)] or not i["afforded"]:
             found.append(("not afforded", u.action))
@@ -299,7 +302,7 @@ class Eligibility:
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (form := self.rules.get(u.action)) is None:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
@@ -311,8 +314,8 @@ class Eligibility:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
-            u = d.proposal
+        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+            u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
@@ -322,7 +325,7 @@ class Eligibility:
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
-        u = d.proposal
+        u = d.move
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
@@ -407,7 +410,7 @@ class Board:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.tokens.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
@@ -437,13 +440,13 @@ class Board:
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
         derive(world)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
         if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
             return {"move_result": MoveResult("stale"), "world": world}
-        u = d.proposal
+        u = d.move
         if u.action == "amend":
             _put(world, (u.case, "draft"), u.params["draft"])
         elif u.action == "release":  # δ: the released marker moves to the draft

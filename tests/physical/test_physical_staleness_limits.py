@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 import phys_kit as kit
 import pytest
 from functional import base as ex
-from functional.base import Act, HeldState, Permit, Pos, Shock, Who
+from functional.base import Act, HeldState, Permissible, Pos, Shock, Who
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import components, listing
@@ -77,7 +77,7 @@ class Tank:
         who = Who("ops", ("ops",)) if i["credential"] == "tok-ops" else None
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
-        verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     @staticmethod
@@ -107,16 +107,16 @@ def refused_by(v):
     return tuple(names for _, _, names in getattr(v["decide.decision"], "refusals", ()))
 
 
-def permit_formed_at(seconds):
+def decision_formed_at(seconds):
     """A tank whose ``open_valve`` is checked at ``seconds``: the rig, the permit, and the held state it rests on."""
     rig = Tank()
     rig.start()
     rig.to(seconds)
     before = rig.x["held"]
     v = rig.do("open_valve")
-    permit = v["decide.decision"]
-    assert isinstance(permit, Permit), "the check at the time of check permits"
-    return rig, permit, before
+    permissible = v["decide.decision"]
+    assert isinstance(permissible, Permissible), "the check at the time of check permits"
+    return rig, permissible, before
 
 
 def actuate_of(rig):
@@ -125,10 +125,10 @@ def actuate_of(rig):
 
 
 def late_move_result_kind(seconds):
-    rig, permit, held = permit_formed_at(CHECK)
+    rig, permissible, held = decision_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
-        {"decision": permit, "held": held, "disturbance": rig.world.disturbance()}
+        {"decision": permissible, "held": held, "disturbance": rig.world.disturbance()}
     )
     return out["move_result"].kind
 
@@ -144,7 +144,7 @@ def serial_refusal(seconds):
 # P-1.
 
 
-def test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
+def test_current_p_1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
     assert (
         late_move_result_kind(LATE) == "no write"
     )  # the limit: the permit actuates, past the deadline
@@ -158,12 +158,12 @@ def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
 
 
 @PHASE_4
-def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation():
+def test_remedy_p_1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
     assert late_move_result_kind(LATE) == "stale"
 
 
-def test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates():
+def test_guard_p_1_a_permissible_decision_actuated_before_its_deadline_still_actuates():
     assert (
         late_move_result_kind(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
@@ -175,11 +175,11 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     rig.start()
     rig.to(60)
     before = rig.x["held"]
-    permit = rig.do("check_up")["decide.decision"]
-    assert isinstance(permit, Permit)
+    permissible = rig.do("check_up")["decide.decision"]
+    assert isinstance(permissible, Permissible)
     rig.to(600)
     out = actuate_of(rig)(
-        {"decision": permit, "held": before, "disturbance": rig.world.disturbance()}
+        {"decision": permissible, "held": before, "disturbance": rig.world.disturbance()}
     )
     assert out["move_result"].kind == "no write"
 
@@ -214,7 +214,7 @@ class Rig:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         refused = ex.refused([("credential not verified", "credential")])
-        return {"actor": who, "verdict": ex.PERMIT if who else refused}
+        return {"actor": who, "verdict": ex.ALLOWED if who else refused}
 
     def adjust(self, setting, *, drifting=True):
         """An adjustment on a resolution the world's drift reaches (or on a quiet one)."""
@@ -267,11 +267,11 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
     rig.start()
     rig.to(CHECK)
     before = rig.x["held"]
-    permit = rig.do("open_valve")["decide.decision"]
+    permissible = rig.do("open_valve")["decide.decision"]
     rig.world.put(
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
-    out = actuate_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
+    out = actuate_of(rig)({"decision": permissible, "held": before, "disturbance": Shock()})
     assert out["move_result"].kind == "stale"
 
 
@@ -295,7 +295,7 @@ def with_guard_on_setting():
     )
 
 
-def permit_for_adjust(rig):
+def decision_for_adjust(rig):
     draft = Act("adjust", tu.CASE, {"setting": 5.0})
     before = rig.x["held"]
     _, v = listing.run_with_listing(rig.binding, rig.x, TOKEN, draft, Shock())
@@ -304,30 +304,34 @@ def permit_for_adjust(rig):
 
 def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stale_set():
     rig = Rig(drift=False, decl=with_guard_on_setting())
-    permit, held = permit_for_adjust(rig)
-    assert isinstance(permit, Permit)
+    permissible, held = decision_for_adjust(rig)
+    assert isinstance(permissible, Permissible)
     rig.world.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
-    out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
+    out = rig.binding.binds["actuate"](
+        {"decision": permissible, "held": held, "disturbance": Shock()}
+    )
     assert out["move_result"].kind == "stale"
 
 
 def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
     """B2: the measure's success may depend on the read value; a serial check at actuation would not permit the write."""
     rig = Rig(drift=False)
-    permit, held = permit_for_adjust(rig)
-    assert isinstance(permit, Permit)
+    permissible, held = decision_for_adjust(rig)
+    assert isinstance(permissible, Permissible)
     rig.world._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
-    out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
+    out = rig.binding.binds["actuate"](
+        {"decision": permissible, "held": held, "disturbance": Shock()}
+    )
     assert (
         out["move_result"].kind == "stale"
     )  # a missing record is stale, as PD-10 defines it, now and after
 
 
 @PHASE_4
-def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permit_cannot_be_determined():
-    rig, permit, held = permit_formed_at(CHECK)
+def test_remedy_p_1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined():
+    rig, permissible, held = decision_formed_at(CHECK)
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
-    out = actuate_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
+    out = actuate_of(rig)({"decision": permissible, "held": held, "disturbance": Shock()})
     assert (
         out["move_result"].kind == "cannot be determined"
     )  # as actuate answers for a source it cannot reach
@@ -355,35 +359,35 @@ def actuation_after(decl, seconds):
     rig.start()
     rig.to(CHECK)
     before = rig.x["held"]
-    permit = rig.do("open_valve")["decide.decision"]
-    assert isinstance(permit, Permit)
+    permissible = rig.do("open_valve")["decide.decision"]
+    assert isinstance(permissible, Permissible)
     rig.to(seconds)
     out = actuate_of(rig)(
-        {"decision": permit, "held": before, "disturbance": rig.world.disturbance()}
+        {"decision": permissible, "held": before, "disturbance": rig.world.disturbance()}
     )
     serial = Tank(decl)
     serial.start()
     serial.to(seconds)
     again = serial.do("open_valve")["decide.decision"]
-    return out["move_result"].kind, permit, again
+    return out["move_result"].kind, permissible, again
 
 
 @PHASE_4
-def test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permit_stale():
+def test_remedy_p_1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale():
     kind, formed, serial = actuation_after(tank_guarded("SHOULD NOT"), LATE)
     assert formed.warnings == () and serial.warnings == (("not met", "past_deadline"),)
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permit_stale():
+def test_remedy_p_1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale():
     kind, formed, serial = actuation_after(tank_guarded("SHOULD"), LATE)
     assert formed.warnings == (("not met", "past_deadline"),) and serial.warnings == ()
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_stale():
+def test_remedy_p_1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale():
     def fn(x):
         r = x.observation.get((x.case, "now"))
         late = datetime.fromisoformat(r.value) - datetime.fromisoformat(START) > timedelta(
@@ -393,6 +397,6 @@ def test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_
 
     kind, _, serial = actuation_after(tank_guarded("MUST NOT", fn), LATE)
     assert not isinstance(
-        serial, Permit
+        serial, Permissible
     )  # a serial check refuses: an undetermined guard is refused
     assert kind == "stale"

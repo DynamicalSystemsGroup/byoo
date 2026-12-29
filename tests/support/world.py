@@ -25,7 +25,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 
 from functional import base as ex
-from functional.base import HeldState, MoveResult, Permit, Read, Shock
+from functional.base import HeldState, MoveResult, Permissible, Read, Shock
 from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
@@ -296,13 +296,13 @@ class Actuator:
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), **world_state}
         if self._stale(d.reads, held):
             return {"move_result": MoveResult("stale"), **world_state}
-        u = d.proposal
+        u = d.move
         names = self._written(u)
         if names:
             values = dict(self.decl.writes(u.action, u.params))

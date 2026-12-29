@@ -39,7 +39,7 @@ from logical.declarations import A_Y, Action, GameDeclaration, Hooks, Rule
 class Context(NamedTuple):
     """What the board gives scope: the proposal, every position and the observation (records with their tokens)."""
 
-    proposal: Act
+    move: Act
     positions: Mapping[str, ex.Pos | None]
     observation: Mapping[tuple[str, str], ex.Read]
 
@@ -95,16 +95,16 @@ class ProcessedResult:
     action: str
     answers: tuple[Answer, ...] = ()
 
-    def filtered(self, proposal: Act) -> ProcessedResult:
+    def filtered(self, move: Act) -> ProcessedResult:
         """The answers of the proposal (I-3): its candidates, or else those of its case and of no case."""
-        named = proposal.params.get("candidates")
+        named = move.params.get("candidates")
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
 
         def kept(answer: Answer) -> bool:
             if named is not None and answer.act is not None:
                 return answer.act in named
-            return answer.case in (None, proposal.case)
+            return answer.case in (None, move.case)
 
         keep = tuple(answer for answer in self.answers if kept(answer))
         return replace(self, answers=keep)
@@ -227,7 +227,7 @@ def candidates(p: Act) -> tuple:
 def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     """scope: for each candidate, the measure inputs on the belief and on the as-if belief (measure inputs)."""
     items = []
-    for c in candidates(ctx.proposal):
+    for c in candidates(ctx.move):
         if why := _unfit(d, ctx.positions, c):
             items.append(
                 Item(c if isinstance(c, Act) else None, None, None, None, ex.refused([why]))
@@ -236,7 +236,7 @@ def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
         q = questions_for(d, ctx.positions, ctx.observation, c)
         items.append(Item(c, c.case, q.now, q.as_if))
     reads = base_reads(d, ctx.positions, ctx.observation)
-    return Scoped(ctx.proposal.action, tuple(items), reads)
+    return Scoped(ctx.move.action, tuple(items), reads)
 
 
 def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
@@ -278,7 +278,7 @@ def expected_metric(
     measures: Collection[Callable[[Mapping], object]],
     positions: Mapping,
     observation: Mapping,
-    proposals: Collection[Act] | Act,
+    moves: Collection[Act] | Act,
 ) -> ProcessedResult:
     """The expected-metric execute: L-hat and Delta of one candidate action or several.
 
@@ -306,7 +306,7 @@ def expected_metric(
     """
     if d.metric is None:
         raise ValueError(f"{d.name!r} declares no metric part: no expected metric")
-    cands = (proposals,) if isinstance(proposals, Act) else tuple(proposals)
+    cands = (moves,) if isinstance(moves, Act) else tuple(moves)
     ctx = Context(Act("consider", None, {"candidates": cands}), positions, observation)
     scoped = expected_metric_scope(d, ctx)
     return expected_metric_interpret(
@@ -351,7 +351,7 @@ def consider(
 
 def params_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     """scope: the call's own parameters, as the one item the process is given."""
-    p = ctx.proposal
+    p = ctx.move
     return Scoped(p.action, (Item(None, p.case, dict(p.params)),), {})
 
 

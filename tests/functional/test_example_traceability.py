@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.traceability import (
     GUARDS,
@@ -116,7 +116,7 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
         assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")
     early = play(Office(), [*TO_ATTEST[:2], ATTEST])
     assert NO_ROLE in refusals(early.outputs[-1])  # the engineer's grant names the attest stage
-    assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permit)
+    assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permissible)
     assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
     assert move_result_kinds(play(Office(), [("ivy", "a_y", None)])) == [
         "actuated"
@@ -151,7 +151,7 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     r = play(Office(), stale_attest())
     out = r.outputs[-1]["reply.result"]
     assert (
-        isinstance(out.decision, Permit) and out.move_result.kind == "stale"
+        isinstance(out.decision, Permissible) and out.move_result.kind == "stale"
     )  # checked on the old
     after = r.trajectory[-1]
     assert after["world"][("c1", "requirements")] == (REVISED, 2)  # the outside value is kept
@@ -208,12 +208,12 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
 
 
 def test_inform_only_rules_never_refuse_a_rising_estimate():
-    for trace, permitted in ((Trace(), True), (Trace(rules={"record": "elementwise"}), False)):
+    for trace, permissible in ((Trace(), True), (Trace(rules={"record": "elementwise"}), False)):
         ev = Evaluator(Office(trace).binding(), **BASE)
         x, _ = ev.resolve(X0, ask(*TO_ATTEST[0]))
         _, values = ev.resolve(x, ask(*TO_ATTEST[1]))
         assert values["metric evaluation.estimate"].delta == (-2.0, 1.0)  # both traced, R2 short
-        assert isinstance(values["decide.decision"], Permit) is permitted
+        assert isinstance(values["decide.decision"], Permissible) is permissible
     office = Office()
     play(office, [*TO_ATTEST, ATTEST])
     [z] = office.stores["attestations"]

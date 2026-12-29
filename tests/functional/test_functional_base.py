@@ -7,7 +7,17 @@ from typing import ClassVar
 import pytest
 from functional import base as ex
 from functional import byoo
-from functional.base import BASE, PERMIT, Act, Event, HeldState, Permit, Refusal, Ruling, Shock
+from functional.base import (
+    BASE,
+    ALLOWED,
+    Act,
+    Event,
+    HeldState,
+    Permissible,
+    Refusal,
+    Ruling,
+    Shock,
+)
 from functional.evaluate import Evaluator, run
 from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
@@ -24,7 +34,7 @@ class Measured(tuple):
 
 
 def checks(**given):
-    return {"proposal": U, "metrics": None} | {p: PERMIT for p in ex._CHECKS} | given
+    return {"proposal": U, "metrics": None} | {p: ALLOWED for p in ex._CHECKS} | given
 
 
 def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
@@ -38,13 +48,13 @@ def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
     assert [c for c, _, _ in d.refusals] == ["state check", "metric evaluation"]
 
 
-def test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit():
+def test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision():
     state = Ruling("permit", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
     rule = Ruling(
         "permit", reads={"tokens": {("c1", "note"): 2}}
     )  # the estimate's, via its verdict
     d = ex.decide(checks(state=state, rule=rule, metrics=Measured((1.0,))))["decision"]
-    assert isinstance(d, Permit) and d.metrics == (1.0,)
+    assert isinstance(d, Permissible) and d.metrics == (1.0,)
     assert d.reads == {
         "positions": {"c1": None, "c2": None},
         "tokens": {("c1", "text"): 0, ("c1", "note"): 2, ("c2", "text"): 4},
@@ -82,11 +92,11 @@ def test_a_metrics_refusal_after_an_ended_action_is_not_evaluated():
     assert d.skipped[-1] == ("metric evaluation", "an earlier stage ended the action")
 
 
-def test_the_metrics_port_never_takes_a_permit():
+def test_the_metrics_port_never_takes_a_permissible_decision():
     with pytest.raises(TypeError, match="permit"):  # planted: a permit on the metrics port
-        ex.decide(checks(metrics=PERMIT))
+        ex.decide(checks(metrics=ALLOWED))
     for t in (byoo.MetricVector, byoo.Estimate):
-        assert not ex.CONFORMS[t](PERMIT) and ex.CONFORMS[t](ex.SKIPPED)
+        assert not ex.CONFORMS[t](ALLOWED) and ex.CONFORMS[t](ex.SKIPPED)
 
 
 TAMPERS = {

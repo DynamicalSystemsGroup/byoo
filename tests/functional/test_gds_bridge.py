@@ -10,11 +10,11 @@ class Signal(m.DataType):
     """An exogenous signal."""
 
 
-class Proposal(m.DataType):
+class Move(m.DataType):
     """A proposal."""
 
 
-class Relaxation(Proposal):
+class Relaxation(Move):
     """A narrower proposal."""
 
 
@@ -29,9 +29,7 @@ class State(m.DataType):
 SENSE = Block("sense", Role.BOUNDARY, Tier.BOUND, outputs=(Port("signal", Signal),))
 IN, ASK = (Port("signal", Signal), Port("now", State)), (Port("ask", Relaxation),)
 PROPOSE = Block("propose", Role.POLICY, Tier.CONCRETE, IN, ASK, trace=("R-4", "R-7"))
-DECIDE = Block(
-    "decide", Role.POLICY, Tier.ABSTRACT, (Port("ask", Proposal),), (Port("d", Decision),)
-)
+DECIDE = Block("decide", Role.POLICY, Tier.ABSTRACT, (Port("ask", Move),), (Port("d", Decision),))
 APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("d", Decision),), (Port("now", State),))
 REPORT = Block("report", Role.CONTROL, Tier.CONCRETE, (Port("now", State),), (Port("now", State),))
 

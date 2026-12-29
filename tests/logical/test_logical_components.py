@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, HeldState, MoveResult, Permit, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permissible, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
@@ -90,7 +90,7 @@ VARIANTS = {
 }
 
 
-def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
+def test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_decision_stale():
     """As the functional example's test: a condition reading another case's position, run on the reduced game."""
     desk = fx.Desk(lx.review(guards={**fx.GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(lx.board(desk), **BASE)
@@ -195,7 +195,7 @@ def measured(decl):
 
     def actuate(i):  # the systems' move result for the measurement: it actuates and writes nothing
         d = i["decision"]
-        if isinstance(d, Permit) and d.proposal.action == "a_y":
+        if isinstance(d, Permissible) and d.move.action == "a_y":
             return {"move_result": MoveResult("actuated"), "world": i["world"]}
         return desk.actuate(i)
 

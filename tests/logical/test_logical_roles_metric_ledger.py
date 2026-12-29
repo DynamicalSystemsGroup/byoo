@@ -13,7 +13,7 @@ from dataclasses import replace
 
 import pytest
 from functional import base as ex
-from functional.base import Act, HeldState, MoveResult, Permit, Pos, Read, Report, Shock, Who
+from functional.base import Act, HeldState, MoveResult, Permissible, Pos, Read, Report, Shock, Who
 from functional.evaluate import Evaluator
 from logical import components
 from logical.components import BASE
@@ -152,7 +152,7 @@ class Desk:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = TOKENS.get(i["credential"])
-        verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i):
@@ -170,9 +170,9 @@ class Desk:
         d, shock, world = i["decision"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():
             world[key] = (value, world.get(key, (None, 0))[1] + 1)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        u = d.proposal
+        u = d.move
         writes = self.decl.writes(u.action, u.params)
         for k, value in writes.items():
             world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
@@ -226,7 +226,7 @@ def play(desk, moves, cases=("c1", "c2")):
 def refused(v, check=None):
     """The refusals of a resolution's decision as (check, kinds, names), of one check or all; none for a permit."""
     d = v["decide.decision"]
-    return [] if isinstance(d, Permit) else [r for r in d.refusals if check in (None, r[0])]
+    return [] if isinstance(d, Permissible) else [r for r in d.refusals if check in (None, r[0])]
 
 
 NOT_ROLE = "not permitted to the role"
@@ -301,7 +301,7 @@ def test_a_grant_is_for_a_stage_and_a_star_is_for_every_stage():
     assert refused(out[3]) == []
 
 
-def test_a_grant_for_another_action_is_not_a_permit_to_this_one():
+def test_a_grant_for_another_action_does_not_allow_this_one():
     out, _ = play(fresh(grants=frozenset({("agent", "open", None)})), [OPEN, HOLD])
     assert refused(out[0]) == []
     assert refused(out[1], "role check") == [("role check", (NOT_ROLE,), ("triage",))]
@@ -355,7 +355,7 @@ def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_rea
     assert [("index" in out[i]["state check.verdict"].reads) for i in (0, 1)] == [False, False]
 
 
-def test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted():
+def test_a_measured_total_over_the_limit_refuses_the_close_as_not_admissible():
     out, _ = play(
         fresh(),
         [OPEN, HOLD, ("ana", "open", "c2", {"title": "U", "severity": 2}), TAKE_READING, CLOSE],
@@ -378,7 +378,7 @@ def test_valid_makes_a_draft_with_bad_parameter_values_malformed():
     assert refused(out[2]) == []
 
 
-def test_a_write_beyond_the_stages_scope_is_not_permitted():
+def test_a_write_beyond_the_stages_scope_is_not_admissible():
     narrow = replace(ticket_desk(), scope={**SCOPE, "triaged": set()})
     out, _ = play(Desk(narrow), [OPEN, HOLD, ("ana", "escalate", "c1")])
     assert refused(out[2], "state check") == [("state check", ("not permitted",), ("severity",))]
@@ -387,7 +387,7 @@ def test_a_write_beyond_the_stages_scope_is_not_permitted():
 # The metric: estimates, the three rule forms, the measurement.
 
 
-def test_an_elementwise_rule_permits_no_change_and_refuses_a_rise():
+def test_an_elementwise_rule_allows_no_change_and_refuses_a_rise():
     out, _ = play(fresh(), [OPEN, HOLD])
     est = out[1]["metric evaluation.estimate"]
     assert est.l_hat == (3, 1) and est.delta == (0, 0)  # nothing changes: permitted
@@ -427,7 +427,7 @@ def test_a_directional_rule_weighs_the_change_by_nu_and_is_not_the_elementwise_o
     assert refused(out[4]) == [("rule check", ("improvement rule broken",), ("reopen",))]
 
 
-def test_an_inform_only_rule_always_permits_with_the_estimate_shown():
+def test_an_inform_only_rule_always_allows_with_the_estimate_shown():
     out, _ = play(
         fresh(),
         [
@@ -443,7 +443,7 @@ def test_an_inform_only_rule_always_permits_with_the_estimate_shown():
     assert refused(out[2]) == [] and out[2]["rule check.verdict"].status == "permit"
 
 
-def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated():
+def test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is_not_evaluated():
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert SEEN == []  # open has no rule; the refused triage asked for no estimate
     v = out[1]

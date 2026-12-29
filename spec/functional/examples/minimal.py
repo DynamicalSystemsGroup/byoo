@@ -57,7 +57,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
@@ -142,7 +142,7 @@ class Review:
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        verdict = ex.refused(found) if found else PERMIT
+        verdict = ex.refused(found) if found else ALLOWED
         return {"proposal": None if found else d, "verdict": verdict}
 
     def state_check(self, i: Mapping) -> dict:
@@ -170,15 +170,15 @@ class Review:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
-            u = d.proposal
+        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+            u = d.move
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, held.y, held.n + 1)}  # n counts the actions processed
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
-        case = d.proposal.case if d.proposal else None
+        case = d.move.case if d.move else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
@@ -228,7 +228,7 @@ class Desk:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.tokens.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
@@ -245,14 +245,14 @@ class Desk:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u = d.proposal
+        u = d.move
         for k, value in (writes := self.review.writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         move_result = MoveResult("actuated" if writes else "no write", tuple(sorted(writes)))

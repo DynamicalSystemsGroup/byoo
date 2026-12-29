@@ -74,14 +74,14 @@ def test_under_the_null_role_policy_every_verified_actor_holds_the_one_role_none
 
 
 @pytest.mark.parametrize(("stage", "permitted"), [("new", True), ("triaged", False), (None, False)])
-def test_a_grant_at_a_stage_permits_at_that_stage_only(stage, permitted):
+def test_a_grant_at_a_stage_allows_at_that_stage_only(stage, permissible):
     verdict = check("triage", frozenset({"agent"}), stage)
-    assert (verdict.status == "permit") is permitted
-    assert permitted or verdict.kinds == ("not permitted to the role",)
+    assert (verdict.status == "permit") is permissible
+    assert permissible or verdict.kinds == ("not permitted to the role",)
 
 
 @pytest.mark.parametrize("stage", ["new", "triaged", "closed", None])
-def test_a_grant_at_star_permits_at_every_stage(stage):
+def test_a_grant_at_star_allows_at_every_stage(stage):
     assert check("close", frozenset({"approver"}), stage).status == "permit"
 
 

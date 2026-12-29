@@ -51,7 +51,7 @@ def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_re
     assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
     assert run.position("c3") == Pos("review")
     approved = run.resolve("cy", "approve", "c3")
-    assert kit.permitted(approved) and run.position("c3") == Pos("done", status="closed")
+    assert kit.permissible(approved) and run.position("c3") == Pos("done", status="closed")
 
 
 def live_of(run, who):
@@ -83,7 +83,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 
 
 @kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "emulated_bound")
-def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_permits_one_that_lowers_it():
+def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_allows_one_that_lowers_it():
     run = floor()
     before = run.world.snapshot()
     worse = run.resolve(

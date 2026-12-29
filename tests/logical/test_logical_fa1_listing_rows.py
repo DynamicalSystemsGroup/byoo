@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import fields, replace
 
-from functional.base import PERMIT, Act, Estimated, Permit, Refusal, Shock
+from functional.base import ALLOWED, Act, Estimated, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import eligibility as fe
 from functional.examples import game as fg
@@ -96,11 +96,11 @@ def without_the_rule(v, row):
     return BASE["base"]["decide"](
         {
             "proposal": Act(row.action, row.case, {}),
-            "intake": PERMIT,
+            "intake": ALLOWED,
             "identity": v["identify.verdict"],
             "role": v["role check.verdict"],
             "state": v["state check.verdict"],
-            "rule": PERMIT,
+            "rule": ALLOWED,
             "metrics": None,
         }
     )["decision"]
@@ -140,9 +140,9 @@ def test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values
     assert all(r.unevaluated == () for (a, _), r in game_rows.items() if a in ("take", "submit"))
 
 
-def test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows():
+def test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows():
     kinds = {type(r.verdict) for *_, r in ROWS}
-    assert kinds == {Permit, Refusal}
+    assert kinds == {Permissible, Refusal}
     assert any(r.warnings for *_, r in ROWS)
     assert any(isinstance(r.estimate, Estimated) for *_, r in ROWS)
 
@@ -222,7 +222,7 @@ def test_an_estimate_equals_the_value_of_the_oracles_questions_and_estimate():
         assert not has_values(binding, row)
         d, u = binding.decl, Act(row.action, row.case, {})
         sensed = listing._reading(binding.binds["observation"])(
-            {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
+            {"proposal": u, "after": ALLOWED, "held": x["held"], "world": x["world"]}
         )
         q = oracles.questions_for(d, sensed["positions"], sensed["observation"], u)
         raw = binding.binds["oracle calls"]({"questions": q})["raw"]

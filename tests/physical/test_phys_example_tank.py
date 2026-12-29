@@ -84,10 +84,10 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game
     "emulated_bound",
     "time_salient",
 )
-def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after():
+def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it_after():
     before = Yard().started().at(DEADLINE - 1)
-    permitted = before.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
-    assert kit.permitted(permitted) and kit.actuated(permitted) == "actuated"
+    permissible = before.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
+    assert kit.permissible(permissible) and kit.actuated(permissible) == "actuated"
     after = Yard().started().at(DEADLINE + 1)
     refused = after.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not permitted",), ("past_deadline",)),)

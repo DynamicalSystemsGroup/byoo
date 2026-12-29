@@ -18,7 +18,7 @@ from dataclasses import dataclass, replace
 
 import pytest
 from functional import base as fx
-from functional.base import Act, Permit, Refusal
+from functional.base import Act, Permissible, Refusal
 from functional.evaluate import Evaluator
 from functional.examples import game as g
 from logical import components, oracles
@@ -235,7 +235,7 @@ def test_logical_fa1_an_unfit_candidate_is_refused_in_its_row_and_the_rest_are_c
         "malformed draft",
         "not a write action",
     ]
-    assert isinstance(v["decide.decision"], Permit)  # the execute itself is permitted
+    assert isinstance(v["decide.decision"], Permissible)  # the execute itself is permitted
 
 
 def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
@@ -274,7 +274,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     )  # W-55: the persisting hookup records it whole
     assert decision.payload["estimate"] is None
     # and no wire takes it to decide, actuate or advance: the verdict and the world are those of no result
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     assert v["actuate.move_result"] == fx.MoveResult("no write", ())
 
 
@@ -290,7 +290,7 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
     ):
         _, v = ev.resolve(x, g.ask(who, Act(name, None, params)))
         if who == "cy":
-            assert isinstance(v["decide.decision"], Permit)
+            assert isinstance(v["decide.decision"], Permissible)
             continue
         assert isinstance(v["decide.decision"], Refusal), (who, params)
         assert getattr(v["reply.result"], "processed", None) is None
@@ -477,7 +477,7 @@ def test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_t
         for who2, call in calls:
             before = plain
             plain, v = ev.resolve(plain, g.ask(who2, call))
-            assert isinstance(v["decide.decision"], Permit)
+            assert isinstance(v["decide.decision"], Permissible)
             assert strip(plain) == strip(before) and plain["held"].n == before["held"].n + 1
         assert strip(plain) == strip(quiet), move
     assert (
@@ -499,7 +499,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
             then["rule check.verdict"] == alone["rule check.verdict"]
         )  # the result changes no check
     assert all(isinstance(d, Refusal) for d in verdicts["rule"])  # the rule reads Delta (its own)
-    assert all(isinstance(d, Permit) for d in verdicts["no rule"])
+    assert all(isinstance(d, Permissible) for d in verdicts["no rule"])
     assert [c for c, *_ in verdicts["rule"][1].refusals] == ["rule check"]
 
 

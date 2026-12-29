@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from functional.base import Act, Permit
+from functional.base import Act, Permissible
 from functional.evaluate import Evaluator
 from functional.examples import game as g
 from logical import components, oracles
@@ -38,7 +38,7 @@ def rig():
     def scope(d, ctx):
         seen["scope"].append(ctx)
         return oracles.Scoped(
-            ctx.proposal.action, (oracles.Item(None, None, dict(ctx.proposal.params)),), {}
+            ctx.move.action, (oracles.Item(None, None, dict(ctx.move.params)),), {}
         )
 
     def process(scoped):
@@ -69,10 +69,10 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
         x, g.ask("ana", Act("take", "c1"))
     )  # a state with a position and a record to scope
     _, v = ev.resolve(x, g.ask("ana", Act(PROBE, None, {"seed": 3})))
-    assert isinstance(v["decide.decision"], Permit)
+    assert isinstance(v["decide.decision"], Permissible)
     (ctx,), (given,), (raw,) = seen["scope"], seen["process"], seen["interpret"]
     # the board gave scope the resolution's own context
-    assert ctx.proposal == Act(PROBE, None, {"seed": 3})
+    assert ctx.move == Act(PROBE, None, {"seed": 3})
     assert dict(ctx.positions) == dict(x["held"].sigma)
     assert set(ctx.observation) <= {(c, k) for c in x["held"].sigma for k in ("defects",)}
     # the oracle was given the scoped items, and not the context
@@ -87,5 +87,5 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
 def test_a_refused_execute_attaches_nothing_and_runs_no_oracle():
     seen, ev = rig()
     _, v = ev.resolve(g.x0(), g.ask("zed", Act(PROBE, None, {"seed": 1})))  # not a verified actor
-    assert not isinstance(v["decide.decision"], Permit)
+    assert not isinstance(v["decide.decision"], Permissible)
     assert seen["process"] == [] and seen["interpret"] == []

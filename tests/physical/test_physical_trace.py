@@ -287,7 +287,7 @@ def test_each_disposition_is_valid_and_reasoned(trace, serving):
                 assert ident in LOGICAL_ONLY_FLAGS | {"metric-version-source"}, ident
 
 
-def test_d8_proposals_are_raised_by_a_decision_record(trace, serving):
+def test_d_8_proposals_are_raised_by_a_decision_record(trace, serving):
     for ident, row in _by_id(trace["d8_proposals"]).items():
         assert str(row["what"]).strip(), ident
         raw = row.get("subject", "")

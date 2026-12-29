@@ -16,7 +16,7 @@ contract and binds ``make`` to its store.
 from __future__ import annotations
 
 import pytest
-from functional.base import Act, HeldState, Permit, Shock
+from functional.base import Act, HeldState, Permissible, Shock
 from logical.examples import minimal
 from support.world import Actuator, EmulatedWorld, Sensor
 
@@ -44,9 +44,13 @@ class AdapterContract:
     def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
         """Actuate a permit for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
-        permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
+        permissible = Permissible(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
         out = Actuator(decl, world).actuate(
-            {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
+            {
+                "decision": permissible,
+                "held": HeldState({CASE: None}),
+                "disturbance": Shock(**shock),
+            }
         )
         return out["move_result"].kind
 

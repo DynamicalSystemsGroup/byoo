@@ -73,12 +73,14 @@ def request_credential(run: kit.Run, index: int) -> str:
     return run.resolutions[index][1]["request.credential"]
 
 
-def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one():
+def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permissible_decision_a_refusal_and_an_unverified_one():
     run = queue(SECRET)
-    permit = run.resolve("k7q2", "take", "c1")  # a permit: ann is a worker
+    permissible = run.resolve("k7q2", "take", "c1")  # a permit: ann is a worker
     refusal = run.resolve("k7q2", "approve", "c3")  # a refusal: a worker is not granted approve
     unverified = run.resolve("zz91", "take", "c2")  # no such credential
-    assert kit.permitted(permit) and kit.refusals(refusal)[0][1] == ("not permitted to the role",)
+    assert kit.permissible(permissible) and kit.refusals(refusal)[0][1] == (
+        "not permitted to the role",
+    )
     assert kit.refusals(unverified)[0][:2] == ("identify", ("credential not verified",))
     for n, secret in enumerate(("tok-k7q2", "tok-k7q2", "tok-zz91")):
         assert (
@@ -93,7 +95,7 @@ def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_
     assert "tok-" not in text_of(run.resolutions[0][1]["reply.result"].decision)
 
 
-def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
+def test_a_credential_occurs_in_no_warning_of_a_permissible_decision_that_carries_one():
     run = kit.Run(
         minimal.review(),
         EmulatedWorld({("d1", "text"): "x" * 300, ("d1", "note"): ""}),
@@ -103,7 +105,7 @@ def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
     )
     v = run.resolve("k7q2", "write", "d1", {"text": "x" * 301})
     assert (
-        kit.permitted(v) and v["decide.decision"].warnings
+        kit.permissible(v) and v["decide.decision"].warnings
     )  # SHOULD NOT too_long: a warning on a permit
     assert leaks(run, "tok-k7q2") == [] and leaks(run, "k7q2") == []
 
@@ -181,5 +183,5 @@ def test_the_same_actor_is_granted_at_one_stage_and_not_at_another():
         "m3x9", "approve", "c3"
     )  # c3 is at review: the reviewer's grant names that stage
     at_doing = queue(SECRET).resolve("m3x9", "approve", "c2")  # c2 is at doing
-    assert kit.permitted(at_review)
+    assert kit.permissible(at_review)
     assert kit.refusals(at_doing)[0][1] == ("not permitted to the role",)

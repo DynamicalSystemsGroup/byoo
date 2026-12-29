@@ -63,7 +63,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
 VERSION = {"sensing": "1"}
@@ -129,7 +129,10 @@ class Watch:
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+        return {
+            "proposal": None if found else d,
+            "verdict": ex.refused(found) if found else ALLOWED,
+        }
 
     def role_assignment(self, i: Mapping) -> dict:
         a = i["actor"]  # ρ(α): the union of μ over the claims
@@ -140,7 +143,7 @@ class Watch:
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         if any((r, u.action, "*") in GRANTS for r in roles):
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         return {"verdict": ex.refused([("not permitted to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
@@ -163,14 +166,14 @@ class Watch:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
-            sigma[d.proposal.case] = Pos(MOVES[d.proposal.action])
+        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+            sigma[d.move.case] = Pos(MOVES[d.move.action])
         return {"held": HeldState(sigma, held.y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
-        case = (u := d.proposal) and u.case
+        case = (u := d.move) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write"):
             actuation = {"move_result": o, "position": after.sigma[case]}
@@ -185,7 +188,7 @@ class Watch:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in LOG):
             if e.kind == "decision":
-                payload = {"proposal": e.payload["decision"].proposal}
+                payload = {"proposal": e.payload["decision"].move}
             elif e.kind == "flagged":  # Log reads σ before the resolution (C-K5)
                 payload = {"from": positions.get(e.case)}
             else:  # Log reads ξ̂ (C-K6): each reported read, with its source and time
@@ -232,7 +235,7 @@ class Post:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = TOKENS.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
@@ -252,14 +255,14 @@ class Post:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
-        if not isinstance(d, Permit):
+        if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
             return {"move_result": MoveResult("stale"), "world": world}
-        u, written = d.proposal, tuple(sorted(WR.get(d.proposal.action, ())))
+        u, written = d.move, tuple(sorted(WR.get(d.move.action, ())))
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
         return {

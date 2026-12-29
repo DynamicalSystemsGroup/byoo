@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 from functional import base as ex
-from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.base import ALLOWED, Act, HeldState, Permissible, Pos, Who
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import components
@@ -54,7 +54,7 @@ class Rig:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.claims.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def pipeline(self, i):
@@ -72,10 +72,10 @@ class Rig:
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
         d, move_result = v["decide.decision"], v["actuate.move_result"]
-        refusals = () if isinstance(d, Permit) else d.refusals
+        refusals = () if isinstance(d, Permissible) else d.refusals
         verdict = (
             "permit"
-            if isinstance(d, Permit)
+            if isinstance(d, Permissible)
             else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
         )
         return verdict, move_result and move_result.kind
@@ -321,7 +321,7 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 # Quarantine with re-entry (19:45).
 
 
-def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
+def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert rig.resolve("wo", "work", params={"output": "o"}) == ACTUATED
