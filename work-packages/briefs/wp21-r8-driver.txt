@@ -1,0 +1,20 @@
+WP21-R8: the whole-package review's record defects (B2, W8, W9, W10). Written Tue Dec 29 16:43:08 EST 2026 (TZ=America/New_York date). Branch WP21-R8 on dev bdc093bc + records. Pushed: nothing.
+
+B2  tests/scripts/test_documentation_scope.py: the four lines that cited the package's own ids as labels (the move's section rule, the OLD_NAMES comment, the history-set docstring, the plant's comment)
+    now say 'the move', 'the old-path search' in words; a fifth, the comment on the build-checks block ("the scope's G5"), the same. The mission's ids (D-9, R-11, R-14, R-21) in the data are untouched.
+W9  TEST FIRST (red): the reading-order table's tests and a stub that finds nothing: 12 failed, 75 passed; the six fault cases (a page missing, an extra page marked later, a name not in the
+    page table, a page under the wrong audience, a missing audience row, pages out of quadrant order) and the missing-table case failed on assertions, and the small good record's tests failed because
+    a second table in section 6 broke the coverage reader (it read every table row of the section). GREEN: tables() splits a section's tables, table_lines() reads the first, reading_problems() reads
+    the table headed 'Audience' and requires, per audience, exactly the pages marked yes for it, each once, in quadrant order, and a row for each of the five audiences; 87 passed.
+    The table in section 6 is made by script from the page table (quadrant order, the table's order within a quadrant).
+W8  Section 6's first paragraph no longer says 'the smallest set'. The calls paragraph is now: 17 of the 32 pages are the minimum (12 in the coverage table, 5 for the audiences' minimum), and
+    the 15 additions are justified in four calls: (1) the template game's two guides, the explanation of a live application, and the player's common operating picture how-to (4; phase 5, G11 as the
+    mission's spine, the ACE's call of 28 Dec 03:18); (2) the contract pages of the world model, the rules and the three hookups (5; the glossary's 'must', the mission's account of the base);
+    (3) Home and 'How to run two deployments side by side' (2; stated purposes: concepts 16 to 18, the mission's designer); (4) Tutorial 4, Contexts of use and the designer's how-tos for filling the
+    world model and rules and for hooking up (4; no stated reason: the record's call, open to the sprint).
+W10 Truthful fix: the flag means 'equals a generator's output OR carries a figure a generator draws' for the two pages ('Players, agents, roles and the listing', 'Shared goals and potential games');
+    section 4's Generated bullet and section 7's first sentence say so, and name the two. No check changed (a generator and a check are still required per generated row; the check keeps the figure current).
+LINE SHIFTS in notes/mission-3/documentation-scope.md: lines 1 to 301 are unchanged (the wording edits are in place); the calls paragraph (old line 302, one line) is now lines 302 to 318 (the paragraph,
+    four numbered calls, the reading-order sentence and the table, 17 lines); every line from old 303 on moves down by 16 (section 7 heading 304 -> 320, section 8 331 -> 347, section 9 348 -> 364,
+    section 10 352 -> 368). Total 412 -> 428 lines.
+HAND LINES: test file +77 / -13 (B2 5 lines changed; W9 about 75 added: the checker 40, the fixtures and cases 35); the record +24 / -4 in prose and the generated table; this record.
