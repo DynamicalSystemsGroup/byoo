@@ -144,7 +144,7 @@ def serial_refusal(seconds):
 # P-1.
 
 
-def test_current_p_1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
+def test_current_p1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
     assert (
         late_move_result_kind(LATE) == "no write"
     )  # the limit: the permissible decision actuates, past the deadline
@@ -158,12 +158,12 @@ def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
 
 
 @PHASE_4
-def test_remedy_p_1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation():
+def test_remedy_p1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
     assert late_move_result_kind(LATE) == "stale"
 
 
-def test_guard_p_1_a_permissible_decision_actuated_before_its_deadline_still_actuates():
+def test_guard_p1_a_permissible_decision_actuated_before_its_deadline_still_actuates():
     assert (
         late_move_result_kind(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
@@ -328,7 +328,7 @@ def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_
 
 
 @PHASE_4
-def test_remedy_p_1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined():
+def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permissible_decision_cannot_be_determined():
     rig, permissible, held = decision_formed_at(CHECK)
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
     out = actuate_of(rig)({"decision": permissible, "held": held, "disturbance": Shock()})
@@ -373,21 +373,21 @@ def actuation_after(decl, seconds):
 
 
 @PHASE_4
-def test_remedy_p_1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale():
+def test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permissible_decision_stale():
     kind, formed, serial = actuation_after(tank_guarded("SHOULD NOT"), LATE)
     assert formed.warnings == () and serial.warnings == (("not met", "past_deadline"),)
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p_1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale():
+def test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permissible_decision_stale():
     kind, formed, serial = actuation_after(tank_guarded("SHOULD"), LATE)
     assert formed.warnings == (("not met", "past_deadline"),) and serial.warnings == ()
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p_1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale():
+def test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permissible_decision_stale():
     def fn(x):
         r = x.observation.get((x.case, "now"))
         late = datetime.fromisoformat(r.value) - datetime.fromisoformat(START) > timedelta(

@@ -92,10 +92,10 @@ def test_a_metrics_refusal_after_an_ended_action_is_not_evaluated():
     assert d.skipped[-1] == ("metric evaluation", "an earlier stage ended the action")
 
 
-def test_the_metrics_port_never_takes_a_permissible_decision():
+def test_the_metrics_port_never_takes_an_allowed_ruling():
     with pytest.raises(
         TypeError, match="allowed"
-    ):  # planted: a permissible decision on the metrics port
+    ):  # planted: an allowed ruling on the metrics port
         ex.decide(checks(metrics=ALLOWED))
     for t in (byoo.MetricVector, byoo.Estimate):
         assert not ex.CONFORMS[t](ALLOWED) and ex.CONFORMS[t](ex.SKIPPED)

@@ -341,7 +341,8 @@ class Namer:
             cased.append(
                 word.upper() if case == "upper" else word.capitalize() if case == "title" else word
             )
-        glued = all(c == "title" for c in cases) and "_" not in old_text
+        letters = [c for m, c in zip(old, cases) if not m.group().isdigit()]  # a digit has no case
+        glued = bool(letters) and all(c == "title" for c in letters) and "_" not in old_text
         if glued:
             return "".join(cased)
         out = [cased[0]]

@@ -368,8 +368,8 @@ requirements:
     records: [FA-1.md, boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_o5_reply_processed_is_fed_by_metric_evaluation_alone_and_decide_takes_no_processed
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa_1_reply_returns_a_listing_or_result_only_on_a_permissible_decision
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa_1_reply_filters_the_result_to_the_permissible_decisions_move
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move
     status: tested
   - id: LR-24
     statement: >-

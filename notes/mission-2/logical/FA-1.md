@@ -82,8 +82,8 @@ No processor result is written as a measurement or observation, and only $a_y$ w
 
 ### I-3. Reply returns a listing or an execute's result, ruling included, only on a permit, filtered to the permit's proposal
 
-- T-8 `test_logical_fa_1_reply_returns_a_listing_or_result_only_on_a_permissible_decision`: a refused read or execute (each refusal kind: role, state, rule) returns `processed` none and `listing` none.
-- T-9 `test_logical_fa_1_reply_filters_the_result_to_the_permissible_decisions_move`: for a considering over several candidates, the result holds only the rows of the permit's proposal; and a ruling is returned on the same terms.
+- T-8 `test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision`: a refused read or execute (each refusal kind: role, state, rule) returns `processed` none and `listing` none.
+- T-9 `test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move`: for a considering over several candidates, the result holds only the rows of the permit's proposal; and a ruling is returned on the same terms.
 
 ### I-4. The listing on CL-5 is actor $\alpha = \psi_n$'s, as on CL-4
 

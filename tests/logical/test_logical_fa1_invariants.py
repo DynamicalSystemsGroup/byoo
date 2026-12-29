@@ -190,7 +190,7 @@ def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_
 # I-3
 
 
-def test_logical_fa_1_reply_returns_a_listing_or_result_only_on_a_permissible_decision():
+def test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permissible_decision():
     x = play(TO_DRAFTING)
     *_, ok = read(x, "dov", "view")
     assert isinstance(ok["decide.decision"], Permissible) and rows_of(ok) is not None
@@ -241,7 +241,7 @@ def two_cases():
     )
 
 
-def test_logical_fa_1_reply_filters_the_result_to_the_permissible_decisions_move():
+def test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move():
     x = two_cases()
     *_, v = read(x, "sol", "view", "c1")
     shown = rows_of(v)
@@ -331,7 +331,7 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
 # The listing is computed on the state before the resolution, and rides on any permissible decision (FA-1 section 7)
 
 
-def test_logical_fa_1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation():
+def test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_its_actuation():
     x = play(TO_DRAFTING)
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
@@ -343,7 +343,7 @@ def test_logical_fa_1_a_permissible_write_returns_the_rows_as_they_stood_before_
     assert write.rel["σ"] == Pos("drafting")  # finish moved c1 to signing; the rows do not show it
 
 
-def test_logical_fa_1_a_permissible_decision_not_actuated_still_returns_the_rows():
+def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows():
     x = play(TO_DRAFTING)
     _, binding = machine()
     shock = Shock(disposition="down")
@@ -423,7 +423,7 @@ def test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port():
         UnfedInputError
     ):  # a binding that does not accept the loop's port refuses it
         Binding(binding.filling, binding.by, dict(binding.binds)).reduce()
-    # alone, the resolution returns the plain reply: no listing, even on a permissible decision to a read
+    # alone, the resolution returns the plain reply: no listing, even for a read
     _, alone = Evaluator(binding, **BASE).resolve(x, ask("dov", "view", "c1"))
     assert isinstance(alone["decide.decision"], Permissible)
     assert getattr(alone["reply.result"], "listing", None) is None
@@ -758,7 +758,7 @@ def family_execute():
     )
 
 
-def test_logical_fa_1_reply_filters_the_considered_result_to_the_permissible_decisions_move():
+def test_logical_fa1_reply_filters_the_considered_result_to_the_permissible_decisions_move():
     base = thinking()
     decl = replace(
         base,
