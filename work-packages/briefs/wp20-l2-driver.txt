@@ -1,8 +1,8 @@
 WP20-L2 (unit L-2 of WP20's last unit): the move of contracts/surface.md to contracts/adapter.md, and the ACE's two frozen-point fixes. Builder's driver record.
-Written Tue 29 Dec 2026, 07:55 (TZ=America/New_York date). Branch WP20-L2, cut from dev 0f8dae72 (worktree byoo-wt/WP20-L2); dev 2baf464b merged in (2a3659ff).
+Written Tue 29 Dec 2026, 08:30 (TZ=America/New_York date). Branch WP20-L2, cut from dev 0f8dae72 (worktree byoo-wt/WP20-L2); dev 2baf464b merged in (2a3659ff).
 Commits, in order: 5edb3037 (the move, the pointers, the test, the rename list's rows), ba5bd055 (the pruning list's row, the rename list's note), 0ee04775 (the
 first version of this record), 2a3659ff (merge of dev), 1bffc373 (A: the design set at 20%, fixed at 51), e72c7b54 (B: --no-renames), 9c939c69 (A: the argument
-tested), acdb3266 (the entry holds only this checkout to the count), and the commit of this record. Pushed: nothing.
+tested), acdb3266 (the entry holds only this checkout to the count), 53cbb467 (the record), 6d7de3bd (the review's round: 2c below), and the commit of this record. Pushed: nothing.
 Reference clones outside byoo: not touched. The first mission's engine (b19acf7a): nothing in it is relevant to a move of one design record or to these two checks.
 
 ======================================================================
@@ -37,8 +37,9 @@ Reference clones outside byoo: not touched. The first mission's engine (b19acf7a
           showed; the fix is the last tool commit). A rename matched to a wrong file that is not already a design path leaves the count at 51: the count cannot
           see it; the threshold bounds it. This is the limit of the check, stated here.
       (B) test_pruning_list.py `deleted_by`: `--no-renames` before `--diff-filter=D`. `uncovered_deletions` (P..HEAD) is unchanged.
+  (6) THE REVIEW'S ROUND on 53cbb467 (one defect, section 2c): the entry's count wiring tested, and the contracts pointers read where the records' own folders are.
   Hand-written lines in all: 75 (test_record_pointers.py) + 91 (test_rename_list.py: 6 tests and a helper) + 18 (test_pruning_list.py: the fix and 1 test) +
-  28 (rename_list_checks.py) = 212 added, 9 removed in the four files, plus this record. Edited by script: 6 pointer lines, the rename list's rows, 1 row and
+  28 (rename_list_checks.py) = 212 added, 9 removed in the four files, and the review's round adds 42 (34 in test_record_pointers.py, 8 in test_rename_list.py): 254 added in all, plus this record. Edited by script: 6 pointer lines, the rename list's rows, 1 row and
   1 cell of the pruning list. The unit stays well under 600 hand lines.
 
 ======================================================================
@@ -125,20 +126,37 @@ R0 printed 6307 hits (the unit's test file was not yet in the index), and with b
 883 passed, 4 skipped.
 
 ======================================================================
-3. THE CHECKS AT THE COMMITTED HEAD (acdb3266, clean tree, before this record)
+2c. THE REVIEW'S ROUND (53cbb467 failed on one small defect; tests first, then green; no amend)
 ======================================================================
- `scripts/check.sh --full`: exit 0: "3048 passed, 4 skipped, 6 xfailed", then lint, format, lock, attribution, crosswalk, vocabulary, identifiers: "check passed".
+(1) main()'s fixed-count wiring was unguarded: with `count = None`, or `kept_hits(doc, root)` without the count, the suite stayed green and the real entry
+printed '6312 hits'. New test (test_rename_list.py): test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count (main() is 0 on this checkout; with
+DESIGN_FILES lowered by one, 1 and the output says '50 are expected'). Red under the two planted faults, green on the head: mutations E1 and E2 below
+('assert 0 == 1': the entry exits clean with the wiring cut). Its id needs no row (test_rename_list.py's ids are the checker's own).
+(2) The pointer rule for the five contracts records is tightened (test_record_pointers.py): a name there is read in the records' own folders (`unresolved`:
+the contracts folder, the architecture folder, its trade-studies, work-packages, the root; `work-packages` is there because parts.md cites `WP14-decisions.md`
+bare, which the first run of the new rule found), so a stray notes/x/surface.md does not satisfy a pointer to `surface.md`; the spec.md lines keep the tail rule
+(`dangling`). The new test: test_a_stray_file_of_the_same_name_elsewhere_does_not_satisfy_a_contracts_pointer (the stray file satisfies `dangling`, not
+`unresolved`; real names resolve). Plants in the real tree: E3 (a stray notes/x/surface.md and a pointer to `surface.md` in parts.md: red,
+"{'parts.md': ['surface.md']}"), E4 (the rule loosened back to the tail rule: the new test red). The rename list: one `added` row (the new test id), the kept rows of
+the test file recounted by kept.py (`surface` 4 -> 7, a new `oracle` row of 2: the trade-study `oracles.md` named as data in the planted tree). R0's check:
+    6317 hits, every one a kept row    (6312 + the 5 lines the new test and its data add to the file's rows)
+The replay (section 4) and the mutations (section 5) below are those of the head 6d7de3bd.
+
+======================================================================
+3. THE CHECKS AT THE COMMITTED HEAD (6d7de3bd, clean tree, before this record)
+======================================================================
+ `scripts/check.sh --full`: exit 0: "3050 passed, 4 skipped, 6 xfailed in 197.85s (0:03:17)", then lint, format, lock, attribution, crosswalk, vocabulary, identifiers: "check passed".
  The eight generators' --check (functional.figures, functional.requirements, functional.glossary, logical.figures, logical.glossary, logical.requirements,
  physical.component_map, physical.trace; PYTHONPATH=spec python -m <module> --check): all exit 0.
- `uv run --frozen python tests/scripts/rename_list_checks.py`: 6312 hits, every one a kept row (no fault).
+ `uv run --frozen python tests/scripts/rename_list_checks.py`: 6317 hits, every one a kept row (no fault).
  The log's tail:
-============ 3048 passed, 4 skipped, 6 xfailed in 168.34s (0:02:48) ============
+============ 3050 passed, 4 skipped, 6 xfailed in 197.85s (0:03:17) ============
 ==> lint
 All checks passed!
 ==> format
 227 files already formatted
 ==> lock
-Resolved 18 packages in 5ms
+Resolved 18 packages in 9ms
 ==> attribution
 ==> crosswalk (notes/mission-2/crosswalk/build.py)
 ==> vocabulary (scripts/check_vocabulary.py)
@@ -158,7 +176,7 @@ rename_list_checks.py, test_rename_list.py, test_pruning_list.py) ran recs.py, k
 (-x __pycache__) the contracts folder, spec.md, both lists and tests/scripts. It printed:
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 36ms
+Installed 16 packages in 34ms
 apply    notes/mission-2/architecture/contracts/README.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): the index row of C-B5: the file that holds it
 apply    notes/mission-2/architecture/contracts/bindings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
 apply    notes/mission-2/architecture/contracts/couplings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
@@ -167,7 +185,7 @@ apply    notes/mission-2/functional/spec.md `contracts/surface.md` -> `contracts
 moved notes/mission-2/architecture/contracts/surface.md -> notes/mission-2/architecture/contracts/adapter.md
 5 files edited; the move done
 0 files edited; the move was already done
-5 added test-id rows of L2
+6 added test-id rows of L2
 the note on the moved path
 written
 nothing to change
@@ -180,10 +198,10 @@ nothing written
 2. notes/mission-2/architecture/contracts/couplings.md: 1 lines changed (expected 1 at most), the rest byte for byte
 2. notes/mission-2/architecture/contracts/parts.md: 1 lines changed (expected 1 at most), the rest byte for byte
 2. notes/mission-2/functional/spec.md: 2 lines changed (expected 2 at most), the rest byte for byte
-3. 114 hits of surface.md in 25 files, every one a history record, a record of the package or this unit's test
+3. 117 hits of surface.md in 25 files, every one a history record, a record of the package or this unit's test
 4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
 checks: no fault
-6312 hits, every one a kept row
+6317 hits, every one a kept row
 same: notes/mission-2/architecture/contracts
 same: notes/mission-2/functional/spec.md
 same: work-packages/WP18-pruning-list.md
@@ -198,30 +216,32 @@ exit 0
 T1..T4 are the pointer test's (the old name back in a contracts record; a pointer in spec.md to a file that is not there; the old file back beside the new;
 the checker made blind). S1, S2: recs.py refuses and writes nothing. K1 is kept.py's count guard; K2 and K3 are R0's check on a deleted and a wrong row.
 C1..C3 are checks.py's; P1 is the pruning list's own test on the row taken away. A1..A4 are the fixes of (A): the threshold back at 30%, the fixed count
-changed, the count check blinded, kept_hits not passing the count on. B1: `--no-renames` taken out.
+changed, the count check blinded, kept_hits not passing the count on. B1: `--no-renames` taken out. E1..E4 are the review's round: the entry's count wiring cut two ways, a stray file satisfying a contracts pointer in the real tree, and the contracts rule loosened.
 == T1 the old name back in a contracts file (parts.md): the pointer test is red
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 21ms
+Installed 16 packages in 38ms
 E       AssertionError: assert {'parts.md': ['surface.md']} == {}
 E         {'parts.md': ['surface.md']}
 FAILED tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists
-1 failed, 3 passed in 0.12s
+1 failed, 4 passed in 0.07s
 == T2 a spec.md pointer to a file that is not there: red
 E       AssertionError: assert {279: ['contr.../no-such.md']} == {}
 E         {279: ['contracts/no-such.md']}
 FAILED tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists
-1 failed, 3 passed in 2.08s
+1 failed, 4 passed in 0.67s
 == T3 the old file put back beside the new: the existence test is red
 FAILED tests/scripts/test_record_pointers.py::test_the_five_contracts_records_exist_and_the_old_name_is_gone
-1 failed, 3 passed in 0.15s
+1 failed, 4 passed in 0.06s
 == T4 the checker's own plant: dangling() blind (it keeps only names that are tails of no file: now it keeps none): the plant test is red
-FAILED tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red
-1 failed, 3 passed in 0.09s
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AssertionError
+5 passed in 0.06s
 == S1 recs.py: a rule's count 2 -> 1 (spec.md): refuses, nothing written (run on the base)
 Using CPython 3.12.12
 Creating virtual environment at: .venv
-Installed 16 packages in 39ms
+Installed 16 packages in 26ms
 REFUSED, nothing written:
   notes/mission-2/functional/spec.md: '`contracts/surface.md`' occurs 2 times, expected 1
   notes/mission-2/functional/spec.md still names surface.md
@@ -255,28 +275,45 @@ FAULTS:
 E       AssertionError: assert ['notes/missi...s/surface.md'] == []
 E         Left contains one more item: 'notes/mission-2/architecture/contracts/surface.md'
 FAILED tests/scripts/test_pruning_list.py::test_every_deletion_since_p_falls_under_a_row
-1 failed, 23 passed in 19.54s
+1 failed, 23 passed in 19.58s
 == A1 the threshold back at 30%: the low-similarity rename test is red, and so is R0's check on this tree
 FAILED tests/scripts/test_rename_list.py::test_a_design_file_renamed_at_under_thirty_percent_similarity_stays_in_the_design_set
-1 failed, 239 deselected in 0.41s
+1 failed, 240 deselected in 0.46s
 the design set resolves to 50 tracked files, 51 are expected: a rename was not found, or two files were matched to one path
 == A2 the fixed count 51 -> 50: the real-design-set test is red, and so is R0's check
+FAILED tests/scripts/test_rename_list.py::test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count
 FAILED tests/scripts/test_rename_list.py::test_the_real_design_set_resolves_to_the_fixed_count
-1 failed, 239 deselected in 0.21s
+2 failed, 239 deselected in 15.68s
 the design set resolves to 51 tracked files, 50 are expected: a rename was not found, or two files were matched to one path
 == A3 the count check made blind (no fault ever): the rename-not-found, matched-to-one-path, size and kept_hits tests are red
 FAILED tests/scripts/test_rename_list.py::test_a_rename_that_is_not_found_makes_the_design_set_smaller_than_expected
 FAILED tests/scripts/test_rename_list.py::test_two_design_files_matched_to_one_path_make_the_design_set_smaller_than_expected
 FAILED tests/scripts/test_rename_list.py::test_a_design_set_of_another_size_than_expected_is_found
 FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given
-4 failed, 236 deselected in 0.90s
+4 failed, 237 deselected in 1.05s
 == A4 kept_hits no longer hands the count on: the test of its argument is red
 FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given
-1 failed, 239 deselected in 0.47s
+1 failed, 240 deselected in 0.41s
 == B1 --no-renames taken out of deleted_by: the pure-rename test is red
 FAILED tests/scripts/test_pruning_list.py::test_every_row_is_true - Assertion...
 FAILED tests/scripts/test_pruning_list.py::test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit
-2 failed, 22 passed in 19.70s
+2 failed, 22 passed in 19.81s
+== E1 main() no longer passes the count (count = None): the entry test on this checkout is red
+E       assert 0 == 1
+FAILED tests/scripts/test_rename_list.py::test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count
+1 failed, 240 deselected in 31.46s
+== E2 main() calls kept_hits without the count: the same test is red
+E       assert 0 == 1
+FAILED tests/scripts/test_rename_list.py::test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count
+1 failed, 240 deselected in 32.72s
+== E3 the plant in the real tree: a stray notes/x/surface.md and a pointer to surface.md in parts.md: red (the tail rule alone would pass it)
+E       AssertionError: assert {'parts.md': ['surface.md']} == {}
+E         {'parts.md': ['surface.md']}
+FAILED tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists
+1 failed, 4 passed in 0.07s
+== E4 the contracts rule loosened to the tail rule again: the stray-file test is red
+FAILED tests/scripts/test_record_pointers.py::test_a_stray_file_of_the_same_name_elsewhere_does_not_satisfy_a_contracts_pointer
+1 failed, 4 passed in 0.10s
 exit 0
 
 
@@ -423,6 +460,7 @@ QUOTED = "the retired word quoted as the subject: "
 OWN = {
     "surface": QUOTED + "the old name of the moved file (`surface.md`, `contracts/surface.md`), which the test shows is gone: the data of its checks",
     "plant": "the verb 'plant', for a pointer put in a test's small tree to show the check red",
+    "oracle": "an outside name: the file `oracles.md` of the trade-studies, named as data in the tree a test builds",
 }
 own_hits = {t: found.get(TEST_FILE, 0) for t, found in ((rc.words(k), v) for k, v in rc.tree_hits(repo, list(OWN), (TEST_FILE,)).items())}
 rows_new = [f"| {UNIT} | `{TEST_FILE}` | `{t}` | {own_hits[rc.words(t)]} | {why} |" for t, why in OWN.items()]
@@ -774,4 +812,19 @@ uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py 
 echo "== B1 --no-renames taken out of deleted_by: the pure-rename test is red"
 mutate tests/scripts/test_pruning_list.py '"--no-renames", ' ''
 uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"; back
+
+# the review round: the entry's count wiring, and a contracts pointer that only a stray file satisfies
+echo "== E1 main() no longer passes the count (count = None): the entry test on this checkout is red"
+mutate $RL "    count = DESIGN_FILES if root is None else None" "    count = None"
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k entry_on_this_checkout 2>&1 | grep -E "^(E  .*assert|FAILED|[0-9]+ (passed|failed))"; back
+echo "== E2 main() calls kept_hits without the count: the same test is red"
+mutate $RL "    n, problems = kept_hits(doc, root, design_count=count)" "    n, problems = kept_hits(doc, root)"
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py -k entry_on_this_checkout 2>&1 | grep -E "^(E  .*assert|FAILED|[0-9]+ (passed|failed))"; back
+echo "== E3 the plant in the real tree: a stray notes/x/surface.md and a pointer to surface.md in parts.md: red (the tail rule alone would pass it)"
+mkdir -p notes/x && echo x > notes/x/surface.md
+mutate $C/parts.md '`adapter.md`' '`surface.md`'
+$T 2>&1 | grep -E "^(E  .*parts|FAILED|[0-9]+ (passed|failed))"; back; rm -rf notes/x
+echo "== E4 the contracts rule loosened to the tail rule again: the stray-file test is red"
+mutate tests/scripts/test_record_pointers.py "{n for n in NAME.findall(text) if not any((root / f / n).is_file() for f in folders)}" "set(dangling(text, root))"
+$T 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))"; back
 ================== end
