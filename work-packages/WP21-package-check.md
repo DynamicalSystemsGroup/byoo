@@ -833,7 +833,16 @@ hits grouped by word and file, and agree: the 'kept or to judge' lines, and each
 
 ### R-7 review
 
-The fresh vocabulary review of the record by sense, at this head, is made by another reviewer: the fresh review's table is added by the PM before acceptance.
+The fresh vocabulary review of the record by sense, made at dev `71732cbc` by a reviewer who did not build or direct the package (read-only, scratch clone with history; it reviewed `notes/mission-3/documentation-scope.md`, `tests/scripts/test_documentation_scope.py` and the two pointers). Verdict: PASS WITH FIXES. The record carries **no retired sense in its own voice** and no unquoted audience word; five stale sentences were found and fixed in a unit of their own (merge `bdc093bc`, `check.sh --full` green in the gate, `ci/WP21-R7` and `dev` CI green).
+
+| Kind of word | Hits in the record and its test | Classification |
+|---|---|---|
+| Retired in every sense (the 23 terms of `scripts/vocabulary-terms.txt`) | 'step' 13, 'outcome' 6, 'logging' 3, 'loss', 'tolerance', 'pairing', 'permit', 'domain/process ontology' 1 each | 0 in the record's own voice: ordinary English or the script's own word ('check.sh steps'), the kept sense (an outcome of the world), or quotation of an older-words finding of the README and figures (`record:43`, `record:44`); 'event log' is part of a file name |
+| Retired in one sense | 'oracle' 19, 'class' 6+2, 'instance' 3, 'surface' 3, 'tier' 3, 'answer' 2, 'query' 1 | kept sense (a hookup; a CSS class; the Python keyword; 'governance surface'; a level), regex data at `record:33`, or quotation; 'instance' only at `record:33` and `record:44` |
+| Avoid list of section 8 | 'operator' 7+1, 'socket' 3, 'command' 28+2, 'policy' 10, 'model' 15, 'ontology' 7 | 'operator' only in quotation of the survey (`record:14`, `record:390`), a path (`record:18`), regex data or a data constant (`test:661`); 'socket', 'policy', 'command', 'model': names of the closing plan or regex data, and the one unquoted mention (`record:223`) is now quoted; 'ontology' kept in 'bring your own ontology' |
+| No-code-form and picture words | 0 | none |
+
+The audiences are named as designers, players, governance and the custodian wherever the record names them. The statement of where the first mission's sources are read is at `record:18` (engine at `b19acf7a`, documentation at `f2d8fcec`, neither in the tree; both commits exist; `f2d8fcec` is the dev head before the first pruning commit, as `WP18-pruning-list.md` defines it). Every repository path the record names resolves at the head (115 paths), the counts hold (59 pages, 32 in the first release, Q1 to Q14), and the older-words script prints the 103 hits the paragraph states. Five sentences no longer read after the mechanical edits and were fixed: the status line's section numbers (`record:9`), the unquoted names of `record:223`, the generators sentence of section 7 (`record:329`), the identifiers step of `record:333`, and the pruning list's edit in section 9 (`record:350`); two sentences were added to the older-words paragraph ('command' and 'systems' are not search words; README lines 3 and 7 say 'abstract base class').
 
 ## R-8: the method
 
@@ -1068,7 +1077,7 @@ DRAFT, as WP19's and WP20's do after their approval: the approval is the row of 
 - WP20's open items (its list for the chief engineer: the glossary proposals, the slot checker's two edges, the architecture records' status lines).
 - The builders' reports of U0, U1 and U2 are not in the repository: their red and green runs cannot be re-read (R-8).
 
-**(d) Found false or stale in the records while writing this check (reported, not edited).**
+**(d) Found false or stale in the records while writing this check.** Items 1 (the ACE's ruling of the 15:49 round has no row in `WP21-decisions.md`; it is the ACE's to record, and the progress line now says so), 2, 4 (wording) and item 3 (the identifiers step in the record) were fixed by the PM after this check was written; items 5 and 6 are true at their dates and stay. The list as found:
 
 1. `WP21-progress.md:7` says U3's paragraph 'is now a command that finds them ... as the ACE ruled', and `wp21-u3b-driver.txt` section 9 is headed 'the PM's review and the ACE's ruling' (Tue 29 Dec, 15:49): `WP21-decisions.md` has no row for that
    ruling (its last row is Tue 29 Dec, 09:20), though `AGENTS.md` ('Where state lives') puts calls and approvals in the decisions files. The call stands in the progress file and the driver record only.
