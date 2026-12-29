@@ -21,3 +21,15 @@ HAND LINES: test file +77 / -13 (B2 5 lines changed; W9 about 75 added: the chec
 CORRECTION to the hand lines above (git diff --numstat d5c9f783~1..a1445360): test file +149 / -12 (the red commit +77, the checker and its two small fixes +72); the record +20 / -4.
 CHECKS at a1445360 (clean tree): scripts/check.sh --full exit 0: 2996 passed, 4 skipped, 6 xfailed; lint, format, lock, attribution, crosswalk, vocabulary, identifiers: "check passed".
 tests/scripts/test_documentation_scope.py: 87 passed. ruff check and ruff format --check: pass.
+
+FIX ROUND 1 (Tue Dec 29 16:52:55 EST 2026)
+  (1) Two reading_problems checks had no fault case (the reviewer deleted each, all green). Two cases added to the parametrised test: a page listed twice in one cell ("'Learn it' is listed twice")
+      and an audience row listed twice ("designer: the reading-order table lists it twice"). Mutation: with the audience check's append replaced by pass, 1 failed, 88 passed
+      (...[reading6-designer: the reading-order table lists it twice]); with the page check's condition made unsatisfiable (count > 99), 1 failed, 88 passed (...[reading5-'Learn it' is listed twice]);
+      both restored: 89 passed. Test file +2 lines.
+  (2) Section 8's currency row: 'Each generated page, or the generated part of a page, equals its generator's output' (the test reads that row's first cell only; unchanged).
+  (3) Call 1 (record line 304): the ACE's call of 28 Dec at 03:18 gives the common operating picture to every stakeholder but the custodian, so the player's how-to stands beside the governance how-to and the
+      designer's CA/CP guide (WP21-decisions.md:9 says the page's audience is designers, players and governance, or 'all' with the custodian's CI/CD page beside it).
+  (4) 'spine': MISSION-3.md:26 says the spine is a balance (tools easy to build and govern, G4, G5, G11, against expressivity). The record said G11 is the spine; now: G11 'is one of the tools that the
+      mission's spine, a balance with expressivity, has byoo offer', and the call's heading reads 'Phase 5 and G11'. (The two other 'spine' hits are the path se-spine.md.) Single-line edits: no line shifts
+      (428 lines before and after). Record +2 / -2 lines, with the heading in the same line.
