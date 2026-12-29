@@ -784,13 +784,13 @@ def label_order(units: list[Unit]) -> dict[str, int]:
 
 
 def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
-    """The Units table equals the units that git shows. Each row's commit is among the commits from Q2 to `head` (on
-    the first-parent line of a branch that took the units one by one, or on the second parent of a merge of that
-    branch into another, as the merge into the main branch and a pull request's merge ref are), in merge order there
-    (ancestry order), and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
-    unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
-    line named `Merge <stem><unit>` is a row, unless it is after the last row and no label of a test id names its
-    unit."""
+    """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to
+    `head`, in merge order there. Where the head is a merge into another branch (the merge into the main branch, a
+    pull request's merge ref) and no row lies on its first-parent line, the line is that of its second parent, the
+    branch that took the units. A row's subject is `Merge <stem><unit>` if the row says `merge` and
+    `<stem><unit>` (the unit's own commit) if it says `fast-forward`; the stem is read from the table's own
+    subjects. Each merge of the line named `Merge <stem><unit>` is a row, unless it is after the last row and no
+    label of a test id names its unit."""
     units, problems = unit_rows(doc)
     if not units:
         problems.append("the Units table has no unit row")
@@ -799,8 +799,18 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
         for u in units
         if not has_commit(repo, u.commit)
     ]
-    log = git(repo, "log", "--topo-order", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
-    line = [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
+    start = q_commit(doc)
+
+    def first_parents(tip: str) -> list[tuple[str, ...]]:
+        log = git(repo, "log", "--first-parent", "--format=%H\t%s", f"{start}..{tip}")
+        return [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
+
+    line, tip = first_parents(head), head
+    if (
+        not {u.commit for u in units} & {commit for commit, _ in line}
+        and git(repo, "rev-parse", "--verify", "-q", f"{head}^2").stdout.strip()
+    ):
+        line, tip = first_parents(f"{head}^2"), f"{head}^2"
     order = {commit: (n, subject) for n, (commit, subject) in enumerate(reversed(line))}
     on_line = [u for u in units if u.commit in order]
     stem = next(
@@ -813,7 +823,7 @@ def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     )
     for u in units:
         if has_commit(repo, u.commit) and u not in on_line:
-            problems.append(f"{u.name}: {u.commit} is not among the commits that lead to {head}")
+            problems.append(f"{u.name}: {u.commit} is not on the first-parent line of {tip}")
     for u in on_line:
         form = ("Merge " if u.joined == "merge" else "") + stem + u.name
         if not re.match(rf"{re.escape(form)}[: ]", order[u.commit][1]):

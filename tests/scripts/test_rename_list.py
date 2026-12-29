@@ -949,7 +949,7 @@ def test_a_unit_commit_that_is_not_a_commit_or_not_an_ancestor_is_found(chain):
     only(
         rl.unit_problems(chained(chain), repo, chain["A"]),
         "B: ",
-        "is not among the commits that lead to",
+        "is not on the first-parent line",
     )
 
 
@@ -969,6 +969,55 @@ def test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_h
     assert rl.chain_problems(doc, repo) == []
     swapped = chained(chain, units=(unit_rows_of(chain, "B")[0], unit_rows_of(chain, "A")[0]))
     only(rl.unit_problems(swapped, repo), "not in merge order")
+
+
+def branch_unit(repo: Path, chain: dict[str, str], subject: str, merge: str) -> tuple[str, str]:
+    """A unit's own commit on a side branch of the line, then its merge into the line; returns both commits."""
+    line = rl.git(repo, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    assert rl.git(repo, "checkout", "-q", "-b", "side", chain["B"]).returncode == 0
+    write(repo, "side.txt", "the unit's own commit\n")
+    own = commit(repo, subject)
+    assert rl.git(repo, "checkout", "-q", line).returncode == 0
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    merged = rl.git(repo, *config, "merge", "--no-ff", "-q", "-m", merge, own)
+    assert merged.returncode == 0, merged.stderr
+    return own, rl.git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
+def test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found(chain):
+    """A unit that joined by a merge is its merge: its own commit, on the side branch, is not a row's commit."""
+    repo = repo_of(chain)
+    own, merge = branch_unit(repo, chain, "C: the unit's own commit", "Merge C: the unit")
+    rows = (*unit_rows_of(chain), f"| C | `{merge}` | C | merge |")
+    assert rl.unit_problems(chained(chain, units=rows), repo) == []
+    planted = (*unit_rows_of(chain), f"| C | `{own}` | C | fast-forward |")
+    only(
+        rl.unit_problems(chained(chain, units=planted), repo),
+        "C: ",
+        "is not on the first-parent line",
+    )
+
+
+def test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line(chain):
+    repo = repo_of(chain)
+    branch_unit(repo, chain, "Merge C: made inside the unit's branch", "the merge of the unit")
+    named = chained(chain, re_id(CHAIN_ONE, CHAIN_EINS, "A, B, C"))
+    assert rl.unit_problems(named, repo) == []
+
+
+def test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found(chain):
+    repo = repo_of(chain)
+    assert rl.git(repo, "checkout", "-q", "-b", "milestone", chain["q"]).returncode == 0
+    write(repo, "milestone.txt", "the receiving branch\n")
+    commit(repo, "a commit of the receiving branch")
+    config = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+    assert rl.git(repo, *config, "merge", "--squash", "-q", chain["B"]).returncode == 0
+    commit(repo, "the squash of the units")
+    only(rl.unit_problems(chained(chain), repo), "is not on the first-parent line")
+    assert rl.git(repo, "checkout", "-q", "-b", "back", chain["B"]).returncode == 0
+    back = rl.git(repo, *config, "merge", "--no-ff", "-q", "-m", "main back", "milestone")
+    assert back.returncode == 0, back.stderr
+    assert rl.unit_problems(chained(chain), repo) == []
 
 
 def test_the_table_equals_the_merges_git_shows_and_marks_the_unit_that_is_none(chain):
