@@ -1,0 +1,293 @@
+WP21: the package check's driver record (the builder of work-packages/WP21-package-check.md).
+Written Tue Dec 29 16:24:47 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP21-PC, branch WP21-PC, cut from dev at 71732cba (0159eb8d, the U3 merge, and the PM's records).
+Pushed: nothing. Every number in the package check is from a command run at 71732cbca50da88a32a3aaec692957e8adccda74 (a clean tree: the only files added since are this record
+and the package check, which change nothing under spec/, tests/, scripts/, docs/ or notes/).
+
+WHAT THIS RECORD HOLDS
+  1. The order in which the commands were run.
+  2. The scripts that produce the pasted outputs, printed in full (they were run from the repository root; the scratch directory held only their outputs).
+  3. The replay note.
+
+======================================================================
+1. THE ORDER OF THE RUNS
+======================================================================
+  a. the counts the tests compute (pc_counts.py), the generators the record names (pc_generators.py), the plants in the real record (pc_mutations.py)
+  b. the tests by requirement (pc_runs.sh): one file of 'pytest -v -k' output for each of R-1 to R-6
+  c. R-4: the nine generators' --check and the crosswalk's, the seven test files that carry the other checks, and the ls of the ten generator paths
+  d. R-5: git ls-files, grep of pyproject.toml, the two CI jobs
+  e. R-6: git ls-files, the pointers, pc_misc.sh (follow and blame counts), the search for the old paths, the crosswalk check, test_pruning_list.py, scripts/check.sh --checks
+  f. R-7: the one-line search of the record, the record's own 'older words' script (lines 23 to 38 of section 1, extracted and run), the repository's vocabulary check
+  g. R-8: git log of the merges, the numstat of each merge, r8_added.sh (the added-line search), pc_misc.sh (attribution), git worktree list, git branch -a, gh run list --branch dev
+  h. the marker search; ruff format --check work-packages; scripts/check.sh --checks; the document assembled (assemble.py); a first commit; scripts/check.sh --full on that commit's
+     clean tree; a second commit that adds the result
+
+======================================================================
+2. THE SCRIPTS
+======================================================================
+--- pc_counts.py (python3 -I; prints the counts the checker computes at this checkout) ---
+"""WP21 package check: print the counts that tests/scripts/test_documentation_scope.py computes at this checkout."""
+import importlib.util
+import sys
+from collections import Counter
+from pathlib import Path
+
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("scope", root / "tests/scripts/test_documentation_scope.py")
+scope = importlib.util.module_from_spec(spec)
+sys.modules["scope"] = scope
+spec.loader.exec_module(scope)
+
+text = scope.RECORD.read_text(encoding="utf-8")
+doc = scope.parse(text)
+pages, shape = scope.read_pages(doc)
+print("page table: rows", len(pages), "shape problems", shape)
+print("problems(record):", scope.problems(text, scope.ROOT))
+print("by audience:", dict(sorted(Counter(p.audience for p in pages).items())))
+print("by quadrant:", dict(sorted(Counter(p.quadrant for p in pages).items())))
+print("by written in:", dict(sorted(Counter(p.written_in for p in pages).items())))
+print("generated pages:", sum(p.generated != "-" for p in pages))
+first = [p for p in pages if p.first_release == "yes"]
+print("first release:", len(first), "of", len(pages), "later:", len(pages) - len(first))
+print("first release by audience:", dict(sorted(Counter(p.audience for p in first).items())))
+print("first release by quadrant:", dict(sorted(Counter(p.quadrant for p in first).items())))
+for aud in scope.PEOPLE:
+    own = {p.quadrant for p in pages if p.audience == aud}
+    firstown = {p.quadrant for p in first if p.audience == aud}
+    print(f"  {aud}: table quadrants {sorted(own)}; first-release quadrants {sorted(firstown)}")
+print("audience problems (table):", scope.audience_problems(pages, "the table"))
+print("audience problems (first release):", scope.audience_problems(first, "the first release"))
+print("tree pages:", len(scope.listed_names(scope.tree_block(doc))), "tree problems:", scope.tree_problems(doc, pages))
+print("release list names:", len(scope.listed_names(scope.section(doc, scope.RELEASE))), "problems:", scope.release_list_problems(doc, pages))
+print("coverage problems:", scope.coverage_problems(doc, pages))
+cov = scope.table_lines(scope.section(doc, scope.RELEASE))
+for row in cov[2:]:
+    print("  coverage", row[0], "->", len(row[2].split(";")), "pages")
+print("REQUIRED map:")
+for req, (need, one) in scope.REQUIRED.items():
+    print(f"  {req}: all of {len(need)}, at least one of {len(one)}")
+closing = scope.CLOSING.read_text(encoding="utf-8")
+carve = scope.CARVE.read_text(encoding="utf-8")
+names = scope.plan_names(closing)
+hand = scope.handoff_names(carve)
+print("closing plan concepts read:", len(names), "numbers", min(names), "to", max(names))
+print("carve list hand-off rows read:", len(hand), hand)
+rows, bad = scope.read_table(doc, scope.MAP, scope.MAP_COLUMNS, scope.MAP)
+print("concept map rows:", len(rows), "C rows", sum(r[0].startswith("C") for r in rows), "H rows", sum(r[0].startswith("H") for r in rows))
+print("  rows with pages:", sum(r[2] not in ("", "-") for r in rows), "rows with a reason instead:", sum(r[3] not in ("", "-") for r in rows))
+print("  rows with both empty:", sum(r[2] in ("", "-") and r[3] in ("", "-") for r in rows))
+print("  distinct pages used:", len({n.strip() for r in rows for n in r[2].split(";") if r[2] not in ("", "-")}))
+print("map problems:", scope.map_problems(doc, pages, closing, carve), bad)
+for r in rows:
+    npages = 0 if r[2] in ("", "-") else len(r[2].split(";"))
+    print(f"  {r[0]} ({r[1]}) -> {npages} page(s)")
+grows, gbad = scope.read_table(doc, scope.GENERATED, scope.GENERATED_COLUMNS, "generated table")
+print("generated table rows:", len(grows), "problems:", scope.generated_table_problems(doc, pages, scope.ROOT), gbad)
+print("  exists now:", dict(Counter(r[4] for r in grows)))
+for r in grows:
+    print(f"  {r[0]} | generator {r[2]} | exists now {r[4]}")
+brows, bbad = scope.read_table(doc, scope.BUILD, scope.BUILD_COLUMNS, "checks")
+print("build checks rows:", len(brows), "problems:", scope.build_problems(doc), bbad)
+for r in brows:
+    print(f"  {r[0]} | phase {r[-1]}")
+print("question problems:", scope.question_problems(doc))
+import re
+qs = [m for line in scope.section(doc, scope.QUESTIONS) for m in re.findall(r"^\*\*(Q\d+)\.", line)]
+print("questions:", qs, len(qs))
+
+--- pc_generators.py (R-4) ---
+"""WP21 package check, R-4: the generator paths and the check files that the record's generated rows name, and whether each exists here.
+Run from the repository root:  python3 -I pc_generators.py"""
+import importlib.util
+import re
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("scope", root / "tests/scripts/test_documentation_scope.py")
+scope = importlib.util.module_from_spec(spec)
+sys.modules["scope"] = scope
+spec.loader.exec_module(scope)
+
+pages, _ = scope.read_pages(scope.parse(scope.RECORD.read_text(encoding="utf-8")))
+generators, checks = {}, {}
+for page in pages:
+    match = scope.GENERATOR.match(page.generated)
+    if not match:
+        continue
+    for item in (part.strip().strip("`") for part in match["gen"].split(",")):
+        if not re.fullmatch(r"phase \d+", item):
+            generators.setdefault(item, []).append(page.name)
+    for path in scope.PATH_IN_TEXT.findall(match["check"].replace("`", "")):
+        checks.setdefault(path, []).append(page.name)
+print(f"generated rows: {sum(scope.GENERATOR.match(p.generated) is not None for p in pages)}")
+print(f"generator paths named (existing, not 'phase N'): {len(generators)}")
+for path, rows in generators.items():
+    print(f"  {'exists ' if (root / path).is_file() else 'MISSING'} {path}  (named by {len(rows)} row(s))")
+print(f"check files named by path: {len(checks)}")
+for path, rows in checks.items():
+    print(f"  {'exists ' if (root / path).is_file() else 'MISSING'} {path}  (named by {len(rows)} row(s))")
+
+--- pc_mutations.py (a fault planted in the real record's text, in memory) ---
+"""WP21 package check: plant one fault at a time in the REAL record's text (in memory, nothing written) and print what the
+checks of tests/scripts/test_documentation_scope.py say. Run from the repository root:  python3 -I pc_mutations.py"""
+import importlib.util
+import sys
+from pathlib import Path
+
+root = Path.cwd()
+spec = importlib.util.spec_from_file_location("scope", root / "tests/scripts/test_documentation_scope.py")
+scope = importlib.util.module_from_spec(spec)
+sys.modules["scope"] = scope
+spec.loader.exec_module(scope)
+
+text = scope.RECORD.read_text(encoding="utf-8")
+closing = scope.CLOSING.read_text(encoding="utf-8")
+carve = scope.CARVE.read_text(encoding="utf-8")
+
+
+def once(old, new):
+    assert text.count(old) == 1, (text.count(old), old[:60])
+    return text.replace(old, new)
+
+
+def row(prefix):
+    return next(line for line in text.splitlines() if line.startswith(prefix))
+
+
+def report(label, requirement, mutated):
+    doc = scope.parse(mutated)
+    pages, shape = scope.read_pages(doc)
+    found = scope.problems(mutated, scope.ROOT)
+    found += scope.map_problems(doc, pages, closing, carve)
+    found += scope.generated_table_problems(doc, pages, scope.ROOT)
+    found += scope.build_problems(doc) + scope.question_problems(doc)
+    print(f"[{requirement}] plant: {label}")
+    print(f"    problems: {len(found)}; first: {found[0] if found else 'NONE (the check is blind to this plant)'}")
+
+
+print("control: the real record, no plant:", len(scope.problems(text, scope.ROOT)), "problems")
+report("Home's audience 'all' -> 'operator'", "R-1", once("| Home | all | explanation |", "| Home | operator | explanation |"))
+report("a Fed by path that does not exist (Tutorial 1's first source renamed)", "R-1", once("`spec/logical/examples/minimal.py`; `tests", "`spec/logical/examples/gone.py`; `tests"))
+report("governance's only explanation page set to reference", "R-1", once("| Governance and the outer loop | governance | explanation |", "| Governance and the outer loop | governance | reference |"))
+report("the R-21 coverage row drops Guide B", "R-2", once("Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C |", "Guide: preconfigured game A; Guide: preconfigured game C |"))
+report("Reference: the glossary marked 'later' (it is a D-9 page)", "R-2", once("| Reference: the glossary | all | reference | `docs/vocabulary/glossary.md` | - | phase 6 | yes |", "| Reference: the glossary | all | reference | `docs/vocabulary/glossary.md` | - | phase 6 | later |"))
+report("concept map row C5 deleted", "R-3", text.replace(row("| C5 The custodian's duties"), ""))
+report("concept map row H3 loses its pages and gives no reason", "R-3", text.replace(row("| H3 "), "| H3 The custodian's duties | carve list hand-off | - | - |"))
+report("a generated row's generator path is made up (crosswalk build.py)", "R-4", text.replace("generator: `docs/vocabulary/crosswalk/build.py`", "generator: `docs/vocabulary/crosswalk/make.py`"))
+report("section 7's 'Exists now' for the crosswalk made 'no'", "R-4", text.replace("| `docs/vocabulary/crosswalk/build.py` | uv run python docs/vocabulary/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | yes |", "| `docs/vocabulary/crosswalk/build.py` | uv run python docs/vocabulary/crosswalk/build.py --check and a phase 6 test that the page equals the file the build writes | no |"))
+report("the link check row of section 8 deleted", "R-5", text.replace(row("| The link check |"), ""))
+report("the strict build row's phase made 'phase 7'", "R-5", once("| MkDocs, Material and mkdocstrings in a `docs` dependency group (R-14) | phase 6 |", "| MkDocs, Material and mkdocstrings in a `docs` dependency group (R-14) | phase 7 |"))
+
+--- pc_runs.sh (the tests of each requirement) ---
+#!/bin/bash
+# WP21 package check: the pytest runs of each requirement, by test-function names (-k), the ids printed with -v.
+# Run from the repository root. Output: one file per requirement in the directory given as $1.
+OUT=$1; mkdir -p "$OUT"
+T=tests/scripts/test_documentation_scope.py
+run() { # run <requirement> <k-expression>
+  echo "\$ uv run --frozen pytest -v -p no:cacheprovider $T -k '$2'" > "$OUT/$1.txt"
+  uv run --frozen pytest -v -p no:cacheprovider $T -k "$2" 2>&1 | sed "s#$T::##" | grep -E ' (PASSED|FAILED|ERROR|SKIPPED)|passed|failed|error' >> "$OUT/$1.txt"
+}
+run r1 'the_record_has_the_sections or the_record_passes_every_check or the_small_record_is_clean or page_table_with_no_rows or cell_outside_its_set or fed_by_that_is_not or path_outside_the_repository or generated_page_without or audience_without or duplicate_page_name or table_with_other_columns_or_a_short_row or missing_tree or page_in_the_tree or missing_page_table_or_first_release'
+run r2 'the_record_passes_every_check or the_real_record_fails_when or coverage_table_that_misses or required_page_the_table_lacks or coverage_table_with_other_columns or release_list_that_differs or missing_page_table_or_first_release or audience_without'
+run r3 'the_concept_map_holds or concepts_are_read_by_number or the_small_concept_map or concept_map_that_misses'
+run r4 'the_generated_table_passes or generated_table_that_differs or exists_now_is_yes or generated_page_without or the_small_concept_map_and_generated'
+run r5 'the_build_checks_and_the_questions_pass or build_checks_table_that_lacks'
+run r5q 'questions_that_skip'
+run r6 'the_glossary_and_the_crosswalk_are_at or each_old_path_is_a_pointer or no_file_outside_the_records or file_that_names_an_old_path or git_log_follows or figures_are_the_only_images'
+
+--- pc_misc.sh (the follow and blame counts; the attribution search) ---
+#!/bin/bash
+# WP21 package check: the loops that are not one command. Run from the repository root.
+
+echo '== R-6: the follow and blame counts of each moved file'
+for f in docs/vocabulary/glossary.md docs/vocabulary/crosswalk/build.py docs/vocabulary/crosswalk/crosswalk.md \
+         docs/vocabulary/crosswalk/crosswalk.ttl docs/vocabulary/crosswalk/sources.md; do
+  n=$(git log --follow --format=%h -- "$f" | wc -l | tr -d ' ')
+  first=$(git log --follow --format=%h -- "$f" | tail -1)
+  bl=$(git blame -s "$f" | awk '{print $1}' | sort -u | wc -l | tr -d ' ')
+  echo "$f follow=$n oldest=$first blame_commits=$bl"
+done
+
+list=$(mktemp)
+echo '== R-8: the commits of WP21 (the four units, and every commit whose message names WP21), and the attribution search'
+{ for m in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do git rev-list "$m^1..$m"; done
+  git log --format=%H --grep='WP21' 00c74d6b^..HEAD; } | sort -u > "$list"
+echo "commits: $(wc -l < "$list" | tr -d ' ')"
+for c in $(cat "$list"); do
+  git log -1 --format=%B "$c" | grep -i -E 'co-authored|generated by' | sed "s/^/$(git rev-parse --short "$c"): /"
+done
+echo "(lines above are matches)"
+for c in $(cat "$list"); do
+  git log -1 --format=%B "$c" | grep -i -E '^[[:space:]]*co-authored-by:|generated (by|with).*(claude|anthropic|chatgpt|openai|copilot|gemini|an? ai\b)'
+done
+echo "(none above = no match)"
+
+--- r8_added.sh (R-8's added-line search) ---
+#!/bin/bash
+# WP21 package check, R-8: the lines each unit's merge adds under spec/, tests/ and scripts/ that hold an id pattern.
+# Run from the repository root. PAT is WP20's package check pattern (work-packages/briefs/wp20-l5-driver.txt).
+PAT='WP[0-9]|unit [A-Z]\b|R0\b|RL-[0-9]|\bW[0-9]+[a-z]?\b|(^|[^A-Za-z-])L-?[1-5]([^A-Za-z0-9-]|$)|\bR-[0-9]|\bD-[0-9]|\bU[0-9]\b'
+for M in c37e5b38 d6a3dff8 ee8a3d44 0159eb8d; do
+  echo "== $M ($(git log -1 --format=%s $M | cut -c1-24)): files with added lines under spec tests scripts"
+  git diff --numstat "$M^1" "$M" -- spec tests scripts | awk '{print "   +"$1" -"$2" "$3}'
+  ADDED=$(git diff -U0 "$M^1" "$M" -- spec tests scripts | grep -E '^\+' | grep -v '^+++')
+  echo "   added lines: $(printf '%s\n' "$ADDED" | grep -c .)"
+  echo "   added lines holding an id pattern: $(printf '%s\n' "$ADDED" | grep -c -E "$PAT")"
+  printf '%s\n' "$ADDED" | grep -E "$PAT" | cut -c1-170 | sed 's/^/     /'
+done
+echo "== at the head: lines of the files the four units touched under spec tests scripts (grep -c on the files, not git grep)"
+for F in tests/scripts/test_documentation_scope.py tests/scripts/glossary_gaps.py tests/scripts/test_rename_list.py; do
+  echo "   $F: lines holding an id pattern: $(grep -c -E "$PAT" $F)"
+done
+echo "   of the 28 lines of tests/scripts/test_documentation_scope.py: the path of a record (WP19-carve-list.md): $(grep -c -E 'WP[0-9]' tests/scripts/test_documentation_scope.py); citing R-6 or D-3: $(grep -c -E '\b(R-6|D-3)\b' tests/scripts/test_documentation_scope.py); the mission requirements D-9, R-11, R-14, R-21: $(grep -c -E '\b(D-9|R-11|R-14|R-21)\b' tests/scripts/test_documentation_scope.py)"
+
+--- assemble.py (the package check is its template with the outputs pasted in) ---
+"""Writes work-packages/WP21-package-check.md from the prose template and the pasted outputs of the runs.
+
+    python3 assemble.py TEMPLATE OUTPUT_DIR ROOT > work-packages/WP21-package-check.md
+
+In the template, `@@F name@@` is the whole of the file OUTPUT_DIR/name (trailing newline dropped) and
+`@@G name ::: regex@@` is its lines that match the regular expression. The checkout's path is printed as <worktree>.
+"""
+import re
+import sys
+from pathlib import Path
+
+template, out_dir, root = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+text = template.read_text(encoding="utf-8")
+
+
+def body(name):
+    text = (out_dir / name).read_text(encoding="utf-8").replace(root, "<worktree>")
+    return text.replace(str(Path(root).parent) + "/", "<worktrees>/").replace(str(Path(root).parent.parent) + "/", "<repos>/").rstrip("\n")
+
+
+def whole(match):
+    return body(match[1].strip())
+
+
+def some(match):
+    name, pattern = (part.strip() for part in match[1].split(":::", 1))
+    lines = [line for line in body(name).split("\n") if re.search(pattern, line)]
+    if not lines:
+        sys.exit(f"no line of {name} matches {pattern!r}")
+    return "\n".join(lines)
+
+
+text = re.sub(r"@@G (.+?)@@", some, text)
+text = re.sub(r"@@F (.+?)@@", whole, text)
+sys.stdout.write(text)
+
+======================================================================
+3. THE REPLAY
+======================================================================
+  The outputs are of a checkout at 71732cba. To replay a number: check out that commit (or any later commit that changes nothing under spec/, tests/, scripts/, docs/, notes/ and the
+  records the document cites), run each script from the repository root with 'uv run --frozen python -I <script>' (the python ones) or 'bash <script>', and compare. The line numbers
+  cited in the document for the progress and decisions files are those of that commit; those files are the PM's and the ACE's and grow, so a later line is not the same line.
+  The scripts import tests/scripts/test_documentation_scope.py by path and call its checks; nothing is written to the tree (pc_misc.sh writes a temporary file). Run them from a
+  directory that holds no file named re.py or json.py (the scratch directory of this session held a stray re.py, which shadowed the standard library until the scripts were moved into
+  their own folder and run with -I).
+  The prose of the package check is a template with the places of the outputs marked; assemble.py replaces each mark by the file of that output (and the checkout's path by <worktree>).
+  The commands that are a single line (git grep, git ls-files, ruff, scripts/check.sh --checks and the like) are printed with their output in the document itself.
+  'gh run list' reads GitHub; its rows are of the time of the run (the document says which), and a later run of the replay can show newer rows.
