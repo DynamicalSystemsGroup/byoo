@@ -835,3 +835,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The freeze leaves no tax on later work: every frozen check reads X through git. L-5F must be on `dev` before the M6 pull request opens.
 - **Clean-up:** no processes of mine; live worktrees WP20-L5F and WP21-U3; no merged branch left.
 - **PM:** PM10 stays to M6.
+
+### Step-back, Tue 29 Dec 2026, 15:14 (ACE)
+
+- **Measured (two hours):** three merges: L-5F (the freeze, `fb11a5ca`), L-5R (records of the close, `239c2ab9`), and the PM's close records. CI green on every `dev` head. **WP20 accepted** at this step-back (`WP20-decisions.md`).
+- **Remaining for M6:** WP21-U3 Phase B (planned; seven commits, the move alone in its own), WP21's acceptance, then the M6 pull request (a merge commit) with the package check's list. Remaining is going down: WP20's 31 units are done.
+- **Strategy:** phase 0's vocabulary pass is closed before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The frozen checks leave no tax on later work.
+- **Clean-up:** no processes of mine. The gate and L-5R worktrees are the PM's to remove after its merge; WP21-U3's is live.
+- **PM:** PM10 stays through WP21-U3 and M6, then rotates.
