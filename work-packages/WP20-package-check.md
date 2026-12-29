@@ -454,7 +454,29 @@ check passed
 (exit 0)
 ```
 
-`scripts/check.sh --full` is run at the unit's committed head; its last lines are pasted in the unit's driver record (`briefs/wp20-l5f-driver.txt`).
+The full check at the unit's committed head:
+
+```text
+head: 22d576359b5092ed4d0c29cd947fc484f86ae0f4
+$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
+==> tests
+============ 2986 passed, 3 skipped, 6 xfailed in 254.60s (0:04:14) ============
+==> lint
+All checks passed!
+==> format
+223 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (notes/mission-2/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
+(exit 0)
+```
 
 ## For the chief engineer (M6)
 
