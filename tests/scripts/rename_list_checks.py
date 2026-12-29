@@ -1111,7 +1111,8 @@ def defined_names(source: str) -> set[str]:
 
 def entry_problems(item: str, entry: str, source: str | None, where: str) -> list[str]:
     """The faults of one thing a closing row names (`path` or `path::function`) in the file `source`, which is
-    None when there is no such file; `where` says where it was read (the checkout, or a commit)."""
+    None when there is no such file; `where` says where it was read (the checkout, or a commit). A function is a
+    test the run collects: a module function or a method of a `Test` class, whose name begins with `test`."""
     path, _, name = entry.partition("::")
     if source is None:
         return [f"{item}: {path} is not a file{where}"]
@@ -1123,13 +1124,20 @@ def entry_problems(item: str, entry: str, source: str | None, where: str) -> lis
         found = defined_names(source)
     except SyntaxError:
         return [f"{item}: {path}{where} does not parse"]
-    return [] if name in found else [f"{item}: {name} is not defined in {path}{where}"]
+    tests = test_functions_of(source.encode())
+    if name in tests or name in {test.rpartition("::")[2] for test in tests}:
+        return []
+    if name in found:
+        return [
+            f"{item}: {name} in {path}{where} is not a test (a nested def, or a name that does not begin with test)"
+        ]
+    return [f"{item}: {name} is not defined in {path}{where}"]
 
 
 def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     """Each row of 'Hand-over' has exactly one row of 'Hand-over closed', and each closing row names, in backticks,
-    tests (`path::function`) or records (`path`) that exist in the checkout and at the commit it gives, a commit that
-    is an ancestor of `head`."""
+    at least one test (`path::function`) and perhaps records (`path`) that exist in the checkout and at the commit
+    it gives, a commit that is an ancestor of `head`."""
     closing = [cells for cells in table_rows(doc.sections.get(CLOSED, [])) if cells]
     items = [cells[0] for cells in table_rows(doc.sections.get(HAND, [])) if cells]
     given = Counter(cells[0] for cells in closing)
@@ -1144,6 +1152,8 @@ def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
         item, entries, commit = cells[0], ticked(cells[1]), bare(cells[2])
         if not entries:
             problems.append(f"{item}: no test or record named in backticks")
+        elif not any("::" in entry for entry in entries):
+            problems.append(f"{item}: names no test (`path::function`), only records")
         for entry in entries:
             path = entry.partition("::")[0]
             file = repo / path
@@ -1164,12 +1174,13 @@ def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
     return problems
 
 
-FINAL_SEARCH = re.compile(r"(\d[\d,]*) hits, every one a kept row")
+FINAL_SEARCH = re.compile(r"([0-9][0-9,]*) hits, every one a kept row")
+COUNT = re.compile(r"[1-9][0-9]{0,2}(?:,[0-9]{3})+|0|[1-9][0-9]*")
 
 
 def count_of(cell: str) -> int | None:
-    cell = cell.replace(",", "")
-    return int(cell) if cell.isdigit() else None
+    """A count written whole or in groups of three digits (ASCII digits, no leading zero), else None."""
+    return int(cell.replace(",", "")) if COUNT.fullmatch(cell) else None
 
 
 def totals(doc: Doc, baseline: list[str]) -> dict[str, int]:
@@ -1243,7 +1254,7 @@ def totals_problems(doc: Doc, baseline: list[str]) -> list[str]:
     if not quoted:
         problems.append("the note does not quote the final search ('N hits, every one a kept row')")
     problems += [
-        f"the note quotes {count_of(n)} hits, but the tables hold {want['kept hits: both tables']}"
+        f"the note quotes {n if count_of(n) is None else count_of(n)} hits, but the tables hold {want['kept hits: both tables']}"
         for n in quoted
         if count_of(n) != want["kept hits: both tables"]
     ]

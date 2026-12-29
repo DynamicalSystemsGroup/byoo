@@ -1297,6 +1297,46 @@ def test_a_test_or_record_that_is_not_there_is_found(mini, by, needle):
     only(rl.closing_problems(closed_doc(mini, *closed_rows(mini, by)), repo_of(mini)), needle)
 
 
+TESTS_OF_B = (
+    "def names():\n    pass\n\n\ndef test_outer():\n    def test_inner():\n        pass\n\n\n"
+    "class TestC:\n    def test_method(self):\n        pass\n"
+)
+
+
+@pytest.fixture
+def with_b(mini) -> dict[str, str]:
+    write(repo_of(mini), "tests/test_b.py", TESTS_OF_B)
+    return {**mini, "q": commit(repo_of(mini), "a module of a fixture, a nested def and a class")}
+
+
+@pytest.mark.parametrize(
+    ("name", "needle"),
+    [
+        ("names", "is not a test"),  # a fixture: a function that no test is
+        ("test_inner", "is not a test"),  # a nested def, which no run collects
+    ],
+)
+def test_a_function_that_is_not_a_collected_test_is_found(with_b, name, needle):
+    by = f"`tests/test_b.py::{name}`; `notes/design.md`"
+    only(rl.closing_problems(closed_doc(with_b, *closed_rows(with_b, by)), repo_of(with_b)), needle)
+
+
+def test_a_module_function_and_a_method_of_a_test_class_are_tests(with_b):
+    for name in ("test_outer", "test_method", "TestC::test_method"):
+        by = f"`tests/test_b.py::{name}`"
+        assert (
+            rl.closing_problems(closed_doc(with_b, *closed_rows(with_b, by)), repo_of(with_b)) == []
+        )
+
+
+def test_a_closing_row_that_names_only_records_is_found(mini):
+    for by in ("`notes/design.md`", "`notes/design.md`; `notes/history.md`"):
+        only(
+            rl.closing_problems(closed_doc(mini, *closed_rows(mini, by)), repo_of(mini)),
+            "names no test",
+        )
+
+
 def test_a_test_that_the_commit_does_not_yet_hold_is_found(mini):
     repo = repo_of(mini)
     name = BASE[0].split("::")[1]
@@ -1305,7 +1345,7 @@ def test_a_test_that_the_commit_does_not_yet_hold_is_found(mini):
     head = commit(repo, "a test and a record added")
     for by, needle in (
         ("`tests/test_a.py::test_later`", "test_later is not defined in tests/test_a.py at"),
-        ("`notes/new.md`", "notes/new.md is not a file at"),
+        (f"{A_TEST}; `notes/new.md`", "notes/new.md is not a file at"),
     ):
         doc = closed_doc(mini, *closed_rows(mini, by))
         only(rl.closing_problems(doc, repo, head), needle)
@@ -2400,8 +2440,20 @@ def test_a_totals_row_of_the_wrong_width_or_with_no_number_is_found(mini):
         rl.totals_problems(totals_doc(mini, ("| calls | many | x |", *rows[1:])), BASE),
         "calls: 'many'",
     )
-    grouped = tuple(r.replace("| baseline ids | 1 |", "| baseline ids | 0,001 |") for r in rows)
-    assert rl.totals_problems(totals_doc(mini, grouped), BASE) == []
+
+
+@pytest.mark.parametrize("cell", ["1,4", "14,", ",14", "014", "1,0000", "１", "1 000", "0,001"])
+def test_a_count_that_is_not_written_whole_or_in_groups_of_three_is_found(mini, cell):
+    rows = totals_text(MINI_TOTALS)
+    wrong = tuple(r.replace("| baseline ids | 1 |", f"| baseline ids | {cell} |") for r in rows)
+    only(
+        rl.totals_problems(totals_doc(mini, wrong), BASE), f"baseline ids: {cell!r} is not a count"
+    )
+
+
+@pytest.mark.parametrize("cell", ["0", "1", "999", "1,000", "12,345", "1234567"])
+def test_a_count_written_whole_or_in_groups_of_three_is_read(cell):
+    assert rl.count_of(cell) == int(cell.replace(",", ""))
 
 
 def test_a_table_the_counts_read_that_changes_makes_its_total_wrong(mini):
