@@ -940,7 +940,7 @@ if __name__ == "__main__":
 notes/mission-2/logical/figures), from R0's own functions: `search_terms` (the 58 terms) and `tree_hits` (the lines of a
 file that hit a term, a line with two hits once). One row per file and term: Unit | File | Term | Count | Reason.
 It also edits, by exact text, the rows of the rename list that quoted these records (W16 and RP: the text of LR-17, the
-anchor of the heading '4. Consistency with the tier'), and appends the rows after the last of the table.
+anchor of the heading '4. Consistency with the tier'), and appends the rows after the last row of the records table.
 
     uv run --frozen python -B kept.py [--write]       (run from the unit's worktree; R0's files are read, never edited)
 
@@ -1043,8 +1043,9 @@ if n == 2:  # component-map.md's and trace.md's tier rows
 elif not (n == 0 and text.count(TIER_NEW) == 2):
     problems.append(f"tier rows: {n} places, expected 2")
 lines = text.split("\n")
-last = max(i for i, ln in enumerate(lines) if ln.startswith("| RF | `notes/mission-2/functional"))
-assert lines[last + 1] == "" or not lines[last + 1].startswith("| "), "the table does not end after the last RF row"
+start = lines.index("## Kept hits (records)")
+end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+last = max(i for i in range(start, end) if lines[i].startswith("| "))  # the last row of the records table
 lines[last + 1 : last + 1] = out
 text = "\n".join(lines)
 for r in out:
