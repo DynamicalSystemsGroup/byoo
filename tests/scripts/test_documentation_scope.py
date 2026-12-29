@@ -8,13 +8,14 @@ release); on a first release whose coverage table leaves out one of the mission'
 that is not a first-release row; and on a duplicate page name. They also fail when the tree of section 3 or the list
 of section 6 names a page that the table does not, or the table has a page they leave out.
 
-Three more tables are read against the page table and two source files. The concept map (section 5) holds each of the
+Two more tables are read against the page table and two source files. The concept map (section 5) holds each of the
 closing plan's 18 concepts and each of the carve list's four hand-off rows, by number and name, each with pages that
 are rows of the table or a reason. The generated table (section 7) equals the table's generated rows, with its
-`Exists now` cell true to the checkout. The table of sources that move (section 9) lists exactly the table's rows that
-name a path the move takes, with its destination and the pages that name it.
+`Exists now` cell true to the checkout.
 
-Two more are read as prose with a fixed form. The table of the checks the build must pass (section 8) fails on other
+The move of the glossary and the crosswalk (section 9) is prose, and the last block of tests checks the move itself: the
+new paths, the pointers, that no file outside the records of history names an old path, and the history `git log --follow`
+reaches. Two more are read as prose with a fixed form. The table of the checks the build must pass (section 8) fails on other
 columns, an empty cell, a phase that is not `phase N` with N from 1 to 6, and a missing row for any of the five checks
 the scope names. The questions for phase 6's sprint (section 10) fail when not numbered Q1.. in turn, when one has no
 `Recommendation:` line, or when fewer than eight are asked. Nothing here asserts that `mkdocs.yml` or a `docs`
@@ -27,6 +28,7 @@ small repository and shows that it fails on the fault it is for. The real tests 
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -66,19 +68,12 @@ TREE = "the tree"
 RELEASE = "first release"
 MAP = "concept map"
 GENERATED = "what is generated"
-MOVE = "sources that move"
 
 CLOSING = ROOT / "work-packages" / "MISSION-2-closing-plan.md"
 CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
 MAP_COLUMNS = ["concept", "source", "page(s)", "reason it is not documentation"]
 SOURCES = {"C": "closing plan section 1", "H": "carve list hand-off"}
 GENERATED_COLUMNS = ["page", "source", "generator", "check", "exists now"]
-MOVE_COLUMNS = ["moves from", "moves to", "rows of this record that name the old path"]
-# What the move unit moves, by the scope's D-3: the glossary file and the whole crosswalk folder.
-MOVED = (
-    ("notes/mission-2/glossary-draft.md", "docs/vocabulary/glossary.md"),
-    ("notes/mission-2/crosswalk/", "docs/vocabulary/crosswalk/"),
-)
 # The checks the build must pass (section 8), as the scope's G5 names them, found by the words a row's first cell holds.
 BUILD = "build must pass"
 BUILD_COLUMNS = ["check", "what it does", "runs where", "needs", "phase that adds it"]
@@ -471,46 +466,6 @@ def generated_table_problems(doc: Doc, pages: list[Page], repo: Path) -> list[st
     ]
 
 
-def moved_to(path: str, moved=MOVED) -> str | None:
-    """Where `path` goes at the move, or None when it stays."""
-    for old, new in moved:
-        if path == old or (old.endswith("/") and path.startswith(old)):
-            return new + path[len(old) :]
-    return None
-
-
-def moved_problems(doc: Doc, pages: list[Page], moved=MOVED) -> list[str]:
-    """The sources that move are the paths of the page table that the move takes, with the rows naming each."""
-    rows, found = read_table(doc, MOVE, MOVE_COLUMNS, "sources that move")
-    named: dict[str, list[str]] = {}
-    for page in pages:
-        paths = re.findall(r"`([^`]+)`", page.fed_by) + PATH_IN_TEXT.findall(
-            page.generated.replace("`", "")
-        )
-        for path in dict.fromkeys(paths):
-            if moved_to(path, moved):
-                named.setdefault(path, []).append(page.name)
-    seen: set[str] = set()
-    for old, new, where in rows:
-        old, new = old.strip("`"), new.strip("`")
-        if old in seen:
-            found.append(f"'{old}' is listed twice")
-        seen.add(old)
-        if old not in named:
-            found.append(f"'{old}' is not a moved source: no row of the page table names it")
-            continue
-        if new != moved_to(old, moved):
-            found.append(f"'{old}' moves to {moved_to(old, moved)}, not {new}")
-        listed = [n.strip() for n in where.split(";")]
-        found += [f"'{old}': the page table names '{n}' too" for n in named[old] if n not in listed]
-        found += [f"'{old}': '{n}' does not name it" for n in listed if n not in named[old]]
-    return found + [
-        f"the sources that move leaves out '{path}', named by {'; '.join(names)}"
-        for path, names in named.items()
-        if path not in seen
-    ]
-
-
 def build_problems(doc: Doc) -> list[str]:
     """The checks the build must pass: exact columns, every cell filled, a phase as `phase N` (N 1 to 6), the five named."""
     rows, found = read_table(doc, BUILD, BUILD_COLUMNS, "checks the build must pass")
@@ -583,10 +538,9 @@ def test_the_concept_map_holds_the_closing_plans_18_concepts_and_the_four_hand_o
     assert map_problems(doc, pages, closing, carve) == []
 
 
-def test_the_generated_table_and_the_sources_that_move_pass_on_this_checkout():
+def test_the_generated_table_passes_on_this_checkout():
     doc, pages = real_parts()
     assert generated_table_problems(doc, pages, ROOT) == []
-    assert moved_problems(doc, pages) == []
 
 
 def test_the_build_checks_and_the_questions_pass_on_this_checkout():
@@ -857,7 +811,7 @@ def test_a_missing_page_table_or_first_release_section_is_found(small, heading, 
     assert found(text, small).count(expected) == times
 
 
-# --- the concept map, what is generated and the sources that move ------------------------------------
+# --- the concept map and what is generated ------------------------------------
 
 PLAN = "## 1. User concepts\n\n| # | Concept |\n|---|---|\n| 1 | **Alpha one:** a | b |\n| 2 | **Beta.** c | d |\n"
 CARVE_TEXT = (
@@ -870,27 +824,19 @@ MAP_GOOD = [
     ["H1 Alpha one", H, "Learn it", "-"],
 ]
 GEN_GOOD = [["API", "phase 4", "`gen/make.py`", "`gen/test_make.py`", "yes"]]
-SMALL_MOVED = (("a/source.md", "docs/new/source.md"), ("gen/", "docs/gen/"))
-MOVE_GOOD = [
-    ["`a/source.md`", "`docs/new/source.md`", "Home; Learn it; What a player is; Later page"],
-    ["`gen/make.py`", "`docs/gen/make.py`", "API"],
-    ["`gen/test_make.py`", "`docs/gen/test_make.py`", "API"],
-]
 
 
-def with_tables(rows=None, map_rows=MAP_GOOD, gen_rows=GEN_GOOD, move_rows=MOVE_GOOD, heads=None):
-    """A small record with a concept map, a generated table and a move table; `heads` replaces headers."""
+def with_tables(rows=None, map_rows=MAP_GOOD, gen_rows=GEN_GOOD, heads=None):
+    """A small record with a concept map and a generated table; `heads` replaces headers."""
     heads = {
         "map": ["Concept", "Source", "Page(s)", "Reason it is not documentation"],
         "gen": ["Page", "Source", "Generator", "Check", "Exists now"],
-        "move": ["Moves from", "Moves to", "Rows of this record that name the old path"],
         **(heads or {}),
     }
     lines = [record_text(rows)]
     for title, key, body in (
         ("5. The concept map", "map", map_rows),
         ("7. What is generated and from what", "gen", gen_rows),
-        ("9. The sources that move", "move", move_rows),
     ):
         lines += ["", f"## {title}", "", row_text(heads[key]), row_text(["---"] * len(heads[key]))]
         lines += [row_text(row) for row in body]
@@ -898,11 +844,10 @@ def with_tables(rows=None, map_rows=MAP_GOOD, gen_rows=GEN_GOOD, move_rows=MOVE_
     return doc, read_pages(doc)[0]
 
 
-def test_the_small_concept_map_generated_table_and_move_table_are_clean(small):
+def test_the_small_concept_map_and_generated_table_are_clean(small):
     doc, pages = with_tables()
     assert map_problems(doc, pages, PLAN, CARVE_TEXT) == []
     assert generated_table_problems(doc, pages, small) == []
-    assert moved_problems(doc, pages, SMALL_MOVED) == []
 
 
 def test_the_closing_plans_and_the_carve_lists_concepts_are_read_by_number_and_name():
@@ -975,55 +920,6 @@ def test_exists_now_is_yes_only_when_every_generator_path_exists(small, generate
     assert any("exists now reads" in t for t in generated_table_problems(doc, pages, small))
 
 
-def moves(index: int, column: int, value: str) -> list[list[str]]:
-    rows = [list(row) for row in MOVE_GOOD]
-    rows[index][column] = value
-    return rows
-
-
-@pytest.mark.parametrize(
-    ("rows", "expected"),
-    [
-        (MOVE_GOOD[:1], "leaves out 'gen/make.py', named by API"),
-        (
-            [*MOVE_GOOD, ["`gen/gone.py`", "`docs/gen/gone.py`", "API"]],
-            "'gen/gone.py' is not a moved source",
-        ),
-        ([*MOVE_GOOD, MOVE_GOOD[0]], "'a/source.md' is listed twice"),
-        (moves(1, 1, "`docs/make.py`"), "'gen/make.py' moves to docs/gen/make.py"),
-        (moves(0, 2, "Home; Learn it; Later page"), "names 'What a player is' too"),
-        (
-            moves(0, 2, "Home; Learn it; What a player is; Later page; Slots"),
-            "'Slots' does not name",
-        ),
-    ],
-)
-def test_a_move_table_that_differs_from_the_rows_naming_a_moved_path_is_found(rows, expected):
-    doc, pages = with_tables(move_rows=rows)
-    assert any(expected in t for t in moved_problems(doc, pages, SMALL_MOVED))
-
-
-@pytest.mark.parametrize(
-    ("key", "heading", "label"),
-    [
-        ("move", "9. The sources that move", "sources that move"),
-    ],
-)
-def test_a_table_with_other_columns_or_no_section_is_found(small, key, heading, label):
-    def run(doc, pages):
-        return [
-            *map_problems(doc, pages, PLAN, CARVE_TEXT),
-            *generated_table_problems(doc, pages, small),
-            *moved_problems(doc, pages, SMALL_MOVED),
-        ]
-
-    doc, pages = with_tables(heads={key: ["Wrong"]})
-    assert any(f"the {label} must have exactly the columns" in t for t in run(doc, pages))
-    doc, pages = with_tables()
-    doc.sections.pop(heading)
-    assert f"missing section: the {label}" in run(doc, pages)
-
-
 # --- the build checks and the questions ----------------------------------------------------------------
 
 
@@ -1081,3 +977,112 @@ def test_a_build_checks_table_that_lacks_a_check_a_cell_or_a_phase_is_found(rows
 )
 def test_questions_that_skip_a_number_a_recommendation_or_fall_short_are_found(doc, expected):
     assert any(expected in t for t in question_problems(doc, 3))
+
+
+# --- the move of the approved glossary and its crosswalk (D-3, R-6) ---------------------------------
+
+NEW_GLOSSARY = "docs/vocabulary/glossary.md"
+NEW_CROSSWALK = "docs/vocabulary/crosswalk"
+CROSSWALK_FILES = ("build.py", "crosswalk.md", "crosswalk.ttl", "sources.md")
+OLD_GLOSSARY = "notes/mission-2/glossary-draft.md"
+OLD_CROSSWALK = "notes/mission-2/crosswalk"
+OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of R-6's search
+# The commit that created each moved file, which `git log --follow` must reach from the new path.
+CREATED = {
+    NEW_GLOSSARY: "7ef6bfc9",
+    f"{NEW_CROSSWALK}/build.py": "bbfb897c",
+    f"{NEW_CROSSWALK}/crosswalk.md": "bbfb897c",
+    f"{NEW_CROSSWALK}/crosswalk.ttl": "bbfb897c",
+    f"{NEW_CROSSWALK}/sources.md": "cc5115d7",
+}
+FIGURES = [
+    f"docs/images/{name}.svg"
+    for name in ("abstraction-levels", "action-arena", "dependency-structure")
+]
+# Where an old path may still be named: the records of history, the two pointers, this record and this test's data.
+POINTERS = (OLD_GLOSSARY, f"{OLD_CROSSWALK}/README.md")
+ALLOWED_OLD = (
+    *POINTERS,
+    "notes/mission-3/documentation-scope.md",
+    "tests/scripts/test_documentation_scope.py",
+)
+
+
+def git(*args: str, repo: Path = ROOT) -> str:
+    done = subprocess.run(["git", *args], cwd=repo, check=False, capture_output=True, text=True)
+    return done.stdout
+
+
+def is_history(path: str) -> bool:
+    """The history set of R-6: the work packages, the first two missions' documents and the mission's."""
+    name = path.split("/")[-1]
+    return path.startswith("work-packages/") or (
+        "/" not in path
+        and (name == "MISSION-3.md" or (name.startswith("MISSION-2") and name.endswith(".md")))
+    )
+
+
+def old_path_readers(repo: Path, files: list[str]) -> list[str]:
+    """The files, outside the places that may name them, that hold an old path of the glossary or the crosswalk."""
+    found = []
+    for name in files:
+        if is_history(name) or name in ALLOWED_OLD:
+            continue
+        path = repo / name
+        if path.is_file() and any(
+            old in path.read_text(encoding="utf-8", errors="ignore") for old in OLD_NAMES
+        ):
+            found.append(name)
+    return found
+
+
+def test_the_glossary_and_the_crosswalk_are_at_their_new_paths_and_the_glossarys_link_holds():
+    glossary = ROOT / NEW_GLOSSARY
+    assert glossary.is_file()
+    for name in CROSSWALK_FILES:
+        assert (ROOT / NEW_CROSSWALK / name).is_file(), name
+    links = [
+        target.split("#")[0]
+        for target in re.findall(r"\]\(([^)\s]+)\)", glossary.read_text(encoding="utf-8"))
+        if not target.startswith(("http:", "https:", "#", "mailto:"))
+    ]
+    assert links  # the crosswalk's
+    for target in links:
+        assert (glossary.parent / target).exists(), target
+
+
+def test_each_old_path_is_a_pointer_to_the_new_one():
+    old = (ROOT / OLD_GLOSSARY).read_text(encoding="utf-8")
+    assert len(old.splitlines()) == 1 and NEW_GLOSSARY in old
+    assert git("ls-files", OLD_CROSSWALK).split() == [f"{OLD_CROSSWALK}/README.md"]
+    assert NEW_CROSSWALK in (ROOT / OLD_CROSSWALK / "README.md").read_text(encoding="utf-8")
+
+
+def test_no_file_outside_the_records_of_history_names_an_old_path():
+    assert old_path_readers(ROOT, git("ls-files").splitlines()) == []
+
+
+@pytest.mark.parametrize(
+    "old", ["glossary-draft", "mission-2/crosswalk"]
+)  # R-6's search, one name at a time
+def test_a_file_that_names_an_old_path_is_found(tmp_path, old):
+    names = ["live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"]
+    for name in names:
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(f"see {old}\n", encoding="utf-8")
+    assert old_path_readers(tmp_path, names) == ["live.md", "sub/MISSION-3.md"]
+
+
+@pytest.mark.parametrize("new", CREATED)
+def test_git_log_follows_each_moved_file_back_through_its_old_path(new):
+    created = CREATED[new]
+    if not git("rev-parse", "--verify", "--quiet", f"{created}^{{commit}}"):
+        pytest.skip(f"commit {created} is not in this clone (a shallow clone)")
+    history = git("log", "--follow", "--format=%H", "--", new).split()
+    assert any(commit.startswith(created) for commit in history), (
+        f"{new}: {len(history)} commits, none is {created}"
+    )
+
+
+def test_the_figures_are_the_only_images_the_documentation_holds():
+    assert git("ls-files", "docs/images").split() == FIGURES

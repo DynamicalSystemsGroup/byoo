@@ -1,11 +1,11 @@
 # byoo: instructions for agents
 
-[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 3. byoo's vocabulary is the approved glossary, `notes/mission-2/glossary-draft.md`.
+[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 3. byoo's vocabulary is the approved glossary, `docs/vocabulary/glossary.md`.
 
 ## Read first
 
 1. [`ORG.md`](ORG.md): the roles (chief engineer, ACE, PM, activity-specific agents), who decides what, and how the PM is rotated.
-2. [`MISSION-3.md`](MISSION-3.md), and the glossary it is written in ([`notes/mission-2/glossary-draft.md`](notes/mission-2/glossary-draft.md)). Mission 2 ([`MISSION-2.md`](MISSION-2.md)) closed at phase 3; its architecture records stay as inputs.
+2. [`MISSION-3.md`](MISSION-3.md), and the glossary it is written in ([`docs/vocabulary/glossary.md`](docs/vocabulary/glossary.md)). Mission 2 ([`MISSION-2.md`](MISSION-2.md)) closed at phase 3; its architecture records stay as inputs.
 3. [`work-packages/README.md`](work-packages/README.md) and `work-packages/INDEX.md`.
 4. [`notes/architecture-practice.md`](notes/architecture-practice.md): functional, logical and physical architecture; reuse of stable tools.
 

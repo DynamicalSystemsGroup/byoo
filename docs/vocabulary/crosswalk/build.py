@@ -3,8 +3,8 @@
 The graph is checked as it is read: every field concept sits in exactly one field scheme and maps to at least one
 byoo concept, every mapping points into byoo's scheme, and byoo's labels are unique.
 
-    uv run python notes/mission-2/crosswalk/build.py            write crosswalk.md
-    uv run python notes/mission-2/crosswalk/build.py --check    fail if it is stale or the graph is malformed
+    uv run python docs/vocabulary/crosswalk/build.py            write crosswalk.md
+    uv run python docs/vocabulary/crosswalk/build.py --check    fail if it is stale or the graph is malformed
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def table(g: Graph) -> str:
         "# byoo's crosswalk\n\n"
         "Generated from `crosswalk.ttl` by `build.py`; edit the graph, not this file. Each row is a byoo term; "
         "each cell is the field's word for a related concept, how close it is, and where it differs. The "
-        "everyday sense is in the glossary draft.\n\n"
+        "everyday sense is in the approved glossary.\n\n"
         "| byoo | " + " | ".join(FIELDS) + " |\n|---|" + "---|" * len(FIELDS) + "\n"
     )
     return head + "\n".join(rows) + "\n"

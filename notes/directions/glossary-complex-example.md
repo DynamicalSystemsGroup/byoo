@@ -13,7 +13,7 @@ The chief engineer meets this constantly in his work. His own answer elsewhere i
 
 ## What the crosswalk work showed
 
-`notes/mission-2/crosswalk/` holds byoo's terms against three fields, as a SKOS graph with one concept scheme per field, mapped explicitly, with a table generated from it and checked. Lessons for an example:
+`docs/vocabulary/crosswalk/` holds byoo's terms against three fields, as a SKOS graph with one concept scheme per field, mapped explicitly, with a table generated from it and checked. Lessons for an example:
 1. **Senses must be separate concepts,** not one entry with many notes. A shared label is the cause of bleed, not the cure.
 2. **The mapping's strength is the information.** Same, close, broader, narrower, related: "related, not the same" is the one to watch.
 3. **Every field concept needs a source,** or it drifts into the author's own reading.

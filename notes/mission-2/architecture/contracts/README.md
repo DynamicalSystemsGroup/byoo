@@ -7,7 +7,7 @@
 | **Frame** | A minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; a core as small and simple as it can be made (directions 55 to 57). A contract adds no part, coupling, block or term the architecture lacks (direction 57; WP14 R-4). |
 | **Written against** | `notes/mission-2/architecture/`: `functional.md` (F-ids), `logical.md` (LB, OB, LR), `coupling-analysis.md` (CA-ids), `terms.md`, the seven trade-study recommendations ("rec 1 to 7") and items (a) to (d) of `work-packages/WP13-decisions.md`, 26 Dec, 04:10. |
 
-**How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n", "WP14 D-n" and "WP14 default n" are the scope's. Terms are used in the sense of the approved glossary (`notes/mission-2/glossary-draft.md`), and `terms.md` is where the older words came from; where a contract needs a word that glossary lacks, the writer reports it and does not coin it. The first mission's surface is named only as that package; nothing Mission 2 delivers takes its name (direction 55).
+**How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n", "WP14 D-n" and "WP14 default n" are the scope's. Terms are used in the sense of the approved glossary (`docs/vocabulary/glossary.md`), and `terms.md` is where the older words came from; where a contract needs a word that glossary lacks, the writer reports it and does not coin it. The first mission's surface is named only as that package; nothing Mission 2 delivers takes its name (direction 55).
 
 ## 1. The ids
 

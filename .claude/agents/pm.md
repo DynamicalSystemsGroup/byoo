@@ -24,7 +24,7 @@ When the ACE asks for a scope, have a scope agent draft `work-packages/WPn-scope
 - a **blast radius**: the files it owns, and nothing else;
 - requirements stated at the functional or logical level; a physical choice that is hard to undo is a trade-study
   deliverable (`notes/architecture-practice.md`, R-12), not a requirement that names a tool;
-- the words of the approved glossary (`notes/mission-2/glossary-draft.md`), each in its sense, and none from its section 8;
+- the words of the approved glossary (`docs/vocabulary/glossary.md`), each in its sense, and none from its section 8;
 - details as *(default)* items; problem-level questions as open decisions for the ACE.
 
 Commit the draft to `dev` and report to the ACE. Execute only after the ACE's approval is in `WPn-decisions.md`.

@@ -2,7 +2,7 @@
 #
 # One concept scheme per field. A word used in two schemes names two concepts, linked only by an explicit SKOS
 # mapping, so senses cannot bleed across fields. Definitions and scope notes are byoo's own paraphrases, each
-# field concept citing its source. The everyday sense lives in the glossary draft, not here.
+# field concept citing its source. The everyday sense lives in the approved glossary, not here.
 #
 # Mapping properties, read from the field concept to byoo's:
 #   skos:exactMatch    the same concept
@@ -11,7 +11,7 @@
 #   skos:narrowMatch   the byoo concept is narrower
 #   skos:relatedMatch  related but different: the one to watch for bleed
 #
-# Generated table: crosswalk.md (uv run python notes/mission-2/crosswalk/build.py).
+# Generated table: crosswalk.md (uv run python docs/vocabulary/crosswalk/build.py).
 
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix dct:  <http://purl.org/dc/terms/> .
