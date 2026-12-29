@@ -243,8 +243,11 @@ def mini(tmp_path: Path) -> dict[str, str]:
     return {"repo": str(repo), "q": q, "later": commit(repo, "later")}
 
 
+RECORDS = "Kept hits (records)"
+
+
 def table(name: str, *rows: str) -> str:
-    columns = rl.HEADERS[name]
+    columns = rl.HEADERS.get(name) or rl.HEADERS[rl.KEPT]
     rule = "|" + "---|" * len(columns)
     body = "\n".join(rows)
     return (
@@ -294,6 +297,7 @@ def list_text(
         rl.CALLS: CALL_ROWS,
         rl.FILES: FILE_ROWS,
         rl.KEPT: (),
+        RECORDS: (),
         rl.CENSUS: CENSUS_ROWS,
         rl.IDS: (),
         rl.HAND: HAND_ROWS,
@@ -930,6 +934,144 @@ def test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems(mini, 
 
 def kept_text(mini, *rows: str) -> str:
     return list_text(mini, tables={rl.KEPT: rows})
+
+
+# The kept hits of the design records: the second table, read against the design files.
+
+DESIGN_RULES = (
+    "| `notes/more.md` | design | design |",
+    "| `notes/quiet.md` | design | design |",
+    "| `notes/doc.md` | design | design |",
+    "| `notes/fig.mmd` | design | design |",
+    "| `notes/k.yaml` | design | design |",
+)
+
+
+def records_doc(mini, code: tuple[str, ...] = (), records: tuple[str, ...] = ()) -> rl.Doc:
+    """The small list with two design files more (one holds the word, one is quiet), and its rows."""
+    repo = repo_of(mini)
+    if not (repo / "notes" / "more.md").exists():
+        write(repo, "notes/more.md", "a step of the plant\n")
+        write(repo, "notes/quiet.md", "nothing here\n")
+        commit(repo, "more design files")
+    files = (*FILE_ROWS, *DESIGN_RULES[:2])
+    return small(mini, tables={rl.FILES: files, rl.KEPT: code, RECORDS: records})
+
+
+def test_records_rows_that_are_the_design_files_hits_have_no_problem(mini):
+    rows = (kept("notes/design.md", "step", 1), kept("notes/more.md", "step", 1))
+    assert rl.kept_hits(records_doc(mini, records=rows), repo_of(mini)) == (2, [])
+    both = records_doc(mini, KEPT_ROWS, rows)
+    assert rl.kept_hits(both, repo_of(mini)) == (6, [])
+
+
+def test_a_hit_in_a_design_file_with_no_row_is_found(mini):
+    doc = records_doc(mini, records=(kept("notes/design.md", "step", 1),))
+    only(rl.kept_hits(doc, repo_of(mini))[1], "notes/more.md", "no row")
+
+
+def test_a_records_row_with_the_wrong_count_is_found(mini):
+    rows = (kept("notes/design.md", "step", 2), kept("notes/more.md", "step", 1))
+    only(rl.kept_hits(records_doc(mini, records=rows), repo_of(mini))[1], "the row says 2")
+
+
+def test_a_records_row_for_a_design_file_with_no_hit_is_found(mini):
+    rows = (*(kept(f, "step", 1) for f in ("notes/design.md", "notes/more.md")),)
+    rows += (kept("notes/quiet.md", "step", 1),)
+    problems = rl.kept_hits(records_doc(mini, records=rows), repo_of(mini))[1]
+    only(problems, "notes/quiet.md has a row, and no hit in the tree")
+
+
+def test_a_records_row_for_a_file_that_is_not_a_design_file_is_found(mini):
+    rows = (*(kept(f, "step", 1) for f in ("notes/design.md", "notes/more.md")),)
+    for file in ("notes/history.md", "spec/a.py", "README.md"):
+        problems = rl.kept_hits(
+            records_doc(mini, records=(*rows, kept(file, "step", 1))), repo_of(mini)
+        )[1]
+        only(problems, f"{file} is not a design file")
+
+
+def test_a_code_row_for_a_design_file_is_found(mini):
+    doc = records_doc(mini, code=(*KEPT_ROWS, kept("notes/design.md", "step", 1)))
+    only(rl.kept_hits(doc, repo_of(mini))[1], "notes/design.md is a design file", "belongs in")
+
+
+def test_a_duplicate_records_row_and_a_records_row_of_the_wrong_form_are_found(mini):
+    row = kept("notes/design.md", "step", 1)
+    twice = records_doc(mini, records=(row, row, kept("notes/more.md", "step", 1)))
+    only(rl.kept_hits(twice, repo_of(mini))[1], "two rows")
+    bad = "| U1 | `notes/design.md` | `step` | many | r |"
+    problems = rl.kept_hits(records_doc(mini, records=(bad,)), repo_of(mini))[1]
+    assert sum("not a count" in p for p in problems) == 1
+    short = "| U1 | `notes/design.md` | `step` | 1 |"
+    only(rl.kept_hits(records_doc(mini, records=(short,)), repo_of(mini))[1], "5 cells")
+
+
+def test_each_table_checks_the_terms_that_have_rows_in_it(mini):
+    one = (kept("notes/design.md", "step", 1), kept("notes/more.md", "step", 1))
+    assert rl.kept_hits(records_doc(mini, records=one), repo_of(mini))[1] == []
+    assert rl.kept_hits(records_doc(mini, code=KEPT_ROWS), repo_of(mini))[1] == []
+    assert rl.kept_hits(records_doc(mini), repo_of(mini)) == (0, [])
+    other = records_doc(mini, code=KEPT_ROWS, records=(kept("notes/more.md", "plant", 1),))
+    assert rl.kept_hits(other, repo_of(mini)) == (5, [])
+
+
+def test_the_roots_of_the_search_are_folders_or_files_and_the_default_is_spec_and_tests(mini):
+    repo = repo_of(mini)
+    default = {"step": {"spec/a.py": 1, "tests/test_a.py": 3}}
+    assert rl.tree_hits(repo, ["step"]) == default
+    assert rl.tree_hits(repo, ["step"], ("spec", "tests")) == default
+    mixed = rl.tree_hits(repo, ["step"], roots=("notes/design.md", "tests"))
+    assert mixed == {"step": {"notes/design.md": 1, "tests/test_a.py": 3}}
+    assert rl.tree_hits(repo, ["step"], roots=()) == {"step": {}}
+
+
+def test_a_design_file_is_read_by_whole_lines_whatever_its_extension(mini):
+    repo = repo_of(mini)
+    write(repo, "notes/doc.md", "a class of games\nclass Plant:\n    pass\n")
+    write(repo, "notes/fig.mmd", "classDiagram\n  class Plant\n")
+    write(repo, "notes/k.yaml", "kind: class\nname: nothing\n")
+    commit(repo, "design files that hold the word class")
+    files = (*FILE_ROWS, *DESIGN_RULES[2:])
+    rows = (kept("notes/doc.md", "class", 2), kept("notes/fig.mmd", "class", 2))
+    rows += (kept("notes/k.yaml", "class", 1),)
+    doc = small(mini, tables={rl.FILES: files, RECORDS: rows})
+    assert rl.kept_hits(doc, repo) == (5, [])
+    wrong = small(
+        mini, tables={rl.FILES: files, RECORDS: (kept("notes/doc.md", "class", 1), *rows[1:])}
+    )
+    only(rl.kept_hits(wrong, repo)[1], "the row says 1", "the tree has 2")
+
+
+def test_the_second_table_is_a_section_of_the_list_and_may_be_empty(mini):
+    assert rl.section_problems(small(mini)) == []
+    gone = small(mini)
+    del gone.sections[RECORDS]
+    only(rl.section_problems(gone), f"missing section: {RECORDS}")
+    odd = rl.parse(
+        list_text(mini).replace(f"## {RECORDS}\n\n| unit |", f"## {RECORDS}\n\n| kept |")
+    )
+    only(rl.section_problems(odd), RECORDS, "the table header is not")
+
+
+def test_the_entry_counts_the_hits_of_both_tables(mini, capsys):
+    root = repo_of(mini)
+    code = (*KEPT_ROWS,)
+    rows = (kept("notes/design.md", "step", 1), kept("notes/more.md", "step", 1))
+    records_doc(mini)
+    text = list_text(
+        mini, tables={rl.FILES: (*FILE_ROWS, *DESIGN_RULES[:2]), rl.KEPT: code, RECORDS: rows}
+    )
+    write(root, "work-packages/WP20-rename-list.md", text)
+    assert rl.main(root) == 0
+    assert capsys.readouterr().out.strip() == "6 hits, every one a kept row"
+    write(
+        root,
+        "work-packages/WP20-rename-list.md",
+        text.replace("| `notes/more.md` | `step` | 1 |", "| `notes/more.md` | `step` | 3 |"),
+    )
+    assert rl.main(root) == 1
+    assert "notes/more.md" in capsys.readouterr().out
 
 
 # The search reads a name by its words and a line by its whole words, in any case.
