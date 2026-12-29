@@ -1,0 +1,691 @@
+WP20-L2 (unit L-2 of WP20's last unit): the move of contracts/surface.md to contracts/adapter.md. Builder's driver record.
+Written Tue 29 Dec 2026, 07:25 (TZ=America/New_York date). Branch WP20-L2, cut from dev 0f8dae72 (worktree byoo-wt/WP20-L2).
+Commits: 5edb30378e9dfb384e1138f7c5f85dde63d9bb58 (the move, the pointers, the test, the rename list's rows: part 1) and ba5bd055955ea0b6f386ea486ddfef926c606277
+(the pruning list's row, the rename list's note naming part 1's commit: part 2); this record is the third. Pushed: nothing. Spec: section 2.3, 3 and 8 of wp20-l-driver.txt (the Phase A record).
+Reference clones outside byoo: not touched. The first mission's engine (b19acf7a): nothing in it is relevant to a move of one design record.
+
+======================================================================
+1. WHAT THE UNIT DOES, AND WHAT IT HAS FOUND
+======================================================================
+  (1) tests/scripts/test_record_pointers.py (new, 75 lines, hand-written, test first): every backticked `*.md` name in the five contracts records and in the
+      lines of functional/spec.md that cite a contracts file by path (found by content: the lines holding a backticked `contracts/<name>.md`) is the path, or the
+      tail of the path, of a Markdown file of the repository's notes/, work-packages/ or root. The record's wording ('a file of that folder or of contracts/') is
+      narrower than what the records hold: they cite the trade-studies (`logging-form.md`), the architecture folder (`terms.md`, `logical.md`), the work
+      packages (`work-packages/WP14-scope-of-work.md`) and the root (`MISSION-2.md`), all real, so a whole-tree tail match is the reading that is true of all
+      the pointers and still red on the one moved (a name with no file by that tail). Plants: a pointer to a file that is not there, through a tmp_path tree.
+  (2) The move: `git mv` of contracts/surface.md to contracts/adapter.md, content byte for byte the old one (checks.py, 1). The six live pointers, by
+      recs.py (counted rules): contracts/README.md:33, bindings.md:7, couplings.md:7, parts.md:7, functional/spec.md:279 and :970. A search of the whole tree for
+      `surface.md` (checks.py, 3): spec.md:1025 and :1026 now cite `contracts/bindings.md`, and notes/mission-3/documentation-scope.md:165 cites the
+      architecture README; neither names the old file. Every other hit (114 in 25 files) is a history record that stays by RA's D5 (fit-check, review-figures,
+      review-package, the WP14 records and unit briefs, the WP19 carve list) or a record of this package (the rename list, the decisions, the briefs, this unit's test).
+  (3) The rename list (kept.py, from R0's own functions): RA's 12 rows of contracts/surface.md re-keyed to contracts/adapter.md (same counts, same reasons:
+      the script stops if a count is not the old one); README.md's `surface` row 2 -> 1 with the clause about the file name dropped from its reason (the one
+      reason text the unit writes); the `surface` rows of bindings.md, couplings.md, parts.md and spec.md removed (hits 1, 1, 1, 2 -> 0); one sentence in
+      'Kept hits (records)' naming the move and the commit; two kept rows of the unit's own test file (`surface` 4, `plant` 1: the old name as data, the verb);
+      four `added` test-id rows (unit L2). The 'Files' row of the old path stays (it is at Q2).
+  (4) The pruning list (prune.py, as W3, W11b and W17 did): one row for the old path (1 file, 103 lines at P), after the seat views' row (the same kind of
+      row: fallout of the rename package), and the totals cell 2,204 / 385,958 -> 2,205 / 386,061, the sum of the rows (checked by checks.py, 4).
+  Hand-written lines of the unit: 75 (the test) + this record's prose. Edited by script: 6 pointer lines, 21 lines added and 17 removed in the rename list (12 rows re-keyed, 1 recounted, 4
+  removed, 2 kept rows and 4 test-id rows added, 1 note), 1 row and 1 cell of the pruning list. Under 600; about 100 as expected.
+
+  FINDINGS THAT STOP THE UNIT FROM BEING GREEN: TWO FROZEN POINTS (open; the unit does not touch them: tools are frozen and L-1 and L-4 own the tool pass).
+  `scripts/check.sh --full` at the committed head (ba5bd055) fails in exactly two tests, and both are the move meeting a rule of a frozen file:
+   (A) tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree: 13 faults ('<term>: .../adapter.md is not a design file, its row is a code row' x12,
+       and 'notes/mission-2/architecture/contracts/surface.md: a design file that is neither tracked nor renamed'). The design set is the 'Files' table's paths at Q2
+       mapped to the tree by `git diff --cached -M30% --name-status Q2` (rename_list_checks.py:961). Against Q2 the moved file is a rename at 28% similarity
+       (R028: RA renamed most of its words), below the 30% asked, so git shows a deletion and an addition and the tool finds no design file. The Phase A probe
+       missed it. Proof the unit is otherwise right: the same check with only that threshold lowered to 20% (a shadow copy of the checker, run on this tree)
+       prints "6307 hits, every one a kept row". The one-line patch (rename_list_checks.py, line 961): "-M30%" -> "-M20%" (the checker's docstring at 'design_files_now'
+       says 'the similarity asked for is 30%, below git's default of 50%': a lower number is the same idea).
+   (B) tests/scripts/test_pruning_list.py::test_every_row_is_true: 'the pruning row's commit 5edb3037... does not delete notes/mission-2/architecture/
+       contracts/surface.md'. `deleted_by` reads `git diff --name-only --diff-filter=D <commit>^1 <commit>` with git's default rename detection; in the
+       commit that does the move the old path is a pure rename (R100) and so is not listed as deleted. (W17's files were no longer paired because their content
+       changed by more than half in the commit.) The test file is not among the frozen tools of the brief, but it is outside this unit's zone and a change
+       to it loosens a check, so it is reported, not made. The one-line patch (test_pruning_list.py, `deleted_by`): add "--no-renames" before "--diff-filter=D".
+       A path moved away is removed from the tree; `uncovered_deletions` (P..HEAD) keeps its rename detection and is unchanged.
+   Both patches applied in a scratch clone of this head: `uv run --frozen pytest -q tests/scripts` -> 883 passed, 4 skipped (this head: 2 failed, 881
+   passed). The full run at this head, below, is red only on those two. Sequence for the PM: L-1's tool pass takes (A) (a one-line edit at :961, away from
+   L-1's other edits); (B) is the ACE's call (a test of the pruning list, outside every unit's zone). The unit merges when both are in.
+
+======================================================================
+2. THE TEST: RED THEN GREEN
+======================================================================
+Red: after `git mv`, before the pointer edits (the test file as committed; it fails on the six lines, and on assertions, not on a typo):
+.FF.                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_every_file_name_a_contracts_record_cites_exists _____________
+
+    def test_every_file_name_a_contracts_record_cites_exists():
+        text = {f: (CONTRACTS / f).read_text(encoding="utf-8") for f in FILES}
+>       assert {f: dangling(t, ROOT) for f, t in text.items() if dangling(t, ROOT)} == {}
+E       AssertionError: assert {'README.md':...'surface.md']} == {}
+E         
+E         Left contains 4 more items:
+E         {'README.md': ['surface.md'],
+E          'bindings.md': ['surface.md'],
+E          'couplings.md': ['surface.md'],
+E          'parts.md': ['surface.md']}
+E         Use -v to get more diff
+
+tests/scripts/test_record_pointers.py:55: AssertionError
+__________ test_every_contracts_path_the_functional_spec_cites_exists __________
+
+    def test_every_contracts_path_the_functional_spec_cites_exists():
+        lines = spec_lines()
+>       assert {i: dangling(x, ROOT) for i, x in lines.items() if dangling(x, ROOT)} == {}
+E       AssertionError: assert {279: ['contr.../surface.md']} == {}
+E         
+E         Left contains 2 more items:
+E         {279: ['contracts/surface.md'], 970: ['contracts/surface.md']}
+E         Use -v to get more diff
+
+tests/scripts/test_record_pointers.py:60: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists
+FAILED tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists
+2 failed, 2 passed in 0.13s
+
+Green: after recs.py:
+....                                                                     [100%]
+4 passed in 0.14s
+
+The other tests of the file (the five records and the old name's absence; the plant) pass in both runs; the plant test is shown red by mutation T4 below.
+
+======================================================================
+3. THE CHECKS AT THE COMMITTED HEAD (ba5bd055, clean tree, before this record)
+======================================================================
+ `scripts/check.sh --checks` (lint, format, lock, attribution, crosswalk, vocabulary, identifiers): check passed ("identifiers: no retired name in spec, tests (21 terms, 36 allowed hits)").
+ The seven module generators' --check (functional.figures, functional.requirements, logical.figures, logical.glossary, logical.requirements, physical.component_map,
+ physical.trace; PYTHONPATH=spec python -m <module> --check): all exit 0. (spec.md is read by none; the pointer change moves no generated file.)
+ `uv run --frozen python tests/scripts/rename_list_checks.py` at this head: prints the 13 faults of (A) above. With the checker's threshold at 20% in a shadow copy: "6307 hits, every one a kept row".
+ `scripts/check.sh --full` at ba5bd055: tail of the log:
+E       AssertionError: assert ['The contrac...s/surface.md'] == []
+E         
+E         Left contains one more item: 'The contracts record of the MCP and command-line adapter (moved by the rename package): 5edb30378e9dfb384e1138f7c5f85dde63d9bb58 does not delete notes/mission-2/architecture/contracts/surface.md'
+E         Use -v to get more diff
+
+tests/scripts/test_pruning_list.py:303: AssertionError
+______________________ test_the_kept_hits_equal_the_tree _______________________
+
+    def test_the_kept_hits_equal_the_tree():
+>       assert rl.kept_hits(load(), ROOT)[1] == []
+E       AssertionError: assert ['finding: no...ode row', ...] == []
+E         
+E         Left contains 13 more items, first extra item: 'finding: notes/mission-2/architecture/contracts/adapter.md is not a design file, its row is a code row'
+E         Use -v to get more diff
+
+tests/scripts/test_rename_list.py:195: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_pruning_list.py::test_every_row_is_true - Assertion...
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+======= 2 failed, 3030 passed, 4 skipped, 6 xfailed in 169.69s (0:02:49) =======
+FAILED: tests
+exit 1
+
+======================================================================
+4. THE REPLAY (a fresh clone of the worktree WITH HISTORY at the base 0f8dae72; the commit Q2 5637f533c1948453c9b321489eddae00529d74fc is in its history)
+======================================================================
+Unpack convention: each file below begins at a line "================== rules/NAME" and ends before the next such line or the line "================== end"; the last
+copy of a name wins. `bash replay.sh OUT` (with the unit's worktree at the head; the five files compared are the whole of what the scripts write) printed:
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 35ms
+apply    notes/mission-2/architecture/contracts/README.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): the index row of C-B5: the file that holds it
+apply    notes/mission-2/architecture/contracts/bindings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
+apply    notes/mission-2/architecture/contracts/couplings.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where C-B5 is
+apply    notes/mission-2/architecture/contracts/parts.md `surface.md` -> `adapter.md` (expected 1, old 1, new 0): 'Not here': where the outside bindings are
+apply    notes/mission-2/functional/spec.md `contracts/surface.md` -> `contracts/adapter.md` (expected 2, old 2, new 0): DEP-9's pointer (line 279, and its row of the table, line 970)
+moved notes/mission-2/architecture/contracts/surface.md -> notes/mission-2/architecture/contracts/adapter.md
+5 files edited; the move done
+0 files edited; the move was already done
+4 added test-id rows of L2
+the note on the moved path
+written
+nothing to change
+written: 1 row, the totals cell
+the row is there already
+nothing written
+1. the moved file equals the old one; the old path is gone
+2. notes/mission-2/architecture/contracts/README.md: 1 lines changed (expected 1 at most), the rest byte for byte
+2. notes/mission-2/architecture/contracts/bindings.md: 1 lines changed (expected 1 at most), the rest byte for byte
+2. notes/mission-2/architecture/contracts/couplings.md: 1 lines changed (expected 1 at most), the rest byte for byte
+2. notes/mission-2/architecture/contracts/parts.md: 1 lines changed (expected 1 at most), the rest byte for byte
+2. notes/mission-2/functional/spec.md: 2 lines changed (expected 2 at most), the rest byte for byte
+3. 114 hits of surface.md in 25 files, every one a history record, a record of the package or this unit's test
+4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
+checks: no fault
+same: notes/mission-2/architecture/contracts
+same: notes/mission-2/functional/spec.md
+same: work-packages/WP18-pruning-list.md
+same: work-packages/WP20-rename-list.md
+same: tests/scripts/test_record_pointers.py
+exit 0
+
+
+======================================================================
+5. THE MUTATIONS (mut.sh MUT, on a scratch clone of the head; each fault planted, shown, undone)
+======================================================================
+T1..T4 are the test's (the old name back in a contracts record; a pointer in spec.md to a file that is not there; the old file back beside the new; the checker made
+blind); S1, S2 refuse and write nothing; K1 is kept.py's count guard; K2 and K3 are R0's check (run on the shadow copy with the 20% threshold, which is the only reason
+it can run); C1..C3 are checks.py's; P1 is the pruning list's own test on the row taken away.
+== T1 the old name back in a contracts file (parts.md): the pointer test is red
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 20ms
+E       AssertionError: assert {'parts.md': ['surface.md']} == {}
+E         {'parts.md': ['surface.md']}
+FAILED tests/scripts/test_record_pointers.py::test_every_file_name_a_contracts_record_cites_exists
+1 failed, 3 passed in 0.10s
+== T2 a spec.md pointer to a file that is not there: red
+E       AssertionError: assert {279: ['contr.../no-such.md']} == {}
+E         {279: ['contracts/no-such.md']}
+FAILED tests/scripts/test_record_pointers.py::test_every_contracts_path_the_functional_spec_cites_exists
+1 failed, 3 passed in 0.10s
+== T3 the old file put back beside the new: the existence test is red
+FAILED tests/scripts/test_record_pointers.py::test_the_five_contracts_records_exist_and_the_old_name_is_gone
+1 failed, 3 passed in 0.16s
+== T4 the checker's own plant: dangling() blind (it keeps only names that are tails of no file: now it keeps none): the plant test is red
+FAILED tests/scripts/test_record_pointers.py::test_a_pointer_to_a_file_that_is_not_there_is_red
+1 failed, 3 passed in 0.09s
+== S1 recs.py: a rule's count 2 -> 1 (spec.md): refuses, nothing written (run on the base)
+Using CPython 3.12.12
+Creating virtual environment at: .venv
+Installed 16 packages in 25ms
+REFUSED, nothing written:
+  notes/mission-2/functional/spec.md: '`contracts/surface.md`' occurs 2 times, expected 1
+  notes/mission-2/functional/spec.md still names surface.md
+(files changed:        0)
+== S2 recs.py: the old text changed: refuses, nothing written
+REFUSED, nothing written:
+  notes/mission-2/architecture/contracts/README.md: '`surfaces.md`' occurs 0 times, expected 1
+  notes/mission-2/architecture/contracts/README.md still names surface.md
+(files changed:        0)
+== K1 kept.py: a re-keyed row's count 7 -> 6 in the list: PROBLEM, exit 1 (run on the base list plus the move: use the head, with the row altered back)
+the note on the moved path
+PROBLEM: notes/mission-2/architecture/contracts/surface.md outcome: the row says 6, notes/mission-2/architecture/contracts/adapter.md has 7
+exit 1
+== K2 R0's check: a re-keyed row deleted from the list: red (run with the shadow copy of the checker, which has the threshold the unit needs)
+land: notes/mission-2/architecture/contracts/adapter.md has 2 lines of it, no row
+== K3 R0's check: README's surface row left at 2: red
+surface: notes/mission-2/architecture/contracts/README.md: the row says 2, the tree has 1
+== C1 checks.py: adapter.md changed by one character: red
+4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
+FAULTS:
+  notes/mission-2/architecture/contracts/adapter.md is not the base's notes/mission-2/architecture/contracts/surface.md byte for byte
+== C2 checks.py: a live pointer to the old file in a record outside the lists (notes/mission-3/documentation-scope.md): red
+4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
+FAULTS:
+  a live hit of surface.md: notes/mission-3/documentation-scope.md:394:see `contracts/surface.md`
+== C3 checks.py: the pruning list's totals cell 2,205 -> 2,204: red
+4. the pruning list: 44 rows sum to 2,205 files and 386,061 lines; the cell says the same
+FAULTS:
+  the totals cell says ('2,204', '386,061'), the 44 rows sum to 2205 files and 386061 lines
+== P1 the pruning list's row taken away: test_pruning_list's uncovered-deletions check is red
+E       AssertionError: assert ['notes/missi...s/surface.md'] == []
+E         Left contains one more item: 'notes/mission-2/architecture/contracts/surface.md'
+FAILED tests/scripts/test_pruning_list.py::test_every_deletion_since_p_falls_under_a_row
+1 failed, 22 passed in 22.52s
+exit 0
+
+
+======================================================================
+6. THE SCRIPTS, VERBATIM
+======================================================================
+================== rules/recs.py
+"""WP20-L2: the move of the contracts record `surface.md` to `adapter.md`, and the pointers that name it.
+
+    uv run --frozen python -B recs.py [REPO]            apply (REPO defaults to the current directory)
+    uv run --frozen python -B recs.py [REPO] --counts   print every rule's count, apply nothing
+
+Run from a clone of dev (REPO is its top). It does one `git mv` (content unchanged) and the counted pointer rules
+below, each a plain exact phrase with its expected count. Every file is read before anything is written, and
+nothing is written (and nothing is moved) if any count differs or a file the move leaves still names the old file.
+A second run edits nothing: a rule whose old text is absent and whose new text is present as often as expected is
+`already`.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+C = "notes/mission-2/architecture/contracts/"
+OLD, NEW = C + "surface.md", C + "adapter.md"
+SPEC = "notes/mission-2/functional/spec.md"
+# (file, old text, new text, expected count, the sense it carries)
+RULES = [
+    (C + "README.md", "`surface.md`", "`adapter.md`", 1, "the index row of C-B5: the file that holds it"),
+    (C + "bindings.md", "`surface.md`", "`adapter.md`", 1, "'Not here': where C-B5 is"),
+    (C + "couplings.md", "`surface.md`", "`adapter.md`", 1, "'Not here': where C-B5 is"),
+    (C + "parts.md", "`surface.md`", "`adapter.md`", 1, "'Not here': where the outside bindings are"),
+    (SPEC, "`contracts/surface.md`", "`contracts/adapter.md`", 2, "DEP-9's pointer (line 279, and its row of the table, line 970)"),
+]
+GONE = "surface.md"  # no file of the rules may name it after the rules
+
+repo = Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else ".").resolve()
+texts = {f: (repo / f).read_text(encoding="utf-8") for f in dict.fromkeys(r[0] for r in RULES)}
+new_texts, problems = dict(texts), []
+for f, old, new, n, sense in RULES:
+    t = new_texts[f]
+    have_old, have_new = t.count(old), t.count(new)
+    state = "apply" if have_old == n else "already" if have_old == 0 and have_new >= n else "MISMATCH"
+    print(f"{state:8} {f} {old} -> {new} (expected {n}, old {have_old}, new {have_new}): {sense}")
+    if state == "MISMATCH":
+        problems.append(f"{f}: {old!r} occurs {have_old} times, expected {n}")
+    elif state == "apply":
+        new_texts[f] = t.replace(old, new)
+for f, t in new_texts.items():
+    if GONE in t:
+        problems.append(f"{f} still names {GONE}")
+moved = (repo / NEW).exists() and not (repo / OLD).exists()
+if not moved and not (repo / OLD).is_file():
+    problems.append(f"{OLD} is not there and {NEW} is not there")
+if (repo / OLD).exists() and (repo / NEW).exists():
+    problems.append(f"both {OLD} and {NEW} exist")
+if problems:
+    print("REFUSED, nothing written:", *problems, sep="\n  ")
+    sys.exit(1)
+if "--counts" in sys.argv:
+    sys.exit(0)
+if not moved:
+    subprocess.run(["git", "mv", OLD, NEW], cwd=repo, check=True)
+    print(f"moved {OLD} -> {NEW}")
+edited = 0
+for f, t in new_texts.items():
+    if t != texts[f]:
+        (repo / f).write_text(t, encoding="utf-8")
+        edited += 1
+print(f"{edited} files edited; the move {'was already done' if moved else 'done'}")
+================== rules/kept.py
+"""WP20-L2: the rename list's rows that follow the move of `contracts/surface.md` to `contracts/adapter.md`.
+
+    uv run --frozen python -B kept.py [--write]       (run from the unit's worktree; R0's files are read, never edited)
+
+The rows of the old path are re-keyed to the new one with the count the tree now has (R0's `tree_hits`; the unit
+checks it equals the old count, and writes no reason), the `surface` rows of the five pointing files take the count
+the tree now has (a row at 0 is removed; the README row's reason loses the clause about the file name), and the
+section 'Kept hits (records)' says once that the history records name the old path. A second run changes nothing.
+Exit status 1 when a count is not what the move predicts (nothing is written).
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+repo = Path.cwd()
+sys.path[:0] = [str(repo / "tests" / "scripts"), str(repo / "scripts")]
+import rename_list_checks as rc  # noqa: E402
+
+A = "notes/mission-2/architecture/contracts/"
+OLD, NEW = A + "surface.md", A + "adapter.md"
+POINTING = tuple(A + f for f in ("README.md", "bindings.md", "couplings.md", "parts.md")) + ("notes/mission-2/functional/spec.md",)
+README = A + "README.md"
+README_OLD = " and the file name `surface.md` (33; D5, the last unit moves it)"  # the clause the move makes untrue
+HEADING = "## Kept hits (records)"
+FINISHED = "Finished folders:"
+NOTE = (
+    "The history records (the fit check, the review figures and package, the WP14 and WP19 records) name `contracts/surface.md`, "
+    "which moved to `contracts/adapter.md` {where}; they keep the name (RA's D5), and RA's rows for the old path are keyed to the new one."
+)
+NOTE_RE = re.compile(r"^The history records \(.*\) name `contracts/surface\.md`, which moved to `contracts/adapter\.md` .*\.$")
+WHERE = sys.argv[sys.argv.index("--where") + 1] if "--where" in sys.argv else "in unit L-2"
+ROW = re.compile(r"^\| (?P<unit>[A-Za-z0-9-]+) \| `(?P<file>[^`]+)` \| `(?P<term>[^`]+)` \| (?P<count>\d+) \| (?P<why>.*) \|$")
+
+UNIT = "L2"
+TEST_FILE = TEST = "tests/scripts/test_record_pointers.py"
+LIST = repo / "work-packages" / "WP20-rename-list.md"
+text = LIST.read_text(encoding="utf-8")
+doc = rc.parse(text)
+terms = rc.search_terms(doc)
+hits = {rc.words(term): found for term, found in rc.tree_hits(repo, terms, (NEW, *POINTING)).items()}  # by the term's words, whatever its case
+out, changes, problems = [], [], []
+for line in text.split("\n"):
+    m = ROW.match(line)
+    if not m or m["file"] not in (OLD, *POINTING):
+        out.append(line)
+        continue
+    f, t, was, why = m["file"], m["term"], int(m["count"]), m["why"]
+    if f == OLD:  # re-keyed; the count is the old one, the reason is untouched
+        n = hits.get(rc.words(t), {}).get(NEW, 0)
+        if n != was:
+            problems.append(f"{OLD} {t}: the row says {was}, {NEW} has {n}")
+        out.append(f"| {m['unit']} | `{NEW}` | `{t}` | {n} | {why} |")
+        changes.append(f"re-keyed: {t} ({n})")
+        continue
+    if rc.words(t) != ("surface",):  # the other rows of the pointing files are not this unit's: the tree check of R0 holds them
+        out.append(line)
+        continue
+    n = hits.get(rc.words(t), {}).get(f, 0)
+    if f == README and README_OLD in why:
+        why = why.replace(README_OLD, "")
+    if n == 0:
+        changes.append(f"removed: {f} {t} (was {was})")
+        continue
+    if n != was:
+        changes.append(f"{f} {t}: {was} -> {n}")
+    out.append(f"| {m['unit']} | `{f}` | `{t}` | {n} | {why} |")
+# the kept rows of the unit's own test file (the code table 'Kept hits'): each (term, reason); the count is R0's
+QUOTED = "the retired word quoted as the subject: "
+OWN = {
+    "surface": QUOTED + "the old name of the moved file (`surface.md`, `contracts/surface.md`), which the test shows is gone: the data of its checks",
+    "plant": "the verb 'plant', for a pointer put in a test's small tree to show the check red",
+}
+own_hits = {t: found.get(TEST_FILE, 0) for t, found in ((rc.words(k), v) for k, v in rc.tree_hits(repo, list(OWN), (TEST_FILE,)).items())}
+rows_new = [f"| {UNIT} | `{TEST_FILE}` | `{t}` | {own_hits[rc.words(t)]} | {why} |" for t, why in OWN.items()]
+if any(own_hits[rc.words(t)] == 0 for t in OWN):
+    problems.append(f"a kept row of {TEST_FILE} has no hit")
+out = [x for x in out if not (x.startswith(f"| {UNIT} | `{TEST_FILE}` |"))]
+start = out.index("## Kept hits")
+end = next((i for i in range(start + 1, len(out)) if out[i].startswith("## ")), len(out))
+last = max(i for i in range(start, end) if out[i].startswith("| "))
+out[last + 1 : last + 1] = rows_new
+changes.append(f"{len(rows_new)} kept rows of {TEST_FILE}")
+# the test ids the unit adds (collected now, in no baseline, named by no other unit's row): `added` rows of this unit
+collected = subprocess.run(
+    [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", TEST], capture_output=True, text=True, cwd=repo, check=False
+).stdout.split("\n")
+ids = [i.strip() for i in collected if "::" in i and i.strip().startswith("tests/")]
+baseline = set((repo / "work-packages" / "WP20-baseline-ids.txt").read_text(encoding="utf-8").split("\n"))
+mine = [f"| {UNIT} | added | - | `{i}` |" for i in ids if i not in baseline]
+out = [x for x in out if not x.startswith(f"| {UNIT} | added |")]
+header = out.index("## Test ids")
+tab_end = next((i for i in range(header + 1, len(out)) if out[i].startswith("## ")), len(out))
+last_row = max(i for i in range(header, tab_end) if out[i].startswith("| "))
+out[last_row + 1 : last_row + 1] = mine
+changes.append(f"{len(mine)} added test-id rows of {UNIT}")
+note = NOTE.format(where=WHERE)
+placed = [i for i, x in enumerate(out) if NOTE_RE.match(x)]
+if placed:
+    out[placed[0]] = note
+else:
+    at = out.index(FINISHED, out.index(HEADING))
+    out[at:at] = [note, ""]
+changes.append("the note on the moved path")
+for c in changes:
+    print(c)
+for p in problems:
+    print("PROBLEM:", p)
+if problems:
+    sys.exit(1)
+new_text = "\n".join(out)
+if new_text == text:
+    print("nothing to change")
+elif "--write" in sys.argv:
+    LIST.write_text(new_text, encoding="utf-8")
+    print("written")
+================== rules/prune.py
+"""WP20-L2: the pruning list follows the move of `contracts/surface.md` (run from the repository's top, after the move's commit).
+
+    uv run --frozen python -B prune.py COMMIT [--write]
+
+COMMIT is the full hash of the commit that moved the file. The list's check (tests/scripts/test_pruning_list.py) finds one
+deletion since P that no row names, the old path (git no longer pairs it with the new file against P: the content has changed by
+more than half since), so one row names it, as the seat views' row did (the same fallout of the rename package, the same
+shape), after that row; and the totals cell, which says the rows sum to the deleted set, says what they sum to with the row
+(2,205 files and 386,061 lines: this file had 103 lines at P). Every replacement is exact with its expected count; a miss
+stops the script, and nothing is written without --write. A second run changes nothing.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+PRUNE = Path("work-packages/WP18-pruning-list.md")
+OLD = "notes/mission-2/architecture/contracts/surface.md"
+NEW = "notes/mission-2/architecture/contracts/adapter.md"
+SEATS = "| The seat views, their tests and their six figures"
+FILES, LINES = 1, 103  # the file at P (f2d8fcec7685): `git grep -I -c '' f2d8fcec7685 -- <path>`
+COMMIT = sys.argv[1]
+ROW = (
+    f"| The contracts record of the MCP and command-line adapter (moved by the rename package) | `{OLD}` | {FILES} | {LINES} | `{COMMIT}` | "
+    f"move: the rename package moved the record to `{NEW}` with its content unchanged; git pairs the two no longer against P, the file having "
+    "changed by more than half since, so the old path reads as deleted since P and is named here. "
+    f"| `git ls-tree -r --name-only f2d8fcec7685 -- {OLD}` |"
+)
+CELL = re.compile(r"\| Files and lines of the deleted set \| not applicable \| (?P<cell>[^\n]*) \|\n")
+NEW_CELL = (
+    "2,205 files, 386,061 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, and the rename package's "
+    "fallout adds the 8 files and 918 lines of the seat views and the 1 file and 103 lines of the contracts record of the adapter: "
+    "files git no longer pairs as moved)"
+)
+text = PRUNE.read_text(encoding="utf-8")
+lines = text.split("\n")
+if ROW in lines:
+    print("the row is there already")
+else:
+    at = [i for i, x in enumerate(lines) if x.startswith(SEATS)]
+    if len(at) != 1 or any(f"`{OLD}`" in x for x in lines):
+        print(f"expected one seat views row and no row of {OLD}: found {len(at)}")
+        sys.exit(1)
+    lines.insert(at[0] + 1, ROW)
+text = "\n".join(lines)
+m = CELL.search(text)
+if m is None or text.count("| Files and lines of the deleted set |") != 1:
+    print("expected one totals cell")
+    sys.exit(1)
+if m["cell"] != NEW_CELL:
+    if not m["cell"].startswith("2,204 files, 385,958 lines (the rows above sum to the same"):
+        print("the totals cell is neither the old one nor the new one:", m["cell"][:80])
+        sys.exit(1)
+    text = text[: m.start("cell")] + NEW_CELL + text[m.end("cell") :]
+if "--write" in sys.argv and text != PRUNE.read_text(encoding="utf-8"):
+    PRUNE.write_text(text, encoding="utf-8")
+    print("written: 1 row, the totals cell")
+else:
+    print("nothing written" if "--write" in sys.argv else "dry run")
+================== rules/checks.py
+"""WP20-L2: what the move leaves true (run on the result of recs.py, kept.py and prune.py, against a clone of the base).
+
+    uv run --frozen python -B checks.py ROOT BASE
+
+ROOT is the tree after the unit; BASE a clone of dev as the unit started. Prints each check; exit status 1 on any fault.
+  1. the moved file is the old one byte for byte, and the old path is gone;
+  2. each of the five pointing files equals the base's with the counted phrase replaced, and nothing else (so that exactly
+     the six lines changed);
+  3. every hit of `surface.md` in the tree is a history record (a file of the lists below) or a kept row of the lists;
+  4. the pruning list: one row of the old path; its Files and Lines columns sum to the totals cell.
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+root, base = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+C = "notes/mission-2/architecture/contracts/"
+OLD, NEW = C + "surface.md", C + "adapter.md"
+RULES = {
+    C + "README.md": ("`surface.md`", "`adapter.md`", 1),
+    C + "bindings.md": ("`surface.md`", "`adapter.md`", 1),
+    C + "couplings.md": ("`surface.md`", "`adapter.md`", 1),
+    C + "parts.md": ("`surface.md`", "`adapter.md`", 1),
+    "notes/mission-2/functional/spec.md": ("`contracts/surface.md`", "`contracts/adapter.md`", 2),
+}
+ALLOWED = (  # files that may still name `surface.md`: each is a history record or a record of the package itself
+    "notes/mission-2/architecture/fit-check.md",
+    "notes/mission-2/architecture/review-figures.md",
+    "notes/mission-2/architecture/review-package.md",
+    "work-packages/WP14",  # WP14*-decisions, -review, -scope-of-work and the unit briefs under briefs/wp14/
+    "work-packages/WP19-carve-list.md",
+    "work-packages/WP20-",  # the decisions, the rename list (the Files row and the kept rows) and the unit records
+    "work-packages/WP18-pruning-list.md",
+    "work-packages/briefs/",
+    "tests/scripts/test_record_pointers.py",  # this unit's test: the old name as data, with its kept rows
+)
+problems: list[str] = []
+
+
+def git(*args: str, cwd: Path = root) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+# 1
+old_bytes = subprocess.run(["git", "show", f"HEAD:{OLD}"], cwd=base, capture_output=True, check=True).stdout
+if (root / NEW).read_bytes() != old_bytes:
+    problems.append(f"{NEW} is not the base's {OLD} byte for byte")
+if (root / OLD).exists():
+    problems.append(f"{OLD} is still there")
+print("1. the moved file equals the old one; the old path is gone")
+# 2
+for f, (old, new, n) in RULES.items():
+    before = (base / f).read_text(encoding="utf-8")
+    if before.count(old) != n:
+        problems.append(f"{f}: the base holds {before.count(old)} of {old}, expected {n}")
+    after = (root / f).read_text(encoding="utf-8")
+    if after != before.replace(old, new):
+        problems.append(f"{f}: differs from the base with {old} replaced")
+    changed = sum(a != b for a, b in zip(before.split("\n"), after.split("\n")))
+    print(f"2. {f}: {changed} lines changed (expected {n} at most), the rest byte for byte")
+# 3
+hits = [x for x in git("grep", "-n", "-I", "--", "surface\\.md", "--", ".").splitlines() if x]
+files: dict[str, int] = {}
+for h in hits:
+    path = h.split(":", 1)[0]
+    files[path] = files.get(path, 0) + 1
+    if not path.startswith(ALLOWED):
+        problems.append(f"a live hit of surface.md: {h[:120]}")
+print(f"3. {len(hits)} hits of surface.md in {len(files)} files, every one a history record, a record of the package or this unit's test")
+# 4
+prune = (root / "work-packages" / "WP18-pruning-list.md").read_text(encoding="utf-8")
+rows = [x for x in prune.split("\n") if x.startswith("| ") and x.count(" | ") == 6 and re.search(r"\| [\d,]+ \| [\d,]+ \| `[0-9a-f]{40}` \|", x)]
+mine = [x for x in rows if f"`{OLD}`" in x]
+if len(mine) != 1:
+    problems.append(f"the pruning list has {len(mine)} rows of {OLD}")
+files_sum = sum(int(re.search(r"\| ([\d,]+) \| ([\d,]+) \| `[0-9a-f]{40}`", x).group(1).replace(",", "")) for x in rows)
+lines_sum = sum(int(re.search(r"\| ([\d,]+) \| ([\d,]+) \| `[0-9a-f]{40}`", x).group(2).replace(",", "")) for x in rows)
+cell = re.search(r"\| Files and lines of the deleted set \| not applicable \| ([\d,]+) files, ([\d,]+) lines", prune)
+if not cell or (int(cell[1].replace(",", "")), int(cell[2].replace(",", ""))) != (files_sum, lines_sum):
+    problems.append(f"the totals cell says {cell and cell.groups()}, the {len(rows)} rows sum to {files_sum} files and {lines_sum} lines")
+print(f"4. the pruning list: {len(rows)} rows sum to {files_sum:,} files and {lines_sum:,} lines; the cell says the same")
+if problems:
+    print("FAULTS:", *problems, sep="\n  ")
+    sys.exit(1)
+print("checks: no fault")
+================== rules/replay.sh
+#!/bin/bash
+# The replay of unit L-2 from a fresh clone of dev WITH HISTORY (base 0f8dae72, the commit the unit was cut from).
+#   bash replay.sh OUT          (this file's folder holds recs.py, kept.py, prune.py and checks.py)
+# W is the unit's worktree: it supplies the clone's source, the hand-written test file, and the files compared at the end.
+# The replay then checks that the unit's other files (the test; the driver record) are the only ones it takes from W.
+S=/private/tmp/claude-501/s/139381849355/scratchpad/l2
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-L2
+BASE=0f8dae72
+C1=5edb30378e9dfb384e1138f7c5f85dde63d9bb58            # the commit that moved the file (part 1 of the unit)
+WHERE='at `5edb3037` (unit L-2)'
+R=$(cd "$(dirname "$0")" && pwd)
+OUT=$1
+rm -rf "$OUT" "$OUT.base"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q $BASE || exit 1       # a clone with history, at the base
+git clone -q "$W" "$OUT.base" && git -C "$OUT.base" checkout -q $BASE || exit 1   # the base, for checks.py
+cd "$OUT" || exit 1
+git -C "$W" show HEAD:tests/scripts/test_record_pointers.py > tests/scripts/test_record_pointers.py   # the hand-written test (first step of the unit)
+git add tests/scripts/test_record_pointers.py
+uv run --frozen python -B "$R/recs.py" .          || exit 1
+uv run --frozen python -B "$R/recs.py" . | tail -1                                     # the second run: 0 files edited
+git add -A notes tests                                                                  # the index is what R0's search reads
+uv run --frozen python -B "$R/kept.py" --write --where "$WHERE" | tail -3 || exit 1
+uv run --frozen python -B "$R/kept.py" --write --where "$WHERE" | tail -1              # the second run: nothing to change
+uv run --frozen python -B "$R/prune.py" $C1 --write || exit 1
+uv run --frozen python -B "$R/prune.py" $C1 --write                                    # the second run: nothing written
+uv run --frozen python -B "$R/checks.py" . "$OUT.base" || exit 1
+# the files the unit changes, compared with the worktree's: diff -rq must print nothing
+for p in notes/mission-2/architecture/contracts notes/mission-2/functional/spec.md work-packages/WP18-pruning-list.md work-packages/WP20-rename-list.md tests/scripts/test_record_pointers.py; do
+  diff -rq "$OUT/$p" "$W/$p" && echo "same: $p"
+done
+================== rules/mut.sh
+#!/bin/bash
+# The mutations: each plants one fault in a scratch clone of the unit's head and shows which check goes red.
+#   bash mut.sh MUT          MUT is a scratch directory (a clone of W at its head, made here)
+S=/private/tmp/claude-501/s/139381849355/scratchpad/l2
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-L2
+R=$(cd "$(dirname "$0")" && pwd)
+M=$1
+rm -rf "$M" && git clone -q "$W" "$M" && cd "$M" || exit 1
+C=notes/mission-2/architecture/contracts
+T="uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_record_pointers.py"
+back() { git checkout -q -- . ; git clean -fdq -e .venv; }
+echo "== T1 the old name back in a contracts file (parts.md): the pointer test is red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("notes/mission-2/architecture/contracts/parts.md"); t = p.read_text(); p.write_text(t.replace("`adapter.md`", "`surface.md`", 1))
+PY
+$T 2>&1 | grep -E "^(E  .*(surface|dangling)|FAILED|[0-9]+ (passed|failed))" | head -4; back
+echo "== T2 a spec.md pointer to a file that is not there: red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("notes/mission-2/functional/spec.md"); t = p.read_text(); p.write_text(t.replace("`contracts/adapter.md`", "`contracts/no-such.md`", 1))
+PY
+$T 2>&1 | grep -E "^(E  .*(no-such|surface)|FAILED|[0-9]+ (passed|failed))" | head -4; back
+echo "== T3 the old file put back beside the new: the existence test is red"
+cp $C/adapter.md $C/surface.md
+$T 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))" | head -3; back
+echo "== T4 the checker's own plant: dangling() blind (it keeps only names that are tails of no file: now it keeps none): the plant test is red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("tests/scripts/test_record_pointers.py"); t = p.read_text()
+old = "{n for n in NAME.findall(text) if not any("
+assert t.count(old) == 1
+p.write_text(t.replace(old, "{n for n in NAME.findall(text) if False and not any("))
+PY
+$T 2>&1 | grep -E "^(FAILED|[0-9]+ (passed|failed))" | head -4; back
+echo "== S1 recs.py: a rule's count 2 -> 1 (spec.md): refuses, nothing written (run on the base)"
+rm -rf "$M.b" && git clone -q "$W" "$M.b" && git -C "$M.b" checkout -q 0f8dae72 && cd "$M.b" && sed 's/`contracts\/adapter.md`", 2,/`contracts\/adapter.md`", 1,/' "$R/recs.py" > "$M.recs1.py"
+cmp -s "$R/recs.py" "$M.recs1.py" && echo "MUTATION DID NOT CHANGE THE SCRIPT"
+uv run --frozen python -B "$M.recs1.py" . | tail -3; git status --short | head -3; echo "(files changed: $(git status --short | wc -l))"
+echo "== S2 recs.py: the old text changed: refuses, nothing written"
+sed 's/"`surface.md`", "`adapter.md`", 1, "the index row/"`surfaces.md`", "`adapter.md`", 1, "the index row/' "$R/recs.py" > "$M.recs2.py"
+uv run --frozen python -B "$M.recs2.py" . | tail -3; echo "(files changed: $(git status --short | wc -l))"
+cd "$M" || exit 1
+echo "== K1 kept.py: a re-keyed row's count 7 -> 6 in the list: PROBLEM, exit 1 (run on the base list plus the move: use the head, with the row altered back)"
+git checkout -q -- . 
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("work-packages/WP20-rename-list.md"); t = p.read_text()
+new = "| RA | `notes/mission-2/architecture/contracts/adapter.md` | `outcome` | 7 |"
+assert t.count(new) == 1
+p.write_text(t.replace(new, new.replace("adapter.md", "surface.md").replace("| 7 |", "| 6 |")))
+PY
+uv run --frozen python -B "$R/kept.py" | tail -2; echo "exit ${PIPESTATUS[0]}"; back
+echo "== K2 R0's check: a re-keyed row deleted from the list: red (run with the shadow copy of the checker, which has the threshold the unit needs)"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text().split("\n")
+keep = [x for x in lines if not x.startswith("| RA | `notes/mission-2/architecture/contracts/adapter.md` | `land` |")]
+assert len(keep) == len(lines) - 1
+p.write_text("\n".join(keep))
+PY
+uv run --frozen python -B $S/shadow/run.py $S/shadow "$M" | tail -2; back
+echo "== K3 R0's check: README's surface row left at 2: red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("work-packages/WP20-rename-list.md"); t = p.read_text()
+old = "| RA | `notes/mission-2/architecture/contracts/README.md` | `surface` | 1 |"
+assert t.count(old) == 1
+p.write_text(t.replace(old, old.replace("| 1 |", "| 2 |")))
+PY
+uv run --frozen python -B $S/shadow/run.py $S/shadow "$M" | tail -2; back
+echo "== C1 checks.py: adapter.md changed by one character: red"
+cd "$M" && echo "x" >> $C/adapter.md && uv run --frozen python -B "$R/checks.py" . "$S/base" | tail -3; back
+echo "== C2 checks.py: a live pointer to the old file in a record outside the lists (notes/mission-3/documentation-scope.md): red"
+echo 'see `contracts/surface.md`' >> notes/mission-3/documentation-scope.md && uv run --frozen python -B "$R/checks.py" . "$S/base" | tail -3; back
+echo "== C3 checks.py: the pruning list's totals cell 2,205 -> 2,204: red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("work-packages/WP18-pruning-list.md"); t = p.read_text()
+assert t.count("2,205 files, 386,061 lines") == 1
+p.write_text(t.replace("2,205 files, 386,061 lines", "2,204 files, 386,061 lines"))
+PY
+uv run --frozen python -B "$R/checks.py" . "$S/base" | tail -3; back
+echo "== P1 the pruning list's row taken away: test_pruning_list's uncovered-deletions check is red"
+uv run --frozen python - <<'PY'
+from pathlib import Path
+p = Path("work-packages/WP18-pruning-list.md")
+lines = p.read_text().split("\n")
+keep = [x for x in lines if not x.startswith("| The contracts record of the MCP and command-line adapter")]
+assert len(keep) == len(lines) - 1
+p.write_text("\n".join(keep))
+PY
+uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_pruning_list.py 2>&1 | grep -E "^(E  .*surface|FAILED|[0-9]+ (passed|failed))" | head -4; back
+================== end
