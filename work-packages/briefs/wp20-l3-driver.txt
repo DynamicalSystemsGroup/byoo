@@ -1,0 +1,45 @@
+WP20-L3: the functional glossary's generator gets --check (item 5 of the last unit; section 2.5 of the Phase A record)
+Built Tue 29 Dec 2026, 07:04 EST, in worktree WP20-L3 (branch WP20-L3, cut from dev 0f8dae72).
+
+FILES
+  spec/functional/glossary.py                   main(argv=None, target=TARGET) -> int with --check; docstring names the command; __main__ calls sys.exit(main())
+  tests/functional/test_functional_glossary.py  five tests beside the staleness test
+  work-packages/WP20-rename-list.md             five 'added' rows (unit L3), written by script (below); no tool edited
+
+RED (before the code; the function took no arguments, so the failure is a TypeError, not the assertion the record expected)
+tests/functional/test_functional_glossary.py:81: TypeError
+E       TypeError: main() got an unexpected keyword argument 'target'
+tests/functional/test_functional_glossary.py:87: TypeError
+E       TypeError: main() got an unexpected keyword argument 'target'
+tests/functional/test_functional_glossary.py:93: TypeError
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_passes_on_the_real_files
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_finds_a_drifted_copy_and_leaves_it_as_it_was
+FAILED tests/functional/test_functional_glossary.py::test_check_mode_finds_a_missing_copy_and_does_not_create_it
+FAILED tests/functional/test_functional_glossary.py::test_without_check_the_copy_is_written_and_then_passes
+4 failed, 32 passed in 2.31s
+  The subprocess test (--check on the script) passes before the code too: the old main ignored the argument and rewrote identical bytes.
+  It is a regression guard for the script path and for exit status; the mutations below are what show the other four bite.
+
+GREEN
+36 passed in 1.39s  (tests/functional/test_functional_glossary.py; the file had 31 tests)
+
+MUTATIONS (the plant is the mutation; code restored after each)
+  A  --check writes the file instead of comparing:  2 failed, 34 passed in 0.91s
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_missing_copy_and_does_not_create_it
+  B  --check always returns 0:                      2 failed, 34 passed in 0.90s
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_drifted_copy_and_leaves_it_as_it_was
+       FAILED tests/functional/test_functional_glossary.py::test_check_finds_a_missing_copy_and_does_not_create_it
+
+READERS
+  Nothing calls the script's main: git grep over the tree finds only the tests' imports of ROOT/load/render and the logical glossary's use of the module's functions.
+  scripts/check.sh runs one generator's --check (notes/mission-2/crosswalk/build.py --check); it does not run this one, and nothing else does.
+  The staleness test (test_glossary_md_is_the_rendering_of_the_yaml) already makes the full test tier fail on a stale glossary.md, and its message
+  names the write command, which stays true. check.sh is not changed.
+
+RENAME LIST
+  The new test names must carry none of the table's old words (R0 read 'check_mode' as the term 'mode' and printed a fault: the names were reworded).
+  Five 'added' rows, unit L3, appended by a script that takes the ids from pytest's collection (as G2's ids.py did); a second run adds nothing.
+  uv run --frozen python tests/scripts/rename_list_checks.py: 6313 hits, every one a kept row; no fault.
+
+SIZE: code 38 lines changed in glossary.py (about 26 of them the function and its docstring), tests 37 lines; under 600.

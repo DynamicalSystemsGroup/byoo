@@ -7,6 +7,8 @@ symbol in `spec.md`'s mathematics is a glossary symbol or built from glossary sy
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 
 import pytest
 from functional import byoo, glossary
@@ -66,6 +68,43 @@ def test_glossary_md_is_the_rendering_of_the_yaml(data):
     assert glossary.TARGET.read_text(encoding="utf-8") == rendered, (
         "glossary.md is stale: run `uv run --frozen python spec/functional/glossary.py`"
     )
+
+
+def test_check_passes_on_the_real_files():
+    assert glossary.main(["--check"]) == 0
+
+
+def test_check_finds_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path):
+    target = tmp_path / "glossary.md"
+    target.write_text(glossary.render(data) + "a hand edit\n", encoding="utf-8")
+    before = target.read_bytes()
+    assert glossary.main(["--check"], target=target) == 1
+    assert target.read_bytes() == before
+
+
+def test_check_finds_a_missing_copy_and_does_not_create_it(tmp_path):
+    target = tmp_path / "glossary.md"
+    assert glossary.main(["--check"], target=target) == 1
+    assert not target.exists()
+
+
+def test_without_check_the_copy_is_written_and_then_passes(data, tmp_path):
+    target = tmp_path / "glossary.md"
+    assert glossary.main([], target=target) == 0
+    assert target.read_text(encoding="utf-8") == glossary.render(data)
+    assert glossary.main(["--check"], target=target) == 0
+
+
+def test_the_module_runs_as_a_script_path_with_check():
+    script = glossary.ROOT / "spec" / "functional" / "glossary.py"
+    run = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={},
+    )
+    assert run.returncode == 0, run.stderr
 
 
 def test_every_source_is_a_con_id_a_record_id_or_a_ruling_time(data):
