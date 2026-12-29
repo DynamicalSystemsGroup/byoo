@@ -74,7 +74,7 @@ PD-1 settles only that the command line is a separate in-process adapter over th
 
 Modules `byoo.adapters.{rdf,sqlite,sysml,mongo}` in the one `byoo` distribution, imported lazily; extras `rdf` and `mongo`; SQLite and SysML v2 need none (PD-6). `byoo[rdf]` brings rdflib and pyshacl, the second needed by the conformance runner and not the adapter (PD-6, PD-8); the core's runtime dependencies are none beyond the standard library (PD-8). The extra's modules sit under `src/byoo`, so mission R-12's count includes them until the chief engineer rules otherwise; PD-6 and PD-8 give both readings (ruling R-K).
 
-| Adapter | Reaches | Token | Failure answer | Cited |
+| Adapter | Reaches | Token | Failure reply | Cited |
 |---|---|---|---|---|
 | RDF | a document, file or SPARQL endpoint | digest of the subject's description; write compares the document digest, then replaces it | `Refused` stale; `Unreachable` cannot be determined | PD-6 |
 | SQLite | one database file on one host | version column, else a row digest; `mode=ro` reader and one writer connection | `rowcount 0` is `Refused` | PD-6, PD-5 |

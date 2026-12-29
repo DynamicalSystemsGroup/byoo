@@ -5,11 +5,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`notes/mission-2/glossary-draft.md`); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. Phase 0 is open: its packages (WP18 pruning, WP19 carve-back, WP20 vocabulary, WP21 documentation site scope) are scoped one at a time, the pruning first. No PM is running; PM7 and earlier PM sessions are idle and stale. Items 1 to 3 below describe Mission 2's run and are history. **For phase 1's research sprint brief:** include `notes/mission-3/coupling-oracle-patterns.md` (his direction, 27 Dec).
+0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`notes/mission-2/glossary-draft.md`); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. **State at Tue 29 Dec 2026, 14:44:** phase 0, heading for M6. WP18 and WP19 accepted. WP20 built and merged to its freeze (L-5F at `fb11a5ca`, X = `ea7592eb`); left, in order: (a) WP20-L5R, records only, merges; (b) the ACE's acceptance of WP20 (a row in `WP20-decisions.md`, INDEX and board); (c) WP21-U3 Phase B (planned in `briefs/wp21-u3-driver.txt`, calls in `WP21-decisions.md`), then WP21's acceptance; (d) the M6 pull request for the chief engineer, a merge commit, carrying the package check's M6 list and `WP20-glossary-proposals.md`. Read with WP20: `WP20-scope-of-work.md`, `WP20-package-check.md`, `briefs/wp20-l5f-driver.txt`. **For phase 1's research sprint brief:** include `notes/mission-3/coupling-oracle-patterns.md` (his direction, 27 Dec).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
-   files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
+   files of the open packages (`WP20-decisions.md`, `WP21-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
-3. The PM is an app session: **PM7** (`local_a4cea24a-b762-4b1b-9d03-5f444028dd3d`, started 25 Dec 13:46 at the unfreeze), briefed from `work-packages/briefs/pm-handover.md` (PM6 to PM7) and `MISSION-2-breakdown.md`. PM6 (`local_d0b13fdb-...`) is retired, idle since the freeze; PM7's old card was dismissed. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
+3. The PM is an app session: **PM10** (`local_ab2e6027-7371-4cb1-866c-829e3c3a755c`, on Sonnet), which stays to M6 and then rotates. PM9 and earlier are idle and retired. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
 4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
 5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
    committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
@@ -801,3 +801,45 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **M6:** the pull request promised for this morning has slipped: WP20 has its last unit's five pieces, its review and acceptance left, then WP21-U3 and WP21's acceptance. The morning report says so.
 - **Clean-up:** no processes of mine; live worktrees are WP20-L (the record) and L1 to L3; no merged branch left.
 - **PM:** PM10 stays to M6, the phase boundary.
+
+### Step-back, Tue 29 Dec 2026, 09:13 (ACE)
+
+- **Measured (two hours):** two merges: L-3 (07:17), L-2 (08:38), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 4 to 16.
+- **Remaining:** 5 units at 07:13, now 3: L-1 (third round built at `d8adc86d`, small delta review running, gate green), L-4 (after L-1), L-5 (after L-4); then the whole-package review and WP20's acceptance. Remaining is going down.
+- **Rework:** L-1 is on its third round and twice its plan; each round fixed a real weakness in a check that freezes at acceptance. If this round's review fails on anything beyond wording, L-1's remaining fix is cut into its own small unit rather than a fourth round on the same files.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). To shorten the path to M6, WP21-U3's read-only Phase A runs now beside L-1; its edits wait for WP20's acceptance, as its scope says.
+- **Clean-up:** no processes of mine; live worktrees WP20-L (record), WP20-L1, WP21-U3; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary.
+- **M6:** the pull request has slipped past this morning, as the 07:16 report said.
+
+### WP20's closing unit built (L-5), Tue 29 Dec 2026, 10:57 (the closing builder; the ACE re-enters here for WP20)
+
+- **State:** L-5 is built on branch `WP20-L5` (cut from `dev` at `2076db40`, the merge of L-4). It adds, to the rename list, the sections 'Totals' and 'Hand-over closed' with their checks (`totals_problems`, `closing_problems`), the Units table to the head (L1 and L4), the final searches and the derived-noun search; the Units check as it was before the unit (it reads the first-parent line of the head; two repairs for the shape of `main` and of a pull request's merge ref, `--topo-order` and a fallback to the second parent, were built and cut by the ACE's ruling, and at L-5F the check reads that line from the frozen commit); fix round 1 (the code review's four fixes, the senses review's records, the effect cluster as 'actuated change', the notes' counts; section 13 of the record); fix round 2 (the authority's replies as 'reply', the note's counts measured once, the Units check restored; section 14); and `work-packages/WP20-package-check.md` (R-1 to R-9 with the output pasted). Its record is `work-packages/briefs/wp20-l5-driver.txt`; it names exactly what L-5F adds.
+- **What is left, in order:** (1) the two fresh whole-package reviews (mechanics, senses) of L-5's head; (2) the PM adds the senses review's table to the package check (R-9) and writes progress and board; (3) L-5 merges through the gate; (4) L-5F, the freeze of the three live-tree checks (a tiny last step with its own tiny review); (5) the ACE's acceptance record in `WP20-decisions.md` (the index row says 'not yet accepted' until then); (6) WP21's U3; (7) the M6 pull request, a merge commit and not a squash, for the glossary move's history (before the freeze the Units check is red on `main` and on a pull request's merge ref, whatever the merge shape; from L-5F it reads the frozen commit (`WP20-decisions.md:121`), so L-5F must be on `dev` before the milestone pull request opens), with the chief engineer's list at the end of the package check.
+- **Read first on re-entry:** `work-packages/WP20-package-check.md`, `work-packages/briefs/wp20-l5-driver.txt`, then the last rows of `WP20-decisions.md`.
+
+### Step-back, Tue 29 Dec 2026, 11:13 (ACE)
+
+- **Measured (two hours):** two unit merges: L-1 (09:24), L-4 (10:21), each through the gate worktree, plus the last unit's Phase A record. CI green on every `dev` head. No package accepted. Load 4 to 11.
+- **Remaining:** 3 units at 09:13, now 1: L-5 (built at `6545f786`, about 590 hand lines; three fresh reviews running: L-5's code, the whole package's mechanics R-1 to R-8, senses R-9), then the freeze L-5F with its own tiny review, then WP20's acceptance. Remaining is going down.
+- **Found on the way:** L-5's builder found that the Units check, reading git's first-parent line, would refuse every row after the `dev` to `main` merge; fixed test first (`--topo-order`), simulated on that merge. The M6 merge must be a merge commit, as the pull request will say.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The scaffold is gone (L-4), the checks freeze at acceptance, and WP21-U3's Phase B is planned and waits only on that acceptance.
+- **Clean-up:** no processes of mine; WP20-L and WP20-L4 worktrees gone; live: WP20-L5, WP21-U3.
+- **PM:** PM10 stays to M6, now near.
+
+### Step-back, Tue 29 Dec 2026, 13:13 (ACE)
+
+- **Measured (two hours):** one merge: L-5 (`ea7592eb`), after five fresh reviews (L-5's code, the package's mechanics, senses and two follow-ups reading the large word groups in full) and three fix rounds (about 230, net −45, and under 15 docs lines). CI green on every `dev` head. No package accepted. Load 3 to 11.
+- **Remaining:** 1 unit at 11:13, now the freeze L-5F only (building against X = `ea7592eb`), then its tiny review, its gate, and WP20's acceptance. Remaining is going down.
+- **Rework and convergence:** the reviews found old senses the earlier units' reasons had hidden (`tier` as strictness, `answer` for an adapter's or authority's reply, `effect` for an actuated write's change), all renamed. The Units check's line-chooser failed three designs on branch shapes, so it was cut: the check reads `dev`'s first-parent line and, after the freeze, the frozen commit. One unit's missed size acceptance (K) was recorded after the fact.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The freeze leaves no tax on later work: every frozen check reads X through git. L-5F must be on `dev` before the M6 pull request opens.
+- **Clean-up:** no processes of mine; live worktrees WP20-L5F and WP21-U3; no merged branch left.
+- **PM:** PM10 stays to M6.
+
+### Step-back, Tue 29 Dec 2026, 15:14 (ACE)
+
+- **Measured (two hours):** three merges: L-5F (the freeze, `fb11a5ca`), L-5R (records of the close, `239c2ab9`), and the PM's close records. CI green on every `dev` head. **WP20 accepted** at this step-back (`WP20-decisions.md`).
+- **Remaining for M6:** WP21-U3 Phase B (planned; seven commits, the move alone in its own), WP21's acceptance, then the M6 pull request (a merge commit) with the package check's list. Remaining is going down: WP20's 31 units are done.
+- **Strategy:** phase 0's vocabulary pass is closed before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The frozen checks leave no tax on later work.
+- **Clean-up:** no processes of mine. The gate and L-5R worktrees are the PM's to remove after its merge; WP21-U3's is live.
+- **PM:** PM10 stays through WP21-U3 and M6, then rotates.

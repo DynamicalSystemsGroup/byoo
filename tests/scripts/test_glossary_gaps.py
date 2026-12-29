@@ -1,4 +1,4 @@
-"""R-6 (WP20, D-5): every replacement name of the rename table has a home in a glossary or a row in the proposals note.
+"""Every replacement name of the rename table has a home in a glossary or a row in the proposals note.
 
 The rename table (work-packages/WP20-rename-list.md) gives each retired or avoided word one or more replacement
 names. A replacement name has a home when the approved glossary's text (its sections 1 to 7) uses it, when the

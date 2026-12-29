@@ -9,7 +9,7 @@
 
 The vocabulary. The first mission's word lists (SCAT's, ANT's, the agentic process's and the glossary's, read
 from the entry packages) are dropped, and with them the reading of `packages/*`; the check that fails on
-retired code identifiers is WP20's. What stays is the machinery. The words come from an optional `--terms`
+retired code identifiers is `--identifiers`, below. What stays is the machinery. The words come from an optional `--terms`
 file: one term per line, `#` starts a comment, a term may be several words, a `[ordinary]` line starts the
 ordinary English words and a `[distinctive]` line returns to the others. The base is scanned as whole words;
 a name is split at underscores and capitals, so `coder_role` holds the word `coder`; a hyphen or an underscore
@@ -307,7 +307,7 @@ def scan_imports(base: Path) -> list[str]:
 
 _WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
 SCANNED = ("spec", "tests")
-"""The roots the identifier check reads by default; the documentation's paths are added when they exist."""
+"""The roots the identifier check reads by default; a later package adds the documentation's paths."""
 
 
 def name_words(name: str) -> list[str]:

@@ -1,4 +1,4 @@
-"""The status lines of the six design records say what the decisions files record (WP20, R-7).
+"""The status lines of the six design records say what the decisions files record.
 
 Six records of Mission 2 (the functional specification, the logical board, FA-1, the placement record, the crew
 stations and the physical test design) carried a status line that read 'Draft' after the packages that delivered
@@ -33,7 +33,7 @@ EXPECTED = {
     "notes/mission-2/logical/crew-stations.md": ("WP14d", "27 Dec 2026 at 16:27"),
     "notes/mission-2/physical/test-design.md": ("WP15", "27 Dec 2026 at 16:27"),
 }
-# what a line says beyond the common text: the supersession the specification states, the gaps WP15 notes
+# what a line says beyond the common text: the supersession the specification states, the gaps the physical test design notes
 SAYS = {
     "notes/mission-2/functional/spec.md": (
         "supersedes `notes/mission-2/architecture/math-spec.md`",
@@ -125,7 +125,7 @@ def status_files_of(source: str) -> tuple[str, ...]:
 
 
 def file_problems(files: tuple[str, ...], expected: dict[str, tuple[str, str]]) -> list[str]:
-    """The files the checker names (R0's `STATUS_FILES`) against the files this test expects."""
+    """The files the checker names (the checker's `STATUS_FILES`) against the files this test expects."""
     problems = [f"{p}: a status file without an expected line" for p in files if p not in expected]
     problems += [f"{p}: expected, and not a status file" for p in expected if p not in files]
     return problems

@@ -35,6 +35,7 @@ before, and so does a Python file that does not tokenise (read as whole lines).
 from __future__ import annotations
 
 import ast
+import difflib
 import importlib.util
 import io
 import os
@@ -46,9 +47,9 @@ import tokenize
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
+from itertools import pairwise
 from pathlib import Path
 
-MARKER = "RENAME IN PROGRESS"
 HEX40 = re.compile(r"[0-9a-f]{40}")
 TICKED = re.compile(r"`([^`]+)`")
 COUNTED = re.compile(r"`([^`]+)` (\d+)/(\d+)/(\d+)")
@@ -67,8 +68,11 @@ FILES = "Files"
 KEPT = "Kept hits"
 KEPT_RECORDS = "Kept hits (records)"
 CENSUS = "Census at Q2"
+UNITS = "Units"
 IDS = "Test ids"
 HAND = "Hand-over"
+CLOSED = "Hand-over closed"
+TOTALS = "Totals"
 HEADERS = {
     TABLE: ["old", "new", "glossary row", "kind", "kept senses", "call"],
     CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
@@ -86,8 +90,11 @@ HEADERS = {
         "design lines",
         "other lines",
     ],
+    UNITS: ["unit", "merge commit", "label", "joined"],
     IDS: ["unit", "disposition", "old id", "new id"],
     HAND: ["item", "what the previous package hands over", "the check that closes it"],
+    CLOSED: ["item", "closed by", "commit"],
+    TOTALS: ["count", "total", "counted from"],
 }
 KINDS = ("every sense", "one sense", "avoid", "picture", "verbose")
 DISPOSITIONS = ("code", "design", "history", "deferred", "generated", "not text", "other")
@@ -168,10 +175,6 @@ def bare(cell: str) -> str:
     """A cell without its backticks (a term, a pattern or a path in code form)."""
     cell = cell.strip()
     return cell[1:-1] if len(cell) > 2 and cell[0] == cell[-1] == "`" else cell
-
-
-def in_progress(doc: Doc) -> bool:
-    return any(line.strip() == MARKER for line in doc.header)
 
 
 def q_commit(doc: Doc) -> str:
@@ -438,16 +441,6 @@ def _vocabulary():
     return module
 
 
-def _safety():
-    """The scaffold's floor and writing module, read from the checkout (the tools' own `require`)."""
-    path = Path(__file__).resolve().parents[2] / "scripts" / "scaffold_safety.py"
-    spec = importlib.util.spec_from_file_location("scaffold_safety", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-SAFETY = _safety()
 VOCABULARY = _vocabulary()
 inflects = VOCABULARY._inflects
 
@@ -689,6 +682,21 @@ def id_problems(doc: Doc, baseline: list[str], collected: list[str], own: str) -
     return problems
 
 
+def final_ids_problems(saved: list[str], collected: tuple[str, ...]) -> list[str]:
+    """The saved ids are what the frozen commit collects: the same ids, in the same order and number."""
+    problems = [
+        f"saved, not collected at the frozen commit: {i}"
+        for i in sorted(set(saved) - set(collected))
+    ]
+    problems += [
+        f"collected at the frozen commit, not saved: {i}"
+        for i in sorted(set(collected) - set(saved))
+    ]
+    if not problems and tuple(saved) != collected:
+        problems.append("the saved ids differ from the collection in order or in count")
+    return problems
+
+
 @dataclass(frozen=True)
 class Exempt:
     """A whole test file that another package created after Q2: it has no Q2 ids to map."""
@@ -708,8 +716,6 @@ EXEMPT: tuple[Exempt, ...] = (
         "the renaming package's vocabulary check",
         NEW_FILE,
     ),
-    Exempt("tests/scripts/test_rename_tools.py", "the renaming package's tools", NEW_FILE),
-    Exempt("tests/scripts/test_apply_rule_table.py", "the renaming package's tools", NEW_FILE),
 )
 
 
@@ -743,6 +749,329 @@ def coverage_problems(
     return problems
 
 
+# --- the chained labels of the test ids ----------------------------------------------------------
+
+# A unit that has no merge yet is named in a label by a letter group, digits and perhaps a letter.
+LABEL_FORM = re.compile(r"[A-Z]+\d+[a-z]?")
+JOINED = ("merge", "fast-forward")
+
+
+@dataclass(frozen=True)
+class Unit:
+    name: str
+    commit: str
+    label: str
+    joined: str  # how the unit's commit entered the history: one of JOINED
+
+
+def unit_rows(doc: Doc) -> tuple[list[Unit], list[str]]:
+    """The rows of 'Units': a unit, the commit that merged it, the label its rows of 'Test ids' carry (the unit's
+    name or the start of it: a part of a unit is labelled as the unit) and how it joined (a merge commit, or its own
+    commit by fast-forward). Rows of one label are together."""
+    units: list[Unit] = []
+    problems: list[str] = []
+    for cells in table_rows(doc.sections.get(UNITS, [])):
+        if len(cells) != 4 or not all(cells):
+            problems.append(f"a unit row has 4 cells, all filled: {' | '.join(cells)}")
+            continue
+        name, commit, label, joined = cells[0], bare(cells[1]), cells[2], cells[3]
+        if joined not in JOINED:
+            problems.append(f"{name}: {joined!r} is not one of {JOINED}")
+        elif not HEX40.fullmatch(commit):
+            problems.append(f"{name}: {commit!r} is not a full commit hash")
+        elif not name.startswith(label):
+            problems.append(f"{name}: the label {label} is not the unit's name or the start of it")
+        elif commit in {u.commit for u in units}:
+            problems.append(f"{name}: {commit} is listed twice")
+        else:
+            units.append(Unit(name, commit, label, joined))
+    labels = [u.label for u in units]
+    problems += [
+        f"{label}: a label is split over rows that others separate"
+        for i, label in enumerate(labels)
+        if i and label != labels[i - 1] and label in labels[:i]
+    ]
+    return units, problems
+
+
+def label_order(units: list[Unit]) -> dict[str, int]:
+    return {label: i for i, label in enumerate(dict.fromkeys(u.label for u in units))}
+
+
+def unit_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    """The Units table equals the units that git shows. Each row's commit is on the first-parent line of Q2 to `head`,
+    in merge order there, and its subject is `Merge <stem><unit>` if the row says `merge` and `<stem><unit>` (the
+    unit's own commit) if it says `fast-forward`; the stem is read from the table's own subjects. Each merge of the
+    line named `Merge <stem><unit>` is a row, unless it is after the last row and no label of a test id names its
+    unit."""
+    units, problems = unit_rows(doc)
+    if not units:
+        problems.append("the Units table has no unit row")
+    problems += [
+        f"{u.name}: {u.commit} is not a commit of this repository"
+        for u in units
+        if not has_commit(repo, u.commit)
+    ]
+    log = git(repo, "log", "--first-parent", "--format=%H\t%s", f"{q_commit(doc)}..{head}")
+    line = [tuple(row.split("\t", 1)) for row in log.stdout.splitlines()]
+    order = {commit: (n, subject) for n, (commit, subject) in enumerate(reversed(line))}
+    on_line = [u for u in units if u.commit in order]
+    stem = next(
+        (
+            m[1]
+            for u in on_line
+            if (m := re.match(rf"(?:Merge )?(.*?){re.escape(u.name)}[: ]", order[u.commit][1]))
+        ),
+        "",
+    )
+    for u in units:
+        if has_commit(repo, u.commit) and u not in on_line:
+            problems.append(f"{u.name}: {u.commit} is not on the first-parent line of {head}")
+    for u in on_line:
+        form = ("Merge " if u.joined == "merge" else "") + stem + u.name
+        if not re.match(rf"{re.escape(form)}[: ]", order[u.commit][1]):
+            problems.append(
+                f"{u.name}: the subject of {u.commit} is not {form!r}, the form of a {u.joined} unit"
+            )
+    problems += [
+        f"{later.name}: {earlier.commit} (of {earlier.name}) is not an ancestor of {later.commit}: not in merge order"
+        for earlier, later in pairwise(on_line)
+        if order[earlier.commit][0] > order[later.commit][0]
+    ]
+    named = {label for row in id_rows(doc)[0] for label in row.unit.split(", ")}
+    rows = {u.commit for u in units}
+    last = max((order[u.commit][0] for u in on_line), default=-1)
+    for commit, subject in line:
+        merge = re.match(rf"Merge {re.escape(stem)}(\w+)[: ]", subject)
+        if (
+            merge
+            and commit not in rows
+            and (
+                order[commit][0] < last or any(re.fullmatch(f"{n}[a-z]?", merge[1]) for n in named)
+            )
+        ):
+            problems.append(f"{merge[1]}: the merge {commit} is not a row of the table")
+    return problems
+
+
+def label_problems(doc: Doc) -> list[str]:
+    """The label of an id row names units of the table, in merge order, each once; a unit that has no merge yet
+    (not in the table) is read for its form and comes after those of the table."""
+    order = label_order(unit_rows(doc)[0])
+    problems: list[str] = []
+    for row in id_rows(doc)[0]:
+        seen: list[str] = []
+        for label in row.unit.split(", "):
+            if label in seen:
+                problems.append(f"{row.new}: {label} is twice in the label")
+            elif label in order:
+                if any(x not in order for x in seen):
+                    problems.append(
+                        f"{row.new}: {label}, a unit of the table, comes after a unit not yet merged"
+                    )
+                elif any(order[x] > order[label] for x in seen):
+                    problems.append(
+                        f"{row.new}: {label} is not in merge order in the label {row.unit!r}"
+                    )
+            elif not LABEL_FORM.fullmatch(label):
+                problems.append(
+                    f"{row.new}: {label!r} is not a unit of the table, nor the form of one not yet merged"
+                )
+            seen.append(label)
+    return problems
+
+
+def function_of(test_id: str) -> tuple[str, str]:
+    """The file and the function (`Class::name`) of a test id, less its parameters."""
+    path, _, rest = test_id.partition("::")
+    return path, rest.partition("[")[0]
+
+
+def test_functions_of(source: bytes) -> tuple[str, ...]:
+    """The names (`Class::name`) of the tests a module collects, in order: the functions whose name begins with
+    `test`, and the methods of its `Test` classes, those a class takes from a base class of the module included."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return ()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+    def methods(node: ast.ClassDef, depth: int = 0) -> list[str]:
+        own = [
+            n.name
+            for n in node.body
+            if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name.startswith("test")
+        ]
+        for base in node.bases if depth < 5 else []:
+            if isinstance(base, ast.Name) and base.id in classes:
+                own += [m for m in methods(classes[base.id], depth + 1) if m not in own]
+        return own
+
+    found: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name.startswith(
+            "test"
+        ):
+            found.append(node.name)
+        elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+            found += [f"{node.name}::{m}" for m in methods(node)]
+    return tuple(found)
+
+
+def python_blobs(repo: Path, commit: str) -> dict[str, str]:
+    """The `.py` files of `tests/` at a commit, as path to blob."""
+    done = git(repo, "ls-tree", "-r", "-z", commit, "--", "tests")
+    assert done.returncode == 0, done.stderr
+    entries = [e.partition("\t") for e in done.stdout.split("\0") if e]
+    return {path: info.split()[2] for info, _, path in entries if path.endswith(".py")}
+
+
+def read_functions(repo: Path, oids: set[str]) -> dict[str, tuple[str, ...]]:
+    """The test functions of each blob, all read by one `git cat-file --batch`."""
+    done = subprocess.run(
+        ["git", "cat-file", "--batch"],
+        cwd=repo,
+        input="".join(f"{o}\n" for o in sorted(oids)).encode(),
+        capture_output=True,
+        check=True,
+    )
+    parsed: dict[str, tuple[str, ...]] = {}
+    at = 0
+    for oid in sorted(oids):
+        end = done.stdout.index(b"\n", at)
+        size = int(done.stdout[at:end].split()[2])
+        parsed[oid] = test_functions_of(done.stdout[end + 1 : end + 1 + size])
+        at = end + 2 + size
+    return parsed
+
+
+def renamed_files(repo: Path, before: str, after: str) -> dict[str, str]:
+    """The files of `tests/` that git finds renamed between two commits (30%: a test file is often edited as it moves)."""
+    done = git(repo, "diff", "-M30%", "--name-status", before, after, "--", "tests")
+    cells = [line.split("\t") for line in done.stdout.splitlines()]
+    return {c[1]: c[2] for c in cells if len(c) == 3 and c[0].startswith("R")}
+
+
+class Replay:
+    """The test functions of the tests tree at Q2 and after each unit's merge, and how each state follows from
+    the one before: the functions of a file are aligned with those of the file it becomes (equal runs of names, and
+    runs of one length that were renamed in place); a function in a run of unlike lengths cannot be told."""
+
+    def __init__(self, repo: Path, q: str, units: list[Unit]):
+        self.units = units
+        commits = [q, *(u.commit for u in units)]
+        blobs = [python_blobs(repo, c) for c in commits]
+        parsed = read_functions(repo, {o for each in blobs for o in each.values()})
+        self.blobs = blobs
+        self.states = [{p: parsed[o] for p, o in each.items()} for each in blobs]
+        self.moves = [renamed_files(repo, a, b) for a, b in pairwise(commits)]
+        self.aligned: dict[tuple[int, str], tuple[str | None, dict[int, int], set[int]]] = {}
+
+    def align(self, k: int, path: str) -> tuple[str | None, dict[int, int], set[int]]:
+        """The file `path` of state k-1 as it is in state k: (its path there, before index to after index, the after
+        indices that sit in a run of unlike lengths); the path is None when the file is gone."""
+        if (k, path) not in self.aligned:
+            new = self.moves[k - 1].get(path, path)
+            before, after = self.states[k - 1][path], self.states[k].get(new)
+            pairs: dict[int, int] = {}
+            unsure: set[int] = set()
+            if after is None:
+                new = None
+            elif self.blobs[k - 1][path] == self.blobs[k][new]:
+                pairs = {i: i for i in range(len(before))}
+            else:
+                for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+                    None, before, after, autojunk=False
+                ).get_opcodes():
+                    if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+                        pairs.update(zip(range(i1, i2), range(j1, j2)))
+                    elif tag == "replace":
+                        unsure.update(range(j1, j2))
+            self.aligned[(k, path)] = (new, pairs, unsure)
+        return self.aligned[(k, path)]
+
+    def chain(self, path: str, name: str) -> tuple[list[str], tuple[str, str] | None] | None:
+        """The labels of the units after which the function's name or file differs from before, in order, and where
+        the function ends (its file and name after the last unit; None where it cannot be followed to the end).
+        None when the function is not one of Q2's."""
+        names = self.states[0].get(path, ())
+        if name not in names:
+            return None
+        index = len(names) - 1 - names[::-1].index(name)
+        found: list[str] = []
+        for k, unit in enumerate(self.units, 1):
+            new, pairs, _ = self.align(k, path)
+            if new is None or index not in pairs:
+                return found, None
+            if new != path or self.states[k][new][pairs[index]] != self.states[k - 1][path][index]:
+                found.append(unit.label)
+            path, index = new, pairs[index]
+        return found, (path, self.states[-1][path][index])
+
+    def holds(self, path: str, name: str) -> bool:
+        return name in self.states[-1].get(path, ())
+
+    def first_state(self, path: str, name: str) -> int | None:
+        """The earliest state (0 is Q2, k the merge of the k-th unit) that holds the function, found by following it
+        back through its renames; None when a run of unlike lengths hides where it came from."""
+        index = len(names := self.states[-1][path]) - 1 - names[::-1].index(name)
+        for k in range(len(self.units), 0, -1):
+            came = {new: old for old, new in self.moves[k - 1].items()}.get(path, path)
+            if came not in self.states[k - 1]:
+                return k
+            _, pairs, unsure = self.align(k, came)
+            back = {after: before for before, after in pairs.items()}
+            if index in back:
+                path, index = came, back[index]
+            elif index in unsure:
+                return None
+            else:
+                return k
+        return 0
+
+
+def replay_problems(doc: Doc, repo: Path) -> list[str]:
+    """What git says each re-id'd test went through: every unit that renamed it, or moved its file, is in its label
+    (a label may name more: a unit that renamed only the data of a parameter shows in no function name); and an
+    added test is not labelled with a unit before the one that first holds it. A row labelled with a unit that has
+    no merge yet is read for its form (`label_problems`) and, if added, no further."""
+    units, _ = unit_rows(doc)
+    order = label_order(units)
+    replay = Replay(repo, q_commit(doc), units)
+    problems: list[str] = []
+    for row in id_rows(doc)[0]:
+        labels = row.unit.split(", ")
+        if row.disposition == "re-id'd" and row.old:
+            path, name = function_of(row.old)
+            followed = replay.chain(path, name)
+            if followed is None:
+                problems.append(f"{row.old}: no test function at Q2")
+            elif missing := [x for x in dict.fromkeys(followed[0]) if x not in labels]:
+                problems.append(
+                    f"{row.old}: renamed in {missing} by git, and the label {row.unit!r} does not name it"
+                )
+        elif row.disposition == "added" and all(x in order for x in labels):
+            path, name = function_of(row.new)
+            if not replay.holds(path, name):
+                problems.append(f"{row.new}: no test function at the last unit")
+            elif (first := replay.first_state(path, name)) and order[labels[0]] < order[
+                units[first - 1].label
+            ]:
+                problems.append(
+                    f"{row.new}: labelled {row.unit!r}, but {units[first - 1].name} first holds it"
+                )
+    return problems
+
+
+def chain_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+    """The faults of the labels of the test ids: of the Units table against git, of the labels against the table,
+    and (when the table holds) of the labels against the replay of git."""
+    problems = unit_problems(doc, repo, head)
+    table_holds = not problems
+    problems += label_problems(doc)
+    return [*problems, *replay_problems(doc, repo)] if table_holds else problems
+
+
 STATUS_FILES = (
     "notes/mission-2/functional/spec.md",
     "notes/mission-2/logical/board.md",
@@ -771,6 +1100,175 @@ def handover_problems(
             problems.append(f"{path}: no status line reading 'Draft' at Q2")
         if path not in text:
             problems.append(f"{path}: the hand-over names no row for it")
+    return problems
+
+
+def defined_names(source: str) -> set[str]:
+    """The names of the functions a Python source defines, at any depth (a test method is its function's name)."""
+    return {
+        node.name
+        for node in ast.walk(ast.parse(source))
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+
+
+def entry_problems(item: str, entry: str, source: str | None, where: str) -> list[str]:
+    """The faults of one thing a closing row names (`path` or `path::function`) in the file `source`, which is
+    None when there is no such file; `where` says where it was read (the checkout, or a commit). A function is a
+    test the run collects: a module function or a method of a `Test...` group, whose name begins with `test`."""
+    path, _, name = entry.partition("::")
+    if source is None:
+        return [f"{item}: {path} is not a file{where}"]
+    if not name:
+        return []
+    if not path.endswith(".py"):
+        return [f"{item}: {entry} is not a Python file, so it names no function"]
+    try:
+        found = defined_names(source)
+    except SyntaxError:
+        return [f"{item}: {path}{where} does not parse"]
+    tests = test_functions_of(source.encode())
+    if name in tests or name in {test.rpartition("::")[2] for test in tests}:
+        return []
+    if name in found:
+        return [
+            f"{item}: {name} in {path}{where} is not a test (a nested def, or a name that does not begin with test)"
+        ]
+    return [f"{item}: {name} is not defined in {path}{where}"]
+
+
+def closing_problems(doc: Doc, repo: Path, head: str = "HEAD", at: str | None = None) -> list[str]:
+    """Each row of 'Hand-over' has exactly one row of 'Hand-over closed', and each closing row names, in backticks,
+    at least one test (`path::function`) and perhaps records (`path`) that exist in the checkout (at the commit
+    `at`, read through git, when that is given) and at the commit the row gives, a commit that is an ancestor of
+    `head` (of `at` when that is given: a frozen history does not move with the head)."""
+    closing = [cells for cells in table_rows(doc.sections.get(CLOSED, [])) if cells]
+    items = [cells[0] for cells in table_rows(doc.sections.get(HAND, [])) if cells]
+    given = Counter(cells[0] for cells in closing)
+    problems = [
+        f"{item}: {given[item]} closing rows, one expected" for item in items if given[item] != 1
+    ]
+    problems += [f"{item}: closes no row of 'Hand-over'" for item in given if item not in items]
+    for cells in closing:
+        if len(cells) != 3 or not all(cells):
+            problems.append(f"a closing row has 3 cells, all filled: {' | '.join(cells)}")
+            continue
+        item, entries, commit = cells[0], ticked(cells[1]), bare(cells[2])
+        if not entries:
+            problems.append(f"{item}: no test or record named in backticks")
+        elif not any("::" in entry for entry in entries):
+            problems.append(f"{item}: names no test (`path::function`), only records")
+        for entry in entries:
+            path = entry.partition("::")[0]
+            file = repo / path
+            if at:
+                shown = git(repo, "show", f"{at}:{path}")
+                source = shown.stdout if shown.returncode == 0 else None
+            else:
+                source = file.read_text(encoding="utf-8") if file.is_file() else None
+            problems += entry_problems(item, entry, source, f" at {at[:8]}" if at else "")
+        if not HEX40.fullmatch(commit):
+            problems.append(f"{item}: {commit!r} is not a full commit hash")
+        elif not has_commit(repo, commit):
+            problems.append(f"{item}: {commit} is not a commit of this repository")
+        elif not is_ancestor(repo, commit, at or head):
+            problems.append(f"{item}: {commit} is not an ancestor of {at or head}")
+        else:
+            for entry in entries:
+                path = entry.partition("::")[0]
+                shown = git(repo, "show", f"{commit}:{path}")
+                source = shown.stdout if shown.returncode == 0 else None
+                problems += entry_problems(item, entry, source, f" at {commit[:8]}")
+    return problems
+
+
+FINAL_SEARCH = re.compile(r"([0-9][0-9,]*) hits, every one a kept row")
+COUNT = re.compile(r"[1-9][0-9]{0,2}(?:,[0-9]{3})+|0|[1-9][0-9]*")
+
+
+def count_of(cell: str) -> int | None:
+    """A count written whole or in groups of three digits (ASCII digits, no leading zero), else None."""
+    return int(cell.replace(",", "")) if COUNT.fullmatch(cell) else None
+
+
+def totals(doc: Doc, baseline: list[str], final: list[str] | None = None) -> dict[str, int]:
+    """Every count of the list, recomputed from the list's own tables (and the baseline file, and the ids saved
+    at the frozen commit when they are given): no tree, no git."""
+
+    def rows(name: str) -> list[list[str]]:
+        return table_rows(doc.sections.get(name, []))
+
+    counts: dict[str, int] = {}
+    table = rows(TABLE)
+    counts["rename table rows"] = len(table)
+    for kind in KINDS:
+        counts[f"rename table rows: {kind}"] = sum(1 for c in table if c[3:4] == [kind])
+    counts["calls"] = len(rows(CALLS))
+    files = rows(FILES)
+    counts["files rules"] = len(files)
+    for disposition in DISPOSITIONS:
+        counts[f"files rules: {disposition}"] = sum(1 for c in files if c[1:2] == [disposition])
+    counts["census rows"] = len(rows(CENSUS))
+    for section, name in ((KEPT, "code table"), (KEPT_RECORDS, "records table")):
+        kept, _ = kept_rows(doc, section)
+        counts[f"kept rows: {name}"] = sum(len(by_file) for by_file in kept.values())
+        counts[f"kept hits: {name}"] = sum(sum(by_file.values()) for by_file in kept.values())
+    counts["kept hits: both tables"] = (
+        counts["kept hits: code table"] + counts["kept hits: records table"]
+    )
+    ids, _ = id_rows(doc)
+    counts["test id rows"] = len(ids)
+    for disposition in ("re-id'd", "added"):
+        counts[f"test id rows: {disposition}"] = sum(1 for r in ids if r.disposition == disposition)
+    order = label_order(unit_rows(doc)[0])
+    named = dict.fromkeys(label for r in ids for label in r.unit.split(", "))
+    for unit in sorted(named, key=lambda u: order.get(u, len(order))):
+        counts[f"test id rows: unit {unit}"] = sum(unit in r.unit.split(", ") for r in ids)
+    counts["baseline ids"] = len(baseline)
+    if final is not None:
+        counts["test ids at the frozen commit"] = len(final)
+    counts["hand-over rows"] = len(rows(HAND))
+    counts["hand-over closing rows"] = len(rows(CLOSED))
+    counts["units"] = len(rows(UNITS))
+    return counts
+
+
+def totals_problems(doc: Doc, baseline: list[str], final: list[str] | None = None) -> list[str]:
+    """The section 'Totals' states each count of `totals` once and right, and its note quotes the final search's
+    count of hits as the kept hits of both tables."""
+    want = totals(doc, baseline, final)
+    lines = doc.sections.get(TOTALS, [])
+    problems: list[str] = []
+    seen: set[str] = set()
+    for cells in table_rows(lines):
+        if len(cells) != 3 or not all(cells):
+            problems.append(f"a totals row has 3 cells, all filled: {' | '.join(cells)}")
+            continue
+        name, cell = cells[0], cells[1]
+        value = count_of(cell)
+        if name in seen:
+            problems.append(f"{name}: two rows")
+        elif value is None:
+            problems.append(f"{name}: {cell!r} is not a count")
+        elif name not in want:
+            problems.append(f"{name}: no such count")
+        elif value != want[name]:
+            problems.append(f"{name}: the list says {value}, its tables give {want[name]}")
+        seen.add(name)
+    problems += [f"{name}: no row" for name in want if name not in seen]
+    quoted = [
+        m[1]
+        for line in lines
+        if not line.lstrip().startswith("|")
+        for m in FINAL_SEARCH.finditer(line)
+    ]
+    if not quoted:
+        problems.append("the note does not quote the final search ('N hits, every one a kept row')")
+    problems += [
+        f"the note quotes {n if count_of(n) is None else count_of(n)} hits, but the tables hold {want['kept hits: both tables']}"
+        for n in quoted
+        if count_of(n) != want["kept hits: both tables"]
+    ]
     return problems
 
 
@@ -804,10 +1302,20 @@ def glossary_words(text: str) -> list[str]:
     return found
 
 
+FLOOR = (3, 12)
+
+
 def require_python(version: tuple[int, ...]) -> None:
-    """The census parses the specification, which is written for Python 3.12 and later: the tools' floor,
-    `scaffold_safety.require` (exit 2 with its message under an older interpreter)."""
-    SAFETY.require(version)
+    """The census parses the specification, which is written for Python 3.12 and later: exit 2 with the
+    message, before anything is read, under an older interpreter."""
+    if tuple(version[:2]) < FLOOR:
+        have = ".".join(str(n) for n in version[:3])
+        need = ".".join(str(n) for n in FLOOR)
+        print(
+            f"this tool needs Python {need} or later (this is {have}); run it with `uv run`",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
 
 
 # --- the kept hits -------------------------------------------------------------------------------
@@ -840,13 +1348,14 @@ def hits_term(line: str, term: tuple[str, ...]) -> bool:
 ROLE = re.compile(r":(?:py:)?class:(?=`)")
 
 
-def keyword_spans(path: Path) -> dict[int, list[tuple[int, int]]]:
-    """The columns of each NAME token `class` of a Python file, by line number: the keyword of a class
-    statement (a NAME token `class` is always the keyword: a string, a comment or a docstring is no NAME
-    token). A file that does not tokenise has none, and its lines are read whole."""
+def keyword_spans(path: Path, text: str | None = None) -> dict[int, list[tuple[int, int]]]:
+    """The columns of each NAME token `class` of a Python file (or of its `text`, when that is given: the file
+    as a commit holds it), by line number: the keyword of a class statement (a NAME token `class` is always
+    the keyword: a string, a comment or a docstring is no NAME token). A file that does not tokenise has
+    none, and its lines are read whole."""
     spans: dict[int, list[tuple[int, int]]] = {}
     try:
-        with tokenize.open(path) as handle:
+        with io.StringIO(text) if text is not None else tokenize.open(path) as handle:
             for token in tokenize.generate_tokens(handle.readline):
                 if token.type == tokenize.NAME and token.string == "class":
                     spans.setdefault(token.start[0], []).append((token.start[1], token.end[1]))
@@ -873,10 +1382,10 @@ def stem(term: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def tree_hits(
-    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests")
+    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests"), at: str | None = None
 ) -> dict[str, dict[str, int]]:
     """For each term, the lines of each tracked text file under the roots (folders or file paths; by
-    default `spec/` and `tests/`; as the working tree is now) that hit it: a line hits a term when the
+    default `spec/` and `tests/`; as the working tree is now, or as the commit `at` holds them) that hit it: a line hits a term when the
     term's words are a run of the words of a name or of the prose on it, whatever the case (see the
     module note); a line with two hits counts once. Only a Python file has its keyword blanked.
 
@@ -887,7 +1396,9 @@ def tree_hits(
         return found
     # the last word of a term ending in `e` loses it in `-ed` and `-ing`, and a `y` after a consonant becomes `-ies` and `-ied`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
-    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", *roots)
+    done = git(
+        repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, *([at] if at else []), "--", *roots
+    )
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
     spans: dict[
@@ -898,8 +1409,10 @@ def tree_hits(
         number, nul2, line = rest.partition("\0")
         if not (nul and nul2):
             continue
+        path = path.removeprefix(f"{at}:") if at else path
         if path.endswith(".py") and path not in spans:
-            spans[path] = keyword_spans(repo / path)
+            source = git(repo, "show", f"{at}:{path}").stdout if at else None
+            spans[path] = keyword_spans(repo / path, source)
         line = blank_syntax(line, spans.get(path, {}).get(int(number), []))
         for term, term_words in wanted.items():
             if hits_term(line, term_words):
@@ -963,19 +1476,32 @@ def design_count_problems(now: list[str], here: set[str], expected: int) -> list
 
 
 def design_files_now(
-    doc: Doc, repo: Path, expected: int | None = None
+    doc: Doc, repo: Path, expected: int | None = None, at: str | None = None
 ) -> tuple[list[str], list[str]]:
     """The design set where it is now: a path of the rules that is not tracked (the index, with what is
     staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
     searched under its new name (a file much changed in the move still counts: the similarity asked
     for is 20%, below git's default of 50%). A path that is neither tracked nor renamed is a fault, and
-    so is a design set that is not `expected` files when that is given."""
+    so is a design set that is not `expected` files when that is given. With `at` (a commit), the set is
+    that of the commit: its files, and the renames from Q2 to it."""
     paths = design_files(doc)
-    here = set(git(repo, "ls-files").stdout.splitlines())
+    here = set(
+        git(
+            repo, *(("ls-tree", "-r", "--name-only", at) if at else ("ls-files",))
+        ).stdout.splitlines()
+    )
     moved: dict[str, str] = {}
     hint = ""
     if any(path not in here for path in paths):
-        done = git(repo, "diff", "--cached", "-M20%", "--name-status", q_commit(doc))
+        done = git(
+            repo,
+            "diff",
+            *([] if at else ["--cached"]),
+            "-M20%",
+            "--name-status",
+            q_commit(doc),
+            *([at] if at else []),
+        )
         hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
@@ -1023,8 +1549,9 @@ def table_problems_against_tree(
     return problems
 
 
-# The last records unit sets this to True: then every design file must lie in a finished folder.
-ALL_FOLDERS = False
+# True: every design file must lie in a finished folder (the folders were finished one at a time while the
+# records were edited; a small list in a test asks for that with `all_folders=False`).
+ALL_FOLDERS = True
 FOLDER = re.compile(r"^- `([^`]+)`\s*$")
 
 
@@ -1106,15 +1633,20 @@ def kept_hit_problems(
 
 
 def kept_hits(
-    doc: Doc, repo: Path, all_folders: bool | None = None, design_count: int | None = None
+    doc: Doc,
+    repo: Path,
+    all_folders: bool | None = None,
+    design_count: int | None = None,
+    at: str | None = None,
 ) -> tuple[int, list[str]]:
     """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
     table against `spec/` and `tests/`, the records table's rows against the design files, and every term of
     the rename table against the design files of the finished folders). `all_folders` (default `ALL_FOLDERS`)
-    asks that every design file lie in a finished folder, and `design_count` that the design set be that many files."""
+    asks that every design file lie in a finished folder, and `design_count` that the design set be that many files.
+    With `at` (a commit) the tree is that commit's, read through git."""
     code, _ = kept_rows(doc)
     records, _ = kept_rows(doc, KEPT_RECORDS)
-    now, lost = design_files_now(doc, repo, design_count)
+    now, lost = design_files_now(doc, repo, design_count, at)
     design = tuple(now)
     folders, _ = finished_folders(doc, now)
     every = ALL_FOLDERS if all_folders is None else all_folders
@@ -1123,9 +1655,9 @@ def kept_hits(
     extra = [term for term in search_terms(doc) if words(term) not in had]
     problems = kept_hit_problems(
         doc,
-        tree_hits(repo, sorted(code)),
-        tree_hits(repo, sorted(records), design),
-        tree_hits(repo, extra, done),
+        tree_hits(repo, sorted(code), at=at),
+        tree_hits(repo, sorted(records), design, at),
+        tree_hits(repo, extra, done, at),
         every,
         now,
     )
@@ -1133,14 +1665,15 @@ def kept_hits(
     return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
 
-def main(root: Path | None = None) -> int:
-    """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
-    terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
+def main(root: Path | None = None, at: str | None = None) -> int:
+    """`uv run python tests/scripts/rename_list_checks.py [COMMIT]` (the working tree, or the commit through git):
+    prints 'N hits, every one a kept row' for the terms that have rows in the list's 'Kept hits' or 'Kept hits
+    (records)', or each fault and exit status 1."""
     # this checkout's design set has a fixed size; a root that is given is a small repository
     count = DESIGN_FILES if root is None else None
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
-    n, problems = kept_hits(doc, root, design_count=count)
+    n, problems = kept_hits(doc, root, design_count=count, at=at)
     for problem in problems:
         print(problem)
     if not problems:
@@ -1149,4 +1682,4 @@ def main(root: Path | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(at=sys.argv[1] if len(sys.argv) > 1 else None))

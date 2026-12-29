@@ -445,7 +445,7 @@ requirements:
     statement: >-
       The estimate shall be L̂(x̂, u) = L(x̃(x̂, u)) and its change Δ(x̂, u) = L̂(x̂, u) − L(x̂), on the
       as-if belief x̃, which takes the values the move declares for its writes, not the bound
-      effect known only at actuation, and moves the case to τ_a(σ_c, p). It shall be computed only
+      change known only at actuation, and moves the case to τ_a(σ_c, p). It shall be computed only
       inside the check of an action in dom(rule), write nothing to the state, and reach only the rule
       check and raise events, never decide, actuate or advance; the rule check's verdict on it does
       reach decide, so forecasts affect decisions while a prediction is never written as a measured
@@ -460,7 +460,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric
-      - "inspection: spec.md 2.3, the as-if belief, for its declared values in place of the bound effect"
+      - "inspection: spec.md 2.3, the as-if belief, for its declared values in place of the bound change"
     dep: []
     tier: abstract
   - id: FR-29
@@ -1041,7 +1041,7 @@ requirements:
     statement: >-
       The game reading shall state what a deployment must supply before any stability or convergence
       analysis: the players with their claims; the strategies; the world dynamics, meaning outside
-      change, the effects of the systems of record, and move results, and the dispositions; the weights; the oracle
+      change, the changes the systems of record make, and move results, and the dispositions; the weights; the oracle
       behaviour; the interleaving; the initial state; the observer's fidelity; the affordance of the systems of record
       Aff_S; and the persistence settings, N_B, the kinds the ledger rules name, with
       whether a persisting hookup is bound.
