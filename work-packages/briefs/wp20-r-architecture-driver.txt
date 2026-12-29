@@ -1093,3 +1093,8 @@ all checks ok
  G1. The kept table lacked the two `cooperative` rows (see section 11, THE TABLE, and the table above): re-derived by R0's own term set in a scratch clone: 93 rows, 393 lines (`README.md | cooperative | 2 (84, 85)`, `glossary.md | cooperative | 2 (6, 18)` added). The note on `ontology` in F1 is corrected.
  G2. C-B5 is called 'the MCP adapter' where it means both: contracts/bindings.md:7 and contracts/couplings.md:7 now say 'the MCP and command-line adapter' (two HAND entries changed, none added: 103 hand edits, 55 rules, 559 rule replacements; a second run 0 edited). parts.md:7 is neutral ('C-B1 to C-B5').
 
+ REPLAY after the second fix round (Tue 29 Dec 2026, 00:23): replay.sh cut out of this record, recs.py cut out of this record, run on a fresh `git archive dev`, then again, then `diff -rq` over notes/mission-2/architecture:
+   edited 7 files: 103 hand edits, 55 rules, 559 rule replacements
+   0 edited (already applied)
+   diff -rq over notes/mission-2/architecture: empty
+ recs.py, checks.py and replay.sh cut out of this record are byte-identical to the ones run; checks.py: all checks ok (the output of section 10 is unchanged).
