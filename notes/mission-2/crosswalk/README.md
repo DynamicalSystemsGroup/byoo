@@ -1,1 +1,1 @@
-The crosswalk moved to [docs/vocabulary/crosswalk/](../../../docs/vocabulary/crosswalk/): its Turtle source, its build script, its table and its source check. Records of history cite this folder.
+The crosswalk moved to [docs/vocabulary/crosswalk/](../../../docs/vocabulary/crosswalk/): its Turtle source, its build script, its table and the record of how its sources were checked. Records of history cite this folder.
