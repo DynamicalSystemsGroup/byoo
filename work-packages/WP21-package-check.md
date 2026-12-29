@@ -1222,7 +1222,31 @@ What is true of the head at the acceptance, and what lies outside the package's 
 **(a) The evidence of the head.** `scripts/check.sh --full` at the document's last content commit, on a clean tree (the next commit adds the output to this document and changes nothing else):
 
 ```text
-(Full-check run pending: the next commit adds its output.)
+head: 4f06967a67057409b9805ad32a2f16e2109d2a6e (the document's last content commit; git status: clean)
+$ scripts/check.sh --full   (started Tue 29 Dec 2026, 17:17, New York; the pytest progress lines are left out; the script ended on its own 'check passed' line, which it prints only when every step passed)
+==> tests
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: <worktree>
+configfile: pyproject.toml
+testpaths: tests
+collected 3008 items
+R-13: 52 tested, 0 planned (0 tests to write), 2 by inspection; planned and ready to flip: none
+============ 2998 passed, 4 skipped, 6 xfailed in 261.34s (0:04:21) ============
+==> lint
+All checks passed!
+==> format
+228 files already formatted
+==> lock
+Resolved 18 packages in 10ms
+==> attribution
+==> crosswalk (docs/vocabulary/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no files to scan in <worktree>/src/byoo
+imports: no files to scan in <worktree>/src/byoo
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
+check passed
 ```
 
 CI on the merged `dev` head: the runs seen are in R-8 above (the six merges and the two bases, all `success`); the CI run of this document's commits is the PM's to state at the merge.
