@@ -616,6 +616,42 @@ def test_the_moves_already_made_are_undone_when_a_later_one_fails(tmp_path, monk
     assert status(tree) == listed
 
 
+def test_a_move_that_cannot_be_undone_is_said_with_the_tree_half_applied_and_the_files_put_back(
+    tmp_path, monkeypatch, capsys
+):
+    files = {
+        "src/red_a.py": "x = 1\n",
+        "src/red_b.py": "y = 1\n",
+        "src/c.py": "import red_a\nimport red_b\n",
+    }
+    tree = make_tree(tmp_path, files)
+    (tmp_path / "terms.txt").write_text("red\n")
+    before = snapshot(tree)
+    module = load_renamer(monkeypatch)
+    real, moves = subprocess.run, []
+
+    def fail_the_second_move_and_the_undoing_of_the_first(cmd, *args, **kwargs):
+        if list(cmd[:2]) == ["git", "mv"]:
+            moves.append(list(cmd))
+            if len(moves) in (2, 3):
+                raise subprocess.CalledProcessError(128, cmd, stderr=b"fatal: planted")
+        return real(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(module.subprocess, "run", fail_the_second_move_and_the_undoing_of_the_first)
+    monkeypatch.chdir(tree)
+    argv = ["--map=red=blue", "--roots", "src", "--terms", str(tmp_path / "terms.txt")]
+    with pytest.raises(SystemExit) as stop:
+        module.main(argv)
+    assert stop.value.code == 2
+    err = capsys.readouterr().err
+    assert "half applied" in err
+    first_old, first_new = moves[0][2], moves[0][3]
+    assert f"{first_new} -> {first_old}" in err  # the move that could not be made back is named
+    # the files are put back as they were; only the move that could not be made back stays made
+    expected = {k: v for k, v in before.items() if k != first_old} | {first_new: before[first_old]}
+    assert snapshot(tree) == expected
+
+
 def test_an_interrupt_while_the_files_are_moved_into_place_puts_every_file_back(
     tmp_path, monkeypatch
 ):
