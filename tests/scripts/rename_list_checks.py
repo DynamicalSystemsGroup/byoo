@@ -682,6 +682,21 @@ def id_problems(doc: Doc, baseline: list[str], collected: list[str], own: str) -
     return problems
 
 
+def final_ids_problems(saved: list[str], collected: tuple[str, ...]) -> list[str]:
+    """The saved ids are what the frozen commit collects: the same ids, in the same order and number."""
+    problems = [
+        f"saved, not collected at the frozen commit: {i}"
+        for i in sorted(set(saved) - set(collected))
+    ]
+    problems += [
+        f"collected at the frozen commit, not saved: {i}"
+        for i in sorted(set(collected) - set(saved))
+    ]
+    if not problems and tuple(saved) != collected:
+        problems.append("the saved ids differ from the collection in order or in count")
+    return problems
+
+
 @dataclass(frozen=True)
 class Exempt:
     """A whole test file that another package created after Q2: it has no Q2 ids to map."""
@@ -1122,10 +1137,11 @@ def entry_problems(item: str, entry: str, source: str | None, where: str) -> lis
     return [f"{item}: {name} is not defined in {path}{where}"]
 
 
-def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
+def closing_problems(doc: Doc, repo: Path, head: str = "HEAD", at: str | None = None) -> list[str]:
     """Each row of 'Hand-over' has exactly one row of 'Hand-over closed', and each closing row names, in backticks,
-    at least one test (`path::function`) and perhaps records (`path`) that exist in the checkout and at the commit
-    it gives, a commit that is an ancestor of `head`."""
+    at least one test (`path::function`) and perhaps records (`path`) that exist in the checkout (at the commit
+    `at`, read through git, when that is given) and at the commit the row gives, a commit that is an ancestor of
+    `head`."""
     closing = [cells for cells in table_rows(doc.sections.get(CLOSED, [])) if cells]
     items = [cells[0] for cells in table_rows(doc.sections.get(HAND, [])) if cells]
     given = Counter(cells[0] for cells in closing)
@@ -1145,8 +1161,12 @@ def closing_problems(doc: Doc, repo: Path, head: str = "HEAD") -> list[str]:
         for entry in entries:
             path = entry.partition("::")[0]
             file = repo / path
-            source = file.read_text(encoding="utf-8") if file.is_file() else None
-            problems += entry_problems(item, entry, source, "")
+            if at:
+                shown = git(repo, "show", f"{at}:{path}")
+                source = shown.stdout if shown.returncode == 0 else None
+            else:
+                source = file.read_text(encoding="utf-8") if file.is_file() else None
+            problems += entry_problems(item, entry, source, f" at {at[:8]}" if at else "")
         if not HEX40.fullmatch(commit):
             problems.append(f"{item}: {commit!r} is not a full commit hash")
         elif not has_commit(repo, commit):
@@ -1171,8 +1191,9 @@ def count_of(cell: str) -> int | None:
     return int(cell.replace(",", "")) if COUNT.fullmatch(cell) else None
 
 
-def totals(doc: Doc, baseline: list[str]) -> dict[str, int]:
-    """Every count of the list, recomputed from the list's own tables (and the baseline file): no tree, no git."""
+def totals(doc: Doc, baseline: list[str], final: list[str] | None = None) -> dict[str, int]:
+    """Every count of the list, recomputed from the list's own tables (and the baseline file, and the ids saved
+    at the frozen commit when they are given): no tree, no git."""
 
     def rows(name: str) -> list[list[str]]:
         return table_rows(doc.sections.get(name, []))
@@ -1204,16 +1225,18 @@ def totals(doc: Doc, baseline: list[str]) -> dict[str, int]:
     for unit in sorted(named, key=lambda u: order.get(u, len(order))):
         counts[f"test id rows: unit {unit}"] = sum(unit in r.unit.split(", ") for r in ids)
     counts["baseline ids"] = len(baseline)
+    if final is not None:
+        counts["test ids at the frozen commit"] = len(final)
     counts["hand-over rows"] = len(rows(HAND))
     counts["hand-over closing rows"] = len(rows(CLOSED))
     counts["units"] = len(rows(UNITS))
     return counts
 
 
-def totals_problems(doc: Doc, baseline: list[str]) -> list[str]:
+def totals_problems(doc: Doc, baseline: list[str], final: list[str] | None = None) -> list[str]:
     """The section 'Totals' states each count of `totals` once and right, and its note quotes the final search's
     count of hits as the kept hits of both tables."""
-    want = totals(doc, baseline)
+    want = totals(doc, baseline, final)
     lines = doc.sections.get(TOTALS, [])
     problems: list[str] = []
     seen: set[str] = set()
@@ -1325,13 +1348,14 @@ def hits_term(line: str, term: tuple[str, ...]) -> bool:
 ROLE = re.compile(r":(?:py:)?class:(?=`)")
 
 
-def keyword_spans(path: Path) -> dict[int, list[tuple[int, int]]]:
-    """The columns of each NAME token `class` of a Python file, by line number: the keyword of a class
-    statement (a NAME token `class` is always the keyword: a string, a comment or a docstring is no NAME
-    token). A file that does not tokenise has none, and its lines are read whole."""
+def keyword_spans(path: Path, text: str | None = None) -> dict[int, list[tuple[int, int]]]:
+    """The columns of each NAME token `class` of a Python file (or of its `text`, when that is given: the file
+    as a commit holds it), by line number: the keyword of a class statement (a NAME token `class` is always
+    the keyword: a string, a comment or a docstring is no NAME token). A file that does not tokenise has
+    none, and its lines are read whole."""
     spans: dict[int, list[tuple[int, int]]] = {}
     try:
-        with tokenize.open(path) as handle:
+        with io.StringIO(text) if text is not None else tokenize.open(path) as handle:
             for token in tokenize.generate_tokens(handle.readline):
                 if token.type == tokenize.NAME and token.string == "class":
                     spans.setdefault(token.start[0], []).append((token.start[1], token.end[1]))
@@ -1358,10 +1382,10 @@ def stem(term: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def tree_hits(
-    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests")
+    repo: Path, terms: list[str], roots: tuple[str, ...] = ("spec", "tests"), at: str | None = None
 ) -> dict[str, dict[str, int]]:
     """For each term, the lines of each tracked text file under the roots (folders or file paths; by
-    default `spec/` and `tests/`; as the working tree is now) that hit it: a line hits a term when the
+    default `spec/` and `tests/`; as the working tree is now, or as the commit `at` holds them) that hit it: a line hits a term when the
     term's words are a run of the words of a name or of the prose on it, whatever the case (see the
     module note); a line with two hits counts once. Only a Python file has its keyword blanked.
 
@@ -1372,7 +1396,9 @@ def tree_hits(
         return found
     # the last word of a term ending in `e` loses it in `-ed` and `-ing`, and a `y` after a consonant becomes `-ies` and `-ied`: the prefilter takes the stem
     patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
-    done = git(repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, "--", *roots)
+    done = git(
+        repo, "grep", "-z", "-n", "-I", "-i", "-E", *patterns, *([at] if at else []), "--", *roots
+    )
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
     spans: dict[
@@ -1383,8 +1409,10 @@ def tree_hits(
         number, nul2, line = rest.partition("\0")
         if not (nul and nul2):
             continue
+        path = path.removeprefix(f"{at}:") if at else path
         if path.endswith(".py") and path not in spans:
-            spans[path] = keyword_spans(repo / path)
+            source = git(repo, "show", f"{at}:{path}").stdout if at else None
+            spans[path] = keyword_spans(repo / path, source)
         line = blank_syntax(line, spans.get(path, {}).get(int(number), []))
         for term, term_words in wanted.items():
             if hits_term(line, term_words):
@@ -1448,19 +1476,32 @@ def design_count_problems(now: list[str], here: set[str], expected: int) -> list
 
 
 def design_files_now(
-    doc: Doc, repo: Path, expected: int | None = None
+    doc: Doc, repo: Path, expected: int | None = None, at: str | None = None
 ) -> tuple[list[str], list[str]]:
     """The design set where it is now: a path of the rules that is not tracked (the index, with what is
     staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
     searched under its new name (a file much changed in the move still counts: the similarity asked
     for is 20%, below git's default of 50%). A path that is neither tracked nor renamed is a fault, and
-    so is a design set that is not `expected` files when that is given."""
+    so is a design set that is not `expected` files when that is given. With `at` (a commit), the set is
+    that of the commit: its files, and the renames from Q2 to it."""
     paths = design_files(doc)
-    here = set(git(repo, "ls-files").stdout.splitlines())
+    here = set(
+        git(
+            repo, *(("ls-tree", "-r", "--name-only", at) if at else ("ls-files",))
+        ).stdout.splitlines()
+    )
     moved: dict[str, str] = {}
     hint = ""
     if any(path not in here for path in paths):
-        done = git(repo, "diff", "--cached", "-M20%", "--name-status", q_commit(doc))
+        done = git(
+            repo,
+            "diff",
+            *([] if at else ["--cached"]),
+            "-M20%",
+            "--name-status",
+            q_commit(doc),
+            *([at] if at else []),
+        )
         hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
@@ -1592,15 +1633,20 @@ def kept_hit_problems(
 
 
 def kept_hits(
-    doc: Doc, repo: Path, all_folders: bool | None = None, design_count: int | None = None
+    doc: Doc,
+    repo: Path,
+    all_folders: bool | None = None,
+    design_count: int | None = None,
+    at: str | None = None,
 ) -> tuple[int, list[str]]:
     """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
     table against `spec/` and `tests/`, the records table's rows against the design files, and every term of
     the rename table against the design files of the finished folders). `all_folders` (default `ALL_FOLDERS`)
-    asks that every design file lie in a finished folder, and `design_count` that the design set be that many files."""
+    asks that every design file lie in a finished folder, and `design_count` that the design set be that many files.
+    With `at` (a commit) the tree is that commit's, read through git."""
     code, _ = kept_rows(doc)
     records, _ = kept_rows(doc, KEPT_RECORDS)
-    now, lost = design_files_now(doc, repo, design_count)
+    now, lost = design_files_now(doc, repo, design_count, at)
     design = tuple(now)
     folders, _ = finished_folders(doc, now)
     every = ALL_FOLDERS if all_folders is None else all_folders
@@ -1609,9 +1655,9 @@ def kept_hits(
     extra = [term for term in search_terms(doc) if words(term) not in had]
     problems = kept_hit_problems(
         doc,
-        tree_hits(repo, sorted(code)),
-        tree_hits(repo, sorted(records), design),
-        tree_hits(repo, extra, done),
+        tree_hits(repo, sorted(code), at=at),
+        tree_hits(repo, sorted(records), design, at),
+        tree_hits(repo, extra, done, at),
         every,
         now,
     )
@@ -1619,14 +1665,15 @@ def kept_hits(
     return sum(sum(rows.values()) for table in (code, records) for rows in table.values()), problems
 
 
-def main(root: Path | None = None) -> int:
-    """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
-    terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
+def main(root: Path | None = None, at: str | None = None) -> int:
+    """`uv run python tests/scripts/rename_list_checks.py [COMMIT]` (the working tree, or the commit through git):
+    prints 'N hits, every one a kept row' for the terms that have rows in the list's 'Kept hits' or 'Kept hits
+    (records)', or each fault and exit status 1."""
     # this checkout's design set has a fixed size; a root that is given is a small repository
     count = DESIGN_FILES if root is None else None
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
-    n, problems = kept_hits(doc, root, design_count=count)
+    n, problems = kept_hits(doc, root, design_count=count, at=at)
     for problem in problems:
         print(problem)
     if not problems:
@@ -1635,4 +1682,4 @@ def main(root: Path | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(at=sys.argv[1] if len(sys.argv) > 1 else None))
