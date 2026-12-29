@@ -944,6 +944,7 @@ DESIGN_RULES = (
     "| `notes/doc.md` | design | design |",
     "| `notes/fig.mmd` | design | design |",
     "| `notes/k.yaml` | design | design |",
+    "| `notes/word.md` | design | design |",
 )
 
 
@@ -1073,6 +1074,93 @@ def test_the_entry_counts_the_hits_of_both_tables(mini, capsys):
     )
     assert rl.main(root) == 1
     assert "notes/more.md" in capsys.readouterr().out
+
+
+# The finished folders: every term of the rename table, in every design file of a listed folder.
+
+NO_FORM_LINE = "\nAvoid-list words with no code form at Q2: `gamify`.\n"
+
+
+def with_folders(doc: rl.Doc, *folders: str) -> rl.Doc:
+    """The list's section 'Kept hits (records)' with a finished-folders list of one path to a line."""
+    doc.sections[RECORDS] = [f"- `{folder}`" for folder in folders] + doc.sections[RECORDS]
+    return doc
+
+
+def finished(mini, *folders: str, records: tuple[str, ...] = ()) -> rl.Doc:
+    return with_folders(records_doc(mini, records=records), *folders)
+
+
+BOTH_ROWS = tuple(
+    kept(file, term, 1)
+    for term in ("step", "plant")
+    for file in ("notes/design.md", "notes/more.md")
+)
+
+
+def test_a_folder_on_the_list_needs_a_row_for_every_term_of_the_rename_table(mini):
+    problems = rl.kept_hits(finished(mini, "notes"), repo_of(mini))[1]
+    only(problems, "step: notes/design.md has 1 lines of it, no row")
+    only(problems, "Plant: notes/more.md has 1 lines of it, no row")
+    half = finished(mini, "notes", records=(kept("notes/design.md", "step", 1),))
+    only(rl.kept_hits(half, repo_of(mini))[1], "step: notes/more.md", "Plant: notes/design.md")
+
+
+def test_a_word_with_no_code_form_is_a_term_of_a_finished_folder_too(mini):
+    repo = repo_of(mini)
+    records_doc(mini)
+    write(repo, "other/g.md", "gamify the work\n")
+    commit(repo, "a design file in another folder that holds a word with no code form")
+    files = (*FILE_ROWS, *DESIGN_RULES[:2], "| `other/g.md` | design | design |")
+    tables = {rl.FILES: files, RECORDS: BOTH_ROWS}
+    doc = rl.parse(list_text(mini, tables=tables, after_table=NO_FORM_LINE))
+    assert rl.kept_hits(doc, repo) == (4, [])
+    assert rl.kept_hits(with_folders(doc, "notes"), repo) == (4, [])
+    listed = with_folders(
+        rl.parse(list_text(mini, tables=tables, after_table=NO_FORM_LINE)), "other"
+    )
+    only(rl.kept_hits(listed, repo)[1], "gamify: other/g.md has 1 lines of it, no row")
+
+
+def test_a_folder_off_the_list_is_not_checked_for_the_terms_with_no_row(mini):
+    assert rl.kept_hits(records_doc(mini), repo_of(mini)) == (0, [])
+
+
+def test_a_folder_on_the_list_whose_hits_are_all_kept_rows_has_no_problem(mini):
+    assert rl.kept_hits(finished(mini, "notes", records=BOTH_ROWS), repo_of(mini)) == (4, [])
+
+
+def test_an_entry_that_names_no_design_folder_is_found_and_a_duplicate_too(mini):
+    both = finished(mini, "notes", "tests", "notes/missing", "spec", records=BOTH_ROWS)
+    problems = rl.kept_hits(both, repo_of(mini))[1]
+    for entry in ("tests", "notes/missing", "spec"):
+        only(problems, f"{entry}: a finished folder holds no design file")
+    twice = finished(mini, "notes", "notes", records=BOTH_ROWS)
+    only(rl.kept_hits(twice, repo_of(mini))[1], "notes: a finished folder is listed twice")
+
+
+def test_the_list_is_read_from_the_section_and_no_list_is_an_empty_one(mini):
+    records_doc(mini)
+    tables = {rl.FILES: (*FILE_ROWS, *DESIGN_RULES[:2])}
+    head = f"## {RECORDS}\n\n"
+    text = list_text(mini, tables=tables).replace(head, head + "- `notes`\n- `x/y`\n\n")
+    only(rl.kept_hits(rl.parse(text), repo_of(mini))[1], "step: notes/design.md", "x/y")
+    bare = small(mini, tables=tables)
+    assert rl.kept_hits(bare, repo_of(mini)) == (0, [])
+    assert rl.finished_folders(bare) == ([], [])
+    assert rl.finished_folders(rl.parse(text)) == (["notes", "x/y"], [])
+
+
+def test_the_last_unit_switches_on_the_check_that_every_design_folder_is_listed(mini):
+    repo = repo_of(mini)
+    plain = records_doc(mini, records=BOTH_ROWS)
+    assert rl.ALL_FOLDERS is False
+    assert rl.kept_hits(plain, repo)[1] == []
+    problems = rl.kept_hits(plain, repo, all_folders=True)[1]
+    only(problems, "notes/design.md: its folder is not on the list of finished folders")
+    only(problems, "notes/quiet.md: its folder is not on the list of finished folders")
+    partly = with_folders(records_doc(mini, records=BOTH_ROWS), "notes")
+    assert rl.kept_hits(partly, repo, all_folders=True) == (4, [])
 
 
 # The search reads a name by its words and a line by its whole words, in any case.
