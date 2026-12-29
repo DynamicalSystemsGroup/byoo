@@ -142,7 +142,7 @@ H = {
         ),
     ),
     "P-2": (
-        "boundaries.md section 7, P-2: tolerance-based staleness",
+        "boundaries.md section 7, P-2: acceptable-range staleness",
         S(
             "PD-10",
             "an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)",
@@ -196,7 +196,7 @@ H = {
         ),
     ),
     "flag-3": (
-        "boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary",
+        "boundaries.md section 8, flag 3: listing evaluation placed at the players' boundary",
         SL("the ACE's reading of a boundary placement; no physical content"),
     ),
     "flag-4": (
@@ -226,7 +226,7 @@ H = {
         S("PD-10", "as P-1", via="P-1"),
     ),
     "flag-9": (
-        "boundaries.md section 8, flag 9: tolerance staleness (P-2)",
+        "boundaries.md section 8, flag 9: acceptable-range staleness (P-2)",
         S("PD-10", "as P-2", via="P-2"),
     ),
     "flag-10": (
