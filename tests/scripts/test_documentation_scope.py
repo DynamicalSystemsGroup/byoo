@@ -74,7 +74,7 @@ CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
 MAP_COLUMNS = ["concept", "source", "page(s)", "reason it is not documentation"]
 SOURCES = {"C": "closing plan section 1", "H": "carve list hand-off"}
 GENERATED_COLUMNS = ["page", "source", "generator", "check", "exists now"]
-# The checks the build must pass (section 8), as the scope's G5 names them, found by the words a row's first cell holds.
+# The checks the build must pass (section 8), as the scope names them, found by the words a row's first cell holds.
 BUILD = "build must pass"
 BUILD_COLUMNS = ["check", "what it does", "runs where", "needs", "phase that adds it"]
 BUILD_NAMED = ("strict build", "docstring lint", "guides' code", "link check", "currency")
@@ -979,14 +979,14 @@ def test_questions_that_skip_a_number_a_recommendation_or_fall_short_are_found(d
     assert any(expected in t for t in question_problems(doc, 3))
 
 
-# --- the move of the approved glossary and its crosswalk (D-3, R-6) ---------------------------------
+# --- the move of the approved glossary and its crosswalk ---------------------------------
 
 NEW_GLOSSARY = "docs/vocabulary/glossary.md"
 NEW_CROSSWALK = "docs/vocabulary/crosswalk"
 CROSSWALK_FILES = ("build.py", "crosswalk.md", "crosswalk.ttl", "sources.md")
 OLD_GLOSSARY = "notes/mission-2/glossary-draft.md"
 OLD_CROSSWALK = "notes/mission-2/crosswalk"
-OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of R-6's search
+OLD_NAMES = ("glossary-draft", "mission-2/crosswalk")  # the two names of the old-path search
 # The commit that created each moved file, which `git log --follow` must reach from the new path.
 CREATED = {
     NEW_GLOSSARY: "7ef6bfc9",
@@ -1014,7 +1014,7 @@ def git(*args: str, repo: Path = ROOT) -> str:
 
 
 def is_history(path: str) -> bool:
-    """The history set of R-6: the work packages, the first two missions' documents and the mission's."""
+    """The history set: the work packages, the first two missions' documents and the mission's."""
     name = path.split("/")[-1]
     return path.startswith("work-packages/") or (
         "/" not in path
@@ -1064,7 +1064,7 @@ def test_no_file_outside_the_records_of_history_names_an_old_path():
 
 @pytest.mark.parametrize(
     "old", ["glossary-draft", "mission-2/crosswalk"]
-)  # R-6's search, one name at a time
+)  # the old-path search, one name at a time
 def test_a_file_that_names_an_old_path_is_found(tmp_path, old):
     names = ["live.md", "work-packages/record.md", "MISSION-2.md", "sub/MISSION-3.md"]
     for name in names:
