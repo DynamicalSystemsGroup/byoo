@@ -42,7 +42,7 @@ notes/mission-2/logical/placement.md                         5                  
 R0's hit counts (lines of the file that hit a term of the rename table, by `tree_hits`, base 5dbf839f), for the files above:
   logical glossary.yaml 41 lines / .md 34;  functional glossary.yaml 502 / .md 246;  glossary-frame.md 49;  spec.md 338;
   board.md 86;  FA-1.md 273;  placement.md 80;  crew-stations.md 54;  test-design.md 37;  the glossary test 44.
-The status lines hit no term of the table except where noted: none of the six hits one. The status-line check in R0
+None of the six status lines hits a term of the table (R0's `hits_term` run on each). The status-line check in R0
 reads Q2 (`git show`), so rewording the lines breaks nothing there.
 
 RL-2-held files among Phase B's: TWO (FA-1.md:5 and placement.md:5, both status lines). Everything else is free now.
@@ -55,7 +55,7 @@ Readers of the lines Phase B touches
   spec/logical/glossary.py `check(l, f)`: an overlap's `with` must name a functional term, id or aka, an own term, or a phrase in either text;
       a logical term that contains or is contained in a functional name must declare an overlap. Run on the drafts below: clean.
   R0's kept-hits check (tests/scripts/test_rename_list.py): the 'Kept hits (records)' rows of the four glossary files must equal the tree.
-  Nothing reads the six status lines but R0's Q2-based hand-over check; spec/logical/test_logical_one_binding scans .py/.yaml under spec/ only.
+  Nothing reads the six status lines but R0's Q2-based hand-over check; tests/logical/test_logical_one_binding.py scans .py/.yaml under spec/ only.
 
 
 ======================================================================
@@ -241,7 +241,8 @@ Readers of the lines Phase B touches
     ~ slot (call E): overlaps [{with: 'computation slot', how: 'specialises'}, {with: 'data-flow slot', how: 'distinct'}]; meaning as 2.4
     + new term `bind` before 'declared-reads'
     ~ declaration (call G): aka ['game declaration']
-    + adapter term (call G), section 'boundaries', symbol '', aka [], overlaps [] (the functional glossary has no adapter term; the checker finds no clash)
+    + adapter term (call G), section 'boundaries', symbol '', aka []; the checker (run on the draft) demands three overlap rows, because three functional akas contain
+      the word: overlaps [{adapter outcomes, distinct}, {how an adapter reports a change, distinct}, {read through a domain adapter, distinct}]; with them it is clean
   Then: `PYTHONPATH=spec uv run --frozen python -m logical.glossary` and `uv run --frozen python spec/functional/glossary.py` (writes the md), `--check` for the logical one.
   The test (3.4 first, red), the proposals file, the two new tests.
 
@@ -277,8 +278,7 @@ Readers of the lines Phase B touches
      records' sense and to reword section 9's row so the retired sense is only "tier, for a guard's strength" with `waiver` -> warning (lean).  (b) propose a different word for the records
      (rename the 489 lines): heavy and contradicts D4.  (c) leave the approved glossary unchanged and the collision recorded: the section 9 row then tells readers a word the records use is retired.
   C. `measurement`: the proposals file lists it as an approved entry in the records' sense (the game's own act; never a sensor's output), a gap (lean: yes, the CE confirms).
-  D. The `execute declared resolution` overlap: `step` -> `resolution map` (lean).  Alternative: no overlap row (the term then needs none; the checker is clean without it?  it is: the term does not
-     contain `resolution map` as a substring, so dropping the row is also green).  Lean: replace; it names the thing it specialises.
+  D. The `execute declared resolution` overlap: `step` -> `resolution map` (lean).  Alternative: no overlap row (run on the draft, the checker is clean without it).  Lean: replace; it names the thing it specialises.
   E. The `slot` relation to `computation slot`: `distinct` -> `specialises`, with the test line and the meaning (lean; otherwise the glossary contradicts itself).  Alternative: leave `slot` as is and
      declare `function slot` only `specialises slot` and `specialises computation slot`: the glossary says `slot` is not a computation slot but its child is.  Not recommended.
   F. Split: two units (G-1 now, G-2 after RL-2 merges) (lean) or three (G-2a now).
@@ -358,7 +358,7 @@ a ban on the records' word.
 | emulated | the word of `emulated world` |
 | questions | the oracle pattern's name, a field |
 | case_state | an identifier of the code |
-| adapter | ... (call G: entry in the logical glossary; proposed below if the ACE rules so) |
+| adapter | (call G: defined in the logical glossary and proposed as an approved entry; no row here once it is) |
 | resolution | the head noun of `resolution map`, `resolution index`; no entry |
 | game declaration | aka of `declaration` |
 | optimisation (glossary-frame.md:58) | the other field's discipline, in a history table; the last unit's derived-noun search keeps it |
