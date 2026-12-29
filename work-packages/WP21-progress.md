@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 15:15: WP20 accepted; U3's Phase B (the move) builds
+
+- **State:** the ACE accepted WP20 at `dev` `239c2ab9` (one named deferral: the slot checker's two edges, row 50). WP20's checks now read the frozen commit through git, so they keep passing after the move. U3's Phase A branch has `dev` merged in (a merge, no rebase). The Phase B builder runs the census again, then the seven commits as the ACE approved them (the move alone in its own commit, so `git blame` and `--follow` keep the history), then one fresh review bounded to R-6 and D-3, the gate, and a merge commit into `dev`.
+- **Then:** WP21's package check and a fresh whole-package review go to the ACE for acceptance; after that the milestone pull request (the chief engineer merges it as a merge commit, not a squash).
+- **Rework / blockers / deferrals:** none open.
+
 ## Mon 28 Dec 2026, 04:24: U1 and U2 merged; U3 (the move) waits for WP20's acceptance
 
 - **Merged:** U1 `d6a3dff8` (the concept map: the closing plan's 18 concepts and the carve list's 4 hand-off rows each to pages; section 7's generated pages; section 9's moves; their checks, cut to one fault case per way a check fails) and U2 `ee8a3d44` (section 8's eight build checks; section 10's 14 questions for phase 6's opening sprint; the whole record's vocabulary pass by sense: one retired-sense use, 'seat views', fixed). Reviews: U1 FAIL on small record defects then fixed; U2 PASS with five small defects, fixed. The test file is 1,000 lines for one planning record; the ACE's rule held it to one case per way a check fails.
