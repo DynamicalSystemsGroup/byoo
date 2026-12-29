@@ -115,7 +115,7 @@ LOG = dict.fromkeys(("decision", "flagged", "reading reported"), "watch log")
 
 @dataclass(frozen=True)
 class Watch:
-    """The game: the domain, the process, the roles and the ledger policy; the metric null."""
+    """The game: the domain, the process, the roles and the ledger slot; the metric null."""
 
     def reads(self, u: ex.Act) -> list[tuple[str, str]]:
         """The variables K_φ names for the move's case."""

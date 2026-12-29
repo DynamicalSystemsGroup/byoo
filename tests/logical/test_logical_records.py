@@ -144,7 +144,7 @@ NEVER: dict[str, list[str]] = {
     "K-3": [
         CORE
         + "test_o1_k3_only_request_and_identify_have_a_credential_port_and_nothing_carries_one_out",
-        HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions",
+        HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions",
     ],
     "K-4": [
         CORE
@@ -153,9 +153,9 @@ NEVER: dict[str, list[str]] = {
         + "test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it",
     ],
     "K-5": [
-        HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions",
+        HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions",
         (
-            "by inspection: refusing an undeclared policy version is the custodian's (physical level, "
+            "by inspection: refusing an undeclared rules version is the custodian's (physical level, "
             "boundaries.md section 7)"
         ),
     ],
@@ -268,8 +268,8 @@ def test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothi
     assert not result & {"entries", "events", "payloads", "log", "store"}
 
 
-def test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions():
-    """The logical specification keeps no credential and no table of policy versions: the custodian's."""
+def test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions():
+    """The logical specification keeps no credential and no table of rules versions: the custodian's."""
     held = []
     for path in sorted((rq.ROOT / "spec" / "logical").rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):

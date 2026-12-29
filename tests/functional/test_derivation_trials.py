@@ -184,7 +184,7 @@ def test_trial_a_s_letters_table_lists_the_code_s_wires():
 
 
 def test_trial_a_s_eligibility_wires_are_the_code_s_with_w17_on_its_primary_reading():
-    """Round 1's one caveat (C-K1 under the empty role policy, settled at 14:11): A also gave an
+    """Round 1's one caveat (C-K1 under "the empty role policy" of trial A, settled at 14:11): A also gave an
     alternative without W-17. The primary reading is the code's; the alternative differs by W-17 only."""
     listed = re.search(r"^Present: (.*?) \(W-17 per E1\)", text("A"), flags=re.MULTILINE)
     primary, code = set(expand(listed.group(1))), inside(CASES["eligibility"]())

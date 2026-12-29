@@ -2,7 +2,7 @@
 
 A game supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
 blocks of the board from it alone. Each declaration is a table, a binding of names, a list of kinds, a choice
-among the spec's forms, or the content of a policy slot: a named condition, a position map, a conditioning
+among the spec's forms, or the content of a function slot: a named condition, a position map, a conditioning
 map. A part left ``None`` is null, and its blocks take their null fillings (spec 2.1, 4.8).
 
 Positions are keyed as Aff_P is: a stage name, a ``(stage, status)`` pair, or ``None`` for no case yet.
@@ -39,7 +39,7 @@ def nonneg(raw: object) -> float | None:
 
 @dataclass(frozen=True)
 class Condition:
-    """A named condition phi, a policy slot's content: its map over the belief, K_phi and y.
+    """A named condition phi, a function slot's content: its map over the belief, K_phi and y.
 
     ``fn`` returns True, False or None for cannot be determined. ``reads`` is K_phi, the variables it
     reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
@@ -148,7 +148,7 @@ class Action:
 class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
-    ``mu`` None is the empty role policy: every verified actor holds the one role ``none``. A grant is
+    ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
     ``(role, name, stage)``, the stage None for no case yet (the measurement's) and ``"*"`` for every stage.
     """
 

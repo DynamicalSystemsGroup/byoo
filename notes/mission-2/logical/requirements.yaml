@@ -37,7 +37,7 @@ requirements:
     statement: >-
       The board shall classify each of the twenty blocks exactly once, as soldered, a base component
       or a slot, consistently with the block's tier: abstract blocks soldered, concrete blocks base
-      components or policy slots, bound blocks slots of the sensor, actuator, processor, custodian or
+      components or function slots, bound blocks slots of the sensor, actuator, processor, custodian or
       unassigned kind.
     traces_to: [FR-46, FR-47, "18:08", "18:14"]
     serves: [R-1]
@@ -104,7 +104,7 @@ requirements:
     statement: >-
       A reduced example shall fill only slots: it shall define no block body, wire, port type or
       structural name, and shall pass a function to the base only as the content of a declared
-      policy slot.
+      function slot.
     traces_to: [FR-67, FR-46, "18:08"]
     serves: [R-3]
     records: [board.md]
@@ -287,7 +287,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_minimal
       - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_letters
-      - tests/logical/test_logical_records.py::test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions
+      - tests/logical/test_logical_records.py::test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions
       - "inspection: the refusal of an undeclared policy, metric or schema version is custodian-owned, listed for the physical level (boundaries.md K-5, C-6 and section 7)"
     status: tested
   - id: LR-18
@@ -640,7 +640,7 @@ requirements:
     serves: [R-18]
     records: [board.md]
     verified_by:
-      - tests/logical/test_logical_placement.py::test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
+      - tests/logical/test_logical_placement.py::test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
       - tests/logical/test_logical_placement.py::test_machines_verify_by_a_guard_and_validate_is_granted_to_the_game_s_choice
       - tests/logical/test_logical_placement.py::test_the_two_validation_games_differ_in_the_one_grant_alone
       - tests/logical/test_logical_placement.py::test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alone

@@ -132,7 +132,7 @@ def test_a_status_keyed_position_is_a_seat_of_its_own_under_the_stage_grants():
     assert ("drafter", ("drafting", "held")) in {(s.role, s.position) for s in view.seats}
 
 
-def test_the_null_and_empty_role_policies_have_the_one_seat_none():
+def test_the_null_and_empty_roles_slots_have_the_one_seat_none():
     """LR-33 (D-3 section 9, 16): one seat ``none`` holding every action, whatever the position."""
     bare = replace(letters.letters(), roles=None)
     view = seats.seat_view(bare)

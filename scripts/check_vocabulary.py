@@ -38,7 +38,9 @@ a name when its words are a run of the name's words (`land_step` holds `land` an
 `ClassDecl`), the term's last word standing for itself and for `s`, `es`, `ed` and `ing` forms of it, and for `ed`
 and `ing` with a final `e` dropped (`step` holds `steps`; `land` holds `landed`; `observe` holds `observing`), and for
 `ed` and `ing` with a doubled final consonant (`step` holds `stepping`; `permit` holds `permitted`; `_doubles` says
-which words may double: `open` and `visit` keep their undoubled forms too, `heat`, `park` and `show` never double);
+which words may double: `open` and `visit` keep their undoubled forms too, `heat`, `park` and `show` never double),
+and, for a term that ends in a consonant and `y`, for `ies` and `ied` (`policy` holds `policies`, `query` holds
+`queried`; a vowel before the `y` (`play`) takes the plain `s` only);
 `landscape`, `steppe`, `Stepford` and `landlord` are other words. A term of several words is a run of words, so
 `classdecl` (one word) is not `class decl`. The terms file's `[allowed]` group lists names, as words in sequence, that hold a term and are
 allowed whole (`verbose store`); a name that holds one and the bare term elsewhere is still a hit. A term
@@ -467,12 +469,22 @@ def _doubles(base: str) -> bool:
     )
 
 
+def _ends_in_consonant_y(base: str) -> bool:
+    """Whether a base ends in `y` after a consonant (`policy`, `query`: `ies` and `ied` forms); a vowel before
+    the `y` (`play`, `key`) or a lone `y` takes the plain `s`."""
+    return len(base) >= 2 and base[-1] == "y" and base[-2] not in "aeiou"
+
+
 def _inflects(word: str, base: str) -> bool:
     """Whether `word` is `base`, or `base` with `s`, `es`, `ed` or `ing`, with a final `e` dropped before `ed` or
-    `ing`, or with a doubled final consonant before `ed` or `ing` (`permit` -> `permitted`, `step` -> `stepping`)."""
+    `ing`, with a doubled final consonant before `ed` or `ing` (`permit` -> `permitted`, `step` -> `stepping`),
+    or, for a base that ends in a consonant and `y`, with the `y` made `ies` or `ied` (`policy` -> `policies`;
+    the plain `s` stays a form too)."""
     forms = {base, base + "s", base + "es", base + "ed", base + "ing"}
     if base.endswith("e"):
         forms |= {base[:-1] + "ed", base[:-1] + "ing"}
+    if _ends_in_consonant_y(base):
+        forms |= {base[:-1] + "ies", base[:-1] + "ied"}
     if _doubles(base):
         forms |= {base + base[-1] + "ed", base + base[-1] + "ing"}
     return word in forms

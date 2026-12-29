@@ -990,6 +990,21 @@ HIT_CASES = {
         1,
     ),
     "an undoubled form of a word that doubles": ("opened = 1\nvisiting = 2\n", "open", 1),
+    "the plural of a word that ends in a consonant and y": ("carries = 1\n", "carry", 1),
+    "the plural in a snake name": ("def role_carries():\n    pass\n", "carry", 1),
+    "the plural in a capitalised name and in prose": (
+        "Carries = 1\n# the carries\n",
+        "carry",
+        2,
+    ),
+    "a past form of a word that ends in a consonant and y": ("studied = 1\n", "study", 1),
+    "a plural of a multi-word term whose last word ends in y": (
+        "# the role carries\n",
+        "role carry",
+        1,
+    ),
+    "the plural of a word with a vowel before y": ("plays = 1\n", "play", 1),
+    "the plain s of a word that ends in y": ("carrys = 1\n", "carry", 1),
 }
 NON_HITS = {
     "a longer word": ("glossary = 1\n", "loss"),
@@ -1003,6 +1018,10 @@ NON_HITS = {
     "a doubled form of a word that does not double": ("heatted = 1\nparkked = 2\n", "heat"),
     "the words in the other order": ("log_event = 1\n", "event log"),
     "another word that starts with the word": ("portal = 1\nreport = 2\n", "port"),
+    "a shorter word that the ies of the stem would make": ("caries = 1\n", "carry"),
+    "a word that starts with the stem of a y term": ("carrier = 1\ncarriage = 2\n", "carry"),
+    "ies on a word with a vowel before y": ("playies = 1\n", "play"),
+    "ies on a word that does not end in y": ("tabies = 1\n", "tab"),
 }
 
 
@@ -1171,6 +1190,17 @@ NAMES = [
     "portal",
     "instance",
     "instances",
+    "carry",
+    "carries",
+    "Carries",
+    "CARRIES",
+    "role_carries",
+    "caries",
+    "carrier",
+    "carrying",
+    "studied",
+    "studies",
+    "plays",
 ]
 TERMS = [
     "step",
@@ -1191,6 +1221,10 @@ TERMS = [
     "address",
     "port",
     "instance",
+    "carry",
+    "study",
+    "play",
+    "role carry",
 ]
 
 
@@ -1243,3 +1277,19 @@ def test_a_new_hit_by_a_name_and_a_stale_row_are_each_found_with_the_words_read(
         mini, *KEPT_ROWS, kept("tests/test_s.py", "step", 1), kept("spec/b.py", "step", 1)
     )
     only(rl.kept_hits(stale, repo)[1], "spec/b.py has a row, and no hit in the tree")
+
+
+@pytest.mark.parametrize(
+    ("term", "stem"),
+    [
+        (("carry",), ("carr",)),
+        (("role", "carry"), ("role", "carr")),
+        (("study",), ("stud",)),
+        (("play",), ("play",)),
+        (("tab",), ("tab",)),
+        (("y",), ("y",)),
+    ],
+)
+def test_the_prefilter_stem_drops_the_final_e_and_the_y_of_a_consonant_y_ending(term, stem):
+    """The git-grep prefilter must find every line a form can hit: `carries` has no `carry` in it."""
+    assert rl.stem(term) == stem

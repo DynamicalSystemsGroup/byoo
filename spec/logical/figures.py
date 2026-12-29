@@ -84,7 +84,7 @@ def css(e: board.Entry) -> str:
 STYLES = {
     "soldered": "fill:#eeeeee,stroke:#333333,stroke-width:3px",
     "component": "fill:#dde8f6,stroke:#2b5797",
-    "slot_policy": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
+    "slot_function": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
     "slot_sensor": "fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px",
     "slot_actuator": "fill:#f9e0e0,stroke:#a33,stroke-width:2px",
     "slot_oracle": "fill:#efe2f6,stroke:#7a2b97,stroke-width:2px",

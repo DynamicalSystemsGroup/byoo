@@ -199,7 +199,7 @@ The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Conditio
 | expected-loss impact | | $\hat L$ and $\Delta$ of a considered action: the first execute example, in the glossary's "estimate" sense |
 | soldered | | a block the base alone fills; its tier is abstract (the board, D-1) |
 | base component | | a block that is the base's fixed computation driven by a class's declarations in forms the base fixes; its tier is concrete |
-| policy slot | | a slot of kind policy: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map); distinct from the glossary's policy-map, role policy and logging policy |
+| function slot | | a slot of kind function: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map); distinct from the glossary's policy-map, role policy and logging policy |
 | slot kinds | | the kinds of slot: policy, sensor, actuator, processor, custodian (and request and disturbance input, unassigned) |
 | listing (type) | $\Lambda$ | existing; its tier becomes abstract and its rows gain $\mathrm{Rel}_a$'s values |
 

@@ -283,6 +283,37 @@ def test_the_renamer_refuses_a_doubled_form_that_no_entry_covers_and_keep_gives_
     assert (tree / "src/a.py").read_text() == "resolved = resolving = resolve\n"
 
 
+def test_the_renamer_refuses_an_ies_or_ied_form_that_no_entry_covers_and_keep_gives_the_plain_suffix(
+    tmp_path,
+):
+    source = "studies = studied = study\n"
+    res, tree = rename(tmp_path, {"a.py": source}, "study=lesson")
+    assert res.returncode == 1
+    for form in ("studies", "studied"):
+        assert f"src/a.py:1 {form}" in res.stdout
+    assert (tree / "src/a.py").read_text() == source
+    res, tree = rename(
+        tmp_path / "b", {"a.py": source}, "study=lesson", "studies=keep", "studied=taught"
+    )
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "lessons = taught = lesson\n"
+    res, tree = rename(
+        tmp_path / "c",
+        {"a.py": "carries = carry\nrole_carried = 1\n"},
+        "carry=ferry",
+        "carries=keep",
+        "carried=keep",
+    )
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "ferries = ferry\nrole_ferried = 1\n"
+
+
+def test_the_renamer_reads_the_ies_of_a_word_with_a_vowel_before_y_as_no_form(tmp_path):
+    res, tree = rename(tmp_path, {"a.py": "plays = playies = play\n"}, "play=act", "plays=keep")
+    assert res.returncode == 0, res.stdout
+    assert (tree / "src/a.py").read_text() == "acts = playies = act\n"
+
+
 FORMS = ["observed=seen", "observing=seeing", "observes=keep", "observe=observation"]
 
 

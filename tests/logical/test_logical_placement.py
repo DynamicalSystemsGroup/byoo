@@ -1,9 +1,9 @@
-"""R-18 on the placement guide (D-11, LR-44): each common policy is a game that fills only its slots.
+"""R-18 on the placement guide (D-11, LR-44): each common rule is a game that fills only its slots.
 
-Each policy of ``notes/mission-2/logical/placement.md`` is a game of ``logical.examples.placement`` built from
+Each common rule of ``notes/mission-2/logical/placement.md`` is a game of ``logical.examples.placement`` built from
 declarations alone (GameDeclaration: actions, grants, conditions, metrics, log rules, event kinds), bound to the emulated
 world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show what the
-policy does. The guide's code blocks are the source of those games, and its table is checked against what each
+rule does. The guide's code blocks are the source of those games, and its table is checked against what each
 game declares. Person-level separation of duty is listed with its reason.
 """
 
@@ -386,7 +386,7 @@ def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
 
 # The guide: its code is the games' source, its table is what the games declare, and it lists what cannot be.
 
-POLICIES = {
+COMMON_RULES = {
     "verification": (px.consistent, px.verification),
     "concerns": (px.concerns,),
     "four_eyes": (px.four_eyes,),
@@ -411,7 +411,7 @@ DECLS = {
 
 
 def source(key):
-    return "\n\n".join(inspect.getsource(f) for f in POLICIES[key]).rstrip()
+    return "\n\n".join(inspect.getsource(f) for f in COMMON_RULES[key]).rstrip()
 
 
 def parts_of(d):
@@ -432,7 +432,7 @@ def parts_of(d):
 
 
 def table():
-    """The guide's table, by the game function of each row (``-`` for a policy that cannot be expressed)."""
+    """The guide's table, by the game function of each row (``-`` for a common rule that cannot be expressed)."""
     section = GUIDE.read_text(encoding="utf-8").split("\n## Table\n")[1].split("\n## 1.")[0]
     rows = [
         [c.strip() for c in line.strip().strip("|").split("|")]
@@ -442,10 +442,10 @@ def table():
     return {r[2].strip("`"): r for r in rows}
 
 
-def test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason():
+def test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason():
     rows = table()
-    assert set(rows) == set(POLICIES) | {"-"}
-    for key in POLICIES:
+    assert set(rows) == set(COMMON_RULES) | {"-"}
+    for key in COMMON_RULES:
         assert fills_only_slots(source(key)) == [], (
             key
         )  # the game fills slots and writes no block, wire or type
@@ -468,5 +468,5 @@ def test_the_examples_module_as_a_whole_defines_no_block_body_wire_or_port_type(
 
 def test_the_guide_s_code_blocks_are_the_source_of_the_test_games():
     guide = GUIDE.read_text(encoding="utf-8")
-    for key in POLICIES:
+    for key in COMMON_RULES:
         assert f"<!-- code: {key} -->\n```python\n{source(key)}\n```\n" in guide, key

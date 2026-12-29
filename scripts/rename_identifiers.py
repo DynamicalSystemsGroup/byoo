@@ -19,7 +19,7 @@ own rule (`_runs`: the last word of the old term or its `s`, `es`, `ed`, `ing` f
 `[allowed]` are not renamed, nor are `__dunder__` names.
 
 Inflected forms fail closed. A name that holds the term only in an inflected form (`steps`, `observed`, `observing`;
-the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped, a final consonant doubled: `permitted`, `stepping`) is refused (exit 1, nothing written, like a collision)
+the suffix `s`, `es`, `ed`, `ing`, a final `e` dropped, a final consonant doubled: `permitted`, `stepping`; a final consonant and `y` made `ies` or `ied`: `policies`) is refused (exit 1, nothing written, like a collision)
 unless the maps give that exact form an entry: `--map observed=seen` renames that form to the given name, and
 `--map steps=keep` says that the plain suffix on the new name reads right (`resolves`). The summary names every
 refused name (file:line) and lists the forms that still need an entry. A name that holds only the base form is
@@ -229,10 +229,21 @@ def _suffix(word: str, base: str) -> str:
     for suffix in ("ed", "ing"):  # the final consonant doubled: `permitted`, `stepping`
         if cv._doubles(base) and word == base + base[-1] + suffix:
             return suffix
+    if cv._ends_in_consonant_y(base):  # the final `y` made `ies` or `ied`: `policies`, `queried`
+        for suffix in ("ies", "ied"):
+            if word == base[:-1] + suffix:
+                return suffix
     return word[len(base) - 1 :]  # the base's final `e` dropped before `ed` or `ing`
 
 
 def _inflect(word: str, suffix: str) -> str:
+    if suffix in (
+        "ies",
+        "ied",
+    ):  # `keep`: the plain suffix on the new name, the `y` made `i` if it ends in one
+        if cv._ends_in_consonant_y(word):
+            return word[:-1] + suffix
+        return word + ("s" if suffix == "ies" else "ed")
     if suffix in ("ed", "ing") and word.endswith("e"):
         return word[:-1] + suffix
     return word + "s" if suffix == "es" and word.endswith("e") else word + suffix

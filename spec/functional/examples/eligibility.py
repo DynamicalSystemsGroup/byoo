@@ -1,8 +1,8 @@
-"""A catalogue game, policy amendment, worked on the evaluator: an empty role policy and no ledger.
+"""A catalogue game, eligibility amendment, worked on the evaluator: an empty roles slot and no ledger.
 
 The game, :class:`Eligibility`, declares:
 
-- the domain, per policy case, with the value sets X_k:
+- the domain, per amendment case, with the value sets X_k:
   - ``draft``, in X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of
     ``intended`` applicants;
   - ``released``: the released rule version, of the same form;
@@ -29,7 +29,7 @@ The game, :class:`Eligibility`, declares:
   - ``submit`` SHOULD ``changes_something``, that the ``changed`` reading is not empty (C-K2);
   - ``release`` MUST ``within_acceptable_range``, that y's last metric is within ε (C-K4's condition read,
     the ruling of 12:29). It also reads idx(y);
-- the role part, present with an empty role policy (Δ-2):
+- the role part, present with an empty roles slot (Δ-2):
   - μ maps no claim, so every verified actor holds the one role none;
   - Γ grants none every action and ``a_y`` at every stage, so anyone verified may measure;
   - Γ reads roles, names and stages, never the actor. An author may therefore review their own
@@ -48,13 +48,13 @@ The game, :class:`Eligibility`, declares:
   events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - no ledger part: ledger rules and the ledger pipeline are dropped (spec 4.8);
-- couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
+- couplings: C-K1 (the empty roles slot's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
   binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the ledger part.
 
 The deployment, :class:`Board`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
-- identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
+- identify, to a toy authority over a fixed token table: ivy, with the claim ``eligibility staff``, and
   oto, with none;
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the systems of record recompute ``changed`` behind actuate;
@@ -64,9 +64,9 @@ The deployment, :class:`Board`, binds:
   - actuate stale-tests the positions, tokens and measurement index read;
 - the measure;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
+  (``store``), the only record. Each entry's versions in force map ``eligibility amendment`` to ``1``.
 
-x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic applicants, V1 released
+x₀ (:func:`initial`) holds one amendment case, not yet started: four synthetic applicants, V1 released
 and no draft.
 
 Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
@@ -91,7 +91,7 @@ VERSION = "1"
 A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
-"""The domain's variables, held per policy case."""
+"""The domain's variables, held per amendment case."""
 K_DER = {"changed": {"draft", "released", "cases"}}
 """The derived variables and their inputs, computed by the systems of record and never written."""
 K_EXT: frozenset[str] = frozenset()
@@ -171,7 +171,7 @@ K_PHI = {"changes_something": {"changed"}, "within_acceptable_range": set()}
 READS_Y = {"within_acceptable_range"}
 """The conditions that read the values in y (C-K4's condition read)."""
 GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
-"""Γ under the empty role policy: none, granted every name at every stage (spec 2.5)."""
+"""Γ under the empty roles slot: none, granted every name at every stage (spec 2.5)."""
 METRIC = "unexpected changes"
 BETA = ("draft", "released", "cases")
 """β: the metric's input names, each bound to the variable of its name (C-K3); none to σ."""
@@ -200,7 +200,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 @dataclass(frozen=True)
 class Eligibility:
-    """The game: ledger null, the role policy empty; its rules may be varied."""
+    """The game: ledger null, the roles slot empty; its rules may be varied."""
 
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
 
@@ -224,7 +224,7 @@ class Eligibility:
         }
 
     def role_assignment(self, i: Mapping) -> dict:
-        """ρ(α) under the empty role policy: {none} for every verified actor, whatever its claims."""
+        """ρ(α) under the empty roles slot: {none} for every verified actor, whatever its claims."""
         return {"roles": None if i["actor"] is None else frozenset({"none"})}
 
     def role_check(self, i: Mapping) -> dict:
@@ -351,7 +351,7 @@ class Eligibility:
         slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE) if s.name != "ledger rules"]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         fills["ledger rules"] = None
-        return Filling(b.RESOLUTION, "policy amendment", fills, ("ledger",), ("C-K4:binding",))
+        return Filling(b.RESOLUTION, "eligibility amendment", fills, ("ledger",), ("C-K4:binding",))
 
 
 CASES = {
@@ -383,7 +383,7 @@ def derive(world: dict) -> dict:
 
 
 def initial() -> dict:
-    """x_0: one held policy case not yet started; V1 released, no draft, the case set."""
+    """x_0: one held amendment case not yet started; V1 released, no draft, the case set."""
     world = {("p1", "cases"): (CASES, 1), ("p1", "released"): (V1, 1), ("p1", "draft"): (None, 1)}
     return {"world": derive(world), "held": HeldState({"p1": None})}
 
@@ -398,7 +398,7 @@ def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
     )
 
 
-TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
+TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("oto")}
 """The toy authority's fixed token table: one actor with a claim, one with none."""
 
 
@@ -429,7 +429,7 @@ class Board:
             u.action == A_Y or u.action in self.eligibility.rules
         ):  # the metric reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
-        obs = {key: Read(*world.get(key, (None, 0)), "policies", held.n) for key in sorted(keys)}
+        obs = {key: Read(*world.get(key, (None, 0)), "catalogue", held.n) for key in sorted(keys)}
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
@@ -463,7 +463,7 @@ class Board:
         return {"move_result": MoveResult(kind, written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions={"policy amendment": VERSION}) for e in i["events"])
+        z = tuple(ex.entry(e, versions={"eligibility amendment": VERSION}) for e in i["events"])
         self.store.extend(z)
         return {"entries": z}
 

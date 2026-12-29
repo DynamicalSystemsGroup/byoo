@@ -432,7 +432,7 @@ class Office:
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
-    """The ledger policy's stores."""
+    """The ledger slot's stores."""
     seen: dict[tuple[str, str], int] = field(default_factory=dict)
     """The adapters' memory: the token each K_ext record had when they last looked."""
 

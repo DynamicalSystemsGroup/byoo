@@ -192,7 +192,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
 - block: state check
   tier: concrete
   classification: slot
-  kind: policy
+  kind: function
 - block: measure inputs
   tier: concrete
   classification: component
@@ -204,7 +204,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
 - block: metric evaluation
   tier: concrete
   classification: slot
-  kind: policy
+  kind: function
 - block: rule check
   tier: concrete
   classification: component
@@ -220,7 +220,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
 - block: advance
   tier: concrete
   classification: slot
-  kind: policy
+  kind: function
 - block: raise events
   tier: concrete
   classification: component

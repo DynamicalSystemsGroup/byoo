@@ -7,7 +7,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 ## 1. How to read it
 
 - **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
-- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the role policy and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
+- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles-slot core and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
 - **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
 - **Record.** The decision, or `default` with its paragraph. A default row is a block whose code no decision estimates: its lines are the kept core or phase 4's rewrite, inside the baseline.
@@ -20,10 +20,10 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `b-request` | request | via `adapter_seam` | adapter | PD-1 |  |
 | `b-disturbance-input` | disturbance input | via `adapter_contract` | core | PD-6 |  |
 | `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
-| `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |  |
+| `b-identify` | identify | via `roles_slot_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
+| `b-role-assignment` | role assignment | via `roles_slot_core` | core | PD-7 |  |
 | `b-observation` | observation | via `adapter_contract` | core | PD-6 |  |
-| `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
+| `b-role-check` | role check | via `roles_slot_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-measure-inputs` | measure inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-oracle-calls` | oracle calls | via `s-oracle-jobs` | core | PD-5 |  |
@@ -68,7 +68,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` API version 1.0, spec: OMG Systems Modeling API 1.0; code: standard library, PSF; wrapper 400 lines | hookup | PD-6 | none |
 | `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 | none |
 | `adapter_mongo` | LB12 | import `pymongo` >=4.20,<5, Apache-2.0; wrapper 120 lines | extra:mongo | PD-6 | none |
-| `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (possible) |
+| `roles_slot_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (possible) |
 | `authority_http_wrapper` | LR-16 | thin code, 80 lines | adapter | PD-7 | none |
 | `core_import_split` | LB12 | thin code, 65 lines | core | PD-8 | none |
 | `rdf_representation` | CN-34 | thin code, moved 1045 lines | extra:rdf | PD-8 | `domain/conform.py` 158 (firm); `domain/region.py` 196 (firm); `domain/neighbourhood.py` 45 (firm); `records/serialize.py` 139 (firm); `records/view.py` 182 (firm); `domain/loader.py` 305 (firm); `step/judge.py` 298 (firm); moved to the extra, not removed (1,045 lines) |
@@ -212,7 +212,7 @@ component_map:
     location: core
     pd: PD-7
     realised_by:
-    - role_policy_core
+    - roles_slot_core
     - s-authority-state
     - authority_http_wrapper
     note: Contract and typed outcomes in the core; verifier supplied by the adopter (none shipped)
@@ -223,7 +223,7 @@ component_map:
     location: core
     pd: PD-7
     realised_by:
-    - role_policy_core
+    - roles_slot_core
   - id: b-observation
     logical: observation
     basis: block
@@ -239,7 +239,7 @@ component_map:
     location: core
     pd: PD-7
     realised_by:
-    - role_policy_core
+    - roles_slot_core
   - id: b-state-check
     logical: state check
     basis: block
@@ -457,7 +457,7 @@ component_map:
     - identify.credential
     - identify.actor
     - identify.verdict
-    note: PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are role_policy_core
+    note: PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are roles_slot_core
   - id: s-oracle-jobs
     logical: oracle_jobs
     basis: store
@@ -773,7 +773,7 @@ component_map:
     dependency:
     - pymongo
     - dnspython
-  - id: role_policy_core
+  - id: roles_slot_core
     logical: LR-9
     basis: cross
     kind: thin
@@ -1056,7 +1056,7 @@ component_map:
     adds_core: 120
     modules: []
     note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_contract
-      (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
+      (CN-54 gives the first mission's state port's implementations to the domain adapters, not to a byoo-held store).
   - component: s-oracle-jobs
     pd: PD-5
     adds_core: 35
@@ -1068,7 +1068,7 @@ component_map:
     modules: []
     note: File stand-in of verified claim sets; the first mission's oidc.py is in packages/byoo-surface (outside
       src/byoo) and PD-7 says it is not carried.
-  - component: role_policy_core
+  - component: roles_slot_core
     pd: PD-7
     adds_core: 50
     modules:
@@ -1079,7 +1079,7 @@ component_map:
         CN-28 ''moved out'' to the role-process coupling, status/stage keys dropped; PD-7 builds that role check
         directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded
         from likely (WP15-Uf): CN-28 says ''moved out'', not removed; kept process/status.py and tiers/waiver.py
-        import it; PD-7''s 50-line role policy is not a drop-in'
+        import it; PD-7''s 50-line roles-slot core is not a drop-in'
   - component: wire_codec
     pd: PD-2
     adds_core: 130
@@ -1442,9 +1442,9 @@ component_map:
     lines: 748
     audit_verdict: moved out (partly; the hardening stays)
     unquantified: true
-    why: notes/mission-2/research/concept-audit.md CN-54 gives the state port's implementations to the domain adapters
-      (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays; no record sizes
-      the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
+    why: notes/mission-2/research/concept-audit.md CN-54 gives the first mission's state port's implementations
+      to the domain adapters (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that
+      stays; no record sizes the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
   - path: step/step.py
     lines: 941
     audit_verdict: kept

@@ -17,7 +17,7 @@ GOOD = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
-class Policies(EmulatedWorld):
+class Catalogue(EmulatedWorld):
     """The ``changed`` of the systems of record, derived behind every change of its inputs (the game declares it, no action writes it)."""
 
     def put(self, key, value):
@@ -31,7 +31,7 @@ class Policies(EmulatedWorld):
 
 
 def desk(rules=None):
-    world = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
+    world = Catalogue({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
     actuator = Actuator(decl, world, supply=release)

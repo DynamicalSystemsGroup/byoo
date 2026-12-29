@@ -312,7 +312,7 @@ def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refus
         m.Binding(bad, "demo", minimal.binds).reduce()
 
 
-def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy():  # (c)
+def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy_role_block():  # (c)
     d = (Port("d", byoo.Disturbance),)
     push = Block("push", Role.POLICY, Tier.BOUND, d, d)
     src = BY_NAME["disturbance input"]

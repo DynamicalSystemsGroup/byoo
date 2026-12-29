@@ -114,7 +114,7 @@ def test_logical_fa1_the_panels_of_traceability_follow_its_grants():
     assert panel(d, "preparer", "closed") == {"evidence", "requirements", S}  # reopen at "*"
 
 
-def test_logical_fa1_the_null_role_policy_grants_every_action_the_process_declares():
+def test_logical_fa1_the_null_roles_slot_grants_every_action_the_process_declares():
     d = letters_ex.letters()
     bare = replace(d, roles=None)
     every = set().union(*(bare.rel(a.name) for a in bare.actions)) | bare.rel(A_Y)

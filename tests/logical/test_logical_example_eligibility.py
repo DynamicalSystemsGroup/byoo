@@ -200,7 +200,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
 
 
 def reading():
-    """The game with ``view``, a read of the draft and the released result, granted under the empty role policy."""
+    """The game with ``view``, a read of the draft and the released result, granted under the empty roles slot."""
     base = lx.eligibility()
     stages = (None, "amend", "review", "released")
     view = Action("view", frozenset(), stages, kind="read", rel=frozenset({"draft", "released"}))
