@@ -63,7 +63,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | Id | Statement | Source |
 |---|---|---|
 | CON-22 | The parts are independent components. Couplings are optional cross terms, layered on once the primary components are in place, to express constraints between them. | 09:05 |
-| CON-23 | Only the domain and rules are required. Every other part may be null and the reference architecture still works. Roles, metrics and a ledger are layered in as a real game needs them, never forced. | 10:43 |
+| CON-23 | Only the world model and rules are required. Every other part may be null and the reference architecture still works. Roles, metrics and a ledger are layered in as a real game needs them, never forced. | 10:43 |
 | CON-24 | A game is a discrete event system: it moves at events, the actions it processes, not at clock ticks. | 10:01 |
 | CON-25 | One state update is a data pipeline whose terminal state is the new state, on which later updates condition. Its blocks are slots for computation, and its wires are slots for data flows. | 09:40; 09:43 |
 | CON-31 | The reference architecture is more expressive than the set of useful models. It refuses only what is ill-formed. Whether a game is a good game, stable, convergent or live, is for analysis, never a refusal. | 12:09 |

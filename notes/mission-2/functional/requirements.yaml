@@ -834,7 +834,7 @@ requirements:
     statement: >-
       Refusals shall be typed and distinct, each raised by its block as section 4.7 lists: intake's
       conformance findings; identify's credential not verified and authority unreachable; the role
-      check's not permissible to the role; the state check's not afforded, not permissible and cannot be
+      check's not permissible to the role; the state check's not afforded, not admissible and cannot be
       determined, including a position the deployment cannot establish; the rule check's improvement
       rule broken; metric evaluation's malformed measure output, cannot be determined and code failure;
       and actuate's stale and cannot be determined.

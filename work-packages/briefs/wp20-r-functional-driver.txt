@@ -107,7 +107,7 @@ RF-2 and RF-3 are independent after RF-1.
 FLAGS. Tools: none changed (the freeze holds). The D-5/D-6 words met: `tier`/`binding` entries and the 'Draft' status line (spec 5): untouched. spec/functional/glossary.py and requirements.py hold the generated files' header text: not in the zone, no retired word in the part I read. NOTHING was edited except this record.
 
 ##############################################################################################################
-PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 00:46:49 EST 2026.
+PHASE B (the records applied). First written Tue Dec 29 00:07:36 EST 2026; the fix round (section 16) Tue Dec 29 01:17:53 EST 2026.
 ##############################################################################################################
 Base of the replay: the unit branch at 785919e4 (dev ddf233a8 plus the brief and this record's Phase A); the archive of that commit is the fresh tree. Nothing is pushed; no amend; new commits only. Phase A's section 7 (split in three) is withdrawn by the ACE's call D12 below: one unit.
 
@@ -142,8 +142,8 @@ Judgement calls of mine (not in the ACE's list; the PM may reverse any): `effect
    58  role policy -> roles slot; protocol -> rules; operator -> player:  README 1, conceptual 3, glossary 10, requirements 6, spec 38
   100  the systems that hold the world -> systems of record (W15 D5):  README 4, conceptual 3, glossary 22, requirements 16, spec 55
  1271  all rules (114 rules):  README 25, conceptual 43, glossary 293, requirements 175, spec 735
-  162  hand edits (162):  README 6, conceptual 18, glossary 45, requirements 14, spec 79
-Total edited tokens 1433 tokens in 5 files: 1271 by 114 rules, 162 hand edits; the second run prints "already applied: 0 tokens edited in 0 files". A hand edit whose old text is another hand edit's new text is not allowed (a second run would not find the first's result): the fix round merged four such chains into the earlier entry.
+  166  hand edits (166):  README 6, conceptual 19, glossary 46, requirements 15, spec 80
+Total edited tokens 1437 tokens in 5 files: 1271 by 114 rules, 166 hand edits; the second run prints "already applied: 0 tokens edited in 0 files". A hand edit whose old text is another hand edit's new text is not allowed (a second run would not find the first's result): the fix round merged four such chains into the earlier entry.
 
 ================================================================================================================
 10. THE RECORD'S FILES (the unpack convention: a file starts at a line "================== name" and runs to the next line that starts with "====="; the last copy of a name wins; unpack into one folder `rules/`, and run from the repository's top)
@@ -537,7 +537,7 @@ HAND = [
     ('spec.md', "an exception to the proposition, the systems of record's and not byoo's.", 'an exception to the proposition that belongs to the systems of record and not to byoo.'),
     ('spec.md', "The authority's, the adapters' and the systems of record's state belong to the bound fills", 'The state of the authority, of the adapters and of the systems of record belongs to the bound fills'),
     ('spec.md', "(the ruling's words; read as verbose persistence,", "(the ruling's sense; read as verbose persistence,"),
-    ('spec.md', 'the checks, the update, the metrics and the logs. Each is', "the checks, the update, the metrics and the ledger's payloads and entries. Each is"),
+    ('spec.md', 'the checks, the update, the metrics and the logs. Each is', 'the checks, the update, the metrics and the log payloads and the log entries. Each is'),
     ('spec.md', 'the estimate is a one-resolution prediction conditioned on an action', 'the estimate is a prediction one resolution ahead, conditioned on an action'),
     ('conceptual.md', "The world model is a world model of the world's state: it gives the state space.", "The world model represents the world's state: it gives the state space."),
     ('conceptual.md', 'Roles, metrics and logs are layered in as a real game needs them, never forced.', 'Roles, metrics and a ledger are layered in as a real game needs them, never forced.'),
@@ -547,6 +547,10 @@ HAND = [
     ('requirements.yaml', "the systems of record'\n      affordance Aff_S;", 'the affordance of the systems of record\n      Aff_S;'),
     ('README.md', '`resolution.mmd`: losses into decide', '`resolution.mmd`: metrics into decide'),
     ('README.md', 'the minimal class and the examples bind the hookup', 'the minimal game and the examples bind the hookup'),
+    ('requirements.yaml', "the state check's not afforded, not permissible and cannot be", "the state check's not afforded, not admissible and cannot be"),
+    ('conceptual.md', '| CON-23 | Only the domain and rules are required.', '| CON-23 | Only the world model and rules are required.'),
+    ('spec.md', 'R-10 asks that the synthetic instance of the executable specification', 'R-10 asks that the synthetic deployment of the executable specification'),
+    ('glossary.yaml', "    aka: [{name: 'oracle', in: 'byoo records (contracts)'}]\n    sources: ['C-B2']\n  - id: 'predicted-belief'", "    aka: []\n    sources: ['C-B2']\n  - id: 'predicted-belief'"),
 ]
 
 
@@ -718,7 +722,10 @@ def _glossary_shape(old: str, new: str, bad: list[str]) -> None:
                     bad.append(f"glossary.yaml: {x['id']}: its {k} changed beyond words")
             elif k != "type" and x[k] != y[k]:
                 bad.append(f"glossary.yaml: {x['id']}: its {k} changed")
-        if len(x["aka"]) > len(y["aka"]) or any(n not in [m["name"] for m in y["aka"]] for n in [m["name"] for m in x["aka"]]):
+        new_names = [m["name"] for m in y["aka"]]
+        # the one aka removed on purpose: the word `oracle` on the measure l_i (the ACE's call: `oracle` names the machine, not l_i)
+        old_names = [m["name"] for m in x["aka"] if not (x["id"] == "oracle" and m["name"] == "oracle")]
+        if len(old_names) > len(new_names) or any(n not in new_names for n in old_names):
             bad.append(f"glossary.yaml: {x['id']}: an aka name was lost or edited")
         if x["id"] != "world" and x["sources"] != y["sources"]:
             bad.append(f"glossary.yaml: {x['id']}: its sources changed")
@@ -983,7 +990,7 @@ SENSES = [
     (['step'], "AICC|\\ba step \\$q|a step of it|stage and step|stages and steps|stage has no step|confirm step|names no step|holds the step|with a step|a step, Sc|term: 'step'|id: 'steps?'|step statuses|\\bsteps, statuses|One AICC", 'an AICC step of a stage (lifecycle step)'),
     (['observe'], '\\bobserves\\b|\\bobserved\\b', "the verb or the provenance value 'observed' (glossary's own verb; W5 kept)"),
     (['outcome'], 'declared outcomes?|refused[- ]confirm outcome|a refused confirm leaves|outcome a refused', "the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent)"),
-    (['outcome'], "append's outcome|log outcome", "the custodian's append outcome / log outcome"),
+    (['outcome'], "append's outcome|log outcome", "the custodian's own word for what an append leaves, the `outcome` key of the envelope it writes (W6's kept row on byoo.py; D11): an append is not a move, so the glossary's 'result' (how a move was resolved) is not its word"),
     (['outcome'], 'not an outcome|real outcome|reviews outcomes|toward an outcome|expecting one outcome|outcomes?\\b.*world', 'ordinary English (an outcome in the real world; not an outcome; one outcome)'),
     (['outcome'], "as the outcome says|outcome's three values|once the outcome resolves|compensated outcome|(?:declared|declined) write(?:''|')s outcome|models no declared outcome", "the world's outcome: a declared write's outcome (D11)"),
     (['domain ontology', 'process ontology', 'ontology'], 'terms\\.md`, the Domain ontology row|2\\.1 The domain ontology \\||2\\.2 The process ontology \\|', "an outside record's own title (WP14b's math-spec section titles; terms.md row)"),
@@ -1021,7 +1028,7 @@ SENSES = [
     (['tier'], '.', 'a level of abstraction (kept; defined here)'),
     (['verbose'], '.', 'verbose persistence / verbose store (the block: kept)'),
     (['class'], 'abstract base class|a class of them such as|part def specialising', "the physical architecture's 'abstract base classes' (Python's own word), or 'a class of them' (a set of strategies: mathematics)"),
-    (['instance'], 'for instance|synthetic instance|executable SOP; deployed instance|part usage|instantiat', "ordinary English ('for instance'), or the words of WP14c's R-10 quoted ('the synthetic instance')"),
+    (['instance'], 'for instance|executable SOP; deployed instance|part usage|instantiat', "ordinary English ('for instance')"),
     (['logging'], "makes logging the last step|logging rules \\(10:43\\)|Logging is the system's|logging pipeline', in|\\ba logging\\b.*\\bbound\\b", "the contracts record C-B5.18's own words, quoted ('makes logging the last step of every path')"),
     (['loss'], 'delta loss conditioned|estimated change in V|trades/T2-measured-losses', "a record's own file name, quoted: `trades/T2-measured-losses.md`"),
     (['proposal'], "id: 'proposals?'", "an outside name (aka 'proposal; action', WP14b)"),
@@ -1082,7 +1089,7 @@ def main(argv: list[str]) -> int:
     wanted = {t: rc.words(t) for t in terms}
     reasons: dict[tuple[str, str], list[str]] = {}
     counts: dict[tuple[str, str], int] = {}
-    faults: list[str] = list(lost)
+    faults: list[str] = [p for p in lost if p.startswith(FOLDER + "/")]  # the other folders' design files are their units' to read
     for path in design:
         file = path[len(FOLDER) + 1:]
         in72 = False
@@ -1217,6 +1224,7 @@ mut("glossary: a symbol changed", "glossary.yaml", lambda t: t.replace("symbol: 
 mut("glossary: a term lost", "glossary.yaml", lambda t: re.sub(r"  - id: 'laws-of-motion'\n.*?(?=  - id: )", "", t, count=1, flags=re.S))
 mut("glossary: an id duplicated", "glossary.yaml", lambda t: t.replace("  - id: 'world-model'\n    term: 'world model'", "  - id: 'world'\n    term: 'world model'", 1))
 mut("glossary: an aka name lost", "glossary.yaml", lambda t: t.replace(", {name: 'plant model', in: 'control theory'}", "", 1))
+mut("glossary: the aka `oracle` of the oracle calls lost", "glossary.yaml", lambda t: re.sub(r"(  - id: 'block-oracle-calls'.*?aka: )\[\{name: 'oracle', in: '[^']*'\}[^\]]*\]", r"\1[]", t, count=1, flags=re.S))
 mut("glossary: a source changed", "glossary.yaml", lambda t: t.replace("sources: ['CON-6']", "sources: ['CON-7']", 1))
 mut("requirements: a test id changed", "requirements.yaml", lambda t: re.sub(r"(tests/functional/test_\w+\.py::)test_", r"\1tset_", t, count=1))
 mut("requirements: not yaml", "requirements.yaml", lambda t: t.replace("statement: >-", "statement: >- [", 1))
@@ -1296,7 +1304,7 @@ The rows (186 rows, 1,615 lines):
 | RF | `notes/mission-2/functional/conceptual.md` | `cooperative` | 5 | cooperative control / cooperative potential game (technical term kept, D10) |
 | RF | `notes/mission-2/functional/conceptual.md` | `measurement` | 1 | the base's measurement action a_y and the metrics' vector (kept, one reason; proposed for the glossary) |
 | RF | `notes/mission-2/functional/conceptual.md` | `mode` | 1 | the ruling's own words (verbose mode, debug mode, simulator mode) |
-| RF | `notes/mission-2/functional/conceptual.md` | `model` | 10 | ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the glossary's own world model |
+| RF | `notes/mission-2/functional/conceptual.md` | `model` | 11 | ordinary English or an outside name: the verb modelled, 'useful models', 'programs or models', 'a model-reference adaptive scheme'; the glossary's own world model |
 | RF | `notes/mission-2/functional/conceptual.md` | `observe` | 2 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/conceptual.md` | `ontology` | 1 | the ontology the user brings (kept: glossary 'The name') |
 | RF | `notes/mission-2/functional/conceptual.md` | `Outcome` | 2 | ordinary English (an outcome in the real world; not an outcome; one outcome) |
@@ -1351,7 +1359,7 @@ The rows (186 rows, 1,615 lines):
 | RF | `notes/mission-2/functional/glossary.yaml` | `observe` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `ontology` | 3 | the ontology the user brings (kept: glossary 'The name'); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `operator` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
-| RF | `notes/mission-2/functional/glossary.yaml` | `oracle` | 12 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an oracle: the machine outside the game that computes a measure (D3) |
+| RF | `notes/mission-2/functional/glossary.yaml` | `oracle` | 11 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as'); an oracle: the machine outside the game that computes a measure (D3) |
 | RF | `notes/mission-2/functional/glossary.yaml` | `Outcome` | 5 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `permit` | 1 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
 | RF | `notes/mission-2/functional/glossary.yaml` | `plant` | 5 | an outside name: an aka name kept as it is written in its source (the glossary's 'Also known as') |
@@ -1405,7 +1413,7 @@ The rows (186 rows, 1,615 lines):
 | RF | `notes/mission-2/functional/spec.md` | `domain ontology` | 3 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `effect` | 11 | the effect of a write on the world: ordinary English (the glossary's actuation names the act); ordinary English ('side effect', 'in effect') |
 | RF | `notes/mission-2/functional/spec.md` | `finding` | 1 | conformance finding: the refusal type of mission R-5 and the intake check (the name of a kind of refusal; W14 kept) |
-| RF | `notes/mission-2/functional/spec.md` | `instance` | 3 | ordinary English ('for instance'), or the words of WP14c's R-10 quoted ('the synthetic instance') |
+| RF | `notes/mission-2/functional/spec.md` | `instance` | 2 | ordinary English ('for instance') |
 | RF | `notes/mission-2/functional/spec.md` | `land` | 2 | the LaTeX connective \land (logical and), not the word |
 | RF | `notes/mission-2/functional/spec.md` | `logging` | 2 | the contracts record C-B5.18's own words, quoted ('makes logging the last step of every path'); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `loss` | 1 | a record's own file name, quoted: `trades/T2-measured-losses.md` |
@@ -1415,7 +1423,7 @@ The rows (186 rows, 1,615 lines):
 | RF | `notes/mission-2/functional/spec.md` | `observe` | 13 | the verb or the provenance value 'observed' (glossary's own verb; W5 kept) |
 | RF | `notes/mission-2/functional/spec.md` | `ontology` | 4 | an outside record's own title (WP14b's math-spec section titles; terms.md row); the title of a row of the first mission's terms.md, quoted as the record names it; a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `oracle` | 23 | the oracle in the glossary's sense (machines outside the game: block `oracle calls`, the instance's oracles, oracle behaviour); an oracle: the machine outside the game that computes a measure (D3) |
-| RF | `notes/mission-2/functional/spec.md` | `Outcome` | 21 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); the world's outcome: a declared write's outcome (D11); ordinary English (an outcome in the real world; not an outcome; one outcome); the custodian's append outcome / log outcome |
+| RF | `notes/mission-2/functional/spec.md` | `Outcome` | 21 | the world's outcome: a write's declared outcome (deferred, staged, compensated), the refused-confirm outcome (W6 precedent); the world's outcome: a declared write's outcome (D11); ordinary English (an outcome in the real world; not an outcome; one outcome); the custodian's own word for what an append leaves, the `outcome` key of the envelope it writes (W6's kept row on byoo.py; D11): an append is not a move, so the glossary's 'result' (how a move was resolved) is not its word |
 | RF | `notes/mission-2/functional/spec.md` | `permit` | 1 | a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `policy` | 25 | the standard's policy map g and the GDS block (kept: policy-map, W16); the standard's block role Policy (kept: outside interface); a player's policy, the strategy (kept: glossary's own); a title of the first mission's math-spec.md, quoted in the first cell of a row of spec 7.2 |
 | RF | `notes/mission-2/functional/spec.md` | `Port` | 13 | a block's typed connection point (kept, D1) |
@@ -1451,7 +1459,7 @@ The rows (186 rows, 1,615 lines):
 13. THE REPLAY (from this record alone) AND THE GATES
 ================================================================================================================
 Unpacked the seven files of section 10 by the stated convention into `rules/` (each equal to the file the unit ran: cmp), then `bash rules/replay.sh OUT` (BASE=785919e4, W the unit's worktree for its virtualenv and the comparison): git archive of the base into OUT; recs.py twice; tests_edit.py; logical_lines.py twice; the two generators; the figures, glossary and requirements --check; then diff -rq of OUT's notes/mission-2/functional and notes/mission-2/logical, and the two tests, against the worktree's. Output:
-  1433 tokens edited in 5 files: 1271 by 114 rules, 162 hand edits
+  1436 tokens edited in 5 files: 1271 by 114 rules, 165 hand edits
   already applied: 0 tokens edited in 0 files
   3 test strings edited
   8 logical lines edited
@@ -1497,11 +1505,19 @@ Mutation of the reader: the row 8 quote put back to "a class's" in a copy of bou
 ================================================================================================================
 16. THE FIX ROUND (the senses reviews: groups A, B, C; the mechanics review: D1 to D4; the ACE's calls on them)
 ================================================================================================================
-All made by the record script (rules/recs.py: its hand list is now 162 entries, and one guard of the rule for a bare `model`: the strategies' `runs model them` is a verb and keeps its word), the generated files regenerated by their generators, the logical lines by rules/logical_lines.py. Each edit is a counted hand entry; the commit that carries this section made them.
+All made by the record script (rules/recs.py: its hand list is now 166 entries, and one guard of the rule for a bare `model`: the strategies' `runs model them` is a verb and keeps its word), the generated files regenerated by their generators, the logical lines by rules/logical_lines.py. Each edit is a counted hand entry; the commit that carries this section made them.
 GROUP A (glossary.yaml): A1 `reference-architecture` 'A game is one game in it.' -> 'A game is one way of filling it.'; A2 `measured-metric-space` 'the index at which they actuated' -> '... they were actuated'; A3 `strategy` 'the analysis and the examples' runs world model them' (a bare verb `model` taken for the noun by the rule for `model`): no hand entry, the rule's guard keeps the verb ('runs model them'); A4 `measure` 'ℓ_i, the measure of metric i, computed by an oracle: its raw value.' -> 'ℓ_i, metric i's measure: the map an oracle computes from the input values to a raw value.'; wording: `measure-input-names`, `measure-input-bindings` and `measure-input-values`: 'metric i's input names' -> 'measure i's input names' (as the line of `cond_i` says), 'each metric's input values' -> 'each measure's input values'; `laws-of-motion` 'The role of the rules' -> 'What the rules do'; `move-result-map` 'The systems of record's response' -> 'The response of the systems of record'; `raw-log` 'every event resolution n raises' -> 'every event that resolution n raises'; `block-raise-events` 'the outside changes observation reports' -> '... that observation reports'; `world-model` 'The representation of ...' -> 'The game's representation of the world's state'.
 GROUP B (spec.md): B1 1.1 'The world model is a world model of it' -> 'The world model is the game's simplified picture of it'; B2 the state-check row 'not permissible' -> 'not admissible' (admissibility depends on state, permissibility on role; the role-check row keeps 'not permissible to the role'), and 'Mission R-5 types a write ... as not permissible' -> 'as not admissible'; B3 'of the action that were actuated' -> 'that was actuated' (every other `were actuated` of the five files checked: the subject is plural there); B4 the column head 'Its policy' -> 'What it gives', 'the empty policy, filled concretely' -> 'the empty roles slot (2.5), filled concretely'; B5 'the system is a discrete event system' -> 'the game is a discrete event system' (conceptual CON-24 likewise: C6); B6 'roles, metrics and logs are layered in' -> 'roles, metrics and a ledger are layered in' (CON-23 likewise: C5; requirements.yaml does not hold the sentence); wording: 'the systems of record's Aff_S' -> 'the affordance Aff_S of the systems of record', 'the systems of record's and not byoo's' -> 'that belongs to the systems of record and not to byoo', 'The authority's, the adapters' and the systems of record's state belong' -> 'The state of the authority, of the adapters and of the systems of record belongs'; 2.4 item 'the ruling's words' -> 'the ruling's sense' (the words quoted are 'raw event log'; the README's ruling cells keep the day's words); 'the metrics and the logs' (deterministic nodes N-24, N-25) -> 'the metrics and the ledger's payloads and entries'; 'a one-resolution prediction' -> 'a prediction one resolution ahead'. DEP-9's third cell ('the verbose mode persists the raw log ...') states the departure in the records' words and has no 'the ruling's words': unchanged. B7 the two stale pointers of the logical folder: section 15.
 GROUP C: C1 FR-47 'and an deployment' -> 'and a deployment'; C2 FR-62 'the systems of record' affordance Aff_S' -> 'the affordance of the systems of record Aff_S'; C3 CON-6 'The world model is a world model of the world's state' -> 'The world model represents the world's state'; C4 CON-18 'Ledger is' -> 'The ledger is'; C5, C6 as B6, B5; C7 README row 10:26, the Drawn cell 'losses into decide' -> 'metrics into decide' (the figure labels that edge metrics); C8 README row 10:48, the README's own gloss inside the ruling cell 'the minimal class and the examples bind the hookup' -> 'the minimal game ...' (the rest of the cell is the quotation); wording: FR-62 'the effects of the systems of record and move results' -> '..., and move results'; CON-34 and FR-67 'a domain and rules' -> 'a world model and rules'; CON-16 'the change in metric' -> 'the change in a metric'; README:16 'a mode that persists the raw log' left (the ruling's own words are at the README's row 10:47).
 CON-34 'The organisation is hierarchical' stands (the ACE: it names the unit under command).
 Flags of the reviews, not edits: spec.md:279 (DEP-9) and DEP-3 restate first-mission and history clauses in the new words, where the cited files say 'logging policy' (R-9), 'role policy' (R-1) and 'landing'; the cited files are history and keep their words.
 The mechanics review's four defects: D1 the placeholder of section 9 (the builder did not fill it in the part before the files): filled; D2 mutate_checks.py read the old text at `HEAD` and the builder's scratch path: it reads BASE=785919e4 and its own folder, and section 11 is a re-run of the unpacked record; D3 the kept table: section 12 (the first table counted occurrences by a classifier of my own; R0 counts lines, one row for each file and term, `ontology`, `domain ontology` and `process ontology` as the rename table has them, rows for the generated mirrors and the figures, and for the words with no code form: that table is dropped, and the script is in the record); D4 the flag F1 and the list of stale quotes: section 14, F1, and the mechanical scan of section 15.
-The fix round, git diff --stat 51e16a64 over notes/: 9 files, 56 insertions, 56 deletions (the record is the tenth file).
+
+FIX ROUND 2 (the delta review of 13af2b43; four hand entries, one change of an earlier entry, the kept reasons; the ACE's correction of 01:06 in WP20-decisions.md):
+  1. requirements.yaml FR-52a (and requirements.md): 'the state check's not afforded, not permissible and cannot be' -> '... not admissible ...' (FR-52a cites section 4.7, whose state-check row says 'not admissible'; the role check keeps 'not permissible to the role').
+  2. conceptual.md CON-23: 'Only the domain and rules are required.' -> 'Only the world model and rules are required.' The part names 'the domain and the process' (spec.md:179, :191, :964, glossary.yaml:944, README:45) are the parts' names and stay.
+  3. spec.md:877 'R-10 asks that the synthetic instance of the executable specification' -> '... synthetic deployment ...': the sentence is the spec's own paraphrase of R-10 (no quotation marks), so its word is the glossary's; the kept row for `instance` no longer cites R-10 (the two lines left are 'for instance').
+  4. spec.md:650 (the deterministic nodes) against :679-:680 (N-24 'the log payloads', N-25 'the log entries z_e') and the two figures' nodes: 'log payload' and 'log entry' are the glossary's own terms for those two things (ids `log-payload`, `log-entry`), so the figures and the table are right and the bullet is changed: 'the metrics and the ledger's payloads and entries' -> 'the metrics and the log payloads and the log entries'. The figures are unchanged (their digests too).
+  5. The append's outcome (spec.md:465, :559, :973) KEEPS its word, by the ACE's call: it is the custodian's own word for what an append leaves, the `outcome` key of the envelope it writes (W6's kept row on byoo.py; D11), and a move's result, the glossary's 'result', is not that; the kept row's reason now says so. boundaries.md:290 is not flagged.
+  6. glossary.yaml `measure` (l_i): its aka `oracle` ('in: byoo records (contracts)') is removed, by the ACE's call (one counted hand entry; `aka: []`). Since D2/D3 the contracts' word for l_i is `measure` and `oracle` names the machine; the block `oracle calls` keeps its aka `oracle`. glossary.md regenerated. Readers: no test reads the aka `oracle` of `measure`. The one reader of aka names is the logical glossary's `functional_names` (spec/logical/glossary.py), which binds every term, id and aka name to an entry id with `setdefault`; with the aka gone `oracle` is still bound, now only through `block-oracle-calls`, so an overlap `oracle` still resolves (RL-1's `oracle pattern`). Checked in a scratch clone of this head with RL-1 (27fb3786) merged and R0 (d33ffb62) merged: tests/logical 1304 passed, `python -m logical.glossary --check` exit 0. checks.py lets exactly this one aka go (the entry whose id was `oracle` before the renames, now the term `measure`; name `oracle`), and mutate_checks.py has a new mutation (the aka of `oracle calls` lost) that it refuses.
+Fix round 2, git diff --stat 13af2b43 over notes/: 6 files, 7 insertions, 7 deletions (the record is a further file).

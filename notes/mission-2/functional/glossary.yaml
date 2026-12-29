@@ -1173,7 +1173,7 @@ terms:
     meaning: 'ℓ_i, metric i''s measure: the map an oracle computes from the input values to a raw value.'
     tier: 'bound'
     section: '2.3'
-    aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
+    aka: []
     sources: ['C-B2']
   - id: 'predicted-belief'
     term: 'predicted belief'

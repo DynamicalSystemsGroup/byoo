@@ -646,7 +646,7 @@ A finer diagram, with one node per state variable as WP14b drew it, refines N-10
 
 - **Chance nodes** are what neither an agent nor a block of byoo chooses: the initial state $x_0$, the disturbances $w_n$ and $\omega_n$, and the arrival order $\psi_n$, which actor's move the base processes at index $n$ (section 4.9).
 - A **decision node** is one actor's move, $u_n^\alpha \in \mathcal U \cup \{\varnothing\}$, owned by that actor, where $\varnothing$ is no move. Its parents are the actor's history of listings and results (section 5.2). A $\varnothing$ decision is never processed: $n$ counts the actions the base processes (CON-24), so the arrival order selects only actors who propose.
-- **Deterministic nodes** are the checks, the update, the metrics and the ledger's payloads and entries. Each is a function of its parents, computed by one block.
+- **Deterministic nodes** are the checks, the update, the metrics and the log payloads and the log entries. Each is a function of its parents, computed by one block.
 - **Utility nodes** are the metric components of the state after the resolution, $L_i(\mathrm{ex}(x_{n+1}))$. The exact belief map $\mathrm{ex} : X \to \hat X$ observes every variable of $\xi$ at its current value and token, with $\sigma$ and $y$ as held. byoo never computes $\mathrm{ex}(x)$, which needs $\xi$ (CON-5); an analysis uses it. Every player shares every utility node (section 6.4).
 
 In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\sigma_n, y_n)$, node N-21 of slice $n-1$. Below, N-20⁻ and N-21⁻ name those nodes of the slice before. In slice 0, each arc from N-20⁻ or N-21⁻ is an arc from N-1, on the same wire, which the initial condition feeds.
@@ -874,7 +874,7 @@ The form admits analysis once a deployment is given; it guarantees nothing witho
 | the affordance of the systems of record $\mathrm{Aff}_S$ | $U^{\circ}$ and $U_P^{1}$ | the deployment's systems of record | observation |
 | the persistence settings: whether a persisting hookup is bound (the datum `persisting hookup bound`), or $N_B$ naming the decision kind | whether the expected reduction can be read (6.6) | the deployment's binding; the game's ledger slot | verbose persistence; ledger rules |
 
-The game supplies everything else. Its declarations fix the laws of motion and the metrics, and, with $\mathrm{Aff}_S$ and $\rho$ from the deployment, the admissible sets $U_\alpha$. R-10 asks that the synthetic instance of the executable specification state one set of these data and run both analyses of section 6.6 on it.
+The game supplies everything else. Its declarations fix the laws of motion and the metrics, and, with $\mathrm{Aff}_S$ and $\rho$ from the deployment, the admissible sets $U_\alpha$. R-10 asks that the synthetic deployment of the executable specification state one set of these data and run both analyses of section 6.6 on it.
 
 ### 6.6 Expected reduction, measured change and residual
 
