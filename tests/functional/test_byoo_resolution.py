@@ -186,8 +186,8 @@ def test_the_full_game_keeps_the_whole_resolution():
 
 
 REDUCED = re.search(
-    r"gives the reduced step: (.+?), with verbose persistence while a persisting hookup is bound\. "
-    r"Its wires are (.+?), W-42 while a persisting hookup is bound, and the six cross-step wires\.",
+    r"gives the reduced resolution: (.+?), with verbose persistence while a persisting hookup is bound\. "
+    r"Its wires are (.+?), W-42 while a persisting hookup is bound, and the six cross-resolution wires\.",
     SPEC,
 )
 POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", SPEC)

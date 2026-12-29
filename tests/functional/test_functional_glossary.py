@@ -83,7 +83,7 @@ def test_every_source_is_a_con_id_a_record_id_or_a_ruling_time(data):
 def test_no_word_lost_its_apostrophe(data):
     """A possessive written as two adjacent quoted strings loses its apostrophe ("bosss", "an actions name")."""
     dropped = re.compile(
-        r"\b\w+sss\b|\ban actions name\b|\bthe instances (?:authority|measures|stores)\b"
+        r"\b\w+sss\b|\ban actions name\b|\bthe deployments (?:authority|measures|stores)\b"
     )
     for t in data["terms"]:
         for field in ("term", "type", "meaning"):
