@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 10:29: L-4 merged; L-5 builds
+
+- **Merged to dev (gate worktree, `check.sh --full` green there, `ci/WP20-L4` green, CI green on the pushed head):** L-4 (`2076db40`): `ALL_FOLDERS` is on and the whole-tree search holds (6,112 hits, every one a kept row); the marker and the renaming scaffold (six files, about 3,340 lines, with their 12 kept rows) are removed, the tools staying readable at `902f3d74`; the package and unit ids are out of the source lines. One fresh review: no defect; the only test ids that disappeared are the removed tools' own tests, the marker test and the two replaced switch tests.
+- **State:** L-5 (totals, the hand-over closed, the derived-noun record, the final searches, the package-check table and the list for the chief engineer's merge) builds. The freeze (the ids saved at one commit, the three live-tree checks run only there) is a separate small step after the whole-package reviews, so the reviewed tree and the frozen tree are the same. Then two fresh whole-package reviews (mechanics; senses, R-9), a drift check against the scope, and the ACE's acceptance.
+- **Rework / blockers / deferrals:** none open.
+
 ## Tue 29 Dec 2026, 09:32: L-1, L-2 and L-3 merged; L-4 builds
 
 - **Merged to dev (separate gate worktree, `check.sh --full` green there, `ci/<unit>` green, CI green on the pushed head):** L-3 (`72aaa55b`: the functional glossary's `--check`), L-2 (`5b9e753e`: `contracts/surface.md` moved to `adapter.md`, with two tool fixes the move met: the design-set rename threshold and a fixed design-set size, and rename detection in the pruning test) and L-1 (`902f3d74`: the chained-label check with the Units table, and the terms pin with `loss` and `permit`). L-1 took three fix rounds after its reviews (the table must equal the merges git shows; a wrong hash must fail, not skip; a merge before the last row must be a row; a brittle test); the ACE accepted its size at 694 hand lines and its second round at 111 gross.
