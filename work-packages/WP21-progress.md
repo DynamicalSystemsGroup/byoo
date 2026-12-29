@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 17:24: the package's reviews and their fixes merged; the package check refreshed; WP21 goes to the ACE
+
+- **Merged to dev (each through the gate worktree, `check.sh --full` green there, `ci/<unit>` and dev CI green):** `bdc093bc` (R7, prose only: five sentences of the record the R-7 vocabulary review found stale; that review found no retired sense in the record's own voice) and `fb5dceab` (R8: the whole-package review's record fixes: four labels that cited the package's own ids put in words; the first release's 32 pages split into 17 minimum and 15 additions, each addition's reason stated or marked as the record's call; a reading-order table of each audience's first-release pages, with a checker of eight fault cases; the generated flag's meaning made true for two figure pages; a fresh delta review found two checks with no fault case, fixed).
+- **Reviews:** the R-7 vocabulary review (PASS WITH FIXES, table in the package check's R-7 section) and the whole-package review (PASS WITH FIXES: R-1 to R-7 and D-1 to D-3 true; R-8 and wording fixed as above). The ACE ruled that these two are U1's second verdict (`WP21-decisions.md:16`).
+- **State:** the package check (`WP21-package-check.md`, R-1 to R-8 with the run output at `fb5dceab`, `check.sh --full` 2,998 passed) merges next; then the ACE accepts WP21 and prepares the milestone pull request (a merge commit, not a squash).
+- **Rework / blockers / deferrals:** none open.
+
 ## Tue 29 Dec 2026, 16:08: U3 merged; WP21's package check and whole-package review next
 
 - **Merged to dev (gate worktree, `check.sh --full` green there, `ci/WP21-U3` and dev CI green on `0159eb8d`):** U3 (the move): the approved glossary and its crosswalk are at `docs/vocabulary/`, the move alone in its own commit (five 100% renames), so `git log --follow` and `git blame` keep the history; the pointers, the 12 live readers (16 citations) by a counted script, the record's 27 citations, section 9 as a short record of the move, the pruning-list row (4 files, 864 lines); WP20's frozen checks read the old paths at the frozen commit and needed no edit; the two live tools that read the glossary's path (`tests/scripts/test_rename_list.py`, `tests/scripts/glossary_gaps.py`) each took a one-line path edit. One fresh review (R-6 and D-3): the move, the links, the readers and the plants passed; one paragraph (the older words of the front door and figures) was wrong or incomplete and is now a command that finds them, with what it prints at this head, as the ACE ruled (`WP21-decisions.md:15`, recorded late).
