@@ -18,3 +18,6 @@ LINE SHIFTS in notes/mission-3/documentation-scope.md: lines 1 to 301 are unchan
     four numbered calls, the reading-order sentence and the table, 17 lines); every line from old 303 on moves down by 16 (section 7 heading 304 -> 320, section 8 331 -> 347, section 9 348 -> 364,
     section 10 352 -> 368). Total 412 -> 428 lines.
 HAND LINES: test file +77 / -13 (B2 5 lines changed; W9 about 75 added: the checker 40, the fixtures and cases 35); the record +24 / -4 in prose and the generated table; this record.
+CORRECTION to the hand lines above (git diff --numstat d5c9f783~1..a1445360): test file +149 / -12 (the red commit +77, the checker and its two small fixes +72); the record +20 / -4.
+CHECKS at a1445360 (clean tree): scripts/check.sh --full exit 0: 2996 passed, 4 skipped, 6 xfailed; lint, format, lock, attribution, crosswalk, vocabulary, identifiers: "check passed".
+tests/scripts/test_documentation_scope.py: 87 passed. ruff check and ruff format --check: pass.
