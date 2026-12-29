@@ -1154,3 +1154,224 @@ rm -rf $D && mkdir $D && (cd $W && git archive e46d18e6 | tar -x -C $D) && cd $D
 bash $S/rules/fix.sh $D
 ================================================================================================================
 END OF THE FIX ROUND (WP20-W17)
+
+================================================================================================================
+FIX ROUND, SECOND PART (WP20-W17), written Tue Dec 29 EST 2026 (the mechanics review at e46d18e6: the gate).
+
+THE GATE. The first part's `check.sh --full` was run before the unit's commit; at the committed head two checks are red, as the review and CI found: the carve list's check (three 'moved to' cells name paths the unit moved) and the pruning list's check (four files, then five at the fix commit, that git no longer pairs as renames). lists_fix.py (run by fix.sh after regen.sh; exact replacements with counts) does both and nothing else:
+  - the carve list: the third cell of lines 35, 36 and 38 of work-packages/WP19-carve-list.md takes `tests/support/listings.py`, `tests/support/listing_figures.py` and `tests/support/test_support_listings.py` in place of `seats.py`, `seat_figures.py` and `test_support_seats.py`; the rows' words about the move stay.
+  - the pruning list: ONE row after 'The first mission's evidence': paths the six `seat-view-*.mmd` figures (eligibility first: row_problems reads only that the removing commit deletes the first path, and e46d18e6 deletes seat-view-eligibility.mmd against its first parent), then `spec/logical/seats.py` and `tests/logical/test_logical_seats.py`; Files 8, Lines 918 (19 + 23 + 28 + 14 + 35 + 17 = 136 for the figures, 378 and 404 for the others, counted at P f2d8fcec7685 by `git grep -I -c ''`); removing commit e46d18e63830322aed73adb2c2254978f4515221; read at P `git ls-tree -r --name-only f2d8fcec7685 -- notes/mission-2/logical/figures/seat-view-eligibility.mmd`. DEVIATION from the review's row (four paths, 4 files, 815 lines): the pairing git makes depends on the figures' content, and the first part of the fix round moved seat-view-letters.mmd below the threshold (the deleted set at the fix commit is eligibility, letters, sensing, seats.py, test_logical_seats.py); all six figures are named, so a later edit of a figure does not make the check red again.
+  - The pruning list's totals line says its rows 'sum to the same' as the deleted set (2,196 files, 385,040 lines); with the row they sum to 2,204 and 385,958. The totals line is NOT edited (it is the pruning package's own count at P): a flag.
+  - Earlier units (W3, W11b) added no row to either list; the one earlier WP20 commit to touch them, 8aa7e124 (the carve list's end-state freeze), is not about moved paths: there was no earlier way to follow.
+
+OTHER ITEMS. (2) The field and the module docstring agree: `listed_variables` is the heading of the module's bullet and the dataclass fields of `RoleAtStage` and `Measurement`; rules_picture.py's docstring said `panel` is `listing`... where the field is named: it now says the field is `listed_variables` (docstring only, the output of the replay is unchanged). (3) The commit message gives the five allowed collisions with their reasons (the by-name procedure): tests/logical/test_logical_reads.py `actions`, tests/support/seats.py `actions` and `guards`, tests/support/test_support_seats.py `actions`: the attribute of another class (the declaration's `actions`, the action's `guards`; the item's new field is a different attribute of a different class: no merge); tests/logical/test_logical_reads.py `listing`: the module `logical.listing` and `Reply.listing` beside the renamed attribute, with the one local `panel` renamed `listed` by hand (D6).
+
+FLAGS (documents that are the ACE's or the supervisor's; none edited):
+  - scripts/vocabulary-terms.txt's five picture-word rows are pinned by no test (M4: removing the `interlock` row keeps `--checks` green): the RED exists only as a commit.
+  - README.md:24's live command is read by no check.
+  - work-packages/WP20-scope-of-work.md:140 ('seat-view figures' bodies stay byte-equal') conflicts with D3 (the figures' digests are recomputed by a text edit).
+  - work-packages/WP21-scope-of-work.md lines 26 and 100 name 'seats.…' and 'seat-view figures' (now listings.py and the listing figures).
+  - the pruning list's totals line (above).
+
+REPLAY: as in the first part, with these files (the last occurrence of a name wins): rules_picture.py (docstring only), lists_fix.py, fix.sh (one line added: lists_fix.py after regen.sh).
+
+================== rules/rules_picture.py
+"""The rule table of the unit's picture pass: the words `seat`, `knob`, `panel`, `instrument` and `interlock` in the
+strings, docstrings and comments of spec/ and tests/, by sense. The picture's `seat` (a role at a stage) is `role at a
+stage` (the item) or `player` (the one who sits); its view is the `listing`; `knob` is `action`, `interlock` is `guard`,
+`panel` is the `listing` in prose here and `listed_variables` for the field of a role at a stage (the fix round's rules say
+`listed variables` where the variables alone are meant) and `instrument` is the listing's part. The generated figures' file names, titles, labels and class are the listing's. The renamer has done the
+names; this file is for the text. Run from the repository's top with the default roots, after the renamer.
+
+Idempotent: no new text holds an old pattern (a rule that would is anchored)."""
+
+import re
+
+EXCLUDED = (
+    "tests/scripts/",  # the tools' own tests and word lists: the retired words quoted (kept rows)
+    "tests/logical/test_logical_requirements_glossary.py",  # reads the records' glossary text (D4: one kept row)
+)
+MERMAID = set()
+KEEP_LINES = {}
+PLANTED = None
+PROTECTED = []
+
+RULES = [
+    # paths and module names of the generator and its tests (the files moved)
+    (re.compile(r"tests/support/seat_figures\.py"), "tests/support/listing_figures.py"),
+    (re.compile(r"test_support_seat_figures\.py"), "test_support_listing_figures.py"),
+    (re.compile(r"test_support_seats\.py"), "test_support_listings.py"),
+    (re.compile(r"support\.seat_figures"), "support.listing_figures"),
+    (re.compile(r"support\.seats\b"), "support.listings"),
+    (re.compile(r"s\.seat_table\("), "s.listing_table("),
+    # the figures' file names, title and label: the listing's (D3)
+    (re.compile(r"seat-view-"), "listing-"),
+    (re.compile(r"\bseat-view\b"), "listing"),
+    (re.compile(r"Seat view: "), "Listings: "),
+    (re.compile(r"\binstruments: "), "listing: "),
+    (re.compile(r"classDef seat "), "classDef listing "),
+    (re.compile(r"^ seat$"), " listing"),  # the f-string's tail of the figure's `class {ids} seat`
+    # the edited first lines of two modules: no unit id on an edited line
+    (re.compile(r"\(WP14d-U8a; T-13"), "(T-13"),
+    (re.compile(r"\(WP14d-U10; LR-33"), "(LR-33"),
+    # the code's names in docstrings (roles and paths the renamer does not follow)
+    (re.compile(r"\bseat_view\b"), "game_listings"),
+    (re.compile(r"\bseat_table\b"), "listing_table"),
+    (re.compile(r"\bseat_diagram\b"), "listing_diagram"),
+    # the exported names of the module (`__all__` is not followed by the renamer)
+    (re.compile(r'^"SEAT_HEAD"$'), '"LISTING_HEAD"'),
+    (re.compile(r'^"Seat"$'), '"RoleAtStage"'),
+    (re.compile(r'^"SeatView"$'), '"Listings"'),
+    # the method that gives the variables of a listing (`panel` is `listed_variables`, by sense)
+    (re.compile(r'^(\s*)"""Panel\(r, s\): the union of Rel_a over the actions the role is granted at the stage\.$'), r'\1"""The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.'),
+    (re.compile(r"^(\s*)stage's panel where the role holds it\.$"), r"\1stage's listed variables where the role holds it."),
+    (re.compile(r"\bGameDeclaration\.panel\(role, stage\)"), "GameDeclaration.listed_variables(role, stage)"),
+    # phrases that hold two of the picture's words: one listing, read once
+    (re.compile(r"\bits interlocks \(the guards\)"), "its guards"),
+    (re.compile(r"the listing of its seat, which is its panel's values"), "its listing, which is its listed variables' values"),
+    (re.compile(r"\bthe seat's panel values\b"), "the listing's values"),
+    (re.compile(r"\bthe panel the seat sees\b"), "the listing the role sees"),
+    (re.compile(r"\bthe seat's panel\b"), "the listing"),
+    (re.compile(r"\ba seat's panel\b"), "a listing"),
+    (re.compile(r"\bits seat's rows\b"), "its role's rows"),
+    (re.compile(r"\bits panel\b"), "its listing"),
+    (re.compile(r"\bthe panel as its instruments\b"), "the listing"),
+    (re.compile(r"\band the panel as the instruments\b"), "and the listing"),
+    (re.compile(r"\bhas instruments it cannot read\b"), "has a listing it cannot read"),
+    (re.compile(r"\bthe tuner's instruments and knobs\b"), "the tuner's listing and actions"),
+    # the field names the docstring lists on their own line
+    (re.compile(r"^knobs$"), "actions"),
+    (re.compile(r"^panel$"), "listed_variables"),
+    # the one who sits (a player: whoever makes the moves)
+    (re.compile(r"\bA seat can tell\b"), "A player can tell"),
+    (re.compile(r"\bwould mislead a seat\b"), "would mislead a player"),
+    (re.compile(r"\bno seat sees\b"), "no player sees"),
+    (re.compile(r"\ba seat sees\b"), "a player sees"),
+    (re.compile(r"\bthe seats that hold that action\b"), "the roles that hold that action"),
+    # a role at a stage (the item)
+    (re.compile(r"\bA seat is a role seen at a position\b"), "A role at a stage is a role seen at a position"),
+    (re.compile(r"\bone seat ``none``"), "one role ``none``"),
+    (re.compile(r"\bno other seat changes\b"), "no other role at a stage changes"),
+    (re.compile(r"\bno knob there, no seat\b"), "no action there, no role at a stage"),
+    (re.compile(r"\bthe pieces of a seat\b"), "the pieces of a role at a stage"),
+    (re.compile(r"\bone row per seat\b"), "one row per role at a stage"),
+    (re.compile(r"\bthe seats, in table order\b"), "the roles at a stage, in table order"),
+    (re.compile(r"\bA seat for each role at each position where it holds a knob\b"), "One role at a stage for each role and position where it holds an action"),
+    (re.compile(r"\bThe seat of the role at the position, or None where it holds no knob there\b"), "The role at a stage for that role and position, or None where it holds no action there"),
+    (re.compile(r"\bthe seat at that key holds it live\b"), "the role at a stage at that key holds it live"),
+    (re.compile(r"^(\s*)SeatView$"), r"\1Listings"),
+    (re.compile(r"\bthe game's seats\b"), "the game's roles at a stage"),
+    (re.compile(r"\bthe live knobs of its seat\b"), "the live actions of its listing"),
+    # the seat's view: the listing
+    (re.compile(r"\bthe seat table's live knobs\b"), "the listing table's live actions"),
+    (re.compile(r"\bseat views\b"), "listings"),
+    (re.compile(r"\bseat view\b"), "listing"),
+    (re.compile(r"\bseat tables?\b"), "listing table"),
+    (re.compile(r"\bseat rows\b"), "listing rows"),
+    # the interlock and the knob
+    (re.compile(r"\bInterlocks on the live knobs\b"), "Guards on the live actions"),
+    (re.compile(r"\bKnobs \(granted\)"), "Actions (granted)"),
+    (re.compile(r"\binterlocks\b"), "guards"),
+    (re.compile(r"\ba knob\b"), "an action"),
+    (re.compile(r"\bA knob\b"), "An action"),
+    (re.compile(r"\bknobs\b"), "actions"),
+    (re.compile(r"\bknob\b"), "action"),
+    # the panel: the listing
+    (re.compile(r"\bMeasurement panel\b"), "Measurement listing"),
+    (re.compile(r"\bmeasurement's panel\b"), "measurement's listing"),
+    (re.compile(r"\bmeasurement's own panel\b"), "measurement's own listing"),
+    (re.compile(r"\bthe empty panel\b"), "the empty listing"),
+    (re.compile(r"\| Panel \|"), "| Listing |"),
+    (re.compile(r"\bpanels\b"), "listings"),
+    (re.compile(r"\bpanel\b"), "listing"),
+]
+================== rules/lists_fix.py
+"""The carve list and the pruning list follow the unit's file moves (run from the repository's top, after the rest of the fix).
+
+The carve list's three 'moved to' cells name the paths the carve moved the seat views, their figures' generator and their tests to;
+the rename package moved them again, and the list's check wants the paths it names at HEAD: those three cells (column 3) take the new
+paths, and nothing else of the rows changes. The pruning list's check finds four deletions since P that git no longer pairs with a
+rename (the content changed by more than half): one row names them (with all six figures, as the pairing moves with a figure's edit), a figure first (the row's check reads the first path
+against the removing commit, and a rename-detected move is not a deletion), the removing commit being the unit's commit that moves them.
+Every replacement is exact with its expected count; a miss stops the script."""
+
+import sys
+from pathlib import Path
+
+CARVE = Path("work-packages/WP19-carve-list.md")
+PRUNE = Path("work-packages/WP18-pruning-list.md")
+COMMIT = "e46d18e63830322aed73adb2c2254978f4515221"
+EVIDENCE = "| The first mission's evidence |"
+FIGURES = ["eligibility", "game", "letters", "sensing", "traceability", "tuning"]
+PATHS = "; ".join(f"`notes/mission-2/logical/figures/seat-view-{x}.mmd`" for x in FIGURES)
+ROW = (
+    "| The seat views, their tests and their six figures (moved by the carve, moved again by the rename package) | "
+    f"{PATHS}; `spec/logical/seats.py`; `tests/logical/test_logical_seats.py` | 8 | 918 | `{COMMIT}` | "
+    "move: the carve moved the module and its tests into `tests/support/` and the rename package renamed them and the six figures "
+    "(`tests/support/listings.py`, `tests/support/test_support_listings.py`, `notes/mission-2/logical/figures/listing-*.mmd`); "
+    "git pairs some of the eight files no longer, the content having changed by more than half, so they read as deleted since P and are named here "
+    "(all six figures, for a figure's edit later moves the pairing). "
+    "| `git ls-tree -r --name-only f2d8fcec7685 -- notes/mission-2/logical/figures/seat-view-eligibility.mmd` |\n"
+)
+CELLS = [
+    (35, "moved to `tests/support/seats.py`", "moved to `tests/support/listings.py`"),
+    (36, "moved to `tests/support/seat_figures.py`", "moved to `tests/support/listing_figures.py`"),
+    (38, "moved to `tests/support/test_support_seats.py`", "moved to `tests/support/test_support_listings.py`"),
+]
+bad = 0
+lines = CARVE.read_text(encoding="utf-8").split("\n")
+for n, old, new in CELLS:
+    cells = lines[n - 1].split(" | ")
+    if lines[n - 1].count(old) != 1 or not cells[2].startswith(old):
+        print(f"carve list line {n}: expected one {old!r} at the start of the third cell")
+        bad += 1
+        continue
+    lines[n - 1] = lines[n - 1].replace(old, new)
+    print(f"carve list line {n}: {old} -> {new}")
+CARVE.write_text("\n".join(lines), encoding="utf-8")
+text = PRUNE.read_text(encoding="utf-8")
+out, hit = [], 0
+for line in text.split("\n"):
+    out.append(line)
+    if line.startswith(EVIDENCE):
+        out.append(ROW.rstrip("\n"))
+        hit += 1
+if hit != 1 or ROW.rstrip("\n") in text:
+    print(f"pruning list: expected one evidence row and no earlier copy, found {hit}")
+    sys.exit(1)
+PRUNE.write_text("\n".join(out), encoding="utf-8")
+print("pruning list: 1 row added")
+sys.exit(1 if bad else 0)
+================== rules/fix.sh
+#!/bin/bash
+# the fix round, run in a tree that holds the unit's first state (the end of replay.sh, or a git archive of e46d18e6 as a repository): fix.sh DIR
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+PY=$W/.venv/bin/python
+D=$1
+R=$S/rules
+cd $D
+export UV_PROJECT_ENVIRONMENT=$W/.venv
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_mid.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py $(bash $R/margs.sh $R/fix_maps.txt) --report $S/fix_report.txt" | tail -3
+$PY -m ruff format spec tests | tail -1
+A="$PY $W/scripts/apply_rule_table.py"
+$A $R/fix_rules.py --counts > $S/fix_counts.txt; head -1 $S/fix_counts.txt
+$A $R/fix_rules.py | tail -1   # the second run: 0 tokens edited in 0 files
+$PY $R/hand_fix.py | tail -1
+# the figures: the label is `listed variables:`; the digests derived from the old figures (994a5d1d) by a plain text edit, the generator's output compared with it
+$PY $R/digests_fix.py $S/dig_fix_out $W 994a5d1d > $S/digests_fix.txt
+$PY $R/digest_edit_fix.py $S/digests_fix.txt
+$PY -m ruff format spec tests | tail -1
+PYTHONPATH=spec:tests $PY -m support.listing_figures
+for x in eligibility game letters sensing traceability tuning; do cmp notes/mission-2/logical/figures/listing-$x.mmd $S/dig_fix_out/listing-$x.mmd; done
+$PY $R/rec_fix.py | tail -3
+sh $R/regen.sh
+$PY $R/lists_fix.py
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_final.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_mid.txt $S/ids_final.txt W17 $(bash $R/margs.sh $R/fix_maps.txt)" > $S/rows_fix.txt
+$PY $R/merge_rows.py rows_fix.txt
+================================================================================================================
+END OF THE FIX ROUND, SECOND PART (WP20-W17)
