@@ -1263,6 +1263,29 @@ def test_the_records_rows_are_read_against_no_hits_when_none_are_given(mini):
     only(rl.kept_hit_problems(doc, hits), "notes/design.md has a row, and no hit in the tree")
 
 
+def test_a_term_with_no_row_is_read_in_every_folder_once_all_folders_are_asked_for(
+    mini, monkeypatch
+):
+    repo = repo_of(mini)
+    rows = (kept("notes/design.md", "step", 1), kept("notes/more.md", "step", 1))
+    doc = two_folders(mini, "notes", records=rows)
+    quiet = rl.kept_hits(doc, repo)[1]
+    assert not any("other/b.md" in p for p in quiet if "no row" in p)
+    only(
+        rl.kept_hits(doc, repo, all_folders=True)[1], "Plant: other/b.md has 1 lines of it, no row"
+    )
+    monkeypatch.setattr(rl, "ALL_FOLDERS", True)
+    only(rl.kept_hits(doc, repo)[1], "Plant: other/b.md has 1 lines of it, no row")
+
+
+def test_a_clone_without_q2_says_so_when_a_design_file_is_missing(mini):
+    repo = repo_of(mini)
+    assert rl.git(repo, "rm", "-q", "notes/design.md").returncode == 0
+    commit(repo, "the design file is removed")
+    text = list_text(mini).replace(mini["q"], "0" * 40)
+    only(rl.kept_hits(rl.parse(text), repo)[1], "Q2 is not in this clone's history")
+
+
 # The search reads a name by its words and a line by its whole words, in any case.
 
 
