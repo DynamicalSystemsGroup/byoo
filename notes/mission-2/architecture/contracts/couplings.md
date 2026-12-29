@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | WP14 unit U2 (deliverable D-3 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contracts** | C-K1 role–process, C-K2 process–domain with what each stage and step may write, C-K3 domain–metric, C-K4 process–metric, C-K5 process–ledger, C-K6 domain–ledger; then the game-level matrix and its four checks (WP14 R-5). The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the five parts are `parts.md`'s (C-P1 to C-P5). |
-| **Not here** | The outside bindings (C-B1 to C-B4, `bindings.md`), the MCP and command-line adapter and the action contract with the order of checks at action time (C-B5, `surface.md`), and the fit check. Each is cited by id. |
+| **Not here** | The outside bindings (C-B1 to C-B4, `bindings.md`), the MCP and command-line adapter and the action contract with the order of checks at action time (C-B5, `adapter.md`), and the fit check. Each is cited by id. |
 
 **How to read it.** Each contract has the five fields of `README.md` section 2. In an invariant table the last column is the test form. "Assembly" is the base's check of a game (LB2); every refusal there is a conformance finding naming the coupling and the fault (F-B1). A coupling names the two parts it joins, by name, and nothing else (F-B2, mission R-17); the part-side declaration of each is in `parts.md`, and the base's evaluation is in LB2, LB8 and the block each row of `logical.md` 1.3 names.
 

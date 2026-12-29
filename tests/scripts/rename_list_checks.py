@@ -948,28 +948,46 @@ def design_files(doc: Doc) -> list[str]:
     return sorted(r.pattern for r in rules if r.disposition == "design")
 
 
-def design_files_now(doc: Doc, repo: Path) -> tuple[list[str], list[str]]:
+# The size of the design set: the paths the rules of 'Files' mark `design`, each read at Q2.
+DESIGN_FILES = 51
+
+
+def design_count_problems(now: list[str], here: set[str], expected: int) -> list[str]:
+    """A fault when the design set, as it resolves to tracked files, is not `expected` files: a rename was
+    not found, or two files were matched to one path. The count holds whatever the rename threshold is."""
+    found = len({path for path in now if path in here})
+    if found == expected:
+        return []
+    got = f"the design set resolves to {found} tracked files, {expected} are expected"
+    return [got + ": a rename was not found, or two files were matched to one path"]
+
+
+def design_files_now(
+    doc: Doc, repo: Path, expected: int | None = None
+) -> tuple[list[str], list[str]]:
     """The design set where it is now: a path of the rules that is not tracked (the index, with what is
     staged) is read at the path that rename detection gives it from Q2, so a renamed design file is
     searched under its new name (a file much changed in the move still counts: the similarity asked
-    for is 30%, below git's default of 50%). A path that is neither tracked nor renamed is a fault."""
+    for is 20%, below git's default of 50%). A path that is neither tracked nor renamed is a fault, and
+    so is a design set that is not `expected` files when that is given."""
     paths = design_files(doc)
     here = set(git(repo, "ls-files").stdout.splitlines())
     moved: dict[str, str] = {}
     hint = ""
     if any(path not in here for path in paths):
-        done = git(repo, "diff", "--cached", "-M30%", "--name-status", q_commit(doc))
+        done = git(repo, "diff", "--cached", "-M20%", "--name-status", q_commit(doc))
         hint = "" if done.returncode == 0 else " (Q2 could not be read in this clone)"
         for line in done.stdout.splitlines():
             cells = line.split("\t")
             if len(cells) == 3 and cells[0].startswith("R"):
                 moved[cells[1]] = cells[2]
     now = sorted(moved.get(path, path) for path in paths)
-    return now, [
+    faults = [
         f"{p}: a design file that is neither tracked nor renamed{hint}"
         for p in now
         if p not in here
     ]
+    return now, faults + ([] if expected is None else design_count_problems(now, here, expected))
 
 
 def table_problems_against_tree(
@@ -1087,14 +1105,16 @@ def kept_hit_problems(
     return problems
 
 
-def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[int, list[str]]:
+def kept_hits(
+    doc: Doc, repo: Path, all_folders: bool | None = None, design_count: int | None = None
+) -> tuple[int, list[str]]:
     """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree (the code
     table against `spec/` and `tests/`, the records table's rows against the design files, and every term of
     the rename table against the design files of the finished folders). `all_folders` (default `ALL_FOLDERS`)
-    asks that every design file lie in a finished folder."""
+    asks that every design file lie in a finished folder, and `design_count` that the design set be that many files."""
     code, _ = kept_rows(doc)
     records, _ = kept_rows(doc, KEPT_RECORDS)
-    now, lost = design_files_now(doc, repo)
+    now, lost = design_files_now(doc, repo, design_count)
     design = tuple(now)
     folders, _ = finished_folders(doc, now)
     every = ALL_FOLDERS if all_folders is None else all_folders
@@ -1116,9 +1136,11 @@ def kept_hits(doc: Doc, repo: Path, all_folders: bool | None = None) -> tuple[in
 def main(root: Path | None = None) -> int:
     """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
     terms that have rows in the list's 'Kept hits' or 'Kept hits (records)', or each fault and exit status 1."""
+    # this checkout's design set has a fixed size; a root that is given is a small repository
+    count = DESIGN_FILES if root is None else None
     root = root or Path(__file__).resolve().parents[2]
     doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
-    n, problems = kept_hits(doc, root)
+    n, problems = kept_hits(doc, root, design_count=count)
     for problem in problems:
         print(problem)
     if not problems:

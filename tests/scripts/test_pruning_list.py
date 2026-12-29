@@ -156,7 +156,9 @@ def in_tree(repo: Path, path: str) -> bool:
 
 def deleted_by(repo: Path, commit: str) -> list[str]:
     """The paths the commit deletes against its first parent."""
-    return names(repo, "diff", "--name-only", "--diff-filter=D", f"{commit}^1", commit)
+    return names(
+        repo, "diff", "--name-only", "--no-renames", "--diff-filter=D", f"{commit}^1", commit
+    )
 
 
 def reads_at(repo: Path, commit: str, path: str) -> bool:
@@ -444,6 +446,21 @@ def test_a_folder_holding_only_ignored_files_counts_as_gone(small):
 
 def test_a_commit_that_does_not_delete_the_path_is_found(small):
     assert any("does not delete" in text for text in small_problems(small, removing=small["p"]))
+
+
+def test_a_path_moved_away_by_a_pure_rename_counts_as_deleted_by_that_commit(tmp_path):
+    repo = tmp_path / "moved"
+    repo.mkdir()
+    assert git(repo, "init", "-q").returncode == 0
+    write(repo, "notes/old.md", "".join(f"line {k} of a record\n" for k in range(10)))
+    commit(repo, "before")
+    assert git(repo, "mv", "notes/old.md", "notes/new.md").returncode == 0
+    moving = commit(repo, "move it")
+    shown = git(repo, "diff", "--name-status", f"{moving}^1", moving).stdout
+    assert shown.startswith(
+        "R100"
+    )  # git reads it as a rename: by default the old path is not a deletion
+    assert deleted_by(repo, moving) == ["notes/old.md"]
 
 
 def test_a_commit_not_reachable_from_head_is_found(small):

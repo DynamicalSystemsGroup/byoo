@@ -1314,6 +1314,105 @@ def test_a_design_file_renamed_and_much_changed_is_found_by_rename_detection(tmp
     assert rl.design_files_now(doc, repo) == (["notes/a2.md", "notes/b.md"], [fault])
 
 
+def test_a_design_file_renamed_at_under_thirty_percent_similarity_stays_in_the_design_set(tmp_path):
+    repo = tmp_path / "moved-most"
+    repo.mkdir()
+    assert rl.git(repo, "init", "-q").returncode == 0
+    old = "".join(f"line {k} of a design record that is long enough\n" for k in range(10))
+    write(repo, "notes/a.md", old)
+    q = commit(repo, "q2")
+    kept = "".join(old.splitlines(keepends=True)[:3])  # three of ten lines kept: about 29%
+    changed = "".join(f"new text {k} that has nothing to do with it\n" for k in range(8))
+    assert rl.git(repo, "mv", "notes/a.md", "notes/a2.md").returncode == 0
+    write(repo, "notes/a2.md", kept + changed)
+    commit(repo, "renamed, and most of it changed")
+
+    def at(percent: int) -> list[str]:
+        return rl.git(
+            repo, "diff", "--cached", f"-M{percent}%", "--name-status", q
+        ).stdout.splitlines()
+
+    assert not any(line.startswith("R") for line in at(30))  # a rename at 30% is not found
+    assert any(line.startswith("R") for line in at(20))  # and at 20% it is
+    doc = rl.parse(list_text({"q": q}, tables={rl.FILES: ("| `notes/a.md` | design | design |",)}))
+    assert rl.design_files_now(doc, repo) == (["notes/a2.md"], [])
+
+
+def two_renamed_records(tmp_path, second_kept: bool):
+    """A repository whose two design files were renamed; the second keeps only a tenth of its text."""
+    repo = tmp_path / "two"
+    repo.mkdir()
+    assert rl.git(repo, "init", "-q").returncode == 0
+    old = "".join(f"line {k} of a design record that is long enough\n" for k in range(10))
+    write(repo, "notes/a.md", old)
+    write(repo, "notes/b.md", old)
+    q = commit(repo, "q2")
+    assert rl.git(repo, "mv", "notes/a.md", "notes/a2.md").returncode == 0
+    assert rl.git(repo, "mv", "notes/b.md", "notes/b2.md").returncode == 0
+    changed = "".join(f"new text {k} that has nothing to do with it\n" for k in range(6))
+    write(
+        repo,
+        "notes/b2.md",
+        (old if second_kept else old[:50]) + (changed if not second_kept else ""),
+    )
+    commit(repo, "renamed")
+    rows = ("| `notes/a.md` | design | design |", "| `notes/b.md` | design | design |")
+    return repo, rl.parse(list_text({"q": q}, tables={rl.FILES: rows}))
+
+
+def test_a_design_set_of_the_expected_size_has_no_count_fault(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=True)
+    assert rl.design_files_now(doc, repo, 2) == (["notes/a2.md", "notes/b2.md"], [])
+
+
+def test_a_rename_that_is_not_found_makes_the_design_set_smaller_than_expected(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=False)
+    now, faults = rl.design_files_now(doc, repo, 2)
+    assert now == ["notes/a2.md", "notes/b.md"]
+    assert faults[0].startswith("notes/b.md: a design file that is neither tracked nor renamed")
+    assert faults[1] == (
+        "the design set resolves to 1 tracked files, 2 are expected: a rename was not found, or two files were matched to one path"
+    )
+    assert len(faults) == 2
+
+
+def test_two_design_files_matched_to_one_path_make_the_design_set_smaller_than_expected(tmp_path):
+    here = {"notes/a2.md", "notes/c.md"}
+    assert rl.design_count_problems(["notes/a2.md", "notes/a2.md"], here, 2) == [
+        "the design set resolves to 1 tracked files, 2 are expected: a rename was not found, or two files were matched to one path"
+    ]
+    assert rl.design_count_problems(["notes/a2.md", "notes/c.md"], here, 2) == []
+
+
+def test_a_design_set_of_another_size_than_expected_is_found(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=True)
+    assert len(rl.design_files_now(doc, repo, 3)[1]) == 1
+    assert len(rl.design_files_now(doc, repo, 1)[1]) == 1
+
+
+def test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given(tmp_path):
+    repo, doc = two_renamed_records(tmp_path, second_kept=True)
+    expected = "the design set resolves to 2 tracked files, 3 are expected: "
+    faults = rl.kept_hits(doc, repo, design_count=3)[1]
+    assert faults == [expected + "a rename was not found, or two files were matched to one path"]
+    assert rl.kept_hits(doc, repo, design_count=2)[1] == []
+    assert rl.kept_hits(doc, repo)[1] == []  # no count asked: none held
+
+
+def test_the_entry_on_this_checkout_holds_the_design_set_to_the_fixed_count(monkeypatch, capsys):
+    needs_history()
+    assert rl.main() == 0
+    monkeypatch.setattr(rl, "DESIGN_FILES", rl.DESIGN_FILES - 1)
+    assert rl.main() == 1
+    assert "50 are expected" in capsys.readouterr().out
+
+
+def test_the_real_design_set_resolves_to_the_fixed_count():
+    needs_history()
+    assert len(rl.design_files(load())) == rl.DESIGN_FILES
+    assert rl.design_files_now(load(), ROOT, rl.DESIGN_FILES)[1] == []
+
+
 # The search reads a name by its words and a line by its whole words, in any case.
 
 
