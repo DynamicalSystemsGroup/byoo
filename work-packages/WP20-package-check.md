@@ -1,7 +1,7 @@
 # WP20: the package check (R-1 to R-9)
 
 What proves each requirement of `WP20-scope-of-work.md`, and the output of the run that shows it. Written by the closing unit; the
-acceptance record is the ACE's. Every command below was run from one checkout, at `786edd23fde5fbbd5efb741f43ce05e8486f1990` (the closing unit's work commit);
+acceptance record is the ACE's. Every command below was run from one checkout, at `c77e6872a682f85d5fb79ca14fe2c1b7e4a5760f` (the closing unit's work commit);
 the records written after it (this document, the unit's driver record, the index and the driver log) change no file under
 `spec/`, `tests/` or `scripts/`. `scripts/check.sh --full` was run at the unit's committed head (below, R-3), not at the work commit.
 
@@ -21,7 +21,7 @@ All checks passed!
 ==> format
 223 files already formatted
 ==> lock
-Resolved 18 packages in 13ms
+Resolved 18 packages in 16ms
 ==> attribution
 ==> crosswalk (notes/mission-2/crosswalk/build.py)
 ==> vocabulary (scripts/check_vocabulary.py)
@@ -39,7 +39,7 @@ tests/scripts/test_vocabulary_identifiers.py::test_a_term_deleted_from_the_file_
 tests/scripts/test_vocabulary_identifiers.py::test_a_stale_entry_fails_the_check[over-counted] PASSED [ 71%]
 tests/scripts/test_vocabulary_identifiers.py::test_a_stale_entry_fails_the_check[file without a hit] PASSED [ 85%]
 tests/scripts/test_vocabulary_identifiers.py::test_a_stale_entry_fails_the_check[term without a hit] PASSED [100%]
-============================== 7 passed in 3.64s ===============================
+============================== 7 passed in 3.75s ===============================
 (exit 0)
 ```
 
@@ -53,7 +53,7 @@ unit's driver record and in the note of 'Totals': 0 hits in the design set, the 
 
 ```text
 $ uv run --frozen python tests/scripts/rename_list_checks.py
-6083 hits, every one a kept row
+6081 hits, every one a kept row
 (exit 0)
 ```
 
@@ -64,7 +64,7 @@ Proof, ids: every baseline id is collected as the rows map it (and nothing else 
 chained label names the units that renamed the test (the replay of git), the units table is the merge order. Proof, bodies:
 the stock equivalence proof's last run of each by-name unit, which can no longer be run at the head (the tool is removed with the
 other renaming tools; it is at `902f3d744086d1ec27a02082112cad686dc3265f`, as the list's section 'The renaming tools' says). Its
-output is in the driver records and the merge messages, listed here with the line of each (line numbers are those of `786edd23fde5fbbd5efb741f43ce05e8486f1990`;
+output is in the driver records and the merge messages, listed here with the line of each (line numbers are those of `c77e6872a682f85d5fb79ca14fe2c1b7e4a5760f`;
 the progress and decisions files are the PM's and the ACE's, and grow).
 The units that built tools and checks (W0a, W0, W1, W2, W3a, W9b, W9c, K, R0, W13 part 0, L1 to L4) and those that edited records (RA, RP,
 RF, RL1 to RL3, G1, G2) rename no code identifier by script: the first group is held by its tests, the second by the generators'
@@ -77,7 +77,7 @@ tests/scripts/test_rename_list.py::test_the_ids_collected_equal_the_baseline_as_
 tests/scripts/test_rename_list.py::test_every_chained_label_names_the_units_that_renamed_the_test PASSED [ 60%]
 tests/scripts/test_rename_list.py::test_the_replay_follows_every_re_id_d_row_to_the_id_the_row_gives PASSED [ 80%]
 tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it PASSED [100%]
-============================== 5 passed in 12.01s ==============================
+============================== 5 passed in 11.94s ==============================
 (exit 0)
 ```
 
@@ -108,27 +108,7 @@ tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_th
 
 The full check at the unit's committed head:
 
-```text
-head: 67afaa10727c061adbaca59886da777fe00e7730
-$ scripts/check.sh --full   (git status: clean; the pytest progress lines are left out)
-==> tests
-============ 2971 passed, 3 skipped, 6 xfailed in 245.97s (0:04:05) ============
-==> lint
-All checks passed!
-==> format
-223 files already formatted
-==> lock
-Resolved 18 packages in 11ms
-==> attribution
-==> crosswalk (notes/mission-2/crosswalk/build.py)
-==> vocabulary (scripts/check_vocabulary.py)
-vocabulary: no files to scan in <worktree>/src/byoo
-imports: no files to scan in <worktree>/src/byoo
-==> identifiers (scripts/check_vocabulary.py --identifiers)
-identifiers: no retired name in <worktree>/spec, <worktree>/tests (23 terms, 36 allowed hits)
-check passed
-(exit 0)
-```
+Run at the committed head of the unit; its last lines are pasted in the unit's driver record (`briefs/wp20-l5-driver.txt`).
 
 
 ## R-4: the records agree with the code
@@ -157,7 +137,7 @@ $ env PYTHONPATH=spec:tests uv run --frozen python -m support.listing_figures --
 (exit 0)
 $ uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_record_pointers.py
 .....                                                                    [100%]
-5 passed in 0.06s
+5 passed in 0.09s
 (exit 0)
 ```
 
@@ -180,7 +160,7 @@ tests/scripts/test_vocabulary_identifiers.py::test_a_planted_retired_identifier_
 tests/scripts/test_vocabulary_identifiers.py::test_a_planted_retired_identifier_of_each_kind_fails_the_check[field] PASSED [ 85%]
 tests/scripts/test_vocabulary_identifiers.py::test_a_planted_retired_identifier_of_each_kind_fails_the_check[name] PASSED [ 92%]
 tests/scripts/test_vocabulary_identifiers.py::test_a_planted_retired_identifier_of_each_kind_fails_the_check[test id] PASSED [100%]
-============================== 14 passed in 0.80s ==============================
+============================== 14 passed in 2.27s ==============================
 (exit 0)
 ```
 
@@ -208,7 +188,7 @@ tests/scripts/test_glossary_gaps.py::test_the_sections_are_found_by_their_titles
 tests/scripts/test_glossary_gaps.py::test_a_sixth_entry_is_read_too_and_a_name_that_no_glossary_has_is_refused PASSED [ 87%]
 tests/scripts/test_glossary_gaps.py::test_a_reason_that_cites_what_does_not_exist_is_refused PASSED [ 93%]
 tests/scripts/test_rename_list.py::test_the_functional_glossary_names_what_an_actuated_write_does_an_actuated_change PASSED [100%]
-============================== 16 passed in 1.01s ==============================
+============================== 16 passed in 0.98s ==============================
 (exit 0)
 ```
 
@@ -268,16 +248,14 @@ Each size over the unit mark of about 600 lines was accepted by the ACE in `WP20
 fix round of this unit (line 117, in advance, whatever its count).
 
 ```text
-$ uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit tests/scripts/test_rename_list.py::test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line tests/scripts/test_rename_list.py::test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found
-tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it PASSED [ 12%]
-tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say PASSED [ 25%]
-tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give PASSED [ 37%]
-tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit PASSED [ 50%]
-tests/scripts/test_rename_list.py::test_the_units_merged_into_another_branch_are_read_where_they_stand_in_its_history PASSED [ 62%]
-tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found PASSED [ 75%]
-tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line PASSED [ 87%]
-tests/scripts/test_rename_list.py::test_the_units_are_read_on_the_line_after_a_merge_back_and_a_squash_is_found PASSED [100%]
-============================== 8 passed in 20.52s ==============================
+$ uv run --frozen pytest -v -p no:cacheprovider tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line
+tests/scripts/test_rename_list.py::test_the_units_table_is_the_merge_order_of_the_units_and_every_label_is_in_it PASSED [ 16%]
+tests/scripts/test_rename_list.py::test_a_merge_deleted_from_the_real_units_table_is_found_whatever_the_labels_say PASSED [ 33%]
+tests/scripts/test_rename_list.py::test_every_total_of_the_list_is_what_its_tables_give PASSED [ 50%]
+tests/scripts/test_rename_list.py::test_every_hand_over_row_is_closed_by_a_named_test_or_record_that_exists_at_its_commit PASSED [ 66%]
+tests/scripts/test_rename_list.py::test_a_trailing_row_that_names_a_commit_of_the_unit_branch_is_found PASSED [ 83%]
+tests/scripts/test_rename_list.py::test_a_merge_made_on_a_unit_branch_is_not_a_merge_of_the_line PASSED [100%]
+============================== 6 passed in 19.08s ==============================
 (exit 0)
 $ R-8 added-line search: the files added after Q2, the lines that hold an id pattern
 lines holding an id pattern: 44
@@ -294,7 +272,7 @@ the test_status_lines.py lines that hold none of WP14c, WP14d, WP15:
 
 
 The units, in merge order, with the reviews and the gate of each as the PM's progress file and the decisions file say them (the
-progress file and the decisions file are cited by file and line at `786edd23fde5fbbd5efb741f43ce05e8486f1990`). No merge of the line after Q2 that
+progress file and the decisions file are cited by file and line at `c77e6872a682f85d5fb79ca14fe2c1b7e4a5760f`). No merge of the line after Q2 that
 is named for a unit is missing: the table is the list's own 'Units' table, which the test above equals to git.
 
 | Unit | Merge commit | Reviews and gate | Where it says so |
@@ -364,12 +342,10 @@ What is his to decide or merge; nothing here was edited by the package.
 2. **`MISSION-3.md`, line 158**: it reads "the emulated hookups, their faults and the listing views (`seats.py`) of Mission 2's
    design move to test support". The file `seats.py` is `tests/support/listings.py` since the picture's words were renamed, and the
    word is *listings*. The fix: "the listings (`tests/support/listings.py`)". Not edited here.
-3. **The merge of `dev` to `main` is a merge commit, not a squash.** The list's `Units` table and its check read the unit merges
-   (`Merge WP20-<unit>`) on the first-parent line from Q2 to the head, and, where the head is the merge of `dev` into another branch
-   (the merge into `main`, the merge ref of a pull request) and no row lies on its first-parent line, on the first-parent line of its
-   second parent (tests on a merge of the line into another branch, a unit's own side-branch commit as a row, a merge made inside a
-   unit's branch, and a squash; the check run on a simulated merge of `dev` into a branch cut at Q2). A squash would leave none of the
-   unit merges, and the check would be red on `main` and on the pull request.
+3. **The merge of `dev` to `main` is a merge commit, not a squash, for the glossary move's history.** The Units check does not need
+   it: before the freeze it reads the first-parent line of the head it runs at (`dev`'s own line, as before the closing unit), and at
+   the freeze (L-5F) it reads that line from the frozen commit, a fixed point of `dev`'s line, so that a later commit, the merge into
+   `main`, the merge ref of a pull request or a squash cannot change what it reads.
 4. **The history records that name `contracts/surface.md`** stay as they are (the architecture review's records `fit-check.md`,
    `review-figures.md` and `review-package.md`, the records of WP14 and WP14d, and the carve list): they now point to a file that moved to
    `contracts/adapter.md`, and the list's section 'Kept hits (records)' says so once. A rewriting is his to ask for.
