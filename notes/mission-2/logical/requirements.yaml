@@ -24,7 +24,7 @@
 #   tests/logical/test_logical_scoped_context.py      R-9 (LR-30: the board attaches the scoped context)
 #   tests/logical/test_logical_example_*.py           R-2 and R-3 for each reduced example
 #   tests/logical/test_logical_reads.py               R-7, R-8 (reads, executes and the declared Rel_a)
-#   tests/support/test_support_seats.py               R-7 and D-3's derivations (the seat views)
+#   tests/support/test_support_listings.py               R-7 and D-3's derivations (the seat views)
 #   tests/logical/test_logical_binding.py             R-10 and the seam of D-4
 #   tests/logical/test_logical_time.py                R-17
 #   tests/logical/test_logical_placement.py           R-18
@@ -427,7 +427,7 @@ requirements:
     records: [FA-1.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_w25_and_w26_stay_with_an_execute_where_c_k3_and_c_k4_are_null_and_w54_w55_with_them
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute
     status: tested
   - id: LR-29
     statement: >-
@@ -437,7 +437,7 @@ requirements:
     serves: [R-4]
     records: [FA-1.md]
     verified_by:
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check
     status: tested
   - id: LR-30
     statement: >-
@@ -449,9 +449,9 @@ requirements:
     records: [FA-1.md, board.md]
     verified_by:
       - tests/logical/test_logical_scoped_context.py::test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_an_action_has_a_kind_and_it_defaults_to_write
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_a_declared_rel_replaces_the_default_whole
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_an_action_has_a_kind_and_it_defaults_to_write
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_a_declared_rel_replaces_the_default_whole
     status: tested
   - id: LR-31a
     statement: >-
@@ -503,8 +503,8 @@ requirements:
     serves: [R-7]
     records: [crew-stations.md]
     verified_by:
-      - tests/support/test_support_seats.py::test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples
-      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions
+      - tests/support/test_support_listings.py::test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples
+      - tests/logical/test_logical_fa1_listing_and_types.py::test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions
     status: tested
   - id: LR-34
     statement: >-
@@ -527,7 +527,7 @@ requirements:
     serves: [R-7]
     records: [crew-stations.md]
     verified_by:
-      - tests/support/test_support_seats.py::test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse
+      - tests/support/test_support_listings.py::test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse
     status: tested
   - id: LR-36
     statement: >-
@@ -538,7 +538,7 @@ requirements:
     serves: [R-7, R-10]
     records: [crew-stations.md]
     verified_by:
-      - tests/support/test_support_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source
+      - tests/support/test_support_listings.py::test_a_roles_listing_is_identical_under_a_second_emulated_source
       - tests/logical/test_logical_binding.py::test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads
     status: tested
   - id: LR-37
@@ -549,7 +549,7 @@ requirements:
     serves: [R-7, R-11]
     records: [crew-stations.md]
     verified_by:
-      - tests/support/test_support_seats.py::test_the_seat_figure_per_role_bearing_example_regenerates_unchanged
+      - tests/support/test_support_listings.py::test_the_listing_figure_per_role_bearing_example_regenerates_unchanged
     status: tested
   - id: LR-38
     statement: >-

@@ -1,8 +1,8 @@
-"""FA-1's relevant information and the panel (WP14d-U8a; T-13 of ``notes/mission-2/logical/FA-1.md``).
+"""FA-1's relevant information and the listing (T-13 of ``notes/mission-2/logical/FA-1.md``).
 
 ``Action.rel`` declares Rel_a; undeclared, it is what the action's guards read (K_phi, and y where a condition
 reads it), its writes and the positions, and for the measurement y and the positions. A declared Rel_a replaces
-the default whole. ``GameDeclaration.panel(role, stage)`` is the union of Rel_a over the actions the role is granted
+the default whole. ``GameDeclaration.listed_variables(role, stage)`` is the union of Rel_a over the actions the role is granted
 there (the measurement through its stage-free grant). The three reduced examples with roles give the derivation
 of ``notes/mission-2/logical/crew-stations.md`` section 7.1. The execute's tests (T-14 and T-15, WP14d-U8b) are at
 the end.
@@ -32,8 +32,8 @@ from logical.examples import traceability as traceability_ex
 S = "σ"
 
 
-def panel(decl: GameDeclaration, role: str, stage: str | None) -> set[str]:
-    return set(decl.panel(role, stage))
+def listed_variables(decl: GameDeclaration, role: str, stage: str | None) -> set[str]:
+    return set(decl.listed_variables(role, stage))
 
 
 def override(decl: GameDeclaration, name: str, rel: frozenset[str]) -> GameDeclaration:
@@ -69,49 +69,75 @@ def test_logical_fa1_a_declared_rel_replaces_the_default_whole():
     assert d.rel("finish") == {"draft", S}  # other actions keep their default
 
 
-def test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions():
+def test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions():
     d = letters_ex.letters()
     # the table of crew-stations 7.1, with the measurement's {y, sigma} where the role holds a_y
-    assert panel(d, "requester", None) == {"request", S}  # open, granted at no case
-    assert panel(d, "requester", "intake") == {S}  # submit
-    assert panel(d, "drafter", "drafting") == {"draft", "y", S}  # write, finish, and a_y at "*"
-    assert panel(d, "signer", "signing") == {"signature", "y", S}  # sign, return, send, a_y at none
-    # a role at a stage it holds nothing: the empty panel
-    assert panel(d, "requester", "signing") == set()
-    assert panel(d, "nobody", "signing") == set()
+    assert listed_variables(d, "requester", None) == {"request", S}  # open, granted at no case
+    assert listed_variables(d, "requester", "intake") == {S}  # submit
+    assert listed_variables(d, "drafter", "drafting") == {
+        "draft",
+        "y",
+        S,
+    }  # write, finish, and a_y at "*"
+    assert listed_variables(d, "signer", "signing") == {
+        "signature",
+        "y",
+        S,
+    }  # sign, return, send, a_y at none
+    # a role at a stage it holds nothing: the empty listing
+    assert listed_variables(d, "requester", "signing") == set()
+    assert listed_variables(d, "nobody", "signing") == set()
 
 
-def test_logical_fa1_a_stage_free_grant_reaches_the_panel_at_every_stage():
+def test_logical_fa1_a_stage_free_grant_reaches_the_listed_variables_at_every_stage():
     d = eligibility_ex.eligibility()  # the one role none, every action granted at "*"
     every = {"changed", "draft", "released", "y", S}
     for stage in (None, "amend", "review", "released"):
-        assert panel(d, "none", stage) == every
+        assert listed_variables(d, "none", stage) == every
 
 
-def test_logical_fa1_the_panel_of_a_role_with_an_overridden_rel_is_exactly_the_union_with_it():
+def test_logical_fa1_the_listed_variables_of_a_role_with_an_overridden_rel_are_exactly_the_union_with_it():
     d = override(letters_ex.letters(), "submit", frozenset({"request"}))
-    assert panel(d, "requester", "intake") == {"request"}  # replaced, no sigma
+    assert listed_variables(d, "requester", "intake") == {"request"}  # replaced, no sigma
     d = override(letters_ex.letters(), "write", frozenset({"request"}))
-    assert panel(d, "drafter", "drafting") == {
+    assert listed_variables(d, "drafter", "drafting") == {
         "request",
         "draft",
         "y",
         S,
     }  # finish keeps its default
     d = override(d, "finish", frozenset({"y"}))
-    assert panel(d, "drafter", "drafting") == {"request", "y", S}  # sigma only from a_y's default
+    assert listed_variables(d, "drafter", "drafting") == {
+        "request",
+        "y",
+        S,
+    }  # sigma only from a_y's default
     d = override(d, "finish", frozenset({"request"}))
     d = replace(d, roles=Roles(d.roles.mu, d.roles.grants - {("drafter", A_Y, "*")}))  # type: ignore[union-attr]
-    assert panel(d, "drafter", "drafting") == {"request"}  # nothing but the overrides
+    assert listed_variables(d, "drafter", "drafting") == {"request"}  # nothing but the overrides
 
 
-def test_logical_fa1_the_panels_of_traceability_follow_its_grants():
+def test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants():
     d = traceability_ex.trace()
     # pass and redirect write nothing and have no guard: sigma; the measurement adds y
-    assert panel(d, "reviewer", "review") == {"y", S}
-    assert panel(d, "engineer", "attest") == {"attestation", "evidence", "requirements", "y", S}
-    assert panel(d, "preparer", "analyse") == {"evidence", "requirements", S}  # no measurement
-    assert panel(d, "preparer", "closed") == {"evidence", "requirements", S}  # reopen at "*"
+    assert listed_variables(d, "reviewer", "review") == {"y", S}
+    assert listed_variables(d, "engineer", "attest") == {
+        "attestation",
+        "evidence",
+        "requirements",
+        "y",
+        S,
+    }
+    assert listed_variables(d, "preparer", "analyse") == {
+        "evidence",
+        "requirements",
+        S,
+    }  # no measurement
+    assert listed_variables(d, "preparer", "closed") == {
+        "evidence",
+        "requirements",
+        S,
+    }  # reopen at "*"
 
 
 def test_logical_fa1_the_null_roles_slot_grants_every_action_the_process_declares():
@@ -119,18 +145,20 @@ def test_logical_fa1_the_null_roles_slot_grants_every_action_the_process_declare
     bare = replace(d, roles=None)
     every = set().union(*(bare.rel(a.name) for a in bare.actions)) | bare.rel(A_Y)
     for stage in (None, "intake", "drafting", "signing", "sent"):
-        assert panel(bare, "none", stage) == every
+        assert listed_variables(bare, "none", stage) == every
     # without a metric part there is no measurement to hold
     plain = replace(bare, metric=None, ledger=None)
     with pytest.raises(KeyError):
         plain.rel(A_Y)
-    assert panel(plain, "none", "drafting") == every - set()  # y stays: send's guard reads it
+    assert (
+        listed_variables(plain, "none", "drafting") == every - set()
+    )  # y stays: send's guard reads it
     assert not plain.holds({"none"}, A_Y, None)
 
 
 def test_logical_fa1_a_roles_part_with_a_null_mu_reads_its_grants_for_the_role_none():
     d = replace(letters_ex.letters(), roles=Roles(None, frozenset({("none", "write", "*")})))
-    assert panel(d, "none", "signing") == {"draft", S}
+    assert listed_variables(d, "none", "signing") == {"draft", S}
 
 
 def test_logical_fa1_rel_names_stay_inside_k_sigma_and_y():

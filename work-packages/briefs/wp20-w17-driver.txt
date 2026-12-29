@@ -140,3 +140,649 @@ The draft applied to the copy (run1.txt), then ruff: 7 errors (6 F822 `__all__` 
    Order (the by-name procedure): 1 RED (the five words added to vocabulary-terms.txt; the check's 263 hits pasted); 2 the renamer with the final maps, the 5 allowed collisions named in the commit message with their reasons, D6 left to hand; 3 the rule file (one, listed verbatim in the Phase B record: figure and path strings, `__all__`, the emitted labels and headers, docstring roles, prose by sense) by the stock applier, then `ruff format`, then the D6 hand step; 4 git mv of the figures, the generators, `--check`; 5 `--collect`, `--rows W17` (41 rows expected, chained to earlier rows by merge), records' ids by script; 6 kept rows and the table's cells; 7 the proof (`--old-tree 7434def1` and the same maps; the string list by sense; the one deviation of D6), `scripts/check.sh --full` and `--checks`, ruff check and `ruff format --check .`, and a replay.sh in the record.
    Tool notes (notes, not defects by the freeze's two tests; no tool produced a wrong tree or passed what it should refuse): (i) the renamer's collision check found the D6 clash (F823) before any file was written: it works. (ii) the module alias and an attribute of one spelling cannot be named apart (D1's constraint); a hand rename of a local whose attribute shares its spelling cannot be a limited entry (D6). (iii) `seat view` as a words entry and `SeatView` as an exact entry are one term: `a term is mapped twice` until `@*`. (iv) the shared search's prefilter stem for `score` is `scor`; `scoring` has no hit in the tree, so no line was missed.
    Flags: none outside the blast zone except the live pointers of D5 (notes/, outside spec/ and tests/ but machine-read or live: they are in the unit by the brief's 'the machine-read records they reach are changed by script') and MISSION-3.md:158, which names `seats.py` in prose and is the governing document: not edited, noted for the ACE.
+
+================================================================================================================
+PHASE B (WP20-W17), after the ACE's calls, Mon 28 Dec 2026, 23:40 EST (TZ=America/New_York date)
+================================================================================================================
+Branch WP20-W17. Commits of this phase: f1f0ff9f (dev merged first: it had moved by the records files only, no spec/ or tests/ change), 994a5d1d (the RED: the picture's five words as terms of the identifier check), and the unit's commit that holds this section. The base of the unit proper, and of the replay, is 994a5d1d.
+Calls applied: D1 (a) D2 (a) D3 (a) D4 D5 D6 D7 D8 D9 and the defaults d1-d6; `GameDeclaration.panel` -> `listed_variables` by an exact scoped entry (a call of the lead's reading of the doubt).
+D1: item `Seat` -> `RoleAtStage`, container `SeatView` -> `Listings`, the alias and the tuple `seats` -> `listings`, `seat_view` -> `game_listings`, `seat_table/lines/diagram` -> `listing_table/lines/diagram`, `SEAT_HEAD` -> `LISTING_HEAD`, `SEAT_EXAMPLES` -> `LISTING_EXAMPLES`, `SEAT_VIEWS` -> `LISTING_FIGURES`, `seat_ids` -> `listing_ids`, `_seat` -> `_role_at_stage`, `SEATS` -> `ROLE_OF_ACTOR`, the figure module's `seat_view(example)` -> `listing_figure`; four file moves of tests/support/ and the move of tests/logical/test_logical_fa1_panel_and_types.py -> test_logical_fa1_listing_and_types.py.
+D2: the generated headers are 'Actions (granted)', 'Guards on the live actions', 'Listing', 'Measurement listing' (and 'not in the default listing'); crew-stations.md's two header lines are re-keyed by rec.py.
+D3: figures renamed `listing-<example>.mmd` (git mv, then the generator's own command); title 'Listings: <game>', label 'listing: ...', Mermaid class `listing`; spec/logical/figures.py's glob follows.
+D6: the local `panel` of one test is `listed` (hand.py), its attribute `.panel` is `.listing` (the words entry). D7: the five words are terms (commit 994a5d1d, before the terms file's `[allowed]` section; the file's comment says what each becomes). D8/D9: `score` and `waiver` kept, one kept row per file and term.
+
+================================================================================================================
+B. RE-COUNT AND RED
+================================================================================================================
+1. Re-count (rules/left.py, the checker's own search, at 994a5d1d): the Phase A counts stand (seat 228 lines, knob 50, panel 84, instrument 9, interlock 13; identifier hits 263: seat 188, panel 56, knob 13, interlock 6).
+2. RED (the five words as terms; `uv run python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt`, exit 1, 263 hits, the first lines):
+spec/logical/declarations.py:360: 'panel' (identifier) in function: panel
+tests/logical/test_logical_fa1_panel_and_types.py:0: 'panel' (identifier) in module name: test_logical_fa1_panel_and_types
+tests/logical/test_logical_fa1_panel_and_types.py:35: 'panel' (identifier) in function: panel
+ ... (260 more; `'seat' (identifier)` 188, `'panel'` 56, `'knob'` 13, `'interlock'` 6; the last hit is tests/support/test_support_seats.py:259: 'seat' (identifier) in name: seats)
+   The standing check also failed `tests/scripts/test_vocabulary_identifiers.py::test_the_check_passes_this_checkout` (the tool's own test that this checkout passes). GREEN after the unit: 'identifiers: no retired name in .../spec, .../tests (21 terms, 36 allowed hits)': no allow row is needed (the tools' word lists and the glossary test hold the words in strings, not in names).
+
+================================================================================================================
+C. THE PASSES (replay.sh runs them in this order; `rules/` files are listed in section F)
+================================================================================================================
+1. maps.txt (43 entries) and the renamer (stock tool; collisions allowed by allow.args, five, each of a different class's attribute but one): dry run 'files: 10 changed of 143 scanned; tokens renamed: 256; file moves: 5; strings holding a renamed term, left to the caller: 57 (docstrings: 40); inflected forms without an entry: 0; collisions: 5':
+   tests/logical/test_logical_reads.py: actions (from knobs) at 26, 70, 149: `.actions` of the declaration, another class's attribute: allowed.
+   tests/support/seats.py: actions (from knobs) at 148-180 and guards (from interlocks) at 175: `.actions`, `.guards` of the declaration and the action: allowed. tests/support/test_support_seats.py: actions: the same: allowed.
+   tests/logical/test_logical_reads.py: listing (from panel) at 16, 100, 102, 126, 135, 140, 143: the module `logical.listing` and `Reply.listing`; the renamed attribute `.panel` -> `.listing` of a role at a stage clashes with nothing, but the LOCAL `panel` of the one test would hide the module that the same function calls (ruff F823 on the Phase A trial): allowed here and the local is renamed `listed` by hand (D6, hand.py).
+   After allow.args the run is 'collisions: 0'. The scoped entry `panel=listed_variables@spec/logical/declarations.py::GameDeclaration.panel@tests/logical/test_logical_fa1_panel_and_types.py` renames the method and the test's helper and its calls; every other `panel` is `listing`. `SeatView=Listings@*` is the exact form of the container beside the words entry `seat view`.
+2. ruff format (4 files reflowed). 3. The rule file rules_picture.py by the stock applier (default roots; EXCLUDED the tools' tests and the glossary test, D4): '99 tokens edited in 15 files'; the second run '0 tokens edited in 0 files'; every rule's count is printed by `--counts` and none is zero (the table is in the replay's output, rules_counts.txt). It covers the figure file names, paths and module names (`seat-view-`, `support.seats`, `seat_figures.py`), the title word, the figure's label `instruments:` -> `listing:`, the Mermaid class (`classDef seat` and the f-string tail ` seat`, anchored), the `__all__` strings, docstring roles (`seat_view` -> `game_listings` ...), the subprocess string `import support.seats as s ... s.seat_table(`, the diagnostics ('a panel and no read grant' -> 'a listing and no read grant', 'knob {n} is never afforded' -> 'action {n} ...'), and the prose by sense: seat as the item ('a role at a stage'), as the one who sits ('a player'), its view ('the listing'); knob 'action', interlock 'guard', panel 'the listing' or 'listed variables' where the field is meant; and the two edited first lines drop their unit ids.
+   Phrases that held two of the picture's words, read once by hand in the rule file (each is one rule): 'the listing of its seat, which is its panel's values' -> 'its listing, which is its listed variables' values'; 'the seat's panel values' -> 'the listing's values'; 'the panel the seat sees' -> 'the listing the role sees'; 'the seat's panel' (3 lines) -> 'the listing'; 'a seat's panel' -> 'a listing'; 'its seat's rows' -> 'its role's rows'; 'the panel as its instruments' and 'the panel as the instruments' -> 'the listing'; 'has instruments it cannot read' -> 'has a listing it cannot read'; 'the tuner's instruments and knobs' -> 'the tuner's listing and actions'; 'its interlocks (the guards)' -> 'its guards'; 'the live knobs of its seat' -> 'the live actions of its listing'; 'the seat table's live knobs' -> 'the listing table's live actions'.
+4. hand.py, four exact replacements: the D6 local `listing` -> `listed` (3 lines of tests/logical/test_logical_reads.py) and the order of the module's `__all__` after the renames (constants, classes, functions, each sorted). ruff format again (2 files).
+5. Figures (D3): git mv of the six files; digests.py derives the new digests INDEPENDENTLY of the generator: each old figure is read from the base commit (`git show HEAD:...`), edited by plain text substitution (the title word 'Seat view: ' -> 'Listings: ', every 'instruments: ' -> 'listing: ', 'classDef seat ' and the one `class <ids> seat` line, the provenance line's path), and hashed as the test hashes (a check in the script that the old figures' digests equal the ones the old test held: they do); digest_edit.py puts the six digests into the test and adds a sentence to the dict's docstring that says how they were derived. ALL SIX digests changed (every figure carries the title, the label and the class):
+   listing-eligibility.mmd c66cc10f... (was a04cfd52...), listing-game.mmd 5acc5d32... (a8a792aa...), listing-letters.mmd f42438d3... (1a496eec...), listing-sensing.mmd d2358f52... (20272b4e...), listing-traceability.mmd f9183f31... (347e1ce6...), listing-tuning.mmd 6edbf3d8... (cc0c4cd1...) (full values in the test and in digests.txt).
+   Then the generator's own command `PYTHONPATH=spec:tests python -m support.listing_figures` writes the figures; `cmp` of each against the independently edited text (the whole file, with its provenance line): IDENTICAL for all six (so the test's digest check is a real comparison, not the generator against itself).
+6. Records by script (rec.py): crew-stations.md's two header lines (163, 195), and the pointers (D5) of five files: notes/mission-2/logical/README.md (23: the lines 13 and 24, the code and test cells of rows 47 and 49 and the other rows that name a renamed test file or test, 8 lines), FA-1.md (1: line 99's test name), crew-stations.md (7: lines 216, 218, 424, 441), requirements.yaml (16 replacements on 11 lines: the comment at line 27 and ten ids; requirements.md regenerated by its own command), notes/mission-3/documentation-scope.md (11: five lines). NOT edited, by the ACE's call: MISSION-3.md:158 (the chief engineer's M6 list), notes/mission-2/audits/overbuild.md (its records unit); also unedited: notes/mission-3/code-inventory.md:105, the glossary.yaml term and id `seat-view`, the records' prose.
+7. The eight generators by their own commands (regen.sh) and the listing figures; check_gen.sh (the eight `--check`): exit 0; `python -m support.listing_figures --check`: exit 0.
+8. Id rows: `--collect` old and new (2358 ids each), `--rows ... W17 MAPS`: 41 rows; merge_rows.py: chained 7 into earlier rows (the ids of the unit's tests that earlier units had re-id'd), appended 34. No row of scripts/vocabulary-allow.txt names a moved file (checked).
+9. Kept rows (kept.py): 11 rows of the moved files re-keyed to their new paths (the rows of other terms: answer, oracle, class, tier, measurement, mode, system, port, model; they are read by path), and 21 new rows, one per file and term: seat 3, knob 3, panel 3, instrument 3, interlock 3 (the tools' two files and the glossary test), score 4 (the sprint records 10 lines, trace.py 1, the tools' 3), waiver 2 (replaces.yaml 6 lines, the tools' 1); the rename table's cells for the seven words (table.py). `uv run python tests/scripts/rename_list_checks.py`: '2985 hits, every one a kept row' (2941 before the unit, plus the 44 lines of the 21 new rows: seat 8, knob 6, panel 3, instrument 3, interlock 3, score 14, waiver 7).
+
+================================================================================================================
+D. READ BY HAND
+================================================================================================================
+Whole-name results (21 test names; every one read; each says what it tests; no digit changed; a/an checked: 'an action never afforded', 'a role at a stage'; no doubled phrase 'role role', 'listing listing'; the new names are in pairs.txt below). The one entry I corrected from Phase A: 'a role at a stage of its own' (was 'a role at stage'). The test names of the four `GameDeclaration.listed_variables` tests say 'listed variables' (the method's name); the two tests of the field say 'listing' (`RoleAtStage.listing`).
+Over-reach sweep (`git grep -n -i -E 'seat|knob|panel|instrument|interlock' -- spec tests`, 13 lines left, every one a kept row): the glossary test (4 lines), tests/scripts/rename_list_checks.py (1), tests/scripts/test_rename_list.py (8). No hit of the five words is left outside them.
+
+================================================================================================================
+E. PROOF (stock tool, from the worktree; old tree = git archive of 994a5d1d; MAPS = maps.txt as --map; no --string-map)
+================================================================================================================
+run 1 (the worktree as committed): exit 1, ONE deviation, the D6 local:
+differs: tests/logical/test_logical_reads.py::test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time (three name tokens `listing` -> `listed`, the assignment and its two uses: the hand edit)
+compared: 3010 / differ: 1 / missing: 0 / added: 0 / docstrings changed: 40 / unmapped string changes: 56
+run 2 (the same tree with the three tokens of the D6 hand edit put back, in a scratch copy): exit 0
+compared: 3010 / differ: 0 / missing: 0 / added: 0 / docstrings changed: 40 / unmapped string changes: 56
+(a unit-scoped map for the local would also rename the attribute `.panel` of that unit, which must be `.listing`, so the deviation is listed and not mapped.) The 56 string changes and 40 docstring changes are the rule pass's and the records' ids and figure names, listed per file by the tool and read: the file names `seat-view-*`, the header strings, the figure title, label and class, the `__all__` strings, the diagnostics, the six digests, the table headers; each is a phrase of the listing, the role at a stage, an action or a guard.
+
+================================================================================================================
+F. GATES AND CHECKS (all from the worktree at the unit's commit)
+================================================================================================================
+`scripts/check.sh --full`: exit 0: '2952 passed, 4 skipped, 6 xfailed in 142.26s' (tests), lint 'All checks passed!', format '222 files already formatted', lock, attribution, crosswalk, vocabulary, 'identifiers: no retired name in .../spec, .../tests (21 terms, 36 allowed hits)', 'check passed'. `scripts/check.sh --checks`: check passed. `ruff check .` and `ruff format --check .`: clean. The eight generators `--check`: exit 0; `PYTHONPATH=spec:tests python -m support.listing_figures --check`: exit 0. `rename_list_checks.py`: 2985 hits, every one a kept row.
+
+================================================================================================================
+G. FLAGS, JUDGEMENT CALLS, TOOL NOTES, ITEMS FOR THE RECORDS UNITS
+================================================================================================================
+Flags: (1) D4's 'one kept row' is five rows in the table's form (one per file and term: seat 3 lines, knob 2, panel 1, instrument 1, interlock 1) with the one reason. (2) `RoleAtStage.listing` is the tuple of the variables a role sees (D6 gives the attribute `.listing`), so a call reads `x.listing` for variable names beside `GameDeclaration.listed_variables(role, stage)`; if the ACE prefers one name for both, it is a one-entry change in a later unit. (3) The generated header 'Position' stays (the column's word is the code's `position`). (4) The word `listing` now names the module `logical.listing`, `Reply.listing`, the class `Listing`, the field `RoleAtStage.listing` and the container `Listings`, each by sense; no local or parameter hides the module (the one clash is the D6 local).
+Judgement calls: 'a role at a stage' for the item in prose and 'a player' for the one who sits (d3); `Seat view:` is 'Listings:' (D3); the first lines of two edited modules drop 'WP14d-U8a' and 'WP14d-U10' (d6); 'Panel(r, s)' in the method's docstring is dropped for 'The part of a listing to be seen' (the records' symbol stays in the records); `__all__` is re-sorted by hand (the renamer does not follow its strings).
+Tool notes (frozen; none is a wrong tree or a check passing what it should refuse, so notes only): (i) the applier skips the text of an f-string that holds a brace, so the `{ids}`-split tail ` seat` of `f"    class {','.join(listing_ids)} seat"` is reached by the anchored rule `^ seat$`; (ii) the renamer does not follow `__all__` strings (six F822 on the trial): rules for the three renamed names and a hand edit for the order; (iii) the proof cannot state a name renamed differently in one unit of two uses of one word (the local and the attribute): run 2 on a copy; (iv) rows of the kept-hits table are read by path, so a moved file's rows must be re-keyed (kept.py does it, 11 rows); (v) a new sentence that holds a term with rows (a docstring that said 'class') is a new hit: the digests' docstring says 'node style'.
+Items for the records units (the lead adds these): tests/logical/test_logical_requirements_glossary.py lines 307, 345, 346, 383 (the five terms and `live knob`, read by the test: the glossary unit edits them with the glossary); the glossary.yaml term and id `seat-view`; crew-stations.md's prose (its section titles and the picture's own rows) and the README decision rows' prose (the pointers are fixed); FA-1.md's and requirements.yaml's prose that says seat, knob, panel; MISSION-3.md:158 (M6) and notes/mission-2/audits/overbuild.md:26 and notes/mission-3/code-inventory.md:105 (the old file names); the rename list's Hand-over rows for `operator`, `seat`, `knob` in crew-stations.md and the 'Moved code that kept its names' row (the old file names, history).
+
+================================================================================================================
+H. REPLAY
+================================================================================================================
+HOW TO REPLAY FROM THIS SECTION ALONE: every file below begins at a line '================== rules/NAME' and ends at the next line that starts with '=====' (the files are in this order; the LAST occurrence of a name wins). Unpack the record with
+   awk -v S=DIR '/^================== /{ if (o) close(o); o = S "/" substr($0, 20); system("mkdir -p \"$(dirname " o ")\""); next } /^=====/{ if (o) close(o); o = ""; next } o { print > o }' wp20-w17-driver.txt
+(DIR holds rules/maps.txt ... rules/replay.sh), change the one `S=` line of rules/replay.sh and the `S = Path(...)` lines of rules/kept.py and rules/merge_rows.py to DIR, and run `bash DIR/rules/replay.sh OUT` from any folder (W in replay.sh is a worktree of the branch: its scripts and .venv; BASE is 994a5d1d). OUT is then the tree of the unit's commit, but for this record. The pairs, the maps and the allow list are files below.
+
+================== rules/maps.txt
+knob=action
+knobs=keep
+panel=listing
+panels=keep
+panel=listed_variables@spec/logical/declarations.py::GameDeclaration.panel@tests/logical/test_logical_fa1_panel_and_types.py
+interlock=guard
+interlocks=keep
+Seat=RoleAtStage
+SeatView=Listings@*
+seats=listings
+seat view=game listings
+seat table=listing table
+seat lines=listing lines
+seat diagram=listing diagram
+seat head=listing head
+seat examples=listing examples
+seat figures=listing figures
+seat ids=listing ids
+_seat=_role_at_stage@tests/support/seats.py
+SEATS=ROLE_OF_ACTOR@tests/physical/test_phys_example_game.py
+SEAT_VIEWS=LISTING_FIGURES@tests/support/test_support_seat_figures.py
+seat_view=listing_figure@tests/support/seat_figures.py
+test_the_specifications_check_leaves_the_seat_views_to_their_own_generator=test_the_specifications_check_leaves_the_listing_figures_to_their_own_generator
+test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it=test_each_role_sees_the_actions_of_its_listing_and_the_other_roles_action_is_refused_it
+test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat=test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_listing
+test_each_committed_seat_figure_names_the_generator_where_it_lives=test_each_committed_listing_figure_names_the_generator_where_it_lives
+test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal=test_a_listing_figure_is_drawn_for_each_role_bearing_example_and_none_for_minimal
+test_the_seat_figures_regenerate_with_no_difference=test_the_listing_figures_regenerate_with_no_difference
+test_check_mode_exits_non_zero_on_a_stale_or_missing_seat_figure_and_zero_after_regeneration=test_check_mode_exits_non_zero_on_a_stale_or_missing_listing_figure_and_zero_after_regeneration
+test_the_seat_check_reports_a_seat_view_it_does_not_draw_and_ignores_the_specifications_figures=test_the_listing_check_reports_a_listing_figure_it_does_not_draw_and_ignores_the_specifications_figures
+test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples=test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples
+test_the_seat_table_is_markdown_with_a_header_and_is_deterministic=test_the_listing_table_is_markdown_with_a_header_and_is_deterministic
+test_a_status_keyed_position_is_a_seat_of_its_own_under_the_stage_grants=test_a_status_keyed_position_is_a_role_at_a_stage_of_its_own_under_the_stage_grants
+test_the_null_and_empty_roles_slots_have_the_one_seat_none=test_the_null_and_empty_roles_slots_have_the_one_role_none
+test_a_seats_view_is_identical_under_a_second_emulated_source=test_a_roles_listing_is_identical_under_a_second_emulated_source
+test_the_seat_figure_per_role_bearing_example_regenerates_unchanged=test_the_listing_figure_per_role_bearing_example_regenerates_unchanged
+test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_build_anyway=test_diagnostics_list_a_listing_without_a_read_and_an_action_never_afforded_and_build_anyway
+test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions=test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions
+test_logical_fa1_a_stage_free_grant_reaches_the_panel_at_every_stage=test_logical_fa1_a_stage_free_grant_reaches_the_listed_variables_at_every_stage
+test_logical_fa1_the_panel_of_a_role_with_an_overridden_rel_is_exactly_the_union_with_it=test_logical_fa1_the_listed_variables_of_a_role_with_an_overridden_rel_are_exactly_the_union_with_it
+test_logical_fa1_the_panels_of_traceability_follow_its_grants=test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants
+test_the_view_is_per_role_and_position_with_knob_kinds_live_procedures_and_the_panel=test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listing
+test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse=test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse
+================== rules/allow.args
+--allow-collision tests/logical/test_logical_reads.py:actions --allow-collision tests/logical/test_logical_reads.py:listing --allow-collision tests/support/seats.py:actions --allow-collision tests/support/seats.py:guards --allow-collision tests/support/test_support_seats.py:actions
+================== rules/margs.sh
+#!/bin/bash
+while IFS= read -r l; do [ -n "$l" ] && printf -- "--map %q " "$l"; done < "$1"
+================== rules/left.py
+import subprocess, sys
+sys.path.insert(0,"tests/scripts")
+import rename_list_checks as rl
+from pathlib import Path
+term=sys.argv[1]
+root=Path.cwd()
+w=rl.words(term)
+spans={}
+out=subprocess.run(["git","grep","-z","-n","-I","-i","-E","-e",".*".join(rl.stem(w)),"--","spec","tests"],capture_output=True,text=True).stdout
+for e in out.split("\n"):
+    p,nul,rest=e.partition("\0"); n,nul2,line=rest.partition("\0")
+    if not(nul and nul2): continue
+    if p.endswith(".py") and p not in spans: spans[p]=rl.keyword_spans(root/p)
+    l2=rl.blank_syntax(line,spans.get(p,{}).get(int(n),[]))
+    if rl.hits_term(l2,w): print(f"{p}:{n}: {line.rstrip()}")
+================== rules/pairs.txt
+test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal -> test_a_listing_figure_is_drawn_for_each_role_bearing_example_and_none_for_minimal
+test_a_seats_view_is_identical_under_a_second_emulated_source -> test_a_roles_listing_is_identical_under_a_second_emulated_source
+test_a_status_keyed_position_is_a_seat_of_its_own_under_the_stage_grants -> test_a_status_keyed_position_is_a_role_at_a_stage_of_its_own_under_the_stage_grants
+test_check_mode_exits_non_zero_on_a_stale_or_missing_seat_figure_and_zero_after_regeneration -> test_check_mode_exits_non_zero_on_a_stale_or_missing_listing_figure_and_zero_after_regeneration
+test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_build_anyway -> test_diagnostics_list_a_listing_without_a_read_and_an_action_never_afforded_and_build_anyway
+test_each_committed_seat_figure_names_the_generator_where_it_lives -> test_each_committed_listing_figure_names_the_generator_where_it_lives
+test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it -> test_each_role_sees_the_actions_of_its_listing_and_the_other_roles_action_is_refused_it
+test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse -> test_every_listing_lies_in_the_closed_set_and_the_diagnostics_never_refuse
+test_logical_fa1_a_stage_free_grant_reaches_the_panel_at_every_stage -> test_logical_fa1_a_stage_free_grant_reaches_the_listed_variables_at_every_stage
+test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions -> test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions
+test_logical_fa1_the_panel_of_a_role_with_an_overridden_rel_is_exactly_the_union_with_it -> test_logical_fa1_the_listed_variables_of_a_role_with_an_overridden_rel_are_exactly_the_union_with_it
+test_logical_fa1_the_panels_of_traceability_follow_its_grants -> test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants
+test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat -> test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_listing
+test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples -> test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples
+test_the_null_and_empty_roles_slots_have_the_one_seat_none -> test_the_null_and_empty_roles_slots_have_the_one_role_none
+test_the_seat_check_reports_a_seat_view_it_does_not_draw_and_ignores_the_specifications_figures -> test_the_listing_check_reports_a_listing_figure_it_does_not_draw_and_ignores_the_specifications_figures
+test_the_seat_figure_per_role_bearing_example_regenerates_unchanged -> test_the_listing_figure_per_role_bearing_example_regenerates_unchanged
+test_the_seat_figures_regenerate_with_no_difference -> test_the_listing_figures_regenerate_with_no_difference
+test_the_seat_table_is_markdown_with_a_header_and_is_deterministic -> test_the_listing_table_is_markdown_with_a_header_and_is_deterministic
+test_the_specifications_check_leaves_the_seat_views_to_their_own_generator -> test_the_specifications_check_leaves_the_listing_figures_to_their_own_generator
+test_the_view_is_per_role_and_position_with_knob_kinds_live_procedures_and_the_panel -> test_the_view_is_per_role_and_position_with_action_kinds_live_procedures_and_the_listing
+================== rules/rules_picture.py
+"""The rule table of the unit's picture pass: the words `seat`, `knob`, `panel`, `instrument` and `interlock` in the
+strings, docstrings and comments of spec/ and tests/, by sense. The picture's `seat` (a role at a stage) is `role at a
+stage` (the item) or `player` (the one who sits); its view is the `listing`; `knob` is `action`, `interlock` is `guard`,
+`panel` is the `listing` (the variables it shows, `listed variables`, where the field is named) and `instrument` is the
+listing's part. The generated figures' file names, titles, labels and class are the listing's. The renamer has done the
+names; this file is for the text. Run from the repository's top with the default roots, after the renamer.
+
+Idempotent: no new text holds an old pattern (a rule that would is anchored)."""
+
+import re
+
+EXCLUDED = (
+    "tests/scripts/",  # the tools' own tests and word lists: the retired words quoted (kept rows)
+    "tests/logical/test_logical_requirements_glossary.py",  # reads the records' glossary text (D4: one kept row)
+)
+MERMAID = set()
+KEEP_LINES = {}
+PLANTED = None
+PROTECTED = []
+
+RULES = [
+    # paths and module names of the generator and its tests (the files moved)
+    (re.compile(r"tests/support/seat_figures\.py"), "tests/support/listing_figures.py"),
+    (re.compile(r"test_support_seat_figures\.py"), "test_support_listing_figures.py"),
+    (re.compile(r"test_support_seats\.py"), "test_support_listings.py"),
+    (re.compile(r"support\.seat_figures"), "support.listing_figures"),
+    (re.compile(r"support\.seats\b"), "support.listings"),
+    (re.compile(r"s\.seat_table\("), "s.listing_table("),
+    # the figures' file names, title and label: the listing's (D3)
+    (re.compile(r"seat-view-"), "listing-"),
+    (re.compile(r"\bseat-view\b"), "listing"),
+    (re.compile(r"Seat view: "), "Listings: "),
+    (re.compile(r"\binstruments: "), "listing: "),
+    (re.compile(r"classDef seat "), "classDef listing "),
+    (re.compile(r"^ seat$"), " listing"),  # the f-string's tail of the figure's `class {ids} seat`
+    # the edited first lines of two modules: no unit id on an edited line
+    (re.compile(r"\(WP14d-U8a; T-13"), "(T-13"),
+    (re.compile(r"\(WP14d-U10; LR-33"), "(LR-33"),
+    # the code's names in docstrings (roles and paths the renamer does not follow)
+    (re.compile(r"\bseat_view\b"), "game_listings"),
+    (re.compile(r"\bseat_table\b"), "listing_table"),
+    (re.compile(r"\bseat_diagram\b"), "listing_diagram"),
+    # the exported names of the module (`__all__` is not followed by the renamer)
+    (re.compile(r'^"SEAT_HEAD"$'), '"LISTING_HEAD"'),
+    (re.compile(r'^"Seat"$'), '"RoleAtStage"'),
+    (re.compile(r'^"SeatView"$'), '"Listings"'),
+    # the method that gives the variables of a listing (`panel` is `listed_variables`, by sense)
+    (re.compile(r'^(\s*)"""Panel\(r, s\): the union of Rel_a over the actions the role is granted at the stage\.$'), r'\1"""The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.'),
+    (re.compile(r"^(\s*)stage's panel where the role holds it\.$"), r"\1stage's listed variables where the role holds it."),
+    (re.compile(r"\bGameDeclaration\.panel\(role, stage\)"), "GameDeclaration.listed_variables(role, stage)"),
+    # phrases that hold two of the picture's words: one listing, read once
+    (re.compile(r"\bits interlocks \(the guards\)"), "its guards"),
+    (re.compile(r"the listing of its seat, which is its panel's values"), "its listing, which is its listed variables' values"),
+    (re.compile(r"\bthe seat's panel values\b"), "the listing's values"),
+    (re.compile(r"\bthe panel the seat sees\b"), "the listing the role sees"),
+    (re.compile(r"\bthe seat's panel\b"), "the listing"),
+    (re.compile(r"\ba seat's panel\b"), "a listing"),
+    (re.compile(r"\bits seat's rows\b"), "its role's rows"),
+    (re.compile(r"\bits panel\b"), "its listing"),
+    (re.compile(r"\bthe panel as its instruments\b"), "the listing"),
+    (re.compile(r"\band the panel as the instruments\b"), "and the listing"),
+    (re.compile(r"\bhas instruments it cannot read\b"), "has a listing it cannot read"),
+    (re.compile(r"\bthe tuner's instruments and knobs\b"), "the tuner's listing and actions"),
+    # the field names the docstring lists on their own line
+    (re.compile(r"^knobs$"), "actions"),
+    (re.compile(r"^panel$"), "listed_variables"),
+    # the one who sits (a player: whoever makes the moves)
+    (re.compile(r"\bA seat can tell\b"), "A player can tell"),
+    (re.compile(r"\bwould mislead a seat\b"), "would mislead a player"),
+    (re.compile(r"\bno seat sees\b"), "no player sees"),
+    (re.compile(r"\ba seat sees\b"), "a player sees"),
+    (re.compile(r"\bthe seats that hold that action\b"), "the roles that hold that action"),
+    # a role at a stage (the item)
+    (re.compile(r"\bA seat is a role seen at a position\b"), "A role at a stage is a role seen at a position"),
+    (re.compile(r"\bone seat ``none``"), "one role ``none``"),
+    (re.compile(r"\bno other seat changes\b"), "no other role at a stage changes"),
+    (re.compile(r"\bno knob there, no seat\b"), "no action there, no role at a stage"),
+    (re.compile(r"\bthe pieces of a seat\b"), "the pieces of a role at a stage"),
+    (re.compile(r"\bone row per seat\b"), "one row per role at a stage"),
+    (re.compile(r"\bthe seats, in table order\b"), "the roles at a stage, in table order"),
+    (re.compile(r"\bA seat for each role at each position where it holds a knob\b"), "One role at a stage for each role and position where it holds an action"),
+    (re.compile(r"\bThe seat of the role at the position, or None where it holds no knob there\b"), "The role at a stage for that role and position, or None where it holds no action there"),
+    (re.compile(r"\bthe seat at that key holds it live\b"), "the role at a stage at that key holds it live"),
+    (re.compile(r"^(\s*)SeatView$"), r"\1Listings"),
+    (re.compile(r"\bthe game's seats\b"), "the game's roles at a stage"),
+    (re.compile(r"\bthe live knobs of its seat\b"), "the live actions of its listing"),
+    # the seat's view: the listing
+    (re.compile(r"\bthe seat table's live knobs\b"), "the listing table's live actions"),
+    (re.compile(r"\bseat views\b"), "listings"),
+    (re.compile(r"\bseat view\b"), "listing"),
+    (re.compile(r"\bseat tables?\b"), "listing table"),
+    (re.compile(r"\bseat rows\b"), "listing rows"),
+    # the interlock and the knob
+    (re.compile(r"\bInterlocks on the live knobs\b"), "Guards on the live actions"),
+    (re.compile(r"\bKnobs \(granted\)"), "Actions (granted)"),
+    (re.compile(r"\binterlocks\b"), "guards"),
+    (re.compile(r"\ba knob\b"), "an action"),
+    (re.compile(r"\bA knob\b"), "An action"),
+    (re.compile(r"\bknobs\b"), "actions"),
+    (re.compile(r"\bknob\b"), "action"),
+    # the panel: the listing
+    (re.compile(r"\bMeasurement panel\b"), "Measurement listing"),
+    (re.compile(r"\bmeasurement's panel\b"), "measurement's listing"),
+    (re.compile(r"\bmeasurement's own panel\b"), "measurement's own listing"),
+    (re.compile(r"\bthe empty panel\b"), "the empty listing"),
+    (re.compile(r"\| Panel \|"), "| Listing |"),
+    (re.compile(r"\bpanels\b"), "listings"),
+    (re.compile(r"\bpanel\b"), "listing"),
+]
+================== rules/hand.py
+"""The unit's hand edits, each an exact replacement with its expected count (run from the repository's top, after the
+rule pass and the second ruff format): D6, the local `listing` that the renamer's words entry leaves in one test
+(it would hide the module `logical.listing` that the same function calls; `listed`), and the order of the module's
+`__all__` after the renames (constants, classes, functions, each sorted)."""
+import sys
+from pathlib import Path
+
+L = "tests/support/listings.py"
+R = "tests/logical/test_logical_reads.py"
+ALL_OLD = '''__all__ = [
+    "MEASURE_HEAD",
+    "LISTING_HEAD",
+    "Measurement",
+    "Procedure",
+    "RoleAtStage",
+    "Listings",
+    "diagnostics",
+    "label",
+    "measurement_table",
+    "listing_diagram",
+    "listing_table",
+    "game_listings",
+]'''
+ALL_NEW = '''__all__ = [
+    "LISTING_HEAD",
+    "MEASURE_HEAD",
+    "Listings",
+    "Measurement",
+    "Procedure",
+    "RoleAtStage",
+    "diagnostics",
+    "game_listings",
+    "label",
+    "listing_diagram",
+    "listing_table",
+    "measurement_table",
+]'''
+EDITS = [
+    (L, ALL_OLD, ALL_NEW, 1),
+    (R, '    listing = set(listings.game_listings(decl).of("drafter", "drafting").listing)', '    listed = set(listings.game_listings(decl).of("drafter", "drafting").listing)', 1),
+    (R, '        assert set(r.rel) <= listing | {"y"}, r.action', '        assert set(r.rel) <= listed | {"y"}, r.action', 1),
+    (R, '    assert {"draft", "request"} <= listing\n', '    assert {"draft", "request"} <= listed\n', 1),
+]
+bad = 0
+for path, old, new, n in EDITS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old[:60]!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: {n} replaced")
+sys.exit(1 if bad else 0)
+================== rules/digests.py
+"""The listing figures' expected digests, derived INDEPENDENTLY of the generator (D3): each old figure
+`notes/mission-2/logical/figures/seat-view-<example>.mmd` is read from the base commit (`git show HEAD:...`; HEAD is the base
+in the replay, where nothing is committed yet), edited by plain text substitution (the title word, the label, the Mermaid class,
+the provenance line), and hashed as the test hashes (the text without its `%% Generated by` line). It writes the edited text of each
+figure to the folder of its argument (for the comparison with the generator's output) and prints `NAME DIGEST` per figure, and,
+with the old digest, whether the old figure's digest is the one the test held (a check of this script's own hashing).
+
+    python digests.py OUTDIR            (run from the repository's top, before the figures are moved)
+"""
+import hashlib
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+NAMES = ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
+OLD_DIGESTS = {  # the values the test held for the old files (read from the old test, for the check of the hashing)
+}
+
+
+def digest(text: str) -> str:
+    body = "".join(x for x in text.splitlines(keepends=True) if not x.startswith("%% Generated by"))
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+def show(path: str) -> str:
+    return subprocess.run(["git", "show", f"HEAD:{path}"], check=True, capture_output=True, text=True).stdout
+
+
+out = Path(sys.argv[1])
+out.mkdir(parents=True, exist_ok=True)
+old_test = show("tests/support/test_support_seat_figures.py")
+for n in NAMES:
+    old_digest = re.search(rf'"seat-view-{n}\.mmd": "([0-9a-f]{{64}})"', old_test).group(1)
+    text = show(f"notes/mission-2/logical/figures/seat-view-{n}.mmd")
+    assert digest(text) == old_digest, ("the hashing of this script is not the test's", n)
+    new = text
+    for old, rep, count in (
+        ('title: "Seat view: ', 'title: "Listings: ', 1),
+        ("instruments: ", "listing: ", text.count("instruments: ")),
+        ("    classDef seat ", "    classDef listing ", 1),
+        ("tests/support/seat_figures.py", "tests/support/listing_figures.py", 1),
+    ):
+        assert new.count(old) == count and count >= 1, (n, old, new.count(old), count)
+        new = new.replace(old, rep)
+    new, k = re.subn(r"^(    class \S+) seat$", r"\1 listing", new, flags=re.M)
+    assert k == 1, (n, k)
+    assert not re.search(r"seat|instrument|panel|knob|interlock", new, re.I), n
+    (out / f"listing-{n}.mmd").write_text(new, encoding="utf-8")
+    print(f"listing-{n}.mmd {digest(new)}  (old {old_digest})")
+================== rules/digest_edit.py
+"""Puts the independently derived digests (digests.py's output, `digests.txt`) into the listing figures' test, and says in
+its docstring how they were derived (run from the repository's top, after the rule pass)."""
+import re
+import sys
+from pathlib import Path
+
+T = Path("tests/support/test_support_listing_figures.py")
+digests = dict(l.split()[:2] for l in Path(sys.argv[1]).read_text().splitlines() if l.strip())
+text = T.read_text(encoding="utf-8")
+n = 0
+for name, d in digests.items():
+    text, k = re.subn(rf'("{re.escape(name)}": ")[0-9a-f]{{64}}(")', rf"\g<1>{d}\g<2>", text)
+    n += k
+old = "so their two digests were recomputed from the regenerated figures.\"\"\""
+new = (
+    "so their two digests were recomputed from the regenerated figures. "
+    "The six digests of the listing figures are those of the figures before the rename with the title, the label and the node style "
+    "renamed by a plain text edit, not the generator's output.\"\"\""
+)
+assert text.count(old) == 1, text.count(old)
+text = text.replace(old, new)
+T.write_text(text, encoding="utf-8")
+print(f"{n} digests set (expected 6)")
+sys.exit(0 if n == 6 else 1)
+================== rules/rec.py
+"""The unit's records by script (D2, D5): the two machine-read header lines of crew-stations.md, and the pointers (file
+names, paths, module names, command lines and the ids of the renamed tests) that the records and the documentation scope
+hold to the files and tests this unit renamed. Run from the repository's top, after the rule pass. Reads `pairs.txt`
+(`old -> new`, the renamed tests) beside this file. Prose is not edited here: the words of the records are the records
+units'. Not edited, by the ACE's call: `MISSION-3.md`, `notes/mission-2/audits/overbuild.md`, `notes/mission-3/code-inventory.md`.
+Every replacement prints its count; a header line that is not found exactly once is a failure."""
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+C = "notes/mission-2/logical/crew-stations.md"
+HEADERS = [
+    (C, "| Example | Role | Position | Knobs (granted) | Live (afforded) | Interlocks on the live knobs | Panel |",
+        "| Example | Role | Position | Actions (granted) | Live (afforded) | Guards on the live actions | Listing |", 1),
+    (C, "| Example | Role | Measurement panel | Measure inputs read, not in the default panel |",
+        "| Example | Role | Measurement listing | Measure inputs read, not in the default listing |", 1),
+]
+FILES = [
+    "notes/mission-2/logical/README.md",
+    "notes/mission-2/logical/FA-1.md",
+    "notes/mission-2/logical/crew-stations.md",
+    "notes/mission-2/logical/requirements.yaml",
+    "notes/mission-3/documentation-scope.md",
+]
+pairs = [l.split(" -> ") for l in (HERE / "pairs.txt").read_text().splitlines() if " -> " in l]
+POINTERS = [(re.escape(o.strip()) + r"(?![A-Za-z0-9_])", n.strip()) for o, n in pairs] + [
+    (r"test_logical_fa1_panel_and_types", "test_logical_fa1_listing_and_types"),
+    (r"test_support_seat_figures", "test_support_listing_figures"),
+    (r"test_support_seats", "test_support_listings"),
+    (r"support\.seats\.seat_view\b", "support.listings.game_listings"),
+    (r"support\.seats\.seat_table\b", "support.listings.listing_table"),
+    (r"support\.seats\.seat_diagram\b", "support.listings.listing_diagram"),
+    (r"support\.seat_figures\b", "support.listing_figures"),
+    (r"tests/support/seat_figures\.py", "tests/support/listing_figures.py"),
+    (r"tests/support/seats\.py", "tests/support/listings.py"),
+    (r"support\.seats\b", "support.listings"),
+    (r"seat-view-", "listing-"),
+]
+bad = 0
+for path, old, new, n in HEADERS:
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    if t.count(old) != n:
+        print(f"{path}: expected {n}, found {t.count(old)}: {old[:50]!r}")
+        bad += 1
+        continue
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    print(f"{path}: header line replaced")
+for f in FILES:
+    p = Path(f)
+    t = p.read_text(encoding="utf-8")
+    total = 0
+    for pat, new in POINTERS:
+        t, k = re.subn(pat, new, t)
+        total += k
+    p.write_text(t, encoding="utf-8")
+    print(f"{f}: {total} pointers")
+sys.exit(1 if bad else 0)
+================== rules/regen.sh
+#!/bin/sh
+# each generated file by its own command (run from the repository's top)
+uv run --frozen python spec/functional/requirements.py
+uv run --frozen python spec/functional/glossary.py
+PYTHONPATH=spec uv run --frozen python -m logical.requirements
+PYTHONPATH=spec uv run --frozen python -m logical.glossary
+PYTHONPATH=spec uv run --frozen python -m functional.figures
+PYTHONPATH=spec uv run --frozen python -m logical.figures
+PYTHONPATH=spec uv run --frozen python -m physical.component_map
+PYTHONPATH=spec uv run --frozen python -m physical.trace
+================== rules/check_gen.sh
+#!/bin/sh
+uv run --frozen python spec/functional/requirements.py --check && uv run --frozen python spec/functional/glossary.py --check && PYTHONPATH=spec uv run --frozen python -m logical.requirements --check && PYTHONPATH=spec uv run --frozen python -m logical.glossary --check && PYTHONPATH=spec uv run --frozen python -m functional.figures --check && PYTHONPATH=spec uv run --frozen python -m logical.figures --check && PYTHONPATH=spec uv run --frozen python -m physical.component_map --check && PYTHONPATH=spec uv run --frozen python -m physical.trace --check
+================== rules/merge_rows.py
+"""Chains the unit's id rows into the rename list's 'Test ids' table (scratch; run from the repository's top)."""
+import sys
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+start = lines.index("## Test ids")
+end = lines.index("## Hand-over")
+
+
+def cells(l):
+    return [c.strip() for c in l.strip().strip("|").split("|")]
+
+
+index = {}
+for i in range(start, end):
+    if lines[i].startswith("| W") and "`" in lines[i]:
+        c = cells(lines[i])
+        if len(c) == 4:
+            index[c[3].strip("`")] = i
+chained = appended = 0
+new_rows = []
+for l in (S / "rows.txt").read_text().splitlines():
+    c = cells(l)
+    unit, disp, old, new = c[0], c[1], c[2].strip("`"), c[3].strip("`")
+    if old in index:
+        i = index.pop(old)
+        cc = cells(lines[i])
+        cc[0] = cc[0] if cc[0].split(", ")[-1] == unit else cc[0] + ", " + unit
+        cc[3] = f"`{new}`"
+        lines[i] = "| " + " | ".join(cc) + " |"
+        index[new] = i
+        chained += 1
+    else:
+        new_rows.append(l)
+        appended += 1
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = new_rows
+p.write_text("\n".join(lines), encoding="utf-8")
+print("chained", chained, "appended", appended)
+================== rules/kept.py
+"""The unit's kept rows in the rename list's 'Kept hits' (scratch; run from the repository's top, after merge_rows.py): the rows
+of the files that moved are re-keyed to their new paths, and the picture's five words, `score` and `waiver` get one row per file
+and term. The counts come from the checker's own search (left_TERM.txt: the lines `rename_list_checks.hits_term` finds in the tree,
+one file:line per line)."""
+import collections
+from pathlib import Path
+
+S = Path("/private/tmp/claude-501/s/139381849355/scratchpad/w17b")
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+start = lines.index("## Kept hits")
+end = lines.index("## Census at Q2")
+
+MOVED = {
+    "tests/logical/test_logical_fa1_panel_and_types.py": "tests/logical/test_logical_fa1_listing_and_types.py",
+    "tests/support/seats.py": "tests/support/listings.py",
+    "tests/support/seat_figures.py": "tests/support/listing_figures.py",
+    "tests/support/test_support_seats.py": "tests/support/test_support_listings.py",
+    "tests/support/test_support_seat_figures.py": "tests/support/test_support_listing_figures.py",
+}
+rekeyed = 0
+for i in range(start, end):
+    cells = lines[i].split(" | ")
+    if lines[i].startswith("| ") and len(cells) >= 5:
+        f = cells[1].strip("`")
+        if f in MOVED:
+            cells[1] = f"`{MOVED[f]}`"
+            lines[i] = " | ".join(cells)
+            rekeyed += 1
+
+TOOL = "the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests"
+GLOSSARY = "the records' own glossary terms, read by the test (D4): the logical glossary still defines `seat`, `knob`, `instrument`, `panel`, `interlock` and `live knob`, and the test refuses a term equal to an existing one, checks the terms the units reported and corrupts the rendered glossary with `.replace(\"seat\", \"chair\", 1)`; the records unit that edits the glossary renames them together"
+SCORE = "the trade study's own word, quoted: a decision matrix's integer scores per criterion in the sprint records, which the test recomputes (weights sum to 100, scores 1..5), and the two tests of its range checks; the avoid list's score of play is not meant here"
+SCORE_TRACE = "the records' own words, quoted: RS5's image options 'are scored in S9', the trade study's scoring of the options (a statement of the requirements trace)"
+WAIVER = "the first mission's own words, quoted: its module `tiers/waiver.py` (a path of the deleted engine, the subject of the replacement rows that the component-map test compares with the first mission's file list), the waiver ledger of the removed `tiers/ledger.py`, the Waiver kind, and the audit's 'no PD mentions waivers'; no live code or test holds a waiver, so nothing became `warning`"
+
+REASONS = {
+    ("score", "tests/physical/test_physical_sprint_records.py"): SCORE,
+    ("score", "spec/physical/trace.py"): SCORE_TRACE,
+    ("waiver", "spec/physical/replaces.yaml"): WAIVER,
+}
+TOOL_FILES = {"tests/scripts/rename_list_checks.py", "tests/scripts/test_rename_list.py"}
+
+rows = []
+for term in ("seat", "knob", "panel", "instrument", "interlock", "score", "waiver"):
+    count = collections.Counter(l.split(":")[0] for l in (S / f"left_{term}.txt").read_text().splitlines() if l)
+    for f in sorted(count):
+        if f in TOOL_FILES:
+            reason = TOOL
+        elif f == "tests/logical/test_logical_requirements_glossary.py":
+            reason = GLOSSARY
+        else:
+            reason = REASONS[(term, f)]
+        rows.append((f, term, count[f], reason))
+
+last = max(i for i in range(start, end) if lines[i].startswith("|"))
+lines[last + 1 : last + 1] = [f"| W17 | `{f}` | `{t}` | {c} | {r} |" for f, t, c, r in rows]
+p.write_text("\n".join(lines), encoding="utf-8")
+print(rekeyed, "rows re-keyed;", len(rows), "kept rows;", dict(collections.Counter(t for _, t, _, _ in rows)))
+================== rules/table.py
+"""The unit's changes to the rename list's table: the kept-senses cells of the picture's five words, `score` and `waiver`
+(scratch; run from the repository's top, after kept.py)."""
+from pathlib import Path
+
+p = Path("work-packages/WP20-rename-list.md")
+lines = p.read_text(encoding="utf-8").split("\n")
+
+PICTURE = "the records' own glossary term, read by the glossary test until the records unit renames it (D4), and the tools' own word lists and planted data; {}"
+CELLS = {
+    "seat": PICTURE.format("in `spec/` and `tests/` a seat is `RoleAtStage` (a role at a stage), its view the `listing` (`Listings`), and the one who sits a player"),
+    "knob": PICTURE.format("the code says `action`"),
+    "panel": PICTURE.format("the code says `listing` (the field of a role at a stage) and `listed_variables` (the part of a listing a role is to see: `GameDeclaration.listed_variables`)"),
+    "instrument": PICTURE.format("the code and the figures say `listing`"),
+    "interlock": PICTURE.format("the code says `guard`"),
+    "score": "the sprint records' trade-study scores, quoted (the decision matrices a test recomputes; `RS5`'s 'scored in S9'), and the tools' lists; a score of play is `metric` or `state_of_play`, and no code holds one",
+    "waiver": "the first mission's own words, quoted: the six lines of `spec/physical/replaces.yaml` (`tiers/waiver.py`, the waiver ledger of the removed `tiers/ledger.py`, the Waiver kind, 'no PD mentions waivers') and the tools' word list; no live code or test holds a waiver, so nothing became `warning`",
+}
+for term, new in CELLS.items():
+    idx = [i for i, l in enumerate(lines) if l.startswith(f"| `{term}` | ") and ("| picture |" in l or "| avoid |" in l or "| every sense |" in l) and not l.startswith(f"| `{term}` | avoid |")]
+    assert len(idx) == 1, (term, idx)
+    cells = lines[idx[0]].split(" | ")
+    assert len(cells) == 6, (term, len(cells))
+    cells[4] = new
+    lines[idx[0]] = " | ".join(cells)
+p.write_text("\n".join(lines), encoding="utf-8")
+print("ok")
+================== rules/replay.sh
+#!/bin/bash
+# the whole unit from the commit before it, from the record's own files: replay.sh DIR
+# S is the folder that holds the unpacked files (maps.txt, margs.sh, left.py, pairs.txt, the rules/ files); W is a worktree of the branch (its scripts and .venv).
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w17b
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W17
+BASE=994a5d1d
+PY=$W/.venv/bin/python
+D=$1
+R=$S/rules
+rm -rf $D && mkdir $D && (cd $W && git archive $BASE | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
+export UV_PROJECT_ENVIRONMENT=$W/.venv
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_old.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py $(bash $R/margs.sh $R/maps.txt) $(cat $R/allow.args) --report $S/replay_report.txt" | tail -3
+$PY -m ruff format spec tests | tail -1
+A="$PY $W/scripts/apply_rule_table.py"
+$A $R/rules_picture.py --counts > $S/rules_counts.txt; head -1 $S/rules_counts.txt
+$A $R/rules_picture.py | tail -1   # the second run: 0 tokens edited in 0 files
+$PY $R/hand.py | tail -1
+# the figures: renamed, the digests derived from the old figures by a plain text edit, the generator's output compared with it
+for x in eligibility game letters sensing traceability tuning; do git mv notes/mission-2/logical/figures/seat-view-$x.mmd notes/mission-2/logical/figures/listing-$x.mmd; done
+$PY $R/digests.py $S/dig_out > $S/digests.txt
+$PY $R/digest_edit.py $S/digests.txt
+$PY -m ruff format spec tests | tail -1
+PYTHONPATH=spec:tests $PY -m support.listing_figures
+for x in eligibility game letters sensing traceability tuning; do cmp notes/mission-2/logical/figures/listing-$x.mmd $S/dig_out/listing-$x.mmd; done
+$PY $R/rec.py | tail -1
+sh $R/regen.sh
+# the rows, the kept-hit lines (the checker's own search, run in the new tree; git sees the moved files once they are added), the list
+git add -A >/dev/null
+$PY $W/scripts/rename_identifiers.py --collect $D $S/ids_new.txt | tail -1
+eval "$PY $W/scripts/rename_identifiers.py --rows $S/ids_old.txt $S/ids_new.txt W17 $(bash $R/margs.sh $R/maps.txt)" > $S/rows.txt
+for t in seat knob panel instrument interlock score waiver; do $PY $R/left.py $t > $S/left_$t.txt 2>/dev/null; done
+$PY $R/merge_rows.py && $PY $R/kept.py | tail -1 && $PY $R/table.py
+================================================================================================================
+END OF PHASE B (WP20-W17)
+
+Replay (replay.sh, a fresh git archive of 994a5d1d, the files of this section only, unpacked by the awk above from this file into a new folder with the three `S` lines changed): the renamer, ruff format, the rule pass (twice), hand.py, the figures (digests.py, digest_edit.py, the generator, cmp), ruff format, rec.py, regen.sh, the rows; then merge_rows, kept, table. `diff -rq` of spec/, tests/, notes/, scripts/, work-packages/ and docs/ of the replay against the worktree at the unit's commit: EMPTY (rc 0 for each, the driver record apart: it is this file); the rename list: identical (`diff -q`); ids_old.txt and rows.txt: identical. The replay's applier lines: '99 tokens edited in 15 files' then '0 tokens edited in 0 files'; 'chained 7 appended 34'; '11 rows re-keyed; 21 kept rows; {seat 3, knob 3, panel 3, instrument 3, interlock 3, score 4, waiver 2}'.

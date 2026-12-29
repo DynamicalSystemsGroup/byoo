@@ -18,7 +18,7 @@ import pytest
 from functional.base import Pos, Who
 from logical import oracles
 from logical.declarations import Action, GameDeclaration, Roles, declares
-from support import seats
+from support import listings
 from support.world import EmulatedWorld
 
 # declarations
@@ -95,14 +95,14 @@ def processed(v):
 @kit.covers(
     "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
 )
-def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
+def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_listing():
     run = desk()[1]
     shape = kit.declared_shape(run.decl)
     assert (shape["actions"], shape["roles"]) == (
         4,
         2,
     )  # the two stages are the ones the run below reaches
-    view = seats.seat_view(run.decl)
+    view = listings.game_listings(run.decl)
     assert view.of("requester", None).live == ("open",)
     assert view.of("requester", "queued").live == ("collect", "start_job")
     assert view.of("approver", "queued").live == ("accept",)

@@ -2,7 +2,7 @@
 
 A granted read returns the values of its Rel_a, with token, source and time; a read or an execute that is not
 granted or not afforded is refused like any action, by the role check or the state check; and a declared Rel_a
-replaces the default whole. The seat view is used as a lens where a test says so.
+replaces the default whole. The listing is used as a lens where a test says so.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from logical import listing, oracles
 from logical.components import BASE
 from logical.declarations import SIGMA, Action, GameDeclaration
 from logical.examples import game, letters
-from support import seats
+from support import listings
 from support.hookup import drop
 
 
@@ -31,29 +31,33 @@ def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> Ga
 
 
 def test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples():
-    """LR-34: change one declaration in a copy, and the generated panel is exactly the union with it."""
+    """LR-34: change one declaration in a copy, and the generated listing is exactly the union with it."""
     base = letters.letters()
-    before = seats.seat_view(base)
-    assert before.of("requester", "intake").panel == (SIGMA,)
-    over = seats.seat_view(with_rel(base, "submit", frozenset({"request"})))
-    assert over.of("requester", "intake").panel == ("request",)  # replaced whole: no σ unless named
-    for s in before.seats:  # no other seat changes
+    before = listings.game_listings(base)
+    assert before.of("requester", "intake").listing == (SIGMA,)
+    over = listings.game_listings(with_rel(base, "submit", frozenset({"request"})))
+    assert over.of("requester", "intake").listing == (
+        "request",
+    )  # replaced whole: no σ unless named
+    for s in before.listings:  # no other role at a stage changes
         if (s.role, s.position) != ("requester", "intake"):
             assert over.of(s.role, s.position) == s
     # the drafter at drafting: write is overridden, finish keeps its default
-    d = seats.seat_view(with_rel(base, "write", frozenset({"request"}))).of("drafter", "drafting")
-    assert d.panel == ("draft", "request", SIGMA)  # write: request; finish: draft, σ
+    d = listings.game_listings(with_rel(base, "write", frozenset({"request"}))).of(
+        "drafter", "drafting"
+    )
+    assert d.listing == ("draft", "request", SIGMA)  # write: request; finish: draft, σ
     # a second example: the game's take
     q = game.work_queue()
-    assert seats.seat_view(q).of("worker", "queued").panel == (SIGMA,)
-    swapped = seats.seat_view(with_rel(q, "take", frozenset({"defects"})))
-    assert swapped.of("worker", "queued").panel == ("defects",)
-    assert swapped.of("worker", "doing") == seats.seat_view(q).of("worker", "doing")
-    assert "defects" in seats.seat_table(with_rel(q, "take", frozenset({"defects"})))
+    assert listings.game_listings(q).of("worker", "queued").listing == (SIGMA,)
+    swapped = listings.game_listings(with_rel(q, "take", frozenset({"defects"})))
+    assert swapped.of("worker", "queued").listing == ("defects",)
+    assert swapped.of("worker", "doing") == listings.game_listings(q).of("worker", "doing")
+    assert "defects" in listings.listing_table(with_rel(q, "take", frozenset({"defects"})))
     # clearing the override restores the default
-    assert seats.seat_view(
+    assert listings.game_listings(
         with_rel(with_rel(q, "take", frozenset({"defects"})), "take", None)
-    ) == seats.seat_view(q)
+    ) == listings.game_listings(q)
 
 
 # LR-27 and LR-26: reads and executes through the resolution
@@ -93,7 +97,7 @@ DRAFTING = [
 
 
 def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
-    """LR-27: the listing's row for a read holds the values of its Rel_a, inside the seat's panel."""
+    """LR-27: the listing's row for a read holds the values of its Rel_a, inside the listing."""
     decl = reading()
     x = played(DRAFTING, decl)
     binding = letters.board(Office(), decl)
@@ -106,10 +110,10 @@ def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
     assert seen.value == FULL and seen.token == x["world"][("c1", "draft")][1]
     assert seen.source and seen.time == x["held"].n  # token, source and time travel with the value
     assert row.rel["request"].value == "A letter"
-    panel = set(seats.seat_view(decl).of("drafter", "drafting").panel)
-    for r in rows:  # every row's values lie in the seat's panel (the measurement's included)
-        assert set(r.rel) <= panel | {"y"}, r.action
-    assert {"draft", "request"} <= panel
+    listed = set(listings.game_listings(decl).of("drafter", "drafting").listing)
+    for r in rows:  # every row's values lie in the listing (the measurement's included)
+        assert set(r.rel) <= listed | {"y"}, r.action
+    assert {"draft", "request"} <= listed
     assert {r.action for r in rows} >= {"view", "write", "finish"}
 
 
@@ -163,15 +167,15 @@ def refusal_of(ev, x, who):
 
 
 def test_an_execute_not_granted_or_not_afforded_is_refused_like_any_action():
-    """LR-26: considering is a knob; granted to the worker alone it is the reviewer's role check that refuses."""
+    """LR-26: considering is an action; granted to the worker alone it is the reviewer's role check that refuses."""
     decl, ev = machine((None,), frozenset({("worker", "consider", "*")}))
     x = game_fx.x0({"c1": 0})
     assert refusal_of(ev, x, "ana") == "permissible"
     assert refusal_of(ev, x, "cy") == "role check"  # not granted
     afforded_nowhere, ev2 = machine(("review",), frozenset({("worker", "consider", "*")}))
     assert refusal_of(ev2, x, "ana") == "state check"  # not afforded at no case
-    # the seat view says the same: a knob of kind execute, live where the game affords it
-    s = seats.seat_view(decl).of("worker", "queued")
-    assert ("consider", "execute") in s.knobs and s.considering == ("consider",)
-    assert seats.seat_view(decl).of("reviewer", "review").considering == ()
-    assert seats.seat_view(afforded_nowhere).of("worker", "queued").considering_live == ()
+    # the listing says the same: an action of kind execute, live where the game affords it
+    s = listings.game_listings(decl).of("worker", "queued")
+    assert ("consider", "execute") in s.actions and s.considering == ("consider",)
+    assert listings.game_listings(decl).of("reviewer", "review").considering == ()
+    assert listings.game_listings(afforded_nowhere).of("worker", "queued").considering_live == ()

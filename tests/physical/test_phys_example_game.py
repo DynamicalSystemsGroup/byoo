@@ -1,7 +1,7 @@
 """EX-3 (test design 5.2): the work queue, two roles, several cases at once.
 
 ``logical.examples.game`` grants ``worker`` and ``reviewer`` different actions (C-K1): each role's listing shows
-exactly the live knobs of its seat, and the other's actions are refused it. Three cases at three stages run in
+exactly the live actions of its listing, and the other's actions are refused it. Three cases at three stages run in
 one run bound over an emulated world and each moves alone (R-3). The directional rule with its weights refuses a write that raises
 the weighted metric.
 """
@@ -12,12 +12,12 @@ import phys_kit as kit
 from functional.base import Pos
 from functional.examples import game as fx
 from logical.examples import game as lg
-from support import seats
+from support import listings
 from support.world import EmulatedWorld
 
 HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}
 DEFECTS = {("c1", "defects"): 1, ("c2", "defects"): 1, ("c3", "defects"): 0}
-SEATS = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gives
+ROLE_OF_ACTOR = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gives
 
 
 def floor():
@@ -36,13 +36,13 @@ def floor():
     "kind_write",
     "emulated_bound",
 )
-def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it():
+def test_each_role_sees_the_actions_of_its_listing_and_the_other_roles_action_is_refused_it():
     run = floor()
-    view = seats.seat_view(run.decl)
-    for who, role in SEATS.items():
+    view = listings.game_listings(run.decl)
+    for who, role in ROLE_OF_ACTOR.items():
         shown = {(r.action, r.case) for r in run.rows(who).rows if r.case}
         live = {(a, c) for c, at in HELD.items() if (s := view.of(role, at.stage)) for a in s.live}
-        assert shown == live, who  # the listing is the seat table's live knobs, case by case
+        assert shown == live, who  # the listing is the listing table's live actions, case by case
     assert {a for a, _ in live_of(run, "ana")} == {"take", "fix", "submit"}
     assert {a for a, _ in live_of(run, "cy")} == {"approve"}
     refused = run.resolve(
