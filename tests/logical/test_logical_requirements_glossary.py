@@ -324,7 +324,11 @@ def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     assert by["simulator binding"].get("binding") == "specialises"
     assert by["execute-declared resolution"].get("resolution map") == "specialises"
     assert "step" not in by["execute-declared resolution"]
-    for adapter in ("adapter outcomes", "how an adapter reports a change", "read through a domain adapter"):
+    for adapter in (
+        "adapter outcomes",
+        "how an adapter reports a change",
+        "read through a domain adapter",
+    ):
         assert by["adapter"].get(adapter) == "distinct"
     assert by["read action"]["action"] == "specialises"
     broken = copy.deepcopy(terms)
@@ -336,7 +340,10 @@ def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
 
 def test_a_stale_citation_of_the_functional_wording_is_corrected(terms):
     meaning = {t["term"]: t["meaning"] for t in terms["terms"]}
-    assert "raw measure output" in meaning["widened type"] and "raw output" not in meaning["widened type"]
+    assert (
+        "raw measure output" in meaning["widened type"]
+        and "raw output" not in meaning["widened type"]
+    )
     declaration = next(t for t in terms["terms"] if t["term"] == "declaration")
     assert "game declaration" in declaration["aka"]
     for term in ("bind", "adapter"):
