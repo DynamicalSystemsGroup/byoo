@@ -61,6 +61,7 @@ REQUIRED: dict[str, Need] = {
     "R-21": (GAMES, ()),
 }
 COVERAGE = ["requirement", "what it asks", "pages"]
+READING = ["audience", "pages in reading order"]
 
 # Section headings are found by a word they hold, so that a heading's number or wording may move.
 TABLE = "page table"
@@ -344,6 +345,10 @@ def release_list_problems(doc: Doc, pages: list[Page]) -> list[str]:
     return same_names("the first release", listed_names(lines), marked, "marked yes in the table")
 
 
+def reading_problems(doc: Doc, pages: list[Page]) -> list[str]:
+    return []
+
+
 def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> list[str]:
     """Everything wrong with a record's text, read against a repository."""
     doc = parse(text)
@@ -361,6 +366,7 @@ def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> lis
         *coverage_problems(doc, pages, required),
         *tree_problems(doc, pages),
         *release_list_problems(doc, pages),
+        *reading_problems(doc, pages),
     ]
 
 
@@ -605,7 +611,26 @@ def row_text(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def record_text(rows=None, header=None, tree=None, listed=None, coverage=None, cover_head=None):
+def reading_rows(rows=None) -> list[list[str]]:
+    """What the reading-order table says of `rows`: each audience's first-release pages, by quadrant."""
+    rows = GOOD if rows is None else rows
+    return [
+        [
+            audience,
+            "; ".join(
+                row[0]
+                for quadrant in QUADRANTS
+                for row in rows
+                if row[1] == audience and row[2] == quadrant and row[-1] == "yes"
+            ),
+        ]
+        for audience in AUDIENCES
+    ]
+
+
+def record_text(
+    rows=None, header=None, tree=None, listed=None, coverage=None, cover_head=None, reading=None
+):
     """A record of the shape the checks read; each argument replaces one part of the good one."""
     rows = GOOD if rows is None else rows
     tree = [row[0] for row in rows] if tree is None else tree
@@ -617,6 +642,10 @@ def record_text(rows=None, header=None, tree=None, listed=None, coverage=None, c
     lines += [row_text(head), row_text(["---"] * len(head))] + [row_text(row) for row in rows]
     lines += ["", "## 6. The first release", ""] + [f"- {name}" for name in listed] + [""]
     lines += [row_text(cover_head), row_text(["---"] * 3)] + [row_text(r) for r in coverage]
+    if reading is not False:
+        reading = reading_rows(rows) if reading is None else reading
+        lines += ["", row_text(["Audience", "Pages in reading order"]), row_text(["---"] * 2)]
+        lines += [row_text(r) for r in reading]
     return "\n".join(lines) + "\n"
 
 
@@ -809,6 +838,55 @@ def test_a_table_with_other_columns_or_a_short_row_is_found(small):
 def test_a_missing_page_table_or_first_release_section_is_found(small, heading, expected, times):
     text = record_text().replace(heading, heading[:5] + "x")
     assert found(text, small).count(expected) == times
+
+
+def reading_with(audience: str, change) -> list[list[str]]:
+    """The good reading-order rows with the cell of `audience` replaced by `change(its page names)`."""
+    return [
+        [name, "; ".join(change(cell.split("; ")))] if name == audience else [name, cell]
+        for name, cell in reading_rows()
+    ]
+
+
+@pytest.mark.parametrize(
+    ("reading", "expected"),
+    [
+        (reading_with("custodian", lambda n: n[:-1]), "leaves out 'Facilities'"),
+        (
+            reading_with("designer", lambda n: [*n, "Later page"]),
+            "'Later page' is not a first-release page",
+        ),
+        (
+            reading_with("designer", lambda n: [*n, "Invented"]),
+            "'Invented' is not a row of the page table",
+        ),
+        (
+            [
+                [a, c.replace("; Goals", "") if a == "governance" else c + "; Goals"]
+                if a in ("governance", "custodian")
+                else [a, c]
+                for a, c in reading_rows()
+            ],
+            "'Goals' is listed under custodian, but the page table gives governance",
+        ),
+        (reading_rows()[:-1], "no row for audience 'all'"),
+        (
+            reading_with("designer", lambda n: n[::-1]),
+            "is out of reading order",
+        ),
+    ],
+)
+def test_a_reading_order_table_that_differs_from_the_first_release_rows_is_found(
+    small, reading, expected
+):
+    assert any(expected in t for t in found(record_text(reading=reading), small))
+
+
+def test_a_missing_reading_order_table_or_other_columns_are_found(small):
+    result = found(record_text(reading=False), small)
+    assert any("no table of the audiences and their first-release pages" in t for t in result)
+    text = record_text().replace("| Audience | Pages in reading order |", "| Audience | Pages |")
+    assert any("no table of the audiences" in t for t in found(text, small))
 
 
 # --- the concept map and what is generated ------------------------------------
