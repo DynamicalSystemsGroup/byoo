@@ -59,8 +59,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W14 | Python developer | WP20-W14 | merged | done | `tier` and `finding`; `25e437ff` |
 | WP20-W15 | Python developer | WP20-W15 | merged | done | the avoid list, first half; `f2e68c5c` |
 | WP20-W16 | Python developer | WP20-W16 | merged | done | `policy`, `model`, `port`; `3292e6ba` |
-| WP20-W17 | Python developer | WP20-W17 | active | delta review | the picture's words |
-| WP20-R0 | Python developer | WP20-R0 | active | fix round | the kept-hits search reads the design set; finished-folders list |
-| WP20-RF | Python developer | WP20-RF | active | fix round | functional records |
-| WP20-RP | Python developer | WP20-RP | active | fix round | physical records |
-| WP20-RA | Python developer | WP20-RA | active | waits for R0 | architecture records; delta reviews passed |
+| WP20-W17 | Python developer | WP20-W17 | merged | | the picture's words; reviews PASS |
+| WP20-R0 | Python developer | WP20-R0 | merged | | the kept-hits search reads the design set; finished-folders list; the `-M30%` resolution |
+| WP20-RF | Python developer | WP20-RF | merged | | functional records; rows, delta reviews PASS |
+| WP20-RP | Python developer | WP20-RP | merged | | physical records; rows, delta reviews PASS |
+| WP20-RA | Python developer | WP20-RA | merged | | architecture records; rows, delta reviews PASS |
+| WP20-RL1 | Python developer | WP20-RL | merged | | logical glossary, README and glossary test; id and kept rows; reviews PASS |
+| WP20-RL3 | Python developer | WP20-RL3 | merged | | board, requirements, crew stations; the LR-17 quotation; reviews PASS |
+| WP20-RL2 | Python developer | WP20-RL2 | merged | | boundaries, FA-1, placement and their quotations; the logical folder finished; reviews PASS |
+| WP20-G1 | Python developer | WP20-G | active | build | the records glossaries: `binding`, `tier`, `slot` relation, `adapter`, `resolution`; the proposals file; R-6 |

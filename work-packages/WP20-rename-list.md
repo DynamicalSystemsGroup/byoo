@@ -406,9 +406,6 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W13 | `tests/scripts/test_apply_rule_table.py` | `plant` | 7 | ordinary English: the verb to plant (put a fault or a word into a tree), in the tool's tests' prose, in a test name and in the rule file's `PLANTED` name that the applier reads; like the allowed `planted` and `planting` |
 | W9 | `tests/test_check_vocabulary.py` | `plant` | 29 | ordinary English: the verb to plant (put a fault or a word into a tree), like the allowed `planted` and `planting`: the helper `plant` that puts a fault into a synthetic tree, its calls, and the local `plant_text` (a line that keeps an identifier under the allow table is a hit too); and the verb to plant in its past form (`planted`, `PLANTED_TREE`, `planted_repo`: a fault or a word put into a tree, ordinary English), the terms file's allowed forms `planted` and `planting` |
 | W9b | `tests/logical/test_logical_slots.py` | `finding` | 6 | ordinary English: a finding of the slot checker, a violation it reports: the planted sources' comment, the expected message and its test's loop |
-| W10 | `spec/physical/trace.py` | `tolerance` | 2 | the retired word quoted as the subject: the title of a record's section (boundaries.md, `tolerance-based staleness`), which the records unit renames with the record |
-| W10 | `tests/logical/test_logical_records.py` | `tolerance` | 1 | the retired word quoted as the subject: the test reads the records' own line (P-2 says tolerance), which the records unit renames with the record |
-| W10 | `tests/physical/test_physical_trace.py` | `tolerance` | 1 | the retired word quoted as the subject: the title of a record's section (boundaries.md, `tolerance-based staleness`), which the records unit renames with the record |
 | W10 | `tests/scripts/rename_list_checks.py` | `tolerance` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/rename_list_checks.py` | `pairing` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W10 | `tests/scripts/test_vocabulary_identifiers.py` | `pairing` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
@@ -598,7 +595,6 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W14 | `tests/test_check_vocabulary.py` | `tier` | 1 | a synthetic term, `tier 1`, in the planted data of the vocabulary check's test |
 | W15 | `spec/functional/glossary.py` | `operator` | 4 | the formula language's own `\operatorname` and the glossary checker's `STANDARD_OPERATORS`, the standard operators (`dom`) it accepts: an outside notation's word |
 | W15 | `spec/logical/slots.py` | `operator` | 1 | Python's standard-library `operator` module, which the slot check closes in its docstring: an outside interface's name |
-| W15 | `spec/physical/trace.py` | `operator` | 1 | the heading of boundaries.md section 8, flag 3, quoted in its own words ('the operators' boundary'): the records unit that edits that record renames both (D8) |
 | W15 | `tests/functional/test_functional_glossary.py` | `operator` | 1 | the plant of the glossary checker's test: a formula with `\operatorname{dom}`, a standard operator of the notation |
 | W15 | `tests/logical/test_logical_slots.py` | `operator` | 3 | the plants of the slot check: source text that imports the standard-library `operator` module |
 | W15 | `tests/scripts/rename_list_checks.py` | `operator` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
@@ -807,9 +803,8 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W16 | `tests/functional/test_evaluate_resolution.py` | `policy` | 6 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds and a comment that says 'a Policy reads x' |
 | W16 | `tests/functional/test_gds_bridge.py` | `policy` | 4 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the blocks the test builds |
 | W16 | `tests/functional/test_model.py` | `policy` | 9 | the standard's block role `Role.POLICY` (the value `Policy`), an outside interface's name: gds-core's and the model's own name for the role; not a player's way of choosing; here the model's own tests of the role |
-| W16 | `tests/logical/test_logical_placement.py` | `policy` | 1 | the first cell of the placement record's table header, `Policy`, that the test reads to skip the header row (D4): the records unit that edits placement.md renames both |
 | RL1 | `tests/logical/test_logical_requirements_glossary.py` | `policy` | 1 | the records' own logical glossary text that the test reads: the overlap key `policy` (the term `function slot` is distinct from the functional glossary's `policy`) |
-| W16 | `tests/physical/test_physical_trace.py` | `policy` | 6 | the records' own words, quoted (D7): the titles of K-5, LR-17, C-6 ('policy versions: ...') and the regex that reads a decisions record's ruling 'Policy versions (...)', a history record; the records units rename them together |
+| W16 | `tests/physical/test_physical_trace.py` | `policy` | 2 | the regex that reads a decisions record's ruling 'Policy versions (...)' (a history record, WP14d-decisions.md, which cannot change) and the line that names it |
 | W16 | `tests/scripts/rename_list_checks.py` | `policy` | 1 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `tests/scripts/test_rename_list.py` | `policy` | 2 | the retired word quoted as the subject: planted data, example terms and the term list of the renaming and vocabulary tools' own checker and tests |
 | W16 | `spec/functional/byoo.py` | `model` | 1 | the module `functional.model` (D2): the typed model of the specification's blocks, ports and wires, its name and the imports and docstrings that say it; not the world model |
@@ -888,6 +883,7 @@ Finished folders:
 - `notes/mission-2/architecture`
 - `notes/mission-2/physical`
 - `notes/mission-2/functional`
+- `notes/mission-2/logical`
 
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
@@ -1104,7 +1100,6 @@ Finished folders:
 | RP | `notes/mission-2/physical/test-design.md` | `system` | 2 | the precise term the glossary asks for: 'systems of record' (D5); and an outside standard's title, 'OMG Systems Modeling API', and the repositories named for it |
 | RP | `notes/mission-2/physical/test-design.md` | `mode` | 4 | an outside interface: SQLite's read-only connection mode `mode=ro` and a file's permission mode (0600); and the id `d8-listing-mode-flag`, a record's id, and the rejected alternative it names, 'an explicit listing-mode flag', quoted |
 | RP | `notes/mission-2/physical/trace.md` | `step` | 2 | ordinary English (a clock step, a build step) |
-| RP | `notes/mission-2/physical/trace.md` | `tolerance` | 4 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the titles of P-2 and flag 9 in `boundaries.md` ('tolerance-based staleness', 'tolerance staleness'), quoted by trace.py |
 | RP | `notes/mission-2/physical/trace.md` | `Outcome` | 4 | the custodian's own word: the key `outcome` of PD-1's JSON envelope (and its three values), the typed outcome and the append's outcome, data of the physical record (W6); and ordinary English ('an expectation, not an outcome') |
 | RP | `notes/mission-2/physical/trace.md` | `oracle` | 14 | the new sense: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* row): the oracle's jobs (`oracle_jobs`, `oracle calls`, an oracle job), the hosted oracle, the `Jobs` hooks' ticket; and the test-group reference `rfc8785`, an oracle in the testing sense |
 | RP | `notes/mission-2/physical/trace.md` | `class` | 2 | ordinary English (`first-class`) |
@@ -1114,7 +1109,6 @@ Finished folders:
 | RP | `notes/mission-2/physical/trace.md` | `tier` | 10 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`, in the `default_ref` fields of the generated component-map.md (10 lines) and trace.md (10 lines): the copy of the anchor that spec/physical/component_map.py:26 (`BOARD`) holds |
 | RP | `notes/mission-2/physical/trace.md` | `verbose` | 10 | the block's and slot's own names `verbose store`, `verbose persistence` and `verbose_store` (and their ids), the allowed exceptions of the terms file: a block of the specification, kept |
 | RP | `notes/mission-2/physical/trace.md` | `Port` | 10 | a block's ports, in the titles of boundaries.md section 6 and section 8 quoted as read (the credential, actor and verdict ports of identify, the two ports of `actuate.world`); and the network port of the container, an outside interface (the HTTP bind address and port, a test helper that finds a free port) |
-| RP | `notes/mission-2/physical/trace.md` | `operator` | 2 | a quotation of a title or an anchor of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the title of flag 3 in `boundaries.md` section 8 ('the operators' boundary'), quoted by trace.py |
 | RP | `notes/mission-2/physical/trace.md` | `measurement` | 2 | the game's own measurement (D4): the metrics' vector against their ranges, held as y, and the measurement index; not a sensor's output |
 | RP | `notes/mission-2/physical/trace.md` | `effect` | 2 | ordinary English (an effect on a hash, a redeclaration that takes effect) |
 | RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |
@@ -1434,6 +1428,39 @@ Finished folders:
 | RL-3 | `notes/mission-2/logical/figures/listing-traceability.mmd` | measurement | 2 | the game's own measurement a_y (W15): the node 'measurement a_y' |
 | RL-3 | `notes/mission-2/logical/figures/listing-tuning.mmd` | class | 4 | a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax) |
 | RL-3 | `notes/mission-2/logical/figures/listing-tuning.mmd` | measurement | 1 | the game's own measurement a_y (W15): the node 'measurement a_y' |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `answer` | 8 | the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`; the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `effect` | 2 | ordinary English ('takes effect', 'side effects') |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `finding` | 1 | ordinary English: what a review finds (the reviews' findings) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `measurement` | 4 | the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `model` | 4 | the glossary's own 'world model'; the module `functional.model` (kept, D2); ordinary English: the 'logical data model' of a type |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `observe` | 2 | the verb 'observe' and the provenance value 'observed' (the glossary's own verb; W5 kept) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `oracle` | 18 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `Outcome` | 6 | the custodian's own word for what an append leaves, the `outcome` of an append (W6's kept row, D11); an append is not a move, so the glossary's 'move result' does not name it; the world's outcome: a write's declared outcome (deferred, staged, compensated; W6 precedent) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `policy` | 2 | the standard's block role Policy (GDS: 'Policy or Mechanism'; kept: outside interface) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `Port` | 83 | a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `query` | 1 | the logical level's query form of $\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `surface` | 7 | the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `system` | 11 | systems of record (W15 D5) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `tier` | 5 | a level of abstraction: abstract, concrete, bound (`tier` of the spec, and `functional.model.Tier` in the coverage check at :247 and :253; kept, D4) |
+| RL2 | `notes/mission-2/logical/boundaries.md` | `verbose` | 13 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `answer` | 7 | a test's name (`test_..._one_answer_per_candidate_in_order`), held as data: the code units' tests keep or rename their names; the ordinary verb: a reply answers a request, a held job answers an ask, the systems of record answer `no write`; the oracle's per-item `Answer` of `logical.oracles`, `ProcessedResult.answers` and the Processed value's answers (the code's own names, D3); the glossary's term `answer`, named in the list of new terms (an oracle's per-item value; D3) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `class` | 1 | the code's classes: the declaration classes of `logical.declarations` are Python classes (the word of the language) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `measurement` | 14 | the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `oracle` | 38 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `Outcome` | 1 | the world's outcome: a write's declared outcome (deferred, staged, compensated; W6 precedent) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `policy` | 1 | the glossary's `policy-map`, the standard's policy map g (kept, W16) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `Port` | 9 | a block's typed connection point: a port of a boundary's table, a binding or a wire (kept, D1) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `query` | 4 | the logical level's query form of $\Lambda$ (spec 4.10), a read inside the game and not an oracle's question (kept, W11a); the adapter's query (a read at the logical level: C-B5.3; kept, W11a) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `surface` | 1 | the verb 'surfaces at a boundary' and the key `fa1_surface` of the coverage yaml (D5: kept) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `system` | 2 | systems of record (W15 D5) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `tier` | 12 | a level of abstraction: abstract, concrete, bound (the `tier` of spec 4.2's tier rule; kept, D4) |
+| RL2 | `notes/mission-2/logical/FA-1.md` | `verbose` | 5 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
+| RL2 | `notes/mission-2/logical/placement.md` | `cause` | 8 | ordinary English: the cause an action records, and a cause that is required; the quarantine example's own data variable `cause`, the recorded cause of a quarantine, in the embedded source (D6) |
+| RL2 | `notes/mission-2/logical/placement.md` | `measurement` | 10 | the game's measurement action $a_y$ and its record (kept, proposed for the glossary; W15) |
+| RL2 | `notes/mission-2/logical/placement.md` | `model` | 1 | the glossary's own 'world model' |
+| RL2 | `notes/mission-2/logical/placement.md` | `observe` | 1 | the verb 'observe' and the provenance value 'observed' (the glossary's own verb; W5 kept) |
+| RL2 | `notes/mission-2/logical/placement.md` | `oracle` | 1 | an oracle: the machine outside the game that computes a measure (the block `oracle calls`, its ports, the store `oracle_jobs`, the oracle pattern; D3) |
+| RL2 | `notes/mission-2/logical/placement.md` | `verbose` | 1 | verbose persistence: the persisting hookup's block and its store (the custodian's; kept, the ruling's word) |
 
 ## Census at Q2
 

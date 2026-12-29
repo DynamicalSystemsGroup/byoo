@@ -520,7 +520,7 @@ def test_the_physical_level_items_are_listed_by_id_in_section_7_and_flagged_in_s
     assert re.search(r"clock", clock) and "stale test" in clock and "past_deadline" in clock
     assert "check_up_due" in clock and "re-check" in clock and "staleness bound" in clock
     tol = re.search(r"^- \*\*P-2\..*", body, flags=re.MULTILINE).group()
-    assert "tolerance" in tol and "inform-only" in tol and "crew-stations.md" in tol
+    assert "acceptable range" in tol and "inform-only" in tol and "crew-stations.md" in tol
     assert "unguessable" in re.search(r"^- \*\*P-4\..*", body, flags=re.MULTILINE).group()
     assert "per row" in re.search(r"^- \*\*P-3\..*", body, flags=re.MULTILINE).group()
     flagged = secs["8"]

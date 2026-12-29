@@ -36,7 +36,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
 | `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data) |
-| `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions) |
+| `P-2` | boundaries.md section 7, P-2: acceptable-range staleness | settled | PD-10 | an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
 | `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side |
 | `K-5` | boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
@@ -44,13 +44,13 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `LR-17` | requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
 | `flag-1` | boundaries.md section 8, flag 1: rows 1 and 2 are record revisions | carried | WP14d | as rows 1 and 2 |
 | `flag-2` | boundaries.md section 8, flag 2: Entries whole or only the append outcome | settled | PD-1 | the envelope carries the entries, each PD-4's stored line, per row 14 |
-| `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
+| `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the players' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
 | `flag-4` | boundaries.md section 8, flag 4: `held_state` assigned to the custodian's storage fitting | settled | PD-5 | `held.db`, in the custodian's state volume |
 | `flag-5` | boundaries.md section 8, flag 5: command's views and their read path | carried | WP17 | the access path is undecided (deployment.md gap 11); scope D-4 allows read actions only, so the reader is a component design |
 | `flag-6` | boundaries.md section 8, flag 6: `actuate.world` names two ports | settled-logical | boundaries.md | a counting convention for a logical test; no physical content |
 | `flag-7` | boundaries.md section 8, flag 7: the clock sensor, a fitting not a block | carried | phase-4 | its physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()` |
 | `flag-8` | boundaries.md section 8, flag 8: the clock-guard exception (P-1) | settled | PD-10 | as P-1 |
-| `flag-9` | boundaries.md section 8, flag 9: tolerance staleness (P-2) | settled | PD-10 | as P-2 |
+| `flag-9` | boundaries.md section 8, flag 9: acceptable-range staleness (P-2) | settled | PD-10 | as P-2 |
 | `flag-10` | boundaries.md section 8, flag 10: listing reads of a stateful source (P-3) | settled | PD-6 | as P-3 |
 | `WP13-D4` | WP13's items left to D-4: the MCP SDK line and the envelope | settled | PD-1 | `mcp>=2.4.1,<3` in the adapter, none in the core; one JSON envelope |
 | `WP13-D3` | WP13's role-policy authority study (trade-studies/role-policy-authority.md), recommendation A | settled | PD-7 | the role check is thin core code; the verifier is the adopter's |
@@ -276,7 +276,7 @@ trace:
     pd: PD-10
     reason: re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data)
   - id: P-2
-    source: 'boundaries.md section 7, P-2: tolerance-based staleness'
+    source: 'boundaries.md section 7, P-2: acceptable-range staleness'
     disposition: settled
     pd: PD-10
     reason: an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)
@@ -317,7 +317,7 @@ trace:
     via: 7.3-row-14
     reason: the envelope carries the entries, each PD-4's stored line, per row 14
   - id: flag-3
-    source: 'boundaries.md section 8, flag 3: listing evaluation placed at the operators'' boundary'
+    source: 'boundaries.md section 8, flag 3: listing evaluation placed at the players'' boundary'
     disposition: settled-logical
     reason: the ACE's reading of a boundary placement; no physical content
   - id: flag-4
@@ -347,7 +347,7 @@ trace:
     via: P-1
     reason: as P-1
   - id: flag-9
-    source: 'boundaries.md section 8, flag 9: tolerance staleness (P-2)'
+    source: 'boundaries.md section 8, flag 9: acceptable-range staleness (P-2)'
     disposition: settled
     pd: PD-10
     via: P-2
