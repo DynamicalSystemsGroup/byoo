@@ -41,7 +41,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side |
 | `K-5` | boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
 | `C-6` | boundaries.md section 4, C-6: a redeclaration takes effect only as a new version, and a past entry keeps its version | carried | WP17 | boundaries.md marks it custodian-owned, physical level, as K-5 (section 7's metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check |
-| `LR-17` | requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
+| `LR-17` | requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
 | `flag-1` | boundaries.md section 8, flag 1: rows 1 and 2 are record revisions | carried | WP14d | as rows 1 and 2 |
 | `flag-2` | boundaries.md section 8, flag 2: Entries whole or only the append outcome | settled | PD-1 | the envelope carries the entries, each PD-4's stored line, per row 14 |
 | `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
@@ -301,7 +301,7 @@ trace:
     to: WP17
     reason: 'boundaries.md marks it custodian-owned, physical level, as K-5 (section 7''s metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check'
   - id: LR-17
-    source: 'requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level'
+    source: 'requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level'
     disposition: carried
     to: WP17
     reason: 'not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d''s ruling 5 lists it with K-5 and C-6; the refusal is K-5''s design'

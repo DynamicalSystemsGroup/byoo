@@ -17,14 +17,14 @@
 #
 # A requirement is "planned" only while a later unit has still to write a test it names; as of WP14d-U20 every
 # test exists and each requirement is tested or by inspection. Test files, by what they verify:
-#   tests/logical/test_logical_core.py                R-1, R-4, R-5 (the step, the board, the boundaries)
+#   tests/logical/test_logical_core.py                R-1, R-4, R-5 (the resolution, the board, the boundaries)
 #   tests/logical/test_logical_records.py             R-4 to R-6: the never-crosses statements, spec 7.3's
 #                                                     dispositions, the envelope's versions (LR-17 to LR-19)
 #   tests/logical/test_logical_fa1_*.py               R-8, R-9, R-16 (T-1 to T-17 of FA-1.md)
 #   tests/logical/test_logical_scoped_context.py      R-9 (LR-30: the board attaches the scoped context)
 #   tests/logical/test_logical_example_*.py           R-2 and R-3 for each reduced example
 #   tests/logical/test_logical_reads.py               R-7, R-8 (reads, executes and the declared Rel_a)
-#   tests/support/test_support_listings.py            R-7 and D-3's derivations (the seat views)
+#   tests/support/test_support_listings.py            R-7 and D-3's derivations (the role's listings)
 #   tests/logical/test_logical_binding.py             R-10 and the seam of D-4
 #   tests/logical/test_logical_time.py                R-17
 #   tests/logical/test_logical_placement.py           R-18
@@ -37,7 +37,7 @@ requirements:
     statement: >-
       The board shall classify each of the twenty blocks exactly once, as soldered, a base component
       or a slot, consistently with the block's tier: abstract blocks soldered, concrete blocks base
-      components or function slots, bound blocks slots of the sensor, actuator, processor, custodian or
+      components or function slots, bound blocks slots of the sensor, actuator, oracle, custodian or
       unassigned kind.
     traces_to: [FR-46, FR-47, "18:08", "18:14"]
     serves: [R-1]
@@ -50,8 +50,8 @@ requirements:
     status: tested
   - id: LR-2
     statement: >-
-      A class shall wire nothing: every block but the slots shall be filled by the base, soldered or
-      as a component driven by the class's declarations in forms the base fixes, and a class shall
+      A game shall wire nothing: every block but the slots shall be filled by the base, soldered or
+      as a component driven by the game's declarations in forms the base fixes, and a game shall
       declare data and fill slots only.
     traces_to: [FR-67, FR-47, "18:08", "18:14"]
     serves: [R-1, R-3]
@@ -62,9 +62,9 @@ requirements:
     status: tested
   - id: LR-3a
     statement: >-
-      The minimal class, reduced to its slots, shall give on the board the same value on every port
-      at every step, hence the same decisions, writes, events and entries, as its functional filling,
-      under outside change and under silent systems alike.
+      The minimal game, reduced to its slots, shall give on the board the same value on every port
+      at every resolution, hence the same decisions, writes, events and entries, as its functional filling,
+      under outside change and under silent systems of record alike.
     traces_to: [FR-11, FR-46, FR-66]
     serves: [R-2]
     records: [board.md]
@@ -90,8 +90,8 @@ requirements:
     status: tested
   - id: LR-4
     statement: >-
-      A part or coupling a class leaves null shall make its blocks take their null fillings, a
-      constant output of the empty declarations, and a socket left empty shall still output a
+      A part or coupling a game leaves null shall make its blocks take their null fillings, a
+      constant output of the empty declarations, and a slot left empty shall still output a
       constant.
     traces_to: [FR-12, FR-18, FR-11]
     serves: [R-1, R-2]
@@ -127,7 +127,7 @@ requirements:
     status: tested
   - id: LR-6a
     statement: >-
-      The board shall be the functional step plus exactly the additions of FA-1: twenty blocks, the
+      The board shall be the functional resolution plus exactly the additions of FA-1: twenty blocks, the
       functional wires plus W-54 and W-55 and the loosened W-25 and W-26, the closed-loop wire CL-5,
       the new and widened types, and no other block, wire, type or tier.
     traces_to: [FA-1, FR-46]
@@ -143,7 +143,7 @@ requirements:
     status: tested
   - id: LR-6b
     statement: >-
-      The FA-1 step shall build and pass the verification of the specification-graph translation
+      The FA-1 resolution shall build and pass the verification of the specification-graph translation
       with only the expected warnings.
     traces_to: [FR-66, FA-1]
     serves: [R-4, R-12]
@@ -165,8 +165,8 @@ requirements:
   - id: LR-7
     statement: >-
       Every bound block, port and store shall belong to exactly one of the four boundaries
-      (operators, world, command, custodian), a block of the base to none, and the reply's two
-      FA-1 ports to the operators.
+      (players, world, command, custodian), a block of the base to none, and the reply's two
+      FA-1 ports to the players.
     traces_to: ["17:27", "17:36", "19:16", FA-1]
     serves: [R-5]
     records: [boundaries.md]
@@ -177,7 +177,7 @@ requirements:
     status: tested
   - id: LR-8
     statement: >-
-      The credential shall leave no boundary but the operators' into identify: only request, identify
+      The credential shall leave no boundary but the players' into identify: only request, identify
       and listing evaluation shall have a port of that type, and no result, event, payload or entry
       shall carry one.
     traces_to: [FR-40a, FR-40b]
@@ -188,7 +188,7 @@ requirements:
     status: tested
   - id: LR-9
     statement: >-
-      Permission shall never read who the actor is: the role check shall take only the proposal, the
+      Permission shall never read who the actor is: the role check shall take only the move, the
       roles and the positions.
     traces_to: [FR-42, "19:43"]
     serves: [R-5]
@@ -198,9 +198,9 @@ requirements:
     status: tested
   - id: LR-10
     statement: >-
-      Nothing from an operator, from command or from identity shall reach the world except a write
-      on a permit through land: no wire shall join request to land or observe, none shall join identify
-      to land, and identify shall reach observe by its verdict alone, which orders and carries no actor
+      Nothing from a player, from command or from identity shall reach the world except a write
+      on a permissible decision through actuate: no wire shall join request to actuate or observation, none shall join identify
+      to actuate, and identify shall reach observation by its verdict alone, which orders and carries no actor
       or credential.
     traces_to: [FR-55, FR-1b, "17:27", "17:30"]
     serves: [R-5]
@@ -212,7 +212,7 @@ requirements:
     status: tested
   - id: LR-11
     statement: >-
-      Only observe and land shall have a port of the world's type, so that no check and no decision
+      Only observation and actuate shall have a port of the world's type, so that no check and no decision
       reads the domain state.
     traces_to: [FR-1b, FR-2]
     serves: [R-5]
@@ -222,8 +222,8 @@ requirements:
     status: tested
   - id: LR-12
     statement: >-
-      The disturbance shall enter land alone: the only wire out of the disturbance input shall be the
-      one into land.
+      The disturbance shall enter actuate alone: the only wire out of the disturbance input shall be the
+      one into actuate.
     traces_to: [FR-4]
     serves: [R-5]
     records: [boundaries.md]
@@ -232,8 +232,8 @@ requirements:
     status: tested
   - id: LR-13
     statement: >-
-      Only advance shall output the held state, and the last measurement that observe carries shall
-      feed a check alone, never a write to the measured losses.
+      Only advance shall output the held state, and the last measurement that observation carries shall
+      feed a check alone, never a write to the measured metrics.
     traces_to: [FR-30, FR-31]
     serves: [R-5]
     records: [boundaries.md]
@@ -242,7 +242,7 @@ requirements:
     status: tested
   - id: LR-14
     statement: >-
-      Command shall reach no request, land or advance and shall act only through an operator role or
+      Command shall reach no request, actuate or advance and shall act only through a player's role or
       by redeclaration; a view of command shall reach no check, decision or update.
     traces_to: ["17:27", "17:30", "17:36", FR-34, FR-41]
     serves: [R-5]
@@ -252,12 +252,12 @@ requirements:
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution
       - tests/logical/test_logical_records.py::test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role
-      - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the step, so no test of the logical level can show it"
+      - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the resolution, so no test of the logical level can show it"
     status: tested
   - id: LR-15
     statement: >-
       The record shall feed no check: no wire from a persisting block, store or event shall reach any
-      check, decide or the update, and the operators shall read the record only through a read
+      check, decide or the update, and the players shall read the record only through a read
       action or a view of command.
     traces_to: [FR-34, "19:13"]
     serves: [R-5]
@@ -265,12 +265,12 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
-      - "inspection: the operators read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
+      - "inspection: the players read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
   - id: LR-16
     statement: >-
-      The custodian shall reach no decision: decide shall be fed by the checks and the losses alone,
-      the only custodian output leading to it being the identity verdict and the oracles' losses.
+      The custodian shall reach no decision: decide shall be fed by the checks and the metrics alone,
+      the only custodian output leading to it being the identity verdict and the oracles' measures.
     traces_to: [FR-55, "17:36", "19:16"]
     serves: [R-5]
     records: [boundaries.md]
@@ -279,7 +279,7 @@ requirements:
     status: tested
   - id: LR-17
     statement: >-
-      Each envelope shall name the versions in force it was given, the class's version map; a version
+      Each envelope shall name the versions in force it was given, the game's version map; a version
       the custodian does not declare shall be refused by the custodian, at the physical level.
     traces_to: ["19:12", FR-33, FR-36]
     serves: [R-5, R-6]
@@ -288,7 +288,7 @@ requirements:
       - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_minimal
       - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_letters
       - tests/logical/test_logical_records.py::test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_rules_versions
-      - "inspection: the refusal of an undeclared policy, metric or schema version is custodian-owned, listed for the physical level (boundaries.md K-5, C-6 and section 7)"
+      - "inspection: the refusal of an undeclared rules, metric or schema version is custodian-owned, listed for the physical level (boundaries.md K-5, C-6 and section 7)"
     status: tested
   - id: LR-18
     statement: >-
@@ -307,7 +307,7 @@ requirements:
   - id: LR-19
     statement: >-
       Each of the four boundaries shall state its basic affordances and what may never cross it as
-      structural facts a test can read from the step and the declarations, and no boundary shall
+      structural facts a test can read from the resolution and the declarations, and no boundary shall
       carry a feature beyond them.
     traces_to: ["17:27", "17:36", "19:16"]
     serves: [R-4, R-5]
@@ -319,10 +319,10 @@ requirements:
   # FA-1: read, write and execute (D-10; R-8, R-9)
   - id: LR-20
     statement: >-
-      Forecasts and analysis shall affect decisions only through declared checks and the operators:
+      Forecasts and analysis shall affect decisions only through declared checks and the players:
       no processed result or estimate shall be written as a measurement or an observation, no wire
-      shall carry one to decide, land or advance, and only the measurement action shall write the
-      measured losses.
+      shall carry one to decide, actuate or advance, and only the measurement action shall write the
+      measured metrics.
     traces_to: [FA-1 I-1, FR-28, FR-30, FR-31, "18:37"]
     serves: [R-8]
     records: [FA-1.md, boundaries.md]
@@ -336,7 +336,7 @@ requirements:
     status: tested
   - id: LR-21
     statement: >-
-      A processed result that informed an action shall be recorded exactly when a logging rule names
+      A processed result that informed an action shall be recorded exactly when a ledger rule names
       the decision kind or verbose persistence is on (a persisting hookup is bound), and otherwise
       nothing shall be persisted.
     traces_to: [FA-1 I-1, FR-33, FR-38, FR-35, "18:35"]
@@ -347,9 +347,9 @@ requirements:
     status: tested
   - id: LR-22
     statement: >-
-      A read, and by default an execute, shall land but write nothing and move no case, leaving the
-      domain state, the positions and the measured losses unchanged; a logging rule naming the
-      landing's kind shall record it, and otherwise none shall be persisted.
+      A read, and by default an execute, shall actuate but write nothing and move no case, leaving the
+      domain state, the positions and the measured metrics unchanged; a ledger rule naming the
+      actuation's kind shall record it, and otherwise none shall be persisted.
     traces_to: [FA-1 I-2, FA-1 item 2, FR-6, "19:39"]
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
@@ -360,8 +360,8 @@ requirements:
     status: tested
   - id: LR-23
     statement: >-
-      Reply shall return a listing or an execute's result, a ruling included, only on a permit, and
-      filtered to the permit's proposal; a refused read or execute, for each refusal kind, shall
+      Reply shall return a listing or an execute's result, a ruling included, only on a permissible decision, and
+      filtered to that decision's move; a refused read or execute, for each refusal kind, shall
       return neither.
     traces_to: [FA-1 I-3, FR-55, FR-52a]
     serves: [R-8]
@@ -384,7 +384,7 @@ requirements:
   - id: LR-25
     statement: >-
       The logical run shall run listing evaluation, so that a granted read returns its rows with the
-      values of the relevant information; only section 4's step alone shall null-fill the reply's
+      values of the relevant information; only section 4's resolution alone shall null-fill the reply's
       listing port, and that port shall be fed by CL-5 in the loop.
     traces_to: [FA-1 I-5, FR-48, FR-60, FR-68]
     serves: [R-8]
@@ -397,7 +397,7 @@ requirements:
     status: tested
   - id: LR-26
     statement: >-
-      Reads and executes shall be refused like any action, as not permitted to the role, not
+      Reads and executes shall be refused like any action, as not permissible to the role, not
       afforded or broken by a rule, and a read or execute shall be recorded exactly when a rule names
       its kind or verbose persistence is on (a persisting hookup is bound).
     traces_to: [FA-1 item 2, "18:17", "19:39", FR-52a, FR-8]
@@ -410,7 +410,7 @@ requirements:
     statement: >-
       A granted read shall return the values of the relevant information of its actions: for the
       case, the observation's records with token, source and time, the position and the measured
-      losses with their index, exact where the state holds them.
+      metrics with their index, exact where the state holds them.
     traces_to: [FA-1 item 1, FA-1 item 2, FR-54, FR-60, "18:16", "18:17"]
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
@@ -421,7 +421,7 @@ requirements:
     statement: >-
       W-54 and W-55 shall exist exactly when an execute is declared, and W-25 and W-26 shall also
       exist with an execute where the process-metric and domain-metric couplings are null, and in
-      no minimal class that declares none.
+      no minimal game that declares none.
     traces_to: [FA-1, FR-17, FR-23, FR-46]
     serves: [R-4, R-8]
     records: [FA-1.md]
@@ -442,8 +442,8 @@ requirements:
   - id: LR-30
     statement: >-
       Every action shall declare its kind (write, read or execute) and its relevant information; the
-      expected-loss execute and any other execute shall be named by the four hooks (when, scope,
-      process, interpret), and the board, not the user's processor, shall attach the scoped context.
+      expected-metric execute and any other execute shall be named by the four hooks (when, scope,
+      process, interpret), and the board, not the user's oracle, shall attach the scoped context.
     traces_to: [FA-1 item 1, FA-1 item 2, FA-1 item 3, "18:25", "18:26", "19:39"]
     serves: [R-8, R-9]
     records: [FA-1.md, board.md]
@@ -455,8 +455,8 @@ requirements:
     status: tested
   - id: LR-31a
     statement: >-
-      The expected-loss execute shall return, for one candidate or several, the prediction and the
-      predicted change as the step computes them under a rule, and by the functional formula
+      The expected-metric execute shall return, for one candidate or several, the prediction and the
+      predicted change as the resolution computes them under a rule, and by the functional formula
       otherwise, reaching reply on W-54 and the record on W-55 and W-31.
     traces_to: [FA-1 item 3, FR-28, "18:26", "18:38"]
     serves: [R-9]
@@ -471,7 +471,7 @@ requirements:
   - id: LR-31b
     statement: >-
       A battery of at least two runs shall return analysis data, directly and through a later
-      execute that asks the processor holding the job, with no job result stored by byoo.
+      execute that asks the oracle holding the job, with no job result stored by byoo.
     traces_to: [FA-1 item 2, FR-63, "18:20", "18:25", "18:35"]
     serves: [R-9]
     records: [FA-1.md, boundaries.md]
@@ -495,9 +495,9 @@ requirements:
   # The crew stations (D-3; R-7, R-16)
   - id: LR-33
     statement: >-
-      For each role and stage, the class's declarations alone shall make a seat: the actions granted
-      (the grant slice), those afforded at the position, each action's interlocks, destination and
-      write scope, and the union of the relevant information over the granted actions; the views
+      For each role and stage, the game's declarations alone shall make a role at a stage: the actions granted
+      (the grant slice), those afforded at the position, each action's guards, destination and
+      write scope, and the union of the relevant information over the granted actions; the listings
       drawn from them are documentation.
     traces_to: [FA-1 item 1, FR-5, FR-8, FR-14, "18:13", "18:16"]
     serves: [R-7]
@@ -509,7 +509,7 @@ requirements:
   - id: LR-34
     statement: >-
       A declared relevant information of an action shall replace the default whole, the default
-      being the action's guard reads, its writes and the positions, with the measured losses where a
+      being the action's guard reads, its writes and the positions, with the measured metrics where a
       guard reads them and for the measurement.
     traces_to: [FA-1 item 1, "18:16"]
     serves: [R-7]
@@ -520,9 +520,9 @@ requirements:
   - id: LR-35
     statement: >-
       An action's relevant information shall lie in the declared variables, the positions and the
-      measured losses, and shall name no log, store or credential; a role that holds relevant
+      measured metrics, and shall name no log, store or credential; a role that holds relevant
       information and no read grant, or a granted action never afforded, shall be a diagnostic of
-      the class and never a refusal.
+      the game and never a refusal.
     traces_to: [FA-1 item 1, FR-34, FR-40b, FR-57]
     serves: [R-7]
     records: [crew-stations.md]
@@ -532,7 +532,7 @@ requirements:
   - id: LR-36
     statement: >-
       The listing of what a player may do now, and why, shall be the same whatever fills the
-      sensors and actuators: a function of the class and the state, with only the source of the
+      sensors and actuators: a function of the game and the state, with only the source of the
       numbers changed.
     traces_to: [FA-1 item 1, "18:13"]
     serves: [R-7, R-10]
@@ -543,7 +543,7 @@ requirements:
     status: tested
   - id: LR-37
     statement: >-
-      The figures of each role-bearing example shall be drawn from the class's declarations by one
+      The figures of each role-bearing example shall be drawn from the game's declarations by one
       derivation and shall regenerate unchanged.
     traces_to: ["18:13", "18:27"]
     serves: [R-7, R-11]
@@ -553,10 +553,10 @@ requirements:
     status: tested
   - id: LR-38
     statement: >-
-      On a class with re-entry and no terminal stage, a drifting world and conflicting losses, a
-      scripted operator shall read, consider alternatives, choose and land over a run bound to the
+      On a game with re-entry and no terminal stage, a drifting world and conflicting metrics, a
+      scripted player shall read, consider alternatives, choose and actuate over a run bound to the
       example's emulated world, the choice differing from the one without the considering result,
-      and the measured loss shall follow, exercising CL-3 to CL-5.
+      and the measured metric shall follow, exercising CL-3 to CL-5.
     traces_to: [FA-1 item 2, FR-59, FR-63, "18:13", "18:37", "18:38", "18:40"]
     serves: [R-16]
     records: [crew-stations.md, FA-1.md]
@@ -569,18 +569,18 @@ requirements:
     status: tested
   - id: LR-39
     statement: >-
-      byoo shall hold no strategy: an operator's choice, a person's, an agent's or a scripted one,
+      byoo shall hold no strategy: a player's choice, whether a person's, an agent's or a scripted one's,
       shall be outside the base, and the base shall make no actor's choice.
     traces_to: [FR-59, "18:13", "18:37"]
     serves: [R-16]
     records: [crew-stations.md]
     verified_by:
-      - "inspection: no block of the board takes or returns a strategy; request has no input inside the step"
+      - "inspection: no block of the board takes or returns a strategy; request has no input inside the resolution"
     status: inspection
   # One binding; time; placement (D-4, D-11; R-10, R-17, R-18)
   - id: LR-40
     statement: >-
-      One class shall be bound by one `bind`, whatever fills its sensors and actuators, with its
+      One game shall be bound by one `bind`, whatever fills its sensors and actuators, with its
       declarations unchanged: `bind` shall check no filling's type or origin, and an example's
       sensors and actuators shall rebind to a second source. The bindings made by `board()` are
       the equivalence fittings, the functional examples' own.
@@ -597,7 +597,7 @@ requirements:
     statement: >-
       The emulated world of the examples and the tests shall supply the disturbance apart from the sensors,
       so that one sensor can be faulted alone; the battery's emulated world (`emulated_world`) shall drift and
-      depart from the declared writes by default, the plain plant staying exact.
+      depart from the declared writes by default, the plain `EmulatedWorld` staying exact.
     traces_to: [FR-4, FR-62, "17:36", "18:13"]
     serves: [R-10]
     records: [crew-stations.md]
@@ -609,7 +609,7 @@ requirements:
   - id: LR-42
     statement: >-
       Time shall be salient in one example: its domain variables include time and rates, read by
-      sensors, with a deadline guard, a loss on time-to-threshold, and a process rule that affords a
+      sensors, with a deadline guard, a metric on time-to-threshold, and a process rule that affords a
       check-up a set time after a stage-entry time written as a declared domain write.
     traces_to: [FR-5, FR-65, "19:23", "19:26", "19:28"]
     serves: [R-17]
@@ -620,7 +620,7 @@ requirements:
   - id: LR-43
     statement: >-
       A clock read shall be a sensor, in the canonical ISO 8601 form, and the custodian's clock
-      sensor shall stamp each log envelope's time and be bindable by any class; byoo shall hold no
+      sensor shall stamp each log envelope's time and be bindable by any game; byoo shall hold no
       clock of its own.
     traces_to: [FR-65, FR-33, "19:26", "19:29", "19:31"]
     serves: [R-17]
@@ -633,7 +633,7 @@ requirements:
     status: tested
   - id: LR-44
     statement: >-
-      Each common policy of the placement guide shall be expressed in a test class by filling only
+      Each common rule of the placement guide shall be expressed in a test game by filling only
       its named slots, and any that cannot be shall be listed with its reason, person-level
       separation of duty being one.
     traces_to: [FR-14, FR-17, "19:43", "19:45", "18:14"]
@@ -661,7 +661,7 @@ requirements:
   # The generated views (D-6; R-11, R-12)
   - id: LR-45
     statement: >-
-      The stage view and the loop view shall be generated from the step and its loop, regenerate
+      The stage view and the loop view shall be generated from the resolution and its loop, regenerate
       unchanged, and place each block in one stage of the functional order of checks, with the rule
       check beside the estimate it reads, so that the stages form an acyclic chain.
     traces_to: [FR-50, FR-64, "18:27"]
@@ -676,7 +676,7 @@ requirements:
   - id: LR-46
     statement: >-
       In the stage view a wire that carries only a verdict shall fold into the gate, a record flow
-      into the record stage, and each slot shall be drawn as a socket by the board's classification
+      into the record stage, and each slot shall be drawn as a slot of its kind by the board's classification
       and annotated with its boundary.
     traces_to: [FR-46, "18:08", "18:27"]
     serves: [R-11]
@@ -689,8 +689,8 @@ requirements:
     status: tested
   - id: LR-47
     statement: >-
-      In the stage view, the loop view and the functional step figures, every cross-step wire shall
-      be drawn once, from the previous step to its consumer, with no self-loop and no dangling edge.
+      In the stage view, the loop view and the functional resolution figures, every cross-resolution wire shall
+      be drawn once, from the previous resolution to its consumer, with no self-loop and no dangling edge.
     traces_to: [FR-49, FR-64, FR-66, "21:19"]
     serves: [R-11]
     records: [board.md]

@@ -177,7 +177,7 @@ H = {
         ),
     ),
     "LR-17": (
-        "requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level",
+        "requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level",
         C(
             "WP17",
             "not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design",

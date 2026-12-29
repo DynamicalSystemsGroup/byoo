@@ -1,0 +1,1115 @@
+WP20-RL3 DRIVER RECORD: the logical records unit 3 of 3 (builder). Branch WP20-RL3, cut from dev f886b8b3 (R0, RA, RP, RF merged). RL-1 (WP20-RL) and RL-2 are not merged.
+Written Tue Dec 29 03:20:28 EST 2026 (from TZ=America/New_York date).
+
+SCOPE (ACE split D11(a)): notes/mission-2/logical/board.md, requirements.yaml, crew-stations.md; the generated requirements.md and the figures (generators, no edit); the line of spec/physical/trace.py that quotes LR-17 and its generated mirror notes/mission-2/physical/trace.md (component-map.md is regenerated and unchanged: the anchor board.md#4-consistency-with-the-tier stays because `tier` is kept, D4); the rename list's rows of these files and of these quotations. Not touched: the tools (frozen), RL-1's glossary, README, glossary test, FA-1's six lines, RL-2's boundaries.md, FA-1.md, placement.md, test_logical_records.py and the labels of test_physical_trace.py.
+
+1. CENSUS at dev f886b8b3 (R0's functions: search_terms, tree_hits, hits_term, blank_syntax; lines that hit a term, a line with two hits once; the nine figures are .mmd files of notes/mission-2/logical/figures):
+term | lines | board | req.yaml | req.md | crew | figs
+step | 34 | 5 | 12 | 10 | 7 | 0
+land | 35 | 6 | 10 | 7 | 12 | 0
+observe | 16 | 5 | 4 | 3 | 4 | 0
+ClassDecl | 1 | 0 | 0 | 0 | 1 | 0
+tolerance | 3 | 2 | 0 | 0 | 1 | 0
+processor | 27 | 11 | 3 | 3 | 10 | 0
+plant | 3 | 0 | 1 | 1 | 1 | 0
+Outcome | 1 | 1 | 0 | 0 | 0 | 0
+process ontology | 3 | 1 | 0 | 0 | 2 | 0
+answer | 10 | 4 | 2 | 2 | 2 | 0
+oracle | 28 | 10 | 2 | 2 | 5 | 9
+query | 2 | 1 | 0 | 0 | 1 | 0
+class | 135 | 20 | 14 | 13 | 15 | 73
+instance | 15 | 13 | 0 | 0 | 2 | 0
+logging | 15 | 10 | 2 | 2 | 1 | 0
+loss | 48 | 5 | 13 | 11 | 19 | 0
+permit | 25 | 6 | 4 | 3 | 12 | 0
+finding | 1 | 1 | 0 | 0 | 0 | 0
+proposal | 16 | 6 | 2 | 2 | 6 | 0
+tier | 43 | 30 | 8 | 5 | 0 | 0
+seat | 61 | 0 | 2 | 1 | 58 | 0
+knob | 32 | 0 | 0 | 0 | 32 | 0
+panel | 40 | 0 | 0 | 0 | 40 | 0
+instrument | 9 | 0 | 0 | 0 | 9 | 0
+interlock | 12 | 0 | 1 | 1 | 10 | 0
+verbose | 12 | 4 | 2 | 2 | 1 | 3
+Port | 36 | 4 | 22 | 10 | 0 | 0
+operator | 36 | 4 | 10 | 8 | 14 | 0
+measurement | 36 | 2 | 5 | 3 | 18 | 8
+cause | 3 | 0 | 2 | 1 | 0 | 0
+effect | 1 | 1 | 0 | 0 | 0 | 0
+policy | 55 | 32 | 2 | 2 | 5 | 14
+control | 17 | 5 | 2 | 2 | 0 | 8
+model | 4 | 0 | 1 | 1 | 2 | 0
+system | 21 | 10 | 2 | 1 | 7 | 1
+mode | 6 | 0 | 1 | 1 | 4 | 0
+ontology | 3 | 1 | 0 | 0 | 2 | 0
+socket | 7 | 3 | 2 | 2 | 0 | 0
+total 852 lines over 38 of the 58 terms. The census helpers read 135 'class' lines of which 73 are in the figures (Mermaid `class` and `classDef` lines, an outside syntax, kept).
+
+2. THE CALLS APPLIED (ACE, recorded in WP20-decisions.md): D1(a) crew-stations.md keeps the picture's words in the head note and in section 1 (its introducing sentences and its analogy table) and renames everything else (the metadata table at the head, sections 2 to 10); the sentence after the table, added, maps each picture word to the glossary's word. D3 names: seat -> role at a stage (a role's listing for the view), knob -> granted action (live action), panel -> listed variables (symbol Listed), interlock -> guard, instrument -> listing, processor -> oracle (oracle pattern), finding -> answer (oracle items; the conformance finding of spec 4.7 is another sense, kept), expected-loss impact -> expected-metric impact, execute-declared step -> execute-declared resolution. D4 `tier` kept (the heading '4. Consistency with the tier' stays). D5 'surfaces at' and the key `fa1_surface` kept. D6 boundary 'operators' -> 'players'. D7 example roles by job word (traceability's 'operator' role is the preparer). D8 loss family -> metric and measure. D9 `ontology` by sense (the rules; systems of record), `socket` only where the line draws the analogy (the board's first paragraph), else `slot`. D10 `mode`, 'cooperative potential game', `score` kept. D12 stale pointers: the script of crew-stations 7.4 asked for the header '| Example | Role | Measurement panel' while the table's header was '| Example | Role | Measurement listed variables' (the script stopped on a StopIteration); fixed, and the script is saved under a new scratch name `listing_tables.py` (not `listings.py`, the generator) and run: 25 listing rows and 7 measurement rows match. D14: LR-9 'proposal' -> 'move'; ids, statuses, traces_to and verified_by are byte-equal to the base (checks.py); requirements.md regenerated; `Panel(r,s)`/ClassDecl.panel -> `GameDeclaration.listed_variables`.
+
+3. WHAT THE SCRIPT DOES: recs.py holds counted regex rules (class -> game: board 27, requirements.yaml 15, crew 21; instance -> deployment; step -> resolution: board 5, requirements.yaml 13, crew 8 (but 'step 2' and 'step 5', the loop table's numbers, stay); logging rules/pipeline -> ledger; \mathrm{Panel} -> \mathrm{Listed} (3, crew; RL-1 edits the same three places, so on a merge the rule is idempotent and the replay of this script on dev's file resolves a conflict)) and a hand list of exact-once old/new texts (board 77, requirements.yaml 37, crew 130, trace.py 1; and 13 counted rules). It reads every file before writing, refuses (nothing written) on any count or old-text mismatch or on a failed structure check (checks.before), and edits nothing when run again. The generated files are written by their generators (requirements.md, trace.md, component-map.md; the figures and the glossary are checked). kept.py derives the kept rows with R0's functions and edits the rename list (the rows of W16 and RP that quoted LR-17, the two RP rows of the `tier` anchor), and checks.py (after) asserts the register unchanged, the board's sections 6 and 7, crew section 7's tables, every pointer, and a row for every hit.
+
+4. SIZES: hand-edited lines (git diff --numstat, the three sources and trace.py): board.md 73, requirements.yaml 73, crew-stations.md 132, spec/physical/trace.py 1: 279 lines changed, under 600. Generated and mirrored: requirements.md 44, trace.md 2; the rename list 73 rows added and 3 rows edited.
+
+5. KEPT HITS (records): 73 rows, 340 lines in the nine figures and the four docs: `tier` (D4), `Port`, `verbose`, `measurement`, `oracle`, `policy`/`control` (GDS roles `Policy` and `ControlAction`, the figure gds-spec and the board's block table), `system` ('systems of record'), `answer`, `class` (Mermaid), the picture words of crew-stations (seat 3, knob 2, panel 2, instrument 2, interlock 1: the head note and section 1), `socket` 1 (the analogy), ordinary English (step 2/5, effect, Outcome, observe, cause, model, mode, finding). The folder is NOT added to 'Finished folders' (the last unit does it).
+
+6. CHECKS: scripts/check.sh --full at the committed head: see the unit report; the one red that waits on RL-1 is tests/logical/test_logical_requirements_glossary.py::test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind[crew-stations.md] (the glossary on dev binds `Panel`, not `Listed`; RL-1 renames it). In a scratch merge with WP20-RL it is green (see the report).
+
+7. MUTATIONS (shown, each undone): M1 a rule's count 21 -> 20: refuses, naming the rule, nothing written. M2 a hand edit's old text changed: refuses, nothing written. M3 a retired word put back (operators in LR-7): refuses by checks.before (retired word, with the line). M4 the register changed (an id): refuses (ids or order changed). M5 a picture word outside section 1 (Live knobs in section 3): refuses. M6 the script's header string back to 'Measurement panel': refuses. M7 requirements.md edited by hand: `logical.requirements --check` red ('requirements.md is stale'); restored. M8 a kept row's count 18 -> 17: R0's kept_hits reports 'the row says 17, the tree has 18'; restored. M9 a kept row deleted: checks.py reports a hit without its row (R0's own check, with the folder unfinished, does not); restored. M10 a table header of crew-stations changed: checks.py reports the tables not found; restored. mut.sh (M1 to M6) is below.
+
+8. FLAGS (calls I need, with my lean; none asked mid-way):
+ F1. test_physical_trace.py :59-66 holds the K-5, C-6 and LR-17 labels ('policy versions: ...'): K-5 and C-6 are RL-2's titles (boundaries.md); the LR-17 label there quotes the title of the K-5 family, not LR-17's text. Lean: RL-2 edits them; not mine.
+ F2. LR-17's text in spec/physical/trace.py :180 reads 'an undeclared rules, metric or schema version': I edited it with the live record (the text is a quotation of requirements.yaml:291) and regenerated trace.md; the rename-list rows W16 and RP (policy) now read 2 and 4. Lean: as done.
+ F3. The hand-over row of the rename list (line ~2539, '`operator`, `seat` and `knob` in `crew-stations.md`') now reads as done in part: the picture words stay (call 4) and the rest is renamed; the row is R0's, not edited. Lean: the closing unit retires the hand-over rows.
+ F4. Tool points (frozen, noted only): the rename list's 'Files' section still names the six seat-view-*.mmd (now listing-*.mmd; D13, R0's generator); `classDef` counts as `class`, so 22 kept lines of one Mermaid file are one row of one hit each.
+ F5. The nine figures need no edit (the generators write them from the declarations; their `--check` passes), so the seat/panel words of the picture live only in crew-stations.md.
+
+B. REPLAY (from this text alone): unpack the files below (delimiters `================== rules/NAME`, up to `================== end`) into DIR/rules; the unit's worktree W must hold the virtual environment (uv sync) and the branch; `bash DIR/rules/replay.sh OUT` clones W at the base f886b8b3 twice (the second clone is checks.py's base), runs recs.py twice, the generators and their --check, kept.py twice, checks.py, and `cmp`s the eight files with W's (exit 1 if any differs). mut.sh (M1 to M6) runs on a mini-root of the three files and trace.py from the base.
+
+================== rules/recs.py
+"""The record script of the logical records unit RL-3 (WP20): board.md, requirements.yaml and crew-stations.md of
+notes/mission-2/logical, and the lines elsewhere that quote them or that a reader of them needs (the LR-17 text in
+spec/physical/trace.py).
+
+    uv run --frozen python recs.py [REPO]            apply (REPO defaults to the current directory)
+    uv run --frozen python recs.py [REPO] --counts   print every rule's count and every hand edit's state, apply nothing
+
+It reads every file before it writes any. It writes nothing unless every rule's count is the recorded one (a fresh tree)
+or zero with its probe text present (a tree it has already edited), and every hand edit's old text occurs exactly once
+(or its new text is already there). Run on its own output it edits nothing. The generated files (requirements.md, the
+figures, component-map.md, trace.md) are not touched: their generators write them.
+
+The order: the counted rules first, then the hand edits on the text the rules leave (their old text is that text).
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import checks  # noqa: E402
+
+L = "notes/mission-2/logical/"
+BOARD, REQS, CREW = L + "board.md", L + "requirements.yaml", L + "crew-stations.md"
+TRACE = "spec/physical/trace.py"
+FILES = [BOARD, REQS, CREW, TRACE]
+
+# (file, pattern, replacement, expected count, probe: the replacement's literal text, present once done)
+RULES = [
+    # the game declares (it was the class), the deployment supplies (it was the instance)
+    (BOARD, r"\bclass\b", "game", 27, "game"),
+    (REQS, r"\bclass\b", "game", 15, "game"),
+    (CREW, r"\bclass\b", "game", 21, "game"),
+    (BOARD, r"\bAn instance\b", "A deployment", 1, "A deployment"),
+    (BOARD, r"\ban instance\b", "a deployment", 2, "a deployment"),
+    (BOARD, r"\binstance\b", "deployment", 11, "deployment"),
+    (CREW, r"\binstance\b", "deployment", 2, "deployment"),
+    # the step is a resolution (spec/functional/resolution.py)
+    (BOARD, r"\bstep\b", "resolution", 5, "resolution"),
+    (REQS, r"\bstep\b", "resolution", 13, "resolution"),
+    # the blocks the ledger slot fills
+    (BOARD, r"logging rules", "ledger rules", 5, "ledger rules"),
+    (BOARD, r"logging pipeline", "ledger pipeline", 3, "ledger pipeline"),
+]
+
+# (file, old text, new text): the old text occurs exactly once
+HAND: list[tuple[str, str, str]] = []
+
+# ---- board.md ----------------------------------------------------------------------------------------------
+bd = lambda old, new: HAND.append((BOARD, old, new))  # noqa: E731
+
+bd("or is a socket that a user fills (G1; 6.5)", "or is a slot that a user fills, as a part drops into a socket (G1; 6.5)")
+bd("a loss's conditioning map, a position map.", "a metric's conditioning map, a position map.")
+bd("  - **policy**: a concrete block whose declaration", "  - **function**: a concrete block whose declaration")
+bd("  - **sensor**: observe (it observes).", "  - **sensor**: observation (it reads the world).")
+bd("  - **actuator**: land (it lands).", "  - **actuator**: actuate (it actuates).")
+bd(
+    "  - **processor**: any oracle (oracle calls). The custodian hosts it.",
+    "  - **oracle**: any machine outside the game that answers a question (oracle calls). The custodian hosts it.",
+)
+bd("The test for a component against a policy slot, derived", "The test for a component against a function slot, derived")
+bd("and a policy slot when the declared object is a map", "and a function slot when the declared object is a map")
+bd(
+    "Those three are the policy slots. (\"Policy slot\" here means a slot of kind policy, declared maps the game writes; it is distinct from the glossary's policy-map, role policy and logging policy.)",
+    "Those three are the function slots. (\"Function slot\" here means a slot of kind function, declared maps the game writes; it is distinct from the functional glossary's policy, the roles slot and the ledger slot.)",
+)
+bd("since a socket left empty must still output a constant", "since a slot left empty must still output a constant")
+bd("uses the names operators, world and custodian", "uses the names players, world and custodian")
+# 2.1 soldered
+bd(
+    "The base's. Permits only if every check that ran permits, else the typed refusals in the fixed order, each stage not run named as not evaluated with its reason; carries the update's inputs on a permit (4.7). Takes `proposal`, `intake`",
+    "The base's. Allows only if every check that ran allows, else the typed refusals in the fixed order, each stage not run named as not evaluated with its reason; carries the update's inputs on a permissible decision (4.7). Takes `move`, `intake`",
+)
+bd("Returns the decision with the answer as the `result: Result`.", "Returns the decision with the move result as the `result: Result`.")
+bd(
+    "it returns an execute's result or a listing only on a permit, filtered to the permit's proposal (I-3)",
+    "it returns an execute's result or a listing only on a permissible decision, filtered to that decision's move (I-3)",
+)
+# 2.2 components
+bd("and returns the `proposal: Proposal` (an ordinary one,", "and returns the `move: Move` (an ordinary one,")
+bd(
+    "Permits when a role the actor holds has a grant of the proposal's name at the case's stage (the measurement's at $\\varnothing$), else refuses as not permitted to the role (2.5)",
+    "Allows when a role the actor holds has a grant of the move's name at the case's stage (the measurement's at $\\varnothing$), else refuses as not permissible to the role (2.5)",
+)
+bd("for the proposal's case and the held cases, each oracle's input values", "for the move's case and the held cases, each measure's input values")
+bd("for an action in $\\operatorname{dom}(\\mathrm{rule})$, else permits; refuses", "for an action in $\\operatorname{dom}(\\mathrm{rule})$, else allows; refuses")
+bd("the variables whose landed write raises each $E_D$ kind.", "the variables whose actuated write raises each $E_D$ kind.")
+bd(
+    "the process's from a landing (a stage entry, or a named action landed), the domain's from the declared landed writes and",
+    "the process's from an actuation (a stage entry, or a named action actuated), the domain's from the declared actuated writes and",
+)
+bd("| ledger rules | ControlAction | logging: the stores", "| ledger rules | ControlAction | ledger: the stores")
+bd("| The constant permit for every verified actor, so", "| The constant allowed verdict for every verified actor, so")
+bd("| No query ($m = 0$) |", "| No question ($m = 0$) |")
+bd("| The constant permit ($\\mathrm{rule}$ defined nowhere) |", "| The constant allowed verdict ($\\mathrm{rule}$ defined nowhere) |")
+bd("| Dropped with the logging policy; no rule and no store", "| Dropped with the ledger slot; no rule and no store")
+# 2.3 function slots
+bd("### 2.3 Policy slots (concrete, the game's computation)", "### 2.3 Function slots (concrete, the game's computation)")
+bd("| Policy kind: what the game declares |", "| Function kind: what the game declares |")
+bd("and the tolerances they compare with |", "and the acceptable ranges they compare with |")
+bd("| Takes `proposal: Proposal`, `positions: Positions`,", "| Takes `move: Move`, `positions: Positions`,")
+bd("and the tolerances $\\varepsilon_i$;", "and the acceptable ranges $\\varepsilon_i$;")
+bd("| Reporting each loss against $\\varepsilon_i$,", "| Reporting each metric against $\\varepsilon_i$,")
+bd("Applying $\\tau_a$ at a landing, incrementing", "Applying $\\tau_a$ at an actuation, incrementing")
+bd("A policy slot, by the test of section 1,", "A function slot, by the test of section 1,")
+# 2.4 bound kinds
+bd(
+    "Each bound block is filled by a deployment's systems or settings, not by a declaration. The board gives the socket: what it takes, what it returns, and what the deployment supplies.",
+    "Each bound block is filled by a deployment's systems of record or settings, not by a declaration. The board gives the slot's contract: what it takes, what it returns, and what the deployment supplies.",
+)
+bd("`draft: Draft` | operators |", "`draft: Draft` | players |")
+bd(
+    "The world's outside change $w$ and the answering systems' dispositions $\\omega$;",
+    "The world's outside change $w$ and the dispositions $\\omega$ of the answering systems of record;",
+)
+bd("verification applies whatever the role policy |", "verification applies whatever the roles slot |")
+bd(
+    "| oracle calls | Policy | processor | `questions: MeasureInputs` | `raw: Measures` | custodian (it hosts the processor) | The deployment's oracles $\\ell_i$, any processor; under FA-1",
+    "| oracle calls | Policy | oracle | `questions: MeasureInputs` | `raw: Measures` | custodian (it hosts the oracle) | The deployment's oracles, which compute the measures $\\ell_i$, any oracle; under FA-1",
+)
+bd(
+    "| The deployment's systems: the effect $\\delta_{a,p}$ and the answer $\\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) |",
+    "| The deployment's systems of record: the actuated write's effect $\\delta_{a,p}$ and the result $\\mathrm{ans}$, under the base's stale test; an execute or a read actuates but writes nothing (I-2) |",
+)
+bd("| Dropped with the logging policy |", "| Dropped with the ledger slot |")
+# 3 FA-1 on the board
+bd(
+    "- A **processor** is the oracle calls' kind: any oracle, whether the expected-loss impact, a forecast or another.",
+    "- An **oracle** is the oracle calls' kind: any machine outside the game, whether the expected-metric impact, a forecast or another.",
+)
+bd(
+    "- The **processor pattern** is named by its hooks,",
+    "- The **oracle pattern** is named by its hooks,",
+)
+bd("(the board, not the user's processor, as the scope's default has it)", "(the board, not the user's oracle, as the scope's default has it)")
+bd("*process* is oracle calls, the processor slot; *interpret* is metric evaluation, a policy slot.", "*process* is oracle calls, the oracle slot; *interpret* is metric evaluation, a function slot.")
+bd(
+    "The listing evaluation of the operators' loop is not one of the twenty blocks of section 4's resolution. Spec 1.1 tiers it bound, filled by the deployment's systems, and I-5",
+    "The listing evaluation of the players' loop is not one of the twenty blocks of section 4's resolution. Spec 1.1 tiers it bound, supplied by the deployment, and I-5",
+)
+# 4 consistency
+bd(
+    "or a policy slot where a declared computation cannot be a base form (section 1); a bound block is a slot filled by a deployment's systems, of the sensor, actuator, processor or custodian kind.",
+    "or a function slot where a declared computation cannot be a base form (section 1); a bound block is a slot filled by a deployment's systems of record or settings, of the sensor, actuator, oracle or custodian kind.",
+)
+bd("| Filled by the world and the systems; the spec names no kind for it (F-1) |", "| Filled by the world and the systems of record; the spec names no kind for it (F-1) |")
+bd("| observation | bound | slot | sensor | It observes (G1) |", "| observation | bound | slot | sensor | It reads the world (G1) |")
+bd("| state check | concrete | slot | policy |", "| state check | concrete | slot | function |")
+bd("| oracle calls | bound | slot | processor |", "| oracle calls | bound | slot | oracle |")
+bd("| metric evaluation | concrete | slot | policy |", "| metric evaluation | concrete | slot | function |")
+bd("| actuate | bound | slot | actuator | It lands (G1) |", "| actuate | bound | slot | actuator | It actuates (G1) |")
+bd("| advance | concrete | slot | policy |", "| advance | concrete | slot | function |")
+bd(
+    "ten concrete (seven base components and three policy slots) and eight bound (eight slots: one sensor, one actuator, one processor, three custodian, two unassigned).",
+    "ten concrete (seven base components and three function slots) and eight bound (eight slots: one sensor, one actuator, one oracle, three custodian, two unassigned).",
+)
+bd("and eleven are slots (three policy, eight bound)", "and eleven are slots (three function, eight bound)")
+bd("so it is a policy slot. The same slot carries", "so it is a function slot. The same slot carries")
+# 5 what a user fills
+bd("1. **Domain** (policy declarations, a part):", "1. **Domain** (declarations, a part):")
+bd("Drives raise events and observe's reads.", "Drives raise events and observation's reads.")
+bd("2. **Process** (policy declarations, a part):", "2. **Process** (declarations, a part):")
+bd("5. **Logging** (a part, optional;", "5. **Ledger** (a part, optional;")
+bd("Drives logging rules.", "Drives ledger rules.")
+bd("conditions on $y$, the logging fields).", "conditions on $y$, the ledger fields).")
+bd("7. **Sensors** (observe): adapters", "7. **Sensors** (observation): adapters")
+bd("8. **Actuators** (land): the systems that apply the writes, answer, and decline.", "8. **Actuators** (actuate): the systems of record that apply the writes, answer, and decline.")
+bd("9. **Processors** (oracle calls): any oracle, hosted by the custodian, one per loss and any others an execute calls.", "9. **Oracles** (oracle calls): any oracle, hosted by the custodian, one per measure and any others an execute calls.")
+bd("the persisting hookup (verbose persistence, logging pipeline)", "the persisting hookup (verbose persistence, ledger pipeline)")
+bd(
+    "The policy kind, in the board's sense, is items 1 to 5's declarations and the three game-written maps among them.",
+    "What a game declares, in the board's sense, is items 1 to 5's declarations and the three game-written maps among them.",
+)
+# 6 flagged
+bd(
+    "Request (the agent's credential and draft, operators) and disturbance input (the world's outside change and the systems' dispositions) are bound blocks filled from outside the base, but the agent and the world are not sensors, actuators, processors or custodian fittings.",
+    "Request (the agent's credential and draft, players) and disturbance input (the world's outside change and the dispositions of the systems of record) are bound blocks filled from outside the base, but the agent and the world are not sensors, actuators, oracles or custodian fittings.",
+)
+bd("they sit on the operators and world boundaries as ports", "they sit on the players and world boundaries as ports")
+bd("- **F-2. The test for a policy slot is the board's derivation", "- **F-2. The test for a function slot is the board's derivation")
+bd(
+    "The board classes raise events and ledger rules as components, reading the payload as a selection of what the event, $\\sigma$ and $\\hat\\xi$ carry. If a payload may be computed by a game function, both are policy slots.",
+    "The board classifies raise events and ledger rules as components, reading the payload as a selection of what the event, $\\sigma$ and $\\hat\\xi$ carry. If a payload may be computed by a game function, both are function slots.",
+)
+bd("Spec 1.1 tiers it bound and filled by the deployment's systems; I-5", "Spec 1.1 tiers it bound, supplied by the deployment; I-5")
+bd("(resolved: the process ontology, 26 Dec 21:35 (7))", "(resolved: the rules, 26 Dec 21:35 (7))")
+bd("the hooks fill the loss blocks, `resolution.minimal(execute=True)`", "the hooks fill the metric blocks, `resolution.minimal(execute=True)`")
+bd("- **F-7. Boundary of the policy slots (resolved).** The three policy slots have boundary", "- **F-7. Boundary of the function slots (resolved).** The three function slots have boundary")
+bd("G1 has the custodian host the processors, while the oracle's own domain system is the world's;", "G1 has the custodian host the oracles, while the systems of record an oracle reads are the world's;")
+# 7 the table for the test
+bd("else `policy`, `sensor`, `actuator`, `processor`, `custodian` or `unassigned`.", "else `function`, `sensor`, `actuator`, `oracle`, `custodian` or `unassigned`.")
+
+
+# ---- requirements.yaml ---------------------------------------------------------------------------------------
+rq = lambda old, new: HAND.append((REQS, old, new))  # noqa: E731
+
+rq(
+    "#   tests/support/test_support_listings.py            R-7 and D-3's derivations (the seat views)",
+    "#   tests/support/test_support_listings.py            R-7 and D-3's derivations (the role's listings)",
+)
+rq("or function slots, bound blocks slots of the sensor, actuator, processor, custodian or\n      unassigned kind.", "or function slots, bound blocks slots of the sensor, actuator, oracle, custodian or\n      unassigned kind.")
+rq(
+    "under outside change and under silent systems alike.",
+    "under outside change and under silent systems of record alike.",
+)
+rq("and a socket left empty shall still output a\n      constant.", "and a slot left empty shall still output a\n      constant.")
+rq("(operators, world, command, custodian), a block of the base to none, and the reply's two\n      FA-1 ports to the operators.", "(players, world, command, custodian), a block of the base to none, and the reply's two\n      FA-1 ports to the players.")
+rq("The credential shall leave no boundary but the operators' into identify", "The credential shall leave no boundary but the players' into identify")
+rq("the role check shall take only the proposal, the\n      roles and the positions.", "the role check shall take only the move, the\n      roles and the positions.")
+rq(
+    "Nothing from an operator, from command or from identity shall reach the world except a write\n      on a permit through land: no wire shall join request to land or observe, none shall join identify\n      to land, and identify shall reach observe by its verdict alone,",
+    "Nothing from a player, from command or from identity shall reach the world except a write\n      on a permissible decision through actuate: no wire shall join request to actuate or observation, none shall join identify\n      to actuate, and identify shall reach observation by its verdict alone,",
+)
+rq("Only observe and land shall have a port of the world's type", "Only observation and actuate shall have a port of the world's type")
+rq("The disturbance shall enter land alone: the only wire out of the disturbance input shall be the\n      one into land.", "The disturbance shall enter actuate alone: the only wire out of the disturbance input shall be the\n      one into actuate.")
+rq(
+    "the last measurement that observe carries shall\n      feed a check alone, never a write to the measured losses.",
+    "the last measurement that observation carries shall\n      feed a check alone, never a write to the measured metrics.",
+)
+rq("Command shall reach no request, land or advance and shall act only through an operator role or\n      by redeclaration;", "Command shall reach no request, actuate or advance and shall act only through a player's role or\n      by redeclaration;")
+rq("and the operators shall read the record only through a read\n      action or a view of command.", "and the players shall read the record only through a read\n      action or a view of command.")
+rq("the operators read the record through a read action or a view of command", "the players read the record through a read action or a view of command")
+rq(
+    "decide shall be fed by the checks and the losses alone,\n      the only custodian output leading to it being the identity verdict and the oracles' losses.",
+    "decide shall be fed by the checks and the metrics alone,\n      the only custodian output leading to it being the identity verdict and the oracles' measures.",
+)
+rq("the refusal of an undeclared policy, metric or schema version is custodian-owned", "the refusal of an undeclared rules, metric or schema version is custodian-owned")
+rq("Forecasts and analysis shall affect decisions only through declared checks and the operators:", "Forecasts and analysis shall affect decisions only through declared checks and the players:")
+rq("shall carry one to decide, land or advance, and only the measurement action shall write the\n      measured losses.", "shall carry one to decide, actuate or advance, and only the measurement action shall write the\n      measured metrics.")
+rq("exactly when a logging rule names\n      the decision kind", "exactly when a ledger rule names\n      the decision kind")
+rq(
+    "shall land but write nothing and move no case, leaving the\n      domain state, the positions and the measured losses unchanged; a logging rule naming the\n      landing's kind shall record it,",
+    "shall actuate but write nothing and move no case, leaving the\n      domain state, the positions and the measured metrics unchanged; a ledger rule naming the\n      actuation's kind shall record it,",
+)
+rq(
+    "only on a permit, and\n      filtered to the permit's proposal;",
+    "only on a permissible decision, and\n      filtered to that decision's move;",
+)
+rq("as not permitted to the role, not\n      afforded", "as not permissible to the role, not\n      afforded")
+rq("the position and the measured\n      losses with their index", "the position and the measured\n      metrics with their index")
+rq("      expected-loss execute and any other execute shall be named", "      expected-metric execute and any other execute shall be named")
+rq("not the user's processor, shall attach the scoped context.", "not the user's oracle, shall attach the scoped context.")
+rq("The expected-loss execute shall return,", "The expected-metric execute shall return,")
+rq("asks the processor holding the job", "asks the oracle holding the job")
+rq(
+    "the game's declarations alone shall make a seat: the actions granted\n      (the grant slice), those afforded at the position, each action's interlocks, destination and\n      write scope, and the union of the relevant information over the granted actions; the views\n      drawn from them are documentation.",
+    "the game's declarations alone shall make a role at a stage: the actions granted\n      (the grant slice), those afforded at the position, each action's guards, destination and\n      write scope, and the union of the relevant information over the granted actions; the listings\n      drawn from them are documentation.",
+)
+rq("with the measured losses where a\n      guard reads them", "with the measured metrics where a\n      guard reads them")
+rq("the declared variables, the positions and the\n      measured losses,", "the declared variables, the positions and the\n      measured metrics,")
+rq("conflicting losses, a\n      scripted operator shall read, consider alternatives, choose and land over a run bound", "conflicting metrics, a\n      scripted player shall read, consider alternatives, choose and actuate over a run bound")
+rq("and the measured loss shall follow, exercising CL-3 to CL-5.", "and the measured metric shall follow, exercising CL-3 to CL-5.")
+rq("an operator's choice, a person's, an agent's or a scripted one,", "a player's choice, whether a person's, an agent's or a scripted one's,")
+rq("the plain plant staying exact.", "the plain `EmulatedWorld` staying exact.")
+rq("a loss on time-to-threshold", "a metric on time-to-threshold")
+rq("Each common policy of the placement guide shall be expressed in a test game by", "Each common rule of the placement guide shall be expressed in a test game by")
+rq("each slot shall be drawn as a socket by the board's classification\n      and annotated with its boundary.", "each slot shall be drawn as a slot of its kind by the board's classification\n      and annotated with its boundary.")
+
+
+# ---- crew-stations.md ----------------------------------------------------------------------------------------
+cw = lambda old, new: HAND.append((CREW, old, new))  # noqa: E731
+
+# the symbol of the listed variables is Listed (it was Panel): the glossary's symbol (RL-1 edits the same three places)
+RULES.append((CREW, r"\bstep\b(?! [25]\b)", "resolution", 8, "resolution"))
+RULES.append((CREW, r"\\mathrm\{Panel\}", r"\\mathrm{Listed}", 3, r"\mathrm{Listed}"))
+
+# head table
+cw(
+    "Each seat of the crew as a role with knobs, instruments, procedures by state and the executes that weigh alternatives; how a seat's view is derived from declarations; how the loop closes through the crew; what a seat may never see or do; a worked seat table checked by script; one binding, whatever fills the slots",
+    "Each role of the crew at a stage, with its granted actions, its listing, its procedures by state and the executes that weigh alternatives; how a role's listing is derived from declarations; how the loop closes through the crew; what a role at a stage may never see or do; a worked table of listings checked by script; one binding, whatever fills the slots",
+)
+cw(
+    "New terms (seat, knob, instrument, panel, interlock, procedure, consider) go to D-7",
+    "New terms (role at a stage, granted action, listed variables, guard on a live action, procedure, consider) go to D-7",
+)
+# 1. the frame: the picture keeps its words (the head note, the sentences that introduce the table, the table)
+cw(
+    "A seat is a role as the role policy declares it (spec 2.5), seen at a stage. Four things make up a seat, and each is read off declarations that already exist or that FA-1 adds.",
+    "A seat is a role as the roles slot declares it (spec 2.5), seen at a stage. Four things make up a seat, and each is read off declarations that already exist or that FA-1 adds. The glossary's words for the picture: a seat is a role at a stage, a knob a granted action, the instruments the role's listing, the panel its listed variables, and an interlock a guard on a live action; the sections below use them.",
+)
+cw("The operators are controllers in a closed loop, the analysis is feedback, and the world is the plant (18:37, 18:40).", "The players are controllers in a closed loop, the analysis is feedback, and the world is what the loop controls (18:37, 18:40).")
+cw(
+    "| executes that call processors on one candidate action or several, returning each one's result | FA-1 item 2 and 3: execute kind, the processor pattern, the expected-loss impact (spec 2.3) |",
+    "| executes that call oracles on one candidate action or several, returning each one's result | FA-1 item 2 and 3: execute kind, the oracle pattern, the expected-metric impact (spec 2.3) |",
+)
+cw(
+    "The base holds no strategy (spec 5.2): the operator behind a seat is a person or an agent, or a scripted strategy in a run of an example or a test. A seat is what that operator is given to work with, never what it decides.",
+    "The base holds no strategy (spec 5.2): the player behind a role at a stage is a person or an agent, or a scripted strategy in a run of an example or a test. A role at a stage is what that player is given to work with, never what it decides.",
+)
+# 2. how a role's listing is derived
+cw("## 2. How a seat's view is derived", "## 2. How a role's listing is derived")
+cw("The deployment supplies nothing: a seat's view is a function of the game.", "The deployment supplies nothing: a role's listing is a function of the game.")
+cw("at every stage (spec 2.5), so the crew has one seat.", "at every stage (spec 2.5), so the crew has one role.")
+cw("2. **Knobs.** For role $r$ and stage $s \\in S_\\varnothing$, the knobs are the names granted there.", "2. **Granted actions.** For role $r$ and stage $s \\in S_\\varnothing$, the granted actions are the names granted there.")
+cw(
+    "3. **Live knobs.** At a position $\\zeta$ of a case, the live knobs are the knobs the process affords at $\\zeta$ (and the places declared at $\\zeta$). A knob granted but not afforded is shown as such: the grant exists, the process does not afford the action here. The measurement $a_y$ names no case, so the role check reads $\\varnothing$ for it (spec 2.5): its knob is $(r, a_y, \\varnothing) \\in \\Gamma^{\\ast}$, and it is live at every position.",
+    "3. **Live actions.** At a position $\\zeta$ of a case, the live actions are the granted actions the process affords at $\\zeta$ (and the places declared at $\\zeta$). A granted action not afforded is shown as such: the grant exists, the process does not afford the action here. The measurement $a_y$ names no case, so the role check reads $\\varnothing$ for it (spec 2.5): its grant is $(r, a_y, \\varnothing) \\in \\Gamma^{\\ast}$, and it is live at every position.",
+)
+cw(
+    "5. **Panel.** The panel at stage $s$ is the union of $\\mathrm{Rel}_a$ over the granted actions (the knobs) at $s$, the measurement's included where granted.",
+    "5. **Listed variables.** The listed variables at stage $s$ are the union of $\\mathrm{Rel}_a$ over the granted actions at $s$, the measurement's included where granted.",
+)
+cw(
+    "6. **Procedures.** For each live knob, read from the process: where it leads ($\\tau_a$), what it writes and the scope it must stay in ($\\mathrm{Wr}$, $\\mathrm{Sc}$), the interlocks (its guards: MUST and MUST NOT block, SHOULD and SHOULD NOT warn, spec 1.5), and the loss rule if the action has one.",
+    "6. **Procedures.** For each live action, read from the process: where it leads ($\\tau_a$), what it writes and the scope it must stay in ($\\mathrm{Wr}$, $\\mathrm{Sc}$), the guards (MUST and MUST NOT block, SHOULD and SHOULD NOT warn, spec 1.5), and the metric rule if the action has one.",
+)
+cw("has the union of its roles' views at the stage, as $U_R$ takes", "has the union of its roles' listings at the stage, as $U_R$ takes")
+cw("are one player type and have the same view (CON-11).", "are one player type and have the same listing (CON-11).")
+cw(
+    "What the panel contains. A panel names variables, and a read returns their values: for the case in question, the observation's records for the variables in $K$ with each record's token, source and the index $n$ of the resolution that read it (spec 1.1; C-B1.5; `Read.time` holds that resolution index, not a clock time), the position $\\sigma_c$, and $y$ with $\\mathrm{idx}(y)$, which are exact (spec 1.2). Other cases' records and positions reach the panel only where a condition or loss declares them (spec 1.1; DEP-6). The values are the belief's, never the world's (CON-6), and may be stale (CON-8); the token and the resolution index let the seat see how old, in steps.",
+    "What the listed variables contain. They name variables, and a read returns their values: for the case in question, the observation's records for the variables in $K$ with each record's token, source and the index $n$ of the resolution that read it (spec 1.1; C-B1.5; `Read.time` holds that resolution index, not a clock time), the position $\\sigma_c$, and $y$ with $\\mathrm{idx}(y)$, which are exact (spec 1.2). Other cases' records and positions reach the listed variables only where a condition or metric declares them (spec 1.1; DEP-6). The values are the belief's, never the world's (CON-6), and may be stale (CON-8); the token and the resolution index let the role see how old, in resolutions.",
+)
+cw("### 2.3 Reads and executes are knobs too", "### 2.3 Reads and executes are granted actions too")
+cw("Reads and executes are tool calls of the process ontology: afforded by stage", "Reads and executes are tool calls of the rules: afforded by stage")
+cw(
+    "- **The listing is the first instrument.** A read, in $\\Lambda$'s query form (spec 4.10), returns for each running case a row for each action the role holds, with the verdict, reasons, warnings and the estimate where a rule is declared, and now the values of $\\mathrm{Rel}_a$: the panel. It is evaluated by listing evaluation on CL-1 and CL-2, delivered to the operator on CL-5",
+    "- **The listing is the first read.** A read of the listing $\\Lambda$ (spec 4.10) returns for each running case a row for each action the role holds, with the verdict, reasons, warnings and the estimate where a rule is declared, and now the values of $\\mathrm{Rel}_a$: the listed variables. It is evaluated by listing evaluation on CL-1 and CL-2, delivered to the player on CL-5",
+)
+cw(
+    "- **A seat with a panel and no read grant** has instruments it cannot read.",
+    "- **A role at a stage with listed variables and no read grant** has a listing it cannot read.",
+)
+# 3. procedures by state
+cw(
+    "The process ontology is the procedure book (18:13). A procedure is a state, an action the seat may take there,",
+    "The rules are the procedure book (18:13). A procedure is a state, an action the role may take there,",
+)
+cw("| The seat is at | The book says | Derived from |", "| The role is at | The book says | Derived from |")
+cw("what each action must find true: MUST and MUST NOT interlocks block it;", "what each action must find true: MUST and MUST NOT guards block it;")
+cw("| nothing to take: the seat watches, reads and, if granted, considers |", "| nothing to take: the role watches, reads and, if granted, considers |")
+cw(
+    "The procedure changes only when a landing moves the case (C-B5.16, spec 1.4), and the seat sees the change in its next listing.",
+    "The procedure changes only when an actuation moves the case (C-B5.16, spec 1.4), and the role sees the change in its next listing.",
+)
+cw("has no stage at which every seat stands down (R-16's game). Statuses refine $\\mathrm{Aff}_P$ but not grants, which name a stage only: in the eligibility example the knobs are the same at both review statuses",
+   "has no stage at which every role stands down (R-16's game). Statuses refine $\\mathrm{Aff}_P$ but not grants, which name a stage only: in the eligibility example the granted actions are the same at both review statuses")
+# 4. the loop through the crew
+cw("modelled strategies and an emulated world do (spec 5.2; 18:13). One cycle of one seat, with the ids", "modelled strategies and an emulated world do (spec 5.2; 18:13). One cycle of one role, with the ids")
+cw("| # | The operator | What byoo does | Wire |", "| # | The player | What byoo does | Wire |")
+cw(
+    "| 1 | **Reads** its instruments: the listing, with the panel's values |",
+    "| 1 | **Reads** its listing, with the values of the listed variables |",
+)
+cw(
+    "the rows return on a permit, filtered to the proposal (I-3), as the actor's own (I-4)",
+    "the rows return on a permissible decision, filtered to the decision's move (I-3), as the actor's own (I-4)",
+)
+cw("| the processor chain runs for each (section 5); results reach reply on W-54, only on a permit |", "| the oracle chain runs for each (section 5); results reach reply on W-54, only on a permissible decision |")
+cw("| 3 | **Chooses** a proposal, by its own strategy,", "| 3 | **Chooses** a move, by its own strategy,")
+cw(
+    "| 4 | **Lands** it as a write | the eight stages of spec 4.1: role check and state check (the knobs and interlocks of the table above), the rule check on the estimate $\\Delta$ (a forecast affecting a decision through a declared check, I-1), decide, land and advance. The position moves only here | the resolution's wires |",
+    "| 4 | **Actuates** it as a write | the eight stages of spec 4.1: role check and state check (the granted actions and guards of the table above), the rule check on the estimate $\\Delta$ (a forecast affecting a decision through a declared check, I-1), decide, actuate and advance. The position moves only here | the resolution's wires |",
+)
+cw(
+    "| the landing writes $y^{+} = (L(\\hat x), n)$, the measured loss: the only write of $y$ (I-1; spec 4.6) | W-30 into decide; the permit into advance |",
+    "| the actuation writes $y^{+} = (L(\\hat x), n)$, the measured metric: the only write of $y$ (I-1; spec 4.6) | W-30 into decide; the permissible decision into advance |",
+)
+cw("| 6 | **Reads again**: $y$ is on the panel, and a guard may read it", "| 6 | **Reads again**: $y$ is among the listed variables, and a guard may read it")
+cw("by outside change $w_n$ and the systems' dispositions in the meantime", "by outside change $w_n$ and the dispositions of the systems of record in the meantime")
+cw(
+    "no processor result is written as a measurement or an observation (I-1; 10:27). They meet at the operator, who reads both,",
+    "no oracle result is written as a measurement or an observation (I-1; 10:27). They meet at the player, who reads both,",
+)
+cw(
+    "the landing changes the world, and the measured loss that follows is the feedback on the choice (18:37).",
+    "the actuation changes the world, and the measured metric that follows is the feedback on the choice (18:37).",
+)
+# 5. considering alternatives
+cw("An execute whose candidates, one proposal or several, are carried", "An execute whose candidates, one move or several, are carried")
+cw("It starts a processor's run, writes nothing to the domain", "It starts an oracle's run, writes nothing to the domain")
+cw("so a seat holds it as a knob: granted in $\\Gamma$, afforded by stage,", "so a role holds it as a granted action: granted in $\\Gamma$, afforded by stage,")
+cw("**The processor pattern** (FA-1 item 3), filled by the expected-loss impact, the first example:", "**The oracle pattern** (FA-1 item 3), filled by the expected-metric impact, the first example:")
+cw("| Hook | In general | The expected-loss execute |", "| Hook | In general | The expected-metric execute |")
+cw("| the seat holds the execute at the stage; the game declares its guards, if any |", "| the role holds the execute at the stage; the game declares its guards, if any |")
+cw(
+    "the board attaches it (the scope's default), not the user's processor | for each candidate $u$, the as-if belief $\\tilde x(\\hat x, u)$ and the oracle inputs $\\beta_i$ names (loss inputs, spec 2.3) |",
+    "the board attaches it (the scope's default), not the user's oracle | for each candidate $u$, the as-if belief $\\tilde x(\\hat x, u)$ and the measure inputs $\\beta_i$ names (the metrics' inputs, spec 2.3) |",
+)
+cw(
+    "| the processor, any oracle; the custodian hosts it (18:31) | the metric's oracles $\\ell_i$ (oracle calls); a long-running processor holds its job, and a later execute asks it (18:35) |",
+    "| the oracle, any machine outside the game; the custodian hosts it (18:31) | the metric's measures $\\ell_i$, computed by oracles (oracle calls); a long-running oracle holds its job, and a later execute asks it (18:35) |",
+)
+cw("$\\Delta(\\hat x, u)$ (loss evaluation), with a ruling", "$\\Delta(\\hat x, u)$ (metric evaluation), with a ruling")
+cw("the values are those the resolution computes (R-9)", "the values are those the resolution computes (R-9)")
+cw("through W-55 and a logging rule or verbose persistence", "through W-55 and a ledger rule or verbose persistence")
+cw("worker ana, losses (remaining, waiting, defects)", "worker ana, metrics (remaining, waiting, defects)")
+cw("both afforded and permitted by the first stage:", "both afforded and permissible at the first stage:")
+cw("| permitted by the rule; one more case now waits for review |", "| allowed by the rule; one more case now waits for review |")
+cw("| permitted by the rule; no new waiting |", "| allowed by the rule; no new waiting |")
+cw(
+    "The losses conflict (remaining against waiting), and the results let the operator choose `take`: the larger reduction, with no new waiting. The execute landed nothing; the choice is landed as a write, and the next measurement shows whether the measured change matches $\\Delta$. The numbers are the game's oracles on this state,",
+    "The metrics conflict (remaining against waiting), and the results let the player choose `take`: the larger reduction, with no new waiting. The execute actuated nothing; the choice is actuated as a write, and the next measurement shows whether the measured change matches $\\Delta$. The numbers are the game's measures on this state,",
+)
+# 6. what a role at a stage may never see or do
+cw("## 6. What a seat may never see or do", "## 6. What a role at a stage may never see or do")
+cw("the seat reads panel values as observed |", "the role reads the values of its listed variables as observed |")
+cw("| a variable outside its panel, by default:", "| a variable outside its listed variables, by default:")
+cw(
+    "| a listing or an execute's result on a refusal, or for a proposal other than its permit's | the reply returns them only on a permit, filtered to its proposal | I-3 |",
+    "| a listing or an execute's result on a refusal, or for a move other than its decision's | the reply returns them only on a permissible decision, filtered to its move | I-3 |",
+)
+cw("| the operators' loop is the system's: listing evaluation runs in `spec/logical/`, and only section 4's resolution null-fills `reply.listing` |", "| the players' loop is the engine's: listing evaluation runs in `spec/logical/`, and only section 4's resolution null-fills `reply.listing` |")
+cw(
+    "or write a processor result as a measurement or an observation | the estimate and the measurement are held apart in value; results reach decisions through declared checks and the operators |",
+    "or write an oracle result as a measurement or an observation | the estimate and the measurement are held apart in value; results reach decisions through declared checks and the players |",
+)
+cw("| each lands and writes nothing, by default; a rule naming its landing's kind records it | I-2 |", "| each actuates and writes nothing, by default; a rule naming its actuation's kind records it | I-2 |")
+cw("never the actor, the domain or the measured losses |", "never the actor, the domain or the measured metrics |")
+cw("| the strategies are the operators' |", "| the strategies are the players' |")
+cw(
+    "Command and custodian are not seats: command reaches no request, land or advance and acts only through an operator role, and the custodian reaches no decision (D-2; 17:30). Four eyes between persons reads the actor and is outside a seat's derivation (R-18).",
+    "Command and custodian are not roles at a stage: command reaches no request, actuate or advance and acts only through a player's role, and the custodian reaches no decision (D-2; 17:30). Four eyes between persons reads the actor and is outside a role's derivation (R-18).",
+)
+# 7. the worked table of listings
+cw("## 7. The worked seat table", "## 7. The worked table of listings")
+cw(
+    "each role at each position where it holds a case-action knob. It is derived from the examples' own declarations, and the script of section 7.4 regenerates it and compares. Columns: the knobs the role holds there, the live ones among them, the interlocks on the live knobs, and the panel at the stage, which is the union of the default $\\mathrm{Rel}_a$ over all the knobs (FA-1 item 1). None of the examples declares a $\\mathrm{Rel}_a$, a place, a read or an execute, so each panel is the default and each knob is a write; the measurement is in the second table.",
+    "each role at each position where it holds a case action. It is derived from the examples' own declarations, and the script of section 7.4 regenerates it and compares. Columns: the actions the role holds there (granted), the live ones among them, the guards on the live actions, and the listed variables at the stage, which are the union of the default $\\mathrm{Rel}_a$ over all the granted actions (FA-1 item 1). None of the examples declares a $\\mathrm{Rel}_a$, a place, a read or an execute, so the listed variables are the default and each granted action is a write; the measurement is in the second table.",
+)
+cw("### 7.1 Seats by position", "### 7.1 Listings by position")
+cw("### 7.2 The measurement knob", "### 7.2 The measurement action")
+cw(
+    "Its default panel is $\\{y, \\sigma\\}$, which joins the role's panel (`ClassDecl.panel`) and is shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the losses read ($\\beta_i$), which observe reads for the measurement but which the default $\\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 9).",
+    "Its default listed variables are $\\{y, \\sigma\\}$, which join the role's listed variables (`GameDeclaration.listed_variables`) and are shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the metrics read ($\\beta_i$), which observation reads for the measurement but which the default $\\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 10).",
+)
+cw(
+    "A baton pass: each role holds one or two stages, and each seat has live knobs only there. The signer's panel is `signature, y, σ`: it carries $y$ because `send`'s guard reads the measured missing parts, and carries no draft. The drafter's carries `draft` because `finish` is guarded by `has_draft`.",
+    "A baton pass: each role holds one or two stages, and each role has live actions only there. The signer's listed variables are `signature, y, σ`: they carry $y$ because `send`'s guard reads the measured missing parts, and carry no draft. The drafter's carry `draft` because `finish` is guarded by `has_draft`.",
+)
+cw(
+    "The empty role policy gives one seat holding every action at every stage (spec 2.5), so the knobs and the panel are the same in every row, and only the live set and the interlocks change with the position and status: `release` is live only at (review, approved) and is interlocked by `within_acceptable_range`. A seat's panel does not narrow when the grants do not.",
+    "The empty roles slot gives one role holding every action at every stage (spec 2.5), so the granted actions and the listed variables are the same in every row, and only the live set and the guards change with the position and status: `release` is live only at (review, approved) and is guarded by `within_acceptable_range`. A role's listed variables do not narrow when the grants do not.",
+)
+cw(
+    "- **traceability** (operator, reviewer, engineer). The re-entry is `reopen`: it is granted at every stage but afforded only at attest and closed, so rows at analyse and review show it as a knob that is not live. The engineer alone attests, with two interlocks. The reviewer's panel at review is `σ` alone, because `pass` and `redirect` write nothing and have no guard (flagged, section 9).",
+    "- **traceability** (preparer, reviewer, engineer). The re-entry is `reopen`: it is granted at every stage but afforded only at attest and closed, so rows at analyse and review show it as a granted action that is not live. The engineer alone attests, with two guards. The reviewer's listed variables at review are `σ` alone, because `pass` and `redirect` write nothing and have no guard (flagged, section 10).",
+)
+cw(
+    "Two seats and a shared queue. The worker's panel at doing has `defects`, read by the guard on `submit`; the reviewer's at review has it for `approve`.",
+    "Two roles and a shared queue. The worker's listed variables at doing have `defects`, read by the guard on `submit`; the reviewer's at review have it for `approve`.",
+)
+cw("Its panel reads both sensors and the accepted value.", "Its listed variables name both sensors and the accepted value.")
+cw(
+    "- **minimal** declares no role policy. It has the one seat $\\mathrm{none}$ (spec 2.5),",
+    "- **minimal** declares no roles. It has the one role $\\mathrm{none}$ (spec 2.5),",
+)
+cw("(the 25 seat rows and the 7 measurement rows)", "(the 25 listing rows and the 7 measurement rows)")
+cw(
+    "with the script saved as `seats.py` in a scratch directory (a file of its own, not the generator `tests/support/listings.py`), as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.",
+    "with the script saved as `listing_tables.py` in a scratch directory (a file of its own, not the generator `tests/support/listings.py`), as `PYTHONPATH=spec uv run --frozen python listing_tables.py notes/mission-2/logical/crew-stations.md`.",
+)
+# the script of 7.4 (a python block: ruff formats it)
+cw(
+    '"""Derive each role-bearing example\'s seat table from its declarations; compare with D-3\'s table.\n\nRun from the repository root:  PYTHONPATH=spec uv run --frozen python seats.py [crew-stations.md]',
+    '"""Derive each role-bearing example\'s listing table from its declarations; compare with D-3\'s table.\n\nRun from the repository root:  PYTHONPATH=spec uv run --frozen python listing_tables.py [crew-stations.md]',
+)
+cw('"""The variables the losses read (β_i), for information beside the measurement\'s panel."""', '"""The variables the metrics read (β_i), for information beside the measurement\'s listed variables."""')
+cw(
+    "            knobs = {a for (q, a, s) in d[\"grants\"] if q == r and s in (stage, \"*\") and a != A_Y}\n            if not knobs:\n                continue\n            live = knobs & d[\"aff\"][key]\n            lock = \"; \".join(",
+    "            granted = {a for (q, a, s) in d[\"grants\"] if q == r and s in (stage, \"*\") and a != A_Y}\n            if not granted:\n                continue\n            live = granted & d[\"aff\"][key]\n            guarded = \"; \".join(",
+)
+cw("            panel = sorted(set().union(*(rel(d, a) for a in knobs)) - {SIGMA}) + [SIGMA]", "            listed = sorted(set().union(*(rel(d, a) for a in granted)) - {SIGMA}) + [SIGMA]")
+cw('                    ", ".join(sorted(knobs)),', '                    ", ".join(sorted(granted)),')
+cw('                    lock or "none",\n                    ", ".join(panel),', '                    guarded or "none",\n                    ", ".join(listed),')
+cw(
+    '        (" seat rows", ROWS, "| Example | Role | Position"),\n        (" measurement rows", MEASURE, "| Example | Role | Measurement panel"),',
+    '        (" listing rows", ROWS, "| Example | Role | Position"),\n        (" measurement rows", MEASURE, "| Example | Role | Measurement listed variables"),',
+)
+cw('            "seat rows,",', '            "listing rows,",')
+cw("25 seat rows: the table in notes/mission-2/logical/crew-stations.md matches the declarations", "25 listing rows: the table in notes/mission-2/logical/crew-stations.md matches the declarations")
+cw("letters 4 seat rows, 2 measuring roles\neligibility 5 seat rows, 1 measuring roles\ntraceability 11 seat rows, 2 measuring roles\ngame 3 seat rows, 2 measuring roles\nsensing 2 seat rows, 0 measuring roles",
+   "letters 4 listing rows, 2 measuring roles\neligibility 5 listing rows, 1 measuring roles\ntraceability 11 listing rows, 2 measuring roles\ngame 3 listing rows, 2 measuring roles\nsensing 2 listing rows, 0 measuring roles")
+cw(
+    "With the drafter's panel cell changed from `draft, σ` to `σ`, the same run stops:\nAssertionError: (' seat rows',",
+    "With the drafter's listed variables cell changed from `draft, σ` to `σ`, the same run stops:\nAssertionError: (' listing rows',",
+)
+# 8. one binding
+cw(
+    "in the examples and the tests an emulated world, at a fieldsite a real system. A seat's view is a function of the game (section 2), so it is the same under either filling.",
+    "in the examples and the tests an emulated world, at a fieldsite the real world. A role's listing is a function of the game (section 2), so it is the same under either filling.",
+)
+cw("| | An emulated world (the examples and the tests) | A real system (a fieldsite) |", "| | An emulated world (the examples and the tests) | The real world (a fieldsite) |")
+cw("| sensors: observe's adapters, the disturbance input, the clock sensor |", "| sensors: observation's adapters, the disturbance input, the clock sensor |")
+cw("| real sensors reading the systems |", "| real sensors reading the systems of record |")
+cw("| actuators: land's adapters | emulated systems answering for the declared writes | real actuators |", "| actuators: actuate's adapters | emulated systems of record answering for the declared writes | real actuators |")
+cw("| processors | the same slot, hosted by the custodian | the same slot, hosted by the custodian |", "| oracles | the same slot, hosted by the custodian | the same slot, hosted by the custodian |")
+cw("| the operators: request | scripted or modelled strategies $\\pi_\\alpha$ and an arrival order $\\psi$ (spec 5.2, 6.5) | people and agents at the seats |", "| the players: request | scripted or modelled strategies $\\pi_\\alpha$ and an arrival order $\\psi$ (spec 5.2, 6.5) | people and agents in the roles |")
+cw("| the seat's view | $\\mathrm{Kn}$, $\\mathrm{Live}$, $\\mathrm{Listed}$ from the declarations | identical |", "| a role's listing | $\\mathrm{Kn}$, $\\mathrm{Live}$, $\\mathrm{Listed}$ from the declarations | identical |")
+cw("| where panel values come from | the emulated sensors | real sensors |", "| where the values of the listed variables come from | the emulated sensors | real sensors |")
+cw("not a component of byoo; the seat views are documentation (the note at the head of this record).", "not a component of byoo; the role's listings are documentation (the note at the head of this record).")
+cw(
+    "meets the same knobs, panels and procedures over a real system: the same game bound over a second source gives the same seat view (R-10), and the only change is the source of the numbers on the instruments.",
+    "meets the same granted actions, listed variables and procedures over the real world: the same game bound over a second source gives the same role's listing (R-10), and the only change is the source of the numbers in the listing.",
+)
+# 9. test hooks
+cw(
+    "1. **Seat view generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator (`tests/support/listings.py`) produces per role and stage the knobs, the live set, the procedures (interlocks, destination, write scope, rule form) and the panel from its declarations,",
+    "1. **Role's listing generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator (`tests/support/listings.py`) produces per role and stage the granted actions, the live set, the procedures (guards, destination, write scope, rule form) and the listed variables from its declarations,",
+)
+cw(
+    "2. **Knobs are the grant slice.** $\\mathrm{Kn}(r, s)$ equals the $\\Gamma^{\\ast}$ slice; a mutated grant changes the knobs, live set and panel of that role and stage and of no other.",
+    "2. **Granted actions are the grant slice.** $\\mathrm{Kn}(r, s)$ equals the $\\Gamma^{\\ast}$ slice; a mutated grant changes the granted actions, live set and listed variables of that role and stage and of no other.",
+)
+cw(
+    "3. **Default panel (R-7).** With no $\\mathrm{Rel}_a$ declared, $\\mathrm{Rel}_a$ is the action's guard reads, its writes and $\\sigma$, with $y$ where a guard reads it; the panel is the union over the knobs (T-13).",
+    "3. **Default listed variables (R-7).** With no $\\mathrm{Rel}_a$ declared, $\\mathrm{Rel}_a$ is the action's guard reads, its writes and $\\sigma$, with $y$ where a guard reads it; the listed variables are the union over the granted actions (T-13).",
+)
+cw("the panel is exactly the union with the override,", "the listed variables are exactly the union with the override,")
+cw("5. **Closed set.** Every panel lies in $K \\cup \\{\\sigma, y\\}$; no seat panel names a log, a store or a credential.", "5. **Closed set.** Every set of listed variables lies in $K \\cup \\{\\sigma, y\\}$; no role's listed variables name a log, a store or a credential.")
+cw("6. **A granted read returns the panel (R-8, I-5).**", "6. **A granted read returns the listed variables (R-8, I-5).**")
+cw("as not permitted to the role or not afforded;", "as not permissible to the role or not afforded;")
+cw("8. **Landing writes nothing (I-2).** After a read and after an execute, $\\xi$, $\\sigma$ and $y$ are unchanged and no case moves; a rule naming the landing's kind records it", "8. **Actuation writes nothing (I-2).** After a read and after an execute, $\\xi$, $\\sigma$ and $y$ are unchanged and no case moves; a rule naming the actuation's kind records it")
+cw("9. **Permit-filtered replies (I-3, I-4).** A result returns only on a permit and is filtered to its proposal;", "9. **Replies on a permissible decision (I-3, I-4).** A result returns only on a permissible decision and is filtered to its move;")
+cw("changes only when an $a_y$ lands; no processor result appears", "changes only when an $a_y$ is actuated; no oracle result appears")
+cw(
+    "11. **The expected-loss execute (R-9).** For one candidate and for several, it returns $\\hat L$ and $\\Delta$ equal to the resolution's under a rule",
+    "11. **The expected-metric execute (R-9).** For one candidate and for several, it returns $\\hat L$ and $\\Delta$ equal to the resolution's under a rule",
+)
+cw("12. **Interlocks shown.** For each live knob the row shows", "12. **Guards shown.** For each live action the row shows")
+cw(
+    "and conflicting losses, a scripted operator reads (CL-5, CL-3), considers two or more alternatives (W-54, CL-4), chooses by the result, lands, and measures; over a run bound to an emulated world the measured loss follows. The choice differs from the one the same strategy makes without the considering result, so the loop is real; each cycle shows the order read, consider, land, measure (T-17). Drift acts between rounds in that run, on the interval's read: an inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every index an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record. The physical level owns the remedy (a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only).",
+    "and conflicting metrics, a scripted player reads (CL-5, CL-3), considers two or more alternatives (W-54, CL-4), chooses by the result, actuates, and measures; over a run bound to an emulated world the measured metric follows. The choice differs from the one the same strategy makes without the considering result, so the loop is real; each cycle shows the order read, consider, actuate, measure (T-17). Drift acts between rounds in that run, on the interval's read: an inform-only rule's estimate reads enter the permissible decision (spec 4.9, DEP-11), so under drift at every index an `adjust` is stale and no write is actuated, a livelock of any write whose permissible decision reads the drifting record. The physical level owns the remedy (an acceptable range of staleness for continuous variables, or estimate reads outside the stale test for inform-only).",
+)
+cw("14. **Feedback closed.** After the landing, the next $a_y$ lands $y^{+}$", "14. **Feedback closed.** After the actuation, the next $a_y$ actuates $y^{+}$")
+cw(
+    "15. **One view over a second source (R-10).** A seat's view is identical under the first emulated binding and a second emulated source, game unchanged: the same game bound over a second source gives the same seat view.",
+    "15. **One listing over a second source (R-10).** A role's listing is identical under the first emulated binding and a second emulated source, game unchanged: the same game bound over a second source gives the same role's listing.",
+)
+cw(
+    "16. **Folded and empty role parts.** Under the null role part and under the empty role policy the one seat $\\mathrm{none}$ has the same live set at every position.",
+    "16. **Folded and empty role parts.** Under the null roles part and under the empty roles slot the one role $\\mathrm{none}$ has the same live set at every position.",
+)
+cw(
+    "17. **Diagnostics, never refusals.** A seat with a panel and no read grant, and a knob granted but never afforded (traceability's operator holding `reopen` at the start),",
+    "17. **Diagnostics, never refusals.** A role at a stage with listed variables and no read grant, and a granted action never afforded (traceability's preparer holding `reopen` at the start),",
+)
+cw(
+    "18. **Seat views drawn (D-6).** The seat view figure per role-bearing example is generated",
+    "18. **Role's listings drawn (D-6).** The listing figure per role-bearing example is generated",
+)
+# 10. flagged
+cw("uses candidates that are afforded and permitted.", "uses candidates that are afforded and permissible.")
+cw("for a place's proposals; not tested", "for a place's moves; not tested")
+cw("Items found while deriving the seats; none is decided here,", "Items found while deriving the listings; none is decided here,")
+cw(
+    "1. **The measurement's default panel.** FA-1's default gives $\\{y, \\sigma\\}$, but observe reads the oracle inputs $\\beta_i$ to measure, and the table shows them outside the panel (section 7.2). The same holds for an action under a rule: the estimate reads $\\beta_i$, and the default panel does not name it. A seat that measures then sees the result but not the inputs. Candidate readings: keep the default and let a game override (R-7), or take $\\beta_i$'s variables as the loss-reading analogue of the guards' reads.",
+    "1. **The measurement's default listed variables.** FA-1's default gives $\\{y, \\sigma\\}$, but observation reads the measure inputs $\\beta_i$ to measure, and the table shows them outside the listed variables (section 7.2). The same holds for an action under a rule: the estimate reads $\\beta_i$, and the default listed variables do not name it. A role that measures then sees the result but not the inputs. Candidate readings: keep the default and let a game override (R-7), or take $\\beta_i$'s variables as the metric-reading analogue of the guards' reads.",
+)
+cw(
+    "2. **Default panels of decision-only actions are thin.** `pass` and `redirect` (traceability) write nothing and have no guard, so the reviewer's panel at review is `σ`: the reviewer decides on nothing the panel shows. The letters signer's panel has no draft. The override exists for this (18:16, R-7), but the default leaves such a seat blind.",
+    "2. **Default listed variables of decision-only actions are thin.** `pass` and `redirect` (traceability) write nothing and have no guard, so the reviewer's listed variables at review are `σ`: the reviewer decides on nothing they show. The letters signer's listed variables have no draft. The override exists for this (18:16, R-7), but the default leaves such a role blind.",
+)
+cw(
+    "3. **Panel over granted, not afforded.** FA-1 takes the union over the actions the role is granted at the stage. A grant at every stage (`*`) therefore puts an action's variables on the panel where the action is not afforded (eligibility's panel is the same at every position; traceability's reopen).",
+    "3. **Listed variables over granted, not afforded.** FA-1 takes the union over the actions the role is granted at the stage. A grant at every stage (`*`) therefore puts an action's variables among the listed variables where the action is not afforded (eligibility's listed variables are the same at every position; traceability's reopen).",
+)
+cw(
+    "so its knob does not depend on the case's stage, and a stage-named grant of $a_y$ other than $\\varnothing$ or $\\ast$ never fires. The table adds the measurement's panel to every row of a role holding it;",
+    "so its granted action does not depend on the case's stage, and a stage-named grant of $a_y$ other than $\\varnothing$ or $\\ast$ never fires. The table adds the measurement's listed variables to every row of a role holding it;",
+)
+cw(
+    "For the expected-loss execute the natural declaration is the union over its candidates' $\\mathrm{Rel}$ and $\\beta_i$; undecided.",
+    "For the expected-metric execute the natural declaration is the union over its candidates' $\\mathrm{Rel}$ and $\\beta_i$; undecided.",
+)
+cw("and whether a seat may consider an action it does not hold.", "and whether a role may consider an action it does not hold.")
+cw("6. **Places and relaxations.** A relaxation's knob is the place's name in $\\Gamma$", "6. **Places and relaxations.** A relaxation's granted action is the place's name in $\\Gamma$")
+cw(
+    "so a seat's knobs and panel do not vary with a status, only its live set does (eligibility). Whether a status-sensitive grant is wanted is a question of the role policy, not of this derivation.",
+    "so a role's granted actions and listed variables do not vary with a status, only its live set does (eligibility). Whether a status-sensitive grant is wanted is a question of the roles slot, not of this derivation.",
+)
+cw(
+    "8. **New terms for D-7:** seat, knob, instrument, panel, interlock, procedure, live knob, consider. None clashes with the glossary's senses (checked by search for panel, seat, instrument and knob).",
+    "8. **New terms for D-7:** role at a stage, granted action, listed variables, guard on a live action, procedure, live action, consider. None clashes with the glossary's senses (checked by the glossary test).",
+)
+cw(
+    "10. **Answered (crew flag 5, FA-1 section 7, F-11).** The expected-loss execute does not check a candidate's affordance or guards: the estimate follows the formula for any write action on a held case, and a seat that wants only the permitted candidates reads the listing.",
+    "10. **Answered (crew flag 5, FA-1 section 7, F-11).** The expected-metric execute does not check a candidate's affordance or guards: the estimate follows the formula for any write action on a held case, and a role that wants only the permissible candidates reads the listing.",
+)
+
+
+# ---- spec/physical/trace.py: the quotation of LR-17 (requirements.yaml:291's words) ---------------------------
+HAND.append(
+    (
+        TRACE,
+        "requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level",
+        "requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level",
+    )
+)
+
+
+# ---- the engine ------------------------------------------------------------------------------------------------
+
+
+def apply(texts: dict[str, str]):
+    """Return (new texts, problems, report)."""
+    out, problems, report = dict(texts), [], []
+    for i, (path, pattern, repl, expected, probe) in enumerate(RULES):
+        count = len(re.findall(pattern, out[path]))
+        present = out[path].count(probe)
+        if count == expected:
+            out[path] = re.sub(pattern, repl, out[path])
+            report.append(f"rule {i} {path.rsplit('/', 1)[-1]}: {count} (expected {expected}) applied")
+        elif count == 0 and present >= 1:
+            report.append(f"rule {i} {path.rsplit('/', 1)[-1]}: 0, already done ({present} of the probe)")
+        else:
+            problems.append(f"rule {i} {path}: {count} matches, expected {expected}")
+    for path, old, new in HAND:
+        n = out[path].count(old)
+        if (n == 0 and new in out[path]) or (old in new and out[path].count(new) == 1):
+            report.append(f"hand {path.rsplit('/', 1)[-1]}: already done {old[:50]!r}")
+        elif n == 1:
+            out[path] = out[path].replace(old, new)
+            report.append(f"hand {path.rsplit('/', 1)[-1]}: applied {old[:50]!r}")
+        else:
+            problems.append(f"hand {path}: the old text occurs {n} times, not once: {old[:70]!r}")
+    return out, problems, report
+
+
+def main(argv: list[str]) -> int:
+    counts = "--counts" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    root = Path(args[0]) if args else Path.cwd()
+    texts = {f: (root / f).read_text(encoding="utf-8") for f in FILES}
+    out, problems, report = apply(texts)
+    if not problems:
+        problems += checks.before(texts, out)
+    for line in report:
+        print(line)
+    if problems:
+        print("REFUSED, nothing written:")
+        for p in problems:
+            print("  " + p)
+        return 1
+    changed = [f for f in FILES if out[f] != texts[f]]
+    if counts:
+        print(f"--counts: {len(changed)} files would change, nothing written")
+        return 0
+    for f in changed:
+        (root / f).write_text(out[f], encoding="utf-8")
+    print(f"wrote {len(changed)} files: " + ", ".join(Path(f).name for f in changed))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
+================== rules/checks.py
+"""Structure checks of the logical records unit RL-3 (WP20): board.md, requirements.yaml, crew-stations.md.
+
+    before(texts_before, texts_after)   in recs.py, on the texts, before anything is written
+    after(root, base)                   `uv run --frozen python checks.py [ROOT] [BASE]` on the tree the script and the
+                                        generators left (BASE is a fresh archive or clone of the unit's base; default none)
+
+Each check returns a list of problems, empty when it holds. They are the shape the readers of these records depend on: the
+requirements' ids, statuses and traces (a rename is of words, never of the register), the board's section 6 and 7 as the
+board's reader and the component map read them, the two tables of section 7 of crew-stations.md as the listings test reads
+them, and every pointer to a file or a name of the code, which has to resolve. `before` reads text alone (no third-party
+package), so recs.py runs on any Python 3.9 or later.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+L = "notes/mission-2/logical/"
+BOARD, REQS, CREW = L + "board.md", L + "requirements.yaml", L + "crew-stations.md"
+PICTURE_TERMS = ("seat", "knob", "panel", "instrument", "interlock")
+
+
+def requirement_facts(text: str) -> list[tuple[str, ...]]:
+    """Each requirement's id, status and traces_to line, and its verified_by lines, in order (the register: unchanged)."""
+    facts, cur = [], None
+    for line in text.split("\n"):
+        m = re.match(r"  - id: (\S+)$", line)
+        if m:
+            cur = [m.group(1)]
+            facts.append(cur)
+        elif cur is not None and re.match(r"    (status|traces_to|verified_by|verification): ?", line):
+            cur.append(line.strip())
+        elif cur is not None and re.match(r"      - (tests|spec|scripts)/", line):
+            cur.append(line.strip())
+    return [tuple(f) for f in facts]
+
+
+def requirements_problems(b: str, a: str) -> list[str]:
+    before, after = requirement_facts(b), requirement_facts(a)
+    out = []
+    if [f[0] for f in before] != [f[0] for f in after]:
+        out.append("requirements.yaml: the ids or their order changed")
+    for x, y in zip(before, after):
+        if x != y:
+            out.append(f"requirements.yaml {x[0]}: status, traces_to or a verified_by line changed")
+    if not after:
+        out.append("requirements.yaml: no requirement read")
+    return out
+
+
+def board_problems(a: str, b: str | None = None) -> list[str]:
+    out = []
+    sec = a.split("## 6. Flagged", 1)
+    if len(sec) != 2:
+        return ["board.md: no '## 6. Flagged'"]
+    body = sec[1].split("\n## ", 1)[0]
+    for n in range(1, 9):
+        m = re.search(rf"- \*\*F-{n}\. .*?\((resolved|ruled|open)", body)
+        if not m:
+            out.append(f"board.md: F-{n} has no state mark (resolved, ruled or open) in section 6")
+    if "## 7." not in a or "```yaml" not in a.split("## 7.", 1)[1]:
+        out.append("board.md: section 7 has no yaml block")
+    if "## 4. Consistency with the tier" not in a:
+        out.append("board.md: the heading '4. Consistency with the tier' (kept, ACE D4) is gone: the component map anchors on it")
+    if b is not None and len(re.findall(r"^## ", a, re.M)) != len(re.findall(r"^## ", b, re.M)):
+        out.append("board.md: the number of sections changed")
+    return out
+
+
+def crew_problems(a: str) -> list[str]:
+    out = []
+    lines = a.split("\n")
+    heads = [i for i, ln in enumerate(lines) if ln.startswith("| Example | Role | ")]
+    kinds = [lines[i].split("|")[3].strip() for i in heads]
+    if len(heads) != 2 or not kinds[0].startswith("Position") or not kinds[1].startswith("Measurement listed variables"):
+        out.append(f"crew-stations.md: the two tables of section 7 are not found by their headers: {kinds}")
+        return out
+    for i, n in zip(heads, (25, 7)):
+        rows = 0
+        j = i + 2
+        while j < len(lines) and lines[j].startswith("|"):
+            rows += 1
+            j += 1
+        if rows != n:
+            out.append(f"crew-stations.md: the table at line {i + 1} has {rows} rows, expected {n}")
+    sec = a.split("### 7.4", 1)[1].split("\n## 8.", 1)[0] if "### 7.4" in a else ""
+    for s in ("tests/support/test_support_listings.py", "from functional.examples import eligibility, game, letters"):
+        if s not in sec:
+            out.append(f"crew-stations.md: section 7.4 lacks {s!r}")
+    for s in ('"| Example | Role | Position"', '"| Example | Role | Measurement listed variables"'):
+        if s not in sec:
+            out.append(f"crew-stations.md: the script of 7.4 lacks the header string {s}")
+    if "\\mathrm{Panel}" in a:
+        out.append("crew-stations.md: `\\mathrm{Panel}` remains (the glossary's symbol is Listed)")
+    # the retired words of the picture stay only in the head note and section 1
+    cut = next((i for i, ln in enumerate(lines) if ln.startswith("## 2.")), len(lines))
+    for i, ln in enumerate(lines):
+        if i >= cut and re.search(r"\b(seats?|knobs?|panels?|instruments?|interlocks?)\b", ln, re.I):
+            out.append(f"crew-stations.md:{i + 1}: a word of the picture outside the head note and section 1: {ln[:60]!r}")
+    # the step of a player's cycle stays only as 'step 2' and 'step 5'
+    for i, ln in enumerate(lines):
+        if re.search(r"\bstep\b(?! [25]\b)", ln):
+            out.append(f"crew-stations.md:{i + 1}: 'step' that is not 'step 2' or 'step 5': {ln[:60]!r}")
+    return out
+
+
+RETIRED = re.compile(
+    r"\b(operators?|permits?|permitted|proposals?|processors?|loss(es)?|tolerance|landing|lands?|landed|knobs?|seats?"
+    r"|panels?|instruments?|interlocks?|logging|plant)\b",
+    re.I,
+)
+
+
+def retired_problems(name: str, text: str, skip_before: int = 0) -> list[str]:
+    """No retired word of the rename table in the text (the lines before `skip_before` are the picture's)."""
+    out = []
+    for i, ln in enumerate(text.split("\n")):
+        if i < skip_before:
+            continue
+        m = RETIRED.search(ln)
+        if m:
+            out.append(f"{name}:{i + 1}: {m.group(0)!r}: {ln[:70]!r}")
+    return out
+
+
+def before(b: dict[str, str], a: dict[str, str]) -> list[str]:
+    out = requirements_problems(b[REQS], a[REQS]) + board_problems(a[BOARD], b[BOARD]) + crew_problems(a[CREW])
+    cut = next((i for i, ln in enumerate(a[CREW].split("\n")) if ln.startswith("## 2.")), 0)
+    out += retired_problems("board.md", a[BOARD]) + retired_problems("requirements.yaml", a[REQS])
+    out += retired_problems("crew-stations.md", a[CREW], cut)
+    return out
+
+
+def pointer_problems(root: Path) -> list[str]:
+    """Each backticked or bare path of the code (tests/, spec/, scripts/) in the three records exists, and each backticked
+    dotted or CamelCase or snake_case name occurs in the code."""
+    import subprocess
+
+    out = []
+    done = subprocess.run(
+        ["git", "ls-files", "spec/*.py", "tests/*.py"], cwd=root, capture_output=True, text=True, check=True
+    ).stdout.split()
+    src = "\n".join((root / f).read_text(encoding="utf-8") for f in done)
+    for f in (BOARD, REQS, CREW):
+        text = (root / f).read_text(encoding="utf-8")
+        for m in re.finditer(r"(?<![\w/.-])((?:tests|spec|scripts)/[\w/.\-]+\.(?:py|md|yaml|sh|mmd))", text):
+            if not (root / m.group(1)).exists():
+                out.append(f"{f}: the path {m.group(1)} does not exist")
+        for m in re.finditer(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)(?:\([^`]*\))?`", text):
+            name = m.group(1)
+            if name == "listing_tables.py" or not (("." in name) or ("_" in name) or re.match(r"[A-Z][a-z]", name)):
+                continue
+            if name.endswith(".py") or name.endswith(".md"):
+                continue
+            if not all(re.search(r"\b" + re.escape(p) + r"\b", src) for p in name.split(".")):
+                out.append(f"{f}: the name `{name}` occurs nowhere in the code")
+    return out
+
+
+def kept_problems(root: Path) -> list[str]:
+    """Every hit of the 58 terms in the unit's files has its row, with its count (R0's own functions: `search_terms`,
+    `tree_hits`, `parse`), and every row of the unit has its hit. The folder is not finished, so R0's own check does not
+    ask for a row where a hit is; this one does."""
+    sys.dont_write_bytecode = True
+    sys.path[:0] = [str(root / "tests" / "scripts"), str(root / "scripts")]
+    import rename_list_checks as rc
+
+    doc = rc.parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+    terms = rc.search_terms(doc)
+    files = tuple(L + f for f in ("board.md", "requirements.yaml", "requirements.md", "crew-stations.md")) + tuple(
+        L + "figures/" + p.name for p in sorted((root / L / "figures").glob("*.mmd"))
+    )
+    hits = rc.tree_hits(root, terms, files)
+    have: dict[tuple[str, str], int] = {}
+    for ln in (root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8").split("\n"):
+        c = [x.strip() for x in ln.split(" | ")]
+        if len(c) >= 5 and c[0] == "| RL-3":
+            have[(c[1].strip("`"), c[2].strip("`"))] = int(c[3])
+    want = {(f, t): n for t in terms for f, n in hits[t].items()}
+    out = [f"a hit without its row, or a count that differs: {k} tree {want.get(k)} row {have.get(k)}" for k in sorted(set(want) | set(have)) if want.get(k) != have.get(k)]
+    return out
+
+
+def after(root: Path, base: Path | None) -> list[str]:
+    import yaml
+
+    rec = {f: (root / f).read_text(encoding="utf-8") for f in (BOARD, REQS, CREW)}
+    old = {f: (base / f).read_text(encoding="utf-8") for f in (BOARD, REQS, CREW)} if base else None
+    out = board_problems(rec[BOARD], old[BOARD] if old else None) + crew_problems(rec[CREW])
+    out += requirements_problems(old[REQS], rec[REQS]) if old else []
+    out += pointer_problems(root) + kept_problems(root)
+    reqs = yaml.safe_load(rec[REQS])
+    if old:
+        was = yaml.safe_load(old[REQS])
+        for key in ("id", "status", "traces_to"):
+            if [r[key] for r in reqs["requirements"]] != [r[key] for r in was["requirements"]]:
+                out.append(f"requirements.yaml: `{key}` of the requirements differs from the base")
+        out += board_yaml_problems(rec[BOARD], old[BOARD])
+    return out
+
+
+def board_yaml_problems(a: str, b: str) -> list[str]:
+    import yaml
+
+    def blocks(t: str):
+        return [yaml.safe_load(m) for m in re.findall(r"```yaml\n(.*?)```", t.split("## 7.", 1)[1], re.S)]
+
+    return [] if blocks(a) == blocks(b) else ["board.md: the yaml blocks of section 7 differ from the base's (they are data)"]
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    base = Path(sys.argv[2]) if len(sys.argv) > 2 else None
+    probs = after(root, base)
+    for p in probs:
+        print("PROBLEM:", p)
+    print("checks:", "FAILED" if probs else "ok")
+    raise SystemExit(1 if probs else 0)
+================== rules/kept.py
+"""The kept rows of RL-3's files (board.md, requirements.yaml, requirements.md, crew-stations.md, the nine figures of
+notes/mission-2/logical/figures), from R0's own functions: `search_terms` (the 58 terms) and `tree_hits` (the lines of a
+file that hit a term, a line with two hits once). One row per file and term: Unit | File | Term | Count | Reason.
+It also edits, by exact text, the rows of the rename list that quoted these records (W16 and RP: the text of LR-17, the
+anchor of the heading '4. Consistency with the tier'), and appends the rows after the last of the table.
+
+    uv run --frozen python -B kept.py [--write]       (run from the unit's worktree; R0's files are read, never edited)
+
+Without --write it prints the rows and the edits; with --write it rewrites work-packages/WP20-rename-list.md (the rows of
+RL-3 are removed first, so a second run changes nothing). Exit status 1 when a hit has no reason or an edit finds its text
+not exactly once (nothing written)."""
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+repo = Path.cwd()
+sys.path[:0] = [str(repo / "tests" / "scripts"), str(repo / "scripts")]
+import rename_list_checks as rc  # noqa: E402
+
+L = "notes/mission-2/logical/"
+LIST = repo / "work-packages" / "WP20-rename-list.md"
+FIG = [L + "figures/" + n for n in ("gds-spec", "loop", "stage-view")] + [
+    L + "figures/listing-" + n for n in ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
+]
+FILES = tuple(L + f for f in ("board.md", "requirements.yaml", "requirements.md", "crew-stations.md")) + tuple(
+    f + ".mmd" for f in FIG
+)
+PICTURE = "the picture's analogy (ACE D1, call 4): the head note and section 1 of crew-stations.md keep the words of the simulator picture, and the sentence after the table names the glossary's word for each"
+MERMAID = "a Mermaid keyword: `class` assigns a style to a node, `classDef` defines one (an outside diagram syntax)"
+SOR = "the precise term the glossary asks for: 'systems of record' (D5)"
+WHY = {  # term -> reason (a file's own reason is in OWN, by (file name, term))
+    "answer": "the glossary's term `answer`, an oracle's own reply (also in a test name), and ordinary English, the verb 'answers', 'answering for the declared writes'",
+    "Outcome": "the specification's own term, ordinary English: 'a declared outcome' (spec 1.4)",
+    "oracle": "the glossary's word: a machine outside the game that computes the measures, the block `oracle calls`, the kind `oracle`, the oracle pattern",
+    "tier": "a level of abstraction (abstract, concrete, bound), kept (ACE D4): the board's `tier` column, the heading '4. Consistency with the tier' and its anchor stay; D-5 is the glossaries unit's",
+    "verbose": "the block's and slot's own names `verbose persistence` and `verbose store` (and their ids), a block of the specification, kept",
+    "Port": "a block's typed connection point (W0 call 1): the class `Port`, the port names, the ports of a block; and the test names that carry them",
+    "cause": "ordinary English, and a test name that carries a quarantine's `cause`, a field of the game's declaration",
+    "effect": "ordinary English: the effect of an actuated write",
+    "policy": "the GDS role `Policy` of a block (the standard's name for a block that decides, an outside interface), and the sentence that names the functional glossary's own term `policy` (the base's checks)",
+    "control": "the GDS role `ControlAction` of a block (the standard's name, kept: outside interface) and the test names that carry it; ordinary English, control theory's 'controllers' (the closed-loop paradigm, CON-33)",
+    "model": "ordinary English: 'modelled strategies' and the test name of the logical data model",
+    "system": SOR,
+    "mode": "the flag sense (a binding carries 'no mode and no seal', ACE D10; a test name) and this script's own `print mode`",
+    "socket": "the chip-socket analogy, drawn explicitly (ACE D9)",
+    "step": "ordinary English: 'step 2' and 'step 5' of the loop table (the order of a player's cycle, not the block graph's resolution)",
+    "observe": "ordinary English: 'as observed' (the value read is the belief's) and 'a variable it observes' (the verb of the block `observation`)",
+    "finding": "the conformance finding of spec 4.7 (a check's own finding that ends an action), a different sense from the oracle's per-item result renamed `answer` (ACE D3)",
+    "class": MERMAID,
+    "measurement": "the game's own measurement a_y and L(x-hat), kept (W15): the action, the table column, the metric's vector held as y",
+}
+OWN = {
+    ("crew-stations.md", "seat"): PICTURE,
+    ("crew-stations.md", "knob"): PICTURE,
+    ("crew-stations.md", "panel"): PICTURE,
+    ("crew-stations.md", "instrument"): PICTURE,
+    ("crew-stations.md", "interlock"): PICTURE,
+    ("crew-stations.md", "tier"): None,
+}
+doc = rc.parse(LIST.read_text(encoding="utf-8"))
+terms = rc.search_terms(doc)
+hits = rc.tree_hits(repo, terms, FILES)
+rows, bad = [], []
+for f in FILES:
+    for t in terms:
+        n = hits[t].get(f, 0)
+        if not n:
+            continue
+        why = OWN.get((f.rsplit("/", 1)[-1], t)) or WHY.get(t)
+        if why is None:
+            bad.append((f, t, n))
+        rows.append((f, t, n, why or "?"))
+out = [f"| RL-3 | `{f}` | {t} | {n} | {why} |" for f, t, n, why in rows]
+
+# the rows of the rename list that quote these records
+new_lr17 = "(the text of LR-17, 'an undeclared rules, metric or schema version', was renamed with the live record by RL-3)"
+EDITS = [  # (old, new), each exactly once
+    (
+        "| W16 | `spec/physical/trace.py` | `policy` | 3 | the records' own words, quoted (D7): the text of LR-17 ('an undeclared policy, metric or schema version' from the inspection text of requirements.yaml:291, 'is refused by the custodian, at the physical level' from the statement of requirements.md:36), the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the records units rename the titles together |",
+        "| W16 | `spec/physical/trace.py` | `policy` | 2 | the records' own words, quoted (D7): the record file name `trade-studies/role-policy-authority.md`, and 'a restart policy' (a container's, ordinary English); the text of LR-17 now reads 'an undeclared rules, metric or schema version', renamed with the live record by RL-3 |",
+    ),
+    (
+        "| RP | `notes/mission-2/physical/trace.md` | `policy` | 6 | a quotation of the text of a logical record (live, in notes/mission-2/logical), renamed with that record by the logical unit, which edits the row: the text of LR-17 that trace.py takes from two places of the live record: 'an undeclared policy, metric or schema version' from the inspection text of `requirements.yaml` (:291) and 'is refused by the custodian, at the physical level' from the statement of `requirements.md` (:36); and the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's) |",
+        "| RP | `notes/mission-2/physical/trace.md` | `policy` | 4 | the file name `trade-studies/role-policy-authority.md` (a history record), quoted; and an outside tool's own word: a container runtime's 'restart policy' (Docker's); the text of LR-17, which trace.py takes from the live record, now reads 'an undeclared rules, metric or schema version' (renamed with that record by RL-3) |",
+    ),
+]
+TIER_OLD = "renamed with that record by the logical unit, which edits the row: the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`"
+TIER_NEW = "kept with that record (ACE D4: `tier` is kept, so the heading and the anchor stay): the anchor `board.md#4-consistency-with-the-tier` of a heading of `notes/mission-2/logical/board.md`"
+text = LIST.read_text(encoding="utf-8")
+kept = [ln for ln in text.split("\n") if not ln.startswith("| RL-3 |")]
+text = "\n".join(kept)
+problems = []
+for old, new in EDITS:
+    n = text.count(old)
+    if n == 1:
+        text = text.replace(old, new)
+    elif n == 0 and text.count(new) == 1:
+        pass  # done already
+    else:
+        problems.append(f"edit: the old text occurs {n} times: {old[:60]!r}")
+n = text.count(TIER_OLD)
+if n == 2:  # component-map.md's and trace.md's tier rows
+    text = text.replace(TIER_OLD, TIER_NEW)
+elif not (n == 0 and text.count(TIER_NEW) == 2):
+    problems.append(f"tier rows: {n} places, expected 2")
+lines = text.split("\n")
+last = max(i for i, ln in enumerate(lines) if ln.startswith("| RF | `notes/mission-2/functional"))
+assert lines[last + 1] == "" or not lines[last + 1].startswith("| "), "the table does not end after the last RF row"
+lines[last + 1 : last + 1] = out
+text = "\n".join(lines)
+for r in out:
+    print(r)
+print(f"{len(rows)} rows, {sum(r[2] for r in rows)} lines")
+if bad:
+    problems.append(f"NO REASON for: {bad}")
+for p in problems:
+    print("PROBLEM:", p)
+if problems:
+    sys.exit(1)
+if "--write" in sys.argv:
+    LIST.write_text(text, encoding="utf-8")
+    print("written")
+================== rules/replay.sh
+#!/bin/bash
+# Replay of RL-3 from a fresh clone (with history: R0's checks read the rename list's Q2 commit) of the unit's base commit
+# and this record alone.
+#   bash replay.sh OUT          (this file's folder holds recs.py, checks.py and kept.py; W is the unit's worktree, the clone's
+#                                source and the owner of the virtual environment)
+# Runs the record script twice (the second edits nothing), the generators (requirements.md, trace.md, component-map.md: write,
+# then --check; the figures: --check), the rows script twice (the second edits nothing), the structure checks against a second
+# clone of the base, and `cmp` of each file against the worktree. Exit status 1 when any step fails or any file differs.
+set -u
+D="$(cd "$(dirname "$0")" && pwd)"
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-RL3}
+BASE=${BASE:-f886b8b3}
+OUT=$1
+rc=0
+rm -rf "$OUT" "$OUT.base"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q "$BASE" || exit 1
+git clone -q "$W" "$OUT.base" && git -C "$OUT.base" checkout -q "$BASE" || exit 1
+PY="$W/.venv/bin/python"
+cd "$OUT" || exit 1
+"$PY" -B "$D/recs.py" . || exit 1
+"$PY" -B "$D/recs.py" . | tail -1
+for m in logical.requirements physical.trace physical.component_map; do PYTHONPATH=spec "$PY" -B -m $m || exit 1; done
+for m in logical.requirements logical.figures logical.glossary physical.trace physical.component_map; do PYTHONPATH=spec "$PY" -B -m $m --check || exit 1; done
+PYTHONPATH=spec:tests "$PY" -B -m support.listing_figures --check || exit 1
+"$PY" -B "$D/kept.py" --write | tail -2 || exit 1
+"$PY" -B "$D/kept.py" --write | tail -1 || exit 1
+"$PY" -B "$D/checks.py" . "$OUT.base" || exit 1
+for f in notes/mission-2/logical/board.md notes/mission-2/logical/requirements.yaml notes/mission-2/logical/requirements.md \
+         notes/mission-2/logical/crew-stations.md notes/mission-2/physical/trace.md notes/mission-2/physical/component-map.md \
+         spec/physical/trace.py work-packages/WP20-rename-list.md; do
+  if cmp -s "$f" "$W/$f"; then echo "same: $f"; else echo "DIFF: $f"; rc=1; fi
+done
+exit $rc
+================== rules/mut.sh
+#!/bin/bash
+# mutations of recs.py on a fresh mini-root: each must refuse (or go red) and write nothing
+S=/private/tmp/claude-501/s/139381849355/scratchpad/rl3
+R=/Users/z/Documents/GitHub/byoo-wt/WP20-RL3
+run() { # name, sed-expr on recs.py
+  rm -rf $S/mrules && mkdir $S/mrules && cp $S/rules/checks.py $S/mrules/ && sed "$2" $S/rules/recs.py > $S/mrules/recs.py
+  cmp -s $S/rules/recs.py $S/mrules/recs.py && { echo "$1: MUTATION DID NOT CHANGE THE SCRIPT"; return; }
+  rm -rf $S/mroot && mkdir -p $S/mroot/notes/mission-2/logical $S/mroot/spec/physical
+  for f in board.md requirements.yaml crew-stations.md; do git -C $R show HEAD:notes/mission-2/logical/$f > $S/mroot/notes/mission-2/logical/$f; done
+  git -C $R show HEAD:spec/physical/trace.py > $S/mroot/spec/physical/trace.py
+  echo "== $1"; (cd $S/mroot && python3 -B $S/mrules/recs.py . | grep -v "applied\|already" | cut -c1-170; n=0; for f in notes/mission-2/logical/board.md notes/mission-2/logical/requirements.yaml notes/mission-2/logical/crew-stations.md spec/physical/trace.py; do git -C $R show HEAD:$f | cmp -s - $f || n=$((n+1)); done; echo "files changed from the base: $n")
+}
+run "M1 a rule's count (crew class 21 -> 20)" 's/(CREW, r"\\bclass\\b", "game", 21, "game")/(CREW, r"\\bclass\\b", "game", 20, "game")/'
+run "M2 a hand edit's old text (LR-9 move)" 's/the role check shall take only the proposal, the/the role check shall take only the proposals, the/'
+run "M3 a retired word put back (operators in LR-7)" 's/and the reply.s two\\n      FA-1 ports to the players/and the reply'"'"'s two\\n      FA-1 ports to the operators/'
+run "M4 the register changes (LR-13 id)" 's/\(rq("Only observe and land shall have\)/HAND.append((REQS, "  - id: LR-13\\n", "  - id: LR-13b\\n"))\n\1/'
+run "M5 the picture word outside section 1 (a knob in section 3)" 's/"3. \*\*Live actions.\*\* At a position/"3. **Live knobs.** At a position/'
+run "M6 the table header string of the script (listing tables not found)" 's/"| Example | Role | Measurement listed variables"/"| Example | Role | Measurement panel"/'
+================== end
