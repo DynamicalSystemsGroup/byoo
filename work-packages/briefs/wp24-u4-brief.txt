@@ -1,0 +1,7 @@
+UNIT WP24-U4: route choice (Q6; D-1 to D-3 in part).
+
+Agent: Python developer with a game theorist's eye, model Sonnet. Builds the smallest game that makes a contract show what it does; asserts today's behaviour exactly; records the result plainly.
+Read first, to the end: work-packages/briefs/wp24-brief-common.txt, then this brief, then notes/mission-3/examples/README.md (its 'The form of an entry' section and your game's diversity row). Worktree: /Users/z/Documents/GitHub/byoo-wt/WP24-U4 (branch WP24-U4, cut from dev). Others run beside you on other files.
+Blast zone: new tests/contract_examples/route_choice.py, tests/contract_examples/test_contract_route_choice.py, notes/mission-3/examples/route_choice.md. Nothing else.
+The game (default 4): players load shared routes; a move is admitted only if it improves the mover's own cost; metrics; no roles, ledger, playbooks or couplings.
+Row: Q6 (which potential: exact or ordinal): two variants, one with an exact potential (each mover's change in cost equals the potential's change) and one with only an ordinal potential (signs agree, sizes do not); play both against the metrics contract (spec/logical/declarations.py `Metric`, spec/logical/components.py `metric_evaluation`, and the glossary's *potential* entry) and show whether the contract tells them apart, accepts both, or cannot say. Read the research record's Q6 row for the evidence.
