@@ -85,3 +85,13 @@ def swap_problems(old: str, new: str) -> list[str]:
         if tag != "equal":
             problems.append(f"line {i1 + 1}: {a[i1:i2]!r} became {b[j1:j2]!r}")
     return problems
+
+
+def reordered_problems(old: str, new: str) -> list[str]:
+    """As ``swap_problems``, for a file whose sorted list moved a renamed entry: the same lines in any order.
+
+    The lines (stripped) of the two normalised texts are compared as sets with counts, so a line added or lost is
+    still found; only the order is free. Used for the files that ``test_vocabulary_renames.REORDERED`` names."""
+    a = sorted(ln.strip() for ln in normalise(old).splitlines() if ln.strip())
+    b = sorted(ln.strip() for ln in normalise(new).splitlines() if ln.strip())
+    return [] if a == b else [f"{len(a)} lines became {len(b)}, or differ beyond order"]

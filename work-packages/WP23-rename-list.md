@@ -4,7 +4,7 @@ What the 29 Dec rulings rename in the specification and its tests, to what, and 
 
 Reference commit: `05c567e365075eb4711ae1381b2883c337456dcb`
 
-Head commit: `84b949a48a81dcb3f719f444c0906c5e1cc22523`
+Head commit: `418ecdd86d6559ce9b6d7acc86f16c036e233efd`
 
 The reference commit is the `dev` head that unit U2 branched from, after the approved glossary merged (`05c567e3`). The counts below are taken at it and at the head of the unit, the commit that made the renames. The head is named in the line `Head commit` once that commit exists; until then the check reads the working tree.
 
@@ -37,10 +37,10 @@ The files that the check reads, as globs (`**` any run of characters, `*` a run 
 |---|---|---|---|
 | `deployments?` | `spec/` | 107 / 28 | 38 / 2 |
 | `deployments?` | `tests/` | 138 / 28 | 114 / 11 |
-| `measurements?` | `spec/` | 87 / 18 | 17 / 8 |
-| `measurements?` | `tests/` | 83 / 24 | 45 / 17 |
-| `fittings?` | `spec/` | 8 / 4 | 2 / 1 |
-| `fittings?` | `tests/` | 14 / 4 | 24 / 6 |
+| `measurements?` | `spec/` | 87 / 18 | 11 / 8 |
+| `measurements?` | `tests/` | 83 / 24 | 45 / 18 |
+| `fittings?` | `spec/` | 8 / 4 | 0 / 0 |
+| `fittings?` | `tests/` | 14 / 4 | 26 / 5 |
 | `trajector(y|ies)` | `spec/` | 16 / 3 | 16 / 3 |
 | `trajector(y|ies)` | `tests/` | 91 / 9 | 97 / 11 |
 | `steps?` | `spec/` | 34 / 16 | 34 / 16 |
@@ -107,7 +107,7 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/scripts/test_vocabulary_identifiers.py` | measurement | 3 | the section 9 code names as the data of the identifier check: the planted tree of names that the real terms file must fail, the new names it must pass, and the terms' own reasons |
 | `tests/scripts/test_vocabulary_renames.py` | deployment | 16 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | fitting | 11 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/scripts/test_vocabulary_renames.py` | measurement | 11 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | measurement | 12 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | trajectory | 4 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/support/hookup.py` | deployment | 5 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/support/listings.py` | measurement | 2 | the table head and the figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
