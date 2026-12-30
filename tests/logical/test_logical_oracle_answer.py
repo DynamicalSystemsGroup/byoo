@@ -4,6 +4,12 @@ That is the whole of the base's hold. Over the wiring, the answer (``processed``
 no other block, so no path leads from it to the observation or to the actuator; it has a type that is no ``Read`` and
 no observation accepts; and a binding that offers an oracle as a sensor or as an actuator cannot be built by the
 checks that exist. What a machine behind an oracle does to a system of record is not the base's to see or refuse.
+
+The reading held: C-B2.8 bars an execute's answer from being a reading, an observation or an actuator's input. It does
+not bar a metric's estimate, computed from an oracle's output, from deciding a move through the rule check: that is
+C-K4's estimate, and a decision is not an actuator. So the oracle's output reaches a decision only through metric
+evaluation's estimate and metrics, never directly (``oracle calls`` is wired to metric evaluation alone), and the answer
+is a different port, ``processed``, wired to reply and raise events alone.
 """
 
 from __future__ import annotations
@@ -47,11 +53,11 @@ def reachable(start: str, wires=WIRES) -> set[str]:
     return seen
 
 
-def fed_by_answer() -> set[str]:
-    """The blocks the port ``processed`` of metric evaluation is wired to."""
+def fed_by_answer(wires=WIRES) -> set[str]:
+    """The blocks the port ``processed`` of metric evaluation is wired to, inside a resolution and across."""
     return {
         w.target.name
-        for w in resolution.RESOLUTION.wires
+        for w in wires
         if (w.source.name, w.source_port) == ("metric evaluation", "processed")
     }
 
@@ -60,21 +66,38 @@ def test_the_answer_port_is_wired_to_reply_and_raise_events_alone():
     assert fed_by_answer() == {"reply", "raise events"}
 
 
+def beyond_answer(wires=WIRES) -> set[str]:
+    fed = fed_by_answer(wires)
+    return fed | set().union(*(reachable(b, wires) for b in fed))
+
+
+def edge(source, target, port="processed"):
+    return SimpleNamespace(
+        source=SimpleNamespace(name=source),
+        source_port=port,
+        target=SimpleNamespace(name=target),
+    )
+
+
 def test_no_path_leads_from_the_answer_to_the_observation_or_the_actuator():
-    beyond = fed_by_answer() | set().union(*(reachable(b) for b in fed_by_answer()))
-    assert not beyond & {"observation", "actuate", "advance", "decide"}
-    assert "observation" in reachable(
-        "actuate"
-    )  # the check is not blind: the world does loop to it
+    assert not beyond_answer() & {"observation", "actuate", "advance", "decide"}
+    assert "observation" in reachable("actuate")  # the check is not blind: the world loops to it
 
 
 def test_the_check_sees_a_path_where_one_is_planted():
-    def edge(source, target):
-        return SimpleNamespace(
-            source=SimpleNamespace(name=source), target=SimpleNamespace(name=target)
-        )
-
     assert "observation" in reachable("reply", (*WIRES, edge("reply", "observation")))
+    # an answer wired into the observation or the actuator, across resolutions or inside one
+    for block in ("observation", "actuate"):
+        planted = (*WIRES, edge("metric evaluation", block))
+        assert block in beyond_answer(planted)
+
+
+def test_an_oracles_output_reaches_a_decision_only_through_the_metrics_estimate_and_metrics():
+    """The one way from ``oracle calls`` on is metric evaluation; its estimate and metrics are C-K4's, not an answer."""
+    not_through_the_metric = [w for w in WIRES if w.source.name != "metric evaluation"]
+    assert reachable("oracle calls", not_through_the_metric) == {"metric evaluation"}
+    planted = (*not_through_the_metric, edge("oracle calls", "advance", "raw"))
+    assert "advance" in reachable("oracle calls", planted)
 
 
 @pytest.mark.parametrize(
