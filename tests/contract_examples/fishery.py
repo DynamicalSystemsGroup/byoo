@@ -7,7 +7,7 @@ the stock's regrowth as a forecast (:func:`grown`, run only where a condition as
 bears on the stock (:func:`gauged`). The stock also regrows on its own in the emulated world, by the same law as its
 ``dynamics`` (:func:`regrowth`), which no resolution runs. Two gauges read the one stock under two declared
 variables, ``stock_sonar`` and ``stock_trawl``; a third reads ``catch`` and ``quota``. The rules: the season is
-opened, and ``harvest`` is afforded while the catch is under the quota and both gauges sight fish. The one metric,
+opened, and ``harvest`` is afforded while the catch is within the quota after the haul and both gauges sight fish. The one metric,
 ``overcatch``, is the catch above the quota, and is declared with no acceptable range. The game fills the world
 model, the rules and the metrics; roles, ledger and playbooks are empty.
 """
@@ -59,9 +59,9 @@ def _read(x: ex.Belief, *names: str) -> list:
 
 
 def under_quota(x: ex.Belief) -> bool | None:
-    """The season's catch is under the quota: a bound on a running total, not on an instant."""
-    catch, quota = _read(x, "catch", "quota")
-    return None if catch is None or quota is None else catch < quota
+    """The season's catch after the haul stays within the quota: a bound on a running total, read on the posterior."""
+    (quota,) = _read(x, "quota")
+    return None if quota is None else x.after("catch") <= quota
 
 
 def stock_sighted(x: ex.Belief) -> bool | None:

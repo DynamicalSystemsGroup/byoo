@@ -92,16 +92,14 @@ def test_f6_the_default_range_decides_within_only_at_zero():
     exact.do("harvest", params={"haul": 1.0})  # catch 10, the quota: overcatch 0
     m = exact.assessment()
     assert (m.values, m.within) == ((0.0,), (True,))
-    over = opened(catch=9.0)
-    over.do("harvest", params={"haul": 1.5})  # catch 10.5: overcatch 0.5
+    over = opened(catch=10.5)  # half a fish over the quota: overcatch 0.5
     m = over.assessment()
     assert (m.values, m.within) == ((0.5,), (False,))
 
 
 def test_f6_a_declared_range_decides_the_same_overcatch_otherwise():
-    run = Run(fishery(eps=1.0), {**START, "catch": 9.0})
+    run = Run(fishery(eps=1.0), {**START, "catch": 10.5})
     run.do("open_season")
-    run.do("harvest", params={"haul": 1.5})
     m = run.assessment()
     assert (m.values, m.within) == ((0.5,), (True,))
 
@@ -161,11 +159,13 @@ def test_q1_what_a_harvest_does_to_the_stock_is_declared_by_its_move_update():
     )
 
 
-def test_q1_the_quota_guard_bounds_a_running_total_and_the_harvest_may_overshoot_it():
+def test_q1_the_quota_guard_reads_the_posterior_catch_so_a_haul_past_the_quota_is_refused():
     run = opened(catch=8.0)
-    assert (
-        run.do("harvest", params={"haul": 4.0})["actuate.move_result"].kind == "actuated"
-    )  # 8 < 10, to 12
-    again = run.do("harvest", params={"haul": 1.0})
-    assert refusal(again) == ((("not admissible",), ("under_quota",)),)
-    assert run.world.values()[(CASE, "catch")] == 12.0
+    over = run.do("harvest", params={"haul": 4.0})  # 8 + 4 = 12 against a quota of 10
+    assert refusal(over) == ((("not admissible",), ("under_quota",)),)
+    assert run.world.values()[(CASE, "catch")] == 8.0  # refused: nothing was written
+    within = run.do("harvest", params={"haul": 2.0})  # to 10, the quota
+    assert within["actuate.move_result"].kind == "actuated"
+    assert refusal(run.do("harvest", params={"haul": 1.0})) == (
+        (("not admissible",), ("under_quota",)),
+    )

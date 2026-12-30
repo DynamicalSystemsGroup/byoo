@@ -173,7 +173,10 @@ def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold
         "observation",
         "measured",
         "forecast",
-    }
+        "params",
+        "posterior",
+        "unknown",
+    }  # the move's parameters and its posterior state: nothing about the actor
 
 
 # Deadlines and check-ups: time is a sensor.

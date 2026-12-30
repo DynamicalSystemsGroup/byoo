@@ -18,7 +18,7 @@ from functional.base import ALLOWED, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import oracles, resolution
-from logical.declarations import A_Y, EventKind, GameDeclaration, Undetermined
+from logical.declarations import A_Y, Action, EventKind, GameDeclaration, Undetermined
 
 LoopBinding = resolution.LoopBinding
 
@@ -224,6 +224,32 @@ def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], li
     return [CANNOT], ([CANNOT] if answer == "warn" else [])
 
 
+def _posterior(
+    d: GameDeclaration, a: Action, u: ex.Act, obs: Mapping
+) -> tuple[dict, dict[str, str], list[str]]:
+    """The posterior state of a move: its update applied to the prior, the facts it writes but gives not, those beyond.
+
+    The prior is the case's observed state, at the time of the readings. Each fact the action writes that neither its
+    declared values nor its update give is unknown in the posterior, with its reason (C-P2.6); a fact the update gives
+    beyond the kinds it declares it writes is returned as such, for the state check to refuse (C-K2.5).
+    """
+    prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
+    if not (d.coupled and a.kind == "write"):
+        return prior, {}, []
+    given, beyond, why = a.declared(u.params), [], None
+    if a.update is not None:
+        time = max((r.time for r in obs.values()), default=0)
+        try:
+            moved = dict(d.updates.moves[a.update](prior, u.params, time))
+        except KeyError as gap:
+            moved, why = {}, f"the update {a.update!r} has no prior value of {gap.args[0]!r}"
+        beyond = sorted(moved.keys() - d.updates.writes[a.update])
+        given |= moved
+    missing = a.written(u.params) - given.keys()
+    unknown = {k: why or f"the move's update gives no value of {k!r}" for k in sorted(missing)}
+    return prior | given, unknown, beyond
+
+
 def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
     """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on.
 
@@ -248,7 +274,19 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             else set()
         )
         found += [("not admissible", k) for k in sorted(wr - scope)]
-        x = ex.Belief(u.case, i["positions"], i.get("observation") or {}, i.get("last"))
+        obs = i.get("observation") or {}
+        row = bool(i.get("row"))  # a listing row has no parameters and no posterior state
+        post, unknown, beyond = (None, {}, ()) if row else _posterior(d, a, u, obs)
+        found += [("not admissible", k) for k in beyond]
+        x = ex.Belief(
+            u.case,
+            i["positions"],
+            obs,
+            i.get("last"),
+            params=None if row else u.params,
+            posterior=post,
+            unknown=unknown,
+        )
         conds = [(s, d.condition(n)) for s, n in a.guards]
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
@@ -262,7 +300,11 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 }
                 asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
                 seen = replace(x, forecast=got)
-            v, soft = phi.fn(seen), strength.startswith("SHOULD")
+            try:
+                v = phi.fn(seen)
+            except ex.Unreadable as cannot:
+                v = Undetermined(cannot.reason)
+            soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)
                 why |= {} if reason is None else {phi.name: reason}
