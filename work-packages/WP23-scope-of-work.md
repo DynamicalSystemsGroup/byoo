@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | **Status** | DRAFT (30 Dec 2026, 00:42; revised 00:53 after the fresh review and the ACE's calls, drafted for the PM). Approved only by the recorded act below. Nothing in this package is executed before then |
+| **Amended** | By the rows of `WP23-decisions.md`, read with this scope: 09:20 (his ruling) and 10:41 (the approved text) bring the four entries CI, CD, CA and CP into scope (so the non-goal, R-1, R-8 and good enough's fourth line hold for the eight words alone); 08:44 places the post-P removals in the citations record. |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`, on `dev`; this document is `work-packages/WP23-scope-of-work.md` |
 | **Approval record** | The ACE's approval under the chief engineer's mandate, quoted with its time in `work-packages/WP23-decisions.md` (`ORG.md`) |
