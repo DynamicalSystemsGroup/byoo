@@ -837,3 +837,17 @@ def test_the_index_has_one_machine_learning_section_with_dated_candidates(index_
 
 def test_the_index_states_its_sources_once_and_in_the_one_form(index_text):
     assert sources_problems(index_text) == []
+
+
+# --- the real record: the hookups --------------------------------------------------------------------
+
+
+def test_the_hookups_file_has_one_entry_for_each_hookup_in_the_one_form(index_text):
+    path = RESEARCH / AREA["hookup"]
+    assert path.is_file(), "notes/mission-3/research/hookups.md is missing"
+    text = path.read_text()
+    hookups = [name for name, kind in ITEMS.items() if kind == "hookup"]
+    problems = area_problems(text, hookups)
+    for heading, body in entries(text):
+        problems += entry_problems(heading, body, ROOT, fault_ids(index_text))
+    assert problems == [], "\n".join(problems)
