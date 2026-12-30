@@ -74,7 +74,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Conformance finding | A declaration or state does not meet a rule; never mistaken for a bug (F-B8). It names the check, the kind and the declared names involved, never the offending value (LR-6) | Assembly mostly; also a malformed intake |
 | Not admissible | A MUST or MUST NOT broken, including a write beyond the stage and step (F-B17) | Run time, the state check |
 | Not afforded | The action's affordance does not hold | Run time, the state check |
-| Stale | The state a check read has changed since, at actuation (F-B19) | Run time, actuation |
+| Stale | Not a refusal: a move's final state, reached only from queued, when the state a check read has changed since, at actuation (F-B19), or its write was declined as compensated (C-B5.25) | Run time, actuation |
 | Improvement rule broken | The estimate fails the declared rule (F-B18) | Run time, the estimate |
 | Malformed measure output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
 | Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a conformance finding and from malformed output (F-B29, F-I7) | Run time |
