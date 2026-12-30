@@ -13,6 +13,11 @@ WP29-U1 also raises C-B5 (to 0.5) in the same sitting; whichever of the two merg
 | C-B3 | `bindings.md` | 0.4 | 0.5 |
 | C-B5 | `adapter.md` | 0.4 | 0.5 |
 | C-P4 | `parts.md` | 0.2 | 0.3 |
+| C-P1 | `parts.md` | 0.3 | 0.4 |
+| C-P2 | `parts.md` | 0.4 | 0.5 |
+| C-K2 | `couplings.md` | 0.3 | 0.4 |
+| C-K3 | `couplings.md` | 0.2 | 0.3 |
+| C-K5 | `couplings.md` | 0.1 | 0.2 |
 
 ## The rulings
 
