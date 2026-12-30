@@ -109,8 +109,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP24-U4 | Python developer | WP24-U4 | merged | | route choice: Q6; review PASS WITH FIXES, fixed; `8ede9826` |
 | WP24-U5 | Python developer | WP24-U5 | merged | | tender: Q7; review PASS WITH FIXES (bound through `emulated_bind`; a fairer scratch), fixed; `8ede9826` |
 | WP24-U6 | technical writer | WP24-U6 | merged | | the results and discoveries tables, the deferred real tests; package review and vocabulary review PASS WITH FIXES, fixed; `0e374287` |
-| WP25 | PM12 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 10:46 (`WP25-decisions.md`); phase 3's first package, the requests |
+| WP25 | PM12 (ACE accepts) | dev | built | the ACE's acceptance | scope approved by the ACE 2026-12-30 10:46 (`WP25-decisions.md`); delivered Wed 30 Dec 2026, 11:55 at `d3e3f49a` |
 | WP25-U0 | test engineer | WP25-U0 | merged | | the design record's check and index; review PASS WITH FIXES, one fix round; size accepted (the ACE, 10:53); `7bf6148c` |
 | WP25-U1 | interface designer | WP25-U1 | merged | | requests 1 to 3 and the F6 notice; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
 | WP25-U2 | interface designer | WP25-U2 | merged | | requests 4 and 5, RK at 4.4; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
-| WP25-U3 | test engineer | WP25-U3 | active | | the record's last binding, the index reconciled, the F1 correction lines (the ACE's 11:38 call); then the package and vocabulary reviews |
+| WP25-U3 | test engineer | WP25-U3 | merged | | the record's last binding and the contract agreement check; index reconciled; sittings; F1 correction lines (11:38, 11:46); package and vocabulary reviews PASS WITH FIXES, fixed; `d3e3f49a` |
