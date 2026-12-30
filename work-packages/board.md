@@ -14,7 +14,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 **Method notes:** gates one at a time in `../byoo-wt/gate` with `scripts/check.sh --full` and a green `ci/<unit>`; proofs of a change are fixed at the commit that made it, never the live tree (U2d's lesson); the kept-row vocabulary tests read the live tree, so a new ruled-sense use needs a kept row; no records push while a gate is up or a dev CI run is in flight.
 
-**Nothing is building now.**
+**Nothing is building now.** (PM12, 13:58; superseded: PM13 runs WP26-U0 and U1 from 14:07.)
 
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
@@ -130,4 +130,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP25-U2 | interface designer | WP25-U2 | merged | | requests 4 and 5, RK at 4.4; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
 | WP25-U3 | test engineer | WP25-U3 | merged | | the record's last binding and the contract agreement check; index reconciled; sittings; F1 correction lines (11:38, 11:46); package and vocabulary reviews PASS WITH FIXES, fixed; `d3e3f49a` |
 | WP25-F | careful editor | WP25-F | merged | | requests 2 to 5 brought into line with the rulings on request 1 (13:10, 13:33, 13:34); batch 1 ruled in the index; the check reads ruling times (the ACE's direction, after acceptance); review PASS WITH FIXES, one round; `842af82a`; for the ACE's acceptance |
-| WP26 | PM12 (ACE approves) | dev | for approval | the ACE's approval | scope: batch 1's rulings applied; contract text for his review (R-15) before any spec/ edit |
+| WP26 | PM13 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 14:02 (`WP26-decisions.md`); R-9 as amended at `cc0e2de7` |
+| WP26-U0 | test engineer | WP26-U0 | active | | the batches table's sent cells; the check reads each sent request, and its index cells, at its sent commit (R-9) |
+| WP26-U1 | interface designer | WP26-U1 | active | his review (R-15) | batch 1's contract text and glossary lines, with the trace table for him; merges only after his recorded review (R-2) |
