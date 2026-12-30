@@ -89,7 +89,7 @@ None changed.
 
 0 rows
 
-Every one of the fourteen entries ends its Inventory field with `confirmed` and none says `changed`. Two kinds of difference from the inventory are not changes. The inventory is a dated snapshot (27 Dec 2026, at `a7d64bc4`): where a part it lists has since moved, the entry gives the current path, and the emulated sensor and actuator, which the inventory lists under `spec/logical/binding.py` with the disposition move (test support, examples), now stand in `tests/support/world.py`, so the entries say `confirmed (carried out by WP19)`. And a part that stands only at the first mission's commit (`f2d8fcec`) was deleted by the pruning, which the inventory's own dispositions allowed for. Neither is a discovery, as the ACE called on 29 Dec 2026 at 20:45 (`work-packages/WP22-decisions.md`). The one thing the research adds to the inventory, the workflow definition `.github/workflows/ci.yml` as the pattern for the template's CI, is noted in its entry as an addition and changes no disposition.
+Every one of the fourteen entries holds `confirmed` in its Inventory field and none says `changed`. Two kinds of difference from the inventory are not changes. The inventory is a dated snapshot (27 Dec 2026, at `a7d64bc4`): where a part it lists has since moved, the entry gives the current path, and the emulated sensor and actuator, which the inventory lists under `spec/logical/binding.py` with the disposition move (test support, examples), now stand in `tests/support/world.py`, so the entries say `confirmed (carried out by WP19)`. And a part that stands only at the first mission's commit (`f2d8fcec`) was deleted by the pruning, which the inventory's own dispositions allowed for. Neither is a discovery, as the ACE called on 29 Dec 2026 at 20:45 (`work-packages/WP22-decisions.md`). The one thing the research adds to the inventory, the workflow definition `.github/workflows/ci.yml` as the pattern for the template's CI, is noted in its entry as an addition and changes no disposition.
 
 ## New questions
 
@@ -113,7 +113,7 @@ A new question is something the research shows needs deciding that no slot, hook
 
 Every quotation in the four research files: text inside quotation marks that an entry gives as the words of a candidate's page or of a standard. A quotation is exact text read on the page, and the check finds each in the entry it names, with a source URL that the entry's Candidates field holds. This is a list and not a verification: no page was read again to make it, and the whole-package review checks every row against its page. Where an entry says it read only part of a page, a quotation must come from the part read. The check also fails a quotation of four words or more in an area file outside the Inventory field that is neither listed here nor found verbatim in a document of byoo; a shorter quotation of a candidate's words is left to the review.
 
-62 rows
+61 rows
 
 | Quotation | Attributed to | Source URL | Entry | Where read |
 |---|---|---|---|---|
@@ -133,7 +133,7 @@ Every quotation in the four research files: text inside quotation marks that an 
 | still preliminary work | PyViability | https://timziebart.github.io/PyViability | metrics | the page, as fetched (the entry states no part limit) |
 | the change in the potential Φ equals the change in the utility of that player | Wikipedia: Potential game (a secondary source) | https://en.wikipedia.org/wiki/Potential_game | metrics | the page, as fetched (the entry states no part limit) |
 | as they are issued or observed | RFC 9162 (Certificate Transparency, version 2.0) | https://www.rfc-editor.org/rfc/rfc9162 | ledger | the page, as fetched (the entry states no part limit) |
-| append-only and built on Merkle trees | RFC 9162 (Certificate Transparency, version 2.0) | https://www.rfc-editor.org/rfc/rfc9162 | ledger | the page, as fetched (the entry states no part limit) |
+| achieved using Merkle Trees | RFC 9162 (Certificate Transparency, version 2.0) | https://www.rfc-editor.org/rfc/rfc9162 | ledger | the page, the first 100,000 of 140,002 characters |
 | tile-based transparency logs | Tessera | https://github.com/transparency-dev/trillian-tessera | ledger | the repository page, as fetched (the entry states no part limit) |
 | an immutable database | immudb | https://github.com/codenotary/immudb | ledger | the repository page, as fetched (the entry states no part limit) |
 | can add new versions of existing records, but never change or delete records | immudb | https://github.com/codenotary/immudb | ledger | the repository page, as fetched (the entry states no part limit) |
@@ -143,7 +143,7 @@ Every quotation in the four research files: text inside quotation marks that an 
 | a set of actions or steps intended by one or more agents to achieve some goals | PROV-O (W3C) | https://www.w3.org/TR/prov-o/ | ledger | the page, to 100,000 of 263,673 characters (as the entry says) |
 | capture all changes to an application state as a sequence of events | Martin Fowler: Event Sourcing | https://martinfowler.com/eaaDev/EventSourcing.html | ledger | the page, as fetched (the entry states no part limit) |
 | must be written only after those changes have been logged | PostgreSQL documentation: write-ahead log | https://www.postgresql.org/docs/current/wal-intro.html | ledger | the page, as fetched (the entry states no part limit) |
-| a hook-based pattern for invoking decision support from within a clinician's workflow | CDS Hooks 2.0.1 | https://cds-hooks.hl7.org/ | playbooks | the page, as fetched (the entry states no part limit) |
+| a "hook"-based pattern for invoking decision support from within a clinician's workflow | CDS Hooks 2.0.1 | https://cds-hooks.hl7.org/ | playbooks | the page, as fetched (the entry states no part limit) |
 | in order of increasing urgency | CDS Hooks 2.0.1 | https://cds-hooks.hl7.org/ | playbooks | the page, as fetched (the entry states no part limit) |
 | MUST be represented in (GitHub Flavored) Markdown | CDS Hooks 2.0.1 | https://cds-hooks.hl7.org/ | playbooks | the page, as fetched (the entry states no part limit) |
 | MAY display | CDS Hooks 2.0.1 | https://cds-hooks.hl7.org/ | playbooks | the page, as fetched (the entry states no part limit) |
@@ -169,10 +169,9 @@ Every quotation in the four research files: text inside quotation marks that an 
 | the output value is NA only if the result cannot be determined solely based on the other input | pandas: nullable boolean data type | https://pandas.pydata.org/docs/user_guide/boolean.html | couplings | the page, as fetched (the entry states no part limit) |
 | treated as False | pandas: nullable boolean data type | https://pandas.pydata.org/docs/user_guide/boolean.html | couplings | the page, as fetched (the entry states no part limit) |
 | The result is false if one value is false | Camunda: FEEL boolean expressions | https://docs.camunda.io/docs/components/modeler/feel/language-guide/feel-boolean-expressions/ | couplings | the page, as fetched (the entry states no part limit) |
-| are considered valid inputs | CEL language definition | https://github.com/google/cel-spec | couplings | the page, as fetched (the entry states no part limit) |
-| terminating | CEL language definition | https://github.com/google/cel-spec | couplings | the page, as fetched (the entry states no part limit) |
-| side-effect-free | CEL language definition | https://github.com/google/cel-spec | couplings | the page, as fetched (the entry states no part limit) |
-| the first [falsy] argument, or the last | JsonLogic | https://jsonlogic.com/ | couplings | the page, as fetched (the entry states no part limit) |
+| terminating | CEL language definition | https://github.com/google/cel-spec/blob/master/doc/langdef.md | couplings | the page, as fetched (the entry states no part limit) |
+| side-effect-free | CEL language definition | https://github.com/google/cel-spec/blob/master/doc/langdef.md | couplings | the page, as fetched (the entry states no part limit) |
+| the first falsy argument, or the last argument | JsonLogic: the operations page (`and`) | https://jsonlogic.com/operations.html | couplings | the operations page, as fetched (the entry states no part limit) |
 | is specifically designed not to execute Python code | Python documentation: ast | https://docs.python.org/3/library/ast.html | couplings | the page, as fetched (the entry states no part limit) |
 | calling it on untrusted data is thus not recommended | Python documentation: ast | https://docs.python.org/3/library/ast.html | couplings | the page, as fetched (the entry states no part limit) |
 | no warranty, no guarantee | simpleeval | https://pypi.org/project/simpleeval/ | couplings | the page, as fetched (the entry states no part limit) |
@@ -182,9 +181,9 @@ Every quotation in the four research files: text inside quotation marks that an 
 
 ### Not quotations
 
-178 spans
+179 spans
 
-The rule applied: text in quotation marks is a quotation only when it is given as the words of a candidate or a standard. Not quotations are (1) the words of byoo's own documents, which are the inventory's, the glossary's, the mission's, the specification's, Mission 2's records' and the first mission's code, in their own place; (2) a tool's or standard's own term used as a name (a field, a class, a classifier value, the title of a page or of a paper), marked as the tool's word and not as a sentence of its page; and (3) byoo's own words used as terms (the title of an index section, a disposition). Of the spans that remain, 102 stand in Inventory fields (the inventory's, the glossary's and the first mission's words and paths), 14 stand elsewhere, run to four words or more and are found verbatim in a document of byoo (a glossary entry, a mission requirement, a Mission 2 record), and 62 are shorter terms and names. The index holds no quotation outside this table.
+The rule applied: text in quotation marks is a quotation only when it is given as the words of a candidate or a standard. Not quotations are (1) the words of byoo's own documents, which are the inventory's, the glossary's, the mission's, the specification's, Mission 2's records' and the first mission's code, in their own place; (2) a tool's or standard's own term used as a name (a field, a class, a classifier value, the title of a page or of a paper), marked as the tool's word and not as a sentence of its page; and (3) byoo's own words used as terms (the title of an index section, a disposition). Of the spans that remain, 102 stand in Inventory fields (the inventory's, the glossary's and the first mission's words and paths), 14 stand elsewhere, run to four words or more and are found verbatim in a document of byoo (a glossary entry, a mission requirement, a Mission 2 record), and 63 are shorter terms and names. The index holds no quotation outside this table.
 
 ## Sources
 
