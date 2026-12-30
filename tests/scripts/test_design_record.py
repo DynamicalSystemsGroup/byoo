@@ -552,7 +552,7 @@ def ruling_problems(text: str, root: Path) -> list[str]:
     for row in rows:
         ident, question, ruling, status = (plain(row[i]) for i in (0, 5, 6, 7))
         if TIME.fullmatch(ruling):
-            if not any(r[0].endswith(ruling) and "his ruling" in "".join(r[1:2]) for r in decided):
+            if not any(r[0].strip() == ruling and "his ruling" in "".join(r[1:2]) for r in decided):
                 problems.append(f"{ident}: no row of {DECISIONS} at {ruling} says his ruling")
             if status not in ("ruled", "applied"):
                 problems.append(f"{ident}: ruled at {ruling}, so its status is ruled or applied")
@@ -969,6 +969,7 @@ def test_each_contract_mismatch_is_named(index_old, index_new, other, expect):
         ("1.1", "Wed 30 Dec 2026, 13:10 | applied", None),
         ("1.3", "Wed 30 Dec 2026, 13:10 | ruled", None),  # F1 and Q8 together
         ("1.1", "Wed 30 Dec 2026, 13:11 | ruled", "Q1: no row of"),
+        ("1.1", "13:10 | ruled", "Q1: no row of"),  # a time without its date
         ("1.1", "Wed 30 Dec 2026, 13:34 | ruled", "at Wed 30 Dec 2026, 13:34 says his ruling"),
         ("1.1", "Wed 30 Dec 2026, 13:10 | asked", "Q1: ruled at Wed 30 Dec 2026, 13:10, so its"),
         ("1.1", "asked | ruled", "Q1: asked, so its status is asked, not ruled"),
