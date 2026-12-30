@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:01: U7a started (phase 0)
+
+- **U7a** (5.2, R-9): the persistence component removed from the specification. Started on the ACE's word while both builder slots were idle; it shares no function or class with U4 proper (`MoveResult`, `Reply`, `HeldState`, `advance`) or WP29-U2 (`Row`). Phase 0 is a read-only inventory with a proposed cut, looking for a mechanical part to land first (as U4r was split from U4); the build follows my answer. Brief `briefs/wp27-u7a-brief.txt`.
+- **U4r**: round 3 (the last, the ACE's ruling) in a fresh parity review; U4 proper starts when U4r merges.
+
 ## Wed 30 Dec 2026, 17:35: U3 merged; U4r merging dev
 
 - **U3** (4.1 and 4.2): the full fresh review of the whole unit gave PASS WITH FIXES (the records-reading adapter's readings untested; F4's anchor drifted; empty treated as missing at the read; `instant` invalid past a day, one helper; the fake sensor's procedure); its delta review PASS. The ACE's rulings met: no default procedure; a reading without its time or procedure a code failure of the adapter (C-B1.5, his corrected call); the fillings carry both; the dock gate's field list whole. Gate rc 0 (3,764 passed, 4 skipped, 6 xfailed); `ci/WP27-U3` green at `6aed9461`; merged at `56b83b06`.
