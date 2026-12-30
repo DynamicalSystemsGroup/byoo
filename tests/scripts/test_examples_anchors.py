@@ -48,11 +48,19 @@ def span_of(tree: ast.Module, symbol: str) -> tuple[int, int] | None:
     return first, node.end_lineno or node.lineno
 
 
+BARE = re.compile(r"(?<![`\w/])spec/[\w/]+\.py:\d+(?:-\d+)?")
+
+
 def anchor_problems(text: str, root: Path, where: str) -> list[str]:
     """What is wrong with the anchors in `text` (from the file `where`): no symbol, no such symbol, or a line outside it."""
     problems: list[str] = []
     for number, line in enumerate(text.splitlines(), 1):
         row = plain_id(line) if line.lstrip().startswith("|") else f"line {number}"
+        for bare in BARE.finditer(line):
+            problems.append(
+                f"{where} {row}: anchor {bare.group(0)} is not in backticks; "
+                f"write it in backticks with its symbol, `{bare.group(0)}` (`Symbol`)"
+            )
         for m in ANCHOR.finditer(line):
             path, first, last, symbol = m.group(1), int(m.group(2)), m.group(3), m.group(4)
             anchor = m.group(0).split("`")[1]
@@ -146,6 +154,18 @@ def test_a_method_is_found_only_under_its_class(repo):
 def test_an_anchor_with_no_symbol_fails(repo):
     (problem,) = anchor_problems(table("`spec/m.py:5`"), repo, "x.md")
     assert "names no symbol" in problem
+
+
+@pytest.mark.parametrize(
+    "text", [table("spec/m.py:5"), "A claim at spec/m.py:5 (`alpha`).", "see spec/m.py:5-7"]
+)
+def test_a_bare_anchor_outside_backticks_fails_naming_the_text(text, repo):
+    problems = anchor_problems(text, repo, "x.md")
+    assert any("spec/m.py:5" in p and "not in backticks" in p for p in problems)
+
+
+def test_the_same_anchor_in_backticks_with_its_symbol_holds(repo):
+    assert anchor_problems("A claim at `spec/m.py:5` (`alpha`).", repo, "x.md") == []
 
 
 def test_an_anchor_in_prose_is_read_too(repo):
