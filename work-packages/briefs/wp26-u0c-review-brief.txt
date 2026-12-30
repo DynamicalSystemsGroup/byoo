@@ -1,0 +1,17 @@
+REVIEW WP26-U0c (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u0c-brief.txt (the unit's contract). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U0c diff dev...WP26-U0c`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u0c-review/, deleted after.
+
+The builder reports: a new tests/scripts/test_examples_anchors.py reads every `` `spec/x.py:N` (`Symbol`) `` anchor in README.md and the five entries (tables and prose) by `ast`, requires N (or both ends of N-M) inside the symbol's span, decorators included, `Class.method` supported, bare files left alone; test_examples_record.py's `path_problems` strips the symbol suffix; the README's form sentence; every anchor given its symbol; two stale anchors fixed (Q6's `declarations.py:202` was `Roles.allows`, now `:95` `Rule`; `base.py:105-96`, a malformed range, now `:105` `Belief`); 13 planted cases.
+
+Check, and paste each run:
+1. In the worktree: `uv run --frozen pytest -q tests/scripts`; ruff check; ruff format --check.
+2. Every anchor's symbol is the one its row means (read each row's text and claim, not only the line): list each anchor with its symbol and say right or wrong. In particular Q6: is `Rule` what the row's contract-path cell means (the row concerns the potential, the improvement rule and the weights), or was `Roles.allows` a different intended target that should be named and kept?
+3. Mutations in scratch on a copy of the record: shift one anchor one line past its symbol; name a symbol that does not exist; drop a symbol; a range that leaves the symbol; a method without its class. Each turns the check red with a message naming the file, row and anchor. And one the check must not flag: an anchor inside a nested function of the named symbol.
+4. The check reads every place an anchor can appear (results tables, discoveries table, prose) in all six files; a file with an anchor the check does not reach would be a hole: grep every `spec/...py:` in notes/mission-3/examples/ and confirm each is checked.
+5. No result, kind, test, read-against or home cell changed (diff the cells, not only the lines).
+6. Size, vocabulary, AI attribution (`git log --format=%B dev..WP26-U0c`).
+
+Verdict: PASS, PASS WITH FIXES (each exact and checkable) or FAIL. Report no private source opened.
