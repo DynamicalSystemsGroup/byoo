@@ -36,13 +36,24 @@ Batch 3 (the functional and architecture records of the design set; the contract
 - `notes/mission-2/architecture/figures/**`
 - `notes/mission-2/architecture/trade-studies/**`
 
+Batch 4 (the logical and physical records, the contracts folder and the four current records):
+
+- `notes/mission-2/logical/**`
+- `notes/mission-2/physical/**`
+- `notes/mission-2/architecture/contracts/**`
+- `notes/mission-3/documentation-scope.md`
+- `notes/architecture-practice.md`
+- `work-packages/README.md`
+- `work-packages/INDEX.md`
+
 ## Batch comparisons
 
-Each later batch is compared with the commit it was cut from (R-6): the files it changed under its globs differ from that commit only by the swaps of the table. The reference commit's comparison above covers `spec/`, `tests/` and the contracts folder.
+Each later batch is compared with the commit it was cut from (R-6), at the head named beside its base, the commit that finished its swaps (never the live tree, which living records and contracts leave); batch 3's head is the last commit of batch 4 because the 18:08 row of `functional/README.md` was swapped there: the files it changed under its globs differ from that commit only by the swaps of the table. The reference commit's comparison above covers `spec/` and `tests/`; the contracts folder, whose invariant ids, versions and statuses must not move (R-9), is in the last batch, with the three files of `spec/` and `tests/` that quote the design records (their kept rows are gone). `tests/support/test_support_listing_figures.py` is not compared: its five digests are of the regenerated figures, computed from the figures at the branch point by the plain label edit.
 
-- `7c538b9778701b660bc64b22dfe417ea00dcf23e`: `notes/mission-2/functional/**`, `notes/mission-2/architecture/*`, `notes/mission-2/architecture/figures/**`, `notes/mission-2/architecture/trade-studies/**`
+- `7c538b9778701b660bc64b22dfe417ea00dcf23e`, head `9aff164067a8fffcf71591aa1e626224253cf83b`: `notes/mission-2/functional/**`, `notes/mission-2/architecture/*`, `notes/mission-2/architecture/figures/**`, `notes/mission-2/architecture/trade-studies/**`
+- `71bed6121ad6f9255d3b24b0821ddff21c7307b9`, head `9aff164067a8fffcf71591aa1e626224253cf83b`: `notes/mission-2/logical/**`, `notes/mission-2/physical/**`, `notes/mission-2/architecture/contracts/**`, `notes/mission-3/documentation-scope.md`, `notes/architecture-practice.md`, `work-packages/README.md`, `work-packages/INDEX.md`, `spec/logical/examples/placement.py`, `tests/support/listings.py`, `tests/support/test_support_listings.py`
 
-Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files), at its branch point and at the head of its commit; the architecture's files directly in the folder are the glob `notes/mission-2/architecture/*`, the contracts folder apart:
+Counts of batch 3, branch point `7c538b9778701b660bc64b22dfe417ea00dcf23e` (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files), at its branch point and at the head of its commit; the architecture's files directly in the folder are the glob `notes/mission-2/architecture/*`, the contracts folder apart:
 
 | Pattern | Path | Branch point | Head |
 |---|---|---|---|
@@ -62,7 +73,7 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 | `trajector(y|ies)` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `trajector(y|ies)` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `trajector(y|ies)` | `:(glob)notes/mission-2/architecture/*` | 7 / 3 | 7 / 3 |
-| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 40 / 8 |
+| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 39 / 7 |
 | `steps?` | `notes/mission-2/architecture/figures/` | 5 / 5 | 3 / 3 |
 | `steps?` | `notes/mission-2/architecture/trade-studies/` | 12 / 7 | 12 / 7 |
 | `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 104 / 12 |
@@ -70,6 +81,54 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 | `realis?z?ations?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `realis?z?ations?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `realis?z?ations?` | `:(glob)notes/mission-2/architecture/*` | 0 / 0 | 0 / 0 |
+
+
+Counts of batch 4, branch point `71bed6121ad6f9255d3b24b0821ddff21c7307b9` (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files), at its branch point and at the head of its commit; the contracts folder is in this batch (R-9), and `work-packages/README.md` holds none of the six patterns:
+
+| Pattern | Path | Branch point | Head |
+|---|---|---|---|
+| `deployments?` | `notes/mission-2/logical/` | 35 / 7 | 1 / 1 |
+| `deployments?` | `notes/mission-2/physical/` | 105 / 12 | 99 / 10 |
+| `deployments?` | `notes/mission-2/architecture/contracts/` | 18 / 5 | 3 / 1 |
+| `deployments?` | `notes/mission-3/documentation-scope.md` | 12 / 1 | 6 / 1 |
+| `deployments?` | `notes/architecture-practice.md` | 0 / 0 | 0 / 0 |
+| `deployments?` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `deployments?` | `work-packages/INDEX.md` | 0 / 0 | 0 / 0 |
+| `measurements?` | `notes/mission-2/logical/` | 67 / 14 | 0 / 0 |
+| `measurements?` | `notes/mission-2/physical/` | 10 / 6 | 4 / 3 |
+| `measurements?` | `notes/mission-2/architecture/contracts/` | 0 / 0 | 0 / 0 |
+| `measurements?` | `notes/mission-3/documentation-scope.md` | 1 / 1 | 1 / 1 |
+| `measurements?` | `notes/architecture-practice.md` | 0 / 0 | 0 / 0 |
+| `measurements?` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `measurements?` | `work-packages/INDEX.md` | 0 / 0 | 0 / 0 |
+| `fittings?` | `notes/mission-2/logical/` | 33 / 9 | 0 / 0 |
+| `fittings?` | `notes/mission-2/physical/` | 14 / 8 | 0 / 0 |
+| `fittings?` | `notes/mission-2/architecture/contracts/` | 0 / 0 | 0 / 0 |
+| `fittings?` | `notes/mission-3/documentation-scope.md` | 0 / 0 | 0 / 0 |
+| `fittings?` | `notes/architecture-practice.md` | 0 / 0 | 0 / 0 |
+| `fittings?` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `fittings?` | `work-packages/INDEX.md` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/logical/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/physical/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/architecture/contracts/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-3/documentation-scope.md` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/architecture-practice.md` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `work-packages/INDEX.md` | 1 / 1 | 1 / 1 |
+| `steps?` | `notes/mission-2/logical/` | 3 / 2 | 1 / 1 |
+| `steps?` | `notes/mission-2/physical/` | 54 / 14 | 39 / 12 |
+| `steps?` | `notes/mission-2/architecture/contracts/` | 34 / 4 | 34 / 4 |
+| `steps?` | `notes/mission-3/documentation-scope.md` | 8 / 1 | 8 / 1 |
+| `steps?` | `notes/architecture-practice.md` | 2 / 1 | 1 / 1 |
+| `steps?` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `steps?` | `work-packages/INDEX.md` | 1 / 1 | 1 / 1 |
+| `realis?z?ations?` | `notes/mission-2/logical/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `notes/mission-2/physical/` | 1 / 1 | 1 / 1 |
+| `realis?z?ations?` | `notes/mission-2/architecture/contracts/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `notes/mission-3/documentation-scope.md` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `notes/architecture-practice.md` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `work-packages/README.md` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `work-packages/INDEX.md` | 0 / 0 | 0 / 0 |
 
 ## The sorted search
 
@@ -97,6 +156,7 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | File | Word | Count | Reason |
 |---|---|---|---|
 | `notes/mission-2/architecture/README.md` | deployment | 2 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/architecture/contracts/adapter.md` | deployment | 3 | the image and the process of a deployment on the custodian's facilities: C-B5.23's one image per game and one process per deployment, and the two lines that cite it; every other line of the file is a rig and is renamed |
 | `notes/mission-2/architecture/glossary.md` | deployment | 3 | the layman's row that says what a procedure is not (an executable SOP, a deployment), a game's actors as a deployment's (actual players), and the entry `Deployment of the game`: a running game with actual players and the world, a deployment in the glossary's ruled sense |
 | `notes/mission-2/architecture/glossary.md` | measurement | 1 | a sensor's reading (the term `Reading; measurement, observation`: a read of the state with its token, source and time), the sense the glossary calls reading |
 | `notes/mission-2/architecture/glossary.md` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
@@ -116,6 +176,22 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `notes/mission-2/functional/requirements.yaml` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
 | `notes/mission-2/functional/spec.md` | deployment | 3 | the custodian's log: the verbose store of a deployment (line 273), and a running deployment's concurrent requests (two lines): a deployment in the glossary's ruled sense, running on the custodian's facilities; whatever a rig holds, binds, supplies, runs or must satisfy is *rig* and is renamed |
 | `notes/mission-2/functional/spec.md` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/logical/boundaries.md` | deployment | 1 | the custodian as the keeper of the deployment (19:16): a deployment on the custodian's facilities, in the glossary's ruled sense; whatever a rig holds, binds, supplies or runs is *rig* and is renamed |
+| `notes/mission-2/physical/component-map.md` | deployment | 1 | PD-9's words 'one process per deployment', in a generated row whose source is `spec/physical/component_map.py`: a deployment on the custodian's facilities |
+| `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | deployment | 1 | the per-deployment resolution lock, which serialises the concurrent requests of one running process: a deployment on the custodian's facilities |
+| `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | deployment | 1 | 'turnkey deployment', how readily a deployment is put into use: a deployment on the custodian's facilities |
+| `notes/mission-2/physical/decisions/PD-9-image-base.md` | deployment | 3 | the container image and process of a deployment on the custodian's facilities (one process per deployment, two deployments as two containers, a stdio deployment's missing health check) and the file `deployment.md` named in an open item |
+| `notes/mission-2/physical/deployment.md` | deployment | 21 | the file's own title and yaml key, and its lines on the processes, containers, volumes and health check of a deployment on the custodian's facilities |
+| `notes/mission-2/physical/sprints/S1-mcp-sdk.md` | deployment | 1 | the proxy in front of an HTTP deployment: a deployment on the custodian's facilities |
+| `notes/mission-2/physical/sprints/S1-mcp-sdk.md` | measurement | 1 | ordinary English for measuring ('not new measurement', of judgements changed on newer evidence), not the game's act of computing its metrics |
+| `notes/mission-2/physical/sprints/S4-log-store.md` | deployment | 1 | 'the deployment record', the physical record `deployment.md` of a deployment on the custodian's facilities, which the flag is stated for |
+| `notes/mission-2/physical/sprints/S5-state-and-job-stores.md` | deployment | 1 | 'the deployment record', the physical record `deployment.md` of a deployment on the custodian's facilities, which the flags are stated for |
+| `notes/mission-2/physical/sprints/S7-role-policy-authority.md` | deployment | 2 | an HTTP deployment that works with byoo's own parts, and an option's cost as a client adapter and a deployment: a deployment on the custodian's facilities |
+| `notes/mission-2/physical/sprints/S8-conformance-engine.md` | measurement | 2 | the measured numbers of a build study (the section `Measurements` and 'measurements above': import time and install size), ordinary measuring and not the game's act of computing its metrics |
+| `notes/mission-2/physical/sprints/S9-image-base.md` | measurement | 1 | the section `Measurements`, the measured numbers of a build study (import time and install size), ordinary measuring and not the game's act of computing its metrics |
+| `notes/mission-2/physical/trace.md` | deployment | 67 | generated by `spec/physical/trace.py`: the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and gap 19's deployments as two containers |
+| `notes/mission-3/documentation-scope.md` | deployment | 6 | the file name `deployment.md` in a source path (four lines), the mission's own words 'runs two deployments of it side by side', quoted from `MISSION-3.md` (one line), and the retired-word list's gloss of 'instance' and 'instances' (line 44), which are running servers on the facilities, the glossary's deployment |
+| `notes/mission-3/documentation-scope.md` | measurement | 1 | section 8's avoided word as a search word of the vocabulary check that the plan quotes: a word list, data of a check |
 | `spec/functional/base.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/evaluate.py` | trajectory | 8 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
@@ -125,7 +201,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/functional/examples/traceability.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
-| `spec/logical/examples/placement.py` | measurement | 3 | three docstrings that the guide's code blocks quote, which a test compares with the guide (renamed with the design set) |
 | `spec/physical/component_map.py` | deployment | 1 | PD-9's words 'one process per deployment', which a test reads: a deployment on the custodian's facilities |
 | `spec/physical/trace.py` | deployment | 37 | the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and PD-9's two deployments as two containers |
 | `tests/functional/test_derivation_trials.py` | deployment | 4 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
@@ -171,8 +246,7 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/scripts/test_vocabulary_renames.py` | measurement | 12 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | trajectory | 4 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/support/hookup.py` | deployment | 5 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
-| `tests/support/listings.py` | measurement | 2 | the table head and the figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
-| `tests/support/test_support_listings.py` | measurement | 2 | the table head that the design records' tables hold (compared with them; renamed with the design set) |
+| `work-packages/INDEX.md` | trajectory | 1 | the title of the first mission's package 5f in the index's history (its engine is pruned): not a run of play as moves and resolutions |
 
 ## Unowned hits
 
@@ -190,51 +264,12 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | `docs/vocabulary/glossary.md` | 3 | 2 | 1 |  |
 | `notes/directions/undertext-capture.md` |  |  |  | 4 |
 | `notes/inputs/next-mission-directions.md` | 1 |  |  | 1 |
-| `notes/mission-2/architecture/contracts/README.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/contracts/adapter.md` | 11 |  |  |  |
-| `notes/mission-2/architecture/contracts/bindings.md` | 3 |  |  |  |
-| `notes/mission-2/architecture/contracts/couplings.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/contracts/parts.md` | 2 |  |  |  |
 | `notes/mission-2/audits/docs.md` | 1 | 1 |  |  |
 | `notes/mission-2/audits/overbuild.md` | 2 |  | 7 |  |
 | `notes/mission-2/audits/terms.md` | 3 |  | 1 |  |
 | `notes/mission-2/game-variants.md` |  |  |  | 2 |
 | `notes/mission-2/game-vernacular.md` | 1 |  |  |  |
 | `notes/mission-2/glossary-frame.md` | 2 |  |  |  |
-| `notes/mission-2/logical/FA-1.md` | 3 | 13 |  |  |
-| `notes/mission-2/logical/README.md` |  |  | 1 |  |
-| `notes/mission-2/logical/board.md` | 13 | 2 | 4 |  |
-| `notes/mission-2/logical/boundaries.md` | 10 | 4 | 18 |  |
-| `notes/mission-2/logical/crew-stations.md` | 2 | 18 | 1 |  |
-| `notes/mission-2/logical/figures/listing-eligibility.mmd` |  | 1 |  |  |
-| `notes/mission-2/logical/figures/listing-game.mmd` |  | 2 |  |  |
-| `notes/mission-2/logical/figures/listing-letters.mmd` |  | 2 |  |  |
-| `notes/mission-2/logical/figures/listing-traceability.mmd` |  | 2 |  |  |
-| `notes/mission-2/logical/figures/listing-tuning.mmd` |  | 1 |  |  |
-| `notes/mission-2/logical/glossary.md` | 2 | 3 | 4 |  |
-| `notes/mission-2/logical/glossary.yaml` | 2 | 3 | 5 |  |
-| `notes/mission-2/logical/placement.md` | 3 | 10 | 1 |  |
-| `notes/mission-2/logical/requirements.md` |  | 3 | 1 |  |
-| `notes/mission-2/logical/requirements.yaml` |  | 4 | 1 |  |
-| `notes/mission-2/physical/component-map.md` | 1 |  | 2 |  |
-| `notes/mission-2/physical/decisions/PD-10-staleness.md` | 3 |  |  |  |
-| `notes/mission-2/physical/decisions/PD-4-log-store.md` |  |  | 1 |  |
-| `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | 1 |  |  |  |
-| `notes/mission-2/physical/decisions/PD-6-adapters.md` |  |  | 1 |  |
-| `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | 1 |  | 1 |  |
-| `notes/mission-2/physical/decisions/PD-9-image-base.md` | 3 |  |  |  |
-| `notes/mission-2/physical/deployment.md` | 21 |  |  |  |
-| `notes/mission-2/physical/interface-standards.md` |  |  | 3 |  |
-| `notes/mission-2/physical/sprints/S1-mcp-sdk.md` | 1 | 1 |  |  |
-| `notes/mission-2/physical/sprints/S2-data-standard.md` |  | 3 |  |  |
-| `notes/mission-2/physical/sprints/S4-log-store.md` | 1 | 1 | 2 |  |
-| `notes/mission-2/physical/sprints/S5-state-and-job-stores.md` | 1 |  | 1 |  |
-| `notes/mission-2/physical/sprints/S6-adapters.md` |  |  | 3 |  |
-| `notes/mission-2/physical/sprints/S7-role-policy-authority.md` | 2 |  | 2 |  |
-| `notes/mission-2/physical/sprints/S8-conformance-engine.md` |  | 2 |  |  |
-| `notes/mission-2/physical/sprints/S9-image-base.md` |  | 1 |  |  |
-| `notes/mission-2/physical/test-design.md` | 3 | 2 |  |  |
-| `notes/mission-2/physical/trace.md` | 67 |  |  |  |
 | `notes/mission-2/research/RS1-flexo-sysml.md` | 4 |  |  |  |
 | `notes/mission-2/research/RS3-oracle-interfaces.md` |  | 1 |  |  |
 | `notes/mission-2/research/RS5-mcp-images.md` | 1 |  |  |  |
@@ -245,12 +280,10 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | `notes/mission-2/research/governance-lessons-sourcecred.md` | 1 |  |  |  |
 | `notes/mission-2/terminology-proposal.md` | 3 |  | 2 |  |
 | `notes/mission-3/code-inventory.md` | 7 | 1 |  | 1 |
-| `notes/mission-3/documentation-scope.md` | 12 | 1 |  |  |
 | `notes/mission-3/research/README.md` | 1 |  |  |  |
 | `notes/mission-3/research/gaps.md` | 10 | 1 |  |  |
 | `notes/mission-3/research/slots.md` |  | 2 |  | 1 |
 | `scripts/vocabulary-terms.txt` |  | 1 |  |  |
-| `work-packages/INDEX.md` |  |  |  | 1 |
 | `work-packages/MISSION-2-breakdown.md` |  |  |  | 1 |
 | `work-packages/MISSION-2-closing-plan.md` | 3 | 1 |  |  |
 | `work-packages/MISSION-2-decisions.md` | 7 | 7 | 2 | 6 |
@@ -348,23 +381,25 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 77 for 52 files; kept lines: 396 (deployment 168, measurement 65, fitting 26, trajectory 137).
+- Kept rows: 92 for 65 files; kept lines: 504 (deployment 277, measurement 63, fitting 26, trajectory 138).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
 | a code name (an identifier) | 6 | 37 |
-| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running deployment) | 10 | 106 |
-| another product's deployment, not a rig of byoo's | 2 | 2 |
+| a deployment on the custodian's facilities | 22 | 209 |
 | a scenario name that is a test id | 4 | 9 |
-| a trajectory of states, and its field | 19 | 129 |
 | a sensor's reading, or an analysis's read of the systems | 2 | 2 |
-| an event kind, and the code name `Measurement` | 11 | 14 |
+| a source path to `deployment.md`, and the mission's own words quoted | 1 | 6 |
+| a trajectory of states, and its field | 19 | 129 |
 | a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
-| compared with a design record, renamed with the design set | 3 | 7 |
-| data of the vocabulary checks | 18 | 83 |
+| an event kind, and the code name `Measurement` | 11 | 14 |
+| another product's deployment, not a rig of byoo's | 2 | 2 |
+| data of the vocabulary checks | 19 | 84 |
+| ordinary measuring, not the game's act of computing its metrics | 3 | 4 |
+| the title of a first-mission package, in the index's history | 1 | 1 |
 
-- Unowned: 165 files; lines deployment 618, measurement 872, fitting 194, trajectory 48.
+- Unowned: 124 files; lines deployment 448, measurement 793, fitting 142, trajectory 47.
 
 ## Senses of *step* and *realisation*
 
@@ -382,7 +417,7 @@ Neither word is a row; each line was read by sense (default 8). Lines in `spec/`
 
 ### Batch 3: `step` in the functional and architecture records
 
-Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 48 lines: 42 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 4 lines that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice).
+Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 49 lines: 42 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 5 lines that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice, the 18:08 row of `functional/README.md`).
 
 | Sense | Lines | Where |
 |---|---|---|
@@ -393,3 +428,17 @@ Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` ar
 | one state update | 0 | renamed |
 
 The architecture glossary's row `Resolution map` no longer lists *step map*, the old name that `math-spec.md` used for the same term.
+
+### Batch 4: `step` in the logical and physical records, the contracts and the current records
+
+Lines at the branch point, read one by one (102 lines in the batch's paths). One state update was renamed to *resolution* in 20 lines: the sprint records' step lock (now the resolution lock, as `deployment.md` and PD-5 already name it), a step's entries, a step index, a committed or a half step, one read transaction per step, the cross-step wires of the 21:19 row, the 18:08 row's circuits (`logical/README.md`, as in the functional README), the probe `s5_step_token.py`'s two docstring lines, and `architecture-practice.md`'s functional row (the parts, their couplings, the resolution).
+
+| Sense | Lines | Where |
+|---|---|---|
+| the AICC step of a position or stage (its status, its confirm step, a stage's steps) | 31 | `contracts/` |
+| a procedure's step: the order of checks, a script's or a build's step (and one line that names the retired word) | 15 | `contracts/adapter.md`, `crew-stations.md`, `architecture-practice.md`, `documentation-scope.md`, `trace.md` |
+| a first-mission module path or name `step` | 25 | `component-map.md`, `PD-8`, `S8`, `INDEX.md` |
+| a sweep's step (`0.01 steps`) | 6 | `S1`, `S2`, `S3-scratch/rob.py`, `S4`, `S8`, `S9` |
+| a step of the clock (a backward step) | 2 | `PD-4`, `S4` |
+| ordinary English: 'out-of-step' | 3 | `S4-scratch/s5_step_token.py`, `S5` |
+| one state update | 20 | renamed |

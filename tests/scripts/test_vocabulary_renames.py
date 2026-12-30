@@ -86,28 +86,57 @@ def batch_problems(
     return bad
 
 
-def parse_batches(text: str) -> list[tuple[str, list[str]]]:
-    """The record's batch comparisons: a branch point and the globs of the files the batch changed."""
+def parse_batches(text: str) -> list[tuple[str, str, list[str]]]:
+    """The record's batch comparisons: a branch point, the commit that finished the batch's swaps, and the globs.
+
+    A line reads ``- `base`, head `head`: `glob`, ...``; the comparison is of ``base`` with ``head``, never with
+    the live tree, since a living record (or a contract a later phase edits) changes after the swaps were made."""
     section = re.split(r"^## ", text, flags=re.MULTILINE)
     body = next((x for x in section if x.startswith("Batch comparisons")), "")
     batches = []
     for ln in body.splitlines():
         found = re.findall(r"`([^`]+)`", ln) if ln.startswith("- ") else []
-        if found and re.fullmatch(r"[0-9a-f]{40}", found[0]):
-            batches.append((found[0], found[1:]))
+        if len(found) > 1 and all(re.fullmatch(r"[0-9a-f]{40}", f) for f in found[:2]):
+            batches.append((found[0], found[1], found[2:]))
     return batches
 
 
-def parse_batch_counts(text: str) -> list[tuple[str, str, tuple[int, int], tuple[int, int]]]:
-    """The batch comparisons' sorted search: a pattern, a path, and its lines and files at the branch point and at the head."""
+def batch_pairs(base: str, head: str, globs: list[str], cwd: Path | None = None) -> dict:
+    """The files of the globs that ``head`` changed from ``base``: path to old text and text at ``head``."""
+
+    def run(*args: str) -> str:
+        return subprocess.run(
+            ["git", *args], cwd=cwd or ROOT, capture_output=True, text=True, check=True
+        ).stdout
+
+    names = run("diff", "--name-only", "--diff-filter=M", base, head).splitlines()
+    return {
+        n: (run("show", f"{base}:{n}"), run("show", f"{head}:{n}"))
+        for n in names
+        if glob_match(n, globs)
+    }
+
+
+def parse_batch_counts(
+    text: str,
+) -> dict[str, list[tuple[str, str, tuple[int, int], tuple[int, int]]]]:
+    """The batch comparisons' sorted searches, by batch: a pattern, a path, and its lines and files at the branch point and at the head.
+
+    A table belongs to the batch named by the line before it that starts ``Counts of`` and holds the batch's branch
+    point in backticks."""
     section = re.split(r"^## ", text, flags=re.MULTILINE)
     body = next((x for x in section if x.startswith("Batch comparisons")), "")
-    rows = []
+    rows: dict[str, list] = {}
+    base = None
     for ln in body.splitlines():
+        title = re.match(r"Counts of .*?`([0-9a-f]{40})`", ln)
+        if title:
+            base = title.group(1)
+            rows[base] = []
         cells = [c.strip() for c in ln.strip().strip("|").split("|")]
         pair = [re.fullmatch(r"(\d+) / (\d+)", c) for c in cells[2:]]
-        if len(cells) == 4 and all(pair):
-            rows.append(
+        if base and len(cells) == 4 and all(pair):
+            rows[base].append(
                 (
                     cells[0].strip("`"),
                     cells[1].strip("`"),
@@ -371,14 +400,76 @@ def test_a_batch_diff_of_only_swaps_in_its_globs_is_clean_and_another_change_fai
     assert batch_problems(outside, globs) == []
 
 
-def test_the_batch_counts_parse_from_their_table():
-    text = "## Batch comparisons\n\n| P | Path | Base | Head |\n|---|---|---|---|\n| `steps?` | `n/` | 9 / 3 | 7 / 2 |\n"
-    assert parse_batch_counts(text) == [("steps?", "n/", (9, 3), (7, 2))]
+def test_an_added_or_a_dropped_string_is_cut_once_so_a_doubled_one_fails():
+    globs = ["notes/a/**"]
+    doubled_add = {"notes/a/x.md": ("the step\n", "the resolution, an alias, an alias\n")}
+    assert len(batch_problems(doubled_add, globs, {"notes/a/x.md": [", an alias"]})) == 1
+    doubled_drop = {"notes/a/x.md": ("the step; old; old\n", "the resolution\n")}
+    assert len(batch_problems(doubled_drop, globs, None, {"notes/a/x.md": ["; old"]})) == 1
+    elsewhere = {"notes/a/y.md": ("the step\n", "the resolution, an alias\n")}
+    assert len(batch_problems(elsewhere, globs, {"notes/a/x.md": [", an alias"]})) == 1
+
+
+def test_the_batch_counts_parse_from_their_tables_one_for_each_batch():
+    one, two = "1" * 40, "2" * 40
+    text = (
+        f"## Batch comparisons\n\nCounts of batch 3 (git grep) at `{one}` and the head:\n\n"
+        "| P | Path | Base | Head |\n|---|---|---|---|\n| `steps?` | `n/` | 9 / 3 | 7 / 2 |\n\n"
+        f"Counts of the batch at `{two}`:\n\n"
+        "| P | Path | Base | Head |\n|---|---|---|---|\n| `steps?` | `m/` | 5 / 1 | 4 / 1 |\n"
+        "| `realis?z?ations?` | `m/` | 2 / 1 | 0 / 0 |\n"
+    )
+    assert parse_batch_counts(text) == {
+        one: [("steps?", "n/", (9, 3), (7, 2))],
+        two: [("steps?", "m/", (5, 1), (4, 1)), ("realis?z?ations?", "m/", (2, 1), (0, 0))],
+    }
 
 
 def test_a_batch_line_of_the_record_parses_into_its_branch_point_and_globs():
-    text = "## Batch comparisons\n\n- `" + "c" * 40 + "`: `notes/a/**`, `notes/b/*`\n"
-    assert parse_batches(text) == [("c" * 40, ["notes/a/**", "notes/b/*"])]
+    text = (
+        "## Batch comparisons\n\n- `"
+        + "c" * 40
+        + "`, head `"
+        + "d" * 40
+        + "`: `notes/a/**`, `notes/b/*`\n"
+    )
+    assert parse_batches(text) == [("c" * 40, "d" * 40, ["notes/a/**", "notes/b/*"])]
+    assert parse_batches("## Batch comparisons\n\n- `" + "c" * 40 + "`: `notes/a/**`\n") == []
+
+
+def _repo(tmp_path: Path) -> tuple[Path, list[str]]:
+    """A small repository: a base, a head that only swaps, and a later commit that edits beyond the swaps."""
+
+    def run(*args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=t", "-c", "user.email=t@t", *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+
+    run("init", "-q")
+    (tmp_path / "n").mkdir()
+    commits = []
+    for text in ("the step binds\n", "the resolution binds\n", "the resolution binds, and more\n"):
+        (tmp_path / "n" / "x.md").write_text(text)
+        run("add", ".")
+        run("commit", "-q", "-m", "c")
+        commits.append(run("rev-parse", "HEAD"))
+    return tmp_path, commits
+
+
+def test_a_non_swap_edit_made_after_a_batch_s_head_is_not_seen(tmp_path):
+    root, (base, head, _later) = _repo(tmp_path)
+    pairs = batch_pairs(base, head, ["n/**"], root)
+    assert list(pairs) == ["n/x.md"] and batch_problems(pairs, ["n/**"]) == []
+
+
+def test_a_non_swap_edit_made_before_the_head_is_caught_at_the_head(tmp_path):
+    root, (base, _head, later) = _repo(tmp_path)
+    pairs = batch_pairs(base, later, ["n/**"], root)
+    assert len(batch_problems(pairs, ["n/**"])) == 1
 
 
 # ---- the real tests ----
@@ -440,26 +531,35 @@ def test_the_changed_files_differ_from_the_reference_commit_only_by_the_swaps():
 def test_each_batch_of_the_design_set_differs_from_its_branch_point_only_by_the_swaps():
     batches = parse_batches(RECORD.read_text(encoding="utf-8"))
     assert batches
-    for base, globs in batches:
+    for base, head, globs in batches:
         try:
             git("cat-file", "-e", f"{base}^{{commit}}")
+            git("cat-file", "-e", f"{head}^{{commit}}")
         except subprocess.CalledProcessError:
-            pytest.skip("the branch point of a batch is not in this clone")
-        names = git("diff", "--name-only", "--diff-filter=M", base, "HEAD").splitlines()
-        pairs = {
-            n: (git("show", f"{base}:{n}"), git("show", f"HEAD:{n}"))
-            for n in names
-            if glob_match(n, globs)
-        }
+            pytest.skip("a commit of a batch is not in this clone")
+        pairs = batch_pairs(base, head, globs)
         assert pairs, f"no changed file of the batch at {base}"
         assert batch_problems(pairs, globs, ADDED, DROPPED) == []
 
 
-def test_the_batch_counts_are_what_git_grep_counts_at_the_branch_point_and_the_head():
+def test_the_batch_counts_are_what_git_grep_counts_at_each_branch_point_and_the_head():
     text = RECORD.read_text(encoding="utf-8")
-    (base, _), *_ = parse_batches(text)
-    rows = parse_batch_counts(text)
-    assert rows
-    for pattern, path, at_base, at_head in rows:
-        assert search_count(pattern, path, base) == at_base, (pattern, path, "branch point")
-        assert search_count(pattern, path, "HEAD") == at_head, (pattern, path, "head")
+    batches = parse_batches(text)
+    counts = parse_batch_counts(text)
+    assert [b for b, _, _ in batches] == list(counts)
+    for base, head, _ in batches:
+        rows = counts[base]
+        assert rows, f"no counts for the batch at {base}"
+        for pattern, path, at_base, at_head in rows:
+            assert search_count(pattern, path, base) == at_base, (pattern, path, "branch point")
+            assert search_count(pattern, path, head) == at_head, (pattern, path, "head")
+
+
+def test_each_added_and_dropped_string_is_one_exact_string_that_the_batch_has_once():
+    base, head, globs = parse_batches(RECORD.read_text(encoding="utf-8"))[0]
+    for path, strings in ADDED.items():
+        assert glob_match(path, globs) and len(strings) == 1, path
+        assert git("show", f"{head}:{path}").count(strings[0]) == 1, (path, strings)
+    for path, strings in DROPPED.items():
+        assert glob_match(path, globs) and len(strings) == 1, path
+        assert git("show", f"{base}:{path}").count(strings[0]) == 1, (path, strings)

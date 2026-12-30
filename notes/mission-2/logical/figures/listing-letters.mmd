@@ -6,7 +6,7 @@ flowchart LR
     subgraph r0 ["role: drafter"]
         direction TB
         p0_0["<b>drafting</b><br/><b>write</b>: ●&nbsp;finish, ●&nbsp;write<br/>listed variables: draft, σ"]
-        m0(["<b>measurement a_y</b><br/>listed variables: y, σ"])
+        m0(["<b>assessment a_y</b><br/>listed variables: y, σ"])
         p0_0 ~~~ m0
     end
     subgraph r1 ["role: requester"]
@@ -18,7 +18,7 @@ flowchart LR
     subgraph r2 ["role: signer"]
         direction TB
         p2_0["<b>signing</b><br/><b>write</b>: ●&nbsp;return, ●&nbsp;send, ●&nbsp;sign<br/>listed variables: signature, y, σ"]
-        m2(["<b>measurement a_y</b><br/>listed variables: y, σ"])
+        m2(["<b>assessment a_y</b><br/>listed variables: y, σ"])
         p2_0 ~~~ m2
     end
     r0 ~~~ r1 ~~~ r2

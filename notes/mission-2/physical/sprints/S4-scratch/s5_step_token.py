@@ -1,4 +1,4 @@
-"""S5: the version tokens a step read are kept by the store; an out-of-step writer makes the advance refuse."""
+"""S5: the version tokens a resolution read are kept by the store; an out-of-step writer makes the advance refuse."""
 
 import os
 import sqlite3
@@ -13,7 +13,7 @@ w.executemany("insert into held values(?,?,0)", [("sigma:c1", "open"), ("y", "[]
 
 
 class Held:
-    """One step: read keys once (the store keeps key -> ver), then commit the changes against those versions."""
+    """One resolution: read keys once (the store keeps key -> ver), then commit the changes against those versions."""
 
     def __init__(self, path):
         self.c = sqlite3.connect(path, isolation_level=None)

@@ -1,10 +1,10 @@
 # S6: Import or write the SysML v2 client, and what is the adapter surface and a read that starts nothing?
 
-Written 27 Dec 2026 (record times from `TZ=America/New_York date`); revised the same day after a fresh review. Terms are Mission 2's. An "adapter" is a fitting of the world's boundary: it reaches a system of record, and byoo's `observe` and `land` fillings read and write through it.
+Written 27 Dec 2026 (record times from `TZ=America/New_York date`); revised the same day after a fresh review. Terms are Mission 2's. An "adapter" is a plugin of the world's boundary: it reaches a system of record, and byoo's `observe` and `land` fillings read and write through it.
 
 ## Question and why it is hard to undo
 
-Three things are hard to undo, and the sprint scores only the first: (1) whether byoo imports a young SysML v2 client or writes one (RS1 finding 11), because the commit, refusal and pinned-read behaviour is built on it; (2) the adapter surface and its token and refusal contract, because every adapter, example and contract suite is written to it; (3) the sensor fitting's promise about a read, because a listing reads per row. (2) and (3) are specified in PD-6 (they are a contract, not a choice among products); (1) is the scored choice below.
+Three things are hard to undo, and the sprint scores only the first: (1) whether byoo imports a young SysML v2 client or writes one (RS1 finding 11), because the commit, refusal and pinned-read behaviour is built on it; (2) the adapter surface and its token and refusal contract, because every adapter, example and contract suite is written to it; (3) the sensor adapter's promise about a read, because a listing reads per row. (2) and (3) are specified in PD-6 (they are a contract, not a choice among products); (1) is the scored choice below.
 
 The package shape is cheap to undo, so it closes as a default (next section), not as a scored choice.
 
@@ -12,8 +12,8 @@ The package shape is cheap to undo, so it closes as a default (next section), no
 
 ## Handed-on items closed
 
-- `P-3`: the sensor fitting's contract for a read that starts nothing (boundaries.md section 7, "Listed for the physical level"; section 8 item 10): PD-6, "The contract for a read that starts nothing".
-- `7.3-row-11` (physical part: batching and caching of observe's reads): sensor side here (an optional `records(keys)` batch inside one observe; no cache across steps); the held-state side is PD-5's (S5 notes).
+- `P-3`: the sensor adapter's contract for a read that starts nothing (boundaries.md section 7, "Listed for the physical level"; section 8 item 10): PD-6, "The contract for a read that starts nothing".
+- `7.3-row-11` (physical part: batching and caching of observe's reads): sensor side here (an optional `records(keys)` batch inside one observe; no cache across resolutions); the held-state side is PD-5's (S5 notes).
 - `7.3-row-10` (the World handle, physical part): the handle is the adapter set held by the flight fillings; only `observe` and `land` dereference it.
 - `WP13-D4` (SysML v2 tool): the scored sub-study below.
 - Carried, not closed: `P-1`, `P-2` (clock-guard and tolerance staleness): PD-6 only fixes that the clock's token is outside the stale test.

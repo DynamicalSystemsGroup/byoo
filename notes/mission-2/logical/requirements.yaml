@@ -232,7 +232,7 @@ requirements:
     status: tested
   - id: LR-13
     statement: >-
-      Only advance shall output the held state, and the last measurement that observation carries shall
+      Only advance shall output the held state, and the last assessment that observation carries shall
       feed a check alone, never a write to the measured metrics.
     traces_to: [FR-30, FR-31]
     serves: [R-5]
@@ -320,8 +320,8 @@ requirements:
   - id: LR-20
     statement: >-
       Forecasts and analysis shall affect decisions only through declared checks and the players:
-      no processed result or estimate shall be written as a measurement or an observation, no wire
-      shall carry one to decide, actuate or advance, and only the measurement action shall write the
+      no processed result or estimate shall be written as an assessment or an observation, no wire
+      shall carry one to decide, actuate or advance, and only the assessment action shall write the
       measured metrics.
     traces_to: [FA-1 I-1, FR-28, FR-30, FR-31, "18:37"]
     serves: [R-8]
@@ -510,7 +510,7 @@ requirements:
     statement: >-
       A declared relevant information of an action shall replace the default whole, the default
       being the action's guard reads, its writes and the positions, with the measured metrics where a
-      guard reads them and for the measurement.
+      guard reads them and for the assessment.
     traces_to: [FA-1 item 1, "18:16"]
     serves: [R-7]
     records: [FA-1.md, crew-stations.md]
@@ -583,7 +583,7 @@ requirements:
       One game shall be bound by one `bind`, whatever fills its sensors and actuators, with its
       declarations unchanged: `bind` shall check no filling's type or origin, and an example's
       sensors and actuators shall rebind to a second source. The bindings made by `board()` are
-      the equivalence fittings, the functional examples' own.
+      the equivalence plugins, the functional examples' own.
     traces_to: [FR-62, "17:46", "18:13"]
     serves: [R-10]
     records: [crew-stations.md, boundaries.md]

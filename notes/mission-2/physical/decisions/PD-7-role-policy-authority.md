@@ -1,4 +1,4 @@
-# PD-7: The roles slot is built directly; the identify fitting is a contract, a file stand-in and an MCP adapter wrapper, with no verifier shipped yet
+# PD-7: The roles slot is built directly; the identify plugin is a contract, a file stand-in and an MCP adapter wrapper, with no verifier shipped yet
 
 **Call.**
 

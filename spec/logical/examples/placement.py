@@ -186,12 +186,12 @@ CAP = 100.0
 
 
 def within_budget(x: ex.Belief) -> bool | None:
-    """The last measurement of ``spent`` lies within the cap; cannot be determined before one."""
+    """The last assessment of ``spent`` lies within the cap; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= CAP
 
 
 def budget() -> GameDeclaration:
-    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
+    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the assessment."""
     return GameDeclaration(
         "budget",
         (
@@ -215,7 +215,7 @@ TARGET = 2.0
 
 
 def meets_target(x: ex.Belief) -> bool | None:
-    """The last measurement of ``defects`` lies within the target; cannot be determined before one."""
+    """The last assessment of ``defects`` lies within the target; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= TARGET
 
 

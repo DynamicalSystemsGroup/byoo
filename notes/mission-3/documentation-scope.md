@@ -47,7 +47,7 @@ The search words leave out two that Mission 2's front door uses in a retired sen
 
 ## 2. Audiences
 
-**Designers.** Game designers write the game, calibrate its metrics, read the ledger and the logs, and propose revisions. They build a game for a fieldsite and maintain it once deployed, so the site gives them tutorials that build a first game, a full one and a revised one, how-to guides for filling the slots, hooking up sensors, actuators and oracles, testing and calibrating, running two deployments and reading CA/CP, the guides to the template and the preconfigured games, a reference page for each slot's and each hookup's contract, and the explanation of the reference architecture.
+**Designers.** Game designers write the game, calibrate its metrics, read the ledger and the logs, and propose revisions. They build a game for a fieldsite and maintain it once deployed, so the site gives them tutorials that build a first game, a full one and a revised one, how-to guides for filling the slots, hooking up sensors, actuators and oracles, testing and calibrating, running two rigs and reading CA/CP, the guides to the template and the preconfigured games, a reference page for each slot's and each hookup's contract, and the explanation of the reference architecture.
 
 **Players.** A player is whoever makes moves inside the game: a person, directly or with an assistant, or an agent acting for a known principal. The site shows players how to take a turn through MCP and from the command line, how to read the listing of what they may do now and why, what each result means, and the common operating picture of how play is going.
 
@@ -67,7 +67,7 @@ Pages are the lines that start with `- `; the other lines are headings. The test
 Tutorials
   - Tutorial 1: your first game
   - Tutorial 2: a full game with roles, metrics, a ledger and playbooks
-  - Tutorial 3: revise a game and compare two deployments
+  - Tutorial 3: revise a game and compare two rigs
   - Tutorial 4: take your first turn
 How-to guides
   Designers
@@ -80,7 +80,7 @@ How-to guides
     - How to ask an oracle, including long-running work
     - How to build an emulated world and its faults
     - How to test, validate and calibrate a game
-    - How to run two deployments side by side
+    - How to run two rigs side by side
   Games to start from
     - Guide: the template game's CI/CD
     - Guide: the template game's CA/CP
@@ -162,7 +162,7 @@ Each audience has a tutorial or how-to page and an explanation page of its own, 
 | The repository's front doors | all | reference | `README.md`; `AGENTS.md` | - | phase 7 | later |
 | Tutorial 1: your first game | designer | tutorial | `spec/logical/examples/minimal.py`; `tests/physical/test_phys_example_minimal.py`; phase 5 | - | phase 6 | yes |
 | Tutorial 2: a full game with roles, metrics, a ledger and playbooks | designer | tutorial | `spec/logical/examples/game.py`; `tests/physical/test_phys_example_game.py`; phase 5 | - | phase 6 | later |
-| Tutorial 3: revise a game and compare two deployments | designer | tutorial | `notes/mission-2/physical/deployment.md`; phase 5 | - | phase 6 | later |
+| Tutorial 3: revise a game and compare two rigs | designer | tutorial | `notes/mission-2/physical/deployment.md`; phase 5 | - | phase 6 | later |
 | Tutorial 4: take your first turn | player | tutorial | `spec/logical/listing.py`; `tests/support/listings.py`; phase 5 | - | phase 6 | yes |
 | How to fill the world model and the rules | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/functional/conceptual.md`; phase 3 | - | phase 6 | yes |
 | How to add roles and players' identity | designer | how-to | `spec/logical/declarations.py`; `spec/logical/components.py`; `notes/mission-2/research/RS7-rbac-authority.md`; `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md`; phase 3 | - | phase 6 | later |
@@ -173,7 +173,7 @@ Each audience has a tutorial or how-to page and an explanation page of its own, 
 | How to ask an oracle, including long-running work | designer | how-to | `tests/physical/test_phys_example_jobdesk.py`; `notes/mission-2/research/RS3-oracle-interfaces.md`; phase 3 | - | phase 6 | later |
 | How to build an emulated world and its faults | designer | how-to | `tests/support/world.py`; `tests/support/faults.py`; `notes/mission-2/logical/crew-stations.md`; phase 5 | - | phase 6 | later |
 | How to test, validate and calibrate a game | designer | how-to | `tests/support/harness.py`; `notes/mission-2/physical/test-design.md`; phase 5 | - | phase 6 | later |
-| How to run two deployments side by side | designer | how-to | `notes/mission-2/physical/deployment.md`; phase 4 | - | phase 6 | yes |
+| How to run two rigs side by side | designer | how-to | `notes/mission-2/physical/deployment.md`; phase 4 | - | phase 6 | yes |
 | Guide: the template game's CI/CD | custodian | how-to | `MISSION-3.md`; phase 5 | - | phase 5 | yes |
 | Guide: the template game's CA/CP | designer | how-to | `MISSION-3.md`; `notes/directions/views-and-reporting.md`; phase 5 | - | phase 5 | yes |
 | Guide: preconfigured game A | designer | how-to | `MISSION-3.md`; phase 5 | - | phase 5 | yes |
@@ -236,7 +236,7 @@ Each of the closing plan's 18 concepts (`work-packages/MISSION-2-closing-plan.md
 | C10 Building an emulated world | closing plan section 1 | How to build an emulated world and its faults; The examples gallery and the table of their games | - |
 | C11 Where a common policy goes | closing plan section 1 | How to add couplings and place a rule held in common | - |
 | C12 Long-running work | closing plan section 1 | How to ask an oracle, including long-running work | - |
-| C13 Reconfiguring a game | closing plan section 1 | Tutorial 3: revise a game and compare two deployments; How to run two deployments side by side; How to adopt a revision and adjudicate an outcome | - |
+| C13 Reconfiguring a game | closing plan section 1 | Tutorial 3: revise a game and compare two rigs; How to run two rigs side by side; How to adopt a revision and adjudicate an outcome | - |
 | C14 Using the interface standards | closing plan section 1 | Reference: the standards map; How to hook up sensors, actuators and oracles; How to add metrics and acceptable ranges; How to add roles and players' identity | - |
 | C15 The levels of architecture | closing plan section 1 | The levels of architecture; The design records | - |
 | C16 The name | closing plan section 1 | Home; Governance and the outer loop | - |
@@ -262,7 +262,7 @@ The first release is the 32 pages marked `yes`, of 59. It is a set that meets th
 - Tutorial 4: take your first turn
 - How to fill the world model and the rules
 - How to hook up sensors, actuators and oracles
-- How to run two deployments side by side
+- How to run two rigs side by side
 - Guide: the template game's CI/CD
 - Guide: the template game's CA/CP
 - Guide: preconfigured game A
@@ -303,14 +303,14 @@ Of the 32 pages, 17 are what the requirements and the audiences' minimum need: t
 
 1. *Phase 5 and G11 (4 pages).* The template game's two guides and the explanation of a game as a live application are written in phase 5 with the template, and G11, CI/CD for the custodian and CA/CP for the other stakeholders, is one of the tools that the mission's spine, a balance with expressivity, has byoo offer. The ACE's call of 28 Dec at 03:18 gives the common operating picture to every stakeholder but the custodian, so the player's how-to on it stands beside the governance how-to and the designer's CA/CP guide.
 2. *The contract pages of what a game must have (5 pages).* The slots the glossary says a game must fill are the world model and the rules, and the base supplies the hookup contracts (the mission's account of the base), so their contract pages are first-release pages and those of the five optional slots are later: a full game's roles, metrics, ledger, playbooks and couplings are first documented in their how-to pages and the API reference.
-3. *Two pages with a stated purpose (2 pages).* Home is the front page and carries the name, the two principles and, in short, what a game must, should and may have (concepts 16 to 18 of the concept map), which is why the longer explanation of that is later. How to run two deployments side by side is the designer's task in the mission's own account ("runs two deployments of it side by side").
+3. *Two pages with a stated purpose (2 pages).* Home is the front page and carries the name, the two principles and, in short, what a game must, should and may have (concepts 16 to 18 of the concept map), which is why the longer explanation of that is later. How to run two rigs side by side is the designer's task in the mission's own account ("runs two deployments of it side by side").
 4. *Four pages with no stated reason.* Tutorial 4, Contexts of use, and the designer's how-tos for filling the world model and the rules and for hooking up sensors, actuators and oracles are in the first release by the record's call alone, open to the sprint, which may move any of them to later.
 
 The reading order of each audience's first-release pages is this, tutorials first, then how-tos, explanations and reference pages; the test compares it with the rows marked `yes`.
 
 | Audience | Pages in reading order |
 |---|---|
-| designer | Tutorial 1: your first game; How to fill the world model and the rules; How to hook up sensors, actuators and oracles; How to run two deployments side by side; Guide: the template game's CA/CP; Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C; The slots, the hookups and their contracts; The examples gallery and the table of their games; Reference: the world model slot; Reference: the rules slot; Reference: the API |
+| designer | Tutorial 1: your first game; How to fill the world model and the rules; How to hook up sensors, actuators and oracles; How to run two rigs side by side; Guide: the template game's CA/CP; Guide: preconfigured game A; Guide: preconfigured game B; Guide: preconfigured game C; The slots, the hookups and their contracts; The examples gallery and the table of their games; Reference: the world model slot; Reference: the rules slot; Reference: the API |
 | player | Tutorial 4: take your first turn; How to take a turn through MCP; How to take a turn from the command line; How to read the common operating picture as a player; Players, agents, roles and the listing; Reference: the command line and the MCP tools |
 | governance | How to read reporting and the common operating picture; Governance and the outer loop |
 | custodian | Guide: the template game's CI/CD; How to deploy a game and build its image; The facilities: what the custodian provides; Reference: the sensor hookup; Reference: the actuator hookup; Reference: the oracle hookup |

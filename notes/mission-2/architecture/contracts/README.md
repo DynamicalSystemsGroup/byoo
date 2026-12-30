@@ -41,7 +41,7 @@ Every contract has a heading `## C-xn Name` and these five labelled fields, each
 | Field | What it holds |
 |---|---|
 | **Interface.** | What is declared or offered across the boundary, what the base requires and what it offers, at the functional or logical level, and what is left to another contract by id. |
-| **Invariants.** | A table: id, the invariant, its trace, its test form. Each invariant is one sentence that is true of every conforming game or deployment. |
+| **Invariants.** | A table: id, the invariant, its trace, its test form. Each invariant is one sentence that is true of every conforming game or rig. |
 | **Version.** | `major.minor` (section 3). |
 | **Rests on.** | The F-, LB, OB, LR and CA- ids, the recommendations (rec n) and items (a) to (d) the contract depends on, so that a change at M5 finds it (section 4). |
 | **Refusals.** | The refusal types (section 5) the contract can produce, each with where it arises: assembly or run time. |
