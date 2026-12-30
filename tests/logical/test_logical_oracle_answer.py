@@ -168,6 +168,10 @@ def test_an_oracle_that_writes_to_a_system_of_record_on_its_own_is_neither_seen_
     assert record == {"written": "MARK-7"}  # it happened, outside
     assert isinstance(v["decide.decision"], Permissible)  # the base refused nothing
     assert "MARK-7" not in repr(after) and "MARK-7" not in repr(v["raise events.events"])
+    assert (
+        v["verbose persistence.entries"] is not None
+    )  # this rig drops the ledger; the entries are its record
+    assert "MARK-7" not in repr(v["verbose persistence.entries"])
     assert after["world"] == x["world"] and after["held"].sigma == x["held"].sigma
 
 
