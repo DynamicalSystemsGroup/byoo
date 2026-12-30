@@ -11,8 +11,9 @@ before one). The world model declares its three updates so that together they ar
 - the observation update takes a gauge's reading, of declared variance ``GAUGE_VARIANCE``, to a gain, a corrected level
   and a reduced variance.
 
-A forecast reaches no fact and an observation's correction is the belief's, not the world's: the system of record
-takes a report's facts as its own where :meth:`Run.read_gauge` says. The game holds no metric.
+A forecast reaches no fact, and an observation's correction is that resolution's state of play only: the estimate
+carries forward only through the move that records it. ``record`` is that move: its update writes the corrected level
+and variance, the posterior of the latest observation, to their authority. The game holds no metric.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ GAUGE_VARIANCE = 9.0
 START = {"level": 40.0, "variance": 25.0, "gauge": None}
 """The bay at the start: the level believed, its variance, and no reading yet."""
 
-SCOPE = {"open": {"level"}}
+SCOPE = {"open": {"level", "variance"}}
 K_PHI = {
     "tracked": frozenset({"level", "variance"}),
     "sighted": frozenset({"gauge", "level", "variance"}),
@@ -91,12 +92,17 @@ def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
     return {"level": x + gain * (reading.value - x), "variance": (1 - gain) * p}
 
 
+def recorded(state: Mapping, params: Mapping, time: int) -> dict:
+    """A record's move update: the posterior the move is given becomes the level and the variance held."""
+    return {"level": params["level"], "variance": params["variance"]}
+
+
 UPDATES = Updates(
-    {"harvest": harvested},
+    {"harvest": harvested, "record": recorded},
     grown,
     gauged,
-    {"harvest": frozenset({"level"})},
-    {"harvest": frozenset({"level"})},
+    {"harvest": frozenset({"level"}), "record": frozenset({"level", "variance"})},
+    {"harvest": frozenset({"level"}), "record": frozenset()},
 )
 """The world model's three updates."""
 
@@ -111,8 +117,15 @@ def _haul_valid(p: Mapping[str, object]) -> bool:
     return isinstance(h, int | float) and not isinstance(h, bool) and h > 0
 
 
+def _posterior_valid(p: Mapping[str, object]) -> bool:
+    return all(
+        isinstance(p.get(k), int | float) and not isinstance(p.get(k), bool)
+        for k in ("level", "variance")
+    )
+
+
 def gauging() -> GameDeclaration:
-    """The game's declarations: a season to open, a harvest, a survey that reads the gauge and a check."""
+    """The game's declarations: a season to open, a harvest, a record of the estimate, a survey that reads the gauge and a check."""
     return GameDeclaration(
         "stock gauging",
         (
@@ -125,6 +138,14 @@ def gauging() -> GameDeclaration:
                 valid=_haul_valid,
                 guards=(("MUST", "tracked"),),
                 update="harvest",
+            ),
+            Action(
+                "record",
+                frozenset({"level", "variance"}),
+                ("open",),
+                wr=frozenset({"level", "variance"}),
+                valid=_posterior_valid,
+                update="record",
             ),
             Action("survey", at=("open",), kind="read", guards=(("MUST", "sighted"),)),
             Action("check", at=("open",), kind="read", guards=(("SHOULD", "recovers"),)),
@@ -188,14 +209,10 @@ class Run:
         return v
 
     def read_gauge(self, reading: float):
-        """The gauge reads ``reading``: a survey resolves, and the system of record takes its corrected facts.
+        """The gauge reads ``reading``: the world changes outside, and a survey resolves.
 
-        The observation update's facts are the belief's; they reach the world only here, where the corrected level
-        and variance are written to it as the next event's prior.
+        The corrected facts are on that resolution's reads and reports only; the world's level and variance
+        are what they were until a ``record`` move writes them.
         """
-        self.world.put((CASE, "gauge"), reading)
-        v = self.do("survey")
-        read = v["observation.observation"]
-        for fact in ("level", "variance"):
-            self.world.put((CASE, fact), read[(CASE, fact)].value)
-        return v
+        self.world.apply(ex.Shock({(CASE, "gauge"): reading}))
+        return self.do("survey")

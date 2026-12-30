@@ -36,37 +36,54 @@ def predict(x: float, p: float) -> tuple[float, float]:
     return x + R * x * (1 - x / K), slope * slope * p + Q
 
 
-# (event, argument): observation readings, harvest hauls and checks, in the order played.
+# (event, argument): readings, records of the latest posterior, harvest hauls and checks, in the order played.
 EVENTS = [
     ("read", 44.0),
+    ("record", None),
     ("harvest", 6.0),
     ("check", None),
     ("read", 37.0),
+    ("record", None),
     ("harvest", 5.0),
     ("check", None),
     ("read", 31.0),
+    ("record", None),
 ]
+
+
+def held(run: Run) -> dict:
+    return {k: v for (_, k), v in run.world.values().items()}
 
 
 def test_the_stock_tracked_equals_a_predict_and_correct_recursion_and_the_records_carry_each_kind():
     run = Run()
     run.do("open_season")
-    x, p = 40.0, 25.0  # the recursion, written out here
+    x, p = 40.0, 25.0  # the facts held by their authority, in the recursion written out here
+    post = (x, p)  # the posterior of the latest reading, held by nothing until a record move
     seen = []
     for event, arg in EVENTS:
         if event == "read":
             v = run.read_gauge(arg)
-            x, p = correct(x, p, arg)
+            post = correct(x, p, arg)
             facts = {k: r.value for (_, k), r in v["observation.observation"].items()}
-            assert close(facts["level"], x) and close(facts["variance"], p)
+            assert close(facts["level"], post[0]) and close(facts["variance"], post[1])
             (report,) = [r for r in v["observation.reports"] if r.kind == "observation"]
-            assert close(report.change["level"], x) and close(report.change["variance"], p)
+            assert close(report.change["level"], post[0])
+            assert close(report.change["variance"], post[1])
+            assert close(held(run)["level"], x) and close(held(run)["variance"], p)  # not written
             seen.append(report.kind)
+        elif event == "record":
+            v = run.do("record", params={"level": post[0], "variance": post[1]})
+            x, p = post
+            assert close(held(run)["level"], x) and close(held(run)["variance"], p)
+            (change,) = v["actuate.move_result"].changes
+            assert isinstance(change, Change) and close(change.facts["level"], x)
+            assert close(change.facts["variance"], p)
+            seen.append(change.kind)
         elif event == "harvest":
             v = run.do("harvest", params={"haul": arg})
             x = max(0.0, x - arg)  # the variance is unchanged by a haul
-            facts = {k: v for (_, k), v in run.world.values().items()}
-            assert close(facts["level"], x) and close(facts["variance"], p)
+            assert close(held(run)["level"], x) and close(held(run)["variance"], p)
             (change,) = v["actuate.move_result"].changes
             assert isinstance(change, Change) and close(change.facts["level"], x)
             seen.append(change.kind)
@@ -77,18 +94,18 @@ def test_the_stock_tracked_equals_a_predict_and_correct_recursion_and_the_record
             assert ahead.kind == "forecast" and ahead.case == CASE and ahead.when == 1
             assert close(ahead.facts["level"], ex_x) and close(ahead.facts["variance"], ex_p)
             seen.append(ahead.kind)
-            facts = {k: v for (_, k), v in run.world.values().items()}
-            assert close(facts["level"], x) and close(
-                facts["variance"], p
-            )  # a forecast reaches no fact
+            assert close(held(run)["level"], x) and close(held(run)["variance"], p)  # no fact
     assert seen == [
         "observation",
         "move",
-        "forecast",
-        "observation",
         "move",
         "forecast",
         "observation",
+        "move",
+        "move",
+        "forecast",
+        "observation",
+        "move",
     ]
     assert len(EVENTS) >= 6
 
@@ -96,8 +113,23 @@ def test_the_stock_tracked_equals_a_predict_and_correct_recursion_and_the_record
 def test_a_move_between_two_observations_is_forecast_under_a_drift_that_is_not_the_identity():
     run = Run()
     run.do("open_season")
-    run.read_gauge(44.0)
+    post = run.read_gauge(44.0)["observation.reports"]
+    (r,) = [r for r in post if r.kind == "observation"]
+    run.do("record", params={"level": r.change["level"], "variance": r.change["variance"]})
     run.do("harvest", params={"haul": 6.0})
-    level = run.world.values()[(CASE, "level")]
+    level = held(run)["level"]
     ahead = run.do("check")["decide.decision"].reads["forecasts"]["recovers"].facts["level"]
     assert ahead != level and close(ahead, level + R * level * (1 - level / K))
+    assert close(level, r.change["level"] - 6.0)
+
+
+def test_without_the_recording_move_the_next_prior_is_the_authoritys_old_value():
+    run = Run()
+    run.do("open_season")
+    run.read_gauge(44.0)  # a correction of (40, 25), recorded by no move
+    v = run.read_gauge(37.0)
+    (report,) = [r for r in v["observation.reports"] if r.kind == "observation"]
+    old, corrected = correct(40.0, 25.0, 37.0), correct(*correct(40.0, 25.0, 44.0), 37.0)
+    assert close(report.change["level"], old[0]) and close(report.change["variance"], old[1])
+    assert not close(report.change["level"], corrected[0])
+    assert held(run)["level"] == 40.0 and held(run)["variance"] == 25.0
