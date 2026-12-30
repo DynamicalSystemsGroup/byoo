@@ -99,8 +99,10 @@ def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last
 def test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_never_move_a_position():
     post, jump = Post(), Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})
     r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump arrives with a flag
-    assert r.outputs[0]["reply.result"].move_result.kind == "stale"
-    assert r.trajectory[1]["held"].sigma["c1"] == Pos("monitoring")  # the jump moved nothing
+    assert r.outputs[0]["reply.result"].move_result.kind == "applied"  # flag writes no variable
+    assert r.trajectory[1]["held"].sigma["c1"] == Pos(
+        "corroborating"
+    )  # the flag moved it, the jump did not
     assert r.trajectory[1]["world"][("c1", "reading_a")] == (31.0, 2)  # kept, never overwritten
     log = [z for z in post.stores["watch log"] if z.env.kind == "reading reported"]
     assert [(z.env.n, z.env.provenance, z.env.actor) for z in log] == [(1, "observed", None)] * 2

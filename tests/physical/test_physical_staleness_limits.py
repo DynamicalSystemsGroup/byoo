@@ -280,7 +280,9 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
     out = actuate_of(rig)({"decision": permissible, "held": before, "disturbance": Shock()})
-    assert out["move_result"].kind == "stale"
+    assert (
+        out["move_result"].kind == "applied"
+    )  # open_valve writes no variable, so no stale test applies
 
 
 # More guards of the remedy's edges (B2, B6).

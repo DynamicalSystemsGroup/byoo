@@ -26,7 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock, instant
-from logical.declarations import GameDeclaration, Key
+from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -312,12 +312,15 @@ class Actuator:
         world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("queued"), **world_state}
-        if self._stale(d.reads, held):
-            return {"move_result": MoveResult("stale"), **world_state}
         u = d.move
         names, changes = self._written(u), ()
+        # the assessment's write is y
+        has_write = bool(names) or u.action == A_Y
+        kind = ex.actuation_state(
+            has_write, shock.disposition != "answer", self._stale(d.reads, held)
+        )
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), **world_state}
         if names:
             state = {k: v for (c, k), v in self.world.values().items() if c == u.case}
             values = dict(self.decl.writes(u.action, u.params, state, held.n))
@@ -334,7 +337,6 @@ class Actuator:
                     )
                 values |= {k: supplied[k] for k in missing}
             self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
-        kind = "applied"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names)), changes),
             "world": self.world.snapshot(),

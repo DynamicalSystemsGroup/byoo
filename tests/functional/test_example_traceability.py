@@ -169,7 +169,7 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     ev, x = Evaluator(Office().binding(), **BASE), play(Office(), TO_ATTEST[:3]).trajectory[-1]
     later, _ = ev.resolve(x, ask(*TO_ATTEST[3]))  # the case moves between the checks and actuation
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=later)
-    assert values["actuate.move_result"].kind == "stale"  # the positions read are stale-tested
+    assert values["actuate.move_result"].kind == "applied"  # redirect writes no variable
     other, _ = ev.resolve(
         x, ask("ash", "open", "c2")
     )  # another case moves: c1's action is not stale
@@ -260,13 +260,13 @@ def test_ledger_rules_persist_attestations_refusals_and_reruns_with_no_persistin
     logged = {s: [z.env.kind for z in zs] for s, zs in office.stores.items()}
     assert logged == {
         "attestations": [],
-        "case log": ["refusal"] * 3,  # stale, the reviewer's submit, the unverified open
+        "case log": ["refusal"] * 2,  # the reviewer's submit, the unverified open
         "rerun records": ["changed outside"],
     }
     entries = [z for zs in office.stores.values() for z in zs]
     assert all(intact(z) for z in entries)
     assert not intact(replace(entries[0], payload={"move_result": None}))
-    assert office.stores["case log"][0].payload["move_result"].kind == "stale"
+    assert office.stores["case log"][0].payload["move_result"] is None  # a refusal has no move
     unverified = office.stores["case log"][-1].env
     assert unverified.actor is unverified.roles is None
     assert "tok-" not in repr(office.stores)

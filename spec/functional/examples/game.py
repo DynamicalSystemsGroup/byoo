@@ -233,14 +233,21 @@ class WorkQueue:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
         if o is not None and o.kind in APPLIED and u.action == A_Y:  # the assessment's actuation
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind in APPLIED:  # σ⁺_c with the move result (spec 2.4)
             events.append(
                 Event("actuation", case, *who, {"move_result": o, "position": after.sigma[case]})
             )
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -356,17 +363,19 @@ class Floor:
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("queued"), "world": world}
+        u, writes = d.move, self.declared_writes(d.move)
         moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
-        if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
-            return {"move_result": MoveResult("stale"), "world": world}
-        u, writes = d.move, self.declared_writes(d.move)
+        stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items())
+        # the assessment's write is y
+        has_write = bool(writes) or u.action == A_Y
+        kind = ex.actuation_state(has_write, shock.disposition != "answer", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         return {
-            "move_result": MoveResult("applied", tuple(writes)),
+            "move_result": MoveResult(kind, tuple(writes)),
             "world": world,
         }
 

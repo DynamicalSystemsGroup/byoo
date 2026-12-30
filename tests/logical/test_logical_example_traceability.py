@@ -232,7 +232,9 @@ def test_late_actuations_give_the_same_values():
         e.resolve(s, ask("ivy", "redirect", "c1"), late=lt)
         for e, s, lt in zip(ev, x, later, strict=True)
     ]
-    assert got[0][1]["actuate.move_result"].kind == got[1][1]["actuate.move_result"].kind == "stale"
+    assert (
+        got[0][1]["actuate.move_result"].kind == got[1][1]["actuate.move_result"].kind == "applied"
+    )
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
     other = [e.resolve(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
     got = [

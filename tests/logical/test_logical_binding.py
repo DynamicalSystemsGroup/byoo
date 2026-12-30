@@ -179,13 +179,13 @@ def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_game_
     world, _, b = sensing_parts(stuck_b=10.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
-    # reject is permissible on the contradiction, but the stuck sensor's record keeps its old token, so the
-    # the stale test of the systems of record refuses the actuation: the case waits at corroborating
+    # reject is permissible on the contradiction and writes no variable, so it is applied whatever the stuck
+    # sensor's old token says to the stale test
     assert (
         isinstance(vs[3]["decide.decision"], Permissible)
-        and vs[3]["actuate.move_result"].kind == "stale"
+        and vs[3]["actuate.move_result"].kind == "applied"
     )
-    assert x["held"].sigma["c1"].stage == "corroborating"
+    assert x["held"].sigma["c1"].stage != "corroborating"
 
 
 def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_game_says_so():

@@ -160,7 +160,7 @@ def test_a_guard_on_the_measured_metric_blocks_until_an_assessment_shows_it_at_z
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert (
         isinstance(values["decide.decision"], Permissible)
-        and values["actuate.move_result"].kind == "stale"
+        and values["actuate.move_result"].kind == "applied"  # send writes no variable
     )
 
 

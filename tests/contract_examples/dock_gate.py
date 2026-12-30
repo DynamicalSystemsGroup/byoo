@@ -105,7 +105,7 @@ def records(world: EmulatedWorld, name: str = RECORDS) -> Sensor:
 class Lossy(Actuator):
     """The kit's actuator, but its receipt is dropped: the write lands and the move result is ``says``.
 
-    ``says`` is what the adapter reports in the receipt's place: ``cannot be determined``, or none, nothing at all.
+    ``says`` is what the adapter reports in the receipt's place: a queued move, or none, nothing at all.
     ``attempts`` holds one entry per write it made: a list, which :func:`logical.binding.bind`'s copy of the actuator shares.
     """
 
@@ -124,7 +124,7 @@ class Lossy(Actuator):
 class Slow(Actuator):
     """The kit's actuator, but each receipt comes a resolution after the write.
 
-    At the write's resolution it answers ``cannot be determined``; the receipt waits in ``due`` and is ``arrived`` at the
+    At the write's resolution it answers a queued move; the receipt waits in ``due`` and is ``arrived`` at the
     next resolution, whatever that resolution asks. Where the receipt goes then is the contract's, not the actuator's.
     """
 

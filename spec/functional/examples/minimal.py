@@ -179,13 +179,20 @@ class Review:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         case = d.move.case if d.move else None
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
         if o is not None and o.kind == "applied":
             now = after.sigma[case]
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -250,15 +257,16 @@ class Desk:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("queued"), "world": world}
-        moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
-        if moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items()):
-            return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
-        for k, value in (writes := self.review.writes(u.action, u.params)).items():
+        writes = self.review.writes(u.action, u.params)
+        moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
+        stale = moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items())
+        kind = ex.actuation_state(bool(writes), shock.disposition != "answer", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
+        for k, value in writes.items():
             _put(world, (u.case, k), value)
-        move_result = MoveResult("applied", tuple(sorted(writes)))
+        move_result = MoveResult(kind, tuple(sorted(writes)))
         return {"move_result": move_result, "world": world}
 
     def persist(self, i: Mapping) -> dict:

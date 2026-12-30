@@ -473,6 +473,7 @@ def raise_events(d: GameDeclaration) -> Fill:
         payload = {"decision": dec, "estimate": i["estimate"]} | (
             {} if made is None else {"processed": made}
         )
+        payload |= ex.move_field(o)
         events = [Event("decision", case, *who, payload)]
         if o is not None and o.kind in APPLIED and d.metric and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
@@ -489,7 +490,7 @@ def raise_events(d: GameDeclaration) -> Fill:
                         k.derive(ctx) if k.derive else {}
                     )
                     events.append(Event(k.kind, case, *who, payload))
-        elif isinstance(dec, ex.Refusal) or o is not None:
+        elif isinstance(dec, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": dec, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}

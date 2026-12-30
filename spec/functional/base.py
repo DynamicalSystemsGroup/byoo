@@ -292,7 +292,12 @@ TRANSITIONS: tuple[Transition, ...] = (
 
 
 def next_state(machine: str, state: str, event: str) -> str | None:
-    """The state a machine goes to from ``state`` on ``event``: none where the table has no such transition."""
+    """The state a machine goes to from ``state`` on ``event``: none where the table has no such transition.
+
+    An event the machine's table does not name is no event: it raises.
+    """
+    if event not in {on for m, _, on, _ in TRANSITIONS if m == machine and on != ANY}:
+        raise ValueError(f"{event!r} is not an event of the {machine} machine")
     for m, frm, on, to in TRANSITIONS:
         if (m, frm) == (machine, state) and on in (event, ANY):
             return to
@@ -323,6 +328,26 @@ class MoveResult:
     def __post_init__(self) -> None:
         if self.kind not in MOVE_STATES:
             raise ValueError(f"a move's kind is one of {MOVE_STATES}, not {self.kind!r}")
+
+
+def actuation_state(has_write: bool, unreachable: bool, stale: bool) -> str:
+    """The state an admitted move ends in at actuation: its path follows from its declared writes.
+
+    With no write at all it is applied, whatever the system of record answered and whatever the stale test found.
+    With a write it is queued, then settled: unreachable leaves it queued, a failed stale test makes it stale, and
+    otherwise the receipt is done. The assessment's write is y.
+    """
+    event = "the receipt is done"
+    if unreachable:
+        event = "the system of record is unreachable"
+    elif stale:
+        event = "the stale test fails at actuation"
+    return settled(has_write, event)
+
+
+def move_field(o: MoveResult | None) -> dict[str, MoveResult]:
+    """The decision event's ``move_result`` field: present where there is a move, with the state it ends in."""
+    return {} if o is None else {"move_result": o}
 
 
 @dataclass(frozen=True)

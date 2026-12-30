@@ -188,3 +188,36 @@ def test_no_move_result_is_built_with_a_retired_kind_in_spec_or_tests():
         check=False,
     )
     assert out.stdout == ""
+
+
+def test_a_move_with_nothing_to_write_is_applied_whatever_the_actuator_found():
+    nothing = {"submit": True}  # a write that declares no variable
+    for shock in (None, Shock(disposition="no answer"), Shock({("c1", "text"): "Made outside"})):
+        ev = Evaluator(Desk().binding(), **BASE)
+        _, values = ev.resolve(X0, ask("ana", "write", "c1", nothing, shock))
+        assert values["reply.result"].move_result == MoveResult(APPLIED)
+
+
+def test_an_admitted_move_that_ends_stale_gives_no_refusal_event_and_its_decision_carries_the_result():
+    ev = Evaluator(Desk().binding(), **BASE)
+    shock = Shock({("c1", "text"): "Made outside"})
+    _, values = ev.resolve(X0, ask("ana", "write", "c1", {"text": "x"}, shock))
+    events = values["raise events.events"]
+    assert "refusal" not in [e.kind for e in events]
+    decision = next(e for e in events if e.kind == "decision")
+    assert decision.payload["move_result"] == MoveResult(STALE)
+
+
+def test_a_refusal_gives_a_refusal_event_and_its_decision_event_has_no_move_result():
+    _, values = Evaluator(Desk().binding(), **BASE).resolve(X0, ask("zed", "write", "c1", {}))
+    events = values["raise events.events"]
+    assert [e.kind for e in events][:2] == ["decision", "refusal"]
+    assert "move_result" not in events[0].payload
+
+
+def test_next_state_takes_only_the_tables_events():
+    with pytest.raises(ValueError, match="event"):
+        base.next_state("Move", APPLIED, "an event the table does not name")
+    with pytest.raises(ValueError, match="event"):
+        base.next_state("Move", QUEUED, "an event the table does not name")
+    assert base.next_state("Move", REFUSED, DONE) is None

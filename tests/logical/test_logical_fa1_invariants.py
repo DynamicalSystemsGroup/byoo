@@ -347,7 +347,9 @@ def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows(
     x = play(TO_DRAFTING)
     _, binding = machine()
     shock = Shock(disposition="down")
-    nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
+    nxt, v = listing.run_with_listing(
+        binding, x, "tok-dov", Act("write", "c1", {"draft": FULL}), shock
+    )
     assert isinstance(v["decide.decision"], Permissible)
     assert v["actuate.move_result"].kind == "queued"
     assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
