@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:31: two words for U9
+
+- From WP26's vocabulary review, in WP27-U1's contract text, for WP27's closing vocabulary review (U9): *outcome* for a write's declared status in C-B5.15 (the glossary keeps *outcome* for the world) and "three modes" in C-B2.5 (*mode* is a section 8 word).
+
 ## Wed 30 Dec 2026, 18:25: U4 built, in review; two rulings
 
 - **U4** built at `f12c2fc0` (about 300 hand lines; the table as data in `base.py`, `next_state`, `settled`; `MoveResult` takes applied, queued, stale only; `Reply` refuses a move on a refused decision; every move kind of cannot be determined now queued; 26 new tests, red before green). Fresh review running.

@@ -1,0 +1,15 @@
+WP26 VOCABULARY REVIEW (fresh; you built and reviewed none of WP26).
+
+Agent: reviewer, a technical editor who keeps a controlled vocabulary. Model Sonnet. You run things.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its rules hold for you). Then docs/vocabulary/glossary.md in full (its entries and its section 8, the avoided words), work-packages/WP26-scope-of-work.md (R-8, R-10, default on the glossary), WP26-decisions.md. Tree: /Users/z/Documents/GitHub/byoo-wt/WP26-U6, head e90f5be9. The span of WP26: find its first unit commit with `git log --first-parent dev --format='%h %cI %s' | grep -E 'WP26-U'` (the earliest), and review `git diff <base>..e90f5be9` restricted to the paths WP26 wrote (`notes/mission-2/architecture/contracts/`, `docs/vocabulary/`, `spec/`, `tests/contract_examples/`, `notes/mission-3/`). Read-only; scratch via `git clone --local` if you run anything; `git status` clean at the end.
+
+Check, pasting evidence:
+1. Every added line of prose (contracts, docstrings, record cells, test names) uses the glossary's words in their glossary sense; list each term used outside its sense, with the line.
+2. No word of section 8 in added lines (script it over the list; paste the script's output).
+3. No new hit of WP23's four renamed words (*deployment*, *measurement*, *fitting*, *trajectory*) except as kept rows allow: `uv run --frozen pytest -q tests/scripts/test_vocabulary_renames.py`.
+4. The glossary diff over the span: only lines in existing entries (*world model*, *rules*, *role*) and the crosswalk definitions that repeat them; no entry added or removed; *guard* and *grant* not made entries: `uv run --frozen pytest -q tests/scripts/test_glossary_rulings.py`; `git diff --stat <base>..e90f5be9 -- docs/vocabulary`.
+5. check_vocabulary `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` alone, then `echo rc=$?` on its own line; and the plain check_vocabulary over the docs.
+6. "Kalman" and "estimator" appear nowhere in spec, the glossary or the contracts (R-7's greps).
+
+Verdict: CLEAN, or each defect exact (file, line, the word, the glossary's word to use). Report no private source opened.
