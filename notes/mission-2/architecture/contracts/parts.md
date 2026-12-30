@@ -1,9 +1,9 @@
-# Interface contracts: the base with each of the five parts
+# Interface contracts: the base with each of the six parts
 
 | | |
 |---|---|
 | **Status** | WP14 unit U1 (deliverable D-2 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
-| **Contracts** | C-P1 world model, C-P2 rules, C-P3 metric vector, C-P4 ledger slot, C-P5 roles slot. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder. |
+| **Contracts** | C-P1 world model, C-P2 rules, C-P3 metric vector, C-P4 ledger slot, C-P5 roles slot, C-P6 playbook slot. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder. |
 | **Not here** | The couplings C-K1 to C-K6 (`couplings.md`) and the outside bindings C-B1 to C-B5 (`bindings.md`, `adapter.md`); each is cited by id where a part needs it. |
 
 **How to read it.** Each contract has the five fields of `README.md` section 2. In an invariant table the last column is the test form. "Assembly" is the base's check of a game (LB2); every refusal there is a conformance finding naming the part or coupling and the fault (F-B1). Each part carries a label, a name and a version (LB1), and refers to no other part and no coupling (F-B2); where a contract adds nothing to that, it says so by citing the invariant.
@@ -149,3 +149,30 @@
 **Rests on.** F-B1, F-B2, F-B12, F-B14, F-B20, F-B36 to F-B38, F-C5, F-C7; LB11; CA-6, CA-7, CA-15, CA-16; rec 7 (core role-based access control as a lookup of (role, action, stage) over the role–process coupling; claims or groups mapped to roles by the game); item (a) (the identity with no role).
 
 **Refusals.** At assembly, conformance findings: no role; a repeated role; a mapping to an undeclared role; a hierarchy, constraint, attribute or delegation field; a name of another part. At run time: not permissible to the role. Credential not verified and authority unreachable (cannot be determined) arise at the authority interface (C-B4) and are listed here because they end an action before this part's check runs.
+
+## C-P6 The base with the playbook slot
+
+**Interface.**
+
+- The part declares: a playbook, a collection of plays, empty by default; for each play its text, its address (a role and a stage, each optional) and, where it is given, its outcome; its label.
+- The base requires: one playbook per game; a nonempty text for each play; an address that names only roles the roles slot declares (C-P5) and stages the rules declare (C-P2), and copies neither. A play names no action, domain kind, metric, ledger trigger or condition of the state of play.
+- The base offers: the plays to the listing (C-B5.3), and nothing else: it does not choose, rank, run or enforce a play.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-P6.1 | A game has one playbook, a collection of plays, empty by default. A game with no playbook runs as one with an empty playbook. | mission R-4; his ruling, 30 Dec 2026, 14:17 (3.1) | A bare game, a game with an empty playbook and a game with one play each assemble; the first two run alike. |
+| C-P6.2 | A play is a text, an address and, where given, an outcome. The text is nonempty; the base checks that and nothing else of it. | his ruling, 30 Dec 2026, 14:17 (3.1) | A play with an empty text is refused naming the playbook. Two plays with different texts, alike in all else, assemble and are listed alike. |
+| C-P6.3 | A play's text gives a recommended course of action, how to assess or interpret it, and when it has run its course. It is for the player to read; the base reads none of it. | his ruling, 30 Dec 2026, 14:17 (3.1); mission R-5 | Vary the wording of a play's text alone, keeping it nonempty: the listing and every move's result are unchanged. |
+| C-P6.4 | A play's outcome, where one is given, says whether the play worked: yes, no or cannot be determined, none read as another. The base reads no outcome and keeps no record of whether a play worked; a play with none given is not a play that failed. The declaration admits no fourth value. | his ruling, 30 Dec 2026, 14:17 (3.1); the ACE's reading (default 4) | Plays with each of the three values and with none are listed alike, in declared order. A fourth value planted is refused naming the playbook. The ledger slot and the event kinds hold no field for a play's outcome. |
+| C-P6.5 | A play addresses a situation by role and stage, each optional: with no role it is for every role, with no stage for every stage. A play names only a role the roles slot declares and a stage the rules declare (C-P5, C-P2); an undeclared name is refused at assembly as a conformance finding naming the playbook and the fault. | his ruling, 30 Dec 2026, 14:17 (3.1); F-B1; the ACE's reading (default 1) | A play naming an undeclared role, and one naming an undeclared stage: each refused. A play with a declared role only, a declared stage only, both and neither: each assembles. |
+| C-P6.6 | Coverage need not be complete, and a situation may have several plays. The base requires a play at no address and limits no address to one. | his ruling, 30 Dec 2026, 14:17 (3.1) | A game with a play at one address and none at another assembles. Two plays at one address assemble, and both are kept in declared order. |
+| C-P6.7 | A play is guidance, not rules: no play is an input to admissibility (C-P2.6) or to the role check (C-P5.4), and the base enforces nothing from one. | the glossary's *playbook*; mission R-5; F-B12 | Run one fixture with its playbook and with every play removed: each move gets the same result, check by check. |
+| C-P6.8 | The playbook names no action, domain kind, metric, ledger trigger or condition of the state of play, and no other part. A play's address holds names only; joining them to the roles and the rules is the base's assembly check (LB2), and adds no coupling. | F-B2; CA-3; mission R-17 | Plant an action name, a metric name and a condition in a play: each refused naming the playbook. No coupling is needed for the address to assemble. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B1, F-B2, F-B12, F-B21; LB2, LB13; CA-3; mission R-4, R-5, R-17; his ruling, 30 Dec 2026, 14:17 (3.1). C-P2 (stages) and C-P5 (roles) are cited for the address's two names; C-B5.3 is where the listing returns the plays.
+
+**Refusals.** At assembly, conformance findings: an empty text; a role or stage the game does not declare; an outcome outside the three; a name of an action, domain kind, metric, ledger trigger or condition. None at run time: a play is never a reason to refuse a move.

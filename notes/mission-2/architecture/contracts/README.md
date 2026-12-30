@@ -11,7 +11,7 @@
 
 ## 1. The ids
 
-Sixteen contracts, one per clause of mission D-3 (WP14 R-1). The ids are fixed here (WP14 default 2); U2 to U4 cite them and write their own units.
+Seventeen contracts: sixteen, one per clause of mission D-3 (WP14 R-1), and C-P6, added for the playbook slot (WP29). The ids are fixed here (WP14 default 2); U2 to U4 cite them and write their own units.
 
 | Id | Contract | File | Unit |
 |---|---|---|---|
@@ -20,6 +20,7 @@ Sixteen contracts, one per clause of mission D-3 (WP14 R-1). The ids are fixed h
 | C-P3 | The base with the metric vector | `parts.md` | U1 |
 | C-P4 | The base with the ledger slot | `parts.md` | U1 |
 | C-P5 | The base with the roles slot | `parts.md` | U1 |
+| C-P6 | The base with the playbook slot | `parts.md` | WP29-U1 |
 | C-K1 | Role–process coupling | `couplings.md` | U2 |
 | C-K2 | Process–domain coupling, with what each stage and step may write | `couplings.md` | U2 |
 | C-K3 | Domain–metric coupling | `couplings.md` | U2 |
@@ -32,7 +33,7 @@ Sixteen contracts, one per clause of mission D-3 (WP14 R-1). The ids are fixed h
 | C-B4 | Identity and role authority | `bindings.md` | U3 |
 | C-B5 | MCP and command-line adapter: the operations interface (LB13) and the action contract it exposes | `adapter.md` | U4 |
 
-The parts run in the mission's order (world model, rules, metric vector, ledger slot, roles slot); the couplings in the order of `coupling-analysis.md` 2.1 and `logical.md` 1.3. The game-level matrix is U2's, in `couplings.md`. An invariant's id is its contract's id and a number: C-P3.2.
+The parts run in the mission's order (world model, rules, metric vector, ledger slot, roles slot), then the playbook slot; the couplings in the order of `coupling-analysis.md` 2.1 and `logical.md` 1.3. The game-level matrix is U2's, in `couplings.md`. An invariant's id is its contract's id and a number: C-P3.2.
 
 ## 2. The contract form
 
