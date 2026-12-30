@@ -1,0 +1,18 @@
+UNIT WP26-U6 (last): the records (D-5, R-9), then WP26's fresh closing reviews. This brief is the records part; the two fresh reviews (R-1 to R-10, and the vocabulary) are launched by the PM after it merges.
+
+Agent: Python developer and records keeper, model Sonnet. Test first where a check can say it.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U6 (branch WP26-U6, cut from dev after WP29-U2 merged). Scratch only in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/u6/.
+Read: work-packages/WP26-scope-of-work.md (R-3 to R-7, R-9, D-3, D-5, the definition of good enough), work-packages/WP26-progress.md (which unit applied which ruling: U2 = 1.4 (F2), U3 = 1.3 (F1, Q8), U4a/U4b/U4c = 1.1 and 1.2 (Q1, X7), U5 = the estimator test), work-packages/WP26-decisions.md; notes/mission-3/design/README.md (the Items table, rows Q1, X7, F1, Q8, F2) and tests/scripts/test_design_record.py; notes/mission-3/examples/README.md and its entries.
+
+Task:
+1. For each of X7, F1, Q8 and F2: confirm from dev that its ruling is carried, by naming the merged commit(s), the contract clause(s) and the turned or kept pins (D-3: five turned, three Q1, the quota pin, Q8; five kept as checks, three F1, two F2) with their test names as they stand on dev. Paste that table in your report. If any part is not carried on dev, stop and report: do not mark it.
+2. Mark X7, F1, Q8 and F2 applied in the design record's status cell (Q1 already reads applied). Q8 is applied with no new contract (R-9). Change nothing else in the rows unless the record's own check requires it (say what and why).
+3. The examples record cites each turned pin by its name on dev and each kept pin as a check: verify every one of the ten (names exist; `tests/scripts/test_examples_record.py`), and fix any stale citation.
+4. R-9's check: `tests/scripts/test_design_record.py` reads each request at the commit at which it was sent (batch 1 at `af18d1ab`, per the index's batches table) and an unsent request at the live tree; a planted case for each reading (the scope asks one): confirm each exists and is green, and add any missing, red first.
+5. Re-derive any anchor your edit shifts (none expected).
+
+Acceptance (paste each): the table of item 1; `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_examples_record.py tests/scripts/test_examples_anchors.py`; `uv run --frozen pytest -q tests/scripts` (background, wait); the full battery `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; check_vocabulary `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` on its own, then `echo rc=$?` on its own line; ruff check; ruff format --check; `git diff --stat dev...HEAD`. Merge the current dev before you report.
+
+Non-goals: no contract, glossary, spec or test-behaviour change; no other design-record rows (WP27's and WP29's are theirs); nothing under notes/mission-2/ or docs/.

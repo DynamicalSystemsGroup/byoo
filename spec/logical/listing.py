@@ -21,7 +21,7 @@ parameterised listing form, boundaries row 3, is physical); the resolution's own
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 
 from functional import base as ex
 from functional.base import ALLOWED, Act, Shock
@@ -29,7 +29,7 @@ from functional.evaluate import Evaluator
 
 from logical import components
 from logical.components import Row, Rows
-from logical.declarations import A_Y, SIGMA
+from logical.declarations import A_Y, SIGMA, GameDeclaration, Play
 
 BLOCK = "listing evaluation"
 """The closed loop's block this module is (spec 5.2): its output is CL-5's source."""
@@ -61,6 +61,11 @@ def _reading(observation: Callable) -> Callable:
     """
     apart = getattr(observation, "apart", None)
     return apart() if callable(apart) else observation
+
+
+def _plays(d: GameDeclaration, roles: Collection[str], stage: str | None) -> tuple[Play, ...]:
+    """The plays whose address a row meets, all of them in declared order: by role and stage alone (C-B5.3)."""
+    return tuple(p for p in d.playbook if p.meets(roles, stage))
 
 
 def _checked(
@@ -162,7 +167,15 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
             u = Act(a.name, case)
             verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
             row = Row(
-                a.name, case, tuple(sorted(a.params)), vals, verdict, warnings, estimate, skipped
+                a.name,
+                case,
+                tuple(sorted(a.params)),
+                vals,
+                verdict,
+                warnings,
+                estimate,
+                skipped,
+                _plays(d, roles, stage),
             )
             rows.append(row)
     if d.metric is not None and d.holds(roles, A_Y, None):
@@ -170,7 +183,8 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         u = Act(A_Y, None)
         sensed = _reading(observation)({"move": u, "after": ALLOWED, "held": held, "world": world})
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
-        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))
+        plays = _plays(d, roles, None)
+        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped, plays))
     return Rows(who["actor"], held.n, tuple(rows))
 
 

@@ -23,6 +23,7 @@ from logical.declarations import (
     Action,
     EventKind,
     GameDeclaration,
+    Play,
     Undetermined,
     refuse_envelope,
 )
@@ -59,6 +60,9 @@ class Row:
     For such a write the rule is not evaluated: the row's verdict covers the grant, the identity and the guards,
     not the rule, and ``unevaluated`` says so. ``unevaluated`` names the checks the verdict did not evaluate:
     ``("rule check",)`` for that write where it declares a rule, empty otherwise.
+
+    ``plays`` are the playbook's plays whose address the row meets, in declared order (C-B5.3, C-P6): chosen by the
+    actor's roles and the case's stage alone, and apart from the action's own guidance.
     """
 
     action: str
@@ -69,6 +73,7 @@ class Row:
     warnings: tuple[tuple[str, str], ...]
     estimate: ex.Estimated | None
     unevaluated: tuple[str, ...] = ()
+    plays: tuple[Play, ...] = ()
 
 
 @dataclass(frozen=True)

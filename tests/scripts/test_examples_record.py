@@ -560,7 +560,7 @@ def test_a_result_row_with_nothing_read_against_fails(repo):
 
 PROFILE_ROWS = {
     "fishery": ["empty", "filled", "empty", "empty", "empty"],
-    "review desk": ["filled", "filled", "filled", "empty", "empty"],
+    "review desk": ["filled", "filled", "filled", "filled", "empty"],
     "dock gate": ["empty"] * 5,
     "route choice": ["empty", "filled", "empty", "empty", "empty"],
     "tender": ["filled", "empty", "filled", "empty", "empty"],
