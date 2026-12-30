@@ -52,10 +52,10 @@ class Recorded(Run):
 def run(binding, x0, inputs, *, base=None, constants=None, conforms=None) -> Recorded:
     """:func:`functional.evaluate.run`, and each resolution's values kept as :attr:`Recorded.values`."""
     evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
-    trajectory, outputs, kept = [dict(x0)], [], []
+    states, outputs, kept = [dict(x0)], [], []
     for given in inputs:
-        x, values = evaluator.resolve(trajectory[-1], given)
-        trajectory.append(x)
+        x, values = evaluator.resolve(states[-1], given)
+        states.append(x)
         outputs.append({k: values[k] for k in evaluator.outputs})
         kept.append(values)
-    return Recorded(tuple(trajectory), tuple(outputs), tuple(kept))
+    return Recorded(tuple(states), tuple(outputs), tuple(kept))
