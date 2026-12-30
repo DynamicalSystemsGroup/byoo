@@ -140,7 +140,9 @@ byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel 
 byoo:policy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "policy"@en ;
     skos:definition "A player's way of choosing: a mapping from what the player sees to a move, within the rules; hand-written, from a playbook, or learned."@en .
 byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
-    skos:definition "The game's guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
+    skos:definition "The game's guidance: a collection of plays, each for an addressable situation, for a person, an assistant or an agent: guidance, not rules."@en .
+byoo:play a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "play"@en ;
+    skos:definition "One item of a playbook, apart from play as playing: a text giving a recommended course of action, how to assess or interpret it, and when it has run its course, for a situation addressed by role and stage; it may say whether it worked: yes, no or cannot be determined."@en .
 byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracle"@en ;
     skos:definition "A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself; question in, answer out, each interpretable through a declared schema, whatever is behind it."@en .
 byoo:query a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "query"@en ;
@@ -485,9 +487,9 @@ ie:norms-strategies a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "n
     dct:source "Crawford, S. E. S. and Ostrom, E. (1995). A Grammar of Institutions. American Political Science Review 89(3): 582-600. doi:10.2307/2082975" ;
     skos:closeMatch byoo:playbook .
 ai:agent-skill a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "agent skill"@en ;
-    skos:scopeNote "A directory with a SKILL.md file, YAML front matter and markdown instructions, that an agent loads for a task. One form a byoo playbook can take for an AI player; a person reads the same markdown."@en ;
+    skos:scopeNote "A directory with a SKILL.md file, YAML front matter and markdown instructions, that an agent loads for a task. One form a byoo play can take for an AI player, as a skill file; a person reads the same markdown."@en ;
     dct:source "Agent Skills specification. https://agentskills.io/specification" ;
-    skos:broadMatch byoo:playbook .
+    skos:broadMatch byoo:play .
 
 # ---------------------------------------------------------------- oracle and query
 

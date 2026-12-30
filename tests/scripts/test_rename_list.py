@@ -462,6 +462,15 @@ def test_the_words_of_a_glossary_table_are_its_first_cells_less_what_follows_a_c
     ]
 
 
+def test_the_narrowed_skill_row_still_reads_as_skill_and_skill_file():
+    text = (
+        "## 8. Words to avoid\n\n| Word | Why | Say |\n|---|---|---|\n"
+        "| skill, skill file (except as the way a play is implemented) | x | playbook |\n"
+    )
+    assert rl.glossary_words(text) == ["skill", "skill file"]
+    assert "skill" in rl.AVOID_WORDS and "skill file" not in rl.AVOID_WORDS
+
+
 def test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it(mini, capsys):
     with pytest.raises(SystemExit) as stop:
         rl.require_python((3, 9))
