@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:28: U6's records built; the closing reviews running
+
+- **U6** records at `e90f5be9`: X7, F1, Q8 and F2 marked applied in the design record (Q1 already applied), after a table showing each ruling carried on dev (the merged units, the clauses, the ten pins: five turned, five kept as checks, as D-3 says); the examples record already cites all ten; R-9's planted readings already exist and are green. One file, four lines.
+- The two closing reviews run on U6's head, so they also serve as the records change's fresh review: one bounded to R-1 to R-10 (`briefs/wp26-closing-review-brief.txt`), one of the vocabulary (`briefs/wp26-vocab-review-brief.txt`). It is asked whether the design rows' older Version cells are what R-9 requires (frozen at the sent commit) or stale. U6 gates when both find no open defect.
+
 ## Wed 30 Dec 2026, 17:59: U5 merged
 
 - **U5** (D-4, R-7): the estimator test, `tests/contract_examples/stock_gauging.py` and its test, no spec/ change. Built under the ACE's three rulings (WP26-decisions): the estimate persists only through a declared `record` move (the harness writes no game fact; setting the gauge is the outside world changing); the observation update carries the recorded estimate to the reading's time by the game's own law, then corrects; a harvest runs in time order (carry to its own time, subtract, stamp). The fresh review (not the reviewer who proposed the harvest fix) PASS: the test's recursion independent of the module, matching the reviewer's own textbook recursion at all ten events; six mutations red. The R-7 greps empty. Gate rc 0 (3,769 passed, 4 skipped, 6 xfailed); `ci/WP26-U5` green at `b24f897c`; merged. The ACE takes to him at the design acceptance: an estimator's belief carries forward only through a move that writes it.
