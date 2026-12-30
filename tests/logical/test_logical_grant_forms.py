@@ -73,5 +73,7 @@ def test_a_grant_at_one_stage_allows_there_and_refuses_at_the_others():
 
 def test_the_role_check_does_not_read_the_state_of_play():
     d = desk(("*", "a", "s1"))
-    states = [verdict(d, "a", ("staff",), "s1", state=s) for s in (None, "open", "closed")]
-    assert {v.status for v in states} == {"allowed"}
+    for stage, expected in (("s1", "allowed"), ("s2", "refused")):
+        states = [verdict(d, "a", ("staff",), stage, state=s) for s in (None, "open", "closed")]
+        assert {v.status for v in states} == {expected}
+
