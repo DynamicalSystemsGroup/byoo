@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 14:55: U2 reviewed; fix round started
+
+- **U2 review:** PASS WITH FIXES. All suites green; four of five mutations of `Roles.allows` caught by the new tests (a status that wrongly allows caught only by the wider suites); `holds` and the role check agree on every grant form.
+- **Fix round (same builder):** the refused direction in the state-of-play test; the five functional examples' grant lookups made to read a `"*"` role as `Roles.allows` does, with a `"*"`-role variant in each comparing test (the ACE's direction: a defect the ruling exposes); and C-K1.3's assembly refusals, which the review found not met though they are on U2's map row (undeclared role, action or stage; `"*"` reserved as a role or stage name), C-K1.1 if it fits.
+
 ## Wed 30 Dec 2026, 14:50: U2 built, in fresh review
 
 - **U2** built at `76978bd3` (88 lines: `Roles.allows`, used by `role_check` and by `GameDeclaration.holds`, which had its own lookup). A grant's "no role" and "no stage" are spelled `"*"`; `None` as a stage still means no case yet (spelling no stage `None` broke 25 tests whose grants use it for no case). Red run 3 failed, 5 passed (the five already held); green 8 passed; the contract, logical, functional, physical and support suites 2,115 passed, 6 xfailed; the F2 pins unchanged.

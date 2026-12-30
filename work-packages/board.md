@@ -135,7 +135,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U1 | interface designer | WP26-U1 | merged | | batch 1's contract text, glossary lines and trace table; his review 14:37 ('approve as written'); merged at `b0ce2f8f`'s text with U0b (`e7937442`), R-2's diff empty |
 | WP26-U0b | careful editor | WP26-U0b | merged | | the second sitting's fifteen items ruled in the design record (14:17, 14:30, 14:35); review PASS; `31f6888e` |
 | WP26-U1b | interface designer | WP26-U1b | built | his review (one sitting with WP27's and WP29's text) | batch 2's text: C-P3 0.2 (C-P3.5, new C-P3.8), C-K4 0.3, *potential* and the three potential lines; delta review PASS WITH FIXES, fixed; sent to the ACE at `6477c76e`, dev merged in (`1628b15f`) |
-| WP26-U2 | Python developer | WP26-U2 | in review | fresh review | 1.4 in `Roles` and `role_check`; the F2 pins as checks; built at `76978bd3` (88 lines; a grant's no role and no stage spelled `"*"`, `None` still no case yet) |
+| WP26-U2 | Python developer | WP26-U2 | fix round | delta review; gate | 1.4 in `Roles` and `role_check`; the F2 pins as checks; built at `76978bd3` (88 lines; a grant's no role and no stage spelled `"*"`, `None` still no case yet) |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | active | fresh review; his review (one sitting) | C-B1 0.4, C-B2 0.2, C-B3 0.5, C-B5 0.5, C-P4 0.3; the two state machines; glossary lines in six entries; trace table |
 | WP29 | PM13 (ACE approves) | dev | active | | batch 3, playbooks; scope approved 14:47 (`a92b5c64`) |
