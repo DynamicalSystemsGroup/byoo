@@ -26,7 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock, instant
-from logical.declarations import A_Y, GameDeclaration, Key
+from logical.declarations import GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -314,10 +314,15 @@ class Actuator:
             return {"move_result": None, **world_state}
         u = d.move
         names, changes = self._written(u), ()
-        # the assessment's write is y
-        has_write = bool(names) or u.action == A_Y
+        before, after = held.sigma.get(u.case), None
+        if u.case is not None and (a := self.decl.action(u.action)) and a.kind == "write":
+            after = self.decl.tau(u.action, before, u.params)  # τ_a, as advance applies it
+        assesses = (
+            self.decl.metric is not None and self.decl.action(u.action) is None
+        )  # the metric part supplies it
+        change = ex.declared_change(dict.fromkeys(names), before, after, assesses)
         kind = ex.actuation_state(
-            has_write, shock.disposition != "answer", self._stale(d.reads, held)
+            bool(change), shock.disposition != "answer", self._stale(d.reads, held)
         )
         if kind != "applied":
             return {"move_result": MoveResult(kind), **world_state}

@@ -190,12 +190,16 @@ def test_no_move_result_is_built_with_a_retired_kind_in_spec_or_tests():
     assert out.stdout == ""
 
 
-def test_a_move_with_nothing_to_write_is_applied_whatever_the_actuator_found():
-    nothing = {"submit": True}  # a write that declares no variable
-    for shock in (None, Shock(disposition="no answer"), Shock({("c1", "text"): "Made outside"})):
+def test_a_move_whose_only_change_is_the_cases_position_is_queued_or_stale_like_a_write():
+    only_position = {"submit": True}  # declares no variable; the case enters drafting
+    for shock, ends in (
+        (None, APPLIED),
+        (Shock(disposition="no answer"), QUEUED),
+        (Shock({("c1", "text"): "Made outside"}), STALE),
+    ):
         ev = Evaluator(Desk().binding(), **BASE)
-        _, values = ev.resolve(X0, ask("ana", "write", "c1", nothing, shock))
-        assert values["reply.result"].move_result == MoveResult(APPLIED)
+        _, values = ev.resolve(X0, ask("ana", "write", "c1", only_position, shock))
+        assert values["reply.result"].move_result == MoveResult(ends)
 
 
 def test_an_admitted_move_that_ends_stale_gives_no_refusal_event_and_its_decision_carries_the_result():

@@ -91,6 +91,8 @@ from functional.base import (
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
+ASSESSMENTS = frozenset({A_Y})
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 """The assessment, which the base supplies with the metric part."""
 K = ("request", "draft", "signature")
 """The domain's variables, held per case; none is derived."""
@@ -477,11 +479,13 @@ class Office:
             return {"move_result": None, "world": world}
         u = d.move
         writes = declared_writes(u.action, u.params)
-        # decide merged the metrics' reads into d's, which the stale test covers; the assessment's write is y
-        stale = _stale(d.reads, held, world)
-        kind = ex.actuation_state(
-            bool(writes) or u.action == A_Y, shock.disposition != "answer", stale
-        )
+        stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
+        )  # a declared action of a case
+        change = ex.declared_change(writes, before, after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         for k, value in writes.items():

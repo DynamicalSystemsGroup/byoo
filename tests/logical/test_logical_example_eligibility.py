@@ -176,8 +176,7 @@ def test_a_late_change_makes_the_permissible_decision_stale_on_both():
         _, vx = a.resolve(x, ask(*move), late=later)
         _, vy = b.resolve(x, ask(*move), late=later)
         same(vx, vy, f"late {move}")
-        # submit writes no variable, so it is applied; the assessment's write is y, so it is stale
-        assert vy["actuate.move_result"].kind == ("applied" if move == SUBMIT else "stale")
+        assert vy["actuate.move_result"].kind == "stale"
     y = drive(ob, nb, [SUBMIT, PASS, TAKE_READING], x)
     later, _ = a.resolve(y, ask(*TAKE_READING))
     _, vx = a.resolve(y, ask(*RELEASE), late=later)

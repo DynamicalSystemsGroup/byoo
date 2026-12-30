@@ -92,6 +92,8 @@ from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
 
 A_Y = "a_y"
+ASSESSMENTS = frozenset({A_Y})
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 """The assessment."""
 TAU = {"take": ("queued", "doing"), "fix": ("doing", "doing"), "submit": ("doing", "review")}
 TAU["approve"] = ("review", "done")
@@ -368,9 +370,12 @@ class Floor:
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items())
-        # the assessment's write is y
-        has_write = bool(writes) or u.action == A_Y
-        kind = ex.actuation_state(has_write, shock.disposition != "answer", stale)
+        before, after = held.sigma.get(u.case), None
+        if u.case is not None and u.action in TAU:  # τ_a, as advance applies it
+            stage = TAU[u.action][1]
+            after = Pos(stage, status="closed" if stage == "done" else "open")
+        change = ex.declared_change(writes, before, after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))

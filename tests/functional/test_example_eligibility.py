@@ -190,7 +190,7 @@ def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submi
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
     _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
     assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}
-    assert values["actuate.move_result"].kind == "applied"  # submit writes no variable
+    assert values["actuate.move_result"].kind == "stale"
 
 
 @pytest.mark.parametrize(

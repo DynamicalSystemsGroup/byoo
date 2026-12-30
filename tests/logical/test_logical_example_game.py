@@ -213,8 +213,7 @@ def test_an_outside_change_between_the_checks_and_actuation_makes_the_move_stale
     _, vx = a.resolve(x, ask(*move), late=other)
     _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, move)
-    # take writes no variable, so it is applied; the assessment's write is y, so its stale test holds
-    assert vy["actuate.move_result"].kind == {"take": "applied", "a_y": "stale"}[move[1]]
+    assert vy["actuate.move_result"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

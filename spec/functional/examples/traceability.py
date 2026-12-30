@@ -92,6 +92,8 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
+ASSESSMENTS = frozenset({A_Y})
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 """The assessment, which the base supplies with the metric part."""
 VERSION = {"traceability": "1"}
 """The game's version, in force in every entry it persists."""
@@ -496,10 +498,12 @@ class Office:
         writes = declared_writes(u.action, u.params)
         moved = any(held.sigma.get(c) != at for c, at in d.reads.get("positions", {}).items())
         stale = moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items())
-        # the assessment's write is y
-        kind = ex.actuation_state(
-            bool(writes) or u.action == A_Y, shock.disposition != "answer", stale
-        )
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
+        )  # a declared action of a case
+        change = ex.declared_change(writes, before, after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         for k, value in writes.items():

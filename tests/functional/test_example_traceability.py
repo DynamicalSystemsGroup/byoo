@@ -169,7 +169,7 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     ev, x = Evaluator(Office().binding(), **BASE), play(Office(), TO_ATTEST[:3]).trajectory[-1]
     later, _ = ev.resolve(x, ask(*TO_ATTEST[3]))  # the case moves between the checks and actuation
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=later)
-    assert values["actuate.move_result"].kind == "applied"  # redirect writes no variable
+    assert values["actuate.move_result"].kind == "stale"  # the positions read are stale-tested
     other, _ = ev.resolve(
         x, ask("ash", "open", "c2")
     )  # another case moves: c1's action is not stale

@@ -228,7 +228,7 @@ def test_an_assessment_actuation_between_the_checks_and_actuation_makes_send_sta
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask(*TAKE_READING))
     values = late(ob, nb, x, SEND, other)
-    assert values["actuate.move_result"].kind == "applied"  # send writes no variable
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_an_outside_change_to_a_read_input_makes_the_assessment_stale_on_both():

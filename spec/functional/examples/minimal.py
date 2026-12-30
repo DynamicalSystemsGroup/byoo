@@ -261,7 +261,12 @@ class Desk:
         writes = self.review.writes(u.action, u.params)
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         stale = moved or any(_token(world, k) != t for k, t in d.reads["tokens"].items())
-        kind = ex.actuation_state(bool(writes), shock.disposition != "answer", stale)
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
+        )  # a declared action of a case
+        change = ex.declared_change(writes, before, after, False)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         for k, value in writes.items():

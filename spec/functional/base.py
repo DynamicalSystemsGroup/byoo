@@ -330,19 +330,35 @@ class MoveResult:
             raise ValueError(f"a move's kind is one of {MOVE_STATES}, not {self.kind!r}")
 
 
-def actuation_state(has_write: bool, unreachable: bool, stale: bool) -> str:
-    """The state an admitted move ends in at actuation: its path follows from its declared writes.
+def declared_change(
+    writes: Mapping[str, object], before: Pos | None, after: Pos | None, assesses: bool
+) -> tuple[str, ...]:
+    """What a move declares it changes: the variables it writes, its case's position, and y for an assessment.
 
-    With no write at all it is applied, whatever the system of record answered and whatever the stale test found.
-    With a write it is queued, then settled: unreachable leaves it queued, a failed stale test makes it stale, and
-    otherwise the receipt is done. The assessment's write is y.
+    ``before`` and ``after`` are the case's position and the position its declared transition leads to; a move
+    that changes it has a stage transition, named ``σ``. ``assesses`` is true for the assessment, an action of no
+    case whose change is y. A move that changes nothing (a read or an execute) has none (C-B5.14, C-B5.16).
+    """
+    return (
+        *sorted(writes),
+        *(("σ",) if after is not None and after != before else ()),
+        *(("y",) if assesses else ()),
+    )
+
+
+def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
+    """The state an admitted move ends in at actuation: its path follows from what it declares it changes.
+
+    A move that changes nothing is applied, whatever the system of record answered and whatever the stale test
+    found. One that changes something is queued, then settled: unreachable leaves it queued, a failed stale test
+    makes it stale, and otherwise the receipt is done.
     """
     event = "the receipt is done"
     if unreachable:
         event = "the system of record is unreachable"
     elif stale:
         event = "the stale test fails at actuation"
-    return settled(has_write, event)
+    return settled(has_change, event)
 
 
 def move_field(o: MoveResult | None) -> dict[str, MoveResult]:
