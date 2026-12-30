@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:01: U2's fix round done, in delta review
+
+- **Fix round** (`a373b20b`, `2b276547`; 25 spec and 34 test lines): the refused direction in the state-of-play test; C-K1.3's refusals at assembly, through `GameDeclaration.check_grants()` called from `components.filling` (at construction it broke 78 tests that add actions by `replace`); `"*"` refused as a declared role or stage; C-K1.1's plants refused as undeclared stages under a C-K1 message. One existing variant (letters, "bad game") now grants to the declared role `drafter` instead of the undeclared `auditor`. 2,120 passed, 6 xfailed. Nothing of the examples' lookups written: U2b. Delta review started (`briefs/wp26-u2-delta-review-brief.txt`).
+
 ## Wed 30 Dec 2026, 14:55: U2 reviewed; fix round started
 
 - **U2 review:** PASS WITH FIXES. All suites green; four of five mutations of `Roles.allows` caught by the new tests (a status that wrongly allows caught only by the wider suites); `holds` and the role check agree on every grant form.

@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:01: U1 built, in fresh review
+
+- **U1** built at `020dc445` (9 files, 235 added, 13 removed): C-P6 0.1 (eight invariants), C-B5.3 with C-B5 0.4 to 0.5, the *play* entry, *playbook* reworded, section 8's row narrowed ("except as the way a play is implemented"), the crosswalk's `byoo:play`, a prose check of "skill file" in `test_glossary_rulings.py` (red then green), and the trace table with the ACE's default 1 line.
+- **Put to the review:** "outcome" for a play's yes, no or cannot be determined, while the glossary's *outcome* means what happens in the world; a fourth value refused at assembly; a play's address as names only, with no coupling; edits beyond the named zone that the new part forces (parts.md's title and row, README section 1's count). Fresh review started (`briefs/wp29-u1-review-brief.txt`).
+
 ## Wed 30 Dec 2026, 14:50: U1 started
 
 - **Scope:** approved by the ACE at 14:47 (`a92b5c64`).
