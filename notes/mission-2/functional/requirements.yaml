@@ -19,7 +19,7 @@ requirements:
   - id: FR-1a
     statement: >-
       The functional architecture shall take the state to be x = (ξ, σ, y): the domain state as the
-      world's systems of record hold it, every case's position, and the last measurement with the index it
+      world's systems of record hold it, every case's position, and the last assessment with the index it
       actuated at; with no metric part, Y_∅ = {∅} and the state reduces to (ξ, σ).
     traces_to: [CON-6, CON-23]
     realised_by:
@@ -192,7 +192,7 @@ requirements:
     tier: concrete
   - id: FR-10a
     statement: >-
-      Actuate shall refuse as stale an action for which any token, position or measurement index that
+      Actuate shall refuse as stale an action for which any token, position or assessment index that
       its checks or estimate read has changed by actuation, and shall refuse only as stale or as cannot
       be determined.
     traces_to: [CON-8, CON-10, mission R-5]
@@ -214,7 +214,7 @@ requirements:
   - id: FR-10b
     statement: >-
       Where each actuation makes at most one write and is conditional on every token, position and
-      measurement index its checks and estimate read, the oracles and the authority give the same
+      assessment index its checks and estimate read, the oracles and the authority give the same
       answer to the same input, and the affordance of the systems of record Aff_S does not change between a check and
       its actuation, an execution whose checks and actuations interleave shall give the actuated writes,
       positions and measured metrics of the serial execution of its actuated moves, in actuation
@@ -384,8 +384,8 @@ requirements:
       The process–metric coupling shall declare three reads separately, each with its own wire,
       present only where that declaration is non-empty: the rule map, which gates an action on its
       estimate (W-29); bindings of measure inputs to positions (W-25); and conditions that read the
-      measurement, by when it actuated, idx(y), or, under a declared condition read, the metric values
-      in y (W-20), so the process can require the measurement and gate on its result.
+      assessment, by when it actuated, idx(y), or, under a declared condition read, the metric values
+      in y (W-20), so the process can require the assessment and gate on its result.
     traces_to: [CON-15, CON-16, CON-22, "12:29"]
     realised_by:
       sections: ["2.2", "2.3", "3"]
@@ -402,7 +402,7 @@ requirements:
     dep: [DEP-5, DEP-6]
     tier: concrete
 
-  # Metrics, the estimate and the measurement (spec sections 2.3 and 4.6)
+  # Metrics, the estimate and the assessment (spec sections 2.3 and 4.6)
   - id: FR-26
     statement: >-
       Each metric shall be L_i(x̂) = cond_i(ℓ_i(x̂ ∘ β_i)), a non-negative real surrogate whose inputs
@@ -467,7 +467,7 @@ requirements:
     statement: >-
       The rule check shall apply the declared rule to the estimate, elementwise (every Δ_i ≤ 0),
       directional (νᵀΔ ≤ 0 for declared weights ν) or inform only (always, with the estimate shown);
-      an action outside dom(rule), and the measurement, shall pass.
+      an action outside dom(rule), and the assessment, shall pass.
     traces_to: [CON-16, mission R-7]
     realised_by:
       sections: ["1.5", "2.3"]
@@ -484,7 +484,7 @@ requirements:
     tier: concrete
   - id: FR-30
     statement: >-
-      Whenever the metric part is not null, the base shall supply the measurement a_y, a move
+      Whenever the metric part is not null, the base shall supply the assessment a_y, a move
       made on demand that names no case, and the resolution shall treat it as section 4.6 lists: intake
       needs no held case; the role check needs a grant of a_y at ∅ or ∗; its affordance is ⊤; metric
       evaluation gives L(x̂) on the metrics only; actuate applies the stale test and writes no system of record;
@@ -527,7 +527,7 @@ requirements:
       Raise events shall raise the resolution's raw events on every path, whatever the game declares,
       each with its kind, case, index and payload and attributed to the actor and its roles, which
       every persisted envelope carries too; the base's own kinds shall be decisions, refusals,
-      actuations and the measurement, the decision's event carrying what the decision carries (a
+      actuations and the assessment, the decision's event carrying what the decision carries (a
       permissible decision's merged reads, a refusal's typed refusals), and the domain's events shall be raised, in every game, from the outside
       changes observation reports.
     traces_to: [CON-11, CON-18, CON-32, mission R-8, mission R-9]
@@ -927,7 +927,7 @@ requirements:
   - id: FR-55
     statement: >-
       Decide, the base's alone, shall form a permissible decision carrying the move, the positions, tokens and
-      measurement index the checks read, the warnings and, for the measurement, the metrics; and reply
+      assessment index the checks read, the warnings and, for the assessment, the metrics; and reply
       shall return the decision with the move result.
     traces_to: [CON-1, CON-3, CON-25]
     realised_by:
@@ -1025,7 +1025,7 @@ requirements:
       The potential shall be J = λᵀL, with non-negative weights that are the analysis's, constant
       when there is no metric part or the metrics read nothing; J ∘ ex shall be an exact potential of
       every one-resolution game, with deviations ranging over the rules' restriction and the
-      measurement neutral.
+      assessment neutral.
     traces_to: [CON-2, CON-17]
     realised_by:
       sections: ["6.3", "6.4"]
@@ -1059,7 +1059,7 @@ requirements:
     tier: null
   - id: FR-63
     statement: >-
-      A game shall be analysed both by the measured change, from successive measurements held in y,
+      A game shall be analysed both by the measured change, from successive assessments held in y,
       and by the expected reduction, the sum of the estimates of the actions that were actuated between
       them, read from the record; their gap shall be the residual, whose sources section 6.6 names.
       The expected reduction shall need verbose persistence (a persisting hookup bound), or a ledger
@@ -1198,7 +1198,7 @@ requirements:
 retired:
   - id: FR-13
     into: [FR-1a, FR-12, FR-30]
-    why: The null metric part's effects, already stated by the state, the null filling and the measurement.
+    why: The null metric part's effects, already stated by the state, the null filling and the assessment.
   - id: FR-15
     into: [FR-14]
     why: Roles declared with the role–process coupling null; one requirement with the null roles slot.

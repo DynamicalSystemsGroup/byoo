@@ -46,7 +46,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | Id | Statement | Source |
 |---|---|---|
 | CON-15 | The metric vector is a vector of non-negative real-valued metrics, each a surrogate. A metric may read where cases are in the process as well as the domain facts. | 09:05; 10:23 |
-| CON-16 | Two computations are held apart. The estimate is what the metrics would be after a proposed action, and so the change in a metric conditioned on that action; it writes nothing to the shared state. The measurement is the metric of the current state; it is an action that writes to the shared state, made on demand, and the process may require when it is made. | 10:26; 10:27 |
+| CON-16 | Two computations are held apart. The estimate is what the metrics would be after a proposed action, and so the change in a metric conditioned on that action; it writes nothing to the shared state. The assessment is the metric of the current state; it is an action that writes to the shared state, made on demand, and the process may require when it is made. | 10:26; 10:27 |
 | CON-17 | A game is analysed both by the expected reduction in its metrics and by the measured metrics. Once instantiated, it admits stability and convergence analysis, but no guarantee holds without the specific components and world dynamics. | 09:43; 10:17 |
 
 ## The record

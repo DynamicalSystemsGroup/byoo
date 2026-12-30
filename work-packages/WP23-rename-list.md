@@ -29,6 +29,19 @@ The files that the check reads, as globs (`**` any run of characters, `*` a run 
 - `spec/**`
 - `tests/**`
 
+Batch 3 (the functional and architecture records of the design set; the contracts folder is the next batch's):
+
+- `notes/mission-2/functional/**`
+- `notes/mission-2/architecture/*`
+- `notes/mission-2/architecture/figures/**`
+- `notes/mission-2/architecture/trade-studies/**`
+
+## Batch comparisons
+
+Each later batch is compared with the commit it was cut from (R-6): the files it changed under its globs differ from that commit only by the swaps of the table. The reference commit's comparison above covers `spec/`, `tests/` and the contracts folder.
+
+- `7c538b9778701b660bc64b22dfe417ea00dcf23e`: `notes/mission-2/functional/**`, `notes/mission-2/architecture/*`, `notes/mission-2/architecture/figures/**`, `notes/mission-2/architecture/trade-studies/**`
+
 ## The sorted search
 
 `git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files. The head column counts the head of the unit; the tests' counts include the checks' own data (`tests/scripts/`).
@@ -54,6 +67,29 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 
 | File | Word | Count | Reason |
 |---|---|---|---|
+| `notes/mission-2/architecture/README.md` | deployment | 2 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/architecture/glossary.md` | deployment | 4 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup; the row that lists what the layman's procedure is not, and the entry `Deployment of the game` |
+| `notes/mission-2/architecture/glossary.md` | measurement | 1 | a sensor's reading (the term `Reading; measurement, observation`: a read of the state with its token, source and time), the sense the glossary calls reading |
+| `notes/mission-2/architecture/glossary.md` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/architecture/logical.md` | deployment | 1 | another product's deployments (MongoDB's, in the stale-test study), not a rig of byoo's |
+| `notes/mission-2/architecture/math-spec.md` | measurement | 1 | an analysis's read of the systems (the measured change is computed from an analysis's full observations), a reading and not the game's own act of computing its metrics |
+| `notes/mission-2/architecture/math-spec.md` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/architecture/mvp-cut.md` | deployment | 1 | another product's local deployment example (Flexo MMS, in a clone), not a rig of byoo's |
+| `notes/mission-2/architecture/terms.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/README.md` | deployment | 1 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/conceptual.md` | deployment | 1 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/glossary.md` | deployment | 24 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/glossary.md` | measurement | 2 | a name from another source, quoted in the column of its source (control theory's measurement of the plant; the chief engineer's 26 Dec rulings' own word) |
+| `notes/mission-2/functional/glossary.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/glossary.yaml` | deployment | 26 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/glossary.yaml` | measurement | 5 | the yaml term ids `measurement-index`, `measurement-action` and `measurement-number`: identifiers kept by default 2 (the glossary check reads them by id); the terms and their text are renamed; and a name from another source, quoted in the column of its source (control theory's measurement of the plant; the chief engineer's 26 Dec rulings' own word) |
+| `notes/mission-2/functional/glossary.yaml` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions (the section title, the term id and its text) |
+| `notes/mission-2/functional/requirements.md` | deployment | 9 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/requirements.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/requirements.yaml` | deployment | 11 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/requirements.yaml` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/spec.md` | deployment | 51 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/functional/spec.md` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
 | `spec/functional/base.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/evaluate.py` | trajectory | 8 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
@@ -61,7 +97,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/functional/examples/game.py` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/letters.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/examples/traceability.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
-| `spec/functional/influence.py` | measurement | 1 | the text of node N-16, compared with the specification's table (renamed with the design set) |
 | `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/logical/examples/placement.py` | measurement | 3 | three docstrings that the guide's code blocks quote, which a test compares with the guide (renamed with the design set) |
