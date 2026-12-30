@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Acceptance: his merge of the closing milestone PR (M8) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), on `dev`, merged to `main` by him at each milestone |
-| **Inputs** | The approved glossary (`notes/mission-2/glossary-draft.md`), its crosswalk and game profiles; Mission 2's architecture and executable specification (`spec/`); the closing plan (`work-packages/MISSION-2-closing-plan.md`); his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`); the code inventory (`notes/mission-3/code-inventory.md`); patterns for couplings as typed oracles, from his earlier policy-engine prototype (`notes/mission-3/coupling-oracle-patterns.md`) |
+| **Inputs** | The approved glossary (`docs/vocabulary/glossary.md`), its crosswalk and game profiles; Mission 2's architecture and executable specification (`spec/`); the closing plan (`work-packages/MISSION-2-closing-plan.md`); his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`); the code inventory (`notes/mission-3/code-inventory.md`); patterns for couplings as typed oracles, from his earlier policy-engine prototype (`notes/mission-3/coupling-oracle-patterns.md`) |
 
 ## Intent
 
@@ -155,7 +155,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
 - The approved glossary moves from `notes/mission-2/` to the documentation source in phase 0, with its crosswalk; the first mission's `glossary.yaml` goes in the pruning.
 - The closing plan's examples (E1 to E11), recast in the glossary's words, are the starting list for D-8, cut to those that each show something the others do not.
-- The emulated hookups, their faults and the listing views (`seats.py`) of Mission 2's design move to test support, the examples and a documentation generator, as the closing plan proposes.
+- The emulated hookups, their faults and the listings (`tests/support/listings.py`) of Mission 2's design move to test support, the examples and a documentation generator, as the closing plan proposes.
 - Interface standards (RDF and SHACL, statecharts, scikit-learn metrics, CloudEvents, Casbin, OpenTelemetry) are components' dependencies, never the core's.
 - The non-goals marked *(default)*.
 
