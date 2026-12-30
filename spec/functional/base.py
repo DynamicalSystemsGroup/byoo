@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from typing import NamedTuple
 
@@ -257,7 +257,11 @@ def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
 @dataclass(frozen=True)
 class Envelope:
     """Env(e): an id from content, the case, the index as time, the actor and roles, the versions in
-    force, the kind, the content hash H and the provenance (spec 2.4, C-B3)."""
+    force, the kind, the content hash H, the provenance and the predecessor's hash (spec 2.4, C-B3).
+
+    The predecessor is the hash of the case's previous entry in resolution order, None for a case's first
+    (C-B3.8); H covers it.
+    """
 
     id: str
     case: str | None
@@ -268,6 +272,7 @@ class Envelope:
     kind: str
     hash: str
     provenance: str
+    predecessor: str | None = None
 
 
 @dataclass(frozen=True)
@@ -330,6 +335,7 @@ def entry(
     *,
     versions: Mapping[str, str] | None = None,
     provenance: str | None = None,
+    predecessor: str | None = None,
 ) -> Entry:
     """Persist an event: its envelope and payload, the event's own payload by default.
 
@@ -338,7 +344,9 @@ def entry(
     a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
     JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
     to the payload; the id is ``"z-"`` and H's first 16 hex digits. Both come from content alone,
-    so equal events give equal entries. The predecessor link (C-B3.8, provisional) is not kept.
+    so equal events give equal entries. The envelope carries ``predecessor``, the hash of the case's
+    previous entry (C-B3.8), and H covers it. The base keeps no head: the pipeline the custodian binds
+    supplies each predecessor's hash, and an entry made with none has none.
     The schema version of C-B3's logical table, which versions the hash's byte form, is a matter
     for the logical level.
 
@@ -355,7 +363,9 @@ def entry(
         provenance = "observed" if e.reported else _PROVENANCE.get(e.kind, "observed")
     if provenance not in PROVENANCES:
         raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
-    env = Envelope("", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance)
+    env = Envelope(
+        "", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance, predecessor
+    )
     h = _h(env, payload)
     return Entry(replace(env, id=f"z-{h[:16]}", hash=h), payload)
 
@@ -364,6 +374,42 @@ def intact(z: Entry) -> bool:
     """Whether an entry's envelope and payload still give its hash H and id."""
     h = _h(z.env, z.payload)
     return z.env.hash == h and z.env.id == f"z-{h[:16]}"
+
+
+@dataclass(frozen=True)
+class Chain:
+    """What :func:`check_chain` says: whether the entries hold, link and meet the anchor, the position of the
+    first failure (None if none), and whether the last entry is the one the anchor names (None with no anchor).
+
+    ``ok`` False with ``anchored`` False and the last position means the links hold and the anchor is not met.
+    It holds no entry's content (C-B3.9).
+    """
+
+    ok: bool
+    position: int | None = None
+    anchored: bool | None = None
+
+
+def check_chain(entries: Sequence[Entry], anchor: str | None = None) -> Chain:
+    """Check one case's entries, in order: each content hash holds and each entry links to the one before.
+
+    The first entry of the list is a case's first and names no predecessor; an entry of another case fails
+    too. ``position`` is the index of the first failure. With an ``anchor``, a hash the custodian holds, the
+    last entry must also be the one it names, which no check of the entries alone can say of a remade or
+    dropped last entry: if the links hold and it is not, the check fails at the last position (0 for an empty
+    list) with ``anchored`` False. With no anchor the links alone decide. The anchor is never required and never
+    kept (C-B3.9).
+    """
+    position = None
+    for i, z in enumerate(entries):
+        before = entries[i - 1].env.hash if i else None
+        if not intact(z) or z.env.predecessor != before or z.env.case != entries[0].env.case:
+            position = i
+            break
+    anchored = None if anchor is None else bool(entries) and entries[-1].env.hash == anchor
+    if position is None and anchored is False:
+        position = max(len(entries) - 1, 0)
+    return Chain(position is None, position, anchored)
 
 
 def _refusal_or(*types: type):

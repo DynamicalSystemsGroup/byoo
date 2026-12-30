@@ -124,11 +124,14 @@ class Log:
     """The ledger store in memory: each ledger entry, by store name."""
 
     stores: dict[str, list[ex.Entry]] = field(default_factory=dict)
+    heads: dict[str | None, str] = field(default_factory=dict)
 
     def pipeline(self, i: Mapping[str, object]) -> dict:
+        """The emulated pipeline links each case's entries: it supplies the predecessor's hash (C-B3.8)."""
         out = []
         for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload))
+            out.append(z := ex.entry(e, payload, predecessor=self.heads.get(e.case)))
+            self.heads[e.case] = z.env.hash
             for name in stores:
                 self.stores.setdefault(name, []).append(z)
         return {"entries": tuple(out)}

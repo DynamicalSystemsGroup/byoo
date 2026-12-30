@@ -122,12 +122,14 @@ def call_for_bids() -> GameDeclaration:
 class Desk:
     """The game's slots: the emulated world with the kit's sensor and actuator, and a custodian kept local.
 
-    The custodian (authority and ledger pipeline) is local because the ledger's entries are captured here.
+    The custodian (authority and ledger pipeline) is local because the ledger's entries are captured here. The
+    pipeline is the emulated one: it supplies each entry's predecessor's hash, a head per case (C-B3.8).
     """
 
     def __init__(self, decl: GameDeclaration | None = None) -> None:
         self.decl = decl or call_for_bids()
         self.ledger: list[ex.Entry] = []
+        self.heads: dict[str | None, str] = {}
         self.world = EmulatedWorld()
 
     def identify(self, i):
@@ -138,9 +140,12 @@ class Desk:
         return {"actor": who, "verdict": verdict}
 
     def pipeline(self, i):
-        entries = tuple(ex.entry(e, payload) for e, payload, _ in i["payloads"])
+        entries = []
+        for e, payload, _ in i["payloads"]:
+            entries.append(z := ex.entry(e, payload, predecessor=self.heads.get(e.case)))
+            self.heads[e.case] = z.env.hash
         self.ledger.extend(entries)
-        return {"entries": entries}
+        return {"entries": tuple(entries)}
 
     def evaluator(self) -> Evaluator:
         bound = emulated_bind(
