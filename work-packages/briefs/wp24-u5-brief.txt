@@ -1,7 +1,7 @@
-UNIT WP24-U5: the sealed tender (Q7; D-1 to D-3 in part).
+UNIT WP24-U5: the tender (Q7; D-1 to D-3 in part).
 
 Agent: Python developer with an auditor's eye, model Sonnet. Builds the smallest game that makes a contract show what it does; asserts today's behaviour exactly; records the result plainly.
 Read first, to the end: work-packages/briefs/wp24-brief-common.txt, then this brief, then notes/mission-3/examples/README.md (its 'The form of an entry' section and your game's diversity row). Worktree: /Users/z/Documents/GitHub/byoo-wt/WP24-U5 (branch WP24-U5, cut from dev). Others run beside you on other files.
-Blast zone: new tests/contract_examples/sealed_tender.py, tests/contract_examples/test_contract_sealed_tender.py, notes/mission-3/examples/sealed_tender.md. Nothing else.
-The game (default 4): sealed bids and an award; one bid each, the lowest valid bid is awarded; roles and a ledger; unquantified, no playbooks or couplings.
+Blast zone: new tests/contract_examples/tender.py, tests/contract_examples/test_contract_tender.py, notes/mission-3/examples/tender.md. Nothing else.
+The game (default 4; named 'tender' because the one-binding check, tests/logical/test_logical_one_binding.py, retires the whole word for a closed bid's old adjective in spec/ and tests/: never use it, never split it to dodge the check): bids kept closed until the award; one bid each, the lowest valid bid is awarded; roles and a ledger; unquantified, no playbooks or couplings.
 Row: Q7 (ledger integrity across entries): played on `functional.base.entry` and its predecessor link (provisional and 'not kept') and on `LogRule` if it applies: alter, drop or reorder a past entry of the realisation's record and show what the contract detects, and what it does not. Read the research record's Q7 row (RFC 9162 as the reference for append-only integrity) for the evidence.

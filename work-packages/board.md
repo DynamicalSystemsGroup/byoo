@@ -104,5 +104,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP24-U2 | Python developer | WP24-U2 | todo | U0 merged | review desk: F1, F2, Q8, Q9 |
 | WP24-U3 | Python developer | WP24-U3 | todo | U0 merged | dock gate: F4, Q2 |
 | WP24-U4 | Python developer | WP24-U4 | todo | U0 merged | route choice: Q6 |
-| WP24-U5 | Python developer | WP24-U5 | todo | U0 merged | sealed tender: Q7 |
+| WP24-U5 | Python developer | WP24-U5 | todo | U0 merged | tender: Q7 |
 | WP24-U6 | technical writer | WP24-U6 | todo | U1 to U5 merged | the results and discoveries tables, the last real tests; the fresh reviews |
