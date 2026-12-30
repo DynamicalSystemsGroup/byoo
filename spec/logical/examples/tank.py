@@ -158,7 +158,7 @@ def tank() -> GameDeclaration:
             Condition("past_deadline", past_deadline, K_PHI["past_deadline"]),
         ),
         roles=Roles(MU, GRANTS),
-        metric=Metrics((Metric("time short", ("level", "inflow", "outflow"), as_real),)),
+        metric=Metrics((Metric("time short", ("level", "inflow", "outflow"), as_real, eps=0.0),)),
         ledger=(
             LogRule("decision", "tank log", fields=("move",)),
             LogRule("stage entered", "tank log", fields=("stage",), sigma=True),

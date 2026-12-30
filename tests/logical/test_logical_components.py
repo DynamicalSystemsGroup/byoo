@@ -186,7 +186,7 @@ def grow_shrink():
     return replace(
         base,
         actions=(write, base.action("decide")),
-        metric=Metrics((Metric("shortfall", ("text",)),)),
+        metric=Metrics((Metric("shortfall", ("text",), eps=0.0),)),
     )
 
 
@@ -304,7 +304,7 @@ def metric_board(decl):
     decl = replace(
         decl,
         actions=(write, decl.action("decide")),
-        metric=Metrics((Metric("shortfall", ("text",)),)),
+        metric=Metrics((Metric("shortfall", ("text",), eps=0.0),)),
     )
     desk = fx.Desk(decl)
     return Evaluator(

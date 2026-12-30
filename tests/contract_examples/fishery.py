@@ -125,15 +125,13 @@ def overcatch(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 MEASURES = (overcatch,)
 
 
-def fishery(eps: float | None = None, *, forecasting: bool = False) -> GameDeclaration:
-    """The game's declarations; the metric has no range unless ``eps`` is given.
+def fishery(eps: float = 0.0, *, forecasting: bool = False) -> GameDeclaration:
+    """The game's declarations; the metric's range is ``eps``, the catch's excess over the quota that is acceptable.
 
     With ``forecasting`` a harvest also has the SHOULD guard ``stock_recovers``, which reads the stock's forecast
     over one step; without it no condition asks for a forecast and none runs.
     """
-    metric = Metric(
-        "overcatch", ("catch", "quota"), as_real, **({} if eps is None else {"eps": eps})
-    )
+    metric = Metric("overcatch", ("catch", "quota"), as_real, eps)
     return GameDeclaration(
         "fishery",
         (

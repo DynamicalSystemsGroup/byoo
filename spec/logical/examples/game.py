@@ -116,9 +116,9 @@ def work_queue(
         roles=Roles(MU, grants),
         metric=Metrics(
             (
-                Metric("remaining", ("σ",), count),
-                Metric("waiting", ("σ",), count),
-                Metric("defects", ("defects",), count),
+                Metric("remaining", ("σ",), count, eps=0.0),
+                Metric("waiting", ("σ",), count, eps=0.0),
+                Metric("defects", ("defects",), count, eps=0.0),
             )
         ),
         off=("C-K4:condition",),

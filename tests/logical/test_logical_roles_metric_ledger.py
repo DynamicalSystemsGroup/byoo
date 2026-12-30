@@ -126,7 +126,9 @@ def ticket_desk(grants=GRANTS, mu=MU):
         SCOPE,
         (Condition("measured_ok", measured_ok, y=True),),
         roles=Roles(mu, grants),
-        metric=Metrics((Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",)))),
+        metric=Metrics(
+            (Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",), eps=0.0))
+        ),
         ledger=(
             LogRule("decision", "decisions", ("move", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
