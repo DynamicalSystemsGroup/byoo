@@ -1,0 +1,17 @@
+REVIEW WP27-U6 (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u6-brief.txt (the unit's contract); bindings.md C-B2.5, C-B2.7, C-B2.8 on dev. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U6 diff dev...WP27-U6` (one new test file). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp27-u6-review/, deleted after.
+
+The builder reports: the tests passed on arrival; four mutations each turn some red; an oracle offered as a sensor or actuator fails today with AttributeError (no named refusal, none added, as the clause says); `bind` is duck-typed, so a machine that is an oracle and also offers a sensor's or actuator's methods is bound; the structural path `oracle calls.raw` to `decide` and `actuate` through the metric's estimate is the metric path, not an execute's answer, and the test holds the claim at the `processed` port plus a run showing estimate and metrics None for an execute; it imports helpers from another test module (test_logical_scoped_context).
+
+Check, and paste each run:
+1. `uv run --frozen pytest -q tests/logical/test_logical_oracle_answer.py`, then `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`, ruff check, ruff format --check, in the worktree.
+2. C-B2.8's test form, item by item: met by a test, or not. Is "no path from an answer to an observation or an actuator" shown for every way an execute's answer leaves the oracle, or only at one port? Is the metric path through `raw` a path from an oracle's answer to an actuator in C-B2.8's sense (an answer that decides a move is not "wired to" an actuator, but say plainly which reading the test takes and whether the contract supports it)?
+3. Your own mutations in a scratch copy: wire `processed` into `observation` past the type check if you can; give `execute` a path into `advance`. Show the tests catch each, or name the hole.
+4. The planted stub that writes to its own record: the test asserts only that the base's records carry nothing of it (the clause: the base neither sees nor refuses it). Does it?
+5. The import of another test module's helpers: is it sound here, or should the helpers move to tests/support/? Give the exact fix if needed.
+6. Vocabulary (section 8 words, unit ids under tests/) and AI attribution (`git log --format=%B dev..WP27-U6`).
+
+Verdict: PASS, PASS WITH FIXES (each exact and checkable) or FAIL. Report no private source opened.

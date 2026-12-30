@@ -1,0 +1,23 @@
+REVIEW WP26-U4a (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living, and who reads them against their contract. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u4a-brief.txt (the unit's contract), then the diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U4a diff dev...WP26-U4a`. Contract text on dev: parts.md C-P1 (C-P1.2, C-P1.4, C-P1.9 to C-P1.12 and their test forms), couplings.md C-K2.3, C-K2.5, C-K2.7, bindings.md C-B1 (an observation enters through the world model). Read-only in that worktree; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u4a-review/, deleted after.
+
+The builder's choices, to judge each (sound, beyond the contract, or wrong, with the exact fix):
+(a) `Updates(moves, forecast, observation)` on `GameDeclaration.world` (named `world` so a records test finds the word); signatures move `(state, params, time)`, forecast `(state, interval)`, observation `(state, var, reading)`; `Action.update` names a move update (C-K2.5); assembly refuses an undeclared update name and a condition asking a forecast where none is declared; `GameDeclaration.writes` overlays the update's facts and raises on a write outside `wr`.
+(b) The change's kind carried three ways: a move's on `MoveResult.changes` (empty, and so no Change, when no update contributed), a forecast's on the check's reads (`reads["forecasts"]`), an observation's as a `Report` of kind observation. C-P1.10's test form: "the records carry move, observation and forecast in that order, and no record carries another kind or none". Is that met with three carriers, and does a move with no update-supplied facts leaving no Change break "none"? What is the smallest form that meets it if not?
+(c) The forecast: `Condition.forecast` and `Condition.over`; run only for conditions in the action's guards; seen as `Belief.forecast`; overwrites no fact (C-P1.11).
+(d) The fishery declares all three; `supplied_writes` gone; `fishery(forecasting=True)` adds a SHOULD guard that asks a forecast; the emulated world keeps its own regrowth.
+(e) Default 7: a game with all three empty and guards reading only the prior runs exactly as before. Check that no existing test changed except field lists (dock gate's MoveResult fields, review desk's Condition fields, placement's Belief fields) and tests/support/world.py.
+(f) The Q1 result cell in the examples record left as "not expressible" while the pins now show it expressible (the U3 turn left Q8's the same way): is that a stale record?
+
+Check, and paste each run:
+1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`; `git grep -inw -E 'variance|covariance|kalman|estimator' -- spec docs/vocabulary/glossary.md`; ruff check; ruff format --check.
+2. Each clause and test form (C-P1.9 to C-P1.12, C-K2.3's forecast, C-K2.5, C-K2.7, C-B1's observation through the world model): met by a test, met without one, or not met.
+3. C-P1.12: no declaration form or record the base defines has a field for a spread, weight or probability (list every new field).
+4. Mutation in a scratch copy: a forecast that writes its facts to the world; an observation update that overwrites an untouched fact; a forecast run with no condition asking; a move's Change given the wrong kind; an empty move update that overwrites. Show a test turns red for each.
+5. The three turned Q1 pins and the kept one; their cells in README.md and fishery.md; every re-anchored line in the six examples .md files points at the text it names on the branch (script it).
+6. Size (about 390 hand lines, 461 added in all) and vocabulary (section 8 words, unit ids under spec/ or tests/, AI attribution in `git log --format=%B dev..WP26-U4a`).
+
+Verdict: PASS, PASS WITH FIXES (each fix exact and checkable) or FAIL. Report no private source opened.
