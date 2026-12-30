@@ -18,8 +18,13 @@ result for a lost receipt.
 from __future__ import annotations
 
 import ast
+import difflib
+import io
 import re
+import subprocess
+import tarfile
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
 
 import pytest
@@ -81,7 +86,7 @@ INDEX_COLUMNS = [
     "status",
 ]
 STATUSES = ["asked", "ruled", "applied"]
-BATCH_COLUMNS = ["batch", "request", "sitting", "contract area", "questions", "notices"]
+BATCH_COLUMNS = ["batch", "request", "sitting", "sent", "contract area", "questions", "notices"]
 SITTINGS = {
     1: "first",
     2: "second",
@@ -120,6 +125,11 @@ RECORD_HOLDS = {
     "Q3": (RECORDS[0], "| Q3 |"),
     "RK": (RECORDS[1], "R-5"),
 }
+REQUESTS_REL = "notes/mission-3/design/requests/"
+SENT_CELL = re.compile(r"[0-9a-f]{7,40}|unsent")
+RULED_ROW = "| **Ruled** |"
+# what a sent request is read against, at its commit: the contracts, spec/, the examples and the records
+AT_SENT = [str(Path(CONTRACTS).parent), "spec", "tests/contract_examples", EXAMPLES, *RECORDS]
 
 
 # --- reading ---------------------------------------------------------------------------------------
@@ -310,8 +320,12 @@ def evidence_problems(text: str, items: list[str], root: Path) -> list[str]:
 # --- the checks: the index -------------------------------------------------------------------------
 
 
-def index_problems(text: str, root: Path) -> list[str]:
-    """What is wrong with the index: its sections, the twenty rows against the data, and its batches table."""
+def index_problems(text: str, root: Path, at_sent: dict[int, Path] | None = None) -> list[str]:
+    """What is wrong with the index: its sections, the twenty rows against the data, and its batches table.
+
+    `at_sent` maps a batch to the tree its request was sent at; the contract cells of that batch's items are read
+    against it, and the others against `root`.
+    """
     problems: list[str] = []
     found = headings(text)
     if found != SECTIONS:
@@ -346,8 +360,12 @@ def index_problems(text: str, root: Path) -> list[str]:
             problems.append(
                 f"{ident}: status {plain(cell['status'])!r} is not one of {', '.join(STATUSES)}"
             )
+        batch = int(re.sub(r"\D.*", "", question.removeprefix("notice ")))
         problems += [
-            f"{ident}: {p}" for p in contract_cell_problems(cell["contract touched"], root)
+            f"{ident}: {p}"
+            for p in contract_cell_problems(
+                cell["contract touched"], (at_sent or {}).get(batch, root)
+            )
         ]
     batches, shape = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
     problems += shape
@@ -359,17 +377,107 @@ def index_problems(text: str, root: Path) -> list[str]:
         n = plain(r[0])
         if n.isdigit() and plain(r[2]) != SITTINGS.get(int(n)):
             problems.append(f"Batches: batch {n} is in the {SITTINGS.get(int(n))} sitting")
+        if not SENT_CELL.fullmatch(plain(r[3])):
+            problems.append(f"Batches: batch {n}: sent must be a short commit or unsent")
         want = (
             str(sum(1 for q in places if q.startswith(f"{n}."))),
             str(sum(1 for q in places if q == f"notice {n}")),
         )
-        if (plain(r[4]), plain(r[5])) != want:
+        if (plain(r[5]), plain(r[6])) != want:
             problems.append(f"Batches: batch {n} has {want[0]} questions and {want[1]} notices")
     lines = section(text, "Batches") or []
     for stated in TOTALS:
         if not any(stated in line for line in lines):
             problems.append(f"Batches: the totals must say: {stated}")
     return problems
+
+
+# --- the checks: a request as sent ----------------------------------------------------------------
+
+
+class GitRepo:
+    """A repository read at a commit: `show` a path, `export` paths to a folder, test for an ancestor of HEAD."""
+
+    def __init__(self, root: Path):
+        self.root = root
+
+    def _git(self, *args: str) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(["git", *args], cwd=self.root, capture_output=True, check=False)
+
+    def exists(self, commit: str) -> bool:
+        return self._git("rev-parse", "--verify", "-q", f"{commit}^{{commit}}").returncode == 0
+
+    def is_ancestor(self, commit: str) -> bool:
+        return self._git("merge-base", "--is-ancestor", commit, "HEAD").returncode == 0
+
+    def show(self, commit: str, path: str) -> str | None:
+        done = self._git("show", f"{commit}:{path}")
+        return done.stdout.decode("utf-8") if done.returncode == 0 else None
+
+    def export(self, commit: str, paths: Iterable[str], dest: Path) -> None:
+        done = self._git("archive", commit, "--", *paths)
+        with tarfile.open(fileobj=io.BytesIO(done.stdout)) as tar:
+            tar.extractall(dest, filter="data")
+
+
+def sent_cells(text: str) -> dict[int, str]:
+    """Each batch -> its `sent` cell: a short commit or `unsent`."""
+    rows, _ = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
+    return {int(plain(r[0])): plain(r[3]) for r in rows if plain(r[0]).isdigit()}
+
+
+def only_ruled_added(name: str, sent: str, live: str) -> list[str]:
+    """What the live request changed since it was sent, other than one `| **Ruled** |` row."""
+    problems: list[str] = []
+    old, new = sent.splitlines(), live.splitlines()
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(
+        None, old, new, autojunk=False
+    ).get_opcodes():
+        if tag != "equal":
+            problems += [f"{name}: a sent line changed or went: {x[:60]!r}" for x in old[i1:i2]]
+            problems += [
+                f"{name}: a line was added after it was sent, other than a Ruled row: {x[:60]!r}"
+                for x in new[j1:j2]
+                if not x.startswith(RULED_ROW)
+            ]
+    ruled = sum(1 for x in new if x.startswith(RULED_ROW))
+    if ruled > 1:
+        problems.append(f"{name}: {ruled} Ruled rows, and a sent request takes at most one")
+    return problems
+
+
+def sent_view(
+    index_text: str, live: dict[str, str], repo, root: Path, work: Path
+) -> tuple[dict[str, str], dict[int, Path], list[str]]:
+    """The requests as they are read, the trees they are read against, and what is wrong with their sending.
+
+    A batch whose `sent` cell is a commit is read as its request stood at that commit, against the tree there;
+    a batch that is `unsent` is read live. `repo` has `exists`, `is_ancestor`, `show` and `export`.
+    """
+    decided = [r for t in tables(read(root, DECISIONS).splitlines()) for r in t[2:]]
+    texts, trees, problems = dict(live), {}, []
+    for batch, cell in sent_cells(index_text).items():
+        name = REQUEST_FILES.get(batch)
+        if name is None or not re.fullmatch("[0-9a-f]{7,40}", cell):
+            continue
+        if not repo.exists(cell) or not repo.is_ancestor(cell):
+            problems.append(f"batch {batch}: {cell} is not a commit that HEAD has as an ancestor")
+            continue
+        if not any("sent" in r[1] and cell in "|".join(r) for r in decided if len(r) > 1):
+            problems.append(
+                f"batch {batch}: no row of {DECISIONS} whose title says sent names {cell}"
+            )
+        sent = repo.show(cell, REQUESTS_REL + name)
+        if sent is None:
+            problems.append(f"batch {batch}: {name} is not at {cell}")
+            continue
+        texts[name] = sent
+        if cell not in trees:
+            trees[cell] = work / cell
+            repo.export(cell, AT_SENT, trees[cell])
+        if name in live:
+            problems += only_ruled_added(name, sent, live[name])
+    return texts, {b: trees[c] for b, c in sent_cells(index_text).items() if c in trees}, problems
 
 
 # --- the checks: a request -------------------------------------------------------------------------
@@ -586,9 +694,9 @@ def bears_problems(text: str, rulings: dict[str, str]) -> list[str]:
 # --- planted cases ---------------------------------------------------------------------------------
 
 
-def make_root(tmp: Path) -> Path:
-    """A small repository: two contracts, a spec file, a test file, an examples record and a research record."""
-    files = {
+def planted_files() -> dict[str, str]:
+    """The files of a small repository: two contracts, a spec file, a test file, an examples record and a research record."""
+    return {
         CONTRACTS: "## 1. The ids\n\n| Id | Contract | File | Unit |\n|---|---|---|---|\n"
         "| C-P1 | The base | parts.md | u |\n| C-B1 | Adapter | bindings.md | u |\n",
         "notes/mission-2/architecture/contracts/parts.md": "## C-P1 The base\n\n**Version.** 0.2.\n\n## C-P2 Rules\n\n**Version.** 0.3.\n",
@@ -606,18 +714,25 @@ def make_root(tmp: Path) -> Path:
         RECORDS[1]: "## 6. Gaps\nR-5 result kinds\n",
         DECISIONS: "| Time | Item | Record |\n|---|---|---|\n"
         "| Wed 30 Dec 2026, 13:10 | **Answers (his rulings)** | r |\n"
-        "| Wed 30 Dec 2026, 13:34 | **Clarified (his clarification)** | r |\n",
+        "| Wed 30 Dec 2026, 13:34 | **Clarified (his clarification)** | r |\n"
+        "| Wed 30 Dec 2026, 12:02 | **Phase 3, first sitting sent: request 1 (ACE)** | at `aaa1111` |\n",
     }
-    for rel, content in files.items():
+
+
+def make_root(tmp: Path) -> Path:
+    """The planted repository written under `tmp`."""
+    for rel, content in planted_files().items():
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp / rel).write_text(content, encoding="utf-8")
     return tmp
 
 
-def good_question(items: str = "Q1", heading: str = "### 1.1 the laws of motion") -> str:
+def good_question(
+    items: str = "Q1", heading: str = "### 1.1 the laws of motion", version: str = "0.2"
+) -> str:
     """A well-formed question that cites the planted root."""
     return (
-        f"{heading}\n\n**Items.** {items}\n\n**Contract.** C-P1 (Version 0.2); `spec/functional/base.py::Read`\n\n"
+        f"{heading}\n\n**Items.** {items}\n\n**Contract.** C-P1 (Version {version}); `spec/functional/base.py::Read`\n\n"
         "**Question.** What must the base do with a law?\n\n"
         "**Evidence.** `tests/contract_examples/test_x.py::test_q1_a` shows today.\n\n"
         "**Options.**\n- (a) keep it.\n- (b) change it.\n\n"
@@ -633,15 +748,16 @@ def good_notice() -> str:
     )
 
 
-def good_index() -> str:
-    """An index in form, written from the data."""
+def good_index(version: str = "0.2", sent: str = "aaa1111") -> str:
+    """An index in form, written from the data; batch 1 is sent at `sent`, the others are not."""
     rows = "\n".join(
-        f"| {i} | name | source | {k} | C-P1 (Version 0.2) | {q} | asked | asked |"
+        f"| {i} | name | source | {k} | C-P1 (Version {version if q.startswith('1.') else '0.2'}) "
+        f"| {q} | asked | asked |"
         for i, (k, q) in ITEMS.items()
     )
     counts = {1: (4, 0), 2: (2, 1), 3: (1, 0), 4: (6, 0), 5: (2, 0)}
     files = "\n".join(
-        f"| {n} | {f} | {SITTINGS[n]} | area | {counts[n][0]} | {counts[n][1]} |"
+        f"| {n} | {f} | {SITTINGS[n]} | {sent if n == 1 else 'unsent'} | area | {counts[n][0]} | {counts[n][1]} |"
         for n, f in REQUEST_FILES.items()
     )
     parts = {s: "words" for s in SECTIONS}
@@ -649,7 +765,7 @@ def good_index() -> str:
         f"| id | name | source | kind | contract touched | question | ruling | status |\n|---|---|---|---|---|---|---|---|\n{rows}"
     )
     parts["Batches"] = (
-        f"| batch | request | sitting | contract area | questions | notices |\n|---|---|---|---|---|---|\n{files}\n\n"
+        f"| batch | request | sitting | sent | contract area | questions | notices |\n|---|---|---|---|---|---|---|\n{files}\n\n"
         f"Totals: {TOTALS[0]}; by kind, {TOTALS[1]}."
     )
     parts["Sources"] = SOURCES_STATEMENT
@@ -1006,6 +1122,128 @@ def test_a_ruled_question_is_cited_as_ruled(line, expect):
     assert (problems == []) if expect is None else any(expect in p for p in problems), problems
 
 
+# --- planted cases: a request as sent --------------------------------------------------------------
+
+
+class Planted:
+    """A repository of planted commits: each a dict of path -> text; no git is run."""
+
+    def __init__(self, trees: dict[str, dict[str, str]], ancestors: set[str]):
+        self.trees, self.ancestors = trees, ancestors
+
+    def exists(self, commit: str) -> bool:
+        return commit in self.trees
+
+    def is_ancestor(self, commit: str) -> bool:
+        return commit in self.ancestors
+
+    def show(self, commit: str, path: str) -> str | None:
+        return self.trees[commit].get(path)
+
+    def export(self, commit: str, paths: Iterable[str], dest: Path) -> None:
+        for rel, text in self.trees[commit].items():
+            if any(rel == p or rel.startswith(p.rstrip("/") + "/") for p in paths):
+                (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+                (dest / rel).write_text(text, encoding="utf-8")
+
+
+PARTS = "notes/mission-2/architecture/contracts/parts.md"
+REQ1 = REQUESTS_REL + "1-declaration.md"
+RULED = "| **Ruled** | In the first sitting. |\n"
+
+
+def sent_case(tmp: Path, **kw) -> list[str]:
+    """The problems of a planted record whose batch 1 was sent at `aaa1111`: all its checks, with the changes in `kw`.
+
+    `sent_version`, `live_version`, `index_version` and `request_version` are C-P1's Version in the sent tree, the
+    live tree, the index's cells for batch 1 and the sent request; `live_request` is the live request's text;
+    `live_files` replaces files of the live tree; `cell` is the batch's sent cell.
+    """
+    sent_v, live_v = kw.get("sent_version", "0.2"), kw.get("live_version", "0.2")
+    index_v = kw.get("index_version", sent_v)
+    sent_request = good_question(version=kw.get("request_version", sent_v))
+    sent_tree = {**planted_files(), REQ1: sent_request}
+    sent_tree[PARTS] = sent_tree[PARTS].replace("0.2.", f"{sent_v}.", 1)
+    root = make_root(tmp / "live")
+    live_files = {
+        PARTS: read(root, PARTS).replace("0.2.", f"{live_v}.", 1),
+        **kw.get("live_files", {}),
+    }
+    for rel, text in live_files.items():
+        (root / rel).write_text(text, encoding="utf-8")
+    if kw.get("no_row"):
+        (root / DECISIONS).write_text(
+            planted_files()[DECISIONS].split("| Wed 30 Dec 2026, 12:02")[0]
+        )
+    repo = Planted({"aaa1111": sent_tree}, set() if kw.get("orphan") else {"aaa1111"})
+    index = good_index(version=index_v, sent=kw.get("cell", "aaa1111"))
+    live = {"1-declaration.md": kw.get("live_request", sent_request)}
+    texts, trees, problems = sent_view(index, live, repo, root, tmp / "work")
+    problems += index_problems(index, root, trees)
+    for name, text in texts.items():
+        problems += request_problems(name, text, trees.get(int(name[0]), root))
+    return problems + contract_agreement_problems(index, texts)
+
+
+def test_a_request_as_sent_is_in_form(tmp_path):
+    assert sent_case(tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    ("kw", "expect"),
+    [
+        ({"no_row": True}, "no row of work-packages/MISSION-3-decisions.md whose title says sent"),
+        ({"orphan": True}, "aaa1111 is not a commit that HEAD has as an ancestor"),
+        ({"cell": "bbb2222"}, "bbb2222 is not a commit that HEAD has as an ancestor"),
+        ({"cell": "later"}, "sent must be a short commit or unsent"),
+        (  # the Version matches the live contract and not the contract as it stood at the send
+            {"sent_version": "0.1", "request_version": "0.2", "index_version": "0.2"},
+            "C-P1: Version 0.2 is not the contract's Version 0.1",
+        ),
+        (
+            {"live_request": good_question(version="0.2").replace("keep it.", "keep it, edited.")},
+            "a sent line changed or went: '- (a) keep it.'",
+        ),
+        (
+            {"live_request": good_question() + "\nA new line.\n"},
+            "a line was added after it was sent, other than a Ruled row: 'A new line.'",
+        ),
+        (
+            {"live_request": RULED + RULED + good_question()},
+            "2 Ruled rows, and a sent request takes at most one",
+        ),
+        (  # an unsent batch is read live: its Version is checked against the live contract
+            {"cell": "unsent", "live_request": good_question(version="0.3")},
+            "C-P1: Version 0.3 is not the contract's Version 0.2",
+        ),
+    ],
+)
+def test_each_fault_in_a_sent_request_is_named(tmp_path, kw, expect):
+    problems = sent_case(tmp_path, **kw)
+    assert any(expect in p for p in problems), problems
+
+
+def test_a_later_version_a_renamed_test_and_a_ruled_row_leave_a_sent_request_green(tmp_path):
+    # the contract and the index's cells and the request as sent all read 0.1; the live contract is 0.2
+    assert sent_case(tmp_path / "a", sent_version="0.1", live_version="0.2") == []
+    renamed = planted_files()["tests/contract_examples/test_x.py"].replace("test_q1_a", "test_q1_b")
+    assert (
+        sent_case(tmp_path / "b", live_files={"tests/contract_examples/test_x.py": renamed}) == []
+    )
+    ruled = RULED + good_question()
+    assert sent_case(tmp_path / "c", live_request=ruled) == []
+    assert any("2 Ruled rows" in p for p in sent_case(tmp_path / "d", live_request=RULED + ruled))
+
+
+def test_a_ruled_row_is_the_only_line_a_sent_request_may_gain():
+    sent = "# R\n\n| a | b |\n\ntext\n"
+    assert only_ruled_added("r", sent, sent) == []
+    assert only_ruled_added("r", sent, sent.replace("text", RULED.strip() + "\ntext")) == []
+    assert any(
+        "changed or went" in p for p in only_ruled_added("r", sent, sent.replace("text", "other"))
+    )
+
+
 # --- the real record -------------------------------------------------------------------------------
 
 
@@ -1018,28 +1256,40 @@ def test_the_data_is_the_scopes():
     assert len(REQUEST_FILES) == 5
 
 
-def test_the_index_is_in_form_and_holds_the_twenty_rows():
-    assert index_problems(INDEX.read_text(encoding="utf-8"), ROOT) == []
+@pytest.fixture(scope="module")
+def view(tmp_path_factory):
+    """The requests as read (as sent, or live where unsent), the trees they are read against, and the sending's faults."""
+    live = {
+        n: (REQUESTS_DIR / n).read_text(encoding="utf-8")
+        for n in REQUEST_FILES.values()
+        if (REQUESTS_DIR / n).is_file()
+    }
+    work = tmp_path_factory.mktemp("sent")
+    return sent_view(INDEX.read_text(encoding="utf-8"), live, GitRepo(ROOT), ROOT, work)
 
 
-def test_every_request_file_that_exists_is_in_form():
-    """Each request file that exists is in form."""
+def test_each_sent_request_was_sent_at_a_commit_that_is_its_own(view):
+    assert view[2] == []
+
+
+def test_the_index_is_in_form_and_holds_the_twenty_rows(view):
+    assert index_problems(INDEX.read_text(encoding="utf-8"), ROOT, view[1]) == []
+
+
+def test_every_request_file_that_exists_is_in_form(view):
+    """Each request file that exists is in form, as sent where it was sent."""
     problems: list[str] = []
-    for name in REQUEST_FILES.values():
-        path = REQUESTS_DIR / name
-        if path.is_file():
-            problems += request_problems(name, path.read_text(encoding="utf-8"), ROOT)
+    for name, text in view[0].items():
+        problems += request_problems(name, text, view[1].get(int(name[0]), ROOT))
     assert problems == []
 
 
-def test_every_id_is_in_one_question_or_notice():
-    requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
-    assert cross_problems(requests) == []
+def test_every_id_is_in_one_question_or_notice(view):
+    assert cross_problems(view[0]) == []
 
 
-def test_the_index_and_the_requests_name_the_same_contracts():
-    requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
-    assert contract_agreement_problems(INDEX.read_text(encoding="utf-8"), requests) == []
+def test_the_index_and_the_requests_name_the_same_contracts(view):
+    assert contract_agreement_problems(INDEX.read_text(encoding="utf-8"), view[0]) == []
 
 
 def test_each_ruling_has_its_row_and_shared_questions_agree():

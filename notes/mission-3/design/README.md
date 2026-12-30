@@ -46,13 +46,15 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 
 ## Batches
 
-| batch | request | sitting | contract area | questions | notices |
-|---|---|---|---|---|---|
-| 1 | 1-declaration.md | first | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1, a join titled a coupling; a new contract for the glossary's coupling) | 4 | 0 |
-| 2 | 2-metrics.md | second | metrics (C-P3, C-K4) | 2 | 1 |
-| 3 | 3-playbooks.md | second | playbooks (a new playbook contract; C-B5.3) | 1 | 0 |
-| 4 | 4-hookups.md | second | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |
-| 5 | 5-ledger-and-logs.md | second | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
+| batch | request | sitting | sent | contract area | questions | notices |
+|---|---|---|---|---|---|---|
+| 1 | 1-declaration.md | first | `af18d1ab` | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1, a join titled a coupling; a new contract for the glossary's coupling) | 4 | 0 |
+| 2 | 2-metrics.md | second | `e2bc5b4d` | metrics (C-P3, C-K4) | 2 | 1 |
+| 3 | 3-playbooks.md | second | `e2bc5b4d` | playbooks (a new playbook contract; C-B5.3) | 1 | 0 |
+| 4 | 4-hookups.md | second | `e2bc5b4d` | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |
+| 5 | 5-ledger-and-logs.md | second | `e2bc5b4d` | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
+
+The `sent` cell is the short commit at which the batch's request was put to him, or `unsent`; the commit is named by a row of `work-packages/MISSION-3-decisions.md` whose title says sent. A request is a record of what he was asked: the check reads a sent request, and the index's contract cells for its items, at that commit, together with the contracts, `spec/` and the examples record as they stood there, so a later Version or test rename leaves it green. The live request may differ from the sent one only by one added `| **Ruled** |` row.
 
 The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1).
 
