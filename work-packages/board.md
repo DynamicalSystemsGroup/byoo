@@ -114,5 +114,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP25-U1 | interface designer | WP25-U1 | merged | | requests 1 to 3 and the F6 notice; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
 | WP25-U2 | interface designer | WP25-U2 | merged | | requests 4 and 5, RK at 4.4; review PASS WITH FIXES twice, fixed; `bb58a4c3` |
 | WP25-U3 | test engineer | WP25-U3 | merged | | the record's last binding and the contract agreement check; index reconciled; sittings; F1 correction lines (11:38, 11:46); package and vocabulary reviews PASS WITH FIXES, fixed; `d3e3f49a` |
-| WP25-F | careful editor | WP25-F | active | | requests 2 to 5 brought into line with the rulings on request 1 (13:10, 13:33, 13:34); batch 1 ruled in the index; the check reads ruling times (the ACE's direction, after acceptance) |
+| WP25-F | careful editor | WP25-F | merged | | requests 2 to 5 brought into line with the rulings on request 1 (13:10, 13:33, 13:34); batch 1 ruled in the index; the check reads ruling times (the ACE's direction, after acceptance); review PASS WITH FIXES, one round; `842af82a`; for the ACE's acceptance |
 | WP26 | PM12 (ACE approves) | dev | drafting | the ACE's approval | scope: batch 1's rulings applied; contract text for his review (R-15) before any spec/ edit |
