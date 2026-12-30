@@ -1170,4 +1170,21 @@ Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. The f
 
 ## Held at acceptance
 
-The head of this check is `e3299e0e` plus the two files this check adds, and the commands above were run on the clean tree before they were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its last lines follow (added in the second commit).
+The head of this check is `e3299e0e` plus the two files this check adds (its first commit, `390304af`); the commands above were run on the clean tree at `e3299e0e`, before the two files were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its steps and last lines follow (added in the second commit; the first commit is `390304af`).
+
+```text
+$ scripts/check.sh --full   (started Tue Dec 29 23:23:44 EST 2026, on a clean tree at the document's first commit)
+==> tests
+============ 3180 passed, 4 skipped, 6 xfailed
+==> lint
+All checks passed!
+==> format
+235 files already formatted
+==> lock
+==> attribution
+==> crosswalk (docs/vocabulary/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+check passed
+exit 0
+```

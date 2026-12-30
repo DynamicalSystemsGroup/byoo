@@ -982,12 +982,22 @@ def fast_check() -> str:
     return "$ scripts/check.sh   (started " + read("check_fast_start.txt") + ")\n" + "\n".join(re.sub(r" in [0-9.]+s.*", "", l) for l in keep)
 
 
+def full_check() -> str:
+    if not (out / "full.log").exists():
+        return "(not run)"
+    log = (out / "full.log").read_text().splitlines()
+    keep = [l for l in log if l.startswith("==>") or "passed" in l or l.startswith("exit") or "FAILED" in l or "files already formatted" in l]
+    return "$ scripts/check.sh --full   (started " + read("full_start.txt") + ", on a clean tree at the document's first commit)\n" + "\n".join(re.sub(r" in [0-9.]+s.*", "", l) for l in keep)
+
+
 def sub(m: re.Match) -> str:
     name = m.group(1)
     if name == "TIME":
         return read("time.txt").splitlines()[0]
     if name.startswith("mut_"):
         return mutations(name[4:])
+    if name == "full":
+        return full_check()
     if name == "check_fast":
         return fast_check()
     if name == "git_stats":
@@ -1384,7 +1394,11 @@ Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. The f
 
 ## Held at acceptance
 
-The head of this check is `e3299e0e` plus the two files this check adds, and the commands above were run on the clean tree before they were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its last lines follow (added in the second commit).
+The head of this check is `e3299e0e` plus the two files this check adds (its first commit, `390304af`); the commands above were run on the clean tree at `e3299e0e`, before the two files were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its steps and last lines follow (added in the second commit; the first commit is `390304af`).
+
+```text
+@@full@@
+```
 
 ======================================================================
 4. THE REPLAY AND THE REFRESH
