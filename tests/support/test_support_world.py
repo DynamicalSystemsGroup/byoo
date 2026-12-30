@@ -89,7 +89,7 @@ def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them
 def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records():
     world = EmulatedWorld({("c1", "level"): 10.0})
     sensor = Sensor("gauge", world)
-    assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4)
+    assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4, "emulated read")
     assert sensor.read(("c1", "absent"), 4) is None
     scaled = Sensor("gauge", world, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
     assert scaled.read(("c1", "level"), 0).value == 20.0

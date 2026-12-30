@@ -433,7 +433,11 @@ class Office:
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = self.letters.reads(u, held.sigma)
-        obs = {key: Read(*world[key], "letters", held.n) for key in keys if key in world}
+        obs = {
+            key: Read(*world[key], "letters", held.n, "letter register")
+            for key in keys
+            if key in world
+        }
         afforded = u.action != "open" or bool(u.params.get("request"))  # Aff_S: no empty request
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
         out |= {"reports": ()}  # the adapters report no outside change

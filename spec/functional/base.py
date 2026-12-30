@@ -92,13 +92,19 @@ class Pos:
 
 @dataclass(frozen=True)
 class Read:
-    """A reading: a value with its record's token, its source and its time (spec 1.1): the system of record the
-    adapter read it from, and the index n of the resolution that read it."""
+    """A reading: a value with its record's token, its source, procedure and times (spec 1.1, C-B1.5).
+
+    ``source`` is the system of record's declared name, a label taken as given. ``time`` is the index n of the
+    resolution that read it. ``procedure`` is the sensor's declared procedure, a name, and ``taken_at`` the time the
+    sensor took the reading (ISO 8601 with offset); none for either is not stated, and for ``taken_at`` cannot be determined.
+    """
 
     value: object
     token: int
     source: str
     time: int
+    procedure: str | None = None
+    taken_at: str | None = None
 
 
 @dataclass(frozen=True)

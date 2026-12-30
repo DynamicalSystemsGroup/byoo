@@ -61,7 +61,9 @@ def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
     )  # support's Sensor(name=...), unchanged
     spoofed = emulated_bind(dg.gate(), [fake], dg.actuator(truth), dg.custodian())
     x, (v,) = play(spoofed, truth, ("leave", "b1"), held=inside())
-    assert v["observation.observation"][("b1", "confirmed")] == Read(True, 1, dg.RECORDS, 0)
+    assert v["observation.observation"][("b1", "confirmed")] == Read(
+        True, 1, dg.RECORDS, 0, "emulated read"
+    )
     assert isinstance(
         v["decide.decision"], ex.Permissible
     )  # the contract cannot tell it from the records
@@ -81,7 +83,7 @@ def test_f4_the_binding_does_not_ask_that_a_source_name_one_sensor_and_a_reading
     binding = bd.bind(dg.gate(), [dg.records(w), twin], dg.actuator(w), dg.custodian())
     assert isinstance(binding, bd.Bound)  # nothing refused it
     assert twin.read(("b1", "extra"), 0).source == dg.records(w).read(("b1", "confirmed"), 0).source
-    assert [f.name for f in fields(Read)] == ["value", "token", "source", "time"]
+    assert [f.name for f in fields(Read)][:4] == ["value", "token", "source", "time"]
     assert Read.__dataclass_fields__["source"].type == "str"  # a name, with no field for a proof
 
 

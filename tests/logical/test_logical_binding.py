@@ -250,7 +250,7 @@ class LedgerEmulatedWorld(EmulatedWorld):
 def letters_binding(world, decl=None):
     decl = decl or ll.letters()
     office = fx.Office()
-    sensor = Sensor("letters", world)
+    sensor = Sensor("letters", world, procedure="letter register")  # the functional office's own
     binding = bd.bind(
         decl,
         [sensor],
@@ -420,8 +420,12 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     """LR-43: ISO 8601 with offset, from an injected source; the custodian's stamper times each envelope."""
     clock = bd.clock_sensor(Emulated())
     first, second = clock.read(3), clock.read(4)
-    assert first == Read("2026-12-26T09:00:00-05:00", 1, "clock", 3)
-    assert second == Read("2026-12-26T09:00:30-05:00", 2, "clock", 4)
+    assert first == Read(
+        "2026-12-26T09:00:00-05:00", 1, "clock", 3, "injected clock", "2026-12-26T09:00:00-05:00"
+    )
+    assert second == Read(
+        "2026-12-26T09:00:30-05:00", 2, "clock", 4, "injected clock", "2026-12-26T09:00:30-05:00"
+    )
     assert datetime.fromisoformat(first.value).utcoffset() == timedelta(hours=-5)
     utc = bd.clock_sensor(lambda: datetime(2026, 12, 26, 14, 0, tzinfo=UTC)).read(0).value
     assert utc == "2026-12-26T14:00:00+00:00"
@@ -657,7 +661,7 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
     clock = bd.clock_sensor(Source().now, "clock")
     twin = bd.observation(ls.watch(), [clock], None).apart()
     assert callable(twin)
-    plain = SimpleNamespace(name="x", claims=None, news=lambda n: [])
+    plain = SimpleNamespace(name="x", procedure="x", claims=None, news=lambda n: [])
     assert not hasattr(
         bd.observation(ls.watch(), [plain], None), "apart"
     )  # no copy to read through
@@ -743,6 +747,7 @@ class DictSensor:
     """A hand-written sensor: it offers what observation uses (claims, name, news, sense, reports) and no copy."""
 
     reports = None
+    procedure = "letter register"
 
     def __init__(self, world, name="letters", claims=None):
         self.world, self.name, self._claims, self.looks = world, name, claims, 0
@@ -754,7 +759,7 @@ class DictSensor:
     def sense(self, key, n):
         self.looks += 1
         got = self.world.records.get(key)
-        return None if got is None else Read(got[0], got[1], self.name, n)
+        return None if got is None else Read(got[0], got[1], self.name, n, self.procedure)
 
     def news(self, n):
         return []
@@ -902,7 +907,12 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
         bd.bind(decl, [Faking("s", world)], Overriding(decl, world), CUSTODIAN()), bd.Bound
     )
     foreign = SimpleNamespace(
-        name="foreign", claims=None, reports=None, sense=lambda k, n: None, news=lambda n: []
+        name="foreign",
+        procedure="foreign",
+        claims=None,
+        reports=None,
+        sense=lambda k, n: None,
+        news=lambda n: [],
     )
     actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})
     bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())

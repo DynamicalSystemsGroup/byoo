@@ -157,7 +157,7 @@ def test_a_stub_update_is_given_exactly_the_inputs_named():
     var, reading = seen["observation"][
         0
     ]  # the state of play, then the reading with its source and time
-    assert (var, reading) == ("a", ex.Read(1.0, 1, "rec", 0))
+    assert (var, reading) == ("a", ex.Read(1.0, 1, "rec", 0, "emulated read"))
 
 
 def test_an_observation_touching_one_of_three_facts_leaves_the_other_two():
@@ -169,11 +169,11 @@ def test_an_observation_touching_one_of_three_facts_leaves_the_other_two():
     )
     seen = rig.do()["observation.observation"]
     assert seen[CASE, "b"] == ex.Read(
-        20.0, 1, "rec", 0
+        20.0, 1, "rec", 0, "emulated read"
     )  # the touched fact: the update's value, the reading's source and time
-    assert seen[CASE, "a"] == ex.Read(1.0, 1, "rec", 0) and seen[CASE, "c"] == ex.Read(
-        3.0, 1, "rec", 0
-    )
+    assert seen[CASE, "a"] == ex.Read(1.0, 1, "rec", 0, "emulated read") and seen[
+        CASE, "c"
+    ] == ex.Read(3.0, 1, "rec", 0, "emulated read")
     assert set(seen) == {(CASE, "a"), (CASE, "b"), (CASE, "c")}
 
 

@@ -65,6 +65,8 @@ def observation(
     free = [s for s in sensors if s.claims is None]
     taken: dict[str, object] = {}
     for s in sensors:
+        if not getattr(s, "procedure", None):
+            raise ValueError(f"sensor {s.name!r} declares no procedure (C-B1.13)")
         if s.claims is None and len(sensors) > 1:
             raise ValueError(
                 f"sensor {s.name!r} claims every variable, and another sensor is bound"
@@ -134,7 +136,8 @@ def bind(
     Raises
     ------
     ValueError
-        For a sensor that claims every variable beside another sensor, and two sensors that claim a variable.
+        For a sensor that declares no procedure (C-B1.13), a sensor that claims every variable beside another
+        sensor, and two sensors that claim a variable.
     """
     sensors = tuple(sensors)
     if hasattr(actuators, "clocks"):

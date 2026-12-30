@@ -30,6 +30,7 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
     assert isinstance(kit.emulated_bind(decl, [sensor], actuator, _custodian()), bd.Bound)
     stand_in_sensor = SimpleNamespace(
         name="x",
+        procedure="x",
         claims=None,
         reports=None,
         sense=lambda k, n: Read(1, 1, "x", n),

@@ -161,6 +161,11 @@ class Sensor:
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
         A fault on this sensor alone (:meth:`faulted`).
+    procedure
+        The procedure it declares, a name (C-B1.13); none is refused at assembly. A fixture's procedure is an example's
+        choice, and by default every kit sensor declares the one below.
+    clock
+        ``clock() -> str``: the time it took each reading, ISO 8601 with offset; none supplies no time.
     """
 
     name: str
@@ -169,6 +174,8 @@ class Sensor:
     view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
     fault: Fault | None = None
+    procedure: str | None = "emulated read"
+    clock: Callable[[], str] | None = None
     seen: dict[Key, int] = field(default_factory=dict)
     """The adapter's memory: the token each reading had when it last looked."""
 
@@ -193,7 +200,8 @@ class Sensor:
         )
         if got is None:
             return None
-        record = Read(got[0], got[1], self.name, n)
+        taken = self.clock() if self.clock else None
+        record = Read(got[0], got[1], self.name, n, self.procedure, taken)
         return self.fault.apply(key, record) if self.fault else record
 
     sense = read
