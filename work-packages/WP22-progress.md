@@ -2,6 +2,29 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 23:55: F and G merged; H started; the package check waits for the final head
+
+- **Merged to dev:** G (`d4cff7eb`): the form check closes three holes (a Link cell must hold a URL or a path; an Inventory must hold a backticked path or a quoted disposition; a Receipts table needs a data row); 199 tests; tiny review PASS WITH FIXES (a gap alternative that was itself a hole, removed), planted cases red then green. F (`1c72b7b3`): the prose fixes of the whole-package reviews (the five PyPI facts from the JSON API, the CDS Hooks licence, the SPDX ids and upkeep dates, one date for each scikit-learn release, the R-5, R-6, R-7, R-8 and R-10 items); delta review PASS WITH FIXES (one date), fixed. Gates and `ci/` branches green.
+- **Started:** WP22-H (`briefs/wp22-h-brief.txt`), the ACE's small unit: no licence 'not read' (33 cells: LICENSE file or registry, else NOASSERTION with where it looked), the CDS Hooks upkeep date, and the couplings Contract field opening with 'the specification has no contract for the couplings slot'. Then a tiny review that spot-reads raw, and its gate.
+- **Package check:** written at `e3299e0e` (`WP22-PC`, not merged); to be refreshed to the final head after H merges (`wp22-pc-driver.txt` holds the refresh script), with the known limits (the nine guard functions and the loose Link rule), then the hand-over.
+- **Discoveries:** 15 (unchanged).
+- **Rework / blockers / deferrals:** the form check's untested guard branches are a known limit (the ACE reports it to the chief engineer as a deferral).
+
+## Tue 29 Dec 2026, 23:15: the whole-package reviews are in; fix round WP22-F started
+
+- **Quotations review (raw read, dev `8384330d`):** 53 of 53 rows verbatim; none unverified. One non-quotation defect: the CDS Hooks licence cell omits the page's CC BY 4.0.
+- **R-1 to R-12 and vocabulary review:** PASS WITH FIXES, no blocking defect. `spec/` untouched over the package, no attribution, 182 tests, ruff clean. Thirteen low items: R-4 (immudb and FMI licences not SPDX; eight software rows without an upkeep date; two unreconciled dates), R-6 (sensor Inventory omits `faults.py`), R-7 (a missing section citation), R-8 (Q2, Q4, Q5 named in no entry), R-5 (the logs' `core` entry names candidates in a parenthetical), R-10 (assessment, outcome and agent misused at about eight places). It also ran 100 mutations of the check: 75 killed; survivors are guards with no planted case, and three holes a real entry could use (a Candidates row of dashes, an Inventory of 'reuse. confirmed.', a header-only Receipts table). Sent to the ACE for a call (options a, b, c; I recommend b: close the three holes, list the other survivors as a known limit).
+- **Started:** WP22-F (`briefs/wp22-f-brief.txt`), one prose fix round in `../byoo-wt/WP22-F`: the 13 items, the ACE's PyPI ruling (JSON API or the repository; 'not confirmed (read <date>)'), the CDS Hooks licence and the two wording notes. After it merges the package check is refreshed to the final head, then the hand-over.
+- **Discoveries:** 15 (unchanged).
+- **Rework / blockers / deferrals:** the guard holes await the ACE's call.
+
+## Tue 29 Dec 2026, 23:06: U6 merged; the package check started
+
+- **Merged to dev:** U6 (`e3299e0e`): every row of the Quotations list fetched and kept only where its words are on the page: 53 rows now (51 verbatim, 2 repointed), eight paraphrased and removed, the Python `ast` licence corrected from the page's footer (PSF-2.0; examples 0BSD), the negatives about the five cut pages limited to 'in the part read (the first 100,000 characters)'. Tiny fresh review PASS WITH FIXES (it raw-read all 54 rows: 53 verbatim, the py_trees tagline unreadable raw, so now a paraphrase); one fix round read by the PM; `check.sh --full` green in the gate, `ci/WP22-U6` green.
+- **Started:** WP22-PC, the package check (R-1 to R-12 with evidence), in `../byoo-wt/WP22-PC`; brief `briefs/wp22-pc-brief.txt`. Then the whole-package review, bounded to R-1 to R-12, which reads every quotation raw against its page.
+- **Discoveries:** 15 in the index (F1 to F6, Q1 to Q9, no changed dispositions); none new in U6.
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 22:36: U5 merged; U6 started
 
 - **Merged to dev:** U5 (`8713ba20`): the index's contract-faults table (F1 to F6), 'None changed.' for the dispositions, the new-questions table (Q1 to Q9) and the Quotations list, the check's binding of them (181 then 182 tests), the area files' Contract faults fields and the vocabulary review. Fresh review PASS WITH FIXES (six of 17 sampled quotations not on their pages, one check guard unplanted, four 'outcomes', one sentence); one fix round and a delta review PASS; `check.sh --full` and CI green. The test diff was about 457 lines, within the guide (the ACE, 22:0x).

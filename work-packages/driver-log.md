@@ -878,3 +878,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 ### Carried to phase 4 (ACE)
 
 - `scripts/check.sh`'s vocabulary step reads `src/byoo/` (WP18 removed it), so it passes with "no files to scan". Phase 4's first unit makes it fail when `src/byoo/` is missing or empty (`MISSION-3-decisions.md`, 29 Dec).
+
+### Step-back, Tue 29 Dec 2026, 23:13 (ACE)
+
+- **Measured (two hours):** four merges to dev (U0b 21:40, U4 21:48, U5 22:32, U6 22:58); no package accepted; CI green on dev at each check; load 3 to 8.
+- **Remaining work:** WP22's units went 3 to 0 (U6 was added at 22:20 when a third of a sample of quotations proved not verbatim; it ended 53 of 53 verbatim). In flight: the package review's prose fix round (WP22-F), the check's three holes (WP22-G), the package check (WP22-PC). Discovered items stay at 15, all with a drafted placement (13 to phase 3, pressed by phase 2; one to phase 5; one to the vocabulary package).
+- **Strategy:** on the mission. Phase 1 is research only: `spec/` and `src/` untouched since WP22 began (R-15, R-18); nothing chosen. The quotation fault was a research-method fault, not a scope fault; the rules now in the briefs (quote only what was read; verify by the page's raw text; say how far a cut page was read) carry to phase 2's research.
+- **Clean-up:** no processes of mine; the three worktrees are live builders; merged unit branches were removed by the PM; the remote `milestone/m1` to `m6` branches are the chief engineer's.
+- **PM rotation:** PM11 has run since 19:19. Rotate at WP22's acceptance, the phase 1 to 2 boundary.
+- **Waiting on him:** the glossary text from his 29 Dec rulings (sent about 22:10, not yet answered).
