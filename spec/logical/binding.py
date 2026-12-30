@@ -65,6 +65,8 @@ def observation(
     free = [s for s in sensors if s.claims is None]
     taken: dict[str, object] = {}
     for s in sensors:
+        if not getattr(s, "procedure", None):
+            raise ValueError(f"sensor {s.name!r} declares no procedure (C-B1.13)")
         if s.claims is None and len(sensors) > 1:
             raise ValueError(
                 f"sensor {s.name!r} claims every variable, and another sensor is bound"
@@ -79,6 +81,13 @@ def observation(
     def sensor_of(var: str) -> object | None:
         return taken.get(var) or (free[0] if free else None)
 
+    def complete(s: object, r: ex.Read) -> ex.Read:
+        """The reading as the sensor returned it; one without its time or procedure is a code failure (C-B1.5)."""
+        for what, got in (("the time it took it", r.taken_at), ("its procedure", r.procedure)):
+            if not got:
+                raise ValueError(f"sensor {s.name!r} returned a reading without {what} (C-B1.5)")
+        return r
+
     def apart() -> Fill:
         """An equivalent observation fill over copies of the sensors: reading it changes no memory of the originals."""
         return observation(decl, [s.apart() for s in sensors], afforded)
@@ -89,7 +98,11 @@ def observation(
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         news = [(s, k) for s in sensors for k in s.news(held.n)]
         keys = {*decl.records(u.action, u.case, u.params, held.sigma), *(k for _, k in news)}
-        reads = {k: r for k in sorted(keys) if (s := sensor_of(k[1])) and (r := s.sense(k, held.n))}
+        reads = {
+            k: complete(s, r)
+            for k in sorted(keys)
+            if (s := sensor_of(k[1])) and (r := s.sense(k, held.n))
+        }
         reports = tuple(
             ex.Report(s.reports, c, {v: reads[c, v].value}) for s, (c, v) in news if (c, v) in reads
         )
@@ -134,7 +147,8 @@ def bind(
     Raises
     ------
     ValueError
-        For a sensor that claims every variable beside another sensor, and two sensors that claim a variable.
+        For a reading returned without its time or procedure (C-B1.5, at the read) and for a sensor that declares no procedure (C-B1.13), a sensor that claims every variable beside another
+        sensor, and two sensors that claim a variable.
     """
     sensors = tuple(sensors)
     if hasattr(actuators, "clocks"):

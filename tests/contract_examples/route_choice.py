@@ -93,7 +93,9 @@ def play(
     """
     d = declaration()
     positions = {t: Pos(STAGE) for t in TRAVELLERS}
-    seen = {(t, "route"): ex.Read(r, 1, "registry", 0) for t, r in routes.items()}
+    seen = {
+        (t, "route"): ex.Read(r, 1, "registry", 0, "registry lookup") for t, r in routes.items()
+    }
     u = Act(f"move_{mover}", case, {"route": route})
     questions = oracles.questions_for(d, positions, seen, u)
     raw = components.oracle_calls(measures(weights))({"questions": questions})["raw"]

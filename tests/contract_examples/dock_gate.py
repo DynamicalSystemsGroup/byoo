@@ -99,7 +99,7 @@ def actuator(world: EmulatedWorld) -> Actuator:
 
 def records(world: EmulatedWorld, name: str = RECORDS) -> Sensor:
     """A sensor of the confirmations, under ``name`` as its source."""
-    return Sensor(name, world, {"confirmed": "confirmed"})
+    return Sensor(name, world, {"confirmed": "confirmed"}, procedure="emulated read")
 
 
 class Lossy(Actuator):

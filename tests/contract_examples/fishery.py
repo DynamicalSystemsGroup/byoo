@@ -14,8 +14,9 @@ outside it. The game fills the world model, the rules and the metrics; roles, le
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from itertools import count
 
 from functional import base as ex
 from functional.base import Pos, Who
@@ -189,12 +190,29 @@ class Yard:
         return {"actor": Who("warden"), "verdict": ex.ALLOWED}
 
 
+def ticking(minute: int) -> Callable[[int], str]:
+    """A sensor's clock for the example: each call is the next minute from ``minute`` past nine, ISO 8601 with offset."""
+    calls = count(minute)
+
+    def now(n: int) -> str:
+        m = next(calls)
+        return f"2026-12-30T{9 + m // 60:02d}:{m % 60:02d}:00-05:00"
+
+    return now
+
+
 def gauges(world: EmulatedWorld) -> list[Sensor]:
-    """Two gauges that read the one stock under two declared variables, and a tally of the catch and the quota."""
+    """Two gauges that read the one stock under two declared variables, and a tally of the catch and the quota.
+
+    Each declares its procedure and keeps its own clock, so the gauges differ in how and in when they read; the
+    procedures and times are this example's choice.
+    """
     return [
-        Sensor("sonar", world, {"stock_sonar": "stock"}),
-        Sensor("trawl", world, {"stock_trawl": "stock"}),
-        Sensor("tally", world, {"catch": "catch", "quota": "quota"}),
+        Sensor(
+            "sonar", world, {"stock_sonar": "stock"}, procedure="echo sounding", clock=ticking(0)
+        ),
+        Sensor("trawl", world, {"stock_trawl": "stock"}, procedure="net haul", clock=ticking(30)),
+        Sensor("tally", world, {"catch": "catch", "quota": "quota"}, procedure="landing ledger"),
     ]
 
 
@@ -239,8 +257,8 @@ def sensed_twice() -> None:
     """Binding two sensors that claim one declared variable (the claim check of ``bind``)."""
     world = EmulatedWorld({(CASE, "stock"): 1.0})
     sensors = [
-        Sensor("a", world, {"stock_sonar": "stock"}),
-        Sensor("b", world, {"stock_sonar": "stock"}),
+        Sensor("a", world, {"stock_sonar": "stock"}, procedure="emulated read"),
+        Sensor("b", world, {"stock_sonar": "stock"}, procedure="emulated read"),
     ]
     bd.bind(
         fishery(),

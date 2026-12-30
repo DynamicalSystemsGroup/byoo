@@ -25,7 +25,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 
 from functional import base as ex
-from functional.base import HeldState, MoveResult, Permissible, Read, Shock
+from functional.base import HeldState, MoveResult, Permissible, Read, Shock, instant
 from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
@@ -142,6 +142,10 @@ def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
     return world.record(key)
 
 
+resolution_instant = instant
+"""The emulated world's instant at resolution ``n``: the spec's own :func:`functional.base.instant`, one for both."""
+
+
 @dataclass(frozen=True)
 class Sensor:
     """A sensor: it reads the emulated world through a view and returns the records observation asks for.
@@ -161,6 +165,13 @@ class Sensor:
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
         A fault on this sensor alone (:meth:`faulted`).
+    procedure
+        The procedure it declares, a name (C-B1.13), required: a sensor made with none is refused, and one set to none
+        or empty is refused at assembly. A fixture's procedure is an example's choice.
+    clock
+        ``clock(n) -> str``: the time it took the reading at resolution ``n``, ISO 8601 with offset. By default the
+        time is that of the emulated world's own resolution: the spec's :func:`functional.base.instant`, so every kit sensor
+        supplies a time and none is a stub that omits it.
     """
 
     name: str
@@ -169,6 +180,8 @@ class Sensor:
     view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
     fault: Fault | None = None
+    procedure: str = field(kw_only=True)
+    clock: Callable[[int], str] | None = None
     seen: dict[Key, int] = field(default_factory=dict)
     """The adapter's memory: the token each reading had when it last looked."""
 
@@ -193,7 +206,8 @@ class Sensor:
         )
         if got is None:
             return None
-        record = Read(got[0], got[1], self.name, n)
+        taken = (self.clock or resolution_instant)(n)
+        record = Read(got[0], got[1], self.name, n, self.procedure, taken)
         return self.fault.apply(key, record) if self.fault else record
 
     sense = read

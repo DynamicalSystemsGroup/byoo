@@ -112,7 +112,11 @@ class Run:
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
         self.decl, self.world, self.store = decl, world, Store()
-        self.sensors = [Sensor("world", world)] if sensors is None else list(sensors)
+        self.sensors = (
+            [Sensor("world", world, procedure="emulated read")]
+            if sensors is None
+            else list(sensors)
+        )
         self.binding = emulated_bind(
             decl,
             self.sensors,

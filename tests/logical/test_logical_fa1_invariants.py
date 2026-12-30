@@ -26,7 +26,7 @@ from functional.base import (
     Shock,
 )
 from functional.evaluate import Evaluator
-from functional.examples.letters import Office
+from functional.examples.letters import Office, instant
 from functional.model import Binding, UnfedInputError
 from logical import components, listing, oracles, resolution
 from logical.components import BASE
@@ -307,8 +307,8 @@ def test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run():
     value, token = x["world"][("c1", "draft")]
     assert by["write"].rel.keys() == {"draft", "σ"}
     assert by["write"].rel["draft"] == Read(
-        value, token, "letters", n
-    )  # value, token, source, time
+        value, token, "letters", n, "letter register", instant(n)
+    )  # value, token, source, time, procedure
     assert by["write"].rel["draft"].value == FULL
     assert by["write"].rel["σ"] == Pos("drafting")
     assert by["view"].rel.keys() == {"σ"}  # the read's own default: no write, no guard
