@@ -273,7 +273,14 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         found, warn, why = [], [], {}
         if not a.afforded_at(at) or not i["afforded"]:
             found.append(("not afforded", u.action))
-        wr = a.written(u.params) if d.coupled else frozenset()
+        row = bool(i.get("row"))  # a listing row has no parameters and no posterior state
+        wr, lacking = frozenset(), None
+        try:
+            wr = a.written(u.params) if d.coupled else wr
+        except KeyError as gap:  # the values need a parameter the draft omits
+            if gap.args[0] not in a.params - u.params.keys():
+                raise
+            lacking = f"the move gives no parameter {gap.args[0]!r}"
         scope = (  # a read or an execute writes nothing and has no tau: it needs no scope
             set(d.scope.get((at or d.tau(u.action, None, u.params)).stage, ()))
             if d.coupled and a.kind == "write"
@@ -281,9 +288,9 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         )
         found += [("not admissible", k) for k in sorted(wr - scope)]
         obs = i.get("observation") or {}
-        row = bool(i.get("row"))  # a listing row has no parameters and no posterior state
         post, unknown, beyond, unfit = (None, {}, (), None) if row else _posterior(d, a, u, obs)
         found += [("not admissible", k) for k in beyond]
+        unfit = unfit or (None if row else lacking)
         if unfit:  # an update that needs a parameter the draft omits cannot be applied: refused here, not at actuation
             found.append((CANNOT, a.update or a.name))
             why[a.update or a.name] = unfit

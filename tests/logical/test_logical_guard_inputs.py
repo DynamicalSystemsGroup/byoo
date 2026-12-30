@@ -43,6 +43,12 @@ GUARDS = {
         "room_after_mute", lambda x: x.after("a") < 10, frozenset({"a"}), posterior=True
     ),
     "mute_prior": Condition("room_now_mute", prior_a, frozenset({"a"})),
+    "vals": Condition("room_now_vals", prior_a, frozenset({"a"})),
+    "vals_post": Condition(
+        "room_after_vals", lambda x: x.after("a") < 10, frozenset({"a"}), posterior=True
+    ),
+    "no_flag": Condition("room_unflagged", lambda x: x.after("a") < 10, frozenset({"a"})),
+    "reads_b": Condition("room_now_b", prior_a, frozenset({"a"})),
     "by_two": Condition(
         "room_after_two", lambda x: x.after("a") < 10, frozenset({"a"}), posterior=True
     ),
@@ -73,6 +79,18 @@ def game(roles: Roles | None = None) -> GameDeclaration:
             act("mute", None),
             act("mute_prior", None),
             act("by_two", "plus_b"),
+            act("no_flag", "bump"),
+            act("reads_b", "plus_b"),
+            *(
+                Action(  # values from the parameters, and no wr
+                    n,
+                    frozenset({"by"}),
+                    ("s",),
+                    values=lambda p: {"a": p["by"]},
+                    guards=(("MUST", GUARDS[n].name),),
+                )
+                for n in ("vals", "vals_post")
+            ),
         ),
         tau,
         {"s": {"a"}},
@@ -275,6 +293,7 @@ def test_the_empty_update_action_is_listed_with_the_posterior_reason():
 def test_a_fact_the_update_reads_and_the_guard_does_not_declare_goes_stale():
     rig = Rig(a=1.0)
     rig.act("by_two", 1.0, shock=Shock({(CASE, "b"): 50.0}))  # b changes after it was read
+    assert rig.last["actuate.move_result"] is not None
     assert rig.last["actuate.move_result"].kind == "stale"
     assert rig.world.values()[(CASE, "a")] == 1.0
 
@@ -290,3 +309,43 @@ def test_a_move_update_with_no_declared_reads_is_refused_at_assembly_naming_it()
     bare = Updates(decl.updates.moves, writes=decl.updates.writes, reads={"bump": frozenset()})
     with pytest.raises(ValueError, match="the update 'plus_b' declares no facts it reads"):
         dataclasses.replace(decl, updates=bare)
+
+
+# A write whose values need an omitted parameter.
+
+
+@pytest.mark.parametrize("action", ["vals", "vals_post"])
+def test_values_that_need_an_omitted_parameter_are_refused_at_the_check_with_no_raise(action):
+    rig = Rig(a=1.0)
+    refused = rig.act(action, None)
+    assert refused.refusals[0][:2] == ("state check", (CANNOT,) * len(refused.refusals[0][1]))
+    assert refused.refusals[0][2][0] == action
+    assert reason(refused)[action] == OMITTED
+    assert rig.world.values() == {(CASE, "a"): 1.0, (CASE, "b"): 0.0}
+
+
+# What a row shows, and what is stale, follow what a guard declares it reads.
+
+
+def test_rel_holds_the_facts_an_update_reads_only_for_an_action_whose_guard_reads_the_posterior():
+    """Pins the reviewer's reading: a row is computed by the same checks (C-B5.4), so its relevant information
+    shows what the verdict rests on. A posterior-reading guard rests on what the update reads; a prior-only guard
+    on its own reads alone, though the same update runs at actuation."""
+    decl = game()
+    assert "b" in decl.rel("by_two")
+    assert "b" not in decl.rel("reads_b")
+
+
+def test_a_condition_that_reads_the_posterior_without_declaring_it_cannot_be_determined():
+    refused = Rig().act("no_flag", 1.0)
+    assert kinds(refused) == cannot("room_unflagged")
+    assert reason(refused) == {"room_unflagged": ex.NO_POSTERIOR}
+    listed = Rig().row("no_flag")
+    assert kinds(listed) == cannot("room_unflagged")
+    assert reason(listed) == {"room_unflagged": ex.NO_POSTERIOR}
+
+
+def test_a_fact_the_update_reads_is_not_stale_where_the_guard_declares_only_the_prior():
+    rig = Rig(a=1.0)
+    rig.act("reads_b", 1.0, shock=Shock({(CASE, "b"): 50.0}))
+    assert rig.last["actuate.move_result"].kind == "actuated"
