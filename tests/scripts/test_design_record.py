@@ -30,6 +30,7 @@ INDEX = DESIGN / "README.md"
 REQUESTS_DIR = DESIGN / "requests"
 CONTRACTS = "notes/mission-2/architecture/contracts/README.md"
 EXAMPLES = "notes/mission-3/examples/README.md"
+DECISIONS = "work-packages/MISSION-3-decisions.md"
 
 # id -> (kind, question): from the scope's R-1 and the breakdown's table, in its order
 ITEMS = {
@@ -110,6 +111,8 @@ TIME = re.compile(r"(?:(?:[A-Z][a-z]{2} )?\d{1,2} [A-Z][a-z]{2} \d{4}, )?\d{2}:\
 QUESTION_HEAD = re.compile(r"^### (\d+)\.(\d+) \S")
 NOTICE_HEAD = re.compile(r"^### Notice: (\S+)$")
 OPTION = re.compile(r"^\s*[-*]?\s*\(([a-z])\)", re.MULTILINE)
+BEARS = re.compile(r"bears on[^\n]*?(?=\.\s|\.$|$)", re.MULTILINE)  # to a full stop or line end
+CITED = re.compile(r"\b(\d\.\d)\b(?: as ruled \((\d{2}:\d{2})\))?")
 RECORDS = ("notes/mission-3/research/README.md", "notes/mission-3/code-inventory.md")
 # the record, and the marker in it, that holds each id whose evidence is a record
 RECORD_HOLDS = {
@@ -537,6 +540,49 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
     return problems
 
 
+# --- the checks: rulings --------------------------------------------------------------------------
+
+
+def ruling_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with the ruling and status cells: a time with no ruling row, a status out of step, a split question."""
+    rows, _ = table_in(section(text, "Items"), "Items", INDEX_COLUMNS)
+    decided = [r for t in tables(read(root, DECISIONS).splitlines()) for r in t[2:]]
+    problems: list[str] = []
+    first: dict[str, tuple[str, str, str]] = {}
+    for row in rows:
+        ident, question, ruling, status = (plain(row[i]) for i in (0, 5, 6, 7))
+        if TIME.fullmatch(ruling):
+            if not any(r[0].strip() == ruling and "his ruling" in "".join(r[1:2]) for r in decided):
+                problems.append(f"{ident}: no row of {DECISIONS} at {ruling} says his ruling")
+            if status not in ("ruled", "applied"):
+                problems.append(f"{ident}: ruled at {ruling}, so its status is ruled or applied")
+        elif ruling == "asked" and status != "asked":
+            problems.append(f"{ident}: asked, so its status is asked, not {status}")
+        other, *seen = first.setdefault(question, (ident, ruling, status))
+        if seen != [ruling, status]:
+            problems.append(f"{ident}: shares {question} with {other}, not its ruling and status")
+    return problems
+
+
+def rulings_of(text: str) -> dict[str, str]:
+    """Each question that the index gives as ruled -> the time of its ruling."""
+    rows, _ = table_in(section(text, "Items"), "Items", INDEX_COLUMNS)
+    return {plain(r[5]): plain(r[6]) for r in rows if TIME.fullmatch(plain(r[6]))}
+
+
+def bears_problems(text: str, rulings: dict[str, str]) -> list[str]:
+    """What is wrong with a request's `bears on` phrases: a ruled question not cited as ruled, with its time."""
+    problems: list[str] = []
+    for clause in BEARS.findall(text):
+        for m in CITED.finditer(clause):
+            at = rulings.get(m.group(1))
+            if at and not (m.group(2) and at.endswith(m.group(2))):
+                problems.append(
+                    f"bears on {m.group(1)}: ruled at {at}, not cited as ruled ({at[-5:]})"
+                )
+    return problems
+
+
 # --- planted cases ---------------------------------------------------------------------------------
 
 
@@ -558,6 +604,9 @@ def make_root(tmp: Path) -> Path:
         "| question | n | d | i | `tests/contract_examples/test_x.py::test_q1_a` | phase 3 |\n",
         RECORDS[0]: "| F5 | a row |\n",
         RECORDS[1]: "## 6. Gaps\nR-5 result kinds\n",
+        DECISIONS: "| Time | Item | Record |\n|---|---|---|\n"
+        "| Wed 30 Dec 2026, 13:10 | **Answers (his rulings)** | r |\n"
+        "| Wed 30 Dec 2026, 13:34 | **Clarified (his clarification)** | r |\n",
     }
     for rel, content in files.items():
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -913,6 +962,50 @@ def test_each_contract_mismatch_is_named(index_old, index_new, other, expect):
     assert any(expect in p for p in contract_agreement_problems(index, requests))
 
 
+@pytest.mark.parametrize(
+    ("question", "new", "expect"),
+    [
+        ("1.1", "Wed 30 Dec 2026, 13:10 | ruled", None),
+        ("1.1", "Wed 30 Dec 2026, 13:10 | applied", None),
+        ("1.3", "Wed 30 Dec 2026, 13:10 | ruled", None),  # F1 and Q8 together
+        ("1.1", "Wed 30 Dec 2026, 13:11 | ruled", "Q1: no row of"),
+        ("1.1", "13:10 | ruled", "Q1: no row of"),  # a time without its date
+        ("1.1", "Wed 30 Dec 2026, 13:34 | ruled", "at Wed 30 Dec 2026, 13:34 says his ruling"),
+        ("1.1", "Wed 30 Dec 2026, 13:10 | asked", "Q1: ruled at Wed 30 Dec 2026, 13:10, so its"),
+        ("1.1", "asked | ruled", "Q1: asked, so its status is asked, not ruled"),
+    ],
+)
+def test_each_fault_in_a_ruling_is_named(tmp_path, question, new, expect):
+    text = good_index().replace(f"| {question} | asked | asked |", f"| {question} | {new} |")
+    problems = ruling_problems(text, make_root(tmp_path))
+    assert (problems == []) if expect is None else any(expect in p for p in problems), problems
+
+
+def test_items_that_share_a_question_share_its_ruling(tmp_path):
+    text = replaced(
+        good_index(), "| 1.3 | asked | asked |", "| 1.3 | Wed 30 Dec 2026, 13:10 | ruled |"
+    )
+    problems = ruling_problems(text, make_root(tmp_path))
+    assert any("Q8: shares 1.3 with F1, not its ruling and status" in p for p in problems)
+    assert rulings_of(text) == {"1.3": "Wed 30 Dec 2026, 13:10"}
+
+
+@pytest.mark.parametrize(
+    ("line", "expect"),
+    [
+        ("- (b) x; bears on 1.4 as ruled (13:10): none.", None),
+        ("- (b) x; bears on 2.1: none, and on 4.5(b).", None),
+        ("- (b) x; bears on 1.4: none.", "bears on 1.4: ruled at Wed 30 Dec 2026, 13:10"),
+        ("- (b) x; bears on 1.4 as ruled (13:33): none.", "bears on 1.4: ruled at"),
+        ("- (b) x; it bears on 4.3 and 4.4, and on 1.4 as in (b).", "bears on 1.4: ruled at"),
+        ("| **Sitting** | its key bears on question 1.4 |", "bears on 1.4: ruled at"),
+    ],
+)
+def test_a_ruled_question_is_cited_as_ruled(line, expect):
+    problems = bears_problems(line + "\n", {"1.4": "Wed 30 Dec 2026, 13:10"})
+    assert (problems == []) if expect is None else any(expect in p for p in problems), problems
+
+
 # --- the real record -------------------------------------------------------------------------------
 
 
@@ -947,3 +1040,18 @@ def test_every_id_is_in_one_question_or_notice():
 def test_the_index_and_the_requests_name_the_same_contracts():
     requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
     assert contract_agreement_problems(INDEX.read_text(encoding="utf-8"), requests) == []
+
+
+def test_each_ruling_has_its_row_and_shared_questions_agree():
+    assert ruling_problems(INDEX.read_text(encoding="utf-8"), ROOT) == []
+
+
+def test_requests_open_to_a_sitting_cite_each_ruled_question_as_ruled():
+    rulings = rulings_of(INDEX.read_text(encoding="utf-8"))
+    open_ = [
+        name
+        for n, name in REQUEST_FILES.items()
+        if not all(q in rulings for _, q in ITEMS.values() if q.startswith(f"{n}."))
+    ]  # a ruled request keeps its questions as they were put
+    texts = {name: (REQUESTS_DIR / name).read_text(encoding="utf-8") for name in open_}
+    assert {n: bears_problems(t, rulings) for n, t in texts.items()} == {n: [] for n in open_}
