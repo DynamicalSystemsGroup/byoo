@@ -9,8 +9,9 @@ on a small text to fail on the fault it is for. What the record must hold (the e
 five games and their rows, the labels and columns) is written here as data, from the scope, and never read from the
 record. The real tests read the index's diversity table now. They check an entry only if its file exists (none
 does yet, so that loop is empty and passes), and the index's results and discoveries tables only once they hold rows
-or 'None found.'; the last unit fills them and adds the test that all five entries exist and the results table holds
-the eleven ids.
+or 'None found.'. Three bindings are deferred to the last unit, which fills the index and adds them: that all five
+entries exist, that the index's results table holds the eleven ids (`results_problems`), and that each entry covers
+exactly its game's rows (`entry_rows_complete`, shown on planted cases only until then).
 """
 
 from __future__ import annotations
@@ -246,6 +247,31 @@ def entry_problems(game: str, text: str, root: Path) -> list[str]:
     problems += [f"{ident}: repeated in the entry" for ident, n in seen.items() if n > 1]
     for row in result_rows(body, RESULT_COLUMNS):
         problems += row_problems(game, row, root)
+    return problems
+
+
+def entry_rows_complete(game: str, text: str) -> list[str]:
+    """What is wrong with an entry's coverage: its result ids must equal its game's rows from the data."""
+    lines = entry_results(text)
+    body, problems = table_in(lines, "Results", RESULT_COLUMNS)
+    if problems:
+        return problems
+    got = {plain(row[0]) for row in body}
+    want = set(GAMES[game][0])
+    problems += [f"{i}: a row of {game} with no result" for i in sorted(want - got)]
+    problems += [f"{i}: a result that is not a row of {game}" for i in sorted(got - want)]
+    return problems
+
+
+def nearest_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with the diversity table's nearest examples: a name with no file under spec/logical/examples/."""
+    body, problems = table_in(section(text, "Diversity"), "Diversity", DIVERSITY_COLUMNS)
+    for row in body:
+        name = plain(row[8])
+        if not (root / "spec" / "logical" / "examples" / name).is_file():
+            problems.append(
+                f"{row[0]}: nearest example {name!r} is not under spec/logical/examples/"
+            )
     return problems
 
 
@@ -726,6 +752,55 @@ def test_an_index_without_the_statement_on_sources_fails():
     )
 
 
+# --- planted cases: a row short of a cell, coverage, nearest examples ----------------------------------
+
+
+def test_a_result_row_with_a_missing_cell_fails(repo):
+    text = entry().replace(" | glossary, sensor | none |", " | none |")
+    assert has(entry_problems("fishery", text, repo), "rows without 6 cells")
+
+
+def test_a_diversity_row_with_a_missing_cell_fails():
+    text = diversity().replace("| nearest.py |", "|", 1)
+    assert has(diversity_problems(text), "rows without 9 cells")
+
+
+def test_an_entry_covering_exactly_its_games_rows_is_complete(repo):
+    rows = [good_row(id=i) for i in GAMES["fishery"][0]]
+    assert entry_rows_complete("fishery", entry(rows=rows)) == []
+
+
+def test_an_entry_missing_a_row_of_its_game_is_incomplete():
+    rows = [good_row(id="F3"), good_row(id="F6")]
+    assert has(entry_rows_complete("fishery", entry(rows=rows)), "Q1", "no result")
+
+
+def test_an_entry_with_a_row_of_another_game_is_incomplete():
+    rows = [good_row(id=i) for i in [*GAMES["fishery"][0], "Q9"]]
+    assert has(entry_rows_complete("fishery", entry(rows=rows)), "Q9", "not a row of fishery")
+
+
+def test_an_entry_with_no_results_table_is_incomplete():
+    assert has(entry_rows_complete("fishery", "**Game.** x\n"), "missing section")
+
+
+def examples_repo(tmp_path: Path, names: list[str]) -> Path:
+    where = tmp_path / "spec" / "logical" / "examples"
+    where.mkdir(parents=True)
+    for name in names:
+        (where / name).write_text("", encoding="utf-8")
+    return tmp_path
+
+
+def test_nearest_examples_that_exist_pass(tmp_path):
+    assert nearest_problems(diversity(), examples_repo(tmp_path, ["nearest.py"])) == []
+
+
+def test_a_nearest_example_that_does_not_exist_fails_naming_the_game(tmp_path):
+    problems = nearest_problems(diversity(), examples_repo(tmp_path, ["other.py"]))
+    assert has(problems, "fishery", "nearest.py", "not under spec/logical/examples/")
+
+
 # --- the record, now -------------------------------------------------------------------------------
 
 
@@ -770,3 +845,7 @@ def test_the_discoveries_section_is_in_form_once_it_holds_rows_or_none_found(ind
     """Until the last unit fills the section it holds the placeholder and there is nothing to read."""
     if not unfilled(index_text, "Discoveries"):
         assert discoveries_problems(index_text) == []
+
+
+def test_each_nearest_example_named_in_the_diversity_table_exists(index_text):
+    assert nearest_problems(index_text, ROOT) == []
