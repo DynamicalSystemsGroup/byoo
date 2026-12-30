@@ -1,0 +1,7 @@
+# WP23: decisions
+
+Calls and approvals for the vocabulary package, quoted with their times (append-only).
+
+| Time | Decision | Detail |
+|---|---|---|
+| Wed 30 Dec 2026, 00:50 | **WP23's two open decisions and the glossary text's points (ACE)** | The drift review of the WP23 draft found two open decisions and four points in the ACE's glossary text. **Calls:** (1) **Code names.** `Measurement` (`spec/functional/base.py`, the game's assessment of its metrics) and `fitting` are code names the 29 Dec rulings rename. Both get section 9 rows in the glossary text that goes to the chief engineer (`Measurement` → `Assessment`; `fitting` → plugin where it fills a slot, adapter where it serves a hookup), and the renames follow his approval. A name change by his ruling, no change of meaning: not a contract change. (2) **Yaml term ids and the tests that read them** (`fitting` in the design records): renamed in one unit with those tests, test first. (3) **The glossary text:** *plugin* stays an adapter bound into a slot, as he ruled; the old *fitting* in its hookup sense (the custodian's fittings: identity, stores, sensors) becomes *adapter*, the umbrella he ruled, so nothing is widened. *resolution* reads 'one move or assessment', not 'one action' (the glossary's *action* is read, write or execute). Section 9's `step` row names *resolution*. 'The base's checks' takes the glossary's own word, as the reviewer gives it. (4) The draft's copy at `work-packages/briefs/wp23-glossary-draft.md` is committed as the fixed base, with these changes. |
