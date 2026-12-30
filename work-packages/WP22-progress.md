@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 22:36: U5 merged; U6 started
+
+- **Merged to dev:** U5 (`8713ba20`): the index's contract-faults table (F1 to F6), 'None changed.' for the dispositions, the new-questions table (Q1 to Q9) and the Quotations list, the check's binding of them (181 then 182 tests), the area files' Contract faults fields and the vocabulary review. Fresh review PASS WITH FIXES (six of 17 sampled quotations not on their pages, one check guard unplanted, four 'outcomes', one sentence); one fix round and a delta review PASS; `check.sh --full` and CI green. The test diff was about 457 lines, within the guide (the ACE, 22:0x).
+- **Started:** U6, a researcher who fetches the page of every Quotations row and keeps a quotation only if its words are on it (the ACE's call: six of 17 sampled failed, so the check is systemic to U1 to U4). Then its tiny review and gate, the package check, and the whole-package review, which still checks every quotation.
+- **Discoveries:** 15 in the index (F1 to F6, Q1 to Q9, no changed dispositions).
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 21:53: U0b and U4 merged; U5 started
 
 - **Merged to dev:** U0b (`3095e45d`: the form check's guards for an empty field body, a candidate-less table and an empty Receipts part; comments, tags and entities count as empty; its list frozen by the ACE) and U4 (`49b5abda`: metrics, ledger, playbooks, couplings; one fix round). Gates green, `ci/` branches green. All fourteen entries are on dev.
