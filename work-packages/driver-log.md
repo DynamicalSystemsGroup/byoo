@@ -930,3 +930,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; the worktrees are the PM's live units.
 - **PM:** PM12, rotated at the phase boundary; no rotation due.
 - **Waiting on him:** the glossary text.
+
+### Step-back, Wed 30 Dec 2026, 11:13 (ACE)
+
+- **Measured (09:13 to now):** 16 unit merges to `dev`: WP23 U1, U1b, U2, U2b, U3 and U4; WP24 U0 to U6; WP25 U0. One package accepted: WP24 (phase 2 complete). Phase 3's breakdown and WP25's scope approved. CI: 8 green, 3 cancelled (superseded by newer pushes), 1 running; no red completed run.
+- **His rulings:** the glossary text (09:17); CI/CD and CA/CP get four short entries, expanded as continuous integration, delivery, analysis and publication, CA/CP addressing realised behaviour; the four entries approved. He asked for less contact in autonomous mode: from now on only the two phase 3 sittings, M7 and the reports.
+- **Remaining work:** going down. Units in flight: WP23 U2c (then U2d and U5); WP25 U1 and U2 (then U3). Scope added: WP23-U1b (now merged) and WP25's four units.
+- **Strategy:** on the mission. Phase 3 asks him before any contract or `spec/` edit (R-15), and no base code starts before the design is accepted (R-18). No dependency added. Phase 3 (twenty items) goes to him in two sittings.
+- **Clean-up:** no processes of mine; the worktrees are the PM's live units; no merged unit branch left (WP25-U1 and U2 point at `dev` because they have just been cut).
+- **PM:** PM12 since 08:40, through phase 2's close. Rotation is due at the next quiet point: WP23's acceptance or WP25's delivery, whichever comes first.
+- **Waiting on him:** nothing.
