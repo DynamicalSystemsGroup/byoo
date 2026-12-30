@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import fields
 
 import pytest
-from functional.base import Pos, Read
+from functional.base import Change, Pos, Read
 from logical import binding as bd
-from logical.declarations import GameDeclaration, Metric
+from logical.declarations import GameDeclaration, Metric, Updates
 from support.world import EmulatedWorld, Sensor
 
 from contract_examples.fishery import CASE, START, Run, fishery, gauges, sensed_twice, tau
@@ -109,41 +109,53 @@ def test_f6_a_declared_range_decides_the_same_overcatch_otherwise():
 # Q1: the laws of motion's owner.
 
 
-def test_q1_the_stock_regrows_by_the_emulated_worlds_dynamics_and_no_resolution_runs_the_law():
-    run = opened()
-    before, held = run.world.values()[(CASE, "stock")], run.x["held"]
-    run.grow()
+def test_q1_the_stocks_regrowth_is_the_games_forecast_and_reaches_no_fact_of_the_world():
+    run = Run(fishery(forecasting=True))
+    run.do("open_season")
+    v = run.do("harvest", params={"haul": 3.0})
+    ask = v["decide.decision"].reads["forecasts"]["stock_recovers"]
+    assert ask == Change("forecast", CASE, {"stock": pytest.approx(52.0)}, 1)  # 40 + 0.5 * 40 * 0.6
+    assert run.world.values()[(CASE, "stock")] == 37.0  # the forecast reached no fact
+    before = run.world.values()[(CASE, "stock")]
+    run.grow()  # the world regrows by its own dynamics, between resolutions
     assert run.world.values()[(CASE, "stock")] == pytest.approx(
         before + 0.5 * before * (1 - before / 100.0)
     )
-    assert run.x["held"] == held  # no resolution ran: the game's state of play is as it was
     assert run.x["held"].sigma[CASE] == Pos("open")
+    quiet = Run()  # no condition asks for it: no forecast is on the reads
+    quiet.do("open_season")
+    assert "forecasts" not in quiet.do("harvest", params={"haul": 3.0})["decide.decision"].reads
 
 
-def test_q1_the_declaration_has_no_slot_for_a_law_of_motion_and_tau_moves_stages_only():
-    """The nearest declarations, `tau` and `wr`, and what they lack: no field gives a law over the variables' values."""
+def test_q1_the_declaration_names_three_updates_and_tau_moves_stages_only():
+    """The function slots of the declaration: `tau` gives a stage, and the world model's updates give the facts."""
     callable_fields = {f.name for f in fields(GameDeclaration) if "Callable" in str(f.type)}
-    assert callable_fields == {"tau"}  # the one function slot of the declaration is a position map
+    assert callable_fields == {
+        "tau"
+    }  # the position map is still the one function slot of the declaration
+    assert {f.name for f in fields(Updates)} == {"moves", "forecast", "observation"}
     run = opened()
     before = run.x["held"].sigma[CASE]
     run.grow()
     assert (
         tau("harvest", before, {"haul": 1.0}) == before
     )  # a stage from an action and a position, whatever the stock
-    assert fishery().action("harvest").wr == frozenset(
-        {"catch", "stock"}
-    )  # names variables, gives no law
+    updates = fishery().world
+    assert set(updates.moves) == {"harvest"} and updates.forecast and updates.observation
 
 
-def test_q1_what_a_harvest_does_to_the_stock_is_not_declared_but_supplied_by_the_systems_of_record():
+def test_q1_what_a_harvest_does_to_the_stock_is_declared_by_its_move_update():
     decl = fishery()
-    assert (
-        decl.writes("harvest", {"haul": 3.0}) == {}
-    )  # no declared value: Wr names the variables only
-    assert decl.action("harvest").wr == frozenset({"catch", "stock"})
+    assert decl.action("harvest").update == "harvest"
+    assert decl.writes("harvest", {"haul": 3.0}, {"stock": 40.0, "catch": 0.0}, 1) == {
+        "catch": 3.0,
+        "stock": 37.0,
+    }
     run = opened()
     v = run.do("harvest", params={"haul": 3.0})
-    assert v["actuate.move_result"].written == ("catch", "stock")
+    done = v["actuate.move_result"]
+    assert done.written == ("catch", "stock")
+    assert done.changes == (Change("move", CASE, {"catch": 3.0, "stock": 37.0}, 1),)
     assert (
         run.world.values()[(CASE, "stock")] == 37.0 and run.world.values()[(CASE, "catch")] == 3.0
     )

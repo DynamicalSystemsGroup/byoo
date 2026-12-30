@@ -2,8 +2,10 @@
 
 A synthetic game, built to show what three contract lines do (it has no source outside this repository). The world
 model's facts for the one case, the bay, are ``stock`` (the fish), ``catch`` (the season's running total) and
-``quota`` (its bound). The stock regrows on its own: its law is the emulated world's ``dynamics`` here
-(:func:`regrowth`), since the declarations have no place for it. Two gauges read the one stock under two declared
+``quota`` (its bound). The world model declares three updates: what a harvest does to the facts (:func:`harvested`),
+the stock's regrowth as a forecast (:func:`grown`, run only where a condition asks for it) and how a gauge's reading
+bears on the stock (:func:`gauged`). The stock also regrows on its own in the emulated world, by the same law as its
+``dynamics`` (:func:`regrowth`), which no resolution runs. Two gauges read the one stock under two declared
 variables, ``stock_sonar`` and ``stock_trawl``; a third reads ``catch`` and ``quota``. The rules: the season is
 opened, and ``harvest`` is afforded while the catch is under the quota and both gauges sight fish. The one metric,
 ``overcatch``, is the catch above the quota, and is declared with no acceptable range. The game fills the world
@@ -27,6 +29,7 @@ from logical.declarations import (
     GameDeclaration,
     Metric,
     Metrics,
+    Updates,
     as_real,
 )
 from support.harness import emulated_bind
@@ -67,6 +70,37 @@ def stock_sighted(x: ex.Belief) -> bool | None:
     return None if sonar is None or trawl is None else sonar > 0 and trawl > 0
 
 
+def stock_recovers(x: ex.Belief) -> bool | None:
+    """The stock is forecast to grow over the interval asked: a condition that reads a forecast."""
+    grown_to, now = x.forecast.get("stock"), _read(x, "stock")[0]
+    return None if grown_to is None or now is None else grown_to > now
+
+
+def harvested(state: Mapping, params: Mapping, time: int) -> dict:
+    """A harvest's move update: the catch grows by the haul and the stock falls by it, to no less than nothing."""
+    return {
+        "catch": state["catch"] + params["haul"],
+        "stock": max(0.0, state["stock"] - params["haul"]),
+    }
+
+
+def grown(state: Mapping, interval: object) -> dict:
+    """The stock's forecast: logistic regrowth over ``interval`` steps, from the stock the state of play holds."""
+    s = state["stock"]
+    for _ in range(interval):
+        s = s + RATE * s * (1 - s / CAPACITY)
+    return {"stock": s}
+
+
+def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
+    """An observation's update: either gauge's reading is the stock; no other reading bears on a fact."""
+    return {"stock": reading.value} if variable in ALIAS else {}
+
+
+UPDATES = Updates({"harvest": harvested}, grown, gauged)
+"""The world model's three updates."""
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """tau_a: the season opens, and a harvest leaves the bay open; no stage depends on the stock."""
     return Pos("open")
@@ -91,8 +125,12 @@ def overcatch(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 MEASURES = (overcatch,)
 
 
-def fishery(eps: float | None = None) -> GameDeclaration:
-    """The game's declarations; the metric has no range unless ``eps`` is given."""
+def fishery(eps: float | None = None, *, forecasting: bool = False) -> GameDeclaration:
+    """The game's declarations; the metric has no range unless ``eps`` is given.
+
+    With ``forecasting`` a harvest also has the SHOULD guard ``stock_recovers``, which reads the stock's forecast
+    over one step; without it no condition asks for a forecast and none runs.
+    """
     metric = Metric(
         "overcatch", ("catch", "quota"), as_real, **({} if eps is None else {"eps": eps})
     )
@@ -106,7 +144,9 @@ def fishery(eps: float | None = None) -> GameDeclaration:
                 ("open",),
                 wr=frozenset({"catch", "stock"}),
                 valid=_haul_valid,
-                guards=(("MUST", "under_quota"), ("MUST", "stock_sighted")),
+                guards=(("MUST", "under_quota"), ("MUST", "stock_sighted"))
+                + ((("SHOULD", "stock_recovers"),) if forecasting else ()),
+                update="harvest",
             ),
         ),
         tau,
@@ -114,27 +154,24 @@ def fishery(eps: float | None = None) -> GameDeclaration:
         (
             Condition("under_quota", under_quota, K_PHI["under_quota"]),
             Condition("stock_sighted", stock_sighted, K_PHI["stock_sighted"]),
+            Condition(
+                "stock_recovers",
+                stock_recovers,
+                K_PHI["stock_sighted"],
+                forecast=frozenset({"stock"}),
+                over=1,
+            ),
         ),
         metric=Metrics((metric,)),
         sigma_reads="case",
+        world=UPDATES,
     )
 
 
 def regrowth(values: Mapping[tuple[str, str], object], t: int) -> dict:
-    """The stock's law of motion: logistic regrowth, run by the emulated world's dynamics at each disturbance."""
-    s = values[(CASE, "stock")]
-    return {(CASE, "stock"): s + RATE * s * (1 - s / CAPACITY)}
-
-
-def supplied_writes(
-    world: EmulatedWorld, case: str, action: str, params: Mapping[str, object]
-) -> dict:
-    """The values a harvest writes, which the systems of record supply: the catch grows, the stock falls."""
-    now = world.values()
-    return {
-        "catch": now[(case, "catch")] + params["haul"],
-        "stock": max(0.0, now[(case, "stock")] - params["haul"]),
-    }
+    """The world's own regrowth of the stock: the law of :func:`grown`, run by the emulated world's dynamics at each
+    disturbance; a forecast reaches no fact, so this is the only thing that moves the stock between resolutions."""
+    return {(CASE, "stock"): grown({"stock": values[(CASE, "stock")]}, 1)["stock"]}
 
 
 @dataclass
@@ -168,7 +205,7 @@ class Run:
         self.binding = emulated_bind(
             self.decl,
             sensors if sensors is not None else gauges(self.world),
-            Actuator(self.decl, self.world, alias=ALIAS, supply=supplied_writes),
+            Actuator(self.decl, self.world, alias=ALIAS),
             components.Custodian(self.yard.identify, None, None),
             oracle_calls=components.oracle_calls(MEASURES),
         )

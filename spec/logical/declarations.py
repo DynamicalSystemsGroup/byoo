@@ -52,18 +52,37 @@ class Undetermined:
 
 
 @dataclass(frozen=True)
+class Updates:
+    """The world model's three updates of the state of play, each possibly empty (C-P1.9).
+
+    ``moves`` are a move's updates, each under a name of the world model's own that an action names (C-K2.5):
+    ``(state, parameters, time) -> facts``. ``forecast`` is ``(state, interval) -> facts``, run only where a condition
+    reads one. ``observation`` is ``(state, variable, reading) -> facts``, the reading a :class:`~functional.base.Read`
+    with its source and time. ``state`` maps a fact to its value; each update returns the facts it touches, and no other
+    fact changes. The base holds no form of uncertainty about a fact (C-P1.12).
+    """
+
+    moves: Mapping[str, Callable[[Mapping, Mapping, int], Mapping]] = field(default_factory=dict)
+    forecast: Callable[[Mapping, object], Mapping] | None = None
+    observation: Callable[[Mapping, str, ex.Read], Mapping] | None = None
+
+
+@dataclass(frozen=True)
 class Condition:
     """A named condition phi, a function slot's content: its map over the belief, K_phi and y.
 
     ``fn`` returns True, False, or cannot be determined: :class:`Undetermined` with a reason, or None with none. ``reads`` is K_phi, the variables it
     reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
-    the assessment index.
+    the assessment index. ``forecast`` names the facts it reads a forecast of, over ``over`` (C-K2.3): no forecast runs
+    where it is empty.
     """
 
     name: str
     fn: Callable[[ex.Belief], bool | Undetermined | None]
     reads: frozenset[str] = frozenset()
     y: bool = False
+    forecast: frozenset[str] = frozenset()
+    over: object = None
 
 
 @dataclass(frozen=True)
@@ -129,8 +148,11 @@ class Action:
     kind: str = "write"
     rel: frozenset[str] | None = None
     hooks: Hooks | None = None
+    update: str | None = None
 
     def __post_init__(self) -> None:
+        if self.update is not None and self.kind != "write":
+            raise ValueError(f"action {self.name!r}: a {self.kind} has no move update")
         if self.kind not in KINDS:
             raise ValueError(f"action {self.name!r}: kind {self.kind!r} is not one of {KINDS}")
         if self.kind != "write" and (self.values or self.wr is not None or self.rule):
@@ -289,6 +311,8 @@ class GameDeclaration:
     rule_reads
         Whether a rule check's refusal carries the estimate's reads (the default, as its allowed ruling does). A game
         whose refusal records none declares False.
+    world
+        The world model's three updates of the state of play, each possibly empty (:class:`Updates`).
     """
 
     name: str
@@ -307,12 +331,22 @@ class GameDeclaration:
     assessment_case: str = "malformed draft"
     role_reads: bool = True
     rule_reads: bool = True
+    world: Updates = field(default_factory=Updates)
 
     def __post_init__(self) -> None:
         for a in self.actions:
             if a.hooks and a.hooks.metric and self.metric is None:
                 raise ValueError(
                     f"action {a.name!r}: its hooks read the metric part, which is null"
+                )
+            if a.update is not None and a.update not in self.world.moves:
+                raise ValueError(
+                    f"action {a.name!r} names the update {a.update!r}, which the world model does not declare"
+                )
+        for c in self.conditions:
+            if c.forecast and self.world.forecast is None:
+                raise ValueError(
+                    f"condition {c.name!r} reads a forecast and the world model declares none"
                 )
 
     def check_grants(self) -> None:
@@ -525,10 +559,50 @@ class GameDeclaration:
         )  # no case, no record of it
         return sorted(near_case | {(c, k) for c in cases for k in metric_variables})
 
-    def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
-        """The declared write values (for what a system of record applies); none with C-K2 null or for no action."""
+    def writes(
+        self,
+        action: str,
+        params: Mapping[str, object],
+        state: Mapping[str, object] | None = None,
+        time: int = 0,
+    ) -> dict[str, object]:
+        """The declared write values (for what a system of record applies); none with C-K2 null or for no action.
+
+        The values of the action's parameters (:meth:`Action.declared`), overwritten by the facts its move update
+        gives over ``state``, the state of play, at ``time`` (C-P1.9); an update that writes a fact the action does
+        not write is refused.
+        """
         a = self.action(action)
-        return a.declared(params) if a and self.coupled else {}
+        if not (a and self.coupled):
+            return {}
+        out = a.declared(params)
+        if a.update is not None:
+            given = dict(self.world.moves[a.update](state or {}, params, time))
+            if beyond := given.keys() - a.written(params):
+                raise ValueError(
+                    f"the update {a.update!r} writes {min(beyond)!r}, which action {a.name!r} does not write"
+                )
+            out |= given
+        return out
+
+    def bearing(
+        self, reads: Mapping[Key, ex.Read]
+    ) -> tuple[dict[Key, ex.Read], tuple[ex.Report, ...]]:
+        """The readings with the facts the observation update touches overwritten, and a report of each such change.
+
+        The update is given the case's state of play and each reading in turn (C-P1.9); a fact it names takes its
+        value with the reading's token, source and time, and no other fact changes (C-P1.11). Each change is
+        reported with the kind observation (C-P1.10). With no update the readings are as they were.
+        """
+        out, reports = dict(reads), []
+        if (update := self.world.observation) is None:
+            return out, ()
+        for (case, var), r in sorted(reads.items()):
+            state = {v: x.value for (c, v), x in out.items() if c == case}
+            if given := dict(update(state, var, r)):
+                out |= {(case, k): ex.Read(v, r.token, r.source, r.time) for k, v in given.items()}
+                reports.append(ex.Report("observation", case, given))
+        return out, tuple(reports)
 
 
 # Helpers for the content of slots, which the reduced examples share.

@@ -109,6 +109,7 @@ def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move
     assert {f.name for f in fields(MoveResult)} == {
         "kind",
         "written",
+        "changes",
     }  # a receipt names a retry's identity
 
 
