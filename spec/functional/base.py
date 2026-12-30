@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from typing import NamedTuple
 
@@ -50,6 +50,20 @@ SKIPPED = Ruling("not evaluated", ("an earlier stage ended the action",))
 def refused(found: list[tuple[str, str]], **kw: object) -> Ruling:
     """A refusal of the kinds found, each with the declared name it concerns."""
     return Ruling("refused", tuple(k for k, _ in found), tuple(n for _, n in found), **kw)  # type: ignore[arg-type]
+
+
+def granted(
+    grants: Collection[tuple[str, str, str | None]],
+    roles: Collection[str],
+    action: str,
+    stage: str | None,
+) -> bool:
+    """Whether a grant of the action at the stage (None: no case) is held by one of ``roles``, or by every role.
+
+    Role ``"*"`` holds for every declared role and never for an actor holding none; stage ``"*"`` holds at every stage.
+    """
+    held = (*roles, "*") if roles else ()
+    return any((r, action, s) in grants for r in held for s in (stage, "*"))
 
 
 def ended(*rulings: Ruling) -> Ruling | None:

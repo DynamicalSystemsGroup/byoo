@@ -120,6 +120,9 @@ VARIANTS = {
     "a stage-free grant": {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
     },
+    "star role": {
+        "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("*", "sign", "signing")}
+    },
     "bad game": {
         "grants": fx.GRANTS - {("signer", "send", "signing")} | {("drafter", "send", "signing")}
     },

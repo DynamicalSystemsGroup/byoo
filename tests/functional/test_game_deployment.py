@@ -207,3 +207,11 @@ def test_a_non_default_grant_set_changes_the_menu_and_the_better_replies_with_th
     default = g.better_replies(g._quiet(g.Floor()), x, "ana")
     assert default and all(u.action == "take" for u in default)  # on x0 only taking helps
     assert g.better_replies(g._quiet(floor), x, "ana") == []  # the analysis reads the game's Γ
+
+
+def test_a_star_role_grant_puts_the_action_on_a_declared_role_s_menu_and_not_an_actor_without_a_role():
+    only_star = frozenset({("*", "take", "*")})
+    x = g.x0()
+    assert any(u.action == "take" for u in g.menu(WORKER, x, only_star))
+    assert any(u.action == "take" for u in g.menu(REVIEWER, x, only_star))
+    assert g.menu(frozenset(), x, only_star) == []
