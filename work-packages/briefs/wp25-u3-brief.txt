@@ -1,0 +1,23 @@
+UNIT WP25-U3: the design record closed (D-2, D-3 in full; R-1, R-2, R-4). It starts once U1 and U2 have merged.
+
+Agent: test engineer, model Sonnet. Turns on a check's last binding and makes the index agree with the requests, item by item, from their sources.
+
+Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U3 (branch WP25-U3, cut from dev after U1 and U2 merged).
+Blast zone: notes/mission-3/design/README.md and tests/scripts/test_design_record.py, and nothing else. The examples and research records are read-only here, and so are the five requests (report any defect in them to the PM).
+
+1. THE LAST BINDING, test first.
+   - Remove the skipif on test_every_id_is_in_one_question_or_notice, so it runs unconditionally.
+   - Add a real test that each question's Contract cell (its contract ids) and the index row's contract cell, for every id of that question, name the same contract ids. Write it red first, with a planted mismatch.
+
+2. THE INDEX, reconciled with the requests:
+   - The contract cell of each row names every contract id that its question's Contract cell cites, each with its Version.
+   - F1 and Q8. Question 1.3 cites C-K2 (Version 0.2) beside C-P2. Read C-K2's clauses 2.3 and 2.8 and its title. Say in the row whether C-K2 governs a coupling's condition (the glossary gives three values to a coupling alone) or also a rule's guard.
+   - The research record (F1 row) and the examples record say the contract is silent on a rule's guard. If C-K2 speaks of couplings only, that statement stands, and the index cites C-K2 as the coupling text that 1.3 contrasts with. If C-K2 also governs a rule's guard, do NOT edit those records: report it to the PM with the clause text.
+   - The status cell stays "asked" and the ruling cell "asked".
+   - Under `## Batches`, add each request file's sitting (batch 1 in the first, batches 2 to 5 in the second), so the two sittings of the amended default 9 are visible.
+   - The totals stand: fifteen questions and one notice; change 14, new 2, ruling 3, none 1.
+
+3. Run the design record check (every test, none skipped), tests/contract_examples and ruff. Do not run check.sh.
+
+Report: as the common brief says, plus your finding on C-K2 with the clause text quoted, and any request defect you saw.

@@ -35,7 +35,7 @@ Kinds: **change**, to an existing slot or hookup contract (his review, R-15); **
 
 Counts by kind: change 14, new 2, ruling 3, none 1.
 
-- **Merged.** F1 with Q8 (1.3): both are today's `Condition`, a guard returning true, false or none; the question is where a third value may live, a rule's guard or a coupling, and what it carries. X2 with X3 (2.2): both ask what the improvement rule judges for the mover, whether improvement is strict and whose standing it reads. X4 with X5 (4.4): what the held state says after a receipt that is dropped or late. Q7 with X6 (5.1): the chain check is the part Q7 found missing.
+- **Merged.** F1 with Q8 (1.3): both are today's `Condition`, a guard returning true, false or none; the question is where a third value may live, a rule's guard or a coupling, and what it carries. X2 with X3 (2.2): both ask what the improvement rule judges for the mover, whether improvement is strict and whose standing it reads. X4 with X5 (4.5): what the held state says after a receipt that is dropped or late. Q7 with X6 (5.1): the chain check is the part Q7 found missing.
 - **Not merged.** X7 stays apart from F1: F1 is a guard's values, X7 its inputs. One answer to X7, a guard reading the state the move would produce, rests on 1.1, so the two sit in one batch. F2 is a question because C-K1.4 says a grant names no stage, while `spec/` makes a grant a role, an action and a stage, and the review desk needs the stage: whether to loosen C-K1.4 or tighten `spec/` is the question, and the departure is part of its options. F6 is a notice: C-P3.3 is unambiguous, and `spec/` departs from it.
 
 ## The batches
