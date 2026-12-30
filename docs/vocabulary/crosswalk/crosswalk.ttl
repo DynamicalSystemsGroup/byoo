@@ -88,7 +88,7 @@ byoo:observability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel
 byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "controllability"@en ;
     skos:definition "What the game can change in the world through its actuators, and so what it cannot."@en .
 byoo:metric a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "metric"@en ;
-    skos:definition "A measure conditioned to be comparable and used in the game's potential."@en .
+    skos:definition "A measure conditioned to be comparable and used in the game's potential, where it has one."@en .
 byoo:envelope a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "envelope"@en ;
     skos:definition "The range of play that counts as acceptable: every metric within its acceptable range; it needs metrics, and lets the game satisfice formally."@en .
 byoo:guarantee a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "guarantee"@en ;
@@ -158,7 +158,7 @@ byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
 byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@en ;
     skos:definition "The custodian's low-level record of what ran, from the tooling."@en .
 byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "potential"@en ;
-    skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules."@en .
+    skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules; a game need not have one."@en .
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
     skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
