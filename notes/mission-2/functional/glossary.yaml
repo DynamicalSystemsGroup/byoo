@@ -14,7 +14,7 @@ sections:
   '1.5': '1.5 The world-admissible inputs and the rule-admissible inputs'
   '2.1': '2.1 The parts'
   '2.2': '2.2 Couplings and cross terms'
-  '2.3': '2.3 The metrics, the estimate and the measurement'
+  '2.3': '2.3 The metrics, the estimate and the assessment'
   '2.4': '2.4 The raw log, verbose persistence and the ledger rules'
   '2.5': '2.5 Roles, permission assignment and attribution'
   '3': '3. Couplings and the interconnection matrix'
@@ -151,7 +151,7 @@ terms:
     term: 'binding'
     symbol: ''
     type: 'concept'
-    meaning: 'The deployment''s binding of a game: how its slots are filled, its hookups bound, by `bind`; one binding, whatever fills them (see fitting and emulated world in the logical glossary). The binding of one slot is that slot''s part of it. Not the measure input bindings, a map from input names to variables, and not the glossary''s own binding of a term to a symbol.'
+    meaning: 'The rig''s binding of a game: how its slots are filled, its hookups bound, by `bind`; one binding, whatever fills them (see plugin and emulated world in the logical glossary). The binding of one slot is that slot''s part of it. Not the measure input bindings, a map from input names to variables, and not the glossary''s own binding of a term to a symbol.'
     tier: 'bound'
     section: 'front'
     aka: [{name: 'Binding', in: 'executable specification (spec/functional)'}]
@@ -160,7 +160,7 @@ terms:
     term: 'tier'
     symbol: ''
     type: 'one of abstract, concrete, bound, n/a'
-    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a deployment, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only. Not a guard''s strength (MUST, SHOULD), which the approved glossary says without the word.'
+    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a rig, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only. Not a guard''s strength (MUST, SHOULD), which the approved glossary says without the word.'
     tier: 'n/a'
     section: 'front'
     aka: [{name: 'definition against usage', in: 'SysML v2'}]
@@ -172,7 +172,7 @@ terms:
     meaning: 'A system whose state changes at events, here the actions the base processes, not at clock ticks.'
     tier: 'abstract'
     section: 'front'
-    aka: [{name: 'the step index', in: 'WP14b (math-spec.md)'}, {name: 'slices of the unrolled diagram', in: 'influence diagrams'}]
+    aka: [{name: 'the resolution index', in: 'WP14b (math-spec.md)'}, {name: 'slices of the unrolled diagram', in: 'influence diagrams'}]
     sources: ['CON-24']
   - id: 'functional-architecture'
     term: 'functional architecture'
@@ -234,7 +234,7 @@ terms:
     term: 'state variables'
     symbol: 'K'
     type: 'finite set'
-    meaning: 'The variables the world model declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the deployment.'
+    meaning: 'The variables the world model declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the rig.'
     tier: 'concrete'
     section: '1.1'
     aka: [{name: 'kinds of fact', in: 'byoo records (terms.md)'}, {name: 'Entity variables', in: 'gds-core (glossary.md)'}, {name: 'attribute usages', in: 'SysML v2'}]
@@ -288,7 +288,7 @@ terms:
     term: 'observation'
     symbol: '\hat\xi'
     type: '$\hat X_D$'
-    meaning: 'What byoo reads of the domain state for a check. It may be stale or wrong. Not a metric measurement.'
+    meaning: 'What byoo reads of the domain state for a check. It may be stale or wrong. Not a metric assessment.'
     tier: 'bound'
     section: '1.1'
     aka: [{name: 'observation; read through a domain adapter', in: 'byoo records (contracts)'}, {name: 'an exogenous signal read inside g', in: 'gds-core (glossary.md)'}, {name: 'measurement of the plant', in: 'control theory'}]
@@ -353,7 +353,7 @@ terms:
     term: 'measured-metric record'
     symbol: 'Y_\varnothing'
     type: '$Y \cup \{\varnothing\}$'
-    meaning: 'Y together with none, before the first measurement. With no metric part it holds only none.'
+    meaning: 'Y together with none, before the first assessment. With no metric part it holds only none.'
     tier: 'abstract'
     section: '1.2'
     aka: []
@@ -362,16 +362,16 @@ terms:
     term: 'measured metrics'
     symbol: 'y'
     type: '$Y_\varnothing$'
-    meaning: 'The last measurement''s values and the index at which it was actuated. Held by the deployment, written only by the measurement action.'
+    meaning: 'The last assessment''s values and the index at which it was actuated. Held by the rig, written only by the assessment action.'
     tier: 'bound'
     section: '1.2'
     aka: [{name: 'measured output, sampled and held', in: 'control theory'}, {name: 'ControlAction output', in: 'gds-core (gds-framework)'}]
     sources: ['CON-16', '10:26', '10:27']
   - id: 'measurement-index'
-    term: 'measurement index'
+    term: 'assessment index'
     symbol: '\mathrm{idx}'
     type: '$Y_\varnothing \to \mathbb N \cup \{\varnothing\}$'
-    meaning: 'The index at which the last measurement was actuated, or none. A guard reads it, and the values in y, only through a declared C-K4 condition read (W-20). In the executable specification it is carried as Measured, with the values where that read is declared.'
+    meaning: 'The index at which the last assessment was actuated, or none. A guard reads it, and the values in y, only through a declared C-K4 condition read (W-20). In the executable specification it is carried as Measured, with the values where that read is declared.'
     tier: 'abstract'
     section: '1.2'
     aka: [{name: 'Measured', in: 'executable specification (spec/functional)'}]
@@ -555,7 +555,7 @@ terms:
     term: 'stages or none'
     symbol: 'S_\varnothing'
     type: '$S \cup \{\varnothing\}$'
-    meaning: 'The stages with none, read for a start action and for the measurement.'
+    meaning: 'The stages with none, read for a start action and for the assessment.'
     tier: 'abstract'
     section: '1.4'
     aka: []
@@ -573,7 +573,7 @@ terms:
     term: 'case positions'
     symbol: '\sigma'
     type: '$C \to \Sigma_\varnothing$'
-    meaning: 'Every case''s position; σ_c is case c''s. Held by the deployment and moved only by actuations.'
+    meaning: 'Every case''s position; σ_c is case c''s. Held by the rig and moved only by actuations.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'case position', in: 'byoo records (terms.md)'}, {name: 'chance node on the case plate', in: 'influence diagrams'}, {name: 'Positions', in: 'executable specification (spec/functional)'}]
@@ -582,7 +582,7 @@ terms:
     term: 'subsystems'
     symbol: 'C'
     type: 'countable set'
-    meaning: 'The case ids the deployment holds. How an id enters is the deployment''s; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held.'
+    meaning: 'The case ids the rig holds. How an id enters is the rig''s; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'cases', in: 'byoo records (terms.md)'}, {name: 'the case plate', in: 'influence diagrams'}]
@@ -609,7 +609,7 @@ terms:
     term: 'action'
     symbol: 'a'
     type: '$A$'
-    meaning: 'One action of the process. The measurement is not one.'
+    meaning: 'One action of the process. The assessment is not one.'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'action', in: 'byoo records (terms.md)'}]
@@ -654,7 +654,7 @@ terms:
     term: 'named conditions'
     symbol: '\mathcal C'
     type: 'finite set'
-    meaning: 'The conditions guards name. Each reads the observation on its variables and the positions, and the measurement index and the measured metric values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29).'
+    meaning: 'The conditions guards name. Each reads the observation on its variables and the positions, and the assessment index and the measured metric values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29).'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'named conditions', in: 'byoo records (terms.md)'}, {name: 'constraint defs', in: 'SysML v2'}]
@@ -708,7 +708,7 @@ terms:
     term: 'control inputs'
     symbol: '\mathcal U'
     type: 'set'
-    meaning: 'Moves, an ordinary (a, p, c), a relaxation (a, p, c, ϖ, why), or the measurement.'
+    meaning: 'Moves, an ordinary (a, p, c), a relaxation (a, p, c, ϖ, why), or the assessment.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'proposals; constraint relaxation as deviation', in: 'byoo records (terms.md)'}, {name: 'exogenous signal z', in: 'gds-core (glossary.md)'}, {name: 'Move', in: 'executable specification (spec/functional)'}]
@@ -726,19 +726,19 @@ terms:
     term: 'grant name'
     symbol: '\iota'
     type: '$\mathcal U \to A \cup \mathrm{Pl} \cup \{a_y\}$'
-    meaning: 'The name the role check reads, the action''s, the place''s for a relaxation, or the measurement''s.'
+    meaning: 'The name the role check reads, the action''s, the place''s for a relaxation, or the assessment''s.'
     tier: 'abstract'
     section: '1.4'
     aka: []
     sources: ['C-B5.8']
   - id: 'measurement-action'
-    term: 'measurement action'
+    term: 'assessment action'
     symbol: 'a_y'
     type: '$\mathcal U$, not in $A$'
     meaning: 'The base''s action that measures the metrics of the current state and writes them to y. Exists when the metric part is not null; names no case.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'measurement', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
+    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'assessment', in: 'chief engineer''s rulings'}, {name: 'measurement', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
     sources: ['CON-16', '10:26', '10:27']
   - id: 'rationale'
     term: 'rationale'
@@ -775,7 +775,7 @@ terms:
     term: 'move results'
     symbol: 'O'
     type: 'finite set'
-    meaning: 'An adapter''s result for a write: actuated, a declared outcome, stale, cannot be determined, or no write. The measurement''s result is actuated, with nothing written.'
+    meaning: 'An adapter''s result for a write: actuated, a declared outcome, stale, cannot be determined, or no write. The assessment''s result is actuated, with nothing written.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}, {name: 'MoveResult', in: 'executable specification (spec/functional)'}]
@@ -829,7 +829,7 @@ terms:
     term: 'decisions'
     symbol: '\mathcal D'
     type: 'set'
-    meaning: 'The base''s verdicts: a permissible decision, carrying what the update needs (the move, the index, the position and tokens read, and for the measurement the metric values), or a finite set of typed refusals.'
+    meaning: 'The base''s verdicts: a permissible decision, carrying what the update needs (the move, the index, the position and tokens read, and for the assessment the metric values), or a finite set of typed refusals.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'permit or refusal', in: 'byoo records (terms.md)'}, {name: 'decision space D', in: 'gds-core (gds-framework)'}, {name: 'Decision', in: 'executable specification (spec/functional)'}]
@@ -847,7 +847,7 @@ terms:
     term: 'state update map'
     symbol: 'f'
     type: '$\mathbb N \times X \times \mathcal D \times W \to X$'
-    meaning: 'How the state changes when a decision is applied, at the resolution index, with the disturbances; the index enters through the measurement''s y. Its form is the base''s; filled with a deployment''s systems of record, it is a bound map.'
+    meaning: 'How the state changes when a decision is applied, at the resolution index, with the disturbances; the index enters through the assessment''s y. Its form is the base''s; filled with a rig''s systems of record, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'state update map f; Mechanism', in: 'gds-core (glossary.md)'}]
@@ -856,7 +856,7 @@ terms:
     term: 'policy'
     symbol: 'g'
     type: 'map from $X$ and the controlled inputs to $\mathcal D$'
-    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base''s; filled with a deployment''s authority and adapters, it is a bound map.'
+    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base''s; filled with a rig''s authority and adapters, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'input map g; Policy', in: 'gds-core (glossary.md)'}]
@@ -865,7 +865,7 @@ terms:
     term: 'resolution index'
     symbol: 'n'
     type: '$\mathbb N$'
-    meaning: 'Indexes the actions the base processes, one per resolution. The deployment holds it beside σ and y; advance increments it once per resolution, and it is fixed when the resolution reaches actuate. No check reads it. A run-time value, so bound.'
+    meaning: 'Indexes the actions the base processes, one per resolution. The rig holds it beside σ and y; advance increments it once per resolution, and it is fixed when the resolution reaches actuate. No check reads it. A run-time value, so bound.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'event index', in: 'discrete event systems'}]
@@ -876,7 +876,7 @@ terms:
     term: 'world-admissible inputs'
     symbol: 'U^{\circ}'
     type: '$X_D \to 2^{\mathcal U}$'
-    meaning: 'What the systems of record afford within the world model''s dynamics: the moves whose systems of record declare the affordance (observed, bound) and whose writes the domain dynamics admit (the world model''s), and the measurement.'
+    meaning: 'What the systems of record afford within the world model''s dynamics: the moves whose systems of record declare the affordance (observed, bound) and whose writes the domain dynamics admit (the world model''s), and the assessment.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'system affordance and declared writes', in: 'byoo records (contracts)'}, {name: 'physically feasible inputs', in: 'control theory'}]
@@ -894,7 +894,7 @@ terms:
     term: 'rule-admissible inputs'
     symbol: 'U_\alpha'
     type: '$\hat X \to 2^{\mathcal U}$, for each $\alpha$'
-    meaning: 'What the rules allow an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Within U° while the world and the deployment''s writes keep to the world model; always within the affordance of the systems of record.'
+    meaning: 'What the rules allow an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Within U° while the world and the rig''s writes keep to the world model; always within the affordance of the systems of record.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'admissible input set', in: 'control theory'}, {name: 'admissible input space U_x; AdmissibleInputConstraint', in: 'gds-core (glossary.md)'}, {name: 'admissibility (process factor only)', in: 'byoo records (terms.md)'}, {name: 'supervisor''s control pattern', in: 'discrete event systems'}]
@@ -1004,7 +1004,7 @@ terms:
     term: 'persistent stores'
     symbol: '\mathcal S'
     type: 'finite set'
-    meaning: 'The stores the ledger slot names, each bound by the deployment to a backend.'
+    meaning: 'The stores the ledger slot names, each bound by the rig to a backend.'
     tier: 'concrete'
     section: '2.1'
     aka: [{name: 'stores', in: 'byoo records (contracts)'}]
@@ -1156,7 +1156,7 @@ terms:
     aka: [{name: 'role', in: 'byoo records (terms.md)'}]
     sources: ['C-P5']
 
-  # 2.3 The metrics, the estimate and the measurement
+  # 2.3 The metrics, the estimate and the assessment
   - id: 'metric'
     term: 'metric'
     symbol: 'L'
@@ -1253,7 +1253,7 @@ terms:
     term: 'base event kinds'
     symbol: 'E_B'
     type: 'subset of $E$'
-    meaning: 'The base''s own kinds: decisions, refusals, actuations and the measurement. No check has an event of its own: the decision''s event carries what the decision carries, a permissible decision''s merged reads or a refusal''s typed refusals, each with the check that raised it.'
+    meaning: 'The base''s own kinds: decisions, refusals, actuations and the assessment. No check has an event of its own: the decision''s event carries what the decision carries, a permissible decision''s merged reads or a refusal''s typed refusals, each with the check that raised it.'
     tier: 'abstract'
     section: '2.4'
     aka: []
@@ -1316,7 +1316,7 @@ terms:
     term: 'persisting hookup bound'
     symbol: ''
     type: '$\mathbb B$'
-    meaning: 'Whether the custodian''s persisting hookup is bound in the deployment''s binding, read off the binding and set by no deployment. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
+    meaning: 'Whether the custodian''s persisting hookup is bound in the rig''s binding, read off the binding and set by no rig. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
     tier: 'bound'
     section: '2.4'
     aka: [{name: 'verbose mode (10:48); debug mode (10:47)', in: 'chief engineer''s rulings'}]
@@ -1325,7 +1325,7 @@ terms:
     term: 'verbose store'
     symbol: '\mathcal S_\chi'
     type: 'store'
-    meaning: 'Where verbose persistence persists every raw event whole, bound by the deployment: the custodian''s log.'
+    meaning: 'Where verbose persistence persists every raw event whole, bound by the rig: the custodian''s log.'
     tier: 'bound'
     section: '2.4'
     aka: []
@@ -1473,7 +1473,7 @@ terms:
     term: 'resolution'
     symbol: ''
     type: 'concept'
-    meaning: 'One state update of the base: its blocks and wires from the request to the actuation, in order. A game fills the base''s resolution and a deployment runs it, one per action processed; the resolution index counts them, the state transition map is one full resolution, and the cross-resolution wires carry the world and the held state from one to the next.'
+    meaning: 'One state update of the base: its blocks and wires from the request to the actuation, in order. A game fills the base''s resolution and a rig runs it, one per action processed; the resolution index counts them, the state transition map is one full resolution, and the cross-resolution wires carry the world and the held state from one to the next.'
     tier: 'abstract'
     section: '4'
     aka: [{name: 'Resolution', in: 'executable specification (spec/functional)'}]
@@ -1500,7 +1500,7 @@ terms:
     term: 'computation slot'
     symbol: ''
     type: 'concept'
-    meaning: 'A place in the reference architecture a computation fills, by the base, a game or a deployment.'
+    meaning: 'A place in the reference architecture a computation fills, by the base, a game or a rig.'
     tier: 'abstract'
     section: '4.2'
     aka: [{name: 'block', in: 'gds-core (glossary.md)'}, {name: 'action def', in: 'SysML v2'}, {name: 'node', in: 'influence diagrams'}, {name: 'Block', in: 'executable specification (spec/functional)'}]
@@ -1545,7 +1545,7 @@ terms:
     term: 'stale test'
     symbol: ''
     type: 'concept'
-    meaning: 'At actuation, the test that every position, token and measurement index the checks and the estimate read still holds; one mismatch refuses as stale.'
+    meaning: 'At actuation, the test that every position, token and assessment index the checks and the estimate read still holds; one mismatch refuses as stale.'
     tier: 'abstract'
     section: '4.1'
     aka: [{name: 'stale at landing', in: 'byoo records (contracts)'}, {name: 'conditional write', in: 'byoo records (terms.md)'}]
@@ -1608,7 +1608,7 @@ terms:
     term: 'identify'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'The deployment''s authority verifies the credential and gives the actor and claims; refusal ends the action.'
+    meaning: 'The rig''s authority verifies the credential and gives the actor and claims; refusal ends the action.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'identification', in: 'byoo records (contracts)'}]
@@ -1626,7 +1626,7 @@ terms:
     term: 'observation block'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'Reads the positions and measurement index the deployment holds, and through the adapters the observation and affordance of the systems of record a move''s checks need, with the outside changes the adapters report.'
+    meaning: 'Reads the positions and assessment index the rig holds, and through the adapters the observation and affordance of the systems of record a move''s checks need, with the outside changes the adapters report.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'read through domain adapters', in: 'byoo records (contracts)'}]
@@ -1662,7 +1662,7 @@ terms:
     term: 'oracle calls'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'The deployment''s oracles, each answering its measure input values with a raw output.'
+    meaning: 'The rig''s oracles, each answering its measure input values with a raw output.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
@@ -1707,7 +1707,7 @@ terms:
     term: 'advance'
     symbol: ''
     type: 'block: Mechanism, concrete'
-    meaning: 'Moves the case''s position at an actuation, and writes the measured metrics when the measurement is actuated.'
+    meaning: 'Moves the case''s position at an actuation, and writes the measured metrics when the assessment is actuated.'
     tier: 'concrete'
     section: '4.2'
     aka: []
@@ -1743,7 +1743,7 @@ terms:
     term: 'ledger pipeline'
     symbol: ''
     type: 'block: ControlAction, bound'
-    meaning: 'Forms each entry with its envelope and hash and appends it to the deployment''s stores.'
+    meaning: 'Forms each entry with its envelope and hash and appends it to the rig''s stores.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'logging pipeline', in: 'WP14b (math-spec.md)'}]
@@ -1761,7 +1761,7 @@ terms:
     term: 'data type'
     symbol: ''
     type: 'concept'
-    meaning: 'What a wire carries and a port accepts, named and with a tier: abstract when the base fixes its form, concrete when a game declares it, bound when a deployment''s system of record does.'
+    meaning: 'What a wire carries and a port accepts, named and with a tier: abstract when the base fixes its form, concrete when a game declares it, bound when a rig''s system of record does.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'TypeDef', in: 'gds-core (glossary.md)'}, {name: 'DataType', in: 'executable specification (spec/functional)'}, {name: 'item def', in: 'SysML v2'}]
@@ -1806,7 +1806,7 @@ terms:
     term: 'held state'
     symbol: ''
     type: '$\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$'
-    meaning: 'What the deployment holds: the case positions, the measured metrics and the resolution index, which advance increments.'
+    meaning: 'What the rig holds: the case positions, the measured metrics and the resolution index, which advance increments.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'Held', in: 'executable specification (spec/functional)'}]
@@ -1901,7 +1901,7 @@ terms:
     meaning: 'The resolution of section 4 read as a directed acyclic graph: its blocks as nodes, its wires as arcs.'
     tier: 'abstract'
     section: '5'
-    aka: [{name: 'computation DAG', in: 'chief engineer''s rulings'}, {name: 'computation DAG of one step', in: 'WP14b (math-spec.md)'}]
+    aka: [{name: 'computation DAG', in: 'chief engineer''s rulings'}, {name: 'computation DAG of one resolution', in: 'WP14b (math-spec.md)'}]
     sources: ['CON-25', 'CON-27', '09:05']
 
   # 5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes
@@ -2023,7 +2023,7 @@ terms:
     term: 'game reading'
     symbol: ''
     type: 'concept'
-    meaning: 'The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what a deployment must supply for analysis.'
+    meaning: 'The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what a rig must supply for analysis.'
     tier: 'n/a'
     section: '6'
     aka: []
@@ -2112,7 +2112,7 @@ terms:
     term: 'analysis data'
     symbol: ''
     type: 'concept'
-    meaning: 'What a deployment must supply before a stability or convergence analysis: strategies, world dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity.'
+    meaning: 'What a rig must supply before a stability or convergence analysis: strategies, world dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity.'
     tier: 'n/a'
     section: '6.5'
     aka: [{name: 'closed-loop model data', in: 'control theory'}]
@@ -2120,10 +2120,10 @@ terms:
 
   # 6.6 Expected reduction, measured change and residual
   - id: 'measurement-number'
-    term: 'measurement number'
+    term: 'assessment number'
     symbol: 'j'
     type: '$\mathbb N$'
-    meaning: 'Counts the measurements that are actuated; the j-th is actuated at index n_j.'
+    meaning: 'Counts the assessments that are actuated; the j-th is actuated at index n_j.'
     tier: 'n/a'
     section: '6.6'
     aka: []
@@ -2132,7 +2132,7 @@ terms:
     term: 'measured change'
     symbol: ''
     type: '$\mathbb R^{m}$'
-    meaning: 'The difference of two successive measurements'' values, read from the held state.'
+    meaning: 'The difference of two successive assessments'' values, read from the held state.'
     tier: 'n/a'
     section: '6.6'
     aka: [{name: 'realised change', in: 'control theory'}]
@@ -2141,7 +2141,7 @@ terms:
     term: 'expected reduction'
     symbol: '\mathrm{Exp}'
     type: '$\mathbb R^{m}$'
-    meaning: 'Minus the sum of the estimates of the actions that were actuated with one between two measurements: what the players predicted. Read from the record.'
+    meaning: 'Minus the sum of the estimates of the actions that were actuated with one between two assessments: what the players predicted. Read from the record.'
     tier: 'n/a'
     section: '6.6'
     aka: [{name: 'sum of logged estimates', in: 'WP14b (math-spec.md)'}]

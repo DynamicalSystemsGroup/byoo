@@ -29,6 +29,48 @@ The files that the check reads, as globs (`**` any run of characters, `*` a run 
 - `spec/**`
 - `tests/**`
 
+Batch 3 (the functional and architecture records of the design set; the contracts folder is the next batch's):
+
+- `notes/mission-2/functional/**`
+- `notes/mission-2/architecture/*`
+- `notes/mission-2/architecture/figures/**`
+- `notes/mission-2/architecture/trade-studies/**`
+
+## Batch comparisons
+
+Each later batch is compared with the commit it was cut from (R-6): the files it changed under its globs differ from that commit only by the swaps of the table. The reference commit's comparison above covers `spec/`, `tests/` and the contracts folder.
+
+- `7c538b9778701b660bc64b22dfe417ea00dcf23e`: `notes/mission-2/functional/**`, `notes/mission-2/architecture/*`, `notes/mission-2/architecture/figures/**`, `notes/mission-2/architecture/trade-studies/**`
+
+Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files), at its branch point and at the head of its commit; the architecture's files directly in the folder are the glob `notes/mission-2/architecture/*`, the contracts folder apart:
+
+| Pattern | Path | Branch point | Head |
+|---|---|---|---|
+| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 8 / 4 |
+| `deployments?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `deployments?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 7 / 4 |
+| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 7 / 2 |
+| `measurements?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `measurements?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `measurements?` | `:(glob)notes/mission-2/architecture/*` | 2 / 2 | 2 / 2 |
+| `fittings?` | `notes/mission-2/functional/` | 2 / 2 | 0 / 0 |
+| `fittings?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `fittings?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `fittings?` | `:(glob)notes/mission-2/architecture/*` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/functional/` | 17 / 5 | 17 / 5 |
+| `trajector(y|ies)` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `:(glob)notes/mission-2/architecture/*` | 7 / 3 | 7 / 3 |
+| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 40 / 8 |
+| `steps?` | `notes/mission-2/architecture/figures/` | 5 / 5 | 3 / 3 |
+| `steps?` | `notes/mission-2/architecture/trade-studies/` | 12 / 7 | 12 / 7 |
+| `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 104 / 12 |
+| `realis?z?ations?` | `notes/mission-2/functional/` | 3 / 3 | 3 / 3 |
+| `realis?z?ations?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `:(glob)notes/mission-2/architecture/*` | 0 / 0 | 0 / 0 |
+
 ## The sorted search
 
 `git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files. The head column counts the head of the unit; the tests' counts include the checks' own data (`tests/scripts/`).
@@ -54,6 +96,26 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 
 | File | Word | Count | Reason |
 |---|---|---|---|
+| `notes/mission-2/architecture/README.md` | deployment | 2 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
+| `notes/mission-2/architecture/glossary.md` | deployment | 3 | the layman's row that says what a procedure is not (an executable SOP, a deployment), a game's actors as a deployment's (actual players), and the entry `Deployment of the game`: a running game with actual players and the world, a deployment in the glossary's ruled sense |
+| `notes/mission-2/architecture/glossary.md` | measurement | 1 | a sensor's reading (the term `Reading; measurement, observation`: a read of the state with its token, source and time), the sense the glossary calls reading |
+| `notes/mission-2/architecture/glossary.md` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/architecture/logical.md` | deployment | 1 | another product's deployments (MongoDB's, in the stale-test study), not a rig of byoo's |
+| `notes/mission-2/architecture/math-spec.md` | measurement | 1 | an analysis's read of the systems (the measured change is computed from an analysis's full observations), a reading and not the game's own act of computing its metrics |
+| `notes/mission-2/architecture/math-spec.md` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/architecture/mvp-cut.md` | deployment | 1 | another product's local deployment example (Flexo MMS, in a clone), not a rig of byoo's |
+| `notes/mission-2/architecture/terms.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/conceptual.md` | deployment | 1 | CON-3 says a deployment binds the game to real systems of record: a deployment in the glossary's ruled sense (a rig on the custodian's facilities) |
+| `notes/mission-2/functional/glossary.md` | deployment | 1 | the term's own entry (its id, name and definition: one running game bound to real systems of record, with actual actors), a deployment in the glossary's ruled sense; whatever a rig holds, binds, supplies, runs or must satisfy is *rig* and is renamed |
+| `notes/mission-2/functional/glossary.md` | measurement | 2 | control theory's measurement of the plant, and the chief engineer's 26 Dec rulings' own word, each quoted in the column of its source |
+| `notes/mission-2/functional/glossary.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/glossary.yaml` | deployment | 3 | the term's own entry (its id, name and definition: one running game bound to real systems of record, with actual actors), a deployment in the glossary's ruled sense; whatever a rig holds, binds, supplies, runs or must satisfy is *rig* and is renamed |
+| `notes/mission-2/functional/glossary.yaml` | measurement | 5 | the yaml term ids `measurement-index`, `measurement-action` and `measurement-number` (identifiers kept by default 2; the glossary check reads them by id); control theory's measurement of the plant and the chief engineer's 26 Dec rulings' own word, each quoted in the column of its source |
+| `notes/mission-2/functional/glossary.yaml` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions (the section title, the term id and its text) |
+| `notes/mission-2/functional/requirements.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/requirements.yaml` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
+| `notes/mission-2/functional/spec.md` | deployment | 3 | the custodian's log: the verbose store of a deployment (line 273), and a running deployment's concurrent requests (two lines): a deployment in the glossary's ruled sense, running on the custodian's facilities; whatever a rig holds, binds, supplies, runs or must satisfy is *rig* and is renamed |
+| `notes/mission-2/functional/spec.md` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
 | `spec/functional/base.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/evaluate.py` | trajectory | 8 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
@@ -61,7 +123,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/functional/examples/game.py` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/letters.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/examples/traceability.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
-| `spec/functional/influence.py` | measurement | 1 | the text of node N-16, compared with the specification's table (renamed with the design set) |
 | `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/logical/examples/placement.py` | measurement | 3 | three docstrings that the guide's code blocks quote, which a test compares with the guide (renamed with the design set) |
@@ -129,30 +190,14 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | `docs/vocabulary/glossary.md` | 3 | 2 | 1 |  |
 | `notes/directions/undertext-capture.md` |  |  |  | 4 |
 | `notes/inputs/next-mission-directions.md` | 1 |  |  | 1 |
-| `notes/mission-2/architecture/README.md` | 2 |  |  |  |
 | `notes/mission-2/architecture/contracts/README.md` | 1 |  |  |  |
 | `notes/mission-2/architecture/contracts/adapter.md` | 11 |  |  |  |
 | `notes/mission-2/architecture/contracts/bindings.md` | 3 |  |  |  |
 | `notes/mission-2/architecture/contracts/couplings.md` | 1 |  |  |  |
 | `notes/mission-2/architecture/contracts/parts.md` | 2 |  |  |  |
-| `notes/mission-2/architecture/glossary.md` | 4 | 1 |  | 1 |
-| `notes/mission-2/architecture/logical.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/math-spec.md` |  | 1 |  | 4 |
-| `notes/mission-2/architecture/mvp-cut.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/terms.md` |  |  |  | 2 |
 | `notes/mission-2/audits/docs.md` | 1 | 1 |  |  |
 | `notes/mission-2/audits/overbuild.md` | 2 |  | 7 |  |
 | `notes/mission-2/audits/terms.md` | 3 |  | 1 |  |
-| `notes/mission-2/functional/README.md` | 1 | 3 |  |  |
-| `notes/mission-2/functional/conceptual.md` | 1 | 1 |  |  |
-| `notes/mission-2/functional/figures/influence-to-resolution.md` |  | 1 |  |  |
-| `notes/mission-2/functional/figures/influence.mmd` |  | 1 |  |  |
-| `notes/mission-2/functional/glossary.md` | 24 | 22 | 1 | 2 |
-| `notes/mission-2/functional/glossary.yaml` | 26 | 30 | 1 | 4 |
-| `notes/mission-2/functional/requirements.md` | 9 | 11 |  | 2 |
-| `notes/mission-2/functional/requirements.yaml` | 11 | 13 |  | 2 |
-| `notes/mission-2/functional/spec.md` | 52 | 57 |  | 7 |
-| `notes/mission-2/functional/trades/T2-measured-losses.md` |  | 5 |  |  |
 | `notes/mission-2/game-variants.md` |  |  |  | 2 |
 | `notes/mission-2/game-vernacular.md` | 1 |  |  |  |
 | `notes/mission-2/glossary-frame.md` | 2 |  |  |  |
@@ -303,21 +348,23 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 59 for 42 files; kept lines: 353 (deployment 152, measurement 62, fitting 26, trajectory 113).
+- Kept rows: 77 for 52 files; kept lines: 396 (deployment 168, measurement 65, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
 | a code name (an identifier) | 6 | 37 |
-| a deployment on the custodian's facilities (`deployment.md`, PD-9) | 4 | 93 |
+| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running deployment) | 10 | 106 |
+| another product's deployment, not a rig of byoo's | 2 | 2 |
 | a scenario name that is a test id | 4 | 9 |
-| a trajectory of states, and its field | 11 | 105 |
-| an event kind, and the code name `Measurement` | 11 | 20 |
-| compared with a design record, renamed with the design set | 4 | 13 |
-| data of the vocabulary checks | 16 | 67 |
-| the code name `fitting` and its term id | 3 | 9 |
+| a trajectory of states, and its field | 19 | 129 |
+| a sensor's reading, or an analysis's read of the systems | 2 | 2 |
+| an event kind, and the code name `Measurement` | 11 | 14 |
+| a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
+| compared with a design record, renamed with the design set | 3 | 7 |
+| data of the vocabulary checks | 18 | 83 |
 
-- Unowned: 181 files; lines deployment 750, measurement 1018, fitting 196, trajectory 72.
+- Unowned: 165 files; lines deployment 618, measurement 872, fitting 194, trajectory 48.
 
 ## Senses of *step* and *realisation*
 
@@ -332,3 +379,17 @@ Neither word is a row; each line was read by sense (default 8). Lines in `spec/`
 | a procedure's step in a script's text | 3 | `tests/test_check_sh.py` |
 | one state update | 0 | |
 | *realisation*: how a logical item is built (the component map's column and function) | 3 | `spec/physical/component_map.py` |
+
+### Batch 3: `step` in the functional and architecture records
+
+Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 48 lines: 42 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 4 lines that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice).
+
+| Sense | Lines | Where |
+|---|---|---|
+| the AICC step of a position or stage (its status, its confirm step, a stage's steps) | 114 | `functional/`, `architecture/*.md`, `math-spec.md` |
+| a procedure's step: the order of checks (`Step 1` to `Step 6` of `coupling-analysis.md`), `identify` as one step, a layman's SOP step | 25 | `coupling-analysis.md`, `math-spec.md`, `review-*.md`, `functional/README.md`, `conceptual.md` |
+| a sweep's step (`steps of 0.001`) or a step in another source (a game theory's improvement step) | 8 | `trade-studies/`, `functional/glossary.yaml` |
+| a name: the term `step` for the AICC step, the file `f9-step-dag.svg`, a tool's own diagram (`gds-viz step diagram`) | 10 | `functional/glossary.yaml`, `architecture/README.md`, `T1-encoding-form.md` |
+| one state update | 0 | renamed |
+
+The architecture glossary's row `Resolution map` no longer lists *step map*, the old name that `math-spec.md` used for the same term.

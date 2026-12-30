@@ -19,7 +19,7 @@ requirements:
   - id: FR-1a
     statement: >-
       The functional architecture shall take the state to be x = (ξ, σ, y): the domain state as the
-      world's systems of record hold it, every case's position, and the last measurement with the index it
+      world's systems of record hold it, every case's position, and the last assessment with the index it
       actuated at; with no metric part, Y_∅ = {∅} and the state reduces to (ξ, σ).
     traces_to: [CON-6, CON-23]
     realised_by:
@@ -144,7 +144,7 @@ requirements:
       The architecture shall keep apart what the systems of record afford within the world model's dynamics,
       U°(ξ), and what the rules allow, U_α(x̂) = U_R(α, σ) ∩ U_P¹(x̂), which the rule check
       filters after. U_α(x̂) shall lie within the affordance of the systems of record for every belief, and within
-      U°(ξ) while the world and the deployment's writes keep to the world model: the rules never
+      U°(ξ) while the world and the rig's writes keep to the world model: the rules never
       enlarge what the systems of record afford.
     traces_to: [CON-10, mission R-4]
     realised_by:
@@ -192,7 +192,7 @@ requirements:
     tier: concrete
   - id: FR-10a
     statement: >-
-      Actuate shall refuse as stale an action for which any token, position or measurement index that
+      Actuate shall refuse as stale an action for which any token, position or assessment index that
       its checks or estimate read has changed by actuation, and shall refuse only as stale or as cannot
       be determined.
     traces_to: [CON-8, CON-10, mission R-5]
@@ -214,7 +214,7 @@ requirements:
   - id: FR-10b
     statement: >-
       Where each actuation makes at most one write and is conditional on every token, position and
-      measurement index its checks and estimate read, the oracles and the authority give the same
+      assessment index its checks and estimate read, the oracles and the authority give the same
       answer to the same input, and the affordance of the systems of record Aff_S does not change between a check and
       its actuation, an execution whose checks and actuations interleave shall give the actuated writes,
       positions and measured metrics of the serial execution of its actuated moves, in actuation
@@ -384,8 +384,8 @@ requirements:
       The process–metric coupling shall declare three reads separately, each with its own wire,
       present only where that declaration is non-empty: the rule map, which gates an action on its
       estimate (W-29); bindings of measure inputs to positions (W-25); and conditions that read the
-      measurement, by when it actuated, idx(y), or, under a declared condition read, the metric values
-      in y (W-20), so the process can require the measurement and gate on its result.
+      assessment, by when it actuated, idx(y), or, under a declared condition read, the metric values
+      in y (W-20), so the process can require the assessment and gate on its result.
     traces_to: [CON-15, CON-16, CON-22, "12:29"]
     realised_by:
       sections: ["2.2", "2.3", "3"]
@@ -402,7 +402,7 @@ requirements:
     dep: [DEP-5, DEP-6]
     tier: concrete
 
-  # Metrics, the estimate and the measurement (spec sections 2.3 and 4.6)
+  # Metrics, the estimate and the assessment (spec sections 2.3 and 4.6)
   - id: FR-26
     statement: >-
       Each metric shall be L_i(x̂) = cond_i(ℓ_i(x̂ ∘ β_i)), a non-negative real surrogate whose inputs
@@ -467,7 +467,7 @@ requirements:
     statement: >-
       The rule check shall apply the declared rule to the estimate, elementwise (every Δ_i ≤ 0),
       directional (νᵀΔ ≤ 0 for declared weights ν) or inform only (always, with the estimate shown);
-      an action outside dom(rule), and the measurement, shall pass.
+      an action outside dom(rule), and the assessment, shall pass.
     traces_to: [CON-16, mission R-7]
     realised_by:
       sections: ["1.5", "2.3"]
@@ -484,7 +484,7 @@ requirements:
     tier: concrete
   - id: FR-30
     statement: >-
-      Whenever the metric part is not null, the base shall supply the measurement a_y, a move
+      Whenever the metric part is not null, the base shall supply the assessment a_y, a move
       made on demand that names no case, and the resolution shall treat it as section 4.6 lists: intake
       needs no held case; the role check needs a grant of a_y at ∅ or ∗; its affordance is ⊤; metric
       evaluation gives L(x̂) on the metrics only; actuate applies the stale test and writes no system of record;
@@ -527,7 +527,7 @@ requirements:
       Raise events shall raise the resolution's raw events on every path, whatever the game declares,
       each with its kind, case, index and payload and attributed to the actor and its roles, which
       every persisted envelope carries too; the base's own kinds shall be decisions, refusals,
-      actuations and the measurement, the decision's event carrying what the decision carries (a
+      actuations and the assessment, the decision's event carrying what the decision carries (a
       permissible decision's merged reads, a refusal's typed refusals), and the domain's events shall be raised, in every game, from the outside
       changes observation reports.
     traces_to: [CON-11, CON-18, CON-32, mission R-8, mission R-9]
@@ -641,7 +641,7 @@ requirements:
   - id: FR-40a
     statement: >-
       Identity shall enter at one point: the credential shall travel on W-1 alone into identify,
-      which verifies it with the deployment's authority.
+      which verifies it with the rig's authority.
     traces_to: [CON-12, mission R-16]
     realised_by:
       sections: ["2.5", "4.3"]
@@ -739,7 +739,7 @@ requirements:
     statement: >-
       Every block, port and data type shall have a tier, abstract, concrete or bound, ordered from
       the base outward; a block shall use no type of a tier farther from the base than its own; a game shall fill every concrete slot and a
-      deployment bind every bound one, and neither shall fill an abstract one.
+      rig bind every bound one, and neither shall fill an abstract one.
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
       sections: ["4.2", "4.3"]
@@ -835,7 +835,7 @@ requirements:
       Refusals shall be typed and distinct, each raised by its block as section 4.7 lists: intake's
       conformance findings; identify's credential not verified and authority unreachable; the role
       check's not permissible to the role; the state check's not afforded, not admissible and cannot be
-      determined, including a position the deployment cannot establish; the rule check's improvement
+      determined, including a position the rig cannot establish; the rule check's improvement
       rule broken; metric evaluation's malformed measure output, cannot be determined and code failure;
       and actuate's stale and cannot be determined.
     traces_to: [CON-10, CON-12, mission R-5, mission R-16]
@@ -850,7 +850,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves
-      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the deployment cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
+      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the rig cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
   - id: FR-52b
@@ -907,7 +907,7 @@ requirements:
   - id: FR-54
     statement: >-
       Observation shall read σ and idx(y) exactly from the held state, and the observation and the
-      affordance of the systems of record through the deployment's adapters, for only the variables the conditions, the
+      affordance of the systems of record through the rig's adapters, for only the variables the conditions, the
       metric bindings and the log map name, with the outside changes the adapters report; it shall not
       refuse, and what it cannot read shall reach the state check as cannot be determined.
     traces_to: [CON-6, CON-8, mission R-6]
@@ -927,7 +927,7 @@ requirements:
   - id: FR-55
     statement: >-
       Decide, the base's alone, shall form a permissible decision carrying the move, the positions, tokens and
-      measurement index the checks read, the warnings and, for the measurement, the metrics; and reply
+      assessment index the checks read, the warnings and, for the assessment, the metrics; and reply
       shall return the decision with the move result.
     traces_to: [CON-1, CON-3, CON-25]
     realised_by:
@@ -1017,7 +1017,7 @@ requirements:
       blocks: [intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check]
       wires: []
     verified_by:
-      - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the deployment's listings run the base's blocks on a copy that persists nothing, but go on through decide and actuate"
+      - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the rig's listings run the base's blocks on a copy that persists nothing, but go on through decide and actuate"
     dep: []
     tier: null
   - id: FR-61
@@ -1025,7 +1025,7 @@ requirements:
       The potential shall be J = λᵀL, with non-negative weights that are the analysis's, constant
       when there is no metric part or the metrics read nothing; J ∘ ex shall be an exact potential of
       every one-resolution game, with deviations ranging over the rules' restriction and the
-      measurement neutral.
+      assessment neutral.
     traces_to: [CON-2, CON-17]
     realised_by:
       sections: ["6.3", "6.4"]
@@ -1039,7 +1039,7 @@ requirements:
     tier: null
   - id: FR-62
     statement: >-
-      The game reading shall state what a deployment must supply before any stability or convergence
+      The game reading shall state what a rig must supply before any stability or convergence
       analysis: the players with their claims; the strategies; the world dynamics, meaning outside
       change, the changes the systems of record make, and move results, and the dispositions; the weights; the oracle
       behaviour; the interleaving; the initial state; the observer's fidelity; the affordance of the systems of record
@@ -1054,12 +1054,12 @@ requirements:
       wires: [W-37]
     verified_by:
       - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
-      - "inspection: spec.md 6.5, the analysis data, that the spec states the list the deployment supplies"
+      - "inspection: spec.md 6.5, the analysis data, that the spec states the list the rig supplies"
     dep: []
     tier: null
   - id: FR-63
     statement: >-
-      A game shall be analysed both by the measured change, from successive measurements held in y,
+      A game shall be analysed both by the measured change, from successive assessments held in y,
       and by the expected reduction, the sum of the estimates of the actions that were actuated between
       them, read from the record; their gap shall be the residual, whose sources section 6.6 names.
       The expected reduction shall need verbose persistence (a persisting hookup bound), or a ledger
@@ -1152,7 +1152,7 @@ requirements:
   - id: FR-68
     statement: >-
       The common operating picture of every case shall be formed outside the resolution, by readers of the
-      positions the deployment holds and of the stores, which read and never write; nothing they form
+      positions the rig holds and of the stores, which read and never write; nothing they form
       shall reach a check, decide's decision d or the update, and the players may act on it.
     traces_to: [CON-1, CON-18]
     realised_by:
@@ -1181,7 +1181,7 @@ requirements:
     tier: concrete
   - id: FR-70
     statement: >-
-      The analysis conditions of section 6.7 shall be diagnostics evaluated on a deployment, each
+      The analysis conditions of section 6.7 shall be diagnostics evaluated on a rig, each
       reporting whether it held and what followed, and never admission rules.
     traces_to: [CON-17, CON-31]
     realised_by:
@@ -1198,7 +1198,7 @@ requirements:
 retired:
   - id: FR-13
     into: [FR-1a, FR-12, FR-30]
-    why: The null metric part's effects, already stated by the state, the null filling and the measurement.
+    why: The null metric part's effects, already stated by the state, the null filling and the assessment.
   - id: FR-15
     into: [FR-14]
     why: Roles declared with the role–process coupling null; one requirement with the null roles slot.

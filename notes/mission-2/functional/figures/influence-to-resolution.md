@@ -22,7 +22,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-13 | the measure questions | deterministic |  | measure inputs | n | questions |
 | N-14 | the raw measure outputs | deterministic |  | oracle calls | n | raw |
 | N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic |  | metric evaluation | n | estimate |
-| N-16 | the metrics $L(\hat x_n)$, for the measurement | deterministic |  | metric evaluation | n | metrics |
+| N-16 | the metrics $L(\hat x_n)$, for the assessment | deterministic |  | metric evaluation | n | metrics |
 | N-17 | the rule verdict | deterministic |  | rule check | n | verdict |
 | N-18 | $d_n$ | deterministic |  | decide | n | decision |
 | N-19 | $o_n$ | deterministic |  | actuate | n | move_result |

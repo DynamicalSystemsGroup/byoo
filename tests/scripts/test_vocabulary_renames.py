@@ -32,6 +32,17 @@ REORDERED = {
     # a sorted `__all__` (ruff RUF022) moved the renamed entry to its new place
     "tests/support/listings.py",
 }
+ADDED = {
+    # the one alias that the heading test of the functional glossary needs once the assessment is the term
+    "notes/mission-2/functional/glossary.yaml": [
+        "{name: 'assessment', in: 'chief engineer''s rulings'}, "
+    ],
+    "notes/mission-2/functional/glossary.md": ["assessment (chief engineer's rulings); "],
+}
+DROPPED = {
+    # the synonym that the renamed term no longer needs: the row's old text ends the cell with it
+    "notes/mission-2/architecture/glossary.md": ["; step map"],
+}
 OWN_CHECKS = {
     # extended with the section 9 terms' planted cases and pinned decisions: new tests, no rename
     "tests/scripts/test_vocabulary_identifiers.py",
@@ -52,6 +63,58 @@ def glob_match(path: str, globs: list[str]) -> bool:
         if re.fullmatch(rx, path):
             return True
     return False
+
+
+def batch_problems(
+    pairs: dict[str, tuple[str, str]],
+    globs: list[str],
+    added: dict[str, list[str]] | None = None,
+    dropped: dict[str, list[str]] | None = None,
+) -> list[str]:
+    """The faults of a batch's changed files (path to old and new text): any change beyond the table's swaps.
+
+    ``added`` names, for a path, the exact strings that the batch added on purpose; they are cut from the new text.
+    ``dropped`` names the strings it removed on purpose; they are cut from the old text."""
+    bad = []
+    for path, (old, new) in pairs.items():
+        for extra in (added or {}).get(path, []):
+            new = new.replace(extra, "", 1)
+        for gone in (dropped or {}).get(path, []):
+            old = old.replace(gone, "", 1)
+        if glob_match(path, globs):
+            bad += [f"{path}: {p}" for p in swap_problems(old, new)]
+    return bad
+
+
+def parse_batches(text: str) -> list[tuple[str, list[str]]]:
+    """The record's batch comparisons: a branch point and the globs of the files the batch changed."""
+    section = re.split(r"^## ", text, flags=re.MULTILINE)
+    body = next((x for x in section if x.startswith("Batch comparisons")), "")
+    batches = []
+    for ln in body.splitlines():
+        found = re.findall(r"`([^`]+)`", ln) if ln.startswith("- ") else []
+        if found and re.fullmatch(r"[0-9a-f]{40}", found[0]):
+            batches.append((found[0], found[1:]))
+    return batches
+
+
+def parse_batch_counts(text: str) -> list[tuple[str, str, tuple[int, int], tuple[int, int]]]:
+    """The batch comparisons' sorted search: a pattern, a path, and its lines and files at the branch point and at the head."""
+    section = re.split(r"^## ", text, flags=re.MULTILINE)
+    body = next((x for x in section if x.startswith("Batch comparisons")), "")
+    rows = []
+    for ln in body.splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        pair = [re.fullmatch(r"(\d+) / (\d+)", c) for c in cells[2:]]
+        if len(cells) == 4 and all(pair):
+            rows.append(
+                (
+                    cells[0].strip("`"),
+                    cells[1].strip("`"),
+                    *(tuple(map(int, m.groups())) for m in pair),
+                )
+            )
+    return rows
 
 
 def check_rows(
@@ -292,6 +355,32 @@ def test_an_identifier_with_a_word_of_another_row_is_no_swap_for_that_row():
     assert swap_problems("land_step = 1\n", "land_resolution = 1\n")
 
 
+def test_a_batch_diff_of_only_swaps_in_its_globs_is_clean_and_another_change_fails():
+    globs = ["notes/a/**"]
+    swapped = {"notes/a/x.md": ("the step, a step of it\n", "the resolution, a resolution of it\n")}
+    assert batch_problems(swapped, globs) == []
+    changed = {"notes/a/x.md": ("the step binds\n", "the resolution bound\n")}
+    assert len(batch_problems(changed, globs)) == 1
+    extra = {"notes/a/x.md": ("the step\n", "the resolution, an added alias\n")}
+    assert len(batch_problems(extra, globs)) == 1
+    assert batch_problems(extra, globs, {"notes/a/x.md": [", an added alias"]}) == []
+    dropped = {"notes/a/x.md": ("the step; old name\n", "the resolution\n")}
+    assert len(batch_problems(dropped, globs)) == 1
+    assert batch_problems(dropped, globs, None, {"notes/a/x.md": ["; old name"]}) == []
+    outside = {"notes/b/y.md": ("the step binds\n", "the resolution bound\n")}
+    assert batch_problems(outside, globs) == []
+
+
+def test_the_batch_counts_parse_from_their_table():
+    text = "## Batch comparisons\n\n| P | Path | Base | Head |\n|---|---|---|---|\n| `steps?` | `n/` | 9 / 3 | 7 / 2 |\n"
+    assert parse_batch_counts(text) == [("steps?", "n/", (9, 3), (7, 2))]
+
+
+def test_a_batch_line_of_the_record_parses_into_its_branch_point_and_globs():
+    text = "## Batch comparisons\n\n- `" + "c" * 40 + "`: `notes/a/**`, `notes/b/*`\n"
+    assert parse_batches(text) == [("c" * 40, ["notes/a/**", "notes/b/*"])]
+
+
 # ---- the real tests ----
 
 
@@ -346,3 +435,31 @@ def test_the_changed_files_differ_from_the_reference_commit_only_by_the_swaps():
         found = reordered_problems(old, new) if path in REORDERED else swap_problems(old, new)
         bad += [f"{path}: {p}" for p in found]
     assert bad == []
+
+
+def test_each_batch_of_the_design_set_differs_from_its_branch_point_only_by_the_swaps():
+    batches = parse_batches(RECORD.read_text(encoding="utf-8"))
+    assert batches
+    for base, globs in batches:
+        try:
+            git("cat-file", "-e", f"{base}^{{commit}}")
+        except subprocess.CalledProcessError:
+            pytest.skip("the branch point of a batch is not in this clone")
+        names = git("diff", "--name-only", "--diff-filter=M", base, "HEAD").splitlines()
+        pairs = {
+            n: (git("show", f"{base}:{n}"), git("show", f"HEAD:{n}"))
+            for n in names
+            if glob_match(n, globs)
+        }
+        assert pairs, f"no changed file of the batch at {base}"
+        assert batch_problems(pairs, globs, ADDED, DROPPED) == []
+
+
+def test_the_batch_counts_are_what_git_grep_counts_at_the_branch_point_and_the_head():
+    text = RECORD.read_text(encoding="utf-8")
+    (base, _), *_ = parse_batches(text)
+    rows = parse_batch_counts(text)
+    assert rows
+    for pattern, path, at_base, at_head in rows:
+        assert search_count(pattern, path, base) == at_base, (pattern, path, "branch point")
+        assert search_count(pattern, path, "HEAD") == at_head, (pattern, path, "head")

@@ -183,7 +183,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-13": Node("the measure questions", D, "measure inputs", ("questions",)),
     "N-14": Node("the raw measure outputs", D, "oracle calls", ("raw",)),
     "N-15": Node(r"the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$", D, LE, ("estimate",)),
-    "N-16": Node(r"the metrics $L(\hat x_n)$, for the measurement", D, LE, ("metrics",)),
+    "N-16": Node(r"the metrics $L(\hat x_n)$, for the assessment", D, LE, ("metrics",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
     "N-19": Node(r"$o_n$", D, "actuate", ("move_result",)),
