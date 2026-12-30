@@ -154,8 +154,13 @@ class Run:
         self.decl = gauging()
         self.world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
         sensors = [
-            Sensor("gauge", self.world, {"gauge": "gauge"}),
-            Sensor("tally", self.world, {"level": "level", "variance": "variance"}),
+            Sensor("gauge", self.world, {"gauge": "gauge"}, procedure="gauge reading"),
+            Sensor(
+                "tally",
+                self.world,
+                {"level": "level", "variance": "variance"},
+                procedure="stock ledger",
+            ),
         ]
         self.binding = emulated_bind(
             self.decl,
