@@ -1,0 +1,68 @@
+SCOPE AGENT, Mission 3 phase 3 (PM12, Wed 30 Dec 2026): draft the scope of WP26, which applies the chief engineer's rulings on request 1 (batch 1: the game's declaration)
+
+Agent: a systems engineer who writes tight scopes of work and designs interfaces. Your stance is "simple, not simpler". Every line earns its place, nothing is outside MISSION-3.md or the chief engineer's rulings, and every requirement has a check a reviewer can run.
+
+Read first, in order:
+- AGENTS.md; ORG.md; .claude/agents/pm.md (its "Scopes" section is the checklist your draft must pass).
+- MISSION-3.md: the phase table's row 3; D-6; G4, G5, G6, G10; R-15 (each change to a slot or hookup contract goes to the chief engineer); R-17; R-18 (no base code before the design is accepted).
+- work-packages/MISSION-3-decisions.md, rows of Wed 30 Dec 2026 from 10:27 on, and above all 12:02, 13:10, 13:33 and 13:34. These hold his rulings on request 1. Cite by time and never quote. In short:
+  - 1.1 (13:33, clarified 13:34): no combining. The world model declares three kinds of update, a move's effect, the forecast by the laws of motion, and how an observation bears on the facts, each possibly empty. The base applies each update as it comes, a move or an observation overwriting the facts it touches, and runs a forecast only where a check asks for one. Uncertainty is the game's. Each change is recorded with its kind (move, forecast, measured). The clarification: no new glossary term and no estimator in the base, but a Kalman-style estimator must stay implementable by a game over the three kinds and the declarations. A test must prove this by building one, without naming it in the glossary or the base. If that capability cannot be protected without a name, it goes back to him.
+  - 1.2 (13:10): a guard reads the prior state, the move (its parameters) and the posterior state, which is the move applied to the prior.
+  - 1.3 (13:10): a guard has three values, true, false and cannot tell, and a reason may be attached to cannot tell. Its handling is not fixed in the guard: another part may handle it, and a binding may name that part.
+  - 1.4 (13:10): the spec wins, as a "may". A grant names a role, an action and a stage, and leaving off the role or the stage grants the action to any role or at any stage.
+- work-packages/MISSION-3-phase-3-breakdown.md: the twenty items, the batches, and the ordered packages, including WP26's line.
+- notes/mission-3/design/README.md and requests/1-declaration.md. Each option's "What a ruling changes" line names the contract clauses, spec/ symbols, pins and glossary edits; the rulings pick from them and in places go beyond them.
+- notes/mission-3/examples/README.md and its entries, and tests/contract_examples/: the pins that turn into checks.
+- notes/mission-2/architecture/contracts/ (README.md, parts.md, couplings.md, bindings.md, adapter.md: C-P1, C-P2, C-P5, C-K1, C-K2, C-B1, C-B5, with their Version lines) and the executable contracts spec/functional/base.py, spec/logical/declarations.py, components.py, binding.py and listing.py.
+- docs/vocabulary/glossary.md: laws of motion, observation, world model, guard, grant, rules, coupling and section 8.
+- work-packages/WP25-scope-of-work.md, WP24-scope-of-work.md and WP23-scope-of-work.md: the house shape.
+- ~/.claude/skills/scope-of-work/SKILL.md and its template.
+
+The ACE's instruction:
+- Scope WP26 from these rulings, for his approval. It covers batch 1's edits now. Batches 2 and 3 join it once ruled, if that keeps it one package.
+- 1.1 adds a forecast declaration and an observation declaration to the world model. 1.3 leaves the handler of cannot tell open to a binding.
+- Draft both as contract text for the chief engineer's review (R-15) before any spec/ edit.
+
+So the package has an internal gate:
+(1) the contract text: the edited clauses of C-P1, C-P2, C-P5, C-K1, C-K2, C-B1 and C-B5 as batch 1 needs, each with its Version raised, and any new clause, written as a reviewable draft;
+(2) his review of that text, recorded in MISSION-3-decisions.md with its time;
+(3) only then, spec/ edits, the pins turning into checks, the glossary lines the rulings need (by the ACE's or his approval per the glossary's rule), and the estimator test from 13:34.
+
+Work out:
+- Where the contract text draft lives before review. Is it edited in notes/mission-2/architecture/contracts/ on a branch and sent as a diff, or written as a draft file first? Choose one as a default, with its reason.
+- How each ruling maps to clauses and symbols. Use the request's "What a ruling changes" lines, and name where a ruling goes beyond its options:
+  - 1.1 adds the observation declaration and the change kind;
+  - 1.2 combines (b) and (c);
+  - 1.3 adds the open handler;
+  - 1.4 adds the optional role.
+- How batches 2 and 3 join later without re-scoping. Write it as a condition the ACE applies, for example a scope amendment recorded in the decisions file. Keep it bounded so WP26 stays one package.
+- R-18: these are executable contracts in spec/, not base code. Say so.
+- What "a Kalman-style estimator stays implementable" means as a test a reviewer can run, using no new glossary term.
+- Units: small (about 600 hand lines or fewer each), test first, and in order: contract text first, then the units after review.
+
+Boundaries:
+- No base code (R-18). No dependency.
+- No spec/ or contract edit in the scope itself.
+- WP23 is delivered. Its kept-row tests read the live tree, so any new use of deployment, measurement, fitting or trajectory in the ruled sense needs a kept row. Prefer the glossary's words and avoid the need.
+- WP25-F, which runs now, edits notes/mission-3/design/ and tests/scripts/test_design_record.py. Do not overlap it; WP26 sets each item's status to applied there only at its end.
+
+Write exactly one file, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev): work-packages/WP26-scope-of-work.md. Touch no other file. Use the house order: header table, Purpose, Reference commit, Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions.
+- Status DRAFT, dated from `TZ=America/New_York date`. Supervisor mzargham. The approval record is the ACE's approval under the chief engineer's mandate, quoted with its time in work-packages/WP26-decisions.md (not yet written); the acceptance record goes in the same file.
+- About 100 to 140 lines. Every deliverable traces to a goal, and every requirement has a check. Good enough is concrete and countable.
+- Mark defaults *(default)* where they appear and list them once. Open decisions hold only a question that changes the problem; otherwise write "None. ...".
+Write in the glossary's words, and avoid section 8. Synthesise, and quote the chief engineer nowhere.
+
+Rules:
+- No AI attribution.
+- Do not commit; the PM checks and commits.
+- The repository is public: name no private source.
+- Never run commands inside read-only repositories outside byoo.
+- Do not run the test suite; reading files and `git` reads are enough.
+
+Reply (short):
+- the path and its line count;
+- the goals and units in one line each;
+- the blast radius in one line;
+- the defaults and open decisions;
+- where the rulings go beyond the request's options;
+- anything unclear, as a question for the PM.

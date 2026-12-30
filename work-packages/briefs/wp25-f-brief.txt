@@ -1,0 +1,34 @@
+WP25-F: REQUESTS 2 TO 5 BROUGHT INTO LINE WITH THE RULINGS ON REQUEST 1 (PM12, Wed 30 Dec 2026)
+
+Start with work-packages/briefs/wp25-brief-common.txt. Every rule in it holds here, with one change: WP25 is accepted, and this is a follow-on unit that the ACE asked for before the second sitting.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-F, branch WP25-F, cut from dev.
+
+Read also: work-packages/MISSION-3-decisions.md, rows of Wed 30 Dec 2026 at 12:02, 13:10, 13:33 and 13:34 (his clarification of 1.1: 'no combining' means no new glossary term and no estimator in the base; a Kalman-style estimator stays implementable by a game). Your worktree may predate the 13:34 row: read it with `git -C /Users/z/Documents/GitHub/byoo show origin/dev:work-packages/MISSION-3-decisions.md`, or run `git merge origin/dev` in your worktree first (do this). They hold the chief engineer's rulings on request 1, quoted verbatim. Read his words there; do not take them from this brief. In short:
+- 1.1 was asked again with reconciled options and ruled at 13:33, "No combining". The world model declares three kinds of update, any of which may be empty: a move's effect, the forecast by the laws of motion, and how an observation bears on the facts. The base applies each update as it comes, and runs a forecast only where a check asks for one. Uncertainty is the game's. Each change is recorded with its kind (move, forecast, measured).
+- 1.2, ruled at 13:10: a guard reads the prior state, the move (its parameters) and the posterior state, which is the move applied to the prior.
+- 1.3, ruled at 13:10: a guard has three values, true, false and cannot tell, and a reason may be attached to cannot tell. What to do on cannot tell may belong to another part than the guard.
+- 1.4, ruled at 13:10: the spec wins, as a "may". A grant names a role, an action and a stage, and leaving off the role or the stage grants the action to any role or at any stage.
+
+The goal: before the second sitting (batches 2 to 5 together), no option and no "bears on" line in requests 2 to 5 rests on an option of request 1 that he did not choose, and the index shows batch 1 ruled.
+
+Do:
+1. notes/mission-3/design/README.md. For Q1 the ruling cell is "Wed 30 Dec 2026, 13:33"; for X7, F1, Q8 and F2 it is "Wed 30 Dec 2026, 13:10". Each status is ruled. The sittings paragraph says that the first sitting was held and names the two times. Its other lines stay as they are.
+2. notes/mission-3/design/requests/1-declaration.md. Add one header row, **Ruled**, giving each question's ruling in one plain clause with its time, and pointing to MISSION-3-decisions.md for his words. Say that 1.1 was asked again with reconciled options, recorded at 13:33, and clarified at 13:34. The questions below stay exactly as they were put; they are the record of what was asked.
+3. Requests 2 to 5. Find every option, "What a ruling changes" line, header "Sitting" row or "bears on" phrase that cites 1.1, 1.2, 1.3 or 1.4, or that rests on one of request 1's options. The ACE named two:
+   - 3.1, header and (b) to (d). (d) bears on 1.3: say what the listing must decide for a condition that reads cannot tell, now that the ruling leaves the handling to a part other than the guard. (b) to (d) bear on 1.4 as ruled: a grant may name a role and a stage, each optional.
+   - 4.5 (b) and (c): the pending record is part of the prior state, which a guard reads under 1.2's ruling.
+   Rewrite each such line to the ruling, citing it as "1.n as ruled (13:10)" or "(13:33)". Do not add an option, remove one, or reorder; do not lean.
+4. Then list, without editing them, the places in requests 2 to 5 where a ruling newly bears and no line says so yet. Candidates: 4.1, how and when a reading is taken, against 1.1's observation declaration; 4.4, the typed result, against 1.1's change kinds; 5.1 and 5.2, the records, against 1.1's "each change recorded with its kind"; 4.3, against 1.2's posterior state. Report each one with the line you would add. The ACE or I decide which go in.
+5. The check, test first. Extend tests/scripts/test_design_record.py:
+   - A ruling cell that is a time names a row of work-packages/MISSION-3-decisions.md at that time whose title says "his ruling" (or "his rulings").
+   - Items that share a question share the ruling cell and status.
+   - Status is ruled when the ruling is a time and asked when the ruling is asked; applied stays allowed after a time.
+   - Optional: a "bears on n.m" phrase whose question is ruled cites "as ruled", and planted text shows each failure.
+   Planted cases first, red on assertions, then green. Keep the extension small: under 120 added lines.
+
+Blast radius: notes/mission-3/design/ (README.md and requests/) and tests/scripts/test_design_record.py. Nothing else.
+
+Check: `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py`, `uv run --frozen ruff check .` and `uv run --frozen ruff format --check .`. Do not run scripts/check.sh.
+
+Report as the common brief says, adding the list from step 4.
