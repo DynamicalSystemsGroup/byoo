@@ -602,10 +602,13 @@ class GameDeclaration:
         """The declared write values (for what a system of record applies); none with C-K2 null or for no action.
 
         The values of the action's parameters (:meth:`Action.declared`), overwritten by the facts its move update
-        gives over ``state``, the state of play, at ``time`` (C-P1.9); with no ``state`` no update is applied.
+        gives over ``state``, the state of play, at ``time`` (C-P1.9). With no ``state`` it is a query of the
+        parameter-declared values, for an action with no move update only: a declared move update never vanishes.
 
         Raises
         ------
+        ValueError
+            For an action that names a move update, called with no state of play to apply it to.
         OutsideDeclared
             For an update that gives a fact outside the kinds it declares it writes.
         """
@@ -613,7 +616,11 @@ class GameDeclaration:
         if not (a and self.coupled):
             return {}
         out = a.declared(params)
-        if a.update is not None and state is not None:
+        if a.update is not None and state is None:
+            raise ValueError(
+                f"the action {action!r} names the move update {a.update!r}, which needs the state of play"
+            )
+        if a.update is not None:
             given = dict(self.updates.moves[a.update](state, params, time))
             if beyond := given.keys() - self.updates.writes[a.update]:
                 raise OutsideDeclared(

@@ -295,8 +295,9 @@ def test_an_update_that_gives_a_fact_beyond_its_declared_kinds_is_a_refusal_not_
     assert rig.world.values() == before and rig.x["held"].sigma[CASE] == Pos("s")
 
 
-def test_writes_with_no_state_gives_the_declared_values_alone():
-    """A caller with no state of play (a stand-in actuator over declared values) gets no update applied."""
+def test_writes_with_no_state_is_refused_where_the_action_names_a_move_update():
+    """A declared move update never vanishes: with no state of play to apply it to, ``writes`` refuses."""
     rig = Rig(Updates({"bump": bump_a}))
-    assert rig.decl.writes("bump", {"by": 1.0}) == {}
+    with pytest.raises(ValueError, match="needs the state of play"):
+        rig.decl.writes("bump", {"by": 1.0})
     assert rig.decl.writes("bump", {"by": 1.0}, START, 0) == {"a": 2.0}
