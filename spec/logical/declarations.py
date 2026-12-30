@@ -545,6 +545,19 @@ class GameDeclaration:
         """K_phi over every action's guards, sorted: nothing with C-K2 null."""
         return sorted({k for a in self.actions for k in self.phi_reads(a)})
 
+    @staticmethod
+    def _written_for(a: Action, params: Mapping[str, object] | None) -> frozenset[str] | None:
+        """Wr(a) for the parameters given, or for any value of them when a row gives none; None: not known.
+
+        A KeyError for a key no declared parameter names is a defect in the values and raises.
+        """
+        if params or not a.params or a.wr is not None:
+            return a.written(params or {})
+        try:
+            return a.written(dict.fromkeys(a.params, _PROBE))
+        except (TypeError, ValueError, AttributeError):
+            return None
+
     def _observation_variables(
         self, action: Action | None, params: Mapping[str, object] | None
     ) -> set[str]:
@@ -570,7 +583,8 @@ class GameDeclaration:
             elif action.name in k.sensed_for:
                 out |= set(r.observation_variables)
             elif action.wr is not None or params is not None or action.values is None:
-                if k.variable in action.written(params or {}):
+                written = self._written_for(action, params)
+                if written is None or k.variable in written:
                     out |= set(r.observation_variables)
             else:
                 out |= set(r.observation_variables)
