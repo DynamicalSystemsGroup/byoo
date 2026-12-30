@@ -54,9 +54,9 @@ byoo:principal a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "pr
 byoo:governance a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "governance"@en ;
     skos:definition "Whoever sets the goals, provides resources and authority, adopts revisions, and answers for the game."@en .
 byoo:role a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "role"@en ;
-    skos:definition "A position in the game, setting which actions are permissible for its holder."@en .
+    skos:definition "A position in the game, setting which actions are permissible for its holder, at a stage where a rule names one."@en .
 byoo:rules a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules"@en ;
-    skos:definition "What a player may do, at which stage and under what conditions: admissible and permissible together."@en .
+    skos:definition "What a player may do, at which stage and under what conditions: admissible and permissible together; a guard is true, false or cannot be determined."@en .
 byoo:action a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "action"@en ;
     skos:definition "A kind of thing a player can do: read, write or execute."@en .
 byoo:move a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "move"@en ;
@@ -72,7 +72,7 @@ byoo:situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "si
 byoo:fieldsite a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "fieldsite"@en ;
     skos:definition "The real setting a game is laid over."@en .
 byoo:world-model a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "world model"@en ;
-    skos:definition "The game's local, simplified model of the world: the facts it tracks and their laws of motion."@en .
+    skos:definition "The game's local, simplified model of the world: the facts it tracks and their laws of motion, declared as three updates (a move's, a forecast and an observation's), each possibly empty."@en .
 byoo:state-of-play a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "state of play"@en ;
     skos:definition "The current values of the world model's facts: the game's picture of the world, not the world."@en .
 byoo:reading a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reading"@en ;

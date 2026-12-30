@@ -37,8 +37,11 @@
 | C-B1.9 | The adapter acts only through its declared affordances; a read, write or call not declared is refused as not afforded, and byoo administers no system of record. | F-I3, F-B24; mission G3 | Ask an adapter to write a kind declared read-only: refused not afforded; the system of record is untouched. |
 | C-B1.10 | The interface assumes no local store: a remote adapter passes the same tests as a local one, and an unreachable system of record answers cannot be determined, never stale and never a guess. | F-B27, F-I7; mission R-6 | Run one suite on a local and a remote stub: same results. Take the stub down: read, observation and write each answer cannot be determined. |
 | C-B1.11 | The interface adds nothing to the core: no representation's library is needed to assemble or run a game on a stub adapter. | F-B4, F-B40; OB1; mission R-2, direction 57 | Assemble and run a fixture game on a stub adapter with every representation package absent: passes. |
+| C-B1.12 | An observation the adapter returns (C-B1.3, C-B1.5) enters the state of play only through the world model's observation update (C-P1.9): it overwrites the facts that update touches and no other, carries its source and time, and is recorded with the kind observation (C-P1.10). A record the update does not name changes no fact. | F-B22, F-B23; C-P1.9, C-P1.11; his ruling, 30 Dec 2026, 13:33 (1.1) | Return one changed record: the facts its update names take its value, the others are unchanged, and the record carries the adapter's source and time and the kind observation. Return a record no update names: no fact changes. |
 
-**Version.** 0.2.
+**Version.** 0.3.
+
+**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** C-B1.12 added.
 
 **Rests on.** F-B3, F-B4, F-B5, F-B19, F-B22 to F-B25, F-B27, F-B40, F-I3, F-I7; LB12, OB1; LR-1 to LR-4; `coupling-analysis.md` section 3; rec 2 (every invariant; the grain G-key); the catalogue Lessons L2 to L4 as `domain-interface.md` cites them. Points 12 and 18 are named below.
 
