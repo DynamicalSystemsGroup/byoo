@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:45: U1 merged; U6 started
+
+- **The texts' gate:** `scripts/check.sh --full` rc 0 (3,620 passed, 4 skipped, 6 xfailed); `ci/texts-3` green at `fced8721`. Merged into `dev` at `57b3d91f`. R-2 holds: no gated path landed before his review row, and the merged text is the reviewed text but for C-B5's Version and revision line.
+- **U6** started (4.6: no path from an oracle's answer to an observation or an actuator; tests only; `briefs/wp27-u6-brief.txt`). U2, U3, U4, U5a, U5b and U7a to U8 wait on WP26's last unit on the files they share (default 14).
+
 ## Wed 30 Dec 2026, 15:39: U1 approved; at the texts' gate
 
 - **His review of the third sitting** approved the text as written. WP27-U1 at 293ee8e4 merged in one gate with WP26-U1b's and the other text (U1b, WP29-U1, WP27-U1 in that order); WP27-U1 takes C-B5 0.6 and its revision line, no other change. Full check running.

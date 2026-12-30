@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:45: U1b merged
+
+- **The texts' gate:** `scripts/check.sh --full` rc 0 (3,620 passed, 4 skipped, 6 xfailed); `ci/texts-3` green at `fced8721`. Merged into `dev` at `57b3d91f`. R-2 holds: no gated path landed before his review row, and the merged text is the reviewed text but for C-B5's Version and revision line.
+
 ## Wed 30 Dec 2026, 15:39: U3 merged; U4a started; U1b at the texts' gate
 
 - **U3:** fix round (a hold refuses as cannot be determined, not a new kind; every examples-record anchor re-derived after merging dev, two pointed at their class lines). Gate rc 0 (3,607 passed, 4 skipped, 6 xfailed); `ci/WP26-U3` green at `72e2f9cc`. Merged at `2e06eacc`.

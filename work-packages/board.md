@@ -134,11 +134,13 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U0 | test engineer | WP26-U0 | merged | | the batches table's sent cells; the check reads each sent request, and its index cells, at its sent commit (R-9); review and delta review PASS WITH FIXES, fixed; `1162facd` |
 | WP26-U1 | interface designer | WP26-U1 | merged | | batch 1's contract text, glossary lines and trace table; his review 14:37 ('approve as written'); merged at `b0ce2f8f`'s text with U0b (`e7937442`), R-2's diff empty |
 | WP26-U0b | careful editor | WP26-U0b | merged | | the second sitting's fifteen items ruled in the design record (14:17, 14:30, 14:35); review PASS; `31f6888e` |
-| WP26-U1b | interface designer | WP26-U1b | built | his review (one sitting with WP27's and WP29's text) | batch 2's text: C-P3 0.2 (C-P3.5, new C-P3.8), C-K4 0.3, *potential* and the three potential lines; delta review PASS WITH FIXES, fixed; sent to the ACE at `6477c76e`, dev merged in (`1628b15f`) |
+| WP26-U1b | interface designer | WP26-U1b | merged | | batch 2's text; approved as written in the third sitting; merged `57b3d91f` |
 | WP26-U2 | Python developer | WP26-U2 | merged | | 1.4 in `Roles` and `role_check`, C-K1.3's refusals at assembly; merged `c0d2288f` |
 | WP26-U2b | Python developer | WP26-U2b | merged | | the five functional examples' grant lookups through one helper |
-| WP26-U3 | Python developer | WP26-U3 | active | fresh review; gate | 1.3: `Condition`'s three values and reason, the handler; Q8 turned, F1 kept |
+| WP26-U3 | Python developer | WP26-U3 | merged | | 1.3: `Undetermined` and the handler; merged `2e06eacc` |
+| WP26-U4a | Python developer | WP26-U4a | active | fresh review; gate | 1.1: the three updates and each change's kind; Q1 pins |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
-| WP27-U1 | interface designer | WP27-U1 | built | his review (one sitting) | C-B1 0.4, C-B2 0.2, C-B3 0.5, C-B5 0.5, C-P4 0.3; the two state machines; glossary lines in six entries; trace table |
+| WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
+| WP27-U6 | Python developer | WP27-U6 | active | fresh review; gate | 4.6: the routing check, tests only |
 | WP29 | PM13 (ACE approves) | dev | active | | batch 3, playbooks; scope approved 14:47 (`a92b5c64`) |
-| WP29-U1 | interface designer | WP29-U1 | built | his review (one sitting) | C-P6 0.1, C-B5.3, *play* (noun), *playbook*, section 8's *skill file* narrowed; the vocabulary checks test first; trace table |
+| WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |
