@@ -4,7 +4,9 @@ The words of one row of the rename table share a token: ``deployment`` and ``rig
 ``assessment``; ``fitting``, ``plugin`` and ``adapter``; ``trajectory`` and ``realisation``; ``step`` and
 ``resolution``. A whole word, with an ``a`` or ``an`` before it, is read as that row's token, in the singular or
 the plural, so a diff that only swaps the words (and fixes the article) leaves the two texts equal, and a diff that
-changes anything else does not. Line breaks and spaces are not compared, so that a formatter's work is no change. An identifier such as ``deployment_x`` is no whole word, so it is not swapped.
+changes anything else does not. Not compared: line breaks and all whitespace (indentation and spaces inside strings included), and letter case
+of the swapped words. Whitespace is ignored so that a formatter's reflow is no change; a strict line-by-line run
+over the unit found one difference only, the `LoopBinding(...)` reflow in `spec/logical/resolution.py`. An identifier such as ``deployment_x`` is no whole word, so it is not swapped.
 """
 
 from __future__ import annotations

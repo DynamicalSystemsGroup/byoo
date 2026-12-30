@@ -4,8 +4,6 @@ What the 29 Dec rulings rename in the specification and its tests, to what, and 
 
 Reference commit: `05c567e365075eb4711ae1381b2883c337456dcb`
 
-Head commit: `d2ec1c3636c81fde08b59fe33195bd96b45a1efc`
-
 The reference commit is the `dev` head that unit U2 branched from, after the approved glossary merged (`05c567e3`). The counts below are taken at it and at the head of the unit, the commit that made the renames. The head is named in the line `Head commit` once that commit exists; until then the check reads the working tree.
 
 **How to read old text.** `git show <reference commit>:<path>` prints a file as it was; `git grep -ciEw '<pattern>' <reference commit> -- <path>` counts a pattern's lines per file. The check compares each changed file under `spec/`, `tests/` and `notes/mission-2/architecture/contracts/` with its text at the reference commit.
@@ -35,7 +33,7 @@ The files that the check reads, as globs (`**` any run of characters, `*` a run 
 
 | Pattern | Path | Reference commit | Head |
 |---|---|---|---|
-| `deployments?` | `spec/` | 107 / 28 | 39 / 3 |
+| `deployments?` | `spec/` | 107 / 28 | 38 / 2 |
 | `deployments?` | `tests/` | 138 / 28 | 114 / 11 |
 | `measurements?` | `spec/` | 87 / 18 | 17 / 8 |
 | `measurements?` | `tests/` | 83 / 24 | 45 / 17 |
@@ -61,7 +59,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/functional/examples/game.py` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/functional/examples/letters.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/examples/traceability.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
-| `spec/functional/influence.py` | deployment | 1 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `spec/functional/influence.py` | measurement | 1 | the text of node N-16, compared with the specification's table (renamed with the design set) |
 | `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `spec/logical/components.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
@@ -305,12 +302,12 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 60 for 42 files; kept lines: 354 (deployment 153, measurement 62, fitting 26, trajectory 113).
+- Kept rows: 59 for 42 files; kept lines: 353 (deployment 152, measurement 62, fitting 26, trajectory 113).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
-| a code name (an identifier) | 7 | 38 |
+| a code name (an identifier) | 6 | 37 |
 | a deployment on the custodian's facilities (`deployment.md`, PD-9) | 4 | 93 |
 | a scenario name that is a test id | 4 | 9 |
 | a trajectory of states, and its field | 11 | 105 |

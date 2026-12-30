@@ -144,7 +144,7 @@ class Link:
     coupling : str or None
         For a wire of the resolution, the coupling declaration it rests on.
     droppable : bool
-        True when its target is a block a game or deployment may drop.
+        True when its target is a block a game or rig may drop.
     """
 
     source: str
