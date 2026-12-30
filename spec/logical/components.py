@@ -283,7 +283,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         row = bool(i.get("row"))  # a listing row has no parameters and no posterior state
         wr, lacking = frozenset(), None
         try:
-            wr = a.written(u.params) if d.coupled else wr
+            wr = (d.wr_of(a) if row else a.written(u.params)) if d.coupled else wr
         except KeyError as gap:  # the values need a parameter the draft omits
             if gap.args[0] not in a.params - u.params.keys():
                 raise

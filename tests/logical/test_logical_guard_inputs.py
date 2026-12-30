@@ -82,6 +82,13 @@ def game(roles: Roles | None = None) -> GameDeclaration:
             act("no_flag", "bump"),
             act("reads_b", "plus_b"),
             *(
+                Action(n, frozenset({"by"}), ("s",), values=v)  # values from the parameters, no wr
+                for n, v in (
+                    ("vals_out", lambda p: {"c": p["by"]}),  # c lies outside the step's scope
+                    ("vals_in", lambda p: {"a": p["by"]}),
+                )
+            ),
+            *(
                 Action(  # values from the parameters, and no wr
                     n,
                     frozenset({"by"}),
@@ -349,3 +356,26 @@ def test_a_fact_the_update_reads_is_not_stale_where_the_guard_declares_only_the_
     rig = Rig(a=1.0)
     rig.act("reads_b", 1.0, shock=Shock({(CASE, "b"): 50.0}))
     assert rig.last["actuate.move_result"].kind == "actuated"
+
+
+# A write's scope is checked in a row as in an act.
+
+
+def test_a_values_only_write_outside_the_scope_is_refused_the_same_in_an_act_and_a_row():
+    acted, listed = Rig().act("vals_out", 1.0), Rig().row("vals_out")
+    assert kinds(acted) == not_admissible("c")
+    assert kinds(listed) == kinds(acted)
+
+
+def test_a_values_only_write_within_the_scope_is_allowed_in_an_act_and_a_row():
+    assert isinstance(Rig().act("vals_in", 1.0), ex.Permissible)
+    assert isinstance(Rig().row("vals_in"), ex.Permissible)
+
+
+def test_values_that_read_a_key_no_parameter_declares_are_a_defect_that_raises():
+    typo = Action("typo", frozenset({"by"}), ("s",), values=lambda p: {"a": p["tpyo"]})
+    decl = GameDeclaration("typo", (typo,), tau, {"s": {"a"}})
+    obs = {(CASE, "a"): ex.Read(1.0, 1, "rec", 0)}
+    i = {"move": Act("typo", CASE, {"by": 1.0}), "positions": {CASE: Pos("s")}, "afforded": True}
+    with pytest.raises(KeyError, match="tpyo"):
+        components.state_check(decl)({**i, "observation": obs})
