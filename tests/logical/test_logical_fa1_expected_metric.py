@@ -280,7 +280,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     assert decision.payload["estimate"] is None
     # and no wire takes it to decide, actuate or advance: the verdict and the world are those of no result
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"] == fx.MoveResult("no write", ())
+    assert v["actuate.move_result"] == fx.MoveResult("applied", ())
 
 
 def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():

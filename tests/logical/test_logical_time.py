@@ -169,7 +169,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     """LR-42, in one run: the clock advances, the level rises, the check-up and the deadline guard bite."""
     run = Run()
     v = run.start(deadline=120, interval=60)
-    assert v["actuate.move_result"].kind == "actuated"
+    assert v["actuate.move_result"].kind == "applied"
     assert v["actuate.move_result"].written == ("deadline", "entered_at", "interval")
     assert (
         run.emulated.values()[(CASE, "entered_at")] == START
@@ -183,7 +183,11 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
-    assert permissible(v) and v["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
@@ -201,7 +205,11 @@ def test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it
     early.elapse(119)
     late.elapse(121)
     ok, no = early.do("open_valve"), late.do("open_valve")
-    assert permissible(ok) and ok["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(ok)
+        and ok["actuate.move_result"].kind == "applied"
+        and ok["actuate.move_result"].written == ()
+    )
     assert early.x["held"].sigma[CASE].stage == "draining"
     assert refusal(no) == ((("not admissible",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
@@ -422,7 +430,7 @@ def test_opening_the_valve_writes_the_outflow_so_the_metric_responds_to_the_actu
     before = run.take_reading()
     assert before > 0.0
     v = run.do("open_valve", params={"outflow": 0.9})
-    assert permissible(v) and v["actuate.move_result"].kind == "actuated"
+    assert permissible(v) and v["actuate.move_result"].kind == "applied"
     assert v["actuate.move_result"].written == ("outflow",)
     assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
@@ -441,14 +449,19 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     assert run.emulated.values()[(CASE, "outflow")] == 0.1  # nothing written
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
-    assert permissible(ok) and ok["actuate.move_result"].kind == "actuated"
+    assert permissible(ok) and ok["actuate.move_result"].kind == "applied"
+    assert ok["actuate.move_result"].written
 
 
 def test_open_valve_with_no_outflow_is_permissible_and_writes_nothing():
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve")
-    assert permissible(v) and v["actuate.move_result"].kind == "no write"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
 
 
 def test_the_measure_is_a_pure_function_over_readings():

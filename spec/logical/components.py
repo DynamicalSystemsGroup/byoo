@@ -37,7 +37,7 @@ class Declared(LoopBinding):
     decl: GameDeclaration | None = None
 
 
-ACTUATED = ("actuated", "no write")
+APPLIED = ("applied",)
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
 """Each strength's negation flag: a NOT condition fails when it holds."""
@@ -428,7 +428,7 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permissible) and o is not None and o.kind in ACTUATED:
+        if isinstance(dec, ex.Permissible) and o is not None and o.kind in APPLIED:
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
@@ -469,9 +469,9 @@ def raise_events(d: GameDeclaration) -> Fill:
             {} if made is None else {"processed": made}
         )
         events = [Event("decision", case, *who, payload)]
-        if o is not None and o.kind in ACTUATED and d.metric and u.action == A_Y:
+        if o is not None and o.kind in APPLIED and d.metric and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
-        elif o is not None and o.kind in ACTUATED:
+        elif o is not None and o.kind in APPLIED:
             read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))

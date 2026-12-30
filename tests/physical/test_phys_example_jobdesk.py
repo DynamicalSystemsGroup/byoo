@@ -113,7 +113,7 @@ def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_i
     opened = run.resolve(
         "rae", "open", "j3", {"title": "three"}
     )  # C-K2: open writes the title, scoped to a stage
-    assert kit.actuated(opened) == "actuated" and run.world.values()[("j3", "title")] == "three"
+    assert kit.actuated(opened) == "applied" and run.world.values()[("j3", "title")] == "three"
     assert run.position("j3") == Pos("queued")
 
 
@@ -135,11 +135,13 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     ticket = answer(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
     assert len(jobs.held) == 1  # the hosted oracle holds the job
-    assert kit.actuated(started) == "no write" and run.world.snapshot() == world_state
+    assert kit.actuated(started) == "applied" and started["actuate.move_result"].written == ()
+    assert run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
     assert answer(collected) == work({"size": 3})  # the result is on the reply to the asker
-    assert kit.actuated(collected) == "no write" and run.world.snapshot() == world_state
+    assert kit.actuated(collected) == "applied" and collected["actuate.move_result"].written == ()
+    assert run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
     assert kit.permissible(accepted) and run.position("j1") == Pos("done", status="closed")

@@ -204,7 +204,7 @@ def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple
 
 
 def actuated(v: Mapping[str, object]) -> str | None:
-    """The kind of actuate's move result (``actuated``, ``no write``, ``stale``, ...), none when nothing reached actuate."""
+    """The kind of actuate's move result (``applied``, ``stale``, ...), none when nothing reached actuate."""
     out = v["actuate.move_result"]
     return out and out.kind
 

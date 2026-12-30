@@ -27,7 +27,7 @@ def play(post, x, *resolutions):
 
 def actuated(out):
     move_result = out["reply.result"].move_result
-    return move_result is not None and move_result.kind in ("actuated", "no write")
+    return move_result is not None and move_result.kind == "applied"
 
 
 def refused(out):
@@ -92,7 +92,7 @@ def test_a_change_to_sensor_b_before_confirm_actuates_makes_confirm_stale():
 def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last_value():
     r = play(Post(), x0(a=30.0, b=10.0), "flag", "confirm", "reject")
     assert refused(r.outputs[1]) == (("state check", ("not admissible",), ("corroborated",)),)
-    assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].move_result.kind == "no write"
+    assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].move_result.written == ()
     assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
 
 

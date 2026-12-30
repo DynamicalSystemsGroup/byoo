@@ -257,7 +257,7 @@ class Change:
 
 @dataclass(frozen=True)
 class MoveResult:
-    """A move's result: actuated, no write, stale or cannot be determined; the variables written, and the move's
+    """A move's result: applied, stale or cannot be determined; the variables written, and the move's
     changes where the world model's update gave them."""
 
     kind: str

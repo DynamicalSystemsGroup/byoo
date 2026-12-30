@@ -115,7 +115,7 @@ LAMBDA = (2, 1, 2)
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
-ACTUATED = ("actuated", "no write")
+APPLIED = ("applied",)
 MEASURES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
@@ -221,7 +221,7 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in ACTUATED:
+        if isinstance(d, Permissible) and o is not None and o.kind in APPLIED:
             if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
@@ -234,9 +234,9 @@ class WorkQueue:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the assessment's actuation
+        if o is not None and o.kind in APPLIED and u.action == A_Y:  # the assessment's actuation
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
-        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the move result (spec 2.4)
+        elif o is not None and o.kind in APPLIED:  # σ⁺_c with the move result (spec 2.4)
             events.append(
                 Event("actuation", case, *who, {"move_result": o, "position": after.sigma[case]})
             )
@@ -365,9 +365,8 @@ class Floor:
             return {"move_result": MoveResult("stale"), "world": world}
         u, writes = d.move, self.declared_writes(d.move)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
-        actuated = writes or u.action == A_Y  # the assessment actuates, writing nothing (1.4)
         return {
-            "move_result": MoveResult("actuated" if actuated else "no write", tuple(writes)),
+            "move_result": MoveResult("applied", tuple(writes)),
             "world": world,
         }
 
@@ -531,7 +530,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         shock = floor.law(x["world"], rng_w)
         nxt, values = ev.resolve(x, ask(actor, u, shock))
         o = values["actuate.move_result"]
-        (fresh.discard if o and o.kind in ACTUATED else fresh.add)(actor)
+        (fresh.discard if o and o.kind in APPLIED else fresh.add)(actor)
         traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
     return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
 
@@ -561,7 +560,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].move_result
-        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in ACTUATED:
+        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in APPLIED:
             out.append((d.metrics.values, x["held"].n))
     return out
 
@@ -613,7 +612,7 @@ def diagnose(p: Play) -> Diagnosis:
     actuated = {
         k
         for k, v in enumerate(p.resolutions)
-        if (o := v["actuate.move_result"]) and o.kind in ACTUATED
+        if (o := v["actuate.move_result"]) and o.kind in APPLIED
     }
     moves = {
         k: a for k, a in enumerate(p.ages) if p.resolutions[k]["decide.decision"].move.action != A_Y

@@ -19,7 +19,7 @@ from support.world import Sensor, resolution_instant
 
 from contract_examples import dock_gate as dg
 
-ACTUATED = MoveResult("actuated", ("confirmed",))
+APPLIED = MoveResult("applied", ("confirmed",))
 UNKNOWN = MoveResult("cannot be determined")
 
 
@@ -106,7 +106,7 @@ def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move
     binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
     x, (first, retry) = play(binding, w, ("enter", "b1"), ("enter", "b1"))
     assert w.record(("b1", "confirmed")) == (True, 3)  # the write landed, twice
-    assert lossy.attempts == [ACTUATED, ACTUATED]
+    assert lossy.attempts == [APPLIED, APPLIED]
     assert (
         first["decide.decision"] == retry["decide.decision"]
     )  # the retry is permissible as the first was
@@ -141,10 +141,10 @@ def test_q2_a_late_receipt_has_no_way_into_the_held_state():
     ev = Evaluator(binding, **BASE)
     x = {"world": w.snapshot(), "held": dg.start()["held"]}
     x, v1 = ev.resolve(x, ask("enter", "b1"))
-    assert v1["reply.result"].move_result == UNKNOWN and slow.due == [ACTUATED]
+    assert v1["reply.result"].move_result == UNKNOWN and slow.due == [APPLIED]
     assert x["held"].sigma["b1"] is None
     x, v2 = ev.resolve(x, ask("leave", "b1"))  # the next resolution: the receipt has arrived
-    assert slow.arrived == [ACTUATED] and slow.due == []
+    assert slow.arrived == [APPLIED] and slow.due == []
     assert isinstance(v2["decide.decision"], Refusal)  # nothing in it asks for the receipt
     assert v2["reply.result"].move_result is None
     assert (
