@@ -15,6 +15,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP19 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 7c6aaec2 (`WP19-decisions.md`) |
 | WP20 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 239c2ab9 (`WP20-decisions.md`); one named deferral: the slot checker's two edges (row 50) |
 | WP21 | PM10 (ACE accepts) | dev | accepted | M6, his merge | accepted by the ACE 2026-12-29 17:36 at dev 925f9746; no deferral |
+| WP22 | PM10 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-29 19:19 (`WP22-decisions.md`); phase 1, the research sprint (D-12) |
 | WP19-C0a | test engineer | WP19-C0a | merged | | list skeleton, baseline ids, checker; review PASS |
 | WP19-C0b | test engineer | WP19-C0b | merged | | the inventory and the check of one binding; review PASS |
 | WP19-C1 | Python developer | WP19-C1 | merged | | one `bind`, `apart()`, `emulated_bind`, four requirements reworded; review PASS, CI green |
@@ -78,3 +79,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP21-R7 | PM (prose) | WP21-R7 | merged | | the record's five sentences the R-7 review found stale (bdc093bc) |
 | WP21-R8 | Python developer | WP21-R8 | merged | | the whole-package review's record and checker fixes (fb5dceab) |
 | WP21-U3 | Python developer | WP21-U3 | merged | | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits and a fix round) |
+| WP22-U0 | technical writer | WP22-U0 | active | | the record's index (items, overlaps, section 6 account, the machine-learning section, sources) and the form check with its planted cases |
