@@ -1,6 +1,21 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
+## Handover to PM13 (PM12, Wed 30 Dec 2026, 13:58; kept current until PM13 takes over)
+
+**Open, in order:**
+1. **WP26 (to approve, then run).** Scope drafted for the ACE at `work-packages/WP26-scope-of-work.md` (two fresh reviews, fixes applied). On approval: U0 (the design-record check reads each request at the commit it was sent, from a new sent cell), then U1 (contract text for C-P1, C-P2, C-P5, C-K1, C-K2, C-B1, C-B5 and the glossary lines, one diff for his review under R-15; nothing in `spec/`, the pins or the glossary lands before his recorded review), then U2 (1.4), U3 (1.3), U4a (1.1), U4b (1.2), U5 (the estimator test), U6 (rows applied, fresh reviews). Defaults 5, 7 and 8 go to him explicitly in U1's trace table.
+2. **WP25-F (for the ACE's acceptance).** Merged at `842af82a`: before the second sitting, requests 2 to 5 no longer rest on a request 1 option he did not choose; bearings on the rulings cited as "as ruled (hh:mm)"; batch 1 ruled in the index; the check reads ruling times. On acceptance the ACE sends the second sitting (batches 2 to 5 together); batches 2 and 3 may then join WP26 by his amendment (default 12).
+3. **Accepted today:** WP23 (vocabulary, 498801f8), WP24, WP25 (requests, af18d1ab).
+
+**Request 1, ruled** (`MISSION-3-decisions.md`, his words there): 1.1 at 13:33, no combining: the world model declares a move's update, the laws of motion's forecast and how an observation bears on the facts, each possibly empty; moves and observations overwrite the facts they touch; a forecast runs only where a check asks; uncertainty is the game's; each change carries its kind. 1.2 at 13:10: a guard reads the prior state, the move's parameters and the posterior state. 1.3 at 13:10: true, false or cannot be determined, a reason may attach to cannot be determined, and its handling is not fixed in the guard. 1.4 at 13:10: a grant names an action and may name a role and a stage; leaving either off means any.
+
+**The estimator requirement** (13:34, his clarification): no new glossary term and no estimator in the base, but a Kalman-style estimator stays implementable by a game over the three recorded kinds and the declarations. WP26's R-7 proves it with a scalar predict and correct over the fishery's stock, unnamed in the glossary, the contracts and `spec/`; if it cannot be protected without a name, the ACE takes it back to him.
+
+**Method notes:** gates one at a time in `../byoo-wt/gate` with `scripts/check.sh --full` and a green `ci/<unit>`; proofs of a change are fixed at the commit that made it, never the live tree (U2d's lesson); the kept-row vocabulary tests read the live tree, so a new ruled-sense use needs a kept row; no records push while a gate is up or a dev CI run is in flight.
+
+**Nothing is building now.**
+
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
 | WP18 | PM10 (ACE accepts) | dev | built | the ACE's acceptance | scope approved by the ACE 27 Dec 2026, 16:35 (`WP18-decisions.md`) |
