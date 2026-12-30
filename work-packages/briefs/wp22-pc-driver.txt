@@ -1,0 +1,1411 @@
+WP22: the package check's driver record (the builder of work-packages/WP22-package-check.md), first writing.
+Written Tue Dec 29 23:20:43 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP22-PC, branch WP22-PC, cut from dev at e3299e0e (the merge of U6). Every command of the document
+was run at e3299e0e on a clean tree (the scripts live outside the tree, in a scratch folder, and write nothing to it). Pushed: nothing.
+
+WHAT THIS RECORD HOLDS
+  1. The order of the runs.
+  2. The scripts that produce the pasted outputs, printed in full (run from the repository root; S is the folder that holds them, OUT an empty folder for the outputs).
+  3. The document's template and its assembler (the document is the template with each @@name@@ replaced by the output of that name).
+  4. The replay and refresh note: how to regenerate every output at a later head, and the places of the document that carry a count or a line number.
+
+======================================================================
+1. THE ORDER OF THE RUNS
+======================================================================
+  pc_refresh.sh runs all of it, from the repository root, writing one file for each pasted output:
+  a. time.txt: the record time and the head, with `git status --short` (empty: the tree is clean)
+  b. pc_runs.sh: the pytest -v -k runs of each requirement (R-1 to R-9, the quotations) and the whole check file (182 passed)
+  c. pc_counts.py <section>: what the check's functions read from the real record (items, entries, labels, paths, candidates, placements, inventory, faults, quotations, discoveries)
+  d. pc_mutations.py: one fault at a time planted in the real record's text, in memory, with every check the real-record tests run; the plants of the review's reading are included and pass
+  e. pc_checkmutants.py: one guard of the check disabled at a time, in a copy in a temporary folder, and the planted cases of that guard run on it (they go red)
+  f. pc_survivors.py: fourteen branches of the check disabled, one at a time, and the whole file run on each copy (all 182 pass: the known limits)
+  g. pc_git.py <head>: the merges against the blast radius and the forbidden paths, sizes, attribution; pc_refresh.sh adds the per-merge `git diff --stat`, the diff of the package over the forbidden paths,
+     the merges, `gh run list --branch dev --limit 5`, `ruff format --check .` and `ruff check .`, and the attribution count
+  h. scripts/check.sh (the fast checks), once, in the background, the log kept; scripts/check.sh --full, once, in the background, on a clean tree at the document's first commit; its last lines go in the second commit
+  i. the document is assembled by assemble.py from template.md, a first commit (the document and this record), --full on that commit, a second commit that adds the --full output
+
+======================================================================
+2. THE SCRIPTS
+======================================================================
+--- pc_load.py ---
+"""Shared loader of the pc_*.py scripts: the research check imported by path, and the record read from it.
+
+Run from the repository root. The scripts write nothing to the tree.
+"""
+
+import importlib.util
+import re
+from pathlib import Path
+
+ROOT = Path.cwd()
+spec = importlib.util.spec_from_file_location(
+    "research_check", ROOT / "tests" / "scripts" / "test_research_record.py"
+)
+chk = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(chk)
+
+INDEX_TEXT = chk.INDEX.read_text()
+AREA_TEXT = {kind: (chk.RESEARCH / file).read_text() for kind, file in chk.AREA.items()}
+BODIES = {
+    name: body for text in AREA_TEXT.values() for name, body in chk.entries(text)
+}  # item name -> entry body
+FIELDS = {name: dict(chk.fields(body)) for name, body in BODIES.items()}
+
+
+def first_placement(content: str) -> str:
+    """Which of the five placements an entry's Placement field begins with."""
+    text = content.strip().lstrip("`")
+    for value in sorted(chk.PLACEMENTS, key=len, reverse=True):
+        if text.startswith(value):
+            return value
+    return "?"
+
+
+def words(text: str) -> int:
+    return len(re.findall(r"\w+", text))
+
+--- pc_counts.py ---
+"""The counts the research check computes from the real record, by requirement.
+
+Run from the repository root:  uv run --frozen python -I pc_counts.py <r1|r2|r3|r4|r5|r6|r7|r8|r9|disc|quot|whole>
+Each section calls the check's own functions on the real record and prints what they read. Where a line says
+'(script, not the check)' the comparison is the script's own, made to show a fact the check does not read.
+"""
+
+import os
+import re
+import sys
+from collections import Counter
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from pc_load import (
+    AREA_TEXT,
+    BODIES,
+    FIELDS,
+    INDEX_TEXT,
+    ROOT,
+    chk,
+    first_placement,
+)
+
+ITEMS = list(chk.ITEMS)
+
+
+def r1() -> None:
+    rows, shape = chk.table_in(INDEX_TEXT, "Items", chk.ITEM_COLUMNS)
+    print(f"items table: rows {len(rows)} shape problems {shape}")
+    print("by kind:", dict(Counter(r[1] for r in rows)))
+    print("item_table_problems:", chk.item_table_problems(INDEX_TEXT))
+    print("heading_problems:", chk.heading_problems(INDEX_TEXT))
+    print("index sections:", chk.headings(INDEX_TEXT))
+    print("table_problems (overlaps, section 6):", chk.table_problems(INDEX_TEXT))
+    overlaps, _ = chk.table_in(INDEX_TEXT, "Overlaps", chk.OVERLAP_COLUMNS)
+    print(f"overlaps table: rows {len(overlaps)}")
+    for r in overlaps:
+        print(f"  {r[0]!r} -> counted once under {r[2]}")
+    six, _ = chk.table_in(INDEX_TEXT, chk.SECTIONS[2], chk.SECTION6_COLUMNS)
+    print(f"section-6 table of the index: rows {len(six)}")
+    inventory = (ROOT / "notes/mission-3/code-inventory.md").read_text()
+    lines = chk.section(inventory.replace("## 6. Gaps: requirements with nothing, or only part, to start from", "## Gaps"), "Gaps")
+    inv_rows = chk.tables(lines or [])[0][2:]
+    inv_ids = [re.sub(r"[*\s]", "", r[0]) for r in inv_rows]
+    idx_ids = [re.sub(r"[*\s]", "", r[0]) for r in six]
+    print(f"inventory section 6: rows {len(inv_rows)}: {inv_ids}")
+    print("(script, not the check) the index's rows are the inventory's, in its order:", idx_ids == inv_ids)
+    out = [r for r in six if r[1] == "Out"]
+    print(f"rows out: {len(out)}; each has a reason: {all(len(r[2].split()) >= 5 for r in out)}")
+    for r in six:
+        cells = chk.ENTRY_LINK.findall(r[1])
+        kept = sorted({c for c in cells if c in chk.ENTRY_LINKS})
+        print(f"  {r[0]:<9} -> {'Out' if r[1] == 'Out' else ', '.join(kept)}")
+
+
+def r2() -> None:
+    print("entries by area file:")
+    total = 0
+    for kind, text in AREA_TEXT.items():
+        names = [name for name, _ in chk.entries(text)]
+        wanted = [n for n, k in chk.ITEMS.items() if k == kind]
+        total += len(names)
+        print(f"  {chk.AREA[kind]}: {len(names)} entries; area_problems {chk.area_problems(text, wanted)}")
+    print("entries:", total, "; the seven labels:", chk.LABELS)
+    ok = 0
+    for name in ITEMS:
+        labels = [label for label, _ in chk.fields(BODIES[name])]
+        ok += labels == chk.LABELS
+        if labels != chk.LABELS:
+            print("  out of form:", name, labels)
+    print(f"entries whose labels are exactly the seven, in order: {ok} of {len(ITEMS)}")
+    empty = [(n, label) for n in ITEMS for label, c in FIELDS[n].items() if chk.blank(c)]
+    print("empty fields:", empty)
+    receipts = FIELDS["actuator"]
+    print("the actuator's Receipts parts (text after the label, in words):")
+    for label in ("Candidates", "Takes", "Departs"):
+        parts = chk.RECEIPTS.split(receipts[label])[1:]
+        print(f"  {label}: parts {len(parts)}, words {[len(p.split()) for p in parts]}, receipts_problems {chk.receipts_problems('actuator', BODIES['actuator'])}")
+    others = [n for n in ITEMS if n != "actuator" and chk.RECEIPTS.search(BODIES[n])]
+    print("other entries with a Receipts label (none expected):", others)
+
+
+def r3() -> None:
+    ids = chk.fault_ids(INDEX_TEXT)
+    print(f"{'entry':<24}{'cited paths':>12}  problems")
+    tot = 0
+    for name in ITEMS:
+        content = FIELDS[name]["Contract"]
+        paths = chk.cited_paths(content)
+        tot += len(paths)
+        print(f"{name:<24}{len(paths):>12}  {chk.contract_problems(content, ROOT)}")
+    print("paths cited in Contract fields, with repeats:", tot)
+    distinct = {p for n in ITEMS for p in chk.cited_paths(FIELDS[n]["Contract"])}
+    print("distinct paths:", len(distinct), "; all exist:", all(chk.exists(ROOT, p) for p in distinct))
+    mission = sorted({m for n in ITEMS for m in re.findall(r"\b(?:R-\d+|G\d+)\b", FIELDS[n]["Contract"])})
+    print("(script, not the check) the gaps' Contract fields cite MISSION-3.md:",
+          {n: "`MISSION-3.md`" in FIELDS[n]["Contract"] for n in ITEMS if chk.ITEMS[n] == "gap"})
+    print("the entries that say the specification has no contract (script, not the check):")
+    for n in ITEMS:
+        m = re.search(r"[^.]*specification has no contract[^.]*\.", FIELDS[n]["Contract"])
+        if m:
+            print(f"  {n}: {m.group(0).strip()[:150]}...")
+    print("the index's fault ids (which the Contract faults fields are checked against):", sorted(ids))
+
+
+def r4() -> None:
+    print(f"{'entry':<24}{'rows':>5}{'dated':>7}{'None found':>12}  candidate_problems")
+    total = dated = 0
+    none_found = []
+    for name in ITEMS:
+        content = FIELDS[name]["Candidates"]
+        rows = [r for t in chk.tables(content.splitlines()) for r in t[2:]]
+        d = sum(chk.iso(r[4]) for r in rows if len(r) == 5)
+        nf = bool(re.search(r"none found", content, re.IGNORECASE))
+        if nf:
+            none_found.append(name)
+        total += len(rows)
+        dated += d
+        print(f"{name:<24}{len(rows):>5}{d:>7}{str(nf):>12}  {chk.candidates_problems(content)}")
+    print(f"candidate rows in the fourteen entries: {total}; with an ISO read date: {dated}")
+    print("entries with 'None found':", none_found or "none")
+    print("Searched: lists found in the fourteen entries:", [(n, chk.searched_lists(FIELDS[n]['Candidates'].splitlines())) for n in ITEMS if chk.searched_lists(FIELDS[n]['Candidates'].splitlines())])
+    lines = chk.section(INDEX_TEXT, chk.SECTIONS[3])
+    ml = chk.tables(lines)[0]
+    print(f"machine-learning section's candidates: {len(ml) - 2} (the check needs {chk.MIN_ML_CANDIDATES}); problems {chk.ml_problems(INDEX_TEXT)}")
+    print("read dates:", sorted({r[4] for t in [ml] for r in t[2:]}))
+    reads = Counter(r[4] for n in ITEMS for t in chk.tables(FIELDS[n]['Candidates'].splitlines()) for r in t[2:])
+    print("read dates in the entries:", dict(sorted(reads.items())))
+    spdx = re.compile(r"\b(MIT|Apache-2\.0|BSD-\d|MPL-2\.0|GPL|LGPL|ISC|CC0|CC-BY|Unlicense|EPL|AGPL|BUSL|OFL|Zlib|PSF)")
+    unsaid = re.compile(r"not (read|stated|confirmed)|no licence|states none|does not state|do not state|no SPDX|state no licence|licence .{0,25}not read", re.I)
+    kinds = Counter()
+    unsaid_rows = []
+    for n in ITEMS:
+        for t in chk.tables(FIELDS[n]["Candidates"].splitlines()):
+            for r in t[2:]:
+                kinds["an SPDX-like id in the cell" if spdx.search(r[2]) else "no SPDX-like id (a standard's publisher and version, or a licence not given)"] += 1
+                if unsaid.search(r[2]):
+                    unsaid_rows.append((n, r[0][:34]))
+    print("(script, not the check) licence cell:", dict(kinds))
+    print(f"(script, not the check) rows whose licence cell says the licence was not read, not stated or not confirmed: {len(unsaid_rows)}")
+    for n, c in unsaid_rows:
+        print(f"    {n}: {c}")
+
+
+def r5() -> None:
+    placed = {n: first_placement(FIELDS[n]["Placement"]) for n in ITEMS}
+    print("placement by entry (the value the Placement field begins with; the check requires one of the five and a reason):")
+    for n in ITEMS:
+        print(f"  {n:<24}{placed[n]:<42}problems {chk.placement_problems(FIELDS[n]['Placement'])}")
+    print("count by value:", dict(Counter(placed.values())))
+    print("entries placed in the core:", [n for n in ITEMS if placed[n] == "core"])
+    print("(script, not the check) the core entries' Placement text, first 330 characters:")
+    for n in ITEMS:
+        if placed[n] == "core":
+            print(f"  {n}: {' '.join(FIELDS[n]['Placement'].split())[:330]}")
+    choice = re.compile(r"\b(we|byoo) (choose|chooses|chose|select|selects|picked|picks|recommend|recommends|adopt|adopts)\b|\bchosen\b|\brecommend(ed)?\b", re.I)
+    hits = [(n, label, m.group(0)) for n in ITEMS for label in ("Takes", "Departs", "Placement") for m in [choice.search(FIELDS[n][label])] if m]
+    print("(script, not the check) entries whose Takes, Departs or Placement hold a choice word (choose, select, recommend, adopt, chosen):", hits or "none")
+    for n, label, word in hits:
+        t = " ".join(FIELDS[n][label].split())
+        i = t.lower().index(word.lower())
+        print(f"    {n}, {label}: ...{t[max(0, i - 90):i + 90]}...")
+
+
+def r6() -> None:
+    print(f"{'entry':<24}{'paths':>6}  dispositions named                         confirmed changed  problems")
+    tot = Counter()
+    for n in ITEMS:
+        c = FIELDS[n]["Inventory"]
+        dis = sorted({d for d in chk.DISPOSITIONS if re.search(rf"\b{d}\b", c, re.I)})
+        conf = len(re.findall(r"\bconfirmed\b", c, re.I))
+        chg = len(re.findall(r"\bchanged\b", c, re.I))
+        tot["confirmed"] += bool(conf)
+        tot["changed"] += bool(chg)
+        print(f"{n:<24}{len(chk.cited_paths(c)):>6}  {', '.join(dis):<42}{conf:>5}{chg:>8}  {chk.inventory_problems(c, ROOT)}")
+    print("entries with 'confirmed':", tot["confirmed"], "; entries with the word 'changed':", tot["changed"])
+    inv = {n: FIELDS[n]["Inventory"] for n in ITEMS}
+    print("disposition_problems (the dispositions section against the entries):", chk.disposition_problems(INDEX_TEXT, inv))
+    print("each Inventory field states its verdict with the word 'confirmed' (the last such word):")
+    verdict = Counter()
+    for n in ITEMS:
+        words = re.findall(r"\b(confirmed|changed)\b", FIELDS[n]["Inventory"], re.I)
+        verdict[words[-1].lower()] += 1
+    print(" ", dict(verdict))
+
+
+def r7() -> None:
+    marks = re.findall(r"^#{1,6} .*machine[- ]learning.*$", INDEX_TEXT, re.I | re.M)
+    print("headings that name the machine-learning pipeline:", marks)
+    body = "\n".join(chk.section(INDEX_TEXT, chk.SECTIONS[3]) or [])
+    print("ml_problems:", chk.ml_problems(INDEX_TEXT))
+    print("(script, not the check) the section's words for the two departures:")
+    for needle in ("Actors are in the loop", "dynamical system", "not a computational DAG", "directed acyclic graph"):
+        print(f"  {needle!r}: {needle in body}")
+    cites = [n for n in ITEMS if re.search(r"machine-learning pipeline", BODIES[n], re.I)]
+    print("(script, not the check) entries that name the pipeline:", cites)
+    print("how an entry cites the section (the words around the first mention, 150 characters):")
+    for n in cites:
+        m = re.search(r"machine-learning pipeline", BODIES[n], re.I)
+        around = " ".join(BODIES[n][max(0, m.start() - 80) : m.end() + 70].split())
+        print(f"  {n}: ...{around}...")
+
+
+def r8() -> None:
+    rows, shape = chk.table_in(INDEX_TEXT, chk.SECTIONS[4], chk.FAULT_COLUMNS)
+    print(f"contract-faults table: rows {len(rows)} shape {shape}")
+    print("discovery_problems:", chk.discovery_problems(INDEX_TEXT, chk.SECTIONS[4], chk.FAULT_COLUMNS, "F", ROOT))
+    print(f"{'id':<4}{'item':<30}{'home':<28}contract paths")
+    for r in rows:
+        print(f"{r[0]:<4}{r[3]:<30}{r[7][:26]:<28}{chk.cited_paths(r[4])}")
+    named = {n: FIELDS[n]["Contract faults"] for n in ITEMS}
+    print("binding_problems:", chk.binding_problems(INDEX_TEXT, named))
+    print("Contract faults field of each entry:")
+    for n in ITEMS:
+        print(f"  {n:<24}{' '.join(named[n].split())[:60]!r}")
+    ids = Counter()
+    for n in ITEMS:
+        for f in chk.FAULT_ID.findall(named[n]):
+            ids[f] += 1
+    print("each fault id named in entry fields (count of entries naming it):", dict(sorted(ids.items())))
+    print("entries with 'none':", [n for n in ITEMS if named[n].replace('`', '').strip(' .\n') == 'none'])
+    print("faults_problems of each entry:", {n: chk.faults_problems(named[n], chk.fault_ids(INDEX_TEXT)) for n in ITEMS if chk.faults_problems(named[n], chk.fault_ids(INDEX_TEXT))} or "none")
+
+
+def r9() -> None:
+    print("sources_problems:", chk.sources_problems(INDEX_TEXT))
+    print("Sources section:", repr(" ".join(" ".join(chk.section(INDEX_TEXT, "Sources")).split())))
+    print("the statement the check requires:", repr(chk.SOURCES_STATEMENT + "."))
+
+
+def disc() -> None:
+    for title, cols, prefix in ((chk.SECTIONS[4], chk.FAULT_COLUMNS, "F"), (chk.SECTIONS[6], chk.QUESTION_COLUMNS, "Q")):
+        rows, shape = chk.table_in(INDEX_TEXT, title, cols)
+        print(f"{title}: rows {len(rows)}, shape {shape}, discovery_problems {chk.discovery_problems(INDEX_TEXT, title, cols, prefix, ROOT)}")
+        print(f"  {'id':<4}{'item':<34}{'home'}")
+        for r in rows:
+            home = r[-1]
+            print(f"  {r[0]:<4}{r[3]:<34}{home[:110]}")
+        print("  by proposed home:", dict(Counter(re.match(r'(phase \d|package)', r[-1]).group(1) for r in rows)))
+    rows, _ = chk.table_in(INDEX_TEXT, chk.SECTIONS[6], chk.QUESTION_COLUMNS)
+    dispos = "\n".join(chk.section(INDEX_TEXT, chk.SECTIONS[5]) or [])
+    print("Inventory dispositions changed: begins 'None changed.':", bool(re.search(r"^None changed\.", dispos, re.M)), "; count line:", re.findall(r"^\d+ rows?$", dispos, re.M))
+    # the pointer's other side: the PM's discoveries file
+    pm = (ROOT / "work-packages/WP22-discoveries.md").read_text()
+    pm_rows = [r for t in chk.tables(pm.splitlines()) for r in t[2:]]
+    print("work-packages/WP22-discoveries.md rows:", len(pm_rows), dict(Counter(r[0] for r in pm_rows)))
+    f_rows, _ = chk.table_in(INDEX_TEXT, chk.SECTIONS[4], chk.FAULT_COLUMNS)
+    by_item_pm = Counter(r[3] for r in pm_rows if r[0] == "fault")
+    by_item_ix = Counter(r[3] for r in f_rows)
+    print("(script, not the check) faults by item: file", dict(sorted(by_item_pm.items())), "| index", dict(sorted(by_item_ix.items())), "| same:", by_item_pm == by_item_ix)
+    by_q_pm = Counter(r[3] for r in pm_rows if r[0] == "question")
+    by_q_ix = Counter(r[3] for r in rows)
+    print("(script, not the check) questions by item: file", dict(sorted(by_q_pm.items())), "| index", dict(sorted(by_q_ix.items())), "| same:", by_q_pm == by_q_ix)
+
+
+def quot() -> None:
+    rows, shape = chk.table_in(INDEX_TEXT, chk.SECTIONS[7], chk.QUOTATION_COLUMNS)
+    print(f"Quotations: rows {len(rows)}, shape {shape}")
+    print("quotation_problems:", chk.quotation_problems(INDEX_TEXT, BODIES))
+    print("by entry:", dict(sorted(Counter(r[3] for r in rows).items())))
+    print("distinct source URLs:", len({r[2] for r in rows}))
+    reads = Counter()
+    for r in rows:
+        w = r[4]
+        if w.startswith("the page, read in full") or w.startswith("the repository page, read in full") or w.startswith("the operations page, read in full"):
+            reads["read in full"] += 1
+        elif "within the first 100,000" in w:
+            reads["within the first 100,000 characters of a longer page"] += 1
+        else:
+            reads["other: " + w[:60]] += 1
+    print("'Where read' cell, by kind:", dict(reads))
+    words = Counter("four words or more" if len(r[0].split()) >= chk.MIN_WORDS else "fewer than four words" for r in rows)
+    print("by length:", dict(words))
+    listed = {(r[3], r[0]) for r in rows}
+    known = chk.own_text(ROOT)
+    unlisted = []
+    for name, body in BODIES.items():
+        unlisted += chk.unlisted_problems(name, body, listed, known)
+    print("unlisted_problems (spans of four words or more, in no row and none of byoo's own text):", unlisted)
+    n_other = chk.other_spans(BODIES, listed)
+    print("spans in the entries that are not a listed quotation (the 'Not quotations' count):", n_other, "; its count line problems:", chk.count_problems(INDEX_TEXT, chk.SECTIONS[7], n_other, "spans?"))
+    all_spans = sum(len(chk.spans(b)) for b in BODIES.values())
+    print("all quoted spans in the entries:", all_spans, "= listed", all_spans - n_other, "+ others", n_other)
+    print("the text of the 'Quotations' section before its table, and the 'Not quotations' paragraph, in words:",
+          [len(p.split()) for p in "\n".join(chk.section(INDEX_TEXT, chk.SECTIONS[7]) or []).split("\n\n") if p and not p.startswith("|")][:6])
+
+
+def whole() -> None:
+    pass
+
+
+if __name__ == "__main__":
+    for arg in sys.argv[1:]:
+        print(f"## {arg}")
+        globals()[arg]()
+
+--- pc_mutations.py ---
+"""Plant one fault at a time in the text of the real record, in memory, and print what the check says.
+
+Run from the repository root:  uv run --frozen python -I pc_mutations.py
+The control is the real record with no plant. Nothing is written to the tree.
+'everything' runs the checks the real-record tests run, on a copy of the texts: the index's checks, each area
+file's and entry's, the discoveries, the dispositions, the Contract faults bindings and the quotations.
+"""
+
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from pc_load import AREA_TEXT, INDEX_TEXT, ROOT, chk
+
+KNOWN = chk.own_text(ROOT)
+
+
+def everything(index: str, area: dict[str, str]) -> list[str]:
+    bodies = {name: body for text in area.values() for name, body in chk.entries(text)}
+    found = (
+        chk.heading_problems(index)
+        + chk.item_table_problems(index)
+        + chk.table_problems(index)
+        + chk.ml_problems(index)
+        + chk.sources_problems(index)
+    )
+    ids = chk.fault_ids(index)
+    for kind, text in area.items():
+        found += chk.area_problems(text, [n for n, k in chk.ITEMS.items() if k == kind])
+        found += [p for name, body in chk.entries(text) for p in chk.entry_problems(name, body, ROOT, ids)]
+    found += chk.discovery_problems(index, chk.SECTIONS[4], chk.FAULT_COLUMNS, "F", ROOT)
+    found += chk.discovery_problems(index, chk.SECTIONS[6], chk.QUESTION_COLUMNS, "Q", ROOT)
+    inventory = {n: dict(chk.fields(b)).get("Inventory", "") for n, b in bodies.items()}
+    found += chk.disposition_problems(index, inventory)
+    named = {n: dict(chk.fields(b)).get("Contract faults", "") for n, b in bodies.items()}
+    found += chk.binding_problems(index, named) + chk.reference_problems(index, bodies)
+    found += chk.quotation_problems(index, bodies)
+    rows, _ = chk.table_in(index, chk.SECTIONS[7], chk.QUOTATION_COLUMNS)
+    listed = {(row[3], row[0]) for row in rows}
+    for name, body in bodies.items():
+        found += chk.unlisted_problems(name, body, listed, KNOWN)
+    found += chk.count_problems(index, chk.SECTIONS[7], chk.other_spans(bodies, listed), "spans?")
+    return found
+
+
+# --- editing helpers ----------------------------------------------------------------------------------
+
+
+def once(text: str, old: str, new: str) -> str:
+    assert old in text, f"the plant's anchor is not in the record: {old[:60]!r}"
+    return text.replace(old, new, 1)
+
+
+def nth(text: str, old: str, new: str, n: int) -> str:
+    parts = text.split(old)
+    assert len(parts) > n, old
+    return old.join(parts[:n]) + new + old.join(parts[n:])
+
+
+def line_with(text: str, start: str) -> str:
+    return next(line for line in text.splitlines() if line.startswith(start))
+
+
+def drop_line(text: str, start: str) -> str:
+    return text.replace(line_with(text, start) + "\n", "", 1)
+
+
+def entry_span(text: str, name: str) -> tuple[int, int]:
+    start = text.index(f"\n## {name}\n") + 1
+    end = text.find("\n## ", start + 1)
+    return start, len(text) if end < 0 else end + 1
+
+
+def edit_entry(text: str, name: str, fn) -> str:
+    a, b = entry_span(text, name)
+    return text[:a] + fn(text[a:b]) + text[b:]
+
+
+def set_field(label: str, content: str):
+    """A function that replaces the content of an entry's field (the text after its label up to the next label)."""
+
+    def apply(body: str) -> str:
+        marks = list(chk.LABEL.finditer(body))
+        for i, m in enumerate(marks):
+            if m.group(1) == label:
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+                return body[: m.end()] + " " + content + "\n\n" + body[end:]
+        raise AssertionError(label)
+
+    return apply
+
+
+def in_field(label: str, old: str, new: str):
+    def apply(body: str) -> str:
+        marks = list(chk.LABEL.finditer(body))
+        for i, m in enumerate(marks):
+            if m.group(1) == label:
+                end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+                return body[: m.end()] + once(body[m.end() : end], old, new) + body[end:]
+        raise AssertionError(label)
+
+    return apply
+
+
+def section_rows_dropped(text: str, title: str, keep: int = 0) -> str:
+    lines = text.splitlines()
+    out, inside, seen = [], False, 0
+    for line in lines:
+        if line.startswith("## "):
+            inside = line[3:].strip() == title
+            seen = 0
+        if inside and line.startswith("|"):
+            seen += 1
+            if seen > 2 + keep:
+                continue
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+# --- the plants: (requirement, what is planted, how) ---------------------------------------------------
+
+SLOTS, HOOKUPS, GAPS = (chk.AREA[k] for k in ("slot", "hookup", "gap"))
+
+
+def index_plant(fn):
+    return lambda: (fn(INDEX_TEXT), dict(AREA_TEXT))
+
+
+def area_plant(kind: str, fn):
+    def build():
+        area = dict(AREA_TEXT)
+        area[kind] = fn(area[kind])
+        return INDEX_TEXT, area
+
+    return build
+
+
+PLANTS = [
+    ("R-1", "the sensor's row dropped from the items table",
+     index_plant(lambda t: drop_line(t, "| sensor |"))),
+    ("R-1", "the oracle's row repeated in the items table",
+     index_plant(lambda t: once(t, line_with(t, "| oracle |"), line_with(t, "| oracle |") + "\n" + line_with(t, "| oracle |")))),
+    ("R-1", "a fifteenth row added to the items table",
+     index_plant(lambda t: once(t, line_with(t, "| CA/CP for games |"), line_with(t, "| CA/CP for games |") + "\n| a fifteenth | slot | [slots.md#rules](slots.md#rules) | Here. |"))),
+    ("R-1", "the world model's entry cell no longer links its entry",
+     index_plant(lambda t: once(t, "| world model | slot | [slots.md#world-model](slots.md#world-model)", "| world model | slot | [slots.md#world](slots.md#world)"))),
+    ("R-1", "every row of the overlaps table removed",
+     index_plant(lambda t: section_rows_dropped(t, "Overlaps"))),
+    ("R-1", "every row of the section-6 table removed",
+     index_plant(lambda t: section_rows_dropped(t, "The inventory's section 6"))),
+    ("R-2", "the oracle's Takes label removed",
+     area_plant("hookup", lambda t: edit_entry(t, "oracle", lambda b: once(b, "**Takes.** ", "")))),
+    ("R-2", "the actuator's Takes loses its Receipts label",
+     area_plant("hookup", lambda t: edit_entry(t, "actuator", in_field("Takes", "**Receipts.**", "Receipts.")))),
+    ("R-2", "the sensor's Departs left empty",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Departs", "<!-- to do -->")))),
+    ("R-2", "the oracle's Departs label written as Takes (a repeated label)",
+     area_plant("hookup", lambda t: edit_entry(t, "oracle", lambda b: once(b, "**Departs.**", "**Takes.**")))),
+    ("R-2", "the oracle's entry removed from hookups.md",
+     area_plant("hookup", lambda t: t[: t.index("\n## oracle\n") + 1])),
+    ("R-3", "a path in the world model's Contract that does not exist",
+     area_plant("slot", lambda t: edit_entry(t, "world model", in_field("Contract", "`spec/logical/declarations.py`", "`spec/logical/gone.py`")))),
+    ("R-3", "the CA/CP entry's Contract cites no path",
+     area_plant("gap", lambda t: edit_entry(t, "CA/CP for games", set_field("Contract", "The base reports readings continuously, as the mission says.")))),
+    ("R-4", "a Read date in the roles' candidates written '29 Dec 2026'",
+     area_plant("slot", lambda t: edit_entry(t, "roles", in_field("Candidates", "| 2026-12-29 |", "| 29 Dec 2026 |")))),
+    ("R-4", "the sensor's Candidates replaced by a bare 'None found.'",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Candidates", "None found.")))),
+    ("R-4", "the sensor's Candidates 'None found.' with two places searched",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Candidates", "None found.\n\nSearched:\n- the web, for 'a'\n- the package index, for 'b'")))),
+    ("R-4", "the sensor's Candidates a header with no row and no 'None found.'",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Candidates", "\n" + chk.HEAD)))),
+    ("R-5", "the sensor's Placement a value outside the five",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Placement", "`somewhere`; the reason is stated here in words.")))),
+    ("R-5", "the logs' interface's Placement 'core' with no reason",
+     area_plant("gap", lambda t: edit_entry(t, "the logs' interface", set_field("Placement", "`core`.")))),
+    ("R-6", "the roles' Inventory cites a path that does not exist",
+     area_plant("slot", lambda t: edit_entry(t, "roles", set_field("Inventory", "reuse `spec/logical/gone.py`; confirmed.")))),
+    ("R-6", "the roles' Inventory names no verdict",
+     area_plant("slot", lambda t: edit_entry(t, "roles", set_field("Inventory", "reuse `spec/logical/declarations.py`.")))),
+    ("R-6", "the oracle's Inventory says 'changed' while the index says 'None changed.'",
+     area_plant("hookup", lambda t: edit_entry(t, "oracle", set_field("Inventory", "move `tests/support/world.py`; changed, for a reason of its own.")))),
+    ("R-7", "a second heading on the machine-learning pipeline in the index",
+     index_plant(lambda t: once(t, "## Contract faults\n", "### A note on the machine-learning pipeline\n\n## Contract faults\n"))),
+    ("R-7", "three of the six machine-learning candidates removed",
+     index_plant(lambda t: "\n".join(
+         line for line in t.splitlines()
+         if not line.startswith(("| MLflow", "| ML Metadata", "| ONNX"))) + "\n")),
+    ("R-8", "the sensor's Contract faults drops F4",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Contract faults", "`F3`")))),
+    ("R-8", "an entry names F9, which is no row",
+     area_plant("slot", lambda t: edit_entry(t, "ledger", set_field("Contract faults", "`F9`")))),
+    ("R-8", "F6's row removed from the contract-faults table",
+     index_plant(lambda t: drop_line(t, "| F6 |"))),
+    ("R-8", "F1's proposed home written 'later'",
+     index_plant(lambda t: once(t, "| phase 3 (the contract should say", "| later (the contract should say"))),
+    ("R-8", "F1's contract path does not exist",
+     index_plant(lambda t: once(t, line_with(t, "| F1 |"), line_with(t, "| F1 |").replace("`spec/logical/declarations.py`, `spec/logical/components.py`", "`spec/logical/gone.py`", 1)))),
+    ("R-9", "a sentence added to the Sources section",
+     index_plant(lambda t: t.rstrip("\n") + " Another source was read.\n")),
+    ("R-9", "the Sources statement's last clause dropped",
+     index_plant(lambda t: once(t, "; reference clones were read by file reads only.", "."))),
+    ("R-1 (the review's, not the check's)", "the overlaps rows of receipts and the actuator and of couplings and the oracle removed; two rows stay",
+     index_plant(lambda t: drop_line(drop_line(t, "| receipts and the actuator |"), "| couplings and the oracle |"))),
+    ("R-1 (the review's, not the check's)", "the section-6 row R-9 removed",
+     index_plant(lambda t: drop_line(t, "| R-9 |"))),
+    ("R-3 (the review's, not the check's)", "a tool's name added to the world model's Contract",
+     area_plant("slot", lambda t: edit_entry(t, "world model", in_field("Contract", "A game must fill the slot.", "A game must fill the slot, using scikit-learn.")))),
+    ("R-5 (the review's, not the check's)", "the sensor's Placement is `core` and gives a reason that names a tool",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Placement", "`core`; the tool scikit-learn is placed here because it is liked.")))),
+    ("R-5 (the review's, not the check's)", "the sensor's Takes becomes a choice",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Takes", "We choose SOSA/SSN for the sensor.")))),
+    ("R-7 (the review's, not the check's)", "the machine-learning section no longer says actors are in the loop",
+     index_plant(lambda t: t[: t.index("## The production machine-learning pipeline")] + once(t[t.index("## The production machine-learning pipeline") :], "Actors are in the loop", "Parts are present"))),
+    ("Quotations", "a listed quotation changed by one word in its entry",
+     area_plant("slot", lambda t: once(t, "with formally defined meaning", "with formally defined sense"))),
+    ("Quotations", "a quotation of five words added to the rules' Takes and listed nowhere",
+     area_plant("slot", lambda t: edit_entry(t, "rules", in_field("Takes", "The vocabulary of stages", 'The page says "an invented quotation of the page". The vocabulary of stages')))),
+    ("Quotations", "the Quotations count line says 52",
+     index_plant(lambda t: once(t, "\n53 rows\n", "\n52 rows\n"))),
+    ("Quotations", "a quotation row's source URL is not a link in its entry",
+     index_plant(lambda t: once(t, "https://www.w3.org/TR/owl2-overview/ | world model", "https://www.w3.org/TR/owl2-gone/ | world model"))),
+]
+
+
+def main() -> None:
+    control = everything(INDEX_TEXT, dict(AREA_TEXT))
+    print(f"control: the real record, no plant: {len(control)} problems")
+    for requirement, what, build in PLANTS:
+        index, area = build()
+        found = everything(index, area)
+        first = found[0] if found else "-"
+        print(f"[{requirement}] plant: {what}")
+        print(f"    problems: {len(found)}; first: {first[:170]}")
+
+
+if __name__ == "__main__":
+    main()
+
+--- pc_checkmutants.py ---
+"""Break the check one guard at a time and run the planted cases of that guard: they must go red.
+
+Run from the repository root:  uv run --frozen python -I pc_checkmutants.py
+For each guard of the check, a copy of tests/scripts/test_research_record.py is made in a temporary folder with that
+one line of the check disabled, and the planted-case tests of the guard are run on the copy (pytest -k). The control
+is the same tests on an unbroken copy. The repository's own file is never changed.
+"""
+
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path.cwd()
+SOURCE = (ROOT / "tests" / "scripts" / "test_research_record.py").read_text()
+
+# (guard, the check's line, what it is replaced by, the planted-case tests that read the guard)
+MUTANTS = [
+    ("a missing item", '    found += [f"missing item: {name}" for name in ITEMS if name not in count]\n',
+     "    found += []\n", "an_item_missing_from_the_items_table"),
+    ("a repeated item", '    found += [f"repeated item: {name}" for name, n in count.items() if n > 1]\n',
+     "    found += []\n", "a_repeated_item_fails"),
+    ("a fifteenth item", '    found += [f"not one of the fourteen: {name}" for name in count if name not in ITEMS]\n',
+     "    found += []\n", "a_fifteenth_item_fails"),
+    ("an item of the wrong kind", "        if kind != ITEMS[name]:\n", "        if False:\n", "a_wrong_kind_fails"),
+    ("the index's sections in order", "    if headings(text) == SECTIONS:\n", "    if True:\n",
+     "the_index_sections_must_stand_in_order"),
+    ("a missing label (field)", '    found = [f"missing label: {label}" for label in LABELS if label not in labels]\n',
+     "    found = []\n", "an_entry_missing_a_label"),
+    ("an empty field", '    found += [f"{label}: is empty" for label, content in have.items() if blank(content)]\n',
+     "    found += []\n", "a_field_with_nothing_after_its_label or a_field_or_receipts_part_with_only_markup"),
+    ("a candidate's date not ISO", "        if not iso(row[4]):\n", "        if False:\n", "a_candidate_whose_read_date_is_not_iso_fails"),
+    ("a bare 'None found'", "        if not sizes:\n", "        if False:\n", "none_found_needs_a_searched_list"),
+    ("a trail of fewer than three places", "            if n < MIN_SEARCHED\n", "            if n < 0\n", "none_found_needs_a_searched_list"),
+    ("a candidates table with no row", "    if not none_found and not any(len(table) > 2 for table in found_tables):\n",
+     "    if False:\n", "a_candidates_table_with_a_header_and_no_rows"),
+    ("a cited path that does not exist", "        f\"{label}: path '{p}' does not exist\" for p in cited_paths(content) if not exists(root, p)\n",
+     "        f\"{label}: path '{p}' does not exist\" for p in cited_paths(content) if False\n",
+     "a_path_that_does_not_exist_in_a_contract or a_path_that_does_not_exist_in_an_inventory_field"),
+    ("a contract that cites no path", "    if not cited_paths(content):\n", "    if False:\n", "a_contract_that_cites_no_path"),
+    ("the actuator's Receipts part", "        if label in have and not RECEIPTS.search(have[label])\n",
+     "        if False\n", "the_actuators_entry_needs_a_receipts_part"),
+    ("a placement with no reason", "            if len(reason.split()) >= 3:\n", "            if True:\n",
+     "a_placement_outside_the_five_or_without_a_reason_fails"),
+    ("an inventory with no verdict", '    if not re.search(r"\\b(confirmed|changed)\\b", content, re.IGNORECASE):\n',
+     "    if False:\n", "an_inventory_field_without_a_disposition_or_a_verdict_fails"),
+    ("a fault id that is no row", "        if ids and part not in ids\n", "        if False\n", "an_id_that_is_no_row_of_the_faults_table"),
+    ("an entry naming the wrong faults", "        if named != expected:\n", "        if False:\n",
+     "each_entrys_contract_faults_names_the_faults_of_its_item"),
+    ("'None changed.' against an entry that says changed", '        if re.search(r"\\bchanged\\b", content, re.IGNORECASE)\n',
+     "        if False\n", "the_dispositions_are_a_table_or_none_changed"),
+    ("a second machine-learning section", "    if len(marks) != 1:\n", "    if False:\n", "a_second_machine_learning_section_fails"),
+    ("fewer than four machine-learning candidates", "    if len(found[0]) - 2 < MIN_ML_CANDIDATES:\n", "    if False:\n",
+     "the_machine_learning_section_needs_four_dated_candidates"),
+    ("the Sources statement", '    if body.rstrip(".") != SOURCES_STATEMENT:\n', "    if False:\n", "sources_hold_the_statement"),
+    ("a quotation absent from its entry", "            if quote not in body:\n", "            if False:\n", "a_listed_quotation_is_in_its_entry"),
+    ("an unlisted quotation", "        if len(quote.split()) >= MIN_WORDS and (name, quote) not in listed and not known(quote)\n",
+     "        if False\n", "an_unlisted_quotation_of_four_words_or_more_fails"),
+    ("a count line that is wrong", "        [] if int(counts[0]) == n else", "        [] if True else",
+     "the_count_of_other_spans or faults_need_unique_ids or a_listed_quotation_is_in_its_entry"),
+]
+
+
+def run(source: str, select: str) -> tuple[str, list[str]]:
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "tests" / "scripts"
+        target.mkdir(parents=True)
+        (target / "test_research_record.py").write_text(source)
+        done = subprocess.run(
+            ["uv", "run", "--frozen", "--project", str(ROOT), "pytest", "-q", "--tb=no", "-rf", "-p", "no:cacheprovider",
+             "tests/scripts/test_research_record.py", "-k", select],
+            cwd=tmp, capture_output=True, text=True, check=False,
+        )
+    lines = done.stdout.strip().splitlines()
+    failed = [line.split(" - ")[0].replace("FAILED tests/scripts/test_research_record.py::", "") for line in lines if line.startswith("FAILED")]
+    return lines[-1] if lines else done.stderr.strip()[-200:], failed
+
+
+def main() -> None:
+    print(f"{'guard disabled':<52}{'planted cases run, on the broken copy':<44}")
+    for guard, old, new, select in MUTANTS:
+        assert SOURCE.count(old) == 1, f"the guard's line is not once in the check: {old!r}"
+        _, ok = run(SOURCE, select)
+        tail, failed = run(SOURCE.replace(old, new), select)
+        tail = re.sub(r" in [0-9.]+s", "", tail).strip("= ")
+        print(f"{guard}")
+        print(f"    -k {select!r}")
+        print(f"    unbroken copy: {ok == [] and 'all pass' or 'FAILS'}; broken copy: {tail}")
+        for name in failed[:3]:
+            print(f"        red: {name[:140]}")
+        if len(failed) > 3:
+            print(f"        red: ... and {len(failed) - 3} more")
+        assert failed, f"no planted case went red for: {guard}"
+    print(f"{len(MUTANTS)} guards disabled one at a time; the planted cases of each went red.")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+--- pc_survivors.py ---
+"""Disable a guard branch of the check and run the whole check file: does any test go red?
+
+Run from the repository root:  uv run --frozen python -I pc_survivors.py
+Same method as pc_checkmutants.py (a copy of the check in a temporary folder with one change, the whole file run on
+it), but here a test is expected NOT to go red: these are the branches of guards that no planted case reaches.
+The repository's own file is never changed.
+"""
+
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path.cwd()
+ROOT_LINE = "ROOT = Path(__file__).resolve().parents[2]\n"
+SOURCE = (ROOT / "tests" / "scripts" / "test_research_record.py").read_text()
+# the copy lives in a temporary folder, so it is pointed at this checkout for the real-record tests
+assert SOURCE.count(ROOT_LINE) == 1
+SOURCE = SOURCE.replace(ROOT_LINE, f"ROOT = Path({str(ROOT)!r})\n")
+
+# (function, the branch, the check's text, what it is replaced by)
+BRANCHES = [
+    ("table_in", "the 'rows without N cells' branch",
+     "    if bad:\n        return [], [f\"{title}: rows without", "    if False:\n        return [], [f\"{title}: rows without"),
+    ("table_in", "the missing-section return",
+     "    if lines is None:\n        return [], [f\"missing section: {title}\"]\n", "    if lines is None:\n        return [], []\n"),
+    ("ml_problems", "the 'no table of candidates' return",
+     "        return [f\"{SECTIONS[3]}: no table of candidates\"]\n", "        return []\n"),
+    ("exists", "the absolute-path and '..' rejections",
+     "    return not (token.startswith(\"/\") or \"..\" in Path(token).parts) and (root / token).exists()\n",
+     "    return (root / token).exists()\n"),
+    ("placement_problems", "the isalnum guard (`corex; reason` would pass)",
+     " and not text[len(value) : len(value) + 1].isalnum()", ""),
+    ("searched_lists", "the stop after a list",
+     "        elif counting and line.strip():\n            counting = False\n", "        elif counting and line.strip():\n            pass\n"),
+    ("searched_lists", "the bold `Searched:` form",
+     'r"[ \\t]*(\\*\\*)?Searched:(\\*\\*)?[ \\t]*$"', 'r"[ \\t]*Searched:[ \\t]*$"'),
+    ("faults_problems", "the 'and' and ';' splits", 'r",|;|\\band\\b"', 'r","'),
+    ("cited_paths", "dropping the line suffix `:\\d+`", 'r"(#[^#]*|:\\d+)$"', 'r"(#[^#]*)$"'),
+    ("cited_paths", "the space exclusion", '            " " not in token\n            and "://" not in token\n',
+     '            "://" not in token\n'),
+    ("cited_paths", "the `://` exclusion", '            " " not in token\n            and "://" not in token\n',
+     '            " " not in token\n'),
+    ("blank", "the underscore handling", 'return not re.search(r"[^\\W_]", text)', 'return not re.search(r"\\w", text)'),
+    ("fault_ids", "the strip", 'cells = [row[0].strip("`* ") for row in found[0][2:]] if found else []',
+     "cells = [row[0] for row in found[0][2:]] if found else []"),
+    ("fault_ids", "the fullmatch", "return {cell for cell in cells if FAULT_ID.fullmatch(cell)}",
+     "return {cell for cell in cells if FAULT_ID.match(cell)}"),
+]
+
+
+def run(source: str) -> str:
+    with tempfile.TemporaryDirectory() as tmp:
+        target = Path(tmp) / "tests" / "scripts"
+        target.mkdir(parents=True)
+        (target / "test_research_record.py").write_text(source)
+        done = subprocess.run(
+            ["uv", "run", "--frozen", "--project", str(ROOT), "pytest", "-q", "--tb=no", "-p", "no:cacheprovider",
+             "tests/scripts/test_research_record.py"],
+            cwd=tmp, capture_output=True, text=True, check=False,
+        )
+    lines = done.stdout.strip().splitlines()
+    return re.sub(r" in [0-9.]+s", "", lines[-1]).strip("= ") if lines else done.stderr[-200:]
+
+
+def main() -> None:
+    print("control, the check unbroken:", run(SOURCE))
+    kept = 0
+    for function, branch, old, new in BRANCHES:
+        assert SOURCE.count(old) == 1, f"{function}: the text is not once in the check: {old!r}"
+        result = run(SOURCE.replace(old, new))
+        survived = "failed" not in result
+        kept += survived
+        print(f"{function:<20}{branch:<48}{'SURVIVES' if survived else 'killed  '}  ({result})")
+    print(f"{kept} of {len(BRANCHES)} changes survive the whole file of 182 tests")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+--- pc_runs.sh ---
+#!/bin/bash
+# The pytest -v runs of each requirement: one file for each, in the folder given as $1 (run from the repository root).
+set -u
+OUT=$1
+mkdir -p "$OUT"
+F=tests/scripts/test_research_record.py
+run() { # run <name> <-k expression>
+  local name=$1 expr=$2
+  { echo "\$ uv run --frozen pytest -v -p no:cacheprovider $F -k '$expr'"
+    uv run --frozen pytest -v -p no:cacheprovider "$F" -k "$expr" 2>&1 | sed 's,tests/scripts/test_research_record.py::,,' | grep -v '^platform\|^cachedir\|^rootdir\|^configfile\|^plugins\|^collecting\|^$\|^=* test session starts' | sed 's/ in [0-9.]*s =*$/ in <secs>s =/; s/^=* \(.*passed.*\) =*$/\1/'
+  } > "$OUT/$name.txt"
+}
+run r1 'a_good_index_passes_every_index_check or an_item_missing_from_the_items_table or a_repeated_item_fails or a_fifteenth_item_fails or a_wrong_kind_fails or an_entry_that_is_not_the_items_anchor or an_empty_counted_under_cell or an_items_table_with_other_columns or the_index_sections_must_stand or the_overlaps_and_section_6_tables_need or the_index_has_its_sections_in_order or the_index_lists_the_fourteen_items or the_index_has_the_overlaps_and_section_6'
+run r2 'an_area_file_without_the_entry or an_area_file_with_a_heading_that_is_no_item or an_area_file_with_a_repeated_entry or an_entry_missing_a_label or labels_out_of_order or a_label_inside_a_list_item or the_actuators_entry_needs_a_receipts or the_actuators_receipts_part_may_not or a_field_or_receipts_part_with_only_markup or a_field_with_nothing_after_its_label or a_good_entry_passes or entry_problems_report_each_fault or the_slots_file_holds or the_hookups_file_has or the_gaps_file_has'
+run r3 'a_path_that_does_not_exist_in_a_contract or a_contract_that_cites_no_path or entry_problems_report_each_fault'
+run r4 'a_candidate_whose_read_date or a_candidate_table_with_other_columns or a_candidate_table_with_a_renamed or none_found_needs or candidates_with_neither or a_candidates_table_with_a_header or the_machine_learning_section_needs'
+run r5 'each_of_the_five_placements or a_placement_outside_the_five'
+run r6 'a_path_that_does_not_exist_in_an_inventory_field or an_inventory_path_may_be_read or an_inventory_field_without or the_dispositions_are_a_table or the_index_accounts_for_the_inventory_dispositions'
+run r7 'a_second_machine_learning_section or the_machine_learning_section_needs or the_index_has_one_machine_learning'
+run r8 'fault_ids_are or a_good_faults_table or a_faults_row or faults_need_unique or contract_faults_naming or contract_faults_neither or an_id_that_is_no_row or each_entrys_contract_faults or the_index_lists_each_contract_fault or the_index_lists_each_new_question or new_questions_are_rows or the_dispositions_are_a_table or every_contract_faults_field or a_question_id_in_an_entry'
+run r9 'sources_hold or the_index_states_its_sources'
+run quot 'a_listed_quotation or spans_read or an_unlisted_quotation or the_count_of_other_spans or a_sentence_only_in_the_record or the_known_text or every_quotation_in_the_record'
+{ echo "\$ uv run --frozen pytest tests/scripts/test_research_record.py -q -p no:cacheprovider"
+  uv run --frozen pytest "$F" -q -p no:cacheprovider 2>&1 | tail -4 | sed 's/ in [0-9.]*s$/ in <secs>s/'
+} > "$OUT/whole.txt"
+
+--- pc_git.py ---
+"""R-12 from the history: each unit's merge against the blast radius and the forbidden paths, sizes, attribution.
+
+Run from the repository root:  uv run --frozen python -I pc_git.py [<head>]   (head defaults to HEAD)
+Reads git only; nothing is written.
+"""
+
+import re
+import subprocess
+import sys
+
+HEAD = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
+BASE = "2795ac80"  # the first parent of U0's merge e9da2a24: dev before the package's first unit
+TEST = "tests/scripts/test_research_record.py"
+MERGES = [
+    ("U0", "e9da2a24"), ("U1", "00059b9a"), ("U2", "1fe83b53"), ("U2 (gate, dev merged in)", "f535e85a"),
+    ("U3", "c7895ddf"), ("U0b", "3095e45d"), ("U4", "49b5abda"), ("U5", "8713ba20"), ("U6", "e3299e0e"),
+]
+BLAST = ("notes/mission-3/research/", TEST, "work-packages/WP22-", "work-packages/board.md",
+         "work-packages/INDEX.md", "work-packages/briefs/")
+FORBIDDEN = ("spec/", "pyproject.toml", "uv.lock", "mkdocs.yml", "docs/", ".github/")
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout
+
+
+def kind(path: str) -> str:
+    if path.startswith(FORBIDDEN):
+        return "FORBIDDEN"
+    return "in the blast radius" if path.startswith(BLAST) else "outside both"
+
+
+print(f"{'unit':<26}{'merge':<10}{'first parent':<10}{'files':>6}{'forbidden':>10}{'outside':>8}{'added':>7}{'removed':>8}"
+      f"{'test added':>11}{'non-blank':>10}{'test removed':>13}")
+for unit, merge in MERGES:
+    first = git("rev-parse", "--short=8", f"{merge}^1").strip()
+    files = git("diff", "--name-only", f"{merge}^1", merge).split()
+    classes = [kind(f) for f in files]
+    numstat = [line.split("\t") for line in git("diff", "--numstat", f"{merge}^1", merge).splitlines()]
+    added = sum(int(a) for a, _, _ in numstat)
+    removed = sum(int(r) for _, r, _ in numstat)
+    t_add = t_del = t_blank = 0
+    for a, r, path in numstat:
+        if path == TEST:
+            t_add, t_del = int(a), int(r)
+            patch = git("diff", "-U0", f"{merge}^1", merge, "--", TEST)
+            t_blank = sum(1 for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++") and line[1:].strip())
+    print(f"{unit:<26}{merge:<10}{first:<10}{len(files):>6}{classes.count('FORBIDDEN'):>10}{classes.count('outside both'):>8}"
+          f"{added:>7}{removed:>8}{t_add:>11}{t_blank:>10}{t_del:>13}")
+    for f, c in zip(files, classes):
+        if c != "in the blast radius":
+            print(f"    {c}: {f}")
+
+print()
+print(f"the whole package, {BASE}..{HEAD}: commits {git('rev-list', '--count', f'{BASE}..{HEAD}').strip()}, "
+      f"authors {sorted(set(git('log', '--format=%an', f'{BASE}..{HEAD}').split(chr(10))) - {''})}")
+names = git("diff", "--name-only", BASE, HEAD).split()
+print(f"files changed from {BASE} to {HEAD}: {len(names)}; forbidden: {[n for n in names if kind(n) == 'FORBIDDEN']}")
+outside = [n for n in names if kind(n) == "outside both"]
+print("files outside the scope's blast radius:", outside)
+for n in outside:
+    for line in git("log", "--format=    %h %s", f"{BASE}..{HEAD}", "--", n).splitlines():
+        print(f"  {n}: {line.strip()}")
+
+print()
+body = git("log", "--format=%B", f"{BASE}..{HEAD}")
+print("commit messages with 'Co-Authored-By', 'generated by' or 'generated with' (case-insensitive):",
+      len(re.findall(r"co-authored-by|generated by|generated with", body, re.I)))
+added_lines = [l for l in git("diff", "-U0", BASE, HEAD).splitlines() if l.startswith("+") and not l.startswith("+++")]
+hits = [l for l in added_lines if re.search(r"co-authored-by|generated by|generated with", l, re.I)]
+print(f"added lines of the package's diff that hold those words: {len(hits)}")
+for l in hits:
+    print("    ", l[:150])
+print("lines of the check that name a package, unit or PM id:",
+      [l for l in open(TEST).read().splitlines() if re.search(r"\bWP\d+|\bU\d\b|\bPM\d+", l) and "work-packages/" not in l] or "none")
+
+--- pc_lines.sh ---
+#!/bin/bash
+# The lines of the check's functions and tests, and of the record's sections, that the document cites as test:N and README:N.
+# Run from the repository root. After a change to the check or the record, compare with the document's citations and remap them.
+F=tests/scripts/test_research_record.py
+echo "\$ grep -n '^def ' $F   (the functions the document cites, and every test)"
+grep -n '^def ' $F | sed 's/(.*//' | tr '\n' ' ' | fold -w 150 -s
+echo
+echo "\$ grep -n '^## \|^### ' notes/mission-3/research/README.md"
+grep -n '^## \|^### ' notes/mission-3/research/README.md
+echo "\$ wc -l $F notes/mission-3/research/*.md"
+wc -l $F notes/mission-3/research/*.md
+echo "\$ grep -c '^def test_' $F   (test functions; the parametrised cases make 182)"
+grep -c '^def test_' $F
+
+--- pc_refresh.sh ---
+#!/bin/bash
+# WP22 package check: regenerate every pasted output of the document at the current checkout (the head named by HEADC).
+# Run from the repository root with the checkout clean:  S=<folder of these scripts> OUT=<empty folder> HEADC=<commit> bash $S/pc_refresh.sh
+# Not run here (long): scripts/check.sh (fast tier) and scripts/check.sh --full, each once, in the background, with the log
+# under $OUT; paste the last lines. gh run list reads GitHub, so its rows are of the time of the run.
+set -u
+mkdir -p "$OUT/runs"
+P="uv run --frozen python -I"
+{ TZ=America/New_York date; git rev-parse HEAD; echo "git status --short:"; git status --short; echo "(end of status)"; } > "$OUT/time.txt"
+bash $S/pc_runs.sh "$OUT/runs"
+for s in r1 r2 r3 r4 r5 r6 r7 r8 r9 disc quot; do $P $S/pc_counts.py $s > "$OUT/counts_$s.txt" 2>&1; done
+$P $S/pc_mutations.py > "$OUT/mutations.txt" 2>&1
+$P $S/pc_checkmutants.py > "$OUT/checkmutants.txt" 2>&1
+$P $S/pc_survivors.py > "$OUT/survivors.txt" 2>&1
+$P $S/pc_git.py "$HEADC" > "$OUT/git.txt" 2>&1
+bash $S/pc_lines.sh > "$OUT/lines.txt" 2>&1
+{ echo '$ git diff --stat 2795ac80 '$HEADC' -- spec/ pyproject.toml uv.lock mkdocs.yml docs/ .github/'
+  git diff --stat 2795ac80 $HEADC -- spec/ pyproject.toml uv.lock mkdocs.yml docs/ .github/
+  echo "(end of output; $(git diff --stat 2795ac80 $HEADC -- spec/ pyproject.toml uv.lock mkdocs.yml docs/ .github/ | wc -l | tr -d ' ') lines)"
+  echo '$ git diff --stat 2795ac80 '$HEADC' -- spec/'
+  git diff --stat 2795ac80 $HEADC -- spec/
+  echo "(end of output; $(git diff --stat 2795ac80 $HEADC -- spec/ | wc -l | tr -d ' ') lines)"
+  echo '$ git diff --stat 2795ac80 '$HEADC' | tail -20   (the whole package)'
+  git diff --stat 2795ac80 $HEADC | tail -20; } > "$OUT/diffstat.txt"
+{ echo '$ git log --format="%h %p | %s" -1 <each merge>'
+  for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e; do git log -1 --format='%h %p | %s' $m; done
+  echo '$ git log --oneline --first-parent 2795ac80..'$HEADC' | wc -l'; git log --oneline --first-parent 2795ac80..$HEADC | wc -l | tr -d ' '
+  echo '$ git log --oneline 2795ac80..'$HEADC' | wc -l'; git log --oneline 2795ac80..$HEADC | wc -l | tr -d ' '; } > "$OUT/merges.txt"
+{ for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e; do
+    echo "\$ git diff --stat $m^1 $m"; git diff --stat $m^1 $m; done; } > "$OUT/gitstats.txt"
+{ echo '$ gh run list --branch dev --limit 5'; gh run list --branch dev --limit 5 2>&1
+  echo "\$ gh run list --branch dev --limit 20 | grep -E 'Merge every quotation|U6 merged'   (the runs of U6's merge and of the commit after it)"
+  gh run list --branch dev --limit 20 2>&1 | grep -E 'Merge every quotation|U6 merged'; } > "$OUT/ci.txt"
+{ echo '$ uv run --frozen ruff format --check .'; uv run --frozen ruff format --check . 2>&1
+  echo '$ uv run --frozen ruff check .'; uv run --frozen ruff check . 2>&1; } > "$OUT/ruff.txt"
+{ echo "\$ git log --format=%B 2795ac80..$HEADC | grep -i -c -E 'co-authored-by|generated by|generated with'"
+  git log --format=%B 2795ac80..$HEADC | grep -i -c -E 'co-authored-by|generated by|generated with'; } > "$OUT/attribution.txt"
+
+--- assemble.py ---
+"""Assemble work-packages/WP22-package-check.md from template.md and the outputs of pc_refresh.sh.
+
+Run:  python3 -I assemble.py <template> <OUT folder> <repository root> > <document>
+Each @@name@@ in the template is replaced by the text of an output; the repository's path is written <worktree>.
+"""
+import re
+import sys
+from pathlib import Path
+
+template, out, root = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+text = template.read_text()
+
+
+def read(name: str) -> str:
+    return (out / name).read_text().rstrip("\n")
+
+
+def mutations(tag: str) -> str:
+    lines = read("mutations.txt").splitlines()
+    n = "Quotations" if tag == "quot" else "R-" + tag[1:]
+    head = [f"$ uv run --frozen python -I pc_mutations.py   (the plants of {n})", lines[0]]
+    blocks, i = [], 1
+    while i < len(lines):
+        if re.match(rf"\[{re.escape(n)}[\] ]", lines[i]):
+            blocks += lines[i : i + 2]
+            i += 2
+        else:
+            i += 1
+    return "\n".join(head + blocks)
+
+
+def fast_check() -> str:
+    log = (out / "check_fast.log").read_text().splitlines()
+    keep = [l for l in log if l.startswith("==>") or "passed" in l or l.startswith("exit") or "FAILED" in l or "All checks" in l or "files already formatted" in l]
+    return "$ scripts/check.sh   (started " + read("check_fast_start.txt") + ")\n" + "\n".join(re.sub(r" in [0-9.]+s.*", "", l) for l in keep)
+
+
+def sub(m: re.Match) -> str:
+    name = m.group(1)
+    if name == "TIME":
+        return read("time.txt").splitlines()[0]
+    if name.startswith("mut_"):
+        return mutations(name[4:])
+    if name == "check_fast":
+        return fast_check()
+    if name == "git_stats":
+        return read("gitstats.txt")
+    files = {"git": "git.txt", "merges": "merges.txt", "ci": "ci.txt", "ruff": "ruff.txt", "diffstat": "diffstat.txt",
+             "attribution": "attribution.txt", "survivors": "survivors.txt", "checkmutants": "checkmutants.txt"}
+    if name in files:
+        return read(files[name])
+    if name.startswith("runs/"):
+        return read(name + ".txt")
+    if name.startswith("counts_"):
+        lines = read(name + ".txt").splitlines()
+        return "\n".join([f"$ uv run --frozen python -I pc_counts.py {name[7:]}"] + lines[1:])
+    return read(name + ".txt")
+
+
+body = re.sub(r"@@([A-Za-z0-9_/]+)@@", sub, text).replace(root, "<worktree>")
+sys.stdout.write(body)
+
+--- build.sh ---
+#!/bin/bash
+# build.sh <worktree> <OUT>: the document and the driver record from the template, the scripts and the outputs.
+set -eu
+W=$1; OUT=$2; S=$(cd "$(dirname "$0")" && pwd)
+python3 -I $S/assemble.py $S/template.md $OUT "$W" > "$W/work-packages/WP22-package-check.md"
+DATE=$(head -1 $OUT/time.txt)
+{ sed "s/@@DATE@@/$DATE/" $S/driver_head.txt
+  for f in pc_load.py pc_counts.py pc_mutations.py pc_checkmutants.py pc_survivors.py pc_runs.sh pc_git.py pc_lines.sh pc_refresh.sh assemble.py build.sh; do
+    echo "--- $f ---"; cat $S/$f; echo; done
+  echo "======================================================================"
+  echo "3. THE DOCUMENT'S TEMPLATE (template.md: the document with each output replaced by its @@name@@ mark)"
+  echo "======================================================================"
+  cat $S/template.md
+  cat $S/driver_tail.txt; } | sed "s#$W#<worktree>#g" > "$W/work-packages/briefs/wp22-pc-driver.txt"
+
+======================================================================
+3. THE DOCUMENT'S TEMPLATE (template.md: the document with each output replaced by its @@name@@ mark)
+======================================================================
+# WP22: the package check (R-1 to R-12)
+
+What proves each requirement of `WP22-scope-of-work.md`, and the output of the run that shows it. Written by the package check's builder for the ACE's reading at acceptance; the acceptance record is the ACE's.
+
+**The head.** Every command below was run on a clean tree at **`dev` `e3299e0e`** (the merge of U6, which holds U0 to U6), from @@TIME@@ (New York; the time is from `TZ=America/New_York date`). The package's base is `2795ac80`, the commit before U0's merge `e9da2a24`. This document and its driver record `work-packages/briefs/wp22-pc-driver.txt` add two files under `work-packages/` and nothing the commands read, so a command's output at their commit is the same, and `scripts/check.sh --full` was run on a clean tree at this document's first commit (section 'Held at acceptance'; the commit after it adds only the output). `dev` has moved since `e3299e0e` by records only (`8384330d`, `dd928d25`, `a8e53233`, `2baa5e14`: the PM's and the ACE's rows, a brief and the progress file; no change to `notes/`, `tests/` or `spec/`), and the prose round WP22-F and the check's three guards of WP22-G follow; **this document is therefore written at the head before them and is refreshed to the final head after both merge** (the driver record's section 4 says how: one script regenerates every output, and the places that carry a count or a line number are listed).
+
+**What was read.** `record` is `notes/mission-3/research/`; `README:N` is a line of its index and `test:N` a line of `tests/scripts/test_research_record.py` (1,409 lines; 69 test functions, some parametrised, which make 182 test cases), both at the head above. The citations are the lines printed by `pc_lines.sh` (driver record). The check is written as functions of a text, so each is shown to fail on its fault on a small text (a *planted case*); the real-record tests then run the same functions on the record. Three scripts of the driver record add what a planted case on a small text cannot show:
+
+- `pc_counts.py` imports the check and prints what its functions read from the real record (counts of items, entries, labels, candidates, paths, faults, quotations).
+- `pc_mutations.py` plants one fault at a time in the real record's text, in memory, and runs every check the real-record tests run: the unplanted record has 0 problems, each plant is reported. Plants marked *the review's, not the check's* are on what the check does not read; they pass, which is the point (the requirement is read by the whole-package review).
+- `pc_checkmutants.py` does the converse: it disables one guard of the check at a time, in a copy, and runs the planted cases of that guard, which must go red. This is the red run, reproduced at the head above; the red runs of the units' own test-first work are in their reports.
+
+Who reads what, at a glance (the whole-package review had not run when this was written; this document claims no result of it):
+
+| Requirement | Read by the check (D-5) | Read by the whole-package review |
+|---|---|---|
+| R-1 | the fourteen items once each, their kinds and anchors; the section order; the overlaps and section-6 tables have their columns and a row | the overlaps table's rows (receipts and the actuator, couplings and the oracle); each section-6 row's entry or reason |
+| R-2 | seven labels in order in each entry; a non-empty field; the actuator's Receipts parts | none |
+| R-3 | at least one cited path, and each exists | that a contract names no tool; that the three slots with no specification contract say so |
+| R-4 | the five columns, a non-empty cell, an ISO read date; 'None found' with a trail of three | that a licence is SPDX or a publisher with version and date; upkeep signals |
+| R-5 | one of the five placements, then a reason | that no named tool is placed in the core; that no entry records a choice |
+| R-6 | each cited path exists; a disposition and a verdict; 'None changed.' against the entries | that the disposition quoted is the inventory's |
+| R-7 | one section, at least four dated candidates | that both departures are named; that an entry which draws on the analogy cites the section |
+| R-8 | the faults table, its columns, ids, counts, paths and homes; each entry's field against the table | that each fault is a fault; `spec/` unchanged (this document shows the diff) |
+| R-9 | the Sources section holds the one statement and nothing else | that no private source was opened |
+| R-10 | nothing: the check has no vocabulary step | the vocabulary review |
+| R-11 | itself | whether the planted cases are the right ones |
+| R-12 | nothing (the history is read here) | the units' reports |
+
+The check's whole run at this head, for the reader who wants the count at once:
+
+```text
+@@runs/whole@@
+```
+
+## R-1: the index lists the fourteen items once each with their entries, an overlaps table, and each row of the inventory's section 6
+
+Proof: the Items table (`README:3`, 14 rows; columns `Item | Kind | Entry | Counted under`) read by `item_table_problems` (`test:209`: each of the fourteen once, the kind, the anchor of its entry in the area file for that kind, a non-empty counted-under cell), the section order by `heading_problems` (`test:230`), and the overlaps (`README:24`) and section-6 (`README:35`) tables by `table_problems` (`test:239`: the columns and at least one row). The tests that run them on the real index are `test_the_index_has_its_sections_in_order` (`test:1299`), `test_the_index_lists_the_fourteen_items_once_each_with_their_entries` (`test:1303`) and `test_the_index_has_the_overlaps_and_section_6_tables` (`test:1307`); the fourteen items, their kinds and the anchors are the check's own data (`ITEMS`, `test:31`), written from the scope and never read from the record.
+
+```text
+@@runs/r1@@
+```
+
+What the check computes on the real record, and, where it says *script, not the check*, a comparison the check does not make (`pc_counts.py r1`):
+
+```text
+@@counts_r1@@
+```
+
+The two overlaps the scope names are rows of the table: receipts and the actuator (counted under the actuator's entry), couplings and the oracle (counted under the couplings' entry); two more are listed (the logs' interface and the logs as the custodian's, playbooks and the listing). The check reads only that the overlaps table has a row; it does not read which rows. The index's ten section-6 rows are the inventory's ten, in its order (the script's comparison with `notes/mission-3/code-inventory.md`), seven covered by an entry and three out (R-5, R-14, R-13), each with a reason in the note column. The check reads only that the table has a row. Both are read by the whole-package review (not yet run when this was written).
+
+The planted cases of the fault tests (small text; each passes only when the check reports the fault):
+
+| Test | The plant | The check says |
+|---|---|---|
+| `test_an_item_missing_from_the_items_table_fails` (14 cases, `test:761`) | each of the fourteen items in turn dropped | `missing item: <name>` |
+| `test_a_repeated_item_fails` (`test:767`) | an item listed twice | `repeated item` |
+| `test_a_fifteenth_item_fails` (`test:774`) | a fifteenth row | `not one of the fourteen` |
+| `test_a_wrong_kind_fails` (`test:781`) | a slot listed as a hookup | `kind is ..., expected ...` |
+| `test_an_entry_that_is_not_the_items_anchor_fails` (4 cases, `test:787`) | `slots.md#sensor`, `hookups.md#senzor`, `hookups.md`, `-` | `the entry cell must link <anchor>` |
+| `test_an_empty_counted_under_cell_fails` (`test:792`) | an empty cell | `the counted-under cell is empty` |
+| `test_an_items_table_with_other_columns_fails` (`test:797`) | other columns | `the table must have exactly the columns` |
+| `test_the_index_sections_must_stand_in_order` (`test:803`) | a section out of order | `the sections must be, in order` |
+| `test_the_overlaps_and_section_6_tables_need_their_columns_and_a_row` (`test:827`) | other columns; no rows | `the table has no rows`; the column message |
+
+The same faults planted in the real record, and the plants the check does not read (`pc_mutations.py`; the unplanted record has no problem):
+
+```text
+@@mut_r1@@
+```
+
+## R-2: every entry holds the seven fields in order; the actuator's entry labels a Receipts part in Candidates, Takes and Departs
+
+Proof: `area_problems` (`test:462`: an entry for each item the file is assigned, none repeated, no heading that is no item), `label_problems` (`test:477`: the seven labels once each, in order; a label counts at the start of a paragraph or list item, not inside a sentence), `blank` and `entry_problems` (`test:471`, `test:620`: a field with nothing after its label, once comments, tags and entities are stripped, is empty and fails), and `receipts_problems` (`test:602`: the actuator's Candidates, Takes and Departs each hold a `**Receipts.**` part that is not empty). They run on the real record in `test_the_slots_file_holds_the_entries_of_all_seven_slots_in_form` (`test:1324`), `test_the_hookups_file_has_one_entry_for_each_hookup_in_the_one_form` (`test:1337`) and `test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form` (`test:1353`). The labels are the check's data (`LABELS`, `test:48`).
+
+```text
+@@runs/r2@@
+```
+
+```text
+@@counts_r2@@
+```
+
+The planted cases: `test_an_entry_missing_a_label_fails` (7 cases, `test:1076`, one per label), `test_labels_out_of_order_or_repeated_fail` (`test:1081`), `test_a_label_inside_a_list_item_counts_and_one_inside_a_sentence_does_not` (`test:1087`), `test_a_field_with_nothing_after_its_label_fails_naming_the_entry_and_the_field` (`test:1133`), `test_a_field_or_receipts_part_with_only_markup_is_empty_and_with_text_beside_it_is_not` (`test:1199`), `test_the_actuators_entry_needs_a_receipts_part_in_each_field` (`test:1186`), `test_the_actuators_receipts_part_may_not_be_empty` (`test:1216`), and the three area-file cases (`test:1059`, `test:1065`, `test:1071`). In the real record:
+
+```text
+@@mut_r2@@
+```
+
+## R-3: a contract cites the paths it is stated from, every path exists, and it names no tool
+
+Proof: `contract_problems` (`test:558`) reads the Contract field: at least one backticked path (`cited_paths`, `test:537`: a token with a slash or a known file extension, with its anchor or line suffix dropped, and neither a space nor `://` in it), and each exists in the repository (`path_problems`, `exists`, `test:552`, `test:526`; a path that climbs out of the repository or is absolute is refused). It runs inside the three area-file tests of R-2. Its planted cases: `test_a_path_that_does_not_exist_in_a_contract_fails` (`test:1140`), `test_a_contract_that_cites_no_path_fails` (`test:1147`) and the missing-path row of `test_entry_problems_report_each_fault_with_the_entrys_name_in_front` (`test:1283`).
+
+```text
+@@runs/r3@@
+```
+
+```text
+@@counts_r3@@
+```
+
+All 14 Contract fields cite at least three paths (77 cited, 19 distinct, all existing). The four gaps cite `MISSION-3.md` (R-11, R-17, R-19 or G11, as the scope says for a gap). Where the specification has no contract the entry says so and states the contract from the glossary: the world model's and the playbooks' entries open with 'The specification has no contract for this slot' (the inventory's sections 3 and 6 are cited), and the logs' interface says it of the logs; the couplings' entry says the specification 'has the three values for conditions and not the slot', which is less than 'no contract', and is for the review to read. **That a contract names no tool is not read by the check**: a tool's name planted in a Contract field passes (the plant below). It is read by the whole-package review (not yet run when this was written), as are the three slots' statements.
+
+```text
+@@mut_r3@@
+```
+
+## R-4: each candidate has its facts and its read date; an item with none says 'None found' with a trail of three places
+
+Proof: `candidate_table_problems` (`test:248`: the five columns, no empty cell, a Read date that is a real calendar date written YYYY-MM-DD) and `candidates_problems` (`test:502`: a table with a candidate row, or 'None found' with a `Searched:` list of at least three places, `searched_lists`, `test:487`) on each Candidates field; the machine-learning section's candidates by `ml_problems` (`test:270`; R-7). They run inside the three area-file tests of R-2. The upkeep and licence cells are read only as non-empty.
+
+```text
+@@runs/r4@@
+```
+
+```text
+@@counts_r4@@
+```
+
+In the real record 124 candidate rows (in the fourteen entries) have a Read date, all `2026-12-29`; **no entry says 'None found'**, so the trail check is exercised only by its planted cases (the check's guards of a bare 'None found' and of a trail of fewer than three places are proved red in R-11). The licence cell holds an SPDX identifier in 66 rows; in the other 58 it is a standard's publisher with its version and date (as the scope allows) or says the licence was not given; **33 rows say the licence was not read, not stated or not confirmed** (listed above; the script's pattern is rough, so the count is the script's and not a finding). The check does not read the licence or upkeep cells beyond non-empty, so whether those 33 rows meet 'its licence (SPDX)' is for the whole-package review (not yet run when this was written); it is flagged in the last section.
+
+```text
+@@mut_r4@@
+```
+
+## R-5: placement is one of the five, with its reason; no named tool is placed in the core; no entry records a choice
+
+Proof: `placement_problems` (`test:565`): the field begins with one of the five values (`PLACEMENTS`, `test:49`) and gives a reason of at least three words. Planted cases: `test_each_of_the_five_placements_passes` (5 cases, `test:1173`) and `test_a_placement_outside_the_five_or_without_a_reason_fails` (4 cases, `test:1181`).
+
+```text
+@@runs/r5@@
+```
+
+```text
+@@counts_r5@@
+```
+
+Nine entries are placed in component dependencies, two in the custodian's tooling, and one each in the adapter or image build and in the template game, examples and test support; **one entry, the logs' interface, is placed in `core`**, which is the ACE's call of 21:03 on 29 Dec (`WP22-decisions.md`, 'Two of PM11's questions'): the core's own emit seam, with every named candidate placed outside it. The Placement field of that entry says the candidates are for phase 3 and its only choice word is in the sentence 'Where a tool would sit, if one is chosen', which records no choice. **'No named tool in the core' and 'no entry records a choice' are not read by the check**: a core placement whose reason names a tool, and a Takes that says 'We choose ...', both pass (the plants below). Both are read by the whole-package review (not yet run when this was written); the script's choice-word search above is an aid to it.
+
+```text
+@@mut_r5@@
+```
+
+## R-6: Inventory states the inventory's disposition with its paths, then 'confirmed' or 'changed'
+
+Proof: `inventory_problems` (`test:577`): each backticked path exists in the tree or at the commit it names (`<commit>:<path>`, for the first mission's files), one of the five dispositions (reuse, learn from, move, delete, gap) is named, and the field says `confirmed` or `changed`; `disposition_problems` (`test:349`) reads the index's 'Inventory dispositions changed' section against the entries (`README:86`: a table, or 'None changed.' and then no entry may say changed). Planted cases: `test_a_path_that_does_not_exist_in_an_inventory_field_fails` (`test:1151`), `test_an_inventory_path_may_be_read_at_a_commit_that_has_it` (`test:1156`), `test_an_inventory_field_without_a_disposition_or_a_verdict_fails` (`test:1166`), `test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong` (`test:917`); the real-record test is `test_the_index_accounts_for_the_inventory_dispositions_the_research_changed` (`test:1385`).
+
+```text
+@@runs/r6@@
+```
+
+```text
+@@counts_r6@@
+```
+
+All fourteen say `confirmed` and none says `changed`, and the index says 'None changed.' (0 rows), as the discoveries file says (no changed disposition). The inventory is a dated snapshot; the ACE's call of 20:45 (`WP22-decisions.md`) is that an entry quotes the inventory's disposition with its path and gives the current path where a part has moved. That each quoted disposition is the inventory's is read by the whole-package review (not yet run when this was written).
+
+```text
+@@mut_r6@@
+```
+
+## R-7: one section on the production machine-learning pipeline, naming both departures; an entry that draws on the analogy cites it
+
+Proof: `ml_problems` (`test:270`): exactly one heading that names the machine-learning pipeline, and in its section a candidates table of at least four rows, each in the candidate form with an ISO read date. Planted cases: `test_a_second_machine_learning_section_fails` (`test:809`) and `test_the_machine_learning_section_needs_four_dated_candidates` (`test:815`); real: `test_the_index_has_one_machine_learning_section_with_dated_candidates` (`test:1311`).
+
+```text
+@@runs/r7@@
+```
+
+```text
+@@counts_r7@@
+```
+
+The section (`README:52`) has six candidates read on 2026-12-29 and, in its prose, the two departures: 'Actors are in the loop' and 'a game is a dynamical system (distributed control and a dynamic game), not a computational DAG'. Twelve entries name the section; the image definition and the logs' interface do not mention it. **That both departures are named, and that an entry which draws on the analogy cites the section, are not read by the check** (the plant below: removing the first departure passes); the whole-package review reads them (not yet run when this was written). Two of the twelve mentions are not citations of the analogy but a note of a date the section and a PyPI page give differently (metrics, couplings), and one (oracle) is a quoted comparison of upkeep signals; they are listed above as the script found them.
+
+```text
+@@mut_r7@@
+```
+
+## R-8: the index lists each contract fault once; each entry's Contract faults is 'none' or names a row; `spec/` is unchanged
+
+Proof: `discovery_problems` (`test:318`) on the 'Contract faults' table (`README:71`: columns `ID | Name | Date | Item | Contract path | What is wrong | Evidence | Proposed home`; a count line equal to the rows, unique ids `F<n>`, an ISO date, items among the fourteen, a proposed home that begins `phase 2`, `phase 3` or `package: `, every cited path existing, and a contract path cited); `binding_problems` (`test:372`: each entry's field names exactly the ids whose item it is) and `faults_problems` (`test:587`: `none` or ids that are rows); `fault_ids` (`test:300`); `reference_problems` (`test:386`: a question id in an entry is a row of 'New questions'). Real-record tests: `test:1375`, `test:1380`, `test:1385`, `test:1391`.
+
+```text
+@@runs/r8@@
+```
+
+```text
+@@counts_r8@@
+```
+
+Six faults, F1 to F6, each with its item, its contract paths and a proposed home of phase 3 (with phase 2 pressing four of them); F4 names two items and is named by both entries (sensor and actuator), which the binding check expects. Eight entries say `none`. The fault's substance (that each is a fault, and that its evidence bears it) is read by the whole-package review (not yet run when this was written).
+
+```text
+@@mut_r8@@
+```
+
+`spec/` is unchanged over the whole package: the diff from the base to the head, over `spec/` and over every forbidden path of R-12, is empty.
+
+```text
+@@diffstat@@
+```
+
+## R-9: sources are public, and the index says that no private source was opened
+
+Proof: `sources_problems` (`test:289`): the Sources section holds the one statement, 'No private source was read; text read from the web or a clone was taken as data; reference clones were read by file reads only', and nothing else. Planted case `test_sources_hold_the_statement_and_nothing_else` (`test:821`); real: `test_the_index_states_its_sources_once_and_in_the_one_form` (`test:1315`).
+
+```text
+@@runs/r9@@
+```
+
+```text
+@@counts_r9@@
+```
+
+The check reads the statement; **that it is true is not something a check can read**. It is read by the whole-package review of the record and of each unit's report (not yet run when this was written). The ACE's condition (no private repository, proposal or note named even as not opened) is the reason the statement is the generic one; this document names none.
+
+```text
+@@mut_r9@@
+```
+
+## R-10: the record uses the glossary's words
+
+The check has **no vocabulary step**. What it fixes by data are the glossary's words for the fourteen items and the section titles of the index (`ITEMS`, `SECTIONS`), and its quotation check (below) keeps the words in quotation marks apart from byoo's own prose; it does not search for any word of the glossary's section 8 or any name of section 9. R-10 is read by the fresh vocabulary review, which is the whole-package review's (not yet run when this was written; the units' own vocabulary reviews were U5's, in the PM's progress file and not repeated here).
+
+## R-11: D-5's check is green on the record and has a planted case, red before green, for each fault D-5 names
+
+Proof: the check is green on the record at the head (the whole run, above: 182 passed); the check is 1,409 lines (`test:1` to `test:1409`: the checks `test:195` to `test:636`, the small texts `test:638` to `test:746`, the planted cases `test:748` to `test:1288`, the real-record tests `test:1290` to `test:1409`). The faults D-5 names are a missing or repeated item, a missing field, a candidate without its date, a bare 'None found', and a cited path that does not exist; each has planted cases (R-1 to R-4 above), and the ACE's calls of 20:52 and 21:35 added an empty field and a candidate-less table (the guards of U0b). **The red run is reproduced here at the final head**: each guard was disabled in a copy of the check, one at a time, and its planted cases were run on the copy; the planted cases of each guard went red, and passed on the unbroken copy (`pc_checkmutants.py`; the copy is made in a temporary folder and the repository's file is never changed). 25 guards were disabled, among them each fault D-5 names: a missing item, a repeated item, a missing field, a candidate without its date, a bare 'None found' (and a trail of fewer than three places), and a cited path that does not exist.
+
+```text
+@@checkmutants@@
+```
+
+The units' own red runs are in their reports; they cannot be reproduced from the final state, and this run replaces them with one that can. The faults D-5 names are also planted in the real record under R-1 to R-4 above (`pc_mutations.py`): a missing item, a repeated item, a missing label, a bad read date, a bare 'None found' and a nonexistent path each give a named problem. The size of each unit's test diff is in the table under R-12.
+
+## R-12: research only; units of about 600 lines; test first; fresh reviews; `scripts/check.sh --full` and CI green; no AI attribution
+
+Proof, from the history. The merges of the package (`pc_git.py`): U0 `e9da2a24`, U1 `00059b9a`, U2 `f535e85a` (the gate's merge of `dev` into the unit's merge `1fe83b53`: `f535e85a` is the commit `dev` took, and the unit's own change is its first parent's diff, so both are shown), U3 `c7895ddf`, U0b `3095e45d`, U4 `49b5abda`, U5 `8713ba20`, U6 `e3299e0e`.
+
+```text
+@@merges@@
+```
+
+For each merge, `git diff --stat <merge>^1 <merge>` (the unit as `dev` received it), then the classes of its files (`pc_git.py`: the blast radius of the scope is `notes/mission-3/research/`, the check's file, the PM's `work-packages/WP22-*.md`, `board.md`, `INDEX.md` and `briefs/`; forbidden are `spec/`, `pyproject.toml`, `uv.lock`, `mkdocs.yml`, `docs/` and `.github/`):
+
+```text
+@@git_stats@@
+```
+
+```text
+@@git@@
+```
+
+Each unit's merge touched only the record and the check (U0b one file, U6 four), the gate's merge of `dev` into U2 (`f535e85a`) only the PM's and the ACE's records, and none touched a forbidden path; the whole package touches 18 files, none forbidden. Two files outside the scope's list were touched by the ACE's own commits (`work-packages/MISSION-3-decisions.md`, `work-packages/driver-log.md`), which the scope's reference-commit note says are not the package's, and no unit touched them. The sizes: U0 added 839 lines to the check (649 not blank) and 81 to the index, which the ACE accepted at 19:52 and 19:58 (`WP22-decisions.md`); U5 added 468 (380 not blank), within the guide; the other units' test diffs are 0 to 64 lines. The rule of no package or unit id in a line added under `tests/` holds (the last line of the output above: none).
+
+No attribution: zero commits with `Co-Authored-By` or `generated by` in the 70 commits of the package, and zero added lines with those words in the package's diff:
+
+```text
+@@attribution@@
+```
+
+CI on `dev`. The five latest runs are records commits after `e3299e0e` (one was cancelled when a newer push superseded it, one was still running); the runs of U6's merge and of the commit after it are the last two lines:
+
+```text
+@@ci@@
+```
+
+`scripts/check.sh` (the fast checks) and the formatter, on the clean tree at `e3299e0e`:
+
+```text
+@@check_fast@@
+```
+
+```text
+@@ruff@@
+```
+
+`scripts/check.sh --full` is under 'Held at acceptance' below.
+
+## The package's discoveries: a pointer, not a copy
+
+The count is 15: **6 contract faults** (F1 to F6), **0 changed dispositions**, **9 new questions** (Q1 to Q9), in the index at `README:71`, `README:86` and `README:94`, and in the PM's file `work-packages/WP22-discoveries.md`, whose rows the index's tables were written from (the script compares the two by item and finds them the same). By item and proposed home (`pc_counts.py disc`):
+
+```text
+@@counts_disc@@
+```
+
+| Item | Faults | Questions | Proposed home |
+|---|---|---|---|
+| rules | F1 | | phase 3 |
+| roles | F2 | | phase 3 |
+| sensor | F3, F4 | | phase 3 (phase 2 presses F3) |
+| actuator | F4 | Q2 | phase 3 |
+| the logs' interface | F5 | | phase 3 |
+| metrics | F6 | Q6 | phase 3 |
+| world model | | Q1 | phase 3 (phase 2 presses it) |
+| oracle | | Q3 | phase 3 |
+| ledger | | Q7 | phase 3 |
+| couplings | | Q8 | phase 3 |
+| playbooks | | Q9 | phase 3 (phase 2 presses it) |
+| CA/CP for games | | Q4 | phase 2, then phase 3 |
+| CI/CD for games, CA/CP for games | | Q5 | a package of its own: the vocabulary package (a glossary-entry request to the chief engineer) |
+
+Seven questions and all six faults go to phase 3; one question goes first to phase 2 (Q4), one to the vocabulary package (Q5). The ACE places each at acceptance (`WP22-decisions.md`, 20:16). Eight entries say `none` in Contract faults (world model, ledger, playbooks, couplings, oracle, the image definition, CI/CD for games, CA/CP for games); the question ids appear in entries in prose, and the check requires each to be a row.
+
+## The quotations: the facts
+
+The index's 'Quotations' section (`README:112`) lists **53 rows**: text in quotation marks that an entry gives as the words of a candidate's page or of a standard, each with its source URL, its entry and where it was read. The check reads them by `quotation_problems` (`test:402`): the section's count line equals the rows; each row's quotation stands verbatim in the entry it names; its source URL is a link in that entry's Candidates field; no cell is empty. It also reads the other quotation marks: `unlisted_problems` (`test:443`) fails a quoted text of four words or more, outside the Inventory field, that is in no row and is not byoo's own text (found by `git grep` in the tree outside the record and the check, and in the first mission's tree at `f2d8fcec`: `own_text`, `test:429`); the section's second count, 'Not quotations', must equal the quoted spans left over (`other_spans`, `test:454`, `count_problems`, `test:307`). Real-record test: `test_every_quotation_in_the_record_is_listed_with_its_source_or_is_byoos_own_text` (`test:1399`).
+
+```text
+@@runs/quot@@
+```
+
+```text
+@@counts_quot@@
+```
+
+**What the check does not do:** it does not fetch a page, so it cannot know that a listed quotation is on its page. That is the work of U6 and of the whole-package review. Every row was fetched in U6 and raw-read by U6's reviewer; the whole-package review reads every row again. This document does not claim more. The 'Where read' column of the rows says how much of each page was read: 30 rows a page read in full, 22 within the first 100,000 characters of a longer page, and one a releases page as fetched.
+
+```text
+@@mut_quot@@
+```
+
+## Known limits of the form check
+
+The check is a form check (D-5): it reads the form of the record and not its content, and it guards what it names. **Fourteen changes to the check's own code, in nine functions, leave all 182 tests green** (`pc_survivors.py`: each disabled in a copy of the check, the whole file run on the copy; 14 of 14 survive). They are branches of guards that work, which no planted case reaches; they are not defects of the record, and no real entry falls into them. The ACE reports them to the chief engineer as a deferral (`WP22-decisions.md`, the row of 23:12, which is on `dev` after this head), and there is no further round on the check for them. By name:
+
+| Function | The branch no planted case reaches | What it would let through |
+|---|---|---|
+| `table_in` (`test:159`) | the 'rows without N cells' branch; the missing-section return | a table row with the wrong number of cells, not reported by this function (it reads the index's items, overlaps, section-6, faults, questions, dispositions and quotations tables); the return that reports a missing section is not reached either |
+| `ml_problems` (`test:270`) | the 'no table of candidates' return | a machine-learning section with no table, not reported by this function |
+| `exists` (`test:526`) | the absolute-path and `..` rejections | a cited path that climbs out of the repository or is absolute, when it exists (the planted paths do not exist anyway) |
+| `placement_problems` (`test:565`) | the `isalnum` guard | a value that begins with a placement and runs on into a word: `corex; reason` would pass as `core` |
+| `searched_lists` (`test:487`) | the stop after a list; the bold `Searched:` form | a trail counted past its own list; the bold form of the label being read |
+| `faults_problems` (`test:587`) | the `and` and `;` splits | ids joined by `and` or `;` read as one |
+| `cited_paths` (`test:537`) | dropping the `:\d+` line suffix; the space and `://` exclusions | a path with a line number read as a different path; a phrase or a URL in backticks read as a path |
+| `blank` (`test:471`) | the underscore handling | a field of only underscores counted as content |
+| `fault_ids` (`test:300`) | the strip and the full match | a decorated id (backticks, bold) read as an id; an id with a suffix (`F1x`) read as an id |
+
+```text
+@@survivors@@
+```
+
+The whole-package review's own run of 100 changes (75 killed) is its report's; the 14 above are the ones this document reproduced for the named branches. Three holes found by that review are **not** limits: they are being closed by unit WP22-G (a link cell must hold a URL or a path; Inventory must hold a path or a quoted disposition; a Receipts table needs a row), and the counts and lines of this document will be refreshed after it merges.
+
+## Flagged and not fixed
+
+Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. The following are for the ACE; none blocks a requirement the check reads, and each is in a part the whole-package review reads (not yet run when this was written).
+
+1. **R-4, the licence cells.** 33 of the 124 candidate rows say the licence was not read, not stated or not confirmed (a documentation page of a tool: immudb, JSON Lines, Python `logging`, the Docker and uv pages, the Twelve-Factor App, FMI, PyViability, Debezium and others, listed in R-4's output). R-4 asks for an SPDX licence, or a standard's publisher, version and date; the check reads these cells as non-empty only. Where the cell is 'not read', the requirement's letter is not met for that row; whether the scope's 'definition of good enough' tolerates it is the review's and the ACE's.
+2. **Two dates the record carries unreconciled**, both disclosed in the entries: the scikit-learn 1.10.0 release date (2026-12-09 in the metrics and couplings entries from the PyPI page, 2026-12-10 in the index's machine-learning table), and the DMN version's date in the rules entry (September 2026 on the page; its document number is `formal/25-12-02`).
+3. **The check does not read** the content of R-1's overlaps rows or the section-6 rows, R-3's 'no tool in a contract', R-5's 'no tool in the core' and 'no choice', or R-7's two departures; the plants above show each passes when the fault is planted. The scope names the review as their reader, so this is a limit and not a gap in the scope.
+4. **No entry says 'None found'**, so that path of D-5 is proved by planted cases only (R-4, R-11).
+5. **The couplings' entry** says the specification has the three values for conditions and not the slot, where the scope names the couplings slot among those with no specification contract (R-3); the wording differs, the substance is stated.
+6. **The units' red runs are not in the history**: a unit's test and its code are in one file and one commit set, so red-before-green is not reproducible from the final state. This document reproduces the red by disabling each guard (R-11), which is not the same evidence as the units' reports.
+
+## Held at acceptance
+
+The head of this check is `e3299e0e` plus the two files this check adds, and the commands above were run on the clean tree before they were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its last lines follow (added in the second commit).
+
+======================================================================
+4. THE REPLAY AND THE REFRESH
+======================================================================
+  Replay. Check out the head named in the document (or a later commit that changes nothing under notes/mission-3/research/, tests/scripts/test_research_record.py, spec/ and docs/), with the tree clean, and from
+  the repository root run
+      S=<folder with the scripts of section 2 saved as files> OUT=<an empty folder> HEADC=<the head> bash $S/pc_refresh.sh
+  then run scripts/check.sh and scripts/check.sh --full once each, in the background (their logs are the check_fast.log and the full log; the document pastes the lines of the steps and the last lines), and
+      python3 -I $S/assemble.py <template.md of section 3> $OUT <repository root> > work-packages/WP22-package-check.md
+  Each output is compared with the document's block. The scripts import tests/scripts/test_research_record.py by path and call its functions; nothing is written to the tree. pc_checkmutants.py and pc_survivors.py
+  write their copies of the check in a temporary folder and delete them. Run the scripts with `uv run --frozen python -I` so that no stray module of the folder shadows the standard library.
+  `gh run list` reads GitHub, so its rows are of the time of the run.
+
+  The refresh after WP22-F (the record's prose) and WP22-G (the check's three guards: a link cell holds a URL or a path; Inventory holds a path or a quoted disposition; a Receipts table needs a row).
+  Run the replay at the final head, then read these places of the template, which carry a figure or a line that the outputs do not carry by themselves:
+    - the head and the base in the first paragraph (the commit, the 'dev has moved' sentence);
+    - `test:N` and `README:N` citations: pc_lines.sh prints the lines of every function and test the document cites, and of the index's sections; remap each citation from its output;
+    - the counts of the check: '1,409 lines; 69 test functions ... 182 test cases' (the first paragraph and R-11), 'test:195 to test:636, test:638 to test:746, test:748 to test:1288, test:1290 to test:1409' (R-11), '182 passed' (the whole run) and
+      'the whole file of 182 tests' (the known limits), '25 guards' (R-11) and '14 of 14' / 'Fourteen changes ... nine functions' (the known limits: after WP22-G a branch it closes would be killed; the table must name the branches that still survive);
+    - the record's counts: 53 quotations, 31 URLs, 30 / 22 / 1 'where read' (the quotations), 124 candidate rows, 66 / 58 / 33 licence cells (R-4), 77 / 19 paths (R-3), the placement counts (R-5), the sizes in the R-12 table;
+    - the discoveries table and its counts (6 / 0 / 9), which the index and WP22-discoveries.md own, and the quotations' 'Not quotations' count (178 spans);
+    - the 'Flagged and not fixed' section: each item is the builder's observation at the first head; after WP22-F, strike what it fixed and keep what it left.
+  The prose of the template says 'not yet run when this was written' of the whole-package review; the refresh states instead which of its results the ACE has recorded, or keeps the sentence.
+  Whoever refreshes should rerun pc_mutations.py first: a plant whose anchor text the prose round removed stops with an assertion naming the text; move the plant to the new wording.
