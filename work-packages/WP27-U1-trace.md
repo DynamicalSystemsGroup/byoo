@@ -59,9 +59,6 @@ WP29-U1 also raises C-B5 (to 0.5) in the same sitting; whichever of the two merg
 
 ## Settled in the text
 
-- C-B3 keeps its id and title (*Log store, with the event schema*) though the base holds no store; the clauses say so in the Interface. A retitle is open for his review.
-- `README.md` section 5's *Extension* paragraph still names "a log store" for the append gap; the paragraph is outside this unit's rows and is unchanged.
-- The refusal rows in `couplings.md` and `parts.md` (C-K2, C-P1, C-P2) that say "stale" as a refusal are outside this unit's contracts and are unchanged.
 - C-B5.9 and C-B5.3 are untouched (WP26's and WP29's). The status of an actuation is read by a guard as the position is (C-B5.16).
 - The glossary: lines only in *result*, *move*, *actuation*, *receipt*, *reading* and *resolution*; no entry added or removed; *identity* stays a player's. The crosswalk's five repeated definitions follow, and one scope note (*unsafe control action*) that said the stale test refuses.
 - Level of detail: the contracts name no function, type or library.
