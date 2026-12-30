@@ -914,7 +914,15 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
 def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
     parameters = list(inspect.signature(bd.bind).parameters)
-    assert parameters == ["decl", "sensors", "actuators", "custodian", "oracle_calls", "afforded"]
+    assert parameters == [
+        "decl",
+        "sensors",
+        "actuators",
+        "custodian",
+        "oracle_calls",
+        "afforded",
+        "handler",
+    ]
     assert {f.name for f in fields(bd.Bound)} == {f.name for f in fields(components.Declared)}
 
 

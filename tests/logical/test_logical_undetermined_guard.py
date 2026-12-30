@@ -1,0 +1,153 @@
+"""A guard answers true, false or cannot be determined, with an optional reason (C-P2.5, C-K2.8, C-B5.9, C-B5.24).
+
+With no handler a MUST guard that cannot be determined refuses as cannot be determined and a SHOULD warns, each
+naming the reason where there is one. A binding may name a handler, which receives the action, the guard and the
+reason and answers refuse, warn, hold or allow; a move it would let land past a MUST guard that was not true is
+refused as cannot be determined. The handler is the binding's: the declaration names none.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+
+import pytest
+from contract_examples.review_desk import Desk, desk, reasons, refusals, warnings
+from functional.base import Act, Pos
+from logical import components
+from logical.declarations import Action, Condition, GameDeclaration, Undetermined
+
+OUTSTANDING = {("m1", "reports"): ("accept", None)}
+SETTLED = {("m1", "reports"): ("accept", "accept")}
+CANNOT = "cannot be determined"
+HELD = "held for a person"
+
+
+def tau(action, at, p):
+    return Pos("s")
+
+
+def game(answer) -> GameDeclaration:
+    actions = (
+        Action("must", at=("s",), guards=(("MUST", "c"),)),
+        Action("should", at=("s",), guards=(("SHOULD", "c"),)),
+    )
+    return GameDeclaration(
+        "guard game", actions, tau, conditions=(Condition("c", lambda x: answer),)
+    )
+
+
+def check(answer, action, handler=None):
+    d = game(answer)
+    i = {"move": Act(action, "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    return components.state_check(d, handler)(i)["verdict"]
+
+
+def handler_answering(says, seen=None):
+    def handle(act, guard, reason):
+        if seen is not None:
+            seen.append((act.action, guard, reason))
+        return says
+
+    return handle
+
+
+@pytest.mark.parametrize(
+    "answer, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
+)
+def test_with_no_handler_a_must_refuses_as_cannot_be_determined_naming_the_reason(answer, reason):
+    v = check(answer, "must")
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert dict(v.reasons) == ({} if reason is None else {"c": reason})
+
+
+@pytest.mark.parametrize(
+    "answer, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
+)
+def test_with_no_handler_a_should_warns_naming_the_reason(answer, reason):
+    v = check(answer, "should")
+    assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
+    assert dict(v.reasons) == ({} if reason is None else {"c": reason})
+
+
+def test_a_true_and_a_false_answer_have_no_reason_and_cannot_be_determined_is_neither():
+    assert check(True, "must").status == "allowed"
+    assert check(False, "must").kinds == ("not admissible",)
+    assert check(False, "should").warnings == (("not met", "c"),)
+    with pytest.raises(TypeError):
+        bool(Undetermined("why"))
+    assert Undetermined("why") != Undetermined() and Undetermined("a") == Undetermined("a")
+
+
+def test_a_handler_receives_the_action_the_guard_and_the_reason_only_when_undetermined():
+    seen: list = []
+    check(Undetermined("why"), "must", handler_answering("refuse", seen))
+    check(None, "should", handler_answering("warn", seen))
+    check(True, "must", handler_answering("refuse", seen))
+    check(False, "should", handler_answering("refuse", seen))
+    assert seen == [("must", ("MUST", "c"), "why"), ("should", ("SHOULD", "c"), None)]
+
+
+def test_a_handler_that_refuses_refuses_the_move_under_a_must_and_a_should():
+    for action, strength in (("must", "MUST"), ("should", "SHOULD")):
+        v = check(Undetermined("why"), action, handler_answering("refuse"))
+        assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
+            "refused",
+            (CANNOT,),
+            ("c",),
+            {"c": "why"},
+        ), strength
+
+
+def test_a_handler_that_warns_leaves_a_should_warned_and_a_must_refused():
+    should = check(None, "should", handler_answering("warn"))
+    assert (should.status, should.warnings) == ("allowed", ((CANNOT, "c"),))
+    must = check(None, "must", handler_answering("warn"))
+    assert (must.status, must.kinds, must.warnings) == ("refused", (CANNOT,), ((CANNOT, "c"),))
+
+
+def test_a_handler_that_holds_the_move_for_a_person_holds_it_under_both_strengths():
+    for action in ("must", "should"):
+        v = check(Undetermined("why"), action, handler_answering("hold"))
+        assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
+            "refused",
+            (HELD,),
+            ("c",),
+            {"c": "why"},
+        )
+
+
+def test_a_handler_that_would_let_a_move_through_past_a_must_that_was_not_true_is_refused():
+    v = check(Undetermined("why"), "must", handler_answering("allow"))
+    assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
+        "refused",
+        (CANNOT,),
+        ("c",),
+        {"c": "why"},
+    )
+    should = check(Undetermined("why"), "should", handler_answering("allow"))
+    assert (should.status, should.warnings) == (
+        "allowed",
+        (),
+    )  # the handler's answer stands under a SHOULD
+
+
+def test_the_declaration_names_no_handler_and_one_game_assembles_under_every_binding():
+    names = {f.name for f in dataclasses.fields(GameDeclaration)}
+    assert not {n for n in names if "handl" in n.lower()}
+    d = game(None)
+    for h in (None, handler_answering("refuse"), handler_answering("hold")):
+        components.filling(d, h)
+
+
+def test_a_binding_names_the_handler_and_the_desk_is_played_under_it():
+    seen: list = []
+    d = Desk(OUTSTANDING, handler=handler_answering("hold", seen))
+    v = d.resolve("ed", "decide")
+    assert refusals(v) == (("state check", (HELD,), ("reports_settled",)),)
+    assert reasons(v) == {"reports_settled": "a report is outstanding"}
+    assert seen == [("decide", ("MUST", "reports_settled"), "a report is outstanding")]
+    assert d.world.values() == OUTSTANDING and d.x["held"].sigma["m1"] == Pos("review")
+    assert not refusals(Desk(SETTLED, handler=handler_answering("hold")).resolve("ed", "decide"))
+    warned = Desk(OUTSTANDING, handler=handler_answering("warn")).resolve("ed", "advise")
+    assert not refusals(warned) and warnings(warned) == ((CANNOT, "reports_settled"),)
+    assert desk().conditions == Desk(OUTSTANDING).decl.conditions

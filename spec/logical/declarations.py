@@ -38,16 +38,30 @@ def nonneg(raw: object) -> float | None:
 
 
 @dataclass(frozen=True)
+class Undetermined:
+    """A guard's answer when it cannot be determined, with the reason where there is one (C-P2.5, C-K2.8).
+
+    It is neither true nor false: testing it as a truth value raises, so nothing can read it as either. A
+    condition may answer ``None`` for cannot be determined with no reason.
+    """
+
+    reason: str | None = None
+
+    def __bool__(self) -> bool:
+        raise TypeError("cannot be determined is neither true nor false")
+
+
+@dataclass(frozen=True)
 class Condition:
     """A named condition phi, a function slot's content: its map over the belief, K_phi and y.
 
-    ``fn`` returns True, False or None for cannot be determined. ``reads`` is K_phi, the variables it
+    ``fn`` returns True, False, or cannot be determined: :class:`Undetermined` with a reason, or None with none. ``reads`` is K_phi, the variables it
     reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
     the assessment index.
     """
 
     name: str
-    fn: Callable[[ex.Belief], bool | None]
+    fn: Callable[[ex.Belief], bool | Undetermined | None]
     reads: frozenset[str] = frozenset()
     y: bool = False
 

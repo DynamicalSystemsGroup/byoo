@@ -16,6 +16,7 @@ from contract_examples.review_desk import (
     GUIDANCE,
     Desk,
     desk,
+    reasons,
     refusals,
     warnings,
 )
@@ -91,15 +92,15 @@ def test_f2_the_action_is_afforded_at_both_stages_so_only_the_grant_reads_the_st
     }
 
 
-# Q8: why a coupling is undetermined, played as a guard condition.
+# Q8: why a condition is undetermined, played as a guard condition.
 
 
-def test_q8_a_guard_cannot_say_why_it_is_undetermined_and_no_coupling_is_declared():
-    outstanding = refusals(Desk(OUTSTANDING).resolve("ed", "decide"))
-    unread = refusals(Desk({}).resolve("ed", "decide"))
-    assert (
-        outstanding == unread == UNDETERMINED
-    )  # a missing fact and a report outstanding look alike
+def test_q8_a_guard_says_why_it_is_undetermined_and_two_reasons_give_two_refusals_each_naming_its_reason():
+    outstanding = Desk(OUTSTANDING).resolve("ed", "decide")
+    unread = Desk({}).resolve("ed", "decide")
+    assert refusals(outstanding) == refusals(unread) == UNDETERMINED
+    assert reasons(outstanding) == {"reports_settled": "a report is outstanding"}
+    assert reasons(unread) == {"reports_settled": "the reports have not been read"}
     assert [f.name for f in dataclasses.fields(Condition)] == ["name", "fn", "reads", "y"]
     names = {f.name for f in dataclasses.fields(declarations.GameDeclaration)}
     assert not {n for n in names if "coupl" in n.lower()}

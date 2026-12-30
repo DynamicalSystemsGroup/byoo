@@ -18,7 +18,7 @@ from functional.base import ALLOWED, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import oracles, resolution
-from logical.declarations import A_Y, EventKind, GameDeclaration
+from logical.declarations import A_Y, EventKind, GameDeclaration, Undetermined
 
 LoopBinding = resolution.LoopBinding
 
@@ -202,8 +202,36 @@ def role_check(d: GameDeclaration) -> Fill:
     return fill
 
 
-def state_check(d: GameDeclaration) -> Fill:
-    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on."""
+CANNOT = "cannot be determined"
+HELD = "held for a person"
+HANDLINGS = ("refuse", "warn", "hold", "allow")
+"""What a binding's handler answers for a guard that cannot be determined (C-B5.24)."""
+
+
+def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], list[str]]:
+    """The refusal kinds and warning kinds of a guard that cannot be determined, given its handler's answer.
+
+    With no handler (``None``) a MUST refuses and a SHOULD warns. A handler's answer stands, except that nothing
+    lets a move land past a MUST guard that was not true: its ``warn`` and ``allow`` refuse as cannot be determined.
+    """
+    if answer is not None and answer not in HANDLINGS:
+        raise ValueError(f"a handler answers one of {HANDLINGS}, not {answer!r}")
+    soft = strength.startswith("SHOULD")
+    if answer == "hold":
+        return [HELD], []
+    if soft:
+        return ([CANNOT] if answer == "refuse" else []), (
+            [CANNOT] if answer in (None, "warn") else []
+        )
+    return [CANNOT], ([CANNOT] if answer == "warn" else [])
+
+
+def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
+    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on.
+
+    ``handler`` is the binding's, ``(move, (strength, guard name), reason) -> one of`` :data:`HANDLINGS`, asked
+    for each guard that cannot be determined; with none a MUST refuses and a SHOULD warns (C-B5.24).
+    """
 
     def fill(i: Mapping) -> dict:
         u = i["move"]
@@ -212,7 +240,7 @@ def state_check(d: GameDeclaration) -> Fill:
         if u.action == A_Y:  # a_y is always in U_P^1
             return {"verdict": ALLOWED}
         a, at = d.action(u.action), i["positions"].get(u.case)
-        found, warn = [], []
+        found, warn, why = [], [], {}
         if not a.afforded_at(at) or not i["afforded"]:
             found.append(("not afforded", u.action))
         wr = a.written(u.params) if d.coupled else frozenset()
@@ -226,11 +254,17 @@ def state_check(d: GameDeclaration) -> Fill:
         conds = [(s, d.condition(n)) for s, n in a.guards]
         for strength, phi in conds:
             v, soft = phi.fn(x), strength.startswith("SHOULD")
-            if v is None or v == STRONG[strength]:
-                kind = (
-                    "cannot be determined" if v is None else "not met" if soft else "not admissible"
+            if v is None or isinstance(v, Undetermined):
+                reason = getattr(v, "reason", None)
+                why |= {} if reason is None else {phi.name: reason}
+                answer = handler(u, (strength, phi.name), reason) if handler else None
+                refuse, warns = undetermined_guard(strength, answer)
+                found += [(k, phi.name) for k in refuse]
+                warn += [(k, phi.name) for k in warns]
+            elif v == STRONG[strength]:
+                (warn if soft else found).append(
+                    ("not met" if soft else "not admissible", phi.name)
                 )
-                (warn if soft else found).append((kind, phi.name))
         keys = [
             (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "game" else d.phi_reads(a))
         ]
@@ -241,7 +275,7 @@ def state_check(d: GameDeclaration) -> Fill:
         }
         if any(phi.y for _, phi in conds):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
-        kw = {"warnings": tuple(warn), "reads": reads}
+        kw = {"warnings": tuple(warn), "reads": reads, "reasons": why}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     return fill
@@ -417,10 +451,13 @@ class Custodian(NamedTuple):
     pipeline: Fill | None = None
 
 
-def filling(d: GameDeclaration) -> Filling:
-    """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
+def filling(d: GameDeclaration, handler: Callable | None = None) -> Filling:
+    """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null.
+
+    ``handler`` is the binding's, for the state check."""
     fills: dict[str, object] = {
-        n: f(d) for n, f in (("intake", intake), ("state check", state_check))
+        "intake": intake(d),
+        "state check": state_check(d, handler),
     }
     fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
     fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
@@ -456,6 +493,7 @@ def board(
     actuators: Fill,
     oracle_calls: Fill | None = None,
     custodian: Custodian,
+    handler: Callable | None = None,
 ) -> Declared:
     """The binding of a game's declarations and a rig's bound slots: the game wires nothing.
 
@@ -469,6 +507,8 @@ def board(
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
         The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
+    handler
+        The binding's handler of a guard that cannot be determined (see :func:`state_check`); none by default.
 
     Returns
     -------
@@ -490,4 +530,4 @@ def board(
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
-    return Declared(filling(d), f"{d.name} rig", binds, d)
+    return Declared(filling(d, handler), f"{d.name} rig", binds, d)
