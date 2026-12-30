@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:11: U2 merged; U2b started
+
+- **U2 delta review:** PASS WITH FIXES; the one defect (a stage written as a stage and status pair was read as a whole tuple, so a grant at its plain stage was refused) fixed test first at `76088f29`. Paths that call `role_check` or `holds` on a declaration directly skip the assembly check; only test helpers do, and nothing in `spec/` plays a game without `filling`.
+- **Gate:** `scripts/check.sh --full` rc 0 (3,530 passed, 4 skipped, 6 xfailed); `ci/WP26-U2` green at `b50a0262`. Merged into `dev` at `c0d2288f` (a merge commit, since dev held the ACE's unpushed `a375ef78`); spec and tests identical to the gated tree.
+- **U2b** started: the five functional examples' grant lookups through one helper reading as `Roles.allows` does, with a `"*"`-role case in each comparing test (`briefs/wp26-u2b-brief.txt`).
+
 ## Wed 30 Dec 2026, 15:01: U2's fix round done, in delta review
 
 - **Fix round** (`a373b20b`, `2b276547`; 25 spec and 34 test lines): the refused direction in the state-of-play test; C-K1.3's refusals at assembly, through `GameDeclaration.check_grants()` called from `components.filling` (at construction it broke 78 tests that add actions by `replace`); `"*"` refused as a declared role or stage; C-K1.1's plants refused as undeclared stages under a C-K1 message. One existing variant (letters, "bad game") now grants to the declared role `drafter` instead of the undeclared `auditor`. 2,120 passed, 6 xfailed. Nothing of the examples' lookups written: U2b. Delta review started (`briefs/wp26-u2-delta-review-brief.txt`).

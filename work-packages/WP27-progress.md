@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:11: U1's fix rounds done; ready for the sitting
+
+- **Review** PASS WITH FIXES, then the fix round with the ACE's widenings (14:59 and after): stale out of the Refusals of C-K2, C-K3, C-P1, C-P2; C-B3 retitled *Ledger, with the event schema*; *admitted* for the decision throughout (C-B5.9's test form included, marked as touching WP26's approved text); C-K5 and C-K6 no longer give the base a store; K-S3's swap test. **Delta review** PASS WITH FIXES, applied (`74518353`, `293ee8e4`); a sweep of the contracts, glossary and crosswalk under the ACE's standing rule finds none left.
+- **Head** `293ee8e4`: ten contracts raised one minor each (C-B1 0.4, C-B2 0.2, C-B3 0.5, C-B5 0.5, C-P4 0.3, C-P1 0.4, C-P2 0.5, C-K2 0.4, C-K3 0.3, C-K5 0.2, C-K6 0.2); 153 record checks passed, crosswalk rc 0.
+
 ## Wed 30 Dec 2026, 14:59: U1 built, in fresh review; a widening asked
 
 - **U1** built at `95b67f62` (8 files, 165 added, 73 removed): C-B1 0.4 (C-B1.13, .14 new), C-B2 0.2 (C-B2.8 new), C-B3 0.5 (the chain, .16 and .17 new, the store clauses listed as moved), C-B5 0.5 (the transition table; C-B5.25 to .27 new), C-P4 0.3, README section 5's Stale row, lines in six glossary entries, the trace table. Its checks green.

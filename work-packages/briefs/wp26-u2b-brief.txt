@@ -1,0 +1,18 @@
+UNIT WP26-U2b: the functional examples' grant lookups read 1.4's grant forms as the logical form does (the ACE's direction; WP26 R-6; G2).
+
+Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change. Simple, not simpler.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U2b (branch WP26-U2b, cut from dev after U2 merged at c0d2288f).
+Read: spec/logical/declarations.py `Roles.allows` (the reading to match: a grant (role, action, stage); role "*" holds for every declared role, never for an actor holding none; stage "*" at every stage; stage None is no case yet); couplings.md C-K1.3 to C-K1.5 and parts.md C-P5.3 on dev; the five lookups that iterate only the actor's roles and miss a "*" role: spec/functional/examples/game.py (about line 161), letters.py (228), traceability.py (258), eligibility.py (235), sensing.py (145); the comparing tests tests/logical/test_logical_example_game.py (VARIANTS), and those for letters and traceability.
+
+Task:
+1. Tests first (red on assertions). In tests/logical/test_logical_example_game.py add the variant `"star role take": {"grants": NO_TAKE | {("*", "take", "*")}}` (it fails six runs today: the functional floor refuses take and the reduced game allows it). Add a "*"-role variant the same way to the letters and traceability comparing tests. Eligibility and sensing build grants from module constants: give each a direct planted test of its lookup (a "*"-role grant allows a declared role; an actor holding no role is refused under it).
+2. Then one shared helper in the functional form, `granted(grants, roles, action, stage)` in spec/functional/base.py (the functional form must not import the logical one), reading exactly as `Roles.allows` does, and the five lookups call it. If a lookup differs in more than the role loop (a stage form of its own), keep its difference and say so.
+3. Commit in small steps. Do not merge dev in.
+
+Blast zone: spec/functional/base.py (the helper only), the five example files (their lookup only), tests/logical/test_logical_example_game.py, the letters and traceability comparing tests, and a test file of your choosing under tests/functional/ for eligibility and sensing. Forced files listed with their reasons. Nothing in notes/, docs/ or spec/logical/.
+
+Acceptance (paste each): the red run, then the green run; `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`; ruff check and ruff format --check; `git diff --stat dev...HEAD`. About 600 added lines at most.
+
+Non-goals: no change to the logical form, the contracts, the glossary or the records; no Condition, state_check, Belief or listing change (U3, U4a, U4b); no base code.
