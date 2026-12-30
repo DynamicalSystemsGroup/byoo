@@ -2,7 +2,7 @@
 
 Every discovery of the research sprint, one row each, kept by the PM from the units' reports (the ACE's call of 29 Dec 2026, 20:16, `WP22-decisions.md`). The last unit writes the index's three tables from this file and assigns ids. Kinds: fault (a contract fault), reuse (a changed reuse decision), question (a new question no item answers). Times are New York.
 
-Count so far: 15 (fault 6, reuse 0, question 9), from U1 to U4, subject to their reviews.
+Count: 15 (fault 6, reuse 0, question 9), from U1 to U4, each unit's rows checked by its fresh review (U1, U2, U3 and U4 reviews: the faults confirmed against the specification; 'the laws of motion have no owner', 'which potential' and 'the late or lost receipt' plausible). U5 writes the index's three tables from this file; a row it merges or sharpens is reported to the PM.
 
 | Kind | Name | Date | Item | Evidence | Proposed home | Unit |
 |---|---|---|---|---|---|---|
