@@ -837,3 +837,17 @@ def test_the_index_has_one_machine_learning_section_with_dated_candidates(index_
 
 def test_the_index_states_its_sources_once_and_in_the_one_form(index_text):
     assert sources_problems(index_text) == []
+
+
+# --- the real record: the gaps' entries --------------------------------------------------------------
+
+GAPS = [name for name, kind in ITEMS.items() if kind == "gap"]
+
+
+def test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form():
+    path = RESEARCH / AREA["gap"]
+    assert path.is_file(), "notes/mission-3/research/gaps.md is missing"
+    text = path.read_text()
+    assert area_problems(text, GAPS) == []
+    ids = fault_ids(INDEX.read_text())
+    assert [p for name, body in entries(text) for p in entry_problems(name, body, ROOT, ids)] == []
