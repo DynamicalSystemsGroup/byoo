@@ -1,8 +1,8 @@
 """The review desk: manuscripts move through staged review, and each collects several referee reports.
 
 A synthetic game played against the specification's contracts as they stand. It fills the world model and the
-rules, and the roles, metric and ledger slots; it declares no playbook and no coupling, since the specification
-holds neither. The stages are ``review``, ``revision`` and ``decided``; a case starts at ``review``. The world
+rules, and the roles, metric, ledger and playbook slots; it declares no coupling, since the specification
+holds none. The stages are ``review``, ``revision`` and ``decided``; a case starts at ``review``. The world
 holds two variables per manuscript: ``manuscript`` and ``reports``, the referees' verdicts as a tuple whose
 entry is ``None`` while that referee's report is outstanding.
 
@@ -10,7 +10,7 @@ The guards read the referees' reports together. ``reports_settled`` cannot be de
 outstanding or unread. The referee's grant to ``report`` is for the stage ``review`` alone, and the action is
 afforded at ``revision`` too, so the same referee is refused there by the roles, not by the rules.
 
-Also here: the desk's guidance, held in this module as a mapping, because the specification has no place for it.
+The desk declares a playbook: one play for the referee and one for the editor, each at the stage ``review``.
 """
 
 from __future__ import annotations
@@ -33,6 +33,7 @@ from logical.declarations import (
     LogRule,
     Metric,
     Metrics,
+    Play,
     Roles,
     Undetermined,
     as_real,
@@ -54,11 +55,11 @@ TOKENS = {
     "tok-rae": Who("rae", ("referees",)),
     "tok-ed": Who("ed", ("editors",)),
 }
-GUIDANCE = {
-    ("referee", "review"): "Read the manuscript and give one verdict.",
-    ("editor", "review"): "Decide once every report is in and they agree.",
-}
-"""The desk's guidance by (role, stage), kept in this module: no declaration of the specification holds it."""
+PLAYBOOK = (
+    Play("Read the manuscript and give one verdict.", "referee", "review"),
+    Play("Decide once every report is in and they agree.", "editor", "review"),
+)
+"""The desk's plays, each addressed by role and stage."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -109,6 +110,7 @@ def desk() -> GameDeclaration:
             LogRule("stage entered", "desk log", fields=("stage",), sigma=True),
         ),
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
+        playbook=PLAYBOOK,
     )
 
 
@@ -147,8 +149,9 @@ class Desk:
         stage: str | None = "review",
         case: str = "m1",
         handler: Callable | None = None,
+        decl: GameDeclaration | None = None,
     ) -> None:
-        self.decl, self.world, self.log = desk(), EmulatedWorld(state), Log()
+        self.decl, self.world, self.log = decl or desk(), EmulatedWorld(state), Log()
         self.binding = bd.bind(
             self.decl,
             [Sensor("world", self.world)],

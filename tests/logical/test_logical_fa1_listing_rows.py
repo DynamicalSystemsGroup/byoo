@@ -119,11 +119,12 @@ def has_values(binding, row):
 
 
 def test_a_row_carries_a_verdict_warnings_an_estimate_and_the_checks_it_did_not_evaluate():
-    assert [f.name for f in fields(listing.Row)][-4:] == [
+    assert [f.name for f in fields(listing.Row)][-5:] == [
         "verdict",
         "warnings",
         "estimate",
         "unevaluated",
+        "plays",
     ]
 
 
