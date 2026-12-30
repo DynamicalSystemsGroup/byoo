@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 13:39: WP25-F started (the ACE's direction)
+
+- Request 1 is ruled (`MISSION-3-decisions.md`, 13:10, 13:33, clarified 13:34). Before the second sitting, the ACE asked for a follow-on unit: requests 2 to 5 brought into line where a line rests on a request 1 option he did not choose (3.1 (b) to (d); 4.5 (b) and (c)), batch 1 marked ruled in the index with the row times, and the check extended to read them. Brief: `briefs/wp25-f-brief.txt`. The places where a ruling newly bears are listed for the ACE, not edited.
+
 ## Wed 30 Dec 2026, 12:39: accepted by the ACE (12:02)
 
 - **Accepted** at `af18d1ab` over `d3e3f49a` (`WP25-decisions.md`, 12:02), with the five points of the delivery accepted. Request 1 goes to the chief engineer first; WP26 is scoped once his rulings on it are recorded in `MISSION-3-decisions.md`.
