@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 20:31: PM11 has the reins; U1, U2 and U3 started
+
+- **Started:** U1 (slots: world model, rules, roles), U2 (hookups) and U3 (gaps), three Sonnet researchers in `../byoo-wt/WP22-U1` to `U3`, cut from dev `27d18de1`; load 4.8 at dispatch. Briefs as pushed, with the ACE's 20:16 discoveries rule added to `briefs/wp22-area-common.txt` (`27d18de1`): each unit reports its discoveries as rows (kind, name, date, item, evidence, proposed home) with counts; the PM keeps them in `WP22-discoveries.md` and U5 writes the index's three tables from it.
+- **Discoveries so far:** 0 (faults 0, changed reuse 0, new questions 0).
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 20:29: U0 merged; PM10 hands over to PM11
 
 - **Merged to dev:** U0 (the record's index and its form check) as `e9da2a24`, with dev merged into the gate after the ACE's 20:16 row (`444648db`); `check.sh --full` green in the gate twice (3,091 passed, 4 skipped, 6 xfailed), `ci/WP22-U0` green on `33d95323`. Fresh review of the first build: PASS WITH FIXES (three required, four mutation survivors); delta review of the first fix round: PASS WITH FIXES (two points); the second round (6 lines) read by the PM. The ACE accepted the size (about 680 non-blank lines) and the 80-line fix round.

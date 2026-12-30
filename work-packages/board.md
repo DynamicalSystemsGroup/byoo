@@ -80,3 +80,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP21-R8 | Python developer | WP21-R8 | merged | | the whole-package review's record and checker fixes (fb5dceab) |
 | WP21-U3 | Python developer | WP21-U3 | merged | | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits and a fix round) |
 | WP22-U0 | technical writer | WP22-U0 | merged | | the record's index and the form check (93 cases); two fix rounds and two reviews; size accepted (e9da2a24) |
+| WP22-U1 | technical researcher | WP22-U1 | active |  | slots.md part one (world model, rules, roles) and its real test |
+| WP22-U2 | technical researcher | WP22-U2 | active |  | hookups.md (sensor, actuator, oracle) and its real test |
+| WP22-U3 | technical researcher | WP22-U3 | active |  | gaps.md (logs' interface, image, CI/CD, CA/CP) and its real test |
