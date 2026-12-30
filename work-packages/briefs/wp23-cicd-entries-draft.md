@@ -1,13 +1,13 @@
 # WP23-U1b: the four entries, draft for the chief engineer's approval
 
-Drafted by the ACE from his rulings of 30 Dec 2026 (`work-packages/WP23-decisions.md`: four entries, kept shallow; the expansions; CD is delivery; CI/CD is the ordinary kind, and the custodian's). Nothing here merges before he approves the text.
+Drafted by the ACE from his rulings of 30 Dec 2026 (`work-packages/WP23-decisions.md`: four entries, kept shallow; the expansions; CD is delivery; CI/CD is the ordinary kind, and the custodian's; CA/CP is new because it addresses realised behaviour). Nothing here merges before he approves the text.
 
 ## Section 5. Measuring and recording (after *assessment*)
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **continuous analysis (CA)** | (none) | Governance's affordance for keeping the game fit for purpose: watching how the game behaves in play as it runs, from whatever it keeps (its metrics and envelope, its ledger, its reporting), so that it is kept aligned with governance's goals rather than repaired after it drifts. Its specifics belong to the rig, not the base | defined |
-| **continuous publication (CP)** | (none) | Governance's affordance for keeping the game fit for purpose: making what continuous analysis finds available to the stakeholders as it comes, as their common operating picture. It supports validation. Its specifics belong to the rig, not the base | defined |
+| **continuous analysis (CA)** | (none) | Governance's affordance for keeping the game fit for purpose: watching the game's realised behaviour, its realisation, as play runs, from whatever it keeps (its metrics and envelope, its ledger, its reporting), so that it is kept aligned with governance's goals rather than repaired after it drifts. Where continuous integration and delivery address the game's code, it addresses what the code does in play. Its specifics belong to the rig, not the base | defined |
+| **continuous publication (CP)** | (none) | Governance's affordance for keeping the game fit for purpose: making what continuous analysis finds in the realisation available to the stakeholders as it comes, as their common operating picture. It supports validation. Its specifics belong to the rig, not the base | defined |
 
 ## Section 6. Building and changing a game (after *deployment*)
 
