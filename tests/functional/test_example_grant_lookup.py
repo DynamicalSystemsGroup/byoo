@@ -15,7 +15,7 @@ SENSING = (sensing, Watch(), "accept", ex.Pos("monitoring"), "watch officer")
 
 
 def check(game, roles):
-    module, rule, action, at, _ = game
+    _, rule, action, at, _ = game
     move = ex.Act(action, "c1")
     return rule.role_check({"move": move, "roles": roles, "positions": {"c1": at}})["verdict"]
 

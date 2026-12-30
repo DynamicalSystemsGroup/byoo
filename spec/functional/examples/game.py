@@ -158,8 +158,8 @@ class WorkQueue:
         u, roles, sigma = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or sigma is None:
             return {"verdict": ex.SKIPPED}
-        stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
-        if any((r, u.action, s) in self.grants for r in roles for s in stages):
+        stage = None if u.action == A_Y else sigma[u.case].stage  # a_y reads ∅
+        if ex.granted(self.grants, roles, u.action, stage):
             return {"verdict": ALLOWED}
         return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
