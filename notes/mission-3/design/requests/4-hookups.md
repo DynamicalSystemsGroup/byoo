@@ -120,8 +120,8 @@
 
 **What a ruling changes.**
 - (a) C-B1 and C-B5.14 to C-B5.16 state the rule; `HeldState` and `MoveResult` are unchanged; both pins stay pins of a stated rule; the glossary is unchanged; it is incompatible with 4.3(c), which needs an unreceipted state in the held state; it bears on 4.3 and 4.4, since a receipt's absence is a kind of the result there.
-- (b) C-B5.16's position and C-B5.14 to C-B5.16 gain the pending record and say who reads it; `HeldState` gains it and the guards' inputs carry it; the first pin turns into a check that the second badge is refused and the second stays; the glossary is unchanged; it bears on 4.3 and 4.4 as in (a), and on 1.2, since the guards' inputs gain a field.
-- (c) The edits of (b), and C-B1's receipt and C-B5.14 to C-B5.16 gain the receipt as an input of a resolution; `HeldState` and the resolution's inputs in `spec/functional/byoo.py` change; both pins turn; the glossary's *resolution* entry gains the input; it bears on 4.3 and 4.4 as in (a), and on 1.2 as in (b).
+- (b) C-B5.16's position and C-B5.14 to C-B5.16 gain the pending record and say who reads it; `HeldState` gains it, so the prior state a guard reads carries it; the first pin turns into a check that the second badge is refused and the second stays; the glossary is unchanged; it bears on 4.3 and 4.4 as in (a), and on 1.2 as ruled (13:10): the pending record is part of the prior state, which a guard reads.
+- (c) The edits of (b), and C-B1's receipt and C-B5.14 to C-B5.16 gain the receipt as an input of a resolution; `HeldState` and the resolution's inputs in `spec/functional/byoo.py` change; both pins turn; the glossary's *resolution* entry gains the input; it bears on 4.3 and 4.4 as in (a), and on 1.2 as ruled (13:10), as in (b).
 
 ### 4.6 How the base holds that an oracle never acts on the world
 

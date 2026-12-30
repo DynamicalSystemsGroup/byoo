@@ -15,7 +15,7 @@ Each item has one kind.
 
 ## The sittings
 
-He rules in two sittings: batch 1 first, since question 1.1 bears on 1.2 and question 1.4 on 3.1, then batches 2 to 5 together.
+He rules in two sittings: batch 1 first, since question 1.1 bears on 1.2 and question 1.4 on 3.1, then batches 2 to 5 together. The first sitting was held on Wed 30 Dec 2026: he ruled 1.2, 1.3 and 1.4 at 13:10, and 1.1, asked again with reconciled options, at 13:33.
 
 ## Items
 
@@ -23,11 +23,11 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 
 | id | name | source | kind | contract touched | question | ruling | status |
 |---|---|---|---|---|---|---|---|
-| Q1 | the laws of motion have no owner | examples record | change | C-P1 (Version 0.2); C-K2 (Version 0.2) (C-K2.5, C-K2.7); C-B1 (Version 0.2); `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action` | 1.1 | asked | asked |
-| X7 | a guard cannot read the move's parameters | examples record (discovery) | change | C-P2 (Version 0.3); C-B5 (Version 0.3) (C-B5.4, C-B5.6, C-B5.9); `spec/functional/base.py::Belief` | 1.2 | asked | asked |
-| F1 | a rule's guard may be undetermined | examples record and research record | change | C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8); C-B5 (Version 0.3) (C-B5.9); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check` | 1.3 | asked | asked |
-| Q8 | why a coupling cannot be determined | examples record | new | none for the coupling slot, which no contract declares (Mission 2's contracts for couplings join two parts); C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8: C-K2 declares the condition a rule's guard names and gives it three readings); C-B5 (Version 0.3) (C-B5.9: refuses a reading that cannot be determined); `spec/logical/declarations.py::Condition` | 1.3 | asked | asked |
-| F2 | a grant names a stage | examples record and research record | change | C-K1 (Version 0.1) (C-K1.4: a grant names no stage); C-P5 (Version 0.1); `spec/logical/declarations.py::Roles`, `spec/logical/components.py::role_check` | 1.4 | asked | asked |
+| Q1 | the laws of motion have no owner | examples record | change | C-P1 (Version 0.2); C-K2 (Version 0.2) (C-K2.5, C-K2.7); C-B1 (Version 0.2); `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action` | 1.1 | Wed 30 Dec 2026, 13:33 | ruled |
+| X7 | a guard cannot read the move's parameters | examples record (discovery) | change | C-P2 (Version 0.3); C-B5 (Version 0.3) (C-B5.4, C-B5.6, C-B5.9); `spec/functional/base.py::Belief` | 1.2 | Wed 30 Dec 2026, 13:10 | ruled |
+| F1 | a rule's guard may be undetermined | examples record and research record | change | C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8); C-B5 (Version 0.3) (C-B5.9); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check` | 1.3 | Wed 30 Dec 2026, 13:10 | ruled |
+| Q8 | why a coupling cannot be determined | examples record | new | none for the coupling slot, which no contract declares (Mission 2's contracts for couplings join two parts); C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8: C-K2 declares the condition a rule's guard names and gives it three readings); C-B5 (Version 0.3) (C-B5.9: refuses a reading that cannot be determined); `spec/logical/declarations.py::Condition` | 1.3 | Wed 30 Dec 2026, 13:10 | ruled |
+| F2 | a grant names a stage | examples record and research record | change | C-K1 (Version 0.1) (C-K1.4: a grant names no stage); C-P5 (Version 0.1); `spec/logical/declarations.py::Roles`, `spec/logical/components.py::role_check` | 1.4 | Wed 30 Dec 2026, 13:10 | ruled |
 | F6 | a metric's range has a silent default | examples record and research record | none | none: C-P3 (Version 0.1) already requires a range and refuses its absence (C-P3.3); `spec/logical/declarations.py::Metric` departs from it | notice 2 | asked | asked |
 | X1 | the potential, exact or ordinal | examples record (discovery) | ruling | C-P3 (Version 0.1); the glossary's potential leaves it open | 2.1 | asked | asked |
 | X2 | a move that leaves the mover's cost unchanged is admitted | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5, F-B18: a weighting that does not rise); C-K4 (Version 0.2) (C-K4.3, C-K4.4, C-K4.7); `spec/logical/oracles.py::rule_holds` | 2.2 | asked | asked |
