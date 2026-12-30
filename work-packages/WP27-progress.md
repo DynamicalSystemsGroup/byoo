@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:01: U6 merged; Q3 applied
+
+- **U6** (4.6): one test file. Fresh review PASS WITH FIXES (the path check now reads the cross wires; an oracle's output reaches a decision only through the metric's estimate, with a planted direct edge caught; the docstring states the reading). The ACE confirmed the reading (WP27-decisions, 15:52): C-B2.8 fences the answer as a value and does not block an estimate informing a decision. Delta review PASS. Gate rc 0 (3,637 passed, 4 skipped, 6 xfailed); `ci/WP27-U6` green at `2940c3d4`; merged (fast-forward) at `2940c3d4`.
+- **Q3** marked applied in the design record (`test_design_record.py` green).
+
 ## Wed 30 Dec 2026, 15:45: U1 merged; U6 started
 
 - **The texts' gate:** `scripts/check.sh --full` rc 0 (3,620 passed, 4 skipped, 6 xfailed); `ci/texts-3` green at `fced8721`. Merged into `dev` at `57b3d91f`. R-2 holds: no gated path landed before his review row, and the merged text is the reviewed text but for C-B5's Version and revision line.

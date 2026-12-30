@@ -1,0 +1,14 @@
+DELTA REVIEW WP27-U6 (fresh reviewer; you did not build it or review it before).
+
+Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things.
+
+Read: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u6-review-brief.txt (the first review's brief) and bindings.md C-B2.8 on dev. The first review asked for:
+(1) the path check over wires plus cross wires;
+(2) a check that an oracle's output reaches no block but `metric evaluation` without passing through a wire out of it, and a planted `raw -> advance` edge caught;
+(3) the module docstring stating the reading the ACE confirmed (WP27-decisions): C-B2.8 fences the answer as a value (never a reading, an observation, or on a wire to an actuator) and does not block an estimate computed from an oracle informing a decision (C-K4);
+(4) optionally, the planted stub's mark absent from the persisted entries.
+Delta: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U6 diff b844430b..WP27-U6`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp27-u6-delta/, deleted after.
+
+Check and paste each run: the file's run; the full battery `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; ruff check and format --check; each of (1) to (4) met or not; in a scratch copy, one mutation of your own for (1) and one for (2) (replace an existing wire, since adding one trips the resolution's own checks), each turning a test red; the docstring states the reading as the ACE did and no more; no unit id, section 8 word or AI attribution (`git log --format=%B b844430b..WP27-U6`).
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Report no private source opened.

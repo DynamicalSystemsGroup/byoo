@@ -138,9 +138,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U2 | Python developer | WP26-U2 | merged | | 1.4 in `Roles` and `role_check`, C-K1.3's refusals at assembly; merged `c0d2288f` |
 | WP26-U2b | Python developer | WP26-U2b | merged | | the five functional examples' grant lookups through one helper |
 | WP26-U3 | Python developer | WP26-U3 | merged | | 1.3: `Undetermined` and the handler; merged `2e06eacc` |
-| WP26-U4a | Python developer | WP26-U4a | active | fresh review; gate | 1.1: the three updates and each change's kind; Q1 pins |
+| WP26-U4a | Python developer | WP26-U4a | gate | full check; CI | 1.1: the three updates and each change's kind; Q1 pins (the quota pin in U4b) |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
-| WP27-U6 | Python developer | WP27-U6 | active | fresh review; gate | 4.6: the routing check, tests only |
+| WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | active | | batch 3, playbooks; scope approved 14:47 (`a92b5c64`) |
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |

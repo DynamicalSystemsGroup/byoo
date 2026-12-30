@@ -1,0 +1,21 @@
+DELTA REVIEW WP26-U4a (fresh reviewer; you did not build it or review it before).
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living. Model Sonnet. You run things.
+
+Read: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u4a-review-brief.txt (the first review's brief) and wp26-u4a-brief.txt; on dev, parts.md C-P1.4, C-P1.9, C-P1.12 and couplings.md C-K2.5 with their test forms. The first review asked for:
+(F1) a role name or a stage name as a move update's name refused, naming the part;
+(F2) an update writing outside its step's scope refused at assembly naming the step, by declared kinds; a run-time write outside the declared kinds a refusal ("not admissible"), never a raise, tested through `resolve`;
+(F3) the field named in the glossary's and contract's terms (`updates`), and the records test made to admit a name the contracts use, not the records given the word (the ACE's call);
+(F4) the C-P1.12 test sweeping every form in functional.base and logical.declarations, plus a game with a kind named "spread" that assembles;
+(F5) `writes` with no state safe.
+Delta: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U4a diff 69637619..WP26-U4a`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u4a-delta/, deleted after.
+
+Judge especially:
+- F2's run-time refusal: the spec's `writes` raises `OutsideDeclared` and the emulated actuator in tests/support/world.py turns it into `MoveResult("not admissible")`. Is that the specification refusing, or only the test kit? Would any binding's actuator have to repeat it? If the refusal belongs in spec/ (the binding's actuation path, or `state_check` once a posterior exists in U4b), give the exact smallest fix, or say why it can wait for U4b and what U4b's brief must then add.
+- F5: `writes(..., state=None)` silently skips a declared move update. Is a silent skip safe, or does it hide a missing state? Which callers pass none, and do any run a game with a move update?
+- F3: the records test now also reads the contracts. Does that weaken it beyond admitting contract names (could any name now pass by appearing anywhere in a contract's prose)?
+- Size: 605 added in all, how many hand lines under spec/ and tests/ (about 600 is the unit limit).
+
+Check and paste each run: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py tests/logical/test_logical_requirements_glossary.py`; check_vocabulary with its rc; the variance/Kalman grep; ruff check and format --check; one mutation of your own per fix (F1, F2 assembly, F2 run time, F4), each turning a test red; the re-anchored lines in notes/mission-3/examples/*.md point at their text on the branch (script it); no unit id, section 8 word or AI attribution (`git log --format=%B 69637619..WP26-U4a`).
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Report no private source opened.

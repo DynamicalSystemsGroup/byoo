@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:01: U4a at its gate
+
+- **U4a** (1.1): fresh review PASS WITH FIXES (a role or stage name as an update's name refused; each update declares its kinds, checked at assembly against the action's writes and the step's scope; the field named `updates`, the records test reading the contracts; the C-P1.12 sweep over every form; `writes` with no state). Delta review PASS WITH FIXES: the run-time refusal still lives in the test kit's actuator, and a stateless `writes` dropped a declared update. By the ACE's calls (WP26-decisions): size 605 with anchors is about 600; the run-time refusal moves into spec/ in U4b, named in its brief; the stateless call now refuses where the action names a move update (PM13's commit `c6bfce19`, 13 lines, test first). Gate running at `af1b54f1`.
+
 ## Wed 30 Dec 2026, 15:45: U1b merged
 
 - **The texts' gate:** `scripts/check.sh --full` rc 0 (3,620 passed, 4 skipped, 6 xfailed); `ci/texts-3` green at `fced8721`. Merged into `dev` at `57b3d91f`. R-2 holds: no gated path landed before his review row, and the merged text is the reviewed text but for C-B5's Version and revision line.
