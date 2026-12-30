@@ -131,5 +131,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP25-U3 | test engineer | WP25-U3 | merged | | the record's last binding and the contract agreement check; index reconciled; sittings; F1 correction lines (11:38, 11:46); package and vocabulary reviews PASS WITH FIXES, fixed; `d3e3f49a` |
 | WP25-F | careful editor | WP25-F | accepted | | requests 2 to 5 brought into line with the rulings on request 1 (13:10, 13:33, 13:34); batch 1 ruled in the index; the check reads ruling times (the ACE's direction, after acceptance); review PASS WITH FIXES, one round; `842af82a`; for the ACE's acceptance |
 | WP26 | PM13 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 14:02 (`WP26-decisions.md`); R-9 as amended at `cc0e2de7` |
-| WP26-U0 | test engineer | WP26-U0 | active | | the batches table's sent cells; the check reads each sent request, and its index cells, at its sent commit (R-9) |
+| WP26-U0 | test engineer | WP26-U0 | review | fresh review; ci/WP26-U0 | the batches table's sent cells; the check reads each sent request, and its index cells, at its sent commit (R-9) |
 | WP26-U1 | interface designer | WP26-U1 | active | his review (R-15) | batch 1's contract text and glossary lines, with the trace table for him; merges only after his recorded review (R-2) |

@@ -1,0 +1,17 @@
+REVIEW WP26-U0 (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks checks for a living. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u0-brief.txt (the unit's contract), then the diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U0 diff dev...WP26-U0`. Work in that worktree, read only: do not commit, edit tracked files or switch branches there. Do scratch work in a copy under /private/tmp/claude-501/s/658110908725/scratchpad/ (create a subfolder), and delete it after.
+
+Check, and paste the output of each run:
+1. `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py`, `uv run --frozen ruff check .`, `uv run --frozen ruff format --check .`, all in the worktree.
+2. Each item of the unit brief's Do 1 to 5, each against the diff: met, not met, or partly met.
+3. Mutation: in a scratch copy, break each new guard in turn (the ancestor check, the decisions-row check, the export at the sent commit, only_ruled_added, the index's per-batch tree, the sent-cell shape) and show a test turns red for each. Name any guard no test catches.
+4. Weakening: every check that ran before the unit still runs, on the sent text where R-9 says so (compare the test ids at dev and at the branch: `uv run --frozen pytest --collect-only -q tests/scripts/test_design_record.py` in each tree). Name any check that has gone or got looser.
+5. The real tree: in a scratch clone of the branch, raise one contract's Version line (C-P2) and rename one pinned test function cited by request 1 in tests/contract_examples/ (and its uses); the real check must stay green. Then add a non-Ruled line to request 1's live file: it must go red.
+6. The decisions-row match: is matching "sent" as a substring of the title loose enough to accept a wrong row (e.g. a title with "presented" or "consent")? Show a planted case either way. Say whether it matters at this tree.
+7. Size (290 added lines against about 250) and the cost of `git archive` per batch: run time of the test file, and anything to cut.
+8. Vocabulary in the README's new lines: section 8 words, unit ids under tests/, AI attribution in the commit.
+
+Verdict: PASS, PASS WITH FIXES (each fix exact and checkable) or FAIL. Report no private source opened.
