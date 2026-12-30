@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 11:40: U2c merged; U2d started
+
+- **Merged:** U2c, the design set's functional/ and architecture/ renamed (`71bed612`; check.sh --full rc=0; ci/WP23-U2c green). Its first review failed: *deployment* was kept for the design-level bound game. A first round re-sorted most lines; a delta review found the "held by the deployment" lines still wrong, by the rule that what holds for a rig played against a stand-in is rig. The second round left 8 *deployment* lines in functional/ (124 at the branch point): the term's own entry, the custodian's log and a running deployment's concurrent requests. Also: *step map* dropped as a synonym of resolution map; the source-quoted alias *measurement* restored beside *assessment*; the record's batch check gained two exact one-string exceptions with planted tests. Record: 77 kept rows for 52 files, 396 kept lines.
+- **Started:** U2d, the last batch (logical/, physical/, architecture/contracts/, the four current records), briefed with U2c's lessons.
+
 ## Wed 30 Dec 2026, 11:10: U2b and U1b merged; U2c in a fix round
 
 - **Merged:** U2b, the code names `Measurement` and `fitting` and the yaml term id for `fitting` (`8f60125c`; check.sh --full rc=0; ci green; review PASS). U1b, the four approved entries CI, CD, CA and CP with the check's snapshot and approved rows, shared one gate with WP25-U0 (`7bf6148c`; check.sh --full rc=0 on the second run; ci/WP25-U0-U1b green). Its review found the open word `analysis` counted as homed by the CA entry; fixed by one named exception (the ACE's 10:53 call). The first gate run found the CD entry's *deployment* over its kept-row count in the rename record; the row now counts 5.
