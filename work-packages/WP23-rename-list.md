@@ -42,6 +42,35 @@ Each later batch is compared with the commit it was cut from (R-6): the files it
 
 - `7c538b9778701b660bc64b22dfe417ea00dcf23e`: `notes/mission-2/functional/**`, `notes/mission-2/architecture/*`, `notes/mission-2/architecture/figures/**`, `notes/mission-2/architecture/trade-studies/**`
 
+Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files), at its branch point and at the head of its commit; the architecture's files directly in the folder are the glob `notes/mission-2/architecture/*`, the contracts folder apart:
+
+| Pattern | Path | Branch point | Head |
+|---|---|---|---|
+| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 123 / 7 |
+| `deployments?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `deployments?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 8 / 4 |
+| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 7 / 2 |
+| `measurements?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `measurements?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `measurements?` | `:(glob)notes/mission-2/architecture/*` | 2 / 2 | 2 / 2 |
+| `fittings?` | `notes/mission-2/functional/` | 2 / 2 | 0 / 0 |
+| `fittings?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `fittings?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `fittings?` | `:(glob)notes/mission-2/architecture/*` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/functional/` | 17 / 5 | 17 / 5 |
+| `trajector(y|ies)` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `trajector(y|ies)` | `:(glob)notes/mission-2/architecture/*` | 7 / 3 | 7 / 3 |
+| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 40 / 8 |
+| `steps?` | `notes/mission-2/architecture/figures/` | 5 / 5 | 3 / 3 |
+| `steps?` | `notes/mission-2/architecture/trade-studies/` | 12 / 7 | 12 / 7 |
+| `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 105 / 12 |
+| `realis?z?ations?` | `notes/mission-2/functional/` | 3 / 3 | 3 / 3 |
+| `realis?z?ations?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
+| `realis?z?ations?` | `:(glob)notes/mission-2/architecture/*` | 0 / 0 | 0 / 0 |
+
 ## The sorted search
 
 `git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files. The head column counts the head of the unit; the tests' counts include the checks' own data (`tests/scripts/`).
@@ -164,30 +193,14 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | `docs/vocabulary/glossary.md` | 3 | 2 | 1 |  |
 | `notes/directions/undertext-capture.md` |  |  |  | 4 |
 | `notes/inputs/next-mission-directions.md` | 1 |  |  | 1 |
-| `notes/mission-2/architecture/README.md` | 2 |  |  |  |
 | `notes/mission-2/architecture/contracts/README.md` | 1 |  |  |  |
 | `notes/mission-2/architecture/contracts/adapter.md` | 11 |  |  |  |
 | `notes/mission-2/architecture/contracts/bindings.md` | 3 |  |  |  |
 | `notes/mission-2/architecture/contracts/couplings.md` | 1 |  |  |  |
 | `notes/mission-2/architecture/contracts/parts.md` | 2 |  |  |  |
-| `notes/mission-2/architecture/glossary.md` | 4 | 1 |  | 1 |
-| `notes/mission-2/architecture/logical.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/math-spec.md` |  | 1 |  | 4 |
-| `notes/mission-2/architecture/mvp-cut.md` | 1 |  |  |  |
-| `notes/mission-2/architecture/terms.md` |  |  |  | 2 |
 | `notes/mission-2/audits/docs.md` | 1 | 1 |  |  |
 | `notes/mission-2/audits/overbuild.md` | 2 |  | 7 |  |
 | `notes/mission-2/audits/terms.md` | 3 |  | 1 |  |
-| `notes/mission-2/functional/README.md` | 1 | 3 |  |  |
-| `notes/mission-2/functional/conceptual.md` | 1 | 1 |  |  |
-| `notes/mission-2/functional/figures/influence-to-resolution.md` |  | 1 |  |  |
-| `notes/mission-2/functional/figures/influence.mmd` |  | 1 |  |  |
-| `notes/mission-2/functional/glossary.md` | 24 | 22 | 1 | 2 |
-| `notes/mission-2/functional/glossary.yaml` | 26 | 30 | 1 | 4 |
-| `notes/mission-2/functional/requirements.md` | 9 | 11 |  | 2 |
-| `notes/mission-2/functional/requirements.yaml` | 11 | 13 |  | 2 |
-| `notes/mission-2/functional/spec.md` | 52 | 57 |  | 7 |
-| `notes/mission-2/functional/trades/T2-measured-losses.md` |  | 5 |  |  |
 | `notes/mission-2/game-variants.md` |  |  |  | 2 |
 | `notes/mission-2/game-vernacular.md` | 1 |  |  |  |
 | `notes/mission-2/glossary-frame.md` | 2 |  |  |  |
@@ -338,21 +351,23 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 59 for 42 files; kept lines: 353 (deployment 152, measurement 62, fitting 26, trajectory 113).
+- Kept rows: 80 for 53 files; kept lines: 511 (deployment 283, measurement 65, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
 | a code name (an identifier) | 6 | 37 |
-| a deployment on the custodian's facilities (`deployment.md`, PD-9) | 4 | 93 |
+| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running game) | 13 | 222 |
+| another product's deployment, not a rig of byoo's | 2 | 2 |
 | a scenario name that is a test id | 4 | 9 |
-| a trajectory of states, and its field | 11 | 105 |
-| an event kind, and the code name `Measurement` | 11 | 20 |
-| compared with a design record, renamed with the design set | 4 | 13 |
-| data of the vocabulary checks | 16 | 67 |
-| the code name `fitting` and its term id | 3 | 9 |
+| a trajectory of states, and its field | 19 | 129 |
+| a sensor's reading, or an analysis's read of the systems | 2 | 2 |
+| an event kind, and the code name `Measurement` | 11 | 14 |
+| a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
+| compared with a design record, renamed with the design set | 3 | 7 |
+| data of the vocabulary checks | 18 | 82 |
 
-- Unowned: 181 files; lines deployment 750, measurement 1018, fitting 196, trajectory 72.
+- Unowned: 165 files; lines deployment 618, measurement 872, fitting 194, trajectory 48.
 
 ## Senses of *step* and *realisation*
 
@@ -367,3 +382,17 @@ Neither word is a row; each line was read by sense (default 8). Lines in `spec/`
 | a procedure's step in a script's text | 3 | `tests/test_check_sh.py` |
 | one state update | 0 | |
 | *realisation*: how a logical item is built (the component map's column and function) | 3 | `spec/physical/component_map.py` |
+
+### Batch 3: `step` in the functional and architecture records
+
+Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 49 lines: 44 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 3 places that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice).
+
+| Sense | Lines | Where |
+|---|---|---|
+| the AICC step of a position or stage (its status, its confirm step, a stage's steps) | 114 | `functional/`, `architecture/*.md`, `math-spec.md` |
+| a procedure's step: the order of checks (`Step 1` to `Step 6` of `coupling-analysis.md`), `identify` as one step, a layman's SOP step | 25 | `coupling-analysis.md`, `math-spec.md`, `review-*.md`, `functional/README.md`, `conceptual.md` |
+| a sweep's step (`steps of 0.001`) or a step in another source (a game theory's improvement step) | 8 | `trade-studies/`, `functional/glossary.yaml` |
+| a name: the term `step` for the AICC step, the file `f9-step-dag.svg`, a tool's own diagram (`gds-viz step diagram`) | 10 | `functional/glossary.yaml`, `architecture/README.md`, `T1-encoding-form.md` |
+| one state update | 0 | renamed |
+
+A defect left, listed in the report: the architecture glossary row `Resolution map; step map` keeps *step map* as a synonym of the term that `math-spec.md` now calls *resolution map*.
