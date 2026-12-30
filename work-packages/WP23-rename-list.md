@@ -385,7 +385,7 @@ Neither word is a row; each line was read by sense (default 8). Lines in `spec/`
 
 ### Batch 3: `step` in the functional and architecture records
 
-Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 49 lines: 44 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 3 places that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice).
+Lines at the head of the batch, read one by one (the figures `f3`, `f4`, `f5` are three more lines of the first two kinds below). One state update was renamed to *resolution* in 48 lines: 42 in `architecture/math-spec.md` (the section titles 4 and 4.1 and 5.3, the symbol table, the proofs, the gap table) and the two figures `f8-maid.svg` and `f9-step-dag.svg` (the file name is a path and stays), and the 4 lines that cite those titles or terms (`functional/spec.md` twice, `functional/glossary.yaml` twice).
 
 | Sense | Lines | Where |
 |---|---|---|
