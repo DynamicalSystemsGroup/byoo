@@ -1,0 +1,16 @@
+DELTA REVIEW WP27-U2 (fresh reviewer; you did not build it or review it before).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you), then wp27-u2-brief.txt and wp27-u2-review-brief.txt; bindings.md C-B3.8 and C-B3.9 on dev. The first review asked for, with the ACE's calls (WP27-decisions):
+(1) an anchor not met on a chain whose links hold fails the check: ok False, anchored False, position the last (0 for an empty list); with no anchor, links alone decide; the report never carries content; docstrings updated; four tests changed;
+(2) `Stamper`'s docstring says the chain links the stamped hash, and a planted test (link over stamped entries holds; stamp after linking breaks at 1);
+(3) six stale anchors `declarations.py:280` to `:292`, and any shifted by the fix round re-derived;
+(4) the review desk's `Log.pipeline` links per case, and its first test asserts each case's chain holds.
+Delta: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U2 diff 28e4f05a..WP27-U2 -- spec tests notes` (28e4f05a was the first round's change; dev merged in twice). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp27-u2-delta/, deleted after.
+
+The builder says it accidentally overwrote two tests during the edit and restored them: `test_an_entry_of_another_case_is_shown_and_the_check_never_returns_content` and `test_the_tender_pipeline_supplies_each_predecessor_and_the_game_chain_holds`. Compare each with its text at 28e4f05a (`git show 28e4f05a:tests/functional/test_functional_chain.py`): say whether each is restored whole or weakened.
+
+Check and paste each: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; the four record tests (tests/scripts/test_examples_record.py, test_design_record.py, test_vocabulary_renames.py, tests/logical/test_logical_requirements_glossary.py); check_vocabulary with its own rc; ruff check and format --check; (1) to (4) each met or not; mutations in scratch: anchor mismatch returning ok True; the review desk's pipeline back to no heads; each turns a test red; every `spec/...py:N` anchor in notes/mission-3/examples/*.md lands on the symbol its row names on the branch (script it: print each anchor's line); no unit id, section 8 word or AI attribution in added lines or `git log --format=%B 28e4f05a..WP27-U2`.
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Report no private source opened.

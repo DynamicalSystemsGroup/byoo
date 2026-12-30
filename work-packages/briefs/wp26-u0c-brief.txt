@@ -1,0 +1,23 @@
+UNIT WP26-U0c: the examples record's line anchors checked against the symbols they name (the ACE's call, WP26-decisions; tests/scripts and the examples record only).
+
+Agent: Python developer, model Sonnet. Writes small, exact record checks, test first. Simple, not simpler.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0c (branch WP26-U0c, cut from dev).
+Read: notes/mission-3/examples/README.md (the entry form; the results table's `contract path` column: "a path under `spec/`, optionally followed by `:<line>`"), the five entries (fishery.md, review_desk.md, dock_gate.md, route_choice.md, tender.md), tests/scripts/test_examples_record.py (how it parses the cells and checks the path exists).
+
+Why: units edit spec/ files in parallel and shift lines; today the check only asks that the path exist, so an anchor left on the wrong line passes (six were found stale in one review). Every reviewer has had to script the check by hand.
+
+Task (test first: a planted wrong anchor goes red, a planted right one green):
+- Each `spec/...py:N` anchor names the symbol it points into. Default form, unless you find a plainer one that the cell parser already tolerates: `` `spec/logical/declarations.py:209` (`Metric`) ``, the symbol a class, function or method name (`Class.method` for a method). Write the form in the README's column table (the `contract path` row) in one sentence.
+- The check (in test_examples_record.py, or a new tests/scripts/test_examples_anchors.py if plainer): parse each anchor and its symbol in every results table of README.md and the five entries (and the discoveries table if it carries anchors); find the symbol by `ast` in the file; the line N must lie within the symbol's span (`node.lineno <= N <= node.end_lineno`, decorators included), so an anchor at a docstring or a return inside a function holds. A failure names the file, the row id, the anchor and the symbol's actual span. An anchor without a symbol is a failure (every anchor names one). A path without `:N` (a bare file) is left as today.
+- Name the symbol for every anchor in the record as it stands on dev, from the line it points at and the row's sense. Any anchor already stale on dev (the line not inside the symbol the row means) is re-derived to the right line in this unit; list each one fixed with the before and after.
+- Planted cases in the test (on a synthetic table, not the record): a right anchor holds; a line one past the symbol's end fails naming the span; a missing symbol fails; an anchor with no symbol fails.
+
+Parallel work: WP26-U4b, WP26-U7 and WP27-U2 are building and will edit some of the same table cells (their own rows' anchors and results). Edit only the anchor cells' form (adding the symbol) and stale lines; change no result, kind, test or home cell. Before you report, merge the current dev into your branch and resolve any conflict; say what you resolved. Those units re-derive their anchors against your check at their gate.
+
+Blast zone: tests/scripts/test_examples_record.py or a new tests/scripts/test_examples_anchors.py; notes/mission-3/examples/README.md and the five entries (the anchor cells and the one form sentence). Nothing under spec/, tests/ outside tests/scripts/, notes/mission-2/, docs/, notes/mission-3/design/.
+
+Acceptance (paste each): the red run (the planted wrong anchor red; the record's check red on any stale anchor before you fix it, naming each), then the green run; `uv run --frozen pytest -q tests/scripts`; ruff check and ruff format --check; `git diff --stat dev...HEAD`; the list of anchors fixed. About 600 added lines at most.
+
+Non-goals: no change to any result, kind, test, read-against or home cell; no anchor form for the design record (its cells use `path::Symbol` already); no spec/ change.
