@@ -738,7 +738,7 @@ terms:
     meaning: 'The base''s action that measures the metrics of the current state and writes them to y. Exists when the metric part is not null; names no case.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'assessment', in: 'chief engineer''s rulings'}, {name: 'measurement', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
+    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'assessment', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
     sources: ['CON-16', '10:26', '10:27']
   - id: 'rationale'
     term: 'rationale'

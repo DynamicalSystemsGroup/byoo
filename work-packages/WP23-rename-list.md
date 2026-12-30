@@ -50,7 +50,7 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 | `deployments?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `deployments?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 8 / 4 |
-| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 7 / 2 |
+| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 5 / 2 |
 | `measurements?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `measurements?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `measurements?` | `:(glob)notes/mission-2/architecture/*` | 2 / 2 | 2 / 2 |
@@ -108,10 +108,10 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `notes/mission-2/functional/README.md` | deployment | 1 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
 | `notes/mission-2/functional/conceptual.md` | deployment | 1 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
 | `notes/mission-2/functional/glossary.md` | deployment | 24 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
-| `notes/mission-2/functional/glossary.md` | measurement | 2 | a name from another source, quoted in the column of its source (control theory's measurement of the plant; the chief engineer's 26 Dec rulings' own word) |
+| `notes/mission-2/functional/glossary.md` | measurement | 1 | control theory's measurement of the plant, quoted in the column of its source |
 | `notes/mission-2/functional/glossary.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
 | `notes/mission-2/functional/glossary.yaml` | deployment | 26 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
-| `notes/mission-2/functional/glossary.yaml` | measurement | 5 | the yaml term ids `measurement-index`, `measurement-action` and `measurement-number`: identifiers kept by default 2 (the glossary check reads them by id); the terms and their text are renamed; and a name from another source, quoted in the column of its source (control theory's measurement of the plant; the chief engineer's 26 Dec rulings' own word) |
+| `notes/mission-2/functional/glossary.yaml` | measurement | 4 | the yaml term ids `measurement-index`, `measurement-action` and `measurement-number`: identifiers kept by default 2 (the glossary check reads them by id); the terms and their text are renamed; and control theory's measurement of the plant, quoted in the column of its source |
 | `notes/mission-2/functional/glossary.yaml` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions (the section title, the term id and its text) |
 | `notes/mission-2/functional/requirements.md` | deployment | 9 | a deployment on the custodian's facilities, in the glossary's ruled sense: the running game bound to its real systems of record, authority and stores, with actual actors; none is an example, a test or an emulated setup |
 | `notes/mission-2/functional/requirements.md` | trajectory | 2 | a trajectory of states, the sequence x_0 to x_N of a run (GDS's sense, which byoo neither holds nor rebuilds), and the record's term for it: no run of play as moves and resolutions |
@@ -351,7 +351,7 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 80 for 53 files; kept lines: 511 (deployment 283, measurement 65, fitting 26, trajectory 137).
+- Kept rows: 80 for 53 files; kept lines: 508 (deployment 283, measurement 62, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
@@ -363,7 +363,7 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | a trajectory of states, and its field | 19 | 129 |
 | a sensor's reading, or an analysis's read of the systems | 2 | 2 |
 | an event kind, and the code name `Measurement` | 11 | 14 |
-| a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
+| a yaml term id, or a source's word quoted in its source's column | 2 | 5 |
 | compared with a design record, renamed with the design set | 3 | 7 |
 | data of the vocabulary checks | 18 | 82 |
 
