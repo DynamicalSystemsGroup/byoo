@@ -121,7 +121,7 @@
 
 - The part declares: the roles, at least one; the mapping from the authority's claims or groups to those roles; its label.
 - The base requires: the mapping is the only identity-related thing byoo holds; no identity, no assignment, no credential is kept.
-- The base offers: the role check (LB11), a lookup of (role, action) over C-K1, and the typed authority interface (C-B4). The grants are C-K1's. Roles are bound for one call; whether one call may hold more than one active role is point 2, C-B4's.
+- The base offers: the role check (LB11), a lookup of (role, action, stage) over C-K1, and the typed authority interface (C-B4). The grants are C-K1's. Roles are bound for one call; whether one call may hold more than one active role is point 2, C-B4's.
 
 **Invariants.**
 
@@ -130,12 +130,14 @@
 | C-P5.1 | A roles slot holds at least one role; role names are unique. | F-C5; F-B1; mission G9, R-1 | No role, and a repeated role name: each refused. One role assembles. |
 | C-P5.2 | The part holds the roles and the claims-or-groups mapping and nothing else: no identity, no assignment, no credential; no persistent session. | F-B36; mission G9, R-16; rec 7 | Run calls under two identities: afterward the rig holds neither. The declaration form has no field for an identity or an assignment. |
 | C-P5.3 | A mapping names only declared roles. A verified identity whose claims map to no declared role is bound to no role, and an action by it is refused as not permissible to the role. | item (a); F-B20; mission R-16; rec 7 | A mapping to an undeclared role: refused at assembly. A stub authority returning unmapped claims: the action is refused with that type. The interface form is C-B4's. |
-| C-P5.4 | The roles slot allows an action when C-K1 grants it to one of the actor's roles, and depends on those roles and the action's name only. | F-B14; mission R-16, R-4; rec 7; CA-25 | Run the role check with the state check stubbed to allow, then to refuse: same result. Vary the roles alone and the state alone: each moves only its own check. |
-| C-P5.5 | The part has no hierarchy, constraint, attribute or delegation, and nothing that reads the case's history; those are future scope. | F-B38; CA-15, CA-16; mission G9 | The declaration form has none of them; a hierarchy field planted is refused. A grant conditioned on case state is refused (C-K1). |
+| C-P5.4 | The roles slot allows an action when C-K1 grants it to one of the actor's roles at the case's stage, and depends on those roles, the action's name and the case's stage only, and on nothing of the state of play. | F-B14; mission R-16, R-4; rec 7; CA-25; his ruling, 30 Dec 2026, 13:10 (1.4) | Run the role check with the state check stubbed to allow, then to refuse: same result. Vary the roles alone, the stage alone and the state of play alone: the first two move the role check where a grant names them, the third does not, and none moves the state check's own result. |
+| C-P5.5 | The part has no hierarchy, constraint, attribute or delegation, and nothing that reads the case's history; those are future scope. The case's stage is its position, not its history. | F-B38; CA-15, CA-16; mission G9; his ruling, 30 Dec 2026, 13:10 (1.4) | The declaration form has none of them; a hierarchy field planted is refused. A grant conditioned on case state other than its stage is refused (C-K1). |
 | C-P5.6 | The roles slot names no process action, domain kind or metric, and no other part: only C-K1 joins it to the process. | F-B2; `coupling-analysis.md` 2.1 (the pairs that do not meet); mission R-17 | Plant an action name in a role: refused naming the part. A coupling joining the roles slot to the domain, metric vector or ledger slot is refused. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
-**Rests on.** F-B1, F-B2, F-B12, F-B14, F-B20, F-B36 to F-B38, F-C5, F-C7; LB11; CA-6, CA-7, CA-15, CA-16; rec 7 (core role-based access control as a lookup of (role, action) over the role–process coupling; claims or groups mapped to roles by the game); item (a) (the identity with no role).
+**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 13:10, 1.4).** Interface; C-P5.4, C-P5.5.
+
+**Rests on.** F-B1, F-B2, F-B12, F-B14, F-B20, F-B36 to F-B38, F-C5, F-C7; LB11; CA-6, CA-7, CA-15, CA-16; rec 7 (core role-based access control as a lookup of (role, action, stage) over the role–process coupling; claims or groups mapped to roles by the game); item (a) (the identity with no role).
 
 **Refusals.** At assembly, conformance findings: no role; a repeated role; a mapping to an undeclared role; a hierarchy, constraint, attribute or delegation field; a name of another part. At run time: not permissible to the role. Credential not verified and authority unreachable (cannot be determined) arise at the authority interface (C-B4) and are listed here because they end an action before this part's check runs.
