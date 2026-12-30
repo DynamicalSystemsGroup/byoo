@@ -1303,5 +1303,18 @@ Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. After
 The refreshed head is `dev` `fcd375f7` plus the merge commit of `dev` into this branch and the files this check adds and changes (the driver record's section 4 says how to refresh again). `scripts/check.sh --full` was run once, in the background, on a clean tree at this document's last content commit, named in the report that delivers it; its steps and last lines follow (added in the last commit).
 
 ```text
-(not run)
+$ scripts/check.sh --full   (started Wed Dec 30 00:22:16 EST 2026, on a clean tree at the refresh commit 1605a311, the document's last content commit)
+==> tests
+============ 3197 passed, 4 skipped, 6 xfailed
+==> lint
+All checks passed!
+==> format
+235 files already formatted
+==> lock
+==> attribution
+==> crosswalk (docs/vocabulary/crosswalk/build.py)
+==> vocabulary (scripts/check_vocabulary.py)
+==> identifiers (scripts/check_vocabulary.py --identifiers)
+check passed
+exit 0
 ```

@@ -1091,7 +1091,7 @@ def full_check() -> str:
         return "(not run)"
     log = (out / "full.log").read_text().splitlines()
     keep = [l for l in log if l.startswith("==>") or "passed" in l or l.startswith("exit") or "FAILED" in l or "files already formatted" in l]
-    return "$ scripts/check.sh --full   (started " + read("full_start.txt") + ", on a clean tree at the document's first commit)\n" + "\n".join(re.sub(r" in [0-9.]+s.*", "", l) for l in keep)
+    return "$ scripts/check.sh --full   (started " + read("full_start.txt") + ", on a clean tree at the refresh commit 1605a311, the document's last content commit)\n" + "\n".join(re.sub(r" in [0-9.]+s.*", "", l) for l in keep)
 
 
 def sub(m: re.Match) -> str:
