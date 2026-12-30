@@ -1,0 +1,26 @@
+REVIEW WP26-U4b's fix round, a full fresh read (fresh reviewer; you did not build it or review it before). The round is large (190 hand lines), so read its whole diff, not a skim.
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living, and reads them against their contract. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you), wp26-u4b-brief.txt and wp26-u4b-review-brief.txt (the first review's brief); on dev, parts.md C-P1.9, C-P2.6, adapter.md C-B5.4, C-B5.9, couplings.md C-K2 (staleness and reads). The round asked for, with the ACE's calls (WP26-decisions):
+(1) an omitted parameter: `Belief.param` raises `Unreadable("the move gives no parameter ...")`; `_posterior` tells a missing parameter from a missing prior fact; an update needing an omitted parameter is refused at the state check, never raising in the actuator;
+(2) one line in `Belief`'s docstring: the guard judges the belief, the actuator writes onto the world's values;
+(3) two C-P2.6 test forms: a role check stubbed to allow and to refuse gives the same state-check result; `mute_prior` (empty update, guard over the prior) as before, acted and listed; `mute` listed with the posterior reason;
+(4) `Updates.reads`, refused at assembly when undeclared (an update that reads nothing declares an empty set); a guard over the posterior gets its update's reads joined into its reads and the staleness tokens; the fishery's harvest declares `catch` and `stock`; a planted stale case.
+The ACE accepted `Condition.posterior: bool = False` as the smallest honest form: a condition that declares it gets the update's reads joined; one that does not sees no posterior (cannot be determined, `ex.NO_POSTERIOR`, the listing row's reason too).
+Diff of the round: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U4b diff 1fc997c6 4717dc14 -- spec tests notes` (4717dc14 the round's last change; dev merged after at 49969669). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u4b-r2/, deleted after.
+
+Judge especially:
+- The `rel` effect (named by the ACE for you to judge): an action's relevant information (`rel`, the listing's values) now takes the update's reads through `phi_reads` for an action with a posterior-reading guard. Is that right (C-B5.4: a row is computed by the same checks; what the listing shows of an action), or should `rel` exclude them? Either way the exact fix is a pin: a test that states which, red under the other.
+- Is the staleness join complete: does a stale update read give "stale" through every path the posterior is read (move and row)? Is a condition with `posterior=True` on an action with no move update handled (no reads to join; what does it see)?
+- Does `Condition.posterior` leak into anything beyond reads (the C-P1.12 sweep; field-list pins)?
+- The edge the builder flags: an action with no declared `wr` whose values need an omitted parameter gets an empty unknown set and is refused by the update-needs-parameter rule, not a guard. Right?
+
+Check, and paste each run:
+1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; the four record tests (tests/scripts/test_examples_record.py, test_design_record.py, test_vocabulary_renames.py, tests/logical/test_logical_requirements_glossary.py); check_vocabulary with its own rc (not through a pipe); ruff check and format --check.
+2. (1) to (4) each met or not, with the test that shows it.
+3. Mutations in scratch: drop the update's reads from the staleness tokens; drop the assembly refusal of undeclared reads; let a condition without `posterior` see the posterior; let an omitted parameter raise KeyError again. Each turns a test red.
+4. Every `spec/...py:N` anchor in notes/mission-3/examples/*.md lands on the line its row means on the branch (script it; note WP26-U0c will add a symbol to each anchor when it lands).
+5. Size, vocabulary (section 8 words, unit ids under spec/ or tests/), AI attribution (`git log --format=%B 1fc997c6..WP26-U4b`).
+
+Verdict: PASS, PASS WITH FIXES (each exact and checkable) or FAIL. Report no private source opened.
