@@ -31,7 +31,7 @@ NEW_ENTRIES = {
     "assessment": (5, "narrower"),
 }
 
-# The names of every entry by section, as they are after the change: the approved glossary's, and the seven.
+# The names of every entry by section, as they are after the change: the approved glossary's, the seven, and the four.
 SNAPSHOT = {
     1: [
         "participant",
@@ -89,7 +89,17 @@ SNAPSHOT = {
         "adapter",
         "plugin",
     ],
-    5: ["measure", "metric", "potential", "ledger", "logs", "reporting", "assessment"],
+    5: [
+        "measure",
+        "metric",
+        "potential",
+        "ledger",
+        "logs",
+        "reporting",
+        "assessment",
+        "continuous analysis (CA)",
+        "continuous publication (CP)",
+    ],
     6: [
         "slot",
         "component",
@@ -101,6 +111,8 @@ SNAPSHOT = {
         "bare game",
         "full game",
         "deployment",
+        "continuous integration (CI)",
+        "continuous delivery (CD)",
         "integration",
         "calibration",
         "rules of change",
@@ -127,6 +139,34 @@ SNAPSHOT = {
         "white box",
         "legitimacy",
     ],
+}
+
+# The four entries the chief engineer approved on 30 Dec 2026: word -> (section, everyday, byoo's sense, gap).
+APPROVED_ROWS = {
+    "continuous analysis (CA)": (
+        5,
+        "(none)",
+        "Governance's affordance for keeping the game fit for purpose: watching the game's realised behaviour, its realisation, as play runs, from whatever it keeps (its metrics and envelope, its ledger, its reporting), so that it is kept aligned with governance's goals rather than repaired after it drifts. Where continuous integration and delivery address the game's code, it addresses what the code does in play. Its specifics belong to the rig, not the base",
+        "defined",
+    ),
+    "continuous publication (CP)": (
+        5,
+        "(none)",
+        "Governance's affordance for keeping the game fit for purpose: making what continuous analysis finds in the realisation available to the stakeholders as it comes, as their common operating picture. It supports validation. Its specifics belong to the rig, not the base",
+        "defined",
+    ),
+    "continuous integration (CI)": (
+        6,
+        "testing and building each change to code as it is made",
+        "The same practice, as the custodian's affordance for keeping the game running: each revision of the game's code is tested and built. Not *integration* in byoo's sense, which connects a game to its fieldsite. Its specifics belong to the rig, not the base",
+        "same",
+    ),
+    "continuous delivery (CD)": (
+        6,
+        "handing each tested change over ready for use",
+        "The same practice, as the custodian's affordance for keeping the game running: each adopted version, tested by continuous integration, is handed to the custodian's deployment. Putting it into use is the custodian's. Its specifics belong to the rig, not the base",
+        "same",
+    ),
 }
 
 # The first columns of sections 8 and 9: the approved glossary's, and the two rows section 9 gains.
@@ -184,8 +224,6 @@ ADDED_9 = ["`Measurement`", "`fitting`"]
 
 # Words with no entry: put to the chief engineer as open items, and written nowhere as an entry.
 NO_ENTRY = [
-    "CI/CD",
-    "CA/CP",
     "fault",
     "certainty",
     "mcp",
@@ -348,6 +386,23 @@ def check_first_columns(text: str, section_8: list[str], section_9: list[str]) -
     return problems
 
 
+def check_approved_rows(text: str, approved: dict[str, tuple[int, str, str, str]]) -> list[str]:
+    """Each approved row is in the glossary once, in its section, with its four cells exactly as approved."""
+    problems: list[str] = []
+    rows = sections(text)
+    for name, (number, *cells) in approved.items():
+        hits = [(n, c) for n, rs in rows.items() if n <= 7 for c in rs if plain(c[0]) == name]
+        if len(hits) != 1:
+            problems.append(f"{name!r} is an entry {len(hits)} times")
+            continue
+        found, got = hits[0]
+        if found != number:
+            problems.append(f"{name!r} is in section {found}, not {number}")
+        if got[1:] != cells:
+            problems.append(f"{name!r} departs from the approved text")
+    return problems
+
+
 def check_no_entry(text: str, words: list[str]) -> list[str]:
     """No entry of sections 1 to 7 is one of the words that have none."""
     named = {n.lower() for names in entry_names(text).values() for n in names}
@@ -365,6 +420,7 @@ def check_all(text: str) -> list[str]:
         *check_new_entries(text, NEW_ENTRIES),
         *check_changed_rows(text, CHANGED),
         *check_first_columns(text, SECTION_8, SECTION_9),
+        *check_approved_rows(text, APPROVED_ROWS),
         *check_no_entry(text, NO_ENTRY),
     ]
 
@@ -384,6 +440,11 @@ def test_the_snapshot_holds_the_seven_new_entries_once_and_no_other_word_twice()
     assert SECTION_9[-2:] == ADDED_9
 
 
+def test_the_four_approved_entries_are_in_the_glossary_as_approved():
+    assert check_approved_rows(GLOSSARY.read_text(encoding="utf-8"), APPROVED_ROWS) == []
+    assert len(APPROVED_ROWS) == 4
+
+
 def test_the_glossary_header_names_where_the_rulings_are_recorded():
     head = GLOSSARY.read_text(encoding="utf-8").split("## What byoo does", 1)[0]
     assert "work-packages/MISSION-3-decisions.md" in head
@@ -398,11 +459,13 @@ def small(
     drop: tuple[str, ...] = (),
     extra: tuple[tuple[int, str], ...] = (),
     gap: dict[str, str] | None = None,
+    text: dict[str, str] | None = None,
     s8: list[str] | None = None,
     s9: list[str] | None = None,
 ) -> str:
     """A glossary of the snapshot's names, each a row of four cells; sections 8 and 9 as given."""
     gap = gap or {}
+    text = text or {}
     out = ["# small glossary", ""]
     for number, names in SNAPSHOT.items():
         out += [
@@ -414,6 +477,11 @@ def small(
         rows = [(n, number) for n in names if n not in drop]
         rows += [(name, number) for sect, name in extra if sect == number]
         for name, _ in rows:
+            if name in APPROVED_ROWS:
+                _, everyday, sense, gap_cell = APPROVED_ROWS[name]
+                sense = text.get(name, sense)
+                out.append(f"| **{name}** | {everyday} | {sense} | {gap.get(name, gap_cell)} |")
+                continue
             sense = "x"
             fixed = NEW_ENTRIES.get(name, (0, "narrower"))[1]
             out.append(f"| **{name}** | y | {sense} | {gap.get(name, fixed)} |")
@@ -561,3 +629,35 @@ def test_an_entry_for_each_of_the_ten_words_is_found():
         text = small(extra=((5, word),))
         assert check_no_entry(text, NO_ENTRY) == [f"{word!r} has an entry"], word
     assert check_no_entry(small(), NO_ENTRY) == []
+
+
+def test_a_missing_approved_entry_is_found():
+    for name in APPROVED_ROWS:
+        text = small(drop=(name,))
+        number = APPROVED_ROWS[name][0]
+        assert check_snapshot(text, SNAPSHOT) == [f"section {number}: missing entry {name!r}"]
+        assert check_approved_rows(text, APPROVED_ROWS) == [f"{name!r} is an entry 0 times"]
+
+
+def test_a_misplaced_approved_entry_is_found():
+    for name, (number, *_) in APPROVED_ROWS.items():
+        other = 11 - number
+        text = small(drop=(name,), extra=((other, name),))
+        missing = f"section {number}: missing entry {name!r}"
+        extra = f"section {other}: extra or misplaced entry {name!r}"
+        assert check_snapshot(text, SNAPSHOT) == sorted([missing, extra])
+        assert check_approved_rows(text, APPROVED_ROWS) == [
+            f"{name!r} is in section {other}, not {number}"
+        ]
+
+
+def test_an_approved_entry_whose_text_departs_is_found():
+    for name in APPROVED_ROWS:
+        text = small(text={name: "Something else"})
+        assert check_approved_rows(text, APPROVED_ROWS) == [
+            f"{name!r} departs from the approved text"
+        ]
+    gap = small(gap={"continuous delivery (CD)": "narrower"})
+    assert check_approved_rows(gap, APPROVED_ROWS) == [
+        "'continuous delivery (CD)' departs from the approved text"
+    ]

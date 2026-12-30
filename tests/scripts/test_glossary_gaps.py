@@ -228,3 +228,26 @@ def test_a_reason_that_cites_what_does_not_exist_is_refused(approved, records, r
     assert cited(
         "x", 'the glossary says "a fault nobody named", which is only ordinary English'
     ) == ["x: the approved glossary does not say 'a fault nobody named'"]
+
+
+def test_analysis_inside_the_continuous_analysis_entry_name_leaves_its_row_open():
+    approved = (
+        "## 5. S\n\n| **continuous analysis (CA)** | (none) | Watching the game | defined |\n"
+    )
+    rows = {"analysis": "open"}
+    assert stale_rows(["analysis"], approved, set(), rows) == []
+
+
+def test_analysis_used_elsewhere_in_the_approved_text_makes_its_row_stale():
+    entry = "| **continuous analysis (CA)** | (none) | Watching the game | defined |\n"
+    elsewhere = "| **measure** | y | Analysis of the state | narrower |\n"
+    rows = {"analysis": "open"}
+    approved = "## 5. S\n\n" + entry + elsewhere
+    assert stale_rows(["analysis"], approved, set(), rows) == ["analysis"]
+    body = "| **continuous analysis (CA)** | (none) | Does analysis of play | defined |\n"
+    assert stale_rows(["analysis"], "## 5. S\n\n" + body, set(), rows) == ["analysis"]
+
+
+def test_another_entry_naming_continuous_analysis_leaves_the_row_open():
+    approved = "## 5. S\n\n| **continuous publication (CP)** | (none) | What continuous analysis finds | defined |\n"
+    assert stale_rows(["analysis"], approved, set(), {"analysis": "open"}) == []
