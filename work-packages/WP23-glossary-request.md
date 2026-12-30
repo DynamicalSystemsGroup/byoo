@@ -1,6 +1,6 @@
 # WP23: request to the chief engineer, glossary entries
 
-This is the vocabulary package's request to the chief engineer (goal G4): the items he has not ruled, open items only. The page carries one question, on CI/CD and CA/CP; the eight words are listed as open and not asked again. Nothing in it is ruled, and no entry has been written for any item. His answer is recorded, with its time, in `work-packages/WP23-decisions.md`.
+This is the vocabulary package's request to the chief engineer (goal G4): the items he has not ruled, open items only. The page carries one question, on CI/CD and CA/CP; the eight words are listed as open and not asked again. **Answered** (Wed 30 Dec 2026, 09:20, 10:32, 10:41 and 10:43; `WP23-decisions.md`): four entries, CI, CD, CA and CP, approved as drafted and written by U1b; the eight words remain open. The text below is the request as it was put. His answer is recorded, with its time, in `work-packages/WP23-decisions.md`.
 
 ## CI/CD and CA/CP
 

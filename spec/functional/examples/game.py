@@ -110,7 +110,7 @@ METRICS = ("remaining", "waiting", "defects")
 EPS = (0, 0, 0)
 """The acceptable ranges ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
-"""The analysis's weights λ (6.3): each step of the work lowers J = λᵀL."""
+"""The analysis's weights λ (6.3): each move that advances the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
