@@ -15,15 +15,15 @@
 
 **Contract.** C-P3 (Version 0.1), the metric vector, whose invariants C-P3.1 to C-P3.7 declare names, ranges and improvement rules and name no potential; the glossary's *potential* entry leaves its kind open; `spec/logical/declarations.py::Metrics`, `spec/logical/declarations.py::Metric`, `spec/logical/components.py::metric_evaluation`.
 
-**Question.** What must the metrics contract say about the potential that a game's metrics make?
+**Question.** What must a game's metrics make of the potential, and must the game declare it?
 
 **Evidence.**
-- `tests/contract_examples/test_contract_route_choice.py::test_q6_nothing_in_the_declarations_or_the_estimate_names_a_potential` shows that no declaration or estimate field names a potential, and that a metric holds a name, its inputs, a conditioning function and a range, so a game whose metrics make an exact potential and one whose metrics make an ordinal potential are admitted alike.
+- `tests/contract_examples/test_contract_route_choice.py::test_q6_nothing_in_the_declarations_or_the_estimate_names_a_potential` shows that no declaration or estimate field names a potential and that a metric holds a name, its inputs, a conditioning function and a range.
 
-**Options.** The order is today's behaviour first, then a statement without a declaration (the ordinal kind, then the exact kind), then a declaration.
-- (a) Keep today, and say so in the contract: the contract names no potential, accepts a game whose metrics make an exact or an ordinal one, and does not tell them apart.
-- (b) The contract requires an ordinal potential: whenever a move improves its mover's own standing, the potential improves, though the sizes of the two changes need not agree; nothing is declared, and the requirement is checked by playing a game's moves.
-- (c) The contract requires an exact potential: a mover's change in its own standing equals the change in the potential; nothing is declared, and the requirement is checked by playing a game's moves.
+**Options.** The order is today's behaviour first, then a statement without a declaration (the ordinal kind, then the exact kind), then a declaration. An exact potential is also an ordinal one, so (c) lies within (b). The records name only whether to require or declare a potential, and exact or ordinal; (b) and (c) are constructed for this request. In (b) and (c) the check plays each move and compares the mover's change in its own standing with the change in a potential that the game's own test writes from the metrics' inputs, as the route example's test does; the contract gives it none, and no search for improvement cycles is asked.
+- (a) Keep today, and say so in the contract: the contract requires no potential, and accepts a game whose metrics make an exact one, an ordinal one or none.
+- (b) The contract requires an ordinal potential: whenever a move improves its mover's own standing, the potential improves, though the sizes of the two changes need not agree; nothing is declared.
+- (c) The contract requires an exact potential: a mover's change in its own standing equals the change in the potential; nothing is declared.
 - (d) The game declares its potential in the metric vector, as a function of the metrics with its kind, exact or ordinal, and the base computes it with each assessment and records it.
 
 **What a ruling changes.**
@@ -44,8 +44,8 @@
 - `tests/contract_examples/test_contract_route_choice.py::test_q6_a_move_that_leaves_the_movers_cost_unchanged_is_admitted_in_both_variants` shows that a move leaving the mover's own cost unchanged is admitted, and the potential does not fall, because the rule holds when the weighted change is at most zero.
 - `tests/contract_examples/test_contract_route_choice.py::test_q6_a_move_is_judged_on_the_traveller_its_action_names_and_not_the_one_it_moves` shows that a move is judged on the metric its action's weights name and not on the case it moves, and that nothing ties an action to a case in a game without roles.
 
-**Options.** The order is today's behaviour first, then each change alone (the stricter requirement, then the tie to the case), then both.
-- (a) Keep today, and say so in the contract: a move is admitted when its weighted change does not rise, so a change of zero is admitted, and it is judged on the metrics its action's weights name; a game that needs the mover's own standing declares one action for each mover.
+**Options.** The order is today's behaviour first, then each change alone (the stricter requirement, then the tie to the case), then both. The records name the two points, strict or not and whose standing; the forms of the options are constructed for this request.
+- (a) Keep today, and say so in the contract: a move is admitted when its weighted change does not rise, so a change of zero is admitted, and it is judged on the metrics its action's weights name.
 - (b) A move is admitted only when its weighted change falls (for the elementwise form, no metric rises and one falls), judged on the metrics its action's weights name.
 - (c) A change of zero is admitted as today, and the action's weighting names the case whose standing it judges, and a move of that action on another case is refused as improvement rule broken.
 - (d) Both: a move is admitted only when the weighted change falls, and the action's weighting names the case it judges.
@@ -67,4 +67,4 @@
 - `tests/contract_examples/test_contract_fishery.py::test_f6_the_default_range_decides_within_only_at_zero` shows that with that default a catch at the quota is within range and half a fish over is not, so the default decides and not anything the game said.
 - `tests/contract_examples/test_contract_fishery.py::test_f6_a_declared_range_decides_the_same_overcatch_otherwise` shows that the same overcatch declared with a range of 1.0 is within range.
 
-**What changes.** No ruling is asked, and no contract text or Version changes. The specification edits that phase 3 will make: `Metric` in `spec/logical/declarations.py` loses its default range, so that a metric declared with no range is refused when it is declared, the way of refusing being the applying package's choice; the four example games under `spec/logical/examples/` that declare a metric with no range (`letters.py`, `game.py`, `tank.py` and `tuning.py`) each gain a declared range, and the tests that declare a metric with no range gain one too; `metric_evaluation` in `spec/logical/components.py` does not change. The three pins change: the first turns into a check that a metric declared with no range is refused, the second goes, since no default decides, and the third stays. The glossary does not change.
+**What changes.** No ruling is asked, and no contract text or Version changes. The specification edits that phase 3 will make: `Metric` in `spec/logical/declarations.py` loses its default range, so that a metric declared with no range is refused, naming the metric, the way of refusing being the applying package's choice; removing the default of `eps` while `cond` keeps one is a dataclass ordering error, which the applying package resolves; the four example games under `spec/logical/examples/` that declare a metric with no range (`letters.py`, `game.py`, `tank.py` and `tuning.py`) each gain a declared range, and the tests that declare a metric with no range gain one too; `metric_evaluation` in `spec/logical/components.py` does not change. The three pins change: the first turns into a check that a metric declared with no range is refused, the second goes, since no default decides, and the third stays. The glossary does not change.
