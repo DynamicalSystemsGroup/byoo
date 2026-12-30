@@ -349,9 +349,7 @@ def discovery_problems(
 def disposition_problems(text: str, inventory: dict[str, str]) -> list[str]:
     """The dispositions section is a table of changes or 'None changed.', and then no entry's Inventory says changed."""
     title = SECTIONS[5]
-    lines = section(text, title)
-    if lines is None:
-        return [f"missing section: {title}"]
+    lines = section(text, title) or []
     if tables(lines):
         rows, found = table_in(text, title, DISPOSITION_COLUMNS)
         found = found or count_problems(text, title, len(rows))
@@ -1021,6 +1019,23 @@ def test_the_count_of_other_spans_is_what_the_listed_quotations_leave():
     assert other_spans(bodies, {("sensor", QUOTE)}) == 3
     assert other_spans(bodies, set()) == 4
     assert other_spans({}, set()) == 0
+
+
+def test_a_sentence_only_in_the_record_or_in_this_check_is_not_byoos_own_text(tmp_path):
+    files = {
+        "notes/mission-3/research/slots.md": "only the record holds this sentence",
+        "tests/scripts/test_research_record.py": "only the check holds this sentence",
+        "docs/note.md": "a document of byoo holds this sentence",
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text + "\n")
+    for command in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", *command], cwd=tmp_path, check=True)
+    known = own_text(tmp_path)
+    assert known("a document of byoo holds this sentence")
+    assert not known("only the record holds this sentence")
+    assert not known("only the check holds this sentence")
 
 
 def test_the_known_text_is_byoos_own_text_outside_the_record_and_this_check():
