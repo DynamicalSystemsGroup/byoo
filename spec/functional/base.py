@@ -33,7 +33,8 @@ class Act:
 class Ruling:
     """A verdict: allowed, refused or not evaluated; its kinds (or reason), names, warnings and reads.
 
-    Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name.
+    Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name. ``reasons`` holds the
+    reason a guard that cannot be determined gave, by its name; a guard that gave none has no entry.
     """
 
     status: str
@@ -41,6 +42,7 @@ class Ruling:
     names: tuple[str, ...] = ()
     warnings: tuple[tuple[str, str], ...] = ()
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
+    reasons: Mapping[str, str] = field(default_factory=dict)
 
 
 ALLOWED = Ruling("allowed")
@@ -142,6 +144,7 @@ class Permissible:
     reads: Mapping[str, Mapping[object, object]]
     warnings: tuple[tuple[str, str], ...] = ()
     metrics: object = None
+    reasons: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -151,6 +154,7 @@ class Refusal:
     move: Act | None
     refusals: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]
     skipped: tuple[tuple[str, str], ...] = ()
+    reasons: Mapping[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -394,16 +398,17 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
     end = next((k for k, (_, r) in enumerate(rulings[:2]) if r.status != "allowed"), None)
     if end is not None:  # intake (0) or identify (1) ended the action
         rulings = [(c, r if k <= end else SKIPPED) for k, (c, r) in enumerate(rulings)]
+    reasons = {k: v for _, r in rulings for k, v in r.reasons.items()}
     if all(r.status == "allowed" for _, r in rulings):
         reads: dict[str, dict] = {}
         for r in [r.reads for _, r in rulings] + [getattr(metrics, "reads", {})]:
             for key, value in r.items():
                 reads.setdefault(key, {}).update(value)
         warnings = tuple(w for _, r in rulings for w in r.warnings)
-        return {"decision": Permissible(i["move"], reads, warnings, metrics)}
+        return {"decision": Permissible(i["move"], reads, warnings, metrics, reasons)}
     found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
     skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
-    return {"decision": Refusal(i["move"], found, skipped)}
+    return {"decision": Refusal(i["move"], found, skipped, reasons)}
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:

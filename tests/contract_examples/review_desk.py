@@ -15,7 +15,7 @@ Also here: the desk's guidance, held in this module as a mapping, because the sp
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
 from functional import base as ex
@@ -34,6 +34,7 @@ from logical.declarations import (
     Metric,
     Metrics,
     Roles,
+    Undetermined,
     as_real,
     declares,
 )
@@ -67,11 +68,13 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("decided", status="closed") if action == "decide" else Pos("review")
 
 
-def reports_settled(x: ex.Belief) -> bool | None:
-    """Every referee's report is in and they agree; cannot be determined while one is outstanding or unread."""
+def reports_settled(x: ex.Belief) -> bool | Undetermined:
+    """Every referee's report is in and they agree; cannot be determined, with the reason, while one is outstanding or unread."""
     r = x.observation.get((x.case, "reports"))
-    if r is None or r.value is None or None in r.value:
-        return None
+    if r is None or r.value is None:
+        return Undetermined("the reports have not been read")
+    if None in r.value:
+        return Undetermined("a report is outstanding")
     return len(set(r.value)) == 1
 
 
@@ -134,7 +137,13 @@ class Log:
 class Desk:
     """The game bound to an emulated world, and the resolutions taken on it one at a time."""
 
-    def __init__(self, state: Mapping, stage: str | None = "review", case: str = "m1") -> None:
+    def __init__(
+        self,
+        state: Mapping,
+        stage: str | None = "review",
+        case: str = "m1",
+        handler: Callable | None = None,
+    ) -> None:
         self.decl, self.world, self.log = desk(), EmulatedWorld(state), Log()
         self.binding = bd.bind(
             self.decl,
@@ -142,6 +151,7 @@ class Desk:
             Actuator(self.decl, self.world),
             components.Custodian(identify, None, self.log.pipeline),
             oracle_calls=components.oracle_calls((outstanding,)),
+            handler=handler,
         )
         self.ev = Evaluator(self.binding, **BASE)
         pos = None if stage is None else Pos(stage)
@@ -167,3 +177,8 @@ def refusals(v: Mapping[str, object]) -> tuple:
 def warnings(v: Mapping[str, object]) -> tuple:
     """The state check's warnings, kind and guard name, on a permissible decision."""
     return v["state check.verdict"].warnings
+
+
+def reasons(v: Mapping[str, object]) -> dict:
+    """The reason each undetermined guard gave, by guard name, on the decision."""
+    return dict(v["decide.decision"].reasons)

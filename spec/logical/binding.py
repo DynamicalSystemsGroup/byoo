@@ -114,13 +114,16 @@ def bind(
     *,
     oracle_calls: Fill | None = None,
     afforded: Callable[[ex.Act], bool] | None = None,
+    handler: Callable | None = None,
 ) -> Bound:
     """The game's declarations bound to a world: the board with its sensors, actuators and custodian.
 
     ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
     (see the module's docstring); ``actuators`` is any object that offers ``actuate``. No filling's type or origin is
     checked: the claim checks of :func:`observation` are about the declarations. ``afforded`` is the Aff_S of the systems of record,
-    which observation reports.
+    which observation reports. ``handler`` is the binding's handler of a guard that cannot be determined (C-B5.24),
+    which :func:`logical.components.state_check` asks; the declarations name none, and with none a MUST refuses and
+    a SHOULD warns.
 
     The clock exclusion is set from the sensors' claims: when the actuator has a ``clocks`` attribute, ``bind``
     sets it, on a copy so that the caller's actuator keeps its own, to the variables the :class:`ClockSensor`
@@ -143,5 +146,6 @@ def bind(
         actuators=actuators.actuate,  # type: ignore[attr-defined]
         oracle_calls=oracle_calls,
         custodian=custodian,
+        handler=handler,
     )
     return Bound(b.filling, b.by, b.binds, decl=b.decl)
