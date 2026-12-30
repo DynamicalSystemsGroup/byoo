@@ -128,8 +128,9 @@ def letters(
         roles=Roles(MU, grants),
         metric=Metrics(
             (
-                Metric("missing parts", ("request", "draft", "signature"), as_real),
-                Metric("stages to go", ("σ",), as_real),
+                # exact: computed from the state itself, so the range is zero
+                Metric("missing parts", ("request", "draft", "signature"), as_real, eps=0.0),
+                Metric("stages to go", ("σ",), as_real, eps=0.0),
             )
         ),
         ledger=(

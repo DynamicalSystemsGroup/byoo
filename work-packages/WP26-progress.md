@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:36: U7 merged; U0c at its gate; U4b's third round
+
+- **U7:** gate rc 0 (3,677 passed, 4 skipped, 6 xfailed); `ci/WP26-U7` green at `fece5660`; merged at `cf0a1b11`.
+- **U0c:** fresh review PASS; the ACE's addition (a bare anchor outside backticks fails the check) in `c3a3e8ca`, its own delta review PASS. Gate tree on dev after U2 and U7 (`886ba288`): the anchor cells conflicted; resolved in notes only by taking dev's rows and giving each anchor its enclosing symbol (Q6's drifted `Roles.allows` anchor to `Rule`, the malformed `Belief` range to `:105`), U0c's own check green over the result. Full check running.
+- **U4b:** the full review of its fix round PASS WITH FIXES (a `values`-only action with an omitted parameter still raised KeyError; pins for `rel` including the update's reads, judged right by the reviewer under C-B5.4, and for `Condition.posterior`). The ACE accepted `Condition.posterior` and the round's size (WP26-decisions). Third round running.
+
 ## Wed 30 Dec 2026, 16:30: U7 at its gate; U4b in its fix round; U0c in review
 
 - **U7** (batch 2, F6): fresh review PASS WITH FIXES; the ACE's call: ranges true to each metric (exact metrics 0.0 with a comment; the tank's `time short`, an estimate, a range of a tenth of the required margin, the example's choice). Delta review PASS WITH FIXES (the tank's within check must tell the margin apart); a second delta review PASS. Gate tree on dev after U2 (`fece5660`): the record cells conflicted with U2's; resolved by taking dev's rows and U7's F6 row and re-deriving `declarations.py` anchors (LogRule 270, GameDeclaration 300); notes only, so no delta review. Full check running.
