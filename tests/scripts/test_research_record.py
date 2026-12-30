@@ -851,3 +851,17 @@ def test_the_slots_file_holds_the_entries_of_its_first_three_slots_in_form(index
     ids = fault_ids(index_text)
     for heading, body in entries(text):
         assert entry_problems(heading, body, ROOT, ids) == []
+
+
+# --- the real record: the hookups --------------------------------------------------------------------
+
+
+def test_the_hookups_file_has_one_entry_for_each_hookup_in_the_one_form(index_text):
+    path = RESEARCH / AREA["hookup"]
+    assert path.is_file(), "notes/mission-3/research/hookups.md is missing"
+    text = path.read_text()
+    hookups = [name for name, kind in ITEMS.items() if kind == "hookup"]
+    problems = area_problems(text, hookups)
+    for heading, body in entries(text):
+        problems += entry_problems(heading, body, ROOT, fault_ids(index_text))
+    assert problems == [], "\n".join(problems)
