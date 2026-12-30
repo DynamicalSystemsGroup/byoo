@@ -142,7 +142,7 @@ class Watch:
         u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
-        if any((r, u.action, "*") in GRANTS for r in roles):
+        if ex.granted(GRANTS, roles, u.action, "*"):
             return {"verdict": ALLOWED}
         return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 

@@ -232,7 +232,7 @@ class Eligibility:
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = None if u.action == A_Y else positions[u.case]  # the assessment reads ∅
-        if any((r, u.action, s) in GRANTS for r in roles for s in (at and at.stage, "*")):
+        if ex.granted(GRANTS, roles, u.action, at and at.stage):
             return {
                 "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
             }

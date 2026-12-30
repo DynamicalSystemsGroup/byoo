@@ -100,6 +100,7 @@ VARIANTS = {
     "no rules": {"nu": {}},
     "no take grant": {"grants": NO_TAKE},
     "a_y at no case": {"grants": A_Y_AT_NONE},
+    "star role take": {"grants": NO_TAKE | {("*", "take", "*")}},
 }
 
 
