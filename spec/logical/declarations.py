@@ -149,11 +149,18 @@ class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
     ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
-    ``(role, name, stage)``, the stage None for no case yet (the assessment's) and ``"*"`` for every stage.
+    ``(role, name, stage)``: it names an action and may name a role and a stage. The role ``"*"`` (no role
+    named) holds for every declared role, not for an actor holding none; the stage ``"*"`` (no stage named) at
+    every stage; the stage None is no case yet (the assessment's).
     """
 
     mu: Mapping[str, Collection[str]] | None
     grants: frozenset[tuple[str, str, str | None]]
+
+    def allows(self, roles: Collection[str], name: str, stage: str | None) -> bool:
+        """Whether a grant of the name at the stage (None: no case) is held by one of ``roles``, or by every role."""
+        held = (*roles, "*") if roles else ()  # an actor holding no role is granted nothing
+        return any((r, name, s) in self.grants for r in held for s in (stage, "*"))
 
 
 @dataclass(frozen=True)
@@ -355,7 +362,7 @@ class GameDeclaration:
         """
         if self.roles is None:
             return name != A_Y or self.metric is not None
-        return any((r, name, s) in self.roles.grants for r in roles for s in (stage, "*"))
+        return self.roles.allows(roles, name, stage)
 
     def listed_variables(self, role: str, stage: str | None) -> frozenset[str]:
         """The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.
