@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:31: the vocabulary review
+
+- **Vocabulary review**: one defect, WP26's: the retired code word *land* (glossary section 9: *actuation*) in `adapter.md` C-B5.24 (U1, contract text under his review) and in `components.py`'s `undetermined_guard` docstring (U3). Fix in U6: "lets a move be applied". Whether the contract's one-word fix needs his review goes to the ACE with the closing review's findings. Otherwise clean: no section 8 word, no new renamed word, the glossary diff WP26's three entries plus the intro, *metric* and *potential* lines his 15:36 review approved; R-7's greps clean (the one "estimator" is a pre-existing external crosswalk row, outside R-7's glossary path). Two WP27-U1 words (*outcome* in C-B5.15, "three modes" in C-B2.5) noted for WP27's closing review.
+- The ACE ruled on the design rows' Version cells: a sent request is frozen as sent (R-9, `cc0e2de7`); the record's Items table and index cite the Version the ruling landed in; stale cells there are fixed in U6. The closing reviewer is listing them.
+
 ## Wed 30 Dec 2026, 18:28: U6's records built; the closing reviews running
 
 - **U6** records at `e90f5be9`: X7, F1, Q8 and F2 marked applied in the design record (Q1 already applied), after a table showing each ruling carried on dev (the merged units, the clauses, the ten pins: five turned, five kept as checks, as D-3 says); the examples record already cites all ten; R-9's planted readings already exist and are green. One file, four lines.
