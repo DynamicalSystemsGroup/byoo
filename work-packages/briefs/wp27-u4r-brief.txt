@@ -1,0 +1,21 @@
+UNIT WP27-U4r: the move result kinds renamed, mechanically: *actuated* and *no write* become *applied* (4.4, default 4: "a move with nothing to write is applied"). No behaviour change. Split from WP27-U4 on the ACE's suggestion, so the many-file rename lands in a short window and U4 proper carries the state-machine logic.
+
+Agent: Python developer, model Sonnet. Careful, mechanical edits; test first where a test can say it.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U4r (branch WP27-U4r, cut from dev after WP26-U4b merged).
+Read: WP27-scope-of-work.md R-5 and defaults 4 and 5; adapter.md C-B5 (the transition table, C-B5.11, C-B5.14 to C-B5.16) on dev; spec/functional/base.py `MoveResult` and its kinds.
+
+Task:
+- Every move result kind *actuated* and *no write*, in spec/ and tests/, becomes *applied*: the `MoveResult(...)` kinds, the tuples and sets of kinds (`("actuated", "no write")` becomes `("applied",)` or the plain `== "applied"`), the constant names that carry the old words (for example `ACTUATED` in game.py: name it for what it holds now), docstrings and test names that state a move's kind. Where a site chose between the two (`"actuated" if written else "no write"`), it now gives `"applied"` either way; keep the writes tuple as it is, so a test that told the two apart by the kind now tells them apart by the writes (adjust such a test to assert the writes, never weaken it to nothing).
+- Do NOT touch: the event provenance kind "actuated" (`PROVENANCES`, `_PROVENANCE` in base.py and their uses): it names where an event came from, not a move's kind; the move result kind "cannot be determined" (U4 proper turns it into *queued*, with the queue's logic); any word in notes/mission-2/ or docs/.
+- `MoveResult`'s list of allowed kinds (if it validates) holds *applied* in place of the two, plus what U4 proper will change later ("cannot be determined" stays for now).
+- Update the examples record (notes/mission-3/examples/*.md) only where a test name you rename is cited; keep each anchor in its `` `spec/x.py:N` (`Symbol`) `` form and re-derive any line your edit shifts (tests/scripts/test_examples_anchors.py checks it).
+
+Acceptance (paste each):
+- Before you start, on dev: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support` (the count). After: the same command, the same count of passed, skipped and xfailed (say any difference and why: none is expected).
+- `git grep -nE '"(actuated|no write)"' -- spec tests` lists only the provenance uses (paste it, each line explained); `git grep -nE "MoveResult\(\"(actuated|no write)\"" -- spec tests` empty.
+- `uv run --frozen pytest -q tests/scripts`; check_vocabulary with its own rc (not through a pipe); ruff check and ruff format --check; `git diff --stat dev...HEAD`.
+- Before you report, merge the current dev into your branch and resolve any conflict; say what you resolved.
+
+Non-goals: no logic change, no queue, no stale, no "cannot be determined" change, no contract, glossary or design-record edit.

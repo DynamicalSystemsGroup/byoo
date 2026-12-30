@@ -2,6 +2,16 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:52: U4b round 4, the last; the list frozen
+
+- **U4b:** the delta review of round 3 and both dev merges (head `eb38e680`, the PM's notes commit re-pinning anchors by line text on top of the merge `e505233a`) gave PASS WITH FIXES: a row skipped a `values`-only write's scope check, so it read as allowed where the act is refused (C-B5.4); and no pin for a KeyError that is not an omitted parameter. Round 4 sent.
+- **The ACE's call (WP26-decisions):** round 4 is U4b's last. After its delta review U4b gates; a finding round 4 itself introduced is fixed in it, any other fixes forward into a new unit, U4c, opened at once, so U4b's merge holds neither U5, WP29-U2 nor WP27-U4r.
+
+## Wed 30 Dec 2026, 16:41: U0c merged
+
+- **U0c:** gate rc 0 (3,701 passed, 4 skipped, 6 xfailed); `ci/WP26-U0c` green at `886ba288`; merged at `983d57f2`. Every anchor in the examples record now names its symbol and is checked.
+- **U4b:** third round done (66 hand lines; the `values`-only KeyError fixed in move and row; `rel` and `posterior` pinned). Its dev merge resolved one import conflict in components.py (code), so it takes a delta review, after it merges dev again for U0c's anchor form.
+
 ## Wed 30 Dec 2026, 16:36: U7 merged; U0c at its gate; U4b's third round
 
 - **U7:** gate rc 0 (3,677 passed, 4 skipped, 6 xfailed); `ci/WP26-U7` green at `fece5660`; merged at `cf0a1b11`.

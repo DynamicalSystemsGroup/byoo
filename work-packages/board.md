@@ -141,7 +141,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U4a | Python developer | WP26-U4a | merged | | 1.1: the three updates and each change's kind; merged `9a238bea` |
 | WP26-U4b | Python developer | WP26-U4b | active | fresh review; gate | 1.2: the posterior, the listing row, the quota pin; the run-time refusal into spec/ |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |
-| WP26-U0c | Python developer | WP26-U0c | gate | full check; CI | the examples record's anchors checked against their symbols |
+| WP26-U0c | Python developer | WP26-U0c | merged | | the examples record's anchors checked; merged `983d57f2` |
 | WP27-U2 | Python developer | WP27-U2 | merged | | 5.1: the chain; merged `8d2887f4` |
 | WP27-U3 | Python developer | WP27-U3 | active | fresh review; gate | 4.1, 4.2: the reading's procedure and time |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
