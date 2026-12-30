@@ -144,7 +144,7 @@ requirements:
       The architecture shall keep apart what the systems of record afford within the world model's dynamics,
       U°(ξ), and what the rules allow, U_α(x̂) = U_R(α, σ) ∩ U_P¹(x̂), which the rule check
       filters after. U_α(x̂) shall lie within the affordance of the systems of record for every belief, and within
-      U°(ξ) while the world and the deployment's writes keep to the world model: the rules never
+      U°(ξ) while the world and the rig's writes keep to the world model: the rules never
       enlarge what the systems of record afford.
     traces_to: [CON-10, mission R-4]
     realised_by:
@@ -641,7 +641,7 @@ requirements:
   - id: FR-40a
     statement: >-
       Identity shall enter at one point: the credential shall travel on W-1 alone into identify,
-      which verifies it with the deployment's authority.
+      which verifies it with the rig's authority.
     traces_to: [CON-12, mission R-16]
     realised_by:
       sections: ["2.5", "4.3"]
@@ -739,7 +739,7 @@ requirements:
     statement: >-
       Every block, port and data type shall have a tier, abstract, concrete or bound, ordered from
       the base outward; a block shall use no type of a tier farther from the base than its own; a game shall fill every concrete slot and a
-      deployment bind every bound one, and neither shall fill an abstract one.
+      rig bind every bound one, and neither shall fill an abstract one.
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
       sections: ["4.2", "4.3"]
@@ -835,7 +835,7 @@ requirements:
       Refusals shall be typed and distinct, each raised by its block as section 4.7 lists: intake's
       conformance findings; identify's credential not verified and authority unreachable; the role
       check's not permissible to the role; the state check's not afforded, not admissible and cannot be
-      determined, including a position the deployment cannot establish; the rule check's improvement
+      determined, including a position the rig cannot establish; the rule check's improvement
       rule broken; metric evaluation's malformed measure output, cannot be determined and code failure;
       and actuate's stale and cannot be determined.
     traces_to: [CON-10, CON-12, mission R-5, mission R-16]
@@ -850,7 +850,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves
-      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the deployment cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
+      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the rig cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
   - id: FR-52b
@@ -907,7 +907,7 @@ requirements:
   - id: FR-54
     statement: >-
       Observation shall read σ and idx(y) exactly from the held state, and the observation and the
-      affordance of the systems of record through the deployment's adapters, for only the variables the conditions, the
+      affordance of the systems of record through the rig's adapters, for only the variables the conditions, the
       metric bindings and the log map name, with the outside changes the adapters report; it shall not
       refuse, and what it cannot read shall reach the state check as cannot be determined.
     traces_to: [CON-6, CON-8, mission R-6]
@@ -1017,7 +1017,7 @@ requirements:
       blocks: [intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check]
       wires: []
     verified_by:
-      - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the deployment's listings run the base's blocks on a copy that persists nothing, but go on through decide and actuate"
+      - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the rig's listings run the base's blocks on a copy that persists nothing, but go on through decide and actuate"
     dep: []
     tier: null
   - id: FR-61
@@ -1039,7 +1039,7 @@ requirements:
     tier: null
   - id: FR-62
     statement: >-
-      The game reading shall state what a deployment must supply before any stability or convergence
+      The game reading shall state what a rig must supply before any stability or convergence
       analysis: the players with their claims; the strategies; the world dynamics, meaning outside
       change, the changes the systems of record make, and move results, and the dispositions; the weights; the oracle
       behaviour; the interleaving; the initial state; the observer's fidelity; the affordance of the systems of record
@@ -1054,7 +1054,7 @@ requirements:
       wires: [W-37]
     verified_by:
       - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
-      - "inspection: spec.md 6.5, the analysis data, that the spec states the list the deployment supplies"
+      - "inspection: spec.md 6.5, the analysis data, that the spec states the list the rig supplies"
     dep: []
     tier: null
   - id: FR-63
@@ -1181,7 +1181,7 @@ requirements:
     tier: concrete
   - id: FR-70
     statement: >-
-      The analysis conditions of section 6.7 shall be diagnostics evaluated on a deployment, each
+      The analysis conditions of section 6.7 shall be diagnostics evaluated on a rig, each
       reporting whether it held and what followed, and never admission rules.
     traces_to: [CON-17, CON-31]
     realised_by:

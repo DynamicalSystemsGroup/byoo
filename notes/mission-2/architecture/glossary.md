@@ -54,7 +54,7 @@
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
 | State update map | How the state changes when a decision is applied | $f$; $\tau_a$; $\delta_{a,p}$ | the rules' moves, with the domain's declared writes | state update map $f$; Mechanism | arcs into slice $n+1$ |
-| Resolution map; step map | One full resolution: policy then update | $h = f \circ g$ | one action's pass through the checks | state transition map $h$ | one slice |
+| Resolution map | One full resolution: policy then update | $h = f \circ g$ | one action's pass through the checks | state transition map $h$ | one slice |
 | Laws of motion | The chief engineer's name for the rules' role: which moves exist and where they lead | $\tau_a$, $\mathrm{Aff}_P$ | rules | — | — |
 | Move; control input, action | What an agent proposes | $u \in \mathcal U$ | move; action | input; decision $d$ (reading 2) | decision node $u_n^\alpha$ |
 | Admissible and permissible moves; input constraint | The moves that the state of play admits and the actor's role allows | $U_\alpha(x) = U_R \cap U_P$ | the role check and the state check together; `terms.md`'s "admissibility" is the process factor $U_P$ alone | $U_x$; `AdmissibleInputConstraint` (`math-spec.md` Δ-10) | — |
@@ -120,7 +120,7 @@
 | Interconnection matrix | Which pairs of components may be interconnected | $M$ | the dependency matrix (`coupling-analysis.md` 2.1) | — | — |
 | Cross term | The dependence an interconnection adds to a map | | what a coupling lets a part read | — | — |
 | Interface | Where the controller meets the world or an outside machine or service | | adapter (domain); oracle (measures); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
-| Block; computation slot | A place in the reference architecture that a computation fills, by the base, the game or the deployment | ranks 0 to 9 (`math-spec.md` 5.3) | a check or step of the order of checks. `terms.md`'s "block" means something else: a lifecycle or an AICC loop, or a logical block LB; it does not take `gds-core`'s block | block | a node |
+| Block; computation slot | A place in the reference architecture that a computation fills, by the base, the game or the rig | ranks 0 to 9 (`math-spec.md` 5.3) | a check or step of the order of checks. `terms.md`'s "block" means something else: a lifecycle or an AICC loop, or a logical block LB; it does not take `gds-core`'s block | block | a node |
 | Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W20 (`math-spec.md` 5.3) | — | wiring; port | an arc |
 | Type | The set the output of a Policy-role block lies in | $\mathbb B_?$, $\mathbb R_{\ge 0}$ | the base's declaration forms | TypeDef | — |
 | Well-formedness; type checking | The check that every coupling's names resolve and every filled parameter has its slot's type | | assembly (couplings.md M-1 to M-4; C-P and C-K refusals) | building and verifying a GDSSpec | — |

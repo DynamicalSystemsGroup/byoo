@@ -1,6 +1,6 @@
 # The functional architecture: the case
 
-WP14c, deliverable D-8 (G8, R-14). byoo's functional architecture states, as mathematics, what the base, a game and a deployment must do and refuse, before any module, interface or code. This file maps each of the chief engineer's directions and rulings of 26 Dec, from 08:48 on, to where it is stated, drawn, tabled, encoded and tested.
+WP14c, deliverable D-8 (G8, R-14). byoo's functional architecture states, as mathematics, what the base, a game and a rig must do and refuse, before any module, interface or code. This file maps each of the chief engineer's directions and rulings of 26 Dec, from 08:48 on, to where it is stated, drawn, tabled, encoded and tested.
 
 **Read in this order.**
 1. `conceptual.md`: the conceptual statements CON-n, each with the ruling it comes from.

@@ -32,6 +32,13 @@ REORDERED = {
     # a sorted `__all__` (ruff RUF022) moved the renamed entry to its new place
     "tests/support/listings.py",
 }
+ADDED = {
+    # the one alias that the heading test of the functional glossary needs once the assessment is the term
+    "notes/mission-2/functional/glossary.yaml": [
+        "{name: 'assessment', in: 'chief engineer''s rulings'}, "
+    ],
+    "notes/mission-2/functional/glossary.md": ["assessment (chief engineer's rulings); "],
+}
 OWN_CHECKS = {
     # extended with the section 9 terms' planted cases and pinned decisions: new tests, no rename
     "tests/scripts/test_vocabulary_identifiers.py",
@@ -54,10 +61,16 @@ def glob_match(path: str, globs: list[str]) -> bool:
     return False
 
 
-def batch_problems(pairs: dict[str, tuple[str, str]], globs: list[str]) -> list[str]:
-    """The faults of a batch's changed files (path to old and new text): any change beyond the table's swaps."""
+def batch_problems(
+    pairs: dict[str, tuple[str, str]], globs: list[str], added: dict[str, list[str]] | None = None
+) -> list[str]:
+    """The faults of a batch's changed files (path to old and new text): any change beyond the table's swaps.
+
+    ``added`` names, for a path, the exact strings that the batch added on purpose; they are cut from the new text."""
     bad = []
     for path, (old, new) in pairs.items():
+        for extra in (added or {}).get(path, []):
+            new = new.replace(extra, "", 1)
         if glob_match(path, globs):
             bad += [f"{path}: {p}" for p in swap_problems(old, new)]
     return bad
@@ -338,6 +351,9 @@ def test_a_batch_diff_of_only_swaps_in_its_globs_is_clean_and_another_change_fai
     assert batch_problems(swapped, globs) == []
     changed = {"notes/a/x.md": ("the step binds\n", "the resolution bound\n")}
     assert len(batch_problems(changed, globs)) == 1
+    extra = {"notes/a/x.md": ("the step\n", "the resolution, an added alias\n")}
+    assert len(batch_problems(extra, globs)) == 1
+    assert batch_problems(extra, globs, {"notes/a/x.md": [", an added alias"]}) == []
     outside = {"notes/b/y.md": ("the step binds\n", "the resolution bound\n")}
     assert batch_problems(outside, globs) == []
 
@@ -423,7 +439,7 @@ def test_each_batch_of_the_design_set_differs_from_its_branch_point_only_by_the_
             if glob_match(n, globs)
         }
         assert pairs, f"no changed file of the batch at {base}"
-        assert batch_problems(pairs, globs) == []
+        assert batch_problems(pairs, globs, ADDED) == []
 
 
 def test_the_batch_counts_are_what_git_grep_counts_at_the_branch_point_and_the_head():

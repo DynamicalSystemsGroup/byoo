@@ -151,7 +151,7 @@ terms:
     term: 'binding'
     symbol: ''
     type: 'concept'
-    meaning: 'The deployment''s binding of a game: how its slots are filled, its hookups bound, by `bind`; one binding, whatever fills them (see plugin and emulated world in the logical glossary). The binding of one slot is that slot''s part of it. Not the measure input bindings, a map from input names to variables, and not the glossary''s own binding of a term to a symbol.'
+    meaning: 'The rig''s binding of a game: how its slots are filled, its hookups bound, by `bind`; one binding, whatever fills them (see plugin and emulated world in the logical glossary). The binding of one slot is that slot''s part of it. Not the measure input bindings, a map from input names to variables, and not the glossary''s own binding of a term to a symbol.'
     tier: 'bound'
     section: 'front'
     aka: [{name: 'Binding', in: 'executable specification (spec/functional)'}]
@@ -160,7 +160,7 @@ terms:
     term: 'tier'
     symbol: ''
     type: 'one of abstract, concrete, bound, n/a'
-    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a deployment, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only. Not a guard''s strength (MUST, SHOULD), which the approved glossary says without the word.'
+    meaning: 'Who fixes a type or map. Abstract: the base, including its constructions over a game''s declarations; concrete: a game, directly; bound: a rig, and every run-time value. A variable has the tier of the set it ranges over; n/a is analysis only. Not a guard''s strength (MUST, SHOULD), which the approved glossary says without the word.'
     tier: 'n/a'
     section: 'front'
     aka: [{name: 'definition against usage', in: 'SysML v2'}]
@@ -234,7 +234,7 @@ terms:
     term: 'state variables'
     symbol: 'K'
     type: 'finite set'
-    meaning: 'The variables the world model declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the deployment.'
+    meaning: 'The variables the world model declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the rig.'
     tier: 'concrete'
     section: '1.1'
     aka: [{name: 'kinds of fact', in: 'byoo records (terms.md)'}, {name: 'Entity variables', in: 'gds-core (glossary.md)'}, {name: 'attribute usages', in: 'SysML v2'}]
@@ -738,7 +738,7 @@ terms:
     meaning: 'The base''s action that measures the metrics of the current state and writes them to y. Exists when the metric part is not null; names no case.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'assessment', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
+    aka: [{name: 'losses computed on demand, as an action (OD4, 10:26)', in: 'chief engineer''s rulings'}, {name: 'assessment', in: 'chief engineer''s rulings'}, {name: 'measurement', in: 'chief engineer''s rulings'}, {name: 'output sampling', in: 'control theory'}]
     sources: ['CON-16', '10:26', '10:27']
   - id: 'rationale'
     term: 'rationale'
@@ -847,7 +847,7 @@ terms:
     term: 'state update map'
     symbol: 'f'
     type: '$\mathbb N \times X \times \mathcal D \times W \to X$'
-    meaning: 'How the state changes when a decision is applied, at the resolution index, with the disturbances; the index enters through the assessment''s y. Its form is the base''s; filled with a deployment''s systems of record, it is a bound map.'
+    meaning: 'How the state changes when a decision is applied, at the resolution index, with the disturbances; the index enters through the assessment''s y. Its form is the base''s; filled with a rig''s systems of record, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'state update map f; Mechanism', in: 'gds-core (glossary.md)'}]
@@ -856,7 +856,7 @@ terms:
     term: 'policy'
     symbol: 'g'
     type: 'map from $X$ and the controlled inputs to $\mathcal D$'
-    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base''s; filled with a deployment''s authority and adapters, it is a bound map.'
+    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base''s; filled with a rig''s authority and adapters, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'input map g; Policy', in: 'gds-core (glossary.md)'}]
@@ -894,7 +894,7 @@ terms:
     term: 'rule-admissible inputs'
     symbol: 'U_\alpha'
     type: '$\hat X \to 2^{\mathcal U}$, for each $\alpha$'
-    meaning: 'What the rules allow an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Within U° while the world and the deployment''s writes keep to the world model; always within the affordance of the systems of record.'
+    meaning: 'What the rules allow an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Within U° while the world and the rig''s writes keep to the world model; always within the affordance of the systems of record.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'admissible input set', in: 'control theory'}, {name: 'admissible input space U_x; AdmissibleInputConstraint', in: 'gds-core (glossary.md)'}, {name: 'admissibility (process factor only)', in: 'byoo records (terms.md)'}, {name: 'supervisor''s control pattern', in: 'discrete event systems'}]
@@ -1004,7 +1004,7 @@ terms:
     term: 'persistent stores'
     symbol: '\mathcal S'
     type: 'finite set'
-    meaning: 'The stores the ledger slot names, each bound by the deployment to a backend.'
+    meaning: 'The stores the ledger slot names, each bound by the rig to a backend.'
     tier: 'concrete'
     section: '2.1'
     aka: [{name: 'stores', in: 'byoo records (contracts)'}]
@@ -1316,7 +1316,7 @@ terms:
     term: 'persisting hookup bound'
     symbol: ''
     type: '$\mathbb B$'
-    meaning: 'Whether the custodian''s persisting hookup is bound in the deployment''s binding, read off the binding and set by no deployment. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
+    meaning: 'Whether the custodian''s persisting hookup is bound in the rig''s binding, read off the binding and set by no rig. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
     tier: 'bound'
     section: '2.4'
     aka: [{name: 'verbose mode (10:48); debug mode (10:47)', in: 'chief engineer''s rulings'}]
@@ -1325,7 +1325,7 @@ terms:
     term: 'verbose store'
     symbol: '\mathcal S_\chi'
     type: 'store'
-    meaning: 'Where verbose persistence persists every raw event whole, bound by the deployment: the custodian''s log.'
+    meaning: 'Where verbose persistence persists every raw event whole, bound by the rig: the custodian''s log.'
     tier: 'bound'
     section: '2.4'
     aka: []
@@ -1500,7 +1500,7 @@ terms:
     term: 'computation slot'
     symbol: ''
     type: 'concept'
-    meaning: 'A place in the reference architecture a computation fills, by the base, a game or a deployment.'
+    meaning: 'A place in the reference architecture a computation fills, by the base, a game or a rig.'
     tier: 'abstract'
     section: '4.2'
     aka: [{name: 'block', in: 'gds-core (glossary.md)'}, {name: 'action def', in: 'SysML v2'}, {name: 'node', in: 'influence diagrams'}, {name: 'Block', in: 'executable specification (spec/functional)'}]
@@ -1608,7 +1608,7 @@ terms:
     term: 'identify'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'The deployment''s authority verifies the credential and gives the actor and claims; refusal ends the action.'
+    meaning: 'The rig''s authority verifies the credential and gives the actor and claims; refusal ends the action.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'identification', in: 'byoo records (contracts)'}]
@@ -1662,7 +1662,7 @@ terms:
     term: 'oracle calls'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'The deployment''s oracles, each answering its measure input values with a raw output.'
+    meaning: 'The rig''s oracles, each answering its measure input values with a raw output.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
@@ -1743,7 +1743,7 @@ terms:
     term: 'ledger pipeline'
     symbol: ''
     type: 'block: ControlAction, bound'
-    meaning: 'Forms each entry with its envelope and hash and appends it to the deployment''s stores.'
+    meaning: 'Forms each entry with its envelope and hash and appends it to the rig''s stores.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'logging pipeline', in: 'WP14b (math-spec.md)'}]
@@ -1761,7 +1761,7 @@ terms:
     term: 'data type'
     symbol: ''
     type: 'concept'
-    meaning: 'What a wire carries and a port accepts, named and with a tier: abstract when the base fixes its form, concrete when a game declares it, bound when a deployment''s system of record does.'
+    meaning: 'What a wire carries and a port accepts, named and with a tier: abstract when the base fixes its form, concrete when a game declares it, bound when a rig''s system of record does.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'TypeDef', in: 'gds-core (glossary.md)'}, {name: 'DataType', in: 'executable specification (spec/functional)'}, {name: 'item def', in: 'SysML v2'}]
@@ -2023,7 +2023,7 @@ terms:
     term: 'game reading'
     symbol: ''
     type: 'concept'
-    meaning: 'The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what a deployment must supply for analysis.'
+    meaning: 'The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what a rig must supply for analysis.'
     tier: 'n/a'
     section: '6'
     aka: []
@@ -2112,7 +2112,7 @@ terms:
     term: 'analysis data'
     symbol: ''
     type: 'concept'
-    meaning: 'What a deployment must supply before a stability or convergence analysis: strategies, world dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity.'
+    meaning: 'What a rig must supply before a stability or convergence analysis: strategies, world dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity.'
     tier: 'n/a'
     section: '6.5'
     aka: [{name: 'closed-loop model data', in: 'control theory'}]
