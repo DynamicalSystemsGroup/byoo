@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 10:18: U2 merged; U2b started; U2c and U2d planned
+
+- **Merged:** U2, the rename record, its check and the renames in spec/ and tests/ prose (`51899b56`; check.sh --full rc=0; ci/WP23-U2 green). 68 files changed; deployment went to rig, the game's measurement to assessment and fitting to adapter in prose; identifiers were left alone; trajectory was kept everywhere, because each use is a sequence of states. 59 kept rows. Review PASS WITH FIXES: a false kept-row reason was renamed instead. The R-6 helper still ignores whitespace (narrowing it was over the size), and its docstring now says what it does not compare; a strict line-by-line run found one difference only, a ruff reflow.
+- **Started:** U2b, the code names `Measurement` and `fitting`, the names built on them, and the yaml term id for `fitting` (`briefs/wp23-u2b-brief.txt`).
+- **Planned:** U2c, the design set's functional/ and architecture/; then U2d, logical/, physical/, architecture/contracts/ and the four current records (`briefs/wp23-u2c-brief.txt`). They run one after another because they share the rename record.
+
 ## Wed 30 Dec 2026, 09:56: U3 merged
 
 - **Merged:** U3, the files that named the old contracts path, sorted, and the old-path check (`913d32c6`). Kept 27, reworded 2, removed 1 (`wp20-r-architecture-brief.txt`, a post-P file, recorded in the citations table as the ACE's 08:44 row asks). Gate: check.sh --full rc=0; ci/WP23-U3 green; dev CI green.
