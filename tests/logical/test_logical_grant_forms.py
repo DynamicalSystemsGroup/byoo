@@ -103,6 +103,12 @@ def test_a_grant_with_no_role_and_one_with_no_stage_assemble():
         assert components.filling(desk(grant))
 
 
+def test_a_grant_at_the_stage_of_a_stage_and_status_pair_assembles():
+    actions = (Action("a", at=(("s1", "open"),)),)
+    d = GameDeclaration("pair desk", actions, tau, roles=Roles(MU, frozenset({("r1", "a", "s1")})))
+    assert components.filling(d)
+
+
 def test_the_assessment_may_be_granted_without_being_declared_as_an_action():
     assert components.filling(desk(("r1", "a_y", None)))
 

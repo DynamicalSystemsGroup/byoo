@@ -308,7 +308,13 @@ class GameDeclaration:
         declared = {
             "role": {r for rs in (roles.mu or {"": {"none"}}).values() for r in rs},
             "action": {a.name for a in self.actions} | {A_Y},
-            "stage": {s for a in self.actions for s in a.at if s is not None} | set(self.scope),
+            "stage": {
+                s[0] if isinstance(s, tuple) else s
+                for a in self.actions
+                for s in a.at
+                if s is not None
+            }
+            | set(self.scope),
         }
         for kind, names in declared.items():
             if "*" in names:
