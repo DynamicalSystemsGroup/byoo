@@ -577,7 +577,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
         ("stage entered", ("stage", "from")),
     ]
     assert [z.env.kind for z in desk.stores["decisions"]] == ["decision"] * 4
-    assert [z.env.kind for z in desk.store][:4] == [
+    assert [e.kind for v in out for e in v["raise events.events"]][:4] == [
         "decision",
         "actuation",
         "stage entered",

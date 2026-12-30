@@ -6,10 +6,11 @@ Each test is named for what it shows, so that the functional requirements can ci
 import pytest
 from functional import byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock
-from functional.evaluate import Evaluator, ValueTypeError, run
+from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.letters import GRANTS, Letters, Office, upsilon
 from functional.model import Binding, Filling, Tier, WrongTierError
 from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -46,9 +47,9 @@ def refusals(out):
     return d.refusals if isinstance(d, Refusal) else ()
 
 
-def estimates(office, n):
-    """The estimate the decision event of index n carries."""
-    decisions = [z for z in office.store if z.env.kind == "decision"]
+def estimates(office, r, n):
+    """The estimate the decision event of index n carries, from the record of the run ``r``."""
+    decisions = [z for z in record(office, r.values) if z.env.kind == "decision"]
     return [z.payload["estimate"] for z in decisions if z.env.n == n]
 
 
@@ -138,7 +139,7 @@ def test_the_assessment_actuates_writes_y_and_its_event_carries_y_plus():
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
     assert out.decision.metrics.within == (False, False)
     assert out.decision.reads["tokens"][("c2", "draft")] == 0  # an absent record, read as token 0
-    [z] = [z for z in office.store if z.env.kind == "measurement"]
+    [z] = [z for z in record(office, r.values) if z.env.kind == "measurement"]
     assert z.env.case is None and z.env.n == 4 and z.payload["y"] == ((1.0, 5.0), 4)
     by_drafter = play(Office(), [("dov", "a_y", None)])  # the drafter's grant at every stage
     assert isinstance(decision(by_drafter.outputs[0]), Permissible)
@@ -171,13 +172,13 @@ def test_a_guard_on_the_measured_metric_blocks_until_an_assessment_shows_it_at_z
 def test_the_inform_only_estimate_is_logged_as_justification_and_never_written():
     office = Office()
     r = play(office, [*TO_SIGNING, SIGN])
-    [estimate] = estimates(office, 4)
+    [estimate] = estimates(office, r, 4)
     assert estimate.l_hat == (0.0, 5.0) and estimate.delta == (-1.0, 0.0)
     logged = {z.env.n: z.payload["estimate"] for z in office.stores["justifications"]}
-    assert logged == {n: estimates(office, n)[0] for n in range(5)}
+    assert logged == {n: estimates(office, r, n)[0] for n in range(5)}
     assert logged[4] == estimate and all(logged[n] for n in (2, 3, 4))  # write, finish, sign
     assert logged[1] is None  # submit has no rule, so no estimate
-    assert estimates(office, 3)[0].delta == (0.0, -1.0)  # finish's x̃ moves the case by τ_a
+    assert estimates(office, r, 3)[0].delta == (0.0, -1.0)  # finish's x̃ moves the case by τ_a
     assert decision(r.outputs[-1]).metrics is None and r.trajectory[-1]["held"].y is None
     assert "Estimated" not in repr(r.trajectory)  # never written to X
 
@@ -186,8 +187,8 @@ def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric():
     office = Office()
     shorter = ("dov", "write", "c1", {"draft": {"purpose": "Why"}})
     r = play(office, [*TO_SIGNING[:3], shorter])
-    assert estimates(office, 2)[0].delta == (-3.0, 0.0)  # the first write lowered it
-    assert estimates(office, 3)[0].delta == (2.0, 0.0)
+    assert estimates(office, r, 2)[0].delta == (-3.0, 0.0)  # the first write lowered it
+    assert estimates(office, r, 3)[0].delta == (2.0, 0.0)
     assert refusals(r.outputs[-1]) == (("rule check", ("improvement rule broken",), ("write",)),)
     assert r.trajectory[-1]["world"] == r.trajectory[-2]["world"]
     early = play(Office(), [TO_SIGNING[0], TO_SIGNING[2]])  # a write at intake: no estimate
@@ -209,7 +210,7 @@ OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})  # Δ = (4, -1
 def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, allowed):
     office = Office(Letters(rules={"open": form}, nu=nu))
     r = play(office, [OPEN])
-    assert estimates(office, 0)[0].delta == (4.0, -1.0)
+    assert estimates(office, r, 0)[0].delta == (4.0, -1.0)
     broken = (("rule check", ("improvement rule broken",), ("open",)),)
     assert refusals(r.outputs[0]) == (() if allowed else broken)
 
@@ -249,16 +250,17 @@ def test_ledger_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hoo
 
 def test_events_carry_the_actor_and_its_roles():
     office = Office()
-    play(office, [*TO_SIGNING, SIGN, ("zed", "open", "c2", {"request": "x"})])
-    by = {z.env.actor.subject: z.env.roles for z in office.store if z.env.actor}
+    r = play(office, [*TO_SIGNING, SIGN, ("zed", "open", "c2", {"request": "x"})])
+    kept = record(office, r.values)
+    by = {z.env.actor.subject: z.env.roles for z in kept if z.env.actor}
     assert by == {
         "rae": frozenset({"requester"}),
         "dov": frozenset({"drafter"}),
         "sol": frozenset({"signer"}),
     }
-    assert all(z.env.actor is z.env.roles is None for z in office.store if z.env.n == 5)
+    assert all(z.env.actor is z.env.roles is None for z in kept if z.env.n == 5)
     assert all(z.env.actor is not None for z in office.stores["case log"])  # envelopes too
-    assert "tok-" not in repr(office.store) + repr(office.stores)
+    assert "tok-" not in repr(kept) + repr(office.stores)
 
 
 def test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs():

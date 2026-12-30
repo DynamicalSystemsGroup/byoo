@@ -232,7 +232,7 @@ def same_run(p, q):
     assert len(q.resolutions) == len(p.resolutions)
     for n, (vx, vy) in enumerate(zip(p.resolutions, q.resolutions, strict=True)):
         same(vx, vy, f"play resolution {n}")
-    assert q.floor.store == p.floor.store
+    assert q.record == p.record
 
 
 @pytest.mark.parametrize(
@@ -248,9 +248,9 @@ def test_windows_and_diagnose_give_the_same_results_on_the_reduced_runs_trajecto
     p = g.play(old)
     q = g.play(new)
     same_run(p, q)
-    assert g.windows(q.floor.store) == g.windows(p.floor.store)
-    assert bool(g.windows(q.floor.store)) != bool(bad)
-    assert g.measured(q.floor.store) == g.measured(p.floor.store) == g.measured_from_replies(q)
+    assert g.windows(q.record) == g.windows(p.record)
+    assert bool(g.windows(q.record)) != bool(bad)
+    assert g.measured(q.record) == g.measured(p.record) == g.measured_from_replies(q)
     assert g.diagnose(q) == g.diagnose(p)
 
 
@@ -258,8 +258,8 @@ def test_the_potential_and_the_exact_analysis_hold_on_the_reduced_run(reduced):
     q = g.play(Reduced())
     d = g.diagnose(q)
     assert d.failed == () and d.followed == dict.fromkeys(d.followed, True)
-    assert all(w.residual == (0, 0, 0) for w in g.windows(q.floor.store))
-    measured = [g.potential(L) for L, _ in g.measured(q.floor.store)]
+    assert all(w.residual == (0, 0, 0) for w in g.windows(q.record))
+    measured = [g.potential(L) for L, _ in g.measured(q.record)]
     assert measured == sorted(measured, reverse=True) and measured[0] == 22 and measured[-1] == 0
     assert g.improving(q.floor, q.trajectory[-1]) == []
     assert len(g.reachable(q.floor)) == 100
@@ -276,11 +276,14 @@ def test_marden_s_condition_and_the_reachable_states_agree_on_both_bindings(redu
 def test_the_expected_reduction_counts_only_actuated_estimates_on_the_reduced_run(reduced):
     floor = Reduced()
     ev, x = Evaluator(floor.binding(), **BASE), g.x0()
+    resolutions = []
     for who, action, *rest in [*REDUCTION[:3], ("bo", "submit", "c2"), ("cy", "a_y")]:
-        x, _ = ev.resolve(x, g.ask(who, Act(action, *(rest or [None]))))
-    refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
+        x, values = ev.resolve(x, g.ask(who, Act(action, *(rest or [None]))))
+        resolutions.append(values)
+    record = g.record(resolutions)
+    refused = [z for z in record if z.env.kind == "refusal" and z.env.n == 2]
     assert refused and refused[0].payload["decision"].refusals[0][0] == "rule check"
-    (w,) = g.windows(floor.store)
+    (w,) = g.windows(record)
     assert w.expected == (2, -1, 0) and w.residual == (0, 0, 0)
 
 

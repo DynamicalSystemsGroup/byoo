@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 from functional import byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
-from functional.evaluate import Evaluator, ValueTypeError, run
+from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.traceability import (
     GUARDS,
     VERSION,
@@ -21,6 +21,7 @@ from functional.examples.traceability import (
 from functional.gds_bridge import build, verify
 from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
 from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
 REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}  # R1 tightened outside byoo
@@ -232,9 +233,10 @@ def test_the_assessment_actuates_y_over_every_case():
     assert decision(r.outputs[5]).metrics.within == (True, False)  # against ε = (0, 0.5)
     assert r.trajectory[-1]["held"].y == ((1.0, 1.0), 7)  # R1's evidence outdated, and not counted
     assert r.trajectory[-1]["world"] == r.trajectory[-2]["world"]
-    kinds = [(z.env.kind, z.env.provenance) for z in office.store if z.env.kind == "measurement"]
-    assert kinds == [("measurement", "actuated")] * 3 and "tok-" not in repr(office.store)
-    assert all(z.env.versions == VERSION for z in office.store)
+    kept = record(office, r.values)
+    kinds = [(z.env.kind, z.env.provenance) for z in kept if z.env.kind == "measurement"]
+    assert kinds == [("measurement", "actuated")] * 3 and "tok-" not in repr(kept)
+    assert all(z.env.versions == VERSION for z in kept)
     moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before actuation
     stale = play(Office(), [ask(*TAKE_READING, shock=moved)], x0=r.trajectory[6])
     assert move_result_kinds(stale) == ["stale"] and stale.trajectory[-1]["held"].y == (

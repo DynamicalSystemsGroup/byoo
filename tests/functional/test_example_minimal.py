@@ -6,10 +6,11 @@ Each test is named for what it shows, so that the functional requirements can ci
 import pytest
 from functional import byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
-from functional.evaluate import Evaluator, MissingFillError, run
+from functional.evaluate import Evaluator, MissingFillError
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
 from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 TO_REVIEW = [("ana", "write", "c1", {"text": "A first draft"})]
@@ -260,7 +261,7 @@ def test_a_bad_game_runs_every_move_refused_and_the_record_still_kept():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert all(isinstance(decision(o), Refusal) for o in r.outputs)
     assert all(same(x, X0) for x in r.trajectory)
-    assert [z.env.kind for z in desk.store] == ["decision", "refusal"] * 3
+    assert [z.env.kind for z in record(desk, r.values)] == ["decision", "refusal"] * 3
 
 
 def test_the_word_fills_of_byoo_minimal_cannot_run():
