@@ -83,7 +83,7 @@ Units run in the order shown; U2, U3 and U4 run in parallel on disjoint files, e
 | D-2 | `contracts/parts.md`: the base and each of the five parts | U1 | G1 |
 | D-3 | `contracts/couplings.md`: the six couplings and the matrix | U2 | G1 |
 | D-4 | `contracts/bindings.md`: domain adapter, oracle, log store and event schema, authority | U3 | G2, G6 |
-| D-5 | `contracts/adapter.md`: C-B5, the MCP surface, covering the operations interface (LB13) and the action contract it exposes (checks, order, landing, logging) | U4 | G2, G6 |
+| D-5 | `contracts/surface.md`: C-B5, the MCP surface, covering the operations interface (LB13) and the action contract it exposes (checks, order, landing, logging) | U4 | G2, G6 |
 | D-6 | `fit-check.md`: each outline's misfits and their dispositions, and the revision table (U5); the revised contract files carry U5r's changes | U5, U5r | G4, G6 |
 | D-7 | `review-package.md`: the contract index, the points table, the M5 decisions, the change table | U6 | G3, G5, G6 |
 

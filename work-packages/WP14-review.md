@@ -19,7 +19,7 @@ Nothing was repaired during the review. I did not re-run the gates' tests or ruf
 | D-2 `contracts/parts.md` | met | 141 lines. C-P1 to C-P5 at lines 11, 38, 67, 93, 118 |
 | D-3 `contracts/couplings.md` | met | 217 lines. C-K1 to C-K6 at lines 24 to 162, the shared clauses K-S1 to K-S4 (section 1), the matrix and M-1 to M-4 (section 2) |
 | D-4 `contracts/bindings.md` | met | 181 lines. C-B1 to C-B4 at lines 11, 47, 75, 125; the points table (2, 4, 13, 16 to 19) and "Gaps and terms" |
-| D-5 `contracts/adapter.md` | met | 103 lines. C-B5 (line 11) covers the operations interface, the action contract and the surface in three invariant tables (C-B5.1 to C-B5.23); "Open points settled here" and "For the ACE" |
+| D-5 `contracts/surface.md` | met | 103 lines. C-B5 (line 11) covers the operations interface, the action contract and the surface in three invariant tables (C-B5.1 to C-B5.23); "Open points settled here" and "For the ACE" |
 | D-6 `fit-check.md` | met | 163 lines. 18 misfits M1 to M18, dispositions, the ten pressures, points 8 to 12, the revision table R1 to R9; the revised contract files carry U5r's changes (R1 to R9 each found in the text, see R-8) |
 | D-7 `review-package.md` | met | 301 lines. Contract index (2), 21-point table (3), decisions for M5 (4.1 to 4.13), change table (5), findings (6) |
 
