@@ -1,4 +1,4 @@
-RECORD OF UNIT WP20-RA, PHASE A (the architecture records: notes/mission-2/architecture/README.md, contracts/README.md, contracts/bindings.md, contracts/couplings.md, contracts/parts.md, contracts/adapter.md, glossary.md). The file is a record, not a script of the repository: it changes none. Written on Mon 28 Dec 2026, 23:35.
+RECORD OF UNIT WP20-RA, PHASE A (the architecture records: notes/mission-2/architecture/README.md, contracts/README.md, contracts/bindings.md, contracts/couplings.md, contracts/parts.md, contracts/surface.md, glossary.md). The file is a record, not a script of the repository: it changes none. Written on Mon 28 Dec 2026, 23:35.
 
 Old tree: WP20-RA at bdd53dcd (the unit's brief), cut from dev ddf233a8. dev has since moved to 4f880cae (the ACE's calls for the functional records unit RF, 23:32): that commit changes no file of this folder (git diff ddf233a8 dev over notes/mission-2/architecture is empty), and RF's calls are the nearest precedents, cited below as RF-Dn. Scratch: scratchpad/ra/ (census.py, census.json, census.txt, sense.py, gcols.py, mk_tables.py, ctx.py, edit_lines.json). No edit of any tracked file but this record. Nothing was run inside a reference clone.
 First mission: nothing in the first mission's engine (b19acf7a) is relevant to this rename. The only first-mission contact is the words the records quote: `byoo-surface` (contracts/README.md:10), the module-style names in trade-study file names, and the MISSION-2.md clause words in the index (below).
@@ -185,7 +185,7 @@ D4. 'SURFACE' -> 'ADAPTER' MEETS THE DOMAIN ADAPTER. The contracts name two adap
  (a) 'MCP adapter' and 'command-line adapter' always with their modifier, 'domain adapter' for C-B1, and no bare 'adapter' in surface.md and bindings.md without one; the lines that say 'adapter' alone are made specific by hand (about 8) [LEAN]
  (b) 'MCP and command-line adapter' at the first use of each section and 'the adapter' after: the collision stays on the lines that name both.
  (c) Keep 'surface' in C-B5 as the contract's own word: contradicts the table's row 5i for 15 lines.
-D5. THE FILE NAME `surface.md` (and the heading C-B5's quoted title). Seven design and eighteen history records point at `contracts/adapter.md` by path (notes/mission-2/functional/spec.md 970, 1025, 1026, review-package, fit-check, math-spec, the WP14 records and briefs).
+D5. THE FILE NAME `surface.md` (and the heading C-B5's quoted title). Seven design and eighteen history records point at `contracts/surface.md` by path (notes/mission-2/functional/spec.md 970, 1025, 1026, review-package, fit-check, math-spec, the WP14 records and briefs).
  (a) Keep the file name: no move; a kept row for each line that names it (contracts/README 33, bindings 7, couplings 7, parts 7: 4 lines) [LEAN: a rename of a file is a move that breaks every path pointer, and no rule of 'Files' asks for it]
  (b) git mv to `adapter.md` and fix the live pointers in the design set (spec.md 3 lines, this folder's 4 lines), flagging the history ones.
 D6. 'CONFORMANCE FINDING' (the refusal type; 28 lines here; the same words in functional requirements and spec, logical board.md and the physical sprints). The table keeps 'finding' as ordinary English (a checker's violation) and renames it to 'fault' only where a refusal's fault is meant; the type is the refusal that a declaration or state does not meet a rule, and F-B8 and F-B20 (history) call it so.
@@ -316,7 +316,7 @@ D7. THE MISSION-2 CLAUSE WORDS IN THE INDEX. README.md's table 'Where each claus
 10. PHASE B: THE EDITS (written Mon 28 Dec 2026, 23:54; every record time below comes from `TZ=America/New_York date`)
 ================================================================================================================
  STATE (as of e7d09b91; the fix round's commits are in section 11). The seven files are edited in two new commits on WP20-RA after a7e30001 (no amend; nothing pushed): 78d772e9 (the seven files) and the commit after it (glossary.md row 30). dev is at 34e0e3fc; the diff against it is the unit's.
- CALLS HONOURED (the ACE's, WP20-decisions.md, 2976ef15 and 203ef030): D1 (a) the contract headings, the matrix's part-name cells, its 'Coupling policy' header and the refusal-type names follow the prose, ids unchanged; the history records that quote the old headings are NOT edited (listed in section 8); D2 (a), D3 (a), D4 (a), D6 (a), D7 (a) as my leans; D5 the file name `contracts/adapter.md` KEPT for now (RF is editing spec.md in parallel), so its live pointers (spec.md 279, 970, 1025, 1026; documentation-scope.md:165) are unchanged and valid; the LAST unit moves it to `contracts/adapter.md` with those pointers, and the PM adds that to its items; the four kept rows `surface.md` (contracts/README 33, bindings 7, couplings 7, parts 7) stay until that move; the 16 defaults approved; ONE UNIT.
+ CALLS HONOURED (the ACE's, WP20-decisions.md, 2976ef15 and 203ef030): D1 (a) the contract headings, the matrix's part-name cells, its 'Coupling policy' header and the refusal-type names follow the prose, ids unchanged; the history records that quote the old headings are NOT edited (listed in section 8); D2 (a), D3 (a), D4 (a), D6 (a), D7 (a) as my leans; D5 the file name `contracts/surface.md` KEPT for now (RF is editing spec.md in parallel), so its live pointers (spec.md 279, 970, 1025, 1026; documentation-scope.md:165) are unchanged and valid; the LAST unit moves it to `contracts/adapter.md` with those pointers, and the PM adds that to its items; the four kept rows `surface.md` (contracts/README 33, bindings 7, couplings 7, parts 7) stay until that move; the 16 defaults approved; ONE UNIT.
  SENSES READ BEFORE THE RULES (so a word agrees across folders): the rename list's Rename table, Collisions and Kept hits sections whole; the driver records of RF (D1 to D12: RF-D1 the clause column quoted, RF-D2 outside aka names kept, RF-D3 oracle stays and l_i's inputs and outputs take measure words, RF-D5 plant merged into world with 'plant' an aka, RF-D6 'raw log', RF-D12 a quoted heading that changes is a stale pointer) and of RP (D1 'the MCP adapter', the full phrase only where the command line is meant too; D3 (b) `allowed`; D9 (a) 'margin'); the code units' senses (W13b, W14, W15, W16, W17: permit by sense, system of record, land -> actuate with the provenance value `actuated`, `observation` as the call name). A term's word in this folder is the word those records chose: actuate / `actuated`, game / deployment, metric, acceptable range, world model, rules, ledger slot, roles slot, coupling, not admissible / not permissible to the role / `allowed`, system of record, MCP adapter ('MCP and command-line adapter' in the heading and the sentence that names both), observation, player / person, measure input names / measure output, raw log.
  CALLS I MADE IN PHASE B (inside the approved scope; each is a line of recs.py's HAND list with its sense):
   B1. The bare 'the policy' of C-P4, C-K5, C-K6 and C-B5 (the declaration the ledger slot holds) -> 'the ledger slot' / 'the ledger slot's'; 'policies' (a fixture under two policies) -> 'ledger slots'. The 'logging policy' of the same contracts -> 'ledger slot'.
@@ -345,7 +345,7 @@ D7. THE MISSION-2 CLAUSE WORDS IN THE INDEX. README.md's table 'Where each claus
 """recs.py: the record script of WP20-RA (the architecture records).
 
 Edits the seven design files of notes/mission-2/architecture/ (README.md, contracts/README.md,
-contracts/bindings.md, contracts/couplings.md, contracts/parts.md, contracts/adapter.md, glossary.md)
+contracts/bindings.md, contracts/couplings.md, contracts/parts.md, contracts/surface.md, glossary.md)
 to the approved glossary's words.  Exact, counted, all-or-nothing and idempotent.
 
     python3 recs.py [ROOT]            # ROOT: the repository's top (default: the current folder)
@@ -369,7 +369,7 @@ FILES = {
     "b": "contracts/bindings.md",
     "k": "contracts/couplings.md",
     "p": "contracts/parts.md",
-    "s": "contracts/adapter.md",
+    "s": "contracts/surface.md",
     "g": "glossary.md",
 }
 
@@ -444,7 +444,7 @@ HAND = [
      "the matrix is restated with the new words in its names and its Declares and Present when cells: say so (fix round)"),
     ("k", "The matrix is unchanged at 0.1, since no row of it has changed;", "The matrix is unchanged at 0.1, since no row of it has changed in substance;",
      "the names in the cells follow the vocabulary"),
-    # ---- contracts/adapter.md
+    # ---- contracts/surface.md
     ("s", "# Interface contract: the MCP surface, with the operations interface and the action contract",
      "# Interface contract: the MCP and command-line adapter, with the operations interface and the action contract", "title (D4)"),
     ("s", "an operator, an agent or another system (F-B26)", "a person, an agent or another program (F-B26)", "operator outside the game: a person; another system: another program"),
@@ -783,7 +783,7 @@ for i, a in enumerate(sys.argv):
         BASE = sys.argv[i + 1]
 ARCH = "notes/mission-2/architecture/"
 FILES = [ARCH + f for f in ("README.md", "contracts/README.md", "contracts/bindings.md", "contracts/couplings.md",
-                            "contracts/parts.md", "contracts/adapter.md", "glossary.md")]
+                            "contracts/parts.md", "contracts/surface.md", "glossary.md")]
 fails = []
 
 
@@ -965,7 +965,7 @@ ok   backticked .md and .svg names exist in the architecture folder (or are the 
 ok   no unit id on an added segment
 ok   no retired word on an added segment (the glossary's akas plant and measurement, and gds-core's Policy-role block, excepted)
 ok   retired words left are the expected kept hits (counts of lines)
-   land: contracts/bindings.md 23,109; contracts/adapter.md 44,94
+   land: contracts/bindings.md 23,109; contracts/surface.md 44,94
    class: README.md 11,19,29; glossary.md 30
    instance: README.md 11,19,30
    loss: glossary.md 91
@@ -975,7 +975,7 @@ ok   retired words left are the expected kept hits (counts of lines)
    measurement: glossary.md 76
    ontology: glossary.md 30
    policy: README.md 24,27,28,29,47,49,58,69,77; contracts/bindings.md 129,144,145,162; glossary.md 10,18,32,58,91,105,113,126
-   logging: README.md 24,44,49,72; contracts/bindings.md 80,85,86,94,107,110,116; contracts/couplings.md 158,185; contracts/parts.md 107,114; contracts/adapter.md 9,16,48
+   logging: README.md 24,44,49,72; contracts/bindings.md 80,85,86,94,107,110,116; contracts/couplings.md 158,185; contracts/parts.md 107,114; contracts/surface.md 9,16,48
    permit: README.md 49
 all checks ok
 
@@ -984,7 +984,7 @@ all checks ok
  KEPT HITS: the table that stood here (the rows were first listed before R0 merged) is superseded: the final rows, 93 rows and 393 lines, are in work-packages/WP20-rename-list.md, 'Kept hits (records)', written by kept.py (section 13), whose REASONS list holds each reason beside its file and term.
 
  THE FIRST MISSION'S ENGINE (b19acf7a): nothing in it is relevant to a rename of these records; it is not read by any of the seven files and none quotes it.
- FLAGS (outside my list; nothing needs a change in this unit): the history records in section 8 still quote the old headings and words (stale pointers, not edited); `notes/mission-2/functional/spec.md` 279, 970, 1025, 1026 and `notes/mission-3/documentation-scope.md` 165 point at `contracts/adapter.md` and stay valid until the last unit's move to `contracts/adapter.md`; the matrix in `coupling-analysis.md` keeps the retired part names of its day (couplings.md section 2 says so). WHAT I LEFT: no defect: every remaining hit is a kept row above (one per file and term, to be written into the rename list after R0 merges) and every rename is counted in recs.py.
+ FLAGS (outside my list; nothing needs a change in this unit): the history records in section 8 still quote the old headings and words (stale pointers, not edited); `notes/mission-2/functional/spec.md` 279, 970, 1025, 1026 and `notes/mission-3/documentation-scope.md` 165 point at `contracts/surface.md` and stay valid until the last unit's move to `contracts/adapter.md`; the matrix in `coupling-analysis.md` keeps the retired part names of its day (couplings.md section 2 says so). WHAT I LEFT: no defect: every remaining hit is a kept row above (one per file and term, to be written into the rename list after R0 merges) and every rename is counted in recs.py.
 
 ================================================================================================================
 11. THE FIX ROUND (written Tue 29 Dec 2026, 00:12; the senses review failed on seven items, the ACE added two, the mechanics review two table defects and some dead code)
@@ -1060,7 +1060,7 @@ import rename_list_checks as R  # noqa: E402
 UNIT = "RA"
 FOLDER = "notes/mission-2/architecture"
 FILES = ["README.md", "contracts/README.md", "contracts/bindings.md", "contracts/couplings.md",
-         "contracts/parts.md", "contracts/adapter.md", "glossary.md"]
+         "contracts/parts.md", "contracts/surface.md", "glossary.md"]
 
 # (file, term, reason): one row for each file and term; the reason is true of every line the row covers.
 REASONS = [
@@ -1184,29 +1184,29 @@ REASONS = [
      'the file name `surface.md` (D5)'),
     ('contracts/parts.md', 'system',
      "new phrase 'system of record'"),
-    ('contracts/adapter.md', 'answer',
+    ('contracts/surface.md', 'answer',
      "the answer of an oracle, a stub or an adapter (27, 44, 70); the base's own reply as an ordinary verb (46, 72) and an answer to a question, ordinary English (71)"),
-    ('contracts/adapter.md', 'cause',
+    ('contracts/surface.md', 'cause',
      "'an outcome the authority caused': ordinary English"),
-    ('contracts/adapter.md', 'finding',
+    ('contracts/surface.md', 'finding',
      "the conformance finding (D6) at 36, 64 and 76; a checker's violation at 47 ('a finding already present in a system of record') and 73 (the judge refusing 'findings an action introduced'); the unit's findings for the ACE at 82 (a review's finding); at 89 'the two findings' are the requirements F-B31 and F-B34 (`functional.md` 81 and 84), so called in ordinary English"),
-    ('contracts/adapter.md', 'land',
+    ('contracts/surface.md', 'land',
      "quotations of coupling-analysis.md's own words: the check 'Land' (44) and 'Step 4: land' (94)"),
-    ('contracts/adapter.md', 'logging',
+    ('contracts/surface.md', 'logging',
      "the act of logging, in the order 'checks, actuation, logging'"),
-    ('contracts/adapter.md', 'observe',
+    ('contracts/surface.md', 'observe',
      "the verb 'observe' and its participle in ordinary use ('observes', 'an observed state', 'observed later'), and the provenance kind 'observed'"),
-    ('contracts/adapter.md', 'oracle',
+    ('contracts/surface.md', 'oracle',
      'the outside machine'),
-    ('contracts/adapter.md', 'outcome',
+    ('contracts/surface.md', 'outcome',
      "the declared refused-confirm outcome of a write and the world's outcome (16, 45, 62, 64, 87), and an append of unknown outcome (48, 101)"),
-    ('contracts/adapter.md', 'plant',
+    ('contracts/surface.md', 'plant',
      "the verb 'plant'"),
-    ('contracts/adapter.md', 'proposal',
+    ('contracts/surface.md', 'proposal',
      "'a proposal for the chief engineer's architecture review'"),
-    ('contracts/adapter.md', 'step',
+    ('contracts/surface.md', 'step',
      "the last step on every path (ordinary English), AICC step, 'Step 4' quoted"),
-    ('contracts/adapter.md', 'system',
+    ('contracts/surface.md', 'system',
      "the new phrase 'system of record' and 'system-of-record stub'; line 96 says `terms.md`'s definition of affordance with the new phrase ('what a system of record declares')"),
     ('glossary.md', 'answer',
      "'the answering systems of record': ordinary English"),
@@ -1342,7 +1342,7 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
  H1. The reasons made true (text only; counts unchanged): bindings `land` (LB12's words in `logical.md`, a history record kept as its day wrote it: the claim that the logical records unit renames them later was false and is dropped here, in F6 and in recs.py's comment); README `class` and `instance` (also the titles of sections 2 and 3 of `functional.md` at 19, a history record's headings, quoted); surface `answer` (the base's own reply as an ordinary verb at 46 and 72, an answer to a question at 71); README `policy` (27 is the mission's clause, not a study's title; 24 is the study's title); README and surface `finding` (a checker's violation at README 63 and surface 47 and 73; a review's finding at README 89 and surface 82 and 89); couplings `tier` (the examples named: 'a tier's criteria', 'a tier's derived kind', 'one metric per tier').
  H2. surface.md:96 now says `terms.md`'s definition of affordance with the contracts' phrase: 'what a system of record declares byoo may read, write or call' (a counted hand entry; the PROTECT entry for `system` is removed; the `system` row keeps its 13 lines and its reason names line 96).
  H3. The ACE's five sense items (recorded on dev), as counted hand entries (107 hand edits, 55 rules, 558 rule replacements; a second run 0 edited; the `losses` rule's glossary count 4 -> 3 because the Prediction row is a hand entry now): (1) glossary.md:80 'The expected change in the metrics from an action' (matches :99); (2) glossary.md:81 'Realised change' (the symbol kept); (3) surface.md:15 'free of any adapter's wire format' (the ACE's correction of 'adapter-free'); (4) glossary.md:44 'World; plant' (led by the glossary's word, the aka `plant` kept); (5) glossary.md:92 Records column 'measure (C-B2), computed by the oracle' (the oracle stays the machine).
- H4. The rows that moved (kept.py re-derived them by R0's functions: 91 rows, 389 lines; was 93 and 393): `glossary.md | effect` dropped (the word is gone); `contracts/adapter.md | protocol` dropped (the word is gone; `contracts/bindings.md | protocol` stays); `glossary.md | outcome` 2 -> 1 (line 99 only); `glossary.md | control` 7 -> 6 (44 no longer says 'Controlled world'); the reasons of `plant` (glossary), `outcome` (glossary), `control` (glossary), `system` (surface), `class`, `instance`, `policy`, `finding`, `answer`, `tier`, `land` as in H1 and H2. R0's check: 3436 hits, every one a kept row, no fault.
+ H4. The rows that moved (kept.py re-derived them by R0's functions: 91 rows, 389 lines; was 93 and 393): `glossary.md | effect` dropped (the word is gone); `contracts/surface.md | protocol` dropped (the word is gone; `contracts/bindings.md | protocol` stays); `glossary.md | outcome` 2 -> 1 (line 99 only); `glossary.md | control` 7 -> 6 (44 no longer says 'Controlled world'); the reasons of `plant` (glossary), `outcome` (glossary), `control` (glossary), `system` (surface), `class`, `instance`, `policy`, `finding`, `answer`, `tier`, `land` as in H1 and H2. R0's check: 3436 hits, every one a kept row, no fault.
 
  REPLAY after the delta (Tue 29 Dec 2026, 01:59): the command of section 13 is now `sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt f5734ac2 6b8bf5a1` (the script, printed above, puts the rename list back to the merge's and runs kept.py from this record twice at the rows commit): 91 rows, 389 lines, folder finished; 0 edited; WP20-rename-list.md identical to the rows commit's; 3436 hits, every one a kept row. replay.sh (the seven files, fresh archive of dev): 107 hand edits, 55 rules, 558 rule replacements; 0 edited; diff -rq empty. checks.py: all checks ok.
  GATES at the committed head b7e953f3 (the later commit changes only this record): scripts/check.sh --full: check passed (exit 0); scripts/check.sh --checks: check passed; ruff format --check and ruff check: clean; tests/scripts/rename_list_checks.py: 3436 hits, every one a kept row.
@@ -1356,7 +1356,7 @@ git show "$ROWS:work-packages/WP20-rename-list.md" | diff -q - "$T/c/work-packag
  I4. Tests and anchors. No test or spec reads either row, the table's row count or the line numbers (grep over tests/, spec/, scripts/ for the rows' words and for `architecture/glossary`: none). tests/physical/test_physical_trace.py and test_physical_component_map.py: see the gates line. One brief outside this unit names the dropped row's old place: `work-packages/briefs/wp20-later-units-items.txt` line 12 ('architecture/glossary.md:44' among the `Plant` mentions): a note of another unit, not edited; the mention is of the word, which the row still carries as the aka.
  I5. The rows that moved (kept.py by R0's functions: 91 rows, 389 lines, as before): `glossary.md | observe` 5 -> 6 (:39 'observe and actuate', an ordinary use of the verb: the reason covers it); `glossary.md | system` 8 -> 7 (the old :44 line is gone: 'system' now hits 21, 22, 39, 47, 61, 62, 68); the reasons' line numbers after the old :44 moved by one (`control` 59, 69, 81, 108; `event log` 82, 84; `model` 35, 40, 46; `outcome` 98; `policy` 57, 90, 104, 112, 125; `system` 21, 47 / 22, 39, 61, 62, 68 / the GDS column's 'the system' at 39). `plant` stays 1 (at :39), `world` is not a term, `control` stays 6 and `outcome` 1. R0's check: 3436 hits, every one a kept row.
 
- J1. Three reasons made true (the reviewer's nits, text only; counts unchanged): `contracts/adapter.md | finding`: at 89 'the two findings' are the requirements F-B31 and F-B34 (functional.md 81 and 84), so called in ordinary English; the review's finding is at 82 only. `contracts/couplings.md | tier`: 'a data word' with each place named ('a tier's criteria' 65, a parenthetical example; 'a tier's derived kind' 71, the test form column; 'one metric per tier' 103, the Rests-on line). README `policy`: the tail clause about 'not permitted to the role' at 49 is dropped (it belongs to the `permit` row).
+ J1. Three reasons made true (the reviewer's nits, text only; counts unchanged): `contracts/surface.md | finding`: at 89 'the two findings' are the requirements F-B31 and F-B34 (functional.md 81 and 84), so called in ordinary English; the review's finding is at 82 only. `contracts/couplings.md | tier`: 'a data word' with each place named ('a tier's criteria' 65, a parenthetical example; 'a tier's derived kind' 71, the test form column; 'one metric per tier' 103, the Rests-on line). README `policy`: the tail clause about 'not permitted to the role' at 49 is dropped (it belongs to the `permit` row).
 
  REPLAY after the World merge and the three reasons (Tue 29 Dec 2026, 02:15): `sh replay.sh work-packages/briefs/wp20-r-architecture-driver.txt` -> 107 hand edits, 55 rules, 558 rule replacements; a second run 0 edited; `diff -rq` over notes/mission-2/architecture empty. `sh replay_kept.sh work-packages/briefs/wp20-r-architecture-driver.txt 7e49428e 6b8bf5a1` -> 91 rows, 389 lines, folder finished; 0 edited; WP20-rename-list.md identical to the rows commit's; 3436 hits, every one a kept row.
  GATES at the committed head 7e49428e (the later commit changes only this record): scripts/check.sh --full: check passed (exit 0); ruff format --check and ruff check: clean; tests/physical/test_physical_trace.py and test_physical_component_map.py: 53 passed; checks.py: all checks ok; tests/scripts/rename_list_checks.py: 3436 hits, every one a kept row.
