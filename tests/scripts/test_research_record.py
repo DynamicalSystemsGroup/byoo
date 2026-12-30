@@ -290,6 +290,12 @@ def area_problems(text: str, items: list[str]) -> list[str]:
     return found
 
 
+def blank(text: str) -> bool:
+    """True when `text` holds no letter or digit once comments, tags and HTML entities are stripped."""
+    text = re.sub(r"<!--.*?-->|<[^>]*>|&#?\w+;", "", text, flags=re.DOTALL)
+    return not re.search(r"[^\W_]", text)
+
+
 def label_problems(body: str) -> list[str]:
     """The seven labels stand once each, in order."""
     labels = [label for label, _ in fields(body)]
@@ -428,8 +434,7 @@ def receipts_problems(heading: str, body: str) -> list[str]:
     found += [
         f"{label}: the actuator's Receipts part is empty"
         for label in ("Candidates", "Takes", "Departs")
-        if label in have
-        and any(not re.search(r"[^\W_]", part) for part in RECEIPTS.split(have[label])[1:])
+        if label in have and any(blank(part) for part in RECEIPTS.split(have[label])[1:])
     ]
     return found
 
@@ -448,9 +453,7 @@ def entry_problems(heading: str, body: str, root: Path, ids: set[str]) -> list[s
     for label, check in checks.items():
         if label in have:
             found += check(have[label])
-    found += [
-        f"{label}: is empty" for label, content in have.items() if not re.search(r"[^\W_]", content)
-    ]
+    found += [f"{label}: is empty" for label, content in have.items() if blank(content)]
     return [f"{heading}: {problem}" for problem in found]
 
 
@@ -773,6 +776,25 @@ def test_the_actuators_entry_needs_a_receipts_part_in_each_field(label):
     problems = receipts_problems("actuator", text)
     assert some(problems, "Receipts") and some(problems, label)
     assert receipts_problems("sensor", entry("sensor")) == []
+
+
+HIDDEN = ["<!-- TODO -->", "<!--\nTODO\n-->", "<br>", "<b></b>", "&nbsp;", "&#160; <i> </i>"]
+
+
+@pytest.mark.parametrize("hidden", HIDDEN)
+def test_a_field_or_receipts_part_with_only_markup_is_empty_and_with_text_beside_it_is_not(
+    hidden, repo
+):
+    takes = entry_problems("world model", entry(over={"Takes": hidden}), repo, set())
+    assert any("Takes" in p and "empty" in p for p in takes)
+    part = actuator({"Takes": f"Typed. **Receipts.** {hidden}"})
+    assert any(
+        "Takes" in p and "Receipts" in p for p in entry_problems("actuator", part, repo, set())
+    )
+    for text in (f"Typed blocks. {hidden}", f"{hidden} Typed blocks."):
+        assert entry_problems("world model", entry(over={"Takes": text}), repo, set()) == []
+        part = actuator({"Takes": f"Typed. **Receipts.** {text}"})
+        assert entry_problems("actuator", part, repo, set()) == []
 
 
 @pytest.mark.parametrize("label", ["Candidates", "Takes", "Departs"])
