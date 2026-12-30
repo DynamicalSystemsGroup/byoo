@@ -93,10 +93,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-H | technical researcher | WP22-H | merged |  | no licence cell left unread (28 cells), the CDS Hooks and SMT-LIB dates, the couplings Contract field; review PASS WITH FIXES, one fix round, CI green; `fcd375f7` |
 | WP23 | PM12 (ACE accepts) | dev | active | his approval of the glossary text (R-4) for U1, U2, U2b | scope approved by the ACE 2026-12-30 00:52 (`WP23-decisions.md`) |
 | WP23-U1 | ontology editor | WP23-U1 | merged | | the glossary text and its check; his approval 09:17; review PASS; `05c567e3` |
-| WP23-U1b | ontology editor | WP23-U1b | todo | U1 merged; the ACE's approved text of the four entries | CI, CD, CA, CP entries (his ruling on the request); D-2's snapshot and its ten-words check move |
+| WP23-U1b | ontology editor | WP23-U1b | merged | | CI, CD, CA, CP entries as approved; the check's snapshot and approved rows; the open word `analysis` kept open (the ACE's 10:53 call); review FAIL then fixed; one kept-row count at the gate; `7bf6148c` |
 | WP23-U2 | Python developer | WP23-U2 | merged | | the rename record, its check and the renames in spec/ and tests/ (`briefs/wp23-u2-brief.txt`); review PASS WITH FIXES, fixed; `51899b56` |
-| WP23-U2b | Python developer | WP23-U2b | active | | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting` |
-| WP23-U2c | careful editor | WP23-U2c | todo | U2b merged | the design set's functional/ and architecture/ (`briefs/wp23-u2c-brief.txt`) |
+| WP23-U2b | Python developer | WP23-U2b | merged | | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting`; review PASS; `8f60125c` |
+| WP23-U2c | careful editor | WP23-U2c | active | | the design set's functional/ and architecture/ (`briefs/wp23-u2c-brief.txt`); review FAIL: deployment kept for the bound game (the rig), in re-sort |
 | WP23-U2d | careful editor | WP23-U2d | todo | U2c merged | logical/, physical/, architecture/contracts/ and the four current records |
 | WP23-U3 | test engineer | WP23-U3 | merged | | the files that cite the old contracts path, sorted, and their check; kept 27, reworded 2, removed 1; `913d32c6` |
 | WP23-U4 | technical writer | WP23-U4 | merged | | the request: CI/CD and CA/CP, the eight words open; `4b739c3b` |
@@ -109,3 +109,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP24-U4 | Python developer | WP24-U4 | merged | | route choice: Q6; review PASS WITH FIXES, fixed; `8ede9826` |
 | WP24-U5 | Python developer | WP24-U5 | merged | | tender: Q7; review PASS WITH FIXES (bound through `emulated_bind`; a fairer scratch), fixed; `8ede9826` |
 | WP24-U6 | technical writer | WP24-U6 | merged | | the results and discoveries tables, the deferred real tests; package review and vocabulary review PASS WITH FIXES, fixed; `0e374287` |
+| WP25 | PM12 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 10:46 (`WP25-decisions.md`); phase 3's first package, the requests |
+| WP25-U0 | test engineer | WP25-U0 | merged | | the design record's check and index; review PASS WITH FIXES, one fix round; size accepted (the ACE, 10:53); `7bf6148c` |
+| WP25-U1 | interface designer | WP25-U1 | active | | requests 1 to 3 and the F6 notice (`briefs/wp25-requests-brief.txt`) |
+| WP25-U2 | interface designer | WP25-U2 | active | | requests 4 and 5, RK at 4.4 (`briefs/wp25-requests-brief.txt`) |
+| WP25-U3 | PM | dev | todo | U1, U2 merged | the record's last binding, the fresh package and vocabulary reviews |
