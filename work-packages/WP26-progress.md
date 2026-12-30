@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 14:50: U2 built, in fresh review
+
+- **U2** built at `76978bd3` (88 lines: `Roles.allows`, used by `role_check` and by `GameDeclaration.holds`, which had its own lookup). A grant's "no role" and "no stage" are spelled `"*"`; `None` as a stage still means no case yet (spelling no stage `None` broke 25 tests whose grants use it for no case). Red run 3 failed, 5 passed (the five already held); green 8 passed; the contract, logical, functional, physical and support suites 2,115 passed, 6 xfailed; the F2 pins unchanged.
+- **Flagged by the builder, put to the review:** the functional examples keep their own grant lookup that does not read a `"*"` role; the review says whether that is a defect of this change (`briefs/wp26-u2-review-brief.txt`).
+
 ## Wed 30 Dec 2026, 14:44: U1 merged at his approved text; U0b merged; U1b to the ACE; U2 started
 
 - **U1 and U0b merged in one gate** (`e7937442`, into `dev` as `90bb2c4e` beside the ACE's records): `check.sh --full` rc=0 (3,516 passed, 4 skipped, 6 xfailed); `ci/WP26-gate-u1` green; `git diff b0ce2f8f <merge> -- notes/mission-2 docs` empty (R-2). U0b's review PASS.
