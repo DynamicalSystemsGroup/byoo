@@ -2,7 +2,8 @@
 
 The record is an index (README.md) and three area files (slots.md, hookups.md, gaps.md). The index holds a table
 of the fourteen items, the overlaps, the accounting of the code inventory's section 6, one section on the
-production machine-learning pipeline, the contract faults and the statement on sources. An area file holds one
+production machine-learning pipeline, the discoveries (contract faults, inventory dispositions changed, new
+questions), the list of quotations and the statement on sources. An area file holds one
 entry per item, `## <item name>`, with seven bold labels in order: Contract, Candidates, Takes, Departs,
 Placement, Inventory, Contract faults.
 
@@ -64,6 +65,8 @@ SECTIONS = [
     "The production machine-learning pipeline",
     "Contract faults",
     "Inventory dispositions changed",
+    "New questions",
+    "Quotations",
     "Sources",
 ]
 SOURCES_STATEMENT = (
@@ -81,6 +84,29 @@ RECEIPTS = re.compile(r"\*\*Receipts[.:]?\*\*")
 PATH_EXTENSIONS = ("md", "py", "yaml", "yml", "sh", "ttl", "toml", "txt", "json")
 AT_COMMIT = re.compile(r"([0-9a-f]{7,40}):(.+)")
 FAULT_ID = re.compile(r"F\d+")
+FAULT_COLUMNS = [
+    "id",
+    "name",
+    "date",
+    "item",
+    "contract path",
+    "what is wrong",
+    "evidence",
+    "proposed home",
+]
+QUESTION_COLUMNS = ["id", "name", "date", "item", "evidence", "proposed home"]
+DISPOSITION_COLUMNS = [
+    "item",
+    "inventory row",
+    "disposition then",
+    "disposition now",
+    "evidence",
+    "proposed home",
+]
+QUOTATION_COLUMNS = ["quotation", "attributed to", "source url", "entry", "where read"]
+HOME = re.compile(r"(phase [23]\b|package: \S)")
+MIN_WORDS = 4
+SPAN = re.compile(r"\"([^\"\n]+)\"|(?<![\w'])'(?=\S)([^'\n]+?)(?<=\S)'(?![\w'])")
 
 
 def slug(name: str) -> str:
@@ -276,6 +302,158 @@ def fault_ids(text: str) -> set[str]:
     found = tables(section(text, "Contract faults") or [])
     cells = [row[0].strip("`* ") for row in found[0][2:]] if found else []
     return {cell for cell in cells if FAULT_ID.fullmatch(cell)}
+
+
+def count_problems(text: str, title: str, n: int, unit: str = "rows?") -> list[str]:
+    """The section holds one count line ('N rows', or 'N spans') and N is the number counted."""
+    body = "\n".join(section(text, title) or [])
+    counts = re.findall(rf"^(\d+) {unit}$", body, re.MULTILINE)
+    if len(counts) != 1:
+        return [f"{title}: needs one count line, 'N {unit.rstrip('?')}'"]
+    return (
+        [] if int(counts[0]) == n else [f"{title}: the count line says {counts[0]}, there are {n}"]
+    )
+
+
+def discovery_problems(
+    text: str, title: str, columns: list[str], prefix: str, root: Path
+) -> list[str]:
+    """A table of discoveries: its columns, a count line, and in each row every cell, a unique id, a date, items, a home."""
+    rows, found = table_in(text, title, columns)
+    if found:
+        return found
+    found = count_problems(text, title, len(rows))
+    found += [f"{title}: repeated id: {i}" for i, n in Counter(r[0] for r in rows).items() if n > 1]
+    for row in rows:
+        cell = dict(zip(columns, row))
+        problems = [f"the {name} cell is empty" for name, value in cell.items() if not value]
+        if not re.fullmatch(rf"{prefix}\d+", cell["id"]):
+            problems.append(f"the id must be {prefix}<number>")
+        if not iso(cell["date"]):
+            problems.append(f"the date '{cell['date']}' is not ISO (YYYY-MM-DD)")
+        problems += [
+            f"'{n}' is not one of the fourteen items"
+            for n in cell["item"].split(", ")
+            if n not in ITEMS
+        ]
+        if not HOME.match(cell["proposed home"]):
+            problems.append("the proposed home must begin 'phase 2', 'phase 3' or 'package: '")
+        problems += path_problems("Evidence", cell["evidence"], root)
+        if "contract path" in cell:
+            problems += [] if cited_paths(cell["contract path"]) else ["no contract path is cited"]
+            problems += path_problems("Contract path", cell["contract path"], root)
+        found += [f"{title}: {row[0]}: {problem}" for problem in problems]
+    return found
+
+
+def disposition_problems(text: str, inventory: dict[str, str]) -> list[str]:
+    """The dispositions section is a table of changes or 'None changed.', and then no entry's Inventory says changed."""
+    title = SECTIONS[5]
+    lines = section(text, title) or []
+    if tables(lines):
+        rows, found = table_in(text, title, DISPOSITION_COLUMNS)
+        found = found or count_problems(text, title, len(rows))
+        found += [f"{title}: {r[0]}: a cell is empty" for r in rows if not all(r)]
+        return found + [
+            f"{title}: {r[0]}: the proposed home is not one of the three"
+            for r in rows
+            if not HOME.match(r[-1])
+        ]
+    found = count_problems(text, title, 0)
+    if not re.search(r"^None changed\.", "\n".join(lines), re.MULTILINE):
+        found.append(f"{title}: must be a table or begin 'None changed.'")
+    return found + [
+        f"{title}: 'None changed.', but the Inventory field of {name} says changed"
+        for name, content in inventory.items()
+        if re.search(r"\bchanged\b", content, re.IGNORECASE)
+    ]
+
+
+def binding_problems(text: str, faults: dict[str, str]) -> list[str]:
+    """Each entry's Contract faults field names the ids of the faults whose item it is, and no others."""
+    rows, _ = table_in(text, SECTIONS[4], FAULT_COLUMNS)
+    found = []
+    for name in ITEMS:
+        expected = {row[0] for row in rows if name in row[3].split(", ")}
+        named = set(FAULT_ID.findall(faults.get(name, "")))
+        if named != expected:
+            found.append(
+                f"{name}: Contract faults names {sorted(named)}, the index lists {sorted(expected)} for it"
+            )
+    return found
+
+
+def reference_problems(text: str, bodies: dict[str, str]) -> list[str]:
+    """A question id (Q1 ...) in an entry is a row of the New questions table."""
+    rows, _ = table_in(text, SECTIONS[6], QUESTION_COLUMNS)
+    ids = {row[0] for row in rows}
+    return [
+        f"{name}: {q} is no row of the New questions table"
+        for name, body in bodies.items()
+        for q in sorted(set(re.findall(r"\bQ\d+\b", body)) - ids)
+    ]
+
+
+def spans(body: str) -> list[str]:
+    """The text inside quotation marks, single or double, in `body`."""
+    return [m.group(1) or m.group(2) for m in SPAN.finditer(body)]
+
+
+def quotation_problems(text: str, bodies: dict[str, str]) -> list[str]:
+    """The list of quotations: each is in the entry it names, with a source URL that its Candidates holds."""
+    title = SECTIONS[7]
+    rows, found = table_in(text, title, QUOTATION_COLUMNS)
+    if found:
+        return found
+    found = count_problems(text, title, len(rows))
+    for row in rows:
+        quote, _, url, name, _ = row
+        body = bodies.get(name)
+        problems = [
+            f"the {col} cell is empty" for col, cell in zip(QUOTATION_COLUMNS, row) if not cell
+        ]
+        if body is None:
+            problems.append(f"the entry '{name}' is not one of the fourteen items")
+        else:
+            candidates = dict(fields(body)).get("Candidates", "")
+            if quote not in body:
+                problems.append("the entry does not hold this text verbatim")
+            if not re.fullmatch(r"https?://\S+", url) or not re.search(
+                re.escape(url) + r"(?![\w/#%-])", candidates
+            ):
+                problems.append("the source URL is no link in the entry's Candidates")
+        found += [f"{title}: {quote[:40]}: {problem}" for problem in problems]
+    return found
+
+
+def own_text(root: Path):
+    """A function that says whether a text is in a document of byoo (this tree or the first mission's commit)."""
+    apart = ["--", ".", ":!notes/mission-3/research", ":!tests/scripts/test_research_record.py"]
+
+    def known(text: str) -> bool:
+        probe = ["git", "grep", "-F", "-i", "-q", "-e", text]
+        for command in (probe + apart, probe + ["f2d8fcec", "--"]):
+            if subprocess.run(command, cwd=root, capture_output=True, check=False).returncode == 0:
+                return True
+        return False
+
+    return known
+
+
+def unlisted_problems(name: str, body: str, listed: set[tuple[str, str]], known) -> list[str]:
+    """A quotation of four words or more outside the Inventory field is listed or is byoo's own text."""
+    return [
+        f"{name}: {label}: '{quote[:50]}' is in no Quotations row and is none of byoo's own text"
+        for label, content in fields(body)
+        if label != "Inventory"
+        for quote in spans(content)
+        if len(quote.split()) >= MIN_WORDS and (name, quote) not in listed and not known(quote)
+    ]
+
+
+def other_spans(bodies: dict[str, str], listed: set[tuple[str, str]]) -> int:
+    """How many spans of quoted text in the entries are not a listed quotation."""
+    return sum(1 for name, body in bodies.items() for q in spans(body) if (name, q) not in listed)
 
 
 # --- the checks: an area file and its entries --------------------------------------------------------
@@ -518,14 +696,45 @@ def ml_table(rows: int = 4) -> str:
     return HEAD + ROW * rows
 
 
+FAULT_ROW = [
+    "F1",
+    "a name",
+    "2026-12-29",
+    "rules",
+    "`spec/logical/a.py`",
+    "what is wrong",
+    "`MISSION-3.md`, read 2026-12-29",
+    "phase 3 (the reason)",
+]
+QUESTION_ROW = [
+    "Q1",
+    "a name",
+    "2026-12-29",
+    "ledger",
+    "`MISSION-3.md`, read 2026-12-29",
+    "phase 2",
+]
+DISPOSITION_ROW = ["sensor", "R-6", "move", "reuse", "`MISSION-3.md`", "package: a small one"]
+QUOTE = "one two three four five"
+
+
+def md(columns: list[str], rows: list[list[str]], count: int | None = None) -> str:
+    """A table of `rows` under the count line of the index's discoveries ('N rows')."""
+    head = "| " + " | ".join(columns) + " |\n|" + "---|" * len(columns) + "\n"
+    body = "".join("| " + " | ".join(row) + " |\n" for row in rows)
+    return f"{len(rows) if count is None else count} rows\n\n{head}{body}"
+
+
 def index(over: dict[str, str] | None = None, order: list[str] = SECTIONS) -> str:
     bodies = {
         "Items": "Paragraph.\n\n" + items_table(),
         "Overlaps": OVERLAPS,
         "The inventory's section 6": SIX,
         "The production machine-learning pipeline": "Prose.\n\n" + ml_table(),
-        "Contract faults": "Written by the last unit.",
-        "Inventory dispositions changed": "Written by the last unit.",
+        "Contract faults": md(FAULT_COLUMNS, [FAULT_ROW]),
+        "Inventory dispositions changed": "None changed. Every entry says confirmed.\n\n0 rows",
+        "New questions": md(QUESTION_COLUMNS, [QUESTION_ROW]),
+        "Quotations": md(QUOTATION_COLUMNS, []) + "\n### Not quotations\n\n0 spans",
         "Sources": SOURCES_STATEMENT + ".",
     }
     bodies.update(over or {})
@@ -629,7 +838,212 @@ def test_the_overlaps_and_section_6_tables_need_their_columns_and_a_row():
 def test_fault_ids_are_the_first_column_of_the_faults_table():
     rows = "| Id | Item |\n|---|---|\n| F1 | a |\n| F2 | b |\n"
     assert fault_ids(index({"Contract faults": rows})) == {"F1", "F2"}
-    assert fault_ids(index()) == set()
+    assert fault_ids(index({"Contract faults": "None."})) == set()
+
+
+# --- planted cases: the discoveries, the dispositions, the quotations -----------------------------------
+
+
+def with_rows(title: str, columns: list[str], *rows: list[str], count: int | None = None) -> str:
+    return index({title: md(columns, list(rows), count)})
+
+
+def at(row: list[str], column: int, value: str) -> list[str]:
+    return [value if i == column else cell for i, cell in enumerate(row)]
+
+
+def faults(root: Path, *rows: list[str], count: int | None = None) -> list[str]:
+    text = with_rows(SECTIONS[4], FAULT_COLUMNS, *rows, count=count)
+    return discovery_problems(text, SECTIONS[4], FAULT_COLUMNS, "F", root)
+
+
+def questions(root: Path, *rows: list[str]) -> list[str]:
+    text = with_rows(SECTIONS[6], QUESTION_COLUMNS, *rows)
+    return discovery_problems(text, SECTIONS[6], QUESTION_COLUMNS, "Q", root)
+
+
+BAD_FAULT_CELLS = {
+    "an id that is not F<number>": (0, "G1", "id"),
+    "a date that is not ISO": (2, "29 Dec 2026", "date"),
+    "an item that is none of the fourteen": (3, "extras", "fourteen"),
+    "one of two items that is none": (3, "rules, extras", "extras"),
+    "a contract path that is missing": (4, "`spec/logical/gone.py`", "gone.py"),
+    "a contract path that is not cited": (4, "the declarations", "no contract path"),
+    "an evidence path that is missing": (6, "`gone.md`, read today", "gone.md"),
+    "a home that is none of the three": (7, "later", "proposed home"),
+    "a home of phase 4": (7, "phase 4", "proposed home"),
+}
+
+
+def test_a_good_faults_table_passes_and_the_three_homes_and_two_items_are_accepted(repo):
+    assert faults(repo, FAULT_ROW) == []
+    two = at(at(FAULT_ROW, 3, "sensor, actuator"), 0, "F2")
+    assert faults(repo, at(FAULT_ROW, 7, "phase 2"), two) == []
+    assert faults(repo, at(FAULT_ROW, 7, "package: a small one")) == []
+
+
+@pytest.mark.parametrize("fault", list(BAD_FAULT_CELLS))
+def test_a_faults_row_with_a_bad_cell_fails(fault, repo):
+    column, value, word = BAD_FAULT_CELLS[fault]
+    assert some(faults(repo, at(FAULT_ROW, column, value)), word)
+
+
+@pytest.mark.parametrize("column", range(len(FAULT_COLUMNS)))
+def test_a_faults_row_with_an_empty_cell_fails(column, repo):
+    assert some(faults(repo, at(FAULT_ROW, column, "")), "empty")
+
+
+def test_faults_need_unique_ids_a_matching_count_and_the_columns(repo):
+    title = SECTIONS[4]
+
+    def shaped(body: str) -> list[str]:
+        return discovery_problems(index({title: body}), title, FAULT_COLUMNS, "F", repo)
+
+    assert some(faults(repo, FAULT_ROW, FAULT_ROW), "repeated id")
+    assert some(faults(repo, FAULT_ROW, count=2), "count")
+    assert some(shaped("1 rows\n"), "no table")
+    assert some(shaped(md(FAULT_COLUMNS, [FAULT_ROW]).split("\n", 1)[1]), "count line")
+    assert some(shaped(md(FAULT_COLUMNS[:3], [FAULT_ROW[:3]])), "columns")
+
+
+def test_new_questions_are_rows_with_q_ids_and_the_same_cells_checked(repo):
+    assert questions(repo, QUESTION_ROW) == []
+    assert some(questions(repo, at(QUESTION_ROW, 0, "F1")), "id")
+    assert some(questions(repo, at(QUESTION_ROW, 5, "someday")), "proposed home")
+    assert some(questions(repo, at(QUESTION_ROW, 4, "")), "empty")
+    assert some(questions(repo, QUESTION_ROW, QUESTION_ROW), "repeated id")
+
+
+def test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong():
+    title = SECTIONS[5]
+    none = {"sensor": "reuse; `confirmed`.", "actuator": "move; `confirmed (carried out since)`."}
+    assert disposition_problems(index(), none) == []
+    said = {**none, "oracle": "reuse; `changed` from the inventory."}
+    assert some(disposition_problems(index(), said), "oracle")
+    assert some(disposition_problems(index({title: "None changed.\n\n1 rows"}), none), "count")
+    assert some(
+        disposition_problems(index({title: "Nothing moved.\n\n0 rows"}), none), "None changed"
+    )
+    table = index({title: md(DISPOSITION_COLUMNS, [DISPOSITION_ROW])})
+    assert disposition_problems(table, said) == []
+    assert some(
+        disposition_problems(
+            index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 3, "")])}), none
+        ),
+        "empty",
+    )
+    assert some(
+        disposition_problems(index({title: md(DISPOSITION_COLUMNS, [DISPOSITION_ROW], 2)}), none),
+        "count",
+    )
+    assert some(
+        disposition_problems(
+            index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 5, "x")])}), none
+        ),
+        "home",
+    )
+
+
+def test_each_entrys_contract_faults_names_the_faults_of_its_item_and_no_others():
+    two = at(at(FAULT_ROW, 3, "rules, sensor"), 0, "F2")
+    text = index({SECTIONS[4]: md(FAULT_COLUMNS, [FAULT_ROW, two])})
+    named = {name: "`none`" for name in ITEMS} | {"rules": "F1, F2", "sensor": "`F2`"}
+    assert binding_problems(text, named) == []
+    assert some(binding_problems(text, named | {"rules": "F1"}), "rules")
+    assert some(binding_problems(text, named | {"sensor": "`none`"}), "sensor")
+    assert some(binding_problems(text, named | {"oracle": "F1"}), "oracle")
+    assert some(binding_problems(text, named | {"rules": "F1, F2, F3"}), "F3")
+
+
+def test_a_question_id_in_an_entry_must_be_a_row_of_the_new_questions_table():
+    text = index()
+    assert reference_problems(text, {"ledger": entry(over={"Takes": "See Q1 for it."})}) == []
+    assert some(reference_problems(text, {"ledger": entry(over={"Takes": "See Q7."})}), "Q7")
+
+
+def quoted(takes: str = f"The page says '{QUOTE}'.") -> dict[str, str]:
+    return {"sensor": entry("sensor", over={"Takes": takes})}
+
+
+def quotations(*rows: list[str], bodies: dict[str, str] | None = None) -> list[str]:
+    text = index(
+        {SECTIONS[7]: md(QUOTATION_COLUMNS, list(rows)) + "\n### Not quotations\n\n0 spans"}
+    )
+    return quotation_problems(text, bodies if bodies is not None else quoted())
+
+
+QUOTE_ROW = [QUOTE, "A Tool", "https://example.org/tool", "sensor", "the page"]
+
+
+def test_a_listed_quotation_is_in_its_entry_with_a_source_url_the_entry_links():
+    assert quotations(QUOTE_ROW) == []
+    assert some(quotations(at(QUOTE_ROW, 0, "one two three six")), "verbatim")
+    assert some(quotations(at(QUOTE_ROW, 2, "https://example.org/other")), "Candidates")
+    assert some(quotations(at(QUOTE_ROW, 2, "https://example.org/too")), "Candidates")
+    assert some(quotations(at(QUOTE_ROW, 2, "example.org/tool")), "Candidates")
+    assert some(quotations(at(QUOTE_ROW, 3, "oracle")), "entry")
+    assert some(quotations(at(QUOTE_ROW, 3, "extras")), "fourteen")
+    assert some(quotations(at(QUOTE_ROW, 4, "")), "empty")
+    assert quotations(QUOTE_ROW, QUOTE_ROW) == []
+    text = index(
+        {SECTIONS[7]: md(QUOTATION_COLUMNS, [QUOTE_ROW], 3) + "\n### Not quotations\n\n0 spans"}
+    )
+    assert some(quotation_problems(text, quoted()), "count")
+
+
+def test_spans_read_single_and_double_quotes_and_not_apostrophes():
+    text = "The logs' interface and the player's move: 'one two' and \"three four\" and 'it's'."
+    assert spans(text) == ["one two", "three four"]
+    assert spans("a 'span, with a comma.' and 'another'") == ["span, with a comma.", "another"]
+
+
+def test_an_unlisted_quotation_of_four_words_or_more_fails_unless_it_is_byoos_own_text():
+    body = quoted()["sensor"]
+    never = lambda _: False
+    assert some(unlisted_problems("sensor", body, set(), never), "Quotations")
+    assert unlisted_problems("sensor", body, {("sensor", QUOTE)}, never) == []
+    assert some(unlisted_problems("oracle", body, {("sensor", QUOTE)}, never), "Quotations")
+    assert unlisted_problems("sensor", body, set(), lambda q: q == QUOTE) == []
+    double = quoted(f'The page says "{QUOTE}".')["sensor"]
+    assert some(unlisted_problems("sensor", double, set(), never), "Quotations")
+    assert (
+        unlisted_problems("sensor", quoted("The page says 'two three'.")["sensor"], set(), never)
+        == []
+    )
+    inventory = entry("sensor", over={"Inventory": f"reuse; `confirmed`; it says '{QUOTE}'."})
+    assert unlisted_problems("sensor", inventory, set(), never) == []
+
+
+def test_the_count_of_other_spans_is_what_the_listed_quotations_leave():
+    bodies = quoted(f"'{QUOTE}', 'a term', and \"another term\"; also 'one two'.")
+    assert other_spans(bodies, {("sensor", QUOTE)}) == 3
+    assert other_spans(bodies, set()) == 4
+    assert other_spans({}, set()) == 0
+
+
+def test_a_sentence_only_in_the_record_or_in_this_check_is_not_byoos_own_text(tmp_path):
+    files = {
+        "notes/mission-3/research/slots.md": "only the record holds this sentence",
+        "tests/scripts/test_research_record.py": "only the check holds this sentence",
+        "docs/note.md": "a document of byoo holds this sentence",
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text + "\n")
+    for command in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", *command], cwd=tmp_path, check=True)
+    known = own_text(tmp_path)
+    assert known("a document of byoo holds this sentence")
+    assert not known("only the record holds this sentence")
+    assert not known("only the check holds this sentence")
+
+
+def test_the_known_text_is_byoos_own_text_outside_the_record_and_this_check():
+    known = own_text(ROOT)
+    assert known("What a player may do, at which stage, and under what conditions")
+    assert known("WHAT A PLAYER MAY DO, AT WHICH STAGE")
+    assert not known("zzqx a sentence that no document holds")
+    assert not known("a sentence about nothing else, quoted above and below this line")
 
 
 # --- planted cases: the area files and the entries ---------------------------------------------------
@@ -943,3 +1357,53 @@ def test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form():
     assert area_problems(text, GAPS) == []
     ids = fault_ids(INDEX.read_text())
     assert [p for name, body in entries(text) for p in entry_problems(name, body, ROOT, ids)] == []
+
+
+# --- the real record: the discoveries, the dispositions and the quotations -----------------------------
+
+
+@pytest.fixture(scope="module")
+def bodies() -> dict[str, str]:
+    """Every entry of the three area files, by item name."""
+    return {
+        name: body
+        for file in AREA.values()
+        for name, body in entries((RESEARCH / file).read_text())
+    }
+
+
+def test_the_index_lists_each_contract_fault_once_with_its_evidence_and_a_proposed_home(index_text):
+    problems = discovery_problems(index_text, SECTIONS[4], FAULT_COLUMNS, "F", ROOT)
+    assert problems == [], "\n".join(problems)
+
+
+def test_the_index_lists_each_new_question_once_with_its_evidence_and_a_proposed_home(index_text):
+    problems = discovery_problems(index_text, SECTIONS[6], QUESTION_COLUMNS, "Q", ROOT)
+    assert problems == [], "\n".join(problems)
+
+
+def test_the_index_accounts_for_the_inventory_dispositions_the_research_changed(index_text, bodies):
+    inventory = {name: dict(fields(body)).get("Inventory", "") for name, body in bodies.items()}
+    problems = disposition_problems(index_text, inventory)
+    assert problems == [], "\n".join(problems)
+
+
+def test_every_contract_faults_field_names_the_faults_of_its_item_and_each_question_id_is_a_row(
+    index_text, bodies
+):
+    named = {name: dict(fields(body)).get("Contract faults", "") for name, body in bodies.items()}
+    problems = binding_problems(index_text, named) + reference_problems(index_text, bodies)
+    assert problems == [], "\n".join(problems)
+
+
+def test_every_quotation_in_the_record_is_listed_with_its_source_or_is_byoos_own_text(
+    index_text, bodies
+):
+    problems = quotation_problems(index_text, bodies)
+    rows, _ = table_in(index_text, SECTIONS[7], QUOTATION_COLUMNS)
+    listed = {(row[3], row[0]) for row in rows}
+    known = own_text(ROOT)
+    for name, body in bodies.items():
+        problems += unlisted_problems(name, body, listed, known)
+    problems += count_problems(index_text, SECTIONS[7], other_spans(bodies, listed), "spans?")
+    assert problems == [], "\n".join(problems)
