@@ -1,0 +1,34 @@
+UNITS WP25-U1 and WP25-U2: the requests (D-1; R-1 to R-5, R-7). Each starts once U0 has merged.
+
+  U1: requests 1 to 3. These are notes/mission-3/design/requests/1-declaration.md (questions 1.1 to 1.4), 2-metrics.md (2.1 and 2.2, and the F6 notice) and 3-playbooks.md (3.1).
+  U2: requests 4 and 5. These are notes/mission-3/design/requests/4-hookups.md (questions 4.1 to 4.6, with RK at 4.4) and 5-ledger-and-logs.md (5.1 and 5.2).
+
+Agent: an interface designer who writes for a reviewer with little time, on model Sonnet. Each question has one answer, and its options are plain and carry no leaning, so he can rule without opening the records.
+
+Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U1 (or -U2), on the branch of the same name, cut from dev after U0 merged.
+Also read:
+- notes/mission-3/design/README.md: U0's index and its "form of a request".
+- tests/scripts/test_design_record.py: the check your files must pass.
+- The breakdown's rows for your batches, with their merges and their "Not merged" notes.
+- For each item: the examples entry and its pinned tests (read the test bodies, not only their names), the research record's row, and the contract clauses and spec/ symbols it touches.
+
+Blast zone: your request files only. Do not edit the index or the check. If either needs a change, stop and report it to the PM.
+
+For each question, in the order the breakdown numbers them:
+- **Items:** its ids.
+- **Contract:** each contract id with its Version, as `C-xx (Version n)`, read from the contract file's Version line, with the numbered clause where the item names one. Then the `spec/` path::Symbol entries.
+- **Question:** one sentence ending in "?". It asks what a game or the base must do, and names no tool or library.
+- **Evidence:** at least one pinned test as `tests/contract_examples/<file>.py::<function>`, each followed by one sentence on what it shows today. F5, Q3 and RK cite the research record's row or the code inventory's section, plus the spec/ symbol. RK may also cite Q2's dock gate tests.
+- **Options:** two to four, lettered (a), (b), ... Each is one plain sentence. Where today's behaviour is coherent, one option keeps it and states it in the contract. List them in a neutral order, such as today's behaviour first and then by how much changes, and say which order you used.
+- **What a ruling changes:** one line per option. Each names the contract text and invariants edited, the spec/ symbols, the pinned tests that would turn from a pin of today into a check of the new behaviour, whether the glossary changes, and any other question it bears on.
+
+Each request file opens with a short header (the batch, its contract area, its sitting, and the ids it settles) and one paragraph on how to read it. Where a Mission 2 contract title uses a word in another sense (C-B2 *Oracle*, C-K1 to C-K6 *couplings*), cite it as a title and say how the sense differs.
+
+The F6 notice (U1) goes under `### Notice: F6`, with Items, Contract, Evidence and What changes, and no options.
+
+Run the check (your files must pass every request-file test), tests/contract_examples once, and ruff. Do not run check.sh.
+
+Size: the files are prose and are not counted against the size limit, but keep each question under about 40 lines.
+
+Report: as the common brief says, plus a list of the questions with their option letters, and every place where you had to choose between two readings of the evidence.
