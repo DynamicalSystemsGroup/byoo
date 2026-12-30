@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 17:01: U4b merged; Q1 applied; U4c and WP27-U4r building
+
+- **U4b:** round 4's delta review PASS (one row changed, the intended one; every other row over the five example games byte-identical; both mutations red). Gate rc 0 (3,739 passed, 4 skipped, 6 xfailed); `ci/WP26-U4b` green at `adb4fbeb`; merged at `65a78920`.
+- **Q1** marked applied in the design record (record tests 204 passed).
+- **U4c** opened at once under the ACE's frozen list, for the one forward finding (it predates U4b): the tender's listing for a bidder at `open` raises KeyError('amount') in `_observation_variables`. Building.
+- **WP27-U4r** (the move result kinds renamed) building alongside; it gates first, then U5 and WP29-U2 cut their branches. Briefs for U5 and WP29-U2 written.
+
 ## Wed 30 Dec 2026, 16:52: U4b round 4, the last; the list frozen
 
 - **U4b:** the delta review of round 3 and both dev merges (head `eb38e680`, the PM's notes commit re-pinning anchors by line text on top of the merge `e505233a`) gave PASS WITH FIXES: a row skipped a `values`-only write's scope check, so it read as allowed where the act is refused (C-B5.4); and no pin for a KeyError that is not an omitted parameter. Round 4 sent.
