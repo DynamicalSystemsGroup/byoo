@@ -837,3 +837,17 @@ def test_the_index_has_one_machine_learning_section_with_dated_candidates(index_
 
 def test_the_index_states_its_sources_once_and_in_the_one_form(index_text):
     assert sources_problems(index_text) == []
+
+
+# --- the real record: the slots file, part one ----------------------------------------------------------
+SLOTS = RESEARCH / "slots.md"
+SLOTS_ONE = ["world model", "rules", "roles"]
+
+
+def test_the_slots_file_holds_the_entries_of_its_first_three_slots_in_form(index_text):
+    assert SLOTS.is_file(), "notes/mission-3/research/slots.md is missing"
+    text = SLOTS.read_text()
+    assert area_problems(text, SLOTS_ONE) == []
+    ids = fault_ids(index_text)
+    for heading, body in entries(text):
+        assert entry_problems(heading, body, ROOT, ids) == []
