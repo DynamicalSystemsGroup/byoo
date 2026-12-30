@@ -315,6 +315,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     v = open_.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
     assert open_.move_result_kinds[-1] == "applied"
+    assert open_.resolutions[-1][1]["actuate.move_result"].written
 
 
 # The measured metric follows the choice.

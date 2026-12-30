@@ -182,6 +182,7 @@ def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_ac
         x, ben, late=xr
     )  # ben's checks read x, before ana actuated; his actuation meets xr
     assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "applied"
+    assert a["actuate.move_result"].written and b["actuate.move_result"].written
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the actuated, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma

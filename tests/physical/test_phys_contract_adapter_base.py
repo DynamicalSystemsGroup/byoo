@@ -41,8 +41,8 @@ class AdapterContract:
         return Sensor(name, world, procedure="emulated read")
 
     @staticmethod
-    def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
-        """Actuate a permissible decision for a write of ``text`` that relied on ``token``; the move result's kind."""
+    def result(world: EmulatedWorld, token: int, text: str = "mine", **shock: object):
+        """Actuate a permissible decision for a write of ``text`` that relied on ``token``; the move result."""
         decl = minimal.review()
         permissible = Permissible(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
         out = Actuator(decl, world).actuate(
@@ -52,7 +52,12 @@ class AdapterContract:
                 "disturbance": Shock(**shock),
             }
         )
-        return out["move_result"].kind
+        return out["move_result"]
+
+    @classmethod
+    def write(cls, world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
+        """The kind of that move result."""
+        return cls.result(world, token, text, **shock).kind
 
     # CT-AD-1
 
@@ -107,14 +112,17 @@ class AdapterContract:
 
     def test_a_write_through_the_current_token_actuates(self, world):
         token = self.sensor(world).read(TEXT, 0).token
-        assert self.write(world, token) == "applied"
+        moved = self.result(world, token)
+        assert moved.kind == "applied" and moved.written == ("text",)
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
     def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         before = world.snapshot()
-        move_result_kind = self.write(world, token, disposition="cannot say")
+        moved = self.result(world, token, disposition="cannot say")
+        move_result_kind = moved.kind
         assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
+        assert moved.written == ()
         assert world.snapshot() == before
         assert (
             self.write(world, self.sensor(world).read(TEXT, 1).token) == "applied"

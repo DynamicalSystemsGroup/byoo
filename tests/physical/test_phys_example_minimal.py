@@ -65,6 +65,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_game_runs_on_an_em
     )
     assert run.position(CASE) == Pos("accepted", status="closed")  # the chain of three actuations
     assert kit.actuated(submitted) == "applied" and kit.actuated(decided) == "applied"
+    assert decided["actuate.move_result"].written  # the decision writes the verdict
     assert submitted["actuate.move_result"].written == ()  # the submit writes nothing
     assert kit.event_kinds(decided) == ["decision", "actuation", "stage entered"]
     assert {z.env.roles for z in run.store.entries} == {

@@ -34,6 +34,7 @@ def test_the_desk_fills_roles_metric_and_ledger_and_plays_a_move_through():
     assert d.decl.roles and d.decl.metric and d.decl.ledger
     moved = d.resolve("rae", "report", reports=REPORT)
     assert not refusals(moved) and moved["actuate.move_result"].kind == "applied"
+    assert moved["actuate.move_result"].written
     assert d.world.values()[("m1", "reports")] == REPORT
     assessed = d.resolve("ed", "a_y", case=None)["decide.decision"]
     assert assessed.metrics.values == (0.0,)

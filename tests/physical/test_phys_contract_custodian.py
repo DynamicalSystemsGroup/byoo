@@ -77,6 +77,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     assert v["verbose persistence.entries"] == () and run.store.entries == []
     reply = v["reply.result"]
     assert reply.move_result.kind == "applied" and reply.decision == v["decide.decision"]
+    assert reply.move_result.written
     assert run.world.values()[(CASE, "text")] == "a line"
 
 
@@ -122,7 +123,8 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
 def test_the_same_draft_under_a_verified_credential_is_read_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert kit.actuated(v) == "applied" and v["observation.observation"] and (CASE, "text") in reads
+    assert kit.actuated(v) == "applied" and v["actuate.move_result"].written
+    assert v["observation.observation"] and (CASE, "text") in reads
 
 
 @pytest.mark.parametrize(

@@ -450,6 +450,7 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
     assert permissible(ok) and ok["actuate.move_result"].kind == "applied"
+    assert ok["actuate.move_result"].written
 
 
 def test_open_valve_with_no_outflow_is_permissible_and_writes_nothing():

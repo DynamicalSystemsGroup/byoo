@@ -251,7 +251,9 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
         tuned,
         actions=tuple(replace(a, rule=None) if a.name == "adjust" else a for a in tuned.actions),
     )
-    assert Rig(decl=bare).adjust(5.0) == "applied"  # with no rule the same actuation goes through
+    open_ = Rig(decl=bare)
+    assert open_.adjust(5.0) == "applied"  # with no rule the same actuation goes through
+    assert open_.world.values()[KEY] == 5.0  # and writes the setting
 
 
 @PHASE_4

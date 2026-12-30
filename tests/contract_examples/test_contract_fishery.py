@@ -164,6 +164,7 @@ def test_q1_the_quota_guard_reads_the_posterior_catch_so_a_haul_past_the_quota_i
     assert run.world.values()[(CASE, "catch")] == 8.0  # refused: nothing was written
     within = run.do("harvest", params={"haul": 2.0})  # to 10, the quota
     assert within["actuate.move_result"].kind == "applied"
+    assert within["actuate.move_result"].written
     assert refusal(run.do("harvest", params={"haul": 1.0})) == (
         (("not admissible",), ("under_quota",)),
     )

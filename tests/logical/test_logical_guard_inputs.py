@@ -309,6 +309,7 @@ def test_a_fact_neither_the_update_reads_nor_the_guard_declares_does_not_make_a_
     rig = Rig(a=1.0)
     rig.act("by_post", 1.0, shock=Shock({(CASE, "b"): 50.0}))  # the update of by_post reads a alone
     assert rig.last["actuate.move_result"].kind == "applied"
+    assert rig.last["actuate.move_result"].written
 
 
 def test_a_move_update_with_no_declared_reads_is_refused_at_assembly_naming_it():
@@ -356,6 +357,7 @@ def test_a_fact_the_update_reads_is_not_stale_where_the_guard_declares_only_the_
     rig = Rig(a=1.0)
     rig.act("reads_b", 1.0, shock=Shock({(CASE, "b"): 50.0}))
     assert rig.last["actuate.move_result"].kind == "applied"
+    assert rig.last["actuate.move_result"].written
 
 
 # A write's scope is checked in a row as in an act.

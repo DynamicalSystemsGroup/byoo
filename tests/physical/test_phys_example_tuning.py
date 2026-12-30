@@ -91,6 +91,7 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     assert answer.ruling.status == "allowed"  # inform only: the ruling on the forecast is allowed
     actuated = run.resolve("tuner", "adjust", CASE, {"setting": worse})
     assert kit.permissible(actuated) and kit.actuated(actuated) == "applied"
+    assert actuated["actuate.move_result"].written
     assert run.world.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
     refused = gated.resolve("tuner", "adjust", CASE, {"setting": worse})

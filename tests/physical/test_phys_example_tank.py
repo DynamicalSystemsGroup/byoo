@@ -90,6 +90,7 @@ def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it
     before = Yard().started().at(DEADLINE - 1)
     permissible = before.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     assert kit.permissible(permissible) and kit.actuated(permissible) == "applied"
+    assert permissible["actuate.move_result"].written
     after = Yard().started().at(DEADLINE + 1)
     refused = after.run.resolve("valve_keeper", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not admissible",), ("past_deadline",)),)
