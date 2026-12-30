@@ -263,7 +263,7 @@ class Post:
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("queued"), "world": world}
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
             return {"move_result": MoveResult("stale"), "world": world}

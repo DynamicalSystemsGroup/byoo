@@ -141,7 +141,7 @@ class Slow(Actuator):
         out = super().actuate(i)
         if out["move_result"] is not None and out["move_result"].kind == "applied":
             self.due.append(out["move_result"])
-            out["move_result"] = MoveResult("cannot be determined")
+            out["move_result"] = MoveResult("queued")
         return out
 
 

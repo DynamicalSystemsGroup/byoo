@@ -306,14 +306,14 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or applied."""
+        """Apply the outside change, then, on a permissible decision, give the move result: queued where the systems of record do not answer, stale, or applied."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), **world_state}
+            return {"move_result": MoveResult("queued"), **world_state}
         if self._stale(d.reads, held):
             return {"move_result": MoveResult("stale"), **world_state}
         u = d.move

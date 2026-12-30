@@ -349,7 +349,7 @@ def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows(
     shock = Shock(disposition="down")
     nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"].kind == "cannot be determined"
+    assert v["actuate.move_result"].kind == "queued"
     assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
     assert rows_of(v) is not None and rows_of(v).rows
 

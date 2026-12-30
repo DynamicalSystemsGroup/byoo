@@ -469,7 +469,7 @@ class Office:
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("queued"), "world": world}
         if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
             return {"move_result": MoveResult("stale"), "world": world}
         u = d.move

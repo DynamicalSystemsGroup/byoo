@@ -357,7 +357,7 @@ class Floor:
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("queued"), "world": world}
         moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())

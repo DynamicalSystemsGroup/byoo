@@ -146,7 +146,7 @@ def test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_an
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permissible) and out.move_result.kind == "cannot be determined"
+    assert isinstance(out.decision, Permissible) and out.move_result.kind == "queued"
     assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
 
 
