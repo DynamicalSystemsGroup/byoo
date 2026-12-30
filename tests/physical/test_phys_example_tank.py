@@ -29,7 +29,9 @@ class Yard:
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
         self.world = EmulatedWorld(state)
         self.clock = bd.clock_sensor(lambda: self.now, "now")
-        gauge = Sensor("gauge", self.world, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor(
+            "gauge", self.world, {v: v for v in tk.WORLD_VARIABLES}, procedure="emulated read"
+        )
         decl = tk.tank()
         supply = lambda world, case, action, params: {"entered_at": self.clock.instant()}
         self.run = kit.Run(

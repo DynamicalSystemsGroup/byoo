@@ -116,7 +116,7 @@ def test_an_answer_is_no_reading_and_no_observation_takes_it_for_one():
     answer = oracles.Answer(None, None, "an answer")
     assert not issubclass(oracles.Answer, ex.Read)
     assert not issubclass(oracles.ProcessedResult, ex.Read)
-    read = ex.Read(1.0, 1, "world", 0)
+    read = ex.Read(1.0, 1, "world", 0, "world lookup")
     observation_ok = ex.CONFORMS[byoo.Observation]
     assert observation_ok({("c1", "v"): read})
     assert not observation_ok({("c1", "v"): answer})
@@ -199,5 +199,5 @@ def test_an_execute_leaves_the_observation_and_the_assessment_as_they_were():
 
 def test_the_kits_own_sensor_and_actuator_bind_where_the_oracles_do_not(emulated_bind):
     decl, world = ls.watch(), EmulatedWorld({("c1", "reading_a"): 1.0})
-    sensor = Sensor("world", world, {"reading_a": "reading_a"})
+    sensor = Sensor("world", world, {"reading_a": "reading_a"}, procedure="emulated read")
     assert isinstance(emulated_bind(decl, [sensor], Actuator(decl, world), custodian()), bd.Bound)
