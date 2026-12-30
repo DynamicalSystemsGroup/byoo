@@ -70,6 +70,8 @@ SECTIONS = [
 SOURCES_STATEMENT = "The games are synthetic. No private source was read."
 LABEL = re.compile(r"^[ \t]*\*\*(Game|Rows|Played|Results)[.:]?\*\*", re.MULTILINE)
 LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
+# the symbol an anchor names (test_examples_anchors checks it)
+SYMBOL_SUFFIX = re.compile(r"\s*\([\w.]+\)$")
 TEST_REF = re.compile(r"^(tests/contract_examples/test_\w+\.py)::(test_\w+)$")
 
 
@@ -192,7 +194,7 @@ def path_problems(cell: str, root: Path) -> list[str]:
     if not paths:
         return ["contract path: none named"]
     for item in paths:
-        path = LINE_SUFFIX.sub("", item)
+        path = LINE_SUFFIX.sub("", SYMBOL_SUFFIX.sub("", item))
         if not path.startswith("spec/"):
             problems.append(f"contract path {item}: not under spec/")
         elif not (root / path).exists():
@@ -509,7 +511,14 @@ def test_a_contract_path_outside_spec_fails(cell, repo):
 
 
 @pytest.mark.parametrize(
-    "cell", [SPEC_PATH, f"`{SPEC_PATH}:30`", f"{SPEC_PATH}:30-41", f"spec/logical, {SPEC_PATH}"]
+    "cell",
+    [
+        SPEC_PATH,
+        f"`{SPEC_PATH}:30`",
+        f"{SPEC_PATH}:30-41",
+        f"spec/logical, {SPEC_PATH}",
+        f"`{SPEC_PATH}:30` (`Bound.fill`), `{SPEC_PATH}` (`X`)",
+    ],
 )
 def test_a_contract_path_that_exists_passes_with_or_without_lines_and_a_directory_too(cell, repo):
     assert path_problems(cell, repo) == []
