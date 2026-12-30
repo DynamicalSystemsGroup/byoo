@@ -85,7 +85,6 @@ PATH_EXTENSIONS = ("md", "py", "yaml", "yml", "sh", "ttl", "toml", "txt", "json"
 LINK_PART = re.compile(
     r"https?://\S+|(?:[\w.-]{2,}/)+[\w.#:-]{2,}|[\w-]+\.(?:" + "|".join(PATH_EXTENSIONS) + ")"
 )
-GAP_REQUIREMENT = re.compile(r"\bgap\b.*\b(?:R-\d+|G\d+)\b", re.IGNORECASE | re.DOTALL)
 AT_COMMIT = re.compile(r"([0-9a-f]{7,40}):(.+)")
 FAULT_ID = re.compile(r"F\d+")
 FAULT_COLUMNS = [
@@ -583,10 +582,8 @@ def placement_problems(content: str) -> list[str]:
 def inventory_problems(content: str, root: Path) -> list[str]:
     """The inventory field's paths exist, and it gives a disposition and `confirmed` or `changed`."""
     found = path_problems("Inventory", content, root)
-    if not (cited_paths(content) or spans(content) or GAP_REQUIREMENT.search(content)):
-        found.append(
-            "Inventory: needs a path in backticks, a quoted disposition, or a gap's requirement"
-        )
+    if not (cited_paths(content) or spans(content)):
+        found.append("Inventory: needs a path in backticks or a quoted disposition")
     if not re.search(rf"\b({'|'.join(DISPOSITIONS)})\b", content, re.IGNORECASE):
         found.append(f"Inventory: no disposition ({', '.join(DISPOSITIONS)})")
     if not re.search(r"\b(confirmed|changed)\b", content, re.IGNORECASE):
@@ -1183,7 +1180,9 @@ def test_an_inventory_path_may_be_read_at_a_commit_that_has_it():
 def test_an_inventory_field_without_a_disposition_or_a_verdict_fails(repo):
     assert some(inventory_problems("`spec/logical/a.py`; `confirmed`.", repo), "disposition")
     assert some(inventory_problems("reuse `spec/logical/a.py`.", repo), "confirmed")
-    assert inventory_problems("gap: none; `changed` from the mission's R-17.", repo) == []
+    assert (
+        inventory_problems("gap: none; nearest start `spec/logical/a.py`; `changed`.", repo) == []
+    )
 
 
 @pytest.mark.parametrize("value", PLACEMENTS)
@@ -1265,7 +1264,14 @@ def test_a_link_cell_with_urls_or_a_repository_path_is_accepted(cell):
 
 
 @pytest.mark.parametrize(
-    "content", ["reuse. confirmed.", "gap. `changed`.", "learn from; confirmed"]
+    "content",
+    [
+        "reuse. confirmed.",
+        "gap. `changed`.",
+        "learn from; confirmed",
+        "gap R-1. confirmed.",
+        "gap G1 changed",
+    ],
 )
 def test_an_inventory_with_no_path_and_no_quoted_disposition_fails(content, repo):
     assert some(inventory_problems(content, repo), "quoted disposition")
