@@ -4,10 +4,12 @@ and a check over one case's entries, with an optional anchor, shows where the ch
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, datetime
 
 import pytest
 from contract_examples.tender import AWARD, CALL, CLOSE, Desk, bid, call_for_bids, play
 from functional import base as ex
+from logical.clock import Stamper, clock_sensor
 from logical.declarations import LogRule
 
 FULL = [CALL, bid("ana", 5), bid("bo", 4), CLOSE, AWARD]
@@ -111,19 +113,45 @@ def test_a_dropped_repeated_reordered_or_remade_entry_is_shown_naming_the_first_
 def test_a_remade_last_entry_and_a_dropped_last_entry_are_shown_only_with_the_anchor():
     z = chain3()
     anchor = z[-1].env.hash
-    for case in ([*z[:2], remake(z[2], a=7)], z[:2]):
-        assert ex.check_chain(case).ok and ex.check_chain(case).anchored is None
+    for case, position in (([*z[:2], remake(z[2], a=7)], 2), (z[:2], 1)):
+        r = ex.check_chain(case)
+        assert r.ok and r.anchored is None  # links alone decide with no anchor
         r = ex.check_chain(case, anchor)
-        assert r.ok and r.anchored is False
-    r = ex.check_chain(z, anchor)
-    assert (r.ok, r.anchored) == (True, True)
+        assert (r.ok, r.position, r.anchored) == (
+            False,
+            position,
+            False,
+        )  # links hold, the anchor is not met
+    assert ex.check_chain(z, anchor) == ex.Chain(True, None, True)
 
 
-def test_an_anchor_does_not_hide_a_break_and_an_empty_list_names_no_anchor():
+def test_an_anchor_does_not_hide_a_break_and_an_empty_list_fails_an_anchor():
     z = chain3()
     r = ex.check_chain([z[0], z[2]], z[2].env.hash)
     assert (r.ok, r.position, r.anchored) == (False, 1, True)
-    assert ex.check_chain([], "a" * 64).anchored is False
+    assert ex.check_chain([]).ok
+    assert ex.check_chain([], "a" * 64) == ex.Chain(False, 0, False)
+
+
+def test_stamping_changes_the_hash_so_a_chain_links_over_the_stamped_entries():
+    clock = clock_sensor(lambda: datetime(2026, 12, 30, 9, tzinfo=UTC))
+    stamper = Stamper(clock)
+    events = [event(1, a=1), event(2, a=2), event(3, a=3)]
+    heads: dict[str | None, str] = {}
+    over_stamped = []
+    for e in events:  # a pipeline that stamps, then links over what it hands on
+        z = stamper.stamp(ex.entry(e, predecessor=heads.get(e.case)))
+        heads[e.case] = z.env.hash
+        over_stamped.append(z)
+    assert all(z.env.time for z in over_stamped) and ex.check_chain(over_stamped).ok
+    assert over_stamped[0].env.hash != ex.entry(events[0]).env.hash
+    after = [stamper.stamp(z) for z in linked(events)]  # linked first, stamped after
+    assert all(ex.intact(z) for z in after)
+    r = ex.check_chain(after)
+    assert (r.ok, r.position) == (False, 1)
+    assert (
+        after[1].env.predecessor == linked(events)[0].env.hash
+    )  # stamp carries the predecessor it was given
 
 
 def test_an_entry_of_another_case_is_shown_and_the_check_never_returns_content():

@@ -112,7 +112,7 @@ def test_q7_an_altered_entry_made_again_whole_is_shown_by_the_chain_unless_it_is
     assert all(ex.intact(x) for x in last)
     assert ex.check_chain(last).ok  # the ledger with the false award passes without an anchor
     r = ex.check_chain(last, z[2].env.hash)
-    assert r.ok and r.anchored is False  # and is shown against the anchor the custodian holds
+    assert not r.ok and r.anchored is False  # and is shown against the anchor the custodian holds
 
 
 def test_q7_a_dropped_entry_is_shown_where_it_leaves_a_gap_and_the_last_only_against_an_anchor():
@@ -120,7 +120,7 @@ def test_q7_a_dropped_entry_is_shown_where_it_leaves_a_gap_and_the_last_only_aga
     assert all(ex.intact(e) for e in z[:2])
     assert [ex.check_chain(z[:d] + z[d + 1 :]).position for d in range(2)] == [0, 1]
     assert ex.check_chain(z[:2]).ok  # the award dropped from the end: no gap to show
-    assert ex.check_chain(z[:2], z[2].env.hash).anchored is False
+    assert ex.check_chain(z[:2], z[2].env.hash).ok is False
     # the resolution index is not a count of entries: it skips where a move wrote no entry
     assert [e.env.n for e in z] == [1, 2, 4]
 

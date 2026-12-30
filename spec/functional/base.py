@@ -378,9 +378,10 @@ def intact(z: Entry) -> bool:
 
 @dataclass(frozen=True)
 class Chain:
-    """What :func:`check_chain` says: whether the entries hold and link, the position of the first failure
-    (None if none), and whether the last entry is the one the anchor names (None with no anchor).
+    """What :func:`check_chain` says: whether the entries hold, link and meet the anchor, the position of the
+    first failure (None if none), and whether the last entry is the one the anchor names (None with no anchor).
 
+    ``ok`` False with ``anchored`` False and the last position means the links hold and the anchor is not met.
     It holds no entry's content (C-B3.9).
     """
 
@@ -394,8 +395,10 @@ def check_chain(entries: Sequence[Entry], anchor: str | None = None) -> Chain:
 
     The first entry of the list is a case's first and names no predecessor; an entry of another case fails
     too. ``position`` is the index of the first failure. With an ``anchor``, a hash the custodian holds, the
-    result also says whether the last entry's hash is the anchor, which no check of the entries alone can say
-    of a remade or dropped last entry. The anchor is never required and never kept (C-B3.9).
+    last entry must also be the one it names, which no check of the entries alone can say of a remade or
+    dropped last entry: if the links hold and it is not, the check fails at the last position (0 for an empty
+    list) with ``anchored`` False. With no anchor the links alone decide. The anchor is never required and never
+    kept (C-B3.9).
     """
     position = None
     for i, z in enumerate(entries):
@@ -404,6 +407,8 @@ def check_chain(entries: Sequence[Entry], anchor: str | None = None) -> Chain:
             position = i
             break
     anchored = None if anchor is None else bool(entries) and entries[-1].env.hash == anchor
+    if position is None and anchored is False:
+        position = max(len(entries) - 1, 0)
     return Chain(position is None, position, anchored)
 
 
