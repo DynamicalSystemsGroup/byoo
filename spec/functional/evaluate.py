@@ -72,7 +72,7 @@ class Evaluator:
     Parameters
     ----------
     binding
-        The game's filling and the deployment's binding; its reduced resolution is what runs.
+        The game's filling and the rig's binding; its reduced resolution is what runs.
     base
         The fills of the abstract blocks, by block name.
     constants

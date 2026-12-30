@@ -76,7 +76,7 @@ H = {
         ),
     ),
     "7.3-row-7": (
-        "spec 7.3 row 7: the partition of the measurement's and refusal's events",
+        "spec 7.3 row 7: the partition of the assessment's and refusal's events",
         S("PD-4", "the `no-case` partition by date, `date=<UTC date>/no-case/`"),
     ),
     "7.3-row-8": (
@@ -114,7 +114,7 @@ H = {
         ),
     ),
     "7.3-row-13": (
-        "spec 7.3 row 13: the reduced resolution is the game with its deployment's settings",
+        "spec 7.3 row 13: the reduced resolution is the game with its rig's settings",
         SL("the game with the binding's settings; no physical content"),
     ),
     "7.3-row-14": (
@@ -200,7 +200,7 @@ H = {
         SL("the ACE's reading of a boundary placement; no physical content"),
     ),
     "flag-4": (
-        "boundaries.md section 8, flag 4: `held_state` assigned to the custodian's storage fitting",
+        "boundaries.md section 8, flag 4: `held_state` assigned to the custodian's storage adapter",
         S("PD-5", "`held.db`, in the custodian's state volume", via="held_state"),
     ),
     "flag-5": (
@@ -215,7 +215,7 @@ H = {
         SL("a counting convention for a logical test; no physical content"),
     ),
     "flag-7": (
-        "boundaries.md section 8, flag 7: the clock sensor, a fitting not a block",
+        "boundaries.md section 8, flag 7: the clock sensor, an adapter not a block",
         C(
             "phase-4",
             "its physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()`",

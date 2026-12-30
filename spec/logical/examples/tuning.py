@@ -17,7 +17,7 @@ test, what a choice that ignores the forecast costs. ``tuning(gated=True)`` decl
 the *directional* form with the weights nu instead, which refuses an adjustment whose nu^T Delta is positive.
 
 **Roles.** One role, ``tuner``, holds the read, the execute, the write, the stand-down ``hold`` and the
-measurement. All of it is in the declarations (the game passes ``logical.slots.fills_only_slots``); the deployment's
+assessment. All of it is in the declarations (the game passes ``logical.slots.fills_only_slots``); the rig's
 slots, the credential check and the binding to a world, are the test's (``tests/logical/test_logical_fa1_crew_loop.py``).
 """
 
@@ -84,7 +84,7 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
 
 
 MEASURES = (speed_shortfall, wear)
-"""The deployment's measures on each metric's inputs by case."""
+"""The rig's measures on each metric's inputs by case."""
 
 
 def tuning(*, gated: bool = False) -> GameDeclaration:

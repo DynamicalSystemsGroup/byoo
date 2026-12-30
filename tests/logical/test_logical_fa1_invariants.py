@@ -248,7 +248,7 @@ def test_logical_fa1_reply_filters_the_result_to_the_permissible_decisions_move(
     assert {r.case for r in shown.rows} == {
         "c1",
         None,
-    }  # c2's rows are not the move's; the measurement names none
+    }  # c2's rows are not the move's; the assessment names none
     assert {r.action for r in shown.rows if r.case == "c1"} == {"view", "sign", "return", "send"}
     *_, w = read(x, "sol", "view", "c2")
     assert {r.case for r in rows_of(w).rows} == {"c2", None}
@@ -314,7 +314,7 @@ def test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run():
     assert by["view"].rel.keys() == {"σ"}  # the read's own default: no write, no guard
     take_reading_rows = [r for r in shown.rows if r.action == A_Y]
     assert [(r.case, r.params) for r in take_reading_rows] == [(None, ())]
-    assert take_reading_rows[0].rel["y"] is None  # no measurement yet
+    assert take_reading_rows[0].rel["y"] is None  # no assessment yet
     assert take_reading_rows[0].rel["σ"] == x["held"].sigma  # the positions map, whole (no case)
 
 
@@ -443,7 +443,7 @@ def test_logical_fa1_a_game_declaring_no_read_returns_the_plain_reply_on_every_r
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
 # The game is letters with ``consider`` (the expected-metric execute) and ``peek``, an execute of no case whose process
-# hook the deployment binds.
+# hook the rig binds.
 
 CONSIDER_GRANTS = frozenset(
     {(r, a, "*") for r in ("drafter", "signer") for a in ("consider", "peek")}

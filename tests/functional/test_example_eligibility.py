@@ -75,7 +75,7 @@ def test_an_amendment_moves_through_review_and_a_measurement_to_release():
         Pos("review", status="approved"), Pos("review", status="approved"),
         Pos("released", status="closed"),
     ]  # fmt: skip
-    assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no measurement yet
+    assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no assessment yet
     kinds = [o and o.kind for o in (out["reply.result"].move_result for out in r.outputs)]
     assert kinds == ["actuated", "no write", "no write", None, "actuated", "actuated"]
     assert r.trajectory[5]["held"].y == ((0.0,), 4)
@@ -133,7 +133,7 @@ def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_ac
     assert r.trajectory[4]["held"].y == ((1.0,), 3)
     assert refusals(r.outputs[4]) == (OVER,)  # one unexpected change, against ε = 0
     assert r.trajectory[6]["held"].sigma["p1"] == Pos("amend")  # a failed review re-enters amend
-    assert refusals(r.outputs[9]) == (OVER,)  # fixed, but the last measurement still says 1
+    assert refusals(r.outputs[9]) == (OVER,)  # fixed, but the last assessment still says 1
     assert r.trajectory[11]["held"].y == ((0.0,), 10)
     assert isinstance(decision(r.outputs[11]), Permissible)
     assert decision(r.outputs[11]).reads["index"] == {"y": 10}
@@ -141,7 +141,7 @@ def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_ac
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
     later, _ = ev.resolve(
         x, ask(*TAKE_READING)
-    )  # a new measurement actuates between the checks and actuation
+    )  # a new assessment actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert (
         isinstance(values["decide.decision"], Permissible)

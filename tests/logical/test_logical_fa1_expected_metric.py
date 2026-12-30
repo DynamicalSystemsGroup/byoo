@@ -4,7 +4,7 @@
 candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A game declares the execute
 ``consider`` (``oracles.consider``) and the hooks default to it. The game is the reduced work queue
-(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the deployment is the functional
+(``logical.examples.game``) with the execute added by ``dataclasses.replace``; the rig is the functional
 example's floor, whose ``declared_writes`` is told that an execute declares no write.
 
 The worked what-if is that of ``notes/mission-2/logical/crew-stations.md`` section 5; the battery (R-9) runs the
@@ -484,7 +484,7 @@ def test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_t
         assert strip(plain) == strip(quiet), move
     assert (
         plain["held"].y[0] == quiet["held"].y[0]
-    )  # the measurement is a_y's alone, whatever the executes
+    )  # the assessment is a_y's alone, whatever the executes
 
 
 def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in_the_game():

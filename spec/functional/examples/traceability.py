@@ -37,7 +37,7 @@ The game, :class:`Trace`, declares:
     stage;
   - reviewer: pass and redirect at review;
   - engineer: record and submit at analyse, attest at attest, reopen at every stage;
-  - ``a_y``: the reviewer and the engineer, at ∅, which the measurement reads. Only the engineer
+  - ``a_y``: the reviewer and the engineer, at ∅, which the assessment reads. Only the engineer
     attests, and the preparer may neither attest nor measure;
 - two metrics read from the domain alone, over every held case. β binds requirements and evidence
   for each (C-K3), and each cond_i reads a non-negative number as a real:
@@ -48,8 +48,8 @@ The game, :class:`Trace`, declares:
 - E_P: ``attested``, raised on attest's actuation, with the attestation and its estimate;
 - E_D: ``changed outside``, raised by the adapters' report of a change to a requirements record
   (W-53), one event per report, and logged to the re-run records. No write raises an E_D kind;
-- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
-  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the assessment. Raise
+  events here raises decision, actuation, assessment and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - the ledger, with three named kinds:
   - attested (N_P; Log reads σ before the resolution, C-K5), to the attestations store;
@@ -59,7 +59,7 @@ The game, :class:`Trace`, declares:
 - couplings: C-K1, C-K2, C-K3, C-K4's rule only, C-K5 and C-K6. C-K4's binding and condition read
   are null, since no metric reads σ and the process never gates on a metric.
 
-The deployment, :class:`Office`, binds:
+The rig, :class:`Office`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: assistant-1 (preparers), ivy (reviewers)
@@ -92,7 +92,7 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
-"""The measurement, which the base supplies with the metric part."""
+"""The assessment, which the base supplies with the metric part."""
 VERSION = {"traceability": "1"}
 """The game's version, in force in every entry it persists."""
 K = ("requirements", "evidence", "attestation")
@@ -424,7 +424,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The deployment: an authority, adapters, systems of record, measures and stores in memory; no persisting hookup bound."""
+    """The rig: an authority, adapters, systems of record, measures and stores in memory; no persisting hookup bound."""
 
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -503,7 +503,7 @@ class Office:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The deployment's binding of the game's filling."""
+        """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,

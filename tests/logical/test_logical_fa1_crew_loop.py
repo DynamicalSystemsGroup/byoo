@@ -50,7 +50,7 @@ ACCEPTABLE_RANGE = 0.05
 
 @dataclass
 class Rig:
-    """The deployment: its credential check, a custodian's slot. The game is :mod:`logical.examples.tuning`'s."""
+    """The rig: its credential check, a custodian's slot. The game is :mod:`logical.examples.tuning`'s."""
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -412,15 +412,15 @@ def test_the_listing_the_tuner_reads_is_its_own_the_result_returns_on_reply_and_
     assert (
         sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolutions) == 5
     )
-    # the actuated action and the measurement fed back
+    # the actuated action and the assessment fed back
     adjusted = sum(c is not None for c in mine.chosen)
     assert (
         run.move_result_kinds.count("actuated") == adjusted + 5
-    )  # the adjustments, and each measurement
+    )  # the adjustments, and each assessment
     take_reading_indexes = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
     assert len(take_reading_indexes) == 5 and run.x["held"].y[1] == take_reading_indexes[-1]
     assert run.x["held"].y[0] is not None
-    # the next round's listing reflects the new held state: the last measurement, the position, the setting
+    # the next round's listing reflects the new held state: the last assessment, the position, the setting
     before = run.world.record(KEY)
     run.interval()
     rows = run.listings[-1].rows
@@ -453,4 +453,4 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.world.values()[KEY] == START  # considering writes nothing to the world
-    assert run.x["held"].y is None  # and no oracle result is written as a measurement (I-1)
+    assert run.x["held"].y is None  # and no oracle result is written as an assessment (I-1)

@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
 CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
-# The deployment: an authority, a store for the ledger pipeline and an emulated world, in memory.
+# The rig: an authority, a store for the ledger pipeline and an emulated world, in memory.
 
 
 class Rig:
@@ -89,7 +89,7 @@ class Rig:
 
 
 def total(cases):
-    """The deployment's measure: the first bound variable's value, summed over the held cases."""
+    """The rig's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 
@@ -262,12 +262,12 @@ def test_a_measured_metric_above_the_budget_blocks_the_spend_action_until_it_is_
     spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(
         "spend"
-    )  # C-K4: the guard reads the measurement, so a new one stales it
+    )  # C-K4: the guard reads the assessment, so a new one stales it
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
     assert rig.resolve("amy", "a_y", case=None) == ACTUATED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
-    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
-    assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
+    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last assessment is stale
+    assert GUARD in spend(70.0)[0]  # the gate reads the last assessment, not the world
     assert rig.resolve("amy", "a_y", case=None) == ACTUATED
     assert spend(130.0) == ACTUATED and rig.value("spent") == 130.0
     assert rig.resolve("amy", "a_y", case=None) == ACTUATED
@@ -284,7 +284,7 @@ def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_
         None,
     )
     assert rig.resolve("qua", "rework", params={"defects": 1.0}) == ACTUATED
-    assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
+    assert GUARD in rig.resolve("qua", "ship")[0]  # the last assessment still says 5
     assert (
         take_reading() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
     )
@@ -364,7 +364,7 @@ def spied(decl, calls):
 
 
 def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
-    """C-K2: a condition reads the belief (case, positions, observation, measurement); no actor, roles or draft."""
+    """C-K2: a condition reads the belief (case, positions, observation, assessment); no actor, roles or draft."""
     calls = []
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(spied(px.verification("human"), calls), {("c1", "body"): "x"}, "prepared", people)

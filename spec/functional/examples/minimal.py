@@ -22,19 +22,19 @@ The game, :class:`Review`, declares:
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one; an outside change the adapters reported would raise one event, but they
   report none. No E_D kind is logged;
-- E_B, as spec 2.4 lists them: refusals, decisions and actuations, and the measurement where a
+- E_B, as spec 2.4 lists them: refusals, decisions and actuations, and the assessment where a
   metric is declared. Raise events here raises decision, actuation and refusal events. Each check's
   verdict and reads travel in the decision's payload d, and no separate check event is raised;
 - null parts:
   - roles: role assignment gives {none}, and role check allows;
-  - the metric part: no metrics, no measurement ``a_y``, no rules;
+  - the metric part: no metrics, no assessment ``a_y``, no rules;
   - ledger: ledger rules and the pipeline are dropped;
 - couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
   is the positions-only variant, with C-K2 null too: no reads, writes or scopes. By default it also
   drops the guards. ``Review(guards=GUARDS, coupled=False)`` keeps them, and they then cannot be
   determined, as spec 4.8 reads it.
 
-The deployment, :class:`Desk`, binds:
+The rig, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
@@ -217,7 +217,7 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The deployment: an authority, adapters and systems of record in memory, and the persisting hookup."""
+    """The rig: an authority, adapters and systems of record in memory, and the persisting hookup."""
 
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -264,7 +264,7 @@ class Desk:
         return {"entries": entries}
 
     def binding(self) -> Binding:
-        """The deployment's binding of the game's filling."""
+        """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,

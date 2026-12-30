@@ -6,8 +6,8 @@ same index and for the actor processed (I-4).
 
 :func:`evaluate` is listing evaluation: from the held state and the world carried in and the actor's credential
 it computes the actor's rows, one for each case's action that is afforded (Aff_P) and granted to the actor's
-roles (Gamma), and for the measurement where the actor holds it, each with its parameters' names and the values
-of its Rel_a: the listing's values. It reads through the deployment's sensor (the one observation is bound to) and
+roles (Gamma), and for the assessment where the actor holds it, each with its parameters' names and the values
+of its Rel_a: the listing's values. It reads through the rig's sensor (the one observation is bound to) and
 writes nothing. :func:`run_with_listing` is one slice of the loop, the resolution with CL-5 fed, and :func:`run_read`
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
 the resolution's, and a refusal returns no listing (I-3).
@@ -78,7 +78,7 @@ def _checked(
     check, then for a write with a rule the measure inputs, the oracle calls, the metric evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
     verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no measure or metric block is run. An execute is not run, since a
-    run is the oracle's. The measurement's metrics go to the decision, as in the resolution. The move has no
+    run is the oracle's. The assessment's metrics go to the decision, as in the resolution. The move has no
     parameter values (G-11), so intake, which checks them, is not run; the resolution's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl

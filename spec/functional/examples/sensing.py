@@ -27,11 +27,11 @@ The game, :class:`Watch`, declares:
   confirm and reject cannot be determined, and the case waits at corroborating;
 - the role watch officer, with μ mapping the claim ``watch`` to it, granted every action at every
   stage (C-K1);
-- the metric part null: no metrics, no measurement ``a_y`` and no rules, so C-K3 and C-K4 are null;
+- the metric part null: no metrics, no assessment ``a_y`` and no rules, so C-K3 and C-K4 are null;
 - E_P: ``flagged``, raised on flag's actuation. E_D: ``reading reported``, raised by each adapter's
   report of a changed reading (W-53), one event per report, provenance observed. No write raises an
   E_D kind;
-- E_B, as spec 2.4 lists them: decisions, refusals, actuations and the measurement (none here).
+- E_B, as spec 2.4 lists them: decisions, refusals, actuations and the assessment (none here).
   Raise events raises decision, actuation and refusal events, each check's verdict and reads inside d;
 - the ledger, every named kind to the watch log:
   - decision (N_B), with its move;
@@ -39,7 +39,7 @@ The game, :class:`Watch`, declares:
   - reading reported (N_D; Log reads ξ̂, C-K6), with each read's value, source and time;
 - couplings: C-K1, C-K2, C-K5 and C-K6. C-K3 and C-K4 go with the metric part.
 
-The deployment, :class:`Post`, binds:
+The rig, :class:`Post`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
@@ -222,7 +222,7 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 
 @dataclass
 class Post:
-    """The deployment: an authority, two sensors' adapters, systems of record and the watch log in memory; no persisting hookup bound."""
+    """The rig: an authority, two sensors' adapters, systems of record and the watch log in memory; no persisting hookup bound."""
 
     watch: Watch = field(default_factory=Watch)
     store: list[ex.Entry] = field(default_factory=list)
@@ -284,7 +284,7 @@ class Post:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The deployment's binding of the game's filling."""
+        """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,

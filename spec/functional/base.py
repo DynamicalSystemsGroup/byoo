@@ -88,7 +88,7 @@ class Read:
 @dataclass(frozen=True)
 class Belief:
     """The belief x̂ a condition reads: the move's case, every position σ, the observation ξ̂
-    and y, the last measurement: None before one, or where no C-K4 condition read brings it."""
+    and y, the last assessment: None before one, or where no C-K4 condition read brings it."""
 
     case: str | None
     positions: Mapping[str, Pos | None]
@@ -149,7 +149,7 @@ class Shock:
 
 @dataclass(frozen=True)
 class HeldState:
-    """The held state (σ, y, n): each held case's position or none, the last measurement, the index."""
+    """The held state (σ, y, n): each held case's position or none, the last assessment, the index."""
 
     sigma: Mapping[str, Pos | None]
     y: object = None
@@ -289,7 +289,7 @@ def entry(
     """Persist an event: its envelope and payload, the event's own payload by default.
 
     The provenance is by default observed for an event raised from an adapter's report (C-B3.2),
-    and otherwise the event kind's: actuated for an actuation or a measurement's actuation, deviation for
+    and otherwise the event kind's: actuated for an actuation or an assessment's actuation, deviation for
     a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
     JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
     to the payload; the id is ``"z-"`` and H's first 16 hex digits. Both come from content alone,

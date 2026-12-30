@@ -77,7 +77,7 @@ def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_
     assert (
         run.world.snapshot() == world_state and run.held.sigma == held.sigma
     )  # nothing written, no case moved
-    assert run.held.y is None  # a considered result is not a measurement (I-1)
+    assert run.held.y is None  # a considered result is not an assessment (I-1)
 
 
 @kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "kind_considering", "emulated_bound")

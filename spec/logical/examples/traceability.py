@@ -6,7 +6,7 @@ afforded positions, declared writes, guards and the two inform-only rules; the s
 position map tau; the two named conditions; the role map and grants; the two metrics with their acceptable ranges;
 E_P's ``attested`` kind; and the three ledger rules, with the one game function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures,
+them, and :func:`board` assembles the binding. The rig's slots (authority, adapters, systems of record, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 
@@ -150,6 +150,6 @@ def board(office: Office, decl: GameDeclaration | None = None) -> components.Loo
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls(office.measures),
-        # no persisting hookup is bound by default, as in the functional deployment's binding
+        # no persisting hookup is bound by default, as in the functional rig's binding
         custodian=components.Custodian(office.identify, None, office.ledger_pipeline),
     )

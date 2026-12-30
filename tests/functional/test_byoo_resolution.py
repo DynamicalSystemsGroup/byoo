@@ -339,7 +339,7 @@ def test_a_bad_game_builds_and_verifies():
         "role check": "Gamma = {(auditor, *, *)}: no actor holds auditor",
         "metric evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
     }
-    bad = m.Binding(filling(useless), "bad game deployment", byoo.full().binds)
+    bad = m.Binding(filling(useless), "bad game rig", byoo.full().binds)
     resolution = bad.reduce()
     assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
     verified(resolution)
