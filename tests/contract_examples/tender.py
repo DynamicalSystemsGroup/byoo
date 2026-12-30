@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from functional import base as ex
-from functional.base import Act, HeldState, MoveResult, Permissible, Pos, Read, Who
+from functional.base import Act, HeldState, Pos, Who
 from functional.evaluate import Evaluator
 from logical import components
 from logical.components import BASE
@@ -23,6 +23,8 @@ from logical.declarations import (
     LogRule,
     Roles,
 )
+from support.harness import emulated_bind
+from support.world import Actuator, EmulatedWorld, Sensor
 
 BIDDERS = ("ana", "bo")
 TOKENS = {
@@ -118,11 +120,15 @@ def call_for_bids() -> GameDeclaration:
 
 
 class Desk:
-    """The game's slots: authority, an adapter and system of record, and a store kept in memory."""
+    """The game's slots: the emulated world with the kit's sensor and actuator, and a custodian kept local.
+
+    The custodian (authority and ledger pipeline) is local because the ledger's entries are captured here.
+    """
 
     def __init__(self, decl: GameDeclaration | None = None) -> None:
         self.decl = decl or call_for_bids()
         self.ledger: list[ex.Entry] = []
+        self.world = EmulatedWorld()
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -131,46 +137,19 @@ class Desk:
         verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observation(self, i):
-        u, held, world = i["move"], i["held"], i["world"]
-        if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
-        keys = {(u.case, k) for k in self.decl.reads(u.action, u.params)}
-        obs = {k: Read(*world[k], "desk", held.n) for k in sorted(keys, key=str) if k in world}
-        return {
-            "positions": dict(held.sigma),
-            "observation": obs,
-            "reports": (),
-            "afforded": True,
-            "last": held.y,
-        }
-
-    def actuate(self, i):
-        d, world = i["decision"], dict(i["world"])
-        if not isinstance(d, Permissible):
-            return {"move_result": None, "world": world}
-        u = d.move
-        writes = self.decl.writes(u.action, u.params)
-        for k, value in writes.items():
-            world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
-        return {
-            "move_result": MoveResult("actuated" if writes else "no write", tuple(sorted(writes))),
-            "world": world,
-        }
-
     def pipeline(self, i):
         entries = tuple(ex.entry(e, payload) for e, payload, _ in i["payloads"])
         self.ledger.extend(entries)
         return {"entries": entries}
 
     def evaluator(self) -> Evaluator:
-        cust = components.Custodian(self.identify, None, self.pipeline)
-        return Evaluator(
-            components.board(
-                self.decl, sensors=self.observation, actuators=self.actuate, custodian=cust
-            ),
-            **BASE,
+        bound = emulated_bind(
+            self.decl,
+            [Sensor("desk", self.world)],
+            Actuator(self.decl, self.world),
+            components.Custodian(self.identify, None, self.pipeline),
         )
+        return Evaluator(bound, **BASE)
 
 
 def ask(who: str, action: str, case: str | None, params: Mapping | None = None) -> dict:
