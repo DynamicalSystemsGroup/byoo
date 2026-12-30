@@ -2,7 +2,7 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
-## Wed 30 Dec 2026, 14:25: U0 and U1 built, both in fresh review
+## Wed 30 Dec 2026, 14:13: U0 and U1 built, both in fresh review
 
 - **U0** (`b176d4ab`): the batches table's sent cells (`af18d1ab`, `e2bc5b4d`); the check reads each sent request, and its items' index cells, at the sent commit, and a sent request may gain only one Ruled row. 91 passed; red run shown; a raised Version in a scratch copy stays green. 290 added lines against about 250, under the cap.
 - **U1** (`37cf7421`): seven contracts raised one minor each (C-P1 0.3, C-P2 0.4, C-P5 0.2, C-K1 0.2, C-K2 0.3, C-B1 0.3, C-B5 0.4); new C-P1.9 to .12, C-B1.12, C-B5.24; lines in world model, rules and role, with the crosswalk; the trace table `WP26-U1-trace.md`. The move's update sits in the world model (C-P1.9), keeping C-P1.4.
