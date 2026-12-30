@@ -97,7 +97,7 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/scripts/rename_equivalence.py` | measurement | 3 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/rename_equivalence.py` | trajectory | 2 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/rename_list_checks.py` | measurement | 1 | section 8's avoided word, as the vocabulary check's data: a word list |
-| `tests/scripts/test_glossary_rulings.py` | deployment | 4 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
+| `tests/scripts/test_glossary_rulings.py` | deployment | 5 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them, among them the approved continuous delivery entry |
 | `tests/scripts/test_glossary_rulings.py` | fitting | 5 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
 | `tests/scripts/test_glossary_rulings.py` | measurement | 5 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
 | `tests/scripts/test_glossary_rulings.py` | trajectory | 2 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
