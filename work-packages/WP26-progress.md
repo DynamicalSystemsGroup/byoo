@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:25: U2b merged; U3 started
+
+- **U2b gate:** `scripts/check.sh --full` rc 0 (3,593 passed, 4 skipped, 6 xfailed); `ci/WP26-U2b` green at `23bd4e4d`. Merged into `dev` at `5c772870`; spec and tests identical to the gated tree.
+- **U3** started (1.3: a guard's three values with an optional reason, the handler a binding names; Q8 turns, the F1 pins kept; `briefs/wp26-u3-brief.txt`).
+
 ## Wed 30 Dec 2026, 15:21: U2b reviewed, at its gate; U1b sent for the sitting
 
 - **U2b** (`4e129af8`, 76 lines): one `granted` helper in the functional form, used by the five examples' lookups and the game's menu; a `"*"`-role case in each comparing test, direct planted tests for eligibility and sensing. Fresh review PASS (`granted` and `Roles.allows` agree on 1,104 cases; three mutations each caught). Gate started.

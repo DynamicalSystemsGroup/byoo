@@ -1,0 +1,23 @@
+UNIT WP26-U3: 1.3 in the executable contracts: a guard answers true, false or cannot be determined with an optional reason, and a binding may name a handler (D-2, D-3; R-5; G2).
+
+Agent: Python developer, model Sonnet. Writes executable specifications that read like their contract, test first, with the smallest change that makes the contract's test forms pass. Simple, not simpler.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U3 (branch WP26-U3, cut from dev after U2 merged).
+Read: the scope's R-5, default 8 (the handler), default 10 (a turned pin is renamed), default 13 (forced files listed), the map row 1.3 (F1, Q8); the contract text he approved at 14:37, on dev: parts.md C-P2.5; couplings.md C-K2.3 and C-K2.8; adapter.md C-B5.9 and C-B5.24, with their test forms. spec/logical/declarations.py (`Condition` and how a guard is declared); spec/logical/components.py (`state_check`); the review desk game and its pins in tests/contract_examples/test_contract_review_desk.py (the three test_f1_* and test_q8_*); notes/mission-3/examples/README.md (the F1 and Q8 rows). Do not change `Roles`, `role_check` or `granted` (U2, U2b, merged).
+
+Task: make a guard's condition answer one of three values, true, false or cannot be determined, with an optional reason attached to cannot be determined; nothing reads cannot be determined as true or false. With no handler named, a MUST guard that cannot be determined refuses as cannot be determined and a SHOULD warns, each naming the reason where there is one (C-P2.5, C-K2.8). A binding may name a handler, a part that receives the action, the guard and the reason, and may refuse, warn or hold the move for a person; a move a handler would let land past a MUST guard that was not true is refused as cannot be determined, as with no handler (C-B5.24, default 8). The handler is the binding's: the declaration (the rules) names none. Write the test forms first (red on assertions), then change the code; choose the smallest representation (a value with a reason; the handler as a callable a binding passes) and say what you chose.
+
+Pins: Q8 turns (default 10): it said a guard cannot say why it is undetermined; it now shows two reasons giving two refusals, each naming its reason. Rename the pin to its new claim and change its cell in notes/mission-3/examples/README.md. The three F1 pins stay as checks of the default (no handler), names unchanged. Planted cases (R-5): a binding with no handler (MUST refuses, SHOULD warns, each with and without a reason); one with a handler that refuses, one that warns, one that holds the move for a person; one whose handler tries to let a move land past a MUST guard that was not true, which is refused as cannot be determined.
+
+Blast zone: spec/logical/declarations.py (`Condition` and the guard's declaration only), spec/logical/components.py (`state_check`, and where a binding passes the handler in), spec/logical/binding.py only if the handler is passed there, tests/contract_examples/test_contract_review_desk.py and review_desk.py, a new or existing test file under tests/logical/ for the planted cases, the files under spec/*/examples/, tests/functional/, tests/logical/, tests/physical/ and tests/support/ that a changed symbol forces (each listed with its reason), and notes/mission-3/examples/README.md (the Q8 cell only). Nothing in notes/mission-2/, docs/ or notes/mission-3/design/.
+
+Acceptance (paste each):
+- the red run, then the green run, of your new tests and the turned pin;
+- `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`;
+- `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`;
+- `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`;
+- `uv run --frozen ruff check .` and `uv run --frozen ruff format --check .`;
+- `git diff --stat dev...HEAD` with each forced file's reason. About 600 added lines at most: if it would pass that, stop at a clean point and report.
+
+Non-goals: no Roles, Belief, observation, the three updates or listing change (U2, U4a, U4b); no contract, glossary or design-record edit; no new dependency; no base code (R-18).
