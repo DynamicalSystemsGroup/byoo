@@ -15,7 +15,14 @@ from logical.examples import tuning as tu
 
 from support.faults import Bias
 from support.harness import actuate, permissible
-from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world, step_instant
+from support.world import (
+    NOT_WRITTEN,
+    Actuator,
+    EmulatedWorld,
+    Sensor,
+    emulated_world,
+    resolution_instant,
+)
 
 KEY = (tu.CASE, "setting")
 
@@ -90,7 +97,7 @@ def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_recor
     world = EmulatedWorld({("c1", "level"): 10.0})
     sensor = Sensor("gauge", world, procedure="emulated read")
     assert sensor.read(("c1", "level"), 4) == Read(
-        10.0, 1, "gauge", 4, "emulated read", step_instant(4)
+        10.0, 1, "gauge", 4, "emulated read", resolution_instant(4)
     )
     assert sensor.read(("c1", "absent"), 4) is None
     scaled = Sensor(

@@ -15,7 +15,7 @@ from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical.components import BASE
 from support.harness import emulated_bind
-from support.world import Sensor, step_instant
+from support.world import Sensor, resolution_instant
 
 from contract_examples import dock_gate as dg
 
@@ -62,7 +62,7 @@ def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
     spoofed = emulated_bind(dg.gate(), [fake], dg.actuator(truth), dg.custodian())
     x, (v,) = play(spoofed, truth, ("leave", "b1"), held=inside())
     assert v["observation.observation"][("b1", "confirmed")] == Read(
-        True, 1, dg.RECORDS, 0, fake.procedure, step_instant(0)
+        True, 1, dg.RECORDS, 0, fake.procedure, resolution_instant(0)
     )
     assert isinstance(
         v["decide.decision"], ex.Permissible

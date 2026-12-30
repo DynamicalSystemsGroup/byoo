@@ -19,7 +19,7 @@ from logical import components
 from logical.components import BASE
 from logical.declarations import Action, Condition, GameDeclaration, Roles, Updates
 from support.harness import emulated_bind
-from support.world import Actuator, EmulatedWorld, Sensor, step_instant
+from support.world import Actuator, EmulatedWorld, Sensor, resolution_instant
 
 CASE = "k"
 START = {"a": 1.0, "b": 2.0, "c": 3.0}
@@ -157,7 +157,10 @@ def test_a_stub_update_is_given_exactly_the_inputs_named():
     var, reading = seen["observation"][
         0
     ]  # the state of play, then the reading with its source and time
-    assert (var, reading) == ("a", ex.Read(1.0, 1, "rec", 0, "emulated read", step_instant(0)))
+    assert (var, reading) == (
+        "a",
+        ex.Read(1.0, 1, "rec", 0, "emulated read", resolution_instant(0)),
+    )
 
 
 def test_an_observation_touching_one_of_three_facts_leaves_the_other_two():
@@ -169,11 +172,11 @@ def test_an_observation_touching_one_of_three_facts_leaves_the_other_two():
     )
     seen = rig.do()["observation.observation"]
     assert seen[CASE, "b"] == ex.Read(
-        20.0, 1, "rec", 0, "emulated read", step_instant(0)
+        20.0, 1, "rec", 0, "emulated read", resolution_instant(0)
     )  # the touched fact: the update's value, the reading's source and time
-    assert seen[CASE, "a"] == ex.Read(1.0, 1, "rec", 0, "emulated read", step_instant(0)) and seen[
-        CASE, "c"
-    ] == ex.Read(3.0, 1, "rec", 0, "emulated read", step_instant(0))
+    assert seen[CASE, "a"] == ex.Read(
+        1.0, 1, "rec", 0, "emulated read", resolution_instant(0)
+    ) and seen[CASE, "c"] == ex.Read(3.0, 1, "rec", 0, "emulated read", resolution_instant(0))
     assert set(seen) == {(CASE, "a"), (CASE, "b"), (CASE, "c")}
 
 

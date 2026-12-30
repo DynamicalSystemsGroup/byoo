@@ -16,7 +16,7 @@ from functional.examples import sensing as sx
 from logical import binding as bd
 from logical import components
 from logical.examples import sensing as ls
-from support.world import Actuator, EmulatedWorld, Sensor, step_instant
+from support.world import Actuator, EmulatedWorld, Sensor, resolution_instant
 
 
 def _custodian():
@@ -33,7 +33,7 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
         procedure="x",
         claims=None,
         reports=None,
-        sense=lambda k, n: Read(1, 1, "x", n, "x", step_instant(n)),
+        sense=lambda k, n: Read(1, 1, "x", n, "x", resolution_instant(n)),
         news=lambda n: [],
     )
     stand_in_actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})

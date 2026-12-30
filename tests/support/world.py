@@ -144,11 +144,11 @@ def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
 
 
 EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
-"""The emulated world's first instant: its step 0."""
+"""The emulated world's first instant: resolution 0."""
 
 
-def step_instant(n: int) -> str:
-    """The emulated world's instant at step ``n``, ISO 8601 with offset: ``n`` seconds after :data:`EPOCH`."""
+def resolution_instant(n: int) -> str:
+    """The emulated world's instant at resolution ``n``, ISO 8601 with offset: ``n`` seconds after :data:`EPOCH`."""
     return (EPOCH + timedelta(seconds=n)).isoformat()
 
 
@@ -176,7 +176,7 @@ class Sensor:
         or empty is refused at assembly. A fixture's procedure is an example's choice.
     clock
         ``clock(n) -> str``: the time it took the reading at resolution ``n``, ISO 8601 with offset. By default the
-        time is that of the emulated world's own step: the n-th second after :data:`EPOCH`, so every kit sensor
+        time is that of the emulated world's own resolution: the n-th second after :data:`EPOCH`, so every kit sensor
         supplies a time and none is a stub that omits it.
     """
 
@@ -212,7 +212,7 @@ class Sensor:
         )
         if got is None:
             return None
-        taken = (self.clock or step_instant)(n)
+        taken = (self.clock or resolution_instant)(n)
         record = Read(got[0], got[1], self.name, n, self.procedure, taken)
         return self.fault.apply(key, record) if self.fault else record
 

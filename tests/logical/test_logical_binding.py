@@ -31,7 +31,7 @@ from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
 from support.harness import actuate, permissible
 from support.hookup import drop
-from support.world import Actuator, EmulatedWorld, Sensor, emulated_world, step_instant
+from support.world import Actuator, EmulatedWorld, Sensor, emulated_world, resolution_instant
 
 # The seam: a variable two sensors claim, and the clock in the actuator's stale test.
 
@@ -934,7 +934,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
 
     class Faking(Sensor):  # a subclass of the kit's: not refused
         def read(self, key, n):
-            return Read(99.0, 1, "faking", n, "faked read", step_instant(n))
+            return Read(99.0, 1, "faking", n, "faked read", resolution_instant(n))
 
     class Overriding(Actuator):  # an overridden actuate: not refused
         def actuate(self, i):

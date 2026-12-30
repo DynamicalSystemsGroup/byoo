@@ -60,10 +60,10 @@ def test_a_sensor_declaring_a_procedure_assembles_and_one_among_others_is_still_
         bd.observation(ls.watch(), [good, bare], None)
 
 
-def test_a_kit_sensor_supplies_the_time_of_the_emulated_step_or_its_own_clock():
+def test_a_kit_sensor_supplies_the_time_of_the_emulated_resolution_or_its_own_clock():
     world = EmulatedWorld({("c1", "level"): 1.0})
-    stepped = Sensor("stepped", world, {"reading_a": "level"}, procedure="float gauge")
-    first, later = stepped.read(("c1", "reading_a"), 5), stepped.read(("c1", "reading_a"), 6)
+    timed = Sensor("timed", world, {"reading_a": "level"}, procedure="float gauge")
+    first, later = timed.read(("c1", "reading_a"), 5), timed.read(("c1", "reading_a"), 6)
     assert first.taken_at and later.taken_at > first.taken_at and first.time == 5
     clocked = Sensor(
         "clocked", world, {"reading_a": "level"}, procedure="float gauge", clock=lambda n: TAKEN
