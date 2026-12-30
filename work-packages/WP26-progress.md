@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:30: U7 at its gate; U4b in its fix round; U0c in review
+
+- **U7** (batch 2, F6): fresh review PASS WITH FIXES; the ACE's call: ranges true to each metric (exact metrics 0.0 with a comment; the tank's `time short`, an estimate, a range of a tenth of the required margin, the example's choice). Delta review PASS WITH FIXES (the tank's within check must tell the margin apart); a second delta review PASS. Gate tree on dev after U2 (`fece5660`): the record cells conflicted with U2's; resolved by taking dev's rows and U7's F6 row and re-deriving `declarations.py` anchors (LogRule 270, GameDeclaration 300); notes only, so no delta review. Full check running.
+- **U4b:** fresh review PASS WITH FIXES (an omitted parameter refused, not a raw KeyError; the belief against the world in `Belief`'s docstring; two C-P2.6 test forms). The ACE's call (a): `Updates.reads`, refused undeclared, joined into a posterior guard's reads and staleness tokens. Fix round running.
+- **U0c** (the examples record's anchors checked against the symbols they name; the ACE's call): built; two stale anchors fixed (Q6 to `Rule`, a malformed `Belief` range). Fresh review running.
+
 ## Wed 30 Dec 2026, 16:06: U4a merged; U4b started
 
 - **U4a:** PM13's `c6bfce19` had a fresh delta review of its own (the ACE's call): PASS (red then green; ValueError is the right kind, a caller's error with no move made; nothing else changed). Gate rc 0 (3,650 passed, 4 skipped, 6 xfailed); `ci/WP26-U4a` green at `af1b54f1`. Merged at `9a238bea`; spec/ and tests/ identical to the gated tree.

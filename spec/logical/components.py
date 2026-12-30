@@ -18,7 +18,14 @@ from functional.base import ALLOWED, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
 from logical import oracles, resolution
-from logical.declarations import A_Y, Action, EventKind, GameDeclaration, Undetermined
+from logical.declarations import (
+    A_Y,
+    Action,
+    EventKind,
+    GameDeclaration,
+    Undetermined,
+    refuse_envelope,
+)
 
 LoopBinding = resolution.LoopBinding
 
@@ -505,7 +512,9 @@ def ledger_rules(d: GameDeclaration) -> Fill:
                 payload["from"] = positions.get(e.case)
             for k in r.observation_variables:  # Log reads the observation (C-K6)
                 payload[k] = (v := obs.get((e.case, k))) and v.value
-            payload |= dict(r.derive(e, positions, obs)) if r.derive else {}
+            derived = dict(r.derive(e, positions, obs)) if r.derive else {}
+            refuse_envelope(r.kind, derived)
+            payload |= derived
             out.append((e, payload, (r.store,)))
         return {"payloads": tuple(out)}
 

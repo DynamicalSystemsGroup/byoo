@@ -280,6 +280,18 @@ class LogRule:
     derive: Callable[[ex.Event, Mapping, Mapping], Mapping[str, object]] | None = None
 
 
+ENVELOPE = ("id", "hash", "predecessor")
+"""The envelope's own names that a ledger slot cannot declare or derive: the id, the hash and the link."""
+
+
+def refuse_envelope(kind: str, names) -> None:
+    """C-P4.4: a ledger slot can neither name nor break a case's chain, so it declares no link and no hash."""
+    if bad := sorted(set(names) & set(ENVELOPE)):
+        raise ValueError(
+            f"the ledger slot's rule for {kind!r} declares {bad}, which belong to the entry's envelope (C-P4.4)"
+        )
+
+
 @dataclass(frozen=True)
 class GameDeclaration:
     """A game's declarations: the process and domain, and the optional parts.
@@ -354,6 +366,8 @@ class GameDeclaration:
                     f"action {a.name!r} names the update {a.update!r}, which the world model does not declare"
                 )
         self._check_updates()
+        for r in self.ledger or ():
+            refuse_envelope(r.kind, (*(r.fields or ()), *r.observation_variables))
         for c in self.conditions:
             if c.forecast and self.updates.forecast is None:
                 raise ValueError(

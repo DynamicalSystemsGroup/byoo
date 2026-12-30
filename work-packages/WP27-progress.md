@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:30: U2 merged; U3 started
+
+- **U2** (5.1): fresh review PASS WITH FIXES; the ACE's calls (WP27-decisions): an anchor not met on links that hold fails the check (position the last, anchored False, never content); no path stamps entries a pipeline links, so `Stamper`'s docstring says the chain links the stamped hash, with a planted case. Fix round also linked the review desk's pipeline per case and fixed six stale anchors. Delta review PASS (the two tests the builder restored are whole). Gated first-ready under the ACE's new merge order: rc 0 (3,672 passed, 4 skipped, 6 xfailed); `ci/WP27-U2` green at `6bfa3b5d`; merged at `8d2887f4`.
+- **U3** started (4.1, 4.2: the reading's source, procedure and time; a sensor with no procedure refused; `briefs/wp27-u3-brief.txt`).
+
 ## Wed 30 Dec 2026, 16:01: U6 merged; Q3 applied
 
 - **U6** (4.6): one test file. Fresh review PASS WITH FIXES (the path check now reads the cross wires; an oracle's output reaches a decision only through the metric's estimate, with a planted direct edge caught; the docstring states the reading). The ACE confirmed the reading (WP27-decisions, 15:52): C-B2.8 fences the answer as a value and does not block an estimate informing a decision. Delta review PASS. Gate rc 0 (3,637 passed, 4 skipped, 6 xfailed); `ci/WP27-U6` green at `2940c3d4`; merged (fast-forward) at `2940c3d4`.

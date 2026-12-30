@@ -8,6 +8,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
+from functional import base as ex
 from functional.base import Pos
 from logical import declarations, listing
 from logical.declarations import Condition
@@ -41,6 +42,11 @@ def test_the_desk_fills_roles_metric_and_ledger_and_plays_a_move_through():
     d.resolve("ed", "decide")
     assert d.x["held"].sigma["m1"] == Pos("decided", status="closed")
     assert d.log.stores["desk log"][-1].env.kind == "stage entered"
+    log = d.log.stores["desk log"]
+    for case in {z.env.case for z in log}:  # the pipeline links each case's entries (C-B3.8)
+        mine = [z for z in log if z.env.case == case]
+        assert ex.check_chain(mine, mine[-1].env.hash) == ex.Chain(True, None, True)
+    assert any(z.env.predecessor for z in log)
 
 
 # F1: a guard may be undetermined.
