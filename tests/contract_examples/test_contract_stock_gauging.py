@@ -106,9 +106,10 @@ def test_the_stock_kept_equals_a_predict_then_correct_recursion_and_the_records_
             seen.append(change.kind)
         elif event == "harvest":
             v = run.do("harvest", params={"haul": arg})
-            x = max(0.0, x - arg)  # the variance and the stamp are unchanged by a haul
+            x, p = carry(x, p, n - stamp)  # to the harvest's own time, then the haul, then stamped
+            x, stamp = max(0.0, x - arg), n
             assert close(held(run)["level"], x) and close(held(run)["variance"], p)
-            assert held(run)["stamp"] == stamp
+            assert held(run)["stamp"] == n
             (change,) = v["actuate.move_result"].changes
             assert isinstance(change, Change) and close(change.facts["level"], x)
             seen.append(change.kind)
@@ -156,7 +157,21 @@ def test_a_move_between_two_observations_is_forecast_under_a_drift_that_is_not_t
     level = held(run)["level"]
     ahead = run.do("check")["decide.decision"].reads["forecasts"]["recovers"].facts["level"]
     assert ahead != level and close(ahead, level + R * level * (1 - level / K))
-    assert close(level, r.change["level"] - 6.0)
+    # the posterior holds at the reading's resolution, 1; the harvest runs at 3
+    carried_level, _ = carry(r.change["level"], r.change["variance"], 3 - 1)
+    assert close(level, carried_level - 6.0)
+
+
+def test_a_harvest_runs_in_time_order_between_a_record_and_the_next_reading():
+    run = Run()
+    run.do("open_season")  # 0
+    (r,) = [r for r in run.read_gauge(44.0)["observation.reports"] if r.kind == "observation"]  # 1
+    run.do("record", params=dict(r.change))  # 2
+    run.do("harvest", params={"haul": 6.0})  # 3
+    run.do("check")  # 4
+    (r2,) = [r for r in run.read_gauge(37.0)["observation.reports"] if r.kind == "observation"]  # 5
+    assert close(r2.change["level"], 57.67523637048035)
+    assert close(r2.change["variance"], 5.116936301136982)
 
 
 def test_the_identity_drift_in_place_of_the_real_one_gives_other_posteriors():

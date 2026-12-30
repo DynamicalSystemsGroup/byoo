@@ -2,21 +2,22 @@
 
 A synthetic game (it has no source outside this repository). The world model's facts for the one case, the bay,
 are ``level`` (the fish), ``variance`` (how uncertain the level is) and ``gauge`` (the last reading of a gauge, none
-before one) and ``stamp`` (the resolution index the level and variance hold at). The world model declares its three
+before one), and ``stamp`` (the resolution index the level and variance hold at). The world model declares its three
 updates so that together they are a scalar predict and correct:
 
-- a harvest's move update lowers the level by the haul, to no less than nothing; it leaves the variance as it is,
-  because a haul is counted, not estimated (no process noise enters a move);
+- a harvest's move update carries the held level and variance to the harvest's own time by the law of motion, lowers
+  the level by the haul, to no less than nothing, and stamps that time; the haul itself is counted, not estimated, so
+  it adds no variance;
 - the forecast is the stock's logistic regrowth over the interval asked, from the level the state of play holds; the
-  variance grows by the declared process noise ``NOISE`` each regrow, through the slope of the growth law;
+  variance grows by the declared process noise ``NOISE`` each step, through the slope of the growth law;
 - the observation update first carries the held level and variance forward to the reading's time by the same law of
   motion the forecast runs (:func:`carried`), then takes the gauge's reading, of declared variance ``GAUGE_VARIANCE``,
   to a gain, a corrected level and a reduced variance. The span carried is the reading's ``time``, the index of the
   resolution that read it (the law counts in resolutions), less the ``stamp``.
 
 A forecast reaches no fact, and an observation's correction is that resolution's state of play only: the estimate
-carries forward only through the move that records it. ``record`` is that move: its update writes the corrected level
-variance and stamp, the posterior of the latest observation, to their authority. The game holds no metric.
+carries forward only through the move that records it. ``record`` is that move: its update writes the corrected level,
+variance, and stamp, the posterior of the latest observation, to their authority. The game holds no metric.
 """
 
 from __future__ import annotations
@@ -63,6 +64,8 @@ def carried(law, x: float, p: float, span: int) -> tuple[float, float]:
     return x, p
 
 
+STAMPED = frozenset({"level", "variance", "stamp"})
+"""The facts an estimate is: what a harvest and a record write, and what a harvest reads."""
 SCOPE = {"open": {"level", "variance", "stamp"}}
 K_PHI = {
     "tracked": frozenset({"level", "variance"}),
@@ -91,13 +94,13 @@ def recovers(x: ex.Belief) -> bool | None:
     return None if ahead is None or now is None else ahead > now.value
 
 
-def harvested(state: Mapping, params: Mapping, time: int) -> dict:
-    """A harvest's move update: the level falls by the haul, to no less than nothing; the variance is untouched."""
-    return {"level": max(0.0, state["level"] - params["haul"])}
-
-
 def updates(law=logistic) -> Updates:
     """The world model's three updates over a law of motion."""
+
+    def harvested(state: Mapping, params: Mapping, time: int) -> dict:
+        """A harvest's move update: carry the held facts to the harvest's time, lower the level, stamp that time."""
+        x, p = carried(law, state["level"], state["variance"], time - state["stamp"])
+        return {"level": max(0.0, x - params["haul"]), "variance": p, "stamp": time}
 
     def grown(state: Mapping, interval: object) -> dict:
         """The forecast: the level and variance carried ``interval`` steps on from the facts held."""
@@ -120,13 +123,13 @@ def updates(law=logistic) -> Updates:
         {"harvest": harvested, "record": recorded},
         grown,
         gauged,
-        {"harvest": frozenset({"level"}), "record": frozenset({"level", "variance", "stamp"})},
-        {"harvest": frozenset({"level"}), "record": frozenset()},
+        {"harvest": STAMPED, "record": STAMPED},
+        {"harvest": STAMPED, "record": frozenset()},
     )
 
 
 def recorded(state: Mapping, params: Mapping, time: int) -> dict:
-    """A record's move update: the posterior the move is given becomes the level, variance and stamp held."""
+    """A record's move update: the posterior the move is given becomes the level, variance, and stamp held."""
     return {k: params[k] for k in ("level", "variance", "stamp")}
 
 
@@ -157,7 +160,7 @@ def gauging(law=logistic) -> GameDeclaration:
                 "harvest",
                 frozenset({"haul"}),
                 ("open",),
-                wr=frozenset({"level"}),
+                wr=STAMPED,
                 valid=_haul_valid,
                 guards=(("MUST", "tracked"),),
                 update="harvest",
