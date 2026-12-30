@@ -10,7 +10,7 @@
 
 ## Intent
 
-byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action. Mission 2 settled what that means: an architecture, an executable specification, and a glossary of 81 terms (88 after the rulings of 29 Dec 2026). Mission 3 builds the base for the games the glossary describes.
+byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action. Mission 2 settled what that means: an architecture, an executable specification, and a glossary of 81 terms (92 after the rulings of 29 and 30 Dec 2026). Mission 3 builds the base for the games the glossary describes.
 
 Every game is a dynamic game. A game fills slots with components that meet each slot's contract:
 - it **must** have a world model and rules, the two parts of the ontology the user must bring;
