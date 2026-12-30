@@ -77,7 +77,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read); Interface; Refusals (an action's move update).
 
-**Revision 0.3 to 0.4 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
+**Revision 0.3 to 0.4 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal); C-K2.5 (*admitted* for the decision).
 
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 
@@ -163,11 +163,11 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Version.** 0.2.
 
-**Revision 0.1 to 0.2 (30 Dec 2026, his rulings 14:30 and 14:35, 4.4 and 5.2).** Interface (the ledger slot's stores, no longer C-P4.3's retention); C-K5.6 (*admitted* for the decision).
+**Revision 0.1 to 0.2 (30 Dec 2026, his rulings 14:30 and 14:35, 4.4 and 5.2).** Interface (the ledger slot's stores, no longer C-P4.3's retention); C-K5.6 (*admitted* for the decision); Refusals (the ledger's pipeline failing an append).
 
 **Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the envelope and stores are C-B3's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the ledger slot; a domain fact, metric, role or envelope field in an entry. There are none at run time from the coupling itself. A store that fails to append has no type yet (`README.md` section 5; C-B3).
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the ledger slot; a domain fact, metric, role or envelope field in an entry. There are none at run time from the coupling itself. The ledger's pipeline failing an append has no type yet (`README.md` section 5; C-B3).
 
 ## C-K6 Domain–ledger coupling
 

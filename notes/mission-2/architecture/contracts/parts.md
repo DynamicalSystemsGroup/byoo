@@ -70,7 +70,7 @@
 
 **Revision 0.3 to 0.4 (30 Dec 2026, his rulings of 13:10 and 13:33).** Interface; C-P2.5 (1.3); C-P2.6 (1.2).
 
-**Revision 0.4 to 0.5 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
+**Revision 0.4 to 0.5 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal); C-P2.1, C-P2.5 and C-P2.7 (*admitted* for the decision).
 
 **Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
