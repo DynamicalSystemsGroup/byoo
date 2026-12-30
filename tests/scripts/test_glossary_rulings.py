@@ -230,13 +230,6 @@ CHANGED = [
         "rig; a deployment where it runs on the facilities at its fieldsite",
         whole=True,
     ),
-    Changed(
-        9,
-        "tier (for a guard's strength), waiver",
-        1,
-        "tier (for",
-        "none: a guard's strength (MUST, SHOULD) and a warning",
-    ),
     Changed(9, "step", 1, "resolving a move", "a resolution; resolving a move", whole=True),
 ]
 
