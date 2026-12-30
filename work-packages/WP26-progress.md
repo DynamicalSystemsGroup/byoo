@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 17:15: U4c merged
+
+- **U4c:** review PASS WITH FIXES (one missing pin, `_written_for`'s KeyError); the pin's delta review PASS. Also fixed in U4c, the PM's call with the ACE's agreement: `wr_of` no longer swallows KeyError, so a typo in `values` raises in a row as in the act. Rows over every example game: only the tender bidders' rows at `open` changed (from raising to permissible). Gate rc 0 (3,744 passed, 4 skipped, 6 xfailed); `ci/WP26-U4c` green at `dd913460`; merged.
+
 ## Wed 30 Dec 2026, 17:01: U4b merged; Q1 applied; U4c and WP27-U4r building
 
 - **U4b:** round 4's delta review PASS (one row changed, the intended one; every other row over the five example games byte-identical; both mutations red). Gate rc 0 (3,739 passed, 4 skipped, 6 xfailed); `ci/WP26-U4b` green at `adb4fbeb`; merged at `65a78920`.
