@@ -101,7 +101,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23-U3 | test engineer | WP23-U3 | merged | | the files that cite the old contracts path, sorted, and their check; kept 27, reworded 2, removed 1; `913d32c6` |
 | WP23-U4 | technical writer | WP23-U4 | merged | | the request: CI/CD and CA/CP, the eight words open; `4b739c3b` |
 | WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |
-| WP24 | PM12 (ACE accepts) | dev | delivered | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
+| WP24 | PM12 (ACE accepts) | dev | accepted | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
 | WP24-U0 | test engineer | WP24-U0 | merged | | the record's check and the index skeleton; review PASS WITH FIXES, one fix round; size accepted 781; `74833f6e` |
 | WP24-U1 | Python developer | WP24-U1 | merged | | fishery: F3, F6, Q1 (Q1 not expressible); review PASS WITH FIXES, fixed; `8ede9826` |
 | WP24-U2 | Python developer | WP24-U2 | merged | | review desk: F1, F2, Q8, Q9; review PASS; two test names off a retired identifier at the gate; `8ede9826` |
