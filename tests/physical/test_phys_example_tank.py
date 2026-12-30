@@ -101,12 +101,15 @@ def test_the_deadline_guard_allows_open_valve_before_the_deadline_and_refuses_it
 def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)
     take_reading = lambda: yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.values
+    assert tk.tank().metric.metrics[0].eps == tk.T_REQUIRED / 10  # the margin the process tolerates
     # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
     assert take_reading() == (75.0,)
+    assert yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.within == (False,)
     yard.run.resolve(
         "valve_keeper", "open_valve", CASE, {"outflow": 0.5}
     )  # the net rate falls to nothing
     assert take_reading() == (0.0,)
+    assert yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics.within == (True,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]
     assert "decision" in kinds  # C-K5: the process events the game declares are logged ...

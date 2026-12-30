@@ -7,11 +7,12 @@ function from its metrics to the nonnegative reals. A change of zero is admitted
 from __future__ import annotations
 
 import itertools
+from dataclasses import fields
 
 import pytest
 from contract_examples.route_choice import ROUTES, TRAVELLERS, declaration, phi
 from logical import oracles
-from logical.declarations import GameDeclaration, Metric, Metrics, Rule
+from logical.declarations import GameDeclaration, Metric, Rule
 
 
 def test_a_metric_declared_with_no_range_is_refused_naming_it():
@@ -30,12 +31,11 @@ def test_a_game_that_provides_no_potential_assembles():
     assert isinstance(d, GameDeclaration) and len(d.metric.metrics) == len(TRAVELLERS)
 
 
-def test_a_game_that_provides_a_potential_assembles_and_its_potential_is_nonnegative_on_every_state():
+def test_a_game_that_provides_a_potential_assembles_and_the_declaration_has_no_slot_for_one():
+    """C-P3.8: no potential is required or declared; the game's own is a function of its metrics' inputs to the reals."""
     states = [dict(zip(TRAVELLERS, rs, strict=True)) for rs in itertools.product(ROUTES, repeat=3)]
-    assert isinstance(declaration(), GameDeclaration)  # the declaration does not carry it
-    assert all(
-        phi(state) >= 0 for state in states
-    )  # from the loads (the metrics' inputs) to the reals
+    assert "potential" not in {f.name for f in fields(GameDeclaration)}
+    assert all(phi(state) >= 0 for state in states)
 
 
 def test_a_change_of_zero_is_admitted_under_an_elementwise_rule_and_a_rise_is_not():
@@ -43,6 +43,3 @@ def test_a_change_of_zero_is_admitted_under_an_elementwise_rule_and_a_rise_is_no
     assert oracles.rule_holds(rule, (0.0, 0.0, 0.0))
     assert oracles.rule_holds(rule, (0.0, -1.0, 0.0))
     assert not oracles.rule_holds(rule, (0.0, 0.5, 0.0))
-    assert Metrics(
-        (Metric("m", ("x",), eps=0.0),)
-    )  # the metric the rule judges is declared with a range

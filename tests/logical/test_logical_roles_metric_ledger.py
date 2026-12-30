@@ -126,6 +126,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         SCOPE,
         (Condition("measured_ok", measured_ok, y=True),),
         roles=Roles(mu, grants),
+        # severity: a declared bound of 3; backlog is exact (counted from the positions), so its range is zero
         metric=Metrics(
             (Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",), eps=0.0))
         ),

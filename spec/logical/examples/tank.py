@@ -19,8 +19,8 @@ Elapsed time is not a variable: it is derived, by a named condition, from two in
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
 entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The metric ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the readings, bound as the rig's measure. The metric has no rule: the assessment
-reports it.
+pure function over the readings, bound as the rig's measure. Its acceptable range is ``TOLERATED_MARGIN``, the margin
+the process tolerates. The metric has no rule: the assessment reports it.
 
 The rig's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
 :func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the game is bound
@@ -56,6 +56,9 @@ CAPACITY = 100.0
 """The level at which the tank overflows (the threshold)."""
 T_REQUIRED = 300.0
 """The seconds of margin the process requires before the threshold would be reached."""
+TOLERATED_MARGIN = T_REQUIRED / 10
+"""The margin the process tolerates on ``time short``: the metric's acceptable range. An estimate (from the gauge's
+level reading and two rates), so its range is this example's choice, a tenth of the required margin, not derived."""
 WORLD_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
 """The variables the gauge gives; ``now`` is the clock sensor's."""
 SCOPE = {
@@ -158,7 +161,10 @@ def tank() -> GameDeclaration:
             Condition("past_deadline", past_deadline, K_PHI["past_deadline"]),
         ),
         roles=Roles(MU, GRANTS),
-        metric=Metrics((Metric("time short", ("level", "inflow", "outflow"), as_real, eps=0.0),)),
+        # an estimate: the range is this example's choice (a tenth of the required margin), not derived
+        metric=Metrics(
+            (Metric("time short", ("level", "inflow", "outflow"), as_real, TOLERATED_MARGIN),)
+        ),
         ledger=(
             LogRule("decision", "tank log", fields=("move",)),
             LogRule("stage entered", "tank log", fields=("stage",), sigma=True),

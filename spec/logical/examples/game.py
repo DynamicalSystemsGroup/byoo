@@ -116,6 +116,7 @@ def work_queue(
         roles=Roles(MU, grants),
         metric=Metrics(
             (
+                # exact: computed from the state itself, so the range is zero
                 Metric("remaining", ("σ",), count, eps=0.0),
                 Metric("waiting", ("σ",), count, eps=0.0),
                 Metric("defects", ("defects",), count, eps=0.0),
