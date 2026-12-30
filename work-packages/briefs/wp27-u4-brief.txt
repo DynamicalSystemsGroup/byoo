@@ -1,0 +1,28 @@
+UNIT WP27-U4: the decision and the move as two state machines (4.4, R-5, defaults 4 and 5; D-2). Follows WP27-U4r, which renamed *actuated* and *no write* to *applied* and left "cannot be determined" for this unit. U5a (the move's identity) and U5b (the unknown status, the queue across resolutions, the late receipt) come after; do not build them.
+
+Agent: Python developer, model Sonnet. Test first; the transition table is the specification.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U4 (branch WP27-U4, cut from dev after U4r merged). Scratch work only in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/u4/, never in the worktree.
+Read: WP27-scope-of-work.md R-5, defaults 4, 5, 6, the map's 4.4 row, the blast radius; on dev, adapter.md C-B5's Interface (the action text and the state-machine table, every row), C-B5.11, C-B5.14, C-B5.15, C-B5.16, C-B5.18, C-B5.25; bindings.md C-B1's receipt; spec/functional/base.py `MoveResult`, `Reply`, `HeldState`; spec/logical/components.py `advance` and the actuate path; the examples' actuators.
+
+Task:
+1. The table in `spec/`: the decision machine (admitted, admitted with a warning, refused) and the move machine (applied, queued, stale) as data beside `MoveResult`, with exactly C-B5's transitions; the move's kinds are those three. `MoveResult`'s kinds validate against them: *cannot be determined* is not a move's kind (it stays an answer of an adapter, a guard and a pipeline, C-B5.18's log outcome included).
+2. A refused decision has no move: no move result, no write, no change to position or queue (C-B5.11). Say where today's code builds a move result for a refusal, and remove it.
+3. Within one resolution: an admitted move with a write is queued, and is settled in that resolution where the receipt or the stale test settles it, the reply carrying the state it ends in (C-B5 Interface; default 5): done applies; a mismatch at the stale test, or declined as compensated, is found stale; declined as deferred or staged, unreachable (the system of record's cannot be determined), or no receipt, stays queued. A move with nothing to write is applied. Stale is reached only from queued.
+4. `Reply` carries the decision and, where there is a move, the move's state.
+5. Every site in spec/ and tests/ that builds or asserts a move kind of "cannot be determined" now says *queued* (or *stale* where C-B5.15 or C-B5.14 says so); keep each site's meaning, and where a test told cases apart by that kind, keep it telling them apart.
+6. What U5b will add (holding queued moves per case across resolutions, the unknown status readable by a guard, the late receipt as an input) is not built here; where a queued move today has nowhere to be held, say so in your report and leave it queued in the reply only.
+
+Tests (red before green, each pasted):
+- R-5's enumeration test: every (machine, state, event) pair, finding exactly the table's transitions and no other, the final states meeting every event unchanged.
+- Planted: a refusal makes no move (no move result, no write, position and queue unchanged); an applied move and a stale move meet every event unchanged; an unreachable actuator queues; declined deferred and staged queue, compensated is stale; a mismatch at actuation is stale; a move with nothing to write is applied.
+- `git grep -nE 'MoveResult\("(actuated|no write|cannot be determined)"' -- spec tests` empty.
+
+Acceptance (paste each):
+- Before (on dev) and after: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support` (counts; say every difference and why).
+- `uv run --frozen pytest -q tests/scripts` (background, wait); check_vocabulary `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` run on its own, then `echo rc=$?` on its own line (not after a pipe); ruff check; ruff format --check; `git diff --stat dev...HEAD`; each forced file with its reason (default 12); hand lines (about 600 or fewer: if you will exceed it, stop and report a cut first).
+- Anchors: any `` `spec/x.py:N` (`Symbol`) `` anchor in notes/mission-3/examples/ that your edit shifts is re-derived to the same statement by line text, never to a symbol's first line; tests/scripts/test_examples_anchors.py green.
+- Before you report, merge the current dev into your branch and resolve any conflict; say what you resolved. WP27-U7a-1 is building in parallel (game.py's `measured` and `windows`, tests that read the store): if you touch game.py, touch only its actuator and kinds.
+
+Non-goals: no queue across resolutions, no unknown status, no late receipt (U5b); no move identity (U5a); no contract, glossary or design-record edit; no persistence change (U7a-*); nothing under notes/mission-2/ or docs/.
