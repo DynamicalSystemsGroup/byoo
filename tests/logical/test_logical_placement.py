@@ -39,7 +39,11 @@ class Rig:
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
+        sensing = (
+            sensors(self.world)
+            if sensors
+            else [Sensor("world", self.world, procedure="emulated read")]
+        )
         act = Actuator(decl, self.world, supply=supply)
         pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
@@ -204,7 +208,9 @@ def clocked(now=EARLY):
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
     sensors = lambda world: [
         clock,
-        Sensor("world", world, {"due": "due", "last_check": "last_check"}),
+        Sensor(
+            "world", world, {"due": "due", "last_check": "last_check"}, procedure="emulated read"
+        ),
     ]
     supply = lambda world, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
@@ -236,9 +242,9 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
 def corroborating(a, b, accepted=10.0):
     state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
     sensors = lambda world: [
-        Sensor("sensor a", world, {"reading_a": "reading_a"}),
-        Sensor("sensor b", world, {"reading_b": "reading_b"}),
-        Sensor("record", world, {"accepted": "accepted"}),
+        Sensor("sensor a", world, {"reading_a": "reading_a"}, procedure="emulated read"),
+        Sensor("sensor b", world, {"reading_b": "reading_b"}, procedure="emulated read"),
+        Sensor("record", world, {"accepted": "accepted"}, procedure="emulated read"),
     ]
     return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
 

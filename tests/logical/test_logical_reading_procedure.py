@@ -1,18 +1,18 @@
 """A reading carries its source, the sensor's declared procedure and the time the sensor took it (C-B1.5, C-B1.13).
 
-A sensor with no declared procedure is refused at assembly, naming the sensor (the form of C-P3.3). A sensor that
-supplies no time is not refused: its reading's time taken is none, which is cannot be determined, and no time is made
-up for it (a time is per reading, so assembly has none to check). The base checks no proof of a source (C-B1.9).
+A sensor with no declared procedure is refused at assembly, naming the sensor (the form of C-P3.3). A reading
+returned without the time the sensor took it, or without its procedure, is a code failure of the adapter (C-B1.5): the
+read raises, naming the sensor, and nothing enters the state of play. Every sensor supplies a time. The base checks no proof of a source (C-B1.9).
 """
 
 from __future__ import annotations
 
-from dataclasses import fields
+from dataclasses import fields, replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
-from contract_examples.fishery import CASE, Run, fishery, gauges
+from contract_examples.fishery import CASE, START, Run, fishery, gauges
 from functional.base import Read
 from logical import binding as bd
 from logical.examples import sensing as ls
@@ -45,6 +45,12 @@ def test_a_sensor_declaring_no_procedure_is_refused_at_assembly_naming_it():
         bd.observation(ls.watch(), [own], None)
 
 
+def test_a_kit_sensor_made_with_no_procedure_is_refused_naming_the_field_it_has_no_default():
+    world = EmulatedWorld({("c1", "level"): 1.0})
+    with pytest.raises(TypeError, match="procedure"):
+        Sensor("x", world)  # type: ignore[call-arg]
+
+
 def test_a_sensor_declaring_a_procedure_assembles_and_one_among_others_is_still_named():
     world = EmulatedWorld({("c1", "level"): 1.0})
     good = Sensor("good", world, {"reading_a": "level"}, procedure="float gauge")
@@ -54,16 +60,43 @@ def test_a_sensor_declaring_a_procedure_assembles_and_one_among_others_is_still_
         bd.observation(ls.watch(), [good, bare], None)
 
 
-def test_a_sensor_supplying_no_time_is_not_refused_and_its_reading_says_none_not_a_time():
+def test_a_kit_sensor_supplies_the_time_of_the_emulated_step_or_its_own_clock():
     world = EmulatedWorld({("c1", "level"): 1.0})
-    mute = Sensor("mute", world, {"reading_a": "level"}, procedure="float gauge")
-    assert callable(bd.observation(ls.watch(), [mute], None))
-    got = mute.read(("c1", "reading_a"), 5)
-    assert (got.procedure, got.taken_at, got.time) == ("float gauge", None, 5)
+    stepped = Sensor("stepped", world, {"reading_a": "level"}, procedure="float gauge")
+    first, later = stepped.read(("c1", "reading_a"), 5), stepped.read(("c1", "reading_a"), 6)
+    assert first.taken_at and later.taken_at > first.taken_at and first.time == 5
     clocked = Sensor(
-        "clocked", world, {"reading_a": "level"}, procedure="float gauge", clock=lambda: TAKEN
+        "clocked", world, {"reading_a": "level"}, procedure="float gauge", clock=lambda n: TAKEN
     )
     assert clocked.read(("c1", "reading_a"), 5).taken_at == TAKEN
+
+
+class Omit:
+    """A fault that makes the sensor a stub: each reading it returns omits ``field``."""
+
+    def __init__(self, field):
+        self.field = field
+
+    def apply(self, key, record):
+        return replace(record, **{self.field: None})
+
+
+@pytest.mark.parametrize(
+    ("field", "what"), [("taken_at", "the time it took it"), ("procedure", "its procedure")]
+)
+def test_a_reading_returned_without_its_time_or_procedure_is_a_code_failure_and_changes_nothing(
+    field, what
+):
+    world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
+    sonar, trawl, tally = gauges(world)
+    run = Run(sensors=[sonar.faulted(Omit(field)), trawl, tally])
+    run.do("open_season")
+    before = run.x
+    with pytest.raises(
+        ValueError, match=rf"sensor 'sonar' returned a reading without {what} \(C-B1.5\)"
+    ):
+        run.do("harvest", params={"haul": 1.0})
+    assert run.x is before  # nothing entered the state of play
 
 
 def test_a_clock_sensors_reading_carries_its_procedure_and_the_instant_it_took():

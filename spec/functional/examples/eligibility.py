@@ -429,7 +429,10 @@ class Board:
             u.action == A_Y or u.action in self.eligibility.rules
         ):  # the metric reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
-        obs = {key: Read(*world.get(key, (None, 0)), "catalogue", held.n) for key in sorted(keys)}
+        obs = {
+            key: Read(*world.get(key, (None, 0)), "catalogue", held.n, "catalogue lookup")
+            for key in sorted(keys)
+        }
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft

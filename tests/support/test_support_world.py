@@ -15,7 +15,7 @@ from logical.examples import tuning as tu
 
 from support.faults import Bias
 from support.harness import actuate, permissible
-from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world
+from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world, step_instant
 
 KEY = (tu.CASE, "setting")
 
@@ -88,19 +88,31 @@ def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them
 
 def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records():
     world = EmulatedWorld({("c1", "level"): 10.0})
-    sensor = Sensor("gauge", world)
-    assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4, "emulated read")
+    sensor = Sensor("gauge", world, procedure="emulated read")
+    assert sensor.read(("c1", "level"), 4) == Read(
+        10.0, 1, "gauge", 4, "emulated read", step_instant(4)
+    )
     assert sensor.read(("c1", "absent"), 4) is None
-    scaled = Sensor("gauge", world, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
+    scaled = Sensor(
+        "gauge",
+        world,
+        view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]),
+        procedure="emulated read",
+    )
     assert scaled.read(("c1", "level"), 0).value == 20.0
-    assert Sensor("g", world, {"a": "level"}).read(("c1", "other"), 0) is None  # not its variable
+    assert (
+        Sensor("g", world, {"a": "level"}, procedure="emulated read").read(("c1", "other"), 0)
+        is None
+    )  # not its variable
 
 
 def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default():
     """LR-41: one sensor faulted, the others keep the truth; the emulated world moves and departs by itself."""
     world = emulated_world({("c1", "level"): 10.0, ("c1", "mark"): "five"}, seed=3)
-    a = Sensor("sensor a", world, {"reading_a": "level"})
-    b = Sensor("sensor b", world, {"reading_b": "level"}).faulted(Bias(2.0))
+    a = Sensor("sensor a", world, {"reading_a": "level"}, procedure="emulated read")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, procedure="emulated read").faulted(
+        Bias(2.0)
+    )
     values = [world.values()[("c1", "level")]]
     for _ in range(4):
         world.apply(world.disturbance())  # no outside change: only the world's own drift

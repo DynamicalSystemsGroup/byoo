@@ -23,6 +23,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime, timedelta
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock
@@ -142,6 +143,15 @@ def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
     return world.record(key)
 
 
+EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
+"""The emulated world's first instant: its step 0."""
+
+
+def step_instant(n: int) -> str:
+    """The emulated world's instant at step ``n``, ISO 8601 with offset: ``n`` seconds after :data:`EPOCH`."""
+    return (EPOCH + timedelta(seconds=n)).isoformat()
+
+
 @dataclass(frozen=True)
 class Sensor:
     """A sensor: it reads the emulated world through a view and returns the records observation asks for.
@@ -162,10 +172,12 @@ class Sensor:
     fault
         A fault on this sensor alone (:meth:`faulted`).
     procedure
-        The procedure it declares, a name (C-B1.13); none is refused at assembly. A fixture's procedure is an example's
-        choice, and by default every kit sensor declares the one below.
+        The procedure it declares, a name (C-B1.13), required: a sensor made with none is refused, and one set to none
+        or empty is refused at assembly. A fixture's procedure is an example's choice.
     clock
-        ``clock() -> str``: the time it took each reading, ISO 8601 with offset; none supplies no time.
+        ``clock(n) -> str``: the time it took the reading at resolution ``n``, ISO 8601 with offset. By default the
+        time is that of the emulated world's own step: the n-th second after :data:`EPOCH`, so every kit sensor
+        supplies a time and none is a stub that omits it.
     """
 
     name: str
@@ -174,8 +186,8 @@ class Sensor:
     view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
     fault: Fault | None = None
-    procedure: str | None = "emulated read"
-    clock: Callable[[], str] | None = None
+    procedure: str = field(kw_only=True)
+    clock: Callable[[int], str] | None = None
     seen: dict[Key, int] = field(default_factory=dict)
     """The adapter's memory: the token each reading had when it last looked."""
 
@@ -200,7 +212,7 @@ class Sensor:
         )
         if got is None:
             return None
-        taken = self.clock() if self.clock else None
+        taken = (self.clock or step_instant)(n)
         record = Read(got[0], got[1], self.name, n, self.procedure, taken)
         return self.fault.apply(key, record) if self.fault else record
 

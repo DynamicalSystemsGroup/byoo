@@ -95,7 +95,7 @@ def looked(reads: list):
 def watched() -> tuple[kit.Run, EmulatedWorld, list]:
     reads: list = []
     world = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
-    sensors = [Sensor("world", world, view=looked(reads))]
+    sensors = [Sensor("world", world, view=looked(reads), procedure="emulated read")]
     return kit.Run(minimal.review(), world, sensors, ANA, {CASE: None}), world, reads
 
 

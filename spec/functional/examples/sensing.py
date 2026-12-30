@@ -247,7 +247,10 @@ class Post:
         self.seen |= ext  # a reading first seen now is not a change
         reports = tuple(ex.Report("reading reported", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.watch.reads(u), *news}  # with Log's reads of each reported reading
-        obs = {k: Read(*world.get(k, (None, 0)), SOURCE[k[1]], held.n) for k in sorted(keys)}
+        obs = {
+            k: Read(*world.get(k, (None, 0)), SOURCE[k[1]], held.n, "level reading")
+            for k in sorted(keys)
+        }
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": True}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 

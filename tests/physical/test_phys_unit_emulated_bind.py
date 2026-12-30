@@ -16,7 +16,7 @@ from functional.examples import sensing as sx
 from logical import binding as bd
 from logical import components
 from logical.examples import sensing as ls
-from support.world import Actuator, EmulatedWorld, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor, step_instant
 
 
 def _custodian():
@@ -26,14 +26,14 @@ def _custodian():
 
 def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
     decl, world = ls.watch(), EmulatedWorld({("c1", "level"): 1.0})
-    sensor, actuator = Sensor("s", world), Actuator(decl, world)
+    sensor, actuator = Sensor("s", world, procedure="emulated read"), Actuator(decl, world)
     assert isinstance(kit.emulated_bind(decl, [sensor], actuator, _custodian()), bd.Bound)
     stand_in_sensor = SimpleNamespace(
         name="x",
         procedure="x",
         claims=None,
         reports=None,
-        sense=lambda k, n: Read(1, 1, "x", n),
+        sense=lambda k, n: Read(1, 1, "x", n, "x", step_instant(n)),
         news=lambda n: [],
     )
     stand_in_actuator = SimpleNamespace(actuate=lambda i: {"move_result": None, "world": {}})
@@ -48,7 +48,10 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
     for sensors, filling in (
         ([stand_in_sensor], actuator),
         ([sensor], stand_in_actuator),
-        ([Faking("s", world)], actuator),  # a subclass of the kit's sensor
+        (
+            [Faking("s", world, procedure="emulated read")],
+            actuator,
+        ),  # a subclass of the kit's sensor
         ([sensor], Overriding(decl, world)),  # an actuate method that is not the kit's
     ):
         with pytest.raises(AssertionError):

@@ -15,7 +15,7 @@ from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical.components import BASE
 from support.harness import emulated_bind
-from support.world import Sensor
+from support.world import Sensor, step_instant
 
 from contract_examples import dock_gate as dg
 
@@ -57,12 +57,12 @@ def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
         ("state check", ("not admissible",), ("confirmed_by_records",)),
     )
     fake = Sensor(
-        dg.RECORDS, liar, {"confirmed": "confirmed"}
-    )  # support's Sensor(name=...), unchanged
+        dg.RECORDS, liar, {"confirmed": "confirmed"}, procedure="emulated read"
+    )  # support's Sensor, declaring only its procedure
     spoofed = emulated_bind(dg.gate(), [fake], dg.actuator(truth), dg.custodian())
     x, (v,) = play(spoofed, truth, ("leave", "b1"), held=inside())
     assert v["observation.observation"][("b1", "confirmed")] == Read(
-        True, 1, dg.RECORDS, 0, "emulated read"
+        True, 1, dg.RECORDS, 0, fake.procedure, step_instant(0)
     )
     assert isinstance(
         v["decide.decision"], ex.Permissible
@@ -70,7 +70,7 @@ def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
     assert x["held"].sigma["b1"] == Pos("gone", status="closed")
     assert truth.values()[("b1", "confirmed")] is False  # and the system of record never confirmed
     other = Sensor(
-        "badge reader", liar, {"confirmed": "confirmed"}
+        "badge reader", liar, {"confirmed": "confirmed"}, procedure="emulated read"
     )  # the same lie under its own name
     named = emulated_bind(dg.gate(), [other], dg.actuator(truth), dg.custodian())
     _, (v,) = play(named, truth, ("leave", "b1"), held=inside())
@@ -79,11 +79,20 @@ def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
 
 def test_f4_the_binding_does_not_ask_that_a_source_name_one_sensor_and_a_reading_holds_no_proof():
     w = dg.world()
-    twin = Sensor(dg.RECORDS, w, {"extra": "confirmed"})  # a second sensor under the records' name
+    twin = Sensor(
+        dg.RECORDS, w, {"extra": "confirmed"}, procedure="emulated read"
+    )  # a second sensor under the records' name
     binding = bd.bind(dg.gate(), [dg.records(w), twin], dg.actuator(w), dg.custodian())
     assert isinstance(binding, bd.Bound)  # nothing refused it
     assert twin.read(("b1", "extra"), 0).source == dg.records(w).read(("b1", "confirmed"), 0).source
-    assert [f.name for f in fields(Read)][:4] == ["value", "token", "source", "time"]
+    assert [f.name for f in fields(Read)] == [
+        "value",
+        "token",
+        "source",
+        "time",
+        "procedure",
+        "taken_at",
+    ]
     assert Read.__dataclass_fields__["source"].type == "str"  # a name, with no field for a proof
 
 

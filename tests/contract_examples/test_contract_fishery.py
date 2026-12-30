@@ -38,7 +38,9 @@ def test_f3_bind_refuses_two_sensors_claiming_one_variable():
         sensed_twice()
     world = EmulatedWorld({(CASE, "stock"): 1.0})
     with pytest.raises(ValueError, match="claims every variable, and another sensor is bound"):
-        bd.observation(fishery(), [gauges(world)[0], Sensor("all", world)], None)
+        bd.observation(
+            fishery(), [gauges(world)[0], Sensor("all", world, procedure="emulated read")], None
+        )
 
 
 def test_f3_two_gauges_read_one_stock_under_two_variables_and_their_readings_differ_in_procedure_and_time():

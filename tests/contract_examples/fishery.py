@@ -184,11 +184,11 @@ class Yard:
         return {"actor": Who("warden"), "verdict": ex.ALLOWED}
 
 
-def ticking(minute: int) -> Callable[[], str]:
+def ticking(minute: int) -> Callable[[int], str]:
     """A sensor's clock for the example: each call is the next minute from ``minute`` past nine, ISO 8601 with offset."""
     calls = count(minute)
 
-    def now() -> str:
+    def now(n: int) -> str:
         m = next(calls)
         return f"2026-12-30T{9 + m // 60:02d}:{m % 60:02d}:00-05:00"
 
@@ -251,8 +251,8 @@ def sensed_twice() -> None:
     """Binding two sensors that claim one declared variable (the claim check of ``bind``)."""
     world = EmulatedWorld({(CASE, "stock"): 1.0})
     sensors = [
-        Sensor("a", world, {"stock_sonar": "stock"}),
-        Sensor("b", world, {"stock_sonar": "stock"}),
+        Sensor("a", world, {"stock_sonar": "stock"}, procedure="emulated read"),
+        Sensor("b", world, {"stock_sonar": "stock"}, procedure="emulated read"),
     ]
     bd.bind(
         fishery(),

@@ -456,7 +456,8 @@ class Office:
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
         # The adapters report an absent record as read absent: no value, token 0.
         obs = {
-            key: Read(*world.get(key, (None, 0)), "requirements", held.n) for key in sorted(keys)
+            key: Read(*world.get(key, (None, 0)), "requirements", held.n, "requirement lookup")
+            for key in sorted(keys)
         }
         afforded = u.action != "attest" or bool(u.params.get("attestation"))  # no empty rationale
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}

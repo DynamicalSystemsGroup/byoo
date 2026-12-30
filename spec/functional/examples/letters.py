@@ -409,6 +409,11 @@ TOKENS = {
 """The toy authority's fixed token table."""
 
 
+def instant(n: int) -> str:
+    """The time the office's register took a reading at resolution ``n``: ``n`` seconds into the example's day."""
+    return f"2026-01-01T{n // 3600:02d}:{n // 60 % 60:02d}:{n % 60:02d}+00:00"
+
+
 @dataclass
 class Office:
     """The rig: an authority, adapters, systems of record, measures and stores in memory, and the persisting hookup."""
@@ -434,7 +439,7 @@ class Office:
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = self.letters.reads(u, held.sigma)
         obs = {
-            key: Read(*world[key], "letters", held.n, "letter register")
+            key: Read(*world[key], "letters", held.n, "letter register", instant(held.n))
             for key in keys
             if key in world
         }

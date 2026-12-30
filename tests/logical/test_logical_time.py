@@ -113,7 +113,9 @@ class Run:
         # the custodian's own clock sensor, apart from the one observation reads: the same instant, another offset
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
-        gauge = Sensor("gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor(
+            "gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES}, procedure="emulated read"
+        )
         self.binding = emulated_bind(
             self.decl,
             [gauge, self.clock] if read_clock else [gauge],
@@ -331,7 +333,7 @@ def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permissible():
 
 
 def belief(**values):
-    obs = {(CASE, k): ex.Read(v, 1, "s", 0) for k, v in values.items()}
+    obs = {(CASE, k): ex.Read(v, 1, "s", 0, "fixture lookup") for k, v in values.items()}
     return SimpleNamespace(case=CASE, observation=obs)
 
 
