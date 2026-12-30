@@ -61,10 +61,11 @@ def test_only_the_domain_and_the_process_are_declared_and_the_game_runs_on_an_em
         kit.refusals(first)[0][1][0] == "not afforded"
     )  # the process: decide has no draft to decide
     assert (
-        kit.actuated(written) == "actuated" and run.world.values()[(CASE, "text")] == "a first line"
+        kit.actuated(written) == "applied" and run.world.values()[(CASE, "text")] == "a first line"
     )
     assert run.position(CASE) == Pos("accepted", status="closed")  # the chain of three actuations
-    assert kit.actuated(submitted) == "no write" and kit.actuated(decided) == "actuated"
+    assert kit.actuated(submitted) == "applied" and kit.actuated(decided) == "applied"
+    assert submitted["actuate.move_result"].written == ()  # the submit writes nothing
     assert kit.event_kinds(decided) == ["decision", "actuation", "stage entered"]
     assert {z.env.roles for z in run.store.entries} == {
         frozenset({"none"})

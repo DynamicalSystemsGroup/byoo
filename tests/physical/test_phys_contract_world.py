@@ -53,13 +53,13 @@ def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_
     run = desk()
     run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     retried = run.resolve("ana", "write", D1, {"text": "mine"})
-    assert kit.actuated(retried) == "actuated" and run.world.values()[(D1, "text")] == "mine"
+    assert kit.actuated(retried) == "applied" and run.world.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permissible_decision_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
-    assert kit.actuated(v) == "actuated"
+    assert kit.actuated(v) == "applied"
     assert run.world.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 

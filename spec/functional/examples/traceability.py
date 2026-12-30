@@ -339,7 +339,7 @@ class Trace:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)
@@ -353,7 +353,7 @@ class Trace:
         u = d.move
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("actuated", "no write"):
+        if o is not None and o.kind == "applied":
             if u.action == A_Y:
                 events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
             else:
@@ -486,7 +486,7 @@ class Office:
         u = d.move
         for k, value in (writes := declared_writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        kind = "actuated" if writes or u.action == A_Y else "no write"
+        kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:

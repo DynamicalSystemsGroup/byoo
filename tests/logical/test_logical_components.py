@@ -198,7 +198,7 @@ def measured(decl):
     def actuate(i):
         d = i["decision"]
         if isinstance(d, Permissible) and d.move.action == "a_y":
-            return {"move_result": MoveResult("actuated"), "world": i["world"]}
+            return {"move_result": MoveResult("applied"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the metrics' variables of every held case

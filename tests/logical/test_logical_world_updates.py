@@ -88,7 +88,7 @@ def test_a_game_with_all_three_updates_empty_runs_as_before():
     )
     assert rig.decl.updates == Updates() == Updates({}, None, None)
     v = rig.do()
-    assert v["actuate.move_result"] == ex.MoveResult("actuated", ("a", "b"))  # no change recorded
+    assert v["actuate.move_result"] == ex.MoveResult("applied", ("a", "b"))  # no change recorded
     assert v["observation.reports"] == ()
     assert "forecasts" not in v["decide.decision"].reads
     assert rig.world.values() == {(CASE, "a"): 10.0, (CASE, "b"): 20.0, (CASE, "c"): 3.0}

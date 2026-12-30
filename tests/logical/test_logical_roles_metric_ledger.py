@@ -179,7 +179,7 @@ class Desk:
         writes = self.decl.writes(u.action, u.params)
         for k, value in writes.items():
             world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
-        kind = "actuated" if writes or u.action == "a_y" else "no write"
+        kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i):

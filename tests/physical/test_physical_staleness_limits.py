@@ -128,13 +128,13 @@ def actuate_of(rig):
     return rig.binding.binds["actuate"]
 
 
-def late_move_result_kind(seconds):
+def late_move_result(seconds):
     rig, permissible, held = decision_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
         {"decision": permissible, "held": held, "disturbance": rig.world.disturbance()}
     )
-    return out["move_result"].kind
+    return out["move_result"]
 
 
 def serial_refusal(seconds):
@@ -150,26 +150,26 @@ def serial_refusal(seconds):
 
 def test_current_p1_a_clock_guarded_permissible_decision_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
     assert (
-        late_move_result_kind(LATE) == "no write"
+        late_move_result(LATE).kind == "applied" and not late_move_result(LATE).written
     )  # the limit: the permissible decision actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
 def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
     assert (
-        late_move_result_kind(10_000) == "no write"
+        late_move_result(10_000).kind == "applied" and not late_move_result(10_000).written
     )  # a delay of hours changes nothing: no bound on a clock read
 
 
 @PHASE_4
 def test_remedy_p1_a_clock_guarded_permissible_decision_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
-    assert late_move_result_kind(LATE) == "stale"
+    assert late_move_result(LATE).kind == "stale"
 
 
 def test_guard_p1_a_permissible_decision_actuated_before_its_deadline_still_actuates():
     assert (
-        late_move_result_kind(DEADLINE) == "no write"
+        late_move_result(DEADLINE).kind == "applied" and not late_move_result(DEADLINE).written
     )  # the deadline itself is not late; the remedy keeps it
 
 
@@ -185,7 +185,7 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     out = actuate_of(rig)(
         {"decision": permissible, "held": before, "disturbance": rig.world.disturbance()}
     )
-    assert out["move_result"].kind == "no write"
+    assert out["move_result"].kind == "applied" and out["move_result"].written == ()
 
 
 # P-2.
@@ -249,13 +249,13 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
         tuned,
         actions=tuple(replace(a, rule=None) if a.name == "adjust" else a for a in tuned.actions),
     )
-    assert Rig(decl=bare).adjust(5.0) == "actuated"  # with no rule the same actuation goes through
+    assert Rig(decl=bare).adjust(5.0) == "applied"  # with no rule the same actuation goes through
 
 
 @PHASE_4
 def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates():
     move_result_kinds, rig = under_drift()
-    assert move_result_kinds == ["actuated"] * ROUNDS
+    assert move_result_kinds == ["applied"] * ROUNDS
     assert rig.world.values()[KEY] == 5.0
 
 

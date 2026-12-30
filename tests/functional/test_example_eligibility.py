@@ -77,7 +77,15 @@ def test_an_amendment_moves_through_review_and_an_assessment_to_release():
     ]  # fmt: skip
     assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no assessment yet
     kinds = [o and o.kind for o in (out["reply.result"].move_result for out in r.outputs)]
-    assert kinds == ["actuated", "no write", "no write", None, "actuated", "actuated"]
+    assert kinds == ["applied", "applied", "applied", None, "applied", "applied"]
+    written = [o and o.written for o in (out["reply.result"].move_result for out in r.outputs)]
+    assert [bool(w) for w in written if w is not None] == [
+        True,
+        False,
+        False,
+        False,
+        True,
+    ]  # the assessment writes none
     assert r.trajectory[5]["held"].y == ((0.0,), 4)
     last = r.trajectory[-1]
     assert value(last, "released") == value(last, "draft") == V2  # δ marks the draft released

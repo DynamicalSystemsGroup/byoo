@@ -1,6 +1,6 @@
 """CT-CU-1 and CT-CU-2 (test design 3.1): the custodian's boundary, as the spec can run it today.
 
-* CT-CU-1 (7.3 row 6, K-1): a store that declines an append changes no decision. The result says the write actuated, the
+* CT-CU-1 (7.3 row 6, K-1): a store that declines an append changes no decision. The result says the write was applied, the
   decision, the move result, the world and the held state are those of a store that accepts, and the entries are what the
   store kept. The other half of the case (the decline told as ``cannot be determined`` on the entries, naming the store)
   needs the append's outcome as a value, which the spec's ``Entries`` port cannot hold: it is a phase-4 case.
@@ -59,12 +59,13 @@ def test_a_store_that_declines_every_append_changes_no_decision_move_result_worl
             "reply.result",
         ):
             assert a[port] == b[port], port
-    assert [kit.actuated(v) for v in other] == ["actuated", "no write", "actuated", None]
+    assert [kit.actuated(v) for v in other] == ["applied", "applied", "applied", None]
+    assert [bool(v["actuate.move_result"].written) for v in other[:3]] == [True, False, True]
     assert declining.world.values() == kept.world.values() and declining.held == kept.held
     assert declining.position(CASE) == Pos("accepted", status="closed")
 
 
-def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_the_write_actuated(
+def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_the_write_was_applied(
     monkeypatch,
 ):
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
@@ -75,7 +76,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     )  # every event was offered to the store
     assert v["verbose persistence.entries"] == () and run.store.entries == []
     reply = v["reply.result"]
-    assert reply.move_result.kind == "actuated" and reply.decision == v["decide.decision"]
+    assert reply.move_result.kind == "applied" and reply.decision == v["decide.decision"]
     assert run.world.values()[(CASE, "text")] == "a line"
 
 
@@ -121,9 +122,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
 def test_the_same_draft_under_a_verified_credential_is_read_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert (
-        kit.actuated(v) == "actuated" and v["observation.observation"] and (CASE, "text") in reads
-    )
+    assert kit.actuated(v) == "applied" and v["observation.observation"] and (CASE, "text") in reads
 
 
 @pytest.mark.parametrize(

@@ -133,7 +133,7 @@ def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
     _, vx = a.resolve(x, ask("flag"), late=other)
     _, vy = b.resolve(x, ask("flag"), late=other)
     assert {k: vy[k] for k in vx} == vx
-    assert vy["actuate.move_result"].kind == "no write"
+    assert vy["actuate.move_result"].kind == "applied"
     _, vz = a.resolve(x, ask("flag", case="c2"), late=other)
     _, vw = b.resolve(x, ask("flag", case="c2"), late=other)
     assert vz["actuate.move_result"].kind == vw["actuate.move_result"].kind == "stale"
@@ -160,7 +160,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     seen = v["observation.observation"]
     assert seen[("c1", "reading_a")].value == 12.0 and seen[("c1", "reading_b")].value == 11.5
     assert seen[("c1", "reading_a")].source == "sensor a"
-    assert v["actuate.move_result"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "applied" and nxt["world"] == x["world"]
     assert nxt["held"].sigma == x["held"].sigma
 
 
@@ -175,7 +175,7 @@ def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_t
     x = x0(a=30.0)
     for before in (x, ev.resolve(x, ask("flag"))[0]):
         nxt, v = ev.resolve(before, ask("consider"))
-        assert v["actuate.move_result"].kind == "no write"
+        assert v["actuate.move_result"].kind == "applied"
         assert nxt["world"] == before["world"]
         assert nxt["held"].sigma == before["held"].sigma and nxt["held"].y == before["held"].y
         assert nxt["held"].n == before["held"].n + 1

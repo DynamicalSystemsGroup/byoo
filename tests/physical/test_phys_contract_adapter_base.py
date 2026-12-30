@@ -22,7 +22,7 @@ from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
-ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
+ACCEPTED = {"applied", "stale", "cannot be determined"}
 """The move results a world may give a write (:class:`functional.base.MoveResult`'s kinds)."""
 
 
@@ -107,7 +107,7 @@ class AdapterContract:
 
     def test_a_write_through_the_current_token_actuates(self, world):
         token = self.sensor(world).read(TEXT, 0).token
-        assert self.write(world, token) == "actuated"
+        assert self.write(world, token) == "applied"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
     def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
@@ -117,7 +117,7 @@ class AdapterContract:
         assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
         assert world.snapshot() == before
         assert (
-            self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"
+            self.write(world, self.sensor(world).read(TEXT, 1).token) == "applied"
         )  # after a re-read it actuates
 
 

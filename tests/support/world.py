@@ -26,7 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock
-from logical.declarations import A_Y, GameDeclaration, Key
+from logical.declarations import GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -292,7 +292,7 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or actuated."""
+        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or applied."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
@@ -320,7 +320,7 @@ class Actuator:
                     )
                 values |= {k: supplied[k] for k in missing}
             self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
-        kind = "actuated" if names or u.action == A_Y else "no write"
+        kind = "applied"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names)), changes),
             "world": self.world.snapshot(),

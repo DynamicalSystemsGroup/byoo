@@ -115,7 +115,7 @@ class Lossy(Actuator):
 
     def actuate(self, i: Mapping[str, object]) -> dict:
         out = super().actuate(i)
-        if out["move_result"] is not None and out["move_result"].kind == "actuated":
+        if out["move_result"] is not None and out["move_result"].kind == "applied":
             self.attempts.append(out["move_result"])
             out["move_result"] = self.says
         return out
@@ -139,7 +139,7 @@ class Slow(Actuator):
         )  # lists, changed in place: bind's copy of the actuator shares them
         self.due.clear()
         out = super().actuate(i)
-        if out["move_result"] is not None and out["move_result"].kind == "actuated":
+        if out["move_result"] is not None and out["move_result"].kind == "applied":
             self.due.append(out["move_result"])
             out["move_result"] = MoveResult("cannot be determined")
         return out
