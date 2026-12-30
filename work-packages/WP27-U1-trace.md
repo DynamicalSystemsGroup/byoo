@@ -48,7 +48,9 @@ WP29-U1 also raises C-B5 (to 0.5) in the same sitting; whichever of the two merg
 | Where an action writes several systems of record, the move is applied when every write is done, stale when any is found stale, queued otherwise; no atomicity is added | C-B5.15 | **for his explicit sight** |
 | The identity is the caller's, given where its intent is that the move cannot happen twice; the base derives none (request option (b) allowed either) | C-B5.26 | **for his explicit sight** |
 | A receipt reaches a resolution from the rig's actuator side, so the five operations stay five | C-B5.27 | |
-| An admitted decision spends an identity at admission, before the move is applied | C-B5.26 | |
+| An admitted decision spends an identity at admission, before the move is applied | C-B5.26 | **for his explicit sight** |
+| C-B3 item (c): the chain starts at a case's first event, where dev said a partition's (default 10) | C-B3 interface | |
+| C-B3 is retitled *Ledger, with the event schema*, with its row in `README.md` section 1; the base holds no store | `bindings.md`, `README.md` | **for his explicit sight** |
 
 ## Settled in the text
 
@@ -58,3 +60,19 @@ WP29-U1 also raises C-B5 (to 0.5) in the same sitting; whichever of the two merg
 - C-B5.9 and C-B5.3 are untouched (WP26's and WP29's). The status of an actuation is read by a guard as the position is (C-B5.16).
 - The glossary: lines only in *result*, *move*, *actuation*, *receipt*, *reading* and *resolution*; no entry added or removed; *identity* stays a player's. The crosswalk's five repeated definitions follow, and one scope note (*unsafe control action*) that said the stale test refuses.
 - Level of detail: the contracts name no function, type or library.
+
+## Consistency edits the rulings force
+
+Each follows from 4.4 (decision and move are two machines; *actuated* is no result of a decision) or 5.2 (no store), and adds no ruling of its own.
+
+| Edit | Where | Mark |
+|---|---|---|
+| *Admitted* for the decision where the text said *actuated* | C-B5.7, C-B5.13, C-B5.17 and its test form, C-B5.18 | consistency edit the ruling forces |
+| A move with a write is queued when admitted and may be settled in the resolution that admitted it; the reply carries the state it ends in | C-B5 table lead-in | consistency edit the ruling forces |
+| Glossary *reading*: the source works with the custodian's choice of which sensors are bound | `glossary.md` | consistency edit the ruling forces (4.2) |
+| C-B3.14's test form speaks of a pipeline stub, not a store | C-B3.14 | consistency edit the ruling forces (5.2) |
+| Stale is no refusal: C-K2, C-K3, C-P1 and C-P2 Refusals say a stale move arises at actuation; each rises one minor (C-K2 0.3 to 0.4, C-K3 0.2 to 0.3, C-P1 0.3 to 0.4, C-P2 0.4 to 0.5) | `couplings.md`, `parts.md` | consistency edit the ruling forces (4.4) |
+| The append gap names the ledger's pipeline | `README.md` section 5 *Extension*; `adapter.md` gaps | consistency edit the ruling forces (5.2) |
+| C-K5 no longer cites C-P4.3; C-K5 0.1 to 0.2 | `couplings.md` | consistency edit the ruling forces (5.2) |
+| *Admitted* for the decision in C-P2.1, .5, .7, C-K2.5, C-K5.6 and `README.md` section 5's *Warning* row; the provenance kind *actuated* (C-B3.2, C-K6.6, C-K6) stays | `parts.md`, `couplings.md`, `README.md` | consistency edit the ruling forces (4.4) |
+| *Log store* becomes *ledger* in the C-B3 header line and C-B5's *Not here* row | `bindings.md`, `adapter.md` | consistency edit the ruling forces (5.2) |
