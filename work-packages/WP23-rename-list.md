@@ -4,6 +4,8 @@ What the 29 Dec rulings rename in the specification and its tests, to what, and 
 
 Reference commit: `05c567e365075eb4711ae1381b2883c337456dcb`
 
+Head commit: `84b949a48a81dcb3f719f444c0906c5e1cc22523`
+
 The reference commit is the `dev` head that unit U2 branched from, after the approved glossary merged (`05c567e3`). The counts below are taken at it and at the head of the unit, the commit that made the renames. The head is named in the line `Head commit` once that commit exists; until then the check reads the working tree.
 
 **How to read old text.** `git show <reference commit>:<path>` prints a file as it was; `git grep -ciEw '<pattern>' <reference commit> -- <path>` counts a pattern's lines per file. The check compares each changed file under `spec/`, `tests/` and `notes/mission-2/architecture/contracts/` with its text at the reference commit.
