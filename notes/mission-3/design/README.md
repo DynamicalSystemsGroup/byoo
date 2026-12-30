@@ -48,7 +48,7 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 
 | batch | request | sitting | contract area | questions | notices |
 |---|---|---|---|---|---|
-| 1 | 1-declaration.md | first | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1; a new coupling contract) | 4 | 0 |
+| 1 | 1-declaration.md | first | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1, a join titled a coupling; a new contract for the glossary's coupling) | 4 | 0 |
 | 2 | 2-metrics.md | second | metrics (C-P3, C-K4) | 2 | 1 |
 | 3 | 3-playbooks.md | second | playbooks (a new playbook contract; C-B5.3) | 1 | 0 |
 | 4 | 4-hookups.md | second | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |

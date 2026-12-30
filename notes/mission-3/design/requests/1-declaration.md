@@ -13,9 +13,9 @@
 
 **Items.** Q1
 
-**Contract.** C-P1 (Version 0.2), the world model, whose interface and invariants C-P1.1 to C-P1.8 declare the kinds of fact, their authority (C-P1.2: one for each kind), what a write leaves when a confirm is refused and the event kinds, and no law of motion; C-K2 (Version 0.2) (C-K2.5: each stage and step declares the kinds an action there may write; C-K2.7: the write check reads the action's declared writes and the case's position); C-B1 (Version 0.2), whose system of record supplies the values a write leaves; `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action`.
+**Contract.** C-P1 (Version 0.2), the world model, whose interface and invariants C-P1.1 to C-P1.8 declare the kinds of fact, their authority (C-P1.2: one for each kind), what a write leaves when a confirm is refused and the event kinds, and no law of motion; C-K2 (Version 0.2) (C-K2.5: each stage and step declares the kinds an action there may write (Mission 2's *step* is a place within a stage, not the retired `step`); C-K2.7: the write check reads the action's declared writes and the case's position); C-B1 (Version 0.2), whose system of record supplies the values a write leaves; `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action`.
 
-**Question.** Must a game declare how the facts of its world model change, both when a move is applied and on their own as the world changes, and where?
+**Question.** Where must a game declare how the facts of its world model change?
 
 **Evidence.**
 - `tests/contract_examples/test_contract_fishery.py::test_q1_the_stock_regrows_by_the_emulated_worlds_dynamics_and_no_resolution_runs_the_law` shows that the stock's regrowth is run by test support's emulated world and that no resolution runs it, so the state of play is as it was.
@@ -49,9 +49,9 @@
 - (c) A guard reads the state of play as the move would produce it, from its declared write values, and reads no parameter itself.
 
 **What a ruling changes.**
-- (a) C-P2.6 is rewritten to the guard's inputs as the spec has them, with a sentence that a guard reads no parameter, and C-B5.9's "with its values" is clarified to mean the declared write values; `Belief` and `state_check` do not change; the pin stays and becomes a check of the stated behaviour; the glossary does not change; bears on 1.1: none.
-- (b) C-P2.6 and C-B5.9 name the move's parameters as a guard input; `Belief` gains the parameters and `state_check` passes them; C-B5.4, `listing.py` and `Row`: a row is checked with no parameter values, so a guard over them reads none there, and the ruling must say what a row shows; the pin turns, since the haul of 4 at a catch of 8 is then refused as not admissible; the glossary's *rules* entry, where admissibility depends on the state of play alone, gains the move itself; bears on 1.1: none.
-- (c) C-P2.6 and C-B5.9 name the state the move would produce as a guard input; `Belief` gains that state and `state_check` forms it; C-B5.4, `listing.py` and `Row`: a row is checked with no parameter values, so a guard over them reads none there, and the ruling must say what a row shows; the pin turns only with 1.1 (b) or (c), since the harvest declares no values and has no such state under 1.1 (a); the glossary does not change; bears on 1.1: a move whose values come from the systems of record has no such state under (a).
+- (a) C-P2.6 is rewritten to the guard's inputs as the spec has them, with a sentence that a guard reads no parameter, and C-B5.9's "with its values" is clarified to mean the declared write values; `Belief` and `state_check` do not change; the pin stays and becomes a check of the stated behaviour; the glossary does not change; bears on 1.1 and 4.5: none.
+- (b) C-P2.6 and C-B5.9 name the move's parameters as a guard input; `Belief` gains the parameters and `state_check` passes them; C-B5.4, `listing.py` and `Row`: a row is checked with no parameter values, so a guard over them reads none there, and the ruling must say what a row shows; the pin turns, since the haul of 4 at a catch of 8 is then refused as not admissible; the glossary's *rules* entry, where admissibility depends on the state of play alone, gains the move itself; bears on 1.1: none, and on 4.5 (b) and (c): the guards' inputs then carry the pending record.
+- (c) C-P2.6 and C-B5.9 name the state the move would produce as a guard input; `Belief` gains that state and `state_check` forms it; C-B5.4, `listing.py` and `Row`: a row is checked with no parameter values, so a guard over them reads none there, and the ruling must say what a row shows; the pin turns only with 1.1 (b) or (c), since the harvest declares no values and has no such state under 1.1 (a); the glossary does not change; bears on 1.1: a move whose values come from the systems of record has no such state under (a), and on 4.5 (b) and (c): the guards' inputs then carry the pending record.
 
 ### 1.3 A guard that cannot be determined
 
@@ -59,11 +59,11 @@
 
 **Contract.** C-P2 (Version 0.3) (C-P2.5: guards and their strengths); C-K2 (Version 0.2) (C-K2.3 and C-K2.8: a condition reads as met, unmet or cannot be determined, and a system of record that cannot say is never read as met or broken; C-K2.4: a MUST guard names a condition declared there), whose title is *Process–domain coupling*, a join of two parts, so that its three readings are those of the condition a rule's guard names and not those of the glossary's coupling; C-B5 (Version 0.3) (C-B5.9: a system of record that cannot be read is cannot be determined, never allowed); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check`. No contract declares the glossary's coupling, so a declaration for it would be new.
 
-**Question.** Where does the third value, cannot be determined, live in a game's declaration, and must it carry a reason?
+**Question.** How must a game's declaration say that a guard cannot be determined?
 
 **Evidence.**
-- `tests/contract_examples/test_contract_review_desk.py::test_f1_a_must_guard_that_cannot_be_determined_refuses_and_is_not_a_false_guard` shows that a MUST guard that cannot be determined refuses with the kind cannot be determined, apart from the kind not admissible that a false guard gives.
-- `tests/contract_examples/test_contract_review_desk.py::test_f1_a_should_guard_that_cannot_be_determined_warns_in_its_own_kind_and_is_permissible` shows that a SHOULD guard that cannot be determined permits the move and warns as cannot be determined, apart from not met.
+- `tests/contract_examples/test_contract_review_desk.py::test_f1_a_must_guard_that_cannot_be_determined_refuses_and_is_not_a_false_guard` shows that a MUST guard that cannot be determined refuses, naming the fault cannot be determined, apart from the fault not admissible that a false guard names.
+- `tests/contract_examples/test_contract_review_desk.py::test_f1_a_should_guard_that_cannot_be_determined_warns_in_its_own_kind_and_is_permissible` shows that a SHOULD guard that cannot be determined permits the move and warns with its own name, cannot be determined, apart from not met.
 - `tests/contract_examples/test_contract_review_desk.py::test_f1_an_undetermined_guard_moves_nothing_and_writes_nothing` shows that a refusal for an undetermined guard moves no case and writes nothing.
 - `tests/contract_examples/test_contract_review_desk.py::test_q8_a_guard_cannot_say_why_it_is_undetermined_and_no_coupling_is_declared` shows that a fact never read and a report still outstanding give one and the same refusal, and that `Condition` has four fields and the declarations hold no coupling.
 

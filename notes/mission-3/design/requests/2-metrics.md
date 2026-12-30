@@ -53,7 +53,7 @@
 **What a ruling changes.**
 - (a) C-P3.5 and C-K4.7 state the behaviour and their Versions are raised; no `spec/` symbol changes; both pins stay and become checks of the stated behaviour; the glossary does not change; bears on 2.1: none.
 - (b) C-P3.5 and C-K4.7 require a fall; `rule_holds` changes in its elementwise and directional forms and `Rule` does not; the first pin turns, since the move of zero change is refused; the second stays a pin; the glossary does not change; bears on 2.1: the kind of potential a game's moves are judged against.
-- (c) C-P3.5 gains the case a weighting names, and C-K4.4 changes too if a coupling entry names the case; `Rule` gains the case and the rule check reads the move's case; the second pin turns, since an action's move on another traveller's case is refused; the first stays a pin; the glossary does not change; bears on 2.1: the rule then judges the mover's own standing, which a requirement under 2.1 (b), (c) or (d) reads.
+- (c) C-P3.5 gains the case a weighting names, and C-K4.4 changes too if a C-K4 entry names the case; `Rule` gains the case and the rule check reads the move's case; the second pin turns, since an action's move on another traveller's case is refused; the first stays a pin; the glossary does not change; bears on 2.1: the rule then judges the mover's own standing, which a requirement under 2.1 (b), (c) or (d) reads.
 - (d) The edits of (b) and (c) together; `rule_holds`, `Rule` and the rule check change; both pins turn; the glossary does not change; bears on 2.1 as (c) does.
 
 ### Notice: F6
