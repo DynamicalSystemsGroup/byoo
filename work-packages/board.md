@@ -140,7 +140,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U3 | Python developer | WP26-U3 | merged | | 1.3: `Undetermined` and the handler; merged `2e06eacc` |
 | WP26-U4a | Python developer | WP26-U4a | merged | | 1.1: the three updates and each change's kind; merged `9a238bea` |
 | WP26-U4c | Python developer | WP26-U4c | merged | | a row never raises on an action whose writes need parameters |
-| WP26-U5 | Python developer | WP26-U5 | building | | the estimator test |
+| WP26-U5 | Python developer | WP26-U5 | merged | | the estimator test |
 | WP29-U2 | Python developer | WP29-U2 | building | | the playbook executable |
 | WP27-U4r | Python developer | WP27-U4r | fix round | merging dev | the move result kinds renamed, mechanical |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |

@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 17:59: U5 merged
+
+- **U5** (D-4, R-7): the estimator test, `tests/contract_examples/stock_gauging.py` and its test, no spec/ change. Built under the ACE's three rulings (WP26-decisions): the estimate persists only through a declared `record` move (the harness writes no game fact; setting the gauge is the outside world changing); the observation update carries the recorded estimate to the reading's time by the game's own law, then corrects; a harvest runs in time order (carry to its own time, subtract, stamp). The fresh review (not the reviewer who proposed the harvest fix) PASS: the test's recursion independent of the module, matching the reviewer's own textbook recursion at all ten events; six mutations red. The R-7 greps empty. Gate rc 0 (3,769 passed, 4 skipped, 6 xfailed); `ci/WP26-U5` green at `b24f897c`; merged. The ACE takes to him at the design acceptance: an estimator's belief carries forward only through a move that writes it.
+
 ## Wed 30 Dec 2026, 17:15: U4c merged
 
 - **U4c:** review PASS WITH FIXES (one missing pin, `_written_for`'s KeyError); the pin's delta review PASS. Also fixed in U4c, the PM's call with the ACE's agreement: `wr_of` no longer swallows KeyError, so a typo in `values` raises in a row as in the act. Rows over every example game: only the tender bidders' rows at `open` changed (from raising to permissible). Gate rc 0 (3,744 passed, 4 skipped, 6 xfailed); `ci/WP26-U4c` green at `dd913460`; merged.
