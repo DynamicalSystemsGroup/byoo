@@ -839,15 +839,16 @@ def test_the_index_states_its_sources_once_and_in_the_one_form(index_text):
     assert sources_problems(index_text) == []
 
 
-# --- the real record: the slots file, part one ----------------------------------------------------------
+# --- the real record: the slots file ---------------------------------------------------------------------
 SLOTS = RESEARCH / "slots.md"
-SLOTS_ONE = ["world model", "rules", "roles"]
+SLOT_ITEMS = [name for name, kind in ITEMS.items() if kind == "slot"]
 
 
-def test_the_slots_file_holds_the_entries_of_its_first_three_slots_in_form(index_text):
+def test_the_slots_file_holds_the_entries_of_all_seven_slots_in_form(index_text):
     assert SLOTS.is_file(), "notes/mission-3/research/slots.md is missing"
     text = SLOTS.read_text()
-    assert area_problems(text, SLOTS_ONE) == []
+    assert len(SLOT_ITEMS) == 7
+    assert area_problems(text, SLOT_ITEMS) == []
     ids = fault_ids(index_text)
     for heading, body in entries(text):
         assert entry_problems(heading, body, ROOT, ids) == []
