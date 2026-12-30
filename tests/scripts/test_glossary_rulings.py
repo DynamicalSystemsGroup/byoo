@@ -31,6 +31,25 @@ NEW_ENTRIES = {
     "assessment": (5, "narrower"),
 }
 
+# The entry of 30 Dec 2026, 14:40 (his glossary ruling): the one new name, *play* the noun, apart from play the verb.
+PLAY_ENTRY = {"play": (3, "narrower")}
+
+# What the reworded and the new entries must say, from the rulings of 30 Dec (14:17, 3.1; 14:40): section, key, phrases.
+HOLDS = [
+    (
+        3,
+        "play",
+        (
+            "playbook",
+            "state of play",
+            "run of play",
+            "cannot be determined",
+            "A play may be implemented as a skill file",
+        ),
+    ),
+    (3, "playbook", ("collection of plays", "guidance, not rules")),
+]
+
 # The names of every entry by section, as they are after the change: the approved glossary's, the seven, and the four.
 SNAPSHOT = {
     1: [
@@ -69,6 +88,7 @@ SNAPSHOT = {
         "call",
         "listing",
         "query",
+        "play",
         "playbook",
         "policy",
         "SOP",
@@ -181,7 +201,7 @@ SECTION_8 = [
     "socket, port",
     "measurement, for a sensor's output",
     "game form",
-    "skill, skill file",
+    "skill, skill file (except as the way a play is implemented)",
     "model (on its own)",
     "system (on its own)",
     "cooperative",
@@ -268,6 +288,7 @@ CHANGED = [
         "rig; a deployment where it runs on the facilities at its fieldsite",
         whole=True,
     ),
+    Changed(3, "playbook", 2, "a markdown file", "collection of plays"),
     Changed(9, "step", 1, "resolving a move", "a resolution; resolving a move", whole=True),
 ]
 
@@ -413,8 +434,47 @@ def check_no_entry(text: str, words: list[str]) -> list[str]:
     return problems
 
 
+def check_holds(text: str, holds: list[tuple[int, str, tuple[str, ...]]]) -> list[str]:
+    """Each entry named holds each phrase in its byoo's-sense cell."""
+    problems: list[str] = []
+    rows = sections(text)
+    for number, key, phrases in holds:
+        keyed = [c for c in rows.get(number, []) if plain(c[0]).lower() == key]
+        if len(keyed) != 1 or len(keyed[0]) < 3:
+            problems.append(f"section {number}: {key!r} is {len(keyed)} rows")
+            continue
+        problems += [f"{key!r} does not say {p!r}" for p in phrases if p not in keyed[0][2]]
+    return problems
+
+
+SKILL = re.compile(r"\bskills?\b", re.IGNORECASE)
+SKILL_FILE = re.compile(r"\bskill files?\b", re.IGNORECASE)
+IMPLEMENTS = re.compile(
+    r"\b(?:a|each|every) plays? (?:is|are|may be) implemented as (?:a )?skill files?\b"
+    r"|\bskill files? (?:is|are|can be|may be) how a play is implemented\b",
+    re.IGNORECASE,
+)
+
+
+def check_skill_words(text: str) -> list[str]:
+    """Outside section 8, *skill* is flagged, and so is each *skill file* that is not inside a phrase saying it is how a play is implemented."""
+    body = re.sub(r"## 8\. Words to avoid.*?(?=\n## |\Z)", "", text, flags=re.DOTALL)
+    problems: list[str] = []
+    for sentence in re.split(r"(?<=[.|])\s+|\n", body):
+        rest = IMPLEMENTS.sub(" ", sentence)  # each allowed phrase covers its own skill file only
+        for hit in SKILL.finditer(rest):
+            if SKILL_FILE.match(rest, hit.start()):
+                problems.append(f"skill file, not as a play's implementation: {sentence.strip()!r}")
+            else:
+                problems.append(f"skill: {sentence.strip()!r}")
+    return problems
+
+
 def check_all(text: str) -> list[str]:
     return [
+        *check_new_entries(text, PLAY_ENTRY),
+        *check_holds(text, HOLDS),
+        *check_skill_words(text),
         *check_snapshot(text, SNAPSHOT),
         *check_entry_form(text, GAP_WORDS),
         *check_new_entries(text, NEW_ENTRIES),
@@ -443,6 +503,17 @@ def test_the_snapshot_holds_the_seven_new_entries_once_and_no_other_word_twice()
 def test_the_four_approved_entries_are_in_the_glossary_as_approved():
     assert check_approved_rows(GLOSSARY.read_text(encoding="utf-8"), APPROVED_ROWS) == []
     assert len(APPROVED_ROWS) == 4
+
+
+def test_the_contracts_use_skill_file_only_as_a_plays_implementation():
+    folder = ROOT / "notes" / "mission-2" / "architecture" / "contracts"
+    for path in sorted(folder.glob("*.md")):
+        assert check_skill_words(path.read_text(encoding="utf-8")) == [], path.name
+
+
+def test_the_snapshot_holds_play_once_in_section_3():
+    assert SNAPSHOT[3].count("play") == 1
+    assert PLAY_ENTRY == {"play": (3, "narrower")}
 
 
 def test_the_glossary_header_names_where_the_rulings_are_recorded():
@@ -509,6 +580,18 @@ def good_small() -> str:
                 lambda m, c=change: m.group(1) + c.new + " |",
                 text,
             )
+    for number, key, phrases in HOLDS:
+        text = re.sub(
+            rf"(\| \*\*{re.escape(key)}\*\* \| y \| )([^|]*)",
+            lambda m, p=phrases: (
+                m.group(1)
+                + m.group(2).replace("x", "").strip()
+                + " "
+                + " ".join(w for w in p if w not in m.group(2))
+                + " "
+            ),
+            text,
+        )
     return text
 
 
@@ -660,4 +743,78 @@ def test_an_approved_entry_whose_text_departs_is_found():
     gap = small(gap={"continuous delivery (CD)": "narrower"})
     assert check_approved_rows(gap, APPROVED_ROWS) == [
         "'continuous delivery (CD)' departs from the approved text"
+    ]
+
+
+# Planted cases: the words skill and skill file, and the play entry.
+
+
+def test_skill_file_as_a_plays_implementation_passes():
+    assert check_skill_words("A play is implemented as a skill file.") == []
+    assert check_skill_words("A skill file can be how a play is implemented, for an agent.") == []
+
+
+def test_skill_file_in_another_use_is_flagged():
+    problems = check_skill_words("A playbook is a skill file.\nThe skill file lists the rules.")
+    assert len(problems) == 2
+    assert all(p.startswith("skill file, not as") for p in problems)
+
+
+def test_skill_file_in_a_sentence_that_only_mentions_playing_or_implementing_is_flagged():
+    for sentence in (
+        "Each skill file is how we play the game, an implementation of our style.",
+        "Players play it; the skill file is implemented by the vendor.",
+    ):
+        assert len(check_skill_words(sentence)) == 1, sentence
+
+
+def test_a_negated_or_second_skill_file_beside_a_plays_implementation_is_flagged():
+    for sentence in (
+        "No play is implemented as a skill file here.",
+        "A skill file is not how a play is implemented, it is a vendor product.",
+        "A play may be implemented as a skill file; every skill file is also how the vendor sells our style.",
+        "Each play is implemented as a skill file, and the skill file is a product the vendor licenses.",
+    ):
+        assert len(check_skill_words(sentence)) == 1, sentence
+
+
+def test_the_play_entry_and_c_p6_say_whether_it_worked_in_those_words():
+    glossary = GLOSSARY.read_text(encoding="utf-8")
+    entry = next(c for c in sections(glossary)[3] if plain(c[0]) == "play")
+    assert "outcome" not in " ".join(entry).lower()
+    parts = (ROOT / "notes/mission-2/architecture/contracts/parts.md").read_text(encoding="utf-8")
+    c_p6 = parts.split("## C-P6 ", 1)[1]
+    assert "outcome" not in c_p6.lower()
+    assert "whether it worked" in c_p6 and "whether a play worked" in c_p6
+
+
+def test_skill_alone_is_flagged_even_beside_a_plays_implementation():
+    assert len(check_skill_words("The agent's skill reads the playbook.")) == 1
+    assert len(check_skill_words("A play is implemented as a skill file, a skill.")) == 1
+
+
+def test_section_8_may_name_the_words():
+    text = (
+        "## 8. Words to avoid\n\n| skill, skill file | x | y |\n\n## 9. Code names\n\n| a | b |\n"
+    )
+    assert check_skill_words(text) == []
+
+
+def test_a_play_entry_without_its_phrases_is_found():
+    assert check_holds(small(), HOLDS) == [
+        *(f"'play' does not say {p!r}" for p in HOLDS[0][2]),
+        *(f"'playbook' does not say {p!r}" for p in HOLDS[1][2]),
+    ]
+
+
+def test_a_missing_play_entry_is_found():
+    assert check_new_entries(small(drop=("play",)), PLAY_ENTRY) == ["'play' is an entry 0 times"]
+    assert check_snapshot(small(drop=("play",)), SNAPSHOT) == ["section 3: missing entry 'play'"]
+
+
+def test_an_old_section_8_row_is_found():
+    text = small(s8=["skill, skill file" if w.startswith("skill") else w for w in SECTION_8])
+    assert check_first_columns(text, SECTION_8, SECTION_9) == [
+        "section 8: first column lost 'skill, skill file (except as the way a play is implemented)'",
+        "section 8: first column gained 'skill, skill file'",
     ]
