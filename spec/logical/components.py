@@ -226,28 +226,34 @@ def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], li
 
 def _posterior(
     d: GameDeclaration, a: Action, u: ex.Act, obs: Mapping
-) -> tuple[dict, dict[str, str], list[str]]:
+) -> tuple[dict, dict[str, str], list[str], str | None]:
     """The posterior state of a move: its update applied to the prior, the facts it writes but gives not, those beyond.
 
     The prior is the case's observed state, at the time of the readings. Each fact the action writes that neither its
     declared values nor its update give is unknown in the posterior, with its reason (C-P2.6); a fact the update gives
-    beyond the kinds it declares it writes is returned as such, for the state check to refuse (C-K2.5).
+    beyond the kinds it declares it writes is returned as such, for the state check to refuse (C-K2.5). The last is the
+    reason the move's parameters lack one its values or update need, else None: the check refuses the move for it.
     """
     prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
     if not (d.coupled and a.kind == "write"):
-        return prior, {}, []
-    given, beyond, why = a.declared(u.params), [], None
-    if a.update is not None:
-        time = max((r.time for r in obs.values()), default=0)
-        try:
+        return prior, {}, [], None
+    given, beyond, why, unfit = {}, [], None, None
+    time = max((r.time for r in obs.values()), default=0)
+    try:
+        given = a.declared(u.params)
+        if a.update is not None:
             moved = dict(d.updates.moves[a.update](prior, u.params, time))
-        except KeyError as gap:
-            moved, why = {}, f"the update {a.update!r} has no prior value of {gap.args[0]!r}"
-        beyond = sorted(moved.keys() - d.updates.writes[a.update])
-        given |= moved
-    missing = a.written(u.params) - given.keys()
+            beyond = sorted(moved.keys() - d.updates.writes[a.update])
+            given |= moved
+        missing = a.written(u.params) - given.keys()
+    except KeyError as gap:
+        if gap.args[0] in a.params - u.params.keys():
+            why = unfit = f"the move gives no parameter {gap.args[0]!r}"
+        else:
+            why = f"the update {a.update!r} has no prior value of {gap.args[0]!r}"
+        missing = a.wr or frozenset()
     unknown = {k: why or f"the move's update gives no value of {k!r}" for k in sorted(missing)}
-    return prior | given, unknown, beyond
+    return prior | given, unknown, beyond, unfit
 
 
 def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
@@ -276,8 +282,11 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         found += [("not admissible", k) for k in sorted(wr - scope)]
         obs = i.get("observation") or {}
         row = bool(i.get("row"))  # a listing row has no parameters and no posterior state
-        post, unknown, beyond = (None, {}, ()) if row else _posterior(d, a, u, obs)
+        post, unknown, beyond, unfit = (None, {}, (), None) if row else _posterior(d, a, u, obs)
         found += [("not admissible", k) for k in beyond]
+        if unfit:  # an update that needs a parameter the draft omits cannot be applied: refused here, not at actuation
+            found.append((CANNOT, a.update or a.name))
+            why[a.update or a.name] = unfit
         x = ex.Belief(
             u.case,
             i["positions"],
@@ -290,7 +299,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         conds = [(s, d.condition(n)) for s, n in a.guards]
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
-            seen = x
+            seen = x if phi.posterior else replace(x, posterior=None)
             if phi.forecast:
                 state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
                 got = {
@@ -299,7 +308,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                     if k in phi.forecast
                 }
                 asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
-                seen = replace(x, forecast=got)
+                seen = replace(seen, forecast=got)
             try:
                 v = phi.fn(seen)
             except ex.Unreadable as cannot:

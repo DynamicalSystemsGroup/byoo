@@ -97,7 +97,13 @@ def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
     return {"stock": reading.value} if variable in ALIAS else {}
 
 
-UPDATES = Updates({"harvest": harvested}, grown, gauged, {"harvest": frozenset({"catch", "stock"})})
+UPDATES = Updates(
+    {"harvest": harvested},
+    grown,
+    gauged,
+    {"harvest": frozenset({"catch", "stock"})},
+    {"harvest": frozenset({"catch", "stock"})},  # what harvested reads of the state
+)
 """The world model's three updates."""
 
 
@@ -152,7 +158,7 @@ def fishery(eps: float | None = None, *, forecasting: bool = False) -> GameDecla
         tau,
         SCOPE,
         (
-            Condition("under_quota", under_quota, K_PHI["under_quota"]),
+            Condition("under_quota", under_quota, K_PHI["under_quota"], posterior=True),
             Condition("stock_sighted", stock_sighted, K_PHI["stock_sighted"]),
             Condition(
                 "stock_recovers",

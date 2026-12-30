@@ -36,6 +36,8 @@ class Rig:
         self.seen: list = []
         if updates.moves and not updates.writes:  # each move update declares the kinds it writes
             updates = replace(updates, writes=dict.fromkeys(updates.moves, frozenset(wr)))
+        if updates.moves and not updates.reads:  # and the prior facts it reads
+            updates = replace(updates, reads=dict.fromkeys(updates.moves, frozenset(wr)))
         conds = (Condition("asks", lambda x: True, frozenset({"a", "b", "c"}), **(asks or {})),)
         self.decl = GameDeclaration(
             "three facts",
@@ -123,6 +125,7 @@ def test_a_game_keeping_a_spread_as_an_ordinary_kind_of_fact_assembles_and_runs(
         updates=Updates(
             {"widen": lambda s, p, t: {"spread": s["spread"] + p["by"]}},
             writes={"widen": frozenset({"spread"})},
+            reads={"widen": frozenset({"spread"})},
         ),
     )
     assert decl.writes("widen", {"by": 2.0}, {"spread": 1.0}, 0) == {"spread": 3.0}
@@ -257,7 +260,11 @@ def declared(update, stage="s", **kw):
         ),
         tau,
         kw.pop("scope", {stage: {"a", "b"}}),
-        updates=Updates({update: bump_a}, writes={update: kw.pop("kinds", frozenset({"a"}))}),
+        updates=Updates(
+            {update: bump_a},
+            writes={update: kw.pop("kinds", frozenset({"a"}))},
+            reads={update: frozenset({"a"})},
+        ),
         **kw,
     )
 

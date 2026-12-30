@@ -108,6 +108,7 @@ def test_q8_a_guard_says_why_it_is_undetermined_and_two_reasons_give_two_refusal
         "y",
         "forecast",
         "over",
+        "posterior",
     ]
     names = {f.name for f in dataclasses.fields(declarations.GameDeclaration)}
     assert not {n for n in names if "coupl" in n.lower()}

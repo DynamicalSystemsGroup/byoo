@@ -131,7 +131,13 @@ def test_q1_the_declaration_names_three_updates_and_tau_moves_stages_only():
     assert callable_fields == {
         "tau"
     }  # the position map is still the one function slot of the declaration
-    assert {f.name for f in fields(Updates)} == {"moves", "forecast", "observation", "writes"}
+    assert {f.name for f in fields(Updates)} == {
+        "moves",
+        "forecast",
+        "observation",
+        "writes",
+        "reads",
+    }
     run = opened()
     before = run.x["held"].sigma[CASE]
     run.grow()

@@ -110,7 +110,9 @@ class Belief:
     ``params`` is the move's parameters and ``posterior`` the state after the move (its update applied to the
     observed state, the prior), each None in a listing row, which has neither; ``unknown`` maps each fact the move
     writes but its update does not give to the reason. A guard reads them through :meth:`param` and :meth:`after`,
-    which raise :class:`Unreadable` where there is nothing to read (C-P2.6)."""
+    which raise :class:`Unreadable` where there is nothing to read (C-P2.6). The guard judges this belief, the
+    observed state before the move; the actuator writes onto the world's values, so the two can differ where a sensor
+    and the world do."""
 
     case: str | None
     positions: Mapping[str, Pos | None]
@@ -125,6 +127,8 @@ class Belief:
         """The move's parameter ``name``; a listing row has no parameters, so there it cannot be read."""
         if self.params is None:
             raise Unreadable("a listing row has no parameters")
+        if name not in self.params:
+            raise Unreadable(f"the move gives no parameter {name!r}")
         return self.params[name]
 
     def after(self, fact: str) -> object:
@@ -134,12 +138,15 @@ class Belief:
         not give (``unknown``, with its reason).
         """
         if self.posterior is None:
-            raise Unreadable("a listing row has no posterior state")
+            raise Unreadable(NO_POSTERIOR)
         if fact in self.unknown:
             raise Unreadable(self.unknown[fact])
         if fact not in self.posterior:
             raise Unreadable(f"the posterior state holds no {fact!r}")
         return self.posterior[fact]
+
+
+NO_POSTERIOR = "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"
 
 
 class Unreadable(LookupError):
