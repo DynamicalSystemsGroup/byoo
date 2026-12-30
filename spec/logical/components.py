@@ -23,6 +23,7 @@ from logical.declarations import (
     Action,
     EventKind,
     GameDeclaration,
+    Play,
     Undetermined,
     refuse_envelope,
 )
@@ -37,7 +38,7 @@ class Declared(LoopBinding):
     decl: GameDeclaration | None = None
 
 
-ACTUATED = ("actuated", "no write")
+APPLIED = ("applied",)
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
 """Each strength's negation flag: a NOT condition fails when it holds."""
@@ -59,6 +60,9 @@ class Row:
     For such a write the rule is not evaluated: the row's verdict covers the grant, the identity and the guards,
     not the rule, and ``unevaluated`` says so. ``unevaluated`` names the checks the verdict did not evaluate:
     ``("rule check",)`` for that write where it declares a rule, empty otherwise.
+
+    ``plays`` are the playbook's plays whose address the row meets, in declared order (C-B5.3, C-P6): chosen by the
+    actor's roles and the case's stage alone, and apart from the action's own guidance.
     """
 
     action: str
@@ -69,6 +73,7 @@ class Row:
     warnings: tuple[tuple[str, str], ...]
     estimate: ex.Estimated | None
     unevaluated: tuple[str, ...] = ()
+    plays: tuple[Play, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -428,7 +433,7 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permissible) and o is not None and o.kind in ACTUATED:
+        if isinstance(dec, ex.Permissible) and o is not None and o.kind in APPLIED:
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
@@ -469,9 +474,9 @@ def raise_events(d: GameDeclaration) -> Fill:
             {} if made is None else {"processed": made}
         )
         events = [Event("decision", case, *who, payload)]
-        if o is not None and o.kind in ACTUATED and d.metric and u.action == A_Y:
+        if o is not None and o.kind in APPLIED and d.metric and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
-        elif o is not None and o.kind in ACTUATED:
+        elif o is not None and o.kind in APPLIED:
             read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))

@@ -113,7 +113,7 @@ def test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case():
         _, _, nxt, v = read(x, who, action, case)
         assert isinstance(v["decide.decision"], Permissible)
         assert v["actuate.move_result"] == MoveResult(
-            "no write", ()
+            "applied", ()
         )  # the existing move result that writes nothing
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
@@ -152,7 +152,7 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_it():
     office, *_ = read(x, "sol", decl=reading(ledger=named), bind=drop)
     (z,) = office.stores["case log"]  # the read's actuation and nothing else
     assert z.env.kind == "actuation" and z.env.provenance == "actuated"
-    assert z.payload["move_result"] == MoveResult("no write", ())
+    assert z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
     assert office.store == []  # no persisting hookup bound, so nothing else is persisted
 
@@ -336,7 +336,7 @@ def test_logical_fa1_a_permissible_write_returns_the_rows_as_they_stood_before_i
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"].kind in ("actuated", "no write")
+    assert v["actuate.move_result"].kind == "applied"
     shown = rows_of(v)
     assert shown.n == x["held"].n
     write = next(r for r in shown.rows if r.action == "write" and r.case == "c1")
@@ -438,7 +438,7 @@ def test_logical_fa1_a_game_declaring_no_read_returns_the_plain_reply_on_every_r
     for who, action, case, *rest in TO_SIGNING:
         x, v = ev.resolve(x, ask(who, action, case, *rest))
         assert type(v["reply.result"]).__name__ == "Reply"
-    assert components.ACTUATED == ("actuated", "no write")
+    assert components.APPLIED == ("applied",)
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
@@ -603,7 +603,7 @@ def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_exa
             before = plain
             plain, v = ev.resolve(plain, ask(peeker, "peek", None, {"q": k}))
             assert isinstance(v["decide.decision"], Permissible), (name, action)
-            assert v["actuate.move_result"] == MoveResult("no write", ())
+            assert v["actuate.move_result"] == MoveResult("applied", ())
             assert strip(plain) == strip(before)
             assert plain["held"].n == before["held"].n + 1
         assert strip(plain) == strip(quiet), (name, action)
@@ -711,7 +711,7 @@ def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
     ):
         _, nxt, v = run_execute(x, who, name, case, params)
         assert isinstance(v["decide.decision"], Permissible), name
-        assert v["actuate.move_result"] == MoveResult("no write", ())
+        assert v["actuate.move_result"] == MoveResult("applied", ())
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
         assert nxt["held"].y == x["held"].y  # y is held
@@ -723,7 +723,7 @@ def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuat
     named = (LogRule("actuation", "case log", ("move_result", "position")),)
     office, *_ = run_execute(x, "sol", decl=thinking(ledger=named), bind=drop)
     (z,) = office.stores["case log"]
-    assert z.env.kind == "actuation" and z.payload["move_result"] == MoveResult("no write", ())
+    assert z.env.kind == "actuation" and z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
     assert office.store == []
     other = (LogRule("stage entered", "case log", ("stage",)),)

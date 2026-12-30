@@ -2,6 +2,17 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:25: U4 built, in review; two rulings
+
+- **U4** built at `f12c2fc0` (about 300 hand lines; the table as data in `base.py`, `next_state`, `settled`; `MoveResult` takes applied, queued, stale only; `Reply` refuses a move on a refused decision; every move kind of cannot be determined now queued; 26 new tests, red before green). Fresh review running.
+- The ACE ruled (WP27-decisions): an assessment that sets y has a write, so it is queued and settled, and the rigs' order stands; where an example's assessment sets y without declaring it among its writes, the declaration is corrected. The Mission 2 records exception now covers U4: the test still named for cannot be determined is renamed, and the record citing it edited only as forced. A refusal event recorded for an admitted move that ends queued or stale, if the review finds it, is fixed in U4. These go to the builder with the review's fixes, as one round.
+- **U7a-1** built at `cc150fe4` (the readers moved off the store; 3,070 pinned values equal before and after); in review.
+
+## Wed 30 Dec 2026, 18:17: U4r merged; U4 started
+
+- **U4r** (4.4, the move kinds renamed *applied*, mechanical): round 3, the last (the ACE's ruling), closed on mutation parity, which a fresh review confirmed in both directions (a move faking no write: dev 18 failed, head 51; a no-write move faking a write: dev 1, head 41; dev's failures minus head's empty both ways); no PARITY or FORWARD finding. Gate rc 0 (3,769 passed, 4 skipped, 6 xfailed); `ci/WP27-U4r` green at `0d37b0b2`; merged `0e35ddcb`.
+- **U4** (4.4, R-5: the decision and the move as two state machines) started from `0e35ddcb`; brief `briefs/wp27-u4-brief.txt`. The queue across resolutions, the unknown status and the late receipt stay U5b's.
+
 ## Wed 30 Dec 2026, 18:06: U7a cut approved
 
 - **U7a phase 0** found 129 hits of the R-9 grep in 49 files, and tests that pin Mission 2's functional, logical and physical records to the spec. The ACE ruled (WP27-decisions): those records, and the dead lines of `scripts/vocabulary-terms.txt` and `vocabulary-allow.txt`, are a named exception to the radius, edited or regenerated only as the removal forces, each listed in the unit's report. The cut is approved: **U7a-1** (the readers move off the store onto the run's own record; mechanical, about 250 lines), **U7a-2** (the rigs and tests stop binding the hookup; the subject test files and `tests/support/hookup.py` deleted with WP18 rows; the per-test deletions listed, under default 12), **U7a-3** (the specification's component and the forced records; the R-9 grep then empty). They replace U7a and U7b; U8 follows. U7a-1 is building.

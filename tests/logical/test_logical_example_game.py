@@ -300,7 +300,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     gains = set()
     for u in menu[:-3]:
         _, out = b.resolve(x, g.ask("ana", u))
-        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
+        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.APPLIED:
             gains.add(g.potential(out["metric evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
 

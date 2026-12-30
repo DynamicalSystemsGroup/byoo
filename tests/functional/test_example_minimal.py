@@ -70,7 +70,7 @@ def test_a_case_moves_through_its_stages_and_actuates_its_writes():
         ("c1", "text"): "A first draft",
         ("c1", "note"): "Fine",
     }
-    assert [o["reply.result"].move_result.kind for o in r.outputs] == ["actuated"] * 3
+    assert [o["reply.result"].move_result.kind for o in r.outputs] == ["applied"] * 3
     assert all(x["held"].sigma["c2"] is None for x in r.trajectory)  # no other case moves
 
 
@@ -81,7 +81,8 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].move_result.kind == "no write"  # the warned move actuated
+    last = r.outputs[-1]["reply.result"].move_result
+    assert last.kind == "applied" and last.written == ()  # the warned move writes nothing
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -181,7 +182,8 @@ def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_ac
     xb, b = ev.resolve(
         x, ben, late=xr
     )  # ben's checks read x, before ana actuated; his actuation meets xr
-    assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "actuated"
+    assert a["actuate.move_result"].kind == b["actuate.move_result"].kind == "applied"
+    assert a["actuate.move_result"].written and b["actuate.move_result"].written
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the actuated, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
@@ -248,7 +250,8 @@ def test_the_positions_only_variant_runs_and_no_action_writes():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("accepted", status="closed")
     assert r.trajectory[-1]["world"] == {}
-    assert {o["reply.result"].move_result.kind for o in r.outputs} == {"no write"}
+    assert {o["reply.result"].move_result.kind for o in r.outputs} == {"applied"}
+    assert {o["reply.result"].move_result.written for o in r.outputs} == {()}  # none writes
     assert "observation" not in {w.target_port for w in desk.binding().reduce().wires}
 
 

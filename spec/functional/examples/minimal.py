@@ -170,7 +170,7 @@ class Review:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
             u = d.move
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, held.y, held.n + 1)}  # n counts the actions processed
@@ -180,7 +180,7 @@ class Review:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         case = d.move.case if d.move else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("actuated", "no write"):
+        if o is not None and o.kind == "applied":
             now = after.sigma[case]
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
@@ -258,7 +258,7 @@ class Desk:
         u = d.move
         for k, value in (writes := self.review.writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        move_result = MoveResult("actuated" if writes else "no write", tuple(sorted(writes)))
+        move_result = MoveResult("applied", tuple(sorted(writes)))
         return {"move_result": move_result, "world": world}
 
     def persist(self, i: Mapping) -> dict:

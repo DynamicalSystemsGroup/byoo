@@ -166,7 +166,7 @@ class Watch:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permissible) and o is not None and o.kind in ("actuated", "no write"):
+        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
             sigma[d.move.case] = Pos(MOVES[d.move.action])
         return {"held": HeldState(sigma, held.y, held.n + 1)}
 
@@ -175,7 +175,7 @@ class Watch:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("actuated", "no write"):
+        if o is not None and o.kind == "applied":
             actuation = {"move_result": o, "position": after.sigma[case]}
             events.append(Event("actuation", case, *who, actuation))
             if u.action == "flag":  # E_P
@@ -271,7 +271,7 @@ class Post:
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
         return {
-            "move_result": MoveResult("actuated" if written else "no write", written),
+            "move_result": MoveResult("applied", written),
             "world": world,
         }
 

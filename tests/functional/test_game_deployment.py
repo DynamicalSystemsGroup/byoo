@@ -173,7 +173,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
-        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
+        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.APPLIED:
             gains.add(g.potential(out["metric evaluation.estimate"][1]))
             assert g.potential(out["metric evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing

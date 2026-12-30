@@ -93,14 +93,10 @@ def test_a_requirement_set_moves_from_analysis_to_closed():
         None, Pos("analyse"), Pos("analyse"), Pos("review"), Pos("attest"),
         Pos("closed", status="closed"), Pos("closed", status="closed"),
     ]  # fmt: skip
-    assert move_result_kinds(r) == [
-        "no write",
-        "actuated",
-        "no write",
-        "no write",
-        "actuated",
-        "actuated",
-    ]
+    assert move_result_kinds(r) == ["applied"] * 6
+    assert [bool(o["reply.result"].move_result.written) for o in r.outputs] == [
+        False, True, False, False, True, False,
+    ]  # fmt: skip
     world = {k: v for k, (v, _) in r.trajectory[-1]["world"].items()}
     assert world == {
         ("c1", "requirements"): REQS,
@@ -120,10 +116,16 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
     assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permissible)
     assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
     assert move_result_kinds(play(Office(), [("ivy", "a_y", None)])) == [
-        "actuated"
+        "applied"
     ]  # the reviewer measures
     engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
-    assert move_result_kinds(play(Office(), engineer)) == ["no write", "actuated", "no write"]
+    played = play(Office(), engineer)
+    assert move_result_kinds(played) == ["applied", "applied", "applied"]
+    assert [bool(o["reply.result"].move_result.written) for o in played.outputs] == [
+        False,
+        True,
+        False,
+    ]
     preparer = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
     assert preparer.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
     unheld = play(Office(), [("ash", "open", "c9")])
@@ -173,7 +175,8 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
         x, ask("ash", "open", "c2")
     )  # another case moves: c1's action is not stale
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=other)
-    assert values["actuate.move_result"].kind == "no write"
+    assert values["actuate.move_result"].kind == "applied"
+    assert values["actuate.move_result"].written == ()
 
 
 def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record():

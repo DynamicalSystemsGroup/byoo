@@ -145,7 +145,7 @@ def test_actuate_stale_tests_tokens_positions_and_the_assessment_index_then_writ
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), world, supply=lambda p, case, action, params: {"accepted": 12.0})
     ok = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
-    assert ok["move_result"] == MoveResult("actuated", ("accepted",))
+    assert ok["move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 12.0
     stale = actuate(act, permissible(tokens={("c1", "reading_a"): 9}))
     assert stale["move_result"] == MoveResult("stale")
@@ -156,7 +156,7 @@ def test_actuate_stale_tests_tokens_positions_and_the_assessment_index_then_writ
     )
     assert indexed["move_result"] == MoveResult("stale")
     assert actuate(act, permissible("flag"))["move_result"] == MoveResult(
-        "no write"
+        "applied"
     )  # flag writes nothing
 
 
@@ -187,7 +187,7 @@ def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_an
     )
     act = Actuator(ls.watch(), world, supply=lambda *a: {"accepted": 12.0})
     out = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))
-    assert out["move_result"] == MoveResult("actuated", ("accepted",))
+    assert out["move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
 
 

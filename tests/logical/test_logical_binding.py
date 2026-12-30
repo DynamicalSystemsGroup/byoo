@@ -25,7 +25,6 @@ from functional.model import UnfedInputError
 from logical import binding as bd
 from logical import components, listing
 from logical.components import BASE
-from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
@@ -65,13 +64,13 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
         clock.read(0)  # the count is 3, and the emulated world holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
     assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult(
-        "actuated", ("accepted",)
+        "applied", ("accepted",)
     )
     world.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
     assert actuate(act, permissible(tokens=held))["move_result"] == MoveResult("stale")
     only_clock = {("c1", "clock"): clock.count}
     assert actuate(act, permissible(tokens=only_clock))["move_result"] == MoveResult(
-        "actuated", ("accepted",)
+        "applied", ("accepted",)
     )
 
 
@@ -147,22 +146,25 @@ def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
         vs[0]["actuate.move_result"].kind == "stale"
     )  # the jump arrives while accept is actuating
     assert (
-        vs[1]["actuate.move_result"].kind == "no write"
+        vs[1]["actuate.move_result"].kind == "applied"
+        and vs[1]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
-    assert vs[2]["actuate.move_result"] == MoveResult("actuated", ("accepted",))
+    assert vs[2]["actuate.move_result"] == MoveResult("applied", ("accepted",))
     assert world.values()[("c1", "accepted")] == 30.0
 
 
 def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm():
     world, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
-    assert vs[1]["actuate.move_result"].kind == "no write"
+    assert vs[1]["actuate.move_result"].kind == "applied"
+    assert vs[1]["actuate.move_result"].written == ()
     assert vs[2]["decide.decision"].refusals[0][1] == ("not admissible",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     assert vs[2]["actuate.move_result"] is None and world.values()[("c1", "accepted")] == 10.0
     assert (
-        vs[3]["actuate.move_result"].kind == "no write"
+        vs[3]["actuate.move_result"].kind == "applied"
+        and vs[3]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permissible)
@@ -831,7 +833,7 @@ class DictActuator:
         values = dict(self.decl.writes(u.action, u.params))
         for name in sorted(names):
             self.world.put((u.case, name), values[name])
-        kind = "actuated" if names or u.action == A_Y else "no write"
+        kind = "applied"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names))),
             "world": self.world.snapshot(),
@@ -868,7 +870,7 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     assert not issubclass(sensor_class, Sensor | bd.ClockSensor)
     world, _, binding = standin_letters(sensor_class)
     x, v = opened(binding)
-    assert v["actuate.move_result"] == MoveResult("actuated", ("request",))
+    assert v["actuate.move_result"] == MoveResult("applied", ("request",))
     assert (
         world.records[("c1", "request")][0] == "A letter for a grant"
     )  # the declared write actuated

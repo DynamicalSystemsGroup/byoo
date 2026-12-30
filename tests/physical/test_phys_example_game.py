@@ -100,4 +100,4 @@ def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_an
     assert (
         sum(n * d for n, d in zip(nu, better["metric evaluation.estimate"].delta, strict=True)) < 0
     )
-    assert kit.actuated(better) == "actuated" and run.world.values()[("c2", "defects")] == 0
+    assert kit.actuated(better) == "applied" and run.world.values()[("c2", "defects")] == 0

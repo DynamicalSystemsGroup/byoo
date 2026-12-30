@@ -73,7 +73,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_
     assert accepted["metric evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
+    assert kit.actuated(accepted) == "applied" and run.world.values()[(CASE, "draft")] == GOOD
     assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems of record derived it behind actuate
@@ -110,7 +110,7 @@ def test_release_reads_the_assessment_and_its_permissible_decision_goes_stale_wh
     )
     measured = run.x
     permissible = run.resolve("ivy", "release", CASE)
-    assert kit.actuated(permissible) == "actuated" and run.position(CASE).stage == "released"
+    assert kit.actuated(permissible) == "applied" and run.position(CASE).stage == "released"
     index = permissible["decide.decision"].reads[
         "index"
     ]  # the permissible decision names the assessment it relied on

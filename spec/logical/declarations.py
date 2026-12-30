@@ -244,6 +244,31 @@ class Metrics:
         return tuple(sorted({k for metric in self.metrics for k in metric.beta if k != "σ"}))
 
 
+WORKED = ("yes", "no", "cannot be determined")
+"""Whether a play worked, where one says (C-P6.4): the base reads none of it."""
+
+
+@dataclass(frozen=True)
+class Play:
+    """One item of a playbook (C-P6): guidance for a player, addressed by role and stage.
+
+    ``text`` is nonempty and the base reads nothing else of it. ``role`` and ``stage`` are the play's address,
+    each None for any: a play with no role is for every role, one with no stage for every stage. ``worked``, where
+    given, is one of :data:`WORKED`; the base never reads it and keeps no record of it.
+    """
+
+    text: str
+    role: str | None = None
+    stage: str | None = None
+    worked: str | None = None
+
+    def meets(self, roles: Collection[str], stage: str | None) -> bool:
+        """Whether a row of a player holding ``roles``, for a case at ``stage`` (None: no case), meets this address."""
+        return (self.role is None or self.role in roles) and (
+            self.stage is None or self.stage == stage
+        )
+
+
 @dataclass(frozen=True)
 class EventKind:
     """An event kind of E_P or E_D, with what raises it and its payload.
@@ -343,6 +368,9 @@ class GameDeclaration:
         whose refusal records none declares False.
     updates
         The world model's three updates of the state of play, each possibly empty (:class:`Updates`).
+    playbook
+        The plays, in declared order, empty by default (C-P6): guidance the listing returns with each row whose
+        address a play meets, and nothing the base enforces.
     """
 
     name: str
@@ -362,6 +390,7 @@ class GameDeclaration:
     role_reads: bool = True
     rule_reads: bool = True
     updates: Updates = field(default_factory=Updates)
+    playbook: tuple[Play, ...] = ()
 
     def __post_init__(self) -> None:
         for a in self.actions:
@@ -374,6 +403,7 @@ class GameDeclaration:
                     f"action {a.name!r} names the update {a.update!r}, which the world model does not declare"
                 )
         self._check_updates()
+        self._check_playbook()
         for r in self.ledger or ():
             refuse_envelope(r.kind, (*(r.fields or ()), *r.observation_variables))
         for c in self.conditions:
@@ -409,6 +439,29 @@ class GameDeclaration:
                     raise ValueError(
                         f"the update {a.update!r} writes {k!r} beyond the scope of step {stage!r}"
                     )
+
+    def _check_playbook(self) -> None:
+        """C-P6.2, C-P6.4, C-P6.5, at assembly: a play's text is nonempty, and it names only a declared role and
+        stage and one of the three values for whether it worked."""
+        roles = {
+            r
+            for rs in ((self.roles.mu if self.roles else None) or {"": {"none"}}).values()
+            for r in rs
+        }
+        stages = {s[0] if isinstance(s, tuple) else s for a in self.actions for s in a.at} - {None}
+        stages |= set(self.scope)
+        for i, p in enumerate(self.playbook):
+            where = f"the playbook's play {i}"
+            if not p.text.strip():
+                raise ValueError(f"{where} has an empty text (C-P6.2)")
+            if p.role is not None and p.role not in roles:
+                raise ValueError(f"{where} names the undeclared role {p.role!r} (C-P6.5)")
+            if p.stage is not None and p.stage not in stages:
+                raise ValueError(f"{where} names the undeclared stage {p.stage!r} (C-P6.5)")
+            if p.worked is not None and p.worked not in WORKED:
+                raise ValueError(
+                    f"{where} says whether it worked as {p.worked!r}, not one of {WORKED} (C-P6.4)"
+                )
 
     def check_grants(self) -> None:
         """C-K1.1, C-K1.3, at assembly: a grant names a declared action and may name a declared role and stage; ``"*"`` is reserved."""

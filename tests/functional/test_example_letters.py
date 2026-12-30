@@ -79,15 +79,11 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
     ]  # fmt: skip
     assert all(isinstance(decision(o), Permissible) for o in r.outputs)
     kinds = [o["reply.result"].move_result.kind for o in r.outputs]
-    assert kinds == [
-        "actuated",
-        "no write",
-        "actuated",
-        "no write",
-        "actuated",
-        "actuated",
-        "no write",
-    ]
+    assert kinds == ["applied"] * 7
+    # what the moves wrote tells them apart: the stage entries and the assessment write nothing
+    assert [bool(o["reply.result"].move_result.written) for o in r.outputs] == [
+        True, False, True, False, True, False, False,
+    ]  # fmt: skip
     assert {k: v for k, (v, _) in r.trajectory[-1]["world"].items()} == {
         ("c1", "request"): "A letter for a grant",
         ("c1", "draft"): FULL,
@@ -134,7 +130,7 @@ def test_the_assessment_actuates_writes_y_and_its_event_carries_y_plus():
     r = play(office, [*TO_SIGNING, TAKE_READING])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
     assert isinstance(out.decision, Permissible) and out.decision.metrics.values == (1.0, 5.0)
-    assert out.move_result.kind == "actuated" and out.move_result.written == ()
+    assert out.move_result.kind == "applied" and out.move_result.written == ()
     assert after["held"].y == ((1.0, 5.0), 4) and before["held"].y is None
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
     assert out.decision.metrics.within == (False, False)
