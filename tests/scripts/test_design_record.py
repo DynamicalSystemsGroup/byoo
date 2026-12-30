@@ -7,9 +7,8 @@ What the record must hold (the twenty ids, their kinds and questions, the five f
 is written here as data, from the scope and the breakdown, and never read from the record.
 
 The real tests read the index (`index_problems`, which covers its twenty rows against the data) and every request
-file that exists. No request file exists yet, so that loop is empty and passes. That every id stands in a question
-is bound only once all five request files exist, and is skipped until then; the last unit turns it on without a
-condition.
+file that exists. That every id stands in a question or notice, and that each index row names the same contracts as
+its question's Contract cell, are bound without a condition.
 
 Evidence for F5, Q3 and RK: the research record's row or the code inventory's section, plus the `spec/` symbol; RK
 may instead cite the tests that the examples record cites for Q2, which show `cannot be determined` as the only
@@ -81,7 +80,14 @@ INDEX_COLUMNS = [
     "status",
 ]
 STATUSES = ["asked", "ruled", "applied"]
-BATCH_COLUMNS = ["batch", "request", "contract area", "questions", "notices"]
+BATCH_COLUMNS = ["batch", "request", "sitting", "contract area", "questions", "notices"]
+SITTINGS = {
+    1: "first",
+    2: "second",
+    3: "second",
+    4: "second",
+    5: "second",
+}  # batch 1 alone, then 2 to 5 together
 SECTIONS = [
     "What this record is",
     "The kinds",
@@ -348,11 +354,13 @@ def index_problems(text: str, root: Path) -> list[str]:
     places = {q for _, q in ITEMS.values()}
     for r in batches:
         n = plain(r[0])
+        if n.isdigit() and plain(r[2]) != SITTINGS.get(int(n)):
+            problems.append(f"Batches: batch {n} is in the {SITTINGS.get(int(n))} sitting")
         want = (
             str(sum(1 for q in places if q.startswith(f"{n}."))),
             str(sum(1 for q in places if q == f"notice {n}")),
         )
-        if (plain(r[3]), plain(r[4])) != want:
+        if (plain(r[4]), plain(r[5])) != want:
             problems.append(f"Batches: batch {n} has {want[0]} questions and {want[1]} notices")
     lines = section(text, "Batches") or []
     for stated in TOTALS:
@@ -495,6 +503,40 @@ def cross_problems(requests: dict[str, str]) -> list[str]:
     return problems
 
 
+def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> list[str]:
+    """For each id, what the index's contract cell and its question's Contract cell do not share: ids, or a Version."""
+    asked: dict[str, str] = {}
+    for text in requests.values():
+        for _, body in blocks(text):
+            cell = label_texts(body)[1].get("Contract", "")
+            for ident in ids_of(label_texts(body)[1].get("Items", "")):
+                asked[ident] = cell
+    rows, _ = table_in(section(index_text, "Items"), "Items", INDEX_COLUMNS)
+    problems: list[str] = []
+    for row in rows:
+        ident, cell = plain(row[0]), row[4]
+        if ident not in asked:
+            continue
+        have, want = set(CONTRACT_ID.findall(cell)), set(CONTRACT_ID.findall(asked[ident]))
+        if have != want:
+            problems.append(
+                f"{ident}: the index names {', '.join(sorted(have)) or 'no contract'} "
+                f"and its question names {', '.join(sorted(want)) or 'no contract'}"
+            )
+            continue
+        versions, wanted = dict(VERSIONED.findall(cell)), dict(VERSIONED.findall(asked[ident]))
+        problems += [
+            f"{ident}: the index names {c} without its Version"
+            for c in sorted(have - set(versions))
+        ]
+        problems += [
+            f"{ident}: the index and its question give {c} different Versions"
+            for c in sorted(set(versions) & set(wanted))
+            if versions[c] != wanted[c]
+        ]
+    return problems
+
+
 # --- planted cases ---------------------------------------------------------------------------------
 
 
@@ -550,14 +592,15 @@ def good_index() -> str:
     )
     counts = {1: (4, 0), 2: (2, 1), 3: (1, 0), 4: (6, 0), 5: (2, 0)}
     files = "\n".join(
-        f"| {n} | {f} | area | {counts[n][0]} | {counts[n][1]} |" for n, f in REQUEST_FILES.items()
+        f"| {n} | {f} | {SITTINGS[n]} | area | {counts[n][0]} | {counts[n][1]} |"
+        for n, f in REQUEST_FILES.items()
     )
     parts = {s: "words" for s in SECTIONS}
     parts["Items"] = (
         f"| id | name | source | kind | contract touched | question | ruling | status |\n|---|---|---|---|---|---|---|---|\n{rows}"
     )
     parts["Batches"] = (
-        f"| batch | request | contract area | questions | notices |\n|---|---|---|---|---|\n{files}\n\n"
+        f"| batch | request | sitting | contract area | questions | notices |\n|---|---|---|---|---|---|\n{files}\n\n"
         f"Totals: {TOTALS[0]}; by kind, {TOTALS[1]}."
     )
     parts["Sources"] = SOURCES_STATEMENT
@@ -632,6 +675,14 @@ def test_each_fault_in_the_index_is_named(tmp_path, old, new, expect):
 def test_a_ruling_may_be_a_time(tmp_path):
     text = replaced(good_index(), "| asked | asked |", "| Wed 30 Dec 2026, 10:46 | ruled |")
     assert index_problems(text, make_root(tmp_path)) == []
+
+
+def test_a_batch_in_the_wrong_sitting_is_named(tmp_path):
+    text = replaced(
+        good_index(), "| 3 | 3-playbooks.md | second |", "| 3 | 3-playbooks.md | first |"
+    )
+    problems = index_problems(text, make_root(tmp_path))
+    assert any("batch 3 is in the second sitting" in p for p in problems), problems
 
 
 def test_a_batches_table_with_the_wrong_files_is_named(tmp_path):
@@ -806,6 +857,62 @@ def test_a_moved_id_a_missing_question_and_an_extra_notice_are_named():
     assert any("F2: placed at notice 1, and the data gives 1.4" in p for p in problems)
 
 
+def with_contracts(cell: str, other: str | None = None) -> dict[str, str]:
+    """`full_requests` with every Contract cell `cell`, and in question 1.1 the cell `other` when given."""
+    out = {}
+    for name, text in full_requests().items():
+        parts = re.split(r"(?m)^(?=### )", text)
+        fixed = []
+        for part in parts:
+            if part.startswith("### 1.1") and other is not None:
+                use = other
+            else:
+                use = cell
+            fixed.append(part.rstrip("\n") + f"\n\n**Contract.** {use}\n\n" if part else part)
+        out[name] = "".join(fixed)
+    return out
+
+
+def test_the_planted_index_and_requests_agree_on_contracts():
+    requests = with_contracts("C-P1 (Version 0.2)")
+    assert contract_agreement_problems(good_index(), requests) == []
+
+
+@pytest.mark.parametrize(
+    ("index_old", "index_new", "other", "expect"),
+    [
+        (
+            None,
+            None,
+            "C-P1 (Version 0.2); C-B1 (Version 0.4)",
+            "Q1: the index names C-P1 and its question names C-B1, C-P1",
+        ),
+        (
+            "| Q9 | name | source | new | C-P1 (Version 0.2)",
+            "| Q9 | name | source | new | C-P1 (Version 0.2); C-B1 (Version 0.4)",
+            None,
+            "Q9: the index names C-B1, C-P1 and its question names C-P1",
+        ),
+        (
+            "| Q9 | name | source | new | C-P1 (Version 0.2)",
+            "| Q9 | name | source | new | C-P1 (Version 0.3)",
+            None,
+            "Q9: the index and its question give C-P1 different Versions",
+        ),
+        (
+            "| Q9 | name | source | new | C-P1 (Version 0.2)",
+            "| Q9 | name | source | new | C-P1",
+            None,
+            "Q9: the index names C-P1 without its Version",
+        ),
+    ],
+)
+def test_each_contract_mismatch_is_named(index_old, index_new, other, expect):
+    index = good_index() if index_old is None else replaced(good_index(), index_old, index_new)
+    requests = with_contracts("C-P1 (Version 0.2)", other)
+    assert any(expect in p for p in contract_agreement_problems(index, requests))
+
+
 # --- the real record -------------------------------------------------------------------------------
 
 
@@ -823,7 +930,7 @@ def test_the_index_is_in_form_and_holds_the_twenty_rows():
 
 
 def test_every_request_file_that_exists_is_in_form():
-    """Each request file that exists is in form. None exists yet, so the loop is empty and passes."""
+    """Each request file that exists is in form."""
     problems: list[str] = []
     for name in REQUEST_FILES.values():
         path = REQUESTS_DIR / name
@@ -832,10 +939,11 @@ def test_every_request_file_that_exists_is_in_form():
     assert problems == []
 
 
-@pytest.mark.skipif(
-    not all((REQUESTS_DIR / n).is_file() for n in REQUEST_FILES.values()),
-    reason="bound once all five request files exist; the last unit turns it on without a condition",
-)
 def test_every_id_is_in_one_question_or_notice():
     requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
     assert cross_problems(requests) == []
+
+
+def test_the_index_and_the_requests_name_the_same_contracts():
+    requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
+    assert contract_agreement_problems(INDEX.read_text(encoding="utf-8"), requests) == []
