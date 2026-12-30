@@ -4,7 +4,7 @@ Agent: test engineer, model Sonnet. Turns on a check's last binding and makes th
 
 Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
 Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U3 (branch WP25-U3, cut from dev after U1 and U2 merged).
-Blast zone: notes/mission-3/design/README.md and tests/scripts/test_design_record.py, and nothing else. The examples and research records are read-only here, and so are the five requests (report any defect in them to the PM).
+Blast zone: notes/mission-3/design/README.md and tests/scripts/test_design_record.py; and, for one dated correction line each and nothing more, the F1 row of notes/mission-3/research/README.md and the F1 result of notes/mission-3/examples/README.md (the ACE's call, WP25-decisions.md, 11:38). The five requests are read-only (report any defect in them to the PM).
 
 1. THE LAST BINDING, test first.
    - Remove the skipif on test_every_id_is_in_one_question_or_notice, so it runs unconditionally.
@@ -12,12 +12,13 @@ Blast zone: notes/mission-3/design/README.md and tests/scripts/test_design_recor
 
 2. THE INDEX, reconciled with the requests:
    - The contract cell of each row names every contract id that its question's Contract cell cites, each with its Version.
-   - F1 and Q8. Question 1.3 cites C-K2 (Version 0.2) beside C-P2. Read C-K2's clauses 2.3 and 2.8 and its title. Say in the row whether C-K2 governs a coupling's condition (the glossary gives three values to a coupling alone) or also a rule's guard.
-   - The research record (F1 row) and the examples record say the contract is silent on a rule's guard. If C-K2 speaks of couplings only, that statement stands, and the index cites C-K2 as the coupling text that 1.3 contrasts with. If C-K2 also governs a rule's guard, do NOT edit those records: report it to the PM with the clause text.
+   - F1 and Q8: the index's contract cell for both cites C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8) and C-B5 (Version 0.3) (C-B5.9), as question 1.3 does: C-K2 declares the condition a rule's guard names and gives it three readings, and C-B5.9 refuses one that cannot be determined.
+   - THE F1 CORRECTION (the ACE's call at 11:38). In the research record's F1 row and in the examples record's F1 result, add one dated correction line, dated from `TZ=America/New_York date`, saying that C-K2.3 and C-K2.8 give the condition a guard names the reading cannot be determined and C-B5.9 refuses it, so the contract is not silent on it; the glossary still gives three values to a coupling alone, and F1's kind and question 1.3 stand. Leave the accepted text otherwise as it was. Match each table's form: if a row cannot hold a second line, put the line in the cell, after the accepted text, as "Corrected <date>: ...". Do not relabel F1's result. If the correction would change what the examples record's R-4 calls the result, stop and report it to the PM.
+   - Both records' own checks must stay green: tests/scripts/test_research_record.py and tests/scripts/test_examples_record.py.
    - The status cell stays "asked" and the ruling cell "asked".
    - Under `## Batches`, add each request file's sitting (batch 1 in the first, batches 2 to 5 in the second), so the two sittings of the amended default 9 are visible.
    - The totals stand: fifteen questions and one notice; change 14, new 2, ruling 3, none 1.
 
-3. Run the design record check (every test, none skipped), tests/contract_examples and ruff. Do not run check.sh.
+3. Run the design record check (every test, none skipped), test_research_record.py, test_examples_record.py, tests/contract_examples and ruff. Do not run check.sh.
 
-Report: as the common brief says, plus your finding on C-K2 with the clause text quoted, and any request defect you saw.
+Report: as the common brief says, plus the two correction lines quoted, and any request defect you saw.
