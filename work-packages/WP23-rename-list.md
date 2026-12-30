@@ -73,7 +73,7 @@ Counts of batch 3, branch point `7c538b9778701b660bc64b22dfe417ea00dcf23e` (`git
 | `trajector(y|ies)` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `trajector(y|ies)` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `trajector(y|ies)` | `:(glob)notes/mission-2/architecture/*` | 7 / 3 | 7 / 3 |
-| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 39 / 8 |
+| `steps?` | `notes/mission-2/functional/` | 46 / 8 | 39 / 7 |
 | `steps?` | `notes/mission-2/architecture/figures/` | 5 / 5 | 3 / 3 |
 | `steps?` | `notes/mission-2/architecture/trade-studies/` | 12 / 7 | 12 / 7 |
 | `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 104 / 12 |
