@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 12:36: delivered to the ACE for acceptance
+
+- **Merged:** U5 (`b6f9f0e7`; check.sh --full rc=0; ci/WP23-U5 green): two docstrings in the example games say *move* where they said *step*; the request page and the scope carry a line stating how the decisions rows amended them (the four entries; the post-P removals).
+- **Package review** (against D-1 to D-8, R-1 to R-9 and good enough): PASS WITH FIXES. Every D and R met except D-8 partly (the request page's stale text, fixed). Good enough's fourth line holds read against the 09:20 ruling and the 10:41 approval: four entries exist, none for the eight words. R-4's times hold at the merges. No code defect.
+- **Vocabulary review by sense** (*step*, *realisation*): PASS WITH FIXES. No old sense in spec/, the contracts, the logical records or the glossary. About twenty old-sense *step* hits and four *trajectory* hits remain in files the scope leaves as they are: Mission 2's top-level notes, audits and research (records of history, the 19:57 ruling), and the research record and code inventory of Mission 3 (non-goals). Listed for the ACE.
+- **Kept rows:** 92 rows for 65 files, 504 lines. Each batch's swap proof is fixed at its head commit; the kept-row tests read the live tree and guard the vocabulary from here on.
+
 ## Wed 30 Dec 2026, 12:25: U2d merged; U5 started
 
 - **Merged:** U2d, the last batch: logical/, physical/, architecture/contracts/, documentation-scope.md and architecture-practice.md (work-packages/README.md and INDEX.md needed no swap) (`dd979352`; check.sh --full rc=0 on the second gate; ci/WP23-U2d green). Review PASS WITH FIXES: the 18:08 row's *step* is one state update (swapped in both READMEs); C-B5.23's "two deployments side by side" is two rigs; the instance gloss in documentation-scope.md restored to deployment. Contracts by swaps only: invariant ids, Version and Status lines unchanged.

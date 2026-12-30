@@ -91,7 +91,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-F | technical researcher | WP22-F | merged | | the prose fixes of the whole-package reviews; delta review PASS WITH FIXES, one date fixed, CI green; `1c72b7b3` |
 | WP22-G | test engineer | WP22-G | merged | | the form check closes three holes (link cell, Inventory, Receipts table); tiny review PASS WITH FIXES, one fix round, CI green; `d4cff7eb` |
 | WP22-H | technical researcher | WP22-H | merged |  | no licence cell left unread (28 cells), the CDS Hooks and SMT-LIB dates, the couplings Contract field; review PASS WITH FIXES, one fix round, CI green; `fcd375f7` |
-| WP23 | PM12 (ACE accepts) | dev | active | his approval of the glossary text (R-4) for U1, U2, U2b | scope approved by the ACE 2026-12-30 00:52 (`WP23-decisions.md`) |
+| WP23 | PM12 (ACE accepts) | dev | built | the ACE's acceptance | scope approved by the ACE 2026-12-30 00:52 (`WP23-decisions.md`); delivered Wed 30 Dec 2026, 12:36 at `b6f9f0e7` |
 | WP23-U1 | ontology editor | WP23-U1 | merged | | the glossary text and its check; his approval 09:17; review PASS; `05c567e3` |
 | WP23-U1b | ontology editor | WP23-U1b | merged | | CI, CD, CA, CP entries as approved; the check's snapshot and approved rows; the open word `analysis` kept open (the ACE's 10:53 call); review FAIL then fixed; one kept-row count at the gate; `7bf6148c` |
 | WP23-U2 | Python developer | WP23-U2 | merged | | the rename record, its check and the renames in spec/ and tests/ (`briefs/wp23-u2-brief.txt`); review PASS WITH FIXES, fixed; `51899b56` |
@@ -100,7 +100,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23-U2d | careful editor | WP23-U2d | merged | | logical/, physical/, architecture/contracts/ and the current records; review PASS WITH FIXES, fixed; first gate failed (the batch check compared at HEAD), fixed to each batch's head; `dd979352` |
 | WP23-U3 | test engineer | WP23-U3 | merged | | the files that cite the old contracts path, sorted, and their check; kept 27, reworded 2, removed 1; `913d32c6` |
 | WP23-U4 | technical writer | WP23-U4 | merged | | the request: CI/CD and CA/CP, the eight words open; `4b739c3b` |
-| WP23-U5 | PM | dev | active | | the package check and the two fresh reviews (package against R-1 to R-9; vocabulary by sense for step and realisation) |
+| WP23-U5 | PM | dev | merged | | the package review (PASS WITH FIXES) and the vocabulary review by sense (PASS WITH FIXES); two docstrings, the request's and the scope's amendment lines; `b6f9f0e7` |
 | WP24 | PM12 (ACE accepts) | dev | accepted | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
 | WP24-U0 | test engineer | WP24-U0 | merged | | the record's check and the index skeleton; review PASS WITH FIXES, one fix round; size accepted 781; `74833f6e` |
 | WP24-U1 | Python developer | WP24-U1 | merged | | fishery: F3, F6, Q1 (Q1 not expressible); review PASS WITH FIXES, fixed; `8ede9826` |
