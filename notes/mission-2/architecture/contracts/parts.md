@@ -33,13 +33,15 @@
 | C-P1.11 | A move's update and an observation's update overwrite the facts they touch and no other fact. A forecast runs only where a condition declares that it reads one (C-K2.3), is carried with its kind on the reads of the check that asked, overwrites no fact and never reaches the world. | F-C1; F-B23; C-K2.3; his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 5) | An observation touching one of three facts: the other two keep their values. A move with an empty update: it overwrites no fact by its update. Run a game with no condition asking: no forecast runs. Run one asking: the forecast is on that check's reads, the state of play is unchanged and no write reaches a system of record stub. |
 | C-P1.12 | The base holds no form of uncertainty about the facts: no declaration, record or check of the base carries a spread, a weight or a probability over a fact. Any uncertainty is the game's, kept as facts of its own world model, and the base applies the updates as they come and combines none. | F-C1; direction 57; his ruling, 30 Dec 2026, 13:33 (1.1) | Read every declaration form and record the base defines: none has a field for a spread, weight or probability. A game that keeps such a fact as an ordinary kind of its world model assembles. |
 
-**Version.** 0.3.
+**Version.** 0.4.
 
 **Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** Interface; C-P1.9 to C-P1.12 added; Rests on (F-B23).
 
+**Revision 0.3 to 0.4 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
+
 **Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B23, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 
-**Refusals.** At assembly, conformance findings: a second world model; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: stale and cannot be determined arise at actuation and observation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a second world model; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: cannot be determined arises at actuation and observation (C-B1, C-B5), and a stale move (a final state, no refusal, C-B5.25) at actuation.
 
 ## C-P2 The base with the rules
 
@@ -64,13 +66,15 @@
 | C-P2.9 | Each event kind the process emits has a name unique in the rules and a payload shape in its own terms; the process states no trigger. | CA section 6, question 3; F-C2 | As C-P1.5: a duplicate name and a trigger field are each refused. |
 | C-P2.10 | A start action is an ordinary action: the rules declare it at a lifecycle's entry (the stage a case enters first), and it creates the case in the stage and step the declaration names (C-P2.3). The base knows an action starts a case from where it is declared, so there is no declaration form for it. It starts a case only when the case it names is not yet held, and is an ordinary action for a held case (stages may be re-entered, F-B9); the caller names the new case, at intake (C-B5.6). Who may take it is C-K1's, and the operations interface keeps its five operations (the start is an act, LB13). | C-P2.3; LB7, LB13; C-K1; `WP14-decisions.md` 06:46 (the gap) | Declare an action at a lifecycle's entry and act with a granted role: a case exists at the declared stage and step. Act with a role not granted: refused not permissible to the role, and no case exists. Act with the entry action on a case already held: an ordinary action, not a new start. |
 
-**Version.** 0.4.
+**Version.** 0.5.
 
 **Revision 0.3 to 0.4 (30 Dec 2026, his rulings of 13:10 and 13:33).** Interface; C-P2.5 (1.3); C-P2.6 (1.2).
 
+**Revision 0.4 to 0.5 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
+
 **Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
-**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, metric or trigger; a duplicate event kind. At run time, from its declarations: not admissible (including an undeclared deviation, C-P2.7), not afforded, and the SHOULD warning; a start action refused for the role is not permissible to the role (C-K1, C-P2.10). Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
+**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, metric or trigger; a duplicate event kind. At run time, from its declarations: not admissible (including an undeclared deviation, C-P2.7), not afforded, and the SHOULD warning; a start action refused for the role is not permissible to the role (C-K1, C-P2.10). Improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5; a stale move (a final state, no refusal, C-B5.25) arises at actuation.
 
 ## C-P3 The base with the metric vector
 

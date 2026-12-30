@@ -73,13 +73,15 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K2.9 | The coupling declares what a condition observes and what a stage or step may write, and nothing more: no ladder of strictness by process state, no wording. | CA preamble (direction 56); F-C8; direction 57 | A field for a threshold from a status, or for presentation text, planted in an entry: refused. Strictness by state is carried as one condition per level over a derived kind (C-K2.3, C-P1.8); the coupling holds no ladder (`fit-check.md` point 10). |
 | C-K2.10 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.3.
+**Version.** 0.4.
 
 **Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read); Interface; Refusals (an action's move update).
 
+**Revision 0.3 to 0.4 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
+
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; an action naming an undeclared move update, or one that writes a kind outside its stage's or step's scope; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope); cannot be determined (a system of record that cannot say). Not afforded is the process's (C-P2.8). Stale arises at actuation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; an action naming an undeclared move update, or one that writes a kind outside its stage's or step's scope; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope); cannot be determined (a system of record that cannot say). Not afforded is the process's (C-P2.8). A stale move (a final state, no refusal, C-B5.25) arises at actuation (C-B1, C-B5).
 
 ## C-K3 Domain–metric coupling
 
@@ -102,11 +104,13 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K3.7 | The state handed to an oracle carries each fact's source and time, and a derived fact its inputs. | F-B22; mission R-6, G3 | An observed fact without source or time, in a stub adapter's output: refused as a conformance finding at the base's intake of the state, naming the kind. |
 | C-K3.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.2.
+**Version.** 0.3.
+
+**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
 
 **Rests on.** F-B2, F-B3, F-B18, F-B22, F-B25, F-B29, F-C9; LB9, LB12; CA-9, CA-20, CA-28; rec 1 (the vector a versioned declaration apart from the oracles, holding the conditioning map); rec 3 (measure input names, with names, version and acceptable range, in the vector's declaration); rec 2 (observation and the state as if an action had been actuated; the adapter interface is C-B1's); K-S1 to K-S4. The vector holds one metric per level of the ladder and the level never enters an oracle (C-B2.7, C-K3.1); which metric is foregrounded is a reading of the case position (`fit-check.md` point 10).
 
-**Refusals.** At assembly, conformance findings: a missing coupling; an input with no binding; a binding to an undeclared name or kind; a transform or acceptable range in an entry; a name of another part. At run time through the base's intake: a conformance finding for state that lacks source or time. Malformed measure output and cannot be determined arise at the oracle (C-B2, C-K4); stale arises at actuation (C-B5).
+**Refusals.** At assembly, conformance findings: a missing coupling; an input with no binding; a binding to an undeclared name or kind; a transform or acceptable range in an entry; a name of another part. At run time through the base's intake: a conformance finding for state that lacks source or time. Malformed measure output and cannot be determined arise at the oracle (C-B2, C-K4); a stale move (a final state, no refusal, C-B5.25) arises at actuation (C-B5).
 
 ## C-K4 Process–metric coupling
 
