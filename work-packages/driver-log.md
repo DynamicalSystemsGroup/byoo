@@ -874,3 +874,7 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** design before code holds (R-18): WP22 records candidates and places none; the logs' interface states where a tool would sit, not a choice. No dependency added; the spine unchanged; no contract edited (R-15).
 - **Clean-up:** no processes of mine. Worktrees are the PM's live ones (gate, U3, U4). The ACE holds its records pushes while a gate runs, so `dev` does not move under it; this entry was pushed after U3's gate.
 - **PM:** PM11, fresh; no rotation due.
+
+### Carried to phase 4 (ACE)
+
+- `scripts/check.sh`'s vocabulary step reads `src/byoo/` (WP18 removed it), so it passes with "no files to scan". Phase 4's first unit makes it fail when `src/byoo/` is missing or empty (`MISSION-3-decisions.md`, 29 Dec).
