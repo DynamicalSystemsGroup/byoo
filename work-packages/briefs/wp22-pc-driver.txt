@@ -1,6 +1,6 @@
-WP22: the package check's driver record (the builder of work-packages/WP22-package-check.md), first writing.
-Written Tue Dec 29 23:20:43 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP22-PC, branch WP22-PC, cut from dev at e3299e0e (the merge of U6). Every command of the document
-was run at e3299e0e on a clean tree (the scripts live outside the tree, in a scratch folder, and write nothing to it). Pushed: nothing.
+WP22: the package check's driver record (the builder of work-packages/WP22-package-check.md), refreshed after WP22-F, G and H.
+Written Wed Dec 30 00:15:51 EST 2026 (TZ=America/New_York date). Worktree byoo-wt/WP22-PC, branch WP22-PC, cut from dev at e3299e0e (the merge of U6) and merged with dev at fcd375f7 (the merge of H). Every command of the document
+was run at that merge on a clean tree (the scripts live outside the tree, in a scratch folder, and write nothing to it). Pushed: nothing.
 
 WHAT THIS RECORD HOLDS
   1. The order of the runs.
@@ -13,13 +13,13 @@ WHAT THIS RECORD HOLDS
 ======================================================================
   pc_refresh.sh runs all of it, from the repository root, writing one file for each pasted output:
   a. time.txt: the record time and the head, with `git status --short` (empty: the tree is clean)
-  b. pc_runs.sh: the pytest -v -k runs of each requirement (R-1 to R-9, the quotations) and the whole check file (182 passed)
+  b. pc_runs.sh: the pytest -v -k runs of each requirement (R-1 to R-9, the quotations) and the whole check file (199 passed)
   c. pc_counts.py <section>: what the check's functions read from the real record (items, entries, labels, paths, candidates, placements, inventory, faults, quotations, discoveries)
   d. pc_mutations.py: one fault at a time planted in the real record's text, in memory, with every check the real-record tests run; the plants of the review's reading are included and pass
-  e. pc_checkmutants.py: one guard of the check disabled at a time, in a copy in a temporary folder, and the planted cases of that guard run on it (they go red)
-  f. pc_survivors.py: fourteen branches of the check disabled, one at a time, and the whole file run on each copy (all 182 pass: the known limits)
+  e. pc_checkmutants.py: one guard of the check disabled at a time (28 guards), in a copy in a temporary folder, and the planted cases of that guard run on it (they go red)
+  f. pc_survivors.py: fourteen branches of the check disabled, one at a time, and the whole file run on each copy (all 199 pass: the known limits)
   g. pc_git.py <head>: the merges against the blast radius and the forbidden paths, sizes, attribution; pc_refresh.sh adds the per-merge `git diff --stat`, the diff of the package over the forbidden paths,
-     the merges, `gh run list --branch dev --limit 5`, `ruff format --check .` and `ruff check .`, and the attribution count
+     the merges (U0 to U6, F, G and H), `gh run list --branch dev --limit 5`, `ruff format --check .` and `ruff check .`, and the attribution count
   h. scripts/check.sh (the fast checks), once, in the background, the log kept; scripts/check.sh --full, once, in the background, on a clean tree at the document's first commit; its last lines go in the second commit
   i. the document is assembled by assemble.py from template.md, a first commit (the document and this record), --full on that commit, a second commit that adds the --full output
 
@@ -162,6 +162,9 @@ def r3() -> None:
     mission = sorted({m for n in ITEMS for m in re.findall(r"\b(?:R-\d+|G\d+)\b", FIELDS[n]["Contract"])})
     print("(script, not the check) the gaps' Contract fields cite MISSION-3.md:",
           {n: "`MISSION-3.md`" in FIELDS[n]["Contract"] for n in ITEMS if chk.ITEMS[n] == "gap"})
+    for n in ("world model", "playbooks", "couplings"):
+        first = re.split(r"(?<=[.)])\s", " ".join(FIELDS[n]["Contract"].split()), maxsplit=1)[0]
+        print(f"(script, not the check) the first sentence of the {n} Contract: {first[:140]!r}")
     print("the entries that say the specification has no contract (script, not the check):")
     for n in ITEMS:
         m = re.search(r"[^.]*specification has no contract[^.]*\.", FIELDS[n]["Contract"])
@@ -193,20 +196,55 @@ def r4() -> None:
     print("read dates:", sorted({r[4] for t in [ml] for r in t[2:]}))
     reads = Counter(r[4] for n in ITEMS for t in chk.tables(FIELDS[n]['Candidates'].splitlines()) for r in t[2:])
     print("read dates in the entries:", dict(sorted(reads.items())))
-    spdx = re.compile(r"\b(MIT|Apache-2\.0|BSD-\d|MPL-2\.0|GPL|LGPL|ISC|CC0|CC-BY|Unlicense|EPL|AGPL|BUSL|OFL|Zlib|PSF)")
-    unsaid = re.compile(r"not (read|stated|confirmed)|no licence|states none|does not state|do not state|no SPDX|state no licence|licence .{0,25}not read", re.I)
+    spdx = re.compile(r"\b(MIT|Apache-2\.0|BSD-\d|MPL-2\.0|GPL|LGPL|ISC|CC0|CC-BY|Unlicense|EPL|AGPL|BUSL|OFL|Zlib|PSF|0BSD|AFL|NOASSERTION)")
+    unsaid = re.compile(r"not (read|stated|confirmed)", re.I)
+    pagesays = re.compile(r"states none|states no licence|no licence|does not state|do not state|none on the page", re.I)
+    where = re.compile(r"LICENSE|repository|footer|page|registry|PyPI|API", re.I)
     kinds = Counter()
-    unsaid_rows = []
+    unsaid_rows, noassert = [], []
+    no_upkeep_date = []
+    page_level = []
     for n in ITEMS:
         for t in chk.tables(FIELDS[n]["Candidates"].splitlines()):
             for r in t[2:]:
-                kinds["an SPDX-like id in the cell" if spdx.search(r[2]) else "no SPDX-like id (a standard's publisher and version, or a licence not given)"] += 1
+                kinds["an SPDX id (or NOASSERTION) in the licence cell" if spdx.search(r[2]) else "no SPDX id: a standard's publisher, version and date"] += 1
                 if unsaid.search(r[2]):
                     unsaid_rows.append((n, r[0][:34]))
+                if pagesays.search(r[2]):
+                    page_level.append((n, r[0][:26], bool(spdx.search(r[2]))))
+                if "NOASSERTION" in r[2]:
+                    own = re.sub(r"(reports|gives|returns) NOASSERTION", "", r[2])
+                    noassert.append((n, r[0][:30] + (" [the licence itself]" if "NOASSERTION" in own else " [GitHub API's value, beside a licence read]"), bool(re.search(r"\d{4}-\d{2}-\d{2}", r[2])), bool(where.search(r[2]))))
+                if not re.search(r"\d{4}-\d{2}(-\d{2})?", r[3]):
+                    no_upkeep_date.append((n, r[0][:34]))
     print("(script, not the check) licence cell:", dict(kinds))
-    print(f"(script, not the check) rows whose licence cell says the licence was not read, not stated or not confirmed: {len(unsaid_rows)}")
-    for n, c in unsaid_rows:
-        print(f"    {n}: {c}")
+    print(f"(script, not the check) rows whose licence cell says not read, not stated or not confirmed: {len(unsaid_rows)} {unsaid_rows or ''}")
+    print(f"(script, not the check) rows whose cell says what the page itself states about a licence ('states none', 'no licence' and the like): {len(page_level)}; of them with an SPDX id or NOASSERTION in the same cell: {sum(1 for *_, ok in page_level if ok)}")
+    print(f"(script, not the check) rows whose licence cell holds the word NOASSERTION: {len(noassert)}; each says where it looked and the date:")
+    for n, c, dated, looked in noassert:
+        print(f"    {n}: {c:<30} dated {dated}, says where it looked {looked}")
+    print(f"(script, not the check) rows whose Upkeep cell has no date (year and month at least): {len(no_upkeep_date)}")
+    for n, c in no_upkeep_date:
+        cell = next(r[3] for t in chk.tables(FIELDS[n]["Candidates"].splitlines()) for r in t[2:] if r[0].startswith(c))
+        print(f"    {n}: {c:<36} | {cell[:80]}")
+
+
+def dates() -> None:
+    ml = chk.tables(chk.section(INDEX_TEXT, chk.SECTIONS[3]))[0]
+    rows = [("the index's machine-learning table", r) for r in ml[2:] if r[0].startswith("scikit-learn")]
+    for n in ("metrics", "couplings"):
+        for t in chk.tables(FIELDS[n]["Candidates"].splitlines()):
+            rows += [(f"the {n} entry", r) for r in t[2:] if "scikit-learn" in r[0]]
+    print("the scikit-learn rows, their Upkeep cells:")
+    for where, r in rows:
+        print(f"  {where}: {r[0][:44]!r}: {r[3][:150]}")
+    found = sorted({m for _, r in rows for m in re.findall(r"1\.10\.0 on (\d{4}-\d{2}-\d{2})", r[3])})
+    print("the dates given for scikit-learn 1.10.0 across those rows:", found)
+    for t in chk.tables(FIELDS["rules"]["Candidates"].splitlines()):
+        for r in t[2:]:
+            if r[0].startswith("DMN"):
+                print("the DMN row, Licence or publisher cell:", r[2][:260])
+                print("the DMN row, Upkeep cell:", r[3][:200])
 
 
 def r5() -> None:
@@ -280,6 +318,10 @@ def r8() -> None:
     print("Contract faults field of each entry:")
     for n in ITEMS:
         print(f"  {n:<24}{' '.join(named[n].split())[:60]!r}")
+    qrows, _ = chk.table_in(INDEX_TEXT, chk.SECTIONS[6], chk.QUESTION_COLUMNS)
+    print("each question id, and the entries whose text names it (script, not the check; the check requires only that a named id is a row):")
+    for q in qrows:
+        print(f"  {q[0]}: {[n for n in ITEMS if re.search(r'\b' + q[0] + r'\b', BODIES[n])] or 'no entry'}")
     ids = Counter()
     for n in ITEMS:
         for f in chk.FAULT_ID.findall(named[n]):
@@ -372,13 +414,28 @@ file's and entry's, the discoveries, the dispositions, the Contract faults bindi
 
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pc_load import AREA_TEXT, INDEX_TEXT, ROOT, chk
 
-KNOWN = chk.own_text(ROOT)
+
+
+def known(text: str) -> bool:
+    """chk.own_text's search (byoo's own documents, in this tree or the first mission's commit), except that the two
+    files that report this very run are left out of the tree search, as the research record and the check already are."""
+    probe = ["git", "grep", "-F", "-i", "-q", "-e", text]
+    apart = ["--", ".", ":!notes/mission-3/research", ":!tests/scripts/test_research_record.py",
+             ":!work-packages/WP22-package-check.md", ":!work-packages/briefs/wp22-pc-driver.txt"]
+    for command in (probe + apart, probe + ["f2d8fcec", "--"]):
+        if subprocess.run(command, cwd=ROOT, capture_output=True, check=False).returncode == 0:
+            return True
+    return False
+
+
+KNOWN = known
 
 
 def everything(index: str, area: dict[str, str]) -> list[str]:
@@ -483,7 +540,29 @@ def section_rows_dropped(text: str, title: str, keep: int = 0) -> str:
     return "\n".join(out) + "\n"
 
 
+def first_cell(name: str, column: int) -> str:
+    """The text of a cell in the first candidate row of an entry's Candidates table (read from the real record)."""
+    body = {n: b for t in AREA_TEXT.values() for n, b in chk.entries(t)}[name]
+    return chk.tables(dict(chk.fields(body))["Candidates"].splitlines())[0][2][column]
+
+
+def receipts_header_only(body: str) -> str:
+    """The actuator's Candidates field with its Receipts part cut to a bare header (no data row)."""
+    marks = list(chk.LABEL.finditer(body))
+    for i, m in enumerate(marks):
+        if m.group(1) == "Candidates":
+            end = marks[i + 1].start()
+            content = body[m.end() : end]
+            cut = content.index("**Receipts.**")
+            return body[: m.end()] + content[: cut] + "**Receipts.**\n\n" + chk.HEAD + "\n" + body[end:]
+    raise AssertionError
+
+
 # --- the plants: (requirement, what is planted, how) ---------------------------------------------------
+
+# The planted quotation is built from two pieces and masked in the output: the check counts any sentence found in
+# another document of the tree as byoo's own text, so the phrase must not stand whole in this record or in the document.
+PHRASE = "an inven" + "ted quotation of the page"
 
 SLOTS, HOOKUPS, GAPS = (chk.AREA[k] for k in ("slot", "hookup", "gap"))
 
@@ -536,6 +615,18 @@ PLANTS = [
      area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Candidates", "None found.\n\nSearched:\n- the web, for 'a'\n- the package index, for 'b'")))),
     ("R-4", "the sensor's Candidates a header with no row and no 'None found.'",
      area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Candidates", "\n" + chk.HEAD)))),
+    ("R-4 (G)", "a Link cell, the sensor's first candidate's, replaced by '-'",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", in_field("Candidates", f"| {first_cell('sensor', 1)} |", "| - |")))),
+    ("R-4 (G)", "a Link cell replaced by 'see the page'",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", in_field("Candidates", f"| {first_cell('sensor', 1)} |", "| see the page |")))),
+    ("R-6 (G)", "the roles' Inventory 'reuse; confirmed.' (a disposition and a verdict, no path and no quoted disposition)",
+     area_plant("slot", lambda t: edit_entry(t, "roles", set_field("Inventory", "reuse; confirmed.")))),
+    ("R-2 (G)", "the actuator's Receipts table in Candidates cut to a bare header, the other table keeping its rows",
+     area_plant("hookup", lambda t: edit_entry(t, "actuator", receipts_header_only))),
+    ("R-4 (a limit of the Link rule)", "a Link cell 'and/or' (two slash-joined words) is accepted as a repository path",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", in_field("Candidates", f"| {first_cell('sensor', 1)} |", "| and/or |")))),
+    ("R-4 (a limit of the Link rule)", "a Link cell '<its URL>; -' (a dash beside a real URL) is accepted, by design",
+     area_plant("hookup", lambda t: edit_entry(t, "sensor", in_field("Candidates", f"| {first_cell('sensor', 1)} |", f"| {first_cell('sensor', 1)}; - |")))),
     ("R-5", "the sensor's Placement a value outside the five",
      area_plant("hookup", lambda t: edit_entry(t, "sensor", set_field("Placement", "`somewhere`; the reason is stated here in words.")))),
     ("R-5", "the logs' interface's Placement 'core' with no reason",
@@ -581,7 +672,7 @@ PLANTS = [
     ("Quotations", "a listed quotation changed by one word in its entry",
      area_plant("slot", lambda t: once(t, "with formally defined meaning", "with formally defined sense"))),
     ("Quotations", "a quotation of five words added to the rules' Takes and listed nowhere",
-     area_plant("slot", lambda t: edit_entry(t, "rules", in_field("Takes", "The vocabulary of stages", 'The page says "an invented quotation of the page". The vocabulary of stages')))),
+     area_plant("slot", lambda t: edit_entry(t, "rules", in_field("Takes", "The vocabulary of stages", f'The page says "{PHRASE}". The vocabulary of stages')))),
     ("Quotations", "the Quotations count line says 52",
      index_plant(lambda t: once(t, "\n53 rows\n", "\n52 rows\n"))),
     ("Quotations", "a quotation row's source URL is not a link in its entry",
@@ -595,7 +686,7 @@ def main() -> None:
     for requirement, what, build in PLANTS:
         index, area = build()
         found = everything(index, area)
-        first = found[0] if found else "-"
+        first = (found[0] if found else "-").replace(PHRASE, "<the planted text>")
         print(f"[{requirement}] plant: {what}")
         print(f"    problems: {len(found)}; first: {first[:170]}")
 
@@ -665,6 +756,12 @@ MUTANTS = [
      "        if False\n", "an_unlisted_quotation_of_four_words_or_more_fails"),
     ("a count line that is wrong", "        [] if int(counts[0]) == n else", "        [] if True else",
      "the_count_of_other_spans or faults_need_unique_ids or a_listed_quotation_is_in_its_entry"),
+    ("a Link cell that links nothing", '        if not any(LINK_PART.fullmatch(part.strip("` ")) for part in row[1].split(";")):\n',
+     "        if False:\n", "a_candidate_row_whose_link_cell_is_not_a_link"),
+    ("an Inventory with no path and no quoted disposition", "    if not (cited_paths(content) or spans(content)):\n",
+     "    if False:\n", "an_inventory_with_no_path_and_no_quoted_disposition"),
+    ("a Receipts table with no data row", "        if (found_tables := tables(part.splitlines())) and not any(len(t) > 2 for t in found_tables)\n",
+     "        if False\n", "a_receipts_table_with_no_data_row"),
 ]
 
 
@@ -772,7 +869,8 @@ def run(source: str) -> str:
 
 
 def main() -> None:
-    print("control, the check unbroken:", run(SOURCE))
+    control = run(SOURCE)
+    print("control, the check unbroken:", control)
     kept = 0
     for function, branch, old, new in BRANCHES:
         assert SOURCE.count(old) == 1, f"{function}: the text is not once in the check: {old!r}"
@@ -780,7 +878,7 @@ def main() -> None:
         survived = "failed" not in result
         kept += survived
         print(f"{function:<20}{branch:<48}{'SURVIVES' if survived else 'killed  '}  ({result})")
-    print(f"{kept} of {len(BRANCHES)} changes survive the whole file of 182 tests")
+    print(f"{kept} of {len(BRANCHES)} changes survive the whole file ({control} on the unbroken copy)")
 
 
 if __name__ == "__main__":
@@ -800,11 +898,11 @@ run() { # run <name> <-k expression>
   } > "$OUT/$name.txt"
 }
 run r1 'a_good_index_passes_every_index_check or an_item_missing_from_the_items_table or a_repeated_item_fails or a_fifteenth_item_fails or a_wrong_kind_fails or an_entry_that_is_not_the_items_anchor or an_empty_counted_under_cell or an_items_table_with_other_columns or the_index_sections_must_stand or the_overlaps_and_section_6_tables_need or the_index_has_its_sections_in_order or the_index_lists_the_fourteen_items or the_index_has_the_overlaps_and_section_6'
-run r2 'an_area_file_without_the_entry or an_area_file_with_a_heading_that_is_no_item or an_area_file_with_a_repeated_entry or an_entry_missing_a_label or labels_out_of_order or a_label_inside_a_list_item or the_actuators_entry_needs_a_receipts or the_actuators_receipts_part_may_not or a_field_or_receipts_part_with_only_markup or a_field_with_nothing_after_its_label or a_good_entry_passes or entry_problems_report_each_fault or the_slots_file_holds or the_hookups_file_has or the_gaps_file_has'
+run r2 'an_area_file_without_the_entry or an_area_file_with_a_heading_that_is_no_item or an_area_file_with_a_repeated_entry or an_entry_missing_a_label or labels_out_of_order or a_label_inside_a_list_item or the_actuators_entry_needs_a_receipts or the_actuators_receipts_part_may_not or a_receipts_table_with_no_data_row or a_field_or_receipts_part_with_only_markup or a_field_with_nothing_after_its_label or a_good_entry_passes or entry_problems_report_each_fault or the_slots_file_holds or the_hookups_file_has or the_gaps_file_has'
 run r3 'a_path_that_does_not_exist_in_a_contract or a_contract_that_cites_no_path or entry_problems_report_each_fault'
-run r4 'a_candidate_whose_read_date or a_candidate_table_with_other_columns or a_candidate_table_with_a_renamed or none_found_needs or candidates_with_neither or a_candidates_table_with_a_header or the_machine_learning_section_needs'
+run r4 'a_candidate_whose_read_date or a_candidate_table_with_other_columns or a_candidate_table_with_a_renamed or none_found_needs or candidates_with_neither or a_candidates_table_with_a_header or the_machine_learning_section_needs or a_candidate_row_whose_link_cell or a_link_cell_with_urls'
 run r5 'each_of_the_five_placements or a_placement_outside_the_five'
-run r6 'a_path_that_does_not_exist_in_an_inventory_field or an_inventory_path_may_be_read or an_inventory_field_without or the_dispositions_are_a_table or the_index_accounts_for_the_inventory_dispositions'
+run r6 'a_path_that_does_not_exist_in_an_inventory_field or an_inventory_path_may_be_read or an_inventory_field_without or an_inventory_with_no_path_and_no_quoted or an_inventory_with_a_path_or_a_quoted or the_dispositions_are_a_table or the_index_accounts_for_the_inventory_dispositions'
 run r7 'a_second_machine_learning_section or the_machine_learning_section_needs or the_index_has_one_machine_learning'
 run r8 'fault_ids_are or a_good_faults_table or a_faults_row or faults_need_unique or contract_faults_naming or contract_faults_neither or an_id_that_is_no_row or each_entrys_contract_faults or the_index_lists_each_contract_fault or the_index_lists_each_new_question or new_questions_are_rows or the_dispositions_are_a_table or every_contract_faults_field or a_question_id_in_an_entry'
 run r9 'sources_hold or the_index_states_its_sources'
@@ -830,6 +928,7 @@ TEST = "tests/scripts/test_research_record.py"
 MERGES = [
     ("U0", "e9da2a24"), ("U1", "00059b9a"), ("U2", "1fe83b53"), ("U2 (gate, dev merged in)", "f535e85a"),
     ("U3", "c7895ddf"), ("U0b", "3095e45d"), ("U4", "49b5abda"), ("U5", "8713ba20"), ("U6", "e3299e0e"),
+    ("F", "1c72b7b3"), ("G", "d4cff7eb"), ("H", "fcd375f7"),
 ]
 BLAST = ("notes/mission-3/research/", TEST, "work-packages/WP22-", "work-packages/board.md",
          "work-packages/INDEX.md", "work-packages/briefs/")
@@ -916,7 +1015,7 @@ mkdir -p "$OUT/runs"
 P="uv run --frozen python -I"
 { TZ=America/New_York date; git rev-parse HEAD; echo "git status --short:"; git status --short; echo "(end of status)"; } > "$OUT/time.txt"
 bash $S/pc_runs.sh "$OUT/runs"
-for s in r1 r2 r3 r4 r5 r6 r7 r8 r9 disc quot; do $P $S/pc_counts.py $s > "$OUT/counts_$s.txt" 2>&1; done
+for s in r1 r2 r3 r4 r5 r6 r7 r8 r9 dates disc quot; do $P $S/pc_counts.py $s > "$OUT/counts_$s.txt" 2>&1; done
 $P $S/pc_mutations.py > "$OUT/mutations.txt" 2>&1
 $P $S/pc_checkmutants.py > "$OUT/checkmutants.txt" 2>&1
 $P $S/pc_survivors.py > "$OUT/survivors.txt" 2>&1
@@ -931,10 +1030,10 @@ bash $S/pc_lines.sh > "$OUT/lines.txt" 2>&1
   echo '$ git diff --stat 2795ac80 '$HEADC' | tail -20   (the whole package)'
   git diff --stat 2795ac80 $HEADC | tail -20; } > "$OUT/diffstat.txt"
 { echo '$ git log --format="%h %p | %s" -1 <each merge>'
-  for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e; do git log -1 --format='%h %p | %s' $m; done
+  for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e 1c72b7b3 d4cff7eb fcd375f7; do git log -1 --format='%h %p | %s' $m; done
   echo '$ git log --oneline --first-parent 2795ac80..'$HEADC' | wc -l'; git log --oneline --first-parent 2795ac80..$HEADC | wc -l | tr -d ' '
   echo '$ git log --oneline 2795ac80..'$HEADC' | wc -l'; git log --oneline 2795ac80..$HEADC | wc -l | tr -d ' '; } > "$OUT/merges.txt"
-{ for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e; do
+{ for m in e9da2a24 00059b9a 1fe83b53 f535e85a c7895ddf 3095e45d 49b5abda 8713ba20 e3299e0e 1c72b7b3 d4cff7eb fcd375f7; do
     echo "\$ git diff --stat $m^1 $m"; git diff --stat $m^1 $m; done; } > "$OUT/gitstats.txt"
 { echo '$ gh run list --branch dev --limit 5'; gh run list --branch dev --limit 5 2>&1
   echo "\$ gh run list --branch dev --limit 20 | grep -E 'Merge every quotation|U6 merged'   (the runs of U6's merge and of the commit after it)"
@@ -964,11 +1063,16 @@ def read(name: str) -> str:
 
 def mutations(tag: str) -> str:
     lines = read("mutations.txt").splitlines()
-    n = "Quotations" if tag == "quot" else "R-" + tag[1:]
+    if tag == "r4limit":
+        n = "R-4 (a limit of the Link rule)"
+        sel = lambda line: line.startswith(f"[{n}]")
+    else:
+        n = "Quotations" if tag == "quot" else "R-" + tag[1:]
+        sel = lambda line: re.match(rf"\[{re.escape(n)}[\] ]", line)
     head = [f"$ uv run --frozen python -I pc_mutations.py   (the plants of {n})", lines[0]]
     blocks, i = [], 1
     while i < len(lines):
-        if re.match(rf"\[{re.escape(n)}[\] ]", lines[i]):
+        if sel(lines[i]):
             blocks += lines[i : i + 2]
             i += 2
         else:
@@ -1040,24 +1144,24 @@ DATE=$(head -1 $OUT/time.txt)
 
 What proves each requirement of `WP22-scope-of-work.md`, and the output of the run that shows it. Written by the package check's builder for the ACE's reading at acceptance; the acceptance record is the ACE's.
 
-**The head.** Every command below was run on a clean tree at **`dev` `e3299e0e`** (the merge of U6, which holds U0 to U6), from @@TIME@@ (New York; the time is from `TZ=America/New_York date`). The package's base is `2795ac80`, the commit before U0's merge `e9da2a24`. This document and its driver record `work-packages/briefs/wp22-pc-driver.txt` add two files under `work-packages/` and nothing the commands read, so a command's output at their commit is the same, and `scripts/check.sh --full` was run on a clean tree at this document's first commit (section 'Held at acceptance'; the commit after it adds only the output). `dev` has moved since `e3299e0e` by records only (`8384330d`, `dd928d25`, `a8e53233`, `2baa5e14`: the PM's and the ACE's rows, a brief and the progress file; no change to `notes/`, `tests/` or `spec/`), and the prose round WP22-F and the check's three guards of WP22-G follow; **this document is therefore written at the head before them and is refreshed to the final head after both merge** (the driver record's section 4 says how: one script regenerates every output, and the places that carry a count or a line number are listed).
+**The head.** The document was first written at `e3299e0e` (the merge of U6; commits `390304af` and `29b37088`) and is refreshed here at **`dev` `fcd375f7`**, the merge of H, which holds U0 to U6 and the three fix units that followed the whole-package reviews: F `1c72b7b3` (the prose fixes), G `d4cff7eb` (the check's three guards) and H `fcd375f7` (the licences and the couplings contract). The package's base is `2795ac80`, the commit before U0's merge `e9da2a24`. Every command below was run at the refresh, from @@TIME@@ (New York; the time is from `TZ=America/New_York date`), in a worktree at the merge commit that brought `dev` `fcd375f7` into this branch, whose tree is `fcd375f7` plus the first writing of this document and its driver record; the commands read `notes/`, `tests/`, `spec/`, `docs/` and the history up to `fcd375f7`, and none of them reads the two files this check adds, so a command's output at `fcd375f7` is the same. `scripts/check.sh --full` was run once on a clean tree at this document's last content commit (section 'Held at acceptance'; the commit after it adds only the output). The driver record `work-packages/briefs/wp22-pc-driver.txt` holds the scripts, the order of the runs and a replay note.
 
-**What was read.** `record` is `notes/mission-3/research/`; `README:N` is a line of its index and `test:N` a line of `tests/scripts/test_research_record.py` (1,409 lines; 69 test functions, some parametrised, which make 182 test cases), both at the head above. The citations are the lines printed by `pc_lines.sh` (driver record). The check is written as functions of a text, so each is shown to fail on its fault on a small text (a *planted case*); the real-record tests then run the same functions on the record. Three scripts of the driver record add what a planted case on a small text cannot show:
+**What was read.** `record` is `notes/mission-3/research/`; `README:N` is a line of its index and `test:N` a line of `tests/scripts/test_research_record.py` (1,483 lines; 74 test functions, some parametrised, which make 199 test cases), both at the head above. The citations are the lines printed by `pc_lines.sh` (driver record). The check is written as functions of a text, so each is shown to fail on its fault on a small text (a *planted case*); the real-record tests then run the same functions on the record. Three scripts of the driver record add what a planted case on a small text cannot show:
 
 - `pc_counts.py` imports the check and prints what its functions read from the real record (counts of items, entries, labels, candidates, paths, faults, quotations).
 - `pc_mutations.py` plants one fault at a time in the real record's text, in memory, and runs every check the real-record tests run: the unplanted record has 0 problems, each plant is reported. Plants marked *the review's, not the check's* are on what the check does not read; they pass, which is the point (the requirement is read by the whole-package review).
 - `pc_checkmutants.py` does the converse: it disables one guard of the check at a time, in a copy, and runs the planted cases of that guard, which must go red. This is the red run, reproduced at the head above; the red runs of the units' own test-first work are in their reports.
 
-Who reads what, at a glance (the whole-package review had not run when this was written; this document claims no result of it):
+Who reads what, at a glance. Both whole-package reviews have run: their results are in `WP22-progress.md` (the rows of 23:15 and 23:55) and `WP22-decisions.md` (23:12 and 23:32), and this document claims nothing beyond what those say: the quotations were raw-read, 53 of 53 verbatim; the review of R-1 to R-12 and of the vocabulary passed with fixes, all made by F, G and H. For the items in the right-hand column that the check does not read, the ACE has accepted that the form check checks form and the review reads content (D-5; `WP22-decisions.md`, 23:32); they are named under 'Known limits' below.
 
 | Requirement | Read by the check (D-5) | Read by the whole-package review |
 |---|---|---|
 | R-1 | the fourteen items once each, their kinds and anchors; the section order; the overlaps and section-6 tables have their columns and a row | the overlaps table's rows (receipts and the actuator, couplings and the oracle); each section-6 row's entry or reason |
-| R-2 | seven labels in order in each entry; a non-empty field; the actuator's Receipts parts | none |
-| R-3 | at least one cited path, and each exists | that a contract names no tool; that the three slots with no specification contract say so |
-| R-4 | the five columns, a non-empty cell, an ISO read date; 'None found' with a trail of three | that a licence is SPDX or a publisher with version and date; upkeep signals |
+| R-2 | seven labels in order in each entry; a non-empty field; the actuator's Receipts parts, each with a data row in its table | none |
+| R-3 | at least one cited path, and each exists | that a contract names no tool; that the slots with no specification contract say so |
+| R-4 | the five columns, a non-empty cell, a Link cell with a URL or a repository path, an ISO read date; 'None found' with a trail of three | that a licence is SPDX or a publisher with version and date; upkeep signals |
 | R-5 | one of the five placements, then a reason | that no named tool is placed in the core; that no entry records a choice |
-| R-6 | each cited path exists; a disposition and a verdict; 'None changed.' against the entries | that the disposition quoted is the inventory's |
+| R-6 | each cited path exists; a backticked path or a quoted disposition; a disposition and a verdict; 'None changed.' against the entries | that the disposition quoted is the inventory's |
 | R-7 | one section, at least four dated candidates | that both departures are named; that an entry which draws on the analogy cites the section |
 | R-8 | the faults table, its columns, ids, counts, paths and homes; each entry's field against the table | that each fault is a fault; `spec/` unchanged (this document shows the diff) |
 | R-9 | the Sources section holds the one statement and nothing else | that no private source was opened |
@@ -1073,7 +1177,7 @@ The check's whole run at this head, for the reader who wants the count at once:
 
 ## R-1: the index lists the fourteen items once each with their entries, an overlaps table, and each row of the inventory's section 6
 
-Proof: the Items table (`README:3`, 14 rows; columns `Item | Kind | Entry | Counted under`) read by `item_table_problems` (`test:209`: each of the fourteen once, the kind, the anchor of its entry in the area file for that kind, a non-empty counted-under cell), the section order by `heading_problems` (`test:230`), and the overlaps (`README:24`) and section-6 (`README:35`) tables by `table_problems` (`test:239`: the columns and at least one row). The tests that run them on the real index are `test_the_index_has_its_sections_in_order` (`test:1299`), `test_the_index_lists_the_fourteen_items_once_each_with_their_entries` (`test:1303`) and `test_the_index_has_the_overlaps_and_section_6_tables` (`test:1307`); the fourteen items, their kinds and the anchors are the check's own data (`ITEMS`, `test:31`), written from the scope and never read from the record.
+Proof: the Items table (`README:3`, 14 rows; columns `Item | Kind | Entry | Counted under`) read by `item_table_problems` (`test:212`: each of the fourteen once, the kind, the anchor of its entry in the area file for that kind, a non-empty counted-under cell), the section order by `heading_problems` (`test:233`), and the overlaps (`README:24`) and section-6 (`README:35`) tables by `table_problems` (`test:242`: the columns and at least one row). The tests that run them on the real index are `test_the_index_has_its_sections_in_order` (`test:1373`), `test_the_index_lists_the_fourteen_items_once_each_with_their_entries` (`test:1377`) and `test_the_index_has_the_overlaps_and_section_6_tables` (`test:1381`); the fourteen items, their kinds and the anchors are the check's own data (`ITEMS`, `test:31`), written from the scope and never read from the record.
 
 ```text
 @@runs/r1@@
@@ -1085,21 +1189,21 @@ What the check computes on the real record, and, where it says *script, not the 
 @@counts_r1@@
 ```
 
-The two overlaps the scope names are rows of the table: receipts and the actuator (counted under the actuator's entry), couplings and the oracle (counted under the couplings' entry); two more are listed (the logs' interface and the logs as the custodian's, playbooks and the listing). The check reads only that the overlaps table has a row; it does not read which rows. The index's ten section-6 rows are the inventory's ten, in its order (the script's comparison with `notes/mission-3/code-inventory.md`), seven covered by an entry and three out (R-5, R-14, R-13), each with a reason in the note column. The check reads only that the table has a row. Both are read by the whole-package review (not yet run when this was written).
+The two overlaps the scope names are rows of the table: receipts and the actuator (counted under the actuator's entry), couplings and the oracle (counted under the couplings' entry); two more are listed (the logs' interface and the logs as the custodian's, playbooks and the listing). The check reads only that the overlaps table has a row; it does not read which rows. The index's ten section-6 rows are the inventory's ten, in its order (the script's comparison with `notes/mission-3/code-inventory.md`), seven covered by an entry and three out (R-5, R-14, R-13), each with a reason in the note column. The check reads only that the table has a row. Both are read by the whole-package review.
 
 The planted cases of the fault tests (small text; each passes only when the check reports the fault):
 
 | Test | The plant | The check says |
 |---|---|---|
-| `test_an_item_missing_from_the_items_table_fails` (14 cases, `test:761`) | each of the fourteen items in turn dropped | `missing item: <name>` |
-| `test_a_repeated_item_fails` (`test:767`) | an item listed twice | `repeated item` |
-| `test_a_fifteenth_item_fails` (`test:774`) | a fifteenth row | `not one of the fourteen` |
-| `test_a_wrong_kind_fails` (`test:781`) | a slot listed as a hookup | `kind is ..., expected ...` |
-| `test_an_entry_that_is_not_the_items_anchor_fails` (4 cases, `test:787`) | `slots.md#sensor`, `hookups.md#senzor`, `hookups.md`, `-` | `the entry cell must link <anchor>` |
-| `test_an_empty_counted_under_cell_fails` (`test:792`) | an empty cell | `the counted-under cell is empty` |
-| `test_an_items_table_with_other_columns_fails` (`test:797`) | other columns | `the table must have exactly the columns` |
-| `test_the_index_sections_must_stand_in_order` (`test:803`) | a section out of order | `the sections must be, in order` |
-| `test_the_overlaps_and_section_6_tables_need_their_columns_and_a_row` (`test:827`) | other columns; no rows | `the table has no rows`; the column message |
+| `test_an_item_missing_from_the_items_table_fails` (14 cases, `test:775`) | each of the fourteen items in turn dropped | `missing item: <name>` |
+| `test_a_repeated_item_fails` (`test:781`) | an item listed twice | `repeated item` |
+| `test_a_fifteenth_item_fails` (`test:788`) | a fifteenth row | `not one of the fourteen` |
+| `test_a_wrong_kind_fails` (`test:795`) | a slot listed as a hookup | `kind is ..., expected ...` |
+| `test_an_entry_that_is_not_the_items_anchor_fails` (4 cases, `test:801`) | `slots.md#sensor`, `hookups.md#senzor`, `hookups.md`, `-` | `the entry cell must link <anchor>` |
+| `test_an_empty_counted_under_cell_fails` (`test:806`) | an empty cell | `the counted-under cell is empty` |
+| `test_an_items_table_with_other_columns_fails` (`test:811`) | other columns | `the table must have exactly the columns` |
+| `test_the_index_sections_must_stand_in_order` (`test:817`) | a section out of order | `the sections must be, in order` |
+| `test_the_overlaps_and_section_6_tables_need_their_columns_and_a_row` (`test:841`) | other columns; no rows | `the table has no rows`; the column message |
 
 The same faults planted in the real record, and the plants the check does not read (`pc_mutations.py`; the unplanted record has no problem):
 
@@ -1109,7 +1213,7 @@ The same faults planted in the real record, and the plants the check does not re
 
 ## R-2: every entry holds the seven fields in order; the actuator's entry labels a Receipts part in Candidates, Takes and Departs
 
-Proof: `area_problems` (`test:462`: an entry for each item the file is assigned, none repeated, no heading that is no item), `label_problems` (`test:477`: the seven labels once each, in order; a label counts at the start of a paragraph or list item, not inside a sentence), `blank` and `entry_problems` (`test:471`, `test:620`: a field with nothing after its label, once comments, tags and entities are stripped, is empty and fails), and `receipts_problems` (`test:602`: the actuator's Candidates, Takes and Departs each hold a `**Receipts.**` part that is not empty). They run on the real record in `test_the_slots_file_holds_the_entries_of_all_seven_slots_in_form` (`test:1324`), `test_the_hookups_file_has_one_entry_for_each_hookup_in_the_one_form` (`test:1337`) and `test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form` (`test:1353`). The labels are the check's data (`LABELS`, `test:48`).
+Proof: `area_problems` (`test:467`: an entry for each item the file is assigned, none repeated, no heading that is no item), `label_problems` (`test:482`: the seven labels once each, in order; a label counts at the start of a paragraph or list item, not inside a sentence), `blank` and `entry_problems` (`test:476`, `test:634`: a field with nothing after its label, once comments, tags and entities are stripped, is empty and fails), and `receipts_problems` (`test:609`: the actuator's Candidates, Takes and Departs each hold a `**Receipts.**` part that is not empty). They run on the real record in `test_the_slots_file_holds_the_entries_of_all_seven_slots_in_form` (`test:1398`), `test_the_hookups_file_has_one_entry_for_each_hookup_in_the_one_form` (`test:1411`) and `test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form` (`test:1427`). The labels are the check's data (`LABELS`, `test:48`).
 
 ```text
 @@runs/r2@@
@@ -1119,7 +1223,7 @@ Proof: `area_problems` (`test:462`: an entry for each item the file is assigned,
 @@counts_r2@@
 ```
 
-The planted cases: `test_an_entry_missing_a_label_fails` (7 cases, `test:1076`, one per label), `test_labels_out_of_order_or_repeated_fail` (`test:1081`), `test_a_label_inside_a_list_item_counts_and_one_inside_a_sentence_does_not` (`test:1087`), `test_a_field_with_nothing_after_its_label_fails_naming_the_entry_and_the_field` (`test:1133`), `test_a_field_or_receipts_part_with_only_markup_is_empty_and_with_text_beside_it_is_not` (`test:1199`), `test_the_actuators_entry_needs_a_receipts_part_in_each_field` (`test:1186`), `test_the_actuators_receipts_part_may_not_be_empty` (`test:1216`), and the three area-file cases (`test:1059`, `test:1065`, `test:1071`). In the real record:
+The planted cases: `test_an_entry_missing_a_label_fails` (7 cases, `test:1090`, one per label), `test_labels_out_of_order_or_repeated_fail` (`test:1095`), `test_a_label_inside_a_list_item_counts_and_one_inside_a_sentence_does_not` (`test:1101`), `test_a_field_with_nothing_after_its_label_fails_naming_the_entry_and_the_field` (`test:1147`), `test_a_field_or_receipts_part_with_only_markup_is_empty_and_with_text_beside_it_is_not` (`test:1215`), `test_the_actuators_entry_needs_a_receipts_part_in_each_field` (`test:1202`), `test_the_actuators_receipts_part_may_not_be_empty` (`test:1232`), and the three area-file cases (`test:1073`, `test:1079`, `test:1085`). Since G, `receipts_problems` also fails a Receipts part whose table has a header and no data row, even when another table of the field has rows: `test_a_receipts_table_with_no_data_row_fails_though_another_table_has_rows` (`test:1292`). In the real record:
 
 ```text
 @@mut_r2@@
@@ -1127,7 +1231,7 @@ The planted cases: `test_an_entry_missing_a_label_fails` (7 cases, `test:1076`, 
 
 ## R-3: a contract cites the paths it is stated from, every path exists, and it names no tool
 
-Proof: `contract_problems` (`test:558`) reads the Contract field: at least one backticked path (`cited_paths`, `test:537`: a token with a slash or a known file extension, with its anchor or line suffix dropped, and neither a space nor `://` in it), and each exists in the repository (`path_problems`, `exists`, `test:552`, `test:526`; a path that climbs out of the repository or is absolute is refused). It runs inside the three area-file tests of R-2. Its planted cases: `test_a_path_that_does_not_exist_in_a_contract_fails` (`test:1140`), `test_a_contract_that_cites_no_path_fails` (`test:1147`) and the missing-path row of `test_entry_problems_report_each_fault_with_the_entrys_name_in_front` (`test:1283`).
+Proof: `contract_problems` (`test:563`) reads the Contract field: at least one backticked path (`cited_paths`, `test:542`: a token with a slash or a known file extension, with its anchor or line suffix dropped, and neither a space nor `://` in it), and each exists in the repository (`path_problems`, `exists`, `test:557`, `test:531`; a path that climbs out of the repository or is absolute is refused). It runs inside the three area-file tests of R-2. Its planted cases: `test_a_path_that_does_not_exist_in_a_contract_fails` (`test:1154`), `test_a_contract_that_cites_no_path_fails` (`test:1161`) and the missing-path row of `test_entry_problems_report_each_fault_with_the_entrys_name_in_front` (`test:1357`).
 
 ```text
 @@runs/r3@@
@@ -1137,7 +1241,7 @@ Proof: `contract_problems` (`test:558`) reads the Contract field: at least one b
 @@counts_r3@@
 ```
 
-All 14 Contract fields cite at least three paths (77 cited, 19 distinct, all existing). The four gaps cite `MISSION-3.md` (R-11, R-17, R-19 or G11, as the scope says for a gap). Where the specification has no contract the entry says so and states the contract from the glossary: the world model's and the playbooks' entries open with 'The specification has no contract for this slot' (the inventory's sections 3 and 6 are cited), and the logs' interface says it of the logs; the couplings' entry says the specification 'has the three values for conditions and not the slot', which is less than 'no contract', and is for the review to read. **That a contract names no tool is not read by the check**: a tool's name planted in a Contract field passes (the plant below). It is read by the whole-package review (not yet run when this was written), as are the three slots' statements.
+All 14 Contract fields cite at least three paths (80 cited, 20 distinct, all existing). The four gaps cite `MISSION-3.md` (R-11, R-17, R-19 or G11, as the scope says for a gap). Where the specification has no contract the entry says so and states the contract from the glossary: **the world model's, the playbooks' and the couplings' entries each open with 'The specification has no contract for this slot'** (the first sentences are printed above; the couplings' entry opened differently in the first writing, and H changed it, on the ACE's call of 23:32, so that it says first that the specification has no contract for the slot and then that it has three-valued conditions and six named couplings), and the logs' interface says it of the logs. **That a contract names no tool is not read by the check**: a tool's name planted in a Contract field passes (the plant below). It is read by the whole-package review, as are the slots' statements.
 
 ```text
 @@mut_r3@@
@@ -1145,7 +1249,7 @@ All 14 Contract fields cite at least three paths (77 cited, 19 distinct, all exi
 
 ## R-4: each candidate has its facts and its read date; an item with none says 'None found' with a trail of three places
 
-Proof: `candidate_table_problems` (`test:248`: the five columns, no empty cell, a Read date that is a real calendar date written YYYY-MM-DD) and `candidates_problems` (`test:502`: a table with a candidate row, or 'None found' with a `Searched:` list of at least three places, `searched_lists`, `test:487`) on each Candidates field; the machine-learning section's candidates by `ml_problems` (`test:270`; R-7). They run inside the three area-file tests of R-2. The upkeep and licence cells are read only as non-empty.
+Proof: `candidate_table_problems` (`test:251`: the five columns, no empty cell, since G a Link cell that holds a URL or a repository path (`LINK_PART`, `test:85`; parts joined by `;`, at least one must match), and a Read date that is a real calendar date written YYYY-MM-DD) and `candidates_problems` (`test:507`: a table with a candidate row, or 'None found' with a `Searched:` list of at least three places, `searched_lists`, `test:492`) on each Candidates field; the machine-learning section's candidates by `ml_problems` (`test:275`; R-7). They run inside the three area-file tests of R-2. The upkeep and licence cells are read only as non-empty.
 
 ```text
 @@runs/r4@@
@@ -1155,7 +1259,7 @@ Proof: `candidate_table_problems` (`test:248`: the five columns, no empty cell, 
 @@counts_r4@@
 ```
 
-In the real record 124 candidate rows (in the fourteen entries) have a Read date, all `2026-12-29`; **no entry says 'None found'**, so the trail check is exercised only by its planted cases (the check's guards of a bare 'None found' and of a trail of fewer than three places are proved red in R-11). The licence cell holds an SPDX identifier in 66 rows; in the other 58 it is a standard's publisher with its version and date (as the scope allows) or says the licence was not given; **33 rows say the licence was not read, not stated or not confirmed** (listed above; the script's pattern is rough, so the count is the script's and not a finding). The check does not read the licence or upkeep cells beyond non-empty, so whether those 33 rows meet 'its licence (SPDX)' is for the whole-package review (not yet run when this was written); it is flagged in the last section.
+In the real record 124 candidate rows (in the fourteen entries) have a Read date, all `2026-12-29`; **no entry says 'None found'**, so the trail check is exercised only by its planted cases (the check's guards of a bare 'None found' and of a trail of fewer than three places are proved red in R-11). Since G the Link cell of every row holds a URL or a repository path, and the planted cases are `test_a_candidate_row_whose_link_cell_is_not_a_link_fails` (4 cases, `test:1246`) and `test_a_link_cell_with_urls_or_a_repository_path_is_accepted` (4 cases, `test:1261`). **The licence cells, the first writing's flag 1, are closed by H** (the ACE's call of 23:32): the scan above finds **no cell that says the licence was 'not read', 'not stated' or 'not confirmed'** (the first writing found 33). The script's pattern finds an SPDX identifier or `NOASSERTION` in 92 licence cells; of the other 32, two hold the SPDX identifier `PostgreSQL` (which the pattern does not list) and 30 are a standard's publisher with its version and date, as the scope allows (I read that list). **13 cells hold the word `NOASSERTION`**, and each says where it looked and the date (the list above: the LICENSE file, the repository, the page's footer, GitHub's API, the registry; 2026-12-29): in 9 of them it is the licence itself (a page, a repository or a hosted service that states none), and in 4 it is the value GitHub's API reports beside a licence read from the repository's LICENSE file. 16 cells also say what the page itself states about a licence ('states none', 'no licence'); in every one the same cell gives the licence read elsewhere (an SPDX identifier, `NOASSERTION`, or for the two PostgreSQL rows the identifier `PostgreSQL` from the project's licence page). The upkeep cells: 24 hold no date; 14 of them are standards or papers (whose publisher cell holds the version and date, or for which the cell says no upkeep applies), and 10 are documentation pages whose cell says the page shows no date (nine) or gives the year of its own last update (the Twelve-Factor page); the cells are listed above. The check reads the licence and upkeep cells only as non-empty; the scan is the script's.
 
 ```text
 @@mut_r4@@
@@ -1163,7 +1267,7 @@ In the real record 124 candidate rows (in the fourteen entries) have a Read date
 
 ## R-5: placement is one of the five, with its reason; no named tool is placed in the core; no entry records a choice
 
-Proof: `placement_problems` (`test:565`): the field begins with one of the five values (`PLACEMENTS`, `test:49`) and gives a reason of at least three words. Planted cases: `test_each_of_the_five_placements_passes` (5 cases, `test:1173`) and `test_a_placement_outside_the_five_or_without_a_reason_fails` (4 cases, `test:1181`).
+Proof: `placement_problems` (`test:570`): the field begins with one of the five values (`PLACEMENTS`, `test:49`) and gives a reason of at least three words. Planted cases: `test_each_of_the_five_placements_passes` (5 cases, `test:1189`) and `test_a_placement_outside_the_five_or_without_a_reason_fails` (4 cases, `test:1197`).
 
 ```text
 @@runs/r5@@
@@ -1173,7 +1277,7 @@ Proof: `placement_problems` (`test:565`): the field begins with one of the five 
 @@counts_r5@@
 ```
 
-Nine entries are placed in component dependencies, two in the custodian's tooling, and one each in the adapter or image build and in the template game, examples and test support; **one entry, the logs' interface, is placed in `core`**, which is the ACE's call of 21:03 on 29 Dec (`WP22-decisions.md`, 'Two of PM11's questions'): the core's own emit seam, with every named candidate placed outside it. The Placement field of that entry says the candidates are for phase 3 and its only choice word is in the sentence 'Where a tool would sit, if one is chosen', which records no choice. **'No named tool in the core' and 'no entry records a choice' are not read by the check**: a core placement whose reason names a tool, and a Takes that says 'We choose ...', both pass (the plants below). Both are read by the whole-package review (not yet run when this was written); the script's choice-word search above is an aid to it.
+Nine entries are placed in component dependencies, two in the custodian's tooling, and one each in the adapter or image build and in the template game, examples and test support; **one entry, the logs' interface, is placed in `core`**, which is the ACE's call of 21:03 on 29 Dec (`WP22-decisions.md`, 'Two of PM11's questions'): the core's own emit seam, with every named candidate placed outside it. The Placement field of that entry says the candidates are for phase 3 and its only choice word is in the sentence 'Where a tool would sit, if one is chosen', which records no choice. **'No named tool in the core' and 'no entry records a choice' are not read by the check**: a core placement whose reason names a tool, and a Takes that says 'We choose ...', both pass (the plants below). Both are read by the whole-package review, and the ACE has accepted them as the review's (`WP22-decisions.md`, 23:32); the script's choice-word search above is an aid to it.
 
 ```text
 @@mut_r5@@
@@ -1181,7 +1285,7 @@ Nine entries are placed in component dependencies, two in the custodian's toolin
 
 ## R-6: Inventory states the inventory's disposition with its paths, then 'confirmed' or 'changed'
 
-Proof: `inventory_problems` (`test:577`): each backticked path exists in the tree or at the commit it names (`<commit>:<path>`, for the first mission's files), one of the five dispositions (reuse, learn from, move, delete, gap) is named, and the field says `confirmed` or `changed`; `disposition_problems` (`test:349`) reads the index's 'Inventory dispositions changed' section against the entries (`README:86`: a table, or 'None changed.' and then no entry may say changed). Planted cases: `test_a_path_that_does_not_exist_in_an_inventory_field_fails` (`test:1151`), `test_an_inventory_path_may_be_read_at_a_commit_that_has_it` (`test:1156`), `test_an_inventory_field_without_a_disposition_or_a_verdict_fails` (`test:1166`), `test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong` (`test:917`); the real-record test is `test_the_index_accounts_for_the_inventory_dispositions_the_research_changed` (`test:1385`).
+Proof: `inventory_problems` (`test:582`): since G the field holds a backticked path or a quoted disposition (the first writing let a field with neither pass if it named a disposition and a verdict), each backticked path exists in the tree or at the commit it names (`<commit>:<path>`, for the first mission's files), one of the five dispositions (reuse, learn from, move, delete, gap) is named, and the field says `confirmed` or `changed`; `disposition_problems` (`test:354`) reads the index's 'Inventory dispositions changed' section against the entries (`README:86`: a table, or 'None changed.' and then no entry may say changed). Planted cases: `test_a_path_that_does_not_exist_in_an_inventory_field_fails` (`test:1165`), `test_an_inventory_path_may_be_read_at_a_commit_that_has_it` (`test:1170`), `test_an_inventory_field_without_a_disposition_or_a_verdict_fails` (`test:1180`), `test_an_inventory_with_no_path_and_no_quoted_disposition_fails` (5 cases, `test:1276`), `test_an_inventory_with_a_path_or_a_quoted_disposition_alone_is_accepted` (3 cases, `test:1288`), `test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong` (`test:931`); the real-record test is `test_the_index_accounts_for_the_inventory_dispositions_the_research_changed` (`test:1459`).
 
 ```text
 @@runs/r6@@
@@ -1191,7 +1295,7 @@ Proof: `inventory_problems` (`test:577`): each backticked path exists in the tre
 @@counts_r6@@
 ```
 
-All fourteen say `confirmed` and none says `changed`, and the index says 'None changed.' (0 rows), as the discoveries file says (no changed disposition). The inventory is a dated snapshot; the ACE's call of 20:45 (`WP22-decisions.md`) is that an entry quotes the inventory's disposition with its path and gives the current path where a part has moved. That each quoted disposition is the inventory's is read by the whole-package review (not yet run when this was written).
+All fourteen say `confirmed` and none says `changed`, and the index says 'None changed.' (0 rows), as the discoveries file says (no changed disposition). The inventory is a dated snapshot; the ACE's call of 20:45 (`WP22-decisions.md`) is that an entry quotes the inventory's disposition with its path and gives the current path where a part has moved. That each quoted disposition is the inventory's is read by the whole-package review.
 
 ```text
 @@mut_r6@@
@@ -1199,7 +1303,7 @@ All fourteen say `confirmed` and none says `changed`, and the index says 'None c
 
 ## R-7: one section on the production machine-learning pipeline, naming both departures; an entry that draws on the analogy cites it
 
-Proof: `ml_problems` (`test:270`): exactly one heading that names the machine-learning pipeline, and in its section a candidates table of at least four rows, each in the candidate form with an ISO read date. Planted cases: `test_a_second_machine_learning_section_fails` (`test:809`) and `test_the_machine_learning_section_needs_four_dated_candidates` (`test:815`); real: `test_the_index_has_one_machine_learning_section_with_dated_candidates` (`test:1311`).
+Proof: `ml_problems` (`test:275`): exactly one heading that names the machine-learning pipeline, and in its section a candidates table of at least four rows, each in the candidate form with an ISO read date. Planted cases: `test_a_second_machine_learning_section_fails` (`test:823`) and `test_the_machine_learning_section_needs_four_dated_candidates` (`test:829`); real: `test_the_index_has_one_machine_learning_section_with_dated_candidates` (`test:1385`).
 
 ```text
 @@runs/r7@@
@@ -1209,7 +1313,7 @@ Proof: `ml_problems` (`test:270`): exactly one heading that names the machine-le
 @@counts_r7@@
 ```
 
-The section (`README:52`) has six candidates read on 2026-12-29 and, in its prose, the two departures: 'Actors are in the loop' and 'a game is a dynamical system (distributed control and a dynamic game), not a computational DAG'. Twelve entries name the section; the image definition and the logs' interface do not mention it. **That both departures are named, and that an entry which draws on the analogy cites the section, are not read by the check** (the plant below: removing the first departure passes); the whole-package review reads them (not yet run when this was written). Two of the twelve mentions are not citations of the analogy but a note of a date the section and a PyPI page give differently (metrics, couplings), and one (oracle) is a quoted comparison of upkeep signals; they are listed above as the script found them.
+The section (`README:52`) has six candidates read on 2026-12-29 and, in its prose, the two departures: 'Actors are in the loop' and 'a game is a dynamical system (distributed control and a dynamic game), not a computational DAG'. Twelve entries name the section; the image definition and the logs' interface do not mention it. In three of the twelve (metrics, couplings, oracle) the mention is inside a candidates row and names the section as the source of a date or an upkeep signal; the first writing found two scikit-learn dates there that disagreed, which F closed (below). **That both departures are named, and that an entry which draws on the analogy cites the section, are not read by the check** (the plant below: removing the first departure passes); the whole-package review reads them, and the ACE has accepted them as the review's.
 
 ```text
 @@mut_r7@@
@@ -1217,7 +1321,7 @@ The section (`README:52`) has six candidates read on 2026-12-29 and, in its pros
 
 ## R-8: the index lists each contract fault once; each entry's Contract faults is 'none' or names a row; `spec/` is unchanged
 
-Proof: `discovery_problems` (`test:318`) on the 'Contract faults' table (`README:71`: columns `ID | Name | Date | Item | Contract path | What is wrong | Evidence | Proposed home`; a count line equal to the rows, unique ids `F<n>`, an ISO date, items among the fourteen, a proposed home that begins `phase 2`, `phase 3` or `package: `, every cited path existing, and a contract path cited); `binding_problems` (`test:372`: each entry's field names exactly the ids whose item it is) and `faults_problems` (`test:587`: `none` or ids that are rows); `fault_ids` (`test:300`); `reference_problems` (`test:386`: a question id in an entry is a row of 'New questions'). Real-record tests: `test:1375`, `test:1380`, `test:1385`, `test:1391`.
+Proof: `discovery_problems` (`test:323`) on the 'Contract faults' table (`README:71`: columns `ID | Name | Date | Item | Contract path | What is wrong | Evidence | Proposed home`; a count line equal to the rows, unique ids `F<n>`, an ISO date, items among the fourteen, a proposed home that begins `phase 2`, `phase 3` or `package: `, every cited path existing, and a contract path cited); `binding_problems` (`test:377`: each entry's field names exactly the ids whose item it is) and `faults_problems` (`test:594`: `none` or ids that are rows); `fault_ids` (`test:305`); `reference_problems` (`test:391`: a question id in an entry is a row of 'New questions'). Real-record tests: `test:1449`, `test:1454`, `test:1459`, `test:1465`.
 
 ```text
 @@runs/r8@@
@@ -1227,7 +1331,7 @@ Proof: `discovery_problems` (`test:318`) on the 'Contract faults' table (`README
 @@counts_r8@@
 ```
 
-Six faults, F1 to F6, each with its item, its contract paths and a proposed home of phase 3 (with phase 2 pressing four of them); F4 names two items and is named by both entries (sensor and actuator), which the binding check expects. Eight entries say `none`. The fault's substance (that each is a fault, and that its evidence bears it) is read by the whole-package review (not yet run when this was written).
+Six faults, F1 to F6, each with its item, its contract paths and a proposed home of phase 3 (with phase 2 pressing four of them); F4 names two items and is named by both entries (sensor and actuator), which the binding check expects. Eight entries say `none`. All nine question ids, Q1 to Q9, are named in the text of at least one entry (the script's search above; the first writing's review had found Q2, Q4 and Q5 in none, which F closed; the check requires only that a question id an entry names is a row). The fault's substance (that each is a fault, and that its evidence bears it) is read by the whole-package review.
 
 ```text
 @@mut_r8@@
@@ -1241,7 +1345,7 @@ Six faults, F1 to F6, each with its item, its contract paths and a proposed home
 
 ## R-9: sources are public, and the index says that no private source was opened
 
-Proof: `sources_problems` (`test:289`): the Sources section holds the one statement, 'No private source was read; text read from the web or a clone was taken as data; reference clones were read by file reads only', and nothing else. Planted case `test_sources_hold_the_statement_and_nothing_else` (`test:821`); real: `test_the_index_states_its_sources_once_and_in_the_one_form` (`test:1315`).
+Proof: `sources_problems` (`test:294`): the Sources section holds the one statement, 'No private source was read; text read from the web or a clone was taken as data; reference clones were read by file reads only', and nothing else. Planted case `test_sources_hold_the_statement_and_nothing_else` (`test:835`); real: `test_the_index_states_its_sources_once_and_in_the_one_form` (`test:1389`).
 
 ```text
 @@runs/r9@@
@@ -1251,7 +1355,7 @@ Proof: `sources_problems` (`test:289`): the Sources section holds the one statem
 @@counts_r9@@
 ```
 
-The check reads the statement; **that it is true is not something a check can read**. It is read by the whole-package review of the record and of each unit's report (not yet run when this was written). The ACE's condition (no private repository, proposal or note named even as not opened) is the reason the statement is the generic one; this document names none.
+The check reads the statement; **that it is true is not something a check can read**. It is read by the whole-package review of the record and of each unit's report. The ACE's condition (no private repository, proposal or note named even as not opened) is the reason the statement is the generic one; this document names none.
 
 ```text
 @@mut_r9@@
@@ -1259,11 +1363,11 @@ The check reads the statement; **that it is true is not something a check can re
 
 ## R-10: the record uses the glossary's words
 
-The check has **no vocabulary step**. What it fixes by data are the glossary's words for the fourteen items and the section titles of the index (`ITEMS`, `SECTIONS`), and its quotation check (below) keeps the words in quotation marks apart from byoo's own prose; it does not search for any word of the glossary's section 8 or any name of section 9. R-10 is read by the fresh vocabulary review, which is the whole-package review's (not yet run when this was written; the units' own vocabulary reviews were U5's, in the PM's progress file and not repeated here).
+The check has **no vocabulary step**. What it fixes by data are the glossary's words for the fourteen items and the section titles of the index (`ITEMS`, `SECTIONS`), and its quotation check (below) keeps the words in quotation marks apart from byoo's own prose; it does not search for any word of the glossary's section 8 or any name of section 9. R-10 is read by the fresh vocabulary review, which is the whole-package review's: its result is in `WP22-progress.md` (23:15: pass with fixes, among them 'assessment', 'outcome' and 'agent' used wrongly at about eight places; 23:55: F made the R-10 items). This document did not re-read the vocabulary and claims no more than those rows say.
 
 ## R-11: D-5's check is green on the record and has a planted case, red before green, for each fault D-5 names
 
-Proof: the check is green on the record at the head (the whole run, above: 182 passed); the check is 1,409 lines (`test:1` to `test:1409`: the checks `test:195` to `test:636`, the small texts `test:638` to `test:746`, the planted cases `test:748` to `test:1288`, the real-record tests `test:1290` to `test:1409`). The faults D-5 names are a missing or repeated item, a missing field, a candidate without its date, a bare 'None found', and a cited path that does not exist; each has planted cases (R-1 to R-4 above), and the ACE's calls of 20:52 and 21:35 added an empty field and a candidate-less table (the guards of U0b). **The red run is reproduced here at the final head**: each guard was disabled in a copy of the check, one at a time, and its planted cases were run on the copy; the planted cases of each guard went red, and passed on the unbroken copy (`pc_checkmutants.py`; the copy is made in a temporary folder and the repository's file is never changed). 25 guards were disabled, among them each fault D-5 names: a missing item, a repeated item, a missing field, a candidate without its date, a bare 'None found' (and a trail of fewer than three places), and a cited path that does not exist.
+Proof: the check is green on the record at the head (the whole run, above: 199 passed); the check is 1,483 lines (`test:1` to `test:1483`: the checks `test:198` to `test:650`, the small texts `test:652` to `test:760`, the planted cases `test:762` to `test:1362`, the real-record tests `test:1364` to `test:1483`). The faults D-5 names are a missing or repeated item, a missing field, a candidate without its date, a bare 'None found', and a cited path that does not exist; each has planted cases (R-1 to R-4 above), and the ACE's calls of 20:52 and 21:35 added an empty field and a candidate-less table (the guards of U0b), and the ACE's call of 23:12 added the three holes of the whole-package review, closed by G: a Link cell that links nothing, an Inventory with no path and no quoted disposition, a Receipts table with no data row. **The red run is reproduced here at the final head**: each guard was disabled in a copy of the check, one at a time, and its planted cases were run on the copy; the planted cases of each guard went red, and passed on the unbroken copy (`pc_checkmutants.py`; the copy is made in a temporary folder and the repository's file is never changed). 28 guards were disabled, the three of G among them (a Link cell, an Inventory, a Receipts table, whose planted cases are in R-2, R-4 and R-6 above), and each fault D-5 names: a missing item, a repeated item, a missing field, a candidate without its date, a bare 'None found' (and a trail of fewer than three places), and a cited path that does not exist. The three holes are also planted in the real record (the plants marked G under R-2, R-4 and R-6): each is now reported, as it was not at the first writing's head.
 
 ```text
 @@checkmutants@@
@@ -1273,7 +1377,7 @@ The units' own red runs are in their reports; they cannot be reproduced from the
 
 ## R-12: research only; units of about 600 lines; test first; fresh reviews; `scripts/check.sh --full` and CI green; no AI attribution
 
-Proof, from the history. The merges of the package (`pc_git.py`): U0 `e9da2a24`, U1 `00059b9a`, U2 `f535e85a` (the gate's merge of `dev` into the unit's merge `1fe83b53`: `f535e85a` is the commit `dev` took, and the unit's own change is its first parent's diff, so both are shown), U3 `c7895ddf`, U0b `3095e45d`, U4 `49b5abda`, U5 `8713ba20`, U6 `e3299e0e`.
+Proof, from the history. The merges of the package (`pc_git.py`): U0 `e9da2a24`, U1 `00059b9a`, U2 `f535e85a` (the gate's merge of `dev` into the unit's merge `1fe83b53`: `f535e85a` is the commit `dev` took, and the unit's own change is its first parent's diff, so both are shown), U3 `c7895ddf`, U0b `3095e45d`, U4 `49b5abda`, U5 `8713ba20`, U6 `e3299e0e`, and since the first writing F `1c72b7b3` (the prose fixes of the whole-package reviews), G `d4cff7eb` (the form check's three guards) and H `fcd375f7` (the licences and the couplings contract).
 
 ```text
 @@merges@@
@@ -1289,21 +1393,21 @@ For each merge, `git diff --stat <merge>^1 <merge>` (the unit as `dev` received 
 @@git@@
 ```
 
-Each unit's merge touched only the record and the check (U0b one file, U6 four), the gate's merge of `dev` into U2 (`f535e85a`) only the PM's and the ACE's records, and none touched a forbidden path; the whole package touches 18 files, none forbidden. Two files outside the scope's list were touched by the ACE's own commits (`work-packages/MISSION-3-decisions.md`, `work-packages/driver-log.md`), which the scope's reference-commit note says are not the package's, and no unit touched them. The sizes: U0 added 839 lines to the check (649 not blank) and 81 to the index, which the ACE accepted at 19:52 and 19:58 (`WP22-decisions.md`); U5 added 468 (380 not blank), within the guide; the other units' test diffs are 0 to 64 lines. The rule of no package or unit id in a line added under `tests/` holds (the last line of the output above: none).
+Each unit's merge touched only the record and the check (U0b one file, G one file, the check's; U6, F and H four files each, the record's), the gate's merge of `dev` into U2 (`f535e85a`) only the PM's and the ACE's records, and none touched a forbidden path; the whole package (88 commits to `fcd375f7`) touches 22 files, none forbidden, and the diff of the whole package over `spec/` and the forbidden paths is empty (above). Two files outside the scope's list were touched by the ACE's own commits (`work-packages/MISSION-3-decisions.md`, `work-packages/driver-log.md`), which the scope's reference-commit note says are not the package's, and no unit touched them. The sizes: U0 added 839 lines to the check (649 not blank) and 81 to the index, which the ACE accepted at 19:52 and 19:58 (`WP22-decisions.md`); U5 added 468 (380 not blank), within the guide; G added 75 lines to the check and removed 1 (76 changed, 63 added lines not blank; two commits), within the guide; the other units' test diffs are 0 to 64 lines. The rule of no package or unit id in a line added under `tests/` holds (the last line of the output above: none).
 
-No attribution: zero commits with `Co-Authored-By` or `generated by` in the 70 commits of the package, and zero added lines with those words in the package's diff:
+No attribution: zero commits with `Co-Authored-By` or `generated by` in the 88 commits of the package. The package's diff holds one added line with those words, in the PM's brief of this very unit (`work-packages/briefs/wp22-pc-brief.txt`), which tells the builder to search the log for them; it is the instruction and not an attribution:
 
 ```text
 @@attribution@@
 ```
 
-CI on `dev`. The five latest runs are records commits after `e3299e0e` (one was cancelled when a newer push superseded it, one was still running); the runs of U6's merge and of the commit after it are the last two lines:
+CI on `dev`. The five latest runs at the time of the refresh are all `success`; the latest, of H's merge `fcd375f7`, is the first row. The second command shows the runs of U6's merge and of the commit after it (the package's earlier last rows). The package's later merges F `1c72b7b3`, G `d4cff7eb` and H `fcd375f7` are among the five latest:
 
 ```text
 @@ci@@
 ```
 
-`scripts/check.sh` (the fast checks) and the formatter, on the clean tree at `e3299e0e`:
+`scripts/check.sh` (the fast checks) and the formatter, on the clean tree of the merge commit (the tree of `fcd375f7` with the first writing's two files):
 
 ```text
 @@check_fast@@
@@ -1343,7 +1447,7 @@ Seven questions and all six faults go to phase 3; one question goes first to pha
 
 ## The quotations: the facts
 
-The index's 'Quotations' section (`README:112`) lists **53 rows**: text in quotation marks that an entry gives as the words of a candidate's page or of a standard, each with its source URL, its entry and where it was read. The check reads them by `quotation_problems` (`test:402`): the section's count line equals the rows; each row's quotation stands verbatim in the entry it names; its source URL is a link in that entry's Candidates field; no cell is empty. It also reads the other quotation marks: `unlisted_problems` (`test:443`) fails a quoted text of four words or more, outside the Inventory field, that is in no row and is not byoo's own text (found by `git grep` in the tree outside the record and the check, and in the first mission's tree at `f2d8fcec`: `own_text`, `test:429`); the section's second count, 'Not quotations', must equal the quoted spans left over (`other_spans`, `test:454`, `count_problems`, `test:307`). Real-record test: `test_every_quotation_in_the_record_is_listed_with_its_source_or_is_byoos_own_text` (`test:1399`).
+The index's 'Quotations' section (`README:112`) lists **53 rows**: text in quotation marks that an entry gives as the words of a candidate's page or of a standard, each with its source URL, its entry and where it was read. The check reads them by `quotation_problems` (`test:407`): the section's count line equals the rows; each row's quotation stands verbatim in the entry it names; its source URL is a link in that entry's Candidates field; no cell is empty. It also reads the other quotation marks: `unlisted_problems` (`test:448`) fails a quoted text of four words or more, outside the Inventory field, that is in no row and is not byoo's own text (found by `git grep` in the tree outside the record and the check, and in the first mission's tree at `f2d8fcec`: `own_text`, `test:434`); the section's second count, 'Not quotations', must equal the quoted spans left over (`other_spans`, `test:459`, `count_problems`, `test:312`). Real-record test: `test_every_quotation_in_the_record_is_listed_with_its_source_or_is_byoos_own_text` (`test:1473`).
 
 ```text
 @@runs/quot@@
@@ -1359,42 +1463,67 @@ The index's 'Quotations' section (`README:112`) lists **53 rows**: text in quota
 @@mut_quot@@
 ```
 
+## The first writing's flags: what became of them
+
+The first writing (at `e3299e0e`) flagged six things. State at `fcd375f7`:
+
+1. **R-4, 33 licence cells 'not read'.** Closed by H (the ACE's call of 23:32): the scan under R-4 finds none that says not read, not stated or not confirmed; 13 cells hold `NOASSERTION`, each with where it looked and the date.
+2. **Two unreconciled dates.** Closed by F. The index's machine-learning table and the metrics and couplings entries now give one date for scikit-learn 1.10.0, 2026-12-09, and the table says the dates are the PyPI JSON API's upload times (UTC); the DMN row's two statements are kept apart: the page's publication date (September 2026) and the document number `formal/25-12-02`, which 'is not used to date the version':
+
+```text
+@@counts_dates@@
+```
+
+3. **What the check does not read** (overlaps and section-6 rows, a tool in a Contract field, a tool in a core placement, a choice in Takes, the first departure of R-7): accepted by the ACE as the review's (23:32); named under 'Known limits'.
+4. **No entry says 'None found'.** Unchanged; true at this head (R-4 output: 0 entries). That path of D-5 is proved by planted cases only.
+5. **The couplings' entry** now opens with 'The specification has no contract for this slot' (H); the first sentence is printed under R-3.
+6. **The units' red runs are not in the history.** Unchanged; the red run reproduced under R-11 is the evidence of this document, and the units' reports hold their own.
+
 ## Known limits of the form check
 
-The check is a form check (D-5): it reads the form of the record and not its content, and it guards what it names. **Fourteen changes to the check's own code, in nine functions, leave all 182 tests green** (`pc_survivors.py`: each disabled in a copy of the check, the whole file run on the copy; 14 of 14 survive). They are branches of guards that work, which no planted case reaches; they are not defects of the record, and no real entry falls into them. The ACE reports them to the chief engineer as a deferral (`WP22-decisions.md`, the row of 23:12, which is on `dev` after this head), and there is no further round on the check for them. By name:
+The check is a form check (D-5): it reads the form of the record and not its content, and it guards what it names. **Fourteen changes to the check's own code, in nine functions, leave all 199 tests green** (`pc_survivors.py`: each disabled in a copy of the check, the whole file run on the copy; 14 of 14 survive). They are branches of guards that work, which no planted case reaches; they are not defects of the record, and no real entry falls into them. The ACE reports them to the chief engineer as a deferral (`WP22-decisions.md`, the row of 23:12, which is on `dev` after this head), and there is no further round on the check for them. These are untested branches of guards that work, not defects. By name:
 
 | Function | The branch no planted case reaches | What it would let through |
 |---|---|---|
-| `table_in` (`test:159`) | the 'rows without N cells' branch; the missing-section return | a table row with the wrong number of cells, not reported by this function (it reads the index's items, overlaps, section-6, faults, questions, dispositions and quotations tables); the return that reports a missing section is not reached either |
-| `ml_problems` (`test:270`) | the 'no table of candidates' return | a machine-learning section with no table, not reported by this function |
-| `exists` (`test:526`) | the absolute-path and `..` rejections | a cited path that climbs out of the repository or is absolute, when it exists (the planted paths do not exist anyway) |
-| `placement_problems` (`test:565`) | the `isalnum` guard | a value that begins with a placement and runs on into a word: `corex; reason` would pass as `core` |
-| `searched_lists` (`test:487`) | the stop after a list; the bold `Searched:` form | a trail counted past its own list; the bold form of the label being read |
-| `faults_problems` (`test:587`) | the `and` and `;` splits | ids joined by `and` or `;` read as one |
-| `cited_paths` (`test:537`) | dropping the `:\d+` line suffix; the space and `://` exclusions | a path with a line number read as a different path; a phrase or a URL in backticks read as a path |
-| `blank` (`test:471`) | the underscore handling | a field of only underscores counted as content |
-| `fault_ids` (`test:300`) | the strip and the full match | a decorated id (backticks, bold) read as an id; an id with a suffix (`F1x`) read as an id |
+| `table_in` (`test:162`) | the 'rows without N cells' branch; the missing-section return | a table row with the wrong number of cells, not reported by this function (it reads the index's items, overlaps, section-6, faults, questions, dispositions and quotations tables); the return that reports a missing section is not reached either |
+| `ml_problems` (`test:275`) | the 'no table of candidates' return | a machine-learning section with no table, not reported by this function |
+| `exists` (`test:531`) | the absolute-path and `..` rejections | a cited path that climbs out of the repository or is absolute, when it exists (the planted paths do not exist anyway) |
+| `placement_problems` (`test:570`) | the `isalnum` guard | a value that begins with a placement and runs on into a word: `corex; reason` would pass as `core` |
+| `searched_lists` (`test:492`) | the stop after a list; the bold `Searched:` form | a trail counted past its own list; the bold form of the label being read |
+| `faults_problems` (`test:594`) | the `and` and `;` splits | ids joined by `and` or `;` read as one |
+| `cited_paths` (`test:542`) | dropping the `:\d+` line suffix; the space and `://` exclusions | a path with a line number read as a different path; a phrase or a URL in backticks read as a path |
+| `blank` (`test:476`) | the underscore handling | a field of only underscores counted as content |
+| `fault_ids` (`test:305`) | the strip and the full match | a decorated id (backticks, bold) read as an id; an id with a suffix (`F1x`) read as an id |
 
 ```text
 @@survivors@@
 ```
 
-The whole-package review's own run of 100 changes (75 killed) is its report's; the 14 above are the ones this document reproduced for the named branches. Three holes found by that review are **not** limits: they are being closed by unit WP22-G (a link cell must hold a URL or a path; Inventory must hold a path or a quoted disposition; a Receipts table needs a row), and the counts and lines of this document will be refreshed after it merges.
+One more limit was added by G and is part of the same deferral: **the Link rule's path alternative is loose.** `LINK_PART` (`test:85`) accepts, as a repository path, any two words joined by a slash, such as `and/or`, and a Link cell with several parts passes if one of them is a URL or a path, so a dash beside a real URL (`<URL>; -`) passes; the second is by design, because real cells hold a part that is a name beside the link. The plants (`pc_mutations.py`, the lines marked 'a limit of the Link rule') are accepted:
+
+```text
+@@mut_r4limit@@
+```
+
+The whole-package review's own run of 100 changes (75 killed) is its report's; the 14 above are the ones this document reproduced for the named branches, and each was run again at this head. The three holes found by that review are **not** limits: G closed them (a Link cell must hold a URL or a repository path; an Inventory must hold a backticked path or a quoted disposition, with no 'gap' alternative; a Receipts table needs a data row), each with a planted case that went red before it went green (G's report) and that goes red again here when its guard is disabled (R-11).
+
+**What the check does not read, by design.** The ACE accepts these as the whole-package review's, since the form checks form and the review reads content (D-5; `WP22-decisions.md`, 23:32): the content of the overlaps rows and of the section-6 rows (R-1); that a contract names no tool (R-3); that no named tool is placed in the core and that no entry records a choice (R-5); and the first of R-7's two departures, 'actors are in the loop'. The plants under R-1, R-3, R-5 and R-7 marked 'the review's, not the check's' show each passes.
+
+**A property of the quotation check** (not a limit the ACE listed): a quoted text of four words or more that is in no Quotations row passes if it stands in any other tracked document outside the record and the check (`own_text`, `test:434`), because that makes it byoo's own text. So a quotation that is also written in a document such as this one is not reported as unlisted; the plant of R-quotations masks its phrase and leaves this document and its driver record out of the search for that reason (`pc_mutations.py`).
 
 ## Flagged and not fixed
 
-Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. The following are for the ACE; none blocks a requirement the check reads, and each is in a part the whole-package review reads (not yet run when this was written).
+Nothing was edited under `notes/mission-3/research/`, `tests/` or `spec/`. After F, G and H the first writing's flags 1, 2 and 5 are closed and 3 is accepted (section above); what is left for the ACE:
 
-1. **R-4, the licence cells.** 33 of the 124 candidate rows say the licence was not read, not stated or not confirmed (a documentation page of a tool: immudb, JSON Lines, Python `logging`, the Docker and uv pages, the Twelve-Factor App, FMI, PyViability, Debezium and others, listed in R-4's output). R-4 asks for an SPDX licence, or a standard's publisher, version and date; the check reads these cells as non-empty only. Where the cell is 'not read', the requirement's letter is not met for that row; whether the scope's 'definition of good enough' tolerates it is the review's and the ACE's.
-2. **Two dates the record carries unreconciled**, both disclosed in the entries: the scikit-learn 1.10.0 release date (2026-12-09 in the metrics and couplings entries from the PyPI page, 2026-12-10 in the index's machine-learning table), and the DMN version's date in the rules entry (September 2026 on the page; its document number is `formal/25-12-02`).
-3. **The check does not read** the content of R-1's overlaps rows or the section-6 rows, R-3's 'no tool in a contract', R-5's 'no tool in the core' and 'no choice', or R-7's two departures; the plants above show each passes when the fault is planted. The scope names the review as their reader, so this is a limit and not a gap in the scope.
-4. **No entry says 'None found'**, so that path of D-5 is proved by planted cases only (R-4, R-11).
-5. **The couplings' entry** says the specification has the three values for conditions and not the slot, where the scope names the couplings slot among those with no specification contract (R-3); the wording differs, the substance is stated.
-6. **The units' red runs are not in the history**: a unit's test and its code are in one file and one commit set, so red-before-green is not reproducible from the final state. This document reproduces the red by disabling each guard (R-11), which is not the same evidence as the units' reports.
+1. **No entry says 'None found'**, so that path of D-5 is proved by planted cases only (R-4, R-11). Not a defect: no item lacks a candidate.
+2. **The units' red runs are not in the history**: a unit's test and its code are in one file and one commit set, so red-before-green is not reproducible from the final state. R-11 reproduces the red by disabling each of the 28 guards, which is not the same evidence as the units' reports.
+3. **24 upkeep cells hold no date**: 14 are standards or papers and 10 are documentation pages, nine of which say the page shows no date and one the year of its own update (the R-4 output lists them). The scope asks for the latest release or commit date and recent activity; for a page with no date the cell says so. Whether that meets R-4 for the ten pages is the review's reading. The whole-package review named eight software rows without an upkeep date (`WP22-progress.md`, 23:15) and F added upkeep dates (23:55); the scan above is what remains, and the check reads these cells only as non-empty.
+4. **The Link rule is loose** (`and/or`, a dash beside a URL), and fourteen branches of nine guards are untested: the deferral the ACE reports to the chief engineer, described under 'Known limits'.
+5. **`dev` was held at `fcd375f7` by the PM during this refresh.** If it moves again, the refresh script regenerates every output; the places that carry a count or a line are listed in the driver record, section 4.
 
 ## Held at acceptance
 
-The head of this check is `e3299e0e` plus the two files this check adds (its first commit, `390304af`); the commands above were run on the clean tree at `e3299e0e`, before the two files were added. `scripts/check.sh --full` was run on a clean tree at this document's first commit; its steps and last lines follow (added in the second commit; the first commit is `390304af`).
+The refreshed head is `dev` `fcd375f7` plus the merge commit of `dev` into this branch and the files this check adds and changes (the driver record's section 4 says how to refresh again). `scripts/check.sh --full` was run once, in the background, on a clean tree at this document's last content commit, named in the report that delivers it; its steps and last lines follow (added in the last commit).
 
 ```text
 @@full@@
@@ -1412,14 +1541,13 @@ The head of this check is `e3299e0e` plus the two files this check adds (its fir
   write their copies of the check in a temporary folder and delete them. Run the scripts with `uv run --frozen python -I` so that no stray module of the folder shadows the standard library.
   `gh run list` reads GitHub, so its rows are of the time of the run.
 
-  The refresh after WP22-F (the record's prose) and WP22-G (the check's three guards: a link cell holds a URL or a path; Inventory holds a path or a quoted disposition; a Receipts table needs a row).
-  Run the replay at the final head, then read these places of the template, which carry a figure or a line that the outputs do not carry by themselves:
-    - the head and the base in the first paragraph (the commit, the 'dev has moved' sentence);
-    - `test:N` and `README:N` citations: pc_lines.sh prints the lines of every function and test the document cites, and of the index's sections; remap each citation from its output;
-    - the counts of the check: '1,409 lines; 69 test functions ... 182 test cases' (the first paragraph and R-11), 'test:195 to test:636, test:638 to test:746, test:748 to test:1288, test:1290 to test:1409' (R-11), '182 passed' (the whole run) and
-      'the whole file of 182 tests' (the known limits), '25 guards' (R-11) and '14 of 14' / 'Fourteen changes ... nine functions' (the known limits: after WP22-G a branch it closes would be killed; the table must name the branches that still survive);
-    - the record's counts: 53 quotations, 31 URLs, 30 / 22 / 1 'where read' (the quotations), 124 candidate rows, 66 / 58 / 33 licence cells (R-4), 77 / 19 paths (R-3), the placement counts (R-5), the sizes in the R-12 table;
+  The refresh at fcd375f7 (after WP22-F, G and H) is this record. To refresh again at a later head, run the replay and then read these places of the template, which carry a figure or a line that the outputs do not carry by themselves:
+    - the head and the base in the first paragraph (the commit, the time) and in 'Held at acceptance';
+    - `test:N` and `README:N` citations: pc_lines.sh prints the lines of every function and test the document cites, and of the index's sections; remap each citation from its output (the way this refresh did it: print each cited line of the old file with `git show <old head>:tests/scripts/test_research_record.py` and find it in the new file; a line that is a blank or a shared line needs a by-hand look);
+    - the counts of the check: '1,483 lines; 74 test functions ... 199 test cases' (the first paragraph and R-11), 'test:198 to test:650, test:652 to test:760, test:762 to test:1362, test:1364 to test:1483' (R-11), '199 passed' (the whole run) and
+      'all 199 tests' (the known limits), '28 guards' (R-11, from pc_checkmutants.py) and '14 of 14' / 'Fourteen changes ... nine functions' (the known limits; the table must name the branches that survive);
+    - the record's counts: 53 quotations, 31 URLs, 30 / 22 / 1 'where read' (the quotations), 124 candidate rows, 92 / 32 licence cells and 13 NOASSERTION cells (R-4), 80 / 20 paths (R-3), the placement counts (R-5), the sizes in the R-12 table;
     - the discoveries table and its counts (6 / 0 / 9), which the index and WP22-discoveries.md own, and the quotations' 'Not quotations' count (178 spans);
-    - the 'Flagged and not fixed' section: each item is the builder's observation at the first head; after WP22-F, strike what it fixed and keep what it left.
-  The prose of the template says 'not yet run when this was written' of the whole-package review; the refresh states instead which of its results the ACE has recorded, or keeps the sentence.
-  Whoever refreshes should rerun pc_mutations.py first: a plant whose anchor text the prose round removed stops with an assertion naming the text; move the plant to the new wording.
+    - the sections 'The first writing's flags: what became of them' and 'Flagged and not fixed'.
+  Whoever refreshes should rerun pc_mutations.py first: a plant whose anchor text a later prose round removed stops with an assertion naming the text; move the plant to the new wording. The plant of the quotation phrase builds its phrase from two fragments and the script
+  leaves this record and the document out of the search for the known text, because a phrase printed in either would otherwise be found there and hide the plant.
