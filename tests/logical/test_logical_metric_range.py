@@ -9,10 +9,9 @@ from __future__ import annotations
 import itertools
 
 import pytest
+from contract_examples.route_choice import ROUTES, TRAVELLERS, declaration, phi
 from logical import oracles
 from logical.declarations import GameDeclaration, Metric, Metrics, Rule
-
-from contract_examples.route_choice import ROUTES, TRAVELLERS, declaration, phi
 
 
 def test_a_metric_declared_with_no_range_is_refused_naming_it():
