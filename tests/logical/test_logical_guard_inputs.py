@@ -117,7 +117,7 @@ class Rig:
         self.world = EmulatedWorld({(CASE, "a"): a, (CASE, "b"): 0.0})
         self.binding = emulated_bind(
             self.decl,
-            [Sensor("rec", self.world)],
+            [Sensor("rec", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world, supply=lambda w, c, a, p: {"a": 0.0}),
             components.Custodian(lambda i: self._who(i), None, None),
         )
