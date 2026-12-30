@@ -119,6 +119,7 @@ def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_de
     assert entered.env.case == CASE and "from" in entered.payload  # ... with the position they left
 
 
+@kit.covers("part_metric", "c_k3", "kind_write", "emulated_bound", "time_salient")
 def test_a_shortfall_between_zero_and_the_tolerated_margin_is_within_the_range():
     yard = Yard().started().at(30)
     yard.run.resolve(
