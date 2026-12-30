@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 12:39: accepted by the ACE (12:02)
+
+- **Accepted** at `af18d1ab` over `d3e3f49a` (`WP25-decisions.md`, 12:02), with the five points of the delivery accepted. Request 1 goes to the chief engineer first; WP26 is scoped once his rulings on it are recorded in `MISSION-3-decisions.md`.
+
 ## Wed 30 Dec 2026, 11:55: delivered to the ACE for acceptance
 
 - **Merged:** U3 (`d3e3f49a`; check.sh --full rc=0; ci/WP25-U3 green). The every-id test runs unconditionally; a new check holds the index's contract cells equal to each question's Contract cell, red first with four planted mismatches; six index rows reconciled (Q1, X7, F1, Q8, X2, X6); a sitting column (batch 1 first, batches 2 to 5 second).
