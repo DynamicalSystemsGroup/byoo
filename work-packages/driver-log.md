@@ -950,3 +950,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **PM:** rotation proposed at WP23's acceptance (the PM13 card); PM12 writes the handover and carries on with WP25-F until PM13 takes over, so nothing waits on it.
 - **Waiting on him:** nothing now; sitting 2 after WP25-F is accepted.
 - **Process slips:** two record pushes of mine landed while a gate was up; my pushes are now conditional on no gate worktree.
+
+### Step-back, Wed 30 Dec 2026, 15:13 (ACE)
+
+- **Measured (13:40 to now):** WP25-F accepted; WP26, WP27 and WP29 scopes approved. Merged: WP25-F, WP26-U0, U0b, U1 (his approved batch 1 text) and U2 (1.4 grants). His second sitting is complete: all fifteen phase 3 questions ruled, the first contract text approved as written, and two glossary rulings (*play* noun and verb; *skill file* for a play's implementation). CI: 22 green, 7 cancelled (superseded), 1 running; none red.
+- **Remaining work:** going down in questions (15 to 0) and holding in units: three contract texts (WP26-U1b, WP27-U1, WP29-U1) are reviewed or in delta review for one sitting; WP26-U2b is building. Scope added: WP27 and WP29.
+- **Strategy:** on the mission. Contract text goes to him before any `spec/` edit (R-15); the `spec/` edits are the executable specification, not base code (R-18); no dependency added. Defects the rulings expose are fixed where they live, by a standing rule for the repeated kind. The base stays lean: no estimator, no store, no outcome record.
+- **Clean-up:** no processes of mine; the worktrees are PM13's live units; no merged unit branch left.
+- **PM:** PM13 since 14:01; no rotation due.
+- **Waiting on him:** the third sitting (three contract texts), once WP29-U1 passes its delta review.
