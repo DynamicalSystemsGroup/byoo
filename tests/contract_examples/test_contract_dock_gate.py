@@ -1,0 +1,147 @@
+"""The dock gate played against the contracts as they stand: a source that is a label, and a receipt that is late or lost.
+
+Each test pins what the contract does today. The game is the module's own (``contract_examples.dock_gate``); the sensors and
+the emulated world are support's, unchanged, and the lost and the late receipt are the game module's own actuators.
+"""
+
+from __future__ import annotations
+
+from dataclasses import fields
+
+import pytest
+from functional import base as ex
+from functional.base import Act, HeldState, MoveResult, Pos, Read, Refusal, Shock
+from functional.evaluate import Evaluator
+from logical import binding as bd
+from logical.components import BASE
+from support.harness import emulated_bind
+from support.world import Sensor
+
+from contract_examples import dock_gate as dg
+
+ACTUATED = MoveResult("actuated", ("confirmed",))
+UNKNOWN = MoveResult("cannot be determined")
+
+
+def ask(action: str, case: str) -> dict:
+    return {
+        "request": {"credential": "tok-guard", "draft": Act(action, case, {})},
+        "disturbance input": {"disturbance": Shock()},
+    }
+
+
+def play(binding, world, *moves, held=None):
+    """Resolve each move in turn; give the final state and every resolution's values."""
+    ev = Evaluator(binding, **BASE)
+    x, seen = {"world": world.snapshot(), "held": held or dg.start()["held"]}, []
+    for move in moves:
+        x, v = ev.resolve(x, ask(*move))
+        seen.append(v)
+    return x, seen
+
+
+def inside(case: str = "b1") -> HeldState:
+    """The badge is inside, the other not started."""
+    return HeldState({case: Pos("inside"), **{b: None for b in dg.BADGES if b != case}})
+
+
+# F4: the source is a label, not a proof.
+
+
+def test_f4_a_sensor_that_names_the_records_as_its_source_is_taken_for_them():
+    truth, liar = dg.world(confirmed=False), dg.world(confirmed=True)
+    honest = emulated_bind(dg.gate(), [dg.records(truth)], dg.actuator(truth), dg.custodian())
+    x, (v,) = play(honest, truth, ("leave", "b1"), held=inside())
+    assert isinstance(v["decide.decision"], Refusal)  # the records say no: the guard holds
+    assert v["decide.decision"].refusals == (
+        ("state check", ("not admissible",), ("confirmed_by_records",)),
+    )
+    fake = Sensor(
+        dg.RECORDS, liar, {"confirmed": "confirmed"}
+    )  # support's Sensor(name=...), unchanged
+    spoofed = emulated_bind(dg.gate(), [fake], dg.actuator(truth), dg.custodian())
+    x, (v,) = play(spoofed, truth, ("leave", "b1"), held=inside())
+    assert v["observation.observation"][("b1", "confirmed")] == Read(True, 1, dg.RECORDS, 0)
+    assert isinstance(
+        v["decide.decision"], ex.Permissible
+    )  # the contract cannot tell it from the records
+    assert x["held"].sigma["b1"] == Pos("gone", status="closed")
+    assert truth.values()[("b1", "confirmed")] is False  # and the system of record never confirmed
+    other = Sensor(
+        "badge reader", liar, {"confirmed": "confirmed"}
+    )  # the same lie under its own name
+    named = emulated_bind(dg.gate(), [other], dg.actuator(truth), dg.custodian())
+    _, (v,) = play(named, truth, ("leave", "b1"), held=inside())
+    assert isinstance(v["decide.decision"], Refusal)  # only the name differs, and the name decides
+
+
+def test_f4_the_binding_does_not_ask_that_a_source_name_one_sensor_and_a_reading_holds_no_proof():
+    w = dg.world()
+    twin = Sensor(dg.RECORDS, w, {"extra": "confirmed"})  # a second sensor under the records' name
+    binding = bd.bind(dg.gate(), [dg.records(w), twin], dg.actuator(w), dg.custodian())
+    assert isinstance(binding, bd.Bound)  # nothing refused it
+    assert twin.read(("b1", "extra"), 0).source == dg.records(w).read(("b1", "confirmed"), 0).source
+    assert [f.name for f in fields(Read)] == ["value", "token", "source", "time"]
+    assert Read.__dataclass_fields__["source"].type == "str"  # a name, with no field for a proof
+
+
+# Q2: an actuation whose receipt arrives late or never.
+
+
+@pytest.mark.parametrize("says", [UNKNOWN, None], ids=["cannot be determined", "nothing"])
+def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move(says):
+    w = dg.world()
+    lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=says)
+    binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
+    x, (first, retry) = play(binding, w, ("enter", "b1"), ("enter", "b1"))
+    assert w.record(("b1", "confirmed")) == (True, 3)  # the write landed, twice
+    assert lossy.attempts == [ACTUATED, ACTUATED]
+    assert (
+        first["decide.decision"] == retry["decide.decision"]
+    )  # the retry is permissible as the first was
+    assert x["held"].sigma == {
+        "b1": None,
+        "b2": None,
+    }  # the contract held no entry, so nobody is inside
+    assert x["held"].n == 2  # each counted as an action processed
+    assert first["reply.result"].move_result == says == retry["reply.result"].move_result
+    assert {f.name for f in fields(Act)} == {"action", "case", "params"}  # nothing in a move or
+    assert {f.name for f in fields(MoveResult)} == {
+        "kind",
+        "written",
+    }  # a receipt names a retry's identity
+
+
+def test_q2_a_dropped_receipt_lets_a_second_badge_enter_the_occupied_berth():
+    w = dg.world()
+    lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=UNKNOWN)
+    binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
+    x, (_, second) = play(binding, w, ("enter", "b1"), ("enter", "b2"))
+    assert isinstance(second["decide.decision"], ex.Permissible)  # berth_free read no one inside
+    assert {w.values()[(b, "confirmed")] for b in dg.BADGES} == {True}  # the records confirmed both
+    assert x["held"].sigma == {"b1": None, "b2": None}
+
+
+def test_q2_a_late_receipt_has_no_way_into_the_held_state():
+    w = dg.world()
+    slow = dg.Slow(dg.gate(), w, supply=dg.confirms)
+    binding = bd.bind(dg.gate(), [dg.records(w)], slow, dg.custodian())
+    ev = Evaluator(binding, **BASE)
+    x = {"world": w.snapshot(), "held": dg.start()["held"]}
+    x, v1 = ev.resolve(x, ask("enter", "b1"))
+    assert v1["reply.result"].move_result == UNKNOWN and slow.due == [ACTUATED]
+    assert x["held"].sigma["b1"] is None
+    x, v2 = ev.resolve(x, ask("leave", "b1"))  # the next resolution: the receipt has arrived
+    assert slow.arrived == [ACTUATED] and slow.due == []
+    assert isinstance(v2["decide.decision"], Refusal)  # nothing in it asks for the receipt
+    assert v2["reply.result"].move_result is None
+    assert (
+        x["held"].sigma["b1"] is None
+    )  # b1 entered and was confirmed, and the contract holds it outside
+    assert w.values()[("b1", "confirmed")] is True
+    x, v3 = ev.resolve(x, ask("enter", "b1"))  # a retry is a new move again
+    assert isinstance(v3["decide.decision"], ex.Permissible) and w.record(("b1", "confirmed")) == (
+        True,
+        3,
+    )
+    assert v1["decide.decision"] == v3["decide.decision"]
