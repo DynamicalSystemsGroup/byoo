@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 16:06: U4a merged; U4b started
+
+- **U4a:** PM13's `c6bfce19` had a fresh delta review of its own (the ACE's call): PASS (red then green; ValueError is the right kind, a caller's error with no move made; nothing else changed). Gate rc 0 (3,650 passed, 4 skipped, 6 xfailed); `ci/WP26-U4a` green at `af1b54f1`. Merged at `9a238bea`; spec/ and tests/ identical to the gated tree.
+- **U4b** started (1.2: the posterior, the listing row, the quota pin, Q1's result cell; the run-time refusal moved into spec/; `briefs/wp26-u4b-brief.txt`).
+
 ## Wed 30 Dec 2026, 16:01: U4a at its gate
 
 - **U4a** (1.1): fresh review PASS WITH FIXES (a role or stage name as an update's name refused; each update declares its kinds, checked at assembly against the action's writes and the step's scope; the field named `updates`, the records test reading the contracts; the C-P1.12 sweep over every form; `writes` with no state). Delta review PASS WITH FIXES: the run-time refusal still lives in the test kit's actuator, and a stateless `writes` dropped a declared update. By the ACE's calls (WP26-decisions): size 605 with anchors is about 600; the run-time refusal moves into spec/ in U4b, named in its brief; the stateless call now refuses where the action names a move update (PM13's commit `c6bfce19`, 13 lines, test first). Gate running at `af1b54f1`.
