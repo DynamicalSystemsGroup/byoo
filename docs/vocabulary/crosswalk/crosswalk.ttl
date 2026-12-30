@@ -132,7 +132,7 @@ byoo:identity a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ide
 byoo:permissionless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "permissionless"@en ;
     skos:definition "A game that runs entirely on admissibility, with no identity-based permissions."@en .
 byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "memoryless"@en ;
-    skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its trajectory."@en .
+    skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its realisation."@en .
 byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
     skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game: a choice, not a lack."@en .
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
@@ -162,9 +162,9 @@ byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "po
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
     skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
-    skos:definition "What happens in the world, as participants experience it; evaluated through metrics or by judgement; measurement pulls it back into the game for analysis, and the evaluation stays open to adjudication."@en .
+    skos:definition "What happens in the world, as participants experience it; evaluated through metrics or by judgement; assessment pulls it back into the game for analysis, and the evaluation stays open to adjudication."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
-    skos:definition "The record of the trajectory of play: each move, by whom and why, its result and any actuation."@en .
+    skos:definition "The record of the realisation: each move, by whom and why, its result and any actuation."@en .
 
 # ---------------------------------------------------------------- institutional economics
 

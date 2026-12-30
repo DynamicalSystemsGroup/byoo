@@ -1,0 +1,556 @@
+"""The approved glossary holds the chief engineer's 29 Dec rulings, and keeps holding them.
+
+The checks are functions of a glossary text and of data written here from the rulings (never read from the
+glossary or from the code that edits it). The real tests run them on this checkout's glossary. The planted tests
+run them on a small glossary built here and show that each fault fails: a missing, extra or misplaced entry, an
+eighth new entry, an entry without its four cells or with a gap word outside the glossary's set, a changed row
+that still holds its old phrase, section 9's `step` row not naming resolution, a first column of section 8 or 9
+that changed, and an entry for one of the ten words that have none.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GLOSSARY = ROOT / "docs" / "vocabulary" / "glossary.md"
+
+GAP_WORDS = {"same", "narrower", "broader", "defined"}
+
+# The seven new entries: word -> (section, gap), from the rulings of 29 Dec.
+NEW_ENTRIES = {
+    "binding": (6, "narrower"),
+    "rig": (6, "narrower"),
+    "adapter": (4, "narrower"),
+    "plugin": (4, "narrower"),
+    "resolution": (3, "defined"),
+    "realisation": (3, "narrower"),
+    "assessment": (5, "narrower"),
+}
+
+# The names of every entry by section, as they are after the change: the approved glossary's, and the seven.
+SNAPSHOT = {
+    1: [
+        "participant",
+        "governance",
+        "game designer",
+        "custodian",
+        "player",
+        "identity",
+        "agent",
+        "principal",
+        "assistant",
+        "stakeholder",
+    ],
+    2: [
+        "game",
+        "world model",
+        "state of play",
+        "laws of motion",
+        "fieldsite",
+        "world",
+        "goals",
+        "facilities",
+    ],
+    3: [
+        "situation",
+        "action",
+        "move",
+        "result",
+        "case",
+        "stage",
+        "rules",
+        "role",
+        "session",
+        "turn",
+        "call",
+        "listing",
+        "query",
+        "playbook",
+        "policy",
+        "SOP",
+        "machinery",
+        "resolution",
+        "realisation",
+    ],
+    4: [
+        "hookup",
+        "oracle",
+        "reading",
+        "observation",
+        "outcome",
+        "actuation",
+        "receipt",
+        "observability",
+        "controllability",
+        "adapter",
+        "plugin",
+    ],
+    5: ["measure", "metric", "potential", "ledger", "logs", "reporting", "assessment"],
+    6: [
+        "slot",
+        "component",
+        "coupling",
+        "game profile",
+        "permissionless",
+        "unquantified",
+        "memoryless",
+        "bare game",
+        "full game",
+        "deployment",
+        "integration",
+        "calibration",
+        "rules of change",
+        "adjudication",
+        "governance surface",
+        "revision",
+        "verification",
+        "validation",
+        "binding",
+        "rig",
+    ],
+    7: [
+        "envelope",
+        "guarantee",
+        "reach",
+        "harm bound",
+        "sensitivity",
+        "hazard",
+        "disturbance",
+        "recovery",
+        "pattern",
+        "black box",
+        "glass box",
+        "white box",
+        "legitimacy",
+    ],
+}
+
+# The first columns of sections 8 and 9: the approved glossary's, and the two rows section 9 gains.
+SECTION_8 = [
+    "cause, effect",
+    "policy, for the rules or for governance's decisions",
+    "ontology",
+    "protocol",
+    "control (on its own)",
+    "institution",
+    "operator",
+    "socket, port",
+    "measurement, for a sensor's output",
+    "game form",
+    "skill, skill file",
+    "model (on its own)",
+    "system (on its own)",
+    "cooperative",
+    "optimise, maximise",
+    "win, score, gamify",
+    "autonomous",
+    "simulation mode, production mode",
+]
+SECTION_9 = [
+    "`step`",
+    "`land`",
+    "`observe`",
+    "answer, for a move's result",
+    "`Outcome`, for a move's result",
+    "domain ontology",
+    "process ontology",
+    "tracking",
+    "event log",
+    "oracle, for a metric's loss functions",
+    "queries, for an oracle's inputs",
+    "class, `ClassDecl`",
+    "instance",
+    "pairing",
+    "`logging`, for the ledger slot",
+    "loss, loss vector",
+    "tolerance",
+    "processor",
+    "proposal",
+    "permit",
+    "finding",
+    "plant",
+    "seat",
+    "knob",
+    "surface, for the MCP and command-line adapter",
+    "tier, waiver",
+    "`Measurement`",
+    "`fitting`",
+]
+ADDED_9 = ["`Measurement`", "`fitting`"]
+
+# Words with no entry: put to the chief engineer as open items, and written nowhere as an entry.
+NO_ENTRY = [
+    "CI/CD",
+    "CA/CP",
+    "fault",
+    "certainty",
+    "mcp",
+    "analysis",
+    "mode",
+    "emulated",
+    "questions",
+    "case_state",
+]
+
+
+@dataclass(frozen=True)
+class Changed:
+    """A row that changes: where it is, the cell, the phrase it must no longer hold, and the one it must."""
+
+    section: int
+    key: str  # the row's first cell, without emphasis or backticks, lower-case
+    cell: int  # 2 is byoo's sense in sections 1 to 7; 1 is the right cell of section 9
+    old: str
+    new: str
+    whole: bool = False  # the old phrase is the whole cell, since the new cell holds the old word
+
+
+CHANGED = [
+    Changed(
+        4, "outcome", 2, "measurement pulls them back", "assessment pulls them back into the game"
+    ),
+    Changed(5, "ledger", 2, "trajectory of play", "The record of the realisation"),
+    Changed(6, "memoryless", 2, "record of its trajectory", "a record of its realisation"),
+    Changed(
+        6,
+        "deployment",
+        2,
+        "A game version running",
+        "A rig running on the custodian's facilities, connected to its fieldsite",
+    ),
+    Changed(
+        9,
+        "instance",
+        1,
+        "deployment",
+        "rig; a deployment where it runs on the facilities at its fieldsite",
+        whole=True,
+    ),
+    Changed(
+        9,
+        "tier, waiver",
+        1,
+        "none: a guard's strength",
+        "tier (for a guard's strength), waiver",
+    ),
+    Changed(9, "step", 1, "resolving a move", "a resolution; resolving a move", whole=True),
+]
+
+
+def sections(text: str) -> dict[int, list[list[str]]]:
+    """The data rows of each numbered section's tables, as lists of cells."""
+    found: dict[int, list[list[str]]] = {}
+    number = 0
+    for line in text.splitlines():
+        heading = re.match(r"## (\d+)\. ", line)
+        if heading:
+            number = int(heading.group(1))
+            found[number] = []
+        elif number and line.startswith("|"):
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if cells[0] in ("Word", "Code today") or set(line) <= set("|- "):
+                continue
+            found[number].append(cells)
+    return found
+
+
+def plain(cell: str) -> str:
+    """A first cell without emphasis marks, for the entry's name (backticks stay: they mark a code name)."""
+    return cell.strip("*")
+
+
+def gap_word(cell: str) -> str:
+    """The gap word of a gap cell: its first word (an entry may add a remark after it, as *player* does)."""
+    found = re.match(r"\w+", cell)
+    return found.group(0) if found else ""
+
+
+def entry_names(text: str) -> dict[int, list[str]]:
+    rows = sections(text)
+    return {n: [plain(cells[0]) for cells in rows.get(n, [])] for n in range(1, 8)}
+
+
+def check_snapshot(text: str, snapshot: dict[int, list[str]]) -> list[str]:
+    """A missing, extra or misplaced entry name, by section."""
+    problems: list[str] = []
+    have = entry_names(text)
+    for number, want in snapshot.items():
+        got = have.get(number, [])
+        for name in sorted((Counter(want) - Counter(got)).elements()):
+            problems.append(f"section {number}: missing entry {name!r}")
+        for name in sorted((Counter(got) - Counter(want)).elements()):
+            problems.append(f"section {number}: extra or misplaced entry {name!r}")
+    return problems
+
+
+def check_entry_form(text: str, gaps: set[str]) -> list[str]:
+    """Each entry of sections 1 to 7 has four cells, a nonempty one each, and a gap word of the set."""
+    problems: list[str] = []
+    for number, rows in sections(text).items():
+        if number > 7:
+            continue
+        for cells in rows:
+            name = plain(cells[0])
+            if len(cells) != 4 or not all(cells):
+                problems.append(f"section {number}: {name!r} is not four filled cells")
+            elif gap_word(cells[3]) not in gaps:
+                problems.append(f"section {number}: {name!r} has the gap word {cells[3]!r}")
+    return problems
+
+
+def check_new_entries(text: str, new: dict[str, tuple[int, str]]) -> list[str]:
+    """The new entries are each once, in their section, with their gap word, and there are no more of them."""
+    problems: list[str] = []
+    rows = sections(text)
+    for name, (number, gap) in new.items():
+        hits = [(n, c) for n, rs in rows.items() if n <= 7 for c in rs if plain(c[0]) == name]
+        if len(hits) != 1:
+            problems.append(f"{name!r} is an entry {len(hits)} times")
+            continue
+        found, cells = hits[0]
+        if found != number:
+            problems.append(f"{name!r} is in section {found}, not {number}")
+        if len(cells) == 4 and gap_word(cells[3]) != gap:
+            problems.append(f"{name!r} has the gap {cells[3]!r}, not {gap!r}")
+    return problems
+
+
+def check_changed_rows(text: str, changed: list[Changed]) -> list[str]:
+    """Each changed row reads its new phrase and holds no more of its old one."""
+    problems: list[str] = []
+    rows = sections(text)
+    for change in changed:
+        keyed = [
+            c for c in rows.get(change.section, []) if plain(c[0]).strip("`").lower() == change.key
+        ]
+        if len(keyed) != 1:
+            problems.append(f"section {change.section}: {change.key!r} is {len(keyed)} rows")
+            continue
+        cells = keyed[0]
+        cell = cells[change.cell] if len(cells) > change.cell else ""
+        if (cell == change.old) if change.whole else (change.old in cell):
+            problems.append(f"{change.key!r} still holds {change.old!r}")
+        if change.new not in cell:
+            problems.append(f"{change.key!r} does not hold {change.new!r}")
+    return problems
+
+
+def check_first_columns(text: str, section_8: list[str], section_9: list[str]) -> list[str]:
+    """The first columns of sections 8 and 9 are the base's, with the rows the text adds, and no other change."""
+    problems: list[str] = []
+    rows = sections(text)
+    for number, want in ((8, section_8), (9, section_9)):
+        got = [plain(cells[0]) for cells in rows.get(number, [])]
+        if got != want:
+            for name in sorted(set(want) - set(got)):
+                problems.append(f"section {number}: first column lost {name!r}")
+            for name in sorted(set(got) - set(want)):
+                problems.append(f"section {number}: first column gained {name!r}")
+            if not set(want) ^ set(got):
+                problems.append(f"section {number}: first column is reordered or repeated")
+    return problems
+
+
+def check_no_entry(text: str, words: list[str]) -> list[str]:
+    """No entry of sections 1 to 7 is one of the words that have none."""
+    named = {n.lower() for names in entry_names(text).values() for n in names}
+    return [f"{w!r} has an entry" for w in words if w.lower() in named]
+
+
+def check_all(text: str) -> list[str]:
+    return [
+        *check_snapshot(text, SNAPSHOT),
+        *check_entry_form(text, GAP_WORDS),
+        *check_new_entries(text, NEW_ENTRIES),
+        *check_changed_rows(text, CHANGED),
+        *check_first_columns(text, SECTION_8, SECTION_9),
+        *check_no_entry(text, NO_ENTRY),
+    ]
+
+
+# The real glossary.
+
+
+def test_the_glossary_holds_the_rulings():
+    assert check_all(GLOSSARY.read_text(encoding="utf-8")) == []
+
+
+def test_the_snapshot_holds_the_seven_new_entries_once_and_no_other_word_twice():
+    names = [n for section in SNAPSHOT.values() for n in section]
+    assert len(names) == len(set(names))
+    assert {n for n in NEW_ENTRIES} <= set(names)
+    assert len(NEW_ENTRIES) == 7
+    assert SECTION_9[-2:] == ADDED_9
+
+
+def test_the_glossary_header_names_where_the_rulings_are_recorded():
+    head = GLOSSARY.read_text(encoding="utf-8").split("## What byoo does", 1)[0]
+    assert "work-packages/MISSION-3-decisions.md" in head
+    assert "29 Dec" in head
+
+
+# Planted cases: a small glossary, and each fault.
+
+
+def small(
+    *,
+    drop: tuple[str, ...] = (),
+    extra: tuple[tuple[int, str], ...] = (),
+    gap: dict[str, str] | None = None,
+    s8: list[str] | None = None,
+    s9: list[str] | None = None,
+) -> str:
+    """A glossary of the snapshot's names, each a row of four cells; sections 8 and 9 as given."""
+    gap = gap or {}
+    out = ["# small glossary", ""]
+    for number, names in SNAPSHOT.items():
+        out += [
+            f"## {number}. Section {number}",
+            "",
+            "| Word | Everyday sense | byoo's sense | Gap |",
+            "|---|---|---|---|",
+        ]
+        rows = [(n, number) for n in names if n not in drop]
+        rows += [(name, number) for sect, name in extra if sect == number]
+        for name, _ in rows:
+            sense = "x"
+            fixed = NEW_ENTRIES.get(name, (0, "narrower"))[1]
+            out.append(f"| **{name}** | y | {sense} | {gap.get(name, fixed)} |")
+        out.append("")
+    out += ["## 8. Words to avoid", "", "| Word | Why | Say instead |", "|---|---|---|"]
+    out += [f"| {w} | z | z |" for w in (SECTION_8 if s8 is None else s8)]
+    out += ["", "## 9. Code names", "", "| Code today | Glossary word |", "|---|---|"]
+    out += [f"| {w} | z |" for w in (SECTION_9 if s9 is None else s9)]
+    return "\n".join(out) + "\n"
+
+
+def good_small() -> str:
+    """The small glossary with every changed row at its new phrase."""
+    text = small()
+    for change in CHANGED:
+        if change.section <= 7:
+            text = re.sub(
+                rf"(\| \*\*{re.escape(change.key)}\*\* \| y \| )x",
+                lambda m, c=change: m.group(1) + c.new,
+                text,
+            )
+        else:
+            text = re.sub(
+                rf"(\| `?{re.escape(change.key)}`? \| )z \|",
+                lambda m, c=change: m.group(1) + c.new + " |",
+                text,
+            )
+    return text
+
+
+def test_the_small_glossary_passes_every_check():
+    assert check_all(good_small()) == []
+
+
+def test_a_missing_entry_is_found():
+    problems = check_snapshot(small(drop=("rig",)), SNAPSHOT)
+    assert problems == ["section 6: missing entry 'rig'"]
+
+
+def test_an_extra_entry_is_found():
+    problems = check_snapshot(small(extra=((4, "mode"),)), SNAPSHOT)
+    assert problems == ["section 4: extra or misplaced entry 'mode'"]
+
+
+def test_an_eighth_new_entry_is_found():
+    problems = check_snapshot(small(extra=((6, "fitting"),)), SNAPSHOT)
+    assert problems == ["section 6: extra or misplaced entry 'fitting'"]
+
+
+def test_a_misplaced_entry_is_found_in_both_sections():
+    text = small(drop=("assessment",), extra=((6, "assessment"),))
+    assert check_snapshot(text, SNAPSHOT) == [
+        "section 5: missing entry 'assessment'",
+        "section 6: extra or misplaced entry 'assessment'",
+    ]
+    assert check_new_entries(text, NEW_ENTRIES) == ["'assessment' is in section 6, not 5"]
+
+
+def test_a_new_entry_of_the_wrong_gap_is_found():
+    text = small(gap={"plugin": "same"})
+    assert check_new_entries(text, NEW_ENTRIES) == ["'plugin' has the gap 'same', not 'narrower'"]
+
+
+def test_an_entry_with_a_gap_word_outside_the_set_is_found():
+    problems = check_entry_form(small(gap={"slot": "similar"}), GAP_WORDS)
+    assert problems == ["section 6: 'slot' has the gap word 'similar'"]
+
+
+def test_a_remark_after_the_gap_word_is_allowed():
+    text = small().replace(
+        "| **slot** | y | x | narrower |", "| **slot** | y | x | narrower. Say it once |"
+    )
+    assert check_entry_form(text, GAP_WORDS) == []
+
+
+def test_an_entry_without_four_cells_is_found():
+    text = small().replace("| **rig** | y | x | narrower |", "| **rig** | y | narrower |")
+    assert check_entry_form(text, GAP_WORDS) == ["section 6: 'rig' is not four filled cells"]
+    empty = small().replace("| **rig** | y | x | narrower |", "| **rig** | y |  | narrower |")
+    assert check_entry_form(empty, GAP_WORDS) == ["section 6: 'rig' is not four filled cells"]
+
+
+def test_each_changed_row_that_keeps_its_old_phrase_is_found():
+    for change in CHANGED:
+        text = good_small()
+        if change.section <= 7:
+            text = text.replace(change.new, change.old, 1)
+        else:
+            text = text.replace(f"| {change.new} |", f"| {change.old} |", 1)
+        problems = check_changed_rows(text, [change])
+        assert any("still holds" in p for p in problems), change
+        assert any("does not hold" in p for p in problems), change
+
+
+def test_each_changed_row_that_holds_both_phrases_is_found_for_its_old_one():
+    for change in [c for c in CHANGED if not c.whole]:
+        text = good_small().replace(change.new, f"{change.new} and {change.old}", 1)
+        assert check_changed_rows(text, [change]) == [f"{change.key!r} still holds {change.old!r}"]
+
+
+def test_a_section_9_row_that_does_not_name_resolution_is_found():
+    text = good_small().replace("| a resolution; resolving a move |", "| resolving a move |")
+    assert check_changed_rows(text, [c for c in CHANGED if c.key == "step"]) == [
+        "'step' still holds 'resolving a move'",
+        "'step' does not hold 'a resolution; resolving a move'",
+    ]
+
+
+def test_a_changed_first_column_of_section_9_or_8_is_found():
+    lost = small(s9=[w for w in SECTION_9 if w != "plant"])
+    assert check_first_columns(lost, SECTION_8, SECTION_9) == [
+        "section 9: first column lost 'plant'"
+    ]
+    gained = small(s8=[*SECTION_8, "assessment"])
+    assert check_first_columns(gained, SECTION_8, SECTION_9) == [
+        "section 8: first column gained 'assessment'"
+    ]
+    renamed = small(s9=[w.replace("tolerance", "range") for w in SECTION_9])
+    assert check_first_columns(renamed, SECTION_8, SECTION_9) == [
+        "section 9: first column lost 'tolerance'",
+        "section 9: first column gained 'range'",
+    ]
+
+
+def test_a_section_9_without_the_two_added_rows_is_found():
+    text = small(s9=SECTION_9[:-2])
+    assert check_first_columns(text, SECTION_8, SECTION_9) == [
+        "section 9: first column lost '`Measurement`'",
+        "section 9: first column lost '`fitting`'",
+    ]
+
+
+def test_an_entry_for_each_of_the_ten_words_is_found():
+    for word in NO_ENTRY:
+        text = small(extra=((5, word),))
+        assert check_no_entry(text, NO_ENTRY) == [f"{word!r} has an entry"], word
+    assert check_no_entry(small(), NO_ENTRY) == []

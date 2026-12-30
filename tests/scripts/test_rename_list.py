@@ -141,6 +141,8 @@ TABLE_ONLY = {
 GLOSSARY_ONLY = {
     "loss vector": "a compound of `loss`, covered by its row",
     "skill file": "a compound of `skill`, which has no code form",
+    "Measurement": "a code name the 29 Dec rulings rename (to `Assessment`): a row of section 9, no row in the list",
+    "fitting": "a code name the 29 Dec rulings rename (to plugin or adapter): a row of section 9, no row in the list",
 }
 
 

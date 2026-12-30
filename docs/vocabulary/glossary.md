@@ -1,6 +1,6 @@
 # byoo glossary
 
-Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47, and *policy* added by his ruling at 16:25. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47, and *policy* added by his ruling at 16:25. His rulings of 29 Dec 2026 (the seven entries *adapter*, *assessment*, *binding*, *plugin*, *realisation*, *resolution* and *rig*, and the rows they change) are recorded in `work-packages/MISSION-3-decisions.md`. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -80,6 +80,8 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **policy** | a course of action adopted by an organisation | A player's way of choosing: a mapping from what the player sees (the listing and features of the state of play) to a move. The rules say what is allowed; a policy chooses within them. It may be written by hand, follow a playbook, or be learned: a pipeline of classifiers or regressors can be one. The game supplies none; a policy belongs to a player, though a designer may write one for an agent | narrower |
 | **SOP** | a standard operating procedure | What players meet in a situation: the machinery, which enforces the rules through the calls they make, and the playbook, where there is one, which guides their choice | narrower |
 | **machinery** | the working parts | The procedures that turn a player's choice into a resolved move, and an actuation where there is one. Players meet it, with the game's playbooks where it has them, as SOPs. Without it, a game is only a description | narrower |
+| **resolution** | a decision; how sharp an image is | The game's handling of one move or assessment, from the request through the machinery's checks in order to its result and any actuation. Each is resolved once; the resolution index counts them | defined |
+| **realisation** | making something real; in probability, one sample path of a random process | One run of play as the sequence of moves and assessments and their resolutions, in order. The ledger is its record | narrower |
 
 ## 4. Between the game and the world
 
@@ -91,11 +93,13 @@ A game is a control system. These words keep apart what happens inside its world
 | **oracle** | a source of authoritative answers | A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself. Its contract is a question in and an answer out, each interpretable through a declared schema or data dictionary that says what it means; whatever sits behind it, such as an AI model, a solver, a service or a lookup elsewhere, is free and hidden. Executes are answered by oracles, and a coupling is an oracle in a slot. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
 | **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
 | **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whether or not an actuation came first | narrower |
-| **outcome** | how things turned out | What happens in the world, as participants experience it. Outcomes are evaluated, through metrics or by judgement; measurement pulls them back into the game, where they can be analysed. The evaluation stays open to adjudication, and the game's results and metrics never replace the outcomes themselves | narrower |
+| **outcome** | how things turned out | What happens in the world, as participants experience it. Outcomes are evaluated, through metrics or by judgement; assessment pulls them back into the game, where they can be analysed. The evaluation stays open to adjudication, and the game's results and metrics never replace the outcomes themselves | narrower |
 | **actuation** | making something move | The game acting on the world through a named actuator, for a resolved move: code shipped, money moved. An actuation never goes out unqualified. It carries which move and player it serves, what was asked, and when. The actuator returns a receipt, and only a later reading confirms what changed. Only an applied write can actuate, and only if it is not stale: the facts it relied on have not changed since the player looked | narrower |
 | **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
 | **controllability** | how much can be steered | What the game can change in the world through its actuators, and so what it cannot | narrower |
+| **adapter** | a part that joins two things that do not fit | Code that joins the game to something outside it without changing the game: the MCP and command-line adapter, through which players and the custodian make their calls, and the adapters that make an outside system serve as hookups | narrower |
+| **plugin** | an add-on that extends a host | An adapter bound into a slot: it plugs into the slot's declared contract without changing the game | narrower |
 
 ## 5. Measuring and recording
 
@@ -104,9 +108,10 @@ A game is a control system. These words keep apart what happens inside its world
 | **measure** | how something is quantified | A quantity computed from the state of play. A reading is about the world; a measure is about the game's picture of it | narrower |
 | **metric** | a number used to judge performance | A measure conditioned to be comparable with the others. Together the metrics make the game interpretable as a potential game: a quantified surrogate for governance's goals, not a fact about the world. Each has an acceptable range. Once a measure becomes a metric, play steers towards it and it drifts from what it stood for, so governance can change the metrics | narrower |
 | **potential** | stored energy, in physics | One function, built from the metrics, that improves when any player improves its own standing within the rules. Through it, the game is interpretable as a *potential game*, and coordination follows from each player pursuing its own aims | defined |
-| **ledger** | a book of accounts | The record of the trajectory of play: each move, by whom and why, its result, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
+| **ledger** | a book of accounts | The record of the realisation: each move, by whom and why, its result, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
 | **logs** | low-level machine records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too. They come with the tooling, as part of the facilities, so every game has them; they are not a slot | same |
 | **reporting** | summaries for decision-makers | Rolled-up views of the ledger and the metrics, for governance and for any stakeholder. What they show bears on legitimacy | broader |
+| **assessment** | judging the value or quality of something | The game's own act of computing its metrics from the state of play, including what observations have brought in from the world, and recording them with the resolution index. It is computation inside the game: it takes no reading and makes no actuation | narrower |
 
 ## 6. Building and changing a game
 
@@ -120,10 +125,10 @@ For game designers and custodians.
 | **game profile** | (none) | Which optional slots a game fills: roles or none (*permissionless*), metrics or none (*unquantified*), a ledger or none (*memoryless*), playbooks or none, and couplings or none. Every byoo game is a dynamic game; the profile says what kind | defined |
 | **permissionless** | open to anyone | A game with no roles slot: admissibility alone decides what anyone can do, so it has no identity-based permissions, and its players need no distinguishing identity | narrower |
 | **unquantified** | not put into numbers | A game whose goals are not rolled up into metrics. Readings and measures still exist. It is not interpretable as a potential game, and it has no envelope, so no formal guarantee, harm bound or hazard. Some games fit their situation better this way, since metrics are surrogates for real goals | narrower |
-| **memoryless** | without memory | A game that keeps no ledger. Records still exist, but none is reduced to a record of its trajectory, so procedural legitimacy cannot be shown. Its next state depends only on the current state of play | narrower |
+| **memoryless** | without memory | A game that keeps no ledger. Records still exist, but none is reduced to a record of its realisation, so procedural legitimacy cannot be shown. Its next state depends only on the current state of play | narrower |
 | **bare game** | (none) | A game with only the two slots it must have: permissionless, unquantified, memoryless, and without playbooks | defined |
 | **full game** | (none) | A game with every slot it should have: roles, metrics, a ledger and playbooks. Couplings remain optional | defined |
-| **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
+| **deployment** | putting something into use | A rig running on the custodian's facilities, connected to its fieldsite | same |
 | **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the tools participants already use, and, where the roles slot leaves identity empty, the identities those tools already hold. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | narrower |
 | **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
 | **rules of change** | how the rules get changed | The rules by which a game's own rules change: who may propose a revision, how it is decided, and how it is adopted and put into use. Governance sets them on its surface; play cannot change them. They are themselves part of the rules, and they name who adjudicates | same |
@@ -132,6 +137,8 @@ For game designers and custodians.
 | **revision** | a change | A change to a game: written, adopted under the rules of change and put into use, producing a new game version. The adopted version is the one in force. Slow, where play is fast | same |
 | **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
 | **validation** | checking it is the right thing | Judging, as people, whether the game is fit for its purpose at the fieldsite. It is not a proof that the game is correct. The ledger serves it | same |
+| **binding** | a tie that holds things together | What fills a game's slots and hookups for one rig, supplied together when the rig is assembled. The game is the same whatever binding fills it | narrower |
+| **rig** | equipment assembled for a purpose | A game version with its binding, deployed or not. A test plays a rig against an emulated world; a deployment is a rig on the custodian's facilities, connected to its fieldsite | narrower |
 
 ## 7. What the rules guarantee
 
@@ -180,7 +187,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 
 | Code today | Glossary word |
 |---|---|
-| `step` | resolving a move |
+| `step` | a resolution; resolving a move |
 | `land` | actuation |
 | `observe` | reading, then observation |
 | answer, for a move's result | result; *answer* is kept for an oracle's reply |
@@ -192,7 +199,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | oracle, for a metric's loss functions | measure, computed from the state of play; *oracle* is kept for machines outside the game's own machinery |
 | queries, for an oracle's inputs | an oracle's question; *query* is kept for looking something up inside the game |
 | class, `ClassDecl` | game; a game's declaration |
-| instance | deployment |
+| instance | rig; a deployment where it runs on the facilities at its fieldsite |
 | pairing | a game's world model and rules |
 | `logging`, for the ledger slot | ledger; *logs* are kept for the custodian's records |
 | loss, loss vector | metric, metrics; *measure* for a quantity not conditioned to compare |
@@ -205,4 +212,6 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | seat | a role at a stage, whose view is the listing |
 | knob | action |
 | surface, for the MCP and command-line adapter | the MCP and command-line adapter; *governance surface* is unaffected |
-| tier, waiver | none: a guard's strength (MUST, SHOULD) and a warning |
+| tier, waiver | tier (for a guard's strength), waiver; *tier* stays the specification's own label |
+| `Measurement` | `Assessment`: the game's act of computing its metrics (the rename follows the chief engineer's approval) |
+| `fitting` | plugin where it fills a slot, adapter where it serves a hookup (the rename follows the approval) |
