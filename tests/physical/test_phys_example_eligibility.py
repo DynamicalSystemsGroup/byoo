@@ -101,7 +101,7 @@ def released_after_measuring(run):
     "kind_write",
     "emulated_bound",
 )
-def test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it():
+def test_release_reads_the_assessment_and_its_permissible_decision_goes_stale_when_a_later_assessment_replaces_it():
     run = desk()
     unmeasured = released_after_measuring(run)
     # the guard reads y (C-K4's condition read): with no assessment it cannot be determined

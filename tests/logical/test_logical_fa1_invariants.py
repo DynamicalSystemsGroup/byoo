@@ -354,7 +354,7 @@ def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows(
     assert rows_of(v) is not None and rows_of(v).rows
 
 
-def test_logical_fa1_a_measurement_move_gets_the_whole_listing():
+def test_logical_fa1_an_assessment_move_gets_the_whole_listing():
     x = two_cases()
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-sol", Act(A_Y, None))
@@ -362,7 +362,7 @@ def test_logical_fa1_a_measurement_move_gets_the_whole_listing():
     assert {r.case for r in rows_of(v).rows} >= {"c1", "c2", None}
 
 
-def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after_a_measurement():
+def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after_an_assessment():
     decl = reading(rel=frozenset({"draft", "request", "y"}))
     x = play([*TO_DRAFTING, ("dov", "a_y", None)], decl)
     *_, v = read(x, "dov", "view", decl=decl)

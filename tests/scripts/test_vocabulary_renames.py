@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from rename_equivalence import swap_problems
+from rename_equivalence import reordered_problems, swap_problems
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "work-packages" / "WP23-rename-list.md"
@@ -28,6 +28,14 @@ _HIT = {
     for w, p in WORDS.items()
 }
 CONTRACTS = "notes/mission-2/architecture/contracts"
+REORDERED = {
+    # a sorted `__all__` (ruff RUF022) moved the renamed entry to its new place
+    "tests/support/listings.py",
+}
+OWN_CHECKS = {
+    # extended with the section 9 terms' planted cases and pinned decisions: new tests, no rename
+    "tests/scripts/test_vocabulary_identifiers.py",
+}
 
 
 def hits(text: str) -> dict[str, int]:
@@ -244,10 +252,44 @@ def test_a_diff_that_changes_another_word_fails():
     assert len(problems) == 1 and problems[0].startswith("line 1:")
 
 
+def test_a_reordered_diff_is_equal_only_when_the_same_lines_remain():
+    old = '__all__ = [\n    "Listings",\n    "Measurement",\n]\n'
+    assert reordered_problems(old, '__all__ = [\n    "Assessment",\n    "Listings",\n]\n') == []
+    assert reordered_problems(old, '__all__ = [\n    "Assessment",\n    "Listing",\n]\n')
+    assert reordered_problems(old, '__all__ = [\n    "Assessment",\n]\n')
+
+
 def test_a_diff_that_changes_a_word_into_a_plural_or_a_name_fails():
     assert swap_problems("the deployment\n", "the rigs\n")
     assert swap_problems("the deployment\n", "the rig_x\n")
     assert swap_problems("x = 1\n", "x = 1\ny = 2\n")
+
+
+def test_a_section_9_name_inside_an_identifier_is_one_swap_by_the_check_s_word_splitting():
+    old = (
+        "class Measurement:\n    pass\nFITTINGS = {1}\n"
+        "def test_a_measurement_s_reads(fitting_row, measurement_case): ...\n"
+        "x = ex.measurementTable(MeasurementCase)\n"
+    )
+    new = (
+        "class Assessment:\n    pass\nADAPTERS = {1}\n"
+        "def test_an_assessment_s_reads(adapter_row, assessment_case): ...\n"
+        "x = ex.assessmentTable(AssessmentCase)\n"
+    )
+    assert swap_problems(old, new) == []
+    assert swap_problems(old, new.replace("FITTINGS", "PLUGINS")) == []
+
+
+def test_an_identifier_diff_that_changes_more_than_the_section_9_word_fails():
+    assert swap_problems("measurement_case = 1\n", "assessment_kase = 1\n")
+    assert swap_problems("measurement_case = 1\n", "assessment_cases = 1\n")
+    assert swap_problems("def f(fitting): ...\n", "def f(plug): ...\n")
+
+
+def test_an_identifier_with_a_word_of_another_row_is_no_swap_for_that_row():
+    assert swap_problems("deployment_x = 1\n", "rig_x = 1\n")
+    assert swap_problems("trajectory_x = 1\n", "realisation_x = 1\n")
+    assert swap_problems("land_step = 1\n", "land_resolution = 1\n")
 
 
 # ---- the real tests ----
@@ -298,8 +340,9 @@ def test_the_changed_files_differ_from_the_reference_commit_only_by_the_swaps():
     bad = []
     for line in changed:
         status, path = line.split("\t", 1)
-        if status != "M":
+        if status != "M" or path in OWN_CHECKS:
             continue
         old, new = git("show", f"{ref}:{path}"), git("show", f"{head}:{path}")
-        bad += [f"{path}: {p}" for p in swap_problems(old, new)]
+        found = reordered_problems(old, new) if path in REORDERED else swap_problems(old, new)
+        bad += [f"{path}: {p}" for p in found]
     assert bad == []

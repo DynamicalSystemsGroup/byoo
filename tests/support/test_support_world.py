@@ -122,7 +122,7 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
 # The actuator, actuate bound to the emulated world.
 
 
-def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
+def test_actuate_stale_tests_tokens_positions_and_the_assessment_index_then_writes():
     world = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), world, supply=lambda p, case, action, params: {"accepted": 12.0})
     ok = actuate(act, permissible(tokens={("c1", "reading_a"): 1}))

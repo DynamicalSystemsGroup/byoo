@@ -82,7 +82,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "O-6": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment",
         CORE
         + "test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check",
     ],
@@ -97,7 +97,7 @@ NEVER: dict[str, list[str]] = {
     "WB-3": [CORE + "test_w3_actuate_is_reached_by_a_decision_from_decide_alone"],
     "WB-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement"
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment"
     ],
     "WB-5": [
         CORE + "test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check"
@@ -148,7 +148,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "K-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment",
         EXPECTED
         + "test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it",
     ],

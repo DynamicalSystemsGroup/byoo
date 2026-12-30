@@ -219,7 +219,7 @@ def late(ob, nb, x, move, other):
     return vy
 
 
-def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
+def test_an_assessment_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [*TO_SIGNING, SIGN, TAKE_READING])
     a = Evaluator(ob, **BASE_OLD)
@@ -228,7 +228,7 @@ def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_sta
     assert values["actuate.move_result"].kind == "stale"
 
 
-def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
+def test_an_outside_change_to_a_read_input_makes_the_assessment_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, TO_SIGNING)
     a = Evaluator(ob, **BASE_OLD)

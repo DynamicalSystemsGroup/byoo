@@ -222,7 +222,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
     assert z.payload["from"] == Pos("attest")  # σ before the resolution, read through C-K5
 
 
-def test_the_measurement_actuates_y_over_every_case():
+def test_the_assessment_actuates_y_over_every_case():
     office = Office()
     moves = [TAKE_READING, *TO_ATTEST, TAKE_READING, *stale_attest()[4:], TAKE_READING]
     bound = with_persisting_hookup(office.binding(), office.persist)

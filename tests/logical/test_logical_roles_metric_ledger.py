@@ -307,7 +307,7 @@ def test_a_grant_for_another_action_does_not_allow_this_one():
     assert refused(out[1], "role check") == [("role check", (NOT_ROLE,), ("triage",))]
 
 
-def test_the_measurement_is_granted_at_no_case_and_its_role_check_reads_no_position():
+def test_the_assessment_is_granted_at_no_case_and_its_role_check_reads_no_position():
     out, _ = play(fresh(), [OPEN, TAKE_READING, ("ana", "a_y", None), HOLD])
     assert refused(out[1]) == [] and out[1]["role check.verdict"].reads == {}
     assert refused(out[2], "role check") == [("role check", (NOT_ROLE,), ("a_y",))]
@@ -342,7 +342,7 @@ def test_an_action_is_afforded_by_its_position_and_by_the_systems_of_record():
     assert refused(out[4], "state check") == [("state check", ("not afforded",), ("reopen",))]
 
 
-def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_reads_its_index():
+def test_a_condition_reading_y_cannot_be_determined_before_an_assessment_and_reads_its_index():
     out, x = play(fresh(), [OPEN, HOLD, CLOSE, TAKE_READING, CLOSE])
     assert refused(out[2], "state check") == [
         ("state check", ("cannot be determined",), ("measured_ok",))
@@ -459,7 +459,7 @@ def test_no_measure_is_called_for_a_move_the_state_check_refused_and_the_rule_is
     assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each metric
 
 
-def test_the_measurement_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
+def test_the_assessment_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
     out, x = play(fresh(), [OPEN, LOWER, TAKE_READING])
     m = out[2]["metric evaluation.metrics"]
     assert m.values == (2, 1) and m.within == (True, False)  # severity 2 <= 3; backlog 1 > 0

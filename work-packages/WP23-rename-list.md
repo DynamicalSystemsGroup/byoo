@@ -4,7 +4,7 @@ What the 29 Dec rulings rename in the specification and its tests, to what, and 
 
 Reference commit: `05c567e365075eb4711ae1381b2883c337456dcb`
 
-Head commit: `84b949a48a81dcb3f719f444c0906c5e1cc22523`
+Head commit: `418ecdd86d6559ce9b6d7acc86f16c036e233efd`
 
 The reference commit is the `dev` head that unit U2 branched from, after the approved glossary merged (`05c567e3`). The counts below are taken at it and at the head of the unit, the commit that made the renames. The head is named in the line `Head commit` once that commit exists; until then the check reads the working tree.
 
@@ -12,13 +12,13 @@ The reference commit is the `dev` head that unit U2 branched from, after the app
 
 ## Rename table
 
-A hit is sorted by sense (default 8): an old sense is renamed, any other stays as a kept row below. A name such as `deployment_x` is no whole-word hit; code names and identifiers are not touched in this batch (default 2), and the two code names of section 9, `Measurement` and `fitting`, are the next unit's.
+A hit is sorted by sense (default 8): an old sense is renamed, any other stays as a kept row below. A name such as `deployment_x` is no whole-word hit; other code names and identifiers are not touched (default 2); the two code names of section 9, `Measurement` and `fitting`, and the names built on them were renamed in the second unit of the batch (below).
 
 | Old word | Old sense | New word | Kept senses |
 |---|---|---|---|
 | deployment | a rig that is not deployed: an example game with its binding, a test's setup | rig | a deployment on the custodian's facilities, connected to its fieldsite: the physical record `deployment.md` and PD-9 |
 | measurement | the game's own act of computing its metrics | assessment | a sensor's output (the glossary says reading); none found in this batch |
-| fitting | an adapter bound into a slot (plugin), or one serving a hookup (adapter) | adapter (every hit in prose served a hookup: the clock sensor, the custodian's authority and stores) | the code name `fitting`, renamed with the code names |
+| fitting | an adapter bound into a slot (plugin), or one serving a hookup (adapter) | adapter (every hit in prose served a hookup: the clock sensor, the custodian's authority and stores) | none: the code name `fitting` is renamed (see the code names below) |
 | trajectory | one run of play as moves and resolutions | realisation | a trajectory of states, the sequence x_0 to x_N (every hit in this batch) |
 | step | one state update | resolution | a lifecycle's step (AICC), a procedure's step, a work step, a first-mission module path `step/...`: none of the 34 lines in `spec/` and 14 in `tests/` outside the checks is one state update |
 
@@ -37,10 +37,10 @@ The files that the check reads, as globs (`**` any run of characters, `*` a run 
 |---|---|---|---|
 | `deployments?` | `spec/` | 107 / 28 | 38 / 2 |
 | `deployments?` | `tests/` | 138 / 28 | 114 / 11 |
-| `measurements?` | `spec/` | 87 / 18 | 17 / 8 |
-| `measurements?` | `tests/` | 83 / 24 | 45 / 17 |
-| `fittings?` | `spec/` | 8 / 4 | 2 / 1 |
-| `fittings?` | `tests/` | 14 / 4 | 24 / 6 |
+| `measurements?` | `spec/` | 87 / 18 | 11 / 8 |
+| `measurements?` | `tests/` | 83 / 24 | 45 / 18 |
+| `fittings?` | `spec/` | 8 / 4 | 0 / 0 |
+| `fittings?` | `tests/` | 14 / 4 | 26 / 5 |
 | `trajector(y|ies)` | `spec/` | 16 / 3 | 16 / 3 |
 | `trajector(y|ies)` | `tests/` | 91 / 9 | 97 / 11 |
 | `steps?` | `spec/` | 34 / 16 | 34 / 16 |
@@ -54,19 +54,18 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 
 | File | Word | Count | Reason |
 |---|---|---|---|
-| `spec/functional/base.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/base.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/evaluate.py` | trajectory | 8 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
-| `spec/functional/examples/eligibility.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
-| `spec/functional/examples/game.py` | measurement | 3 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/game.py` | measurement | 2 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/examples/game.py` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
-| `spec/functional/examples/letters.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
-| `spec/functional/examples/traceability.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/letters.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/traceability.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/functional/influence.py` | measurement | 1 | the text of node N-16, compared with the specification's table (renamed with the design set) |
 | `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
-| `spec/logical/components.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/logical/examples/placement.py` | measurement | 3 | three docstrings that the guide's code blocks quote, which a test compares with the guide (renamed with the design set) |
 | `spec/physical/component_map.py` | deployment | 1 | PD-9's words 'one process per deployment', which a test reads: a deployment on the custodian's facilities |
-| `spec/physical/component_map.py` | fitting | 2 | the code name `fitting`, the component map's basis value (renamed with the yaml term ids and the code names) |
 | `spec/physical/trace.py` | deployment | 37 | the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and PD-9's two deployments as two containers |
 | `tests/functional/test_derivation_trials.py` | deployment | 4 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/functional/test_evaluate_resolution.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
@@ -89,15 +88,13 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/logical/test_logical_fa1_expected_metric.py` | measurement | 1 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
 | `tests/logical/test_logical_one_binding.py` | deployment | 3 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/logical/test_logical_persisting_hookup.py` | deployment | 7 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
-| `tests/logical/test_logical_requirements_glossary.py` | fitting | 3 | the term id `fitting` of the design records' yaml (renamed with it, in one unit with this test) |
 | `tests/logical/test_logical_roles_metric_ledger.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
-| `tests/physical/test_physical_component_map.py` | fitting | 4 | the code name `fitting` (the component map's basis value) and the set `FITTINGS` of this test, renamed with the code names |
 | `tests/physical/test_physical_deployment.py` | deployment | 47 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
 | `tests/physical/test_physical_trace.py` | deployment | 8 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
 | `tests/scripts/glossary_gaps.py` | measurement | 1 | section 8's avoided word, as the glossary check's data: a word list |
 | `tests/scripts/rename_equivalence.py` | deployment | 2 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/scripts/rename_equivalence.py` | fitting | 2 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/scripts/rename_equivalence.py` | measurement | 2 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_equivalence.py` | fitting | 4 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_equivalence.py` | measurement | 3 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/rename_equivalence.py` | trajectory | 2 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/rename_list_checks.py` | measurement | 1 | section 8's avoided word, as the vocabulary check's data: a word list |
 | `tests/scripts/test_glossary_rulings.py` | deployment | 4 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
@@ -106,13 +103,15 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/scripts/test_glossary_rulings.py` | trajectory | 2 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
 | `tests/scripts/test_rename_list.py` | fitting | 1 | a section 9 code name that the list check expects with no row (`Measurement`, `fitting`): data of that check |
 | `tests/scripts/test_rename_list.py` | measurement | 1 | a section 9 code name that the list check expects with no row (`Measurement`, `fitting`): data of that check |
+| `tests/scripts/test_vocabulary_identifiers.py` | fitting | 5 | the section 9 code names as the data of the identifier check: the planted tree of names that the real terms file must fail, the new names it must pass, and the terms' own reasons |
+| `tests/scripts/test_vocabulary_identifiers.py` | measurement | 3 | the section 9 code names as the data of the identifier check: the planted tree of names that the real terms file must fail, the new names it must pass, and the terms' own reasons |
 | `tests/scripts/test_vocabulary_renames.py` | deployment | 16 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/scripts/test_vocabulary_renames.py` | fitting | 9 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/scripts/test_vocabulary_renames.py` | measurement | 10 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | fitting | 11 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | measurement | 12 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | trajectory | 4 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/support/hookup.py` | deployment | 5 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
-| `tests/support/listings.py` | measurement | 7 | the class `Measurement` of the listing view, and the table head and figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
-| `tests/support/test_support_listings.py` | measurement | 2 | the class `Measurement` of the listing view, and the table head and figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
+| `tests/support/listings.py` | measurement | 2 | the table head and the figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
+| `tests/support/test_support_listings.py` | measurement | 2 | the table head that the design records' tables hold (compared with them; renamed with the design set) |
 
 ## Unowned hits
 

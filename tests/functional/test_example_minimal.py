@@ -202,7 +202,7 @@ def test_an_actuation_on_another_case_a_guard_read_makes_the_permissible_decisio
     assert values["actuate.move_result"].kind == "stale"
 
 
-def test_the_measurement_does_not_exist_with_a_null_metric():
+def test_the_assessment_does_not_exist_with_a_null_metric():
     binding = Desk().binding()
     assert {"measure inputs", "oracle calls", "metric evaluation", "rule check"} <= binding.folded
     resolution = binding.reduce()

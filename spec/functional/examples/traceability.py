@@ -315,7 +315,7 @@ class Trace:
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "metrics": ex.Measurement(now, within, raw.reads)}
+            return {"estimate": None, "metrics": ex.Assessment(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
             return {"estimate": failed, "metrics": None}

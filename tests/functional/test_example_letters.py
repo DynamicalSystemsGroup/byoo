@@ -128,7 +128,7 @@ def test_a_metric_reading_positions_changes_as_the_case_moves():
     assert measured == [(0, 8), (4, 7), (4, 6), (1, 5), (0, 5), (0, 4)]  # (missing parts, to go)
 
 
-def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
+def test_the_assessment_actuates_writes_y_and_its_event_carries_y_plus():
     office = Office()
     r = play(office, [*TO_SIGNING, TAKE_READING])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
@@ -148,7 +148,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     assert stale.trajectory[-1]["held"].y is None
 
 
-def test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero():
+def test_a_guard_on_the_measured_metric_blocks_until_an_assessment_shows_it_at_zero():
     r = play(Office(), [*TO_SIGNING, SEND, TAKE_READING, SEND, SIGN, TAKE_READING, SEND])
     undetermined = ("state check", ("cannot be determined",), ("measured_complete",))
     assert refusals(r.outputs[4]) == (undetermined,)  # nothing measured yet

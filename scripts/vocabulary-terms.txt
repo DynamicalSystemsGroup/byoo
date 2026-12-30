@@ -33,6 +33,9 @@
 # `logging.getLogger`, which are an import and a name) and the custodian's logs are not hits and need no allow row.
 # The ledger slot's other names (`logging_slot`, a `logging=` keyword) are found by the sorted search and the review.
 #
+# In, by the glossary's section 9 (the chief engineer's approval): `measurement` (code name `Measurement`, now `Assessment`) and
+# `fitting` (now `plugin` or `adapter`). The event kind `measurement` is a string, data to this check.
+#
 # In, by the ACE's call, two words of Kind `one sense`: `loss` and `permit`. No name in `spec/` or `tests/` holds
 # either (the identifier check finds none), and neither keeps a sense in code, so they need no allow row and a
 # later name that holds one is a hit.
@@ -79,6 +82,8 @@ knob
 panel
 instrument
 interlock
+measurement
+fitting
 
 [allowed]
 verbose store
