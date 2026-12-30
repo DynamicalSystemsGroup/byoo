@@ -1,0 +1,70 @@
+SCOPE AGENT, Mission 3 (PM12, Wed 30 Dec 2026): draft phase 3's breakdown and the scope of its first package, WP25 (the design sprint, D-6)
+
+Agent: a systems engineer who writes tight scopes of work and designs interfaces. Your stance is "simple, not simpler". Every line earns its place, nothing is outside MISSION-3.md or the chief engineer's rulings, and every requirement has a check a reviewer can run. Good looks like a breakdown the ACE can approve in one read, and a first scope a reviewer can check item by item.
+
+Read first, in order:
+- AGENTS.md; ORG.md; .claude/agents/pm.md (its "Scopes" section is the checklist your draft must pass).
+- MISSION-3.md, which governs: the phase table's row 3, and rows 4 and 5 for what phase 3 feeds; D-6; G4, G5, G6, G10; R-15 (each change to a slot or hookup contract goes to the chief engineer); R-17; R-18 (no base code before the design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do).
+- work-packages/MISSION-3-decisions.md, the rows from 29 Dec on, especially 30 Dec 10:27 (phase 2 complete; what goes to phase 3). Cite by time and never quote.
+- work-packages/WP24-decisions.md (the acceptance row, 10:27) and work-packages/WP22-decisions.md (the acceptance row, 00:36: the placement of F5 and Q3).
+- notes/mission-3/examples/README.md (the results table of the eleven rows and the discoveries table of seven) and the five entries beside it. These are phase 3's main evidence. Each pinned test there is written to turn red when its contract is corrected.
+- notes/mission-3/research/README.md (F1 to F6, Q1 to Q9 with their evidence) and slots.md, hookups.md and gaps.md (the candidates for each slot and hookup: phase 3's trade studies weigh these).
+- notes/mission-2/architecture/contracts/ (README.md, parts.md, couplings.md, bindings.md, adapter.md: the contract texts, their ids and Version lines) and notes/mission-2/architecture/trade-studies/ (the house form of a trade study).
+- The executable contracts under spec/: spec/functional/base.py, spec/logical/declarations.py, components.py, oracles.py, binding.py, listing.py.
+- notes/mission-3/code-inventory.md (what is reused) and notes/mission-3/coupling-oracle-patterns.md (patterns for the coupling slot's design).
+- docs/vocabulary/glossary.md (sections 8 and 9) and work-packages/briefs/wp23-glossary-draft.md (the 29 Dec rulings' words, in force: rig, assessment, plugin, adapter, resolution, realisation, binding).
+- work-packages/WP24-scope-of-work.md and WP22-scope-of-work.md (the house shape).
+- ~/.claude/skills/work-breakdown/SKILL.md, ~/.claude/skills/scope-of-work/SKILL.md and its template.
+
+The ACE's instruction: phase 3 takes nineteen items:
+- the ten rows of phase 2 other than Q6 (wrong: F1, F2, F3, F4, F6, Q2, Q7; not expressible: Q1, Q8, Q9);
+- the seven discoveries of notes/mission-3/examples/README.md (one fault, six questions);
+- WP22's F5 (the logs' persistence binding) and Q3 (an oracle's "never acts").
+
+Draft phase 3's breakdown and its first package's scope. The breakdown must show which items are contract changes. Each contract change goes to the chief engineer for review (R-15), so batch them so that he sees few, well-formed questions: one request per batch, each question with plain options, the played evidence (the test that pins today's behaviour) and what a ruling changes. The ACE accepts the design. WP23 (vocabulary) runs alongside and owns no contract.
+
+What to work out:
+1. Classify each of the nineteen items, citing the contract it touches (a contract id in notes/mission-2/architecture/contracts/, a spec/ path, or "none"). Use these classes:
+   - a change to an existing slot or hookup contract (R-15: his review);
+   - a new contract where none exists (playbooks, couplings, the world model's laws of motion: R-15 too);
+   - a design question his ruling must settle before any contract text, which may need the glossary (his ruling);
+   - no contract change: a clarification of logical text or a check, where that is true. Say why.
+   Merge items that are one question (for example Q7 with the chain-check discovery; Q2 with the two receipt discoveries; F1 with Q8 and with the guard-reads-the-move discovery, if your reading of the evidence supports it).
+2. Batch the contract items for him, grouped so that each batch is one contract area he can rule on in one sitting (for example: hookups; rules, roles and couplings; metrics; the world model; the ledger and the logs; playbooks). Fewer is better, so say how many questions he sees in all.
+3. Order the packages of phase 3, one line each: its goal and what it fixes for the packages after it. Size each as the largest step whose result the ACE can still judge quickly. Phase 3's D-6 also holds the component trade studies (an existing tool or own code for each part, R-18), and the corrected contracts with their invariants and versions. Place both. Phases 5 and 6's opening-sprint designs belong to those phases (MISSION-3.md: D-6 extended); say so and do not plan them.
+   The PM's suggested shape, which you may argue against with reasons: his rulings gate every contract edit, so write the requests first, and apply each batch's rulings after. Applying a ruling means editing the contract text and the executable contract under spec/, with a version step, and turning that row's phase 2 test from a pin of the old behaviour into a check of the new. Then come the trade studies, then the design record assembled for the ACE's acceptance.
+4. Scope only the first package, WP25. Decide, as defaults, where the requests and the design record live, and how a check binds the record's form (as WP22's and WP24's checks bound theirs). Decide what "a well-formed question" means as a requirement a reviewer can check.
+
+Boundaries:
+- No base code (R-18).
+- No dependency.
+- No contract text or spec/ edit before his ruling on it (R-15). A package that only writes requests changes no contract.
+- WP23 owns the vocabulary renames. Avoid overlapping its blast radius, and say how phase 3 sequences against it (the design set's prose is being renamed by WP23-U2c and U2d).
+
+Write exactly two files, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev). Touch no other file.
+(a) work-packages/MISSION-3-phase-3-breakdown.md, about 50 to 80 lines. It has:
+   - a header (status DRAFT, dated from `TZ=America/New_York date`, the ACE approves);
+   - the nineteen items in one table: id, name, class, contract touched, batch;
+   - the batches, each with its questions counted;
+   - the ordered packages, one line each;
+   - what the breakdown fixes, and what is left to later gates.
+(b) work-packages/WP25-scope-of-work.md, in the house order: header table, Purpose, Reference commit (the dev head you wrote against), Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions.
+   - Status DRAFT; supervisor mzargham; approval record: the ACE's approval under the chief engineer's mandate, quoted with its time in work-packages/WP25-decisions.md (not yet written); acceptance record: the same file.
+   - About 90 to 130 lines. Goals and requirements trace to MISSION-3.md and the decision rows; every deliverable to a goal; every requirement has a check; good enough is concrete and countable.
+   - Defaults are marked *(default)* where they appear and listed once. Open decisions hold only a question that changes the problem; otherwise write "None. ...".
+Write in the glossary's words and the 29 Dec rulings' words in their senses, and avoid section 8. Synthesise; quote the chief engineer nowhere.
+
+Rules:
+- No AI attribution.
+- Do not commit; the PM checks and commits.
+- The repository is public: name no private source.
+- Never run commands inside read-only repositories outside byoo.
+- Do not run the test suite (units are building); reading files and `git` reads are enough.
+
+Reply (short):
+- the two paths and their line counts;
+- the classification counts and the total number of questions to him;
+- the ordered packages;
+- WP25's blast radius in one line;
+- the open decisions and the defaults;
+- anything unclear or contradictory in the inputs, each as a question for the PM.
