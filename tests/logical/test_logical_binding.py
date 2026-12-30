@@ -132,6 +132,7 @@ def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
     )  # the jump arrives while accept is actuating
     assert (
         vs[1]["actuate.move_result"].kind == "applied"
+        and vs[1]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert vs[2]["actuate.move_result"] == MoveResult("applied", ("accepted",))
@@ -142,11 +143,13 @@ def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_c
     world, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, world, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[1]["actuate.move_result"].kind == "applied"
+    assert vs[1]["actuate.move_result"].written == ()
     assert vs[2]["decide.decision"].refusals[0][1] == ("not admissible",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     assert vs[2]["actuate.move_result"] is None and world.values()[("c1", "accepted")] == 10.0
     assert (
         vs[3]["actuate.move_result"].kind == "applied"
+        and vs[3]["actuate.move_result"].written == ()
         and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permissible)

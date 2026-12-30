@@ -181,7 +181,11 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
-    assert permissible(v) and v["actuate.move_result"].kind == "applied"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
     assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
@@ -199,7 +203,11 @@ def test_the_deadline_guard_allows_the_action_before_the_deadline_and_refuses_it
     early.elapse(119)
     late.elapse(121)
     ok, no = early.do("open_valve"), late.do("open_valve")
-    assert permissible(ok) and ok["actuate.move_result"].kind == "applied"
+    assert (
+        permissible(ok)
+        and ok["actuate.move_result"].kind == "applied"
+        and ok["actuate.move_result"].written == ()
+    )
     assert early.x["held"].sigma[CASE].stage == "draining"
     assert refusal(no) == ((("not admissible",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
@@ -446,7 +454,11 @@ def test_open_valve_with_no_outflow_is_permissible_and_writes_nothing():
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve")
-    assert permissible(v) and v["actuate.move_result"].kind == "applied"
+    assert (
+        permissible(v)
+        and v["actuate.move_result"].kind == "applied"
+        and v["actuate.move_result"].written == ()
+    )
 
 
 def test_the_measure_is_a_pure_function_over_readings():

@@ -215,7 +215,8 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     seen = v["observation.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
-    assert v["actuate.move_result"].kind == "applied" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "applied" and v["actuate.move_result"].written == ()
+    assert nxt["world"] == x["world"]
     assert nxt["held"].sigma == x["held"].sigma
 
 

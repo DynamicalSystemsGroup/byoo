@@ -257,8 +257,8 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
 
 def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    actuated = [a for a in run.move_result_kinds if a == "applied"]
-    assert actuated  # the strategy did actuate adjustments
+    written = [m for _, v in run.resolutions if (m := v["actuate.move_result"]) and m.written]
+    assert written  # the strategy did write adjustments
     assert any(c is not None for c in strategy.chosen)
     # the emulated world took the declared setting only within the bound: re-run the last actuation alone
     emulated = world(seed=11, drift=False)

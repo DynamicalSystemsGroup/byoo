@@ -242,6 +242,9 @@ def test_late_actuations_give_the_same_values():
     assert (
         got[0][1]["actuate.move_result"].kind == got[1][1]["actuate.move_result"].kind == "applied"
     )
+    assert (
+        got[0][1]["actuate.move_result"].written == got[1][1]["actuate.move_result"].written == ()
+    )
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
 
 
@@ -273,7 +276,8 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     nxt, v = ev.resolve(x, ask("eli", "view", "c1"))
     seen = v["observation.observation"]
     assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
-    assert v["actuate.move_result"].kind == "applied" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "applied" and v["actuate.move_result"].written == ()
+    assert nxt["world"] == x["world"]
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

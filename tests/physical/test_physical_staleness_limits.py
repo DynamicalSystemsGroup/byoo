@@ -5,7 +5,7 @@ section 7):
 
 * **P-1, a clock-reading guard escapes the stale test.** The actuator leaves clock-claimed variables out of its stale
   test, so a permissible decision whose guard reads a clock is outside Proposition 3. The tank's ``open_valve`` permissible decision, formed at
-  119 s against a deadline of 120 s, actuates at 129 s as ``no write``, while a serial check at 129 s refuses it.
+  119 s against a deadline of 120 s, is applied at 129 s, writing nothing, while a serial check at 129 s refuses it.
 * **P-2, an inform-only estimate read enters the permissible decision.** Under drift at every resolution, an ``adjust`` on the tuning rig
   is stale at every actuation: no write ever actuates, a livelock.
 

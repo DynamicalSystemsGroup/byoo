@@ -69,6 +69,7 @@ def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_
     asked = candidates(5.0, 9.0)
     considered = run.resolve("tuner", "consider", None, {"candidates": asked})
     assert kit.permissible(considered) and kit.actuated(considered) == "applied"
+    assert considered["actuate.move_result"].written == ()
     answers = considered["reply.result"].processed.answers
     assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
     # the metric responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2

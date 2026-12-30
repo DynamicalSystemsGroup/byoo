@@ -175,6 +175,7 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     )  # another case moves: c1's action is not stale
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=other)
     assert values["actuate.move_result"].kind == "applied"
+    assert values["actuate.move_result"].written == ()
 
 
 def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record():

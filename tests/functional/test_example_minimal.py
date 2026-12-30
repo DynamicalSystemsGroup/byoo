@@ -80,7 +80,8 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].move_result.kind == "applied"  # the warned move applied
+    last = r.outputs[-1]["reply.result"].move_result
+    assert last.kind == "applied" and last.written == ()  # the warned move writes nothing
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
