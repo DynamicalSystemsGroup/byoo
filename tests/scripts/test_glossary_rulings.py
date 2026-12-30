@@ -44,7 +44,7 @@ HOLDS = [
             "state of play",
             "run of play",
             "cannot be determined",
-            "implemented as a skill file",
+            "A play may be implemented as a skill file",
         ),
     ),
     (3, "playbook", ("collection of plays", "guidance, not rules")),
@@ -450,23 +450,21 @@ def check_holds(text: str, holds: list[tuple[int, str, tuple[str, ...]]]) -> lis
 SKILL = re.compile(r"\bskills?\b", re.IGNORECASE)
 SKILL_FILE = re.compile(r"\bskill files?\b", re.IGNORECASE)
 IMPLEMENTS = re.compile(
-    r"\bplays?\b[^.]*\bimplemented as a skill files?\b"
-    r"|\bskill files?\b[^.]*\bhow a play is implemented",
+    r"\b(?:a|each|every) plays? (?:is|are|may be) implemented as (?:a )?skill files?\b"
+    r"|\bskill files? (?:is|are|can be|may be) how a play is implemented\b",
     re.IGNORECASE,
 )
 
 
 def check_skill_words(text: str) -> list[str]:
-    """Outside section 8, *skill* is flagged, and *skill file* is flagged unless its sentence says how a play is implemented."""
+    """Outside section 8, *skill* is flagged, and so is each *skill file* that is not inside a phrase saying it is how a play is implemented."""
     body = re.sub(r"## 8\. Words to avoid.*?(?=\n## |\Z)", "", text, flags=re.DOTALL)
     problems: list[str] = []
     for sentence in re.split(r"(?<=[.|])\s+|\n", body):
-        for hit in SKILL.finditer(sentence):
-            if SKILL_FILE.match(sentence, hit.start()):
-                if not IMPLEMENTS.search(sentence):
-                    problems.append(
-                        f"skill file, not as a play's implementation: {sentence.strip()!r}"
-                    )
+        rest = IMPLEMENTS.sub(" ", sentence)  # each allowed phrase covers its own skill file only
+        for hit in SKILL.finditer(rest):
+            if SKILL_FILE.match(rest, hit.start()):
+                problems.append(f"skill file, not as a play's implementation: {sentence.strip()!r}")
             else:
                 problems.append(f"skill: {sentence.strip()!r}")
     return problems
@@ -766,6 +764,16 @@ def test_skill_file_in_a_sentence_that_only_mentions_playing_or_implementing_is_
     for sentence in (
         "Each skill file is how we play the game, an implementation of our style.",
         "Players play it; the skill file is implemented by the vendor.",
+    ):
+        assert len(check_skill_words(sentence)) == 1, sentence
+
+
+def test_a_negated_or_second_skill_file_beside_a_plays_implementation_is_flagged():
+    for sentence in (
+        "No play is implemented as a skill file here.",
+        "A skill file is not how a play is implemented, it is a vendor product.",
+        "A play may be implemented as a skill file; every skill file is also how the vendor sells our style.",
+        "Each play is implemented as a skill file, and the skill file is a product the vendor licenses.",
     ):
         assert len(check_skill_words(sentence)) == 1, sentence
 
