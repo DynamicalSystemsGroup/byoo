@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 21:18: U1, U2 and U3 merged; U4 and U0b started
+
+- **Merged to dev:** U1 (`00059b9a`), U2 (`f535e85a`; its gate re-run once after dev moved), U3 (`c7895ddf`). Each had a fresh review (U1 and U3 PASS WITH FIXES, U2 PASS), one small fix round read by the PM (14, 11 and 16 lines), `check.sh --full` green in the gate and CI green on the unit branch. The keep-both conflict in the test file at the second and third gates was resolved in the gate.
+- **Started:** U4 (metrics, ledger, playbooks, couplings, appended to `slots.md`) and U0b (the two form-check guards the ACE asked for), each in its own worktree from dev.
+- **Discoveries so far:** 10 (faults 5, changed reuse 0, questions 5), in `WP22-discoveries.md`.
+- **Rework / blockers / deferrals:** none. The review's optional note that the check does not guard an empty Takes or Departs body, or a candidate-less table, is U0b.
+
 ## Tue 29 Dec 2026, 20:31: PM11 has the reins; U1, U2 and U3 started
 
 - **Started:** U1 (slots: world model, rules, roles), U2 (hookups) and U3 (gaps), three Sonnet researchers in `../byoo-wt/WP22-U1` to `U3`, cut from dev `27d18de1`; load 4.8 at dispatch. Briefs as pushed, with the ACE's 20:16 discoveries rule added to `briefs/wp22-area-common.txt` (`27d18de1`): each unit reports its discoveries as rows (kind, name, date, item, evidence, proposed home) with counts; the PM keeps them in `WP22-discoveries.md` and U5 writes the index's three tables from it.

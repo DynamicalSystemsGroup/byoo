@@ -80,7 +80,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP21-R8 | Python developer | WP21-R8 | merged | | the whole-package review's record and checker fixes (fb5dceab) |
 | WP21-U3 | Python developer | WP21-U3 | merged | | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits and a fix round) |
 | WP22-U0 | technical writer | WP22-U0 | merged | | the record's index and the form check (93 cases); two fix rounds and two reviews; size accepted (e9da2a24) |
-| WP22-U1 | technical researcher | WP22-U1 | active |  | slots.md part one (world model, rules, roles) and its real test |
-| WP22-U2 | technical researcher | WP22-U2 | active |  | hookups.md (sensor, actuator, oracle) and its real test |
-| WP22-U3 | technical researcher | WP22-U3 | active |  | gaps.md (logs' interface, image, CI/CD, CA/CP) and its real test |
-| WP22-U0b | test engineer | WP22-U0b | todo | U1 and U2 merged | the form check guards an empty Takes or Departs body (R-2) and a candidates table with no rows and no None found trail (R-4); planted cases red before green (ACE call, `WP22-decisions.md`) |
+| WP22-U1 | technical researcher | WP22-U1 | merged |  | slots.md part one (world model, rules, roles); review PASS WITH FIXES, one fix round, CI green; `00059b9a` |
+| WP22-U2 | technical researcher | WP22-U2 | merged |  | hookups.md; review PASS, one small fix round, CI green; `f535e85a` |
+| WP22-U3 | technical researcher | WP22-U3 | merged |  | gaps.md; review PASS WITH FIXES, one fix round, CI green; `c7895ddf` |
+| WP22-U0b | test engineer | WP22-U0b | active |  | the form check guards an empty field body and a candidate-less table; planted cases red before green |
+| WP22-U4 | technical researcher | WP22-U4 | active | | slots.md part two (metrics, ledger, playbooks, couplings) and the extended slots test |
