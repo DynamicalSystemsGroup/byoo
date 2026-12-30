@@ -290,6 +290,12 @@ def area_problems(text: str, items: list[str]) -> list[str]:
     return found
 
 
+def blank(text: str) -> bool:
+    """True when `text` holds no letter or digit once comments, tags and HTML entities are stripped."""
+    text = re.sub(r"<!--.*?-->|<[^>]*>|&#?\w+;", "", text, flags=re.DOTALL)
+    return not re.search(r"[^\W_]", text)
+
+
 def label_problems(body: str) -> list[str]:
     """The seven labels stand once each, in order."""
     labels = [label for label, _ in fields(body)]
@@ -323,6 +329,8 @@ def candidates_problems(content: str) -> list[str]:
     none_found = re.search(r"none found", content, re.IGNORECASE)
     if not found_tables and not none_found:
         return ["Candidates: no candidate table and no 'None found.'"]
+    if not none_found and not any(len(table) > 2 for table in found_tables):
+        return ["Candidates: the table has no candidate row and there is no 'None found.'"]
     for table in found_tables:
         found += candidate_table_problems(table)
     if none_found:
@@ -418,11 +426,17 @@ def receipts_problems(heading: str, body: str) -> list[str]:
     if heading != "actuator":
         return []
     have = dict(fields(body))
-    return [
+    found = [
         f"{label}: the actuator's entry needs a part labelled Receipts"
         for label in ("Candidates", "Takes", "Departs")
         if label in have and not RECEIPTS.search(have[label])
     ]
+    found += [
+        f"{label}: the actuator's Receipts part is empty"
+        for label in ("Candidates", "Takes", "Departs")
+        if label in have and any(blank(part) for part in RECEIPTS.split(have[label])[1:])
+    ]
+    return found
 
 
 def entry_problems(heading: str, body: str, root: Path, ids: set[str]) -> list[str]:
@@ -439,6 +453,7 @@ def entry_problems(heading: str, body: str, root: Path, ids: set[str]) -> list[s
     for label, check in checks.items():
         if label in have:
             found += check(have[label])
+    found += [f"{label}: is empty" for label, content in have.items() if blank(content)]
     return [f"{heading}: {problem}" for problem in found]
 
 
@@ -690,6 +705,24 @@ def test_candidates_with_neither_a_table_nor_none_found_fail():
     assert some(candidates_problems("Several tools exist."), "no candidate table")
 
 
+def test_a_candidates_table_with_a_header_and_no_rows_and_no_none_found_fails():
+    assert some(candidates_problems(f"\n\n{HEAD}"), "no candidate row")
+    assert some(candidates_problems(HEAD.splitlines()[0]), "no candidate row")
+    assert candidates_problems(f"\n\n{HEAD}{ROW}") == []
+    assert candidates_problems(NONE_FOUND) == []
+
+
+@pytest.mark.parametrize("empty", ["", "   ", ".", "-", " ;. ", "`"])
+@pytest.mark.parametrize(
+    "label", ["Contract", "Takes", "Departs", "Placement", "Inventory", "Contract faults"]
+)
+def test_a_field_with_nothing_after_its_label_fails_naming_the_entry_and_the_field(
+    label, empty, repo
+):
+    problems = entry_problems("world model", entry(over={label: empty}), repo, set())
+    assert any(p.startswith("world model: ") and label in p for p in problems)
+
+
 def test_a_path_that_does_not_exist_in_a_contract_fails(repo):
     bad = "Stated from `spec/logical/missing.py`."
     assert some(contract_problems(bad, repo), "spec/logical/missing.py")
@@ -743,6 +776,36 @@ def test_the_actuators_entry_needs_a_receipts_part_in_each_field(label):
     problems = receipts_problems("actuator", text)
     assert some(problems, "Receipts") and some(problems, label)
     assert receipts_problems("sensor", entry("sensor")) == []
+
+
+HIDDEN = ["<!-- TODO -->", "<!--\nTODO\n-->", "<br>", "<b></b>", "&nbsp;", "&#160; <i> </i>"]
+
+
+@pytest.mark.parametrize("hidden", HIDDEN)
+def test_a_field_or_receipts_part_with_only_markup_is_empty_and_with_text_beside_it_is_not(
+    hidden, repo
+):
+    takes = entry_problems("world model", entry(over={"Takes": hidden}), repo, set())
+    assert any("Takes" in p and "empty" in p for p in takes)
+    part = actuator({"Takes": f"Typed. **Receipts.** {hidden}"})
+    assert any(
+        "Takes" in p and "Receipts" in p for p in entry_problems("actuator", part, repo, set())
+    )
+    for text in (f"Typed blocks. {hidden}", f"{hidden} Typed blocks."):
+        assert entry_problems("world model", entry(over={"Takes": text}), repo, set()) == []
+        part = actuator({"Takes": f"Typed. **Receipts.** {text}"})
+        assert entry_problems("actuator", part, repo, set()) == []
+
+
+@pytest.mark.parametrize("label", ["Candidates", "Takes", "Departs"])
+@pytest.mark.parametrize("empty", ["", " ", " ."])
+def test_the_actuators_receipts_part_may_not_be_empty(label, empty, repo):
+    bare = {"Candidates": f"\n\n{HEAD}{ROW}\n\n**Receipts.**"}.get(label, "Typed. **Receipts.**")
+    problems = entry_problems("actuator", actuator({label: bare + empty}), repo, set())
+    assert any(
+        p.startswith("actuator: ") and label in p and "Receipts" in p and "empty" in p
+        for p in problems
+    )
 
 
 @pytest.mark.parametrize("content", ["F1", "`F1`, `F2`", "none", "`none`", "`none`."])
