@@ -420,11 +420,18 @@ def receipts_problems(heading: str, body: str) -> list[str]:
     if heading != "actuator":
         return []
     have = dict(fields(body))
-    return [
+    found = [
         f"{label}: the actuator's entry needs a part labelled Receipts"
         for label in ("Candidates", "Takes", "Departs")
         if label in have and not RECEIPTS.search(have[label])
     ]
+    found += [
+        f"{label}: the actuator's Receipts part is empty"
+        for label in ("Candidates", "Takes", "Departs")
+        if label in have
+        and any(not re.search(r"[^\W_]", part) for part in RECEIPTS.split(have[label])[1:])
+    ]
+    return found
 
 
 def entry_problems(heading: str, body: str, root: Path, ids: set[str]) -> list[str]:
@@ -766,6 +773,17 @@ def test_the_actuators_entry_needs_a_receipts_part_in_each_field(label):
     problems = receipts_problems("actuator", text)
     assert some(problems, "Receipts") and some(problems, label)
     assert receipts_problems("sensor", entry("sensor")) == []
+
+
+@pytest.mark.parametrize("label", ["Candidates", "Takes", "Departs"])
+@pytest.mark.parametrize("empty", ["", " ", " ."])
+def test_the_actuators_receipts_part_may_not_be_empty(label, empty, repo):
+    bare = {"Candidates": f"\n\n{HEAD}{ROW}\n\n**Receipts.**"}.get(label, "Typed. **Receipts.**")
+    problems = entry_problems("actuator", actuator({label: bare + empty}), repo, set())
+    assert any(
+        p.startswith("actuator: ") and label in p and "Receipts" in p and "empty" in p
+        for p in problems
+    )
 
 
 @pytest.mark.parametrize("content", ["F1", "`F1`, `F2`", "none", "`none`", "`none`."])
