@@ -29,13 +29,13 @@ The base holds no strategy (spec 5.2): the player behind a role at a stage is a 
 
 ### 2.1 The algorithm, in prose
 
-The inputs are the game's declarations only: $R$, $\mu$, $\Gamma$; the actions $A$ with their kind (write, read or execute, FA-1 item 2), $\mathrm{Aff}_P$, $\tau_a$, $\mathrm{guard}$, $K_\varphi$, $\mathrm{Wr}$, $\mathrm{Sc}$, $\mathrm{rule}$; and, where a game declares one, $\mathrm{Rel}_a$. The deployment supplies nothing: a role's listing is a function of the game.
+The inputs are the game's declarations only: $R$, $\mu$, $\Gamma$; the actions $A$ with their kind (write, read or execute, FA-1 item 2), $\mathrm{Aff}_P$, $\tau_a$, $\mathrm{guard}$, $K_\varphi$, $\mathrm{Wr}$, $\mathrm{Sc}$, $\mathrm{rule}$; and, where a game declares one, $\mathrm{Rel}_a$. The rig supplies nothing: a role's listing is a function of the game.
 
 1. **Expand the grants.** Take $\Gamma^{\ast}$. With the role part null, or declared empty, the one role $\mathrm{none}$ holds every action, every place and $a_y$ at every stage (spec 2.5), so the crew has one role. With roles declared and C-K1 null, every actor has that unrestricted view whatever its roles, and the roles only sort actors into populations.
 2. **Granted actions.** For role $r$ and stage $s \in S_\varnothing$, the granted actions are the names granted there.
-3. **Live actions.** At a position $\zeta$ of a case, the live actions are the granted actions the process affords at $\zeta$ (and the places declared at $\zeta$). A granted action not afforded is shown as such: the grant exists, the process does not afford the action here. The measurement $a_y$ names no case, so the role check reads $\varnothing$ for it (spec 2.5): its grant is $(r, a_y, \varnothing) \in \Gamma^{\ast}$, and it is live at every position.
+3. **Live actions.** At a position $\zeta$ of a case, the live actions are the granted actions the process affords at $\zeta$ (and the places declared at $\zeta$). A granted action not afforded is shown as such: the grant exists, the process does not afford the action here. The assessment $a_y$ names no case, so the role check reads $\varnothing$ for it (spec 2.5): its grant is $(r, a_y, \varnothing) \in \Gamma^{\ast}$, and it is live at every position.
 4. **Relevant information.** For each action take the declared $\mathrm{Rel}_a$. When undeclared, take the default of FA-1 item 1: what the action's guards read (with $y$ where a guard's condition reads it under C-K4), its writes, and the positions; for $a_y$ it includes $y$. A declared $\mathrm{Rel}_a$ replaces the default whole (R-7).
-5. **Listed variables.** The listed variables at stage $s$ are the union of $\mathrm{Rel}_a$ over the granted actions at $s$, the measurement's included where granted.
+5. **Listed variables.** The listed variables at stage $s$ are the union of $\mathrm{Rel}_a$ over the granted actions at $s$, the assessment's included where granted.
 6. **Procedures.** For each live action, read from the process: where it leads ($\tau_a$), what it writes and the scope it must stay in ($\mathrm{Wr}$, $\mathrm{Sc}$), the guards (MUST and MUST NOT block, SHOULD and SHOULD NOT warn, spec 1.5), and the metric rule if the action has one. These are the columns of a listing row (spec 4.10): the first stage's verdict, its reasons and warnings, and the estimate where $\mathrm{rule}(a)$ is defined.
 7. **The actor.** An actor holding several roles has the union of its roles' listings at the stage, as $U_R$ takes $\exists\, r \in \rho(\alpha)$ (spec 2.5). Actors with the same roles are one player type and have the same listing (CON-11).
 
@@ -61,7 +61,7 @@ $$
 \mathrm{Kn}^{\ast}(r, s) = \big(\mathrm{Kn}(r, s) \setminus \{a_y\}\big) \cup \big(\mathrm{Kn}(r, \varnothing) \cap \{a_y\}\big), \qquad \mathrm{Listed}(r, s) = \bigcup_{a \,\in\, \mathrm{Kn}^{\ast}(r, s)} \mathrm{Rel}_a \;\subseteq\; K \cup \{\sigma, y\}.
 $$
 
-For the measurement the default is $\mathrm{Rel}_a^{0} = \{y, \sigma\}$ for $a = a_y$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Listed})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a game with no deployment, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
+For the assessment the default is $\mathrm{Rel}_a^{0} = \{y, \sigma\}$ for $a = a_y$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Listed})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a game with no rig, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
 
 What the listed variables contain. They name variables, and a read returns their values: for the case in question, the observation's records for the variables in $K$ with each record's token, source and the index $n$ of the resolution that read it (spec 1.1; C-B1.5; `Read.time` holds that resolution index, not a clock time), the position $\sigma_c$, and $y$ with $\mathrm{idx}(y)$, which are exact (spec 1.2). Other cases' records and positions reach the listed variables only where a condition or metric declares them (spec 1.1; DEP-6). The values are the belief's, never the world's (CON-6), and may be stale (CON-8); the token and the resolution index let the role see how old, in resolutions.
 
@@ -100,7 +100,7 @@ The base holds no strategy. In operation the crew closes the loop, and in the an
 | 5 | **Measures**, when its role holds $a_y$ | the actuation writes $y^{+} = (L(\hat x), n)$, the measured metric: the only write of $y$ (I-1; spec 4.6) | W-30 into decide; the permissible decision into advance |
 | 6 | **Reads again**: $y$ is among the listed variables, and a guard may read it (C-K4; DEP-6) | the world has moved by outside change $w_n$ and the dispositions of the systems of record in the meantime (disturbance input), so the new listing differs from what the forecast promised by the residual (spec 6.6) | CL-1, CL-2 |
 
-The estimate of step 2 and the measurement of step 5 never feed each other: no oracle result is written as a measurement or an observation (I-1; 10:27). They meet at the player, who reads both, and in the residual the analysis computes (spec 6.6). That is the loop: the forecast changes the choice, the actuation changes the world, and the measured metric that follows is the feedback on the choice (18:37).
+The estimate of step 2 and the assessment of step 5 never feed each other: no oracle result is written as an assessment or an observation (I-1; 10:27). They meet at the player, who reads both, and in the residual the analysis computes (spec 6.6). That is the loop: the forecast changes the choice, the actuation changes the world, and the measured metric that follows is the feedback on the choice (18:37).
 
 ## 5. Considering alternatives
 
@@ -124,7 +124,7 @@ For a candidate whose action is under a rule the values are those the resolution
 | `submit` c1 | (4, 1, 0) | (-1, +1, 0) | -1 | allowed by the rule; one more case now waits for review |
 | `take` c2 | (4, 0, 0) | (-1, 0, 0) | -2 | allowed by the rule; no new waiting |
 
-Both pass the directional rule, so the rule does not choose. The metrics conflict (remaining against waiting), and the results let the player choose `take`: the larger reduction, with no new waiting. The execute actuated nothing; the choice is actuated as a write, and the next measurement shows whether the measured change matches $\Delta$. The numbers are the game's measures on this state, and the battery of R-9 and R-16 uses the same example.
+Both pass the directional rule, so the rule does not choose. The metrics conflict (remaining against waiting), and the results let the player choose `take`: the larger reduction, with no new waiting. The execute actuated nothing; the choice is actuated as a write, and the next assessment shows whether the measured change matches $\Delta$. The numbers are the game's measures on this state, and the battery of R-9 and R-16 uses the same example.
 
 ## 6. What a role at a stage may never see or do
 
@@ -145,7 +145,7 @@ Each line derives from an invariant of FA-1 or from the specification.
 
 | What | Because | Source |
 |---|---|---|
-| write $y$ otherwise than by $a_y$, or write an oracle result as a measurement or an observation | the estimate and the measurement are held apart in value; results reach decisions through declared checks and the players | I-1; spec 1.2, 2.3, 4.6; 10:27, 18:37 |
+| write $y$ otherwise than by $a_y$, or write an oracle result as an assessment or an observation | the estimate and the assessment are held apart in value; results reach decisions through declared checks and the players | I-1; spec 1.2, 2.3, 4.6; 10:27, 18:37 |
 | change the domain or move a case by a read or an execute | each actuates and writes nothing, by default; a rule naming its actuation's kind records it | I-2 |
 | take an action not granted at the stage, or not afforded at the position | refused by the role check and the state check, as for any action; reads and executes included | spec 2.5, 1.5; R-8 |
 | reach a variable outside the roles' $\mathrm{Reach}$ | a role reaches the domain only through the process: grants, affordances, writes and scopes | spec 2.2; CON-13; Proposition 1 |
@@ -156,7 +156,7 @@ Command and custodian are not roles at a stage: command reaches no request, actu
 
 ## 7. The worked table of listings
 
-The table gives, for the examples that declare roles, each role at each position where it holds a case action. It is derived from the examples' own declarations, and the script of section 7.4 regenerates it and compares. Columns: the actions the role holds there (granted), the live ones among them, the guards on the live actions, and the listed variables at the stage, which are the union of the default $\mathrm{Rel}_a$ over all the granted actions (FA-1 item 1). None of the examples declares a $\mathrm{Rel}_a$, a place, a read or an execute, so the listed variables are the default and each granted action is a write; the measurement is in the second table.
+The table gives, for the examples that declare roles, each role at each position where it holds a case action. It is derived from the examples' own declarations, and the script of section 7.4 regenerates it and compares. Columns: the actions the role holds there (granted), the live ones among them, the guards on the live actions, and the listed variables at the stage, which are the union of the default $\mathrm{Rel}_a$ over all the granted actions (FA-1 item 1). None of the examples declares a $\mathrm{Rel}_a$, a place, a read or an execute, so the listed variables are the default and each granted action is a write; the assessment is in the second table.
 
 ### 7.1 Listings by position
 
@@ -188,11 +188,11 @@ The table gives, for the examples that declare roles, each role at each position
 | sensing | watch officer | monitoring | accept, confirm, flag, reject | accept, flag | accept: MUST NOT anomalous; flag: MUST anomalous | accepted, reading_a, reading_b, σ |
 | sensing | watch officer | corroborating | accept, confirm, flag, reject | confirm, reject | confirm: MUST corroborated; reject: MUST contradicted | accepted, reading_a, reading_b, σ |
 
-### 7.2 The measurement action
+### 7.2 The assessment action
 
-A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement at every position. Its default listed variables are $\{y, \sigma\}$, which join the role's listed variables (`GameDeclaration.listed_variables`) and are shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the metrics read ($\beta_i$), which observation reads for the measurement but which the default $\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 10).
+A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the assessment at every position. Its default listed variables are $\{y, \sigma\}$, which join the role's listed variables (`GameDeclaration.listed_variables`) and are shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the metrics read ($\beta_i$), which observation reads for the assessment but which the default $\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 10).
 
-| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |
+| Example | Role | Assessment listed variables | Measure inputs read, not in the default listed variables |
 |---|---|---|---|
 | letters | drafter | y, σ | draft, request, signature, σ |
 | letters | signer | y, σ | draft, request, signature, σ |
@@ -204,16 +204,16 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 
 ### 7.3 Reading the table
 
-- **letters** (requester, drafter, signer). A baton pass: each role holds one or two stages, and each role has live actions only there. The signer's listed variables are `signature, y, σ`: they carry $y$ because `send`'s guard reads the measured missing parts, and carry no draft. The drafter's carry `draft` because `finish` is guarded by `has_draft`. The measurement is the drafter's and the signer's.
+- **letters** (requester, drafter, signer). A baton pass: each role holds one or two stages, and each role has live actions only there. The signer's listed variables are `signature, y, σ`: they carry $y$ because `send`'s guard reads the measured missing parts, and carry no draft. The drafter's carry `draft` because `finish` is guarded by `has_draft`. The assessment is the drafter's and the signer's.
 - **eligibility** (the one role `none`). The empty roles slot gives one role holding every action at every stage (spec 2.5), so the granted actions and the listed variables are the same in every row, and only the live set and the guards change with the position and status: `release` is live only at (review, approved) and is guarded by `within_acceptable_range`. A role's listed variables do not narrow when the grants do not.
 - **traceability** (preparer, reviewer, engineer). The re-entry is `reopen`: it is granted at every stage but afforded only at attest and closed, so rows at analyse and review show it as a granted action that is not live. The engineer alone attests, with two guards. The reviewer's listed variables at review are `σ` alone, because `pass` and `redirect` write nothing and have no guard (flagged, section 10).
 - **game** (worker, reviewer). Two roles and a shared queue. The worker's listed variables at doing have `defects`, read by the guard on `submit`; the reviewer's at review have it for `approve`.
-- **sensing** (the one role `watch officer`). Granted every action at every stage, live two at a time: `accept` and `flag` while monitoring, `confirm` and `reject` while corroborating. Its listed variables name both sensors and the accepted value. There is no metric part, so no measurement.
+- **sensing** (the one role `watch officer`). Granted every action at every stage, live two at a time: `accept` and `flag` while monitoring, `confirm` and `reject` while corroborating. Its listed variables name both sensors and the accepted value. There is no metric part, so no assessment.
 - **minimal** declares no roles. It has the one role $\mathrm{none}$ (spec 2.5), holding every action it affords, and is not in the table.
 
 ### 7.4 The checking script and its output
 
-**The check today.** The generator `support.listings` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_listings.py` is the check against them (the 25 listing rows and the 7 measurement rows), run from the repository root as `uv run --frozen pytest -q tests/support/test_support_listings.py`. The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
+**The check today.** The generator `support.listings` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_listings.py` is the check against them (the 25 listing rows and the 7 assessment rows), run from the repository root as `uv run --frozen pytest -q tests/support/test_support_listings.py`. The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
 
 The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `listing_tables.py` in a scratch directory (a file of its own, not the generator `tests/support/listings.py`), as `PYTHONPATH=spec uv run --frozen python listing_tables.py notes/mission-2/logical/crew-stations.md`.
 
@@ -236,7 +236,7 @@ def guards_of(mod):
 
 
 def beta_of(mod):
-    """The variables the metrics read (β_i), for information beside the measurement's listed variables."""
+    """The variables the metrics read (β_i), for information beside the assessment's listed variables."""
     if mod is game:  # remaining and waiting bind σ; defects binds defects
         return {SIGMA, "defects"}
     b = mod.BETA
@@ -363,7 +363,7 @@ else:
     text = Path(sys.argv[1]).read_text()
     for what, derived, head in (
         (" listing rows", ROWS, "| Example | Role | Position"),
-        (" measurement rows", MEASURE, "| Example | Role | Measurement listed variables"),
+        (" assessment rows", MEASURE, "| Example | Role | Assessment listed variables"),
     ):
         want, got = [line(c) for c in derived], parse(text, head)
         assert got == want, (
@@ -386,7 +386,7 @@ Output:
 
 ```text
 25 listing rows: the table in notes/mission-2/logical/crew-stations.md matches the declarations
-7 measurement rows: the table in notes/mission-2/logical/crew-stations.md matches the declarations
+7 assessment rows: the table in notes/mission-2/logical/crew-stations.md matches the declarations
 letters 4 listing rows, 2 measuring roles
 eligibility 5 listing rows, 1 measuring roles
 traceability 11 listing rows, 2 measuring roles
@@ -409,7 +409,7 @@ The game is one object, and one `bind(decl, sensors, actuators, custodian, *, or
 | actuators: actuate's adapters | emulated systems of record answering for the declared writes | real actuators |
 | oracles | the same slot, hosted by the custodian | the same slot, hosted by the custodian |
 | the players: request | scripted or modelled strategies $\pi_\alpha$ and an arrival order $\psi$ (spec 5.2, 6.5) | people and agents in the roles |
-| identity and storage | shared emulated fittings (the scope's default) | the custodian's real ones |
+| identity and storage | shared emulated plugins (the scope's default) | the custodian's real ones |
 | a role's listing | $\mathrm{Kn}$, $\mathrm{Live}$, $\mathrm{Listed}$ from the declarations | identical |
 | where the values of the listed variables come from | the emulated sensors | real sensors |
 
@@ -444,10 +444,10 @@ What the generator and the tests check, numbered for R-7 and R-16 and the requir
 
 Items found while deriving the listings; none is decided here, and none adds a block, wire or type.
 
-1. **The measurement's default listed variables.** FA-1's default gives $\{y, \sigma\}$, but observation reads the measure inputs $\beta_i$ to measure, and the table shows them outside the listed variables (section 7.2). The same holds for an action under a rule: the estimate reads $\beta_i$, and the default listed variables do not name it. A role that measures then sees the result but not the inputs. Candidate readings: keep the default and let a game override (R-7), or take $\beta_i$'s variables as the metric-reading analogue of the guards' reads. For D-10.
+1. **The assessment's default listed variables.** FA-1's default gives $\{y, \sigma\}$, but observation reads the measure inputs $\beta_i$ to measure, and the table shows them outside the listed variables (section 7.2). The same holds for an action under a rule: the estimate reads $\beta_i$, and the default listed variables do not name it. A role that measures then sees the result but not the inputs. Candidate readings: keep the default and let a game override (R-7), or take $\beta_i$'s variables as the metric-reading analogue of the guards' reads. For D-10.
 2. **Default listed variables of decision-only actions are thin.** `pass` and `redirect` (traceability) write nothing and have no guard, so the reviewer's listed variables at review are `σ`: the reviewer decides on nothing they show. The letters signer's listed variables have no draft. The override exists for this (18:16, R-7), but the default leaves such a role blind. Whether D-10 keeps the default is for the ACE.
 3. **Listed variables over granted, not afforded.** FA-1 takes the union over the actions the role is granted at the stage. A grant at every stage (`*`) therefore puts an action's variables among the listed variables where the action is not afforded (eligibility's listed variables are the same at every position; traceability's reopen). The narrower reading, granted and afforded, is available and is not FA-1's wording; kept literal.
-4. **The measurement's stage.** The role check reads $\varnothing$ for $a_y$ (spec 2.5), so its granted action does not depend on the case's stage, and a stage-named grant of $a_y$ other than $\varnothing$ or $\ast$ never fires. The table adds the measurement's listed variables to every row of a role holding it; FA-1's phrase "granted there" is read that way.
+4. **The assessment's stage.** The role check reads $\varnothing$ for $a_y$ (spec 2.5), so its granted action does not depend on the case's stage, and a stage-named grant of $a_y$ other than $\varnothing$ or $\ast$ never fires. The table adds the assessment's listed variables to every row of a role holding it; FA-1's phrase "granted there" is read that way.
 5. **The execute's own $\mathrm{Rel}_a$ and its candidates.** An execute declares $\mathrm{Rel}_a$ like any action. For the expected-metric execute the natural declaration is the union over its candidates' $\mathrm{Rel}$ and $\beta_i$; undecided. Also undecided: whether a candidate that the first stage would refuse still gets an estimate (spec 4.1 runs the estimate after the first stage, W-24), and whether a role may consider an action it does not hold. The worked what-if uses candidates that are afforded and permissible.
 6. **Places and relaxations.** A relaxation's granted action is the place's name in $\Gamma$ (spec 2.2), but FA-1 declares $\mathrm{Rel}_a$ for actions only, and no example declares a place. The derivation above takes the underlying action's $\mathrm{Rel}_a$ for a place's moves; not tested by any example.
 7. **Statuses.** Grants name stages, not statuses, so a role's granted actions and listed variables do not vary with a status, only its live set does (eligibility). Whether a status-sensitive grant is wanted is a question of the roles slot, not of this derivation.

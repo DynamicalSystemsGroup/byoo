@@ -22,14 +22,14 @@ LISTING_FIGURES = [
 ]
 FIGURES = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/figures"
 PICTURES = {
-    "listing-eligibility.mmd": "eb74bad79f0ce4229092ab3d12729410654c3d5676b94bf9d9aa8e474749c1b1",
-    "listing-game.mmd": "c5208767c3b352d6ffd8bc4c5c4e200fb8fc5c723f16dd61fe7e5127eabeb16c",
-    "listing-letters.mmd": "efd6b32cd2c75fb3565aa9b29e8917a76a7a5a30a55a02b3318b2c1ff2ee9f70",
+    "listing-eligibility.mmd": "3c43274d49b5435ab7b159d41fbb6358f62f6e48ae141c1297fc85cc0dc6bcb1",
+    "listing-game.mmd": "a76291fff7a882d9170fb0be1ae8157ff14450ed14380c6353949eaf6c30856a",
+    "listing-letters.mmd": "c874c04bd4952ffb3e67d66a918c3d98d57e1b35de1731040ba49c29beda2ae1",
     "listing-sensing.mmd": "92e0e786caa7d7f278483813d37240964ecce3e7d3944b535fe805a970aa65ce",
-    "listing-traceability.mmd": "09b53969dbc676bae3da0df1debdb20ec745fc54d6e91cabb3c44f5b6b797cfe",
-    "listing-tuning.mmd": "f921450d50cf567abb9a5f948535498700ba31b44d93296ae9648b947bfee648",
+    "listing-traceability.mmd": "4a55d0e471d58eb5820bfcbb04a67004ad7b2f1e04792a87409b36946a8a2485",
+    "listing-tuning.mmd": "dc7c9177fdb30a3674083f07105b9bdbc5474ca67f774f7a81bac053920b1a79",
 }
-"""The sha256 of each figure with its provenance line removed, computed from the figures before the carve; the traceability and tuning figures carry the role's name, so their two digests were recomputed from the regenerated figures. The six digests of the listing figures are those of the figures before the rename with the title, the label and the node style renamed by a plain text edit, not the generator's output."""
+"""The sha256 of each figure with its provenance line removed, computed from the figures before the carve; the traceability and tuning figures carry the role's name, so their two digests were recomputed from the regenerated figures. The six digests of the listing figures are those of the figures before the rename with the title, the label and the node style renamed by a plain text edit, not the generator's output; the five that draw the assessment node carry the later rename of its label by the same edit."""
 
 
 def header_of(text: str) -> str:

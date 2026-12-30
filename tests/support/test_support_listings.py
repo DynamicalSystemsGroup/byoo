@@ -67,14 +67,14 @@ def test_the_generated_listing_tables_equal_the_records_tables_for_the_five_exam
         rows += listings.listing_lines(make(), name)
         measure += listings.assessment_lines(make(), name)
     assert rows == table_rows("| Example | Role | Position")
-    assert measure == table_rows("| Example | Role | Measurement listed variables")
+    assert measure == table_rows("| Example | Role | Assessment listed variables")
     assert (len(rows), len(measure)) == (25, 7)
 
 
 def test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell():
     """The header line of each table, every cell, is the record's: the data rows are not all that is compared."""
     assert table_head("| Example | Role | Position") == listings.LISTING_HEAD
-    assert table_head("| Example | Role | Measurement listed variables") == listings.MEASURE_HEAD
+    assert table_head("| Example | Role | Assessment listed variables") == listings.MEASURE_HEAD
 
 
 def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():

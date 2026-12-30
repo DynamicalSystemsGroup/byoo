@@ -21,11 +21,11 @@ The slots a game fills are GameDeclaration's: **actions** (with their affordance
 | Four eyes, between roles | yes | `four_eyes` | process, role | C-K1 | No role is granted both the preparing and the approving action |
 | Deadlines and check-ups | yes | `deadline` | process, domain | C-K2 | Guards over a clock read and a recorded instant; the clock is a sensor |
 | Corroborating a surprise | yes | `corroboration` | process, domain | C-K2 | Conditions over two sensors' readings, and affordances by stage |
-| Budgets | yes | `budget` | process, domain, metric | C-K2, C-K3, C-K4 | A metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement |
-| Quality targets | yes | `quality` | process, domain, metric | C-K2, C-K3, C-K4 | A metric on a defect measure, its acceptable range the target, a gate on the measurement and a rule on the action |
+| Budgets | yes | `budget` | process, domain, metric | C-K2, C-K3, C-K4 | A metric on a consumed resource, its acceptable range the cap, and a guard that reads the assessment |
+| Quality targets | yes | `quality` | process, domain, metric | C-K2, C-K3, C-K4 | A metric on a defect measure, its acceptable range the target, a gate on the assessment and a rule on the action |
 | Audit trails | yes | `audit_trail` | process, domain, ledger | C-K2, C-K5 | Log rules name the kinds that persist; the envelope carries actor and time |
 | Quarantine with re-entry | yes | `quarantine` | process, domain, role | C-K1, C-K2 | A stage that affords one action, release, granted to a reviewer role and guarded by a condition on the cause |
-| Four eyes between persons: person-level separation of duty | no | `-` | - | - | Permission reads the actor's roles and never the actor (CON-11): a condition reads the case, the positions, the observation and the last measurement, and none holds the actor, so no declaration can say "not the same person"; see the last section |
+| Four eyes between persons: person-level separation of duty | no | `-` | - | - | Permission reads the actor's roles and never the actor (CON-11): a condition reads the case, the positions, the observation and the last assessment, and none holds the actor, so no declaration can say "not the same person"; see the last section |
 
 ## 1. Who verifies and who validates
 
@@ -114,7 +114,7 @@ def four_eyes() -> GameDeclaration:
 
 ## 4. Deadlines and check-ups
 
-**Slot.** A condition over a clock read, which is a sensor, so time enters through the world model and the rules and byoo holds no clock (19:26 to 19:31). The deadline is a guard: completing is refused when the clock reads later than the case's due instant (MUST NOT overdue), and escalating is afforded exactly then (MUST overdue). A check-up is a guard on the instant of the last one: it is allowed when a day or more has passed, and its actuation writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the deployment binds `clock` to a clock sensor over whatever supplies time (the emulated world's, in the test).
+**Slot.** A condition over a clock read, which is a sensor, so time enters through the world model and the rules and byoo holds no clock (19:26 to 19:31). The deadline is a guard: completing is refused when the clock reads later than the case's due instant (MUST NOT overdue), and escalating is afforded exactly then (MUST overdue). A check-up is a guard on the instant of the last one: it is allowed when a day or more has passed, and its actuation writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the rig binds `clock` to a clock sensor over whatever supplies time (the emulated world's, in the test).
 
 *Binding note.* The test binds the clock as a sensor (`logical.binding.clock_sensor`), over a source it moves; the test's emulated world holds no `clock` variable. The actuator leaves a clock variable out of its stale test: a clock is no record of the world, which changes by outside change, and a clock read changes by being read.
 
@@ -220,17 +220,17 @@ def corroboration() -> GameDeclaration:
 
 ## 6. Budgets
 
-**Slot.** The metric part and C-K3, with C-K4's condition read. A budget is a metric on a consumed resource whose acceptable range is the cap; the measurement `a_y` evaluates it, and a guard that reads the last measurement (`y=True`) refuses the spending action when the measured metric lies above the acceptable range, or cannot be determined before a measurement. The gate reads the last measurement, not the world, so exhaustion is seen when it is next measured; that is C-K4's stated behaviour. The oracle that computes the measure is the deployment's bound oracle, not a declaration.
+**Slot.** The metric part and C-K3, with C-K4's condition read. A budget is a metric on a consumed resource whose acceptable range is the cap; the assessment `a_y` evaluates it, and a guard that reads the last assessment (`y=True`) refuses the spending action when the measured metric lies above the acceptable range, or cannot be determined before an assessment. The gate reads the last assessment, not the world, so exhaustion is seen when it is next measured; that is C-K4's stated behaviour. The oracle that computes the measure is the rig's bound oracle, not a declaration.
 
 <!-- code: budget -->
 ```python
 def within_budget(x: ex.Belief) -> bool | None:
-    """The last measurement of ``spent`` lies within the cap; cannot be determined before one."""
+    """The last assessment of ``spent`` lies within the cap; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= CAP
 
 
 def budget() -> GameDeclaration:
-    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
+    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the assessment."""
     return GameDeclaration(
         "budget",
         (
@@ -252,12 +252,12 @@ def budget() -> GameDeclaration:
 
 ## 7. Quality targets
 
-**Slot.** The same slots as a budget with different variables: a metric on a defect measure whose acceptable range is the target, and a gate on the measurement that holds the shipping action until the last measurement lies within it. A quality target also takes a rule (C-K4): rework carries an elementwise improvement rule, so rework that would raise the defects is refused on the estimate before it is actuated.
+**Slot.** The same slots as a budget with different variables: a metric on a defect measure whose acceptable range is the target, and a gate on the assessment that holds the shipping action until the last assessment lies within it. A quality target also takes a rule (C-K4): rework carries an elementwise improvement rule, so rework that would raise the defects is refused on the estimate before it is actuated.
 
 <!-- code: quality -->
 ```python
 def meets_target(x: ex.Belief) -> bool | None:
-    """The last measurement of ``defects`` lies within the target; cannot be determined before one."""
+    """The last assessment of ``defects`` lies within the target; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= TARGET
 
 
@@ -359,10 +359,10 @@ def quarantine() -> GameDeclaration:
 
 ## 10. Where a common rule of a kind not listed goes
 
-Ask which part it constrains: what is true of the domain (a condition), what is afforded where (a stage and affordance), who may act (a grant), how good (a metric with an acceptable range), what is kept (a log rule). A common rule between two parts is a cross term: a condition that reads a variable (C-K2), a grant that names a stage (C-K1), a gate on a measurement (C-K4), a log rule that reads the position or the observation (C-K5, C-K6).
+Ask which part it constrains: what is true of the domain (a condition), what is afforded where (a stage and affordance), who may act (a grant), how good (a metric with an acceptable range), what is kept (a log rule). A common rule between two parts is a cross term: a condition that reads a variable (C-K2), a grant that names a stage (C-K1), a gate on an assessment (C-K4), a log rule that reads the position or the observation (C-K5, C-K6).
 
 ## 11. What cannot be expressed: person-level separation of duty
 
-**Four eyes between persons**, that the person who prepared a case may not approve it, cannot be expressed. Permission is by role, and attribution is to the specific actor (CON-11, in `notes/mission-2/functional/conceptual.md`): the role check reads the actor's roles, the name and the stage, never the actor, and a condition reads the move's case, the positions, the observation and the last measurement, none of which holds the actor. A parameter that names the preparer would be unverified, and a condition never reads a move's parameters. So a game can keep the roles that prepare and approve apart and no more: one person who holds claims of both populations holds both roles and may prepare and approve a case. The test shows it.
+**Four eyes between persons**, that the person who prepared a case may not approve it, cannot be expressed. Permission is by role, and attribution is to the specific actor (CON-11, in `notes/mission-2/functional/conceptual.md`): the role check reads the actor's roles, the name and the stage, never the actor, and a condition reads the move's case, the positions, the observation and the last assessment, none of which holds the actor. A parameter that names the preparer would be unverified, and a condition never reads a move's parameters. So a game can keep the roles that prepare and approve apart and no more: one person who holds claims of both populations holds both roles and may prepare and approve a case. The test shows it.
 
-The common rule is expressible outside the game. The log attributes every actuation to its actor, so a reviewer of the trail or a participant outside the game can see a case prepared and approved by one person (the audit trail, section 8). Where it must be enforced, the enforcement lies outside the game and outside byoo's specification, which says nothing of how an authority assigns claims; a deployment that needs it must arrange, at its identity fitting (the custodian's, boundaries.md section 5), that no person holds claims of both populations. This guide gives that no source and does not specify it.
+The common rule is expressible outside the game. The log attributes every actuation to its actor, so a reviewer of the trail or a participant outside the game can see a case prepared and approved by one person (the audit trail, section 8). Where it must be enforced, the enforcement lies outside the game and outside byoo's specification, which says nothing of how an authority assigns claims; a rig that needs it must arrange, at its identity plugin (the custodian's, boundaries.md section 5), that no person holds claims of both populations. This guide gives that no source and does not specify it.

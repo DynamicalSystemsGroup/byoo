@@ -4,7 +4,7 @@ Two choices, two tables (S7a, S7b), one sprint. Package facts checked on 27 Dec 
 
 ## Question and why it is hard to undo
 
-(a) Is the role check a pure function over the declared role-process coupling, or a maintained policy engine outside the core? (b) The identify fitting's contract takes a credential and answers a verified claim set or a typed refusal (that part is common to every option below). The open choice is whether byoo ships a verifier that turns a token into a claim set, in an extra, or ships the contract and the file stand-in only and leaves the verifier to the adopter's transport.
+(a) Is the role check a pure function over the declared role-process coupling, or a maintained policy engine outside the core? (b) The identify plugin's contract takes a credential and answers a verified claim set or a typed refusal (that part is common to every option below). The open choice is whether byoo ships a verifier that turns a token into a claim set, in an extra, or ships the contract and the file stand-in only and leaves the verifier to the adopter's transport.
 
 Hard to undo because (a) fixes the policy format every class declares its grants in, and (b) fixes what byoo owns and must keep correct at the one port through which an identity provider could leak into every class (K-3: the credential is never kept; C-B4.4). A dependency added in the core would breach R-12 (two runtime dependencies today, and no new one but the MCP SDK).
 
@@ -13,7 +13,7 @@ Gate, not a score: byoo authenticates no one by itself (MISSION-2.md, "the autho
 ## Handed-on items closed
 
 - `boundaries.md` section 6: the block `identify`, its ports `identify.credential`, `identify.actor`, `identify.verdict`, and the store `authority_state`. Call: `authority_state` and the file stand-in are owned by PD-7 alone (the PM's ruling R-B): the stand-in is a file read by the core and never written by it; PD-5 points here. A real authority keeps its own state outside byoo, so byoo adds no store.
-- `boundaries.md` section 5: the identity fitting; K-1, K-3.
+- `boundaries.md` section 5: the identity plugin; K-1, K-3.
 - WP13 D-3 (`notes/mission-2/architecture/trade-studies/role-policy-authority.md`, recommendation A): carried to the physical level by S7a.
 
 ## Research reused
@@ -34,7 +34,7 @@ New since RS7, checked live: the MCP authorization page (the version showing exa
 | pycasbin | Reuse a maintained engine, outside the core | pycasbin 2.8.0 (PyPI name `pycasbin`, the current one; `casbin` is the stale name), Apache-2.0, uploaded 2026-02-02, `requires_python >=3.8` (README 3.9), dependencies `simpleeval>=1.0.3` and `wcmatch>=10.1`; eight releases from 2.3.0 (2025-10-04) to 2.8.0 (2026-02-02), none since. An adapter would translate the declared grants to its model and policy rows. https://pypi.org/pypi/pycasbin/json |
 | policy_server | A policy server | cerbos SDK 0.16.1, Apache-2.0, 2026-10-12: a client to a separate Cerbos service (RS7 f7). https://pypi.org/pypi/cerbos/json |
 
-**S7b, does byoo ship a verifier?** The contract (credential in; a verified claim set with issuer, subject and claims, or "credential not verified", or "authority unreachable", read by the step as `cannot_be_determined`) and the file stand-in are core in every option.
+**S7b, does byoo ship a verifier?** The contract (credential in; a verified claim set with issuer, subject and claims, or "credential not verified", or "authority unreachable", read by the resolution as `cannot_be_determined`) and the file stand-in are core in every option.
 
 | ID | Candidate | Concretely |
 |---|---|---|

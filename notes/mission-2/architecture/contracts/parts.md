@@ -107,7 +107,7 @@
 | C-P4.3 | Each store the ledger slot names declares its retention; partitioning by time and case is a property of every event, fixed by the base, and its check against the store is C-B3's. | F-B32; mission R-9; `logging-form.md` | A store with no retention: refused naming the store. A declaration that sets a partitioning is refused. Partitions are checked against the store (C-B3). |
 | C-P4.4 | The ledger slot cannot alter the envelope: attribution, schema version, content hash and provenance kind are the base's, and the byte form of the hash is not declared here. | F-B32, F-B34; CA-14; rec 5; item (b) | The declaration form has no envelope field; one planted is refused. Each event of a fixture run carries every envelope field whatever the ledger slot says. |
 | C-P4.5 | The ledger slot names no role, no metric and no other part, and conditions no trigger on a role. | F-B2; `coupling-analysis.md` 2.2; mission R-17 | Plant a role condition and a metric name in a trigger: each refused naming the part. |
-| C-P4.6 | The ledger slot only writes: no part of a deployment's working state is rebuilt from the log. | F-B28, F-B33; mission R-9 | Run a long log: working-state size and response time stay flat. A ledger slot declaring a read-back is refused. |
+| C-P4.6 | The ledger slot only writes: no part of a rig's working state is rebuilt from the log. | F-B28, F-B33; mission R-9 | Run a long log: working-state size and response time stay flat. A ledger slot declaring a read-back is refused. |
 
 **Version.** 0.2.
 
@@ -128,7 +128,7 @@
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
 | C-P5.1 | A roles slot holds at least one role; role names are unique. | F-C5; F-B1; mission G9, R-1 | No role, and a repeated role name: each refused. One role assembles. |
-| C-P5.2 | The part holds the roles and the claims-or-groups mapping and nothing else: no identity, no assignment, no credential; no persistent session. | F-B36; mission G9, R-16; rec 7 | Run calls under two identities: afterward the deployment holds neither. The declaration form has no field for an identity or an assignment. |
+| C-P5.2 | The part holds the roles and the claims-or-groups mapping and nothing else: no identity, no assignment, no credential; no persistent session. | F-B36; mission G9, R-16; rec 7 | Run calls under two identities: afterward the rig holds neither. The declaration form has no field for an identity or an assignment. |
 | C-P5.3 | A mapping names only declared roles. A verified identity whose claims map to no declared role is bound to no role, and an action by it is refused as not permissible to the role. | item (a); F-B20; mission R-16; rec 7 | A mapping to an undeclared role: refused at assembly. A stub authority returning unmapped claims: the action is refused with that type. The interface form is C-B4's. |
 | C-P5.4 | The roles slot allows an action when C-K1 grants it to one of the actor's roles, and depends on those roles and the action's name only. | F-B14; mission R-16, R-4; rec 7; CA-25 | Run the role check with the state check stubbed to allow, then to refuse: same result. Vary the roles alone and the state alone: each moves only its own check. |
 | C-P5.5 | The part has no hierarchy, constraint, attribute or delegation, and nothing that reads the case's history; those are future scope. | F-B38; CA-15, CA-16; mission G9 | The declaration form has none of them; a hierarchy field planted is refused. A grant conditioned on case state is refused (C-K1). |

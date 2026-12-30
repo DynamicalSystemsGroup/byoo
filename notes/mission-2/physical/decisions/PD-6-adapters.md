@@ -95,7 +95,7 @@ Import where a stable library exists; write where the alternatives are young and
 ## Losing options
 
 - The shape as a separate `byoo-adapters` package, or each adapter beside its representation package: a reversible default, not lost on merit (S6, "Default: the shape").
-- Each game supplies its own fittings and byoo ships only the contract: contradicts mission R-6 and OD-2 (a remote store passes the same suite), and no real adapter would be tested.
+- Each game supplies its own adapters and byoo ships only the contract: contradicts mission R-6 and OD-2 (a remote store passes the same suite), and no real adapter would be tested.
 - Adapters as `EmulatedWorld` subclasses: cannot return a refusal; and the emulated world is test support.
 - Reads-are-counted as the general rule: refuses every resolution's own actuation as stale.
 - `flexo-sysml`, `sysml2kit`, the Python reference client, the Rust binding: S6.

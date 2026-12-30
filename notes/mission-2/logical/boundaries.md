@@ -1,6 +1,6 @@
 # The four boundaries (D-2)
 
-The logical architecture's interface contracts (WP14d, G2, D-2, R-5, R-6). The MCP server, the game engine, meets four outsides: the **players** (humans and agents, who are controllers in the loop), the **world** (what lies beyond the game, through sensors and actuators), **command** (who sets the mandate) and the **custodian** (who runs the facilities and versions the rules). Each boundary is an explicit contract with basic affordances and nothing new: no block, wire, type or tier beyond `spec/functional/` and FA-1's additions list (R-4). Command and custodian are taken to do their own jobs (19:13, 19:16): this record says only what the engine takes from them and gives them, so that a deployment can later attach to each stated edge.
+The logical architecture's interface contracts (WP14d, G2, D-2, R-5, R-6). The MCP server, the game engine, meets four outsides: the **players** (humans and agents, who are controllers in the loop), the **world** (what lies beyond the game, through sensors and actuators), **command** (who sets the mandate) and the **custodian** (who runs the facilities and versions the rules). Each boundary is an explicit contract with basic affordances and nothing new: no block, wire, type or tier beyond `spec/functional/` and FA-1's additions list (R-4). Command and custodian are taken to do their own jobs (19:13, 19:16): this record says only what the engine takes from them and gives them, so that a rig can later attach to each stated edge.
 
 Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 to 17:36, 19:12, 19:13, 19:16, 19:26 to 19:31.
 
@@ -17,7 +17,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
-| In | Credential (bound; the authority's form; owner: the custodian's identity fitting) with a Draft (an action's name, a case, parameters; the base's schema, owner: base). The draft names a write, a read or an execute | `request.credential`, `request.draft` |
+| In | Credential (bound; the authority's form; owner: the custodian's identity plugin) with a Draft (an action's name, a case, parameters; the base's schema, owner: base). The draft names a write, a read or an execute | `request.credential`, `request.draft` |
 | Out | Result (the decision with the move result, or a typed refusal; base schema) with Entries (the append outcomes of this resolution; spec 4.5, DEP-12) | `reply.result` and the entries of the persisting blocks, gathered by the adapter (row 14, section 7) |
 | Out | Listing (FA-1, abstract; the actor's own $\Lambda$, rows carrying $\mathrm{Rel}_a$'s values; owner: base), the read's result | `listing evaluation.listing` (CL-3, CL-5) |
 | Out | Processed (FA-1; an interpreted result, a ruling, or none), on a permissible decision and filtered to its move | `reply.processed` (W-54) |
@@ -36,7 +36,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 - O-3. No player reaches the world's state: no wire joins `request` to `actuate.world` or `observation.world`; a write reaches the world only on a permissible decision through `actuate`.
 - O-4. A player never receives another actor's listing: `listing evaluation` outputs the listing of the actor whose credential it holds (I-4).
 - O-5. An oracle's result, an execute's included, leaves only on a permissible decision, filtered to the decision's move (I-3): `reply.processed` is fed by `metric evaluation.processed` alone, and decide has no Processed-typed port.
-- O-6. No wire carries a prediction (Estimate or Processed) to `decide`, `actuate` or `advance` as a measurement, and no player's request writes $y$: only the measurement action $a_y$ writes $y$ (I-1).
+- O-6. No wire carries a prediction (Estimate or Processed) to `decide`, `actuate` or `advance` as an assessment, and no player's request writes $y$: only the assessment action $a_y$ writes $y$ (I-1).
 - O-7. The players never receive the raw log, `S_chi`'s or `S`'s contents, beyond the resolution's own entries; the record is read through a read action or by command's views, not a request channel into a store.
 
 ## 3. The world's boundary
@@ -92,28 +92,28 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 
 ## 5. The custodian's boundary
 
-**Who and where.** The custodian keeps the facilities and the rules. It holds each game's rules as **versioned executable code** (19:12); a merge is the approval record; each version is fingerprinted and published; a deployment runs only declared versions, and a past record keeps the version it ran under. Command's declarations reach the deployment through this medium. The custodian reaches no decision.
+**Who and where.** The custodian keeps the facilities and the rules. It holds each game's rules as **versioned executable code** (19:12); a merge is the approval record; each version is fingerprinted and published; a rig runs only declared versions, and a past record keeps the version it ran under. Command's declarations reach the rig through this medium. The custodian reaches no decision.
 
 FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hooks, live with the rules' declarations and are delivered as versioned mandate through the custodian, like every declaration; they are not a boundary of their own.
 
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
-| In | Rules: a game's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the deployment's binding |
-| Out | Bound fittings (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, verbose persistence, ledger pipeline |
-| Out | The persisting hookup's entries to the verbose store, `S_chi`, while a persisting hookup is bound; whether one is bound is read off the deployment's binding (row 13) | `verbose persistence` |
+| In | Rules: a game's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the rig's binding |
+| Out | Bound plugins (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, verbose persistence, ledger pipeline |
+| Out | The persisting hookup's entries to the verbose store, `S_chi`, while a persisting hookup is bound; whether one is bound is read off the rig's binding (row 13) | `verbose persistence` |
 | Out | Versions in force, in each envelope | `ledger pipeline`, `verbose persistence` |
 
-**The bound fittings.**
+**The bound plugins.**
 
 - *Identity.* The authority that verifies a credential and returns the actor with claims (`identify`; state: `authority_state`).
 - *Storage.* The adapters for the held state $(\sigma, y, n)$, `S_chi` and the ledger slot's stores `S`; each holds its partition (row 7).
 - *Hosted oracles.* The oracles that compute the measures $\ell_i$ and the oracles an execute runs (`oracle calls`); a long-running oracle holds its job, and a later execute asks it (18:35; `oracle_jobs`). byoo stores no job result.
-- *The clock sensor.* Available to every game, bound by the custodian (19:31). A game may declare several clocks, each a sensor with its own source; none is universal, and the custodian's clock stamps only the log (19:23, 19:28). It stamps the log envelope's time, ISO 8601 by default, and any game may bind it as a sensor read through observation, so time enters through the world model and the rules and byoo has no clock of its own (19:26, 19:28). It is a fitting, not a block, port or store.
+- *The clock sensor.* Available to every game, bound by the custodian (19:31). A game may declare several clocks, each a sensor with its own source; none is universal, and the custodian's clock stamps only the log (19:23, 19:28). It stamps the log envelope's time, ISO 8601 by default, and any game may bind it as a sensor read through observation, so time enters through the world model and the rules and byoo has no clock of its own (19:26, 19:28). It is a plugin, not a block, port or store.
 
 **Basic affordances.**
 
 1. Publish and fingerprint a rules version; refuse to run an undeclared version of a game.
-2. Bind and rebind fittings to a slot without changing the game (R-10).
+2. Bind and rebind plugins to a slot without changing the game (R-10).
 3. Persist the raw events whole through the persisting hookup, while one is bound; persist and partition the log.
 4. Stamp each envelope with the time, the versions in force and an id from content.
 5. Host an oracle and its jobs; return its result on the oracle's reply.
@@ -123,13 +123,13 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 - K-1. The custodian reaches no decision: the only custodian-boundary outputs that lead to `decide` are `identify.verdict` (W-14) and, through `metric evaluation`, the measures the oracles compute; `verbose persistence` and `ledger pipeline` have no wire to any Policy or Mechanism, and no custodian state rides on a wire into `decide`.
 - K-2. No check reads a store: no wire from `S_chi`'s or `S`'s `entries` outputs reaches any check or the update (C-P4.6; rule 8).
 - K-3. The credential is never kept, in a store, event, refusal or the log (spec 2.5).
-- K-4. A hosted oracle's result is never written as a measurement or an observation, and byoo stores no job result (I-1; 18:35).
-- K-5. A deployment runs no rules version that is not declared, and refuses one: custodian-owned, physical level. The logical level holds no store of versions, and an envelope names the versions in force it was given.
+- K-4. A hosted oracle's result is never written as an assessment or an observation, and byoo stores no job result (I-1; 18:35).
+- K-5. A rig runs no rules version that is not declared, and refuses one: custodian-owned, physical level. The logical level holds no store of versions, and an envelope names the versions in force it was given.
 - K-6. The custodian refuses only what is ill-formed (spec 4.7): a game is refused at assembly only for a type, wire, tier, cycle or null filling that is wrong, never for being a bad game.
 
 ## 6. Every bound block, port and store, and its boundary
 
-Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the six stores, which are this record's labels (D-2's) for the deployment's state and the fittings' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
+Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the six stores, which are this record's labels (D-2's) for the rig's state and the plugins' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
 
 | Item | Kind | Boundary | Why |
 |---|---|---|---|
@@ -138,7 +138,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | request.draft | port | players | the draft out of the player |
 | disturbance input | block | world | the outside change $w$ and the dispositions $\Omega$ |
 | disturbance input.disturbance | port | world | $(w, \omega)$ |
-| identify | block | custodian | the identity fitting, the authority |
+| identify | block | custodian | the identity plugin, the authority |
 | identify.credential | port | custodian | the credential into the authority |
 | identify.after | port | custodian | the intake verdict, ordering only |
 | identify.actor | port | custodian | the verified actor out |
@@ -162,17 +162,17 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | actuate.held | port | world | positions for the stale test |
 | actuate.world | port | world | the state of the systems of record in and out, by handle |
 | actuate.move_result | port | world | the actuators' move result |
-| verbose persistence | block | custodian | the storage fitting, the persisting hookup |
+| verbose persistence | block | custodian | the storage plugin, the persisting hookup |
 | verbose persistence.events | port | custodian | the raw events |
 | verbose persistence.entries | port | custodian | the append outcome |
-| ledger pipeline | block | custodian | the storage fitting, the ledger slot |
+| ledger pipeline | block | custodian | the storage plugin, the ledger slot |
 | ledger pipeline.payloads | port | custodian | the triggered events' payloads |
 | ledger pipeline.entries | port | custodian | the append outcome |
 | verbose_store | store | custodian | $\mathcal S_\chi$ |
 | ledger_stores | store | custodian | $\mathcal S$ |
-| held_state | store | custodian | $(\sigma, y, n)$ as the deployment holds it |
+| held_state | store | custodian | $(\sigma, y, n)$ as the rig holds it |
 | world_state | store | world | $\xi$ as the systems of record hold it |
-| authority_state | store | custodian | the identity fitting's own state |
+| authority_state | store | custodian | the identity plugin's own state |
 | oracle_jobs | store | custodian | a hosted oracle's held job, by handle |
 | listing evaluation | block | players | the read's result (the closed loop, spec 5.2) |
 | listing evaluation.held | port | players | CL-1 |
@@ -181,7 +181,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | reply.processed | port | players | FA-1, W-54: surfaces at the players' boundary |
 | reply.listing | port | players | FA-1, CL-5: surfaces at the players' boundary |
 
-The FA-1 ports `metric evaluation.processed` (W-54, W-55's source) and `raise events.processed` (W-55) lie on concrete blocks and cross no boundary. The clock sensor is a fitting of the custodian and bound by a game through observation; it is none of a block, port or store. The authority and the systems of record each reach byoo through their one fitting.
+The FA-1 ports `metric evaluation.processed` (W-54, W-55's source) and `raise events.processed` (W-55) lie on concrete blocks and cross no boundary. The clock sensor is a plugin of the custodian and bound by a game through observation; it is none of a block, port or store. The authority and the systems of record each reach byoo through their one adapter.
 
 ```yaml
 items:
@@ -276,7 +276,7 @@ Command owns no block, port or store: it is the outside party that declares and 
 
 The two named open items first, then each of spec 7.3's fourteen rows. A *(default)* marks a detail the logical level needs and sets.
 
-**The metric version's source.** *Settled here:* the metric vector declares its own version (spec 2.1, "a version"); it is part of command's mandate, the metrics being in it (D-2's command row); the custodian fingerprints it as a rules version with the rest of the declarations; the envelope carries it among the versions in force. It is not a deployment setting and no block makes it. Refusing an undeclared metric version is custodian-owned, at the physical level (K-5, C-6).
+**The metric version's source.** *Settled here:* the metric vector declares its own version (spec 2.1, "a version"); it is part of command's mandate, the metrics being in it (D-2's command row); the custodian fingerprints it as a rules version with the rest of the declarations; the envelope carries it among the versions in force. It is not a rig setting and no block makes it. Refusing an undeclared metric version is custodian-owned, at the physical level (K-5, C-6).
 
 **The log's partition.** *Settled here (default):* each store's entries are partitioned by (case, time), the time being the envelope's time, which the clock sensor stamps. An event that belongs to no case has its own partition, "no case", also by time. *Physical level:* the storage engine's keys and indexes, retention and the predecessor link.
 
@@ -285,8 +285,8 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 | 1 | "the revision of the records each departure names; the mission's amendments (D-10)" | settled here: out of D-2's reach; it is D-9's proposed revisions and D-10's FA-1 (the scope's rows). |
 | 2 | "the revision of the records to state this spec's reading of each gap: G-1 to G-7, G-9, G-10, G-12" | settled here: out of D-2's reach; carried by D-9 as 1 is. G-11, in 3, is closed by FA-1. |
 | 3 | "G-11: the parameters a listing row is evaluated for" | settled here: FA-1's read is $\Lambda$'s query form; the request names the case, and the action and parameters it asks about; the row is evaluated for them. *(default)* the form implemented is the actor's whole listing: one row per action the process affords at the case's position and the actor's roles hold, parameters' names given and their values unbound. The parameterised form, a row evaluated for named parameters with the stage's write scope read, is physical level and future. |
-| 4 | "the predecessor link of an entry (C-B3.8, provisional)" | physical level: no link field is kept, in the envelope or elsewhere; whether an entry names its predecessor depends on the store's append and ordering semantics, which the storage fitting's engine fixes. |
-| 5 | "the schema version of C-B3's table, which versions the hash's byte form" | physical level: the schema version is declared, not exercised: no logical test reads it, and an envelope names only the versions it is given. It is the custodian's storage fitting's, with the byte form it versions, an encoding. |
+| 4 | "the predecessor link of an entry (C-B3.8, provisional)" | physical level: no link field is kept, in the envelope or elsewhere; whether an entry names its predecessor depends on the store's append and ordering semantics, which the storage plugin's engine fixes. |
+| 5 | "the schema version of C-B3's table, which versions the hash's byte form" | physical level: the schema version is declared, not exercised: no logical test reads it, and an envelope names only the versions it is given. It is the custodian's storage plugin's, with the byte form it versions, an encoding. |
 | 6 | "the refusal type for a store that declines an append" | settled here: no new type. Entries carries the append's outcome; a store that declines or cannot be reached gives cannot be determined on its entries, naming the store, beside a result that says the action was actuated (spec 4.5). |
 | 7 | "the partition of the assessment's event, and of a refused assessment's refusal event" | settled here (default): the "no case" partition by time, in each store the event goes to (see the log's partition). |
 | 8 | "the interface by which a game's declarations reach a bound fill" | settled here: the contract is a read-only, versioned view of the declarations the fill reads (K$_\varphi$, $\beta_i$, $\mathrm{Log}$ for observation), handed at binding by the custodian's rules medium; a fill cannot alter it. The transport is physical level: the server's mechanism. |
@@ -294,7 +294,7 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 | 10 | "the form of World on W-47 and W-48: a value, or a handle" | settled here (default): a handle to the shared state of the systems of record. byoo carries no copy of $\xi$, and only `observation` and `actuate` dereference it (rule 7). |
 | 11 | "observation's read set for each move and across cases" | settled here: derived from the declarations, and only from them: the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name for the move's case and any case a declaration names; observation reads nothing a declaration does not name. Batching and caching are physical level. |
 | 12 | "the source of the metric's version" | settled here: the metric vector declares its own version, as the metric version above says. |
-| 13 | "whether the reduced resolution is the game's alone or the game's with its deployment's settings, such as whether a persisting hookup is bound" | settled here: the game with its deployment's settings, which are the binding's, as `Binding` is. Whether a persisting hookup is bound is the binding's entry for `verbose persistence`, a custodian's fitting at its boundary, not a declaration. |
+| 13 | "whether the reduced resolution is the game's alone or the game's with its rig's settings, such as whether a persisting hookup is bound" | settled here: the game with its rig's settings, which are the binding's, as `Binding` is. Whether a persisting hookup is bound is the binding's entry for `verbose persistence`, a custodian's plugin at its boundary, not a declaration. |
 | 14 | "how the adapter gathers the result and the entries for the caller" | settled here: a pair, the Result and the Entries of this resolution's own events (spec 4.5, DEP-12), returned together on the players' boundary. *(default)* Entries beyond the resolution's own are not in the pair; a read reaches the rest, if granted. |
 
 Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14) and two physical level (rows 4, 5); none left open.
@@ -308,13 +308,13 @@ Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (ro
 | `Answer` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
 | `ProcessedResult` | Processed's value: an execute's interpreted result, one answer per item | `action`, `answers` |
 
-Each field is the one named by FA-1's and the specification's types: `verdict` is the resolution's decision on the action moved with no parameter values (G-11), a permissible decision or a refusal with its reasons, reflecting Aff_S, which observation computes for that move and the state check reads; `warnings` are the state check's, as (kind, guard name) pairs; `estimate` is the rule's estimate (`Estimated`) where the action has a rule and the check reached it, else none, and none for a write whose declared values come from its parameters (tuning's `adjust`, the game's `fix`, the letters' `write`), because a row has no parameter values and would forecast nothing written (the parameterised listing form is the physical refinement of row 3); `unevaluated` names the checks the verdict did not evaluate, `("rule check",)` for such a write that declares a rule and empty otherwise, so that `verdict` is the resolution's decision except for that write, where the rule is not evaluated and the verdict covers the grant, the identity and the guards; `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-metric execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
+Each field is the one named by FA-1's and the specification's types: `verdict` is the resolution's decision on the action moved with no parameter values (G-11), a permissible decision or a refusal with its reasons, reflecting Aff_S, which observation computes for that move and the state check reads; `warnings` are the state check's, as (kind, guard name) pairs; `estimate` is the rule's estimate (`Estimated`) where the action has a rule and the check reached it, else none, and none for a write whose declared values come from its parameters (tuning's `adjust`, the game's `fix`, the letters' `write`), because a row has no parameter values and would forecast nothing written (the parameterised listing form is the physical refinement of row 3); `unevaluated` names the checks the verdict did not evaluate, `("rule check",)` for such a write that declares a rule and empty otherwise, so that `verdict` is the resolution's decision except for that write, where the rule is not evaluated and the verdict covers the grant, the identity and the guards; `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last assessment with its index; `value` is an estimate for the expected-metric execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
 
 **Listed for the physical level** (the reviews' findings; each is a limit of the logical run, not a defect of it).
 
 - **P-1. Clock-reading guards and the stale test.** The actuator leaves clock-claimed variables out of its stale test (the clock is no record of the world; see placement.md section 4), so a permissible decision whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at actuation. A guard monotone in time is safe in one direction only: `MUST check_up_due` is safe, `MUST NOT past_deadline` is unsafe (the tank's `open_valve` permissible decision formed at 119 s is actuated at 129 s as `no write`, while a serial check at 129 s refuses it). *Remedy, for WP15:* re-check clock-reading guards at actuation, or declare a staleness bound on clock reads.
 - **P-2. Acceptable-range staleness for continuous variables.** An inform-only rule's estimate reads enter the permissible decision (spec 4.9, DEP-11), so under drift at every resolution an `adjust` is stale and no write is actuated, a livelock of any write whose permissible decision reads the drifting record; the logical run applies drift between rounds, on the interval's read (the drift condition is stated in crew-stations.md section 9, item 13). *Remedy, for WP15:* an acceptable range for staleness on continuous variables, or estimate reads outside the stale test for inform-only.
-- **P-3. Listing reads of a stateful source.** A listing reads through a fresh copy of the sensors per row (`apart`) when every sensor offers a copy of its own (`apart()` is optional on a sensor, and `observation` offers `apart` only when every sensor does), so it changes no state; the world, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A binding with a sensor that offers no copy has no `apart`: its listing reads the filling as given (`logical.listing._reading`), once per afforded row before the resolution's own read, so a source that keeps state or counts reads (a token that counts reads) is advanced by each. *For WP15:* the sensor fitting's contract for a read that starts nothing.
+- **P-3. Listing reads of a stateful source.** A listing reads through a fresh copy of the sensors per row (`apart`) when every sensor offers a copy of its own (`apart()` is optional on a sensor, and `observation` offers `apart` only when every sensor does), so it changes no state; the world, the views, the sources and the oracles the copies share must be free of side effects for that to hold. A binding with a sensor that offers no copy has no `apart`: its listing reads the filling as given (`logical.listing._reading`), once per afforded row before the resolution's own read, so a source that keeps state or counts reads (a token that counts reads) is advanced by each. *For WP15:* the sensor adapter's contract for a read that starts nothing.
 - **P-4. Jobs of the hosted oracles.** Tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
 
 ## 8. Flagged
@@ -324,10 +324,10 @@ Items for the chief engineer or the ACE, not settled by a default here.
 1. **Rows 1 and 2 of 7.3** are neither a boundary matter nor physical: they are the record revisions D-9 proposes. They are marked settled here only in that they are carried; a reviewer may prefer a third disposition.
 2. **Row 14.** Whether the caller receives the Entries whole (as spec 4.5 reads) or only the append outcome. Whole entries carry the resolution's own events with their full payload while a persisting hookup is bound; the default keeps spec 4.5's reading.
 3. **`listing evaluation` at the players' boundary** is the ACE's reading: it is bound (spec 5.2), composes the resolution's checks on the held and world state, and answers a player. It reads the world through the same adapters; a reviewer may place it at the world's.
-4. **The held state `held_state`** is assigned to the custodian's storage fitting. spec 4.4 calls it "the deployment's"; the custodian is the deployment's keeper (19:16), but `observation` and `actuate` read it, which is a world-side crossing. If the held state should be the engine's own and outside every boundary, the coverage yaml drops that store.
+4. **The held state `held_state`** is assigned to the custodian's storage plugin. spec 4.4 calls it "the rig's"; the custodian is the deployment's keeper (19:16), but `observation` and `actuate` read it, which is a world-side crossing. If the held state should be the engine's own and outside every boundary, the coverage yaml drops that store.
 5. **Command's views** read the stores and positions through readers (spec 2.4). The stores are the custodian's; the reader, which no block fills, is not specified here, as the narrow cut of 19:13 requires. The access path (a read action by a command role, or a reporting pipeline on the stores) is open to the physical level.
 6. **`actuate.world` names two ports** (an input and an output) in `byoo.py`; the yaml has one item for the two, and a later test that counts ports by name must treat it so (the check above counts 27 names).
-7. **The clock sensor** is neither a block, a port nor a store; it is listed as a fitting and not in the yaml. FA-1's additions list does not name a port for it: it is bound through observation like any sensor.
+7. **The clock sensor** is neither a block, a port nor a store; it is listed as a plugin and not in the yaml. FA-1's additions list does not name a port for it: it is bound through observation like any sensor.
 8. **The clock-guard exception (P-1).** A permissible decision whose guard reads a clock is outside the staleness proposition, so a clock-guarded write may be actuated that a serial check would refuse. Recorded here and in placement.md section 4; the remedy is the physical level's.
 9. **Acceptable-range staleness (P-2).** Whether continuous variables take an acceptable range for staleness (or inform-only estimate reads leave the stale test) decides whether a write under drift at every resolution can be actuated; the physical level owns the choice.
-10. **Listing reads of a stateful source (P-3).** Where a binding's sensors do not all offer a copy of their own (`apart`), a source that keeps state or counts reads is advanced by every row of a listing evaluation as well as by the resolution's own read; where every sensor offers one, the listing reads through copies and avoids it. The first case is a sensor that offers no `apart`, one over a system of record that cannot be copied for example. The physical level owns the fitting's contract for a read that starts nothing.
+10. **Listing reads of a stateful source (P-3).** Where a binding's sensors do not all offer a copy of their own (`apart`), a source that keeps state or counts reads is advanced by every row of a listing evaluation as well as by the resolution's own read; where every sensor offers one, the listing reads through copies and avoids it. The first case is a sensor that offers no `apart`, one over a system of record that cannot be copied for example. The physical level owns the adapter's contract for a read that starts nothing.

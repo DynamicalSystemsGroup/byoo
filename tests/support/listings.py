@@ -40,7 +40,7 @@ LISTING_HEAD = (
     "| Example | Role | Position | Actions (granted) | Live (afforded) "
     "| Guards on the live actions | Listed variables |"
 )
-MEASURE_HEAD = "| Example | Role | Measurement listed variables | Measure inputs read, not in the default listed variables |"
+MEASURE_HEAD = "| Example | Role | Assessment listed variables | Measure inputs read, not in the default listed variables |"
 
 __all__ = [
     "LISTING_HEAD",
@@ -367,7 +367,7 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
             listing_ids.append(ids[-1])
         if meas is not None:
             body = [
-                "<b>measurement a_y</b>",
+                "<b>assessment a_y</b>",
                 "listed variables: " + ", ".join(meas.listed_variables),
             ]
             lines.append(f'        m{i}(["' + "<br/>".join(body) + '"])')
