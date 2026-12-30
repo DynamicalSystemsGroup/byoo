@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 17:35: U3 merged; U4r merging dev
+
+- **U3** (4.1 and 4.2): the full fresh review of the whole unit gave PASS WITH FIXES (the records-reading adapter's readings untested; F4's anchor drifted; empty treated as missing at the read; `instant` invalid past a day, one helper; the fake sensor's procedure); its delta review PASS. The ACE's rulings met: no default procedure; a reading without its time or procedure a code failure of the adapter (C-B1.5, his corrected call); the fillings carry both; the dock gate's field list whole. Gate rc 0 (3,764 passed, 4 skipped, 6 xfailed); `ci/WP27-U3` green at `6aed9461`; merged at `56b83b06`.
+- **U4r:** the mechanical review gave PASS WITH FIXES (tests that lost the no-write distinction without a writes assertion); the fix round restores each, shown to hold at dev under the old kinds. Its worktree had been left on a detached HEAD; the branch moved forward to it. Now merging dev (U3), then a delta review.
+- **U5 and WP29-U2** started from dev on the ACE's call, not held for the rename; new code names a move's kind *applied*.
+
 ## Wed 30 Dec 2026, 16:30: U2 merged; U3 started
 
 - **U2** (5.1): fresh review PASS WITH FIXES; the ACE's calls (WP27-decisions): an anchor not met on links that hold fails the check (position the last, anchored False, never content); no path stamps entries a pipeline links, so `Stamper`'s docstring says the chain links the stamped hash, with a planted case. Fix round also linked the review desk's pipeline per case and fixed six stale anchors. Delta review PASS (the two tests the builder restored are whole). Gated first-ready under the ACE's new merge order: rc 0 (3,672 passed, 4 skipped, 6 xfailed); `ci/WP27-U2` green at `6bfa3b5d`; merged at `8d2887f4`.

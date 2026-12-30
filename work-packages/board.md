@@ -140,12 +140,14 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U3 | Python developer | WP26-U3 | merged | | 1.3: `Undetermined` and the handler; merged `2e06eacc` |
 | WP26-U4a | Python developer | WP26-U4a | merged | | 1.1: the three updates and each change's kind; merged `9a238bea` |
 | WP26-U4c | Python developer | WP26-U4c | merged | | a row never raises on an action whose writes need parameters |
-| WP27-U4r | Python developer | WP27-U4r | building | | the move result kinds renamed, mechanical |
+| WP26-U5 | Python developer | WP26-U5 | building | | the estimator test |
+| WP29-U2 | Python developer | WP29-U2 | building | | the playbook executable |
+| WP27-U4r | Python developer | WP27-U4r | fix round | merging dev | the move result kinds renamed, mechanical |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |
 | WP26-U0c | Python developer | WP26-U0c | merged | | the examples record's anchors checked; merged `983d57f2` |
 | WP27-U2 | Python developer | WP27-U2 | merged | | 5.1: the chain; merged `8d2887f4` |
-| WP27-U3 | Python developer | WP27-U3 | active | fresh review; gate | 4.1, 4.2: the reading's procedure and time |
+| WP27-U3 | Python developer | WP27-U3 | merged | | 4.1 and 4.2, the reading; merged `56b83b06` |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
