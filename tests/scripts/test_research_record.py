@@ -82,6 +82,10 @@ LABEL = re.compile(
 )
 RECEIPTS = re.compile(r"\*\*Receipts[.:]?\*\*")
 PATH_EXTENSIONS = ("md", "py", "yaml", "yml", "sh", "ttl", "toml", "txt", "json")
+LINK_PART = re.compile(
+    r"https?://\S+|(?:[\w.-]{2,}/)+[\w.#:-]{2,}|[\w-]+\.(?:" + "|".join(PATH_EXTENSIONS) + ")"
+)
+GAP_REQUIREMENT = re.compile(r"\bgap\b.*\b(?:R-\d+|G\d+)\b", re.IGNORECASE | re.DOTALL)
 AT_COMMIT = re.compile(r"([0-9a-f]{7,40}):(.+)")
 FAULT_ID = re.compile(r"F\d+")
 FAULT_COLUMNS = [
@@ -262,6 +266,8 @@ def candidate_table_problems(table: list[list[str]]) -> list[str]:
             for col, cell in zip(CANDIDATE_COLUMNS, row)
             if not cell
         ]
+        if not any(LINK_PART.fullmatch(part.strip("` ")) for part in row[1].split(";")):
+            found.append(f"Candidates: {name}: the Link cell holds no URL and no repository path")
         if not iso(row[4]):
             found.append(f"Candidates: {name}: Read date '{row[4]}' is not ISO (YYYY-MM-DD)")
     return found
@@ -577,6 +583,10 @@ def placement_problems(content: str) -> list[str]:
 def inventory_problems(content: str, root: Path) -> list[str]:
     """The inventory field's paths exist, and it gives a disposition and `confirmed` or `changed`."""
     found = path_problems("Inventory", content, root)
+    if not (cited_paths(content) or spans(content) or GAP_REQUIREMENT.search(content)):
+        found.append(
+            "Inventory: needs a path in backticks, a quoted disposition, or a gap's requirement"
+        )
     if not re.search(rf"\b({'|'.join(DISPOSITIONS)})\b", content, re.IGNORECASE):
         found.append(f"Inventory: no disposition ({', '.join(DISPOSITIONS)})")
     if not re.search(r"\b(confirmed|changed)\b", content, re.IGNORECASE):
@@ -613,6 +623,13 @@ def receipts_problems(heading: str, body: str) -> list[str]:
         f"{label}: the actuator's Receipts part is empty"
         for label in ("Candidates", "Takes", "Departs")
         if label in have and any(blank(part) for part in RECEIPTS.split(have[label])[1:])
+    ]
+    found += [
+        f"{label}: the actuator's Receipts part has a table with no row"
+        for label in ("Candidates",)
+        if label in have
+        for part in RECEIPTS.split(have[label])[1:]
+        if (found_tables := tables(part.splitlines())) and not any(len(t) > 2 for t in found_tables)
     ]
     return found
 
@@ -1220,6 +1237,57 @@ def test_the_actuators_receipts_part_may_not_be_empty(label, empty, repo):
         p.startswith("actuator: ") and label in p and "Receipts" in p and "empty" in p
         for p in problems
     )
+
+
+# Three holes in the form: a Link cell that links nothing, an Inventory with no path or quotation, a header-only
+# Receipts table. Each planted entry has that one fault.
+
+
+@pytest.mark.parametrize("cell", ["-", "n/a", "see the page", "`-`"])
+def test_a_candidate_row_whose_link_cell_is_not_a_link_fails(cell):
+    row = ROW.replace("https://example.org/tool", cell)
+    assert some(candidates_problems(f"\n\n{HEAD}{row}"), "Link")
+    assert some(candidate_table_problems(tables(f"{HEAD}{row}".splitlines())[0]), "Link")
+
+
+@pytest.mark.parametrize(
+    "cell",
+    [
+        "https://example.org/a ; https://example.org/b",
+        "`spec/logical/a.py`",
+        "notes/mission-3/research/README.md",
+        "`MISSION-3.md`",
+    ],
+)
+def test_a_link_cell_with_urls_or_a_repository_path_is_accepted(cell):
+    row = ROW.replace("https://example.org/tool", cell)
+    assert candidates_problems(f"\n\n{HEAD}{row}") == []
+
+
+@pytest.mark.parametrize(
+    "content", ["reuse. confirmed.", "gap. `changed`.", "learn from; confirmed"]
+)
+def test_an_inventory_with_no_path_and_no_quoted_disposition_fails(content, repo):
+    assert some(inventory_problems(content, repo), "quoted disposition")
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "reuse `spec/logical/a.py`; `confirmed`.",
+        "reuse; `confirmed`; the inventory says 'the potential is the core'.",
+        'learn from; `confirmed`; the inventory says "a seed".',
+    ],
+)
+def test_an_inventory_with_a_path_or_a_quoted_disposition_alone_is_accepted(content, repo):
+    assert inventory_problems(content, repo) == []
+
+
+def test_a_receipts_table_with_no_data_row_fails_though_another_table_has_rows():
+    bare = f"\n\n{HEAD}{ROW}\n\n**Receipts.**\n\n{HEAD}"
+    problems = receipts_problems("actuator", actuator({"Candidates": bare}))
+    assert some(problems, "Candidates") and some(problems, "Receipts") and some(problems, "row")
+    assert receipts_problems("actuator", actuator()) == []
 
 
 @pytest.mark.parametrize("content", ["F1", "`F1`, `F2`", "none", "`none`", "`none`."])
