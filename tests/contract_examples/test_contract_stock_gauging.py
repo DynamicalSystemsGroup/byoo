@@ -1,9 +1,10 @@
-"""The stock tracked by a scalar predict and correct: a Kalman-style estimator built over the three updates.
+"""The stock kept by a scalar predict and correct, built over the world model's three updates.
 
 The game's facts are a level and its variance. Over a fixed run of events the facts after each move and observation,
 and each forecast on a check's reads, equal a recursion written out here in plain arithmetic, and the records carry
-each change's kind in order. Nothing in the declarations or the base names the estimator: it is only what the three
-updates declare.
+each change's kind in order. Nothing in the declarations or the base names it: it is only what the three updates
+declare. Setting the gauge in the emulated world is the outside world changing, which a sensor then reads; it is not
+a write to a game fact: no level or variance is written outside an actuation.
 """
 
 from __future__ import annotations
