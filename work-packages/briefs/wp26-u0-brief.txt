@@ -1,0 +1,32 @@
+UNIT WP26-U0: the design record reads each request as sent (R-9; D-5's check).
+
+Agent: test engineer, model Sonnet. Writes small, exact checks of a record's form, each failing loudly on the fault it names; prefers one clear reader over two half-readers.
+
+Read first, to the end: work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0 (branch WP26-U0, cut from dev).
+Read: tests/scripts/test_design_record.py in full (its readers, `contract_cell_problems`, `evidence_problems`, `cited_for`, `contract_agreement_problems`, `ruling_problems`, the planted root of `make_root`); notes/mission-3/design/README.md; how tests/scripts/test_pruning_list.py or rename_list_checks.py read a file at a commit (`git show <commit>:<path>`).
+
+Why: WP26 raises contract Versions (U1) and renames pinned tests (U2 to U4b). Today the check compares every request's and the index's `C-xx (Version n)` with the live contract and every Evidence test with the live tests, so those changes would turn it red, or push edits into requests that are records of what he was asked. R-9: a request is read at the commit at which it was sent.
+
+Blast zone: notes/mission-3/design/README.md (the batches table and the paragraph that explains its cells only) and tests/scripts/test_design_record.py. Nothing else; no request file.
+
+Do, test first (planted cases red on assertions, then green):
+1. The index's batches table gains a `sent` column after `sitting`: batch 1 `af18d1ab`, batches 2 to 5 `e2bc5b4d` (the 12:02 and 14:03 rows of work-packages/MISSION-3-decisions.md). The cell is a short commit or `unsent`. Say in the README's paragraph on the batches what the cell means and that the check reads a sent request, and the index's cells for its items, at that commit. Keep it to two or three sentences.
+2. The check, for a batch whose sent cell is a commit:
+   a. the commit exists and is an ancestor of HEAD, and a row of MISSION-3-decisions.md whose title says "sent" names it;
+   b. the request file at that commit is what the Version, contract-id, `spec/` and Evidence checks read, with the contracts, `spec/`, tests/contract_examples/ and notes/mission-3/examples/README.md also read at that commit;
+   c. the index's contract cells for that batch's items are checked against the contracts at that commit, and agree with the request as sent (the existing agreement check, fed the sent text);
+   d. the live request equals the request at that commit except for added lines that start `| **Ruled** |` (one per request at most); any other difference is named.
+   For an `unsent` batch the check reads the live tree, as today. The ruling, status and bears checks keep reading the live tree.
+3. A reader that takes a commit and a path. Prefer an injectable reader (a callable passed in, git show for the real tests, a dict for the planted ones) so planted cases need no git repository. If a planted case needs one, build it in tmp_path with plain `git init` and commits, and set user.name and user.email locally in that repo only.
+4. Planted cases: a sent cell naming no decisions row; a commit that is not an ancestor; a Version that matches the live contract but not the contract at the sent commit (named) and the reverse (passes); an Evidence test renamed after the send (passes); a sent request edited outside a Ruled row (named); a second Ruled row (named); an unsent batch read live.
+5. The real tests pass on this checkout. Show also that they would pass after a Version raise: in a scratch copy only (the session scratchpad or tmp_path, never your worktree's files), raise C-P1's Version line and show the real check stays green; paste the run.
+
+Size: under about 250 added lines; reuse the existing readers rather than copying them.
+
+Acceptance (paste each):
+- `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py`, red run first, then green;
+- `uv run --frozen ruff check .` and `uv run --frozen ruff format --check .`;
+- `git diff --stat dev...HEAD` showing only the two files.
+
+Non-goals: no request file edited; no status set to applied (U6 does that); no contract, spec/ or glossary edit; no check weakened (every check that runs today still runs, on the sent text where R-9 says so).

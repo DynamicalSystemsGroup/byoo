@@ -1,0 +1,19 @@
+# WP26 progress (PM13)
+
+Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
+
+## Wed 30 Dec 2026, 14:22: U0 merged; U1 sent to the ACE for his review
+
+- **U0 merged** (`1162facd`, merged into `dev` beside the ACE's 14:17 rulings row as `b599228f`): `scripts/check.sh --full` rc=0 (3,516 passed, 4 skipped, 6 xfailed); `ci/WP26-U0` green. Review PASS WITH FIXES (the decisions-row match took "Consent" for "sent"; one line no test killed; the Ruled row's form), fixed; delta review PASS WITH FIXES (renumbered parametrize ids only: accepted, no case lost). 351 added lines against about 250, under the cap: accepted.
+- **U1 built** (`b0ce2f8f`): review PASS WITH FIXES (two stale Interface sentences, C-P1.10 against C-P1.11, text beyond his options: C-K2.5's scope refusal and C-B5.24's refusal type kept and marked for his sight, "the three kinds are the only ones" cut, C-P1.9 reworded as a citation), then two delta reviews (C-B5.24 back in the action table and to MUST only; C-K2's Refusals field). Sent to the ACE to put to him (R-15). It merges only after his recorded review, with any change he asks reviewed fresh.
+
+## Wed 30 Dec 2026, 14:13: U0 and U1 built, both in fresh review
+
+- **U0** (`b176d4ab`): the batches table's sent cells (`af18d1ab`, `e2bc5b4d`); the check reads each sent request, and its items' index cells, at the sent commit, and a sent request may gain only one Ruled row. 91 passed; red run shown; a raised Version in a scratch copy stays green. 290 added lines against about 250, under the cap.
+- **U1** (`37cf7421`): seven contracts raised one minor each (C-P1 0.3, C-P2 0.4, C-P5 0.2, C-K1 0.2, C-K2 0.3, C-B1 0.3, C-B5 0.4); new C-P1.9 to .12, C-B1.12, C-B5.24; lines in world model, rules and role, with the crosswalk; the trace table `WP26-U1-trace.md`. The move's update sits in the world model (C-P1.9), keeping C-P1.4.
+- **PM's call:** R-7's greps are empty on U1. The brief's wider grep also hit "estimator" in the crosswalk's ML pipeline note, which predates WP26 and lies outside R-7's set; R-7 governs and the note stays.
+
+## Wed 30 Dec 2026, 14:07: U0 and U1 started
+
+- **Scope:** approved by the ACE at 14:02 (`WP26-decisions.md`); R-9 amended at `cc0e2de7` (a sent request changes only by its Ruled header row), reported to the ACE. All five requests are now sent: request 1 at `af18d1ab`, requests 2 to 5 at `e2bc5b4d` (14:03), so no request has Version cells to raise.
+- **Started, in parallel (disjoint files):** U0, the batches table's sent cells and the check that reads each sent request, and its items' index cells, at its sent commit (`briefs/wp26-u0-brief.txt`); U1, batch 1's contract text and glossary lines, with the trace table for his review (`briefs/wp26-u1-brief.txt`). U1 merges only after his recorded review and after U0.
