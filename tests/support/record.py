@@ -13,14 +13,6 @@ from dataclasses import dataclass
 
 from functional import base as ex
 from functional.evaluate import Evaluator, Run
-from functional.examples import eligibility, minimal, sensing, traceability
-
-_VERSIONS = {
-    minimal.Desk: {"document review": minimal.VERSION},
-    eligibility.Board: {"eligibility amendment": eligibility.VERSION},
-    sensing.Post: sensing.VERSION,
-    traceability.Office: traceability.VERSION,
-}
 
 
 def record(rig: object, resolutions: Iterable[Mapping[str, object]]) -> list[ex.Entry]:
@@ -29,7 +21,7 @@ def record(rig: object, resolutions: Iterable[Mapping[str, object]]) -> list[ex.
     Parameters
     ----------
     rig
-        The rig that ran (its kind says which versions are in force).
+        The rig that ran.
     resolutions
         Each resolution's values, by ``"block.port"``.
 
@@ -38,7 +30,7 @@ def record(rig: object, resolutions: Iterable[Mapping[str, object]]) -> list[ex.
     list
         One entry per event, whole.
     """
-    versions = _VERSIONS.get(type(rig))
+    versions = getattr(rig, "versions", None)
     return [ex.entry(e, versions=versions) for v in resolutions for e in v["raise events.events"]]
 
 
@@ -50,7 +42,10 @@ class Recorded(Run):
 
 
 def run(binding, x0, inputs, *, base=None, constants=None, conforms=None) -> Recorded:
-    """:func:`functional.evaluate.run`, and each resolution's values kept as :attr:`Recorded.values`."""
+    """:func:`functional.evaluate.run`, and each resolution's values kept as :attr:`Recorded.values`.
+
+    A copy of that function's loop: a change to ``evaluate.run`` is made here too.
+    """
     evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
     states, outputs, kept = [dict(x0)], [], []
     for given in inputs:

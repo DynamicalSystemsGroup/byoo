@@ -224,6 +224,8 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 class Post:
     """The rig: an authority, two sensors' adapters, systems of record and the watch log in memory; no persisting hookup bound."""
 
+    versions = VERSION
+    """The versions in force its entries carry."""
     watch: Watch = field(default_factory=Watch)
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
@@ -276,7 +278,7 @@ class Post:
         }
 
     def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])
+        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
         self.store.extend(z)
         return {"entries": z}
 
