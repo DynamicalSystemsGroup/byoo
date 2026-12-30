@@ -1,4 +1,4 @@
-"""The synthetic game deployment (R-10): section 6's reading exercised on a shared work queue.
+"""The synthetic game rig (R-10): section 6's reading exercised on a shared work queue.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4). Section
 6.7's conditions are asserted as diagnostics of a run (the conditions held, and here is what
@@ -150,7 +150,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     none = g.successor(ev, x, "ana", None)
     assert g.successor(ev, x, "ana", Act("approve", "c2")) == none  # (a) outside U_α
     assert g.successor(ev, x, "ana", Act("fix", "c2", {"defects": 2})) == none  # (a) rule refused
-    assert phi[-2] == phi[-1]  # (b) the measurement is neutral
+    assert phi[-2] == phi[-1]  # (b) the assessment is neutral
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
@@ -169,7 +169,7 @@ def test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_an
         True,
         False,
     )  # none waits: ε = 0
-    assert set(metrics.reads["tokens"]) == set(x["world"])  # the measurement read every record
+    assert set(metrics.reads["tokens"]) == set(x["world"])  # the assessment read every record
     # DEP-11: the permissible decision carries them, so they persist
     for key, value in metrics.reads.items():
         assert value.items() <= d.reads[key].items()

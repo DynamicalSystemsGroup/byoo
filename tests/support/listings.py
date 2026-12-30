@@ -12,12 +12,12 @@ procedures
 listed_variables
     the variables the role is to see: the part of a listing to be seen, as ``GameDeclaration.listed_variables`` gives it: the
     union of Rel_a over the actions that name a case (a declared Rel_a replaces the default whole, R-7); the
-    measurement's own listed variables are shown apart, as a role holding it holds it at every position;
+    assessment's own listed variables are shown apart, as a role holding it holds it at every position;
 considering
     the executes among the actions, and the live ones among them.
 
 Nothing here knows an example: the input is one :class:`~logical.declarations.GameDeclaration`, and the view is a
-function of the game (D-3, section 2), so it does not change with the deployment that fills the slots.
+function of the game (D-3, section 2), so it does not change with the rig that fills the slots.
 :func:`listing_table` and :func:`measurement_table` render the view as the markdown tables of
 ``notes/mission-2/logical/crew-stations.md`` section 7, in a deterministic order: positions in the order the
 actions declare them, then roles by name.
@@ -94,7 +94,7 @@ class RoleAtStage:
 
 @dataclass(frozen=True)
 class Measurement:
-    """A role holding the measurement a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
+    """A role holding the assessment a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
 
     role: str
     listed_variables: tuple[str, ...]
@@ -194,7 +194,7 @@ def _role_at_stage(decl: GameDeclaration, role: str, key: object) -> RoleAtStage
 
 
 def _measurement(decl: GameDeclaration, role: str) -> Measurement | None:
-    """The role's measurement: it holds a_y at no case (the role check reads None for it, spec 2.5)."""
+    """The role's assessment: it holds a_y at no case (the role check reads None for it, spec 2.5)."""
     if decl.metric is None or not decl.holds({role}, A_Y, None):
         return None
     reads = set(decl.metric.variables) | ({SIGMA} if decl.metric.reads_sigma else set())
@@ -215,7 +215,7 @@ def game_listings(decl: GameDeclaration) -> Listings:
     -------
     Listings
         One role at a stage for each role and position where it holds an action, positions in the order the actions
-        declare them and roles sorted; and each role holding the measurement.
+        declare them and roles sorted; and each role holding the assessment.
     """
     listings = tuple(
         s
@@ -282,7 +282,7 @@ def listing_lines(decl: GameDeclaration, example: str | None = None) -> list[str
 
 
 def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
-    """The measurement rows of a game, as table lines (no header)."""
+    """The assessment rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
         _line((name, m.role, ", ".join(m.listed_variables), ", ".join(m.inputs)))
@@ -309,7 +309,7 @@ def listing_table(decl: GameDeclaration, example: str | None = None) -> str:
 
 
 def measurement_table(decl: GameDeclaration, example: str | None = None) -> str:
-    """The measurement table of a game as markdown: crew-stations.md's section 7.2, for one game."""
+    """The assessment table of a game as markdown: crew-stations.md's section 7.2, for one game."""
     return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *measurement_lines(decl, example)]) + "\n"
 
 
@@ -339,7 +339,7 @@ def listing_diagram(decl: GameDeclaration, title: str | None = None) -> str:
     str
         One subgraph per role. Each node of it is a position: the actions grouped by kind (write, read, execute),
         a live action (afforded there) marked with a filled dot and one granted but not afforded with an open dot,
-        and the listed variables. A measuring role has a last node, the measurement's listed variables.
+        and the listed variables. A measuring role has a last node, the assessment's listed variables.
     """
     view = game_listings(decl)
     name = title or f"Listings: {decl.name}"

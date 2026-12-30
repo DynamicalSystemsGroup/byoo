@@ -52,7 +52,7 @@ Generated from `requirements.yaml` by `spec/functional/requirements.py`; do not 
 and, where one applies, to a mission requirement (`MISSION-2.md`). It is realised by sections of
 `spec.md` (§) and by blocks and wires of the executable resolution (`spec/functional/byoo.py`), and
 verified by a test under `tests/functional/` or by inspection. Tiers: abstract (fixed by the base),
-concrete (declared by a game), bound (supplied by a deployment); blank where a requirement spans
+concrete (declared by a game), bound (supplied by a rig); blank where a requirement spans
 tiers. A group requirement, realised by the whole resolution, is marked (group). Ids are stable: a split
 requirement takes letter suffixes, and a merged one is retired (listed at the end), never reused."""
 

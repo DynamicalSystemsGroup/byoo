@@ -51,12 +51,12 @@ def current(name: str) -> str:
 
 
 def bound(deployment):
-    """The deployment's binding with its persisting hookup bound."""
+    """The rig's binding with its persisting hookup bound."""
     return with_persisting_hookup(deployment.binding(), deployment.persist)
 
 
 def unbound(deployment):
-    """The deployment's binding with no persisting hookup bound."""
+    """The rig's binding with no persisting hookup bound."""
     return with_persisting_hookup(deployment.binding(), None)
 
 

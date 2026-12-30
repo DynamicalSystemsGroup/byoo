@@ -104,7 +104,7 @@ def test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_dec
 
 
 def pair(bind=keep, **kw):
-    """The functional example's desk and the reduced one over the same deployment slots, both bound by ``bind``."""
+    """The functional example's desk and the reduced one over the same rig slots, both bound by ``bind``."""
     old = fx.Desk(fx.Review(**kw))
     new = fx.Desk(lx.review(**kw))
     return old, bind(old.binding()), new, bind(lx.board(new))
@@ -193,7 +193,7 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    # the move result of the systems of record for the measurement: it actuates and writes nothing
+    # the move result of the systems of record for the assessment: it actuates and writes nothing
     def actuate(i):
         d = i["decision"]
         if isinstance(d, Permissible) and d.move.action == "a_y":
@@ -235,7 +235,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
         16.0,
     )  # six on c1 and ten on the unstarted c2
     assert out[1]["metric evaluation.metrics"].within == (False,)
-    assert x["held"].y == ((16.0,), 1)  # the measurement at index 1
+    assert x["held"].y == ((16.0,), 1)  # the assessment at index 1
     assert out[2]["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("write",)),
     )
@@ -320,7 +320,7 @@ def metric_board(decl):
 
 
 def run_refusals(decl):
-    """The not-evaluated rule verdict (write after submission) and the two measurement intake refusals."""
+    """The not-evaluated rule verdict (write after submission) and the two assessment intake refusals."""
     ev, x = metric_board(decl), X0
     for m in TO_REVIEW:
         x, _ = ev.resolve(x, ask(*m))

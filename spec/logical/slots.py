@@ -17,7 +17,7 @@ body instead of declaring what the base components compute from:
   ``new_class`` or ``FunctionType`` call or name, no import of ``builtins``, no dunder attribute but ``__name__``, and no decorator,
   and no import of a structural name (``from functional.base import Block``), whether aliased or not;
 - no nested function, and no lambda unless it is a direct argument of a declaration constructor;
-- the arguments of a call that binds slots (``board``, ``Custodian``) are references to the deployment (a parameter
+- the arguments of a call that binds slots (``board``, ``Custodian``) are references to the rig (a parameter
   of the enclosing function, or a local built from them) or to imported objects, or calls on them, and never a
   module-level function, lambda or table; ``oracle_calls`` alone takes the example's own measure functions. No
   ``*`` or ``**`` splat goes into a binding call;
@@ -307,7 +307,7 @@ def fills_only_slots(source: str) -> list[str]:
     }
 
     def deployment_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
-        """Every name under a binding call's argument is the deployment's, an import, or builds from them."""
+        """Every name under a binding call's argument is the rig's, an import, or builds from them."""
         if isinstance(node, ast.Call) and _called(node) == "oracle_calls":
             for a in (*node.args, *(k.value for k in node.keywords)):
                 splat(a, node)

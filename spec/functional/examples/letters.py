@@ -31,7 +31,7 @@ The game, :class:`Letters`, declares:
   - requester: open at ∅, submit at intake;
   - drafter: write and finish at drafting;
   - signer: sign, return and send at signing;
-  - ``a_y``: the drafter at every stage, and the signer at ∅, which the measurement reads;
+  - ``a_y``: the drafter at every stage, and the signer at ∅, which the assessment reads;
 - the metrics, each cond_i reading a non-negative count as a real (anything else is malformed):
   - missing parts: sections not drafted and letters not signed, over cases with a request. β binds
     request, draft and signature (C-K3);
@@ -42,8 +42,8 @@ The game, :class:`Letters`, declares:
 - E_P: ``stage entered``, raised when an actuation changes the case's stage;
 - E_D: ``draft written``, raised by an actuated write of ``draft`` (by ``write``) and logged to the
   case log. An outside change the adapters reported would raise one event, but they report none;
-- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
-  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the assessment. Raise
+  events here raises decision, actuation, assessment and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - the ledger, with three named kinds:
   - decision (N_B), with its move and estimate, to the justifications store;
@@ -51,7 +51,7 @@ The game, :class:`Letters`, declares:
   - draft written (N_D; Log reads the request from the observation, C-K6), to the case log;
 - couplings: all of them, C-K1 to C-K6, with C-K4's rule, binding and condition read.
 
-The deployment, :class:`Office`, binds:
+The rig, :class:`Office`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
@@ -61,7 +61,7 @@ The deployment, :class:`Office`, binds:
     variables;
   - Aff_S: the systems of record do not afford an ``open`` with an empty request, and observation reports that;
   - the adapters report no outside change;
-  - actuate stale-tests the positions, tokens and measurement index read;
+  - actuate stale-tests the positions, tokens and assessment index read;
 - the two measures;
 - the ledger pipeline's stores;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -82,7 +82,7 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
-"""The measurement, which the base supplies with the metric part."""
+"""The assessment, which the base supplies with the metric part."""
 K = ("request", "draft", "signature")
 """The domain's variables, held per case; none is derived."""
 K_EXT = {"request"}
@@ -128,7 +128,7 @@ def has_draft(x: ex.Belief) -> bool | None:
 
 def measured_complete(x: ex.Belief) -> bool | None:
     """The last measured missing parts, over every requested letter, are zero; cannot be
-    determined before a measurement."""
+    determined before an assessment."""
     return None if x.measured is None else x.measured[0][0] == 0
 
 
@@ -224,7 +224,7 @@ class Letters:
         u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
-        at = None if u.action == A_Y else positions[u.case]  # the measurement reads ∅
+        at = None if u.action == A_Y else positions[u.case]  # the assessment reads ∅
         if any((r, u.action, s) in self.grants for r in roles for s in (at and at.stage, "*")):
             return {
                 "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
@@ -267,7 +267,7 @@ class Letters:
             or after.status != "allowed"
             or not (u.action == A_Y or u.action in self.rules)
         ):
-            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the assessment
         obs, keys = i["observation"], [(c, k) for c in positions for k in K]
         tokens = {key: r.token if (r := obs.get(key)) else 0 for key in keys}
         now = {key: r.value for key, r in obs.items()}
@@ -284,7 +284,7 @@ class Letters:
         if raw is None:
             return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
-        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on metrics
+        if raw.as_if is None:  # the assessment: L(x̂), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
@@ -392,7 +392,7 @@ def _put(world: dict, key: tuple[str, str], value: object) -> None:
 
 
 def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
-    """A position, token or measurement index read has changed (spec 4.9, DEP-11)."""
+    """A position, token or assessment index read has changed (spec 4.9, DEP-11)."""
     index = None if held.y is None else held.y[1]
     return (
         any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
@@ -411,7 +411,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The deployment: an authority, adapters, systems of record, measures and stores in memory, and the persisting hookup."""
+    """The rig: an authority, adapters, systems of record, measures and stores in memory, and the persisting hookup."""
 
     letters: Letters = field(default_factory=Letters)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -479,7 +479,7 @@ class Office:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The deployment's binding of the game's filling."""
+        """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,

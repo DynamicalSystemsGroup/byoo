@@ -335,7 +335,7 @@ def untoken(v):
 
 
 def drive(script, reference, world, binding):
-    """The functional-deployment board and the one bound over an emulated world, side by side: each resolution's every port."""
+    """The functional-rig board and the one bound over an emulated world, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     resolutions = []
@@ -467,14 +467,14 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     assert len(stamper.entries) == len(times) and all(
         z in stamper.entries for z in (*persisted, *logged)
     )
-    # the stamp changes only the time (and so the hash and id): the content is the deployment's own
+    # the stamp changes only the time (and so the hash and id): the content is the rig's own
     plain = office.store[0]
     assert (persisted[0].payload, persisted[0].env.kind, persisted[0].env.n) == (
         plain.payload,
         plain.env.kind,
         plain.env.n,
     )
-    assert not hasattr(plain.env, "time")  # the deployment's own store keeps its unstamped copy
+    assert not hasattr(plain.env, "time")  # the rig's own store keeps its unstamped copy
 
 
 def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():

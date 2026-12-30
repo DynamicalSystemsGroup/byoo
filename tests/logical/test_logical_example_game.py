@@ -120,7 +120,7 @@ def unpack(move):
 
 
 def make(variant="plain"):
-    """A functional floor and the reduced one over the same deployment slots."""
+    """A functional floor and the reduced one over the same rig slots."""
     kw = dict(VARIANTS[variant])
     queue = g.WorkQueue(**{k: v for k, v in kw.items() if k in ("nu", "grants")})
     rest = {k: v for k, v in kw.items() if k in ("bind", "down")}
@@ -139,7 +139,7 @@ class Bound(g.Floor):
 
 @dataclass
 class Reduced(Bound):
-    """The same deployment slots; its binding is the reduced game's, on the queue's nu and grants."""
+    """The same rig slots; its binding is the reduced game's, on the queue's nu and grants."""
 
     def binding(self):
         return self.bind(lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants)), self)

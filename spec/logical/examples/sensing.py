@@ -6,7 +6,7 @@ affordances (accept and flag at monitoring, confirm and reject at corroborating)
 anomaly machinery is added: ``flag`` is afforded where a reading is anomalous, ``confirm`` and ``reject``
 where a second sensor corroborates or contradicts it, and E_P's ``flagged`` and the logged per-read tuples
 of E_D's ``reading reported`` (the game function ``reads_logged``, flagged F-3) record it. The metric
-part is null. The deployment's slots (authority, the two sensors' adapters, systems of record, store) are the
+part is null. The rig's slots (authority, the two sensors' adapters, systems of record, store) are the
 functional example's :class:`~functional.examples.sensing.Post`, which are bound slots.
 """
 
@@ -134,6 +134,6 @@ def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBin
         decl,
         sensors=partial(Post.observation, own),
         actuators=post.actuate,
-        # no persisting hookup is bound by default, as in the functional deployment's binding
+        # no persisting hookup is bound by default, as in the functional rig's binding
         custodian=components.Custodian(post.identify, None, post.ledger_pipeline),
     )

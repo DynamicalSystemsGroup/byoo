@@ -103,13 +103,13 @@ RETIRED: tuple[Retired, ...] = (
     ),
     # R-5: the verbose setting.
     Retired("verbose=", "the verbose argument", r"\bverbose\s*=(?!=)"),
-    Retired(".verbose", "the verbose attribute of a deployment", r"\.verbose\b"),
+    Retired(".verbose", "the verbose attribute of a rig", r"\.verbose\b"),
     Retired(
         "verbose:",
         "the verbose parameter or field, annotated or not, or its name as a quoted key or keyword",
         r"\bverbose\s*:|\bdef\b.*[(,]\s*verbose\s*(?:,|\))|^\s*verbose\s*(?:,|\)|$)|[\"']verbose[\"']",
     ),
-    Retired("chi", "chi as a deployment setting in analysis data", r"""["']chi["']"""),
+    Retired("chi", "chi as a rig setting in analysis data", r"""["']chi["']"""),
     Retired(
         "verbose in a name",
         "a function's name or a parametrised id label that states the verbose switch or mode "

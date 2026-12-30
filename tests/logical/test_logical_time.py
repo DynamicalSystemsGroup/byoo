@@ -40,7 +40,7 @@ TOKENS = {"tok-valve_keeper": Who("valve_keeper", ("valve_keepers",))}
 
 @dataclass
 class Yard:
-    """The deployment's slots for the tank: the authority and the stores, in memory."""
+    """The rig's slots for the tank: the authority and the stores, in memory."""
 
     measures: tuple = tk.MEASURES
     entry: object = ex.entry
@@ -286,7 +286,7 @@ def test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed():
 
 
 def stored(run):
-    """Every entry the deployment's stores hold: its persistence store and each named store."""
+    """Every entry the rig's stores hold: its persistence store and each named store."""
     return [*run.yard.store, *(z for log in run.yard.stores.values() for z in log)]
 
 

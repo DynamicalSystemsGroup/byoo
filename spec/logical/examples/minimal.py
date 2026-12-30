@@ -4,7 +4,7 @@ The functional example (:mod:`functional.examples.minimal`) hand-writes a body f
 game declares the same domain and process, and nothing else: the actions with their parameters, where they
 are afforded, what they write and their guards; the stages' write scopes; the position map tau; the two named
 conditions; E_P's one kind. The base components compute every block from them, and :func:`board` assembles
-the binding. The deployment's slots (authority, adapters, systems of record, store) are the functional example's
+the binding. The rig's slots (authority, adapters, systems of record, store) are the functional example's
 :class:`~functional.examples.minimal.Desk`, which are bound slots.
 """
 

@@ -1,9 +1,9 @@
 """FA-1's relevant information and the listed variables (T-13 of ``notes/mission-2/logical/FA-1.md``).
 
 ``Action.rel`` declares Rel_a; undeclared, it is what the action's guards read (K_phi, and y where a condition
-reads it), its writes and the positions, and for the measurement y and the positions. A declared Rel_a replaces
+reads it), its writes and the positions, and for the assessment y and the positions. A declared Rel_a replaces
 the default whole. ``GameDeclaration.listed_variables(role, stage)`` is the union of Rel_a over the actions the role is granted
-there (the measurement through its stage-free grant). The three reduced examples with roles give the derivation
+there (the assessment through its stage-free grant). The three reduced examples with roles give the derivation
 of ``notes/mission-2/logical/crew-stations.md`` section 7.1. The execute's tests (T-14 and T-15, WP14d-U8b) are at
 the end.
 """
@@ -71,7 +71,7 @@ def test_logical_fa1_a_declared_rel_replaces_the_default_whole():
 
 def test_logical_fa1_the_listed_variables_are_the_union_of_rel_over_granted_actions():
     d = letters_ex.letters()
-    # the table of crew-stations 7.1, with the measurement's {y, sigma} where the role holds a_y
+    # the table of crew-stations 7.1, with the assessment's {y, sigma} where the role holds a_y
     assert listed_variables(d, "requester", None) == {"request", S}  # open, granted at no case
     assert listed_variables(d, "requester", "intake") == {S}  # submit
     assert listed_variables(d, "drafter", "drafting") == {
@@ -119,7 +119,7 @@ def test_logical_fa1_the_listed_variables_of_a_role_with_an_overridden_rel_are_e
 
 def test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants():
     d = traceability_ex.trace()
-    # pass and redirect write nothing and have no guard: sigma; the measurement adds y
+    # pass and redirect write nothing and have no guard: sigma; the assessment adds y
     assert listed_variables(d, "reviewer", "review") == {"y", S}
     assert listed_variables(d, "engineer", "attest") == {
         "attestation",
@@ -132,7 +132,7 @@ def test_logical_fa1_the_listed_variables_of_traceability_follow_its_grants():
         "evidence",
         "requirements",
         S,
-    }  # no measurement
+    }  # no assessment
     assert listed_variables(d, "preparer", "closed") == {
         "evidence",
         "requirements",
@@ -146,7 +146,7 @@ def test_logical_fa1_the_null_roles_slot_grants_every_action_the_process_declare
     every = set().union(*(bare.rel(a.name) for a in bare.actions)) | bare.rel(A_Y)
     for stage in (None, "intake", "drafting", "signing", "sent"):
         assert listed_variables(bare, "none", stage) == every
-    # without a metric part there is no measurement to hold
+    # without a metric part there is no assessment to hold
     plain = replace(bare, metric=None, ledger=None)
     with pytest.raises(KeyError):
         plain.rel(A_Y)
@@ -306,7 +306,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
         Tier.CONCRETE,
         Tier.CONCRETE,
     )
-    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the deployment's oracle
+    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the rig's oracle
     # and the latency is part of the declaration, one of two
     assert oracles.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):

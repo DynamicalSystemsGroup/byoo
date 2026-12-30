@@ -1,0 +1,334 @@
+# WP23: the rename list
+
+What the 29 Dec rulings rename in the specification and its tests, to what, and which whole-word hits of the four old words stay, each with its reason. Scope: `WP23-scope-of-work.md` (D-3); the check is `tests/scripts/test_vocabulary_renames.py` (D-5), with the comparison of R-6 in `tests/scripts/rename_equivalence.py`. This list covers the first batch, `spec/` and `tests/`; later batches append the design set's folders to the owned files, and the four current records.
+
+Reference commit: `05c567e365075eb4711ae1381b2883c337456dcb`
+
+The reference commit is the `dev` head that unit U2 branched from, after the approved glossary merged (`05c567e3`). The counts below are taken at it and at the head of the unit, the commit that made the renames. The head is named in the line `Head commit` once that commit exists; until then the check reads the working tree.
+
+**How to read old text.** `git show <reference commit>:<path>` prints a file as it was; `git grep -ciEw '<pattern>' <reference commit> -- <path>` counts a pattern's lines per file. The check compares each changed file under `spec/`, `tests/` and `notes/mission-2/architecture/contracts/` with its text at the reference commit.
+
+## Rename table
+
+A hit is sorted by sense (default 8): an old sense is renamed, any other stays as a kept row below. A name such as `deployment_x` is no whole-word hit; code names and identifiers are not touched in this batch (default 2), and the two code names of section 9, `Measurement` and `fitting`, are the next unit's.
+
+| Old word | Old sense | New word | Kept senses |
+|---|---|---|---|
+| deployment | a rig that is not deployed: an example game with its binding, a test's setup | rig | a deployment on the custodian's facilities, connected to its fieldsite: the physical record `deployment.md` and PD-9 |
+| measurement | the game's own act of computing its metrics | assessment | a sensor's output (the glossary says reading); none found in this batch |
+| fitting | an adapter bound into a slot (plugin), or one serving a hookup (adapter) | adapter (every hit in prose served a hookup: the clock sensor, the custodian's authority and stores) | the code name `fitting`, renamed with the code names |
+| trajectory | one run of play as moves and resolutions | realisation | a trajectory of states, the sequence x_0 to x_N (every hit in this batch) |
+| step | one state update | resolution | a lifecycle's step (AICC), a procedure's step, a work step, a first-mission module path `step/...`: none of the 34 lines in `spec/` and 14 in `tests/` outside the checks is one state update |
+
+## Owned files
+
+The files that the check reads, as globs (`**` any run of characters, `*` a run inside one folder). Batch 1:
+
+- `spec/**`
+- `tests/**`
+
+## The sorted search
+
+`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / files. The head column counts the head of the unit; the tests' counts include the checks' own data (`tests/scripts/`).
+
+| Pattern | Path | Reference commit | Head |
+|---|---|---|---|
+| `deployments?` | `spec/` | 107 / 28 | 39 / 3 |
+| `deployments?` | `tests/` | 138 / 28 | 114 / 11 |
+| `measurements?` | `spec/` | 87 / 18 | 17 / 8 |
+| `measurements?` | `tests/` | 83 / 24 | 45 / 17 |
+| `fittings?` | `spec/` | 8 / 4 | 2 / 1 |
+| `fittings?` | `tests/` | 14 / 4 | 24 / 6 |
+| `trajector(y|ies)` | `spec/` | 16 / 3 | 16 / 3 |
+| `trajector(y|ies)` | `tests/` | 91 / 9 | 97 / 11 |
+| `steps?` | `spec/` | 34 / 16 | 34 / 16 |
+| `steps?` | `tests/` | 177 / 9 | 181 / 11 |
+| `realis?z?ations?` | `spec/` | 3 / 1 | 3 / 1 |
+| `realis?z?ations?` | `tests/` | 4 / 1 | 7 / 3 |
+
+## Kept rows
+
+One row for each remaining whole-word hit of *deployment*, *measurement*, *fitting* and *trajectory* in an owned file: the count is the file's lines with the word, read as the sorted search reads them, and the reason says which sense stays. A rename of the design set, or of a code name, removes its rows.
+
+| File | Word | Count | Reason |
+|---|---|---|---|
+| `spec/functional/base.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/evaluate.py` | trajectory | 8 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `spec/functional/examples/eligibility.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/game.py` | measurement | 3 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/game.py` | trajectory | 7 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `spec/functional/examples/letters.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/examples/traceability.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/functional/influence.py` | deployment | 1 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `spec/functional/influence.py` | measurement | 1 | the text of node N-16, compared with the specification's table (renamed with the design set) |
+| `spec/functional/model.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `spec/logical/components.py` | measurement | 2 | the code name `Measurement` (renamed to `Assessment` with the code names) and the event kind `measurement`, a value of code kept by default 2 |
+| `spec/logical/examples/placement.py` | measurement | 3 | three docstrings that the guide's code blocks quote, which a test compares with the guide (renamed with the design set) |
+| `spec/physical/component_map.py` | deployment | 1 | PD-9's words 'one process per deployment', which a test reads: a deployment on the custodian's facilities |
+| `spec/physical/component_map.py` | fitting | 2 | the code name `fitting`, the component map's basis value (renamed with the yaml term ids and the code names) |
+| `spec/physical/trace.py` | deployment | 37 | the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and PD-9's two deployments as two containers |
+| `tests/functional/test_derivation_trials.py` | deployment | 4 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/functional/test_evaluate_resolution.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_example_eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
+| `tests/functional/test_example_eligibility.py` | trajectory | 19 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_example_letters.py` | measurement | 2 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
+| `tests/functional/test_example_letters.py` | trajectory | 16 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_example_minimal.py` | trajectory | 23 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_example_sensing.py` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_example_traceability.py` | measurement | 2 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
+| `tests/functional/test_example_traceability.py` | trajectory | 17 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_functional_base.py` | deployment | 6 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/functional/test_functional_base.py` | measurement | 2 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
+| `tests/functional/test_game_deployment.py` | trajectory | 5 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/functional/test_persisting_hookup.py` | deployment | 12 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/logical/test_logical_components.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
+| `tests/logical/test_logical_example_game.py` | measurement | 2 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
+| `tests/logical/test_logical_example_game.py` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
+| `tests/logical/test_logical_example_traceability.py` | measurement | 4 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
+| `tests/logical/test_logical_fa1_expected_metric.py` | measurement | 1 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
+| `tests/logical/test_logical_one_binding.py` | deployment | 3 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/logical/test_logical_persisting_hookup.py` | deployment | 7 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/logical/test_logical_requirements_glossary.py` | fitting | 3 | the term id `fitting` of the design records' yaml (renamed with it, in one unit with this test) |
+| `tests/logical/test_logical_roles_metric_ledger.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
+| `tests/physical/test_physical_component_map.py` | fitting | 4 | the code name `fitting` (the component map's basis value) and the set `FITTINGS` of this test, renamed with the code names |
+| `tests/physical/test_physical_deployment.py` | deployment | 47 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
+| `tests/physical/test_physical_trace.py` | deployment | 8 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
+| `tests/scripts/glossary_gaps.py` | measurement | 1 | section 8's avoided word, as the glossary check's data: a word list |
+| `tests/scripts/rename_equivalence.py` | deployment | 2 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_equivalence.py` | fitting | 2 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_equivalence.py` | measurement | 2 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_equivalence.py` | trajectory | 2 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/rename_list_checks.py` | measurement | 1 | section 8's avoided word, as the vocabulary check's data: a word list |
+| `tests/scripts/test_glossary_rulings.py` | deployment | 4 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
+| `tests/scripts/test_glossary_rulings.py` | fitting | 5 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
+| `tests/scripts/test_glossary_rulings.py` | measurement | 5 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
+| `tests/scripts/test_glossary_rulings.py` | trajectory | 2 | the glossary check's snapshot and planted text: the old words as data, and the glossary's own rows that name them |
+| `tests/scripts/test_rename_list.py` | fitting | 1 | a section 9 code name that the list check expects with no row (`Measurement`, `fitting`): data of that check |
+| `tests/scripts/test_rename_list.py` | measurement | 1 | a section 9 code name that the list check expects with no row (`Measurement`, `fitting`): data of that check |
+| `tests/scripts/test_vocabulary_renames.py` | deployment | 16 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | fitting | 9 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | measurement | 10 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/scripts/test_vocabulary_renames.py` | trajectory | 4 | the rename table's own words and the planted cases of this check, data of the check |
+| `tests/support/hookup.py` | deployment | 5 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/support/listings.py` | measurement | 7 | the class `Measurement` of the listing view, and the table head and figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
+| `tests/support/test_support_listings.py` | measurement | 2 | the class `Measurement` of the listing view, and the table head and figure label that the design records' tables and figures hold (compared with them; renamed with the design set) |
+
+## Unowned hits
+
+Listed only (lines with each word, at the head of the unit), for the files that no batch owns yet: the design set, the current records, the history and the rest. This record is not counted.
+
+| File | deployment | measurement | fitting | trajectory |
+|---|---|---|---|---|
+| `MISSION-2-primer.md` |  |  |  | 5 |
+| `MISSION-2-prior-art.md` | 1 |  |  |  |
+| `MISSION-2.md` | 1 | 4 |  |  |
+| `MISSION-3.md` | 7 |  | 1 |  |
+| `docs/vocabulary/crosswalk/crosswalk.md` |  | 4 |  |  |
+| `docs/vocabulary/crosswalk/crosswalk.ttl` |  | 4 |  |  |
+| `docs/vocabulary/crosswalk/sources.md` |  | 1 |  |  |
+| `docs/vocabulary/glossary.md` | 3 | 2 | 1 |  |
+| `notes/directions/undertext-capture.md` |  |  |  | 4 |
+| `notes/inputs/next-mission-directions.md` | 1 |  |  | 1 |
+| `notes/mission-2/architecture/README.md` | 2 |  |  |  |
+| `notes/mission-2/architecture/contracts/README.md` | 1 |  |  |  |
+| `notes/mission-2/architecture/contracts/adapter.md` | 11 |  |  |  |
+| `notes/mission-2/architecture/contracts/bindings.md` | 3 |  |  |  |
+| `notes/mission-2/architecture/contracts/couplings.md` | 1 |  |  |  |
+| `notes/mission-2/architecture/contracts/parts.md` | 2 |  |  |  |
+| `notes/mission-2/architecture/glossary.md` | 4 | 1 |  | 1 |
+| `notes/mission-2/architecture/logical.md` | 1 |  |  |  |
+| `notes/mission-2/architecture/math-spec.md` |  | 1 |  | 4 |
+| `notes/mission-2/architecture/mvp-cut.md` | 1 |  |  |  |
+| `notes/mission-2/architecture/terms.md` |  |  |  | 2 |
+| `notes/mission-2/audits/docs.md` | 1 | 1 |  |  |
+| `notes/mission-2/audits/overbuild.md` | 2 |  | 7 |  |
+| `notes/mission-2/audits/terms.md` | 3 |  | 1 |  |
+| `notes/mission-2/functional/README.md` | 1 | 3 |  |  |
+| `notes/mission-2/functional/conceptual.md` | 1 | 1 |  |  |
+| `notes/mission-2/functional/figures/influence-to-resolution.md` |  | 1 |  |  |
+| `notes/mission-2/functional/figures/influence.mmd` |  | 1 |  |  |
+| `notes/mission-2/functional/glossary.md` | 24 | 22 | 1 | 2 |
+| `notes/mission-2/functional/glossary.yaml` | 26 | 30 | 1 | 4 |
+| `notes/mission-2/functional/requirements.md` | 9 | 11 |  | 2 |
+| `notes/mission-2/functional/requirements.yaml` | 11 | 13 |  | 2 |
+| `notes/mission-2/functional/spec.md` | 52 | 57 |  | 7 |
+| `notes/mission-2/functional/trades/T2-measured-losses.md` |  | 5 |  |  |
+| `notes/mission-2/game-variants.md` |  |  |  | 2 |
+| `notes/mission-2/game-vernacular.md` | 1 |  |  |  |
+| `notes/mission-2/glossary-frame.md` | 2 |  |  |  |
+| `notes/mission-2/logical/FA-1.md` | 3 | 13 |  |  |
+| `notes/mission-2/logical/README.md` |  |  | 1 |  |
+| `notes/mission-2/logical/board.md` | 13 | 2 | 4 |  |
+| `notes/mission-2/logical/boundaries.md` | 10 | 4 | 18 |  |
+| `notes/mission-2/logical/crew-stations.md` | 2 | 18 | 1 |  |
+| `notes/mission-2/logical/figures/listing-eligibility.mmd` |  | 1 |  |  |
+| `notes/mission-2/logical/figures/listing-game.mmd` |  | 2 |  |  |
+| `notes/mission-2/logical/figures/listing-letters.mmd` |  | 2 |  |  |
+| `notes/mission-2/logical/figures/listing-traceability.mmd` |  | 2 |  |  |
+| `notes/mission-2/logical/figures/listing-tuning.mmd` |  | 1 |  |  |
+| `notes/mission-2/logical/glossary.md` | 2 | 3 | 4 |  |
+| `notes/mission-2/logical/glossary.yaml` | 2 | 3 | 5 |  |
+| `notes/mission-2/logical/placement.md` | 3 | 10 | 1 |  |
+| `notes/mission-2/logical/requirements.md` |  | 3 | 1 |  |
+| `notes/mission-2/logical/requirements.yaml` |  | 4 | 1 |  |
+| `notes/mission-2/physical/component-map.md` | 1 |  | 2 |  |
+| `notes/mission-2/physical/decisions/PD-10-staleness.md` | 3 |  |  |  |
+| `notes/mission-2/physical/decisions/PD-4-log-store.md` |  |  | 1 |  |
+| `notes/mission-2/physical/decisions/PD-5-state-and-job-stores.md` | 1 |  |  |  |
+| `notes/mission-2/physical/decisions/PD-6-adapters.md` |  |  | 1 |  |
+| `notes/mission-2/physical/decisions/PD-7-role-policy-authority.md` | 1 |  | 1 |  |
+| `notes/mission-2/physical/decisions/PD-9-image-base.md` | 3 |  |  |  |
+| `notes/mission-2/physical/deployment.md` | 21 |  |  |  |
+| `notes/mission-2/physical/interface-standards.md` |  |  | 3 |  |
+| `notes/mission-2/physical/sprints/S1-mcp-sdk.md` | 1 | 1 |  |  |
+| `notes/mission-2/physical/sprints/S2-data-standard.md` |  | 3 |  |  |
+| `notes/mission-2/physical/sprints/S4-log-store.md` | 1 | 1 | 2 |  |
+| `notes/mission-2/physical/sprints/S5-state-and-job-stores.md` | 1 |  | 1 |  |
+| `notes/mission-2/physical/sprints/S6-adapters.md` |  |  | 3 |  |
+| `notes/mission-2/physical/sprints/S7-role-policy-authority.md` | 2 |  | 2 |  |
+| `notes/mission-2/physical/sprints/S8-conformance-engine.md` |  | 2 |  |  |
+| `notes/mission-2/physical/sprints/S9-image-base.md` |  | 1 |  |  |
+| `notes/mission-2/physical/test-design.md` | 3 | 2 |  |  |
+| `notes/mission-2/physical/trace.md` | 67 |  |  |  |
+| `notes/mission-2/research/RS1-flexo-sysml.md` | 4 |  |  |  |
+| `notes/mission-2/research/RS3-oracle-interfaces.md` |  | 1 |  |  |
+| `notes/mission-2/research/RS5-mcp-images.md` | 1 |  |  |  |
+| `notes/mission-2/research/RS7-rbac-authority.md` | 1 |  |  |  |
+| `notes/mission-2/research/catalogue/requirements-traceability.md` |  | 1 |  |  |
+| `notes/mission-2/research/concept-audit.md` |  |  |  | 3 |
+| `notes/mission-2/research/dsg-blog.md` | 1 |  |  |  |
+| `notes/mission-2/research/governance-lessons-sourcecred.md` | 1 |  |  |  |
+| `notes/mission-2/terminology-proposal.md` | 3 |  | 2 |  |
+| `notes/mission-3/code-inventory.md` | 7 | 1 |  | 1 |
+| `notes/mission-3/documentation-scope.md` | 12 | 1 |  |  |
+| `notes/mission-3/research/README.md` | 1 |  |  |  |
+| `notes/mission-3/research/gaps.md` | 10 | 1 |  |  |
+| `notes/mission-3/research/slots.md` |  | 2 |  | 1 |
+| `scripts/vocabulary-terms.txt` |  | 1 |  |  |
+| `work-packages/INDEX.md` |  |  |  | 1 |
+| `work-packages/MISSION-2-breakdown.md` |  |  |  | 1 |
+| `work-packages/MISSION-2-closing-plan.md` | 3 | 1 |  |  |
+| `work-packages/MISSION-2-decisions.md` | 7 | 7 | 2 | 6 |
+| `work-packages/MISSION-3-decisions.md` | 3 | 3 | 3 | 2 |
+| `work-packages/MISSION-decisions.md` |  |  |  | 1 |
+| `work-packages/WP12-review.md` | 1 |  |  |  |
+| `work-packages/WP14-source-trace.md` |  | 2 | 2 |  |
+| `work-packages/WP14b-scope-of-work.md` |  |  |  | 2 |
+| `work-packages/WP14c-decisions.md` |  | 16 | 2 |  |
+| `work-packages/WP14c-review.md` |  | 6 |  |  |
+| `work-packages/WP14c-scope-of-work.md` |  | 3 |  | 2 |
+| `work-packages/WP14c-trials/trial-A.md` |  | 7 |  |  |
+| `work-packages/WP14c-trials/trial-B.md` |  | 3 |  |  |
+| `work-packages/WP14c-trials/trial-C.md` |  | 3 |  |  |
+| `work-packages/WP14c-trials/trial-D.md` |  | 3 |  |  |
+| `work-packages/WP14d-decisions.md` |  | 4 | 6 |  |
+| `work-packages/WP14d-review.md` | 1 | 1 | 5 |  |
+| `work-packages/WP14d-scope-of-work.md` | 1 | 1 | 3 |  |
+| `work-packages/WP15-decisions.md` |  |  | 1 |  |
+| `work-packages/WP15-review.md` | 9 |  |  |  |
+| `work-packages/WP15-scope-of-work.md` | 2 |  | 2 |  |
+| `work-packages/WP18-kept-battery-ids.txt` |  | 54 | 1 |  |
+| `work-packages/WP18-pruning-list.md` | 3 | 1 |  |  |
+| `work-packages/WP19-baseline-ids.txt` |  | 54 | 1 |  |
+| `work-packages/WP19-carve-list.md` | 21 | 2 | 17 |  |
+| `work-packages/WP19-final-ids.txt` |  | 54 | 1 |  |
+| `work-packages/WP19-progress.md` | 2 |  | 1 |  |
+| `work-packages/WP20-baseline-ids.txt` |  | 54 | 1 |  |
+| `work-packages/WP20-decisions.md` | 5 | 7 | 1 |  |
+| `work-packages/WP20-final-ids.txt` |  | 54 | 1 |  |
+| `work-packages/WP20-glossary-proposals.md` | 7 | 9 | 6 |  |
+| `work-packages/WP20-package-check.md` |  | 6 |  |  |
+| `work-packages/WP20-progress.md` | 1 | 7 |  |  |
+| `work-packages/WP20-rename-list.md` | 21 | 131 | 1 | 1 |
+| `work-packages/WP20-scope-of-work.md` |  | 1 | 2 |  |
+| `work-packages/WP22-decisions.md` | 1 |  |  |  |
+| `work-packages/WP22-discoveries.md` | 1 |  |  |  |
+| `work-packages/WP22-scope-of-work.md` | 1 |  |  |  |
+| `work-packages/WP23-decisions.md` | 2 | 2 | 2 |  |
+| `work-packages/WP23-glossary-request.md` | 4 |  |  |  |
+| `work-packages/WP23-scope-of-work.md` | 11 | 15 | 14 | 7 |
+| `work-packages/WP24-scope-of-work.md` | 1 | 1 | 1 | 1 |
+| `work-packages/board.md` | 1 | 2 | 1 |  |
+| `work-packages/briefs/morning-2026-12-27.md` | 1 |  |  |  |
+| `work-packages/briefs/pm-handover.md` |  | 1 | 1 |  |
+| `work-packages/briefs/wp19-c5-brief-common.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp19-c5b-brief.txt` |  |  | 1 |  |
+| `work-packages/briefs/wp19-c5d-brief.txt` | 4 |  |  |  |
+| `work-packages/briefs/wp19-c5e-brief.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp20-g-driver.txt` | 25 | 18 | 29 |  |
+| `work-packages/briefs/wp20-l-driver.txt` | 2 |  |  |  |
+| `work-packages/briefs/wp20-l5-driver.txt` | 13 | 5 |  |  |
+| `work-packages/briefs/wp20-later-units-items.txt` | 5 | 1 |  |  |
+| `work-packages/briefs/wp20-r-architecture-driver.txt` | 11 | 19 |  |  |
+| `work-packages/briefs/wp20-r-functional-driver.txt` | 23 | 27 |  |  |
+| `work-packages/briefs/wp20-r-logical-2-driver.txt` | 15 | 22 | 5 |  |
+| `work-packages/briefs/wp20-r-logical-3-driver.txt` | 19 | 41 | 2 |  |
+| `work-packages/briefs/wp20-r-logical-brief.txt` | 1 | 1 |  |  |
+| `work-packages/briefs/wp20-r-logical-driver.txt` | 4 | 19 | 4 |  |
+| `work-packages/briefs/wp20-r-physical-brief.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp20-r-physical-driver.txt` | 69 | 7 | 1 |  |
+| `work-packages/briefs/wp20-records-common.txt` | 2 | 1 |  |  |
+| `work-packages/briefs/wp20-w10-brief.txt` |  | 3 |  |  |
+| `work-packages/briefs/wp20-w10-driver.txt` |  | 1 |  |  |
+| `work-packages/briefs/wp20-w10b-driver.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp20-w11b-driver.txt` |  | 4 |  |  |
+| `work-packages/briefs/wp20-w12-brief.txt` | 3 |  |  |  |
+| `work-packages/briefs/wp20-w12-driver.txt` | 40 |  |  |  |
+| `work-packages/briefs/wp20-w13-brief.txt` | 1 | 1 |  |  |
+| `work-packages/briefs/wp20-w13-driver.txt` |  | 1 |  |  |
+| `work-packages/briefs/wp20-w13b-brief.txt` | 1 | 1 |  |  |
+| `work-packages/briefs/wp20-w13b-driver.txt` |  | 3 |  |  |
+| `work-packages/briefs/wp20-w15-brief.txt` | 1 | 1 |  |  |
+| `work-packages/briefs/wp20-w15-driver.txt` | 13 | 36 |  |  |
+| `work-packages/briefs/wp20-w16-driver.txt` | 10 | 1 |  |  |
+| `work-packages/briefs/wp20-w17-driver.txt` |  | 25 |  |  |
+| `work-packages/briefs/wp20-w8-brief.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp20-wk-brief.txt` |  | 1 |  |  |
+| `work-packages/briefs/wp20-wk-driver.txt` |  | 2 |  |  |
+| `work-packages/briefs/wp21-brief-common.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp21-pc-driver.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp21-r8-driver.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp21-u3-driver.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp22-brief-common.txt` | 1 | 1 | 1 |  |
+| `work-packages/briefs/wp22-f-brief.txt` |  |  | 1 |  |
+| `work-packages/briefs/wp22-u0-brief.txt` | 1 |  |  |  |
+| `work-packages/briefs/wp22-u3-brief.txt` | 2 |  |  |  |
+| `work-packages/briefs/wp22-u5-brief.txt` | 1 | 1 | 1 |  |
+| `work-packages/briefs/wp23-glossary-draft.md` | 3 | 4 | 2 | 2 |
+| `work-packages/briefs/wp23-scope-agent-brief.txt` | 2 | 2 | 1 | 2 |
+| `work-packages/briefs/wp23-u1-brief.txt` | 1 | 1 | 1 | 1 |
+| `work-packages/briefs/wp23-u2-brief.txt` | 1 | 2 | 2 | 1 |
+| `work-packages/briefs/wp24-brief-common.txt` | 1 | 1 | 1 | 1 |
+| `work-packages/driver-log.md` | 3 | 2 |  |  |
+
+## Totals
+
+- Kept rows: 60 for 42 files; kept lines: 354 (deployment 153, measurement 62, fitting 26, trajectory 113).
+- Kept lines by reason:
+
+| Reason | Rows | Lines |
+|---|---|---|
+| a code name (an identifier) | 7 | 38 |
+| a deployment on the custodian's facilities (`deployment.md`, PD-9) | 4 | 93 |
+| a scenario name that is a test id | 4 | 9 |
+| a trajectory of states, and its field | 11 | 105 |
+| an event kind, and the code name `Measurement` | 11 | 20 |
+| compared with a design record, renamed with the design set | 4 | 13 |
+| data of the vocabulary checks | 16 | 67 |
+| the code name `fitting` and its term id | 3 | 9 |
+
+- Unowned: 181 files; lines deployment 750, measurement 1018, fitting 196, trajectory 72.
+
+## Senses of *step* and *realisation*
+
+Neither word is a row; each line was read by sense (default 8). Lines in `spec/` and `tests/` outside `tests/scripts/` (the checks' data) at the reference commit; none was renamed.
+
+| Sense | Lines | Where |
+|---|---|---|
+| the AICC step of a position or stage (the lifecycle's step) | 16 | `spec/functional/base.py`, the five functional examples with a stage table, five logical examples |
+| ordinary English: a step of the work, a build step, 'in-step', '(next step)' | 5 | `spec/functional/examples/game.py`, `spec/logical/examples/game.py`, `spec/physical/trace.py`, `tests/functional/test_derivation_trials.py` |
+| a first-mission module path `step/...` | 20 | `spec/physical/replaces.yaml`, `component_map.py`, `tests/physical/test_physical_component_map.py` |
+| the retired term id `execute-declared-step`, named to be absent | 4 | `tests/logical/test_logical_requirements_glossary.py` |
+| a procedure's step in a script's text | 3 | `tests/test_check_sh.py` |
+| one state update | 0 | |
+| *realisation*: how a logical item is built (the component map's column and function) | 3 | `spec/physical/component_map.py` |

@@ -83,7 +83,7 @@ class TimedEnvelope(ex.Envelope):
 
 
 class Stamper:
-    """The custodian's clock sensor, as a fitting: it stamps each entry's envelope with the time and re-hashes.
+    """The custodian's clock sensor, as an adapter: it stamps each entry's envelope with the time and re-hashes.
 
     Adapters make their entries with :meth:`entry`, so the entry that reaches a store is the stamped one.
     :meth:`stamped` and :meth:`custodian` stamp the entries an adapter made without it (copies: the adapter's

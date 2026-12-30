@@ -95,7 +95,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(variant="hookup bound", **settings):
-    """The functional board and the reduced one: the same deployment slots, over the two games."""
+    """The functional board and the reduced one: the same rig slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old = fx.Board(fx.Eligibility(**kw), **settings)

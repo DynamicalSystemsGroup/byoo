@@ -13,7 +13,7 @@ interpret the output in context                             metric evaluation: :
 ======== ================================================== =========================================
 
 ``processed`` (type :class:`logical.resolution.Processed`) is metric evaluation's port. It reaches reply on W-54 and raise
-events on W-55 and no other block: no oracle result is written as a measurement or an observation, and only
+events on W-55 and no other block: no oracle result is written as an assessment or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 
 The metric is one filling of the pattern, and :func:`expected_metric` is the first example: for each candidate
@@ -291,7 +291,7 @@ def expected_metric(
     d
         A game declaration with a metric part.
     measures
-        The deployment's measures ell_i, as :func:`metric_process` takes them.
+        The rig's measures ell_i, as :func:`metric_process` takes them.
     positions, observation
         The belief: every case's position, and the observation's records.
     moves
@@ -301,7 +301,7 @@ def expected_metric(
     -------
     ProcessedResult
         One answer per candidate, in order: its estimate and, where a rule is declared, its ruling; or a refusal
-        in the row of a candidate that has no estimate (undeclared, the measurement, a read or an execute,
+        in the row of a candidate that has no estimate (undeclared, the assessment, a read or an execute,
         malformed, or of a case not held).
     """
     if d.metric is None:
@@ -393,7 +393,7 @@ def execute(
 ) -> Action:
     """An execute of a game's own: its hooks (scope and interpret) and its latency, declared with it.
 
-    The process hook is bound: the deployment's ``processes`` entry for ``name`` in
+    The process hook is bound: the rig's ``processes`` entry for ``name`` in
     :func:`logical.components.oracle_calls`.
     """
     return Action(

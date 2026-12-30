@@ -4,7 +4,7 @@
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
 persisted entries and the ledger stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
-rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale actuation.
+rule forms and weights, grants (a bad game, a stage-free grant), assessment, outside change and a stale actuation.
 """
 
 from __future__ import annotations
@@ -147,7 +147,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(variant="hookup bound", **settings):
-    """The functional office and the reduced one: the same deployment slots, over the two games."""
+    """The functional office and the reduced one: the same rig slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old = fx.Office(fx.Letters(**kw), **settings)
@@ -233,7 +233,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
     x = drive(ob, nb, TO_SIGNING)
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
-    # a late state in which the request changed: the measurement read it
+    # a late state in which the request changed: the assessment read it
     values = late(ob, nb, x, TAKE_READING, other)
     assert values["actuate.move_result"].kind == "stale"
 

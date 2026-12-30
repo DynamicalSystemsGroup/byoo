@@ -3,7 +3,7 @@
 ``support.listings.game_listings`` derives, from one ``GameDeclaration`` and nothing else, each role's actions (with their
 kind), live actions, procedures, listed variables and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no player sees a
-variable outside the Rel_a of the actions it holds; and the view does not change with the deployment that fills
+variable outside the Rel_a of the actions it holds; and the view does not change with the rig that fills
 the slots. The figure per example is checked in ``test_support_listing_figures.py`` as well.
 """
 
@@ -61,7 +61,7 @@ def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> Ga
 
 
 def test_the_generated_listing_tables_equal_the_records_tables_for_the_five_examples():
-    """LR-33: the 25 listing rows and the 7 measurement rows of crew-stations.md section 7."""
+    """LR-33: the 25 listing rows and the 7 assessment rows of crew-stations.md section 7."""
     rows, measure = [], []
     for name, make in EXAMPLES.items():
         rows += listings.listing_lines(make(), name)
@@ -153,11 +153,11 @@ def test_the_null_and_empty_roles_slots_have_the_one_role_none():
 
 
 def test_the_view_reads_the_game_alone():
-    """LR-33: no example-specific code, no deployment: the module names no example and imports no binding."""
+    """LR-33: no example-specific code, no rig: the module names no example and imports no binding."""
     source = Path(listings.__file__).read_text(encoding="utf-8")
     for word in EXAMPLES:
         assert f"examples.{word}" not in source and f"import {word}" not in source
-    assert "components" not in source.split('"""', 2)[2]  # no board, no deployment
+    assert "components" not in source.split('"""', 2)[2]  # no board, no rig
 
 
 # LR-35: the closed set
@@ -220,7 +220,7 @@ def test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action
 
 
 def test_a_roles_listing_is_identical_under_a_second_emulated_source():
-    """LR-36: the view is the same whichever deployment fills the slots (determinism, and two sources).
+    """LR-36: the view is the same whichever rig fills the slots (determinism, and two sources).
 
     The second source here is a second office with no persisting hookup bound; the example's full second
     binding (sensors and actuators rebound) is the binding unit U9's, and this test is to be extended there.

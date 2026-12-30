@@ -17,7 +17,7 @@ from functional import base as ex
 from functional.base import Pos
 
 A_Y = "a_y"
-"""The measurement, which the base supplies with the metric part."""
+"""The assessment, which the base supplies with the metric part."""
 Key = tuple[str, str]
 """A record's key: the case and the variable."""
 FORMS = ("elementwise", "directional", "inform only")
@@ -43,7 +43,7 @@ class Condition:
 
     ``fn`` returns True, False or None for cannot be determined. ``reads`` is K_phi, the variables it
     reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
-    the measurement index.
+    the assessment index.
     """
 
     name: str
@@ -68,7 +68,7 @@ class Hooks:
     ``(decl, context) -> Scoped``: what the oracle is given, from the domain and the process state
     (:class:`logical.oracles.Context`), read through measure inputs. ``interpret`` is
     ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by metric evaluation.
-    *process*, the oracle call, is bound: the deployment's oracles (:func:`logical.components.oracle_calls`).
+    *process*, the oracle call, is bound: the rig's oracles (:func:`logical.components.oracle_calls`).
 
     ``latency`` is ``"immediate"``, or ``"later"`` for a long-running oracle, which holds its job in the
     custodian-hosted oracle so that a later execute asks it (byoo stores no job results). ``metric`` says the
@@ -149,7 +149,7 @@ class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
     ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
-    ``(role, name, stage)``, the stage None for no case yet (the measurement's) and ``"*"`` for every stage.
+    ``(role, name, stage)``, the stage None for no case yet (the assessment's) and ``"*"`` for every stage.
     """
 
     mu: Mapping[str, Collection[str]] | None
@@ -168,7 +168,7 @@ class Metric:
 
 @dataclass(frozen=True)
 class Metrics:
-    """The metric part: its metrics. A rule is each action's; the measurement a_y exists with the part."""
+    """The metric part: its metrics. A rule is each action's; the assessment a_y exists with the part."""
 
     metrics: tuple[Metric, ...]
 
@@ -259,7 +259,7 @@ class GameDeclaration:
         The reason a rule check gives when the state check refused, so that no estimate was computed.
         The default is the base's wording; a game whose example words it otherwise declares it here.
     measurement_case
-        The kind of refusal intake gives the measurement ``a_y`` when it is proposed with a case or
+        The kind of refusal intake gives the assessment ``a_y`` when it is proposed with a case or
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
     role_reads
@@ -313,14 +313,14 @@ class GameDeclaration:
         return sorted(names) if self.coupled else []
 
     def rel(self, name: str) -> frozenset[str]:
-        """Rel_a, the relevant information of the action (FA-1 item 1; ``a_y`` for the measurement).
+        """Rel_a, the relevant information of the action (FA-1 item 1; ``a_y`` for the assessment).
 
         The declared one if the action declares it; else the default: what its guards read (K_phi, and ``y``
-        where a condition reads it under C-K4), its writes, and the positions. The measurement's includes ``y``.
+        where a condition reads it under C-K4), its writes, and the positions. The assessment's includes ``y``.
         """
         if name == A_Y:
             if self.metric is None:
-                raise KeyError(f"{self.name!r} declares no metric part, so no measurement")
+                raise KeyError(f"{self.name!r} declares no metric part, so no assessment")
             return frozenset({"y", SIGMA})
         if (a := self.action(name)) is None:
             raise KeyError(f"{self.name!r} declares no action {name!r}")
@@ -360,7 +360,7 @@ class GameDeclaration:
     def listed_variables(self, role: str, stage: str | None) -> frozenset[str]:
         """The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.
 
-        The measurement is granted at no case (its grant names ``None`` or ``"*"``), so it joins every
+        The assessment is granted at no case (its grant names ``None`` or ``"*"``), so it joins every
         stage's listed variables where the role holds it.
         """
         names = [a.name for a in self.actions if self.holds({role}, a.name, stage)]
@@ -409,7 +409,7 @@ class GameDeclaration:
             if (k := kinds.get(r.kind)) is None:
                 out |= set(r.observation_variables)
             elif action is None:
-                continue  # the measurement raises no E_P event
+                continue  # the assessment raises no E_P event
             elif k.stage:
                 out |= set(r.observation_variables)
             elif k.action is not None:
@@ -456,7 +456,7 @@ class GameDeclaration:
         """The records ``(case, variable)`` a sensor reads for a move, sorted.
 
         The variables of K_phi and of the log rules' observation (C-K6) are read on the move's case;
-        the metrics' variables, for the measurement and a rule's action, on every held case in ``cases``.
+        the metrics' variables, for the assessment and a rule's action, on every held case in ``cases``.
         """
         one = self.action(action)
         metric_variables = (
@@ -501,7 +501,7 @@ def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]
 class DeclaredReads:
     """An adapter's reads, taken from a game's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
-    It stands in for a deployment's game object where the deployment's sensor asks it what to read: ``reads`` gives
+    It stands in for a rig's game object where the rig's sensor asks it what to read: ``reads`` gives
     the records of a move, whatever its action (a read or an execute included).
     """
 
@@ -515,9 +515,9 @@ class DeclaredReads:
 def with_declared_reads(
     observation: Callable[[Mapping], dict], decl: GameDeclaration, source: str
 ) -> Callable[[Mapping], dict]:
-    """A sensor that also reads what the declarations name: the deployment's ``observation`` plus ``decl.records``.
+    """A sensor that also reads what the declarations name: the rig's ``observation`` plus ``decl.records``.
 
-    A record the deployment's sensor did not read is read here as the world holds it (none with token 0 for an
+    A record the rig's sensor did not read is read here as the world holds it (none with token 0 for an
     absent one), from ``source``. A sensor that reads nothing (no move, or the resolution ended) still reads nothing.
     """
 

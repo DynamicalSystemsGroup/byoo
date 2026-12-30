@@ -111,7 +111,7 @@ def test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time():
     assert seen.source and seen.time == x["held"].n  # token, source and time travel with the value
     assert row.rel["request"].value == "A letter"
     listed = set(listings.game_listings(decl).of("drafter", "drafting").listed_variables)
-    for r in rows:  # every row's values lie in the listed variables (the measurement's included)
+    for r in rows:  # every row's values lie in the listed variables (the assessment's included)
         assert set(r.rel) <= listed | {"y"}, r.action
     assert {"draft", "request"} <= listed
     assert {r.action for r in rows} >= {"view", "write", "finish"}

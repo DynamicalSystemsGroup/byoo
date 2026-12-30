@@ -42,7 +42,7 @@ class Row:
 
     ``rel`` maps each variable of Rel_a to its value on the belief: a variable of K to its record (value, token,
     source and time) or None where unobserved, ``"σ"`` to the case's position (the positions of every case for a
-    row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
+    row of no case), ``"y"`` to the last assessment with its index. ``case`` is None for the assessment.
 
     ``verdict`` is the resolution's decision on the action proposed with no parameter values (G-11), on the same state,
     except where ``unevaluated`` says a check was not evaluated: a permissible decision, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
@@ -127,7 +127,7 @@ def oracle_calls(
 ) -> Fill:
     """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
-    ``processes`` is the deployment's process hook of each execute, by its name: ``Scoped`` to one output per item
+    ``processes`` is the rig's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
 
@@ -194,7 +194,7 @@ def role_check(d: GameDeclaration) -> Fill:
             return {"verdict": ex.SKIPPED}
         at = (
             None if u.action == A_Y or u.case is None else positions[u.case]
-        )  # the measurement, and a read of no case, read the empty position
+        )  # the assessment, and a read of no case, read the empty position
         if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
             reads = {"positions": {u.case: at}} if at and d.role_reads else {}
             return {"verdict": ex.Ruling("allowed", reads=reads)}
@@ -264,17 +264,17 @@ def measure_inputs(d: GameDeclaration) -> Fill:
             ctx = oracles.Context(u, positions, i["observation"])
             return {"questions": a.hooks.scope(d, ctx)}
         if d.metric is None or not (u.action == A_Y or (a and a.rule)):
-            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the assessment
         return {"questions": oracles.questions_for(d, positions, i["observation"], u)}
 
     return fill
 
 
 def metric_evaluation(d: GameDeclaration) -> Fill:
-    """cond_i and epsilon: the measurement L(x) with each metric against its acceptable range, or the estimate and its delta.
+    """cond_i and epsilon: the assessment L(x) with each metric against its acceptable range, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
-    ``estimate`` nor ``metrics`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
+    ``estimate`` nor ``metrics`` (I-1: an oracle result is neither the rule's estimate nor an assessment).
     """
     eps = tuple(metric.eps for metric in d.metric.metrics) if d.metric else ()
 
@@ -285,7 +285,7 @@ def metric_evaluation(d: GameDeclaration) -> Fill:
         if isinstance(raw, oracles.OracleRaw):
             return none | {"processed": d.action(raw.action).hooks.interpret(d, raw)}
         now = oracles.metrics_of(d, raw.now)
-        if raw.as_if is None:  # the measurement: L(x), or the refusal, on metrics
+        if raw.as_if is None:  # the assessment: L(x), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
                 return none | {"metrics": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
@@ -314,7 +314,7 @@ def rule_check(d: GameDeclaration) -> Fill:
 
 
 def advance(d: GameDeclaration) -> Fill:
-    """Applies tau_a at an actuation (or y at the measurement's) and increments n."""
+    """Applies tau_a at an actuation (or y at the assessment's) and increments n."""
 
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
@@ -411,7 +411,7 @@ def ledger_rules(d: GameDeclaration) -> Fill:
 
 
 class Custodian(NamedTuple):
-    """The custodian's fittings: the authority (identify) and the storage adapters (None: dropped)."""
+    """The custodian's adapters: the authority (identify) and the storage adapters (None: dropped)."""
 
     identify: Fill
     persist: Fill | None = None
@@ -457,7 +457,7 @@ def board(
     oracle_calls: Fill | None = None,
     custodian: Custodian,
 ) -> Declared:
-    """The binding of a game's declarations and a deployment's bound slots: the game wires nothing.
+    """The binding of a game's declarations and a rig's bound slots: the game wires nothing.
 
     Parameters
     ----------
@@ -490,4 +490,4 @@ def board(
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
-    return Declared(filling(d), f"{d.name} deployment", binds, d)
+    return Declared(filling(d), f"{d.name} rig", binds, d)

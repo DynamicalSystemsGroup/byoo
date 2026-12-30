@@ -137,7 +137,7 @@ def _without(*couplings: str) -> Binding:
         if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
     filling = Filling(byoo.RESOLUTION, f"no {', '.join(couplings)}", fills, (), couplings)
-    return Binding(filling, "deployment", full.binds)
+    return Binding(filling, "rig", full.binds)
 
 
 DECLARATIONS = ("C-K4:condition", "C-K4:binding", "C-K4:rule")

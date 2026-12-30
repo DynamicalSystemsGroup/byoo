@@ -64,7 +64,7 @@ class Observation(DataType):
 
 
 class Measured(DataType):
-    """idx(y), when the last measurement actuated or none; and y's values where a C-K4 condition reads them."""
+    """idx(y), when the last assessment actuated or none; and y's values where a C-K4 condition reads them."""
 
 
 class Affordance(DataType):
@@ -106,7 +106,7 @@ class World(DataType):
 
 
 class Held(DataType):
-    """The positions, the last measurement and the resolution index (sigma, y, n), as the deployment
+    """The positions, the last assessment and the resolution index (sigma, y, n), as the rig
     holds them."""
 
 
@@ -332,20 +332,20 @@ _DEPLOYMENT = {
 
 
 def full() -> Binding:
-    """A game with every part and coupling present, and a deployment that binds the persisting hookup.
+    """A game with every part and coupling present, and a rig that binds the persisting hookup.
 
     Returns
     -------
     Binding
         Its binding, whose reduced resolution is the whole resolution.
     """
-    return Binding(Filling(RESOLUTION, "full", _GAME), "full deployment", _DEPLOYMENT)
+    return Binding(Filling(RESOLUTION, "full", _GAME), "full rig", _DEPLOYMENT)
 
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
     """Section 4.8's minimal game: the domain, the process and C-K2, every other part null.
 
-    Its deployment binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
+    Its rig binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
     ``verbose persistence`` entry to None.
 
     Parameters
@@ -364,4 +364,4 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     fills |= {"rule check": NullFill("allowed"), "ledger rules": None}
     binds = {**_DEPLOYMENT, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
-    return Binding(filling, "minimal deployment", binds)
+    return Binding(filling, "minimal rig", binds)

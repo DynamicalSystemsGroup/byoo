@@ -160,7 +160,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(bind=own, measures=None, **kw):
-    """The functional office and the reduced one over the same deployment slots.
+    """The functional office and the reduced one over the same rig slots.
 
     A default variant leaves the reduced game to its own tables; a varied one gives both the same values.
     Each is bound by ``bind`` (an office binds no persisting hookup itself).

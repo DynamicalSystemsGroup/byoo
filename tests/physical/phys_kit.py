@@ -89,7 +89,7 @@ class Run:
     actuator
         The actuate slot; by default the kit's, over ``decl`` and ``world``.
     measures, processes
-        The deployment's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
+        The rig's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
         Whether the custodian persists every event, and whether it runs the ledger pipeline.
     afforded
@@ -258,7 +258,7 @@ def declaration_lines(path: Path) -> int:
     """The lines of an example module's declarations: its game function and conditions and maps (design 5.1).
 
     Counted are the physical lines of code of every top-level statement of the module that is not an import, not
-    the module's docstring and not ``board`` (the deployment's slots), leaving out blank lines, comments, and the
+    the module's docstring and not ``board`` (the rig's slots), leaving out blank lines, comments, and the
     docstrings of functions and of constants (a string expression statement). A file that holds its declarations
     among test code (EX-7's) marks them with the comment lines ``# declarations`` and ``# end declarations``, and
     only the lines between are counted.

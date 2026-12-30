@@ -1,7 +1,7 @@
 """The component map (WP15-D1) is derived from the logical records and the physical decisions.
 
 ``notes/mission-2/physical/component-map.md`` ends with a ``component_map:`` yaml block. This test parses it and checks,
-against the real files, WP15's R-1 (every board block, bound fitting, store and FA-1 addition has exactly one row, and
+against the real files, WP15's R-1 (every board block, bound adapter, store and FA-1 addition has exactly one row, and
 no row names an unknown logical item), R-2 (every dependency is justified by a decision record, the core's runtime set
 is inside PD-8's result, and today's core dependencies are accounted for), R-3 (a thin-code row says why no import does
 the job, the table's sums equal the decisions' yaml sums, and the arithmetic block is recomputed here) and R-6 (every

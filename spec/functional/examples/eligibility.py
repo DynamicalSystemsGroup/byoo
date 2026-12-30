@@ -44,14 +44,14 @@ The game, :class:`Eligibility`, declares:
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one. An outside change the adapters reported would raise one event, but K_ext
   is empty and they report none;
-- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
-  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the assessment. Raise
+  events here raises decision, actuation, assessment and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - no ledger part: ledger rules and the ledger pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty roles slot's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
   binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the ledger part.
 
-The deployment, :class:`Board`, binds:
+The rig, :class:`Board`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems of record;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``eligibility staff``, and
@@ -61,7 +61,7 @@ The deployment, :class:`Board`, binds:
   - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
     reads as none with token 0;
   - Aff_S: the systems of record do not afford an ``amend`` without a draft, and observation reports that;
-  - actuate stale-tests the positions, tokens and measurement index read;
+  - actuate stale-tests the positions, tokens and assessment index read;
 - the measure;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``), the only record. Each entry's versions in force map ``eligibility amendment`` to ``1``.
@@ -70,7 +70,7 @@ x₀ (:func:`initial`) holds one amendment case, not yet started: four synthetic
 and no draft.
 
 Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
-stale test does not cover the value δ applies (spec 1.4). The deployment assumes the draft is
+stale test does not cover the value δ applies (spec 1.4). The rig assumes the draft is
 unchanged between the checks and actuation: K_ext is empty, and amend is not afforded at review.
 Everything is synthetic.
 """
@@ -89,7 +89,7 @@ from functional.model import Binding, Filling, Tier
 VERSION = "1"
 """The game's version, in force in every entry it persists."""
 A_Y = "a_y"
-"""The measurement, which the base supplies with the metric part."""
+"""The assessment, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
 """The domain's variables, held per amendment case."""
 K_DER = {"changed": {"draft", "released", "cases"}}
@@ -231,7 +231,7 @@ class Eligibility:
         u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
-        at = None if u.action == A_Y else positions[u.case]  # the measurement reads ∅
+        at = None if u.action == A_Y else positions[u.case]  # the assessment reads ∅
         if any((r, u.action, s) in GRANTS for r in roles for s in (at and at.stage, "*")):
             return {
                 "verdict": ex.Ruling("allowed", reads={"positions": {u.case: at}} if at else {})
@@ -274,7 +274,7 @@ class Eligibility:
             or after.status != "allowed"
             or not (u.action == A_Y or u.action in self.rules)
         ):
-            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the assessment
         cases = sorted({c for c, k in obs if k in BETA})
 
         def by_case(values: Mapping) -> tuple:
@@ -292,7 +292,7 @@ class Eligibility:
         if raw is None:
             return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
-        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on metrics
+        if raw.as_if is None:  # the assessment: L(x̂), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
@@ -389,7 +389,7 @@ def initial() -> dict:
 
 
 def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
-    """A position, token or measurement index read has changed (spec 4.9, DEP-11)."""
+    """A position, token or assessment index read has changed (spec 4.9, DEP-11)."""
     index = None if held.y is None else held.y[1]
     return (
         any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
@@ -404,7 +404,7 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("o
 
 @dataclass
 class Board:
-    """The deployment: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
+    """The rig: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
 
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -468,7 +468,7 @@ class Board:
         return {"entries": z}
 
     def binding(self) -> Binding:
-        """The deployment's binding: no ledger pipeline, since the game has no ledger part."""
+        """The rig's binding: no ledger pipeline, since the game has no ledger part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
             "identify": self.identify,

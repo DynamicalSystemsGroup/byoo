@@ -19,10 +19,10 @@ Elapsed time is not a variable: it is derived, by a named condition, from two in
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
 entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The metric ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the readings, bound as the deployment's measure. The metric has no rule: the measurement
+pure function over the readings, bound as the rig's measure. The metric has no rule: the assessment
 reports it.
 
-The deployment's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
+The rig's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
 :func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the game is bound
 to, not to the game.
 
@@ -74,7 +74,7 @@ K_PHI["past_deadline"] = frozenset({"now", "deadline"})
 """The variables each condition reads (C-K2); both read the clock variable."""
 MU = {"valve_keepers": {"valve_keeper"}}
 GRANTS = frozenset(("valve_keeper", a, "*") for a in (*MOVES, A_Y))
-"""mu and Gamma (C-K1): the valve keeper is granted every action and the measurement at every stage."""
+"""mu and Gamma (C-K1): the valve keeper is granted every action and the assessment at every stage."""
 
 
 def _valid(p: Mapping[str, object]) -> bool:
@@ -125,7 +125,7 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 
 
 MEASURES = (time_short,)
-"""The deployment's measure, one per metric."""
+"""The rig's measure, one per metric."""
 
 
 def tank() -> GameDeclaration:

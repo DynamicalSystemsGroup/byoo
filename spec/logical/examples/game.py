@@ -5,7 +5,7 @@ Here the game declares the same domain and process and nothing else: the four ac
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
 metrics with their acceptable ranges; the directional rule of every action with the weights nu. The base components
-compute every block from them, and :func:`board` assembles the binding. The deployment's slots (authority,
+compute every block from them, and :func:`board` assembles the binding. The rig's slots (authority,
 adapters, systems of record, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
 slots; the measures are the same counts on the base's measure-input form, a mapping of each metric's inputs by case.
 """
@@ -88,7 +88,7 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 MEASURES = (stages_to_go, at_review, open_defects)
-"""The deployment's measures on each metric's inputs by case."""
+"""The rig's measures on each metric's inputs by case."""
 
 
 def work_queue(

@@ -3,7 +3,7 @@
 The game is the tests' own (a ticket desk), made of declarations and test-only slots: no functional example
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
-grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,
+grants by stage), the rules (elementwise, directional, inform only), the assessment, E_D reports, ``valid``,
 a condition reading y, the ledger rules (sigma, observation_variables) and the sensor's reads are each held in place.
 """
 
@@ -73,7 +73,7 @@ def maxed(p):
 
 
 def measured_ok(x):
-    """y's first value (the severity total) is at most three; cannot be determined before a measurement."""
+    """y's first value (the severity total) is at most three; cannot be determined before an assessment."""
     return None if x.measured is None else x.measured[0][0] <= 3
 
 
@@ -351,7 +351,7 @@ def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_rea
     assert refused(out[4]) == [] and x["held"].sigma["c1"].stage == "closed"
     assert out[4]["state check.verdict"].reads["index"] == {
         "y": 3
-    }  # the measurement's resolution index
+    }  # the assessment's resolution index
     assert [("index" in out[i]["state check.verdict"].reads) for i in (0, 1)] == [False, False]
 
 
@@ -384,7 +384,7 @@ def test_a_write_beyond_the_stages_scope_is_not_admissible():
     assert refused(out[2], "state check") == [("state check", ("not admissible",), ("severity",))]
 
 
-# The metric: estimates, the three rule forms, the measurement.
+# The metric: estimates, the three rule forms, the assessment.
 
 
 def test_an_elementwise_rule_allows_no_change_and_refuses_a_rise():
@@ -585,7 +585,7 @@ def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     assert "title" not in d.reads(
         "close"
     )  # writes nothing: its variable-triggered event cannot fire
-    assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
+    assert "title" not in d.reads("a_y")  # the assessment raises no E_P event
     assert "title" in d.reads()
     assert "title" in replace(
         d, ledger=(LogRule("decision", "s", observation_variables=("title",)),)
