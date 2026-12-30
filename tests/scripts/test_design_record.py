@@ -477,7 +477,7 @@ def make_root(tmp: Path) -> Path:
     """A small repository: two contracts, a spec file, a test file, an examples record and a research record."""
     files = {
         CONTRACTS: "## 1. The ids\n\n| Id | Contract | File | Unit |\n|---|---|---|---|\n"
-        "| C-P1 | The base | parts.md | U1 |\n| C-B1 | Adapter | bindings.md | U3 |\n",
+        "| C-P1 | The base | parts.md | u |\n| C-B1 | Adapter | bindings.md | u |\n",
         "notes/mission-2/architecture/contracts/parts.md": "## C-P1 The base\n\n**Version.** 0.2.\n\n## C-P2 Rules\n\n**Version.** 0.3.\n",
         "notes/mission-2/architecture/contracts/bindings.md": "## C-B1 Adapter\n\n**Version.** 0.4.\n",
         "spec/functional/base.py": "class Read:\n    pass\n\n\ndef entry():\n    pass\n",
