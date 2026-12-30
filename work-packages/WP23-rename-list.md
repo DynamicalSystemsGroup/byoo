@@ -46,11 +46,11 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 
 | Pattern | Path | Branch point | Head |
 |---|---|---|---|
-| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 123 / 7 |
+| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 36 / 6 |
 | `deployments?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `deployments?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
-| `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 8 / 4 |
-| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 5 / 2 |
+| `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 7 / 4 |
+| `measurements?` | `notes/mission-2/functional/` | 144 / 10 | 7 / 2 |
 | `measurements?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `measurements?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `measurements?` | `:(glob)notes/mission-2/architecture/*` | 2 / 2 | 2 / 2 |
@@ -65,7 +65,7 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 | `steps?` | `notes/mission-2/functional/` | 46 / 8 | 40 / 8 |
 | `steps?` | `notes/mission-2/architecture/figures/` | 5 / 5 | 3 / 3 |
 | `steps?` | `notes/mission-2/architecture/trade-studies/` | 12 / 7 | 12 / 7 |
-| `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 105 / 12 |
+| `steps?` | `:(glob)notes/mission-2/architecture/*` | 147 / 12 | 104 / 12 |
 | `realis?z?ations?` | `notes/mission-2/functional/` | 3 / 3 | 3 / 3 |
 | `realis?z?ations?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `realis?z?ations?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
@@ -350,19 +350,19 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 80 for 53 files; kept lines: 508 (deployment 283, measurement 62, fitting 26, trajectory 137).
+- Kept rows: 79 for 52 files; kept lines: 423 (deployment 195, measurement 65, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
 | a code name (an identifier) | 6 | 37 |
-| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running game) | 13 | 222 |
+| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running deployment) | 12 | 134 |
 | another product's deployment, not a rig of byoo's | 2 | 2 |
 | a scenario name that is a test id | 4 | 9 |
 | a trajectory of states, and its field | 19 | 129 |
 | a sensor's reading, or an analysis's read of the systems | 2 | 2 |
 | an event kind, and the code name `Measurement` | 11 | 14 |
-| a yaml term id, or a source's word quoted in its source's column | 2 | 5 |
+| a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
 | compared with a design record, renamed with the design set | 3 | 7 |
 | data of the vocabulary checks | 18 | 82 |
 
