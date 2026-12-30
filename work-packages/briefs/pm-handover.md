@@ -1,7 +1,9 @@
-# PM handover (WP15, physical architecture)
+# PM handover (WP22 delivered)
 
-State: D-1 to D-8 done on branch `WP15-int` (worktree `/Users/z/Documents/GitHub/byoo-wt/WP15`, base b964d757). Read `work-packages/WP15-review.md` (D-8, with the morning brief), `WP15-decisions.md`, `briefs/WP15-rulings.md`.
+State: WP22, phase 1, the research sprint (D-12), is delivered to the ACE for acceptance (dev `f8198613`; progress in `WP22-progress.md`, the evidence in `WP22-package-check.md` and its driver record `briefs/wp22-pc-driver.txt`). No unit is in flight; no worktree or branch of WP22 remains.
 
-Remaining: merge `WP15-int` into `dev` from the main checkout once `pgrep -f "check.sh --full"` is empty; push; `scripts/check.sh --full`; Linux CI green (`gh run list --branch dev`); fill R-9 and the merge sha in WP15-review.md; remove the worktree and branch. No unit is in flight.
+What the ACE does next: accepts WP22 (a row in `WP22-decisions.md`), places every discovery row (`WP22-discoveries.md`: faults F1 to F6, questions Q1 to Q9, none changed) in a scope, and reports the form check's known limits to the chief engineer as a deferral. Then phase 2 is broken down.
 
-Generated records: `PYTHONPATH=spec uv run python -m physical.component_map` and `-m physical.trace` (`--check` compares); never hand-edit component-map.md or trace.md.
+Known limits and flags (all in the package check): nine guard functions of the form check have untested branches, and its Link rule is loose; 24 upkeep cells hold no date (the ACE's call for 10 documentation pages); no entry says 'None found'. The form check checks form and the review reads content (D-5).
+
+To refresh the package check after any later change to the record: `pc_refresh.sh` then `build.sh` (driver record section 4 lists the counts and citations that move).

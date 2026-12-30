@@ -15,7 +15,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP19 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 7c6aaec2 (`WP19-decisions.md`) |
 | WP20 | PM10 (ACE accepts) | dev | accepted | | accepted by the ACE at dev 239c2ab9 (`WP20-decisions.md`); one named deferral: the slot checker's two edges (row 50) |
 | WP21 | PM10 (ACE accepts) | dev | accepted | M6, his merge | accepted by the ACE 2026-12-29 17:36 at dev 925f9746; no deferral |
-| WP22 | PM10 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-29 19:19 (`WP22-decisions.md`); phase 1, the research sprint (D-12) |
+| WP22 | PM11 (ACE accepts) | dev | delivered, awaiting the ACE's acceptance | | scope approved by the ACE 2026-12-29 19:19 (`WP22-decisions.md`); phase 1, the research sprint (D-12) |
 | WP19-C0a | test engineer | WP19-C0a | merged | | list skeleton, baseline ids, checker; review PASS |
 | WP19-C0b | test engineer | WP19-C0b | merged | | the inventory and the check of one binding; review PASS |
 | WP19-C1 | Python developer | WP19-C1 | merged | | one `bind`, `apart()`, `emulated_bind`, four requirements reworded; review PASS, CI green |
@@ -87,7 +87,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-U4 | technical researcher | WP22-U4 | merged |  | slots.md part two (metrics, ledger, playbooks, couplings); review PASS WITH FIXES, one fix round, CI green; `49b5abda` |
 | WP22-U5 | technical writer | WP22-U5 | merged |  | the index's three discovery tables, the Quotations list, the form check's binding of them, the vocabulary review; review PASS WITH FIXES, one fix round and a delta review PASS, CI green; `8713ba20` |
 | WP22-U6 | technical researcher | WP22-U6 | merged |  | every row of the Quotations list fetched and kept only if its words are on the page (53 rows; eight paraphrased); review PASS WITH FIXES, one fix round, CI green; `e3299e0e` |
-| WP22-PC | technical writer | WP22-PC | active | | the package check, `WP22-package-check.md` (R-1 to R-12 with evidence); written at `e3299e0e`, to be refreshed to the final head |
+| WP22-PC | technical writer | WP22-PC | merged |  | the package check, `WP22-package-check.md`, refreshed at dev `fcd375f7`; `f8198613` |
 | WP22-F | technical researcher | WP22-F | merged | | the prose fixes of the whole-package reviews; delta review PASS WITH FIXES, one date fixed, CI green; `1c72b7b3` |
 | WP22-G | test engineer | WP22-G | merged | | the form check closes three holes (link cell, Inventory, Receipts table); tiny review PASS WITH FIXES, one fix round, CI green; `d4cff7eb` |
-| WP22-H | technical researcher | WP22-H | active | | no licence 'not read' (33 cells), the CDS Hooks upkeep date, the couplings Contract field |
+| WP22-H | technical researcher | WP22-H | merged |  | no licence cell left unread (28 cells), the CDS Hooks and SMT-LIB dates, the couplings Contract field; review PASS WITH FIXES, one fix round, CI green; `fcd375f7` |

@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 00:32: WP22 delivered to the ACE for acceptance
+
+- **On dev at `f8198613`:** U0 to U6, the fix units F (`1c72b7b3`), G (`d4cff7eb`) and H (`fcd375f7`), and the package check (`WP22-package-check.md`, `briefs/wp22-pc-driver.txt`, refreshed at the final head with its `check.sh --full` output). Each unit had a fresh review and a gate; `ci/` branches and dev CI green (the run of the last records commit was queued at writing).
+- **The two whole-package reviews:** quotations raw-read, 53 of 53 verbatim; R-1 to R-12 and vocabulary PASS WITH FIXES, all 13 items and the ACE's extra rulings fixed by F, G and H (licences, upkeep dates, one date for each release, couplings contract, vocabulary, the check's three holes). Reviews of F, G and H each found one or two further items, fixed in their rounds.
+- **Discoveries (for the ACE to place):** 15 in the index: contract faults F1 to F6, changed reuse decisions none, new questions Q1 to Q9 (`WP22-discoveries.md`).
+- **Known limits (the ACE's deferral to the chief engineer):** nine guard functions of the form check have untested branches (`table_in`, `ml_problems`, `exists`, `placement_problems`, `searched_lists`, `faults_problems`, `cited_paths`, `blank`, `fault_ids`) and the Link rule's path alternative is loose; the form check checks form and the review reads content (D-5).
+- **For the ACE's eye, flagged in the package check:** 24 upkeep cells hold no date (14 standards or papers, 10 documentation pages whose page shows none): whether that meets R-4 for the 10 pages is the ACE's call; no entry says 'None found', so that path of D-5 is shown by planted cases only; the units' own red-before-green runs cannot be reproduced from the final state, so R-11 reproduces red by disabling 28 guards.
+- **Rework / blockers / deferrals:** no blocker. Rework: every unit had at least one fix round; the quotation problem (a sampled third not on its pages) led to U6 and the raw-read review.
+
 ## Tue 29 Dec 2026, 23:55: F and G merged; H started; the package check waits for the final head
 
 - **Merged to dev:** G (`d4cff7eb`): the form check closes three holes (a Link cell must hold a URL or a path; an Inventory must hold a backticked path or a quoted disposition; a Receipts table needs a data row); 199 tests; tiny review PASS WITH FIXES (a gap alternative that was itself a hole, removed), planted cases red then green. F (`1c72b7b3`): the prose fixes of the whole-package reviews (the five PyPI facts from the JSON API, the CDS Hooks licence, the SPDX ids and upkeep dates, one date for each scikit-learn release, the R-5, R-6, R-7, R-8 and R-10 items); delta review PASS WITH FIXES (one date), fixed. Gates and `ci/` branches green.
