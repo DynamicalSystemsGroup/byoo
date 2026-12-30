@@ -83,5 +83,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-U1 | technical researcher | WP22-U1 | merged |  | slots.md part one (world model, rules, roles); review PASS WITH FIXES, one fix round, CI green; `00059b9a` |
 | WP22-U2 | technical researcher | WP22-U2 | merged |  | hookups.md; review PASS, one small fix round, CI green; `f535e85a` |
 | WP22-U3 | technical researcher | WP22-U3 | merged |  | gaps.md; review PASS WITH FIXES, one fix round, CI green; `c7895ddf` |
-| WP22-U0b | test engineer | WP22-U0b | active |  | the form check guards an empty field body and a candidate-less table; planted cases red before green |
-| WP22-U4 | technical researcher | WP22-U4 | active | | slots.md part two (metrics, ledger, playbooks, couplings) and the extended slots test |
+| WP22-U0b | test engineer | WP22-U0b | merged |  | the form check guards an empty field body (comments, tags and entities ignored), a candidate-less table, an empty Receipts part; review PASS, two follow-up rounds, CI green; `3095e45d` |
+| WP22-U4 | technical researcher | WP22-U4 | merged |  | slots.md part two (metrics, ledger, playbooks, couplings); review PASS WITH FIXES, one fix round, CI green; `49b5abda` |
+| WP22-U5 | technical writer | WP22-U5 | active | | the index's three discovery tables, the quotations list, the form check's binding of them, the vocabulary review |

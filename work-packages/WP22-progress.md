@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 21:53: U0b and U4 merged; U5 started
+
+- **Merged to dev:** U0b (`3095e45d`: the form check's guards for an empty field body, a candidate-less table and an empty Receipts part; comments, tags and entities count as empty; its list frozen by the ACE) and U4 (`49b5abda`: metrics, ledger, playbooks, couplings; one fix round). Gates green, `ci/` branches green. All fourteen entries are on dev.
+- **Started:** U5 (the index's three discovery tables and the quotations list, the form check's binding of them, the vocabulary review) in `../byoo-wt/WP22-U5`.
+- **Discoveries:** 15 (faults 6, changed reuse 0, questions 9), checked by the units' reviews; `WP22-discoveries.md`.
+- **Next:** U5's fresh review and gate; the package check (R-1 to R-12 with evidence); the whole-package review, bounded to R-1 to R-12, which checks every quotation against its page (the ACE's call); the hand-over to the ACE.
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 21:18: U1, U2 and U3 merged; U4 and U0b started
 
 - **Merged to dev:** U1 (`00059b9a`), U2 (`f535e85a`; its gate re-run once after dev moved), U3 (`c7895ddf`). Each had a fresh review (U1 and U3 PASS WITH FIXES, U2 PASS), one small fix round read by the PM (14, 11 and 16 lines), `check.sh --full` green in the gate and CI green on the unit branch. The keep-both conflict in the test file at the second and third gates was resolved in the gate.
