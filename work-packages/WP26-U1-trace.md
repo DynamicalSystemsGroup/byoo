@@ -76,6 +76,14 @@ Points beyond his options, **for his explicit sight**:
 | 2.1: that a game may provide a potential; whether and where it declares one is not said | C-P3.8 |
 | 2.2: a rule of this kind is expressible and enforceable, and no game is required to declare one | C-P3.5 |
 
+Lines that said every game has a potential, reworded now that none is required (approved by the ACE; no entry added or removed; *unquantified* and *potential* already read consistently and are unchanged). All **for his explicit sight**:
+
+| Line | Old | New |
+|---|---|---|
+| Glossary intro paragraph | "where it has metrics, they make it interpretable as a potential game." | "where it has metrics, they may make it interpretable as a potential game." |
+| Glossary, *metric* | "Together the metrics make the game interpretable as a potential game:" | "Together the metrics may make the game interpretable as a potential game:" |
+| Crosswalk, *metric* definition | "A measure conditioned to be comparable and used in the game's potential." | "A measure conditioned to be comparable and used in the game's potential, where it has one." |
+
 ## Other
 
 - `README.md` section 6 is unchanged. The glossary lines are in *world model*, *rules* and *role* only, with the three crosswalk definitions that repeat them.
