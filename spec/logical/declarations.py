@@ -149,11 +149,18 @@ class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
     ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
-    ``(role, name, stage)``, the stage None for no case yet (the assessment's) and ``"*"`` for every stage.
+    ``(role, name, stage)``: it names an action and may name a role and a stage. The role ``"*"`` (no role
+    named) holds for every declared role, not for an actor holding none; the stage ``"*"`` (no stage named) at
+    every stage; the stage None is no case yet (the assessment's).
     """
 
     mu: Mapping[str, Collection[str]] | None
     grants: frozenset[tuple[str, str, str | None]]
+
+    def allows(self, roles: Collection[str], name: str, stage: str | None) -> bool:
+        """Whether a grant of the name at the stage (None: no case) is held by one of ``roles``, or by every role."""
+        held = (*roles, "*") if roles else ()  # an actor holding no role is granted nothing
+        return any((r, name, s) in self.grants for r in held for s in (stage, "*"))
 
 
 @dataclass(frozen=True)
@@ -294,6 +301,36 @@ class GameDeclaration:
                     f"action {a.name!r}: its hooks read the metric part, which is null"
                 )
 
+    def check_grants(self) -> None:
+        """C-K1.1, C-K1.3, at assembly: a grant names a declared action and may name a declared role and stage; ``"*"`` is reserved."""
+        if (roles := self.roles) is None:
+            return
+        declared = {
+            "role": {r for rs in (roles.mu or {"": {"none"}}).values() for r in rs},
+            "action": {a.name for a in self.actions} | {A_Y},
+            "stage": {
+                s[0] if isinstance(s, tuple) else s
+                for a in self.actions
+                for s in a.at
+                if s is not None
+            }
+            | set(self.scope),
+        }
+        for kind, names in declared.items():
+            if "*" in names:
+                raise ValueError(f"C-K1: {kind} named '*', which is reserved for every {kind}")
+        for role, name, stage in roles.grants:
+            for kind, named, free in (
+                ("role", role, "*"),
+                ("action", name, None),
+                ("stage", stage, "*"),
+            ):
+                if named not in (free, None) and named not in declared[kind]:
+                    raise ValueError(
+                        f"C-K1: grant {(role, name, stage)!r} names undeclared {kind} {named!r}"
+                        " (a grant names an action and may name a declared role and stage)"
+                    )
+
     @property
     def coupled(self) -> bool:
         """Whether C-K2 is present: conditions read variables, writes are declared and scoped."""
@@ -355,7 +392,7 @@ class GameDeclaration:
         """
         if self.roles is None:
             return name != A_Y or self.metric is not None
-        return any((r, name, s) in self.roles.grants for r in roles for s in (stage, "*"))
+        return self.roles.allows(roles, name, stage)
 
     def listed_variables(self, role: str, stage: str | None) -> frozenset[str]:
         """The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.
