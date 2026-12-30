@@ -79,4 +79,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP21-R7 | PM (prose) | WP21-R7 | merged | | the record's five sentences the R-7 review found stale (bdc093bc) |
 | WP21-R8 | Python developer | WP21-R8 | merged | | the whole-package review's record and checker fixes (fb5dceab) |
 | WP21-U3 | Python developer | WP21-U3 | merged | | the move of the glossary and crosswalk to `docs/vocabulary/` (seven commits and a fix round) |
-| WP22-U0 | technical writer | WP22-U0 | active | | the record's index (items, overlaps, section 6 account, the machine-learning section, sources) and the form check with its planted cases |
+| WP22-U0 | technical writer | WP22-U0 | merged | | the record's index and the form check (93 cases); two fix rounds and two reviews; size accepted (e9da2a24) |
