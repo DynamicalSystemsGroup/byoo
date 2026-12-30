@@ -23,10 +23,9 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime, timedelta
 
 from functional import base as ex
-from functional.base import HeldState, MoveResult, Permissible, Read, Shock
+from functional.base import HeldState, MoveResult, Permissible, Read, Shock, instant
 from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
@@ -143,13 +142,8 @@ def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
     return world.record(key)
 
 
-EPOCH = datetime(2026, 1, 1, tzinfo=UTC)
-"""The emulated world's first instant: resolution 0."""
-
-
-def resolution_instant(n: int) -> str:
-    """The emulated world's instant at resolution ``n``, ISO 8601 with offset: ``n`` seconds after :data:`EPOCH`."""
-    return (EPOCH + timedelta(seconds=n)).isoformat()
+resolution_instant = instant
+"""The emulated world's instant at resolution ``n``: the spec's own :func:`functional.base.instant`, one for both."""
 
 
 @dataclass(frozen=True)
@@ -176,7 +170,7 @@ class Sensor:
         or empty is refused at assembly. A fixture's procedure is an example's choice.
     clock
         ``clock(n) -> str``: the time it took the reading at resolution ``n``, ISO 8601 with offset. By default the
-        time is that of the emulated world's own resolution: the n-th second after :data:`EPOCH`, so every kit sensor
+        time is that of the emulated world's own resolution: the spec's :func:`functional.base.instant`, so every kit sensor
         supplies a time and none is a stub that omits it.
     """
 

@@ -8,15 +8,16 @@ read raises, naming the sensor, and nothing enters the state of play. Every sens
 from __future__ import annotations
 
 from dataclasses import fields, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 from contract_examples.fishery import CASE, START, Run, fishery, gauges
-from functional.base import Read
+from functional.base import Act, HeldState, Pos, Read, instant
 from logical import binding as bd
+from logical.declarations import with_declared_reads
 from logical.examples import sensing as ls
-from support.world import EmulatedWorld, Sensor
+from support.world import EmulatedWorld, Sensor, resolution_instant
 
 TAKEN = "2026-12-30T09:00:00-05:00"
 
@@ -74,22 +75,28 @@ def test_a_kit_sensor_supplies_the_time_of_the_emulated_resolution_or_its_own_cl
 class Omit:
     """A fault that makes the sensor a stub: each reading it returns omits ``field``."""
 
-    def __init__(self, field):
-        self.field = field
+    def __init__(self, field, value=None):
+        self.field, self.value = field, value
 
     def apply(self, key, record):
-        return replace(record, **{self.field: None})
+        return replace(record, **{self.field: self.value})
 
 
 @pytest.mark.parametrize(
-    ("field", "what"), [("taken_at", "the time it took it"), ("procedure", "its procedure")]
+    ("field", "value", "what"),
+    [
+        ("taken_at", None, "the time it took it"),
+        ("taken_at", "", "the time it took it"),
+        ("procedure", None, "its procedure"),
+        ("procedure", "", "its procedure"),
+    ],
 )
 def test_a_reading_returned_without_its_time_or_procedure_is_a_code_failure_and_changes_nothing(
-    field, what
+    field, value, what
 ):
     world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
     sonar, trawl, tally = gauges(world)
-    run = Run(sensors=[sonar.faulted(Omit(field)), trawl, tally])
+    run = Run(sensors=[sonar.faulted(Omit(field, value)), trawl, tally])
     run.do("open_season")
     before = run.x
     with pytest.raises(
@@ -124,3 +131,26 @@ def test_the_base_checks_no_proof_of_a_source_a_second_sensor_may_carry_the_same
     sonar, trawl, tally = gauges(world)
     twin = Sensor("sonar", world, {"extra": "stock"}, procedure="anything")
     assert callable(bd.observation(fishery(), [sonar, trawl, tally, twin], None))
+
+
+def test_the_records_reading_adapter_gives_each_reading_a_procedure_and_a_time():
+    decl = fishery()
+    rig = lambda i: {"observation": {}}  # a rig whose sensor read nothing of its own
+    sense = with_declared_reads(rig, decl, "records")
+    i = {
+        "move": Act("harvest", CASE, {"haul": 1.0}),
+        "held": HeldState({CASE: Pos("open")}),
+        "world": {(CASE, "stock"): (40.0, 1)},
+    }
+    seen = sense(i)["observation"]
+    assert seen and all(isinstance(r, Read) for r in seen.values())
+    assert all(r.procedure and r.taken_at for r in seen.values())
+
+
+@pytest.mark.parametrize("n", [0, 59, 3600, 86_399, 86_400, 100_000, 10_000_000])
+def test_a_resolutions_instant_is_a_valid_instant_for_any_index(n):
+    got = datetime.fromisoformat(instant(n))
+    assert got.utcoffset() is not None and got == datetime(2026, 1, 1, tzinfo=UTC) + timedelta(
+        seconds=n
+    )
+    assert resolution_instant(n) == instant(n)  # the kit's time is the spec's, not a second one

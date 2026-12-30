@@ -943,7 +943,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
     assert isinstance(
         bd.bind(
             decl,
-            [Faking("s", world, procedure="emulated read")],
+            [Faking("s", world, procedure="faked read")],
             Overriding(decl, world),
             CUSTODIAN(),
         ),

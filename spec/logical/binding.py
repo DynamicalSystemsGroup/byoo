@@ -84,7 +84,7 @@ def observation(
     def complete(s: object, r: ex.Read) -> ex.Read:
         """The reading as the sensor returned it; one without its time or procedure is a code failure (C-B1.5)."""
         for what, got in (("the time it took it", r.taken_at), ("its procedure", r.procedure)):
-            if got is None:
+            if not got:
                 raise ValueError(f"sensor {s.name!r} returned a reading without {what} (C-B1.5)")
         return r
 

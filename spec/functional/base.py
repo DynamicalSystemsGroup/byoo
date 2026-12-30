@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
+from datetime import UTC, datetime, timedelta
 from typing import NamedTuple
 
 from functional import byoo as b
@@ -109,8 +110,8 @@ class Read:
 
 
 def instant(n: int) -> str:
-    """The time a filling's sensor took a reading at resolution ``n``: ``n`` seconds into the example's day, ISO 8601."""
-    return f"2026-01-01T{n // 3600:02d}:{n // 60 % 60:02d}:{n % 60:02d}+00:00"
+    """The time a filling's sensor took a reading at resolution ``n``: ``n`` seconds after 2026-01-01 UTC, ISO 8601."""
+    return (datetime(2026, 1, 1, tzinfo=UTC) + timedelta(seconds=n)).isoformat()
 
 
 @dataclass(frozen=True)
