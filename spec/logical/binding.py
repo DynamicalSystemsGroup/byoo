@@ -93,6 +93,8 @@ def observation(
         reports = tuple(
             ex.Report(s.reports, c, {v: reads[c, v].value}) for s, (c, v) in news if (c, v) in reads
         )
+        reads, changes = decl.bearing(reads)  # the world model's observation update (C-P1.9)
+        reports += changes
         return {
             "positions": dict(held.sigma),
             "observation": reads,

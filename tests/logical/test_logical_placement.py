@@ -167,7 +167,13 @@ def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold
         rig.resolve("pat", "approve") == OK and rig.stage == "approved"
     )  # the same person, both eyes
     # nothing a game declares can see the actor: a condition reads the belief, which holds none
-    assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
+    assert set(ex.Belief.__dataclass_fields__) == {
+        "case",
+        "positions",
+        "observation",
+        "measured",
+        "forecast",
+    }
 
 
 # Deadlines and check-ups: time is a sensor.

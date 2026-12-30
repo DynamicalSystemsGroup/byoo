@@ -104,12 +104,14 @@ class Read:
 @dataclass(frozen=True)
 class Belief:
     """The belief x̂ a condition reads: the move's case, every position σ, the observation ξ̂
-    and y, the last assessment: None before one, or where no C-K4 condition read brings it."""
+    and y, the last assessment: None before one, or where no C-K4 condition read brings it. ``forecast`` is the
+    facts the condition being checked asked a forecast of, none for a condition that asked none (C-K2.3)."""
 
     case: str | None
     positions: Mapping[str, Pos | None]
     observation: Mapping[tuple[str, str], Read]
     measured: tuple | None
+    forecast: Mapping[str, object] = field(default_factory=dict)
 
 
 class Questions(NamedTuple):
@@ -174,12 +176,37 @@ class HeldState:
     n: int = 0
 
 
+CHANGE_KINDS = ("move", "forecast", "observation")
+"""The kind of each change to the state of play (C-P1.10)."""
+
+
+@dataclass(frozen=True)
+class Change:
+    """A change to the state of play, with its kind: the facts it gives, and when.
+
+    ``when`` is the index n of the move or the reading, and for a forecast the interval asked for. A move's change
+    is on its move result and a forecast's on the reads of the check that asked; an observation's is a report of
+    the kind ``observation``, whose facts carry the reading's source and time (C-P1.9, C-P1.11).
+    """
+
+    kind: str
+    case: str | None
+    facts: Mapping[str, object]
+    when: object = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in CHANGE_KINDS:
+            raise ValueError(f"a change's kind is one of {CHANGE_KINDS}, not {self.kind!r}")
+
+
 @dataclass(frozen=True)
 class MoveResult:
-    """A move's result: actuated, no write, stale or cannot be determined; the variables written."""
+    """A move's result: actuated, no write, stale or cannot be determined; the variables written, and the move's
+    changes where the world model's update gave them."""
 
     kind: str
     written: tuple[str, ...] = ()
+    changes: tuple[Change, ...] = ()
 
 
 @dataclass(frozen=True)

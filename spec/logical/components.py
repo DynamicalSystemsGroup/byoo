@@ -10,7 +10,7 @@ tau, metric evaluation over cond_i). A null part takes the null filling of ``min
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from functional import base as ex
@@ -250,8 +250,19 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         found += [("not admissible", k) for k in sorted(wr - scope)]
         x = ex.Belief(u.case, i["positions"], i.get("observation") or {}, i.get("last"))
         conds = [(s, d.condition(n)) for s, n in a.guards]
+        asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
-            v, soft = phi.fn(x), strength.startswith("SHOULD")
+            seen = x
+            if phi.forecast:
+                state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
+                got = {
+                    k: v
+                    for k, v in d.updates.forecast(state, phi.over).items()
+                    if k in phi.forecast
+                }
+                asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
+                seen = replace(x, forecast=got)
+            v, soft = phi.fn(seen), strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)
                 why |= {} if reason is None else {phi.name: reason}
@@ -271,6 +282,8 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             "positions": x.positions if d.sigma_reads == "all" else {u.case: at},
             "tokens": tokens,
         }
+        if asked:
+            reads["forecasts"] = asked
         if any(phi.y for _, phi in conds):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
         kw = {"warnings": tuple(warn), "reads": reads, "reasons": why}

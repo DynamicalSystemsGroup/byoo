@@ -26,7 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock
-from logical.declarations import A_Y, GameDeclaration, Key
+from logical.declarations import A_Y, GameDeclaration, Key, OutsideDeclared
 
 from support.faults import Fault, departing, drifting
 
@@ -303,9 +303,15 @@ class Actuator:
         if self._stale(d.reads, held):
             return {"move_result": MoveResult("stale"), **world_state}
         u = d.move
-        names = self._written(u)
+        names, changes = self._written(u), ()
         if names:
-            values = dict(self.decl.writes(u.action, u.params))
+            state = {k: v for (c, k), v in self.world.values().items() if c == u.case}
+            try:
+                values = dict(self.decl.writes(u.action, u.params, state, held.n))
+            except OutsideDeclared:  # a write beyond what the update declares is not admissible
+                return {"move_result": MoveResult("not admissible"), **world_state}
+            if values and self.decl.action(u.action).update:
+                changes = (ex.Change("move", u.case, dict(values), held.n),)
             missing = names - values.keys()
             if missing:
                 supplied = (
@@ -319,7 +325,7 @@ class Actuator:
             self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
         kind = "actuated" if names or u.action == A_Y else "no write"
         return {
-            "move_result": MoveResult(kind, tuple(sorted(names))),
+            "move_result": MoveResult(kind, tuple(sorted(names)), changes),
             "world": self.world.snapshot(),
         }
 

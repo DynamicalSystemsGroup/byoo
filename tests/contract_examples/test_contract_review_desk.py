@@ -101,7 +101,14 @@ def test_q8_a_guard_says_why_it_is_undetermined_and_two_reasons_give_two_refusal
     assert refusals(outstanding) == refusals(unread) == UNDETERMINED
     assert reasons(outstanding) == {"reports_settled": "a report is outstanding"}
     assert reasons(unread) == {"reports_settled": "the reports have not been read"}
-    assert [f.name for f in dataclasses.fields(Condition)] == ["name", "fn", "reads", "y"]
+    assert [f.name for f in dataclasses.fields(Condition)] == [
+        "name",
+        "fn",
+        "reads",
+        "y",
+        "forecast",
+        "over",
+    ]
     names = {f.name for f in dataclasses.fields(declarations.GameDeclaration)}
     assert not {n for n in names if "coupl" in n.lower()}
     assert not [n for n in dir(declarations) if "coupl" in n.lower()]
