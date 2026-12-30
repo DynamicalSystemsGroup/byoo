@@ -185,8 +185,7 @@ def role_assignment(d: GameDeclaration) -> Fill:
 
 
 def role_check(d: GameDeclaration) -> Fill:
-    """Gamma: allows if a held role has a grant of the name at the case's stage (or at every stage)."""
-    grants = d.roles.grants if d.roles else frozenset()
+    """Gamma: allows if a held role has a grant of the name at the case's stage, a grant with no role or no stage counting."""
 
     def fill(i: Mapping) -> dict:
         u, roles, positions = i["move"], i["roles"], i["positions"]
@@ -195,7 +194,7 @@ def role_check(d: GameDeclaration) -> Fill:
         at = (
             None if u.action == A_Y or u.case is None else positions[u.case]
         )  # the assessment, and a read of no case, read the empty position
-        if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
+        if d.roles and d.roles.allows(roles, u.action, at and at.stage):
             reads = {"positions": {u.case: at}} if at and d.role_reads else {}
             return {"verdict": ex.Ruling("allowed", reads=reads)}
         return {"verdict": ex.refused([("not permissible to the role", u.action)])}
@@ -439,6 +438,7 @@ def filling(d: GameDeclaration) -> Filling:
     ):  # a game with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
         cut = (*d.off, *(c for c in ("C-K3", "C-K4") if c not in d.off))
     if d.roles:
+        d.check_grants()
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
     if d.metric or hooked:
         fills |= {"measure inputs": measure_inputs(d), "metric evaluation": metric_evaluation(d)}
