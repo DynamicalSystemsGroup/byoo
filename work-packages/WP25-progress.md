@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 13:54: WP25-F merged; for the ACE's acceptance
+
+- **Merged:** `842af82a` (check.sh --full rc=0, 3,497 passed; ci/WP25-F green). Index: Q1 ruled at 13:33; X7, F1, Q8 and F2 at 13:10; the sittings paragraph records the first sitting. Request 1 gains a Ruled header row (13:10, 13:33, 13:34); its questions stay as put. 3.1 (b) to (d) and 4.5 (b) and (c) rewritten to the rulings. The PM added the bearings the builder listed, evenly across options: 4.1, 4.3 (b) and (c), 4.4 (and its Options paragraph), 4.5, 5.1 and 5.2; the 2.1 and 2.2 lines were left out (the rule's estimate is the oracle's play of each move, which no ruling changes). The check (+108 lines) reads each ruling time against a decisions row titled his ruling, in full, keeps a question's items in step, and requires a bearing on a ruled question to say "as ruled (hh:mm)".
+- **Review:** PASS WITH FIXES; one round with exact text (3.1 (d) and 4.3 (c) softened to the ruling's "may"; one citation form; 4.5's measured-update wording; the time matched in full), read by the PM.
+
 ## Wed 30 Dec 2026, 13:39: WP25-F started (the ACE's direction)
 
 - Request 1 is ruled (`MISSION-3-decisions.md`, 13:10, 13:33, clarified 13:34). Before the second sitting, the ACE asked for a follow-on unit: requests 2 to 5 brought into line where a line rests on a request 1 option he did not choose (3.1 (b) to (d); 4.5 (b) and (c)), batch 1 marked ruled in the index with the row times, and the check extended to read them. Brief: `briefs/wp25-f-brief.txt`. The places where a ruling newly bears are listed for the ACE, not edited.
