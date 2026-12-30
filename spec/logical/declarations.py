@@ -495,10 +495,18 @@ class GameDeclaration:
             return frozenset()
         if a.wr is not None or not a.params:
             return a.written({})
+        return self._probed(a) or frozenset()
+
+    @staticmethod
+    def _probed(a: Action) -> frozenset[str] | None:
+        """Wr(a) with every parameter the probe; None where the probe value cannot be used.
+
+        The probe gives every declared parameter, so a KeyError is a key no parameter names: a defect, and it raises.
+        """
         try:
             return a.written(dict.fromkeys(a.params, _PROBE))
-        except (KeyError, TypeError, ValueError, AttributeError):
-            return frozenset()
+        except (TypeError, ValueError, AttributeError):
+            return None
 
     def holds(self, roles: Collection[str], name: str, stage: str | None) -> bool:
         """Whether a role of ``roles`` is granted the name at the stage (None: no case; ``"*"`` grants count).
@@ -553,10 +561,7 @@ class GameDeclaration:
         """
         if params or not a.params or a.wr is not None:
             return a.written(params or {})
-        try:
-            return a.written(dict.fromkeys(a.params, _PROBE))
-        except (TypeError, ValueError, AttributeError):
-            return None
+        return GameDeclaration._probed(a)
 
     def _observation_variables(
         self, action: Action | None, params: Mapping[str, object] | None
