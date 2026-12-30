@@ -306,52 +306,156 @@ def fault_ids(text: str) -> set[str]:
 
 def count_problems(text: str, title: str, n: int, unit: str = "rows?") -> list[str]:
     """The section holds one count line ('N rows', or 'N spans') and N is the number counted."""
-    return []
+    body = "\n".join(section(text, title) or [])
+    counts = re.findall(rf"^(\d+) {unit}$", body, re.MULTILINE)
+    if len(counts) != 1:
+        return [f"{title}: needs one count line, 'N {unit.rstrip('?')}'"]
+    return (
+        [] if int(counts[0]) == n else [f"{title}: the count line says {counts[0]}, there are {n}"]
+    )
 
 
-def discovery_problems(text: str, title: str, columns: list[str], prefix: str, root: Path) -> list[str]:
+def discovery_problems(
+    text: str, title: str, columns: list[str], prefix: str, root: Path
+) -> list[str]:
     """A table of discoveries: its columns, a count line, and in each row every cell, a unique id, a date, items, a home."""
-    return []
+    rows, found = table_in(text, title, columns)
+    if found:
+        return found
+    found = count_problems(text, title, len(rows))
+    found += [f"{title}: repeated id: {i}" for i, n in Counter(r[0] for r in rows).items() if n > 1]
+    for row in rows:
+        cell = dict(zip(columns, row))
+        problems = [f"the {name} cell is empty" for name, value in cell.items() if not value]
+        if not re.fullmatch(rf"{prefix}\d+", cell["id"]):
+            problems.append(f"the id must be {prefix}<number>")
+        if not iso(cell["date"]):
+            problems.append(f"the date '{cell['date']}' is not ISO (YYYY-MM-DD)")
+        problems += [
+            f"'{n}' is not one of the fourteen items"
+            for n in cell["item"].split(", ")
+            if n not in ITEMS
+        ]
+        if not HOME.match(cell["proposed home"]):
+            problems.append("the proposed home must begin 'phase 2', 'phase 3' or 'package: '")
+        problems += path_problems("Evidence", cell["evidence"], root)
+        if "contract path" in cell:
+            problems += [] if cited_paths(cell["contract path"]) else ["no contract path is cited"]
+            problems += path_problems("Contract path", cell["contract path"], root)
+        found += [f"{title}: {row[0]}: {problem}" for problem in problems]
+    return found
 
 
 def disposition_problems(text: str, inventory: dict[str, str]) -> list[str]:
     """The dispositions section is a table of changes or 'None changed.', and then no entry's Inventory says changed."""
-    return []
+    title = SECTIONS[5]
+    lines = section(text, title)
+    if lines is None:
+        return [f"missing section: {title}"]
+    if tables(lines):
+        rows, found = table_in(text, title, DISPOSITION_COLUMNS)
+        found = found or count_problems(text, title, len(rows))
+        found += [f"{title}: {r[0]}: a cell is empty" for r in rows if not all(r)]
+        return found + [
+            f"{title}: {r[0]}: the proposed home is not one of the three"
+            for r in rows
+            if not HOME.match(r[-1])
+        ]
+    found = count_problems(text, title, 0)
+    if not re.search(r"^None changed\.", "\n".join(lines), re.MULTILINE):
+        found.append(f"{title}: must be a table or begin 'None changed.'")
+    return found + [
+        f"{title}: 'None changed.', but the Inventory field of {name} says changed"
+        for name, content in inventory.items()
+        if re.search(r"\bchanged\b", content, re.IGNORECASE)
+    ]
 
 
 def binding_problems(text: str, faults: dict[str, str]) -> list[str]:
     """Each entry's Contract faults field names the ids of the faults whose item it is, and no others."""
-    return []
-
-
-def spans(body: str) -> list[str]:
-    """The text inside quotation marks, single or double, in `body`."""
-    return []
-
-
-def quotation_problems(text: str, bodies: dict[str, str]) -> list[str]:
-    """The list of quotations: each is in the entry it names, with a source URL that its Candidates holds."""
-    return []
-
-
-def unlisted_problems(name: str, body: str, listed: set[tuple[str, str]], known) -> list[str]:
-    """A quotation of four words or more outside the Inventory field is listed or is byoo's own text."""
-    return []
+    rows, _ = table_in(text, SECTIONS[4], FAULT_COLUMNS)
+    found = []
+    for name in ITEMS:
+        expected = {row[0] for row in rows if name in row[3].split(", ")}
+        named = set(FAULT_ID.findall(faults.get(name, "")))
+        if named != expected:
+            found.append(
+                f"{name}: Contract faults names {sorted(named)}, the index lists {sorted(expected)} for it"
+            )
+    return found
 
 
 def reference_problems(text: str, bodies: dict[str, str]) -> list[str]:
     """A question id (Q1 ...) in an entry is a row of the New questions table."""
-    return []
+    rows, _ = table_in(text, SECTIONS[6], QUESTION_COLUMNS)
+    ids = {row[0] for row in rows}
+    return [
+        f"{name}: {q} is no row of the New questions table"
+        for name, body in bodies.items()
+        for q in sorted(set(re.findall(r"\bQ\d+\b", body)) - ids)
+    ]
+
+
+def spans(body: str) -> list[str]:
+    """The text inside quotation marks, single or double, in `body`."""
+    return [m.group(1) or m.group(2) for m in SPAN.finditer(body)]
+
+
+def quotation_problems(text: str, bodies: dict[str, str]) -> list[str]:
+    """The list of quotations: each is in the entry it names, with a source URL that its Candidates holds."""
+    title = SECTIONS[7]
+    rows, found = table_in(text, title, QUOTATION_COLUMNS)
+    if found:
+        return found
+    found = count_problems(text, title, len(rows))
+    for row in rows:
+        quote, _, url, name, _ = row
+        body = bodies.get(name)
+        problems = [
+            f"the {col} cell is empty" for col, cell in zip(QUOTATION_COLUMNS, row) if not cell
+        ]
+        if body is None:
+            problems.append(f"the entry '{name}' is not one of the fourteen items")
+        else:
+            candidates = dict(fields(body)).get("Candidates", "")
+            if quote not in body:
+                problems.append("the entry does not hold this text verbatim")
+            if not re.fullmatch(r"https?://\S+", url) or not re.search(
+                re.escape(url) + r"(?![\w/#%-])", candidates
+            ):
+                problems.append("the source URL is no link in the entry's Candidates")
+        found += [f"{title}: {quote[:40]}: {problem}" for problem in problems]
+    return found
 
 
 def own_text(root: Path):
     """A function that says whether a text is in a document of byoo (this tree or the first mission's commit)."""
-    return lambda text: False
+    apart = ["--", ".", ":!notes/mission-3/research", ":!tests/scripts/test_research_record.py"]
+
+    def known(text: str) -> bool:
+        probe = ["git", "grep", "-F", "-i", "-q", "-e", text]
+        for command in (probe + apart, probe + ["f2d8fcec", "--"]):
+            if subprocess.run(command, cwd=root, capture_output=True, check=False).returncode == 0:
+                return True
+        return False
+
+    return known
+
+
+def unlisted_problems(name: str, body: str, listed: set[tuple[str, str]], known) -> list[str]:
+    """A quotation of four words or more outside the Inventory field is listed or is byoo's own text."""
+    return [
+        f"{name}: {label}: '{quote[:50]}' is in no Quotations row and is none of byoo's own text"
+        for label, content in fields(body)
+        if label != "Inventory"
+        for quote in spans(content)
+        if len(quote.split()) >= MIN_WORDS and (name, quote) not in listed and not known(quote)
+    ]
 
 
 def other_spans(bodies: dict[str, str], listed: set[tuple[str, str]]) -> int:
     """How many spans of quoted text in the entries are not a listed quotation."""
-    return 0
+    return sum(1 for name, body in bodies.items() for q in spans(body) if (name, q) not in listed)
 
 
 # --- the checks: an area file and its entries --------------------------------------------------------
@@ -604,7 +708,14 @@ FAULT_ROW = [
     "`MISSION-3.md`, read 2026-12-29",
     "phase 3 (the reason)",
 ]
-QUESTION_ROW = ["Q1", "a name", "2026-12-29", "ledger", "`MISSION-3.md`, read 2026-12-29", "phase 2"]
+QUESTION_ROW = [
+    "Q1",
+    "a name",
+    "2026-12-29",
+    "ledger",
+    "`MISSION-3.md`, read 2026-12-29",
+    "phase 2",
+]
 DISPOSITION_ROW = ["sensor", "R-6", "move", "reuse", "`MISSION-3.md`", "package: a small one"]
 QUOTE = "one two three four five"
 
@@ -812,12 +923,27 @@ def test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong(
     said = {**none, "oracle": "reuse; `changed` from the inventory."}
     assert some(disposition_problems(index(), said), "oracle")
     assert some(disposition_problems(index({title: "None changed.\n\n1 rows"}), none), "count")
-    assert some(disposition_problems(index({title: "Nothing moved.\n\n0 rows"}), none), "None changed")
+    assert some(
+        disposition_problems(index({title: "Nothing moved.\n\n0 rows"}), none), "None changed"
+    )
     table = index({title: md(DISPOSITION_COLUMNS, [DISPOSITION_ROW])})
     assert disposition_problems(table, said) == []
-    assert some(disposition_problems(index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 3, "")])}), none), "empty")
-    assert some(disposition_problems(index({title: md(DISPOSITION_COLUMNS, [DISPOSITION_ROW], 2)}), none), "count")
-    assert some(disposition_problems(index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 5, "x")])}), none), "home")
+    assert some(
+        disposition_problems(
+            index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 3, "")])}), none
+        ),
+        "empty",
+    )
+    assert some(
+        disposition_problems(index({title: md(DISPOSITION_COLUMNS, [DISPOSITION_ROW], 2)}), none),
+        "count",
+    )
+    assert some(
+        disposition_problems(
+            index({title: md(DISPOSITION_COLUMNS, [at(DISPOSITION_ROW, 5, "x")])}), none
+        ),
+        "home",
+    )
 
 
 def test_each_entrys_contract_faults_names_the_faults_of_its_item_and_no_others():
@@ -842,7 +968,9 @@ def quoted(takes: str = f"The page says '{QUOTE}'.") -> dict[str, str]:
 
 
 def quotations(*rows: list[str], bodies: dict[str, str] | None = None) -> list[str]:
-    text = index({SECTIONS[7]: md(QUOTATION_COLUMNS, list(rows)) + "\n### Not quotations\n\n0 spans"})
+    text = index(
+        {SECTIONS[7]: md(QUOTATION_COLUMNS, list(rows)) + "\n### Not quotations\n\n0 spans"}
+    )
     return quotation_problems(text, bodies if bodies is not None else quoted())
 
 
@@ -859,7 +987,9 @@ def test_a_listed_quotation_is_in_its_entry_with_a_source_url_the_entry_links():
     assert some(quotations(at(QUOTE_ROW, 3, "extras")), "fourteen")
     assert some(quotations(at(QUOTE_ROW, 4, "")), "empty")
     assert quotations(QUOTE_ROW, QUOTE_ROW) == []
-    text = index({SECTIONS[7]: md(QUOTATION_COLUMNS, [QUOTE_ROW], 3) + "\n### Not quotations\n\n0 spans"})
+    text = index(
+        {SECTIONS[7]: md(QUOTATION_COLUMNS, [QUOTE_ROW], 3) + "\n### Not quotations\n\n0 spans"}
+    )
     assert some(quotation_problems(text, quoted()), "count")
 
 
@@ -878,7 +1008,10 @@ def test_an_unlisted_quotation_of_four_words_or_more_fails_unless_it_is_byoos_ow
     assert unlisted_problems("sensor", body, set(), lambda q: q == QUOTE) == []
     double = quoted(f'The page says "{QUOTE}".')["sensor"]
     assert some(unlisted_problems("sensor", double, set(), never), "Quotations")
-    assert unlisted_problems("sensor", quoted("The page says 'two three'.")["sensor"], set(), never) == []
+    assert (
+        unlisted_problems("sensor", quoted("The page says 'two three'.")["sensor"], set(), never)
+        == []
+    )
     inventory = entry("sensor", over={"Inventory": f"reuse; `confirmed`; it says '{QUOTE}'."})
     assert unlisted_problems("sensor", inventory, set(), never) == []
 
@@ -1217,7 +1350,11 @@ def test_the_gaps_file_has_one_entry_for_each_gap_and_each_entry_is_in_form():
 @pytest.fixture(scope="module")
 def bodies() -> dict[str, str]:
     """Every entry of the three area files, by item name."""
-    return {name: body for file in AREA.values() for name, body in entries((RESEARCH / file).read_text())}
+    return {
+        name: body
+        for file in AREA.values()
+        for name, body in entries((RESEARCH / file).read_text())
+    }
 
 
 def test_the_index_lists_each_contract_fault_once_with_its_evidence_and_a_proposed_home(index_text):
