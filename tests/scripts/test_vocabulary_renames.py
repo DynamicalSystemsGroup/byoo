@@ -250,6 +250,33 @@ def test_a_diff_that_changes_a_word_into_a_plural_or_a_name_fails():
     assert swap_problems("x = 1\n", "x = 1\ny = 2\n")
 
 
+def test_a_section_9_name_inside_an_identifier_is_one_swap_by_the_check_s_word_splitting():
+    old = (
+        "class Measurement:\n    pass\nFITTINGS = {1}\n"
+        "def test_a_measurement_s_reads(fitting_row, measurement_case): ...\n"
+        "x = ex.measurementTable(MeasurementCase)\n"
+    )
+    new = (
+        "class Assessment:\n    pass\nADAPTERS = {1}\n"
+        "def test_an_assessment_s_reads(adapter_row, assessment_case): ...\n"
+        "x = ex.assessmentTable(AssessmentCase)\n"
+    )
+    assert swap_problems(old, new) == []
+    assert swap_problems(old, new.replace("FITTINGS", "PLUGINS")) == []
+
+
+def test_an_identifier_diff_that_changes_more_than_the_section_9_word_fails():
+    assert swap_problems("measurement_case = 1\n", "assessment_kase = 1\n")
+    assert swap_problems("measurement_case = 1\n", "assessment_cases = 1\n")
+    assert swap_problems("def f(fitting): ...\n", "def f(plug): ...\n")
+
+
+def test_an_identifier_with_a_word_of_another_row_is_no_swap_for_that_row():
+    assert swap_problems("deployment_x = 1\n", "rig_x = 1\n")
+    assert swap_problems("trajectory_x = 1\n", "realisation_x = 1\n")
+    assert swap_problems("land_step = 1\n", "land_resolution = 1\n")
+
+
 # ---- the real tests ----
 
 

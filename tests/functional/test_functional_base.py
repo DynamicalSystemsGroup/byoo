@@ -266,7 +266,7 @@ MEASURERS = {
 
 
 @pytest.mark.parametrize("name", MEASURERS)
-def test_every_game_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
+def test_every_game_with_an_assessment_raises_its_decision_and_one_assessment_event(name):
     deployment, x0, who = MEASURERS[name]
     after, out = Evaluator(deployment().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
     events, o = out["raise events.events"], out["actuate.move_result"]

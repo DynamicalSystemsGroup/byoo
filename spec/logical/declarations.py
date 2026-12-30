@@ -258,7 +258,7 @@ class GameDeclaration:
     not_evaluated
         The reason a rule check gives when the state check refused, so that no estimate was computed.
         The default is the base's wording; a game whose example words it otherwise declares it here.
-    measurement_case
+    assessment_case
         The kind of refusal intake gives the assessment ``a_y`` when it is proposed with a case or
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
@@ -283,7 +283,7 @@ class GameDeclaration:
     sigma_reads: str = "all"
     token_reads: str = "action"
     not_evaluated: str = "an earlier check refused"
-    measurement_case: str = "malformed draft"
+    assessment_case: str = "malformed draft"
     role_reads: bool = True
     rule_reads: bool = True
 

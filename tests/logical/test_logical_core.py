@@ -362,7 +362,7 @@ def test_o5_reply_processed_is_fed_by_metric_evaluation_alone_and_decide_takes_n
     assert holders(resolution.Processed) == {"metric evaluation", "raise events", "reply"}
 
 
-def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
+def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment():
     for w in RESOLUTION.wires:
         if issubclass(w.source_type, (byoo.Estimate, resolution.Processed)):
             assert w.target.name not in {"decide", "actuate", "advance", "observation"}, ends(w)

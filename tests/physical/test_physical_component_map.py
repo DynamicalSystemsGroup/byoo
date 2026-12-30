@@ -44,7 +44,7 @@ HOOKUP_ROWS = {
 }
 KINDS = {"import", "stdlib", "thin", "via"}
 SCOPES = {"core", "adapter", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}
-BASES = {"block", "store", "fitting", "listing", "fa1", "cross"}
+BASES = {"block", "store", "adapter", "listing", "fa1", "cross"}
 LIMIT = 14998
 BASELINE = 15029
 
@@ -164,7 +164,7 @@ def _required() -> dict[str, str]:
     return need
 
 
-FITTINGS = {"clock sensor"}
+ADAPTERS = {"clock sensor"}
 
 
 def _logical_id_exists(lid: str) -> bool:
@@ -213,8 +213,8 @@ def test_no_row_names_an_unknown_logical_item(rows):
         lid = r["logical"]
         if r["basis"] == "cross":
             assert _logical_id_exists(lid), f"{r['id']}: logical id {lid!r} does not exist"
-        elif r["basis"] == "fitting":
-            assert lid in FITTINGS, f"{r['id']}: unknown fitting {lid!r}"
+        elif r["basis"] == "adapter":
+            assert lid in ADAPTERS, f"{r['id']}: unknown adapter {lid!r}"
             assert lid in (LOGICAL / "boundaries.md").read_text()
         else:
             assert need.get(lid) == r["basis"], (

@@ -124,7 +124,7 @@ def work_queue(
         off=("C-K4:condition",),
         token_reads="game",
         not_evaluated="the first stage refused the action",
-        measurement_case="case not held",
+        assessment_case="case not held",
         role_reads=False,
         rule_reads=False,
     )

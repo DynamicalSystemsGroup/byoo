@@ -160,7 +160,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
 
 
-def test_a_measurement_s_permissible_decision_carries_the_measurement_s_reads_and_actuate_stale_tests_them():
+def test_an_assessment_s_permissible_decision_carries_the_assessment_s_reads_and_actuate_stale_tests_them():
     ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y)))
     d, metrics = out["decide.decision"], out["metric evaluation.metrics"]
@@ -190,7 +190,7 @@ def test_an_actuation_event_carries_the_move_result_and_the_case_s_new_position(
     assert x["held"].sigma["c1"].stage == "doing"
 
 
-def test_a_grant_of_the_measurement_at_no_case_lets_only_that_role_measure():
+def test_a_grant_of_the_assessment_at_no_case_lets_only_that_role_measure():
     grants = {t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)}  # a_y at ∅
     ev = Evaluator(g.Floor(queue=g.WorkQueue(grants=frozenset(grants))).binding(), **BASE)
     for actor, ok in [("cy", True), ("ana", False)]:  # cy reviews; ana works

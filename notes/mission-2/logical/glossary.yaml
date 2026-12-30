@@ -289,8 +289,8 @@ terms:
     sources: ['boundaries.md 5']
     overlaps: [{with: 'adapter outcomes', how: 'distinct'}, {with: 'how an adapter reports a change', how: 'distinct'}, {with: 'read through a domain adapter', how: 'distinct'}]
     section: 'boundaries'
-  - id: 'fitting'
-    term: 'fitting'
+  - id: 'plugin'
+    term: 'plugin'
     symbol: ''
     meaning: 'A bound adapter of the engine to an outside, bound to a slot without changing the game: identity, storage, oracles, and the clock sensor are the custodian''s; the sensors and actuators are the world''s.'
     aka: ['binding of a slot']
@@ -414,7 +414,7 @@ terms:
   - id: 'board-configuration-option'
     term: 'board configuration option'
     symbol: ''
-    meaning: 'A setting of a base component''s behaviour on the game declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` ("all" or "case": which positions the checks read; base behaviour "all"). It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
+    meaning: 'A setting of a base component''s behaviour on the game declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `assessment_case`, `records`, `sensed_for` and `sigma_reads` ("all" or "case": which positions the checks read; base behaviour "all"). It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
     aka: ['board configuration options']
     sources: ['FA-1.md 7', '23:30', '00:10']
     overlaps: []
