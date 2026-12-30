@@ -1,0 +1,20 @@
+REVIEW WP26-U7 (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living, and reads them against their contract. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u7-brief.txt (the unit's contract), the F6 notice in notes/mission-3/design/requests/2-metrics.md, parts.md C-P3 (C-P3.3, C-P3.5, C-P3.8) and couplings.md C-K4.4 on dev. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U7 diff dev...WP26-U7`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u7-review/, deleted after.
+
+The builder's choices, to judge each (sound, beyond the contract, or wrong, with the exact fix):
+(a) `eps: float | None = None` with `__post_init__` raising `ValueError("C-P3.3: the metric 'x' declares no acceptable range")` at construction, keeping the field order (positional callers and the Q6 field-order pin). Does a default of None that refuses meet "loses its default range" and the notice's "a metric declared with no range is refused, naming the metric"? Is construction the right place (the notice: at assembly, the way of refusing the applying package's choice)?
+(b) Each of the four example games and the tests declare `eps=0.0` (the old default) because their text implies no range. Is any game's text in fact implying a range (read each game's docstring and metric)? `fishery()`'s default range is now 0.0.
+(c) The F6 row now reads `held`, home `none`, citing the two remaining pins. Is that the right result per the examples record's own vocabulary for a departure now corrected (read the README's result legend and how other corrected rows read)?
+(d) The planted checks in tests/logical/test_logical_metric_range.py (R-11): a metric with no range refused naming it, a range of 0.0 not "none"; a game with no potential and one with a potential both assemble, the potential nonnegative; a change of zero admitted under an elementwise rule and a rise not.
+
+Check, and paste each run:
+1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py tests/logical/test_logical_requirements_glossary.py`; check_vocabulary with its rc; ruff check; ruff format --check.
+2. Every `Metric(` construction in spec/ and tests/ declares a range (grep; list any that do not and whether a test covers its refusal).
+3. Mutation in a scratch copy: restore the default 0.0; let a None range pass to metric_evaluation; drop the name from the message. Show a test turns red for each.
+4. The three Q6 pins unchanged and green; the F6 pins (first renamed and turned, second gone, third kept) and their cells; every re-anchored line in notes/mission-3/examples/*.md points at its text on the branch (script it).
+5. Size, vocabulary (section 8 words, unit ids under spec/ or tests/), AI attribution (`git log --format=%B dev..WP26-U7`).
+
+Verdict: PASS, PASS WITH FIXES (each exact and checkable) or FAIL. Report no private source opened.
