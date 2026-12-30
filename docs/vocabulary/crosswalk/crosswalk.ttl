@@ -60,7 +60,7 @@ byoo:rules a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules"
 byoo:action a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "action"@en ;
     skos:definition "A kind of thing a player can do: read, write or execute."@en .
 byoo:move a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "move"@en ;
-    skos:definition "One write or execute a player takes, now, which the game resolves; a read is a query, not a move."@en .
+    skos:definition "One write or execute a player takes, now, which the game resolves, once if it carries an identity; a read is a query, not a move."@en .
 byoo:session a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "session"@en ;
     skos:definition "A bounded sequence of related activity by one player in the game, started and ended."@en .
 byoo:turn a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "turn"@en ;
@@ -76,13 +76,13 @@ byoo:world-model a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "
 byoo:state-of-play a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "state of play"@en ;
     skos:definition "The current values of the world model's facts: the game's picture of the world, not the world."@en .
 byoo:reading a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reading"@en ;
-    skos:definition "What a sensor returns from the world: a value, with which sensor took it, how, and when. Never unqualified."@en .
+    skos:definition "What a sensor returns from the world: a value, with its source (a label), the procedure the sensor declares and the time it took it. Never unqualified."@en .
 byoo:observation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observation"@en ;
     skos:definition "The world reaching the game through a sensor."@en .
 byoo:actuation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "actuation"@en ;
-    skos:definition "The game acting on the world through a named actuator, for a resolved move; qualified like a reading, and confirmed only by a later reading."@en .
+    skos:definition "The game acting on the world through a named actuator, for a resolved move; qualified like a reading, of unknown status until a receipt comes, and confirmed only by a later reading."@en .
 byoo:receipt a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "receipt"@en ;
-    skos:definition "An actuator's own report of what it did for an actuation, or that it failed; not a confirmation of the world."@en .
+    skos:definition "An actuator's own report of what it did for an actuation, or that it failed, which may arrive late and settles the queued move; not a confirmation of the world."@en .
 byoo:observability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observability"@en ;
     skos:definition "What the game can know about the world through its sensors, and so what it cannot."@en .
 byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "controllability"@en ;
@@ -162,7 +162,7 @@ byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@e
 byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "potential"@en ;
     skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules; a game need not have one."@en .
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
-    skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
+    skos:definition "How a move was resolved, in the game: the decision (admitted, admitted with a warning, refused) and, for an admitted move, applied, queued or stale; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
     skos:definition "What happens in the world, as participants experience it; evaluated through metrics or by judgement; assessment pulls it back into the game for analysis, and the evaluation stays open to adjudication."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
@@ -365,7 +365,7 @@ sf:safety-constraint a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:closeMatch byoo:rules .
 sf:unsafe-control-action a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "unsafe control action"@en ;
-    skos:scopeNote "A control action that leads to a hazard in a given context: not provided when needed, provided when it should not be, provided too early, too late or out of order, or applied too long or stopped too soon. byoo's stale test refuses one kind: an actuation whose context changed since it was observed."@en ;
+    skos:scopeNote "A control action that leads to a hazard in a given context: not provided when needed, provided when it should not be, provided too early, too late or out of order, or applied too long or stopped too soon. byoo's stale test catches one kind: a move whose context changed since it was observed is found stale and is not applied."@en ;
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:actuation .
 sf:control-structure a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "control structure"@en ;

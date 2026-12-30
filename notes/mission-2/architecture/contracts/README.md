@@ -29,7 +29,7 @@ Seventeen contracts: sixteen, one per clause of mission D-3 (WP14 R-1), and C-P6
 | C-K6 | Domain–ledger coupling | `couplings.md` | U2 |
 | C-B1 | Domain adapter | `bindings.md` | U3 |
 | C-B2 | Oracle | `bindings.md` | U3 |
-| C-B3 | Log store, with the event schema | `bindings.md` | U3 |
+| C-B3 | Ledger, with the event schema | `bindings.md` | U3 |
 | C-B4 | Identity and role authority | `bindings.md` | U3 |
 | C-B5 | MCP and command-line adapter: the operations interface (LB13) and the action contract it exposes | `adapter.md` | U4 |
 
@@ -75,7 +75,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Conformance finding | A declaration or state does not meet a rule; never mistaken for a bug (F-B8). It names the check, the kind and the declared names involved, never the offending value (LR-6) | Assembly mostly; also a malformed intake |
 | Not admissible | A MUST or MUST NOT broken, including a write beyond the stage and step (F-B17) | Run time, the state check |
 | Not afforded | The action's affordance does not hold | Run time, the state check |
-| Stale | The state a check read has changed since, at actuation (F-B19) | Run time, actuation |
+| Stale | Not a refusal: a move's final state, reached only from queued, when the state a check read has changed since, at actuation (F-B19), or its write was declined as compensated (C-B5.25) | Run time, actuation |
 | Improvement rule broken | The estimate fails the declared rule (F-B18) | Run time, the estimate |
 | Malformed measure output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
 | Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a conformance finding and from malformed output (F-B29, F-I7) | Run time |
@@ -83,9 +83,9 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Not permissible to the role | The roles slot does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
 | Credential not verified | The authority does not verify the credential | Run time, identification |
 | Authority unreachable | The authority cannot be reached: cannot be determined | Run time, identification |
-| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action is actuated with it (F-B15) | Run time, the state check |
+| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action is admitted with it (F-B15) | Run time, the state check |
 
-**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gap known now, for the unit that meets it: a log store that definitively declines or errors on an append (named for M5 in C-B3). The kind of a malformed intake is settled: a conformance finding (C-B5.6; the table above).
+**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gap known now, for the unit that meets it: the ledger's pipeline definitively declining or erroring on an append (named for M5 in C-B3). The kind of a malformed intake is settled: a conformance finding (C-B5.6; the table above).
 
 ## 6. Holds for every contract
 
