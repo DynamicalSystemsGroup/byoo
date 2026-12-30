@@ -44,7 +44,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Version.** 0.2.
 
-**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 13:10, 1.4).** Interface; C-K1.1, C-K1.3, C-K1.4 (reversed), C-K1.5.
+**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 13:10, 1.4).** Interface; C-K1.1, C-K1.3, C-K1.4 (reversed), C-K1.5; Rests on (rec 7); Refusals (an undeclared stage).
 
 **Rests on.** F-B2, F-B12, F-B14, F-B20, F-B34, F-B38, F-C6, F-C7; LB5, LB6, LB11; CA-3, CA-7, CA-15, CA-16, CA-25; rec 7 (core role-based access control as a lookup of (role, action) over this coupling, now with the case's stage); rec 1 (the confirm step of an AICC loop); item (a) (the identity with no role); K-S1 to K-S4.
 
@@ -54,7 +54,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Interface.**
 
-- The coupling declares: for each named condition of the process, which kinds of fact of the world model it observes; and for each stage and each step, which kinds of fact an action there may write (mission D-3, F-C8). It names the process's conditions, stages and steps and the domain's kinds, and nothing else. It holds no strictness that varies with process state and no wording for presentation.
+- The coupling declares: for each named condition of the process, which kinds of fact of the world model it observes; and for each stage and each step, which kinds of fact an action there may write (mission D-3, F-C8). It names the process's conditions, stages and steps and the domain's kinds and, for an action, the name of its move update (C-P1.9), and nothing else. It holds no strictness that varies with process state and no wording for presentation.
 - The base requires: the coupling in every game where the process names a condition or declares a write.
 - The base offers: the state check's first stage reads the observed state through these declarations (LB6, LB8, LB12; CA-26), each observation carrying its source and time (F-B22); a write beyond the declared scope is refused. The adapter side is C-B1; the order of checks and actuation, with the stale test, are C-B5's.
 
@@ -75,7 +75,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Version.** 0.3.
 
-**Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read).
+**Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read); Interface.
 
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 

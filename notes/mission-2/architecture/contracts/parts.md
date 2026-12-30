@@ -28,16 +28,16 @@
 | C-P1.6 | The world model carries a name and a comparable version; the version in force is recorded with what runs under it. How it reaches an event is C-B3's (point 4). | F-B35; LB1; mission R-7 | Assemble the same world model at two versions: the assembled game reports each. A missing or non-comparable version is refused. |
 | C-P1.7 | The declaration assumes no local store and no representation: replacing an adapter, or a local store with a remote one, leaves it unchanged. | F-B3, F-B4, F-B27; mission R-6, R-17 | The swap test: replace an adapter stub by another meeting C-B1; the world model and the other parts are byte-for-byte unchanged and the same checks pass. |
 | C-P1.8 | A kind may be declared derived, naming the kinds it derives from. A derived kind is observed and never written, each value read carries its inputs, and its authority is the system of record or adapter that computes it (C-P1.2 holds). Its value is computed outside the core: the declaration adds no block and no core function. | F-B22; F-B5; LR-2; mission R-6 | Declare a derived kind with no inputs: refused naming the kind. Declare a write of one: refused. Read one through an adapter stub: the value carries its inputs. |
-| C-P1.9 | The world model declares three updates of the state of play, each possibly empty: what a move does to the facts, the forecast by the laws of motion, and how an observation bears on the facts. A move's update is declared under a name of the world model's own, which C-K2.5 joins to an action; so the world model names no process element (C-P1.4). A move's update reads the state of play, the move's parameters and the move's time; the forecast reads the state of play and the interval asked for; an observation's update reads the state of play and the reading with its source and time. An update gives the state of play and writes nothing to a system of record (C-P1.2, C-B1.2). A game whose three updates are empty and whose guards read only the prior state is as it was before this clause. | F-C1; mission R-6; `glossary.md` (world model, laws of motion, observation); his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 6) | Declare a game with all three updates empty: it assembles and runs as before. Declare one with each update: it assembles, and a stub update reads exactly the inputs named. Plant a role name and a stage name in an update: each refused naming the part (C-P1.4). |
-| C-P1.10 | Each change to the state of play is recorded with its kind: move, forecast or observation. The three kinds are the only ones. | F-C1; mission R-9; his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 4) | Run a move, an observation and a check whose condition asks for a forecast: the records carry move, observation and forecast in that order, and no record carries another kind or none. |
+| C-P1.9 | The world model declares three updates of the state of play, each possibly empty: what a move does to the facts, the forecast by the laws of motion, and how an observation bears on the facts. A move's update is declared under a name of the world model's own, which C-K2.5 joins to an action; so the world model names no process element (C-P1.4). A move's update reads the state of play, the move's parameters and the move's time; the forecast reads the state of play and the interval asked for; an observation's update reads the state of play and the reading with its source and time. An update gives the state of play, as C-P1.2 and C-B1.2 hold for what a system of record is written. A game whose three updates are empty and whose guards read only the prior state is as it was before this clause. | F-C1; mission R-6; `glossary.md` (world model, laws of motion, observation); his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 6) | Declare a game with all three updates empty: it assembles and runs as before. Declare one with each update: it assembles, and a stub update reads exactly the inputs named. Plant a role name and a stage name in an update: each refused naming the part (C-P1.4). |
+| C-P1.10 | Each change is recorded with its kind: move, forecast or observation. | F-C1; mission R-9; his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 4) | Run a move, an observation and a check whose condition asks for a forecast: the records carry move, observation and forecast in that order, and no record carries another kind or none. |
 | C-P1.11 | A move's update and an observation's update overwrite the facts they touch and no other fact. A forecast runs only where a condition declares that it reads one (C-K2.3), is carried with its kind on the reads of the check that asked, overwrites no fact and never reaches the world. | F-C1; F-B23; C-K2.3; his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 5) | An observation touching one of three facts: the other two keep their values. A move with an empty update: it overwrites no fact by its update. Run a game with no condition asking: no forecast runs. Run one asking: the forecast is on that check's reads, the state of play is unchanged and no write reaches a system of record stub. |
 | C-P1.12 | The base holds no form of uncertainty about the facts: no declaration, record or check of the base carries a spread, a weight or a probability over a fact. Any uncertainty is the game's, kept as facts of its own world model, and the base applies the updates as they come and combines none. | F-C1; direction 57; his ruling, 30 Dec 2026, 13:33 (1.1) | Read every declaration form and record the base defines: none has a field for a spread, weight or probability. A game that keeps such a fact as an ordinary kind of its world model assembles. |
 
 **Version.** 0.3.
 
-**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** Interface; C-P1.9 to C-P1.12 added.
+**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** Interface; C-P1.9 to C-P1.12 added; Rests on (F-B23).
 
-**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B25, F-B23, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
+**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B23, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 
 **Refusals.** At assembly, conformance findings: a second world model; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: stale and cannot be determined arise at actuation and observation (C-B1, C-B5).
 
@@ -47,7 +47,7 @@
 
 - The part declares: lifecycles of stages, AICC loops of steps inside stages, actions with their affordance, guards (named conditions with a strength), guidance with a strength, the places a deviation is allowed, the event kinds it emits, its label. It states conditions by name and defines none.
 - The base requires: the two blocks and no other form; a case's position as a stage and, inside it, a step with its status; the process names no role, domain kind, metric or ledger trigger.
-- The base offers: the blocks (LB4, LB5), the guard and strengths (LB6), the case (LB7), admissibility from its five inputs (LB8). What a stage or step may write, and which facts a condition observes, are C-K2's; who may take an action is C-K1's; which actions need an estimate is C-K4's; which events log is C-K5's.
+- The base offers: the blocks (LB4, LB5), the guard and strengths (LB6), the case (LB7), admissibility from its inputs (LB8; C-P2.6 lists them). What a stage or step may write, and which facts a condition observes, are C-K2's; who may take an action is C-K1's; which actions need an estimate is C-K4's; which events log is C-K5's.
 
 **Invariants.**
 
@@ -66,7 +66,7 @@
 
 **Version.** 0.4.
 
-**Revision 0.3 to 0.4 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-P2.5 (1.3); C-P2.6 (1.2).
+**Revision 0.3 to 0.4 (30 Dec 2026, his rulings of 13:10 and 13:33).** Interface; C-P2.5 (1.3); C-P2.6 (1.2).
 
 **Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
@@ -144,7 +144,7 @@
 
 **Version.** 0.2.
 
-**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 13:10, 1.4).** Interface; C-P5.4, C-P5.5.
+**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 13:10, 1.4).** Interface; C-P5.4, C-P5.5; Rests on (rec 7).
 
 **Rests on.** F-B1, F-B2, F-B12, F-B14, F-B20, F-B36 to F-B38, F-C5, F-C7; LB11; CA-6, CA-7, CA-15, CA-16; rec 7 (core role-based access control as a lookup of (role, action, stage) over the role–process coupling; claims or groups mapped to roles by the game); item (a) (the identity with no role).
 

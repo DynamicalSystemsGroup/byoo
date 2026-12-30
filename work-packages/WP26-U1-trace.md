@@ -43,11 +43,12 @@ Batch 1 of request 1, as contract text for his review. Contracts are in `notes/m
 | 1.2: options (b) and (c) taken together | C-P2.6, C-B5.4, C-B5.9 | **for his explicit sight** |
 | 1.3: the reason is optional; a binding may name a handler (the request offered neither as written) | C-P2.5, C-K2.8, C-B5.24 | **for his explicit sight** |
 | 1.4: the role is optional as well as the stage | C-K1.3, C-K1.5 | **for his explicit sight** |
+| 1.1: the kinds a move's update writes lie within the stage's and the step's scope, refused at assembly. C-K2 already bounds what each stage and step may write, and this stops the move's update from bypassing that | C-K2.5 | **for his explicit sight** |
+| 1.3: a handler's attempt to let a move land past a MUST or MUST NOT guard that was not true is refused as cannot be determined, the same result as with no handler | C-B5.24 | **for his explicit sight** |
 
 ## Settled in the text
 
 - **Where a move's update sits (the map's open point).** In the world model (C-P1.9), under a name of its own; C-K2.5 joins an action to it. C-P1.4 stays true, since the world model names no action, stage or role. This changes C-P1 and one clause of C-K2. The other reading puts the update in C-K2 beside the write scopes: it would leave C-P1 with two updates only, move the move's effect out of the world model, and change more of C-K2.
-- **A handler that tries to allow a move past an untrue MUST guard** is refused as cannot be determined, the same result as with no handler (C-B5.24). This choice is the ACE's to confirm.
 - **Level of detail.** The contracts name no function, type or library.
 
 ## Two lines
