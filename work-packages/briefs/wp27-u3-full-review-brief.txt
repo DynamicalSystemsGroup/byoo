@@ -1,0 +1,23 @@
+FULL FRESH REVIEW of WP27-U3, the whole unit (you did not build it, and you have not reviewed it before).
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living and reads them against their contract. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule); /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u3-brief.txt (the unit); WP27-scope-of-work.md R-3 and default 8; on dev, bindings.md C-B1.5, C-B1.9, C-B1.12, C-B1.13 and their test forms, and C-B2.5 (a code failure is a raised fault). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U3 diff dev...WP27-U3` (head 7d131229). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u3-full/, deleted after.
+
+The ACE's rulings this unit must meet (WP27-decisions):
+(1) No default procedure on the base sensor: each sensor declares its own (the kit's emulated sensor "emulated read" explicitly, where true); a sensor that declares none is refused (planted).
+(2) Per C-B1.5's test form, an adapter that returns a reading without the time the sensor took it is a code failure of that adapter: a raised fault naming the sensor, nothing entering the state of play. Not cannot be determined, not a refusal.
+(3) The specification's own example fillings carry a procedure AND a time (every observation carries its time, C-B1.5).
+(4) The dock gate's field-list check covers every field, the new ones included; no trimmed check.
+
+Review, pasting each:
+1. Each ruling met exactly, with the test that shows it. For (2): the raise site in binding.py's observation path, its message, that the state of play is unchanged after it; that a reading lacking its procedure is treated alike. For (1): the kit `Sensor`'s `procedure` required and keyword-only; the refusal at assembly for None or empty naming the sensor; the bare-construction TypeError. For (3): the shared `instant(n)` in spec/functional/base.py: right home, right docstring, used by each filling (minimal, sensing, traceability, game, eligibility, letters, the records-reading adapter in declarations.py); no reading in spec/ built without both (grep `Read(` and `ex.Read(` and say each).
+2. tests/functional/conftest.py: an autouse fixture wraps `Read` in every example filling module to assert each reading carries a procedure and a time. Judge it: does it test the claim (each filling's readings carry both), is it robust (does it wrap the right name in each module, would a filling that builds `Read` through another path escape it, does it leak into unrelated tests), or would an explicit test per filling be plainer? Give the exact fix if it is wrong.
+3. C-B1.5, C-B1.12, C-B1.13 test forms item by item: met by a test or not.
+4. Mutations in scratch: drop the procedure refusal at assembly; drop the time check at the read; drop the procedure check at the read; let the observation update drop the procedure or the time; give the kit Sensor back a default procedure; make one filling build a reading with no time. Each turns a test red (say which).
+5. Every mechanical `procedure="emulated read"` site: spot-check ten; is "emulated read" true of each (a kit sensor reading the emulated world), or does one name a sensor that is something else (a clock, a fake, a records adapter)?
+6. The examples record: F3 now "held", home none, its text saying a reading without its time or procedure is a code failure of the adapter (C-B1.5); F4's pins green; every anchor in `` `spec/x.py:N` (`Symbol`) `` form names the statement its row means (not a symbol's first line where dev's named a statement); run tests/scripts/test_examples_anchors.py.
+7. Runs in the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts` (a few minutes: run it in the background and wait for it); `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` then `echo rc=$?` on its own (not through a pipe); ruff check; ruff format --check.
+8. Size by hand lines (separate the mechanical one-line additions); section 8 words and unit ids in added spec/ and tests/ lines; AI attribution in `git log --format=%B dev..WP27-U3`.
+
+Verdict: PASS, PASS WITH FIXES (each exact and checkable) or FAIL. Report no private source opened.
