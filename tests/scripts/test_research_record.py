@@ -918,7 +918,7 @@ def test_new_questions_are_rows_with_q_ids_and_the_same_cells_checked(repo):
 
 def test_the_dispositions_are_a_table_or_none_changed_and_never_both_ways_wrong():
     title = SECTIONS[5]
-    none = {"sensor": "reuse; `confirmed`.", "actuator": "move; `confirmed (carried out by WP19)`."}
+    none = {"sensor": "reuse; `confirmed`.", "actuator": "move; `confirmed (carried out since)`."}
     assert disposition_problems(index(), none) == []
     said = {**none, "oracle": "reuse; `changed` from the inventory."}
     assert some(disposition_problems(index(), said), "oracle")
