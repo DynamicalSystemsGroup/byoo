@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 23:55: F and G merged; H started; the package check waits for the final head
+
+- **Merged to dev:** G (`d4cff7eb`): the form check closes three holes (a Link cell must hold a URL or a path; an Inventory must hold a backticked path or a quoted disposition; a Receipts table needs a data row); 199 tests; tiny review PASS WITH FIXES (a gap alternative that was itself a hole, removed), planted cases red then green. F (`1c72b7b3`): the prose fixes of the whole-package reviews (the five PyPI facts from the JSON API, the CDS Hooks licence, the SPDX ids and upkeep dates, one date for each scikit-learn release, the R-5, R-6, R-7, R-8 and R-10 items); delta review PASS WITH FIXES (one date), fixed. Gates and `ci/` branches green.
+- **Started:** WP22-H (`briefs/wp22-h-brief.txt`), the ACE's small unit: no licence 'not read' (33 cells: LICENSE file or registry, else NOASSERTION with where it looked), the CDS Hooks upkeep date, and the couplings Contract field opening with 'the specification has no contract for the couplings slot'. Then a tiny review that spot-reads raw, and its gate.
+- **Package check:** written at `e3299e0e` (`WP22-PC`, not merged); to be refreshed to the final head after H merges (`wp22-pc-driver.txt` holds the refresh script), with the known limits (the nine guard functions and the loose Link rule), then the hand-over.
+- **Discoveries:** 15 (unchanged).
+- **Rework / blockers / deferrals:** the form check's untested guard branches are a known limit (the ACE reports it to the chief engineer as a deferral).
+
 ## Tue 29 Dec 2026, 23:15: the whole-package reviews are in; fix round WP22-F started
 
 - **Quotations review (raw read, dev `8384330d`):** 53 of 53 rows verbatim; none unverified. One non-quotation defect: the CDS Hooks licence cell omits the page's CC BY 4.0.
