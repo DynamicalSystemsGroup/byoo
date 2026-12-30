@@ -23,14 +23,14 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 
 | id | name | source | kind | contract touched | question | ruling | status |
 |---|---|---|---|---|---|---|---|
-| Q1 | the laws of motion have no owner | examples record | change | C-P1 (Version 0.2); `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action` | 1.1 | asked | asked |
-| X7 | a guard cannot read the move's parameters | examples record (discovery) | change | C-P2 (Version 0.3); `spec/functional/base.py::Belief` | 1.2 | asked | asked |
-| F1 | a rule's guard may be undetermined | examples record and research record | change | C-P2 (Version 0.3); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check` | 1.3 | asked | asked |
-| Q8 | why a coupling cannot be determined | examples record | new | none for the coupling slot (C-K1 to C-K6 are Mission 2's couplings between parts); `spec/logical/declarations.py::Condition` | 1.3 | asked | asked |
+| Q1 | the laws of motion have no owner | examples record | change | C-P1 (Version 0.2); C-K2 (Version 0.2) (C-K2.5, C-K2.7); C-B1 (Version 0.2); `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action` | 1.1 | asked | asked |
+| X7 | a guard cannot read the move's parameters | examples record (discovery) | change | C-P2 (Version 0.3); C-B5 (Version 0.3) (C-B5.4, C-B5.6, C-B5.9); `spec/functional/base.py::Belief` | 1.2 | asked | asked |
+| F1 | a rule's guard may be undetermined | examples record and research record | change | C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8); C-B5 (Version 0.3) (C-B5.9); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check` | 1.3 | asked | asked |
+| Q8 | why a coupling cannot be determined | examples record | new | none for the coupling slot, which no contract declares (Mission 2's contracts for couplings join two parts); C-P2 (Version 0.3) (C-P2.5); C-K2 (Version 0.2) (C-K2.3, C-K2.4, C-K2.8: C-K2 declares the condition a rule's guard names and gives it three readings); C-B5 (Version 0.3) (C-B5.9: refuses a reading that cannot be determined); `spec/logical/declarations.py::Condition` | 1.3 | asked | asked |
 | F2 | a grant names a stage | examples record and research record | change | C-K1 (Version 0.1) (C-K1.4: a grant names no stage); C-P5 (Version 0.1); `spec/logical/declarations.py::Roles`, `spec/logical/components.py::role_check` | 1.4 | asked | asked |
 | F6 | a metric's range has a silent default | examples record and research record | none | none: C-P3 (Version 0.1) already requires a range and refuses its absence (C-P3.3); `spec/logical/declarations.py::Metric` departs from it | notice 2 | asked | asked |
 | X1 | the potential, exact or ordinal | examples record (discovery) | ruling | C-P3 (Version 0.1); the glossary's potential leaves it open | 2.1 | asked | asked |
-| X2 | a move that leaves the mover's cost unchanged is admitted | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5, F-B18: a weighting that does not rise); `spec/logical/oracles.py::rule_holds` | 2.2 | asked | asked |
+| X2 | a move that leaves the mover's cost unchanged is admitted | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5, F-B18: a weighting that does not rise); C-K4 (Version 0.2) (C-K4.3, C-K4.4, C-K4.7); `spec/logical/oracles.py::rule_holds` | 2.2 | asked | asked |
 | X3 | the weights name a metric, not a mover | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5); C-K4 (Version 0.2); `spec/logical/declarations.py::Rule` | 2.2 | asked | asked |
 | Q9 | what keys a playbook | examples record | new | none for playbooks; C-B5 (Version 0.3) (C-B5.3, the listing's guidance); `spec/logical/listing.py` | 3.1 | asked | asked |
 | F3 | a reading's how and when | examples record and research record | change | C-B1 (Version 0.2); `spec/functional/base.py::Read`, `spec/logical/binding.py::observation` | 4.1 | asked | asked |
@@ -41,18 +41,18 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 | X5 | a late receipt has no input | examples record (discovery) | change | C-B1 (Version 0.2); C-B5 (Version 0.3) (C-B5.14 to C-B5.16); `spec/functional/base.py::MoveResult` | 4.5 | asked | asked |
 | Q3 | an oracle never acts on the world | research record | ruling | C-B2 (Version 0.1); `spec/logical/oracles.py::execute` | 4.6 | asked | asked |
 | Q7 | ledger integrity across entries | examples record and research record | change | C-P4 (Version 0.2); C-B3 (Version 0.4) (the envelope); `spec/functional/base.py::entry`, `spec/functional/base.py::intact`, `spec/logical/declarations.py::LogRule` | 5.1 | asked | asked |
-| X6 | a chain check over several entries | examples record (discovery) | change | C-B3 (Version 0.4); `spec/functional/base.py::intact` | 5.1 | asked | asked |
+| X6 | a chain check over several entries | examples record (discovery) | change | C-B3 (Version 0.4); C-P4 (Version 0.2) (C-P4.1, C-P4.4); `spec/functional/base.py::intact` | 5.1 | asked | asked |
 | F5 | the logs' persistence binding | research record | change | C-B3 (Version 0.4); C-P4 (Version 0.2); `spec/logical/components.py::Custodian`, `spec/functional/byoo.py` | 5.2 | asked | asked |
 
 ## Batches
 
-| batch | request | contract area | questions | notices |
-|---|---|---|---|---|
-| 1 | 1-declaration.md | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1; a new coupling contract) | 4 | 0 |
-| 2 | 2-metrics.md | metrics (C-P3, C-K4) | 2 | 1 |
-| 3 | 3-playbooks.md | playbooks (a new playbook contract; C-B5.3) | 1 | 0 |
-| 4 | 4-hookups.md | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |
-| 5 | 5-ledger-and-logs.md | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
+| batch | request | sitting | contract area | questions | notices |
+|---|---|---|---|---|---|
+| 1 | 1-declaration.md | first | the game's declaration: world model, rules, roles, couplings (C-P1, C-P2, C-P5, C-K1, a join titled a coupling; a new contract for the glossary's coupling) | 4 | 0 |
+| 2 | 2-metrics.md | second | metrics (C-P3, C-K4) | 2 | 1 |
+| 3 | 3-playbooks.md | second | playbooks (a new playbook contract; C-B5.3) | 1 | 0 |
+| 4 | 4-hookups.md | second | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |
+| 5 | 5-ledger-and-logs.md | second | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
 
 The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1).
 
