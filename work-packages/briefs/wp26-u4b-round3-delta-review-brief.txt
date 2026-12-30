@@ -1,0 +1,16 @@
+DELTA REVIEW of WP26-U4b's third round, its two dev merges and an anchor re-pin (fresh reviewer; you did not write any of it).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you); the round's ask: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u4b-round2-review-brief.txt and the fixes A to D below. Worktree /Users/z/Documents/GitHub/byoo-wt/WP26-U4b, head eb38e680; read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4b-r3/, deleted after.
+
+The fixes asked (from the full review of 49969669): A, a `values`-only action (no `wr`) with an omitted parameter raised KeyError at `wr = a.written(u.params)` in state_check: now refused as cannot be determined, reason "the move gives no parameter 'by'", world unchanged, in move and row; B, `rel` pinned to include the update's reads for a guard with `posterior=True` and to exclude them for a prior-only guard (the PM accepted the reviewer's judgement under C-B5.4); C, pins: a condition calling `x.after` without `posterior=True` is cannot be determined with `ex.NO_POSTERIOR`, acted and listed; an update reading `b` under a prior-only guard, with a shock to `b`, actuates, not stale; D, the staleness test asserts the move result is not None before `.kind`.
+
+Review, each with its output pasted:
+1. The round's commit: `git show 44837751`. A to D met exactly? A: is any KeyError other than a missing parameter still raised (it must be), and is the row's handling of an absent parameter (parameters are absent in a row by design: no refusal, no scope check for such a write) sound against C-B5.4, or does it hide a write the row should show? Mutations in scratch: undo A (red?); B's two pins each red under the opposite `rel` (build each mutation); C's two pins red under "a condition without posterior sees the posterior" and "the update's reads joined for every guard".
+2. The two merges' resolutions: `git show --remerge-diff 3b9a25e0` and `git show --remerge-diff e505233a`. Code resolutions: components.py's import (Action with refuse_envelope), fishery.py's docstring, test_contract_fishery.py's F6 tests (dev's taken; was anything of U4b's lost that the unit needs?). Say whether each is right.
+3. The notes: `git show eb38e680` (the PM's commit: anchors moved back from the symbols' first lines to the statements they named on dev). For every anchor in notes/mission-3/examples/*.md, the line it names now is the same statement dev's anchor named, or for Q1 and the discovery row (U4b's own rows), the statement its row means (`Updates`, `Belief`, `state_check`'s docstring). Q1's "held" cell and its four tests exist and pass.
+4. Runs in the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts` (it takes a few minutes: run it in the background and wait for it); check_vocabulary with its own rc; ruff check; ruff format --check; `git diff --stat dev...HEAD`.
+5. No unit ids under spec/ or tests/, no section 8 words, no AI attribution in `git log --format=%B 49969669..HEAD`.
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Report no private source opened.
