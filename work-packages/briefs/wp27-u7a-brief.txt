@@ -1,0 +1,25 @@
+UNIT WP27-U7a: the persistence component removed from the specification (5.2, R-9, D-3, defaults 9, 11 and 12). The base has no persistence component: `Custodian` holds the identity and the ledger's pipeline; the pipeline's entries are as before; the base keeps no store. Scope's sequence: U7a (the specification) before U7b (the examples and tests) before U8 (the call's line and the sink test; not this unit).
+
+Agent: Python developer, model Sonnet. Careful removal; test first where a test can say it.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP27" for "WP26" in its unit-id rule), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP27-U7a (branch WP27-U7a, cut from dev at the WP26-U5 merge). Scratch work in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/u7a/, never in the worktree.
+Read: WP27-scope-of-work.md (R-9, R-12, the map's 5.2 row, defaults 9, 11, 12, 14, the blast radius); bindings.md C-B3 on dev (C-B3.5, .13, .16, .17 and the clauses marked moved to the custodian's tooling); parts.md C-P4.3 (moved); work-packages/WP18-pruning-list.md ("How a row is written").
+
+PHASE 0, INVENTORY (read only; stop and report before any edit):
+- Every site the R-9 grep finds, `git grep -niE 'verbose persistence|persisting hookup|def persist\b|\.persist\b|persist=|S_chi|S_χ' -- spec tests`, plus `persistence` and `persisted` in identifiers and docstrings where they name the component (not the ledger pipeline's append, and not the English "persists" of an entry the pipeline receives: say which you keep and why).
+- For each file: what goes, what replaces it (if anything), and the estimated hand lines changed. Group them: (A) the specification's component: `spec/functional/byoo.py` (the block, its wire rows, `S_chi`), `spec/logical/components.py` (`Custodian.persist`, the binds wire), `clock.py`, `resolution.py`, `figures.py`, `influence.py` (N-23), `spec/physical/component_map.py`, base.py docstrings; (B) the spec examples under `spec/functional/examples/` and `spec/logical/examples/` (the rigs' `persist`, their binds, game.py's analysis that reads the persisted record (`ANALYSIS_DATA`, the assessments and windows functions, the datum `persisting hookup bound`): say what that analysis reads instead, from the ledger pipeline's entries or the run's own record, without changing a number it computes); (C) tests whose subject is the component (deleted with a WP18 row each, default 12: list them); (D) tests and test support that merely bind or unbind it (mechanical).
+- Which of these can land as one green unit of about 600 hand lines or fewer, and what cut keeps each unit green. In particular: is there a MECHANICAL part (D, and perhaps the examples' unbound rigs) that can land first on its own, with no behaviour change, so the specification's removal is small? Propose the cut: unit names, files, estimated lines, order.
+- Shared-code check: WP27-U4 proper will edit `MoveResult`, `Reply`, `HeldState` (base.py) and `advance` (components.py); WP29-U2 (in review) edits `Row` (components.py), `declarations.py` and `listing.py`. Say whether any edit you plan touches those functions or classes (the `raise_events` W-55 comment is near `advance`: say whether it moves).
+Report the inventory and the proposed cut, then stop and wait for my answer.
+
+PHASE 1 (after my answer): build the unit I name, test first: a test that the base has no persistence component (the R-9 grep as a test, or the component absent from byoo's blocks and the binds) red before green; every ledger example's entries equal those at dev (pin them before you remove anything: run each ledger example on dev and compare); every deleted test file has its WP18 row (tests/scripts/test_pruning_list.py).
+
+Acceptance (paste each, at the end of phase 1):
+- Before, on dev, and after: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support` (counts; say every difference: deleted files' tests only).
+- The R-9 grep: empty if the unit is the last of the removal, else what remains and which unit takes it.
+- `uv run --frozen pytest -q tests/scripts` (background, wait); check_vocabulary `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` with its own rc; ruff check and ruff format --check; `git diff --stat dev...HEAD`; each forced file with its reason (default 12).
+- Anchors: re-derive any `` `spec/x.py:N` (`Symbol`) `` anchor in notes/mission-3/examples/ that your edit shifts, to the same statement by line text, never to a symbol's first line; tests/scripts/test_examples_anchors.py green.
+- Before you report, merge the current dev into your branch and resolve any conflict; say what you resolved.
+
+Non-goals: no call's line and no sink test (U8); no contract, glossary or design-record edit; no change to the ledger pipeline's entries or `LogRule`; no move-kind or state-machine change; nothing under notes/mission-2/ or docs/. A move's kind in any new code is *applied*.
