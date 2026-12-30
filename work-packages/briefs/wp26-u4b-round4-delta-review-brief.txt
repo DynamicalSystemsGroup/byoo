@@ -1,0 +1,17 @@
+DELTA REVIEW of WP26-U4b's round 4, its last (fresh reviewer; you did not write it).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things. Short review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you). Worktree /Users/z/Documents/GitHub/byoo-wt/WP26-U4b, head adb4fbeb; read-only; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4b-r4/, deleted after. The round: `git show a4e99605` (the merge adb4fbeb brings only records from dev; confirm with `git diff a4e99605 adb4fbeb --stat`).
+
+The ACE froze U4b's list: after this review U4b gates. Report a finding as IN-ROUND only if this round introduced it (it is fixed in U4b); anything else as FORWARD (it goes to a new unit, U4c), and say which each is.
+
+The ask: (1) in a listing row, `state_check` checks a `values`-only write's scope as an act does (C-B5.4: a row never reads as allowed where a stage did not run): `wr` from `d.wr_of(a)` in a row; tests: an out-of-scope values-only write refused alike in act and row, an in-scope one allowed in both; (2) a pin: values reading a key that is no declared parameter still raise KeyError from state_check; (3) Q1's state_check anchor at components.py:267 (the docstring line), as F1's.
+
+Check, pasting each:
+1. The change applies `wr_of` to every action's row, not only values-only ones: does any row of an action that declares `wr` change verdict or vals? Compare `listing` rows before (a4e99605^) and after over the example games in tests/contract_examples and the guard-inputs rig (a scratch script), and say what differs. A row for an action whose `wr_of` probe itself needs parameters: does it raise?
+2. Mutations: revert the one-line fix (the act-row test goes red); swallow every KeyError in state_check (the typo pin goes red).
+3. Runs: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_anchors.py tests/scripts/test_examples_record.py tests/scripts/test_design_record.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`; ruff check; ruff format --check.
+4. No unit ids under spec/ or tests/, no AI attribution in `git log --format=%B eb38e680..HEAD`.
+
+Verdict: PASS, PASS WITH FIXES (each exact, marked IN-ROUND or FORWARD) or FAIL. Report no private source opened.

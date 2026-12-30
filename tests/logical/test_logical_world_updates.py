@@ -36,6 +36,8 @@ class Rig:
         self.seen: list = []
         if updates.moves and not updates.writes:  # each move update declares the kinds it writes
             updates = replace(updates, writes=dict.fromkeys(updates.moves, frozenset(wr)))
+        if updates.moves and not updates.reads:  # and the prior facts it reads
+            updates = replace(updates, reads=dict.fromkeys(updates.moves, frozenset(wr)))
         conds = (Condition("asks", lambda x: True, frozenset({"a", "b", "c"}), **(asks or {})),)
         self.decl = GameDeclaration(
             "three facts",
@@ -123,6 +125,7 @@ def test_a_game_keeping_a_spread_as_an_ordinary_kind_of_fact_assembles_and_runs(
         updates=Updates(
             {"widen": lambda s, p, t: {"spread": s["spread"] + p["by"]}},
             writes={"widen": frozenset({"spread"})},
+            reads={"widen": frozenset({"spread"})},
         ),
     )
     assert decl.writes("widen", {"by": 2.0}, {"spread": 1.0}, 0) == {"spread": 3.0}
@@ -260,7 +263,11 @@ def declared(update, stage="s", **kw):
         ),
         tau,
         kw.pop("scope", {stage: {"a", "b"}}),
-        updates=Updates({update: bump_a}, writes={update: kw.pop("kinds", frozenset({"a"}))}),
+        updates=Updates(
+            {update: bump_a},
+            writes={update: kw.pop("kinds", frozenset({"a"}))},
+            reads={update: frozenset({"a"})},
+        ),
         **kw,
     )
 
@@ -288,14 +295,48 @@ def test_an_update_whose_kinds_lie_outside_its_actions_wr_or_its_stages_scope_is
         )
 
 
-def test_an_update_that_gives_a_fact_beyond_its_declared_kinds_is_a_refusal_not_a_raise():
-    rig = Rig(
+def beyond_rig() -> Rig:
+    return Rig(
         Updates({"bump": lambda s, p, t: {"a": 5.0, "c": 0.0}}, writes={"bump": frozenset({"a"})})
     )
+
+
+def test_an_update_that_gives_a_fact_beyond_its_declared_kinds_is_refused_not_admissible_by_the_state_check():
+    rig = beyond_rig()
     before = rig.world.values()
     v = rig.do()
-    assert v["actuate.move_result"] == ex.MoveResult("not admissible")
+    assert v["decide.decision"].refusals == (("state check", ("not admissible",), ("c",)),)
+    assert v["actuate.move_result"] is None
     assert rig.world.values() == before and rig.x["held"].sigma[CASE] == Pos("s")
+
+
+def test_a_bare_rig_that_applies_only_what_it_is_given_gets_the_refusal_through_resolve():
+    """The refusal is the specification's, at the state check: the actuator is never given the move."""
+    rig = beyond_rig()
+    given = []
+
+    def bare(i):
+        given.append(
+            i["decision"]
+        )  # applies only what it is given: a permissible decision, as it comes
+        if isinstance(i["decision"], ex.Permissible):
+            rig.world.write(CASE, {"a": 5.0, "c": 0.0})
+        return {"move_result": None, "world": rig.world.snapshot()}
+
+    binding = components.board(
+        rig.decl,
+        sensors=rig.binding.binds["observation"],
+        actuators=bare,
+        custodian=components.Custodian(lambda i: {"actor": ex.Who("w"), "verdict": ex.ALLOWED}),
+    )
+    before = rig.world.values()
+    request = {"credential": "any", "draft": Act("bump", CASE, {"by": 1.0})}
+    _, v = Evaluator(binding, **BASE).resolve(
+        rig.x, {"request": request, "disturbance input": {"disturbance": Shock()}}
+    )
+    assert v["decide.decision"].refusals == (("state check", ("not admissible",), ("c",)),)
+    assert not any(isinstance(d, ex.Permissible) for d in given)
+    assert rig.world.values() == before
 
 
 def test_writes_with_no_state_is_refused_where_the_action_names_a_move_update():

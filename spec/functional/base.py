@@ -112,13 +112,56 @@ class Read:
 class Belief:
     """The belief x̂ a condition reads: the move's case, every position σ, the observation ξ̂
     and y, the last assessment: None before one, or where no C-K4 condition read brings it. ``forecast`` is the
-    facts the condition being checked asked a forecast of, none for a condition that asked none (C-K2.3)."""
+    facts the condition being checked asked a forecast of, none for a condition that asked none (C-K2.3).
+
+    ``params`` is the move's parameters and ``posterior`` the state after the move (its update applied to the
+    observed state, the prior), each None in a listing row, which has neither; ``unknown`` maps each fact the move
+    writes but its update does not give to the reason. A guard reads them through :meth:`param` and :meth:`after`,
+    which raise :class:`Unreadable` where there is nothing to read (C-P2.6). The guard judges this belief, the
+    observed state before the move; the actuator writes onto the world's values, so the two can differ where a sensor
+    and the world do."""
 
     case: str | None
     positions: Mapping[str, Pos | None]
     observation: Mapping[tuple[str, str], Read]
     measured: tuple | None
     forecast: Mapping[str, object] = field(default_factory=dict)
+    params: Mapping[str, object] | None = None
+    posterior: Mapping[str, object] | None = None
+    unknown: Mapping[str, str] = field(default_factory=dict)
+
+    def param(self, name: str) -> object:
+        """The move's parameter ``name``; a listing row has no parameters, so there it cannot be read."""
+        if self.params is None:
+            raise Unreadable("a listing row has no parameters")
+        if name not in self.params:
+            raise Unreadable(f"the move gives no parameter {name!r}")
+        return self.params[name]
+
+    def after(self, fact: str) -> object:
+        """The posterior value of ``fact``: the move's update applied to the prior state.
+
+        Cannot be read in a listing row (no posterior state), nor for a fact the move writes that its update does
+        not give (``unknown``, with its reason).
+        """
+        if self.posterior is None:
+            raise Unreadable(NO_POSTERIOR)
+        if fact in self.unknown:
+            raise Unreadable(self.unknown[fact])
+        if fact not in self.posterior:
+            raise Unreadable(f"the posterior state holds no {fact!r}")
+        return self.posterior[fact]
+
+
+NO_POSTERIOR = "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"
+
+
+class Unreadable(LookupError):
+    """An input a guard asked of the belief that cannot be read, with its reason: the guard cannot be determined."""
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
 
 
 class Questions(NamedTuple):

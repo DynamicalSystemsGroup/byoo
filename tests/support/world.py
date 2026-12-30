@@ -27,7 +27,7 @@ from datetime import UTC, datetime, timedelta
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permissible, Read, Shock
-from logical.declarations import A_Y, GameDeclaration, Key, OutsideDeclared
+from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -326,10 +326,7 @@ class Actuator:
         names, changes = self._written(u), ()
         if names:
             state = {k: v for (c, k), v in self.world.values().items() if c == u.case}
-            try:
-                values = dict(self.decl.writes(u.action, u.params, state, held.n))
-            except OutsideDeclared:  # a write beyond what the update declares is not admissible
-                return {"move_result": MoveResult("not admissible"), **world_state}
+            values = dict(self.decl.writes(u.action, u.params, state, held.n))
             if values and self.decl.action(u.action).update:
                 changes = (ex.Change("move", u.case, dict(values), held.n),)
             missing = names - values.keys()
