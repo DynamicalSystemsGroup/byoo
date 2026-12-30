@@ -95,6 +95,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23-U1 | ontology editor | WP23-U1 | active | his approval (merge only) | the glossary text and its check |
 | WP23-U2 | Python developer | WP23-U2 | todo | U1 built; his approval (merge only) | the rename record, its check and the renames by script |
 | WP23-U2b | Python developer | WP23-U2b | todo | U2's table; his approval (merge only) | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting` |
-| WP23-U3 | test engineer | WP23-U3 | active | the ACE's call on post-P removals (removals only) | the files that cite the old contracts path, sorted, and their check |
+| WP23-U3 | test engineer | WP23-U3 | active | | the files that cite the old contracts path, sorted, and their check |
 | WP23-U4 | technical writer | WP23-U4 | active | | the request: CI/CD and CA/CP, the eight words |
 | WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |
+| WP24 scope | scope agent | dev | active | | phase 2's first package (examples against the contracts); brief `briefs/wp24-scope-agent-brief.txt` |
