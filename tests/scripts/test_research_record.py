@@ -323,6 +323,8 @@ def candidates_problems(content: str) -> list[str]:
     none_found = re.search(r"none found", content, re.IGNORECASE)
     if not found_tables and not none_found:
         return ["Candidates: no candidate table and no 'None found.'"]
+    if not none_found and not any(len(table) > 2 for table in found_tables):
+        return ["Candidates: the table has no candidate row and there is no 'None found.'"]
     for table in found_tables:
         found += candidate_table_problems(table)
     if none_found:
@@ -439,6 +441,9 @@ def entry_problems(heading: str, body: str, root: Path, ids: set[str]) -> list[s
     for label, check in checks.items():
         if label in have:
             found += check(have[label])
+    found += [
+        f"{label}: is empty" for label, content in have.items() if not re.search(r"[^\W_]", content)
+    ]
     return [f"{heading}: {problem}" for problem in found]
 
 
@@ -688,6 +693,24 @@ def test_none_found_needs_a_searched_list_of_three_places():
 
 def test_candidates_with_neither_a_table_nor_none_found_fail():
     assert some(candidates_problems("Several tools exist."), "no candidate table")
+
+
+def test_a_candidates_table_with_a_header_and_no_rows_and_no_none_found_fails():
+    assert some(candidates_problems(f"\n\n{HEAD}"), "no candidate row")
+    assert some(candidates_problems(HEAD.splitlines()[0]), "no candidate row")
+    assert candidates_problems(f"\n\n{HEAD}{ROW}") == []
+    assert candidates_problems(NONE_FOUND) == []
+
+
+@pytest.mark.parametrize("empty", ["", "   ", ".", "-", " ;. ", "`"])
+@pytest.mark.parametrize(
+    "label", ["Contract", "Takes", "Departs", "Placement", "Inventory", "Contract faults"]
+)
+def test_a_field_with_nothing_after_its_label_fails_naming_the_entry_and_the_field(
+    label, empty, repo
+):
+    problems = entry_problems("world model", entry(over={label: empty}), repo, set())
+    assert any(p.startswith("world model: ") and label in p for p in problems)
 
 
 def test_a_path_that_does_not_exist_in_a_contract_fails(repo):
