@@ -54,7 +54,7 @@ def test_f1_a_must_guard_that_cannot_be_determined_refuses_and_is_not_a_false_gu
     assert not refusals(Desk(SETTLED).resolve("ed", "decide"))
 
 
-def test_f1_a_should_guard_that_cannot_be_determined_warns_in_its_own_kind_and_permits():
+def test_f1_a_should_guard_that_cannot_be_determined_warns_in_its_own_kind_and_is_permissible():
     for state in (OUTSTANDING, {}):  # a report outstanding, and reports never read
         v = Desk(state).resolve("ed", "advise")
         assert not refusals(v) and warnings(v) == (("cannot be determined", "reports_settled"),)
@@ -72,7 +72,7 @@ def test_f1_an_undetermined_guard_moves_nothing_and_writes_nothing():
 # F2: a grant names a stage, so permission reads the state.
 
 
-def test_f2_the_same_referee_is_permitted_at_review_and_refused_by_the_role_at_revision():
+def test_f2_the_same_referee_is_admitted_at_review_and_refused_by_the_role_at_revision():
     at_review = Desk(OUTSTANDING, stage="review").resolve("rae", "report", reports=REPORT)
     assert not refusals(at_review)
     at_revision = Desk(OUTSTANDING, stage="revision").resolve("rae", "report", reports=REPORT)
