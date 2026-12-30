@@ -158,7 +158,7 @@ byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
 byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@en ;
     skos:definition "The custodian's low-level record of what ran, from the tooling."@en .
 byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "potential"@en ;
-    skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules."@en .
+    skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules; a game need not have one."@en .
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
     skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;

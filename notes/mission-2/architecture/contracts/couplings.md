@@ -126,11 +126,13 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K4.4 | The coupling names a rule and never a metric or a weighting. A weighting lives in the vector (C-P3.5). | CA-17; F-B6; mission R-17 | A metric name planted in an entry: refused. Rescope the vector's metrics: this coupling's text is unchanged. |
 | C-K4.5 | An action not named here is estimated by nothing: no oracle is called for it. | F-B18; C-P3.6; mission R-7 | An oracle stub counts calls: running an action not named adds none; running a named action adds the calls the estimate needs. |
 | C-K4.6 | Whether an action needs an estimate, and under which rule, is a fact of the action and not of the actor. | F-B13, F-B14; CA 4 (the inputs of the estimate); mission R-4, R-16 | Run a named action as two actors: the requirement and the rule are the same. |
-| C-K4.7 | A named action is refused as improvement rule broken when its estimate fails the declared elementwise or directional rule; under inform only the estimate is shown and never refuses. | F-B18, F-B20; mission G4, R-5, R-7 | Oracle stubs that raise a metric and lower it: elementwise refuses the first and allows the second; directional refuses when the weighted sum rises; inform only allows both. |
+| C-K4.7 | A named action is refused as improvement rule broken when its estimate fails the declared elementwise or directional rule; under inform only the estimate is shown and never refuses. A change of zero is admitted: the rule holds when the weighted change does not rise (C-P3.5). | F-B18, F-B20; mission G4, R-5, R-7; his ruling, 30 Dec 2026, 14:17 (2.2) | Oracle stubs that raise a metric and lower it: elementwise refuses the first and allows the second; directional refuses when the weighted sum rises; inform only allows both. A stub that leaves every metric unchanged: allowed under each rule. |
 | C-K4.8 | The coupling declares no gate on an estimated metric within its acceptable range. The gate is a C-K2.4 gate over a derived kind (C-P1.8; open point 9), and a fourth setting is the chief engineer's at M5, for the reasons of `fit-check.md` point 9. | CA 5; WP14 default 6; open point 9; mission G4 | An entry with an acceptable-range condition: refused. The recast is tested as a C-K2.4 gate. |
 | C-K4.9 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.2.
+**Version.** 0.3.
+
+**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 14:17, 2.2).** C-K4.7.
 
 **Rests on.** F-B2, F-B6, F-B13, F-B14, F-B18, F-B20, F-C10; LB8, LB9; CA-10, CA-17, CA-28; rec 1 (the vector a versioned declaration holding the rules); rec 3 (measure output as declared); K-S1 to K-S4. Open point 9 (the acceptable-range gate) and point 14 (the cost of the estimate across a listing) are the fit check's and phase 3's.
 

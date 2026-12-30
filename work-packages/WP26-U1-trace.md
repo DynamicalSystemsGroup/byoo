@@ -56,6 +56,26 @@ Batch 1 of request 1, as contract text for his review. Contracts are in `notes/m
 - No clause gives the base a form of uncertainty: C-P1.12 says so, and the other clauses add none.
 - The dropped coupling contract: Q8 closes with no new contract, and no clause here adds one (the scope's non-goals). The coupling slot's own contract is the ACE's call at the breakdown's next revision.
 
+## Batch 2 (request 2)
+
+| Contract | File | Before | After |
+|---|---|---|---|
+| C-P3 | `parts.md` | 0.1 | 0.2 |
+| C-K4 | `couplings.md` | 0.2 | 0.3 |
+
+| Ruling | Clauses changed or added | Note |
+|---|---|---|
+| 2.1, 14:17 (no potential is required; where a game provides one it is a function from the metrics to the nonnegative reals) | C-P3.8 added; the glossary's *potential* entry, one sentence, and the crosswalk definition that repeats it | Option (a). The ruling's word for the function is read as the mapping, not the glossary's *policy*; the text says function |
+| 2.2, 14:17 (a change of zero is admitted; rules of this kind expressible and enforceable, not required; no overspecifying whose standing) | C-P3.5; C-K4.7 | Option (a). The rule names no case, mover or traveller |
+| F6's notice | No contract text changes (kind none) | The notice was shown; its `spec/` edits follow in a later unit |
+
+Points beyond his options, **for his explicit sight**:
+
+| Point | Where |
+|---|---|
+| 2.1: that a game may provide a potential; whether and where it declares one is not said | C-P3.8 |
+| 2.2: a rule of this kind is expressible and enforceable, and no game is required to declare one | C-P3.5 |
+
 ## Other
 
 - `README.md` section 6 is unchanged. The glossary lines are in *world model*, *rules* and *role* only, with the three crosswalk definitions that repeat them.
