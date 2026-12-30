@@ -141,6 +141,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U4a | Python developer | WP26-U4a | merged | | 1.1: the three updates and each change's kind; merged `9a238bea` |
 | WP26-U4b | Python developer | WP26-U4b | active | fresh review; gate | 1.2: the posterior, the listing row, the quota pin; the run-time refusal into spec/ |
 | WP26-U7 | Python developer | WP26-U7 | active | fresh review; gate | batch 2: F6 (a metric with no range refused); Q6 pins kept as checks |
+| WP26-U0c | Python developer | WP26-U0c | active | fresh review; gate | the examples record's anchors checked against the symbols they name (tests/scripts and the record only) |
 | WP27-U2 | Python developer | WP27-U2 | active | fresh review; gate | 5.1: the predecessor's hash and the chain check with an optional anchor |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |

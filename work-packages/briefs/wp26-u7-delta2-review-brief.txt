@@ -1,0 +1,9 @@
+SHORT DELTA REVIEW of WP26-U7's last two commits, a70e35ed and 0652ad16 (fresh reviewer; you did not write them).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things. Short review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you). The ask: the tank's `within` check must tell the margin apart (a reading strictly between 0 and `TOLERATED_MARGIN` that is within at the 30.0 range and not at 0.0), and fishery.py's long docstring sentence wrapped. Delta: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U7 diff 63bca7b9..0652ad16`. Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u7-delta2/, deleted after.
+
+Check and paste each: the new test's arithmetic (outflow 0.18, net 0.32, 281.25 s, time short 18.75) against tank.py's own formulas; in scratch, `TOLERATED_MARGIN = 0.0` with the `eps` equality line removed: the new test alone fails on `within`; the `@kit.covers(...)` columns the new test names are honest (it reads no log, so no ledger column); `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; ruff check and format --check; no unit id, section 8 word or AI attribution (`git log --format=%B 63bca7b9..0652ad16`).
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Report no private source opened.
