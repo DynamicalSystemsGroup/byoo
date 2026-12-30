@@ -12,12 +12,11 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
+from contract_examples.fishery import CASE, Run, fishery, gauges
 from functional.base import Read
 from logical import binding as bd
 from logical.examples import sensing as ls
 from support.world import EmulatedWorld, Sensor
-
-from contract_examples.fishery import CASE, Run, fishery, gauges
 
 TAKEN = "2026-12-30T09:00:00-05:00"
 
