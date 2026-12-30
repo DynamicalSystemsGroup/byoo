@@ -113,6 +113,9 @@ VARIANTS = {
         "guards": {**GUARDS, "attest": (("MUST", all_evidenced), ("MUST NOT", all_evidenced))}
     },
     "no preparer grants": {"grants": frozenset()},
+    "star role": {
+        "grants": lx.GRANTS - {("engineer", "attest", "attest")} | {("*", "attest", "attest")}
+    },
 }
 
 
