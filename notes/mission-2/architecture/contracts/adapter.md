@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | WP14 unit U4 (deliverable D-5 of `work-packages/WP14-scope-of-work.md`; serves WP14 G2 and G6), under mission D-3. The version is the Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contract** | C-B5, in the form, ids, version rule and refusal types of `README.md` of this folder. It cites C-P1 to C-P5 (`parts.md`) and C-K1 to C-K6 (`couplings.md`), C-B1 to C-B4 (`bindings.md`) by id and restates none of them. |
-| **Not here** | The part contracts; the couplings and the matrix; the domain adapter, oracle, log store and authority bindings; the fit check. Nothing physical: no SDK line, no wire, no byte form. |
+| **Not here** | The part contracts; the couplings and the matrix; the domain adapter, oracle, ledger and authority bindings; the fit check. Nothing physical: no SDK line, no wire, no byte form. |
 
 **How to read it.** C-B5 has three labelled sections under one set of five fields: the operations interface (LB13), the action contract it exposes (the checks and their order, actuation, logging) and the MCP and command-line adapters themselves. Invariants are numbered C-B5.n across all three. Mission R-16's tests read from C-B5.7 to C-B5.11. C-B5.24 was added after C-B5.23 and sits with the action contract, so the ids are not in file order there. After the contract, section "Open points settled here" gives each verdict with its reason and trace, and "For the ACE" lists what this unit found and did not fill. "Actor" is the one who calls: a person, an agent or another program (F-B26).
 

@@ -82,7 +82,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Not permissible to the role | The roles slot does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
 | Credential not verified | The authority does not verify the credential | Run time, identification |
 | Authority unreachable | The authority cannot be reached: cannot be determined | Run time, identification |
-| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action is actuated with it (F-B15) | Run time, the state check |
+| Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action is admitted with it (F-B15) | Run time, the state check |
 
 **Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gap known now, for the unit that meets it: the ledger's pipeline definitively declining or erroring on an append (named for M5 in C-B3). The kind of a malformed intake is settled: a conformance finding (C-B5.6; the table above).
 
