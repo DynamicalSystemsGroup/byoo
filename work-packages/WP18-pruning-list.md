@@ -79,7 +79,6 @@ Rows are added by the unit that deletes the group. Files and lines are counted a
 | The first mission's reviewer briefs and rounds | `work-packages/briefs/reviewers/` | 81 | 596 | `a8374dd01407be70e76e79f9d625fdaa575c2691` | delete (the scope's default 4): `reviewers/`. | `git ls-tree -r --name-only f2d8fcec7685 -- work-packages/briefs/reviewers/` |
 | The first mission's gate rig and parent-differential files | `work-packages/briefs/ci-rig/`; `work-packages/briefs/parent-differential/` | 5 | 218 | `a8374dd01407be70e76e79f9d625fdaa575c2691` | delete (the scope's default 4): `ci-rig/` and `parent-differential/`. | `git ls-tree -r --name-only f2d8fcec7685 -- work-packages/briefs/ci-rig/` |
 | The first mission's gate tooling | `work-packages/briefs/cli-name-byoo.md`; `work-packages/briefs/gate-guard.py`; `work-packages/briefs/gate-shards.sh`; `work-packages/briefs/watchdog.py` | 4 | 432 | `a8374dd01407be70e76e79f9d625fdaa575c2691` | delete (the scope's default 4): `watchdog.py`, `gate-guard.py`, `gate-shards.sh` and the `cli-name-byoo.md` brief. | `git show f2d8fcec7685:work-packages/briefs/cli-name-byoo.md` |
-| A finished unit brief that named the old contracts path (removed by the vocabulary package) | `work-packages/briefs/wp14/wp14-u4-brief.txt` | 1 | 40 | `97bc4c65cdcb3c1123456c6879de99e84c8b8323` | delete (`work-packages/WP23-surface-citations.md`): the brief of WP14's unit U4, which wrote `contracts/surface.md` (now `contracts/adapter.md`); the unit is finished and the brief is not read by a kept file. | `git show f2d8fcec7685:work-packages/briefs/wp14/wp14-u4-brief.txt` |
 
 ## Kept because a kept file reads it
 
@@ -119,7 +118,7 @@ Counted at P with the commands below. The after column is counted by U6 at the h
 | Tracked files | 2,603 | 417 |
 | Lines in text files | 456,604 | 71,295 |
 | Lines of `src/byoo` (inventory: 15,029) | 15,029 | none |
-| Files and lines of the deleted set | not applicable | 2,210 files, 386,965 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, and the rename package's fallout adds the 8 files and 918 lines of the seat views and the 1 file and 103 lines of the contracts record of the adapter and the 4 files and 864 lines of the crosswalk's source, build and tables, moved by the documentation site's scope: files git no longer pairs as moved, and the 1 file and 40 lines of a finished unit brief removed by the vocabulary package) |
+| Files and lines of the deleted set | not applicable | 2,209 files, 386,925 lines (the rows above sum to the same: the pruning deleted 2,196 files and 385,040 lines, and the rename package's fallout adds the 8 files and 918 lines of the seat views and the 1 file and 103 lines of the contracts record of the adapter and the 4 files and 864 lines of the crosswalk's source, build and tables, moved by the documentation site's scope: files git no longer pairs as moved) |
 
 ## Baseline at P
 
