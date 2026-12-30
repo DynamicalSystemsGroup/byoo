@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 09:35: U4 and U1 merged; U3 in a fix round; U1b planned
+
+- **Merged:** U4, the request (`4b739c3b`; review FAIL on the ACE's one-question call, fixed; my read of the delta). U1, the glossary text and its check (`05c567e3`), after the chief engineer's approval at 09:17; the ACE's two calls applied (adapter and rig avoid the two open words; the tier row's first cell narrows); review PASS; one guard that guarded nothing dropped. The branch's glossary commits (08:55, 09:04) precede the approval; the merge onto dev follows it (R-4, for the package check).
+- **U3:** review PASS WITH FIXES: removed files still cited by kept records come back (a file is removed only if no tracked file names it); a duplicate-row guard.
+- **U1b** (planned): the four entries CI, CD, CA, CP after the chief engineer's ruling on the request; waits for the ACE's approved text. **U2** next (`briefs/wp23-u2-brief.txt`), when the load allows.
+- **For the package check:** quote the ACE's 08:44 row (post-P removals).
+
 ## Wed 30 Dec 2026, 08:43: PM12 takes WP23; U1, U3 and U4 started
 
 - **Units:** U1, the glossary text and its check (built now; merges after the chief engineer's approval is quoted, R-4); U2 and U2b, the rename record, its check and the renames (after U1 is built; merge after the approval); U3, the files that cite the old contracts path, sorted (merges when it passes); U4, the request to him (merges when it passes); U5, the package check and the two fresh reviews. Briefs: `briefs/wp23-brief-common.txt`, `wp23-u1-brief.txt`, `wp23-u3-brief.txt`, `wp23-u4-brief.txt`.
