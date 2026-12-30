@@ -75,6 +75,8 @@ def problems(text: str, root: Path) -> list[str]:
     named = naming(root)
     by_file: dict[str, str] = {}
     for path, verdict, reason in table:
+        if sum(1 for row in table if row[0] == path) > 1 and path not in by_file:
+            found.append(f"{path}: more than one row")
         if verdict not in VERDICTS:
             found.append(f"{path}: verdict {verdict!r} is not one of {VERDICTS}")
             continue
@@ -199,3 +201,9 @@ def test_a_row_without_a_reason_is_found(tmp_path):
     repo, sha = small(tmp_path)
     text = good(sha).replace("| kept | test data |", "| kept |  |")
     assert any("no reason" in p for p in problems(text, repo))
+
+
+def test_a_file_with_more_than_one_row_is_found(tmp_path):
+    repo, sha = small(tmp_path)
+    text = good(sha) + "| `kept.md` | kept | test data again |\n"
+    assert any("more than one row" in p for p in problems(text, repo))
