@@ -2,6 +2,16 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:31: two words for U9
+
+- From WP26's vocabulary review, in WP27-U1's contract text, for WP27's closing vocabulary review (U9): *outcome* for a write's declared status in C-B5.15 (the glossary keeps *outcome* for the world) and "three modes" in C-B2.5 (*mode* is a section 8 word).
+
+## Wed 30 Dec 2026, 18:25: U4 built, in review; two rulings
+
+- **U4** built at `f12c2fc0` (about 300 hand lines; the table as data in `base.py`, `next_state`, `settled`; `MoveResult` takes applied, queued, stale only; `Reply` refuses a move on a refused decision; every move kind of cannot be determined now queued; 26 new tests, red before green). Fresh review running.
+- The ACE ruled (WP27-decisions): an assessment that sets y has a write, so it is queued and settled, and the rigs' order stands; where an example's assessment sets y without declaring it among its writes, the declaration is corrected. The Mission 2 records exception now covers U4: the test still named for cannot be determined is renamed, and the record citing it edited only as forced. A refusal event recorded for an admitted move that ends queued or stale, if the review finds it, is fixed in U4. These go to the builder with the review's fixes, as one round.
+- **U7a-1** built at `cc150fe4` (the readers moved off the store; 3,070 pinned values equal before and after); in review.
+
 ## Wed 30 Dec 2026, 18:17: U4r merged; U4 started
 
 - **U4r** (4.4, the move kinds renamed *applied*, mechanical): round 3, the last (the ACE's ruling), closed on mutation parity, which a fresh review confirmed in both directions (a move faking no write: dev 18 failed, head 51; a no-write move faking a write: dev 1, head 41; dev's failures minus head's empty both ways); no PARITY or FORWARD finding. Gate rc 0 (3,769 passed, 4 skipped, 6 xfailed); `ci/WP27-U4r` green at `0d37b0b2`; merged `0e35ddcb`.

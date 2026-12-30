@@ -2,6 +2,21 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:36: the closing review: one defect; U6's fix round
+
+- **Closing review (R-1 to R-10)**: OPEN on one defect. R-1 to R-8 and R-10 MET (each contract raised exactly one minor; R-2's gate held, U1's and U1b's merges equal his reviewed text in WP26's clauses; one mutation per area red; the glossary within WP26's approved lines). R-9 NOT MET only for 13 stale Version cells in the Items table's Q1, X7, F1, Q8 and F2 rows, which still cite the base Versions where the ACE's ruling asks the landing Versions; the record's check enforced the opposite, so it changes too.
+- **U6 fix round** sent: the 13 cells; the check (an applied item cites a later Version its contract's revision lines record; a ruled one still equals its request's; three planted cases); the *land* wording fix in C-B5.24 (C-B5 raised one minor, a revision line naming it a wording fix under the glossary, the ACE's ruling) and in `undetermined_guard`'s docstring. Notes, not defects: no test fails if an applied status reverts to ruled; the brief's R-2 grep misses U1's own merge subject.
+
+## Wed 30 Dec 2026, 18:31: the vocabulary review
+
+- **Vocabulary review**: one defect, WP26's: the retired code word *land* (glossary section 9: *actuation*) in `adapter.md` C-B5.24 (U1, contract text under his review) and in `components.py`'s `undetermined_guard` docstring (U3). Fix in U6: "lets a move be applied". Whether the contract's one-word fix needs his review goes to the ACE with the closing review's findings. Otherwise clean: no section 8 word, no new renamed word, the glossary diff WP26's three entries plus the intro, *metric* and *potential* lines his 15:36 review approved; R-7's greps clean (the one "estimator" is a pre-existing external crosswalk row, outside R-7's glossary path). Two WP27-U1 words (*outcome* in C-B5.15, "three modes" in C-B2.5) noted for WP27's closing review.
+- The ACE ruled on the design rows' Version cells: a sent request is frozen as sent (R-9, `cc0e2de7`); the record's Items table and index cite the Version the ruling landed in; stale cells there are fixed in U6. The closing reviewer is listing them.
+
+## Wed 30 Dec 2026, 18:28: U6's records built; the closing reviews running
+
+- **U6** records at `e90f5be9`: X7, F1, Q8 and F2 marked applied in the design record (Q1 already applied), after a table showing each ruling carried on dev (the merged units, the clauses, the ten pins: five turned, five kept as checks, as D-3 says); the examples record already cites all ten; R-9's planted readings already exist and are green. One file, four lines.
+- The two closing reviews run on U6's head, so they also serve as the records change's fresh review: one bounded to R-1 to R-10 (`briefs/wp26-closing-review-brief.txt`), one of the vocabulary (`briefs/wp26-vocab-review-brief.txt`). It is asked whether the design rows' older Version cells are what R-9 requires (frozen at the sent commit) or stale. U6 gates when both find no open defect.
+
 ## Wed 30 Dec 2026, 17:59: U5 merged
 
 - **U5** (D-4, R-7): the estimator test, `tests/contract_examples/stock_gauging.py` and its test, no spec/ change. Built under the ACE's three rulings (WP26-decisions): the estimate persists only through a declared `record` move (the harness writes no game fact; setting the gauge is the outside world changing); the observation update carries the recorded estimate to the reading's time by the game's own law, then corrects; a harvest runs in time order (carry to its own time, subtract, stamp). The fresh review (not the reviewer who proposed the harvest fix) PASS: the test's recursion independent of the module, matching the reviewer's own textbook recursion at all ten events; six mutations red. The R-7 greps empty. Gate rc 0 (3,769 passed, 4 skipped, 6 xfailed); `ci/WP26-U5` green at `b24f897c`; merged. The ACE takes to him at the design acceptance: an estimator's belief carries forward only through a move that writes it.
