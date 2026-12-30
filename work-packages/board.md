@@ -83,3 +83,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-U1 | technical researcher | WP22-U1 | active |  | slots.md part one (world model, rules, roles) and its real test |
 | WP22-U2 | technical researcher | WP22-U2 | active |  | hookups.md (sensor, actuator, oracle) and its real test |
 | WP22-U3 | technical researcher | WP22-U3 | active |  | gaps.md (logs' interface, image, CI/CD, CA/CP) and its real test |
+| WP22-U0b | test engineer | WP22-U0b | todo | U1 and U2 merged | the form check guards an empty Takes or Departs body (R-2) and a candidates table with no rows and no None found trail (R-4); planted cases red before green (ACE call, `WP22-decisions.md`) |
