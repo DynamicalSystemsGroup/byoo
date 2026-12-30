@@ -46,7 +46,7 @@ Counts of batch 3 (`git grep -ciEw '<pattern>' <commit> -- <path>`: lines / file
 
 | Pattern | Path | Branch point | Head |
 |---|---|---|---|
-| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 36 / 6 |
+| `deployments?` | `notes/mission-2/functional/` | 124 / 7 | 8 / 4 |
 | `deployments?` | `notes/mission-2/architecture/figures/` | 0 / 0 | 0 / 0 |
 | `deployments?` | `notes/mission-2/architecture/trade-studies/` | 0 / 0 | 0 / 0 |
 | `deployments?` | `:(glob)notes/mission-2/architecture/*` | 8 / 4 | 7 / 4 |
@@ -348,13 +348,13 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 79 for 52 files; kept lines: 424 (deployment 196, measurement 65, fitting 26, trajectory 137).
+- Kept rows: 77 for 52 files; kept lines: 396 (deployment 168, measurement 65, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
 |---|---|---|
 | a code name (an identifier) | 6 | 37 |
-| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running deployment) | 12 | 134 |
+| a deployment on the custodian's facilities (`deployment.md`, PD-9, the design records' running deployment) | 10 | 106 |
 | another product's deployment, not a rig of byoo's | 2 | 2 |
 | a scenario name that is a test id | 4 | 9 |
 | a trajectory of states, and its field | 19 | 129 |
