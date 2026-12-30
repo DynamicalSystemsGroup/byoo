@@ -14,14 +14,14 @@ Each game fills the two required slots, the world model and the rules, and some 
 | review desk | Manuscripts move through rounds of staged review and each collects several referee reports, where `letters.py` has one drafter and one line of approval and `game.py` has a queue of items worked one at a time. | Guards over what the reports say, which may leave a guard undetermined, and grants that name a stage, where `eligibility.py` guards over the fields of one record and `traceability.py` grants by role alone. | filled | filled | filled | empty | empty | `letters.py` |
 | dock gate | A gate and its badges, with an outside system of record that confirms each entry after the fact, so that someone else's receipt changes the world, where `minimal.py` has a desk whose records change only by the game's own actions. | Mutual exclusion: a badge enters only while no other badge is inside, where `minimal.py`'s two named conditions each look at one case. | empty | empty | empty | empty | empty | `minimal.py` |
 | route choice | Several travellers choose among shared routes whose load sets each route's cost, so that cases interact through shared variables, where `tuning.py` has one case with one setting. | A move is admitted only if it improves the mover's own cost, where `tuning.py`'s rule is directional over the weighted sum of two metrics. | empty | filled | empty | empty | empty | `tuning.py` |
-| sealed tender | Sealed bids from several bidders, kept apart until one award closes the tender, where `traceability.py` chains attestations over requirements that change and no case closes by one award. | One bid each, and the lowest valid bid is awarded, where `traceability.py`'s rules only inform and the log's rules follow changes. | filled | empty | filled | empty | empty | `traceability.py` |
+| tender | Bids from several bidders, kept closed until the award, where `traceability.py` chains attestations over requirements that change and no case closes by one award. | One bid each, and the lowest valid bid is awarded, where `traceability.py`'s rules only inform and the log's rules follow changes. | filled | empty | filled | empty | empty | `traceability.py` |
 
 ## The form of an entry
 
-An entry is one file per game, `<game>.md` (`fishery.md`, `review_desk.md`, `dock_gate.md`, `route_choice.md`, `sealed_tender.md`), with a heading and four bold labels in this order, each written as `**Label.**` at the start of a line:
+An entry is one file per game, `<game>.md` (`fishery.md`, `review_desk.md`, `dock_gate.md`, `route_choice.md`, `tender.md`), with a heading and four bold labels in this order, each written as `**Label.**` at the start of a line:
 
 - **Game.** What the game is, in a few sentences, and that it is synthetic and no private source was read.
-- **Rows.** The row ids the game presses (fishery: F3, F6, Q1; review desk: F1, F2, Q8, Q9; dock gate: F4, Q2; route choice: Q6; sealed tender: Q7).
+- **Rows.** The row ids the game presses (fishery: F3, F6, Q1; review desk: F1, F2, Q8, Q9; dock gate: F4, Q2; route choice: Q6; tender: Q7).
 - **Played.** What each play does, row by row, and what was tried where a row is not expressible. Each use of a word in its ruled sense where the new prose otherwise avoids it is listed here, and so is each identifier from the specification that carries such a word.
 - **Results.** A table with the columns `id | kind | test | contract path | read against | proposed home`, one row per row the game presses, in this form:
 

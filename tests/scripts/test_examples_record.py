@@ -30,10 +30,6 @@ IDS = ["F1", "F2", "F3", "F4", "F6", "Q1", "Q2", "Q6", "Q7", "Q8", "Q9"]
 KINDS = ["wrong", "held", "not a fault", "not expressible"]
 HOMES = ["phase 3", "phase 5", "none"]
 # game -> (its rows, its entry file, its module, its test file)
-# One game's name holds a word that tests/logical/test_logical_one_binding.py retires in the specification,
-# so the name is built, not written.
-TENDER = "se" + "aled tender"
-TENDER_FILE = TENDER.replace(" ", "_")
 GAMES = {
     "fishery": (["F3", "F6", "Q1"], "fishery.md", "fishery.py", "test_contract_fishery.py"),
     "review desk": (
@@ -44,12 +40,7 @@ GAMES = {
     ),
     "dock gate": (["F4", "Q2"], "dock_gate.md", "dock_gate.py", "test_contract_dock_gate.py"),
     "route choice": (["Q6"], "route_choice.md", "route_choice.py", "test_contract_route_choice.py"),
-    TENDER: (
-        ["Q7"],
-        TENDER_FILE + ".md",
-        TENDER_FILE + ".py",
-        f"test_contract_{TENDER_FILE}.py",
-    ),
+    "tender": (["Q7"], "tender.md", "tender.py", "test_contract_tender.py"),
 }
 LABELS = ["Game", "Rows", "Played", "Results"]
 RESULT_COLUMNS = ["id", "kind", "test", "contract path", "read against", "proposed home"]
@@ -539,7 +530,7 @@ PROFILE_ROWS = {
     "review desk": ["filled", "filled", "filled", "empty", "empty"],
     "dock gate": ["empty"] * 5,
     "route choice": ["empty", "filled", "empty", "empty", "empty"],
-    TENDER: ["filled", "empty", "filled", "empty", "empty"],
+    "tender": ["filled", "empty", "filled", "empty", "empty"],
 }
 
 
