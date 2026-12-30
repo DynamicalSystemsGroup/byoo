@@ -12,10 +12,13 @@ from __future__ import annotations
 
 from dataclasses import fields, replace
 
+import pytest
 from functional import base as ex
+from functional.base import HeldState, Pos
+from logical import listing
 from logical.declarations import LogRule
 
-from contract_examples.tender import AWARD, CALL, CLOSE, Desk, bid, play
+from contract_examples.tender import AWARD, CALL, CLOSE, Desk, ask, bid, call_for_bids, play
 
 FULL = [CALL, bid("ana", 5), bid("bo", 4), CLOSE, AWARD]
 
@@ -152,3 +155,40 @@ def test_q7_each_entry_names_its_predecessor_in_the_envelope_and_no_log_rule_doe
         "kind", "store", "fields", "sigma", "observation_variables", "derive",
     }  # fmt: skip
     assert Desk().ledger == []
+
+
+# A listing row has no parameters: it never raises on an action whose writes need the amount.
+
+OPEN = {"world": {}, "held": HeldState({"c1": Pos("open")})}
+
+
+def test_the_listing_for_a_bidder_at_open_has_a_row_for_each_action_and_does_not_raise():
+    rows = listing.evaluate(Desk().evaluator().binding, OPEN, "tok-ana").rows
+    assert [r.action for r in rows] == ["bid ana"]
+
+
+def test_the_bids_row_gives_the_checks_the_act_gives_where_they_need_no_amount():
+    row = listing.evaluate(Desk().evaluator().binding, OPEN, "tok-ana").rows[0]
+    desk = Desk()
+    _, v = desk.evaluator().resolve(OPEN, ask("ana", "bid ana", "c1", {"amount": 5}))
+    act = v["decide.decision"]
+    assert isinstance(row.verdict, ex.Permissible) and isinstance(act, ex.Permissible)
+    assert row.verdict.reads == act.reads and row.verdict.warnings == act.warnings
+
+
+def typo_decl():
+    d = call_for_bids()
+    i = next(n for n, a in enumerate(d.actions) if a.name == "bid ana")
+    typo = replace(d.actions[i], values=lambda p: {"bid_ana": p["tpyo"]})
+    return replace(d, actions=(*d.actions[:i], typo, *d.actions[i + 1 :]))
+
+
+def test_reads_with_no_parameters_raise_for_a_key_no_declared_parameter_names():
+    with pytest.raises(KeyError, match="tpyo"):
+        typo_decl().reads("bid ana", {})
+
+
+def test_a_key_no_declared_parameter_names_still_raises_in_a_row():
+    decl = typo_decl()
+    with pytest.raises(KeyError, match="tpyo"):
+        listing.evaluate(Desk(decl).evaluator().binding, OPEN, "tok-ana")
