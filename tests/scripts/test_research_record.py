@@ -1001,7 +1001,7 @@ def test_spans_read_single_and_double_quotes_and_not_apostrophes():
 
 def test_an_unlisted_quotation_of_four_words_or_more_fails_unless_it_is_byoos_own_text():
     body = quoted()["sensor"]
-    never = lambda _: False  # noqa: E731
+    never = lambda _: False
     assert some(unlisted_problems("sensor", body, set(), never), "Quotations")
     assert unlisted_problems("sensor", body, {("sensor", QUOTE)}, never) == []
     assert some(unlisted_problems("oracle", body, {("sensor", QUOTE)}, never), "Quotations")
