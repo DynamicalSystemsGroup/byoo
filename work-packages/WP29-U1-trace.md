@@ -27,10 +27,10 @@ Batch 3 of request 3, as contract and glossary text for his review. The new cont
 |---|---|---|
 | 1: a situation is addressed by role and stage, each optional; a condition of the state of play is not used. "Addressable situations" is read in its simplest form, role and stage; a condition key could be added if more is meant | C-P6 interface, C-P6.5, C-P6.8; C-B5.3 | **for his explicit sight** |
 | 3: the action's own guidance stays separate from the plays; the listing returns both | C-B5.3 | |
-| 4: the base keeps no record of whether a play worked and reads no outcome; "cannot be determined" is the wording for his third value | C-P6.4 | **for his explicit sight** |
+| 4: the base keeps no record of whether a play worked and reads none of whether it worked; "cannot be determined" is the wording for his third value | C-P6.4 | **for his explicit sight** |
 | 6: section 8 keeps *skill* avoided and reclaims *skill file* only as a play's implementation | Section 8's row | |
 
-Default 2 (a row of no case meets only plays with no stage) is written in C-B5.3 and is not marked in the batch's list; it is shown here as part of the same reading of the address.
+Default 2 (a row of no case meets only plays with no stage) is written in C-B5.3 and is not in the batch's list; it is shown here as part of the same reading of the address. **For his explicit sight.**
 
 ## Points beyond the options he chose
 
@@ -40,13 +40,14 @@ Default 2 (a row of no case meets only plays with no stage) is written in C-B5.3
 | Several plays for one situation, all returned in declared order | C-P6.6; C-B5.3 | **for his explicit sight** |
 | Incomplete coverage: no play is required at any address | C-P6.6 | **for his explicit sight** |
 | A play's parts: course of action, how to assess or interpret it, when it has run its course | C-P6.3; *play* | **for his explicit sight** |
-| The three-valued outcome, and that a play with none given is not a play that failed | C-P6.4 | **for his explicit sight** |
-| The declaration admits no fourth outcome value, so one planted is refused at assembly (a check beyond "the base reads no outcome") | C-P6.4 | **for his explicit sight** |
+| Whether a play worked, three-valued, and that a play with none given is not a play that failed | C-P6.4 | **for his explicit sight** |
+| The declaration admits no fourth value of whether a play worked, so one planted is refused at assembly (a check beyond "the base reads none of it") | C-P6.4 | **for his explicit sight** |
+| The playbook may hold no name of an action, domain kind, metric, ledger trigger or condition of the state of play (the list of what it may not hold) | C-P6.8 | **for his explicit sight** |
 | The address names roles and stages that other contracts declare. The README's section 6 says a part refers to no other part; the text keeps the address to names, joined by the base's assembly check and with no coupling, as grants are checked. Another reading adds a coupling | C-P6.5, C-P6.8 | **for his explicit sight** |
-| A play's outcome is the glossary's *outcome* (what happens in the world, judged) as applied to following the play; the text uses that word as the scope does | C-P6.4; *play* | **for his explicit sight** |
 
 ## Settled in the text
 
-- **Edits outside the clauses named.** `parts.md`'s title and its Contracts row say six parts and list C-P6, and `README.md` section 1 says seventeen contracts and adds the row and a clause on the order; each would otherwise contradict the new contract.
+- **Consistency edits the new part forces**, **for his explicit sight.** `parts.md`'s title and its Contracts row say six parts and list C-P6; `README.md` section 1 says seventeen contracts, adds the C-P6 row and changes the order sentence. Each would otherwise contradict the new contract.
+- The Mission 2 records and the root README still say "five parts" (`README.md:8`, `MISSION-2.md`, `terms.md`, `logical.md`, `review-figures.md:11` and `:39`). They are inputs and are left as they stand.
 - **The checks.** `SECTION_8` takes the narrowed row's first cell; the entry-name snapshot gains *play*; `AVOID_WORDS` and the vocabulary scripts need no change, since *skill* stays avoided and *skill file* has no code form. A check reads the glossary and the contracts for *skill* and *skill file* (planted cases in `test_glossary_rulings.py`).
 - **Version at the merge.** C-B5's Version rises over dev's 0.4; if WP26's or WP27's text lands first, the minor is re-counted at the gate.
