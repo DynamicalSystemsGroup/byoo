@@ -1,0 +1,19 @@
+UNIT WP26-U5: the estimator test (D-4, R-7, default 11). The capability his clarification keeps: a game can build a Kalman-style estimator over the three updates, and neither the glossary nor the base names it.
+
+Agent: Python developer with some estimation background, model Sonnet. Test first.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then work-packages/WP26-scope-of-work.md (G3, R-7, D-4, default 11, the non-goals), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U5 (branch WP26-U5, cut from dev after WP26-U4b merged).
+Read on dev: parts.md C-P1.9 to C-P1.12 and C-P2.6 (the three updates; a guard reads the prior, the parameters and the posterior); spec/logical/declarations.py `Updates`, `Action.update`, `Condition.forecast`/`over`/`posterior`, `GameDeclaration.writes`; spec/functional/base.py `Change`, `Belief`; tests/contract_examples/fishery.py and its test (how the three updates are declared and played, and how forecasts reach `reads["forecasts"]` and observations a `Report`).
+
+Task (R-7 exactly):
+- A new module beside fishery.py (a name for what it is, for example `stock_tracking.py`; never the words the R-7 grep forbids in spec/, docs/vocabulary/glossary.md or the contracts; in tests/ the word is allowed in the test's prose only where needed, and better avoided) and one test file. The fishery's own pins stay as they are.
+- The game holds the stock's level and its variance as facts of its world model. Its move update (a harvest: the level falls by the haul; the variance is unchanged or grows by a declared process noise, your choice, stated), its forecast (the level under a drift other than the identity, for example a logistic or linear growth, and the variance grown by the process noise), and its observation update (a gauge's reading with a declared measurement variance: the gain, the corrected level and the reduced variance) together form a scalar predict and correct.
+- Over a fixed sequence of at least six events (moves, observations, and checks whose condition asks a forecast), including a move between two observations under the non-identity drift, the facts after each move and observation, and each forecast carried on a check's reads, equal a recursion written out in the test (plain arithmetic, not calling the game's functions) within `math.isclose(rel_tol=1e-9, abs_tol=1e-12)`; and the records carry each change's kind in order (move, forecast, observation).
+- Only the declaration forms dev offers. If it cannot be built that way, stop and report exactly what is missing (the ACE takes it to him); do not add a form.
+- The stock estimate (the ACE's earlier call on U7: the fishery's stock estimate belongs to U5): this game is it; no new metric on the fishery.
+- Each metric this game declares (if any) has an acceptable range true to it (U7's rule: exact 0.0 with a comment, an estimate nonzero and said to be the example's choice).
+
+Acceptance (paste each): the red run (the test against a stub game, red on assertions); green; the R-7 greps, empty: `git grep --untracked -il 'kalman\|estimator' -- spec docs/vocabulary/glossary.md notes/mission-2/architecture/contracts` and `git grep --untracked -il kalman -- docs/vocabulary`; `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_anchors.py tests/scripts/test_examples_record.py tests/scripts/test_design_record.py`; check_vocabulary with `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt`, its own rc; ruff check and format --check; `git diff --stat dev...HEAD`. Merge the current dev in before you report.
+
+Non-goals: no spec/ change, no contract, glossary or design-record edit, no base estimator, no uncertainty in the base.
