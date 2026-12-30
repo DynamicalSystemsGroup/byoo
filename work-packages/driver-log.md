@@ -887,3 +887,9 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; the three worktrees are live builders; merged unit branches were removed by the PM; the remote `milestone/m1` to `m6` branches are the chief engineer's.
 - **PM rotation:** PM11 has run since 19:19. Rotate at WP22's acceptance, the phase 1 to 2 boundary.
 - **Waiting on him:** the glossary text from his 29 Dec rulings (sent about 22:10, not yet answered).
+
+### Phase 1 complete, Wed 30 Dec 2026, 00:36 (ACE)
+
+- WP22 accepted at 00:36 (my own full check at `5d29fc77`: 3,197 passed; CI green). Discoveries placed in `WP22-decisions.md`: phase 2 presses F1 to F4, F6, Q1, Q2 and Q6 to Q9 with examples; phase 3 closes them and F5 and Q3; Q4 to phase 5; Q5 to the vocabulary package.
+- Deferral reported to the chief engineer: the form check's fourteen untested branches and its loose Link rule.
+- Next: the vocabulary package's scope; phase 2's breakdown; PM rotation (PM11 to PM12).
