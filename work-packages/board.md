@@ -98,4 +98,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23-U3 | test engineer | WP23-U3 | active | | the files that cite the old contracts path, sorted, and their check |
 | WP23-U4 | technical writer | WP23-U4 | active | | the request: CI/CD and CA/CP, the eight words |
 | WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |
-| WP24 scope | scope agent | dev | active | | phase 2's first package (examples against the contracts); brief `briefs/wp24-scope-agent-brief.txt` |
+| WP24 | PM12 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
+| WP24-U0 | test engineer | WP24-U0 | active | | the record's check and the index skeleton |
+| WP24-U1 | Python developer | WP24-U1 | todo | U0 merged | fishery: F3, F6, Q1 |
+| WP24-U2 | Python developer | WP24-U2 | todo | U0 merged | review desk: F1, F2, Q8, Q9 |
+| WP24-U3 | Python developer | WP24-U3 | todo | U0 merged | dock gate: F4, Q2 |
+| WP24-U4 | Python developer | WP24-U4 | todo | U0 merged | route choice: Q6 |
+| WP24-U5 | Python developer | WP24-U5 | todo | U0 merged | sealed tender: Q7 |
+| WP24-U6 | technical writer | WP24-U6 | todo | U1 to U5 merged | the results and discoveries tables, the last real tests; the fresh reviews |
