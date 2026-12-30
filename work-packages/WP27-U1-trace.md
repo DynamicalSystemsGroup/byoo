@@ -18,6 +18,7 @@ WP29-U1 also raises C-B5 (to 0.5) in the same sitting; whichever of the two merg
 | C-K2 | `couplings.md` | 0.3 | 0.4 |
 | C-K3 | `couplings.md` | 0.2 | 0.3 |
 | C-K5 | `couplings.md` | 0.1 | 0.2 |
+| C-K6 | `couplings.md` | 0.1 | 0.2 |
 
 ## The rulings
 
@@ -80,3 +81,4 @@ Each follows from 4.4 (decision and move are two machines; *actuated* is no resu
 | *Log store* becomes *ledger* in the C-B3 header line and C-B5's *Not here* row | `bindings.md`, `adapter.md` | consistency edit the ruling forces (5.2) |
 | *Admitted* for the decision in C-B5.9's test form, a clause of the text approved at 14:37 (WP26); C-B5 rises no further | `adapter.md` | consistency edit the ruling forces (4.4); **for his explicit sight**, since it touches approved text |
 | The append gap and C-K5's Refusals name the ledger's pipeline, not a store; C-P2's and C-K2's revision lines name the clauses changed to *admitted* | `adapter.md` gaps, `couplings.md`, `parts.md` | consistency edit the ruling forces (5.2, 4.4) |
+| C-K5's and C-K6's *Rests on* say the stores are C-P4.1's, not C-B3's; C-K6's Refusals name the pipeline's append failure; C-K6 0.1 to 0.2; shared clause K-S3's swap test replaces the ledger's pipeline, not a log store | `couplings.md` | consistency edit the ruling forces (5.2) |

@@ -16,7 +16,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 |---|---|---|---|
 | K-S1 | A coupling carries a label of its own, a name and a comparable version, read once at assembly. It records no version of the parts it joins: compatibility is by names, which assembly checks, and the versions in force of the parts and of the coupling are recorded together with what runs under them. | LB1; F-B3, F-B35; CA-9; CA 6 question 4; mission G4, R-7, R-17 | Rescope the metric vector to a new version with every coupling text unchanged: the game assembles and the record states each version in force. A coupling declaration with a field for a part's version is refused. A coupling without a name or with a version that cannot be compared is refused. |
 | K-S2 | Every coupling is checked by one rule: both parts it names exist, every name it uses is declared by the part it belongs to, and a malformed declaration is refused when it is read. | LB2; F-B1, F-B2, F-B8; CA-1 | For each coupling, plant in turn a missing part, a name the part does not declare, and a malformed entry: each is refused as a conformance finding naming the coupling, the check and the declared names, never the offending value (LR-6). |
-| K-S3 | A coupling binds nothing outside and assumes no representation, MCP or command-line adapter or local store; replacing an outside binding of a part leaves it unchanged. | F-B3, F-B4, F-B27; CA-23; mission R-17 | The swap test: replace a domain adapter, an oracle, a log store or the authority by a stub meeting its interface (C-B1 to C-B4): every coupling text is unchanged and the same checks pass. |
+| K-S3 | A coupling binds nothing outside and assumes no representation, MCP or command-line adapter or local store; replacing an outside binding of a part leaves it unchanged. | F-B3, F-B4, F-B27; CA-23; mission R-17 | The swap test: replace a domain adapter, an oracle, the ledger's pipeline or the authority by a stub meeting its interface (C-B1 to C-B4): every coupling text is unchanged and the same checks pass. |
 | K-S4 | A coupling belongs to its game. Two games that share both parts may reuse a declaration as any data is reused, but the base holds no concept of sharing one. | CA 6 question 4; F-B2; mission R-14; direction 57 | Two games reusing one coupling declaration assemble separately; a game declaration that refers to another game's coupling, rather than holding its own, is refused. |
 
 **Open point 5, whether a coupling's label records the versions of the parts it was written against: verdict, no (K-S1).** Reason: a rescope of the metric vector is a new version with no code change (C-P3.1, mission G4), and a coupling that recorded the vector's version would be revised on every rescope, which is what CA-9 moved the conditioning map into the vector to avoid. The record F-B35 asks for already holds each version in force, so what ran under which parts is readable without a field in the coupling. Where a part's names change, assembly refuses the coupling that still uses the old name (K-S2). What would reopen it: a need to refuse a coupling written against a part version that no name check can see, none of which the catalogue shows.
@@ -163,9 +163,9 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Version.** 0.2.
 
-**Revision 0.1 to 0.2 (30 Dec 2026, his rulings 14:30 and 14:35, 4.4 and 5.2).** Interface (the ledger slot's stores, no longer C-P4.3's retention); C-K5.6 (*admitted* for the decision); Refusals (the ledger's pipeline failing an append).
+**Revision 0.1 to 0.2 (30 Dec 2026, his rulings 14:30 and 14:35, 4.4 and 5.2).** Interface (the ledger slot's stores, no longer C-P4.3's retention); C-K5.6 (*admitted* for the decision); Rests on (the envelope is C-B3's, the stores C-P4.1's); Refusals (the ledger's pipeline failing an append).
 
-**Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the envelope and stores are C-B3's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+**Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the envelope is C-B3's, the stores C-P4.1's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
 
 **Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the ledger slot; a domain fact, metric, role or envelope field in an entry. There are none at run time from the coupling itself. The ledger's pipeline failing an append has no type yet (`README.md` section 5; C-B3).
 
@@ -190,11 +190,13 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K6.7 | A logged fact is a copy for the record. It is never read back as the fact, and no working state is rebuilt from it. | F-B28, F-B33; C-P4.6; mission G5, R-9 | Delete a fixture's log: reads of its facts through the adapters are unchanged, and the rig's working state and response time do not depend on the log's size. |
 | C-K6.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
-**Rests on.** F-B2, F-B7, F-B23, F-B28, F-B31, F-B33, F-B34, F-C1, F-C4, F-C12; LB10, LB12; CA-5, CA-12, CA-14; rec 5 (the logging form: the envelope and stores are C-B3's); item (b); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+**Revision 0.1 to 0.2 (30 Dec 2026, his ruling 14:35, 5.2).** Rests on (the envelope is C-B3's, the stores C-P4.1's); Refusals (the ledger's pipeline failing an append).
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a domain event named directly in the ledger slot; an undeclared kind of fact, a process state or an envelope field in an entry. There are none at run time from the coupling itself; the store's append failure has no type yet (`README.md` section 5; C-B3).
+**Rests on.** F-B2, F-B7, F-B23, F-B28, F-B31, F-B33, F-B34, F-C1, F-C4, F-C12; LB10, LB12; CA-5, CA-12, CA-14; rec 5 (the logging form: the envelope is C-B3's, the stores C-P4.1's); item (b); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a domain event named directly in the ledger slot; an undeclared kind of fact, a process state or an envelope field in an entry. There are none at run time from the coupling itself; the pipeline's append failure has no type yet (`README.md` section 5; C-B3).
 
 ## 2. The game-level matrix (WP14 R-5)
 
