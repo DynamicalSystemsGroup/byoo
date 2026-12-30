@@ -98,7 +98,7 @@ A game is a control system. These words keep apart what happens inside its world
 | **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
 | **controllability** | how much can be steered | What the game can change in the world through its actuators, and so what it cannot | narrower |
-| **adapter** | a part that joins two things that do not fit | Code that joins the game to something outside it without changing the game: the MCP and command-line adapter, through which players and the custodian make their calls, and the adapters that make an outside system serve as hookups | narrower |
+| **adapter** | a part that joins two things that do not fit | Code that joins the game to something outside it without changing the game: the adapter through which players and the custodian make their calls (named in section 9), and the adapters that make an outside system serve as hookups | narrower |
 | **plugin** | an add-on that extends a host | An adapter bound into a slot: it plugs into the slot's declared contract without changing the game | narrower |
 
 ## 5. Measuring and recording
@@ -138,7 +138,7 @@ For game designers and custodians.
 | **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
 | **validation** | checking it is the right thing | Judging, as people, whether the game is fit for its purpose at the fieldsite. It is not a proof that the game is correct. The ledger serves it | same |
 | **binding** | a tie that holds things together | What fills a game's slots and hookups for one rig, supplied together when the rig is assembled. The game is the same whatever binding fills it | narrower |
-| **rig** | equipment assembled for a purpose | A game version with its binding, deployed or not. A test plays a rig against an emulated world; a deployment is a rig on the custodian's facilities, connected to its fieldsite | narrower |
+| **rig** | equipment assembled for a purpose | A game version with its binding, deployed or not. A test plays a rig against a stand-in for the world; a deployment is a rig on the custodian's facilities, connected to its fieldsite | narrower |
 
 ## 7. What the rules guarantee
 
@@ -212,6 +212,6 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | seat | a role at a stage, whose view is the listing |
 | knob | action |
 | surface, for the MCP and command-line adapter | the MCP and command-line adapter; *governance surface* is unaffected |
-| tier, waiver | tier (for a guard's strength), waiver; *tier* stays the specification's own label |
+| tier (for a guard's strength), waiver | none: a guard's strength (MUST, SHOULD) and a warning |
 | `Measurement` | `Assessment`: the game's act of computing its metrics (the rename follows the chief engineer's approval) |
 | `fitting` | plugin where it fills a slot, adapter where it serves a hookup (the rename follows the approval) |

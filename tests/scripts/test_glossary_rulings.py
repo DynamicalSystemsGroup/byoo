@@ -176,7 +176,7 @@ SECTION_9 = [
     "seat",
     "knob",
     "surface, for the MCP and command-line adapter",
-    "tier, waiver",
+    "tier (for a guard's strength), waiver",
     "`Measurement`",
     "`fitting`",
 ]
@@ -232,10 +232,10 @@ CHANGED = [
     ),
     Changed(
         9,
-        "tier, waiver",
-        1,
-        "none: a guard's strength",
         "tier (for a guard's strength), waiver",
+        1,
+        "tier (for",
+        "none: a guard's strength (MUST, SHOULD) and a warning",
     ),
     Changed(9, "step", 1, "resolving a move", "a resolution; resolving a move", whole=True),
 ]
@@ -542,6 +542,16 @@ def test_a_changed_first_column_of_section_9_or_8_is_found():
     assert check_first_columns(renamed, SECTION_8, SECTION_9) == [
         "section 9: first column lost 'tolerance'",
         "section 9: first column gained 'range'",
+    ]
+
+
+def test_a_tier_row_with_its_first_cell_not_narrowed_is_found():
+    text = small(
+        s9=[w.replace("tier (for a guard's strength), waiver", "tier, waiver") for w in SECTION_9]
+    )
+    assert check_first_columns(text, SECTION_8, SECTION_9) == [
+        'section 9: first column lost "tier (for a guard\'s strength), waiver"',
+        "section 9: first column gained 'tier, waiver'",
     ]
 
 
