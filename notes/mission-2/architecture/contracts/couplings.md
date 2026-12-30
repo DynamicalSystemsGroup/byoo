@@ -75,11 +75,11 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Version.** 0.3.
 
-**Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read); Interface.
+**Revision 0.2 to 0.3 (30 Dec 2026, his rulings of 13:10 and 13:33).** C-K2.3, C-K2.8 (1.3); C-K2.3, C-K2.5, C-K2.7 (1.1); C-K2.3 (1.2: the parameters and the posterior a condition may read); Interface; Refusals (an action's move update).
 
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope); cannot be determined (a system of record that cannot say). Not afforded is the process's (C-P2.8). Stale arises at actuation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; an action naming an undeclared move update, or one that writes a kind outside its stage's or step's scope; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope); cannot be determined (a system of record that cannot say). Not afforded is the process's (C-P2.8). Stale arises at actuation (C-B1, C-B5).
 
 ## C-K3 Domain–metric coupling
 

@@ -44,7 +44,7 @@ Batch 1 of request 1, as contract text for his review. Contracts are in `notes/m
 | 1.3: the reason is optional; a binding may name a handler (the request offered neither as written) | C-P2.5, C-K2.8, C-B5.24 | **for his explicit sight** |
 | 1.4: the role is optional as well as the stage | C-K1.3, C-K1.5 | **for his explicit sight** |
 | 1.1: the kinds a move's update writes lie within the stage's and the step's scope, refused at assembly. C-K2 already bounds what each stage and step may write, and this stops the move's update from bypassing that | C-K2.5 | **for his explicit sight** |
-| 1.3: a handler's attempt to let a move land past a MUST or MUST NOT guard that was not true is refused as cannot be determined, the same result as with no handler | C-B5.24 | **for his explicit sight** |
+| 1.3: a handler's attempt to let a move land past a MUST guard that was not true is refused as cannot be determined, the same result as with no handler | C-B5.24 | **for his explicit sight** |
 
 ## Settled in the text
 
