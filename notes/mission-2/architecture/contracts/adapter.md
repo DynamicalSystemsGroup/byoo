@@ -121,6 +121,6 @@
 **Gaps, named and not filled.**
 
 - How a case is started: settled by C-P2.10 (an ordinary action the process declares at a lifecycle's entry; the operations interface keeps its five operations).
-- What the envelope's actor field holds for a call that never identified (refused at intake or at identification), and the refusal type for a store that definitively declines or errors on append, which `README.md` section 5's set lacks (an unreachable store or an append of unknown outcome is cannot be determined, C-B3.13): named for M5 (C-B3).
+- What the envelope's actor field holds for a call that never identified (refused at intake or at identification), and the refusal type for the ledger's pipeline definitively declining or erroring on an append, which `README.md` section 5's set lacks (an unreachable store or an append of unknown outcome is cannot be determined, C-B3.13): named for M5 (C-B3).
 - Whether the domain adapter can state its declared affordance on request (C-B5.12): C-B1's.
 - The resolved cost of an estimate across a listing: unmeasured (`coupling-analysis.md` 7).

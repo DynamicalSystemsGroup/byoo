@@ -81,7 +81,7 @@
 
 **Refusals.** At assembly, conformance findings: no call, a signature that does not take a batch, a probe output of the wrong shape, reported names or version that differ. At run time: malformed measure output; cannot be determined; code failure. Improvement rule broken arises from the estimate, in C-K4.
 
-## C-B3 Log store, with the event schema
+## C-B3 Ledger, with the event schema
 
 **Interface.**
 
@@ -130,7 +130,7 @@
 
 **Version.** 0.5.
 
-**Revision 0.4 to 0.5 (30 Dec 2026, his rulings 14:35, 5.1 and 5.2).** C-B3.8 and C-B3.9 (5.1: the chain per case, the optional anchor); C-B3.5, C-B3.13 (5.2: the pipeline's append); C-B3.16 and C-B3.17 added (5.2); C-B3.6, C-B3.7, C-B3.10 to C-B3.12 and C-B3.15 moved to the custodian (5.2); Interface (the envelope's predecessor hash, the moved store interface).
+**Revision 0.4 to 0.5 (30 Dec 2026, his rulings 14:35, 5.1 and 5.2).** Retitled *Ledger, with the event schema*; C-B3.8 and C-B3.9 (5.1: the chain per case, the optional anchor); C-B3.5, C-B3.13 (5.2: the pipeline's append); C-B3.16 and C-B3.17 added (5.2); C-B3.6, C-B3.7, C-B3.10 to C-B3.12 and C-B3.15 moved to the custodian (5.2); Interface (the envelope's predecessor hash, the moved store interface).
 
 **Rests on.** F-B3, F-B27, F-B28, F-B30 to F-B35, F-C4, F-I7, F-I8; LB10, OB3; CA-14 and `coupling-analysis.md` 6 question 3 (event kinds; versions); rec 5 (the envelope; the chain, ruled 14:35; the store interface moved out); items (b) and (c). Points 4 and 16 are settled or named here.
 
