@@ -420,7 +420,11 @@ def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
 def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
     """The rows of a listing: each running case, each action the roles hold in Γ (``grants``), fix
     to 0, 1 or 2 defects."""
-    held = sorted({a for r, a, _ in grants if r in roles and a != A_Y})
+    held = sorted(
+        a
+        for a in {n for _, n, _ in grants} - {A_Y}
+        if any(ex.granted(grants, roles, a, s) for s in {s for _, n, s in grants if n == a})
+    )
     return [
         Act(a, c, p)
         for c, at in sorted(x["held"].sigma.items())
