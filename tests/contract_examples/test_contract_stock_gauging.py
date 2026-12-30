@@ -12,9 +12,14 @@ import math
 
 from functional.base import Change
 
-from contract_examples.stock_tracking import CASE, Run
+from contract_examples.stock_gauging import CASE, Run
 
-R, K, Q, V = 0.5, 100.0, 4.0, 9.0  # growth rate, capacity, process noise, gauge variance (the test's own copy)
+R, K, Q, V = (
+    0.5,
+    100.0,
+    4.0,
+    9.0,
+)  # growth rate, capacity, process noise, gauge variance (the test's own copy)
 
 
 def close(a: float, b: float) -> bool:
@@ -33,13 +38,13 @@ def predict(x: float, p: float) -> tuple[float, float]:
 
 # (event, argument): observation readings, harvest hauls and checks, in the order played.
 EVENTS = [
-    ("observe", 44.0),
+    ("read", 44.0),
     ("harvest", 6.0),
     ("check", None),
-    ("observe", 37.0),
+    ("read", 37.0),
     ("harvest", 5.0),
     ("check", None),
-    ("observe", 31.0),
+    ("read", 31.0),
 ]
 
 
@@ -49,8 +54,8 @@ def test_the_stock_tracked_equals_a_predict_and_correct_recursion_and_the_record
     x, p = 40.0, 25.0  # the recursion, written out here
     seen = []
     for event, arg in EVENTS:
-        if event == "observe":
-            v = run.observe(arg)
+        if event == "read":
+            v = run.read_gauge(arg)
             x, p = correct(x, p, arg)
             facts = {k: r.value for (_, k), r in v["observation.observation"].items()}
             assert close(facts["level"], x) and close(facts["variance"], p)
@@ -73,15 +78,25 @@ def test_the_stock_tracked_equals_a_predict_and_correct_recursion_and_the_record
             assert close(ahead.facts["level"], ex_x) and close(ahead.facts["variance"], ex_p)
             seen.append(ahead.kind)
             facts = {k: v for (_, k), v in run.world.values().items()}
-            assert close(facts["level"], x) and close(facts["variance"], p)  # a forecast reaches no fact
-    assert seen == ["observation", "move", "forecast", "observation", "move", "forecast", "observation"]
+            assert close(facts["level"], x) and close(
+                facts["variance"], p
+            )  # a forecast reaches no fact
+    assert seen == [
+        "observation",
+        "move",
+        "forecast",
+        "observation",
+        "move",
+        "forecast",
+        "observation",
+    ]
     assert len(EVENTS) >= 6
 
 
 def test_a_move_between_two_observations_is_forecast_under_a_drift_that_is_not_the_identity():
     run = Run()
     run.do("open_season")
-    run.observe(44.0)
+    run.read_gauge(44.0)
     run.do("harvest", params={"haul": 6.0})
     level = run.world.values()[(CASE, "level")]
     ahead = run.do("check")["decide.decision"].reads["forecasts"]["recovers"].facts["level"]

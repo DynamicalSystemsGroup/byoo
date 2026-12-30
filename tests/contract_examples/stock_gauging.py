@@ -1,4 +1,4 @@
-"""The stock-tracking game: the fishery's stock, its level and its variance kept as facts, corrected by a gauge.
+"""The stock-gauging game: the fishery's stock, its level and its variance kept as facts, corrected by a gauge.
 
 A synthetic game (it has no source outside this repository). The world model's facts for the one case, the bay,
 are ``level`` (the fish), ``variance`` (how uncertain the level is) and ``gauge`` (the last reading of a gauge, none
@@ -12,7 +12,7 @@ before one). The world model declares its three updates so that together they ar
   and a reduced variance.
 
 A forecast reaches no fact and an observation's correction is the belief's, not the world's: the system of record
-takes a report's facts as its own where :meth:`Run.observe` says. The game holds no metric.
+takes a report's facts as its own where :meth:`Run.read_gauge` says. The game holds no metric.
 """
 
 from __future__ import annotations
@@ -111,10 +111,10 @@ def _haul_valid(p: Mapping[str, object]) -> bool:
     return isinstance(h, int | float) and not isinstance(h, bool) and h > 0
 
 
-def tracking() -> GameDeclaration:
+def gauging() -> GameDeclaration:
     """The game's declarations: a season to open, a harvest, a survey that reads the gauge and a check."""
     return GameDeclaration(
-        "stock tracking",
+        "stock gauging",
         (
             Action("open_season", at=(None,)),
             Action(
@@ -151,7 +151,7 @@ class Run:
     """One run: the emulated world holding the facts, the game bound to it, and a warden who allows every draft."""
 
     def __init__(self) -> None:
-        self.decl = tracking()
+        self.decl = gauging()
         self.world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
         sensors = [
             Sensor("gauge", self.world, {"gauge": "gauge"}),
@@ -182,7 +182,7 @@ class Run:
         self.x, v = self.ev.resolve(self.x, i)
         return v
 
-    def observe(self, reading: float):
+    def read_gauge(self, reading: float):
         """The gauge reads ``reading``: a survey resolves, and the system of record takes its corrected facts.
 
         The observation update's facts are the belief's; they reach the world only here, where the corrected level
