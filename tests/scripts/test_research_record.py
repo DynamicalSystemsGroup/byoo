@@ -549,9 +549,9 @@ def test_a_repeated_item_fails():
 
 def test_a_fifteenth_item_fails():
     rows = [(n, k, link(n), "-") for n, k in ITEMS.items()] + [
-        ("tracking", "slot", "slots.md#tracking", "-")
+        ("extras", "slot", "slots.md#extras", "-")
     ]
-    assert some(item_table_problems(index({"Items": items_table(rows)})), "tracking")
+    assert some(item_table_problems(index({"Items": items_table(rows)})), "extras")
 
 
 def test_a_wrong_kind_fails():
@@ -563,6 +563,11 @@ def test_a_wrong_kind_fails():
 def test_an_entry_that_is_not_the_items_anchor_fails(bad):
     rows = [(n, k, bad if n == "sensor" else link(n), "-") for n, k in ITEMS.items()]
     assert some(item_table_problems(index({"Items": items_table(rows)})), "entry")
+
+
+def test_an_empty_counted_under_cell_fails():
+    rows = [(n, k, link(n), "" if n == "sensor" else "-") for n, k in ITEMS.items()]
+    assert some(item_table_problems(index({"Items": items_table(rows)})), "counted-under")
 
 
 def test_an_items_table_with_other_columns_fails():
@@ -669,6 +674,11 @@ def test_a_candidate_table_with_other_columns_or_cells_fails():
     assert candidates_problems(f"\n\n{HEAD}{ROW.replace('MIT', '')}")
 
 
+def test_a_candidate_table_with_a_renamed_column_fails():
+    renamed = HEAD.replace("Licence or publisher", "Terms")
+    assert some(candidates_problems(f"\n\n{renamed}{ROW}"), "columns")
+
+
 def test_none_found_needs_a_searched_list_of_three_places():
     assert some(candidates_problems("None found."), "Searched")
     two = "None found.\n\nSearched:\n- the web, for 'a'\n- the index, for 'b'\n"
@@ -753,11 +763,46 @@ def test_an_id_that_is_no_row_of_the_faults_table_fails_once_it_has_rows():
     assert faults_problems("`none`", {"F1"}) == []
 
 
-def test_entry_problems_name_the_entry_and_collect_the_faults(repo):
-    bad = entry(over={"Placement": "`somewhere`; ok then fine.", "Contract faults": "maybe"})
-    problems = entry_problems("world model", bad, repo, set())
-    assert some(problems, "Placement") and some(problems, "Contract faults")
-    assert all(problem.startswith("world model: ") for problem in problems)
+ENTRY_FAULTS = {
+    "a missing path in Contract": (
+        "world model",
+        lambda: entry(over={"Contract": "Stated from `spec/logical/gone.py`."}),
+        "gone.py",
+    ),
+    "a bad Read date in Candidates": (
+        "world model",
+        lambda: entry(over={"Candidates": f"\n\n{HEAD}{ROW.replace('2026-12-29', 'Dec 29')}"}),
+        "Read date",
+    ),
+    "a placement outside the five": (
+        "world model",
+        lambda: entry(over={"Placement": "`somewhere`; the reason is given here."}),
+        "Placement",
+    ),
+    "an inventory with no verdict": (
+        "world model",
+        lambda: entry(over={"Inventory": "reuse `spec/logical/a.py`."}),
+        "confirmed",
+    ),
+    "a Contract faults value that is no id": (
+        "world model",
+        lambda: entry(over={"Contract faults": "maybe"}),
+        "Contract faults",
+    ),
+    "the actuator without a Receipts part": (
+        "actuator",
+        lambda: actuator({"Takes": "No part is labelled."}),
+        "Receipts",
+    ),
+}
+
+
+@pytest.mark.parametrize("fault", list(ENTRY_FAULTS))
+def test_entry_problems_report_each_fault_with_the_entrys_name_in_front(fault, repo):
+    name, build, word = ENTRY_FAULTS[fault]
+    problems = entry_problems(name, build(), repo, set())
+    assert some(problems, word)
+    assert all(problem.startswith(f"{name}: ") for problem in problems)
 
 
 # --- the real record: the index ----------------------------------------------------------------------
