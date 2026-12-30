@@ -449,7 +449,11 @@ def check_holds(text: str, holds: list[tuple[int, str, tuple[str, ...]]]) -> lis
 
 SKILL = re.compile(r"\bskills?\b", re.IGNORECASE)
 SKILL_FILE = re.compile(r"\bskill files?\b", re.IGNORECASE)
-IMPLEMENTS = re.compile(r"\bplay\b.*\bimplement|\bimplement.*\bplay\b", re.IGNORECASE)
+IMPLEMENTS = re.compile(
+    r"\bplays?\b[^.]*\bimplemented as a skill files?\b"
+    r"|\bskill files?\b[^.]*\bhow a play is implemented",
+    re.IGNORECASE,
+)
 
 
 def check_skill_words(text: str) -> list[str]:
@@ -756,6 +760,24 @@ def test_skill_file_in_another_use_is_flagged():
     problems = check_skill_words("A playbook is a skill file.\nThe skill file lists the rules.")
     assert len(problems) == 2
     assert all(p.startswith("skill file, not as") for p in problems)
+
+
+def test_skill_file_in_a_sentence_that_only_mentions_playing_or_implementing_is_flagged():
+    for sentence in (
+        "Each skill file is how we play the game, an implementation of our style.",
+        "Players play it; the skill file is implemented by the vendor.",
+    ):
+        assert len(check_skill_words(sentence)) == 1, sentence
+
+
+def test_the_play_entry_and_c_p6_do_not_use_the_word_outcome():
+    glossary = GLOSSARY.read_text(encoding="utf-8")
+    entry = next(c for c in sections(glossary)[3] if plain(c[0]) == "play")
+    assert "outcome" not in " ".join(entry).lower()
+    parts = (ROOT / "notes/mission-2/architecture/contracts/parts.md").read_text(encoding="utf-8")
+    c_p6 = parts.split("## C-P6 ", 1)[1]
+    assert "outcome" not in c_p6.lower()
+    assert "whether it worked" in c_p6 and "whether a play worked" in c_p6
 
 
 def test_skill_alone_is_flagged_even_beside_a_plays_implementation():
