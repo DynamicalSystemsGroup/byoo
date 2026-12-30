@@ -858,3 +858,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - WP21 accepted at 17:36 after the ACE's own `check.sh --full` at `925f9746` (2,998 passed, rc 0). Phase 0's four packages (WP18 to WP21) are accepted.
 - The M6 pull request is open: https://github.com/DynamicalSystemsGroup/byoo/pull/37, `milestone/m6` at `460de321` into `main`, 1,068 commits, to be merged as a merge commit. Its body lists the five items for the chief engineer.
 - **Re-entry:** wait for his merge. Then merge `main` back into `dev`, check `git rev-list --count origin/dev..origin/main` is 0, rotate the PM (PM10 out), and open phase 1 from `MISSION-3.md`.
+
+### Step-back, Tue 29 Dec 2026, 19:13 (ACE)
+
+- **Measured (two hours):** WP21 accepted (17:36) after the ACE's own full check at `925f9746`; phase 0's four packages accepted; the M6 pull request #37 opened (`milestone/m6` at `460de321`, mergeable, four checks green), waiting on the chief engineer's merge. CI green on every `dev` head; the latest run (phase 1's opening row) in progress.
+- **Remaining:** phase 0's is zero. Phase 1 opened at 19:12 (`MISSION-3-decisions.md`): WP22, the research sprint (D-12), is being scoped by PM10. Remaining went down, and stays moving while M6 waits.
+- **Strategy:** design before code holds (R-18): phase 1 is research only. No dependency added; the spine unchanged. The open M6 items (glossary proposals, `MISSION-3.md` lines 9 and 158, the history records, the site's 14 questions) block nothing in phase 1.
+- **Clean-up:** no processes of mine; no worktree beyond the shared checkout; the only branches are `dev`, `main` and the milestones.
+- **PM:** the rotation is due at this phase boundary. PM10 drafts WP22's scope first; it rotates once that scope is approved, through a new session started on a turn that allows one.
