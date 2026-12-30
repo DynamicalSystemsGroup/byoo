@@ -218,7 +218,7 @@ def measured(decl):
     )
 
 
-def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
+def test_a_metric_gives_an_assessment_and_an_elementwise_rule_refuses_a_rise():
     _, binding = measured(grow_shrink())
     ev, x, out = Evaluator(binding, **BASE), X0, []
     moves = [("ana", "write", "c1", {"text": "abcd"}), ("ana", "a_y", None, {})]
@@ -330,20 +330,20 @@ def run_refusals(decl):
     return v["rule check.verdict"], with_case["intake.verdict"], with_params["intake.verdict"]
 
 
-def test_the_not_evaluated_reason_and_the_measurement_case_refusal_default_to_the_bases_wording():
+def test_the_not_evaluated_reason_and_the_assessment_case_refusal_default_to_the_bases_wording():
     d = lx.review()
-    assert (d.not_evaluated, d.measurement_case) == ("an earlier check refused", "malformed draft")
+    assert (d.not_evaluated, d.assessment_case) == ("an earlier check refused", "malformed draft")
     rule, with_case, with_params = run_refusals(d)
     assert (rule.status, rule.kinds) == ("not evaluated", ("an earlier check refused",))
     assert with_case.kinds == ("malformed draft",)
     assert with_params.kinds == ("malformed draft",)
 
 
-def test_a_game_declares_its_own_not_evaluated_and_measurement_case_wording():
+def test_a_game_declares_its_own_not_evaluated_and_assessment_case_wording():
     d = replace(
         lx.review(),
         not_evaluated="the first stage refused the action",
-        measurement_case="case not held",
+        assessment_case="case not held",
     )
     rule, with_case, with_params = run_refusals(d)
     assert (rule.status, rule.kinds) == ("not evaluated", ("the first stage refused the action",))

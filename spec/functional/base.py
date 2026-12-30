@@ -112,7 +112,7 @@ class Estimated(NamedTuple):
     reads: Mapping
 
 
-class Measurement(NamedTuple):
+class Assessment(NamedTuple):
     """MetricVector: L(x̂), each metric against its acceptable range, with the reads."""
 
     values: tuple

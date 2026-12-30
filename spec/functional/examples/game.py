@@ -201,7 +201,7 @@ class WorkQueue:
         now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
         if then is None:
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "metrics": ex.Measurement(now, within, reads)}
+            return {"estimate": None, "metrics": ex.Assessment(now, within, reads)}
         delta = tuple(a - b for a, b in zip(then, now))
         return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 

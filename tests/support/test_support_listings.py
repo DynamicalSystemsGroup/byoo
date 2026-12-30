@@ -65,7 +65,7 @@ def test_the_generated_listing_tables_equal_the_records_tables_for_the_five_exam
     rows, measure = [], []
     for name, make in EXAMPLES.items():
         rows += listings.listing_lines(make(), name)
-        measure += listings.measurement_lines(make(), name)
+        measure += listings.assessment_lines(make(), name)
     assert rows == table_rows("| Example | Role | Position")
     assert measure == table_rows("| Example | Role | Measurement listed variables")
     assert (len(rows), len(measure)) == (25, 7)
@@ -90,7 +90,7 @@ def test_the_listing_table_is_markdown_with_a_header_and_is_deterministic():
         .startswith("| letters of support |")
     )
     assert (
-        listings.measurement_table(game.work_queue(), "game")
+        listings.assessment_table(game.work_queue(), "game")
         .splitlines()[2]
         .endswith("| defects, σ |")
     )

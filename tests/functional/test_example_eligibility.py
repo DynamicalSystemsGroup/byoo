@@ -68,7 +68,7 @@ def test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part(ho
     assert set(resolution.cross) == set(byoo.CROSS.values())
 
 
-def test_an_amendment_moves_through_review_and_a_measurement_to_release():
+def test_an_amendment_moves_through_review_and_an_assessment_to_release():
     r = play(Board(), [AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE])
     assert [x["held"].sigma["p1"] for x in r.trajectory] == [
         None, Pos("amend"), Pos("review"), Pos("review", status="approved"),
@@ -200,7 +200,7 @@ def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
         Eligibility(rules={"amend": "directional"})
 
 
-def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates():
+def test_an_assessment_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates():
     ev, x = Evaluator(Board().binding(), **BASE), initial()
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*TAKE_READING), late=later)

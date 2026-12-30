@@ -18,7 +18,7 @@ considering
 
 Nothing here knows an example: the input is one :class:`~logical.declarations.GameDeclaration`, and the view is a
 function of the game (D-3, section 2), so it does not change with the rig that fills the slots.
-:func:`listing_table` and :func:`measurement_table` render the view as the markdown tables of
+:func:`listing_table` and :func:`assessment_table` render the view as the markdown tables of
 ``notes/mission-2/logical/crew-stations.md`` section 7, in a deterministic order: positions in the order the
 actions declare them, then roles by name.
 """
@@ -45,16 +45,16 @@ MEASURE_HEAD = "| Example | Role | Measurement listed variables | Measure inputs
 __all__ = [
     "LISTING_HEAD",
     "MEASURE_HEAD",
+    "Assessment",
     "Listings",
-    "Measurement",
     "Procedure",
     "RoleAtStage",
+    "assessment_table",
     "diagnostics",
     "game_listings",
     "label",
     "listing_diagram",
     "listing_table",
-    "measurement_table",
 ]
 
 
@@ -93,7 +93,7 @@ class RoleAtStage:
 
 
 @dataclass(frozen=True)
-class Measurement:
+class Assessment:
     """A role holding the assessment a_y: its listed variables and the measure inputs observation reads and the listed variables do not name."""
 
     role: str
@@ -106,7 +106,7 @@ class Listings:
     """The listings of one game: the roles at a stage, in table order, and the measuring roles."""
 
     listings: tuple[RoleAtStage, ...]
-    measuring: tuple[Measurement, ...]
+    measuring: tuple[Assessment, ...]
 
     def of(self, role: str, position: object) -> RoleAtStage | None:
         """The entry for the role at the position, or None where it holds no action there."""
@@ -193,12 +193,12 @@ def _role_at_stage(decl: GameDeclaration, role: str, key: object) -> RoleAtStage
     )
 
 
-def _measurement(decl: GameDeclaration, role: str) -> Measurement | None:
+def _assessment(decl: GameDeclaration, role: str) -> Assessment | None:
     """The role's assessment: it holds a_y at no case (the role check reads None for it, spec 2.5)."""
     if decl.metric is None or not decl.holds({role}, A_Y, None):
         return None
     reads = set(decl.metric.variables) | ({SIGMA} if decl.metric.reads_sigma else set())
-    return Measurement(
+    return Assessment(
         role, _sorted_listed_variables(decl.rel(A_Y)), _sorted_listed_variables(reads)
     )
 
@@ -223,7 +223,7 @@ def game_listings(decl: GameDeclaration) -> Listings:
         for r in roles(decl)
         if (s := _role_at_stage(decl, r, key)) is not None
     )
-    measuring = tuple(m for r in roles(decl) if (m := _measurement(decl, r)) is not None)
+    measuring = tuple(m for r in roles(decl) if (m := _assessment(decl, r)) is not None)
     return Listings(listings, measuring)
 
 
@@ -281,7 +281,7 @@ def listing_lines(decl: GameDeclaration, example: str | None = None) -> list[str
     ]
 
 
-def measurement_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
+def assessment_lines(decl: GameDeclaration, example: str | None = None) -> list[str]:
     """The assessment rows of a game, as table lines (no header)."""
     name = example or decl.name
     return [
@@ -308,9 +308,9 @@ def listing_table(decl: GameDeclaration, example: str | None = None) -> str:
     return "\n".join([LISTING_HEAD, _line(["---"] * 7), *listing_lines(decl, example)]) + "\n"
 
 
-def measurement_table(decl: GameDeclaration, example: str | None = None) -> str:
+def assessment_table(decl: GameDeclaration, example: str | None = None) -> str:
     """The assessment table of a game as markdown: crew-stations.md's section 7.2, for one game."""
-    return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *measurement_lines(decl, example)]) + "\n"
+    return "\n".join([MEASURE_HEAD, _line(["---"] * 4), *assessment_lines(decl, example)]) + "\n"
 
 
 def _action_lines(s: RoleAtStage) -> list[str]:

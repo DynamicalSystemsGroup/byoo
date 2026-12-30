@@ -319,8 +319,8 @@ def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     assert by["base component"]["component"] == "distinct"
     assert by["slot"].get("computation slot") == "specialises"
     assert by["slot"].get("data flow slot") == "distinct"
-    assert by["fitting"].get("binding") == "specialises"
-    assert by["fitting"].get("adapter") == "specialises"
+    assert by["plugin"].get("binding") == "specialises"
+    assert by["plugin"].get("adapter") == "specialises"
     assert by["simulator binding"].get("binding") == "specialises"
     assert (
         by["bind"].get("binding") == "distinct"
@@ -369,7 +369,7 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
     "name",
     [
         "declaration", "pre-soldered", "slot content", "assembly function", "widened type",
-        "execute-declared resolution", "LoopBinding", "boundary", "fitting", "role at a stage", "granted action",
+        "execute-declared resolution", "LoopBinding", "boundary", "plugin", "role at a stage", "granted action",
         "role's listing", "listed variables", "guard on a live action", "procedure", "live action", "consider",
         "soldered", "base component", "oracle pattern", "processor",
         "function slot", "slot kinds",
@@ -414,7 +414,7 @@ def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
         name = {"cost": "latency"}.get(item.strip(), item.strip())
         assert lg.norm(name) in mine or lg.norm(name.rstrip("s")) in mine, name
     option = next(t for t in terms["terms"] if t["term"] == "board configuration option")
-    for name in ("rule_reads", "role_reads", "token_reads", "not_evaluated", "measurement_case"):
+    for name in ("rule_reads", "role_reads", "token_reads", "not_evaluated", "assessment_case"):
         assert f"`{name}`" in option["meaning"], name
     assert "`records`" in option["meaning"] and "`sensed_for`" in option["meaning"]
     latency = next(t for t in terms["terms"] if t["term"] == "latency")

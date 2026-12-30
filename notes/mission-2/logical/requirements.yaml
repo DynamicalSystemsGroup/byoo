@@ -327,7 +327,7 @@ requirements:
     serves: [R-8]
     records: [FA-1.md, boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement
+      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_an_assessment
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example

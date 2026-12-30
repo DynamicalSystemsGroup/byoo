@@ -484,6 +484,35 @@ def test_the_check_passes_this_checkout():
     assert got.returncode == 0, got.stdout[-3000:] + got.stderr
 
 
+# the code names of section 9: the real terms file retires them in spec/ and tests/
+
+SECTION_9_TREE = {
+    "spec/a.py": "class Measurement:\n    pass\n",
+    "spec/b.py": "def f(fitting, measurement_case=1):\n    return fitting\n",
+    "tests/test_c.py": "FITTINGS = {1}\n\n\ndef test_a_fitting():\n    pass\n",
+}
+
+
+def test_the_real_terms_file_fails_a_section_9_code_name_left_in_spec_or_tests(tmp_path):
+    got = check(tmp_path, SECTION_9_TREE, None, TERMS.read_text())
+    assert got.returncode == 1, got.stdout + got.stderr
+    for term, where in (
+        ("measurement", "spec/a.py"),
+        ("fitting", "spec/b.py"),
+        ("fitting", "tests/test_c.py"),
+    ):
+        assert f"{where}" in got.stdout and f"'{term}'" in got.stdout, got.stdout
+
+
+def test_the_new_names_pass_the_real_terms_file(tmp_path):
+    tree = {
+        "spec/a.py": "class Assessment:\n    pass\n",
+        "spec/b.py": "def f(plugin, adapter): pass\n",
+    }
+    got = check(tmp_path, tree, None, TERMS.read_text())
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
 # (c) the allow table's semantics
 
 PLANTED_TREE = {"spec/a.py": "def one_step(): pass\nx.step\n", "spec/b.py": "y = 1\n"}
@@ -579,6 +608,8 @@ DECIDED_TERMS = {
     "attribute: logging": "the ledger slot's attribute, a hit in names of that kind only",
     "loss": "retired in one sense, held by no name of the tree, kept by no sense of code",
     "permit": "retired in one sense, held by no name of the tree, kept by no sense of code",
+    "measurement": "a code name of the glossary's section 9, renamed to Assessment (the event kind stays a string)",
+    "fitting": "a code name of the glossary's section 9, renamed to plugin or adapter by sense",
 }
 
 

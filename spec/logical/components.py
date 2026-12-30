@@ -158,7 +158,7 @@ def intake(d: GameDeclaration) -> Fill:
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:
             found = [("malformed draft", A_Y)] if dr.params else []
-            found = found or ([(d.measurement_case, A_Y)] if dr.case is not None else [])
+            found = found or ([(d.assessment_case, A_Y)] if dr.case is not None else [])
         elif a is None:
             found = [("undeclared action", dr.action)]
         elif not set(dr.params) <= a.params or (a.valid and not a.valid(dr.params)):
@@ -289,7 +289,7 @@ def metric_evaluation(d: GameDeclaration) -> Fill:
             if isinstance(now, ex.Ruling):
                 return none | {"metrics": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
-            return none | {"metrics": ex.Measurement(now, within, raw.reads)}
+            return none | {"metrics": ex.Assessment(now, within, raw.reads)}
         return none | {"estimate": oracles.estimate(d, raw.now, raw.as_if, raw.reads)}
 
     return fill
