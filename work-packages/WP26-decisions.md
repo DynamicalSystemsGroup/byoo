@@ -1,0 +1,7 @@
+# WP26: decisions
+
+Calls and approvals for phase 3's second package (batch 1's rulings applied), quoted with their times (append-only).
+
+| Time | Decision | Detail |
+|---|---|---|
+| Wed 30 Dec 2026, 14:02 | **WP26 scope approved (ACE)** | `WP26-scope-of-work.md` at `e2bc5b4d`, under the chief engineer's mandate, with its defaults as one decision, read against `MISSION-3.md` (phase 3, D-6, R-15, R-18) and his request 1 rulings (13:10, 13:33, 13:34). U1, the contract text for C-P1, C-P2, C-P5, C-K1, C-K2, C-B1 and C-B5 and the glossary lines in *rules*, *world model* and *role*, goes to him as one diff for review (R-15) and merges only after his recorded review (R-2); the `spec/` units follow. R-7 carries his 13:34 clarification: a Kalman-style estimator built by a game over the three declarations, matched to a written-out recursion, with neither word in `spec/`, the glossary or the contracts; if it cannot be built, it comes back to the ACE and then to him. Where the text goes beyond his chosen options (1.1's observation declaration and change kind; 1.2 combining (b) and (c); 1.3's optional reason and open handler; 1.4's optional role) and defaults 5, 7 and 8 write contract text, U1's trace table marks them for his explicit sight. Default 4 (the third kind named *observation*, the glossary's word, for his 'measured update') is marked the same way. Batches 2 and 3 join by an ACE amendment under default 12's conditions, once ruled. |
