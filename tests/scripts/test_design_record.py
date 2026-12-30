@@ -66,6 +66,7 @@ REQUEST_FILES = {
     5: "5-ledger-and-logs.md",
 }
 QUESTIONS, NOTICES = 15, 1
+TOTALS = ["fifteen questions and one notice", "change 14, new 2, ruling 3, none 1"]
 QUESTION_LABELS = ["Items", "Contract", "Question", "Evidence", "Options", "What a ruling changes"]
 NOTICE_LABELS = ["Items", "Contract", "Evidence", "What changes"]
 ALL_LABELS = [*QUESTION_LABELS, "What changes"]
@@ -104,6 +105,12 @@ QUESTION_HEAD = re.compile(r"^### (\d+)\.(\d+) \S")
 NOTICE_HEAD = re.compile(r"^### Notice: (\S+)$")
 OPTION = re.compile(r"^\s*[-*]?\s*\(([a-z])\)", re.MULTILINE)
 RECORDS = ("notes/mission-3/research/README.md", "notes/mission-3/code-inventory.md")
+# the record, and the marker in it, that holds each id whose evidence is a record
+RECORD_HOLDS = {
+    "F5": (RECORDS[0], "| F5 |"),
+    "Q3": (RECORDS[0], "| Q3 |"),
+    "RK": (RECORDS[1], "R-5"),
+}
 
 
 # --- reading ---------------------------------------------------------------------------------------
@@ -277,7 +284,12 @@ def evidence_problems(text: str, items: list[str], root: Path) -> list[str]:
             problems.append(f"{ref}: not cited in the examples record for {', '.join(items)}")
         else:
             good += 1
-    record = any(r in text and (root / r).is_file() for r in RECORDS)
+    record = bool(items) and all(
+        i in RECORD_HOLDS
+        and RECORD_HOLDS[i][0] in text
+        and RECORD_HOLDS[i][1] in read(root, RECORD_HOLDS[i][0])
+        for i in items
+    )
     symbol = any("::" in ref for ref in SPEC_REF.findall(text))
     if not good and not (set(items) <= RECORD_IDS and record and symbol) and not problems:
         problems.append(
@@ -333,6 +345,19 @@ def index_problems(text: str, root: Path) -> list[str]:
     files = [plain(r[1]) for r in batches]
     if not shape and files != list(REQUEST_FILES.values()):
         problems.append(f"Batches: the requests must be {', '.join(REQUEST_FILES.values())}")
+    places = {q for _, q in ITEMS.values()}
+    for r in batches:
+        n = plain(r[0])
+        want = (
+            str(sum(1 for q in places if q.startswith(f"{n}."))),
+            str(sum(1 for q in places if q == f"notice {n}")),
+        )
+        if (plain(r[3]), plain(r[4])) != want:
+            problems.append(f"Batches: batch {n} has {want[0]} questions and {want[1]} notices")
+    lines = section(text, "Batches") or []
+    for stated in TOTALS:
+        if not any(stated in line for line in lines):
+            problems.append(f"Batches: the totals must say: {stated}")
     return problems
 
 
@@ -490,7 +515,7 @@ def make_root(tmp: Path) -> Path:
         "## Discoveries\n\n| kind | name | date | item | evidence | proposed home |\n|---|---|---|---|---|---|\n"
         "| question | n | d | i | `tests/contract_examples/test_x.py::test_q1_a` | phase 3 |\n",
         RECORDS[0]: "| F5 | a row |\n",
-        RECORDS[1]: "## 6. Gaps\n",
+        RECORDS[1]: "## 6. Gaps\nR-5 result kinds\n",
     }
     for rel, content in files.items():
         (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -523,13 +548,17 @@ def good_index() -> str:
         f"| {i} | name | source | {k} | C-P1 (Version 0.2) | {q} | asked | asked |"
         for i, (k, q) in ITEMS.items()
     )
-    files = "\n".join(f"| {n} | {f} | area | 1 | 0 |" for n, f in REQUEST_FILES.items())
+    counts = {1: (4, 0), 2: (2, 1), 3: (1, 0), 4: (6, 0), 5: (2, 0)}
+    files = "\n".join(
+        f"| {n} | {f} | area | {counts[n][0]} | {counts[n][1]} |" for n, f in REQUEST_FILES.items()
+    )
     parts = {s: "words" for s in SECTIONS}
     parts["Items"] = (
         f"| id | name | source | kind | contract touched | question | ruling | status |\n|---|---|---|---|---|---|---|---|\n{rows}"
     )
     parts["Batches"] = (
-        f"| batch | request | contract area | questions | notices |\n|---|---|---|---|---|\n{files}"
+        f"| batch | request | contract area | questions | notices |\n|---|---|---|---|---|\n{files}\n\n"
+        f"Totals: {TOTALS[0]}; by kind, {TOTALS[1]}."
     )
     parts["Sources"] = SOURCES_STATEMENT
     return (
@@ -684,6 +713,33 @@ def test_labels_out_of_order_are_named():
     swapped = ["Contract", "Items", *QUESTION_LABELS[2:]]
     assert any("labels out of order" in p for p in label_problems(swapped, QUESTION_LABELS))
     assert label_problems(QUESTION_LABELS, QUESTION_LABELS) == []
+
+
+def test_counts_totals_and_record_holders_are_bound(tmp_path):
+    root = make_root(tmp_path)
+    text = replaced(good_index(), "| area | 2 | 1 |", "| area | 2 | 0 |")
+    assert any("batch 2 has 2 questions and 1 notices" in p for p in index_problems(text, root))
+    text = replaced(good_index(), "| area | 6 | 0 |", "| area | 5 | 0 |")
+    assert any("batch 4 has 6 questions" in p for p in index_problems(text, root))
+    text = replaced(good_index(), "fifteen questions and one notice", "fourteen questions")
+    assert any("the totals must say" in p for p in index_problems(text, root))
+    wrong = good_question("RK").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )
+    assert any("no record row" in p for p in request_problems("4-hookups.md", wrong, root))
+    q3 = good_question("Q3").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )  # the planted research record holds no Q3 row
+    assert any("no record row" in p for p in request_problems("4-hookups.md", q3, root))
+
+
+@pytest.mark.parametrize("ident", ["F5", "Q3"])
+def test_only_rk_may_cite_the_tests_cited_for_q2(tmp_path, ident):
+    text = good_question(ident).replace("test_q1_a", "test_q2_a")
+    problems = request_problems("1-declaration.md", text, make_root(tmp_path))
+    assert any("not cited" in p for p in problems), problems
 
 
 def test_a_record_id_needs_a_record_and_a_symbol(tmp_path):
