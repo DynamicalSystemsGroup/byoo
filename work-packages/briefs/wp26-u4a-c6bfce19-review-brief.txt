@@ -1,0 +1,13 @@
+DELTA REVIEW of one commit, c6bfce19 on branch WP26-U4a (fresh reviewer; you did not write it).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things. Short review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you). The commit: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U4a show c6bfce19`. Its intent: `GameDeclaration.writes` called with no state of play, for an action that names a move update, refuses (ValueError) instead of silently skipping the update; with no move update it stays a query of the parameter-declared values (the ACE's call: a declared move update never vanishes without a trace).
+
+Check, and paste each:
+1. Red then green: in a scratch copy under /private/tmp/claude-501/s/658110908725/scratchpad/c6bfce19/ (a `git worktree add --detach` of c6bfce19 from /Users/z/Documents/GitHub/byoo is fine; remove it after), revert only spec/logical/declarations.py to c6bfce19^ and run tests/logical/test_logical_world_updates.py: the new test is red; restore: green.
+2. The refusal's kind: a ValueError naming the action and the update, raised before any update runs; that is a programming error at the call (no move is made on this path), not a refusal of a move. Is ValueError right, or should it be a refusal kind of the contract? Say which and why, citing C-P1.9 / C-K2.5 on dev if they bear.
+3. Nothing else changed: `git show --stat c6bfce19` is declarations.py and the one test; the docstring states the query form and the raise; no caller in spec/ or tests/ passes no state for an action with a move update (grep every `.writes(` call).
+4. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; ruff check and format --check; no AI attribution in `git log --format=%B -1 c6bfce19`.
+
+Verdict: PASS, PASS WITH FIXES (exact) or FAIL. Read only in /Users/z/Documents/GitHub/byoo-wt/WP26-U4a. Report no private source opened.

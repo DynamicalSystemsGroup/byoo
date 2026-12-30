@@ -39,3 +39,5 @@ Report, as your final message:
 - every check's pasted output, with the red and green runs;
 - everything flagged and not fixed;
 - each judgement call, with the reason.
+
+Mutation guard (every review and build): any script that edits files for a mutation or a probe starts with `case "$PWD" in */byoo-wt/*|/private/tmp/claude-501/*) ;; *) echo "refusing: not in a byoo-wt or scratch path"; exit 1;; esac` (or its Python equivalent) and runs nowhere else; never in /Users/z/Documents/GitHub/byoo itself.
