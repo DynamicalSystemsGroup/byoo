@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:44: U4's second fix round
+
+- **U4** fix round 1 at `ccb83614`: the refusal event only for a refused decision, the move's state in the decision event's payload (no new kind, the ACE's ruling); `next_state` refuses an unknown event; the test renamed and `requirements.md` regenerated under the Mission 2 records exception. Its reading of "nothing to write" (a system-of-record write only) turned 14 tests' stale and queued to applied, losing C-B5.14's reach to the case's position for stage-only moves; I held the review and put it to the ACE.
+- The ACE ruled (WP27-decisions): a move has a write when it changes anything, a system-of-record write, the assessment's y or the case's position; only a pure read or execute is applied without the stale test; no contract change. `declared_change(d, action)` approved, its y term keyed on the action's declared property of being an assessment, never its name. Round 2 sent: the 14 tests restored where this brings them back, B6 shows staleness again, then the full fresh read.
+
 ## Wed 30 Dec 2026, 18:31: two words for U9
 
 - From WP26's vocabulary review, in WP27-U1's contract text, for WP27's closing vocabulary review (U9): *outcome* for a write's declared status in C-B5.15 (the glossary keeps *outcome* for the world) and "three modes" in C-B2.5 (*mode* is a section 8 word).
