@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:39: U1 approved; at the texts' gate
+
+- **His review of the third sitting** approved the text as written. WP29-U1 at 717d926d merged in one gate with WP26-U1b's and the other text (U1b, WP29-U1, WP27-U1 in that order); WP27-U1 takes C-B5 0.6 and its revision line, no other change. Full check running.
+
 ## Wed 30 Dec 2026, 15:21: U1 passed its delta review; sent to the ACE for the sitting
 
 - **Delta review** PASS. Its note on the skill-file check (a negated sentence or a second skill file in one sentence passed) fixed test first at `717d926d`: *skill file* passes only inside a phrase saying it is how a play is implemented; four planted cases flagged; 441 passed over the glossary and rename checks.

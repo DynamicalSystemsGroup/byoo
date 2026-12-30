@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:39: U3 merged; U4a started; U1b at the texts' gate
+
+- **U3:** fix round (a hold refuses as cannot be determined, not a new kind; every examples-record anchor re-derived after merging dev, two pointed at their class lines). Gate rc 0 (3,607 passed, 4 skipped, 6 xfailed); `ci/WP26-U3` green at `72e2f9cc`. Merged at `2e06eacc`.
+- **His review of the third sitting** approved all three texts as written (the ACE's record `984f8d30`). U1b merged at its reviewed head `1628b15f` in one gate with WP29-U1 and WP27-U1; each merge's own change to `notes/` and `docs/` is the branch's own, byte for byte, save WP27-U1's C-B5 Version and revision line (0.5 to 0.6). Full check running.
+- **U4a** started (1.1: the three updates and each change's kind; the Q1 pins; `briefs/wp26-u4a-brief.txt`).
+
 ## Wed 30 Dec 2026, 15:25: U2b merged; U3 started
 
 - **U2b gate:** `scripts/check.sh --full` rc 0 (3,593 passed, 4 skipped, 6 xfailed); `ci/WP26-U2b` green at `23bd4e4d`. Merged into `dev` at `5c772870`; spec and tests identical to the gated tree.

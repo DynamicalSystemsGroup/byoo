@@ -1,0 +1,23 @@
+REVIEW WP26-U3 (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer who breaks executable specifications for a living. Model Sonnet. You run things; reading is not a review.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u3-brief.txt (the unit's contract), then the diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U3 diff dev...WP26-U3`. Contract text on dev: parts.md C-P2.5; couplings.md C-K2.3, C-K2.8; adapter.md C-B5.9, C-B5.24 and their test forms; contracts README.md section 5 (the refusal and warning kinds). Read-only in that worktree; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp26-u3-review/, deleted after.
+
+The builder's choices, to judge each (sound, beyond the contract, or wrong, with the exact fix):
+(a) `Undetermined(reason=None)`, a frozen dataclass whose truth value raises TypeError; a condition returns True, False, Undetermined("why") or None (undetermined with no reason, as before).
+(b) The handler: a callable `handler(move, (strength, guard_name), reason)` answering "refuse", "warn", "hold" or "allow", passed by `bind(handler=...)` through `board` and `filling` to `state_check`; asked only when a guard is undetermined. C-B5.24 says a handler "may refuse, warn or hold the move for a person": is "allow" (a SHOULD let through with no warning) within it, or beyond it?
+(c) A hold is a refusal of kind "held for a person". Is that kind in README section 5's set, or a new kind the contract does not give? If new, what is the smallest reading the contract allows?
+(d) MUST with a handler answering warn: refused as cannot be determined, keeping the warning on the refusal.
+(e) A `reasons` mapping (guard name to reason) added to `Ruling`, `Refusal` and `Permissible` in spec/functional/base.py (a forced file) and merged by `decide`.
+
+Check, and paste each run:
+1. In the worktree: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_record.py tests/scripts/test_design_record.py tests/scripts/test_vocabulary_renames.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt; echo rc=$?`; ruff check; ruff format --check.
+2. Each clause and test form (C-P2.5, C-K2.8, C-B5.9's cannot-be-determined part, C-B5.24): met by a test, met without one, or not met.
+3. Nothing reads cannot be determined as true or false: find every place in spec/ that tests a condition's answer (`if cond(...)`, `== True`, `bool(`, `not cond`) and show none treats Undetermined or None as false or true. Plant one.
+4. Mutation in a scratch copy: a handler that lets a MUST past (the guard removed); the reason dropped from the refusal; a SHOULD undetermined read as met; no handler with a MUST that warns instead of refusing. Show a test turns red for each.
+5. The turned pin Q8 (renamed, its README cell and review_desk.md id) and the three F1 pins unchanged. The builder flagged: the line anchors `spec/logical/declarations.py:41` and `:231` in the examples record's F1 and Q8 cells are now about 11 lines off. Give their correct values (they are a defect to fix in this unit's fix round).
+6. Forced files: spec/functional/base.py, tests/logical/test_logical_binding.py, notes/mission-3/examples/review_desk.md: each forced, and nothing else outside the blast zone.
+7. Size (about 275 added lines) and vocabulary (section 8 words, unit ids under spec/ or tests/, AI attribution in `git log --format=%B dev..WP26-U3`).
+
+Verdict: PASS, PASS WITH FIXES (each fix exact and checkable) or FAIL. Report no private source opened.

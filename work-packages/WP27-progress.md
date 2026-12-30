@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:39: U1 approved; at the texts' gate
+
+- **His review of the third sitting** approved the text as written. WP27-U1 at 293ee8e4 merged in one gate with WP26-U1b's and the other text (U1b, WP29-U1, WP27-U1 in that order); WP27-U1 takes C-B5 0.6 and its revision line, no other change. Full check running.
+
 ## Wed 30 Dec 2026, 15:21: U1 sent to the ACE for the sitting
 
 - Head `293ee8e4` sent with WP26-U1b's and WP29-U1's text; the proposed merge order U1b, WP29-U1, WP27-U1, which takes C-B5 0.6.
