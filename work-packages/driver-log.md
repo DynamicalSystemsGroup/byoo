@@ -893,3 +893,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - WP22 accepted at 00:36 (my own full check at `5d29fc77`: 3,197 passed; CI green). Discoveries placed in `WP22-decisions.md`: phase 2 presses F1 to F4, F6, Q1, Q2 and Q6 to Q9 with examples; phase 3 closes them and F5 and Q3; Q4 to phase 5; Q5 to the vocabulary package.
 - Deferral reported to the chief engineer: the form check's fourteen untested branches and its loose Link rule.
 - Next: the vocabulary package's scope; phase 2's breakdown; PM rotation (PM11 to PM12).
+
+### Step-back, Wed 30 Dec 2026, 01:13 (ACE)
+
+- **Measured (two hours):** merges to dev: G (23:28), F (23:38), H (00:05), the package check's refresh; WP22 accepted 00:36 (phase 1 complete); WP23's scope approved 01:01. CI green on dev throughout.
+- **Remaining work:** WP22 closed with its fifteen discoveries placed. WP23 approved, no unit started: U3 and U4 can run; U1 and the renames wait for his approval of the glossary text (sent about 01:03).
+- **Strategy:** on the mission. Design before code holds (R-18): phase 2 plays examples against the contracts before the base exists. Lean stack: no dependency added in phase 1.
+- **Clean-up:** no processes of mine; one worktree (the shared checkout); no local branches besides dev and main.
+- **PM rotation:** PM11 stood down at 01:08 after its hand-over (`briefs/pm-handover.md`, `4c5861b1`). PM12 is proposed to the chief engineer as a card (WP23, then phase 2's breakdown); no PM runs until he starts it.
+- **Waiting on him:** the glossary text; the PM12 card.
