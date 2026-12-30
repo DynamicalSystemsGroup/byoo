@@ -8,10 +8,10 @@ updates so that together they are a scalar predict and correct:
 - a harvest's move update lowers the level by the haul, to no less than nothing; it leaves the variance as it is,
   because a haul is counted, not estimated (no process noise enters a move);
 - the forecast is the stock's logistic regrowth over the interval asked, from the level the state of play holds; the
-  variance grows by the declared process noise ``NOISE`` each step, through the slope of the growth law;
+  variance grows by the declared process noise ``NOISE`` each regrow, through the slope of the growth law;
 - the observation update first carries the held level and variance forward to the reading's time by the same law of
   motion the forecast runs (:func:`carried`), then takes the gauge's reading, of declared variance ``GAUGE_VARIANCE``,
-  to a gain, a corrected level and a reduced variance. The steps carried are the reading's ``time``, the index of the
+  to a gain, a corrected level and a reduced variance. The span carried is the reading's ``time``, the index of the
   resolution that read it (the law counts in resolutions), less the ``stamp``.
 
 A forecast reaches no fact, and an observation's correction is that resolution's state of play only: the estimate
@@ -38,7 +38,7 @@ CAPACITY = 100.0
 RATE = 0.5
 """The regrowth rate of the law of motion."""
 NOISE = 4.0
-"""The process noise the forecast adds to the variance at each step."""
+"""The process noise the forecast adds to the variance at each regrow."""
 GAUGE_VARIANCE = 9.0
 """The declared variance of the gauge's reading."""
 START = {"level": 40.0, "variance": 25.0, "stamp": 0, "gauge": None}
@@ -46,7 +46,7 @@ START = {"level": 40.0, "variance": 25.0, "stamp": 0, "gauge": None}
 
 
 def logistic(x: float) -> tuple[float, float]:
-    """The law of motion: one step of logistic regrowth, and its slope."""
+    """The law of motion: one regrow of logistic regrowth, and its slope."""
     return x + RATE * x * (1 - x / CAPACITY), 1 + RATE * (1 - 2 * x / CAPACITY)
 
 
@@ -55,9 +55,9 @@ def at_rest(x: float) -> tuple[float, float]:
     return x, 1.0
 
 
-def carried(law, x: float, p: float, steps: int) -> tuple[float, float]:
-    """The level and variance ``steps`` on under ``law``: the variance grows by the slope squared and the noise."""
-    for _ in range(steps):
+def carried(law, x: float, p: float, span: int) -> tuple[float, float]:
+    """The level and variance ``span`` on under ``law``: the variance grows by the slope squared and the noise."""
+    for _ in range(span):
         x, slope = law(x)
         p = slope * slope * p + NOISE
     return x, p

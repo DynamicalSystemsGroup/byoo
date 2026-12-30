@@ -27,15 +27,15 @@ def close(a: float, b: float) -> bool:
     return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
 
 
-def step(x: float, p: float) -> tuple[float, float]:
-    """One step of the law of motion: the logistic regrowth, the variance grown by slope squared and the noise."""
+def regrow(x: float, p: float) -> tuple[float, float]:
+    """One regrow of the law of motion: the logistic regrowth, the variance grown by slope squared and the noise."""
     slope = 1 + R * (1 - 2 * x / K)
     return x + R * x * (1 - x / K), slope * slope * p + Q
 
 
-def carry(x: float, p: float, steps: int) -> tuple[float, float]:
-    for _ in range(steps):
-        x, p = step(x, p)
+def carry(x: float, p: float, span: int) -> tuple[float, float]:
+    for _ in range(span):
+        x, p = regrow(x, p)
     return x, p
 
 
@@ -49,7 +49,7 @@ def predict_then_correct(x: float, p: float, stamp: int, n: int, z: float) -> tu
     return correct(*carry(x, p, n - stamp), z)
 
 
-predict = step  # a forecast over one step
+predict = regrow  # a forecast over one regrow
 
 
 # (event, argument): readings, records of the latest posterior, harvest hauls and checks, in the order played.
@@ -175,7 +175,7 @@ def test_without_the_recording_move_the_next_prior_is_the_authoritys_old_value_c
     run = Run()
     run.do("open_season")
     run.read_gauge(44.0)  # n = 1: a correction recorded by no move
-    v = run.read_gauge(37.0)  # n = 2: the prior is still (40, 25) held at 0, carried two steps
+    v = run.read_gauge(37.0)  # n = 2: the prior is still (40, 25) held at 0, carried a span of two
     (report,) = [r for r in v["observation.reports"] if r.kind == "observation"]
     old = predict_then_correct(40.0, 25.0, 0, 2, 37.0)
     chained = predict_then_correct(*predict_then_correct(40.0, 25.0, 0, 1, 44.0), 1, 2, 37.0)
