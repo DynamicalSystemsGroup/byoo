@@ -2,18 +2,21 @@
 
 A synthetic game (it has no source outside this repository). The world model's facts for the one case, the bay,
 are ``level`` (the fish), ``variance`` (how uncertain the level is) and ``gauge`` (the last reading of a gauge, none
-before one). The world model declares its three updates so that together they are a scalar predict and correct:
+before one) and ``stamp`` (the resolution index the level and variance hold at). The world model declares its three
+updates so that together they are a scalar predict and correct:
 
 - a harvest's move update lowers the level by the haul, to no less than nothing; it leaves the variance as it is,
   because a haul is counted, not estimated (no process noise enters a move);
 - the forecast is the stock's logistic regrowth over the interval asked, from the level the state of play holds; the
   variance grows by the declared process noise ``NOISE`` each step, through the slope of the growth law;
-- the observation update takes a gauge's reading, of declared variance ``GAUGE_VARIANCE``, to a gain, a corrected level
-  and a reduced variance.
+- the observation update first carries the held level and variance forward to the reading's time by the same law of
+  motion the forecast runs (:func:`carried`), then takes the gauge's reading, of declared variance ``GAUGE_VARIANCE``,
+  to a gain, a corrected level and a reduced variance. The steps carried are the reading's ``time``, the index of the
+  resolution that read it (the law counts in resolutions), less the ``stamp``.
 
 A forecast reaches no fact, and an observation's correction is that resolution's state of play only: the estimate
 carries forward only through the move that records it. ``record`` is that move: its update writes the corrected level
-and variance, the posterior of the latest observation, to their authority. The game holds no metric.
+variance and stamp, the posterior of the latest observation, to their authority. The game holds no metric.
 """
 
 from __future__ import annotations
@@ -38,13 +41,32 @@ NOISE = 4.0
 """The process noise the forecast adds to the variance at each step."""
 GAUGE_VARIANCE = 9.0
 """The declared variance of the gauge's reading."""
-START = {"level": 40.0, "variance": 25.0, "gauge": None}
-"""The bay at the start: the level believed, its variance, and no reading yet."""
+START = {"level": 40.0, "variance": 25.0, "stamp": 0, "gauge": None}
+"""The bay at the start: the level believed and its variance, held at resolution 0, and no reading yet."""
 
-SCOPE = {"open": {"level", "variance"}}
+
+def logistic(x: float) -> tuple[float, float]:
+    """The law of motion: one step of logistic regrowth, and its slope."""
+    return x + RATE * x * (1 - x / CAPACITY), 1 + RATE * (1 - 2 * x / CAPACITY)
+
+
+def at_rest(x: float) -> tuple[float, float]:
+    """The identity drift: the level stays, with slope one."""
+    return x, 1.0
+
+
+def carried(law, x: float, p: float, steps: int) -> tuple[float, float]:
+    """The level and variance ``steps`` on under ``law``: the variance grows by the slope squared and the noise."""
+    for _ in range(steps):
+        x, slope = law(x)
+        p = slope * slope * p + NOISE
+    return x, p
+
+
+SCOPE = {"open": {"level", "variance", "stamp"}}
 K_PHI = {
     "tracked": frozenset({"level", "variance"}),
-    "sighted": frozenset({"gauge", "level", "variance"}),
+    "sighted": frozenset({"gauge", "level", "variance", "stamp"}),
 }
 
 
@@ -60,7 +82,7 @@ def tracked(x: ex.Belief) -> bool | None:
 
 def sighted(x: ex.Belief) -> bool | None:
     """A reading is held with the level and the variance it corrects."""
-    return _have(x, "gauge", "level", "variance")
+    return _have(x, "gauge", "level", "variance", "stamp")
 
 
 def recovers(x: ex.Belief) -> bool | None:
@@ -74,37 +96,38 @@ def harvested(state: Mapping, params: Mapping, time: int) -> dict:
     return {"level": max(0.0, state["level"] - params["haul"])}
 
 
-def grown(state: Mapping, interval: object) -> dict:
-    """The forecast: logistic regrowth of the level over ``interval`` steps, the variance grown by the noise."""
-    x, p = state["level"], state["variance"]
-    for _ in range(interval):
-        slope = 1 + RATE * (1 - 2 * x / CAPACITY)
-        x, p = x + RATE * x * (1 - x / CAPACITY), slope * slope * p + NOISE
-    return {"level": x, "variance": p}
+def updates(law=logistic) -> Updates:
+    """The world model's three updates over a law of motion."""
 
+    def grown(state: Mapping, interval: object) -> dict:
+        """The forecast: the level and variance carried ``interval`` steps on from the facts held."""
+        x, p = carried(law, state["level"], state["variance"], interval)
+        return {"level": x, "variance": p}
 
-def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
-    """The observation update: a gauge's reading corrects the level and reduces its variance; no other bears."""
-    if variable != "gauge" or reading.value is None:
-        return {}
-    x, p = state["level"], state["variance"]
-    gain = p / (p + GAUGE_VARIANCE)
-    return {"level": x + gain * (reading.value - x), "variance": (1 - gain) * p}
+    def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
+        """The observation update: carry the held facts to the reading's time, then correct with the reading."""
+        if variable != "gauge" or reading.value is None:
+            return {}
+        x, p = carried(law, state["level"], state["variance"], reading.time - state["stamp"])
+        gain = p / (p + GAUGE_VARIANCE)
+        return {
+            "level": x + gain * (reading.value - x),
+            "variance": (1 - gain) * p,
+            "stamp": reading.time,
+        }
+
+    return Updates(
+        {"harvest": harvested, "record": recorded},
+        grown,
+        gauged,
+        {"harvest": frozenset({"level"}), "record": frozenset({"level", "variance", "stamp"})},
+        {"harvest": frozenset({"level"}), "record": frozenset()},
+    )
 
 
 def recorded(state: Mapping, params: Mapping, time: int) -> dict:
-    """A record's move update: the posterior the move is given becomes the level and the variance held."""
-    return {"level": params["level"], "variance": params["variance"]}
-
-
-UPDATES = Updates(
-    {"harvest": harvested, "record": recorded},
-    grown,
-    gauged,
-    {"harvest": frozenset({"level"}), "record": frozenset({"level", "variance"})},
-    {"harvest": frozenset({"level"}), "record": frozenset()},
-)
-"""The world model's three updates."""
+    """A record's move update: the posterior the move is given becomes the level, variance and stamp held."""
+    return {k: params[k] for k in ("level", "variance", "stamp")}
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -120,11 +143,11 @@ def _haul_valid(p: Mapping[str, object]) -> bool:
 def _posterior_valid(p: Mapping[str, object]) -> bool:
     return all(
         isinstance(p.get(k), int | float) and not isinstance(p.get(k), bool)
-        for k in ("level", "variance")
+        for k in ("level", "variance", "stamp")
     )
 
 
-def gauging() -> GameDeclaration:
+def gauging(law=logistic) -> GameDeclaration:
     """The game's declarations: a season to open, a harvest, a record of the estimate, a survey that reads the gauge and a check."""
     return GameDeclaration(
         "stock gauging",
@@ -141,9 +164,9 @@ def gauging() -> GameDeclaration:
             ),
             Action(
                 "record",
-                frozenset({"level", "variance"}),
+                frozenset({"level", "variance", "stamp"}),
                 ("open",),
-                wr=frozenset({"level", "variance"}),
+                wr=frozenset({"level", "variance", "stamp"}),
                 valid=_posterior_valid,
                 update="record",
             ),
@@ -164,22 +187,22 @@ def gauging() -> GameDeclaration:
             ),
         ),
         sigma_reads="case",
-        updates=UPDATES,
+        updates=updates(law),
     )
 
 
 class Run:
     """One run: the emulated world holding the facts, the game bound to it, and a warden who allows every draft."""
 
-    def __init__(self) -> None:
-        self.decl = gauging()
+    def __init__(self, law=logistic) -> None:
+        self.decl = gauging(law)
         self.world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
         sensors = [
             Sensor("gauge", self.world, {"gauge": "gauge"}, procedure="gauge reading"),
             Sensor(
                 "tally",
                 self.world,
-                {"level": "level", "variance": "variance"},
+                {"level": "level", "variance": "variance", "stamp": "stamp"},
                 procedure="stock ledger",
             ),
         ]
