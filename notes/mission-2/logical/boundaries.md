@@ -303,7 +303,7 @@ Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (ro
 
 | Value | Meaning | Fields |
 |---|---|---|
-| `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values, the resolution's verdict on it, its warnings and its estimate | `action` (str), `case` (str or none), `params` (tuple of str), `rel` (map of variable to value), `verdict` (Permissible or Refusal), `warnings` (tuple of (kind, guard name) pairs), `estimate` (Estimated or none), `unevaluated` (tuple of check names, empty by default) |
+| `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values, the resolution's verdict on it, its warnings, its estimate and the plays of the playbook whose address it meets | `action` (str), `case` (str or none), `params` (tuple of str), `rel` (map of variable to value), `verdict` (Permissible or Refusal), `warnings` (tuple of (kind, guard name) pairs), `estimate` (Estimated or none), `unevaluated` (tuple of check names, empty by default), `plays` (tuple of Play, empty by default) |
 | `Rows` | Listing's value: the actor's rows at index $n$, the actor none where unverified | `actor`, `n`, `rows` |
 | `Answer` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
 | `ProcessedResult` | Processed's value: an execute's interpreted result, one answer per item | `action`, `answers` |
