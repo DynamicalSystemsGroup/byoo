@@ -350,7 +350,7 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 
 ## Totals
 
-- Kept rows: 79 for 52 files; kept lines: 423 (deployment 195, measurement 65, fitting 26, trajectory 137).
+- Kept rows: 79 for 52 files; kept lines: 424 (deployment 196, measurement 65, fitting 26, trajectory 137).
 - Kept lines by reason:
 
 | Reason | Rows | Lines |
@@ -364,7 +364,7 @@ Listed only (lines with each word, at the head of the unit), for the files that 
 | an event kind, and the code name `Measurement` | 11 | 14 |
 | a yaml term id, or a source's word quoted in its source's column | 2 | 7 |
 | compared with a design record, renamed with the design set | 3 | 7 |
-| data of the vocabulary checks | 18 | 82 |
+| data of the vocabulary checks | 18 | 83 |
 
 - Unowned: 165 files; lines deployment 618, measurement 872, fitting 194, trajectory 48.
 
