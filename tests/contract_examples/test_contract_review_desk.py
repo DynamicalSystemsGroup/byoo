@@ -9,10 +9,11 @@ import dataclasses
 
 import pytest
 from functional import base as ex
-from functional.base import Pos
+from functional.base import Pos, Who
 from logical import declarations, listing
 from logical.declarations import Condition, Roles
 
+from contract_examples import review_desk
 from contract_examples.review_desk import (
     GRANTS,
     MU,
@@ -237,25 +238,71 @@ def test_a_play_with_an_empty_text_or_a_fourth_value_for_whether_it_worked_is_re
         assert with_playbook(declarations.Play("x", worked=worked)).playbook[0].worked == worked
 
 
+def run(decl):
+    """The desk's real move sequence on ``decl``: each move's checks, then the held state and the world."""
+    d, out = Desk(OUTSTANDING, decl=decl), []
+    for who, action, params in (
+        ("ann", "submit", {"manuscript": "m"}),
+        ("rae", "report", {"reports": REPORT}),
+        ("rae", "advise", {}),
+        ("ed", "decide", {}),
+        ("ed", "decide", {}),
+    ):
+        v = d.resolve(who, action, **params)
+        out.append((v["decide.decision"], v["state check.verdict"], v["role check.verdict"]))
+    return out, d.x["held"], d.world.values()
+
+
 def test_what_a_play_says_and_whether_it_worked_change_neither_the_listing_nor_any_moves_result():
     a = with_playbook(declarations.Play("Read it once.", "referee", "review", "yes"))
     b = with_playbook(declarations.Play("Do something else entirely.", "referee", "review", "no"))
     assert verdicts(a, "rae") == verdicts(b, "rae")
     assert texts(listed(a, "rae")["report"]) != texts(listed(b, "rae")["report"])
+    assert run(a) == run(b) == run(desk())
 
 
 def test_one_fixture_with_and_without_its_playbook_gives_every_move_the_same_result():
-    def run(decl):
-        d, out = Desk(OUTSTANDING, decl=decl), []
-        for who, action, params in (
-            ("ann", "submit", {"manuscript": "m"}),
-            ("rae", "report", {"reports": REPORT}),
-            ("rae", "advise", {}),
-            ("ed", "decide", {}),
-            ("ed", "decide", {}),
-        ):
-            v = d.resolve(who, action, **params)
-            out.append((v["decide.decision"], v["state check.verdict"], v["role check.verdict"]))
-        return out, d.x["held"], d.world.values()
-
     assert run(desk()) == run(dataclasses.replace(desk(), playbook=())) == run(bare())
+
+
+def test_plays_with_each_value_for_whether_they_worked_and_none_are_listed_alike_in_declared_order():
+    values = ("no", None, "yes", "cannot be determined")
+    plays = [declarations.Play(f"p{i}", "referee", "review", w) for i, w in enumerate(values)]
+    assert texts(listed(with_playbook(*plays), "rae")["report"]) == ["p0", "p1", "p2", "p3"]
+
+
+@pytest.mark.parametrize("field", ["role", "stage"])
+@pytest.mark.parametrize("name", ["report", "reports_settled", "reports outstanding", "decision"])
+def test_a_play_naming_an_action_condition_metric_or_ledger_kind_is_refused_naming_the_playbook(
+    name, field
+):
+    with pytest.raises(ValueError, match=r"playbook.*undeclared (role|stage)"):
+        with_playbook(declarations.Play("x", **{field: name}))
+
+
+def test_a_game_with_no_roles_slot_accepts_a_play_at_the_role_none_and_refuses_another():
+    d = dataclasses.replace(desk(), roles=None, playbook=())
+    kept = dataclasses.replace(d, playbook=(declarations.Play("for none", role="none"),))
+    assert kept.playbook[0].role == "none"
+    assert all(texts(r) == ["for none"] for r in listed(kept, "rae").values())
+    with pytest.raises(ValueError, match=r"playbook.*undeclared role 'referee'"):
+        dataclasses.replace(d, playbook=(declarations.Play("x", role="referee"),))
+
+
+def test_a_player_holding_two_roles_meets_the_plays_of_both():
+    decl = with_playbook(*PLAYBOOK, declarations.Play("for neither", "author"))
+    saved = dict(review_desk.TOKENS)
+    review_desk.TOKENS["tok-rae"] = Who("rae", ("referees", "editors"))
+    try:
+        rows = listed(decl, "rae")
+    finally:
+        review_desk.TOKENS.clear()
+        review_desk.TOKENS.update(saved)
+    both = [p.text for p in PLAYBOOK]
+    assert texts(rows["report"]) == texts(rows["decide"]) == both
+
+
+def test_the_ledger_and_the_event_kinds_hold_no_field_for_whether_a_play_worked():
+    for kind in (declarations.LogRule, declarations.EventKind):
+        names = {f.name for f in dataclasses.fields(kind)}
+        assert not {n for n in names if "work" in n.lower() or "play" in n.lower()}
