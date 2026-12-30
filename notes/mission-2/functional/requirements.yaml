@@ -1152,7 +1152,7 @@ requirements:
   - id: FR-68
     statement: >-
       The common operating picture of every case shall be formed outside the resolution, by readers of the
-      positions the deployment holds and of the stores, which read and never write; nothing they form
+      positions the rig holds and of the stores, which read and never write; nothing they form
       shall reach a check, decide's decision d or the update, and the players may act on it.
     traces_to: [CON-1, CON-18]
     realised_by:

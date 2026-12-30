@@ -41,11 +41,11 @@ x = (\xi, \sigma, y) \in X = X_D \times \Sigma_\varnothing^{\,C} \times Y_\varno
 $$
 
 - The domain part $\xi$ is the world's state in the world model's terms. byoo observes it, and never holds or rebuilds it (F-B28).
-- The case positions $\sigma : C \to \Sigma_\varnothing$ give each case its position in the lifecycle, or none yet (section 1.4). The deployment holds them, and only byoo's actuations move them (C-B5.16).
-- The measured metrics $y \in Y_\varnothing$ are the last assessment's values and the index at which it was actuated, or none before the first; $\mathrm{idx}(y)$ is that index, or none. The deployment holds them, and only the assessment action writes them (section 2.3).
-- The resolution index $n \in \mathbb N$ counts the actions processed (CON-24). The deployment holds it beside $\sigma$ and $y$; advance increments it once per resolution, whatever the result, and raise events reads it from the held state after the resolution. It is the discrete event system's clock, not part of $x$: no check reads it.
+- The case positions $\sigma : C \to \Sigma_\varnothing$ give each case its position in the lifecycle, or none yet (section 1.4). The rig holds them, and only byoo's actuations move them (C-B5.16).
+- The measured metrics $y \in Y_\varnothing$ are the last assessment's values and the index at which it was actuated, or none before the first; $\mathrm{idx}(y)$ is that index, or none. The rig holds them, and only the assessment action writes them (section 2.3).
+- The resolution index $n \in \mathbb N$ counts the actions processed (CON-24). The rig holds it beside $\sigma$ and $y$; advance increments it once per resolution, whatever the result, and raise events reads it from the held state after the resolution. It is the discrete event system's clock, not part of $x$: no check reads it.
 
-Cases interact through $\xi$, and through conditions and metrics that read every case's position. Every check conditions on the belief $\hat x = (\hat\xi, \sigma, y) \in \hat X$. Only its domain part is observed; the positions and measured metrics are byoo's own, and exact. Why $y$ is held by the deployment, and not in the domain or the log, is `trades/T2-measured-losses.md`. With no metric part, $m = 0$ and $Y_\varnothing = \{\varnothing\}$ by definition, since no assessment exists to actuate a value, and the state reduces to $(\xi, \sigma)$.
+Cases interact through $\xi$, and through conditions and metrics that read every case's position. Every check conditions on the belief $\hat x = (\hat\xi, \sigma, y) \in \hat X$. Only its domain part is observed; the positions and measured metrics are byoo's own, and exact. Why $y$ is held by the rig, and not in the domain or the log, is `trades/T2-measured-losses.md`. With no metric part, $m = 0$ and $Y_\varnothing = \{\varnothing\}$ by definition, since no assessment exists to actuate a value, and the state reduces to $(\xi, \sigma)$.
 
 Departure DEP-1. The records give the state space as the kinds of fact (`terms.md`; C-P1, rec 4), and the 09:05 frame as the world model. Here it also holds the case positions, as WP14b had it (Δ-5), and the measured metrics, by the ruling on OD4 (10:26).
 
@@ -98,13 +98,13 @@ The rules give the laws of motion: which actions exist, where they are possible,
 
 A move $u \in \mathcal U$ is an ordinary one $(a, p, c)$, a relaxation $(a, p, c, \varpi, \mathrm{why})$ with a rationale, or the assessment $a_y \notin A$ (section 2.3), which the base supplies whenever the metric part is not null and which names no case. $\iota(u) \in A \cup \mathrm{Pl} \cup \{a_y\}$ is the name the role check reads: the action's, the place's for a relaxation, or $a_y$.
 
-$C$ is the set of case ids the deployment holds. Which ids it holds, and how an id enters $C$, are the deployment's (bound). $C$ is fixed along a trajectory: the ids the deployment will hold are in $C$ from the start, and those not yet started sit at $\varnothing$, so $X$ is one space along the trajectory. A held case not yet started has $\sigma_c = \varnothing$, and a start action moves it into an entry stage. A draft naming a case not in $C$ is refused at intake as case not held (section 4.7).
+$C$ is the set of case ids the rig holds. Which ids it holds, and how an id enters $C$, are the rig's (bound). $C$ is fixed along a trajectory: the ids the rig will hold are in $C$ from the start, and those not yet started sit at $\varnothing$, so $X$ is one space along the trajectory. A held case not yet started has $\sigma_c = \varnothing$, and a start action moves it into an entry stage. A draft naming a case not in $C$ is refused at intake as case not held (section 4.7).
 
-Departure DEP-19. The records exempt a start action from the held check: it names a case not yet held, and creates it (C-B5.6; C-P2.10). Here a start action, like every move but the assessment, names a held case, and moves it from $\sigma_c = \varnothing$ into its entry stage; which ids are held is the deployment's. A start action is needed only for a case at $\varnothing$: the initial state $x_0$ is the deployment's (section 6.5), and may hold a case already in a stage, as the game example's rig (`examples/game.py`) holds every case at queued and needs no start action.
+Departure DEP-19. The records exempt a start action from the held check: it names a case not yet held, and creates it (C-B5.6; C-P2.10). Here a start action, like every move but the assessment, names a held case, and moves it from $\sigma_c = \varnothing$ into its entry stage; which ids are held is the rig's. A start action is needed only for a case at $\varnothing$: the initial state $x_0$ is the rig's (section 6.5), and may hold a case already in a stage, as the game example's rig (`examples/game.py`) holds every case at queued and needs no start action.
 
 An ordinary action writes the variables $\mathrm{Wr}(a, p) \subseteq K$, within the write scope $\mathrm{Sc}_u$ at its position (section 2.2). When the writes are actuated, the system of record applies their change $\delta_{a,p}$, which changes only $\mathrm{Wr}(a,p)$. Neither carries the case: read them at the move's case $c$, so that $\mathrm{Wr}(a, p)$ names the records $(c, k)$ and $\delta_{a,p}$ changes those records only, here and in $U^{\circ}$. The change may read variables outside $\mathrm{Wr}(a,p)$. The stale test covers them only where a check of the action read them; otherwise Proposition 3 does not cover what the change applies. A game meets this by a guard that reads the variable; a game that does not still runs (12:09).
 
-**The update.** A permissible decision $d \in \mathcal D$ carries what the update needs: the move $u$, the positions, tokens and assessment index the checks read, and for the assessment the values $L(\hat x)$ computed in its check. The index $n$ is the deployment's, held with $\sigma$ and $y$ (section 1.2), and is fixed when the resolution reaches actuate (section 4.9). The stale test compares the reads $d$ carries with $\sigma$, $\mathrm{idx}(y)$ and the tokens of $w(\xi)$, the world after the resolution's outside change. If $u$ passes it (sections 4.7 and 4.9), its writes receive the result $o = \mathrm{ans}(d, w, \xi, \omega) \in O$, where $\omega \in \Omega$ is the disposition of the systems of record. When $d$ is a refusal, actuate writes nothing and its result is none. The assessment writes nothing either; if it passes the stale test, its result is actuated. Other cases' positions never move.
+**The update.** A permissible decision $d \in \mathcal D$ carries what the update needs: the move $u$, the positions, tokens and assessment index the checks read, and for the assessment the values $L(\hat x)$ computed in its check. The index $n$ is the rig's, held with $\sigma$ and $y$ (section 1.2), and is fixed when the resolution reaches actuate (section 4.9). The stale test compares the reads $d$ carries with $\sigma$, $\mathrm{idx}(y)$ and the tokens of $w(\xi)$, the world after the resolution's outside change. If $u$ passes it (sections 4.7 and 4.9), its writes receive the result $o = \mathrm{ans}(d, w, \xi, \omega) \in O$, where $\omega \in \Omega$ is the disposition of the systems of record. When $d$ is a refusal, actuate writes nothing and its result is none. The assessment writes nothing either; if it passes the stale test, its result is actuated. Other cases' positions never move.
 
 | Case | $\xi^{+}$ | $\sigma^{+}_c$ | $y^{+}$ |
 |---|---|---|---|
@@ -124,7 +124,7 @@ Departure DEP-21. C-B5.15's test has the position follow a declined write "as th
 | $\Sigma$, $\Sigma_\varnothing$; $\zeta$ | positions $(s, q, \vartheta)$, and none; a position | abstract | C-P2.3 |
 | $\sigma$ | $C \to \Sigma_\varnothing$ | bound | C-P2.3; C-B5.16 |
 | $S_\varnothing$; $\mathrm{stg}$ | $S \cup \{\varnothing\}$; $\Sigma_\varnothing \to S_\varnothing$ | abstract | 10:21 |
-| $C$; $c$ | the case ids the deployment holds, fixed along a trajectory; one | bound | LB7 |
+| $C$; $c$ | the case ids the rig holds, fixed along a trajectory; one | bound | LB7 |
 | $A$; $P_a$; $\mathrm{Aff}_P$; $\tau_a$ | actions; parameters; $\Sigma_\varnothing \to 2^A$; $\Sigma_\varnothing \times P_a \to \Sigma$ | concrete | C-P2; C-B5.6 |
 | $\mathcal C$, $\varphi$; $\mathrm{guard}$ | named conditions $\hat X \times C \to \mathbb B_?$, read at the move's case on the belief before the resolution, never on its parameters; lists of strength and condition | concrete | C-P2.5; C-K2.3 |
 | $\mathrm{Pl}$; $\mathrm{cov}$ | relaxation places, empty by default; the guards each departs from (gap G-4) | concrete | C-P2.7 |
@@ -293,7 +293,7 @@ Departure DEP-18. The records' envelope names the base as the actor of the base'
 | $\mathrm{Env}$; $H$ | the envelope; the content hash | abstract | C-B3 |
 | $z_e$; $Z$ | a persisted entry; every partition's contents | bound | C-B3.6 |
 
-The common operating picture of where every case stands (CON-1) is formed outside the resolution, by readers of the positions $\sigma$, which the deployment holds, and of the stores, whether the verbose store, the ledger slot's stores or the systems of record written. Reporting pipelines are such readers. They read and never write. Nothing they form reaches a check, decide's decision $d$ or the update (section 4.3, rule 8); the players may act on it, and so it informs their moves. So they add no block to the resolution.
+The common operating picture of where every case stands (CON-1) is formed outside the resolution, by readers of the positions $\sigma$, which the rig holds, and of the stores, whether the verbose store, the ledger slot's stores or the systems of record written. Reporting pipelines are such readers. They read and never write. Nothing they form reaches a check, decide's decision $d$ or the update (section 4.3, rule 8); the players may act on it, and so it informs their moves. So they add no block to the resolution.
 
 ### 2.5 Roles, permission assignment and attribution
 
@@ -406,7 +406,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 |---|---|---|---|---|---|---|---|
 | request | BoundaryAction | bound | none | `credential: Credential`; `draft: Draft` | the agent, once per action | never null | CON-12, CON-24; C-B5.6 |
 | disturbance input | BoundaryAction | bound | none | `disturbance: Disturbance` | the world (its outside change $w$, which the world model assumes lies in $\mathcal W$) and the answering systems of record ($\Omega$) | never null | CON-5, CON-7; F-B23; C-B1.7 |
-| intake | Policy | concrete | `draft: Draft`; `held: Held` | `move: Move`; `verdict: Verdict` | the process's $A$ and $P_a$; the deployment's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
+| intake | Policy | concrete | `draft: Draft`; `held: Held` | `move: Move`; `verdict: Verdict` | the process's $A$ and $P_a$; the rig's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the rig's authority | never null: verification applies whatever the roles slot | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the roles slot's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
 | observation | Policy | bound | `move: Move`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the rig's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
@@ -457,7 +457,7 @@ A type is abstract when the base fixes its form, concrete when a game declares i
 | Decision | abstract | $d \in \mathcal D$ | 1.4 |
 | Disturbance | abstract | $(w, \omega) \in W$ | 1.4 |
 | World | abstract | $\xi \in X_D$, as the systems of record hold it | 1.1 |
-| Held | abstract | $(\sigma, y, n) \in \Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$, as the deployment holds them; advance increments $n$ | 1.2 |
+| Held | abstract | $(\sigma, y, n) \in \Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$, as the rig holds them; advance increments $n$ | 1.2 |
 | MoveResult | abstract | $o \in O$, or none when $d$ is a refusal | 1.4 |
 | Result | abstract | $d$ with the move result, $o$ or none, in the typed result or refusal reply forms; the caller receives it with the entries (DEP-12) | 4.5 |
 | Events | abstract | $\mathcal E_n$ | 2.4 |
@@ -540,7 +540,7 @@ The resolution has 47 wires inside it: 36 in every game, eight with a coupling (
 | W-51 | held | `advance.held` | `actuate.held` | Held |
 | W-52 | held | `advance.held` | `advance.held` | Held |
 
-Together they carry $x_{n+1} = (\xi_{n+1}, \sigma_{n+1}, y_{n+1})$, with the held index, into the next resolution: the temporal loop on $X$. The world loop is that of the systems of record, and only bound blocks read it; the held loop is the deployment's (section 1.2).
+Together they carry $x_{n+1} = (\xi_{n+1}, \sigma_{n+1}, y_{n+1})$, with the held index, into the next resolution: the temporal loop on $X$. The world loop is that of the systems of record, and only bound blocks read it; the held loop is the rig's (section 1.2).
 
 Nothing else crosses a resolution. The raw log is not carried: the base keeps no event beyond its resolution (section 2.4). The store state is not carried either. No check reads a store (C-P4.6), so the stores are outside the game, and the ledger pipeline, which the rig's stores fill, reads any predecessor link it needs from its own store (C-B3.8, provisional). With every resolution acyclic and only these two named loops across resolutions, the unrolled trajectory is acyclic (R-6; `gds-core` G-006 with a temporal loop).
 

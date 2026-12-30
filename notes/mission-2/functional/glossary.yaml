@@ -362,7 +362,7 @@ terms:
     term: 'measured metrics'
     symbol: 'y'
     type: '$Y_\varnothing$'
-    meaning: 'The last assessment''s values and the index at which it was actuated. Held by the deployment, written only by the assessment action.'
+    meaning: 'The last assessment''s values and the index at which it was actuated. Held by the rig, written only by the assessment action.'
     tier: 'bound'
     section: '1.2'
     aka: [{name: 'measured output, sampled and held', in: 'control theory'}, {name: 'ControlAction output', in: 'gds-core (gds-framework)'}]
@@ -573,7 +573,7 @@ terms:
     term: 'case positions'
     symbol: '\sigma'
     type: '$C \to \Sigma_\varnothing$'
-    meaning: 'Every case''s position; σ_c is case c''s. Held by the deployment and moved only by actuations.'
+    meaning: 'Every case''s position; σ_c is case c''s. Held by the rig and moved only by actuations.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'case position', in: 'byoo records (terms.md)'}, {name: 'chance node on the case plate', in: 'influence diagrams'}, {name: 'Positions', in: 'executable specification (spec/functional)'}]
@@ -582,7 +582,7 @@ terms:
     term: 'subsystems'
     symbol: 'C'
     type: 'countable set'
-    meaning: 'The case ids the deployment holds. How an id enters is the deployment''s; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held.'
+    meaning: 'The case ids the rig holds. How an id enters is the rig''s; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'cases', in: 'byoo records (terms.md)'}, {name: 'the case plate', in: 'influence diagrams'}]
@@ -865,7 +865,7 @@ terms:
     term: 'resolution index'
     symbol: 'n'
     type: '$\mathbb N$'
-    meaning: 'Indexes the actions the base processes, one per resolution. The deployment holds it beside σ and y; advance increments it once per resolution, and it is fixed when the resolution reaches actuate. No check reads it. A run-time value, so bound.'
+    meaning: 'Indexes the actions the base processes, one per resolution. The rig holds it beside σ and y; advance increments it once per resolution, and it is fixed when the resolution reaches actuate. No check reads it. A run-time value, so bound.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'event index', in: 'discrete event systems'}]
@@ -1473,7 +1473,7 @@ terms:
     term: 'resolution'
     symbol: ''
     type: 'concept'
-    meaning: 'One state update of the base: its blocks and wires from the request to the actuation, in order. A game fills the base''s resolution and a deployment runs it, one per action processed; the resolution index counts them, the state transition map is one full resolution, and the cross-resolution wires carry the world and the held state from one to the next.'
+    meaning: 'One state update of the base: its blocks and wires from the request to the actuation, in order. A game fills the base''s resolution and a rig runs it, one per action processed; the resolution index counts them, the state transition map is one full resolution, and the cross-resolution wires carry the world and the held state from one to the next.'
     tier: 'abstract'
     section: '4'
     aka: [{name: 'Resolution', in: 'executable specification (spec/functional)'}]
@@ -1626,7 +1626,7 @@ terms:
     term: 'observation block'
     symbol: ''
     type: 'block: Policy, bound'
-    meaning: 'Reads the positions and assessment index the deployment holds, and through the adapters the observation and affordance of the systems of record a move''s checks need, with the outside changes the adapters report.'
+    meaning: 'Reads the positions and assessment index the rig holds, and through the adapters the observation and affordance of the systems of record a move''s checks need, with the outside changes the adapters report.'
     tier: 'bound'
     section: '4.2'
     aka: [{name: 'read through domain adapters', in: 'byoo records (contracts)'}]
@@ -1806,7 +1806,7 @@ terms:
     term: 'held state'
     symbol: ''
     type: '$\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$'
-    meaning: 'What the deployment holds: the case positions, the measured metrics and the resolution index, which advance increments.'
+    meaning: 'What the rig holds: the case positions, the measured metrics and the resolution index, which advance increments.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'Held', in: 'executable specification (spec/functional)'}]
