@@ -13,7 +13,7 @@
 
 **Items.** Q1
 
-**Contract.** C-P1 (Version 0.2), the world model, whose interface and invariants C-P1.1 to C-P1.8 declare the kinds of fact, their authority (C-P1.2: one for each kind), what a write leaves when a confirm is refused and the event kinds, and no law of motion; C-K2 (Version 0.2) (C-K2.5 and C-K2.7: the write check reads the action's declared writes); C-B1 (Version 0.2), whose system of record supplies the values a write leaves; `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action`.
+**Contract.** C-P1 (Version 0.2), the world model, whose interface and invariants C-P1.1 to C-P1.8 declare the kinds of fact, their authority (C-P1.2: one for each kind), what a write leaves when a confirm is refused and the event kinds, and no law of motion; C-K2 (Version 0.2) (C-K2.5: each stage and step declares the kinds an action there may write; C-K2.7: the write check reads the action's declared writes and the case's position); C-B1 (Version 0.2), whose system of record supplies the values a write leaves; `spec/logical/declarations.py::GameDeclaration`, `spec/logical/declarations.py::Action`.
 
 **Question.** Must a game declare how the facts of its world model change, both when a move is applied and on their own as the world changes, and where?
 
@@ -29,22 +29,22 @@
 
 **What a ruling changes.**
 - (a) C-P1's interface gains a statement that no law of motion is declared and a new invariant, with its Version raised; no `spec/` symbol changes; the three pins stay and become checks of the stated behaviour; the glossary changes by a line in *laws of motion* and *world model*, which give the laws of motion to the world model and would say where they are held; bears on 1.2: a guard can read the state a move would produce only where the values follow from its parameters.
-- (b) C-P1 gains the move's declaration, C-P1.2 is read against values that no system of record supplies, C-K2.5 and C-K2.7 read the declared writes from the world model, C-B1 says what a system of record still supplies, and C-P2's actions give up their declared values; `GameDeclaration` gains the declaration and `Action` loses its `values` and `wr`; the second and third pins turn; the glossary changes by a line in *laws of motion* and *world model*, since the world's own change stays outside; bears on 1.2: every move then has a state it would produce.
+- (b) C-P1 gains the move's declaration, C-P1.2 is read against values that no system of record supplies, C-K2.7 reads the declared writes from the world model and C-K2.5 reads their kinds, C-B1 says what a system of record still supplies, and C-P2's actions give up their declared values; `GameDeclaration` gains the declaration and `Action` loses its `values` and `wr`; the second and third pins turn; the glossary changes by a line in *laws of motion* and *world model*, since the world's own change stays outside; bears on 1.2: every move then has a state it would produce.
 - (c) The edits of (b), and C-P1 gains an invariant on the world's own change; `GameDeclaration` gains the second declaration; all three pins turn; the glossary does not change; bears on 1.2 as (b) does.
 
 ### 1.2 What a guard may read about the move
 
 **Items.** X7
 
-**Contract.** C-P2 (Version 0.3) (C-P2.6: admissibility reads only stage, step, observed state, affordance and, where required, the estimate); C-B5 (Version 0.3) (C-B5.4: a row of the listing is computed by the same checks as the act; C-B5.6, which uses "values" for a call's parameters, so that C-B5.9's "with its values" is read here as the declared write values; C-B5.9: the inputs of the state check's first stage); `spec/functional/base.py::Belief`, `spec/logical/components.py::state_check`, `spec/logical/listing.py`, `spec/logical/components.py::Row`. The spec's guard reads the positions, the observation and the last assessment, and not the estimate, which belongs to the rule check; C-P2.6 lists the estimate and no last assessment, so the two differ and a ruling states the guard's inputs.
+**Contract.** C-P2 (Version 0.3) (C-P2.6: admissibility reads only stage, step, observed state, affordance and, where required, the estimate); C-B5 (Version 0.3) (C-B5.4: a row of the listing is computed by the same checks as the act; C-B5.6, which uses "values" for a call's parameters, while C-B5.9's "with its values" is not defined and is read here as the declared write values (the contract does not say which); C-B5.9: the inputs of the state check's first stage); `spec/functional/base.py::Belief`, `spec/logical/components.py::state_check`, `spec/logical/listing.py`, `spec/logical/components.py::Row`. The spec's guard reads the positions, the observation and the last assessment, and not the estimate, which belongs to the rule check; C-P2.6 lists the estimate and no last assessment, so the two differ and a ruling states the guard's inputs.
 
 **Question.** What must a guard be able to read about the move it judges, beyond the state of play as it stands?
 
 **Evidence.**
-- `tests/contract_examples/test_contract_fishery.py::test_q1_the_quota_guard_bounds_a_running_total_and_the_harvest_may_overshoot_it` shows that a haul of 4 at a catch of 8 is afforded and ends at 12 against a quota of 10, and only the next harvest is refused; a guard written over the haul parameter would refuse the first, and `Belief` carries no parameter to write it over.
+- `tests/contract_examples/test_contract_fishery.py::test_q1_the_quota_guard_bounds_a_running_total_and_the_harvest_may_overshoot_it` shows that a haul of 4 at a catch of 8 is actuated and ends at 12 against a quota of 10, and only the next harvest is refused; a guard written over the haul parameter would refuse the first, and `Belief` carries no parameter to write it over.
 
 **Options.** The records name only the fault; (b) and (c) are constructed for this request.
-- (a) Keep today, and say so in the contract: a guard reads the positions (every position, or the move's case where the game's `sigma_reads` says), the observation and the last assessment, and nothing of the move's parameters or its declared write values.
+- (a) Keep today, and say so in the contract: a guard reads the positions (the belief holds every position, and the game's `sigma_reads` says whether the recorded reads hold every position or the move's case alone), the observation and the last assessment, and nothing of the move's parameters or its declared write values.
 - (b) A guard also reads the move's parameters, as plain values, so that it can compare a running total with what the move proposes.
 - (c) A guard reads the state of play as the move would produce it, from its declared write values, and reads no parameter itself.
 
@@ -57,7 +57,7 @@
 
 **Items.** F1, Q8
 
-**Contract.** C-P2 (Version 0.3) (C-P2.5: guards and their strengths); C-K2 (Version 0.2) (C-K2.3 and C-K2.8: a condition reads as met, unmet or cannot be determined, and a system of record that cannot say is never read as met or broken), whose title is *Process–domain coupling*, a join of two parts; `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check`. No contract declares the glossary's coupling, so a declaration for it would be new.
+**Contract.** C-P2 (Version 0.3) (C-P2.5: guards and their strengths); C-K2 (Version 0.2) (C-K2.3 and C-K2.8: a condition reads as met, unmet or cannot be determined, and a system of record that cannot say is never read as met or broken; C-K2.4: a MUST guard names a condition declared there), whose title is *Process–domain coupling*, a join of two parts, so that its three readings are those of the condition a rule's guard names and not those of the glossary's coupling; C-B5 (Version 0.3) (C-B5.9: a system of record that cannot be read is cannot be determined, never allowed); `spec/logical/declarations.py::Condition`, `spec/logical/components.py::state_check`. No contract declares the glossary's coupling, so a declaration for it would be new.
 
 **Question.** Where does the third value, cannot be determined, live in a game's declaration, and must it carry a reason?
 
@@ -68,12 +68,12 @@
 - `tests/contract_examples/test_contract_review_desk.py::test_q8_a_guard_cannot_say_why_it_is_undetermined_and_no_coupling_is_declared` shows that a fact never read and a report still outstanding give one and the same refusal, and that `Condition` has four fields and the declarations hold no coupling.
 
 **Options.** Option (a) is today's; the reason in (b) and the coupling declaration in (c) are named by the examples record's Q8 row; a guard that returns two values in (c) is constructed for this request.
-- (a) Keep today, and say so in the contract: a rule's guard may return true, false or cannot be determined, with the refusal and the warning played in the pins, no reason is carried, and no coupling is declared.
+- (a) Keep today, and say so in the contract: a rule's guard names a condition that reads true, false or cannot be determined, as C-K2.3 gives it and C-B5.9 refuses one that cannot be determined, with the refusal and the warning played in the pins, no reason is carried, and no coupling is declared.
 - (b) Keep the three-valued guard, and add a reason: a guard that cannot be determined says whether the fact is unknown, or its answer was malformed or failed, and the refusal or warning names it.
 - (c) The guard returns true or false alone, and the third value moves into a declared coupling: the game declares a schema for each fact that comes in and for the one answer that goes out, true, false or cannot be determined with a reason, and a guard names the coupling where a fact may be unknown.
 
 **What a ruling changes.**
-- (a) C-P2 gains a clause and cites C-K2.3, with the Version raised; no `spec/` symbol changes; the four pins stay and become checks of the stated behaviour; the glossary changes by a line that three values belong to a guard too, since it gives three values to a coupling alone; closes Q8 with no coupling declaration; bears on 3.1: none.
+- (a) C-P2 gains a clause and cites C-K2.3 and C-B5.9, with the Version raised; no `spec/` symbol changes; the four pins stay and become checks of the stated behaviour; the glossary changes by a line that three values belong to a guard too, since it gives three values to a coupling alone; closes Q8 with no coupling declaration; bears on 3.1: none.
 - (b) C-P2 and C-K2.3 and C-K2.8 name the reason; `Condition` returns it and `state_check` names it in the refusal and the warning; the Q8 pin turns, and the F1 pins turn where they compare the names of a refusal or a warning; the glossary changes by the same line as (a), that three values belong to a guard too, and by the reason; bears on 3.1 (d): a playbook keyed by a condition meets the reason.
 - (c) A new contract declares the coupling, and C-P2 and C-K2 change; C-K2.8 then says that a system of record that cannot say makes the coupling's answer cannot be determined, since the guard returns two values and is never undetermined itself; `GameDeclaration` gains the declaration, `Condition.fn` returns two values and `state_check` reads the coupling's answer; the Q8 pin turns and the F1 pins turn where a guard is built over a coupling; the glossary does not change, but the contracts then hold the word *coupling* in C-K1 to C-K6's sense and in the glossary's, and the new contract's title is for the ruling to settle; bears on 3.1 (d): a condition keying a playbook may be a coupling.
 
@@ -87,7 +87,7 @@
 
 **Evidence.**
 - `tests/contract_examples/test_contract_review_desk.py::test_f2_the_same_referee_is_admitted_at_review_and_refused_by_the_role_at_revision` shows that the same referee is admitted at the review stage and refused at the revision stage as not permissible to the role.
-- `tests/contract_examples/test_contract_review_desk.py::test_f2_the_action_is_afforded_at_both_stages_so_only_the_grant_reads_the_stage` shows that the action is afforded at both stages and the grant, which names the review stage alone, is the only part that tells the two stages apart, since the affordance reads the stage too.
+- `tests/contract_examples/test_contract_review_desk.py::test_f2_the_action_is_afforded_at_both_stages_so_only_the_grant_reads_the_stage` shows that the action is afforded at both stages and the grant, which names the review stage alone, is the only part whose answer differs between the two stages; the affordance reads the stage too and answers the same at both.
 
 **Options.** Option (a) keeps what runs, and (b) keeps what the contract says; the records name both, as loosening the contract or tightening the spec.
 - (a) Keep today's spec, and change the contract: a grant names a role, an action and a stage or every stage, so that permission reads the case's stage and the actor's roles, and the contracts say so.

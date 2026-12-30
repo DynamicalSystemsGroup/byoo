@@ -20,7 +20,7 @@
 **Evidence.**
 - `tests/contract_examples/test_contract_route_choice.py::test_q6_nothing_in_the_declarations_or_the_estimate_names_a_potential` shows that no declaration or estimate field names a potential and that a metric holds a name, its inputs, a conditioning function and a range.
 
-**Options.** The order is today's behaviour first, then a statement without a declaration (the ordinal kind, then the exact kind), then a declaration. An exact potential is also an ordinal one, so (c) lies within (b). The records name only whether to require or declare a potential, and exact or ordinal; (b) and (c) are constructed for this request. In (b) and (c) the check plays each move and compares the mover's change in its own standing with the change in a potential that the game's own test writes from the metrics' inputs, as the route example's test does; the contract gives it none, and no search for improvement cycles is asked.
+**Options.** The order is today's behaviour first, then a statement without a declaration (the ordinal kind, then the exact kind), then a declaration. An exact potential is also an ordinal one, so (c) lies within (b). The records name only whether to require or declare a potential, and exact or ordinal; (b), (c) and the form of (d) are constructed for this request. In (b) and (c) the check plays each move and compares the mover's change in its own standing with the change in a potential that the game's own test writes from the metrics' inputs, as the route example's test does; the contract gives it none, and no search for improvement cycles is asked.
 - (a) Keep today, and say so in the contract: the contract requires no potential, and accepts a game whose metrics make an exact one, an ordinal one or none.
 - (b) The contract requires an ordinal potential: whenever a move improves its mover's own standing, the potential improves, though the sizes of the two changes need not agree; nothing is declared.
 - (c) The contract requires an exact potential: a mover's change in its own standing equals the change in the potential; nothing is declared.
@@ -28,7 +28,7 @@
 
 **What a ruling changes.**
 - (a) C-P3 gains a clause and its Version is raised; no `spec/` symbol changes; the pin stays and becomes a check of the stated behaviour; the glossary does not change; bears on 2.2: none.
-- (b) C-P3 gains an invariant with a test form that plays the moves; no `spec/` symbol changes; the pin stays true and a new check is added; the glossary's *potential* entry says which kind is required; bears on 2.2: the rule judges a mover's standing, which the requirement reads.
+- (b) C-P3 gains an invariant with a test form that plays the moves; no `spec/` symbol changes; the pin stays true and a new check is added; the glossary's *potential* entry says which kind is required; bears on 2.2: the requirement is stated over the mover's own standing, which the rule judges only where 2.2 (c) or (d) is ruled.
 - (c) C-P3 gains a stricter invariant with a test form that plays the moves; no `spec/` symbol changes; the pin stays true and a new check is added, which a game with the ordinal kind would fail; the glossary's *potential* entry says which kind is required; bears on 2.2 as (b) does.
 - (d) C-P3's interface and invariants gain the declaration and its Version is raised; `Metrics` gains the declaration and `metric_evaluation` computes it; the pin turns, since a declaration then names a potential; the glossary's *potential* entry says the potential is declared; bears on 2.2: the rule may judge the declared potential or the mover's standing, as that ruling says.
 
@@ -45,16 +45,16 @@
 - `tests/contract_examples/test_contract_route_choice.py::test_q6_a_move_is_judged_on_the_traveller_its_action_names_and_not_the_one_it_moves` shows that a move is judged on the metric its action's weights name and not on the case it moves, and that nothing ties an action to a case in a game without roles.
 
 **Options.** The order is today's behaviour first, then each change alone (the stricter requirement, then the tie to the case), then both. The records name the two points, strict or not and whose standing; the forms of the options are constructed for this request.
-- (a) Keep today, and say so in the contract: a move is admitted when its weighted change does not rise, so a change of zero is admitted, and it is judged on the metrics its action's weights name.
-- (b) A move is admitted only when its weighted change falls (for the elementwise form, no metric rises and one falls), judged on the metrics its action's weights name.
+- (a) Keep today, and say so in the contract: a move is admitted when its weighted change does not rise, so a change of zero is admitted, and it is judged on the metrics its action's rule reads (its weights, for the directional form).
+- (b) A move is admitted only when its weighted change falls (for the elementwise form, no metric rises and one falls), judged on the metrics its action's rule reads (its weights, for the directional form).
 - (c) A change of zero is admitted as today, and the action's weighting names the case whose standing it judges, and a move of that action on another case is refused as improvement rule broken.
 - (d) Both: a move is admitted only when the weighted change falls, and the action's weighting names the case it judges.
 
 **What a ruling changes.**
 - (a) C-P3.5 and C-K4.7 state the behaviour and their Versions are raised; no `spec/` symbol changes; both pins stay and become checks of the stated behaviour; the glossary does not change; bears on 2.1: none.
 - (b) C-P3.5 and C-K4.7 require a fall; `rule_holds` changes in its elementwise and directional forms and `Rule` does not; the first pin turns, since the move of zero change is refused; the second stays a pin; the glossary does not change; bears on 2.1: the kind of potential a game's moves are judged against.
-- (c) C-P3.5 gains the case a weighting names, and C-K4.4 changes too if a coupling entry names the case; `Rule` gains the case and the rule check reads the move's case; the second pin turns, since an action's move on another traveller's case is refused; the first stays a pin; the glossary does not change; bears on 2.1: none.
-- (d) The edits of (b) and (c) together; `rule_holds`, `Rule` and the rule check change; both pins turn; the glossary does not change; bears on 2.1 as (b) does.
+- (c) C-P3.5 gains the case a weighting names, and C-K4.4 changes too if a coupling entry names the case; `Rule` gains the case and the rule check reads the move's case; the second pin turns, since an action's move on another traveller's case is refused; the first stays a pin; the glossary does not change; bears on 2.1: the rule then judges the mover's own standing, which a requirement under 2.1 (b), (c) or (d) reads.
+- (d) The edits of (b) and (c) together; `rule_holds`, `Rule` and the rule check change; both pins turn; the glossary does not change; bears on 2.1 as (c) does.
 
 ### Notice: F6
 
