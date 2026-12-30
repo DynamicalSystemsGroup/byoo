@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:21: U1 sent to the ACE for the sitting
+
+- Head `293ee8e4` sent with WP26-U1b's and WP29-U1's text; the proposed merge order U1b, WP29-U1, WP27-U1, which takes C-B5 0.6.
+
 ## Wed 30 Dec 2026, 15:11: U1's fix rounds done; ready for the sitting
 
 - **Review** PASS WITH FIXES, then the fix round with the ACE's widenings (14:59 and after): stale out of the Refusals of C-K2, C-K3, C-P1, C-P2; C-B3 retitled *Ledger, with the event schema*; *admitted* for the decision throughout (C-B5.9's test form included, marked as touching WP26's approved text); C-K5 and C-K6 no longer give the base a store; K-S3's swap test. **Delta review** PASS WITH FIXES, applied (`74518353`, `293ee8e4`); a sweep of the contracts, glossary and crosswalk under the ACE's standing rule finds none left.

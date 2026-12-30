@@ -136,8 +136,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U0b | careful editor | WP26-U0b | merged | | the second sitting's fifteen items ruled in the design record (14:17, 14:30, 14:35); review PASS; `31f6888e` |
 | WP26-U1b | interface designer | WP26-U1b | built | his review (one sitting with WP27's and WP29's text) | batch 2's text: C-P3 0.2 (C-P3.5, new C-P3.8), C-K4 0.3, *potential* and the three potential lines; delta review PASS WITH FIXES, fixed; sent to the ACE at `6477c76e`, dev merged in (`1628b15f`) |
 | WP26-U2 | Python developer | WP26-U2 | merged | | 1.4 in `Roles` and `role_check`, C-K1.3's refusals at assembly; merged `c0d2288f` |
-| WP26-U2b | Python developer | WP26-U2b | active | fresh review; gate | the five functional examples' grant lookups through one helper |
+| WP26-U2b | Python developer | WP26-U2b | at gate | gate | the five functional examples' grant lookups through one helper |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | built | his review (one sitting) | C-B1 0.4, C-B2 0.2, C-B3 0.5, C-B5 0.5, C-P4 0.3; the two state machines; glossary lines in six entries; trace table |
 | WP29 | PM13 (ACE approves) | dev | active | | batch 3, playbooks; scope approved 14:47 (`a92b5c64`) |
-| WP29-U1 | interface designer | WP29-U1 | in review | delta review; his review (one sitting) | C-P6 0.1, C-B5.3, *play* (noun), *playbook*, section 8's *skill file* narrowed; the vocabulary checks test first; trace table |
+| WP29-U1 | interface designer | WP29-U1 | built | his review (one sitting) | C-P6 0.1, C-B5.3, *play* (noun), *playbook*, section 8's *skill file* narrowed; the vocabulary checks test first; trace table |

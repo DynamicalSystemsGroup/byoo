@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:21: U1 passed its delta review; sent to the ACE for the sitting
+
+- **Delta review** PASS. Its note on the skill-file check (a negated sentence or a second skill file in one sentence passed) fixed test first at `717d926d`: *skill file* passes only inside a phrase saying it is how a play is implemented; four planted cases flagged; 441 passed over the glossary and rename checks.
+- **Sent to the ACE** with WP26-U1b's and WP27-U1's text for the one sitting. A trial merge of the three onto dev: U1b and WP29-U1 clean; WP27-U1 conflicts only on C-B5's revision line (the second takes 0.6).
+
 ## Wed 30 Dec 2026, 15:11: U1 reviewed; fix round done; in delta review
 
 - **Review** PASS WITH FIXES. **Fix round** (head `685fe9bd`): "outcome" replaced by "whether it worked" (the ACE: *outcome* is the world's, *result* a move's, *assessment* a glossary term), with a negative check; the skill-file scanner tightened to the noun sense with two planted misses flagged; default 2, C-P6.8's list and the forced edits marked for his sight. Delta review started (`briefs/wp29-u1-delta-review-brief.txt`).

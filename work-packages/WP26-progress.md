@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 15:21: U2b reviewed, at its gate; U1b sent for the sitting
+
+- **U2b** (`4e129af8`, 76 lines): one `granted` helper in the functional form, used by the five examples' lookups and the game's menu; a `"*"`-role case in each comparing test, direct planted tests for eligibility and sensing. Fresh review PASS (`granted` and `Roles.allows` agree on 1,104 cases; three mutations each caught). Gate started.
+- **U1b** (`1628b15f`) sent with WP27-U1's and WP29-U1's text for the one sitting.
+
 ## Wed 30 Dec 2026, 15:11: U2 merged; U2b started
 
 - **U2 delta review:** PASS WITH FIXES; the one defect (a stage written as a stage and status pair was read as a whole tuple, so a grant at its plain stage was refused) fixed test first at `76088f29`. Paths that call `role_check` or `holds` on a declaration directly skip the assembly check; only test helpers do, and nothing in `spec/` plays a game without `filling`.
