@@ -117,3 +117,13 @@ def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_de
         z for z in log if z.env.kind == "stage entered" and z.payload["stage"] == "draining"
     ]
     assert entered.env.case == CASE and "from" in entered.payload  # ... with the position they left
+
+
+def test_a_shortfall_between_zero_and_the_tolerated_margin_is_within_the_range():
+    yard = Yard().started().at(30)
+    yard.run.resolve(
+        "valve_keeper", "open_valve", CASE, {"outflow": 0.18}
+    )  # net 0.32: 281.25 s to overflow
+    m = yard.run.resolve("valve_keeper", "a_y")["decide.decision"].metrics
+    assert m.values == (18.75,)  # strictly between 0 and the tolerated margin of 30
+    assert m.within == (True,)

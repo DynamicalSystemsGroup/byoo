@@ -8,8 +8,8 @@ bears on the stock (:func:`gauged`). The stock also regrows on its own in the em
 ``dynamics`` (:func:`regrowth`), which no resolution runs. Two gauges read the one stock under two declared
 variables, ``stock_sonar`` and ``stock_trawl``; a third reads ``catch`` and ``quota``. The rules: the season is
 opened, and ``harvest`` is afforded while the catch is under the quota and both gauges sight fish. The one metric,
-``overcatch``, is the catch above the quota, and is declared with the acceptable range 0.0: it comes from the recorded catch and the quota, so any excess is outside it. The game fills the world
-model, the rules and the metrics; roles, ledger and playbooks are empty.
+``overcatch``, is the catch above the quota, and is declared with the acceptable range 0.0: it comes from the recorded catch and the quota, so any excess is
+outside it. The game fills the world model, the rules and the metrics; roles, ledger and playbooks are empty.
 """
 
 from __future__ import annotations
