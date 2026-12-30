@@ -97,10 +97,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23-U2 | Python developer | WP23-U2 | merged | | the rename record, its check and the renames in spec/ and tests/ (`briefs/wp23-u2-brief.txt`); review PASS WITH FIXES, fixed; `51899b56` |
 | WP23-U2b | Python developer | WP23-U2b | merged | | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting`; review PASS; `8f60125c` |
 | WP23-U2c | careful editor | WP23-U2c | merged | | the design set's functional/ and architecture/; review FAIL, then two fix rounds (deployment re-sorted to rig by the test-against-a-stand-in rule; step map; the quoted alias); `71bed612` |
-| WP23-U2d | careful editor | WP23-U2d | active | | logical/, physical/, architecture/contracts/ and the four current records |
+| WP23-U2d | careful editor | WP23-U2d | merged | | logical/, physical/, architecture/contracts/ and the current records; review PASS WITH FIXES, fixed; first gate failed (the batch check compared at HEAD), fixed to each batch's head; `dd979352` |
 | WP23-U3 | test engineer | WP23-U3 | merged | | the files that cite the old contracts path, sorted, and their check; kept 27, reworded 2, removed 1; `913d32c6` |
 | WP23-U4 | technical writer | WP23-U4 | merged | | the request: CI/CD and CA/CP, the eight words open; `4b739c3b` |
-| WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |
+| WP23-U5 | PM | dev | active | | the package check and the two fresh reviews (package against R-1 to R-9; vocabulary by sense for step and realisation) |
 | WP24 | PM12 (ACE accepts) | dev | accepted | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
 | WP24-U0 | test engineer | WP24-U0 | merged | | the record's check and the index skeleton; review PASS WITH FIXES, one fix round; size accepted 781; `74833f6e` |
 | WP24-U1 | Python developer | WP24-U1 | merged | | fishery: F3, F6, Q1 (Q1 not expressible); review PASS WITH FIXES, fixed; `8ede9826` |

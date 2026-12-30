@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 12:25: U2d merged; U5 started
+
+- **Merged:** U2d, the last batch: logical/, physical/, architecture/contracts/, documentation-scope.md and architecture-practice.md (work-packages/README.md and INDEX.md needed no swap) (`dd979352`; check.sh --full rc=0 on the second gate; ci/WP23-U2d green). Review PASS WITH FIXES: the 18:08 row's *step* is one state update (swapped in both READMEs); C-B5.23's "two deployments side by side" is two rigs; the instance gloss in documentation-scope.md restored to deployment. Contracts by swaps only: invariant ids, Version and Status lines unchanged.
+- **First gate failed:** the batch comparison read each batch at HEAD, so the PM's later edit of INDEX.md read as a non-swap change; phase 3's contract edits would have done the same. Fixed test first: each batch names its head commit (9aff1640 for batches 3 and 4) and is compared at it. The kept-row tests still read the live tree by design: they guard the vocabulary from here on, as the identifier check does, and a later package that adds a ruled-sense use adds its kept row.
+- **Record:** 92 kept rows for 65 files, 504 kept lines.
+- **Started:** U5, the package check and two fresh reviews.
+
 ## Wed 30 Dec 2026, 11:40: U2c merged; U2d started
 
 - **Merged:** U2c, the design set's functional/ and architecture/ renamed (`71bed612`; check.sh --full rc=0; ci/WP23-U2c green). Its first review failed: *deployment* was kept for the design-level bound game. A first round re-sorted most lines; a delta review found the "held by the deployment" lines still wrong, by the rule that what holds for a rig played against a stand-in is rig. The second round left 8 *deployment* lines in functional/ (124 at the branch point): the term's own entry, the custodian's log and a running deployment's concurrent requests. Also: *step map* dropped as a synonym of resolution map; the source-quoted alias *measurement* restored beside *assessment*; the record's batch check gained two exact one-string exceptions with planted tests. Record: 77 kept rows for 52 files, 396 kept lines.
