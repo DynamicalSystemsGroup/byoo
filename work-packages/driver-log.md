@@ -866,3 +866,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** design before code holds (R-18): phase 1 is research only. No dependency added; the spine unchanged. The open M6 items (glossary proposals, `MISSION-3.md` lines 9 and 158, the history records, the site's 14 questions) block nothing in phase 1.
 - **Clean-up:** no processes of mine; no worktree beyond the shared checkout; the only branches are `dev`, `main` and the milestones.
 - **PM:** the rotation is due at this phase boundary. PM10 drafts WP22's scope first; it rotates once that scope is approved, through a new session started on a turn that allows one.
+
+### Step-back, Tue 29 Dec 2026, 21:13 (ACE)
+
+- **Measured (two hours):** M6 merged by the chief engineer (20:02, `7151c63c`), `main` merged back into `dev` (behind 0); phase 0 closed. Phase 1: WP22 U0 (index and form check), U1 (world model, rules, roles) and U2 (hookups) merged; U3 (gaps) in the gate; U4 (the other four slots) building; U0b (the check's two guards) added by the ACE as a defect fix. CI green on every `dev` head. PM rotated at the phase boundary: PM11 took the reins at 20:30, PM10 stood down.
+- **Remaining:** WP22 at 4 units of 7 (U3, U4, U0b, U5) at the step-back; U3 merged at its push (`c7895ddf`), so 3; going down. Discovered work: 10 rows (5 contract faults, 5 new questions), each to be placed at acceptance (row of 20:16). The chief engineer's 29 Dec glossary rulings wait for a vocabulary package, to be scoped after WP22 (it also carries the CI/CD and CA/CP request and the old `surface.md` records).
+- **Strategy:** design before code holds (R-18): WP22 records candidates and places none; the logs' interface states where a tool would sit, not a choice. No dependency added; the spine unchanged; no contract edited (R-15).
+- **Clean-up:** no processes of mine. Worktrees are the PM's live ones (gate, U3, U4). The ACE holds its records pushes while a gate runs, so `dev` does not move under it; this entry was pushed after U3's gate.
+- **PM:** PM11, fresh; no rotation due.
