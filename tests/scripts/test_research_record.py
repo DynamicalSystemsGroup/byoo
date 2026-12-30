@@ -764,6 +764,11 @@ def test_an_id_that_is_no_row_of_the_faults_table_fails_once_it_has_rows():
 
 
 ENTRY_FAULTS = {
+    "a label missing from the entry": (
+        "world model",
+        lambda: entry(order=[label for label in LABELS if label != "Takes"]),
+        "missing label: Takes",
+    ),
     "a missing path in Contract": (
         "world model",
         lambda: entry(over={"Contract": "Stated from `spec/logical/gone.py`."}),
