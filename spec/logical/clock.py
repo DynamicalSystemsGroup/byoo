@@ -90,6 +90,10 @@ class Stamper:
     Adapters make their entries with :meth:`entry`, so the entry that reaches a store is the stamped one.
     :meth:`stamped` and :meth:`custodian` stamp the entries an adapter made without it (copies: the adapter's
     own store keeps what it stored). An entry already stamped is left as it is.
+
+    Stamping changes an entry's hash. A pipeline that links entries (C-B3.8) therefore links over the stamped
+    entries it hands on, and the chain links the stamped hash; :meth:`stamp` carries the predecessor it was given.
+    Entries linked first and stamped after break the chain at the second.
     """
 
     def __init__(self, clock: ClockSensor) -> None:

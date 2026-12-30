@@ -1,9 +1,11 @@
 """The bidding game played against the ledger contract: what play shows of a past entry's integrity (Q7).
 
 Each test pins what the contract does today. An entry's hash H and id come from its own content
-(:func:`functional.base.entry`), :func:`functional.base.intact` re-computes them, and no entry names its predecessor
-(the link is provisional and not kept). So an altered entry is found, and a dropped, reordered, repeated or
-re-made one is not.
+(:func:`functional.base.entry`), and the content includes the hash of the case's previous entry, which the emulated
+pipeline supplies. :func:`functional.base.intact` re-computes one entry's hash and
+:func:`functional.base.check_chain` checks a case's entries in order. So an altered entry is found, a dropped,
+reordered, repeated or re-made entry before the last is shown at its position by the chain, and a re-made or dropped
+last entry is shown only against an anchor, a hash the custodian holds.
 """
 
 from __future__ import annotations
@@ -20,6 +22,12 @@ FULL = [CALL, bid("ana", 5), bid("bo", 4), CLOSE, AWARD]
 
 def ledger(moves=FULL) -> list[ex.Entry]:
     return list(play(moves)[0].ledger)
+
+
+def remake(z: ex.Entry, **payload) -> ex.Entry:
+    """The entry made again from its event with altered content, its link as it was."""
+    e = ex.Event(z.env.kind, z.env.case, z.env.n, z.env.actor, z.env.roles, z.payload)
+    return ex.entry(e, {**z.payload, **payload}, predecessor=z.env.predecessor)
 
 
 def kinds(entries) -> list[str]:
@@ -92,42 +100,53 @@ def test_q7_an_altered_payload_or_envelope_is_detected():
     assert [ex.intact(e) for e in (z[0], z[1], forged)] == [True, True, False]
 
 
-def test_q7_an_altered_entry_made_again_whole_is_not_detected():
+def test_q7_an_altered_entry_made_again_whole_is_shown_by_the_chain_unless_it_is_the_last():
     z = ledger()
-    e = z[2]
-    event = ex.Event(e.env.kind, e.env.case, e.env.n, e.env.actor, e.env.roles, e.payload)
-    remade = ex.entry(event, {**e.payload, "awardee": "ana", "amount": 5})
-    assert remade.env.id != e.env.id and remade.payload["awardee"] == "ana"
-    assert all(ex.intact(x) for x in [*z[:2], remade])  # the ledger with the false award passes
+    remade = [remake(z[0], edited=True), z[1], z[2]]
+    assert all(ex.intact(x) for x in remade)  # each entry alone is whole
+    assert (
+        r := ex.check_chain(remade)
+    ).position == 1 and not r.ok  # the next entry names the old hash
+    last = [*z[:2], remake(z[2], awardee="ana", amount=5)]
+    assert last[2].env.id != z[2].env.id and last[2].payload["awardee"] == "ana"
+    assert all(ex.intact(x) for x in last)
+    assert ex.check_chain(last).ok  # the ledger with the false award passes without an anchor
+    r = ex.check_chain(last, z[2].env.hash)
+    assert not r.ok and r.anchored is False  # and is shown against the anchor the custodian holds
 
 
-def test_q7_a_dropped_entry_leaves_the_rest_intact_and_shows_no_gap():
+def test_q7_a_dropped_entry_is_shown_where_it_leaves_a_gap_and_the_last_only_against_an_anchor():
     z = ledger()
-    for dropped in range(3):
-        rest = z[:dropped] + z[dropped + 1 :]
-        assert all(ex.intact(e) for e in rest)
-    assert all(ex.intact(e) for e in z[:2])  # the award dropped from the end
+    assert all(ex.intact(e) for e in z[:2])
+    assert [ex.check_chain(z[:d] + z[d + 1 :]).position for d in range(2)] == [0, 1]
+    assert ex.check_chain(z[:2]).ok  # the award dropped from the end: no gap to show
+    assert ex.check_chain(z[:2], z[2].env.hash).ok is False
     # the resolution index is not a count of entries: it skips where a move wrote no entry
     assert [e.env.n for e in z] == [1, 2, 4]
 
 
-def test_q7_a_reordered_entry_leaves_every_entry_intact():
+def test_q7_a_reordered_entry_is_shown_at_the_first_entry_out_of_place():
     z = ledger()
-    assert all(ex.intact(e) for e in reversed(z))
-    assert all(ex.intact(e) for e in [z[2], z[0], z[1]])
+    assert all(ex.intact(e) for e in reversed(z))  # each entry alone is whole
+    assert ex.check_chain(list(reversed(z))).position == 0
+    assert ex.check_chain([z[0], z[2], z[1]]).position == 1
 
 
-def test_q7_a_repeated_entry_is_intact_and_has_the_same_id_as_the_first():
+def test_q7_a_repeated_entry_has_the_same_id_as_the_first_and_is_shown_at_its_position():
     z = ledger()
     twice = [*z, z[1]]
     assert all(ex.intact(e) for e in twice)
     assert twice[1].env.id == twice[3].env.id
+    r = ex.check_chain(twice)
+    assert (r.ok, r.position) == (False, 3)
 
 
-def test_q7_no_entry_and_no_log_rule_names_a_predecessor():
+def test_q7_each_entry_names_its_predecessor_in_the_envelope_and_no_log_rule_does():
+    z = ledger()
+    assert [e.env.predecessor for e in z] == [None, z[0].env.hash, z[1].env.hash]
     names = {f.name for f in fields(ex.Envelope)}
     assert names == {
-        "id", "case", "n", "actor", "roles", "versions", "kind", "hash", "provenance",
+        "id", "case", "n", "actor", "roles", "versions", "kind", "hash", "provenance", "predecessor",
     }  # fmt: skip
     assert {f.name for f in fields(LogRule)} == {
         "kind", "store", "fields", "sigma", "observation_variables", "derive",
