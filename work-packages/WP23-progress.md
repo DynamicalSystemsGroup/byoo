@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 11:10: U2b and U1b merged; U2c in a fix round
+
+- **Merged:** U2b, the code names `Measurement` and `fitting` and the yaml term id for `fitting` (`8f60125c`; check.sh --full rc=0; ci green; review PASS). U1b, the four approved entries CI, CD, CA and CP with the check's snapshot and approved rows, shared one gate with WP25-U0 (`7bf6148c`; check.sh --full rc=0 on the second run; ci/WP25-U0-U1b green). Its review found the open word `analysis` counted as homed by the CA entry; fixed by one named exception (the ACE's 10:53 call). The first gate run found the CD entry's *deployment* over its kept-row count in the rename record; the row now counts 5.
+- **Pushed back:** U2c, review FAIL. *Deployment* was kept in the functional records for the design-level bound game, which the glossary calls a rig, so the kept rows' reason was false for many lines. Re-sort under the mandate, with two small fixes (the *step map* synonym; the source-quoted *measurement* alias restored).
+
 ## Wed 30 Dec 2026, 10:18: U2 merged; U2b started; U2c and U2d planned
 
 - **Merged:** U2, the rename record, its check and the renames in spec/ and tests/ prose (`51899b56`; check.sh --full rc=0; ci/WP23-U2 green). 68 files changed; deployment went to rig, the game's measurement to assessment and fitting to adapter in prose; identifiers were left alone; trajectory was kept everywhere, because each use is a sequence of states. 59 kept rows. Review PASS WITH FIXES: a false kept-row reason was renamed instead. The R-6 helper still ignores whitespace (narrowing it was over the size), and its docstring now says what it does not compare; a strict line-by-line run found one difference only, a ruff reflow.

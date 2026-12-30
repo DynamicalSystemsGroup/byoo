@@ -1,0 +1,841 @@
+"""The design record (notes/mission-3/design/) keeps one form, and this check reads it.
+
+The record is an index (README.md) of twenty items and five requests to the chief engineer, one per batch, holding
+fifteen questions and one notice. The checks are functions of a text (and a repository root, where a contract, a
+path, a symbol or a test is cited), so that each is shown on a small planted case to fail on the fault it is for.
+What the record must hold (the twenty ids, their kinds and questions, the five files, the labels and the columns)
+is written here as data, from the scope and the breakdown, and never read from the record.
+
+The real tests read the index (`index_problems`, which covers its twenty rows against the data) and every request
+file that exists. No request file exists yet, so that loop is empty and passes. That every id stands in a question
+is bound only once all five request files exist, and is skipped until then; the last unit turns it on without a
+condition.
+
+Evidence for F5, Q3 and RK: the research record's row or the code inventory's section, plus the `spec/` symbol; RK
+may instead cite the tests that the examples record cites for Q2, which show `cannot be determined` as the only
+result for a lost receipt.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+DESIGN = ROOT / "notes" / "mission-3" / "design"
+INDEX = DESIGN / "README.md"
+REQUESTS_DIR = DESIGN / "requests"
+CONTRACTS = "notes/mission-2/architecture/contracts/README.md"
+EXAMPLES = "notes/mission-3/examples/README.md"
+
+# id -> (kind, question): from the scope's R-1 and the breakdown's table, in its order
+ITEMS = {
+    "Q1": ("change", "1.1"),
+    "X7": ("change", "1.2"),
+    "F1": ("change", "1.3"),
+    "Q8": ("new", "1.3"),
+    "F2": ("change", "1.4"),
+    "F6": ("none", "notice 2"),
+    "X1": ("ruling", "2.1"),
+    "X2": ("change", "2.2"),
+    "X3": ("change", "2.2"),
+    "Q9": ("new", "3.1"),
+    "F3": ("change", "4.1"),
+    "F4": ("ruling", "4.2"),
+    "Q2": ("change", "4.3"),
+    "RK": ("change", "4.4"),
+    "X4": ("change", "4.5"),
+    "X5": ("change", "4.5"),
+    "Q3": ("ruling", "4.6"),
+    "Q7": ("change", "5.1"),
+    "X6": ("change", "5.1"),
+    "F5": ("change", "5.2"),
+}
+KINDS = ["change", "new", "ruling", "none"]
+RECORD_IDS = {"F5", "Q3", "RK"}  # evidence may be a record row and a symbol instead of a test
+ALSO_CITES = {"RK": ["Q2"]}  # RK may cite the tests that the examples record cites for Q2
+REQUEST_FILES = {
+    1: "1-declaration.md",
+    2: "2-metrics.md",
+    3: "3-playbooks.md",
+    4: "4-hookups.md",
+    5: "5-ledger-and-logs.md",
+}
+QUESTIONS, NOTICES = 15, 1
+TOTALS = ["fifteen questions and one notice", "change 14, new 2, ruling 3, none 1"]
+QUESTION_LABELS = ["Items", "Contract", "Question", "Evidence", "Options", "What a ruling changes"]
+NOTICE_LABELS = ["Items", "Contract", "Evidence", "What changes"]
+ALL_LABELS = [*QUESTION_LABELS, "What changes"]
+INDEX_COLUMNS = [
+    "id",
+    "name",
+    "source",
+    "kind",
+    "contract touched",
+    "question",
+    "ruling",
+    "status",
+]
+STATUSES = ["asked", "ruled", "applied"]
+BATCH_COLUMNS = ["batch", "request", "contract area", "questions", "notices"]
+SECTIONS = [
+    "What this record is",
+    "The kinds",
+    "The sittings",
+    "Items",
+    "Batches",
+    "The form of a request",
+    "Sources",
+]
+SOURCES_STATEMENT = "No private source was read."
+
+LABEL = re.compile(rf"^[ \t]*\*\*({'|'.join(ALL_LABELS)})[.:]?\*\*", re.MULTILINE)
+ID = re.compile(r"\b(?:[FQX]\d|RK)\b")
+CONTRACT_ID = re.compile(r"\bC-[PKB]\d+")
+VERSIONED = re.compile(r"(C-[PKB]\d+) \(Version ([\d.]+)\)")
+TEST_REF = re.compile(r"(tests/[\w/]+\.py)::(test_\w+)")
+SPEC_REF = re.compile(r"`(spec/[^`\s]+)`")
+LINE_SUFFIX = re.compile(r":\d+(?:-\d+)?$")
+TIME = re.compile(r"(?:(?:[A-Z][a-z]{2} )?\d{1,2} [A-Z][a-z]{2} \d{4}, )?\d{2}:\d{2}")
+QUESTION_HEAD = re.compile(r"^### (\d+)\.(\d+) \S")
+NOTICE_HEAD = re.compile(r"^### Notice: (\S+)$")
+OPTION = re.compile(r"^\s*[-*]?\s*\(([a-z])\)", re.MULTILINE)
+RECORDS = ("notes/mission-3/research/README.md", "notes/mission-3/code-inventory.md")
+# the record, and the marker in it, that holds each id whose evidence is a record
+RECORD_HOLDS = {
+    "F5": (RECORDS[0], "| F5 |"),
+    "Q3": (RECORDS[0], "| Q3 |"),
+    "RK": (RECORDS[1], "R-5"),
+}
+
+
+# --- reading ---------------------------------------------------------------------------------------
+
+
+def headings(text: str, prefix: str = "## ") -> list[str]:
+    """The titles of the lines that start with `prefix`."""
+    return [line[len(prefix) :].strip() for line in text.splitlines() if line.startswith(prefix)]
+
+
+def section(text: str, title: str) -> list[str] | None:
+    """The lines of the second-level section called `title`, or None."""
+    lines: list[str] | None = None
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if lines is not None:
+                return lines
+            lines = [] if line[3:].strip() == title else None
+        elif lines is not None:
+            lines.append(line)
+    return lines
+
+
+def tables(lines: list[str]) -> list[list[list[str]]]:
+    """Each table in `lines` (a run of lines starting `|`) as rows of cells: the header, the rule, then the body."""
+    found: list[list[list[str]]] = []
+    run = False
+    for line in lines:
+        if line.lstrip().startswith("|"):
+            if not run:
+                found.append([])
+            found[-1].append([cell.strip() for cell in line.strip().strip("|").split("|")])
+        run = line.lstrip().startswith("|")
+    return found
+
+
+def table_in(
+    lines: list[str] | None, name: str, columns: list[str]
+) -> tuple[list[list[str]], list[str]]:
+    """The body rows of the first table in `lines`, and what is wrong with its shape."""
+    if lines is None:
+        return [], [f"missing section: {name}"]
+    found = tables(lines)
+    if not found:
+        return [], [f"{name}: no table"]
+    if [cell.lower() for cell in found[0][0]] != columns:
+        return [], [f"{name}: the table must have exactly the columns {' | '.join(columns)}"]
+    bad = [row[0] for row in found[0][2:] if len(row) != len(columns)]
+    if bad:
+        return [], [f"{name}: rows without {len(columns)} cells: {', '.join(bad)}"]
+    return found[0][2:], []
+
+
+def plain(cell: str) -> str:
+    """A cell without its backticks, bold marks, outer spaces and closing full stop."""
+    return cell.replace("`", "").replace("**", "").strip().rstrip(".").strip()
+
+
+def read(root: Path, rel: str) -> str:
+    """The text of `rel` under `root`, or an empty text where the file is absent."""
+    path = root / rel
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def defined_names(path: Path) -> set[str]:
+    """The names a Python file defines: functions, classes and assigned names, at any depth."""
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            names |= {t.id for t in node.targets if isinstance(t, ast.Name)}
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            names.add(node.target.id)
+    return names
+
+
+def contracts(root: Path) -> dict[str, tuple[str, str | None]]:
+    """Each contract id of the contracts README's table -> (its file, the Version line of its section)."""
+    found: dict[str, tuple[str, str | None]] = {}
+    body, _ = table_in(
+        section(read(root, CONTRACTS), "1. The ids"), "ids", ["id", "contract", "file", "unit"]
+    )
+    folder = Path(CONTRACTS).parent
+    for row in body:
+        text = read(root, str(folder / plain(row[2])))
+        mine = re.search(rf"^## {row[0]}\b.*?(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+        version = (
+            re.search(r"\*\*Version\.\*\*\s*([\d.]+?)\.?\s*$", mine.group(0), re.MULTILINE)
+            if mine
+            else None
+        )
+        found[row[0]] = (plain(row[2]), version.group(1) if version else None)
+    return found
+
+
+# --- the checks: references ------------------------------------------------------------------------
+
+
+def spec_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with the `spec/` references in a text: a path or a `path::Symbol` that does not resolve."""
+    problems: list[str] = []
+    for ref in SPEC_REF.findall(text):
+        if LINE_SUFFIX.search(ref):
+            problems.append(f"{ref}: cites a line number, and a symbol is cited by name")
+            continue
+        path, _, symbol = ref.partition("::")
+        if not (root / path).exists():
+            problems.append(f"{ref}: no such path")
+        elif symbol and not path.endswith(".py"):
+            problems.append(f"{ref}: a symbol is named in a file that is not Python")
+        elif symbol and symbol not in defined_names(root / path):
+            problems.append(f"{ref}: {symbol} is not defined in {path}")
+    return problems
+
+
+def contract_id_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with the contract ids in a text: one that the contracts README's table does not list."""
+    known = contracts(root)
+    return [
+        f"{c}: not a contract id of the contracts README"
+        for c in sorted(set(CONTRACT_ID.findall(text)))
+        if c not in known
+    ]
+
+
+def contract_cell_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with a Contract cell: ids not in the table, a Version that is not the contract's, or nothing cited."""
+    known = contracts(root)
+    problems = contract_id_problems(text, root)
+    versioned = VERSIONED.findall(text)
+    for cid, version in versioned:
+        if cid in known and known[cid][1] != version:
+            problems.append(
+                f"{cid}: Version {version} is not the contract's Version {known[cid][1]}"
+            )
+    if not versioned and not re.search(r"\bnone\b", text, re.IGNORECASE):
+        problems.append("Contract: cites no `C-xx (Version n)` and does not say none")
+    return problems + spec_problems(text, root)
+
+
+def cited_for(root: Path) -> dict[str, set[str]]:
+    """Each id -> the tests the examples record cites for it: its results row, and for X1 to X7 its discoveries row in order."""
+    text = read(root, EXAMPLES)
+    found: dict[str, set[str]] = {}
+    for row in table_in(
+        section(text, "Results"),
+        "Results",
+        ["id", "game", "kind", "test", "contract path", "read against", "proposed home"],
+    )[0]:
+        found[plain(row[0])] = {"::".join(m) for m in TEST_REF.findall(row[3])}
+    cols = ["kind", "name", "date", "item", "evidence", "proposed home"]
+    for i, row in enumerate(table_in(section(text, "Discoveries"), "Discoveries", cols)[0], 1):
+        found[f"X{i}"] = {"::".join(m) for m in TEST_REF.findall(row[4])}
+    return found
+
+
+def evidence_problems(text: str, items: list[str], root: Path) -> list[str]:
+    """What is wrong with an Evidence cell: a test not defined or not cited for the question's ids, or no evidence at all."""
+    problems: list[str] = []
+    cited = cited_for(root)
+    allowed = set().union(
+        *(cited.get(i, set()) for i in [*items, *[x for i in items for x in ALSO_CITES.get(i, [])]])
+    )
+    good = 0
+    for path, func in TEST_REF.findall(text):
+        ref = f"{path}::{func}"
+        if not (root / path).is_file() or func not in defined_names(root / path):
+            problems.append(f"{ref}: not defined")
+        elif ref not in allowed:
+            problems.append(f"{ref}: not cited in the examples record for {', '.join(items)}")
+        else:
+            good += 1
+    record = bool(items) and all(
+        i in RECORD_HOLDS
+        and RECORD_HOLDS[i][0] in text
+        and RECORD_HOLDS[i][1] in read(root, RECORD_HOLDS[i][0])
+        for i in items
+    )
+    symbol = any("::" in ref for ref in SPEC_REF.findall(text))
+    if not good and not (set(items) <= RECORD_IDS and record and symbol) and not problems:
+        problems.append(
+            "Evidence: no pinned test, and no record row with a spec/ symbol (F5, Q3 and RK only)"
+        )
+    return problems + spec_problems(text, root)
+
+
+# --- the checks: the index -------------------------------------------------------------------------
+
+
+def index_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with the index: its sections, the twenty rows against the data, and its batches table."""
+    problems: list[str] = []
+    found = headings(text)
+    if found != SECTIONS:
+        problems.append(f"sections must be {', '.join(SECTIONS)} in order, not {', '.join(found)}")
+    lines = section(text, "Sources")
+    if lines is not None and SOURCES_STATEMENT not in [x.strip() for x in lines]:
+        problems.append(f"Sources must say: {SOURCES_STATEMENT}")
+    body, shape = table_in(section(text, "Items"), "Items", INDEX_COLUMNS)
+    problems += shape
+    seen = Counter(plain(row[0]) for row in body)
+    problems += [f"{i}: repeated in the index" for i, n in seen.items() if n > 1]
+    problems += [f"{i}: missing from the index" for i in ITEMS if i not in seen and not shape]
+    for row in body:
+        ident = plain(row[0])
+        cell = dict(zip(INDEX_COLUMNS, row, strict=True))
+        if ident not in ITEMS:
+            problems.append(f"{ident}: not one of the twenty ids")
+            continue
+        kind, question = ITEMS[ident]
+        if plain(cell["kind"]) not in KINDS:
+            problems.append(
+                f"{ident}: kind {plain(cell['kind'])!r} is not one of {', '.join(KINDS)}"
+            )
+        elif plain(cell["kind"]) != kind:
+            problems.append(f"{ident}: kind is {plain(cell['kind'])}, not {kind}")
+        if plain(cell["question"]) != question:
+            problems.append(f"{ident}: question is {plain(cell['question'])}, not {question}")
+        ruling = plain(cell["ruling"])
+        if ruling != "asked" and not TIME.fullmatch(ruling):
+            problems.append(f"{ident}: ruling {ruling!r} must be asked or a time")
+        if plain(cell["status"]) not in STATUSES:
+            problems.append(
+                f"{ident}: status {plain(cell['status'])!r} is not one of {', '.join(STATUSES)}"
+            )
+        problems += [
+            f"{ident}: {p}" for p in contract_cell_problems(cell["contract touched"], root)
+        ]
+    batches, shape = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
+    problems += shape
+    files = [plain(r[1]) for r in batches]
+    if not shape and files != list(REQUEST_FILES.values()):
+        problems.append(f"Batches: the requests must be {', '.join(REQUEST_FILES.values())}")
+    places = {q for _, q in ITEMS.values()}
+    for r in batches:
+        n = plain(r[0])
+        want = (
+            str(sum(1 for q in places if q.startswith(f"{n}."))),
+            str(sum(1 for q in places if q == f"notice {n}")),
+        )
+        if (plain(r[3]), plain(r[4])) != want:
+            problems.append(f"Batches: batch {n} has {want[0]} questions and {want[1]} notices")
+    lines = section(text, "Batches") or []
+    for stated in TOTALS:
+        if not any(stated in line for line in lines):
+            problems.append(f"Batches: the totals must say: {stated}")
+    return problems
+
+
+# --- the checks: a request -------------------------------------------------------------------------
+
+
+def blocks(text: str) -> list[tuple[str, str]]:
+    """The `### ` blocks of a request as (heading, body)."""
+    parts = re.split(r"^(### .*)$", text, flags=re.MULTILINE)
+    return [(parts[i].strip(), parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
+
+
+def label_texts(body: str) -> tuple[list[str], dict[str, str]]:
+    """The bold labels of a block in order, and the text under each (its first use)."""
+    marks = list(LABEL.finditer(body))
+    out: dict[str, str] = {}
+    for i, m in enumerate(marks):
+        end = marks[i + 1].start() if i + 1 < len(marks) else len(body)
+        out.setdefault(m.group(1), body[m.end() : end].strip())
+    return [m.group(1) for m in marks], out
+
+
+def label_problems(found: list[str], want: list[str]) -> list[str]:
+    """What is wrong with a block's labels: one missing, repeated, out of order or not allowed."""
+    if found == want:
+        return []
+    problems = [f"missing label: {x}" for x in want if x not in found]
+    problems += [f"repeated label: {x}" for x, n in Counter(found).items() if n > 1]
+    problems += [f"label not allowed here: {x}" for x in found if x not in want]
+    if not problems:
+        problems.append(
+            f"labels out of order: {', '.join(found)}; they must stand {', '.join(want)}"
+        )
+    return problems
+
+
+def ids_of(items: str) -> list[str]:
+    """The ids named in an Items cell."""
+    return ID.findall(items)
+
+
+def options_problems(options: str, changes: str) -> list[str]:
+    """What is wrong with the options: not two to four, not lettered a, b, c, or without a line in the ruling section."""
+    letters = OPTION.findall(options)
+    problems: list[str] = []
+    if not 2 <= len(letters) <= 4:
+        problems.append(f"Options: {len(letters)} lettered options, and there must be two to four")
+    if letters != [chr(97 + i) for i in range(len(letters))]:
+        problems.append(f"Options: letters are {', '.join(letters)}, and must run a, b, c")
+    ruled = OPTION.findall(changes)
+    problems += [
+        f"option ({x}): no line under What a ruling changes" for x in letters if x not in ruled
+    ]
+    problems += [f"ruling line ({x}): no such option" for x in ruled if x not in letters]
+    return problems
+
+
+def block_problems(heading: str, body: str, batch: int, root: Path) -> list[str]:
+    """What is wrong with one question or notice of a request."""
+    found, texts = label_texts(body)
+    notice = NOTICE_HEAD.match(heading)
+    head = QUESTION_HEAD.match(heading)
+    if notice is None and head is None:
+        return [f"{heading}: a heading must be `### n.m <name>` or `### Notice: <id>`"]
+    problems: list[str] = []
+    if head and int(head.group(1)) != batch:
+        problems.append(f"{heading}: question {head.group(1)}.{head.group(2)} is in batch {batch}")
+    problems += [
+        f"{heading}: {p}"
+        for p in label_problems(found, NOTICE_LABELS if notice else QUESTION_LABELS)
+    ]
+    items = ids_of(texts.get("Items", ""))
+    if not items:
+        problems.append(f"{heading}: Items names no id")
+    problems += [f"{heading}: {p}" for p in contract_cell_problems(texts.get("Contract", ""), root)]
+    problems += [
+        f"{heading}: {p}" for p in evidence_problems(texts.get("Evidence", ""), items, root)
+    ]
+    if head:
+        if not texts.get("Question", "").endswith("?"):
+            problems.append(f"{heading}: the Question cell must end in a question mark")
+        problems += [
+            f"{heading}: {p}"
+            for p in options_problems(
+                texts.get("Options", ""), texts.get("What a ruling changes", "")
+            )
+        ]
+    return problems
+
+
+def request_problems(name: str, text: str, root: Path) -> list[str]:
+    """What is wrong with the request file `name`: each of its questions and notices."""
+    batch = int(name.split("-")[0])
+    found = blocks(text)
+    problems = [] if found else [f"{name}: no question or notice"]
+    for heading, body in found:
+        problems += block_problems(heading, body, batch, root)
+    return problems
+
+
+def placements(requests: dict[str, str]) -> list[tuple[str, str]]:
+    """Every (id, place) the requests give: place is `n.m` for a question, `notice n` for a notice."""
+    out: list[tuple[str, str]] = []
+    for name, text in requests.items():
+        batch = name.split("-")[0]
+        for heading, body in blocks(text):
+            head = QUESTION_HEAD.match(heading)
+            place = f"{head.group(1)}.{head.group(2)}" if head else f"notice {batch}"
+            out += [(i, place) for i in ids_of(label_texts(body)[1].get("Items", ""))]
+    return out
+
+
+def cross_problems(requests: dict[str, str]) -> list[str]:
+    """What is wrong across the requests: an id placed in none or two, the counts, an id in a place the data does not give."""
+    problems: list[str] = []
+    placed = placements(requests)
+    where: dict[str, list[str]] = {}
+    for ident, place in placed:
+        where.setdefault(ident, []).append(place)
+    for ident, (_, question) in ITEMS.items():
+        got = where.get(ident, [])
+        if not got:
+            problems.append(f"{ident}: in no question or notice")
+        elif len(got) > 1:
+            problems.append(f"{ident}: in {len(got)} places ({', '.join(got)})")
+        elif got[0] != question:
+            problems.append(f"{ident}: placed at {got[0]}, and the data gives {question}")
+    heads = [h for text in requests.values() for h, _ in blocks(text)]
+    questions = sum(1 for h in heads if QUESTION_HEAD.match(h))
+    notices = sum(1 for h in heads if NOTICE_HEAD.match(h))
+    if questions != QUESTIONS:
+        problems.append(f"{questions} questions, and there must be {QUESTIONS}")
+    if notices != NOTICES:
+        problems.append(f"{notices} notices, and there must be {NOTICES}")
+    return problems
+
+
+# --- planted cases ---------------------------------------------------------------------------------
+
+
+def make_root(tmp: Path) -> Path:
+    """A small repository: two contracts, a spec file, a test file, an examples record and a research record."""
+    files = {
+        CONTRACTS: "## 1. The ids\n\n| Id | Contract | File | Unit |\n|---|---|---|---|\n"
+        "| C-P1 | The base | parts.md | u |\n| C-B1 | Adapter | bindings.md | u |\n",
+        "notes/mission-2/architecture/contracts/parts.md": "## C-P1 The base\n\n**Version.** 0.2.\n\n## C-P2 Rules\n\n**Version.** 0.3.\n",
+        "notes/mission-2/architecture/contracts/bindings.md": "## C-B1 Adapter\n\n**Version.** 0.4.\n",
+        "spec/functional/base.py": "class Read:\n    pass\n\n\ndef entry():\n    pass\n",
+        "spec/logical/listing.py": "",
+        "tests/contract_examples/test_x.py": "def test_q1_a():\n    pass\n\n\ndef test_q2_a():\n    pass\n\n\ndef test_other():\n    pass\n",
+        EXAMPLES: "## Results\n\n| id | game | kind | test | contract path | read against | proposed home |\n|---|---|---|---|---|---|---|\n"
+        "| Q1 | g | wrong | `tests/contract_examples/test_x.py::test_q1_a` | `spec/functional/base.py` | r | phase 3 |\n"
+        "| Q2 | g | wrong | `tests/contract_examples/test_x.py::test_q2_a` | `spec/functional/base.py` | r | phase 3 |\n"
+        "| F6 | g | wrong | `tests/contract_examples/test_x.py::test_other` | `spec/functional/base.py` | r | phase 3 |\n\n"
+        "## Discoveries\n\n| kind | name | date | item | evidence | proposed home |\n|---|---|---|---|---|---|\n"
+        "| question | n | d | i | `tests/contract_examples/test_x.py::test_q1_a` | phase 3 |\n",
+        RECORDS[0]: "| F5 | a row |\n",
+        RECORDS[1]: "## 6. Gaps\nR-5 result kinds\n",
+    }
+    for rel, content in files.items():
+        (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp / rel).write_text(content, encoding="utf-8")
+    return tmp
+
+
+def good_question(items: str = "Q1", heading: str = "### 1.1 the laws of motion") -> str:
+    """A well-formed question that cites the planted root."""
+    return (
+        f"{heading}\n\n**Items.** {items}\n\n**Contract.** C-P1 (Version 0.2); `spec/functional/base.py::Read`\n\n"
+        "**Question.** What must the base do with a law?\n\n"
+        "**Evidence.** `tests/contract_examples/test_x.py::test_q1_a` shows today.\n\n"
+        "**Options.**\n- (a) keep it.\n- (b) change it.\n\n"
+        "**What a ruling changes.**\n- (a) nothing.\n- (b) the text.\n"
+    )
+
+
+def good_notice() -> str:
+    """A well-formed notice that cites the planted root."""
+    return (
+        "### Notice: F6\n\n**Items.** F6\n\n**Contract.** C-P1 (Version 0.2)\n\n"
+        "**Evidence.** `tests/contract_examples/test_x.py::test_other` shows it.\n\n**What changes.** A default.\n"
+    )
+
+
+def good_index() -> str:
+    """An index in form, written from the data."""
+    rows = "\n".join(
+        f"| {i} | name | source | {k} | C-P1 (Version 0.2) | {q} | asked | asked |"
+        for i, (k, q) in ITEMS.items()
+    )
+    counts = {1: (4, 0), 2: (2, 1), 3: (1, 0), 4: (6, 0), 5: (2, 0)}
+    files = "\n".join(
+        f"| {n} | {f} | area | {counts[n][0]} | {counts[n][1]} |" for n, f in REQUEST_FILES.items()
+    )
+    parts = {s: "words" for s in SECTIONS}
+    parts["Items"] = (
+        f"| id | name | source | kind | contract touched | question | ruling | status |\n|---|---|---|---|---|---|---|---|\n{rows}"
+    )
+    parts["Batches"] = (
+        f"| batch | request | contract area | questions | notices |\n|---|---|---|---|---|\n{files}\n\n"
+        f"Totals: {TOTALS[0]}; by kind, {TOTALS[1]}."
+    )
+    parts["Sources"] = SOURCES_STATEMENT
+    return (
+        "# The design record\n\n" + "\n\n".join(f"## {s}\n\n{b}" for s, b in parts.items()) + "\n"
+    )
+
+
+def replaced(text: str, old: str, new: str, count: int = 1) -> str:
+    """`text` with `old` replaced, failing loudly if the planted case does not apply."""
+    assert old in text, old
+    return text.replace(old, new, count)
+
+
+def full_requests() -> dict[str, str]:
+    """Five request texts that place every id as the data gives, with bare headings and Items."""
+    by_place: dict[str, list[str]] = {}
+    for ident, (_, place) in ITEMS.items():
+        by_place.setdefault(place, []).append(ident)
+    out = {name: "" for name in REQUEST_FILES.values()}
+    for place, ids in by_place.items():
+        batch = int(place.split()[-1] if place.startswith("notice") else place.split(".")[0])
+        head = f"### Notice: {ids[0]}" if place.startswith("notice") else f"### {place} name"
+        out[REQUEST_FILES[batch]] += f"{head}\n\n**Items.** {', '.join(ids)}\n\n"
+    return out
+
+
+def test_the_planted_index_is_in_form(tmp_path):
+    assert index_problems(good_index(), make_root(tmp_path)) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expect"),
+    [
+        ("| Q9 | name", "| Q1 | name", "Q1: repeated"),
+        ("| Q9 | name", "| Z9 | name", "Q9: missing"),
+        (
+            "| Q8 | name | source | new",
+            "| Q8 | name | source | brand new",
+            "kind 'brand new' is not one of",
+        ),
+        (
+            "| Q8 | name | source | new",
+            "| Q8 | name | source | change",
+            "Q8: kind is change, not new",
+        ),
+        ("| 4.3 |", "| 4.2 |", "Q2: question is 4.2, not 4.3"),
+        ("| asked | asked |", "| ruled | asked |", "ruling 'ruled' must be asked or a time"),
+        ("| asked | asked |", "| asked | done |", "status 'done' is not one of"),
+        ("C-P1 (Version 0.2) | 1.1", "C-P9 (Version 0.2) | 1.1", "C-P9: not a contract id"),
+        (
+            "C-P1 (Version 0.2) | 1.1",
+            "C-P1 (Version 0.9) | 1.1",
+            "C-P1: Version 0.9 is not the contract's Version 0.2",
+        ),
+        ("C-P1 (Version 0.2) | 1.1", "`spec/functional/nowhere.py` | 1.1", "no such path"),
+        (
+            "C-P1 (Version 0.2) | 1.1",
+            "`spec/functional/base.py::Nope` | 1.1",
+            "Nope is not defined in spec/functional/base.py",
+        ),
+        ("C-P1 (Version 0.2) | 1.1", "`spec/functional/base.py:12` | 1.1", "cites a line number"),
+        (SOURCES_STATEMENT, "Some source was read.", "Sources must say"),
+    ],
+)
+def test_each_fault_in_the_index_is_named(tmp_path, old, new, expect):
+    root = make_root(tmp_path)
+    problems = index_problems(replaced(good_index(), old, new), root)
+    assert any(expect in p for p in problems), problems
+
+
+def test_a_ruling_may_be_a_time(tmp_path):
+    text = replaced(good_index(), "| asked | asked |", "| Wed 30 Dec 2026, 10:46 | ruled |")
+    assert index_problems(text, make_root(tmp_path)) == []
+
+
+def test_a_batches_table_with_the_wrong_files_is_named(tmp_path):
+    text = replaced(good_index(), "5-ledger-and-logs.md", "5-ledger.md")
+    assert any("the requests must be" in p for p in index_problems(text, make_root(tmp_path)))
+
+
+def test_the_planted_question_and_notice_are_in_form(tmp_path):
+    root = make_root(tmp_path)
+    assert request_problems("1-declaration.md", good_question(), root) == []
+    assert request_problems("2-metrics.md", good_notice(), root) == []
+    # RK may cite the tests the record cites for Q2; F5 may cite a record and a symbol
+    assert (
+        block_problems(
+            "### 4.4 x",
+            good_question("RK").split("\n", 2)[2].replace("test_q1_a", "test_q2_a"),
+            4,
+            root,
+        )
+        == []
+    )
+    record = good_question("F5").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )
+    assert request_problems("1-declaration.md", record, root) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expect"),
+    [
+        ("### 1.1 the laws", "### 2.1 the laws", "is in batch 1"),
+        ("### 1.1 the laws of motion", "### 1.1", "a heading must be"),
+        ("**Items.** Q1\n\n", "", "missing label: Items"),
+        ("**Question.** What must the base do with a law?\n\n", "", "missing label: Question"),
+        ("**Evidence.**", "**Question.** Again?\n\n**Evidence.**", "repeated label: Question"),
+        ("- (b) change it.\n", "", "1 lettered options"),
+        ("- (b) change it.\n", "- (b) b.\n- (c) c.\n- (d) d.\n- (e) e.\n", "5 lettered options"),
+        ("- (b) the text.\n", "", "option (b): no line under What a ruling changes"),
+        ("- (b) the text.\n", "- (b) t.\n- (c) u.\n", "ruling line (c): no such option"),
+        ("do with a law?", "do with a law.", "must end in a question mark"),
+        (
+            "C-P1 (Version 0.2)",
+            "C-P1 (Version 0.3)",
+            "Version 0.3 is not the contract's Version 0.2",
+        ),
+        ("C-P1 (Version 0.2); ", "", "cites no `C-xx (Version n)`"),
+        ("test_q1_a` shows", "test_q9_zz` shows", "test_q9_zz: not defined"),
+        (
+            "test_q1_a` shows",
+            "test_other` shows",
+            "test_other: not cited in the examples record for Q1",
+        ),
+        (
+            "test_q1_a` shows today.",
+            "test_q2_a` shows today.",
+            "test_q2_a: not cited in the examples record for Q1",
+        ),
+        (
+            "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+            "None.",
+            "Evidence: no pinned test",
+        ),
+        (
+            "- (a) keep it.\n- (b) change it.",
+            "- (b) keep it.\n- (c) change it.",
+            "letters are b, c, and must run a, b, c",
+        ),
+    ],
+)
+def test_each_fault_in_a_question_is_named(tmp_path, old, new, expect):
+    problems = request_problems(
+        "1-declaration.md", replaced(good_question(), old, new), make_root(tmp_path)
+    )
+    assert any(expect in p for p in problems), problems
+
+
+def test_labels_out_of_order_are_named():
+    swapped = ["Contract", "Items", *QUESTION_LABELS[2:]]
+    assert any("labels out of order" in p for p in label_problems(swapped, QUESTION_LABELS))
+    assert label_problems(QUESTION_LABELS, QUESTION_LABELS) == []
+
+
+def test_counts_totals_and_record_holders_are_bound(tmp_path):
+    root = make_root(tmp_path)
+    text = replaced(good_index(), "| area | 2 | 1 |", "| area | 2 | 0 |")
+    assert any("batch 2 has 2 questions and 1 notices" in p for p in index_problems(text, root))
+    text = replaced(good_index(), "| area | 6 | 0 |", "| area | 5 | 0 |")
+    assert any("batch 4 has 6 questions" in p for p in index_problems(text, root))
+    text = replaced(good_index(), "fifteen questions and one notice", "fourteen questions")
+    assert any("the totals must say" in p for p in index_problems(text, root))
+    wrong = good_question("RK").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )
+    assert any("no record row" in p for p in request_problems("4-hookups.md", wrong, root))
+    q3 = good_question("Q3").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )  # the planted research record holds no Q3 row
+    assert any("no record row" in p for p in request_problems("4-hookups.md", q3, root))
+
+
+@pytest.mark.parametrize("ident", ["F5", "Q3"])
+def test_only_rk_may_cite_the_tests_cited_for_q2(tmp_path, ident):
+    text = good_question(ident).replace("test_q1_a", "test_q2_a")
+    problems = request_problems("1-declaration.md", text, make_root(tmp_path))
+    assert any("not cited" in p for p in problems), problems
+
+
+def test_a_record_id_needs_a_record_and_a_symbol(tmp_path):
+    root = make_root(tmp_path)
+    bare = good_question("F5").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.", f"{RECORDS[0]}."
+    )
+    assert any(
+        "no record row with a spec/ symbol" in p
+        for p in request_problems("1-declaration.md", bare, root)
+    )
+    other = good_question("Q1").replace(
+        "`tests/contract_examples/test_x.py::test_q1_a` shows today.",
+        f"{RECORDS[0]}, `spec/functional/base.py::Read`.",
+    )
+    assert any(
+        "Evidence: no pinned test" in p for p in request_problems("1-declaration.md", other, root)
+    )
+
+
+def test_a_notice_with_an_options_label_or_a_missing_label_is_named(tmp_path):
+    root = make_root(tmp_path)
+    with_options = good_notice() + "\n**Options.**\n- (a) x.\n- (b) y.\n"
+    assert any(
+        "label not allowed here: Options" in p
+        for p in request_problems("2-metrics.md", with_options, root)
+    )
+    lacking = replaced(good_notice(), "**What changes.** A default.\n", "")
+    assert any(
+        "missing label: What changes" in p for p in request_problems("2-metrics.md", lacking, root)
+    )
+
+
+def test_the_planted_requests_place_every_id_once():
+    assert cross_problems(full_requests()) == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expect"),
+    [
+        ("**Items.** Q1\n", "**Items.** X7\n", "X7: in 2 places"),
+        ("**Items.** Q1\n", "**Items.** Q7\n", "Q1: in no question or notice"),
+        ("**Items.** Q7, X6", "**Items.** Q7", "X6: in no question or notice"),
+    ],
+)
+def test_each_fault_across_the_requests_is_named(old, new, expect):
+    requests = full_requests()
+    for name, text in requests.items():
+        if old in text:
+            requests[name] = text.replace(old, new, 1)
+            break
+    problems = cross_problems(requests)
+    assert any(expect in p for p in problems), problems
+
+
+def test_a_moved_id_a_missing_question_and_an_extra_notice_are_named():
+    moved = full_requests()
+    moved["3-playbooks.md"] = moved["3-playbooks.md"].replace("**Items.** Q9", "**Items.** Q9, Q1")
+    assert any("Q1: in 2 places" in p for p in cross_problems(moved))
+    fewer = full_requests()
+    fewer["1-declaration.md"] = fewer["1-declaration.md"].replace("### 1.4 name", "### Notice: F2")
+    problems = cross_problems(fewer)
+    assert any("14 questions" in p for p in problems) and any("2 notices" in p for p in problems)
+    assert any("F2: placed at notice 1, and the data gives 1.4" in p for p in problems)
+
+
+# --- the real record -------------------------------------------------------------------------------
+
+
+def test_the_data_is_the_scopes():
+    kinds = Counter(k for k, _ in ITEMS.values())
+    assert len(ITEMS) == 20
+    assert kinds == {"change": 14, "new": 2, "ruling": 3, "none": 1}
+    places = {q for _, q in ITEMS.values()}
+    assert len([p for p in places if not p.startswith("notice")]) == QUESTIONS
+    assert len(REQUEST_FILES) == 5
+
+
+def test_the_index_is_in_form_and_holds_the_twenty_rows():
+    assert index_problems(INDEX.read_text(encoding="utf-8"), ROOT) == []
+
+
+def test_every_request_file_that_exists_is_in_form():
+    """Each request file that exists is in form. None exists yet, so the loop is empty and passes."""
+    problems: list[str] = []
+    for name in REQUEST_FILES.values():
+        path = REQUESTS_DIR / name
+        if path.is_file():
+            problems += request_problems(name, path.read_text(encoding="utf-8"), ROOT)
+    assert problems == []
+
+
+@pytest.mark.skipif(
+    not all((REQUESTS_DIR / n).is_file() for n in REQUEST_FILES.values()),
+    reason="bound once all five request files exist; the last unit turns it on without a condition",
+)
+def test_every_id_is_in_one_question_or_notice():
+    requests = {n: (REQUESTS_DIR / n).read_text(encoding="utf-8") for n in REQUEST_FILES.values()}
+    assert cross_problems(requests) == []
