@@ -940,3 +940,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; the worktrees are the PM's live units; no merged unit branch left (WP25-U1 and U2 point at `dev` because they have just been cut).
 - **PM:** PM12 since 08:40, through phase 2's close. Rotation is due at the next quiet point: WP23's acceptance or WP25's delivery, whichever comes first.
 - **Waiting on him:** nothing.
+
+### Step-back, Wed 30 Dec 2026, 13:40 (ACE)
+
+- **Measured (11:13 to now):** two packages accepted: WP25 (phase 3's requests, 12:02) and WP23 (vocabulary, 13:39). Unit merges: WP23 U2c, U2d and U5; WP25 U1, U2 and U3. Phase 3's first sitting done: he ruled request 1's four questions (1.1 asked again, reconciled, and clarified: no new term and no base estimator, but a Kalman-style estimator must stay implementable). CI: 13 green, 1 cancelled (superseded), none red.
+- **Remaining work:** going down. In flight: WP25-F (requests 2 to 5 brought in line with request 1's rulings), then sitting 2 (eleven questions); WP26's scope is being drafted. Questions to him not yet ruled: 15 at 10:44, 11 now.
+- **Strategy:** on the mission. No contract text or `spec/` edit before his ruling (R-15); no base code before the design is accepted (R-18); no dependency added. His 1.1 ruling keeps the base lean (no estimator in it) while protecting the capability by a test (WP26).
+- **Clean-up:** no processes of mine; one worktree, WP25-F's, live; no merged unit branch left.
+- **PM:** rotation proposed at WP23's acceptance (the PM13 card); PM12 writes the handover and carries on with WP25-F until PM13 takes over, so nothing waits on it.
+- **Waiting on him:** nothing now; sitting 2 after WP25-F is accepted.
+- **Process slips:** two record pushes of mine landed while a gate was up; my pushes are now conditional on no gate worktree.
