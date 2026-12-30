@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 09:56: U3 merged
+
+- **Merged:** U3, the files that named the old contracts path, sorted, and the old-path check (`913d32c6`). Kept 27, reworded 2, removed 1 (`wp20-r-architecture-brief.txt`, a post-P file, recorded in the citations table as the ACE's 08:44 row asks). Gate: check.sh --full rc=0; ci/WP23-U3 green; dev CI green.
+- **Building:** U2, the rename record, its check and the renames in spec/ and tests/ prose.
+
 ## Wed 30 Dec 2026, 09:35: U4 and U1 merged; U3 in a fix round; U1b planned
 
 - **Merged:** U4, the request (`4b739c3b`; review FAIL on the ACE's one-question call, fixed; my read of the delta). U1, the glossary text and its check (`05c567e3`), after the chief engineer's approval at 09:17; the ACE's two calls applied (adapter and rig avoid the two open words; the tier row's first cell narrows); review PASS; one guard that guarded nothing dropped. The branch's glossary commits (08:55, 09:04) precede the approval; the merge onto dev follows it (R-4, for the package check).

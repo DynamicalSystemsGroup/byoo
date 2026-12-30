@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 09:56: the five games reviewed; one gate for the five
+
+- **Reviews:** U2 PASS; U1, U3, U4 and U5 PASS WITH FIXES, each fixed in one round and read by the PM. Fishery's Q1 is now **not expressible** (no slot for a law of the world's own motion; same kind as Q8 and Q9), and its field-list pin became a behaviour pin. Tender now binds through `emulated_bind`, and its R-5 scratch is a predecessor field on `Envelope` (one test red, eleven green). Dock gate dropped a retired word.
+- **Discovery candidates** named in the entries for U6: route choice three (the potential, exact or ordinal; a move that leaves the mover's cost unchanged is admitted; the weights name a metric, not a mover); dock gate two (the second badge while a receipt is dropped; a late receipt has no input); tender one (no chain check over several entries).
+- **Gate:** the five merged in one gate (disjoint files; one full check instead of five). The first run failed CI on the identifier check: two review desk test names used the retired identifier `permit`. They were renamed (`bd1499f0`), and the gate was rebuilt and is running.
+- **Next:** U6 (`briefs/wp24-u6-brief.txt`) after the merge.
+
 ## Wed 30 Dec 2026, 09:35: U0 merged; the five games started
 
 - **Merged:** U0, the record's check and the index skeleton (`74833f6e`); the size of 781 lines accepted by the ACE; the game once named with a word the one-binding check retires is `tender` (the ACE confirmed); review PASS WITH FIXES (a false claim about the nearest examples' grants; a guard without a planted case), fixed.
