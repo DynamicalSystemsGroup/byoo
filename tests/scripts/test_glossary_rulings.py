@@ -358,7 +358,11 @@ def check_first_columns(text: str, section_8: list[str], section_9: list[str]) -
 def check_no_entry(text: str, words: list[str]) -> list[str]:
     """No entry of sections 1 to 7 is one of the words that have none."""
     named = {n.lower() for names in entry_names(text).values() for n in names}
-    return [f"{w!r} has an entry" for w in words if w.lower() in named]
+    problems: list[str] = []
+    for word in words:
+        if word.lower() in named:
+            problems.append(f"{word!r} has an entry")
+    return problems
 
 
 def check_all(text: str) -> list[str]:
