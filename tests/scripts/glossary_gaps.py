@@ -41,6 +41,12 @@ def replacement_names(list_text: str) -> list[str]:
     return list(seen)
 
 
+# A word an approved entry's name uses while its code name stays open: word -> the entry's term. The ruling of
+# 30 Dec 2026, 10:32 keeps the code name `analysis` open although the entry "continuous analysis (CA)" uses it,
+# in its name and where other entries name it.
+OPEN_IN_ENTRY_NAME = {"analysis": "continuous analysis"}
+
+
 def approved_uses(approved_text: str, name: str) -> bool:
     """Whether a line of the approved glossary before its section 8 uses the name (whole words, inflected last)."""
     wanted = rc.words(name.replace("_", " "))
@@ -92,14 +98,18 @@ def homeless(
 def stale_rows(
     names: list[str], approved_text: str, records: set[str], rows: dict[str, str]
 ) -> list[str]:
-    """The rows that name a word that is no replacement name, or one that has a home already."""
-    return [
-        n
-        for n in rows
-        if n not in names
-        or approved_uses(approved_text, n)
-        or lg.norm(n.replace("_", " ")) in records
-    ]
+    """The rows that name a word that is no replacement name, or one that has a home already.
+
+    A use inside the term of an entry in OPEN_IN_ENTRY_NAME does not count for that word.
+    """
+
+    def uses(name: str) -> bool:
+        text = approved_text
+        if name in OPEN_IN_ENTRY_NAME:
+            text = re.sub(re.escape(OPEN_IN_ENTRY_NAME[name]), "", text, flags=re.IGNORECASE)
+        return approved_uses(text, name)
+
+    return [n for n in rows if n not in names or uses(n) or lg.norm(n.replace("_", " ")) in records]
 
 
 def approved_terms(approved_text: str) -> set[str]:
