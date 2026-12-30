@@ -113,13 +113,13 @@ A new question is something the research shows needs deciding that no slot, hook
 
 Every quotation in the four research files: text inside quotation marks that an entry gives as the words of a candidate's page or of a standard. A quotation is exact text read on the page, and the check finds each in the entry it names, with a source URL that the entry's Candidates field holds. Every row was checked against its page on 2026-12-29: it stays only where those exact words were seen on the page named (capital letters, punctuation and spelling as the page has them; the page's own code font and emphasis are not marks of the quotation), and a quotation whose words were not on the page was reworded as a paraphrase and left out of the list. The 'Where read' column says how much of the page the fetch tool returned: where it cut a page, the quotation is from the part read. The whole-package review checks the rows again. The check also fails a quotation of four words or more in an area file outside the Inventory field that is neither listed here nor found verbatim in a document of byoo; a shorter quotation of a candidate's words is left to the review.
 
-54 rows
+53 rows
 
 | Quotation | Attributed to | Source URL | Entry | Where read |
 |---|---|---|---|---|
 | with formally defined meaning | OWL 2 Web Ontology Language Document Overview (W3C) | https://www.w3.org/TR/owl2-overview/ | world model | the page, read in full (not cut by the fetch tool) |
 | a container and an interface to exchange dynamic simulation models | FMI (Functional Mock-up Interface) | https://fmi-standard.org/ | world model | the page, read in full (not cut by the fetch tool) |
-| FEEL uses three-valued boolean logic, so a boolean logic expression may have values `true`, `false`, or `null` | Drools DMN guide, version 10.1.0 | https://kie.apache.org/docs/10.1.x/drools/drools/DMN/index.html | rules | the page, within the first 100,000 of 121,833 characters (the entry states no part limit) |
+| FEEL uses three-valued boolean logic, so a boolean logic expression may have values true, false, or null | Drools DMN guide, version 10.1.0 | https://kie.apache.org/docs/10.1.x/drools/drools/DMN/index.html | rules | the page, within the first 100,000 of 121,833 characters (the entry states no part limit) |
 | a language for writing and enforcing authorization policies | Cedar | https://github.com/cedar-policy/cedar | rules | the repository page, read in full (not cut by the fetch tool) |
 | common authorization models such as RBAC and ABAC | Cedar | https://github.com/cedar-policy/cedar | roles | the repository page, read in full (not cut by the fetch tool) |
 | A locally unique and never reassigned identifier within the Issuer | OpenID Connect Core 1.0 | https://openid.net/specs/openid-connect-core-1_0.html | roles | the page, within the first 100,000 of 286,003 characters (the entry says about 286,000) |
@@ -154,7 +154,6 @@ Every quotation in the four research files: text inside quotation marks that an 
 | a README for agents | AGENTS.md | https://agents.md/ | playbooks | the page, read in full (not cut by the fetch tool) |
 | Should describe both what the skill does and when to use it | Agent Skills | https://agentskills.io/specification | playbooks | the page, read in full (not cut by the fetch tool) |
 | A space-separated string of tools that are pre-approved to run | Agent Skills | https://agentskills.io/specification | playbooks | the page, read in full (not cut by the fetch tool) |
-| pythonic implementation of behaviour trees | py_trees | https://pypi.org/project/py-trees/ | playbooks | the PyPI page, as fetched (a tagline under the title; read in full) |
 | a decision making engine often used in the gaming and robotics industries | py_trees | https://py-trees.readthedocs.io/en/devel/introduction.html | playbooks | the page, read in full (not cut by the fetch tool) |
 | a decision making engine | py_trees | https://py-trees.readthedocs.io/en/devel/introduction.html | playbooks | the page, read in full (not cut by the fetch tool) |
 | Define problems in a simple, intuitive, and planner independent way | Unified Planning | https://unified-planning.readthedocs.io/en/latest/ | playbooks | the page, read in full (not cut by the fetch tool) |
