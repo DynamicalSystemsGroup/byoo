@@ -150,7 +150,7 @@ class Desk:
     def evaluator(self) -> Evaluator:
         bound = emulated_bind(
             self.decl,
-            [Sensor("desk", self.world)],
+            [Sensor("desk", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world),
             components.Custodian(self.identify, None, self.pipeline),
         )

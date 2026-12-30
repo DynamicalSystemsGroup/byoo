@@ -38,30 +38,34 @@ def test_f3_bind_refuses_two_sensors_claiming_one_variable():
         sensed_twice()
     world = EmulatedWorld({(CASE, "stock"): 1.0})
     with pytest.raises(ValueError, match="claims every variable, and another sensor is bound"):
-        bd.observation(fishery(), [gauges(world)[0], Sensor("all", world)], None)
+        bd.observation(
+            fishery(), [gauges(world)[0], Sensor("all", world, procedure="emulated read")], None
+        )
 
 
-def test_f3_two_gauges_read_one_stock_under_two_variables_and_their_readings_differ_only_in_source():
-    """The how: a reading holds value, token, source and time, so two procedures read alike but for the source's name."""
+def test_f3_two_gauges_read_one_stock_under_two_variables_and_their_readings_differ_in_procedure_and_time():
+    """The how and the when: two gauges of one stock read alike in value and token, and differ in source, procedure and time."""
     assert [f.name for f in fields(Read)] == [
         "value",
         "token",
         "source",
         "time",
-    ]  # no field for how
+        "procedure",
+        "taken_at",
+    ]
     run = opened()
     v = run.do("harvest", params={"haul": 3.0})
     seen = v["observation.observation"]
     sonar, trawl = seen[(CASE, "stock_sonar")], seen[(CASE, "stock_trawl")]
     assert (sonar.source, trawl.source) == ("sonar", "trawl")
     assert (sonar.value, sonar.token) == (trawl.value, trawl.token) == (40.0, 1)
-    assert Read(sonar.value, sonar.token, "x", sonar.time) == Read(
-        trawl.value, trawl.token, "x", trawl.time
-    )
+    assert (sonar.procedure, trawl.procedure) == ("echo sounding", "net haul")
+    assert sonar.taken_at != trawl.taken_at and None not in (sonar.taken_at, trawl.taken_at)
+    assert sonar.time == trawl.time  # the resolution that read them is one
 
 
-def test_f3_a_readings_time_is_the_resolution_index_not_a_time_at_the_sensor():
-    """The when: the reading's time is the index of the resolution that read it; the world's change moves the token."""
+def test_f3_a_readings_time_is_the_time_the_sensor_took_it_beside_the_resolution_index():
+    """The when: the sensor's time moves with each reading it takes; the index is the resolution's, and the token the world's."""
     run = opened()
     first = run.do("harvest", params={"haul": 1.0})["observation.observation"]
     n_first = run.x["held"].n - 1  # the index the resolution had
@@ -72,9 +76,8 @@ def test_f3_a_readings_time_is_the_resolution_index_not_a_time_at_the_sensor():
     for key in [(CASE, "stock_sonar"), (CASE, "stock_trawl")]:
         assert first[key].time == n_first and second[key].time == n_second
         assert isinstance(first[key].time, int)
-        assert (
-            second[key].token > first[key].token
-        )  # the world's change shows in the token, not in a time
+        assert second[key].taken_at > first[key].taken_at  # the sensor's own time, later
+        assert second[key].token > first[key].token  # the world's change, in the token
 
 
 # F6: a metric range has no default.

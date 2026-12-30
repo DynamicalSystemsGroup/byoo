@@ -750,7 +750,10 @@ class GameDeclaration:
         for (case, var), r in sorted(reads.items()):
             state = {v: x.value for (c, v), x in out.items() if c == case}
             if given := dict(update(state, var, r)):
-                out |= {(case, k): ex.Read(v, r.token, r.source, r.time) for k, v in given.items()}
+                out |= {
+                    (case, k): ex.Read(v, r.token, r.source, r.time, r.procedure, r.taken_at)
+                    for k, v in given.items()
+                }
                 reports.append(ex.Report("observation", case, given))
         return out, tuple(reports)
 
@@ -802,7 +805,12 @@ def with_declared_reads(
             return out
         u, held, world = i["move"], i["held"], i["world"]
         near = decl.records(u.action, u.case, u.params, held.sigma)
-        more = {k: ex.Read(*world.get(k, (None, 0)), source, held.n) for k in near}
+        more = {
+            k: ex.Read(
+                *world.get(k, (None, 0)), source, held.n, "declared read", ex.instant(held.n)
+            )
+            for k in near
+        }
         return out | {"observation": dict(sorted((more | out["observation"]).items()))}
 
     return sense

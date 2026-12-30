@@ -154,7 +154,7 @@ class Desk:
         self.decl, self.world, self.log = decl or desk(), EmulatedWorld(state), Log()
         self.binding = bd.bind(
             self.decl,
-            [Sensor("world", self.world)],
+            [Sensor("world", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world),
             components.Custodian(identify, None, self.log.pipeline),
             oracle_calls=components.oracle_calls((outstanding,)),

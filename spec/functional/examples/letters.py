@@ -78,7 +78,16 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import (
+    ALLOWED,
+    Event,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Pos,
+    Read,
+    instant,
+)
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -433,7 +442,11 @@ class Office:
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = self.letters.reads(u, held.sigma)
-        obs = {key: Read(*world[key], "letters", held.n) for key in keys if key in world}
+        obs = {
+            key: Read(*world[key], "letters", held.n, "letter register", instant(held.n))
+            for key in keys
+            if key in world
+        }
         afforded = u.action != "open" or bool(u.params.get("request"))  # Aff_S: no empty request
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
         out |= {"reports": ()}  # the adapters report no outside change

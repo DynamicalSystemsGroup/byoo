@@ -59,7 +59,9 @@ class Tank:
         self.world = EmulatedWorld(state)
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
-        gauge = Sensor("gauge", self.world, {v: v for v in tk.WORLD_VARIABLES})
+        gauge = Sensor(
+            "gauge", self.world, {v: v for v in tk.WORLD_VARIABLES}, procedure="emulated read"
+        )
         self.actuator = Actuator(
             self.decl, self.world, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
@@ -205,7 +207,7 @@ class Rig:
         self.decl = decl or tu.tuning(gated=gated)
         self.binding = kit.emulated_bind(
             self.decl,
-            [Sensor("rig gauge", self.world)],
+            [Sensor("rig gauge", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world),
             components.Custodian(self._identify),
             oracle_calls=components.oracle_calls(tu.MEASURES),
