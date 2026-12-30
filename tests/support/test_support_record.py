@@ -9,6 +9,7 @@ from __future__ import annotations
 import pytest
 from functional.base import BASE, Act, HeldState, Shock
 from functional.examples import eligibility, minimal, sensing, traceability
+
 from support.hookup import with_persisting_hookup
 from support.record import record, run
 
