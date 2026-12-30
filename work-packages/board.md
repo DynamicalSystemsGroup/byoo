@@ -94,16 +94,16 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP23 | PM12 (ACE accepts) | dev | active | his approval of the glossary text (R-4) for U1, U2, U2b | scope approved by the ACE 2026-12-30 00:52 (`WP23-decisions.md`) |
 | WP23-U1 | ontology editor | WP23-U1 | merged | | the glossary text and its check; his approval 09:17; review PASS; `05c567e3` |
 | WP23-U1b | ontology editor | WP23-U1b | todo | U1 merged; the ACE's approved text of the four entries | CI, CD, CA, CP entries (his ruling on the request); D-2's snapshot and its ten-words check move |
-| WP23-U2 | Python developer | WP23-U2 | todo | U1 merged | the rename record, its check and the renames in spec/ and tests/ (`briefs/wp23-u2-brief.txt`) |
+| WP23-U2 | Python developer | WP23-U2 | active | U1 merged | the rename record, its check and the renames in spec/ and tests/ (`briefs/wp23-u2-brief.txt`) |
 | WP23-U2b | Python developer | WP23-U2b | todo | U2's table; his approval (merge only) | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting` |
-| WP23-U3 | test engineer | WP23-U3 | built | fix round (review PASS WITH FIXES) | the files that cite the old contracts path, sorted, and their check |
+| WP23-U3 | test engineer | WP23-U3 | merged | | the files that cite the old contracts path, sorted, and their check; kept 27, reworded 2, removed 1; `913d32c6` |
 | WP23-U4 | technical writer | WP23-U4 | merged | | the request: CI/CD and CA/CP, the eight words open; `4b739c3b` |
 | WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |
 | WP24 | PM12 (ACE accepts) | dev | active | | scope approved by the ACE 2026-12-30 08:51 (`WP24-decisions.md`); phase 2's first package |
 | WP24-U0 | test engineer | WP24-U0 | merged | | the record's check and the index skeleton; review PASS WITH FIXES, one fix round; size accepted 781; `74833f6e` |
-| WP24-U1 | Python developer | WP24-U1 | active | | fishery: F3, F6, Q1 |
-| WP24-U2 | Python developer | WP24-U2 | active | | review desk: F1, F2, Q8, Q9 |
-| WP24-U3 | Python developer | WP24-U3 | active | | dock gate: F4, Q2 |
-| WP24-U4 | Python developer | WP24-U4 | active | | route choice: Q6 |
-| WP24-U5 | Python developer | WP24-U5 | active | | tender: Q7 |
-| WP24-U6 | technical writer | WP24-U6 | todo | U1 to U5 merged | the results and discoveries tables, the last real tests; the fresh reviews |
+| WP24-U1 | Python developer | WP24-U1 | in gate | | fishery: F3, F6, Q1 (Q1 not expressible); review PASS WITH FIXES, fixed |
+| WP24-U2 | Python developer | WP24-U2 | in gate | | review desk: F1, F2, Q8, Q9; review PASS; two test names off a retired identifier at the gate |
+| WP24-U3 | Python developer | WP24-U3 | in gate | | dock gate: F4, Q2; review PASS WITH FIXES, fixed |
+| WP24-U4 | Python developer | WP24-U4 | in gate | | route choice: Q6; review PASS WITH FIXES, fixed |
+| WP24-U5 | Python developer | WP24-U5 | in gate | | tender: Q7; review PASS WITH FIXES (bound through `emulated_bind`; a fairer scratch), fixed |
+| WP24-U6 | technical writer | WP24-U6 | todo | U1 to U5 merged | the results and discoveries tables, the deferred real tests (`briefs/wp24-u6-brief.txt`); then the package and vocabulary reviews |
