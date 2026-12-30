@@ -1,0 +1,18 @@
+UNIT WP29-U2: the playbook as an executable contract (D-2, D-3; R-3, R-4, R-6; C-P6 as merged on dev).
+
+Agent: Python developer, model Sonnet. Test first.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included; read "WP29" for "WP26" in its unit-id rule), then work-packages/WP29-scope-of-work.md (R-3 to R-6, D-2, D-3, defaults 1 to 5, the non-goals and the write list), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP29-U2 (branch WP29-U2, cut from dev after WP26-U4b merged).
+Read on dev: parts.md C-P6 (every clause and its test form); adapter.md C-B5.3 (the listing returns, with each row, the plays whose address the row meets; the action's own guidance stays separate); spec/logical/declarations.py (`GameDeclaration`, `Roles`, the conformance refusals at assembly and their form), components.py (`Row`), listing.py; tests/contract_examples/review_desk.py (`GUIDANCE`) and test_contract_review_desk.py (`test_q9_...`).
+
+Task:
+1. Red first. Turn and rename `test_q9_...` to the claim it now makes (the desk's referee at the review stage sees the declared plays; a player of another role or stage sees none), and write the planted cases of R-3, R-4 and R-6 and C-P6's test forms: an empty playbook; a bare game with none (the two run alike); two plays at one address, listed in declared order; an address with none; a play naming an undeclared role, or an undeclared stage, refused at assembly as a conformance finding naming the slot and the fault; an empty text refused naming the playbook; a play with no role, with no stage; a row of no case meets only plays with no stage; varying a play's text alone changes neither the listing's verdicts nor any move's result; one fixture with and without its playbook gives equal verdicts. Paste the red run (red on a missing feature or an assertion, said which).
+2. `Play` (a nonempty text and an address: a role and a stage, either left off to mean any; where given, whether it worked: yes, no or cannot be determined, which the base never reads) and `GameDeclaration.playbook`, a tuple of `Play`, empty by default, in declarations.py; the assembly refusals in the existing conformance form.
+3. `Row.plays` in components.py and the listing (listing.py): each row carries the plays whose address it meets, in declared order; a play with a role is for a player holding that role, a play with a stage for a row of a case at that stage; the listing reads no state of play to choose plays and chooses none. The action's own guidance stays as it is, separate.
+4. The review desk's guidance moves from the module mapping into a declared playbook; the module's docstring follows.
+5. The examples record: the pin's cell (Q9) turned as the record's rules say (kind and home as the record defines for a held row; the test names; anchors in `` `spec/x.py:N` (`Symbol`) `` form at the statement the row means). The design record's Q9 status is applied later by U3, not here.
+
+Acceptance (paste each): red and green; `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts` (run it in the background and wait for it); check_vocabulary with `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt`, its own rc; ruff check and format --check; `git diff --stat dev...HEAD`; the list of examples and tests a changed symbol forced, each with why. Merge the current dev in before you report and resolve any conflict.
+
+Non-goals: no contract or glossary edit (U1 merged them); no ledger or coupling change; no record of whether a play worked; nothing the base enforces from a play.
