@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
+from datetime import UTC, datetime, timedelta
 from typing import NamedTuple
 
 from functional import byoo as b
@@ -92,13 +93,25 @@ class Pos:
 
 @dataclass(frozen=True)
 class Read:
-    """A reading: a value with its record's token, its source and its time (spec 1.1): the system of record the
-    adapter read it from, and the index n of the resolution that read it."""
+    """A reading: a value with its record's token, its source, procedure and times (spec 1.1, C-B1.5).
+
+    ``source`` is the system of record's declared name, a label taken as given. ``time`` is the index n of the
+    resolution that read it. ``procedure`` is the sensor's declared procedure, a name, and ``taken_at`` the time the
+    sensor took the reading (ISO 8601 with offset). Both default to none for a fixture's value; a sensor's reading
+    that lacks either is a code failure of the adapter, raised at the read (C-B1.5).
+    """
 
     value: object
     token: int
     source: str
     time: int
+    procedure: str | None = None
+    taken_at: str | None = None
+
+
+def instant(n: int) -> str:
+    """The time a filling's sensor took a reading at resolution ``n``: ``n`` seconds after 2026-01-01 UTC, ISO 8601."""
+    return (datetime(2026, 1, 1, tzinfo=UTC) + timedelta(seconds=n)).isoformat()
 
 
 @dataclass(frozen=True)

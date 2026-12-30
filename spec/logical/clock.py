@@ -38,6 +38,7 @@ class ClockSensor:
     source: Callable[[], datetime]
     variable: str = "clock"
     name: str = "clock"
+    procedure: str = "injected clock"
     world: None = None
     reports: None = None
     count: int = 0
@@ -56,7 +57,8 @@ class ClockSensor:
     def read(self, n: int) -> Read:
         """A read at resolution ``n``: each read is a new record, so its token advances."""
         self.count += 1
-        return Read(self.instant(), self.count, self.name, n)
+        instant = self.instant()
+        return Read(instant, self.count, self.name, n, self.procedure, instant)
 
     def sense(self, key: Key, n: int) -> Read | None:
         """As a sensor of observation: the clock for the declared variable, of any case."""

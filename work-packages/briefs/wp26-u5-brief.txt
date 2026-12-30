@@ -3,7 +3,7 @@ UNIT WP26-U5: the estimator test (D-4, R-7, default 11). The capability his clar
 Agent: Python developer with some estimation background, model Sonnet. Test first.
 
 Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds, the mutation guard included), then work-packages/WP26-scope-of-work.md (G3, R-7, D-4, default 11, the non-goals), then this brief.
-Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U5 (branch WP26-U5, cut from dev after WP26-U4b merged).
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U5 (branch WP26-U5, cut from dev).
 Read on dev: parts.md C-P1.9 to C-P1.12 and C-P2.6 (the three updates; a guard reads the prior, the parameters and the posterior); spec/logical/declarations.py `Updates`, `Action.update`, `Condition.forecast`/`over`/`posterior`, `GameDeclaration.writes`; spec/functional/base.py `Change`, `Belief`; tests/contract_examples/fishery.py and its test (how the three updates are declared and played, and how forecasts reach `reads["forecasts"]` and observations a `Report`).
 
 Task (R-7 exactly):
@@ -17,3 +17,5 @@ Task (R-7 exactly):
 Acceptance (paste each): the red run (the test against a stub game, red on assertions); green; the R-7 greps, empty: `git grep --untracked -il 'kalman\|estimator' -- spec docs/vocabulary/glossary.md notes/mission-2/architecture/contracts` and `git grep --untracked -il kalman -- docs/vocabulary`; `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_anchors.py tests/scripts/test_examples_record.py tests/scripts/test_design_record.py`; check_vocabulary with `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt`, its own rc; ruff check and format --check; `git diff --stat dev...HEAD`. Merge the current dev in before you report.
 
 Non-goals: no spec/ change, no contract, glossary or design-record edit, no base estimator, no uncertainty in the base.
+
+Naming (the ACE, while WP27-U4r is in flight): a move result kind in new code is *applied*, never *actuated* or *no write* (those are being renamed to *applied*); "cannot be determined" and the event provenance "actuated" are unchanged. If WP27-U4r merges first, merge dev in and resolve its kind labels.

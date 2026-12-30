@@ -165,7 +165,11 @@ class Desk:
         keys = {(u.case, k) for k in self.decl.reads(u.action, u.params)}
         if u.action == "a_y" or self.decl.action(u.action).rule:
             keys |= {(c, k) for c in held.sigma for k in self.decl.metric.variables}
-        obs = {k: Read(*world[k], "desk", held.n) for k in sorted(keys, key=str) if k in world}
+        obs = {
+            k: Read(*world[k], "desk", held.n, "desk register")
+            for k in sorted(keys, key=str)
+            if k in world
+        }
         out = {"positions": dict(held.sigma), "observation": obs, "reports": self.reports}
         return out | {"afforded": self.afforded or u.action != "reopen", "last": held.y}
 

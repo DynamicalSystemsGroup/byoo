@@ -87,7 +87,7 @@ class Run:
         self.move_result_kinds = []
         self.binding = emulated_bind(
             self.decl,
-            [Sensor("rig gauge", world)],
+            [Sensor("rig gauge", world, procedure="emulated read")],
             self.actuator,
             components.Custodian(Rig().identify),
             oracle_calls=components.oracle_calls(tu.MEASURES),

@@ -86,6 +86,7 @@ from functional.base import (
     Pos,
     Read,
     Shock,
+    instant,
 )
 from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
@@ -334,7 +335,7 @@ class Floor:
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         obs = {
-            k: Read(*world[k], "work queue", held.n)
+            k: Read(*world[k], "work queue", held.n, "queue listing", instant(held.n))
             for c in held.sigma
             if (k := (c, "defects")) in world
         }

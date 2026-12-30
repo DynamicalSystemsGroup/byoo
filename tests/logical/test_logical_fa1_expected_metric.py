@@ -244,7 +244,10 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     _, decl, _, ev = machine()
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
-    obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
+    obs = {
+        k: fx.Read(val, tok, "work queue", 1, "queue listing")
+        for k, (val, tok) in x["world"].items()
+    }
     direct = oracles.expected_metric(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
     assert [(answer.act, answer.value.l_hat, answer.value.delta) for answer in direct.answers] == [
         (answer.act, answer.value.l_hat, answer.value.delta) for answer in processed(v).answers
@@ -515,7 +518,7 @@ def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so
 def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_carries_no_rule():
     _, decl, _, ev = machine()
     x = at_what_if(ev)
-    obs = {k: fx.Read(v, t, "world", 0) for k, (v, t) in x["world"].items()}
+    obs = {k: fx.Read(v, t, "world", 0, "world lookup") for k, (v, t) in x["world"].items()}
     view = Action("view", frozenset(), (None,), kind="read", rel=frozenset({"defects"}))
     d = replace(decl, actions=(*decl.actions, view))
     for name in ("consider", "view"):

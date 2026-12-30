@@ -117,7 +117,7 @@ class Rig:
         self.world = EmulatedWorld({(CASE, "a"): a, (CASE, "b"): 0.0})
         self.binding = emulated_bind(
             self.decl,
-            [Sensor("rec", self.world)],
+            [Sensor("rec", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world, supply=lambda w, c, a, p: {"a": 0.0}),
             components.Custodian(lambda i: self._who(i), None, None),
         )
@@ -387,7 +387,7 @@ def test_values_that_read_an_undeclared_key_raise_in_a_row_as_in_the_act():
     world = EmulatedWorld({(CASE, "a"): 1.0})
     binding = emulated_bind(
         decl,
-        [Sensor("rec", world)],
+        [Sensor("rec", world, procedure="emulated read")],
         Actuator(decl, world),
         components.Custodian(lambda i: Rig._who(i), None, None),
     )

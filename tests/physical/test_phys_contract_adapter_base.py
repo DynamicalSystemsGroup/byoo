@@ -38,7 +38,7 @@ class AdapterContract:
 
     @staticmethod
     def sensor(world: EmulatedWorld, name: str = "world") -> Sensor:
-        return Sensor(name, world)
+        return Sensor(name, world, procedure="emulated read")
 
     @staticmethod
     def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:

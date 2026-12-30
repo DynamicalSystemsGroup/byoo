@@ -206,7 +206,9 @@ def measured(decl):
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
-                k: Read(*i["world"][k], "documents", held.n) for k in keys if k in i["world"]
+                k: Read(*i["world"][k], "documents", held.n, "document lookup")
+                for k in keys
+                if k in i["world"]
             }
         return out
 
