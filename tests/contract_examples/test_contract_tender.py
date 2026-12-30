@@ -176,10 +176,19 @@ def test_the_bids_row_gives_the_checks_the_act_gives_where_they_need_no_amount()
     assert row.verdict.reads == act.reads and row.verdict.warnings == act.warnings
 
 
-def test_a_key_no_declared_parameter_names_still_raises_in_a_row():
+def typo_decl():
     d = call_for_bids()
     i = next(n for n, a in enumerate(d.actions) if a.name == "bid ana")
     typo = replace(d.actions[i], values=lambda p: {"bid_ana": p["tpyo"]})
-    decl = replace(d, actions=(*d.actions[:i], typo, *d.actions[i + 1 :]))
+    return replace(d, actions=(*d.actions[:i], typo, *d.actions[i + 1 :]))
+
+
+def test_reads_with_no_parameters_raise_for_a_key_no_declared_parameter_names():
+    with pytest.raises(KeyError, match="tpyo"):
+        typo_decl().reads("bid ana", {})
+
+
+def test_a_key_no_declared_parameter_names_still_raises_in_a_row():
+    decl = typo_decl()
     with pytest.raises(KeyError, match="tpyo"):
         listing.evaluate(Desk(decl).evaluator().binding, OPEN, "tok-ana")
