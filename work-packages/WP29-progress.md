@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 18:17: U2 merged
+
+- **U2** (R-3 to R-6, D-2, D-3): the playbook executable: `Play`, `GameDeclaration.playbook` (empty by default), the refusals at assembly (empty text, a fourth value for whether a play worked, an undeclared role or stage, naming the playbook), `Row.plays` in declared order chosen by address only, the review desk's guidance as a declared playbook, the Q9 pin turned. Review PASS WITH FIXES, all tests (C-P6.3 over real moves, C-P6.4's four values listed alike, C-P6.8's planted action, condition, metric and ledger names, and three small cases); the fix round's fresh delta review PASS (no leak from the two-roles test; four mutations red). The forced edits to `boundaries.md`'s `Row` line and `PROFILE_ROWS` were judged forced. Gate rc 0 (3,790 passed, 4 skipped, 6 xfailed); `ci/WP29-U2` green at `b75dfe19`; merged `c59840ca`. U3 (records, Q9 applied, the fresh review of R-1 to R-9) follows WP26's design-record edits (WP26-U6).
+
 ## Wed 30 Dec 2026, 15:45: U1 merged
 
 - **The texts' gate:** `scripts/check.sh --full` rc 0 (3,620 passed, 4 skipped, 6 xfailed); `ci/texts-3` green at `fced8721`. Merged into `dev` at `57b3d91f`. R-2 holds: no gated path landed before his review row, and the merged text is the reviewed text but for C-B5's Version and revision line.
