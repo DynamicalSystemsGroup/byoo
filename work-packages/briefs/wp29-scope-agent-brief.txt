@@ -1,0 +1,34 @@
+SCOPE AGENT, Mission 3 phase 3 (PM13, Wed 30 Dec 2026): draft the scope of WP29, batch 3 (playbooks) applied: a small package after WP26, by the ACE's call of 14:38
+
+Agent: a systems engineer who writes tight scopes of work and designs interfaces. "Simple, not simpler": every line earns its place, nothing outside MISSION-3.md or the chief engineer's rulings, every requirement with a check a reviewer can run.
+
+Why WP29: the breakdown's WP28 (the trade studies, ending at the design acceptance) keeps its number; this package runs before WP28's acceptance. Say so in the scope's header.
+
+Read first, in order:
+- AGENTS.md; ORG.md; .claude/agents/pm.md ("Scopes": the checklist).
+- MISSION-3.md: the phase table's row 3; D-6; R-4 (playbooks an optional slot), R-15, R-18; the glossary rule (the glossary changes only by his ruling).
+- work-packages/MISSION-3-decisions.md, the 14:17 row (3.1, his ruling, quoted verbatim there; read his words there). In short: a playbook is a collection of plays relevant at addressable situations; coverage need not be complete and a situation may have several plays; a play is a text giving a recommended course of action, how to assess or interpret it, and when it has run its course, with whether it worked: yes, no or cannot tell.
+- work-packages/WP26-decisions.md, rows 14:35 and 14:38: batch 3 is its own package because it needs a glossary entry for *play* (a countable item of a playbook, against *play* as playing) and *playbook* reworded; his word "skill file" is written as a text, since the glossary's section 8 avoids "skill, skill file", and marked for his sight. The contract text and the glossary text go to him in one sitting with WP26's batch 2 text (branch WP26-U1, commit 42fc49ad) and WP27's text.
+- Request 3 as sent: `git show e2bc5b4d:notes/mission-3/design/requests/3-playbooks.md` (3.1, its options (a) to (d) and their "What a ruling changes" lines; the pin).
+- work-packages/MISSION-3-phase-3-breakdown.md (Q9, batch 3: a new playbook contract; C-B5.3, the listing's guidance; spec/logical/listing.py).
+- notes/mission-2/architecture/contracts/README.md (sections 1 to 4: ids, form, version, change rule), adapter.md C-B5 (C-B5.3) and the contracts' id scheme for a new contract; spec/logical/declarations.py (GameDeclaration), spec/logical/listing.py (Row), the pin in tests/contract_examples/ cited by request 3.
+- docs/vocabulary/glossary.md: playbook, situation, SOP, machinery, policy, section 8 (skill, skill file), and how a new entry is written there and in docs/vocabulary/crosswalk/ (tests/scripts/test_glossary_rulings.py holds a snapshot of entry names, so a new entry needs that snapshot row).
+- work-packages/WP26-scope-of-work.md: the house shape and the internal gate this package copies: (1) contract and glossary text as one reviewable diff; (2) his review recorded in MISSION-3-decisions.md with its time; (3) only then spec/ edits and the pin turned into a check.
+
+Work out:
+- The ruling against the request's options: which option it is nearest ((b) to (d) keyed the playbook; he keyed plays by addressable situation), and where it goes beyond (a play's parts; the three-valued "whether it worked"; several plays per situation; incomplete coverage). How an addressable situation is named (by what the glossary's *situation* already holds: role, stage, the listing), as a default, with the simplest form that his words allow.
+- The glossary text: a new *play* entry (the countable item) and *playbook* reworded, in the glossary's own form; the three values of "whether it worked" named with the words the glossary already uses for three values (cannot tell is written "cannot be determined" where the glossary does so). Draft the text as a deliverable, not in the scope.
+- The new playbook contract (its id and Version 0.1), C-B5.3's edit, the spec/ symbols (GameDeclaration, Row, listing.py), the pin turned.
+- R-18: executable contracts, not base code.
+- Units: small, test first, text first then the units after review.
+
+Boundaries:
+- No base code; no dependency; no spec/, contract or glossary edit in the scope itself.
+- Do not overlap WP26 (its blast radius) or WP27 (batches 4 and 5: C-B1's reading and receipt clauses, C-B2, C-B3, C-B5.14 to .16, C-P4). C-B5.3 is this package's.
+- The design record: this package sets Q9 to applied at its end only.
+
+Write exactly one file, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev): work-packages/WP29-scope-of-work.md. Touch no other file. House order: header table, Purpose, Reference commit, Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions. Status DRAFT dated from `TZ=America/New_York date`; supervisor mzargham; approval and acceptance records in work-packages/WP29-decisions.md (not yet written). About 80 to 110 lines. Defaults marked *(default)*; open decisions only for a question that changes the problem. Glossary words, none of section 8; quote the chief engineer nowhere.
+
+Rules: no AI attribution; do not commit; name no private source; never run commands inside read-only repositories outside byoo; do not run the test suite.
+
+Reply (short): the path and line count; goals and units in one line each; blast radius in one line; defaults and open decisions; where the ruling goes beyond the options; questions for the PM.

@@ -1,0 +1,20 @@
+UNIT WP26-U0b: the design record shows the second sitting ruled (R-9's record; the ACE's direction of 14:35, by message).
+
+Agent: careful editor, model Sonnet. Changes cells of a record exactly as its rules say, and nothing else.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP26-U0b (branch WP26-U0b, cut from dev).
+Read: work-packages/MISSION-3-decisions.md rows of Wed 30 Dec 2026 at 14:03, 14:17, 14:30 and 14:35 (his rulings of the second sitting); notes/mission-3/design/README.md; tests/scripts/test_design_record.py (what it requires of a ruling cell, a status, the sittings paragraph).
+
+Blast zone: notes/mission-3/design/README.md only. No request file: requests 2 to 5 were sent at e2bc5b4d and are not edited, not even by a Ruled row.
+
+Do:
+1. Ruling cells and status, one per item, from the row that rules its question: 2.1 (X1), 2.2 (X2, X3), 3.1 (Q9) and 4.1 (F3) at "Wed 30 Dec 2026, 14:17"; 4.2 (F4), 4.3 (Q2), 4.4 (RK), 4.5 (X4, X5) at "Wed 30 Dec 2026, 14:30"; 4.6 (Q3), 5.1 (Q7, X6), 5.2 (F5) at "Wed 30 Dec 2026, 14:35". Each status becomes ruled. F6 (the notice, which asked nothing): its ruling cell takes "Wed 30 Dec 2026, 14:35", the row that records the notice shown, and its status ruled.
+2. The sittings paragraph: add one sentence that the second sitting was held, with its three times, that F6's notice was shown at it, and that every item is now ruled. Leave the rest of the paragraph as it is.
+3. Nothing else changes: no applied status (later units set those), no Version or contract cell, no sent cell.
+
+Acceptance (paste each):
+- `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py` green. If the check refuses a cell (for example a row title it does not read as a ruling), stop and report the exact message; do not edit the check.
+- `uv run --frozen ruff format --check .`;
+- `git diff --stat dev...HEAD` showing only the README; `git diff dev...HEAD` pasted in full (it is small).
+No test-first run is needed: the existing check is the test, and the change is to data it already reads.

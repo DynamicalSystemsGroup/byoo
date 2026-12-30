@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 14:44: U1 merged at his approved text; U0b merged; U1b to the ACE; U2 started
+
+- **U1 and U0b merged in one gate** (`e7937442`, into `dev` as `90bb2c4e` beside the ACE's records): `check.sh --full` rc=0 (3,516 passed, 4 skipped, 6 xfailed); `ci/WP26-gate-u1` green; `git diff b0ce2f8f <merge> -- notes/mission-2 docs` empty (R-2). U0b's review PASS.
+- **U1b** (batch 2, `6477c76e`): C-P3 0.2 (C-P3.5 a change of zero admitted, a rule optional and enforceable; new C-P3.8 no potential required, one provided maps the metrics to the nonnegative reals), C-K4 0.3, *potential* and three potential-consistency lines (the ACE's widening). Delta review PASS WITH FIXES (the zero-change sentence fitted to both rule forms), fixed and checked by the PM. Sent to the ACE for the one sitting with WP27's and WP29's text; dev merged into it.
+- **U2 started** (1.4: `Roles`, `role_check`, the F2 pins as checks).
+
 ## Wed 30 Dec 2026, 14:22: U0 merged; U1 sent to the ACE for his review
 
 - **U0 merged** (`1162facd`, merged into `dev` beside the ACE's 14:17 rulings row as `b599228f`): `scripts/check.sh --full` rc=0 (3,516 passed, 4 skipped, 6 xfailed); `ci/WP26-U0` green. Review PASS WITH FIXES (the decisions-row match took "Consent" for "sent"; one line no test killed; the Ruled row's form), fixed; delta review PASS WITH FIXES (renumbered parametrize ids only: accepted, no case lost). 351 added lines against about 250, under the cap: accepted.

@@ -1,0 +1,64 @@
+SCOPE AGENT, Mission 3 phase 3 (PM13, Wed 30 Dec 2026): draft the scope of WP27, which applies the chief engineer's rulings on batches 4 and 5 (the hookups; the ledger and the logs)
+
+Agent: a systems engineer who writes tight scopes of work and designs interfaces. Your stance is "simple, not simpler". Every line earns its place, nothing is outside MISSION-3.md or the chief engineer's rulings, and every requirement has a check a reviewer can run.
+
+Read first, in order:
+- AGENTS.md; ORG.md; .claude/agents/pm.md (its "Scopes" section is the checklist your draft must pass).
+- MISSION-3.md: the phase table's row 3; D-6; G4, G5, G6, G10; R-15 (each change to a slot or hookup contract goes to the chief engineer); R-17; R-18 (no base code before the design is accepted).
+- work-packages/MISSION-3-decisions.md, rows of Wed 30 Dec 2026 at 14:03, 14:17 (4.1), 14:30 (4.2 to 4.5) and 14:35 (4.6, 5.1, 5.2). These hold his rulings, quoted verbatim, with a "What follows" synthesis. Cite by time and never quote him. Read his words there, not this brief's summary:
+  - 4.1: a reading carries the sensor's declared procedure and the time the sensor took it.
+  - 4.2: the custodian owns and secures the hookups and may enforce stronger rules than byoo's default; byoo's default treats a source as a label.
+  - 4.3: a move may carry an identity, used only where the intent is that it cannot happen twice; like a nonce, a move with a given identity resolves once.
+  - 4.4: two simple state machines. A decision is admitted, admitted with a warning, or refused; a refused decision makes no move. An admitted decision's move is applied at once or queued, and a queued move is applied or becomes stale (won't do). The glossary's result kinds and *stale* are reworded to these, by his review of the text.
+  - 4.5: an actuation with no receipt has an unknown status (not pending, since it may never clear), and a receipt that arrives later updates it.
+  - 4.6: the base holds that an oracle never acts on the world by routing alone (an answer is never a reading or an observation, and is wired to no actuator); the contract says that is the whole of its hold; the rest is the custodian's.
+  - 5.1: a hash chain: each entry carries its predecessor's hash, and a check over a list of entries says whether each links to the one before; an anchor is not required, the base supports one, and whether and how to anchor is the custodian's.
+  - 5.2: one bounded line per call; the custodian's tooling builds the rest; the persistence component is dropped; the ledger keeps its pipeline.
+- work-packages/MISSION-3-phase-3-breakdown.md: the twenty items, the batches, WP27's line (batches 4 and 5: C-B1, C-B2, C-B3, C-B5 (C-B5.14 to C-B5.16 only), C-P4, with the spec/ symbols the batch 4 and 5 rows name; it may run beside WP26, with units on shared spec/ files in sequence).
+- notes/mission-3/design/README.md and requests 4 and 5 as sent: `git show e2bc5b4d:notes/mission-3/design/requests/4-hookups.md` and `...5-ledger-and-logs.md`. Each option's "What a ruling changes" line names the contract clauses, spec/ symbols, pins and glossary edits; the rulings pick from them and in places go beyond them.
+- work-packages/WP26-scope-of-work.md and WP26-decisions.md (approved 14:02; amended 14:35): the house shape and the gate WP27 copies. WP26-U1 (branch WP26-U1, `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U1 diff dev...WP26-U1 -- notes`) already edits C-B1 (a new C-B1.12, where an observation enters the state of play) and C-B5 (C-B5.4, .8, .9, a new C-B5.24), raising C-B1 to 0.3 and C-B5 to 0.4; WP27's edits come after WP26-U1 merges and raise each again by one minor (a later revision), or join WP26-U1's review if he reviews both in one sitting. Say which, as a default.
+- notes/mission-3/examples/README.md and tests/contract_examples/ (dock gate, review desk, tender and the others): the pins that turn into checks.
+- notes/mission-2/architecture/contracts/ (README.md sections 2 to 4 and 6, bindings.md C-B1, C-B2, C-B3, adapter.md C-B5, parts.md C-P4) and spec/functional/base.py (Read, MoveResult, Reply, HeldState, entry, intact), spec/functional/byoo.py, spec/logical/binding.py, components.py (advance, Custodian), oracles.py (execute), declarations.py (LogRule).
+- docs/vocabulary/glossary.md: the result kinds' entries (find them: admitted, refused, applied, queued, stale and their neighbours), receipt, actuation, oracle, ledger, sensor, observation, custodian, section 8, section 9. Also notes/mission-3/code-inventory.md (R-5's gap on the result kinds).
+- ~/.claude/skills/scope-of-work/SKILL.md and its template.
+
+The ACE's instruction (14:35, by message to the PM):
+- Scope WP27, batches 4 and 5, for his approval.
+- 4.4 rewords the glossary's result kinds and *stale*; that text goes to the chief engineer with the contract text, as one reviewable diff, before any spec/ edit (R-15), exactly as WP26's internal gate: (1) contract and glossary text as a reviewable diff; (2) his review recorded in MISSION-3-decisions.md with its time; (3) only then spec/ edits, pins turning into checks.
+- Marking the second sitting's items ruled in the design record is already done in WP26 (unit WP26-U0b); WP27 sets its items to applied at its end only.
+
+Work out:
+- How each ruling maps to clauses and symbols, using the requests' "What a ruling changes" lines, and naming where a ruling goes beyond its options (4.4's two state machines and the mempool-like queue, 4.5's unknown status updated by a later receipt, 5.2's dropped persistence component, 5.1's optional anchor, and any other).
+- 4.4 and 4.5 together: the result kinds of a decision and of a move, and an actuation's status, as small state machines a reviewer can check: each state, each transition, and what is never a transition (a refused decision has no move; stale and applied are final; an unknown actuation becomes known only by a receipt). Say how the base's typed results (C-B5) and `MoveResult`/`Reply` carry them, and how the glossary words map, without new entries where an existing entry can be reworded. If a new glossary entry is unavoidable, name it as an open decision; the glossary changes only by his ruling.
+- 4.3: the move identity as an optional field, its resolve-once invariant, and its test form, without making every move carry one.
+- 5.2: what "the persistence component is dropped" removes from spec/ and the contracts (C-P4, C-B3, `Custodian`, `spec/functional/byoo.py`), and what stays (the ledger's pipeline), with WP18's pruning-list rule if a file goes.
+- WP23's kept-row tests read the live tree: any new use of deployment, measurement, fitting or trajectory in the ruled sense needs a kept row. Prefer the glossary's words and avoid the need.
+- R-18: these are executable contracts in spec/, not base code. Say so.
+- Units: small (about 600 hand lines or fewer each), test first, contract text first, then the units after his review, sequenced with WP26's spec/ units on shared files (base.py, components.py, binding.py, declarations.py). Say the sequence as a default.
+
+Boundaries:
+- No base code (R-18). No dependency.
+- No spec/, contract or glossary edit in the scope itself.
+- Do not overlap WP26: its blast radius holds C-P1, C-P2, C-P3, C-P5, C-K1, C-K2, C-K4, batch 1's C-B1 and C-B5 clauses, `Belief`, `Condition`, `Roles`, `Metric`, `rule_holds`, `state_check`, `role_check`, `observation`, `listing.py` and the design record's batch 1 and 2 rows.
+- Batch 3 (playbooks) is not WP27's.
+
+Write exactly one file, uncommitted, in the shared checkout /Users/z/Documents/GitHub/byoo (branch dev): work-packages/WP27-scope-of-work.md. Touch no other file. Use the house order: header table, Purpose, Reference commit, Goals, Non-goals, Deliverables, Requirements, Definition of good, Definition of good enough, Definition of done, Suggested units, Blast radius, Agent's defaults, Open decisions.
+- Status DRAFT, dated from `TZ=America/New_York date`. Supervisor mzargham. The approval record is the ACE's approval under the chief engineer's mandate, quoted with its time in work-packages/WP27-decisions.md (not yet written); the acceptance record goes in the same file.
+- About 110 to 150 lines. Every deliverable traces to a goal, and every requirement has a check. Good enough is concrete and countable.
+- Mark defaults *(default)* where they appear and list them once. Open decisions hold only a question that changes the problem; otherwise write "None. ...".
+Write in the glossary's words, and avoid section 8. Synthesise, and quote the chief engineer nowhere.
+
+Rules:
+- No AI attribution.
+- Do not commit; the PM checks and commits.
+- The repository is public: name no private source.
+- Never run commands inside read-only repositories outside byoo.
+- Do not run the test suite; reading files and `git` reads are enough.
+
+Reply (short):
+- the path and its line count;
+- the goals and units in one line each;
+- the blast radius in one line;
+- the defaults and open decisions;
+- where the rulings go beyond the requests' options;
+- anything unclear, as a question for the PM.
