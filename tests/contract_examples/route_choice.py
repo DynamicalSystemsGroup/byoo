@@ -68,7 +68,8 @@ def declaration() -> GameDeclaration:
         )
         for t in TRAVELLERS
     )
-    metrics = Metrics(tuple(Metric(f"cost {t}", ("route",)) for t in TRAVELLERS))
+    # exact: computed from the state itself, so the range is zero
+    metrics = Metrics(tuple(Metric(f"cost {t}", ("route",), eps=0.0) for t in TRAVELLERS))
     return GameDeclaration(
         "route choice", actions, tau, {STAGE: {"route"}}, metric=metrics, sigma_reads="all"
     )
