@@ -91,3 +91,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP22-F | technical researcher | WP22-F | merged | | the prose fixes of the whole-package reviews; delta review PASS WITH FIXES, one date fixed, CI green; `1c72b7b3` |
 | WP22-G | test engineer | WP22-G | merged | | the form check closes three holes (link cell, Inventory, Receipts table); tiny review PASS WITH FIXES, one fix round, CI green; `d4cff7eb` |
 | WP22-H | technical researcher | WP22-H | merged |  | no licence cell left unread (28 cells), the CDS Hooks and SMT-LIB dates, the couplings Contract field; review PASS WITH FIXES, one fix round, CI green; `fcd375f7` |
+| WP23 | PM12 (ACE accepts) | dev | active | his approval of the glossary text (R-4) for U1, U2, U2b | scope approved by the ACE 2026-12-30 00:52 (`WP23-decisions.md`) |
+| WP23-U1 | ontology editor | WP23-U1 | active | his approval (merge only) | the glossary text and its check |
+| WP23-U2 | Python developer | WP23-U2 | todo | U1 built; his approval (merge only) | the rename record, its check and the renames by script |
+| WP23-U2b | Python developer | WP23-U2b | todo | U2's table; his approval (merge only) | the yaml term ids for `fitting` and their tests; the code names `Measurement` and `fitting` |
+| WP23-U3 | test engineer | WP23-U3 | active | the ACE's call on post-P removals (removals only) | the files that cite the old contracts path, sorted, and their check |
+| WP23-U4 | technical writer | WP23-U4 | active | | the request: CI/CD and CA/CP, the eight words |
+| WP23-U5 | PM | dev | todo | U1 to U4 merged | the package check and the two fresh reviews |

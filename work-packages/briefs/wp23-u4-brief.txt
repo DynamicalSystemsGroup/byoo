@@ -1,0 +1,13 @@
+UNIT WP23-U4: the request to the chief engineer (D-8; G4, R-8).
+
+Agent: technical writer, model Sonnet. Writes one page a busy decision-maker answers in one sitting; asserts nothing the sources do not say; cites every claim.
+Read first, to the end: work-packages/briefs/wp23-brief-common.txt, then this brief. Worktree: /Users/z/Documents/GitHub/byoo-wt/WP23-U4 (branch WP23-U4, cut from dev).
+Blast zone: new work-packages/WP23-glossary-request.md only. Nothing else (no glossary entry, no test).
+
+1. Read: MISSION-3.md (every line that says CI/CD or CA/CP: lines 22, 26, 34 to 37, 43, 69, 88, 92, 114, 138, 152, 171, 176, 177 at the time of writing; recheck by grep); notes/mission-3/research/gaps.md (the CI/CD and CA/CP entries) and notes/mission-3/research/README.md (the new-questions table, Q5); work-packages/WP22-decisions.md (the acceptance row: Q5 to this package); work-packages/MISSION-3-decisions.md (the rows of 29 Dec, 19:52, on the eight words); the glossary draft's 'Still open' section.
+2. Write work-packages/WP23-glossary-request.md, open items only, two parts:
+   - `## CI/CD and CA/CP`: what the mission says each does and whom it serves, each sentence citing its line of MISSION-3.md (as `MISSION-3.md` line N, or the requirement id) or an entry of gaps.md; that the glossary has no entry for either and the mission never spells out CA/CP; the candidates for entries (the words to define, which glossary section each would sit in, by analogy with its neighbours), and one plain question with options (for example: entries for both as the mission uses them; one entry; no entry, the mission's sentences suffice). Add no definition and assert no expansion of CA/CP.
+   - `## The eight words that need no entry`: `fault`, `certainty`, `mcp`, `analysis`, `mode`, `emulated`, `questions`, `case_state`, listed as open, with where they were put to him (the decisions row and time) and the question: confirm they need no entry, or name the ones that do.
+   A two-line header: what this is (the package's request, G4), that nothing in it is ruled, and where his answer will be recorded (`WP23-decisions.md`).
+3. Self-check: every sentence that says what CI/CD or CA/CP means names its source; grep shows no new file other than this one; `scripts/check.sh` and ruff pass.
+Report also: the cited lines, and any line of the mission that reads two ways.
