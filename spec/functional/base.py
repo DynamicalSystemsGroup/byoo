@@ -108,6 +108,11 @@ class Read:
     taken_at: str | None = None
 
 
+def instant(n: int) -> str:
+    """The time a filling's sensor took a reading at resolution ``n``: ``n`` seconds into the example's day, ISO 8601."""
+    return f"2026-01-01T{n // 3600:02d}:{n // 60 % 60:02d}:{n % 60:02d}+00:00"
+
+
 @dataclass(frozen=True)
 class Belief:
     """The belief x̂ a condition reads: the move's case, every position σ, the observation ξ̂

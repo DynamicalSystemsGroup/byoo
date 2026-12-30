@@ -733,7 +733,12 @@ def with_declared_reads(
             return out
         u, held, world = i["move"], i["held"], i["world"]
         near = decl.records(u.action, u.case, u.params, held.sigma)
-        more = {k: ex.Read(*world.get(k, (None, 0)), source, held.n, "declared read") for k in near}
+        more = {
+            k: ex.Read(
+                *world.get(k, (None, 0)), source, held.n, "declared read", ex.instant(held.n)
+            )
+            for k in near
+        }
         return out | {"observation": dict(sorted((more | out["observation"]).items()))}
 
     return sense

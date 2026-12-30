@@ -83,7 +83,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
@@ -430,7 +430,9 @@ class Board:
         ):  # the metric reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
         obs = {
-            key: Read(*world.get(key, (None, 0)), "catalogue", held.n, "catalogue lookup")
+            key: Read(
+                *world.get(key, (None, 0)), "catalogue", held.n, "catalogue lookup", instant(held.n)
+            )
             for key in sorted(keys)
         }
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}

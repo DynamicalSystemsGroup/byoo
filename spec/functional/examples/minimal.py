@@ -57,7 +57,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
@@ -237,7 +237,10 @@ class Desk:
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
         last = None if held.y is None else held.y[1]
-        obs = {key: Read(*world[key], "documents", held.n, "document lookup") for key in keys}
+        obs = {
+            key: Read(*world[key], "documents", held.n, "document lookup", instant(held.n))
+            for key in keys
+        }
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
         return out | {"reports": ()}  # the adapters report no outside change
 

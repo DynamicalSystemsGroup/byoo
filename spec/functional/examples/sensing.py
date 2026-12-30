@@ -63,7 +63,7 @@ from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, NullFill
 
 VERSION = {"sensing": "1"}
@@ -248,7 +248,9 @@ class Post:
         reports = tuple(ex.Report("reading reported", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.watch.reads(u), *news}  # with Log's reads of each reported reading
         obs = {
-            k: Read(*world.get(k, (None, 0)), SOURCE[k[1]], held.n, "level reading")
+            k: Read(
+                *world.get(k, (None, 0)), SOURCE[k[1]], held.n, "level reading", instant(held.n)
+            )
             for k in sorted(keys)
         }
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": True}

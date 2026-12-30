@@ -78,7 +78,16 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import (
+    ALLOWED,
+    Event,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Pos,
+    Read,
+    instant,
+)
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -407,11 +416,6 @@ TOKENS = {
     "tok-sol": ex.Who("sol", ("signers",)),
 }
 """The toy authority's fixed token table."""
-
-
-def instant(n: int) -> str:
-    """The time the office's register took a reading at resolution ``n``: ``n`` seconds into the example's day."""
-    return f"2026-01-01T{n // 3600:02d}:{n // 60 % 60:02d}:{n % 60:02d}+00:00"
 
 
 @dataclass

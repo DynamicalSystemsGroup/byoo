@@ -88,7 +88,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read
+from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -456,7 +456,13 @@ class Office:
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
         # The adapters report an absent record as read absent: no value, token 0.
         obs = {
-            key: Read(*world.get(key, (None, 0)), "requirements", held.n, "requirement lookup")
+            key: Read(
+                *world.get(key, (None, 0)),
+                "requirements",
+                held.n,
+                "requirement lookup",
+                instant(held.n),
+            )
             for key in sorted(keys)
         }
         afforded = u.action != "attest" or bool(u.params.get("attestation"))  # no empty rationale
