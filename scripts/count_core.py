@@ -1,10 +1,12 @@
-"""Count the core: its `.py` lines, its runtime dependencies and the process modules.
+"""Count the core: its `.py` lines and its runtime dependencies, against R-12's limit.
 
     uv run python scripts/count_core.py [--ref REF] [--json] [--repo PATH]
 
 Reads the working tree, or the tree of a git ref, of this repository or of `--repo`. A line is
 a newline (what `wc -l` counts). Python 3.12 or later; standard library only; git is run for
-`--ref`.
+`--ref`. The limit is R-12's: `LIMIT_LINES`, the lines in `src/byoo` at `5dc1b1a0`. With no
+`src/byoo` (no `.py` under it) there is no core yet: it is reported, counted as zero lines, and
+the exit status is 0.
 """
 
 from __future__ import annotations
@@ -22,12 +24,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CORE = "src/byoo"
 NAME = re.compile(r"[A-Za-z0-9_.-]+")
-# The one table of process modules: kind -> path. Change it here and nowhere else.
-PROCESS_MODULES = {
-    "heavy": "packages/scat-tools/src/scat_tools/process/instance.py",
-    "agentic": "packages/agentic-entry/src/agentic_entry/process.py",
-    "light": "packages/ant-entry/src/ant_entry/process.py",
-}
+LIMIT_LINES = 14998
+"""R-12's limit: the lines in `src/byoo` at `5dc1b1a0`, the core before the first mission was pruned."""
 
 
 class Missing(Exception):
@@ -37,8 +35,8 @@ class Missing(Exception):
 class Malformed(Exception):
     """A file that cannot be read as what it should be, or a symbolic link where files are counted.
 
-    The counted folders are `src/byoo` and each `packages/<name>/src`; a link at or under one is
-    refused in the working tree and at a ref alike.
+    The counted folder is `src/byoo`; a link at or under it is refused in the working tree and
+    at a ref alike.
     """
 
 
@@ -156,19 +154,6 @@ class Tree:
     def lines(self, folder: str) -> int:
         return sum(self.read(f).count(b"\n") for f in self.py_files(folder))
 
-    def packages(self) -> list[str]:
-        """The names under packages/."""
-        self.reading = "packages"
-        if self.ref is None:
-            base = self.root / "packages"
-            if not _is(base, stat.S_ISDIR):
-                raise Missing("not found: packages")
-            return sorted(p.name for p in base.iterdir() if _is(p, stat.S_ISDIR))
-        out = self._git(
-            "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
-        )
-        return sorted(Path(p).name for p in out.decode().splitlines())
-
 
 def dependencies(tree: Tree) -> list[str]:
     """Names in [project].dependencies of the root pyproject.toml, without version specifiers."""
@@ -198,20 +183,13 @@ def dependencies(tree: Tree) -> list[str]:
 
 
 def count(tree: Tree) -> dict:
-    packages = {}
-    for name in tree.packages():
-        src = f"packages/{name}/src"
-        if tree.has(src):  # a package with no .py in src/ is skipped; any failure is reported
-            packages[name] = tree.lines(src)
+    present = tree.has(CORE)  # no `.py` under it: no core yet, at a ref as in the tree
     return {
         "ref": tree.ref,
-        "core_lines": tree.lines(CORE),
+        "core_present": present,
+        "core_lines": tree.lines(CORE) if present else 0,
+        "limit_lines": LIMIT_LINES,
         "dependencies": dependencies(tree),
-        "process_modules": {
-            kind: {"path": path, "lines": tree.read(path).count(b"\n")}
-            for kind, path in PROCESS_MODULES.items()
-        },
-        "packages": packages,
     }
 
 
@@ -219,10 +197,11 @@ def render(data: dict) -> str:
     out = [
         f"ref {data['ref'] or 'working tree'}",
         f"core_lines {data['core_lines']}",
+        f"limit_lines {data['limit_lines']}",
         "dependencies " + " ".join(data["dependencies"]),
     ]
-    out += [f"process {k} {v['lines']} {v['path']}" for k, v in data["process_modules"].items()]
-    out += [f"package {name} {n}" for name, n in data["packages"].items()]
+    if not data["core_present"]:
+        out.append(f"no core yet: no .py under {CORE}")
     return "\n".join(out)
 
 

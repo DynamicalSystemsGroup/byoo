@@ -5,7 +5,7 @@ The custodian's :class:`Stamper` stamps each persisted entry's envelope with tha
 :class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the stamp is a
 copy of the envelope as a :class:`TimedEnvelope` (one more field) whose hash and id are recomputed over it by the
 functional hash; functional is not edited. The stamper gives the adapters an entry factory, :meth:`Stamper.entry`,
-so what lands in a store carries the time.
+so what reaches a store carries the time.
 
 A duration's canonical form is an ISO 8601 duration (``PT45S``): :func:`duration_iso` and :func:`parse_duration`.
 """
@@ -22,7 +22,7 @@ from functional import base as ex
 from functional.base import Read
 
 from logical import components
-from logical.faults import Key
+from logical.declarations import Key
 
 Fill = Callable[[Mapping[str, object]], dict]
 
@@ -31,14 +31,14 @@ Fill = Callable[[Mapping[str, object]], dict]
 class ClockSensor:
     """A clock read as a sensor: the instant, ISO 8601 with its offset, from a source the caller injects.
 
-    byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A class
-    binds it through observe like any sensor, reading the variable ``variable`` of any case.
+    byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A game
+    binds it through observation like any sensor, reading the variable ``variable`` of any case.
     """
 
     source: Callable[[], datetime]
     variable: str = "clock"
     name: str = "clock"
-    plant: None = None
+    world: None = None
     reports: None = None
     count: int = 0
 
@@ -54,16 +54,20 @@ class ClockSensor:
         return at.isoformat()
 
     def read(self, n: int) -> Read:
-        """A read at step ``n``: each read is a new record, so its token advances."""
+        """A read at resolution ``n``: each read is a new record, so its token advances."""
         self.count += 1
         return Read(self.instant(), self.count, self.name, n)
 
     def sense(self, key: Key, n: int) -> Read | None:
-        """As a sensor of observe: the clock for the declared variable, of any case."""
+        """As a sensor of observation: the clock for the declared variable, of any case."""
         return self.read(n) if key[1] == self.variable else None
 
     def news(self, n: int) -> list[Key]:
         return []
+
+    def apart(self) -> ClockSensor:
+        """An independent copy with its own count; the source is shared, never copied."""
+        return replace(self)
 
 
 def clock_sensor(source: Callable[[], datetime], variable: str = "clock") -> ClockSensor:
@@ -81,7 +85,7 @@ class TimedEnvelope(ex.Envelope):
 class Stamper:
     """The custodian's clock sensor, as a fitting: it stamps each entry's envelope with the time and re-hashes.
 
-    Adapters make their entries with :meth:`entry`, so the entry that lands in a store is the stamped one.
+    Adapters make their entries with :meth:`entry`, so the entry that reaches a store is the stamped one.
     :meth:`stamped` and :meth:`custodian` stamp the entries an adapter made without it (copies: the adapter's
     own store keeps what it stored). An entry already stamped is left as it is.
     """

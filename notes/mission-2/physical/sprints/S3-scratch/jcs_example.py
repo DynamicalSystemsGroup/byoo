@@ -13,7 +13,7 @@ from decimal import Decimal
 
 from functional import base as ex
 from functional.base import Act, Estimated, Who
-from logical.processors import Finding
+from logical.oracles import Answer
 
 
 def num(x: float) -> str:
@@ -255,8 +255,8 @@ if __name__ == "__main__":
         except (ValueError, UnicodeEncodeError) as err:
             print(f"{what}: {type(err).__name__}")
 
-    types = {c.__name__: c for c in (Finding, Act, Estimated, Who)}
-    f = Finding(
+    types = {c.__name__: c for c in (Answer, Act, Estimated, Who)}
+    f = Answer(
         Act("write", "c1", {"text": "t"}),
         "c1",
         Estimated((1.0,), (0.5,), {"k": {("c1", "v"): 1}}),
@@ -264,9 +264,9 @@ if __name__ == "__main__":
     )
     back = untag(tag(f), types)
     print(
-        "Finding with Estimated in an object field and a tuple-keyed map round-trips:",
+        "Answer with Estimated in an object field and a tuple-keyed map round-trips:",
         back
-        == Finding(
+        == Answer(
             Act("write", "c1", {"text": "t"}),
             "c1",
             Estimated((1.0,), (0.5,), {"k": {("c1", "v"): 1}}),

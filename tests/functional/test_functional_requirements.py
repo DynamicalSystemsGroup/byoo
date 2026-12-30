@@ -3,7 +3,7 @@
 `requirements.yaml` states what the functional architecture must do or guarantee; `requirements.md` is
 generated from it. Every requirement traces to a conceptual statement and is realised by a block or a
 wire; every conceptual statement, block and wire is covered by a requirement, or listed with a reason.
-The last tests are structural checks of the step that the requirements cite as their verification.
+The last tests are structural checks of the resolution that the requirements cite as their verification.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def test_every_con_is_traced_or_listed_untraced_with_a_reason(data):  # R-8
 
 def test_every_block_and_wire_is_realised_beyond_the_group_requirements(data):  # R-8
     groups = rq.groups(data)
-    assert groups, "the step's composition is a group requirement"
+    assert groups, "the resolution's composition is a group requirement"
     specific = [fr for fr in data["requirements"] if fr["id"] not in groups]
     blocks = {b for fr in specific for b in fr["realised_by"]["blocks"]}
     wires = {w for fr in specific for w in rq.expand(fr["realised_by"]["wires"])}
@@ -133,7 +133,7 @@ def test_check_mode_compares_with_the_file_on_disk(data, tmp_path):
     ("field", "value", "problem"),
     [
         ("traces_to", ["CON-999"], "CON-999"),
-        ("statement", "The step moves.", "no 'shall'"),
+        ("statement", "The resolution moves.", "no 'shall'"),
         ("verified_by", ["tests/functional/test_x.py::test_none"], "test_none"),
         ("dep", ["DEP-99"], "DEP-99"),
         ("tier", "concrete-ish", "tier"),
@@ -190,11 +190,11 @@ def test_the_module_runs_as_a_script_path():
     assert run.returncode == 0, run.stderr
 
 
-# Structural checks of the step that the requirements cite.
+# Structural checks of the resolution that the requirements cite.
 
 
 def _reach(source: str) -> set[str]:
-    """The blocks downstream of ``source`` inside one step."""
+    """The blocks downstream of ``source`` inside one resolution."""
     after: dict[str, set[str]] = {}
     for w in byoo.WIRES.values():
         after.setdefault(w.source.name, set()).add(w.target.name)
@@ -210,34 +210,34 @@ def _reach(source: str) -> set[str]:
 def test_no_path_joins_the_role_check_and_the_state_check():  # Proposition 2
     assert "state check" not in _reach("role check")
     assert "role check" not in _reach("state check")
-    assert "loss inputs" not in _reach("role check")  # the estimate need not wait for it
+    assert "measure inputs" not in _reach("role check")  # the estimate need not wait for it
 
 
 def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
     for wid, (src, tgt) in {
         "W-3": ("intake", "identify"),
-        "W-13": ("identify", "observe"),
-        "W-24": ("state check", "loss inputs"),
+        "W-13": ("identify", "observation"),
+        "W-24": ("state check", "measure inputs"),
     }.items():
         w = byoo.WIRES[wid]
         assert (w.source.name, w.target.name, w.source_type) == (src, tgt, byoo.Verdict), wid
-    assert {"observe", "state check", "loss inputs", "oracle calls"} <= _reach("identify")
+    assert {"observation", "state check", "measure inputs", "oracle calls"} <= _reach("identify")
     assert "oracle calls" in _reach("state check")
 
 
-def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
+def test_measured_metric_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     held = {w.target.name for w in every if w.source_type is byoo.Held}
-    assert held == {"intake", "observe", "land", "advance", "raise events"}
+    assert held == {"intake", "observation", "actuate", "advance", "raise events"}
     measured = {k: w for k, w in byoo.WIRES.items() if w.source_type is byoo.Measured}
     assert list(measured) == ["W-20"] and measured["W-20"].coupling == "C-K4:condition"
     assert measured["W-20"].target.name == "state check"
-    checks = {"role check", "state check", "rule check", "loss inputs", "logging rules"}
-    assert not {w.target.name for w in every if w.source_type is byoo.Losses} & checks
+    checks = {"role check", "state check", "rule check", "measure inputs", "ledger rules"}
+    assert not {w.target.name for w in every if w.source_type is byoo.MetricVector} & checks
 
 
 def _feeds(block: str, port: str | None = None) -> set[str]:
-    """The blocks a block's output (or one output port) feeds, inside the step and across it."""
+    """The blocks a block's output (or one output port) feeds, inside the resolution and across it."""
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     return {
         w.target.name
@@ -252,44 +252,49 @@ def _fed_by(block: str) -> dict[str, str]:
     return {w.target_port: w.source.name for w in every if w.target.name == block}
 
 
-def test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on():  # FR-10a
-    assert _fed_by("land") == {
+def test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it_actuates_on():  # FR-10a
+    assert _fed_by("actuate") == {
         "decision": "decide",
         "disturbance": "disturbance input",
-        "world": "land",
+        "world": "actuate",
         "held": "advance",
     }
 
 
-def test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses():  # FR-27
-    assert _feeds("oracle calls") == {"loss evaluation"}
-    assert _feeds("loss evaluation", "estimate") == {"rule check", "raise events"}
-    assert _feeds("loss evaluation", "losses") == {"decide"}
+def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_metrics():  # FR-27
+    assert _feeds("oracle calls") == {"metric evaluation"}
+    assert _feeds("metric evaluation", "estimate") == {"rule check", "raise events"}
+    assert _feeds("metric evaluation", "metrics") == {"decide"}
 
 
 def test_reply_runs_beside_the_persisting_blocks():  # FR-39
-    assert _fed_by("reply") == {"decision": "decide", "answer": "land"}
-    assert _feeds("verbose persistence") == _feeds("logging pipeline") == set()
+    assert _fed_by("reply") == {"decision": "decide", "move_result": "actuate"}
+    assert _feeds("verbose persistence") == _feeds("ledger pipeline") == set()
 
 
 def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains():  # FR-33
     fed = _fed_by("raise events")
     assert (fed["actor"], fed["roles"]) == ("identify", "role assignment")
-    assert fed["reports"] == "observe"  # E_D, from the outside changes the adapters report
-    assert _feeds("raise events") == {"verbose persistence", "logging rules"}
+    assert fed["reports"] == "observation"  # E_D, from the outside changes the adapters report
+    assert _feeds("raise events") == {"verbose persistence", "ledger rules"}
 
 
 def test_intake_feeds_every_check_and_decide():  # FR-53
     assert _fed_by("intake") == {"draft": "request", "held": "advance"}
-    checks = {"observe", "role check", "state check", "loss inputs", "rule check", "decide"}
-    assert _feeds("intake", "proposal") == checks
+    checks = {"observation", "role check", "state check", "measure inputs", "rule check", "decide"}
+    assert _feeds("intake", "move") == checks
     assert _feeds("intake", "verdict") == {"identify", "decide"}
 
 
-def test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
-    observe = next(b for b in byoo.BLOCKS if b.name == "observe")
-    assert byoo.Verdict not in {p.type for p in observe.outputs}
-    assert _feeds("observe") == {"role check", "state check", "loss inputs", "logging rules"} | {
+def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
+    observation = next(b for b in byoo.BLOCKS if b.name == "observation")
+    assert byoo.Verdict not in {p.type for p in observation.outputs}
+    assert _feeds("observation") == {
+        "role check",
+        "state check",
+        "measure inputs",
+        "ledger rules",
+    } | {
         "raise events"  # the outside changes the adapters report, on W-53
     }
 
@@ -297,15 +302,15 @@ def test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # 
 def test_decide_reads_every_verdict_and_feeds_the_update_and_the_record():  # FR-52b, FR-55
     fed = _fed_by("decide")
     assert fed == {
-        "proposal": "intake",
+        "move": "intake",
         "intake": "intake",
         "identity": "identify",
         "role": "role check",
         "state": "state check",
         "rule": "rule check",
-        "losses": "loss evaluation",
+        "metrics": "metric evaluation",
     }
-    assert _feeds("decide") == {"land", "advance", "raise events", "reply"}
+    assert _feeds("decide") == {"actuate", "advance", "raise events", "reply"}
 
 
 def test_request_has_no_input():  # FR-59

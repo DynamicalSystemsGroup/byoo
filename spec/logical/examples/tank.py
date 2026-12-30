@@ -1,33 +1,33 @@
-"""The tank class, in which time is salient (WP14d-U11, R-17): declarations and slot content only.
+"""The tank game, in which time is salient (R-17): declarations and slot content only.
 
-A tank fills and drains in the emulated world: it fills at ``inflow``, and the operator's ``open_valve`` writes the
-``outflow`` (a declared write, the parameter of that name), so the loss responds to the control action. Given no
-outflow the action writes nothing. The class declares time and the rates as domain variables and
+A tank fills and drains in the emulated world: it fills at ``inflow``, and the valve keeper's ``open_valve`` writes the
+``outflow`` (a declared write, the parameter of that name), so the metric responds to the actuation. Given no
+outflow the action writes nothing. The game declares time and the rates as domain variables and
 holds no clock of its own: byoo bakes in no temporal concept, and the ontologies declare what they need.
 
 ========== ============================================ =====================================================
 Variable   Is                                           Comes from
 ========== ============================================ =====================================================
-``now``    the clock, an ISO 8601 instant with offset   a bound clock sensor, read through observe
+``now``    the clock, an ISO 8601 instant with offset   a bound clock sensor, read through observation
 ``entered_at`` the instant the stage was entered       the entering action's declared write (``start``)
 ``deadline`` the instant after which the valve must not be opened  written at entry, so a run varies it
 ``interval`` seconds after entry at which a check-up is due        written at entry, so a run varies it
-``level``, ``inflow``, ``outflow`` the physics          the plant (moves ``level``); ``outflow`` also the ``open_valve`` write
+``level``, ``inflow``, ``outflow`` the physics          the world (moves ``level``); ``outflow`` also the ``open_valve`` write
 ========== ============================================ =====================================================
 
 Elapsed time is not a variable: it is derived, by a named condition, from two instants (``now - entered_at``).
 The process side's clock rule is ``check_up_due`` (the guard that affords ``check_up`` only an interval after
-entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The loss ``time
+entry); the deadline guard is ``past_deadline`` (``open_valve`` MUST NOT be taken after it). The metric ``time
 short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of the level and the two rates, a
-pure function over the observed values, bound as the instance's oracle. The metric has no rule: the measurement
+pure function over the readings, bound as the deployment's measure. The metric has no rule: the measurement
 reports it.
 
-The instance's slots (authority, stores, the gauge and clock sensors, the plant) are bound slots, assembled by
-:func:`logical.binding.bind`. The clock's source and the plant's dynamics belong to the world the class is bound
-to, not to the class.
+The deployment's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
+:func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the game is bound
+to, not to the game.
 
-The emulated plant does not clamp the level at capacity: past it the level keeps rising, and the loss stays at
-``T_required`` (time to overflow is zero). The class declares no such limit; the world would.
+The emulated world does not clamp the level at capacity: past it the level keeps rising, and the metric stays at
+``T_required`` (time to overflow is zero). The game declares no such limit; the world would.
 """
 
 from __future__ import annotations
@@ -41,12 +41,12 @@ from functional.base import Pos
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
     Condition,
     EventKind,
+    GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     as_real,
     declares,
@@ -56,7 +56,7 @@ CAPACITY = 100.0
 """The level at which the tank overflows (the threshold)."""
 T_REQUIRED = 300.0
 """The seconds of margin the process requires before the threshold would be reached."""
-PLANT_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
+WORLD_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
 """The variables the gauge gives; ``now`` is the clock sensor's."""
 SCOPE = {
     "filling": {"entered_at", "deadline", "interval", "outflow"},
@@ -72,9 +72,9 @@ AT = {"start": (None,), "check_up": ("filling",), "open_valve": ("filling", "ins
 K_PHI = {"check_up_due": frozenset({"now", "entered_at", "interval"})}
 K_PHI["past_deadline"] = frozenset({"now", "deadline"})
 """The variables each condition reads (C-K2); both read the clock variable."""
-MU = {"ops": {"operator"}}
-GRANTS = frozenset(("operator", a, "*") for a in (*MOVES, A_Y))
-"""mu and Gamma (C-K1): the operator is granted every action and the measurement at every stage."""
+MU = {"valve_keepers": {"valve_keeper"}}
+GRANTS = frozenset(("valve_keeper", a, "*") for a in (*MOVES, A_Y))
+"""mu and Gamma (C-K1): the valve keeper is granted every action and the measurement at every stage."""
 
 
 def _valid(p: Mapping[str, object]) -> bool:
@@ -108,7 +108,7 @@ def past_deadline(x: ex.Belief) -> bool | None:
 
 
 def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
-    """The loss: ``max(0, T_required - time_to_overflow)``, the worst over the cases; none if a value is unobserved.
+    """The measure: ``max(0, T_required - time_to_overflow)``, the worst over the cases; none if a value is unobserved.
 
     Time to overflow is ``(capacity - level) / (inflow - outflow)`` while the net rate is positive; a tank that
     is not filling never overflows and has no shortfall.
@@ -124,12 +124,12 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
     return worst
 
 
-ORACLES = (time_short,)
-"""The instance's oracle, one per loss."""
+MEASURES = (time_short,)
+"""The deployment's measure, one per metric."""
 
 
-def tank() -> ClassDecl:
-    """The class's declarations: the process, the role, the loss on the time to overflow and the logging policy."""
+def tank() -> GameDeclaration:
+    """The game's declarations: the process, the role, the metric on the time to overflow and the ledger slot."""
     actions = (
         Action(
             "start",
@@ -148,7 +148,7 @@ def tank() -> ClassDecl:
             guards=(("MUST NOT", "past_deadline"),),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "tank",
         actions,
         tau,
@@ -158,9 +158,9 @@ def tank() -> ClassDecl:
             Condition("past_deadline", past_deadline, K_PHI["past_deadline"]),
         ),
         roles=Roles(MU, GRANTS),
-        metric=Metric((Loss("time short", ("level", "inflow", "outflow"), as_real),)),
-        logging=(
-            LogRule("decision", "tank log", fields=("proposal",)),
+        metric=Metrics((Metric("time short", ("level", "inflow", "outflow"), as_real),)),
+        ledger=(
+            LogRule("decision", "tank log", fields=("move",)),
             LogRule("stage entered", "tank log", fields=("stage",), sigma=True),
         ),
         events=(

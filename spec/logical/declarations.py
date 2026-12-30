@@ -1,8 +1,8 @@
-"""What a class declares, in the forms the board fixes (WP14d, D-1, G1).
+"""What a game declares, in the forms the board fixes (D-1, G1).
 
-A class supplies one frozen :class:`ClassDecl` and wires nothing: :mod:`logical.components` computes the
+A game supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
 blocks of the board from it alone. Each declaration is a table, a binding of names, a list of kinds, a choice
-among the spec's forms, or the content of a policy slot: a named condition, a position map, a conditioning
+among the spec's forms, or the content of a function slot: a named condition, a position map, a conditioning
 map. A part left ``None`` is null, and its blocks take their null fillings (spec 2.1, 4.8).
 
 Positions are keyed as Aff_P is: a stage name, a ``(stage, status)`` pair, or ``None`` for no case yet.
@@ -18,12 +18,14 @@ from functional.base import Pos
 
 A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
+Key = tuple[str, str]
+"""A record's key: the case and the variable."""
 FORMS = ("elementwise", "directional", "inform only")
 """The rule's three forms (spec 2.3)."""
 KINDS = ("write", "read", "execute")
 """The three kinds of action (FA-1 item 2)."""
 LATENCIES = ("immediate", "later")
-"""When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the processor."""
+"""When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the oracle."""
 SIGMA = "σ"
 """The positions, a member of Rel_a beside the variables of K and ``y``."""
 _PROBE = object()
@@ -37,10 +39,10 @@ def nonneg(raw: object) -> float | None:
 
 @dataclass(frozen=True)
 class Condition:
-    """A named condition phi, a policy slot's content: its map over the belief, K_phi and y.
+    """A named condition phi, a function slot's content: its map over the belief, K_phi and y.
 
     ``fn`` returns True, False or None for cannot be determined. ``reads`` is K_phi, the variables it
-    reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permit reads
+    reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
     the measurement index.
     """
 
@@ -60,21 +62,21 @@ class Rule:
 
 @dataclass(frozen=True)
 class Hooks:
-    """An execute's hooks, the processor pattern of FA-1 item 3, and the latency it declares.
+    """An execute's hooks, the oracle pattern of FA-1 item 3, and the latency it declares.
 
     *when* is the action's own ``at``, ``guards`` and grants (the existing checks). ``scope`` is
-    ``(decl, context) -> Scoped``: what the processor is given, from the domain and the process state
-    (:class:`logical.processors.Context`), read through loss inputs. ``interpret`` is
-    ``(decl, raw) -> Processed result``: the processor's output in that context, computed by loss evaluation.
-    *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.oracle_calls`).
+    ``(decl, context) -> Scoped``: what the oracle is given, from the domain and the process state
+    (:class:`logical.oracles.Context`), read through measure inputs. ``interpret`` is
+    ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by metric evaluation.
+    *process*, the oracle call, is bound: the deployment's oracles (:func:`logical.components.oracle_calls`).
 
-    ``latency`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
-    custodian-hosted processor so that a later execute asks it (byoo stores no job results). ``metric`` says the
+    ``latency`` is ``"immediate"``, or ``"later"`` for a long-running oracle, which holds its job in the
+    custodian-hosted oracle so that a later execute asks it (byoo stores no job results). ``metric`` says the
     scope reads the metric part's variables; ``reads`` names other variables of K it reads.
     """
 
-    scope: Callable[[ClassDecl, object], object]
-    interpret: Callable[[ClassDecl, object], object]
+    scope: Callable[[GameDeclaration, object], object]
+    interpret: Callable[[GameDeclaration, object], object]
     latency: str = "immediate"
     metric: bool = False
     reads: frozenset[str] = frozenset()
@@ -90,15 +92,15 @@ class Action:
 
     ``at`` is Aff_P for this action: the position keys at which it is afforded. ``values`` gives the
     declared write values from the parameters (they form the as-if belief, and Wr when ``wr`` is not
-    given); ``wr`` is Wr(a) when the variables are fixed and a system supplies the values. ``valid``
+    given); ``wr`` is Wr(a) when the variables are fixed and a system of record supplies the values. ``valid``
     checks the parameters' values (X_k; a false result is a malformed draft). ``guards`` are pairs of a
     strength (MUST, MUST NOT, SHOULD, SHOULD NOT) and a condition's name.
 
     ``kind`` is one of :data:`KINDS` (FA-1): ``"write"`` (the default) is today's action; ``"read"`` is a
     lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
-    and no rule. ``"execute"`` kicks off a processor's run: it declares ``hooks`` and no write either (I-2).
+    and no rule. ``"execute"`` kicks off an oracle's run: it declares ``hooks`` and no write either (I-2).
     ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
-    relevant to taking the action; None takes the default (:meth:`ClassDecl.rel`), and a declared one
+    relevant to taking the action; None takes the default (:meth:`GameDeclaration.rel`), and a declared one
     replaces it whole.
     """
 
@@ -146,7 +148,7 @@ class Action:
 class Roles:
     """The role part: mu, the claims to roles, and the grants Gamma (C-K1).
 
-    ``mu`` None is the empty role policy: every verified actor holds the one role ``none``. A grant is
+    ``mu`` None is the empty roles slot: every verified actor holds the one role ``none``. A grant is
     ``(role, name, stage)``, the stage None for no case yet (the measurement's) and ``"*"`` for every stage.
     """
 
@@ -155,8 +157,8 @@ class Roles:
 
 
 @dataclass(frozen=True)
-class Loss:
-    """A loss: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i."""
+class Metric:
+    """A metric: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i."""
 
     name: str
     beta: tuple[str, ...]
@@ -165,33 +167,33 @@ class Loss:
 
 
 @dataclass(frozen=True)
-class Metric:
-    """The metric part: its losses. A rule is each action's; the measurement a_y exists with the part."""
+class Metrics:
+    """The metric part: its metrics. A rule is each action's; the measurement a_y exists with the part."""
 
-    losses: tuple[Loss, ...]
+    metrics: tuple[Metric, ...]
 
     @property
     def reads_sigma(self) -> bool:
-        """Whether C-K4's binding is present: some loss reads the positions."""
-        return any("σ" in loss.beta for loss in self.losses)
+        """Whether C-K4's binding is present: some metric reads the positions."""
+        return any("σ" in metric.beta for metric in self.metrics)
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """The variables the losses bind (C-K3), sorted."""
-        return tuple(sorted({k for loss in self.losses for k in loss.beta if k != "σ"}))
+        """The variables the metrics bind (C-K3), sorted."""
+        return tuple(sorted({k for metric in self.metrics for k in metric.beta if k != "σ"}))
 
 
 @dataclass(frozen=True)
 class EventKind:
     """An event kind of E_P or E_D, with what raises it and its payload.
 
-    Exactly one trigger: ``stage`` (a landing changes the case's stage), ``action`` (that action
-    landed) or ``variable`` (a landed write of that variable). ``fields`` select the payload from the
-    context: ``decision``, ``estimate``, ``answer``, ``position``, ``stage`` and the action's parameters.
-    ``derive`` is an optional class function from the context to more payload (flagged: F-3).
-    ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observed variables
-    whether or not a write lands (a variable trigger's conservative read); the default is none, and the
-    read then follows the proposal's Wr.
+    Exactly one trigger: ``stage`` (an actuation changes the case's stage), ``action`` (that action
+    actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
+    context: ``decision``, ``estimate``, ``move_result``, ``position``, ``stage`` and the action's parameters.
+    ``derive`` is an optional game function from the context to more payload (flagged: F-3).
+    ``sensed_for`` names the actions whose moves make the sensor read the log rules' observation variables
+    whether or not a write actuates (a variable trigger's conservative read); the default is none, and the
+    read then follows the move's Wr.
     """
 
     kind: str
@@ -211,9 +213,9 @@ class EventKind:
 class LogRule:
     """The log map for one named kind: its store and its payload.
 
-    ``fields`` select the event's payload (None: all of it; ``proposal`` is also available for an event
-    that carries a decision). ``sigma`` adds the case's position before the step as ``from`` (C-K5);
-    ``observed`` adds the named variables' observed values (C-K6); ``derive`` is an optional class function
+    ``fields`` select the event's payload (None: all of it; ``move`` is also available for an event
+    that carries a decision). ``sigma`` adds the case's position before the resolution as ``from`` (C-K5);
+    ``observation_variables`` adds the named variables' readings (C-K6); ``derive`` is an optional game function
     from the event, the positions and the observation to more payload (flagged: F-3).
     """
 
@@ -221,18 +223,18 @@ class LogRule:
     store: str
     fields: tuple[str, ...] | None = None
     sigma: bool = False
-    observed: tuple[str, ...] = ()
+    observation_variables: tuple[str, ...] = ()
     derive: Callable[[ex.Event, Mapping, Mapping], Mapping[str, object]] | None = None
 
 
 @dataclass(frozen=True)
-class ClassDecl:
-    """A class's declarations: the process and domain, and the optional parts.
+class GameDeclaration:
+    """A game's declarations: the process and domain, and the optional parts.
 
     Attributes
     ----------
     name
-        The class's name.
+        The game's name.
     actions
         The actions A with P_a, Aff_P, write declarations, guards and rules.
     tau
@@ -241,30 +243,30 @@ class ClassDecl:
         Sc by stage: the variables a stage lets be written (C-K2).
     conditions
         The named conditions the guards use, each with K_phi.
-    roles, metric, logging
-        The optional parts; None is null. ``logging`` is the tuple of log rules.
+    roles, metric, ledger
+        The optional parts; None is null. ``ledger`` is the tuple of log rules.
     events
         E_P and E_D, in the order they are raised.
     off
-        The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only class).
+        The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only game).
     sigma_reads
-        ``"all"`` if the checks read every position, ``"case"`` if only the proposal's case.
+        ``"all"`` if the checks read every position, ``"case"`` if only the move's case.
     token_reads
         ``"action"`` if the state check relies on the records of its action's conditions (K_phi of the
-        action's guards), ``"class"`` if on those of every action's: a class whose guard-less actions
-        still go stale on a record another action's guard reads (the minimal class).
+        action's guards), ``"game"`` if on those of every action's: a game whose guard-less actions
+        still go stale on a record another action's guard reads (the minimal game).
     not_evaluated
         The reason a rule check gives when the state check refused, so that no estimate was computed.
-        The default is the base's wording; a class whose example words it otherwise declares it here.
+        The default is the base's wording; a game whose example words it otherwise declares it here.
     measurement_case
         The kind of refusal intake gives the measurement ``a_y`` when it is proposed with a case or
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
     role_reads
-        Whether a role check's permit records the position it read (the default, as a grant may name a
-        stage). A class whose grants all name every stage (``"*"``) reads none, and declares False.
+        Whether a role check's allowed ruling records the position it read (the default, as a grant may name a
+        stage). A game whose grants all name every stage (``"*"``) reads none, and declares False.
     rule_reads
-        Whether a rule check's refusal carries the estimate's reads (the default, as its permit does). A class
+        Whether a rule check's refusal carries the estimate's reads (the default, as its allowed ruling does). A game
         whose refusal records none declares False.
     """
 
@@ -274,8 +276,8 @@ class ClassDecl:
     scope: Mapping[str, Collection[str]] = field(default_factory=dict)
     conditions: tuple[Condition, ...] = ()
     roles: Roles | None = None
-    metric: Metric | None = None
-    logging: tuple[LogRule, ...] | None = None
+    metric: Metrics | None = None
+    ledger: tuple[LogRule, ...] | None = None
     events: tuple[EventKind, ...] = ()
     off: tuple[str, ...] = ()
     sigma_reads: str = "all"
@@ -355,11 +357,11 @@ class ClassDecl:
             return name != A_Y or self.metric is not None
         return any((r, name, s) in self.roles.grants for r in roles for s in (stage, "*"))
 
-    def panel(self, role: str, stage: str | None) -> frozenset[str]:
-        """Panel(r, s): the union of Rel_a over the actions the role is granted at the stage.
+    def listed_variables(self, role: str, stage: str | None) -> frozenset[str]:
+        """The part of a listing to be seen: the union of Rel_a over the actions the role is granted at the stage.
 
         The measurement is granted at no case (its grant names ``None`` or ``"*"``), so it joins every
-        stage's panel where the role holds it.
+        stage's listed variables where the role holds it.
         """
         names = [a.name for a in self.actions if self.holds({role}, a.name, stage)]
         if self.metric is not None and self.holds({role}, A_Y, None):
@@ -368,18 +370,18 @@ class ClassDecl:
 
     @property
     def has_executes(self) -> bool:
-        """Whether the class declares an execute action: the loss blocks are then filled by the hooks (FR-12)."""
+        """Whether the game declares an execute action: the measure and metric blocks are then filled by the hooks (FR-12)."""
         return any(a.kind == "execute" for a in self.actions)
 
     @property
     def has_reads(self) -> bool:
-        """Whether the class declares a read action."""
+        """Whether the game declares a read action."""
         return any(a.kind == "read" for a in self.actions)
 
     def rel_reads(self, action: Action | None) -> set[str]:
-        """The variables of K that observe reads for Rel_a: the action's, or every action's for None.
+        """The variables of K that observation reads for Rel_a: the action's, or every action's for None.
 
-        Only a class declaring a read reads them, since only it has listing rows to fill: a class with no read
+        Only a game declaring a read reads them, since only it has listing rows to fill: a game with no read
         keeps the sensors' reads it always had.
         """
         if not self.has_reads:
@@ -391,40 +393,42 @@ class ClassDecl:
         """K_phi over every action's guards, sorted: nothing with C-K2 null."""
         return sorted({k for a in self.actions for k in self.phi_reads(a)})
 
-    def _observed(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
-        """The variables the log rules observe (C-K6) for events this action can raise.
+    def _observation_variables(
+        self, action: Action | None, params: Mapping[str, object] | None
+    ) -> set[str]:
+        """The variables the log rules read from the observation (C-K6) for events this action can raise.
 
-        A rule's event kind is raised by: an action trigger (that action), a variable trigger (a landed
+        A rule's event kind is raised by: an action trigger (that action), a variable trigger (an actuated
         write of the variable: with ``params`` its Wr, or the fixed ``wr``, or none for an action that
         declares no write values; unknown, so read, when its values need the parameters),
-        a stage trigger (any landing) or no declared kind (an E_B kind, raised by any action).
+        a stage trigger (any actuation) or no declared kind (an E_B kind, raised by any action).
         """
         kinds = {k.kind: k for k in self.events}
         out: set[str] = set()
-        for r in self.logging or ():
+        for r in self.ledger or ():
             if (k := kinds.get(r.kind)) is None:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif action is None:
                 continue  # the measurement raises no E_P event
             elif k.stage:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif k.action is not None:
                 if action.name == k.action:
-                    out |= set(r.observed)
+                    out |= set(r.observation_variables)
             elif action.name in k.sensed_for:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
             elif action.wr is not None or params is not None or action.values is None:
                 if k.variable in action.written(params or {}):
-                    out |= set(r.observed)
+                    out |= set(r.observation_variables)
             else:
-                out |= set(r.observed)
+                out |= set(r.observation_variables)
         return out
 
     def reads(
         self, action: str | None = None, params: Mapping[str, object] | None = None
     ) -> set[str]:
-        """The variables a sensor reads: K_phi (all actions' for None), the losses' for a rule's action, and
-        the variables the log rules observe for the events the action can raise (C-K6).
+        """The variables a sensor reads: K_phi (all actions' for None), the metrics' for a rule's action, and
+        the variables the log rules read from the observation for the events the action can raise (C-K6).
 
         ``params`` make Wr exact for a variable-triggered event; without them it is read when not fixed.
         """
@@ -435,9 +439,9 @@ class ClassDecl:
             out |= set(self.metric.variables)
         out |= {k for a in acts for k in self.scope_reads(a)}
         if action is None:
-            out |= {k for r in self.logging or () for k in r.observed}
+            out |= {k for r in self.ledger or () for k in r.observation_variables}
         else:
-            out |= self._observed(one, params)
+            out |= self._observation_variables(one, params)
         if action is None or one:
             out |= self.rel_reads(one)
         return out
@@ -449,29 +453,29 @@ class ClassDecl:
         params: Mapping[str, object],
         cases: Collection[str],
     ) -> list[tuple[str, str]]:
-        """The records ``(case, variable)`` a sensor reads for a proposal, sorted.
+        """The records ``(case, variable)`` a sensor reads for a move, sorted.
 
-        The variables of K_phi and of the log rules' observation (C-K6) are read on the proposal's case;
-        the losses' variables, for the measurement and a rule's action, on every held case in ``cases``.
+        The variables of K_phi and of the log rules' observation (C-K6) are read on the move's case;
+        the metrics' variables, for the measurement and a rule's action, on every held case in ``cases``.
         """
         one = self.action(action)
-        loss = (
+        metric_variables = (
             set(self.metric.variables)
             if self.metric and (action == A_Y or (one and one.rule))
             else set()
         )
         if one and one.hooks and one.hooks.metric and self.metric:
-            loss |= set(self.metric.variables)
+            metric_variables |= set(self.metric.variables)
         near = set(self.phi_reads(one)) | self.scope_reads(one) if one else set()
-        near |= self._observed(one, params) - loss
+        near |= self._observation_variables(one, params) - metric_variables
         near |= self.rel_reads(one) if one else set()
         near_case = (
             {(case, k) for k in near} if case is not None else set()
         )  # no case, no record of it
-        return sorted(near_case | {(c, k) for c in cases for k in loss})
+        return sorted(near_case | {(c, k) for c in cases for k in metric_variables})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
-        """The declared write values (for a system's effect); none with C-K2 null or for no action."""
+        """The declared write values (for what a system of record applies); none with C-K2 null or for no action."""
         a = self.action(action)
         return a.declared(params) if a and self.coupled else {}
 
@@ -495,33 +499,33 @@ def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]
 
 @dataclass(frozen=True)
 class DeclaredReads:
-    """An adapter's reads, taken from a class's declarations (:meth:`ClassDecl.records`), not its own tables.
+    """An adapter's reads, taken from a game's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
-    It stands in for an instance's class object where the instance's sensor asks it what to read: ``reads`` gives
-    the records of a proposal, whatever its action (a read or an execute included).
+    It stands in for a deployment's game object where the deployment's sensor asks it what to read: ``reads`` gives
+    the records of a move, whatever its action (a read or an execute included).
     """
 
-    decl: ClassDecl
+    decl: GameDeclaration
 
     def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
-        """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the losses'."""
+        """The records ``(case, variable)`` the move ``u`` reads, on ``cases`` for the metrics'."""
         return self.decl.records(u.action, u.case, u.params, cases)
 
 
 def with_declared_reads(
-    observe: Callable[[Mapping], dict], decl: ClassDecl, source: str
+    observation: Callable[[Mapping], dict], decl: GameDeclaration, source: str
 ) -> Callable[[Mapping], dict]:
-    """A sensor that also reads what the declarations name: the instance's ``observe`` plus ``decl.records``.
+    """A sensor that also reads what the declarations name: the deployment's ``observation`` plus ``decl.records``.
 
-    A record the instance's sensor did not read is read here as the world holds it (none with token 0 for an
-    absent one), from ``source``. A sensor that reads nothing (no proposal, or the step ended) still reads nothing.
+    A record the deployment's sensor did not read is read here as the world holds it (none with token 0 for an
+    absent one), from ``source``. A sensor that reads nothing (no move, or the resolution ended) still reads nothing.
     """
 
     def sense(i: Mapping) -> dict:
-        out = observe(i)
+        out = observation(i)
         if out["observation"] is None:
             return out
-        u, held, world = i["proposal"], i["held"], i["world"]
+        u, held, world = i["move"], i["held"], i["world"]
         near = decl.records(u.action, u.case, u.params, held.sigma)
         more = {k: ex.Read(*world.get(k, (None, 0)), source, held.n) for k in near}
         return out | {"observation": dict(sorted((more | out["observation"]).items()))}

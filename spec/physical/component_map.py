@@ -55,9 +55,9 @@ row(
     "request",
     "block",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="The agent's credential and draft arrive as MCP tool calls (stdio, Streamable HTTP) or the command line",
 )
 row(
@@ -67,8 +67,8 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_flight"],
-    note="byoo ships no source of outside change: the systems' own change signal is the adapter's `changed`; the simulator's plant is a test double",
+    realised_by=["adapter_contract"],
+    note="byoo ships no source of outside change: the change signal of the systems of record is the adapter's `changed`; the emulated world of the tests and the examples is test support, not a component of byoo",
 )
 engine("b-intake", "intake")
 row(
@@ -78,7 +78,7 @@ row(
     "via",
     "core",
     "PD-7",
-    realised_by=["role_policy_core", "s-authority-state", "authority_http_wrapper"],
+    realised_by=["roles_slot_core", "s-authority-state", "authority_http_wrapper"],
     note="Contract and typed outcomes in the core; verifier supplied by the adopter (none shipped)",
 )
 row(
@@ -88,16 +88,18 @@ row(
     "via",
     "core",
     "PD-7",
-    realised_by=["role_policy_core"],
+    realised_by=["roles_slot_core"],
 )
-row("b-observe", "observe", "block", "via", "core", "PD-6", realised_by=["adapter_flight"])
-row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["role_policy_core"])
+row(
+    "b-observation", "observation", "block", "via", "core", "PD-6", realised_by=["adapter_contract"]
+)
+row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["roles_slot_core"])
 engine(
     "b-state-check",
     "state check",
-    note="PD-10's permit data and landing re-check are their own row (staleness_recheck)",
+    note="PD-10's permissible-decision data and actuation re-check are their own row (staleness_recheck)",
 )
-engine("b-loss-inputs", "loss inputs")
+engine("b-measure-inputs", "measure inputs")
 row(
     "b-oracle-calls",
     "oracle calls",
@@ -105,24 +107,24 @@ row(
     "via",
     "core",
     "PD-5",
-    realised_by=["s-processor-jobs"],
-    note="The processor itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table",
+    realised_by=["s-oracle-jobs"],
+    note="The oracle itself is the adopter's (OB2); byoo's side is the hook, the ticket and the job table",
 )
-engine("b-loss-evaluation", "loss evaluation")
+engine("b-metric-evaluation", "metric evaluation")
 engine(
     "b-rule-check",
     "rule check",
     note="PD-10's compared and uncompared reads are in staleness_recheck",
 )
-engine("b-decide", "decide", note="PD-10 adds the permit's clock-guard data, counted in ")
+engine("b-decide", "decide", note="PD-10 adds the permissible decision's clock data, counted in ")
 row(
-    "b-land",
-    "land",
+    "b-actuate",
+    "actuate",
     "block",
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_flight", "staleness_recheck"],
+    realised_by=["adapter_contract", "staleness_recheck"],
 )
 engine("b-advance", "advance")
 engine("b-raise-events", "raise events")
@@ -133,22 +135,22 @@ row(
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
-engine("b-logging-rules", "logging rules")
+engine("b-ledger-rules", "ledger rules")
 row(
-    "b-logging-pipeline",
-    "logging pipeline",
+    "b-ledger-pipeline",
+    "ledger pipeline",
     "block",
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
 engine(
     "b-reply",
     "reply",
-    note="The base's reply; the envelope that carries it to a caller is the surface's (surface_seam)",
+    note="The base's reply; the envelope that carries it to a caller is the adapter's (adapter_seam)",
 )
 
 # ---- listing evaluation, stores, the clock fitting ----
@@ -157,9 +159,9 @@ row(
     "listing evaluation",
     "listing",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="Rows reach the caller as the catalogue and the envelope's `listing`; the rows' computation is the core's operations interface (LB13), which no decision estimates",
 )
 row(
@@ -169,11 +171,11 @@ row(
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
 row(
-    "s-logging-stores",
-    "logging_stores",
+    "s-ledger-stores",
+    "ledger_stores",
     "store",
     "thin",
     "core",
@@ -183,7 +185,7 @@ row(
     reason="Partitioned JSON Lines files, the mission's default log store, kept by weighted maximum (4.18 against 3.97 for SQLite per date)",
     serves=[
         "verbose_store",
-        "logging_stores",
+        "ledger_stores",
         "K-2",
         "7.3-row-4",
         "7.3-row-7",
@@ -197,16 +199,17 @@ row(
     "held_state",
     "store",
     "stdlib",
-    "core",
+    "hookup",
     "PD-5",
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="Conditional write is one SQL statement, which the stale test of land needs (S5: 4.35 against 4.20 and 3.40)",
-    lines=120,
-    why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)",
+    reason="Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20 and 3.40)",
+    hookup_lines=120,
+    why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the resolution lock, order and startup guard (30), the batched read (15)",
     dependency=["sqlite3"],
     serves=["held_state", "LR-13", "K-4", "P-4", "7.3-row-6", "7.3-row-11"],
+    note="The SQLite hookup of the held state, outside the base: the base ships an in-memory default (no estimate in PD-5) and the hookup is no pip extra, as `sqlite3` is standard library",
 )
 row(
     "s-world-state",
@@ -215,8 +218,8 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_flight"],
-    note="byoo carries no copy of the systems' state; only observe and land dereference the handle",
+    realised_by=["adapter_contract"],
+    note="byoo carries no copy of the state of the systems of record; only observation and actuate dereference the handle",
 )
 row(
     "s-authority-state",
@@ -229,23 +232,24 @@ row(
     why_not_import="A read-only file of verified claim sets keyed by the digest of the credential, for tests and local use; no authority library is in scope and the SDK ships no verifier",
     reason="The file stand-in; an assertion, not an authentication",
     serves=["authority_state", "identify.credential", "identify.actor", "identify.verdict"],
-    note="PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are role_policy_core",
+    note="PD-7 gives the stand-in as about 50 of its 100 core lines; the other 50 are roles_slot_core",
 )
 row(
-    "s-processor-jobs",
-    "processor_jobs",
+    "s-oracle-jobs",
+    "oracle_jobs",
     "store",
     "stdlib",
-    "core",
+    "hookup",
     "PD-5",
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="A separate `jobs.db`: the processor's data has its own lifecycle (S5)",
-    lines=35,
+    reason="A separate `jobs.db`: the oracle's data has its own lifecycle (S5)",
+    hookup_lines=35,
     why_not_import="The import is the standard library's; the lines are the jobs table, ticket issue, lookup, expiry and purge",
     dependency=["sqlite3"],
-    serves=["processor_jobs"],
+    serves=["oracle_jobs"],
+    note="The SQLite hookup of the oracle jobs, outside the base, with the held state's hookup (the helper is counted once, there)",
 )
 row(
     "f-clock-sensor",
@@ -254,8 +258,8 @@ row(
     "via",
     "core",
     "PD-6",
-    realised_by=["adapter_flight", "staleness_recheck"],
-    note="A fitting bound through observe; the flight observe's clock entry (PD-6) and the landing re-read (PD-10)",
+    realised_by=["adapter_contract", "staleness_recheck"],
+    note="A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the actuation re-read (PD-10)",
 )
 
 # ---- FA-1's additions ----
@@ -264,10 +268,10 @@ row(
     "W-54",
     "fa1",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
-    note="`loss evaluation.processed` to `reply.processed`: the envelope's `processed`",
+    realised_by=["adapter_seam"],
+    note="`metric evaluation.processed` to `reply.processed`: the envelope's `processed`",
 )
 row(
     "a-w55",
@@ -279,16 +283,16 @@ row(
     lines=0,
     why_not_import="An engine wire inside the core, crossing no boundary; no library applies",
     default_ref="notes/mission-2/logical/FA-1.md#4-new-wires-types-and-declarations",
-    note="The record reaches the stores only as persisted events (logging_stores)",
+    note="The record reaches the stores only as persisted events (ledger_stores)",
 )
 row(
     "a-cl5",
     "CL-5",
     "fa1",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="`listing evaluation.listing` to `reply.listing`: the envelope's `listing`",
 )
 row(
@@ -305,15 +309,15 @@ row(
 row("a-processed", "Processed", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row("a-listing", "Listing", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row(
-    "a-oracleinputs",
-    "OracleInputs, widened",
+    "a-measureinputs",
+    "MeasureInputs, widened",
     "fa1",
     "via",
     "core",
     "PD-2",
     realised_by=["wire_codec"],
 )
-row("a-rawlosses", "RawLosses, widened", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
+row("a-measures", "Measures, widened", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row(
     "a-listing-rows",
     "Listing's rows, widened",
@@ -330,7 +334,7 @@ row(
     "via",
     "core",
     "PD-2",
-    realised_by=["wire_codec", "surface_seam"],
+    realised_by=["wire_codec", "adapter_seam"],
 )
 row(
     "a-rel",
@@ -340,7 +344,7 @@ row(
     "core",
     "PD-3",
     realised_by=["canonical_hash"],
-    note="A declaration of the process ontology; part of the data fingerprinted by PD-3's tagged tree",
+    note="A declaration of the rules; part of the data fingerprinted by PD-3's tagged tree",
 )
 row(
     "a-action-kind",
@@ -359,23 +363,23 @@ row(
     "core",
     "PD-3",
     realised_by=["canonical_hash"],
-    note="The hooks' callables are fingerprinted as `ref` tags; the hosted processor is the adopter's",
+    note="The hooks' callables are fingerprinted as `ref` tags; the hosted oracle is the adopter's",
 )
 
 # ---- physical items with no board id: they trace to a requirement or a handed-on item ----
 row(
-    "surface_seam",
+    "adapter_seam",
     "LR-7",
     "cross",
     "import",
-    "surface",
+    "adapter",
     "PD-1",
     library="mcp",
     range=">=2.4.1,<3",
     licence="MIT",
     reason="2.x speaks the current stateless revision and is the actively released line; 1.x is in maintenance (S1: 3.90 against 2.75 and 2.40)",
     why_not_import="The SDK serves a tool list, but not byoo's catalogue from declarations, the envelope or the outcome mapping; one seam file holds every `mcp` import",
-    surface_lines=550,
+    adapter_lines=550,
     dependency=["mcp", "starlette", "uvicorn"],
     serves=[
         "LR-7",
@@ -409,16 +413,16 @@ row(
     "LR-25",
     "cross",
     "import",
-    "surface",
+    "adapter",
     "PD-2",
     library="pydantic",
     range="as locked with mcp (2.x); not a byoo pin",
     licence="MIT (the package's own metadata, not re-verified here)",
     reason="`TypeAdapter` derives the envelope's one schema from the same dataclasses; pydantic is present with the SDK anyway",
     why_not_import="The lines are the schema builder around `TypeAdapter`; the codec itself is wire_codec",
-    note="The surface imports pydantic directly but declares it only as transitive via mcp (deliberately, since the SDK pins it); whether the surface's pyproject should declare it is a call for the surface package, flagged and not made here",
+    note="The adapter imports pydantic directly but declares it only as transitive via mcp (deliberately, since the SDK pins it); whether the adapter's pyproject should declare it is a call for the adapter package, flagged and not made here",
     dependency=["pydantic"],
-    surface_lines=15,
+    adapter_lines=15,
     serves=["LR-25"],
 )
 row(
@@ -447,15 +451,15 @@ row(
     dependency=["rfc8785"],
 )
 row(
-    "adapter_flight",
+    "adapter_contract",
     "LB12",
     "cross",
     "thin",
     "core",
     "PD-6",
     lines=330,
-    why_not_import="No library supplies byoo's observe body, the stale test by token, the refused-confirm outcomes or the flight `apart`; the simulator's copying cannot be reused (S6)",
-    reason="The adapter protocol and the two flight fillings (observe, land), under `byoo.adapters`",
+    why_not_import="No library supplies what stays an adapter's beyond the contract: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable move results, the `world` it hands back), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems of record that the first estimate had, and this record subtracts nothing",
+    reason="The adapter contract and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
     serves=["P-3", "7.3-row-10", "7.3-row-11", "WP13-D4"],
 )
 row(
@@ -463,29 +467,31 @@ row(
     "LB12",
     "cross",
     "stdlib",
-    "core",
+    "hookup",
     "PD-6",
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`",
-    lines=100,
+    reason="The world adapter for the SQLite file of a system of record's owner; two connections, the reader `mode=ro`",
+    hookup_lines=100,
     why_not_import="The import is the standard library's; the lines are the token and refusal contract; the 50-line helper is counted once in PD-5 (s-held-state)",
     dependency=["sqlite3"],
+    note="A concrete hookup outside the base, bound by the one `bind`; no pip extra (`sqlite3` is standard library)",
 )
 row(
     "adapter_sysml",
     "LB12",
     "cross",
     "stdlib",
-    "core",
+    "hookup",
     "PD-6",
     library="urllib.request, json (standard library)",
     range="API version 1.0",
     licence="spec: OMG Systems Modeling API 1.0; code: standard library, PSF",
     reason="A client over the standard library against the OMG API's OpenAPI (S6 sub-study)",
-    lines=400,
+    hookup_lines=400,
     why_not_import="No maintained Python client for the OMG API with users beyond its author: flexo-sysml, sysml2kit, mbse4u-sysmlv2-helpers and the reference client were declined (PD-6, RS1)",
+    note="A concrete hookup outside the base, bound by the one `bind`; no pip extra (standard library only)",
 )
 row(
     "adapter_rdf",
@@ -518,7 +524,7 @@ row(
     dependency=["pymongo", "dnspython"],
 )
 row(
-    "role_policy_core",
+    "roles_slot_core",
     "LR-9",
     "cross",
     "thin",
@@ -535,10 +541,10 @@ row(
     "LR-16",
     "cross",
     "thin",
-    "surface",
+    "adapter",
     "PD-7",
-    surface_lines=80,
-    why_not_import="The SDK's `TokenVerifier` is only a protocol and stock middleware answers only 401; the surface needs its own `BearerAuthBackend` subclass and an `on_error` for 503",
+    adapter_lines=80,
+    why_not_import="The SDK's `TokenVerifier` is only a protocol and stock middleware answers only 401; the adapter needs its own `BearerAuthBackend` subclass and an `on_error` for 503",
     reason="HTTP path of identify: 401 not verified, 503 authority unreachable (ruling R-J)",
     dependency=["mcp", "starlette"],
 )
@@ -576,7 +582,7 @@ row(
     "PD-9",
     lines=0,
     why_not_import="A container file of about 40 lines under `deploy/`, not Python and not counted; no import exists for it",
-    reason="Distroless final stage from a slim Python builder, one process per instance (S9: 4.25 against 4.05 and 3.45)",
+    reason="Distroless final stage from a slim Python builder, one process per deployment (S9: 4.25 against 4.05 and 3.45)",
     dependency=["uv"],
     serves=[
         "OB5",
@@ -594,8 +600,8 @@ row(
     "core",
     "PD-10",
     lines=65,
-    why_not_import="The stale test, the conditions and the permit are byoo's own and the clock is the instance's sensor; nothing to import",
-    reason="Permit data for clock-reading guards, the re-check at landing, and the compared/uncompared split of reads",
+    why_not_import="The stale test, the conditions and the permissible decision are byoo's own and the clock is the deployment's sensor; nothing to import",
+    reason="The permissible decision's data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of reads",
     serves=["LR-42", "LR-43", "P-1", "P-2"],
 )
 
@@ -604,7 +610,7 @@ deps = [
         name="mcp",
         range=">=2.4.1,<3",
         licence="MIT",
-        scope="surface",
+        scope="adapter",
         status="added",
         pd="PD-1",
         also_pd=["PD-7"],
@@ -614,7 +620,7 @@ deps = [
         name="starlette",
         range="transitive of mcp",
         licence="BSD-3-Clause (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-1",
         also_pd=["PD-7"],
@@ -623,7 +629,7 @@ deps = [
         name="uvicorn",
         range="transitive of mcp",
         licence="BSD-3-Clause (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-1",
     ),
@@ -631,7 +637,7 @@ deps = [
         name="pydantic",
         range="transitive of mcp",
         licence="MIT (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-2",
     ),
@@ -707,19 +713,21 @@ decisions = {
     for p in (PHYSICAL / "decisions").glob("PD-*.md")
 }
 core = sum(y["thin_code_lines"] for y in decisions.values())
-surface = sum(y.get("surface_lines", 0) for y in decisions.values())
+hookups = sum(y.get("hookup_lines", 0) for y in decisions.values())
+adapter = sum(y.get("adapter_lines", 0) for y in decisions.values())
 extra = sum(y.get("extra_lines", 0) for y in decisions.values())
 moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
 new_extra = extra - moved
 BASE, LIM = 15029, 14998
-counted = BASE + core + new_extra
-excluded = BASE - moved + core
+counted = BASE + core + hookups + new_extra
+excluded = BASE - moved + core + hookups
 arith = dict(
     baseline_lines=BASE,
     limit_lines=LIM,
     baseline_over_limit=BASE - LIM,
     core_lines_added=core,
-    surface_lines=surface,
+    hookup_lines=hookups,
+    adapter_lines=adapter,
     extra_lines_new=new_extra,
     extra_lines_moved=moved,
     extras_counted_total=counted,
@@ -736,7 +744,7 @@ REPLACES = Path(__file__).with_name("replaces.yaml")
 _rep = yaml.safe_load(REPLACES.read_text(encoding="utf-8"))
 replaces = _rep["replaces"]
 kept_unreplaced = _rep["kept_unreplaced"]
-TIERS = dict(
+COUNTED_CERTAINTIES = dict(
     firm=("firm only", {"firm"}),
     firm_plus_likely=("firm and likely", {"firm", "likely"}),
     all=("all (firm, likely and possible)", {"firm", "likely", "possible"}),
@@ -744,26 +752,32 @@ TIERS = dict(
 GAP = lambda n: f"+{n:,}" if n > 0 else f"\u2212{-n:,}" if n < 0 else "0"
 
 
-def removed_by(tiers):
-    """Lines of replaced modules in the tiers; a moved module's lines are moved, not removed."""
+def removed_by(certainties):
+    """Lines of replaced modules whose certainty is among ``certainties``; a moved module's lines are moved, not removed."""
     return sum(
         m["lines"]
         for e in replaces
         if "moved" not in e
         for m in e["modules"]
-        if m["certainty"] in tiers
+        if m["certainty"] in certainties
     )
 
 
 net_figures = []
-for tier, (_, tiers) in TIERS.items():
-    rem = removed_by(tiers)
+for certainty_counted, (_, certainties) in COUNTED_CERTAINTIES.items():
+    rem = removed_by(certainties)
     for reading, total in (
-        ("extras_counted", BASE + core + new_extra - rem),
-        ("extras_excluded", BASE - moved + core - rem),
+        ("extras_counted", BASE + core + hookups + new_extra - rem),
+        ("extras_excluded", BASE - moved + core + hookups - rem),
     ):
         net_figures.append(
-            dict(reading=reading, tier=tier, removed=rem, total=total, gap_to_limit=total - LIM)
+            dict(
+                reading=reading,
+                certainty_counted=certainty_counted,
+                removed=rem,
+                total=total,
+                gap_to_limit=total - LIM,
+            )
         )
 net_size = dict(
     removed_by_certainty={t: removed_by({t}) for t in ("firm", "likely", "possible")},
@@ -781,8 +795,9 @@ order = [
     "reason",
     "why_not_import",
     "lines",
-    "surface_lines",
+    "adapter_lines",
     "extra_lines",
+    "hookup_lines",
     "moved",
     "location",
     "pd",
@@ -811,14 +826,24 @@ y = yaml.safe_dump(
 )
 
 
+def _n(r):
+    """The estimated lines a row carries, whichever field holds them."""
+    return (
+        r.get("lines", 0)
+        or r.get("hookup_lines", 0)
+        or r.get("adapter_lines", 0)
+        or r.get("extra_lines", 0)
+    )
+
+
 def realisation(r):
     if r["kind"] == "via":
         return "via " + ", ".join(f"`{x}`" for x in r["realised_by"])
     if r["kind"] in ("import", "stdlib"):
         s = f"{'import' if r['kind'] == 'import' else 'stdlib'} `{r['library']}` {r['range']}, {r['licence']}"
-        n = r.get("lines", 0) or r.get("surface_lines", 0) or r.get("extra_lines", 0)
+        n = _n(r)
         return s + (f"; wrapper {n} lines" if n else "")
-    n = r.get("lines", 0) or r.get("surface_lines", 0) or r.get("extra_lines", 0)
+    n = _n(r)
     if r.get("moved"):
         return f"thin code, moved {n} lines"
     if n:
@@ -861,12 +886,12 @@ for r in rows:
 
 net_rows = ""
 for n in net_figures:
-    label = TIERS[n["tier"]][0]
+    label = COUNTED_CERTAINTIES[n["certainty_counted"]][0]
     rd = "Extras counted" if n["reading"] == "extras_counted" else "Extras excluded"
     arith_n = (
-        f"{f(BASE)} + {f(core)} + {f(new_extra)} - {f(n['removed'])}"
+        f"{f(BASE)} + {f(core)} + {f(hookups)} + {f(new_extra)} - {f(n['removed'])}"
         if n["reading"] == "extras_counted"
-        else f"{f(BASE)} + {f(core)} - {f(moved)} - {f(n['removed'])}"
+        else f"{f(BASE)} + {f(core)} + {f(hookups)} - {f(moved)} - {f(n['removed'])}"
     )
     verdict = "meets" if n["gap_to_limit"] <= 0 else "over"
     net_rows += (
@@ -874,24 +899,30 @@ for n in net_figures:
     )
 n_met = sum(1 for n in net_figures if n["gap_to_limit"] <= 0)
 not_met = [
-    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {TIERS[n['tier']][0]} ({GAP(n['gap_to_limit'])})"
+    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {COUNTED_CERTAINTIES[n['certainty_counted']][0]} ({GAP(n['gap_to_limit'])})"
     for n in net_figures
     if n["gap_to_limit"] > 0
 ]
 met = [
-    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {TIERS[n['tier']][0]} ({GAP(n['gap_to_limit'])})"
+    f"{'extras counted' if n['reading'] == 'extras_counted' else 'extras excluded'}, {COUNTED_CERTAINTIES[n['certainty_counted']][0]} ({GAP(n['gap_to_limit'])})"
     for n in net_figures
     if n["gap_to_limit"] <= 0
 ]
-firm_c = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_counted")
-firm_x = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_excluded")
+firm_c = next(
+    n for n in net_figures if n["certainty_counted"] == "firm" and n["reading"] == "extras_counted"
+)
+firm_x = next(
+    n for n in net_figures if n["certainty_counted"] == "firm" and n["reading"] == "extras_excluded"
+)
 firm_sentence = (
     f"**On the firm basis the net is over the limit in both readings** (firm only: {GAP(firm_c['gap_to_limit'])} lines extras counted, {GAP(firm_x['gap_to_limit'])} extras excluded). "
     "Any reading that meets the limit does so only by counting possible removals."
     if firm_c["gap_to_limit"] > 0 and firm_x["gap_to_limit"] > 0
     else "On the firm basis the net meets the limit in at least one reading."
 )
-n_met_on_possible = sum(1 for n in net_figures if n["gap_to_limit"] <= 0 and n["tier"] == "all")
+n_met_on_possible = sum(
+    1 for n in net_figures if n["gap_to_limit"] <= 0 and n["certainty_counted"] == "all"
+)
 claimed_lines = sum(m["lines"] for e in replaces for m in e["modules"])
 kept_lines = sum(k["lines"] for k in kept_unreplaced)
 removed_cert = net_size["removed_by_certainty"]
@@ -921,18 +952,19 @@ candidates = sorted(
 cand_rows = "".join(f"| `{p}` | {f(n)} | {why} |\n" for n, p, why in candidates)
 
 n_core_rows = sum(1 for r in rows if r.get("lines"))
+n_hookup_rows = sum(1 for r in rows if r.get("hookup_lines"))
 doc = f"""# Component map (WP15-D1)
 
-This file is generated by `spec/physical/component_map.py` (`PYTHONPATH=spec uv run python -m physical.component_map`; `--check` compares) and is never edited by hand; its test is `tests/physical/test_physical_generators.py`.\n\nEvery physical item of byoo's core, surface and extras, derived from the logical records and the decision records PD-1 to PD-10. Nothing here is decided: each figure is taken from a decision's yaml or prose, and a row without a record is a finding. The test `tests/physical/test_physical_component_map.py` checks this file against `notes/mission-2/logical/board.md`, `boundaries.md` section 6, `FA-1.md` section 4, the decisions' yaml and `pyproject.toml` (requirements R-1, R-2, R-3, R-6).
+This file is generated by `spec/physical/component_map.py` (`PYTHONPATH=spec uv run python -m physical.component_map`; `--check` compares) and is never edited by hand; its test is `tests/physical/test_physical_generators.py`.\n\nEvery physical item of byoo's core, adapter and extras, derived from the logical records and the decision records PD-1 to PD-10. Nothing here is decided: each figure is taken from a decision's yaml or prose, and a row without a record is a finding. The test `tests/physical/test_physical_component_map.py` checks this file against `notes/mission-2/logical/board.md`, `boundaries.md` section 6, `FA-1.md` section 4, the decisions' yaml and `pyproject.toml` (requirements R-1, R-2, R-3, R-6).
 
 ## 1. How to read it
 
 - **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
-- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the role policy and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
+- **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles-slot core and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
-- **Where.** `core` is `.py` under `src/byoo`; `surface` is `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the extras of the one `byoo` distribution (PD-6, PD-8); `test` is a test group; `image` is the container file (PD-9).
+- **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
 - **Record.** The decision, or `default` with its paragraph. A default row is a block whose code no decision estimates: its lines are the kept core or phase 4's rewrite, inside the baseline.
-- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `surface_lines`, `extra_lines`.
+- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `hookup_lines` (hookups), `adapter_lines`, `extra_lines`.
 
 ## 2. The map
 
@@ -943,32 +975,51 @@ The machine-readable table, with each row's library, range, licence, reason and 
 
 **Rows.** {len(rows)} in all, by location: {", ".join(f"{k} {v}" for k, v in sorted(loc.items()))}. By kind: {", ".join(f"{k} {v}" for k, v in sorted(kinds.items()))}. Rows carrying core lines: {n_core_rows}.
 
-**Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The surface package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
+**Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The adapter package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
 
-**R-12, stated once, per rulings R-O and R-K.** `scripts/count_core.py` counts every `.py` under `src/byoo` (the core, the extras' modules and the SQLite and SysML adapters included). All figures are estimated code lines, except the baseline, which is measured.
+**R-12, stated once, per rulings R-O and R-K.** The baseline is the first mission's engine, read at `b19acf7a` (the last state of that engine, before the pruning deleted it), counted by `scripts/count_core.py` at {f(BASE)} lines; the limit is mission R-12's {f(LIM)} lines in `src/byoo` at `5dc1b1a0`. The script counts every `.py` under `src/byoo` (the base, the hookups' modules and the extras' modules alike). All figures are estimated code lines, except the baseline, which is measured. MISSION-3.md R-12 says the core imports no library of a representation, an adapter or a standard tool, so the four hookup rows are not core here (the ACE's call of 28 Dec 2026): the core, the hookups and the extras are shown apart. What the count script counts toward R-12 is the chief engineer's open item; this record states what the script counts and does not rule.
 
-The core is already over the limit before any decision adds a line: today it counts {f(BASE)} lines against a limit of {f(LIM)}, {BASE - LIM} over. The decisions' core lines are then added on top of a limit that is already passed, and the new estimate sums over it in both readings below. This is not hidden anywhere: PD-4, PD-5, PD-6, PD-7 and PD-10 each say it of their own additions.
+The first mission's engine is already over the limit before any decision adds a line: it counts {f(BASE)} lines against a limit of {f(LIM)}, {BASE - LIM} over. The decisions' lines are then added on top of a limit that is already passed, and the new estimate sums over it in both readings below. This is not hidden anywhere: PD-4, PD-5, PD-6, PD-7 and PD-10 each say it of their own additions.
 
 | Quantity | Lines |
 |---|---|
-| Baseline today (`scripts/count_core.py`) | {f(BASE)} |
+| Baseline: the first mission's engine at `b19acf7a` (`scripts/count_core.py`) | {f(BASE)} |
 | Limit (mission R-12) | {f(LIM)} |
 | Baseline over the limit | {BASE - LIM} |
 | Core lines added by the decisions (sum of yaml `thin_code_lines`) | {f(core)} |
+| Hookup lines, outside the base (sum of yaml `hookup_lines`: the SQLite and SysML adapters 500, PD-6; the SQLite held state and job stores 155, PD-5) | {f(hookups)} |
 | New extra lines: RDF adapter 170 and MongoDB adapter 120 (PD-6) | {f(new_extra)} |
 | Moved lines, core to the extra `rdf` (PD-8) | {f(moved)} |
-| Surface lines, outside the count (`surface_lines`: PD-1 550, PD-2 15, PD-7 80) | {f(surface)} |
+| Adapter lines, outside the count (`adapter_lines`: PD-1 550, PD-2 15, PD-7 80) | {f(adapter)} |
+
+Each part against the limit, apart (the estimates as the decisions state them; each part alone is below the limit, and the next table adds them to a baseline that has already passed it):
+
+| Part | Lines | Against {f(LIM)} |
+|---|---|---|
+| Core: the base's own rows, {n_core_rows} of them (PD-2, PD-3, PD-4, PD-6's {f(next(r["lines"] for r in rows if r["id"] == "adapter_contract"))} for the contract and its fillings, PD-7, PD-8's {f(next(r["lines"] for r in rows if r["id"] == "core_import_split"))}, PD-10) | {f(core)} | below {f(LIM)} |
+| Hookups: {n_hookup_rows} rows outside the base, no pip extra | {f(hookups)} | below {f(LIM)} |
+| Extras: the new RDF and MongoDB adapters (PD-6), pip extras | {f(new_extra)} | below {f(LIM)} |
+| Extras: the lines moved to `rdf` (PD-8), pip extra | {f(moved)} | below {f(LIM)} |
 
 | Reading | Calculation | Total | Over {f(LIM)} |
 |---|---|---|---|
-| Extras counted (today's script; the moved lines stay in `src/byoo`) | {f(BASE)} + {f(core)} + {f(new_extra)} | {f(counted)} | {f(counted - LIM)} |
-| Extras excluded (a count-script rule: a proposed revision for D-8, the chief engineer's call, not assumed) | {f(BASE)} - {f(moved)} + {f(core)} | {f(excluded)} | {f(excluded - LIM)} |
+| Extras counted (today's script; the moved lines stay in `src/byoo`) | {f(BASE)} + {f(core)} + {f(hookups)} + {f(new_extra)} | {f(counted)} | {f(counted - LIM)} |
+| Extras excluded (a count-script rule: a proposed revision for D-8, the chief engineer's call, not assumed) | {f(BASE)} - {f(moved)} + {f(core)} + {f(hookups)} | {f(excluded)} | {f(excluded - LIM)} |
 
-In neither reading does the core meet the limit. The core rows' estimates on their own sum to {f(core)}, which is below {f(LIM)} (R-3 read alone), but they are additions to a baseline that has already passed it; the figure that bears on R-12 is the total. The SQLite and SysML adapters (500 lines) and the flight fillings (330) are core in both readings. Closing the gap is carried to D-8 as the chief engineer's call: a count rule, a net reduction in phase 4, or a change of the limit. This record does not resolve it.
+Both readings carry the hookups' {f(hookups)} as a stated term, because PD-5 and PD-6 count their lines on top of the baseline and their modules sit under `src/byoo`, which the script counts; the totals are the same as before the hookups were shown apart.
+
+In neither reading does the total meet the limit. The core rows' estimates on their own sum to {f(core)} and the hookups' to {f(hookups)}, each below {f(LIM)} (R-3 read alone), but they are additions to a baseline that has already passed it; the figure that bears on R-12 is the total. Closing the gap is carried to D-8 as the chief engineer's call: a count rule, a net reduction in phase 4, or a change of the limit. This record does not resolve it.
+
+**The estimates stand as stated.** Beside each of the four estimates that the closing plan (`work-packages/MISSION-2-closing-plan.md`) revises is what the plan folds or removes; none of it is subtracted above and no new figure is derived from it. Each is an estimate not revisited by the carve:
+
+- PD-6's 330 for the adapter contract and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems of record that the first estimate had; the 330 is counted as stated.
+- PD-8's 65 for the lazy-import split (core): the split goes once RDF leaves the core, since a base built from the logical specification has no module that imports `rdflib` or `pyshacl` to split.
+- The SQLite and SysML adapters, 500 (PD-6, hookups): concrete hookups outside the base, not parts of the core, counted as stated.
+- PD-5's 155 for the SQLite held state and job stores (hookups): a hookup behind an in-memory default of the base, for which no record gives a line estimate.
 
 ## 4. R-12 net core size
 
-Section 3 adds the decisions' lines to today's core. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's {f(BASE)}, which is measured, and each module's lines, which are newline counts that the test checks against the files.
+Section 3 adds the decisions' lines (the core's, the hookups' and the extras') to the first mission's engine. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's {f(BASE)}, which is measured, and each module's lines, which are newline counts that the test checks against the files.
 
 Certainty: **firm** means a record states the replacement; **likely** means a decision record itself states that the function is removed or replaced, without naming the module (after WP15-Uf's review no module meets that test, so likely is {f(removed_cert["likely"])} lines and the "firm and likely" rows equal the "firm only" rows); **possible** means the concept audit's disposition and a record's function point the same way but no decision record removes the module (the audit's disposition alone, or a kept module importing it, is not a basis for more); Moved lines (PD-8's {f(moved)}) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm {f(removed_cert["firm"])}, likely {f(removed_cert["likely"])}, possible {f(removed_cert["possible"])}.
 

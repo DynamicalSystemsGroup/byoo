@@ -1,11 +1,11 @@
-"""The catalogue class, policy amendment, reduced to declarations and slot content (WP14d-U7a).
+"""The catalogue game, eligibility amendment, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.eligibility`) hand-writes a body for each concrete block.
-Here the class declares the same domain and process and nothing else: the four actions with their parameters
+Here the game declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
-the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
-the empty role policy with its grants; the one loss and its tolerance; the rule on ``amend``; E_P's one kind.
-No logging part is declared, so none is built. The instance's slots (authority, adapters, systems, oracle,
+the delta of the systems of record) and their guards; the stages' write scopes; the position map tau; the two named conditions;
+the empty roles slot with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
+No ledger part is declared, so none is built. The deployment's slots (authority, adapters, systems of record, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
 
@@ -23,11 +23,11 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
     Condition,
     EventKind,
-    Loss,
+    GameDeclaration,
     Metric,
+    Metrics,
     Roles,
     Rule,
     as_real,
@@ -39,13 +39,13 @@ SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
 """The write scope of each stage; no stage has an AICC step."""
 ACTIONS = ("amend", "submit", "review", "release")
 GRANTS = frozenset(("none", name, "*") for name in (*ACTIONS, A_Y))
-"""Gamma under the empty role policy: none, granted every name at every stage."""
+"""Gamma under the empty roles slot: none, granted every name at every stage."""
 RULES = {"amend": "elementwise"}
-"""rule (C-K4) by action: no amendment may raise the loss."""
+"""rule (C-K4) by action: no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
-"""The rule forms this class supports."""
-TOLERANCE = 0.0
-"""The tolerance epsilon of the one loss."""
+"""The rule forms this game supports."""
+ACCEPTABLE_RANGE = 0.0
+"""The acceptable range epsilon of the one metric."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -69,18 +69,18 @@ def in_x_draft(p: Mapping[str, object]) -> bool:
 
 
 def changes_something(x: ex.Belief) -> bool | None:
-    """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
+    """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
     return None if r is None or r.value is None else bool(r.value)
 
 
-def within_tolerance(x: ex.Belief) -> bool | None:
+def within_acceptable_range(x: ex.Belief) -> bool | None:
     """The last measured unexpected changes are within epsilon; cannot be determined before one."""
-    return None if x.measured is None else x.measured[0][0] <= TOLERANCE
+    return None if x.measured is None else x.measured[0][0] <= ACCEPTABLE_RANGE
 
 
-def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
-    """The class's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
+def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
+    """The game's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
     rules = RULES if rules is None else rules
     if unsupported := sorted(set(rules.values()) - FORMS):
         raise ValueError(f"rule forms {unsupported} are not supported; only {sorted(FORMS)}")
@@ -115,35 +115,39 @@ def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
             frozenset(),
             (approved,),
             wr=frozenset({"released"}),
-            guards=(("MUST", "within_tolerance"),),
+            guards=(("MUST", "within_acceptable_range"),),
             rule=rule.get("release"),
         ),
     )
-    return ClassDecl(
-        "policy amendment",
+    return GameDeclaration(
+        "eligibility amendment",
         actions,
         tau,
         SCOPE,
         (
             Condition("changes_something", changes_something, frozenset({"changed"})),
-            Condition("within_tolerance", within_tolerance, y=True),
+            Condition("within_acceptable_range", within_acceptable_range, y=True),
         ),
         roles=Roles(None, GRANTS),
-        metric=Metric(
-            (Loss("unexpected changes", ("draft", "released", "cases"), as_real, TOLERANCE),)
+        metric=Metrics(
+            (
+                Metric(
+                    "unexpected changes", ("draft", "released", "cases"), as_real, ACCEPTABLE_RANGE
+                ),
+            )
         ),
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
     )
 
 
-def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
+def board(office: Board, decl: GameDeclaration) -> components.LoopBinding:
     """The board's slots on the board of the declarations ``decl``; its adapter reads for the rules named."""
     named = {a.name: a.rule.form for a in decl.actions if a.rule}
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))
     return components.board(
         decl,
-        sensors=with_declared_reads(partial(Board.observe, shim), decl, "policies"),
-        actuators=office.land,
-        processors=components.oracle_calls((office.oracle,)),
-        custodian=components.Custodian(office.identify, office.persist if office.verbose else None),
+        sensors=with_declared_reads(partial(Board.observation, shim), decl, "catalogue"),
+        actuators=office.actuate,
+        oracle_calls=components.oracle_calls((office.measure,)),
+        custodian=components.Custodian(office.identify, office.persist),
     )

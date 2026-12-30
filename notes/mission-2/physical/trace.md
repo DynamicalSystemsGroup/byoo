@@ -24,35 +24,35 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-3` | spec 7.3 row 3 / G-11: the parameterised listing form (a row evaluated for named parameters; `unevaluated`) | carried | WP17 | boundaries.md sets the whole-listing form as the default and the parameterised form as physical and future; PD-6 finds it no adapter matter (same reads under its clause 6), so it is a component design, not a library choice |
 | `7.3-row-4` | spec 7.3 row 4: the predecessor link of an entry | settled | PD-4 | no link field is kept; no hash chain; deletion detection reopens it |
 | `7.3-row-5` | spec 7.3 row 5: the schema version and the hash's byte form | settled | PD-3 | `byooschema` `byoo.entry/1` selects the hash rule; the byte form is RFC 8785 text over a type-tagged tree |
-| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case |
+| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case |
 | `7.3-row-7` | spec 7.3 row 7: the partition of the measurement's and refusal's events | settled | PD-4 | the `no-case` partition by date, `date=<UTC date>/no-case/` |
-| `7.3-row-8` | spec 7.3 row 8: the transport of a class's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
+| `7.3-row-8` | spec 7.3 row 8: the transport of a game's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
 | `7.3-row-9` | spec 7.3 row 9: the wire format and encoding of each wire's type | settled | PD-2 | stdlib `json` codec over a tagged layer for the 19 types that cross; PD-1 carries them in the envelope |
-| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observe and land |
-| `7.3-row-11` | spec 7.3 row 11: observe's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
+| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observation and actuate |
+| `7.3-row-11` | spec 7.3 row 11: observation's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
 | `7.3-row-12` | spec 7.3 row 12: the source of the metric's version | settled-logical | boundaries.md | the metric vector declares its own version; refusing an undeclared one is K-5, traced separately |
-| `7.3-row-13` | spec 7.3 row 13: the reduced step is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
-| `7.3-row-14` | spec 7.3 row 14: how the surface gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
+| `7.3-row-13` | spec 7.3 row 13: the reduced resolution is the game with its deployment's settings | settled-logical | boundaries.md | the game with the binding's settings; no physical content |
+| `7.3-row-14` | spec 7.3 row 14: how the adapter gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
-| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data) |
-| `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions) |
+| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data) |
+| `P-2` | boundaries.md section 7, P-2: acceptable-range staleness | settled | PD-10 | an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
-| `P-4` | boundaries.md section 7, P-4: jobs of the hosted processors (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side |
-| `K-5` | boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
+| `P-4` | boundaries.md section 7, P-4: jobs of the hosted oracles (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side |
+| `K-5` | boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared | carried | WP17 | custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design |
 | `C-6` | boundaries.md section 4, C-6: a redeclaration takes effect only as a new version, and a past entry keeps its version | carried | WP17 | boundaries.md marks it custodian-owned, physical level, as K-5 (section 7's metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check |
-| `LR-17` | requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
+| `LR-17` | requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level | carried | WP17 | not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design |
 | `flag-1` | boundaries.md section 8, flag 1: rows 1 and 2 are record revisions | carried | WP14d | as rows 1 and 2 |
 | `flag-2` | boundaries.md section 8, flag 2: Entries whole or only the append outcome | settled | PD-1 | the envelope carries the entries, each PD-4's stored line, per row 14 |
-| `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
+| `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the players' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
 | `flag-4` | boundaries.md section 8, flag 4: `held_state` assigned to the custodian's storage fitting | settled | PD-5 | `held.db`, in the custodian's state volume |
 | `flag-5` | boundaries.md section 8, flag 5: command's views and their read path | carried | WP17 | the access path is undecided (deployment.md gap 11); scope D-4 allows read actions only, so the reader is a component design |
-| `flag-6` | boundaries.md section 8, flag 6: `land.world` names two ports | settled-logical | boundaries.md | a counting convention for a logical test; no physical content |
+| `flag-6` | boundaries.md section 8, flag 6: `actuate.world` names two ports | settled-logical | boundaries.md | a counting convention for a logical test; no physical content |
 | `flag-7` | boundaries.md section 8, flag 7: the clock sensor, a fitting not a block | carried | phase-4 | its physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()` |
 | `flag-8` | boundaries.md section 8, flag 8: the clock-guard exception (P-1) | settled | PD-10 | as P-1 |
-| `flag-9` | boundaries.md section 8, flag 9: tolerance staleness (P-2) | settled | PD-10 | as P-2 |
+| `flag-9` | boundaries.md section 8, flag 9: acceptable-range staleness (P-2) | settled | PD-10 | as P-2 |
 | `flag-10` | boundaries.md section 8, flag 10: listing reads of a stateful source (P-3) | settled | PD-6 | as P-3 |
-| `WP13-D4` | WP13's items left to D-4: the MCP SDK line and the envelope | settled | PD-1 | `mcp>=2.4.1,<3` in the surface, none in the core; one JSON envelope |
+| `WP13-D4` | WP13's items left to D-4: the MCP SDK line and the envelope | settled | PD-1 | `mcp>=2.4.1,<3` in the adapter, none in the core; one JSON envelope |
 | `WP13-D3` | WP13's role-policy authority study (trade-studies/role-policy-authority.md), recommendation A | settled | PD-7 | the role check is thin core code; the verifier is the adopter's |
 | `authority_state` | boundaries.md section 6: `authority_state` | settled | PD-7 | owned by PD-7 alone (ruling R-B); a stand-in file for tests and local use |
 | `identify.credential` | boundaries.md section 6: identify's credential port | settled | PD-7 | the credential reaches identify and is never kept (K-3) |
@@ -63,28 +63,28 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `quoted-wp15-deps` | WP15 scope, 'Agent's defaults': rdflib and pySHACL (quoted as `WP15 scope`) | settled | PD-8 | as above |
 | `quoted-mcp-image-p1` | trade-studies/mcp-image.md P1: the image's base (quoted as `mcp-image.md P1`) | settled | PD-9 | distroless Python on the locked venv, uid 65532 |
 | `quoted-rs5-options` | RS5, 'Options for D-2 and D-4' (quoted as `RS5 "Options for D-2 and D-4"`) | settled | PD-9 | the image options RS5 lists are scored in S9 |
-| `quoted-wp15-d4-image` | WP15 scope D-4: the image (quoted as `WP15 scope D-4`) | settled | PD-9 | the image definition is the surface's |
+| `quoted-wp15-d4-image` | WP15 scope D-4: the image (quoted as `WP15 scope D-4`) | settled | PD-9 | the image definition is the adapter's |
 | `quoted-wp15-image-base` | WP15 scope, 'Agent's defaults': the image's base (quoted as `the image's base`) | settled | PD-9 | as above |
 | `gap-1` | deployment.md gap 1: package name `byoo-surface` against 'No `byoo-surface`' | proposed-revision | d8-surface-package-name | MISSION-2.md and PD-1/PD-9 disagree; amending either is outside this package |
 | `gap-2` | deployment.md gap 2: MCP line against the workspace lock | carried | phase-4 | the lock resolution is a build step; PD-1 states the move and PD-9 the packages |
 | `gap-3` | deployment.md gap 3: the command line's placement (a second writer on the roots, or stores of its own) | carried | WP17 | PD-4 and PD-5 allow one owning process per root and the inventory marks the placement `carried`; which reading holds is a design call, taken with gap 18 |
-| `gap-4` | deployment.md gap 4: ports and environment names | carried | phase-4 | the surface build fixes them; no choice is open in the architecture |
+| `gap-4` | deployment.md gap 4: ports and environment names | carried | phase-4 | the adapter build fixes them; no choice is open in the architecture |
 | `gap-5` | deployment.md gap 5: the existing Containerfile against PD-9 | carried | phase-4 | PD-9 routes the replacement to its phase-4 unit |
 | `gap-6` | deployment.md gap 6: Python 3.13 in the image, 3.12 in CI | carried | phase-4 | PD-9 flags it; CI and image move together at build |
-| `gap-7` | deployment.md gap 7: `/healthz` and authentication | carried | phase-4 | the route belongs to the surface's Starlette app built there |
-| `gap-8` | deployment.md gap 8: the step lock's owner | carried | WP17 | PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call |
+| `gap-7` | deployment.md gap 7: `/healthz` and authentication | carried | phase-4 | the route belongs to the adapter's Starlette app built there |
+| `gap-8` | deployment.md gap 8: the resolution lock's owner | carried | WP17 | PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call |
 | `gap-9` | deployment.md gap 9: where the stand-in file sits | carried | WP17 | PD-7 owns it, PD-9's two volumes do not hold it; a layout call |
 | `gap-10` | deployment.md gap 10: reconciliation of a divergence | carried | WP17 | PD-5 requires the custodian to reconcile and no record gives the procedure |
 | `gap-11` | deployment.md gap 11: command's read path and the log volume's mount | carried | WP17 | as flag-5 |
-| `gap-12` | deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared) | carried | WP17 | K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16 |
+| `gap-12` | deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared) | carried | WP17 | K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16 |
 | `gap-13` | deployment.md gap 13: mounts for the RDF temp file and a SQLite world file | carried | phase-4 | the image's phase-4 unit fixes the mounts, with PD-9's volumes |
-| `gap-14` | deployment.md gap 14: secret delivery for world systems and the stdio credential | carried | WP17 | no record decides it |
+| `gap-14` | deployment.md gap 14: secret delivery for systems of record and the stdio credential | carried | WP17 | no record decides it |
 | `gap-15` | deployment.md gap 15: the `rdf` extra pulls pyshacl for an adapter that does not need it | carried | phase-4 | PD-8 accepts the cost; the split's build measures it |
 | `gap-16` | deployment.md gap 16: the clock source in a container | carried | phase-4 | as flag-7: the sensor's physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()` |
 | `gap-17` | deployment.md gap 17: PID 1 and the init | carried | phase-4 | PD-9 asks for both an exec-form entrypoint as PID 1 and an init that reaps a job's children; the image's phase-4 unit reconciles them |
 | `gap-18` | deployment.md gap 18: the command line in a distroless image (a second entrypoint, a second image, or `docker exec`) | carried | WP17 | which start is used is a design call; `docker exec` is a second writer, so it is decided with gap 3; mission R-2 needs the command line to run each example from the image |
-| `gap-19` | deployment.md gap 19: two instances and the volumes (mission R-14) | carried | WP17 | the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers |
-| `gap-20` | deployment.md gap 20: the surface's git store against the distroless final stage | carried | WP17 | whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does |
+| `gap-19` | deployment.md gap 19: two deployments and the volumes (mission R-14) | carried | WP17 | the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers |
+| `gap-20` | deployment.md gap 20: the adapter's git store against the distroless final stage | carried | WP17 | whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does |
 | `gap-21` | deployment.md gap 21: keys, backup and restore of the two volumes | carried | WP17 | no record places keys or orders a restore against a log that is ahead of the held state (PD-5's divergence); a design call with gaps 10 and 14 |
 | `gap-22` | deployment.md gap 22: schema upgrades and migrations of existing volumes | carried | WP17 | PD-5's `user_version` and PD-2's `byooschema` version the stores, and no record says who migrates an older volume; a design call |
 | `gap-23` | deployment.md gap 23: where the diagnostic log goes | carried | WP17 | PD-1 and PD-7 write the typed 401 and 503 to a diagnostic log no record defines; under `--read-only` with two volumes it needs a named home, a design call |
@@ -95,12 +95,12 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 
 | Id | Raised by | Subject | Proposal |
 |---|---|---|---|
-| `d8-permit-clock-data` | PD-10 | clock-reading guards | the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it |
-| `d8-staleness-propositions` | PD-10 | Proposition | spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck |
+| `d8-permit-clock-data` | PD-10 | clock-reading guards | the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it |
+| `d8-staleness-propositions` | PD-10 | Proposition | spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck |
 | `d8-issuer-in-who` | PD-7, PD-3 | issuer | the issuer becomes a first-class field of `Who`; today it rides in `Who.subject` as `<iss>#<sub>` |
 | `d8-missing-token-in-trail` | PD-1, PD-7 | 401 | an absent token over HTTP is a bare 401 outside the trail, a gap against C-B5.2 and C-P4.1 |
 | `d8-count-script-exclusion` | PD-6, PD-7, PD-8 | count-script or count_core | `scripts/count_core.py` excludes the modules of an extra from the R-12 count (the chief engineer's call) |
-| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy |
+| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy |
 | `d8-clock-volatile` | PD-6 | volatile | `ClockSensor` gains a `volatile` attribute |
 | `d8-k2-startup-guard-reading` | PD-5 | K-2 | K-2 is read as: no check reads a store; the startup guard comparing the log's `last_n()` with the held `n` is not a check |
 | `d8-jobs-release-hook` | PD-5 | release | a `release(handle)` hook on `Jobs`, called for each expired job |
@@ -115,14 +115,14 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-1` | LR-7, LR-8, LR-23, LR-26, LR-30, LR-33, 7.3-row-9, 7.3-row-14, WP13-D4, 7.3-row-8, P-4 |
 | `PD-2` | 7.3-row-9, 7.3-row-5, 7.3-row-8, LR-2, LR-25 |
 | `PD-3` | 7.3-row-5 |
-| `PD-4` | verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
-| `PD-5` | held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
+| `PD-4` | verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
+| `PD-5` | held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
 | `PD-6` | LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4 |
 | `PD-7` | LR-9, LR-10, LR-16, K-3, C-B4.6, WP13-D3, authority_state, identify.credential, identify.actor, identify.verdict |
 | `PD-8` | LB12, LB3, CN-34, logical.md section 5.1, MISSION-2.md R-12, WP15 scope |
 | `PD-9` | OB5, mcp-image.md P1, RS5 "Options for D-2 and D-4", WP15 scope D-4, the image's base |
 | `PD-10` | LR-42, LR-43, P-1, P-2 |
-| `deployment:instance_process` | PD-1, PD-7, PD-9 |
+| `deployment:deployment_process` | PD-1, PD-7, PD-9 |
 | `deployment:cli_adapter` | PD-1 |
 | `deployment:image_build` | PD-9 |
 | `map:b-request` | request |
@@ -130,28 +130,28 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-intake` | intake |
 | `map:b-identify` | identify |
 | `map:b-role-assignment` | role assignment |
-| `map:b-observe` | observe |
+| `map:b-observation` | observation |
 | `map:b-role-check` | role check |
 | `map:b-state-check` | state check |
-| `map:b-loss-inputs` | loss inputs |
+| `map:b-measure-inputs` | measure inputs |
 | `map:b-oracle-calls` | oracle calls |
-| `map:b-loss-evaluation` | loss evaluation |
+| `map:b-metric-evaluation` | metric evaluation |
 | `map:b-rule-check` | rule check |
 | `map:b-decide` | decide |
-| `map:b-land` | land |
+| `map:b-actuate` | actuate |
 | `map:b-advance` | advance |
 | `map:b-raise-events` | raise events |
 | `map:b-verbose-persistence` | verbose persistence |
-| `map:b-logging-rules` | logging rules |
-| `map:b-logging-pipeline` | logging pipeline |
+| `map:b-ledger-rules` | ledger rules |
+| `map:b-ledger-pipeline` | ledger pipeline |
 | `map:b-reply` | reply |
 | `map:l-listing-evaluation` | listing evaluation |
 | `map:s-verbose-store` | verbose_store |
-| `map:s-logging-stores` | logging_stores |
+| `map:s-ledger-stores` | ledger_stores |
 | `map:s-held-state` | held_state |
 | `map:s-world-state` | world_state |
 | `map:s-authority-state` | authority_state |
-| `map:s-processor-jobs` | processor_jobs |
+| `map:s-oracle-jobs` | oracle_jobs |
 | `map:f-clock-sensor` | clock sensor |
 | `map:a-w54` | W-54 |
 | `map:a-w55` | W-55 |
@@ -159,24 +159,24 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:a-w25-w26` | W-25, W-26 (existing) |
 | `map:a-processed` | Processed |
 | `map:a-listing` | Listing |
-| `map:a-oracleinputs` | OracleInputs, widened |
-| `map:a-rawlosses` | RawLosses, widened |
+| `map:a-measureinputs` | MeasureInputs, widened |
+| `map:a-measures` | Measures, widened |
 | `map:a-listing-rows` | Listing's rows, widened |
 | `map:a-result` | Result, widened |
 | `map:a-rel` | $\mathrm{Rel}_a$ |
 | `map:a-action-kind` | each action's kind |
 | `map:a-execute-hooks` | each execute's hooks |
-| `map:surface_seam` | LR-7 |
+| `map:adapter_seam` | LR-7 |
 | `map:wire_codec` | LR-2 |
 | `map:wire_schema_builder` | LR-25 |
 | `map:canonical_hash` | 7.3-row-5 |
 | `map:hash_oracle_test` | 7.3-row-5 |
-| `map:adapter_flight` | LB12 |
+| `map:adapter_contract` | LB12 |
 | `map:adapter_sqlite` | LB12 |
 | `map:adapter_sysml` | LB12 |
 | `map:adapter_rdf` | LB12 |
 | `map:adapter_mongo` | LB12 |
-| `map:role_policy_core` | LR-9 |
+| `map:roles_slot_core` | LR-9 |
 | `map:authority_http_wrapper` | LR-16 |
 | `map:core_import_split` | LB12 |
 | `map:rdf_representation` | CN-34 |
@@ -222,14 +222,14 @@ trace:
     source: 'spec 7.3 row 6: the refusal type for a store that declines an append'
     disposition: settled
     pd: PD-4
-    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case'
+    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case'
   - id: 7.3-row-7
     source: 'spec 7.3 row 7: the partition of the measurement''s and refusal''s events'
     disposition: settled
     pd: PD-4
     reason: the `no-case` partition by date, `date=<UTC date>/no-case/`
   - id: 7.3-row-8
-    source: 'spec 7.3 row 8: the transport of a class''s declarations to a bound fill'
+    source: 'spec 7.3 row 8: the transport of a game''s declarations to a bound fill'
     disposition: settled
     pd: PD-1
     reason: 'the server''s mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form'
@@ -242,9 +242,9 @@ trace:
     source: 'spec 7.3 row 10: the form of World, a handle'
     disposition: settled
     pd: PD-6
-    reason: the adapters are the handle; the read contract keeps the dereference to observe and land
+    reason: the adapters are the handle; the read contract keeps the dereference to observation and actuate
   - id: 7.3-row-11
-    source: 'spec 7.3 row 11: observe''s read set; batching and caching'
+    source: 'spec 7.3 row 11: observation''s read set; batching and caching'
     disposition: settled
     pd: PD-6
     reason: batched read per adapter under the read contract; the held-state side is PD-5's batched read
@@ -253,11 +253,11 @@ trace:
     disposition: settled-logical
     reason: the metric vector declares its own version; refusing an undeclared one is K-5, traced separately
   - id: 7.3-row-13
-    source: 'spec 7.3 row 13: the reduced step is the class with its instance''s settings'
+    source: 'spec 7.3 row 13: the reduced resolution is the game with its deployment''s settings'
     disposition: settled-logical
-    reason: the class with the binding's settings; no physical content
+    reason: the game with the binding's settings; no physical content
   - id: 7.3-row-14
-    source: 'spec 7.3 row 14: how the surface gathers the result and the entries'
+    source: 'spec 7.3 row 14: how the adapter gathers the result and the entries'
     disposition: settled
     pd: PD-1
     reason: 'one JSON envelope: `outcome`, `result`, `entries`'
@@ -274,24 +274,24 @@ trace:
     source: 'boundaries.md section 7, P-1: clock-reading guards and the stale test'
     disposition: settled
     pd: PD-10
-    reason: re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data)
+    reason: re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data)
   - id: P-2
-    source: 'boundaries.md section 7, P-2: tolerance-based staleness'
+    source: 'boundaries.md section 7, P-2: acceptable-range staleness'
     disposition: settled
     pd: PD-10
-    reason: an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions)
+    reason: an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)
   - id: P-3
     source: 'boundaries.md section 7, P-3: listing reads of a stateful source'
     disposition: settled
     pd: PD-6
     reason: 'the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption'
   - id: P-4
-    source: 'boundaries.md section 7, P-4: jobs of the hosted processors (tickets)'
+    source: 'boundaries.md section 7, P-4: jobs of the hosted oracles (tickets)'
     disposition: settled
     pd: PD-5
-    reason: '`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side'
+    reason: '`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side'
   - id: K-5
-    source: 'boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared'
+    source: 'boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared'
     disposition: carried
     to: WP17
     reason: 'custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design'
@@ -301,7 +301,7 @@ trace:
     to: WP17
     reason: 'boundaries.md marks it custodian-owned, physical level, as K-5 (section 7''s metric-version paragraph names them together); no PD realises it, so it travels with K-5: where versions are kept and published is one component design; test-design CT-CM-1 already states the check'
   - id: LR-17
-    source: 'requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level'
+    source: 'requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level'
     disposition: carried
     to: WP17
     reason: 'not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d''s ruling 5 lists it with K-5 and C-6; the refusal is K-5''s design'
@@ -317,7 +317,7 @@ trace:
     via: 7.3-row-14
     reason: the envelope carries the entries, each PD-4's stored line, per row 14
   - id: flag-3
-    source: 'boundaries.md section 8, flag 3: listing evaluation placed at the operators'' boundary'
+    source: 'boundaries.md section 8, flag 3: listing evaluation placed at the players'' boundary'
     disposition: settled-logical
     reason: the ACE's reading of a boundary placement; no physical content
   - id: flag-4
@@ -332,7 +332,7 @@ trace:
     to: WP17
     reason: the access path is undecided (deployment.md gap 11); scope D-4 allows read actions only, so the reader is a component design
   - id: flag-6
-    source: 'boundaries.md section 8, flag 6: `land.world` names two ports'
+    source: 'boundaries.md section 8, flag 6: `actuate.world` names two ports'
     disposition: settled-logical
     reason: a counting convention for a logical test; no physical content
   - id: flag-7
@@ -347,7 +347,7 @@ trace:
     via: P-1
     reason: as P-1
   - id: flag-9
-    source: 'boundaries.md section 8, flag 9: tolerance staleness (P-2)'
+    source: 'boundaries.md section 8, flag 9: acceptable-range staleness (P-2)'
     disposition: settled
     pd: PD-10
     via: P-2
@@ -362,7 +362,7 @@ trace:
     source: 'WP13''s items left to D-4: the MCP SDK line and the envelope'
     disposition: settled
     pd: PD-1
-    reason: '`mcp>=2.4.1,<3` in the surface, none in the core; one JSON envelope'
+    reason: '`mcp>=2.4.1,<3` in the adapter, none in the core; one JSON envelope'
   - id: WP13-D3
     source: WP13's role-policy authority study (trade-studies/role-policy-authority.md), recommendation A
     disposition: settled
@@ -423,7 +423,7 @@ trace:
     source: 'WP15 scope D-4: the image'
     disposition: settled
     pd: PD-9
-    reason: the image definition is the surface's
+    reason: the image definition is the adapter's
   - id: quoted-wp15-image-base
     source_text: the image's base
     source: 'WP15 scope, ''Agent''s defaults'': the image''s base'
@@ -449,7 +449,7 @@ trace:
     source: 'deployment.md gap 4: ports and environment names'
     disposition: carried
     to: phase-4
-    reason: the surface build fixes them; no choice is open in the architecture
+    reason: the adapter build fixes them; no choice is open in the architecture
   - id: gap-5
     source: 'deployment.md gap 5: the existing Containerfile against PD-9'
     disposition: carried
@@ -464,9 +464,9 @@ trace:
     source: 'deployment.md gap 7: `/healthz` and authentication'
     disposition: carried
     to: phase-4
-    reason: the route belongs to the surface's Starlette app built there
+    reason: the route belongs to the adapter's Starlette app built there
   - id: gap-8
-    source: 'deployment.md gap 8: the step lock''s owner'
+    source: 'deployment.md gap 8: the resolution lock''s owner'
     disposition: carried
     to: WP17
     reason: PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call
@@ -486,7 +486,7 @@ trace:
     to: WP17
     reason: as flag-5
   - id: gap-12
-    source: 'deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared)'
+    source: 'deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared)'
     disposition: carried
     to: WP17
     reason: K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16
@@ -496,7 +496,7 @@ trace:
     to: phase-4
     reason: the image's phase-4 unit fixes the mounts, with PD-9's volumes
   - id: gap-14
-    source: 'deployment.md gap 14: secret delivery for world systems and the stdio credential'
+    source: 'deployment.md gap 14: secret delivery for systems of record and the stdio credential'
     disposition: carried
     to: WP17
     reason: no record decides it
@@ -521,12 +521,12 @@ trace:
     to: WP17
     reason: which start is used is a design call; `docker exec` is a second writer, so it is decided with gap 3; mission R-2 needs the command line to run each example from the image
   - id: gap-19
-    source: 'deployment.md gap 19: two instances and the volumes (mission R-14)'
+    source: 'deployment.md gap 19: two deployments and the volumes (mission R-14)'
     disposition: carried
     to: WP17
-    reason: the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers
+    reason: the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers
   - id: gap-20
-    source: 'deployment.md gap 20: the surface''s git store against the distroless final stage'
+    source: 'deployment.md gap 20: the adapter''s git store against the distroless final stage'
     disposition: carried
     to: WP17
     reason: whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does
@@ -560,12 +560,12 @@ trace:
     origin:
     - PD-10
     subject: clock-reading guards
-    what: the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it
+    what: the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it
   - id: d8-staleness-propositions
     origin:
     - PD-10
     subject: Proposition
-    what: spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck
+    what: spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck
   - id: d8-issuer-in-who
     origin:
     - PD-7
@@ -591,7 +591,7 @@ trace:
     origin:
     - PD-6
     subject: listing-mode
-    what: an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy
+    what: an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy
   - id: d8-clock-volatile
     origin:
     - PD-6
@@ -639,7 +639,7 @@ trace:
   - id: PD-4
     traces:
     - verbose_store
-    - logging_stores
+    - ledger_stores
     - K-2
     - 7.3-row-4
     - 7.3-row-7
@@ -648,7 +648,7 @@ trace:
   - id: PD-5
     traces:
     - held_state
-    - processor_jobs
+    - oracle_jobs
     - LR-13
     - K-4
     - P-4
@@ -694,7 +694,7 @@ trace:
     - LR-43
     - P-1
     - P-2
-  - id: deployment:instance_process
+  - id: deployment:deployment_process
     traces:
     - PD-1
     - PD-7
@@ -731,11 +731,11 @@ trace:
     logical: role assignment
     traces:
     - role assignment
-  - id: map:b-observe
+  - id: map:b-observation
     pd: PD-6
-    logical: observe
+    logical: observation
     traces:
-    - observe
+    - observation
   - id: map:b-role-check
     pd: PD-7
     logical: role check
@@ -747,22 +747,22 @@ trace:
     traces:
     - state check
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-loss-inputs
+  - id: map:b-measure-inputs
     pd: default
-    logical: loss inputs
+    logical: measure inputs
     traces:
-    - loss inputs
+    - measure inputs
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
   - id: map:b-oracle-calls
     pd: PD-5
     logical: oracle calls
     traces:
     - oracle calls
-  - id: map:b-loss-evaluation
+  - id: map:b-metric-evaluation
     pd: default
-    logical: loss evaluation
+    logical: metric evaluation
     traces:
-    - loss evaluation
+    - metric evaluation
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
   - id: map:b-rule-check
     pd: default
@@ -776,11 +776,11 @@ trace:
     traces:
     - decide
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-land
+  - id: map:b-actuate
     pd: PD-6
-    logical: land
+    logical: actuate
     traces:
-    - land
+    - actuate
   - id: map:b-advance
     pd: default
     logical: advance
@@ -798,17 +798,17 @@ trace:
     logical: verbose persistence
     traces:
     - verbose persistence
-  - id: map:b-logging-rules
+  - id: map:b-ledger-rules
     pd: default
-    logical: logging rules
+    logical: ledger rules
     traces:
-    - logging rules
+    - ledger rules
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-logging-pipeline
+  - id: map:b-ledger-pipeline
     pd: PD-4
-    logical: logging pipeline
+    logical: ledger pipeline
     traces:
-    - logging pipeline
+    - ledger pipeline
   - id: map:b-reply
     pd: default
     logical: reply
@@ -825,11 +825,11 @@ trace:
     logical: verbose_store
     traces:
     - verbose_store
-  - id: map:s-logging-stores
+  - id: map:s-ledger-stores
     pd: PD-4
-    logical: logging_stores
+    logical: ledger_stores
     traces:
-    - logging_stores
+    - ledger_stores
   - id: map:s-held-state
     pd: PD-5
     logical: held_state
@@ -845,11 +845,11 @@ trace:
     logical: authority_state
     traces:
     - authority_state
-  - id: map:s-processor-jobs
+  - id: map:s-oracle-jobs
     pd: PD-5
-    logical: processor_jobs
+    logical: oracle_jobs
     traces:
-    - processor_jobs
+    - oracle_jobs
   - id: map:f-clock-sensor
     pd: PD-6
     logical: clock sensor
@@ -887,16 +887,16 @@ trace:
     logical: Listing
     traces:
     - Listing
-  - id: map:a-oracleinputs
+  - id: map:a-measureinputs
     pd: PD-2
-    logical: OracleInputs, widened
+    logical: MeasureInputs, widened
     traces:
-    - OracleInputs, widened
-  - id: map:a-rawlosses
+    - MeasureInputs, widened
+  - id: map:a-measures
     pd: PD-2
-    logical: RawLosses, widened
+    logical: Measures, widened
     traces:
-    - RawLosses, widened
+    - Measures, widened
   - id: map:a-listing-rows
     pd: PD-2
     logical: Listing's rows, widened
@@ -922,7 +922,7 @@ trace:
     logical: each execute's hooks
     traces:
     - each execute's hooks
-  - id: map:surface_seam
+  - id: map:adapter_seam
     pd: PD-1
     logical: LR-7
     traces:
@@ -947,7 +947,7 @@ trace:
     logical: 7.3-row-5
     traces:
     - 7.3-row-5
-  - id: map:adapter_flight
+  - id: map:adapter_contract
     pd: PD-6
     logical: LB12
     traces:
@@ -972,7 +972,7 @@ trace:
     logical: LB12
     traces:
     - LB12
-  - id: map:role_policy_core
+  - id: map:roles_slot_core
     pd: PD-7
     logical: LR-9
     traces:

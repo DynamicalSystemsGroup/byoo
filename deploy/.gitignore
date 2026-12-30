@@ -1,4 +1,0 @@
-# The disposable environment's runtime folder: digests of the bearer values made by up.sh for one run.
-disposable/run/
-# The harness's own copy of those values, outside every folder the containers mount.
-disposable/harness/

@@ -1,21 +1,17 @@
-"""The logical figures (WP14d, D-6, R-11, R-12), generated from the FA-1 step, the board and the loop.
+"""The logical figures (WP14d, D-6, R-11, R-12), generated from the FA-1 resolution, the board and the loop.
 
-Eight files in ``notes/mission-2/logical/figures/``, never edited by hand:
+Three files in ``notes/mission-2/logical/figures/``, never edited by hand:
 
 ``stage-view.mmd``
-    The FA-1 step by the stages of the functional spec's 4.1. A block is a socket drawn by the board's
+    The FA-1 resolution by the stages of the functional spec's 4.1. A block is drawn by the board's
     classification (soldered, component, or a slot of its kind) and annotated with its boundary. A wire
     that carries only a verdict is folded into the gate before the stage that reads it. A flow into the
     record stage is folded into one edge to the stage, and a flow inside it is not drawn.
 ``loop.mmd``
-    The closed loop across steps (spec 5.2): the operators, the step, the world, with every cross-step wire
-    drawn from a node of the previous step.
+    The closed loop across resolutions (spec 5.2): the players, the resolution, the world, with every wire across resolutions
+    drawn from a node of the previous resolution.
 ``gds-spec.mmd``
-    gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the step and verifies.
-``seat-view-<example>.mmd``
-    The seat view of each role-bearing example (letters, eligibility, traceability, game, sensing), derived by
-    :mod:`logical.seats` from the class's declarations: per role, the knobs at each position by kind and the
-    panel as its instruments.
+    gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the resolution and verifies.
 
 It runs as a module from the repository root::
 
@@ -31,17 +27,15 @@ import argparse
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Sequence
-from functools import partial
 from pathlib import Path
 
 import gds_viz
-from functional.diagram import cross_step_lines
+from functional.diagram import cross_resolution_lines
 from functional.gds_bridge import build
 from functional.model import Block
 
-from logical import board, seats
-from logical.examples import eligibility, game, letters, sensing, traceability, tuning
-from logical.step import STEP, WIRES
+from logical import board
+from logical.resolution import RESOLUTION, WIRES
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "notes" / "mission-2" / "logical" / "figures"
@@ -51,25 +45,25 @@ TITLES = {
     0: "0 · Inputs (outside spec 4.1's stages)",
     1: "1 · Intake",
     2: "2 · Identify",
-    3: "3 · Observe",
+    3: "3 · Observation",
     4: "4 · Checks",
     5: "5 · Estimate",
     6: "6 · Decide",
-    7: "7 · Land",
+    7: "7 · Actuate",
     8: "8 · Record",
 }
 STAGES = {
     0: ("request", "disturbance input"),
     1: ("intake",),
     2: ("identify", "role assignment"),
-    3: ("observe",),
+    3: ("observation",),
     4: ("role check", "state check"),
-    5: ("loss inputs", "oracle calls", "loss evaluation", "rule check"),
+    5: ("measure inputs", "oracle calls", "metric evaluation", "rule check"),
     6: ("decide",),
-    7: ("land", "advance"),
-    8: ("raise events", "verbose persistence", "logging rules", "logging pipeline", "reply"),
+    7: ("actuate", "advance"),
+    8: ("raise events", "verbose persistence", "ledger rules", "ledger pipeline", "reply"),
 }
-"""Spec 4.1's stages and the blocks each holds. Request and disturbance input are the step's two inputs from
+"""Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolution's two inputs from
 outside and are not in 4.1's table: they form stage 0. The rule check is placed in stage 5, with the estimate
 it reads, which is where 4.1's table has it, so the stages form an acyclic chain."""
 
@@ -87,18 +81,18 @@ def css(e: board.Entry) -> str:
     return e.classification if e.classification != "slot" else f"slot_{e.kind}"
 
 
-CLASSES = {
+STYLES = {
     "soldered": "fill:#eeeeee,stroke:#333333,stroke-width:3px",
     "component": "fill:#dde8f6,stroke:#2b5797",
-    "slot_policy": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
+    "slot_function": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
     "slot_sensor": "fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px",
     "slot_actuator": "fill:#f9e0e0,stroke:#a33,stroke-width:2px",
-    "slot_processor": "fill:#efe2f6,stroke:#7a2b97,stroke-width:2px",
+    "slot_oracle": "fill:#efe2f6,stroke:#7a2b97,stroke-width:2px",
     "slot_custodian": "fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px",
     "slot_unassigned": "fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2",
 }
 OPEN = {"soldered": ('["', '"]'), "component": ('("', '")'), "slot": ('{{"', '"}}')}
-IDS = {b.name: f"b{i}" for i, b in enumerate(STEP.blocks)}
+IDS = {b.name: f"b{i}" for i, b in enumerate(RESOLUTION.blocks)}
 
 
 def _boundary(name: str) -> str | None:
@@ -110,7 +104,7 @@ def _boundary(name: str) -> str | None:
 
 
 def node(b: Block, id_: str) -> str:
-    """Return a block's socket: its name, its board marker and its boundary."""
+    """Return a block's node: its name, its board marker and its boundary."""
     e = board.BOARD[b.name]
     marker = e.classification + (f" · {e.kind}" if e.classification == "slot" else "")
     opened, closed = OPEN[e.classification]
@@ -120,12 +114,12 @@ def node(b: Block, id_: str) -> str:
     return f"{id_}{opened}{label}{closed}"
 
 
-def _classes(names: Sequence[str], ids: dict[str, str]) -> list[str]:
+def _styles(names: Sequence[str], ids: dict[str, str]) -> list[str]:
     groups = defaultdict(list)
     for name in names:
         groups[css(board.BOARD[name])].append(ids[name])
-    return [f"classDef {c} {s}" for c, s in CLASSES.items() if c in groups] + [
-        f"class {','.join(groups[c])} {c}" for c in CLASSES if c in groups
+    return [f"classDef {c} {s}" for c, s in STYLES.items() if c in groups] + [
+        f"class {','.join(groups[c])} {c}" for c in STYLES if c in groups
     ]
 
 
@@ -146,13 +140,13 @@ def stage_view() -> str:
     Returns
     -------
     str
-        One subgraph per stage holding its blocks as sockets; one dedup'd edge per pair of blocks joined by
+        One subgraph per stage holding its blocks as nodes; one dedup'd edge per pair of blocks joined by
         data wires; a gate node before each stage that a verdict-only wire enters; one edge from each block that
-        feeds the record stage to the stage; the cross-step wires from the previous step.
+        feeds the record stage to the stage; the wires across resolutions from the previous resolution.
     """
     stage = stage_of()
     lines = ["flowchart TB"]
-    by_name = {b.name: b for b in STEP.blocks}
+    by_name = {b.name: b for b in RESOLUTION.blocks}
     for n, names in STAGES.items():
         lines.append(f'subgraph s{n} ["{TITLES[n]}"]')
         lines += [f"    {node(by_name[x], IDS[x])}" for x in names]
@@ -163,7 +157,7 @@ def stage_view() -> str:
         gates[stage[w.target.name]].append(k)
     for n, ks in sorted(gates.items()):
         names = "<br/>".join(f"{k} {WIRES[k].source.name}" for k in ks)
-        lines.append(f'g{n}>"gate: verdicts must all permit<br/>{names}"]')
+        lines.append(f'g{n}>"gate: verdicts must all allow<br/>{names}"]')
         lines.append(f"s{n - 1} ==> g{n} ==> s{n}")
     pairs = defaultdict(list)
     feeds = defaultdict(list)
@@ -179,8 +173,8 @@ def stage_view() -> str:
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> {IDS[b]}')
     for a, ws in feeds.items():
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> s{RECORD}')
-    lines += cross_step_lines(STEP, IDS)
-    lines += _classes(list(IDS), IDS)
+    lines += cross_resolution_lines(RESOLUTION, IDS)
+    lines += _styles(list(IDS), IDS)
     return _render(lines)
 
 
@@ -190,9 +184,9 @@ LOOP_IDS = {
     "request": "req",
     "identify": "ident",
     "intake": "intake",
-    "observe": "obs",
+    "observation": "obs",
     "decide": "dec",
-    "land": "land",
+    "actuate": "actuate",
     "advance": "adv",
     "reply": "rep",
     "disturbance input": "dist",
@@ -201,98 +195,98 @@ LOOP_IDS = {
 
 
 def loop() -> str:
-    """Return the closed loop across steps as Mermaid.
+    """Return the closed loop across resolutions as Mermaid.
 
     Returns
     -------
     str
-        The operators (listing evaluation and the refilled request), the step n (its stages), the world
-        (plant and disturbance input), and the previous step's group holding the source of every cross-step
-        wire: the step's six and CL-1, CL-2 and CL-4.
+        The players (listing evaluation and the refilled request), the resolution n (its stages), the world
+        (the world's systems of record, sensors and actuators, and the disturbance input), and the previous resolution's group holding the source of every cross-resolution
+        wire: the resolution's six and CL-1, CL-2 and CL-4.
     """
-    by_name = {b.name: b for b in STEP.blocks}
+    by_name = {b.name: b for b in RESOLUTION.blocks}
     ids = LOOP_IDS
     lines = ["flowchart LR"]
-    lines.append('subgraph operators ["operators: the controllers (humans and agents)"]')
+    lines.append('subgraph players ["players: those who make moves (humans and agents)"]')
     lines.append(
-        '    le{{"listing evaluation<br/>closed-loop block, not of the step<br/>boundary: operators"}}'
+        '    le{{"listing evaluation<br/>closed-loop block, not of the resolution<br/>boundary: players"}}'
     )
     lines.append(
         "    "
         + node(by_name["request"], ids["request"]).replace("<br/>slot", "<br/>refilled · slot")
     )
     lines.append("end")
-    lines.append('subgraph stepn ["step n"]')
+    lines.append('subgraph resolution_n ["resolution n"]')
     lines.append("    " + node(by_name["intake"], ids["intake"]))
     lines.append("    " + node(by_name["identify"], ids["identify"]))
-    lines.append("    " + node(by_name["observe"], ids["observe"]))
+    lines.append("    " + node(by_name["observation"], ids["observation"]))
     lines.append(
-        '    checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>'
-        'oracle calls · loss evaluation · rule check"]'
+        '    checks["checks, stages 4 and 5<br/>role check · state check · measure inputs<br/>'
+        'oracle calls · metric evaluation · rule check"]'
     )
     lines.append("    " + node(by_name["decide"], ids["decide"]))
-    lines.append("    " + node(by_name["land"], ids["land"]))
+    lines.append("    " + node(by_name["actuate"], ids["actuate"]))
     lines.append("    " + node(by_name["advance"], ids["advance"]))
     lines.append("    " + node(by_name["reply"], ids["reply"]))
     lines.append("end")
-    lines.append('subgraph world ["world: the plant"]')
-    lines.append('    plant(("plant<br/>systems, sensors, actuators"))')
+    lines.append('subgraph world ["world: what lies beyond the game"]')
+    lines.append('    world_node(("world<br/>systems of record, sensors, actuators"))')
     lines.append("    " + node(by_name["disturbance input"], ids["disturbance input"]))
     lines.append("end")
-    # Inside the step and across its boundaries.
+    # Inside the resolution and across its boundaries.
     lines += [
         'req -- "credential: Credential<br/>(W-1)" --> ident',
         'req -- "draft: Draft (W-2)" --> intake',
-        'intake -- "verdict, proposal" --> ident',
+        'intake -- "verdict, move" --> ident',
         'ident -- "verdict, actor" --> obs',
         'obs -- "positions, observation" --> checks',
-        'checks -- "verdicts, losses" --> dec',
-        'dec -- "decision: Decision (W-33)" --> land',
+        'checks -- "verdicts, metrics" --> dec',
+        'dec -- "decision: Decision (W-33)" --> actuate',
         'dec -- "decision (W-34)" --> adv',
-        'land -- "answer (W-38)" --> adv',
+        'actuate -- "move_result (W-38)" --> adv',
         'dec -- "decision" --> rep',
-        'land -- "answer (W-40)" --> rep',
+        'actuate -- "move_result (W-40)" --> rep',
         'checks -- "processed (W-54)" --> rep',
         'le -- "CL-3: listing, from n′ ≤ n" --> req',
         'le -- "CL-5: listing, same index" --> rep',
-        'land -- "permitted writes" --> plant',
-        'plant -- "observation, reports" --> obs',
-        'dist -- "disturbance: Disturbance (W-37)" --> land',
+        'actuate -- "permissible writes" --> world_node',
+        'world_node -- "observation, reports" --> obs',
+        'dist -- "disturbance: Disturbance (W-37)" --> actuate',
     ]
-    # Cross-step wires, all from the previous step: the step's own six, then CL-1, CL-2 and CL-4.
-    ids_cross = {b.name: ids.get(b.name) for b in STEP.blocks if b.name in ids}
-    cross = cross_step_lines(STEP, ids_cross)
+    # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
+    ids_cross = {b.name: ids.get(b.name) for b in RESOLUTION.blocks if b.name in ids}
+    cross = cross_resolution_lines(RESOLUTION, ids_cross)
     stub = {}
     for line in cross:
         if '["' in line and line.strip().startswith("p"):
             stub[line.split("[")[0].strip()] = line.split('"')[1].split("<br/>")[0]
     stub_of = {name: s for s, name in stub.items()}
-    # The reply stub is the source of CL-4 alone, from an earlier step: its own frame, so that CL-1, CL-2 and
-    # the held and world edges of the previous step are not routed through it.
-    lines.append('subgraph earlier ["an earlier step"]')
-    lines.append(f'    p{len(stub)}["reply<br/>earlier step"]')
+    # The reply stub is the source of CL-4 alone, from an earlier resolution: its own frame, so that CL-1, CL-2 and
+    # the held and world edges of the previous resolution are not routed through it.
+    lines.append('subgraph earlier ["an earlier resolution"]')
+    lines.append(f'    p{len(stub)}["reply<br/>earlier resolution"]')
     lines.append("end")
     lines += cross
     lines.append(f"class p{len(stub)} previous")
     lines.append("style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2")
     lines.append(
-        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier step" -..-> req'
+        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier resolution" -..-> req'
     )
     lines += [
         f'{stub_of["advance"]} -. "CL-1: held → held: Held, from n′ − 1" .-> le',
-        f'{stub_of["land"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',
+        f'{stub_of["actuate"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',
     ]
     lines += [
         "classDef world fill:#fff7e0,stroke:#97652b",
-        "class plant world",
-        "style operators fill:#f4f4fb,stroke:#7777aa",
-        "style stepn fill:#fcfcfc,stroke:#555555",
+        "class world_node world",
+        "style players fill:#f4f4fb,stroke:#7777aa",
+        "style resolution_n fill:#fcfcfc,stroke:#555555",
         "style world fill:#fffaf0,stroke:#97652b",
         "classDef loopblock fill:#ffffff,stroke:#7777aa,stroke-width:2px",
         "class le loopblock",
         "class checks loopblock",
     ]
-    lines += _classes(list(ids), ids)
+    lines += _styles(list(ids), ids)
     return _render(lines)
 
 
@@ -300,47 +294,22 @@ def loop() -> str:
 
 
 def gds_spec() -> str:
-    """Return gds-viz's figure of the GDSSpec of the FA-1 step, built and verified by the bridge.
+    """Return gds-viz's figure of the GDSSpec of the FA-1 resolution, built and verified by the bridge.
 
     Returns
     -------
     str
         gds-viz's Mermaid for the spec: blocks by GDS role, one edge per pair of joined blocks.
-        The bridge's temporal wiring is included by gds-viz as plain edges (a self-loop for land and advance).
+        The bridge's temporal wiring is included by gds-viz as plain edges (a self-loop for actuate and advance).
     """
-    spec, _ = build(STEP)
+    spec, _ = build(RESOLUTION)
     return gds_viz.spec_to_mermaid(spec) + "\n"
-
-
-# The seat views.
-
-SEAT_EXAMPLES = {
-    "letters": letters.letters,
-    "eligibility": eligibility.eligibility,
-    "traceability": traceability.trace,
-    "game": game.work_queue,
-    "sensing": sensing.watch,
-    "tuning": tuning.tuning,
-}
-"""The role-bearing examples, by the name their figure carries (``minimal`` declares no roles)."""
-
-
-def seat_view(example: str) -> str:
-    """Return the seat view of a role-bearing example as Mermaid, derived by :mod:`logical.seats`.
-
-    Returns
-    -------
-    str
-        A box per role, a node per position the role holds a knob at, with the knobs by kind and the panel.
-    """
-    return seats.seat_diagram(SEAT_EXAMPLES[example](), f"Seat view: {example}")
 
 
 FIGURES: dict[str, Callable[[], str]] = {
     "stage-view.mmd": stage_view,
     "loop.mmd": loop,
     "gds-spec.mmd": lambda: f"%% {SOURCE}\n" + gds_spec(),
-    **{f"seat-view-{n}.mmd": partial(seat_view, n) for n in SEAT_EXAMPLES},
 }
 """Each figure's file name and the function that renders it."""
 
@@ -370,7 +339,7 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
     -------
     int
         0 on success; 1 when, with ``--check``, any figure is missing or differs, or another
-        file, not hidden, is in the folder.
+        file, neither hidden nor named ``listing-*.mmd``, is in the folder.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare with the files on disk")
@@ -380,7 +349,8 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
         stale = [n for n, t in shown.items() if not (target / n).exists()
                  or (target / n).read_text(encoding="utf-8") != t]  # fmt: skip
         extra = sorted(p.name for p in target.glob("*")
-                       if p.name not in shown and not p.name.startswith("."))  # fmt: skip
+                       if p.name not in shown and not p.name.startswith(".")
+                       and not p.match("listing-*.mmd"))  # fmt: skip
         for name in stale:
             print(f"{name} is stale: run without --check", file=sys.stderr)
         for name in extra:

@@ -1,13 +1,13 @@
 """WP14c's work-queue game, reduced to declarations and slot content (WP14d-U7c).
 
-The functional example (:mod:`functional.examples.game`) hand-writes a body for each concrete block of the class.
-Here the class declares the same domain and process and nothing else: the four actions with their parameters,
+The functional example (:mod:`functional.examples.game`) hand-writes a body for each concrete block of the game.
+Here the game declares the same domain and process and nothing else: the four actions with their parameters,
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
-losses with their tolerances; the directional rule of every action with the weights nu. The base components
-compute every block from them, and :func:`board` assembles the binding. The instance's slots (authority,
-adapters, systems, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
-slots; the oracles are the same counts on the base's loss-input form, a mapping of each loss's inputs by case.
+metrics with their acceptable ranges; the directional rule of every action with the weights nu. The base components
+compute every block from them, and :func:`board` assembles the binding. The deployment's slots (authority,
+adapters, systems of record, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
+slots; the measures are the same counts on the base's measure-input form, a mapping of each metric's inputs by case.
 """
 
 from __future__ import annotations
@@ -22,10 +22,10 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
     Condition,
-    Loss,
+    GameDeclaration,
     Metric,
+    Metrics,
     Roles,
     Rule,
     declares,
@@ -62,13 +62,13 @@ defects_value = declares("defects")
 
 
 def no_defects(x: ex.Belief) -> bool | None:
-    """The case's observed defects are zero; cannot be determined if they were not observed."""
+    """The case's defects, as read, are zero; cannot be determined if they were not read."""
     r = x.observation.get((x.case, "defects"))
     return None if r is None else r.value == 0
 
 
 def count(raw: object) -> object:
-    """cond_i: the identity on the oracles' counts."""
+    """cond_i: the identity on the measures' counts."""
     return raw
 
 
@@ -83,18 +83,18 @@ def at_review(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
-    """ell_defects: the open defects, from the observed values."""
+    """ell_defects: the open defects, from the readings."""
     return sum(v["defects"] or 0 for v in cases.values())
 
 
-ORACLES = (stages_to_go, at_review, open_defects)
-"""The instance's oracles on each loss's inputs by case."""
+MEASURES = (stages_to_go, at_review, open_defects)
+"""The deployment's measures on each metric's inputs by case."""
 
 
 def work_queue(
     nu: Mapping[str, tuple[float, ...]] = NU, grants: frozenset = frozenset(GRANTS)
-) -> ClassDecl:
-    """The class's declarations; its grants and weights (by action; absent: no rule) may be varied."""
+) -> GameDeclaration:
+    """The game's declarations; its grants and weights (by action; absent: no rule) may be varied."""
     rules = {a: Rule("directional", w) for a, w in nu.items()}
     actions = tuple(
         Action(
@@ -107,22 +107,22 @@ def work_queue(
         )
         for a, (frm, _) in TAU.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "work queue",
         actions,
         tau,
         SCOPE,
         (Condition("no_defects", no_defects, frozenset({"defects"})),),
         roles=Roles(MU, grants),
-        metric=Metric(
+        metric=Metrics(
             (
-                Loss("remaining", ("σ",), count),
-                Loss("waiting", ("σ",), count),
-                Loss("defects", ("defects",), count),
+                Metric("remaining", ("σ",), count),
+                Metric("waiting", ("σ",), count),
+                Metric("defects", ("defects",), count),
             )
         ),
         off=("C-K4:condition",),
-        token_reads="class",
+        token_reads="game",
         not_evaluated="the first stage refused the action",
         measurement_case="case not held",
         role_reads=False,
@@ -130,12 +130,12 @@ def work_queue(
     )
 
 
-def board(floor: Floor, decl: ClassDecl) -> components.LoopBinding:
+def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
     """The floor's slots on the board of the declarations ``decl``."""
     return components.board(
         decl,
-        sensors=floor.observe,
-        actuators=floor.land,
-        processors=components.oracle_calls(ORACLES),
-        custodian=components.Custodian(floor.identify, floor.persist if floor.verbose else None),
+        sensors=floor.observation,
+        actuators=floor.actuate,
+        oracle_calls=components.oracle_calls(MEASURES),
+        custodian=components.Custodian(floor.identify, floor.persist),
     )

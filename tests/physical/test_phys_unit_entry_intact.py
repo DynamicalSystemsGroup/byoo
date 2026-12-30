@@ -13,12 +13,12 @@ from functional import base as ex
 from functional.base import Entry, Event, Who
 
 ANN = Who("ann", ("staff",))
-VERSIONS = {"desk": "1", "policy": "3"}
+VERSIONS = {"desk": "1", "rules": "3"}
 PAYLOAD = {"text": "héllo", "n": 3, "ratio": 0.5, "tags": ("a", "b")}
 
 
 def made(**changes) -> Entry:
-    event = Event("landing", "c1", 4, ANN, frozenset({"agent", "lead"}), PAYLOAD)
+    event = Event("actuation", "c1", 4, ANN, frozenset({"agent", "lead"}), PAYLOAD)
     return ex.entry(replace(event, **changes), versions=VERSIONS)
 
 
@@ -38,7 +38,7 @@ def test_changing_the_actor_or_one_version_breaks_intact():
     z = made()
     assert not ex.intact(replace(z, env=replace(z.env, actor=Who("bob", ("staff",)))))
     assert not ex.intact(replace(z, env=replace(z.env, actor=Who("ann", ("lead",)))))
-    assert not ex.intact(replace(z, env=replace(z.env, versions={**VERSIONS, "policy": "4"})))
+    assert not ex.intact(replace(z, env=replace(z.env, versions={**VERSIONS, "rules": "4"})))
     assert not ex.intact(replace(z, env=replace(z.env, versions={"desk": "1"})))
 
 

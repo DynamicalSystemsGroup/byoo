@@ -1,24 +1,24 @@
 """EX-2 (test design 5.2): an amendment that must change nothing it does not intend.
 
-``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_tolerance`` that reads the
-last measurement ``y``, so the release permit reads the measurement index. Bound to a simulator, the rule refuses an
-amendment whose forecast raises the loss, and a release whose measurement has since been replaced lands as stale.
+``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_acceptable_range`` that reads the
+last measurement ``y``, so the release's permissible decision reads the measurement index. Bound over an emulated world, the rule refuses an
+amendment whose forecast raises the metric, and a release whose measurement has since been replaced actuates as stale.
 """
 
 from __future__ import annotations
 
 import phys_kit as kit
 from functional.examples import eligibility as fx
-from logical import binding as bd
 from logical.examples import eligibility as le
+from support.world import Actuator, EmulatedWorld
 
 CASE = "p1"
 GOOD = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
-class Policies(bd.Plant):
-    """The systems' ``changed``, derived behind every change of its inputs (the class declares it, no action writes it)."""
+class Catalogue(EmulatedWorld):
+    """The ``changed`` of the systems of record, derived behind every change of its inputs (the game declares it, no action writes it)."""
 
     def put(self, key, value):
         super().put(key, value)
@@ -31,76 +31,96 @@ class Policies(bd.Plant):
 
 
 def desk(rules=None):
-    plant = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
+    world = Catalogue({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    land = bd.Actuator(decl, plant, supply=release)
+    actuator = Actuator(decl, world, supply=release)
     return kit.Run(
-        decl, plant, None, fx.TOKENS, {CASE: None}, actuator=land, oracles=(fx.unexpected_changes,)
+        decl,
+        world,
+        None,
+        fx.TOKENS,
+        {CASE: None},
+        actuator=actuator,
+        measures=(fx.unexpected_changes,),
     )
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_metric", "c_k2", "c_k3", "c_k4", "kind_write", "sim_bound"
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "c_k2",
+    "c_k3",
+    "c_k4",
+    "kind_write",
+    "emulated_bound",
 )
-def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
+def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_metric_and_allows_one_that_does_not():
     run = desk()
-    before = run.plant.snapshot()
-    refused = run.step("ivy", "amend", CASE, {"draft": BAD})
+    before = run.world.snapshot()
+    refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
     assert [(c, k, n) for c, k, n in kit.refusals(refused)] == [
         ("rule check", ("improvement rule broken",), ("amend",))
     ]
-    assert refused["loss evaluation.estimate"].delta == (
+    assert refused["metric evaluation.estimate"].delta == (
         1.0,
-    )  # the loss, read from the domain, would rise
+    )  # the metric, read from the domain, would rise
     assert (
-        run.plant.snapshot() == before and kit.landed(refused) is None
+        run.world.snapshot() == before and kit.actuated(refused) is None
     )  # a refused draft writes nothing
-    accepted = run.step("ivy", "amend", CASE, {"draft": GOOD})
-    assert accepted["loss evaluation.estimate"].delta == (
+    accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
+    assert accepted["metric evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.landed(accepted) == "landed" and run.plant.values()[(CASE, "draft")] == GOOD
-    assert run.plant.values()[(CASE, "changed")] == frozenset(
+    assert kit.actuated(accepted) == "actuated" and run.world.values()[(CASE, "draft")] == GOOD
+    assert run.world.values()[(CASE, "changed")] == frozenset(
         {"a4"}
-    )  # the systems derived it behind land
-    # the metric's reads are the loss's own variables: the permit relies on their records
+    )  # the systems of record derived it behind actuate
+    # the metric part's reads are its metrics' own variables: the permissible decision relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 
 
 def released_after_measuring(run):
-    """To release: amend, submit, review, then a measurement; returns the state in which release is permitted."""
-    run.step("ivy", "amend", CASE, {"draft": GOOD})
-    run.step("ivy", "submit", CASE)
-    run.step("ivy", "review", CASE, {"verdict": "pass"})
-    unmeasured = run.step("ivy", "release", CASE)
-    run.step("oto", "a_y")
+    """To release: amend, submit, review, then a measurement; returns the state in which release is permissible."""
+    run.resolve("ivy", "amend", CASE, {"draft": GOOD})
+    run.resolve("ivy", "submit", CASE)
+    run.resolve("ivy", "review", CASE, {"verdict": "pass"})
+    unmeasured = run.resolve("ivy", "release", CASE)
+    run.resolve("oto", "a_y")
     return unmeasured
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_metric", "c_k2", "c_k3", "c_k4", "kind_write", "sim_bound"
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "c_k2",
+    "c_k3",
+    "c_k4",
+    "kind_write",
+    "emulated_bound",
 )
-def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it():
+def test_release_reads_the_measurement_and_its_permissible_decision_goes_stale_when_a_later_measurement_replaces_it():
     run = desk()
     unmeasured = released_after_measuring(run)
     # the guard reads y (C-K4's condition read): with no measurement it cannot be determined
     assert kit.refusals(unmeasured) == (
-        ("state check", ("cannot be determined",), ("within_tolerance",)),
+        ("state check", ("cannot be determined",), ("within_acceptable_range",)),
     )
     measured = run.x
-    permitted = run.step("ivy", "release", CASE)
-    assert kit.landed(permitted) == "landed" and run.position(CASE).stage == "released"
-    index = permitted["decide.decision"].reads[
+    permissible = run.resolve("ivy", "release", CASE)
+    assert kit.actuated(permissible) == "actuated" and run.position(CASE).stage == "released"
+    index = permissible["decide.decision"].reads[
         "index"
-    ]  # the permit names the measurement it relied on
+    ]  # the permissible decision names the measurement it relied on
     assert index == {"y": measured["held"].y[1]}
-    # the same release, its landing meeting a state in which the measurement has been taken again
+    # the same release, its actuation meeting a state in which the measurement has been taken again
     run.x = measured
-    run.plant.put((CASE, "released"), fx.V1)  # the world as it stood before the release landed
-    run.step("oto", "a_y")
+    run.world.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
+    run.resolve("oto", "a_y")
     later = run.x
     run.x = measured
-    stale = run.step("ivy", "release", CASE, late=later)
-    assert kit.permitted(stale) and kit.landed(stale) == "stale"
-    assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale landing writes nothing
+    stale = run.resolve("ivy", "release", CASE, late=later)
+    assert kit.permissible(stale) and kit.actuated(stale) == "stale"
+    assert run.world.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing

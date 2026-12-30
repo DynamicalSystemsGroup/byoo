@@ -1,8 +1,8 @@
 """R-13's derivation trials checked against the code, not by report.
 
-Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the step of one or
-two classes from the documents. Here every `| W-` row of their wire tables, and every row of their block
-tables, is compared with the step the code builds for that class with `Binding.reduce()`.
+Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the resolution of one or
+two games from the documents. Here every `| W-` row of their wire tables, and every row of their block
+tables, is compared with the resolution the code builds for that game with `Binding.reduce()`.
 """
 
 from __future__ import annotations
@@ -14,21 +14,61 @@ from functional import byoo
 from functional.examples import eligibility, letters, minimal, traceability
 from functional.glossary import ROOT
 from functional.model import Tier
+from support.hookup import with_persisting_hookup
 
 TRIALS = ROOT / "work-packages" / "WP14c-trials"
 ALL = {**byoo.WIRES, **byoo.CROSS}
 NAME = {id(w): k for k, w in ALL.items()}
 CROSS = set(byoo.CROSS)
 BLOCKS = {b.name: b for b in byoo.BLOCKS}
+RETIRED = {
+    "land": "actuate",
+    "observe": "observation",
+    "logging rules": "ledger rules",
+    "logging pipeline": "ledger pipeline",
+    "loss inputs": "measure inputs",
+    "loss evaluation": "metric evaluation",
+}  # the frozen trial records are not edited: they name the block as it was called
+RETIRED_PORTS = {
+    "answer": "move_result",
+    "proposal": "move",
+    "queries": "questions",
+    "losses": "metrics",
+}  # a port, and a type, as the trials called them
+RETIRED_TYPES = {
+    "Answer": "MoveResult",
+    "Proposal": "Move",
+    "OracleInputs": "MeasureInputs",
+    "RawLosses": "Measures",
+    "Losses": "MetricVector",
+}  # the trials' `Answer` is a byoo type, not the per-item `Answer` of `logical.oracles`
+
+
+def current(name: str) -> str:
+    """A block name, or a ``block.port`` end, as a frozen trial wrote it, in the code's words."""
+    block, dot, port = name.partition(".")
+    return RETIRED.get(block, block) + dot + RETIRED_PORTS.get(port, port)
+
+
+def bound(deployment):
+    """The deployment's binding with its persisting hookup bound."""
+    return with_persisting_hookup(deployment.binding(), deployment.persist)
+
+
+def unbound(deployment):
+    """The deployment's binding with no persisting hookup bound."""
+    return with_persisting_hookup(deployment.binding(), None)
+
+
 CASES = {
     "letters": lambda: letters.Office().binding(),
     "eligibility": lambda: eligibility.Board().binding(),
     "minimal": lambda: minimal.Desk().binding(),
-    "minimal, χ off": lambda: minimal.Desk(verbose=False).binding(),
+    "minimal, χ off": lambda: unbound(minimal.Desk()),
     "positions-only": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
-    "positions-only, χ off": lambda: minimal.Desk(minimal.Review(coupled=False), verbose=False).binding(),
-    "traceability": lambda: traceability.Office().binding(),  # χ off by default
-    "traceability, χ on": lambda: traceability.Office(verbose=True).binding(),
+    "positions-only, χ off": lambda: unbound(minimal.Desk(minimal.Review(coupled=False))),
+    "traceability": lambda: traceability.Office().binding(),  # no persisting hookup by default
+    "traceability, χ on": lambda: bound(traceability.Office()),
 }  # fmt: skip
 
 
@@ -59,7 +99,7 @@ def inside(binding) -> set[str]:
 
 
 def unfolded(binding) -> set[str]:
-    """The step before folding: the wires less those of a null coupling or to a dropped block."""
+    """The resolution before folding: the wires less those of a null coupling or to a dropped block."""
     off, gone = binding.filling.off, binding.nulls
     return {
         k
@@ -87,27 +127,30 @@ def misread(rows) -> list[str]:
     for ids, cells in rows:
         for i in ids:
             w = ALL[i]
-            if not (cells[2].startswith("as in") or w.source_type.__name__ in cells[2]):
+            kind = cells[2]
+            for was, now in RETIRED_TYPES.items():  # a cell may list several types
+                kind = kind.replace(was, now)
+            if not (cells[2].startswith("as in") or w.source_type.__name__ in kind):
                 issues.append(f"{i}: type {cells[2]!r}")
             got = mark(cells[3])
             if (got not in ("cross", None)) if i in CROSS else got != w.coupling:
                 issues.append(f"{i}: mark {cells[3]!r}")
         if len(ids) == 1 and "→" in cells[1]:
             w, ends = ALL[ids[0]], cells[1].replace("(next step)", "").split("→")
-            if [e.strip() for e in ends] != [f"{w.source.name}.{w.source_port}",
+            if [current(e.strip()) for e in ends] != [f"{w.source.name}.{w.source_port}",
                                              f"{w.target.name}.{w.target_port}"]:  # fmt: skip
                 issues.append(f"{ids[0]}: ends {cells[1]!r}")
     return issues
 
 
-def column(rows, col: int, chi: bool = True) -> set[str]:
-    """The ids a presence column marks present: ✓, and χ where χ is on. B's f and D's c are the
+def column(rows, col: int, hooked: bool = True) -> set[str]:
+    """The ids a presence column marks present: ✓, and χ where the hookup is bound. B's f and D's c are the
     folded convention (present unfolded, or only as the constant on the target port): absent."""
-    yes = ("✓", "χ") if chi else ("✓",)
+    yes = ("✓", "χ") if hooked else ("✓",)
     return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
 
 
-# Per trial: each wire table's columns of presence, the case each reads, and the step it is compared
+# Per trial: each wire table's columns of presence, the case each reads, and the resolution it is compared
 # with (reduced, or unfolded). Trial A's tables have no presence column: see the tests below.
 COLUMNS = {
     "B": [(0, 4, "minimal", unfolded), (0, 4, "minimal, χ off", unfolded),
@@ -127,12 +170,12 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 
 
 @pytest.mark.parametrize(("trial", "spec"), [(t, s) for t, ss in COLUMNS.items() for s in ss])
-def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
-    table, col, case, step = spec
+def test_each_trial_s_wire_set_is_the_code_s_for_each_game_it_derived(trial, spec):
+    table, col, case, wires_of = spec
     rows, binding = tables(trial)[table], CASES[case]()
-    chi = "verbose persistence" not in binding.nulls
-    assert column(rows, col, chi) - CROSS == step(binding), case
-    assert column(rows, col, chi) & CROSS == CROSS
+    hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound
+    assert column(rows, col, hooked) - CROSS == wires_of(binding), case
+    assert column(rows, col, hooked) & CROSS == CROSS
 
 
 def test_trial_a_s_letters_table_lists_the_code_s_wires():
@@ -141,7 +184,7 @@ def test_trial_a_s_letters_table_lists_the_code_s_wires():
 
 
 def test_trial_a_s_eligibility_wires_are_the_code_s_with_w17_on_its_primary_reading():
-    """Round 1's one caveat (C-K1 under the empty role policy, settled at 14:11): A also gave an
+    """Round 1's one caveat (C-K1 under "the empty role policy" of trial A, settled at 14:11): A also gave an
     alternative without W-17. The primary reading is the code's; the alternative differs by W-17 only."""
     listed = re.search(r"^Present: (.*?) \(W-17 per E1\)", text("A"), flags=re.MULTILINE)
     primary, code = set(expand(listed.group(1))), inside(CASES["eligibility"]())
@@ -180,8 +223,8 @@ def test_each_trial_s_block_tables_give_the_code_s_roles_tiers_order_and_statuse
     for line in [*text(trial).splitlines(), ""]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         cells = cells[1:] if cells[0].isdigit() else cells
-        if line.startswith("|") and cells[0] in BLOCKS and len(cells) > 3:
-            cur.append(cells)
+        if line.startswith("|") and current(cells[0]) in BLOCKS and len(cells) > 3:
+            cur.append([current(cells[0]), *cells[1:]])
         elif cur:
             found, cur = [*found, cur], []
     assert len(found) == len(BLOCK_TABLES[trial])
@@ -202,3 +245,19 @@ def test_a_planted_wrong_row_is_caught():
     assert misread(rows) == ["W-19: type 'Positions'", "W-19: mark 'C-K3'",
                              "W-25: mark 'C-K4 rule'", "W-25: ends 'observe.positions → loss inputs.after'"]  # fmt: skip
     assert column([(["W-16"], ["W-16", "", "", "", "c"])], 4) == set()  # D's c is absent
+
+
+def test_each_retired_name_is_still_read_in_the_frozen_trials_and_is_no_block_of_the_code():
+    for old, new in RETIRED.items():
+        assert any(re.search(rf"\| {old} \|", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in BLOCKS and new in BLOCKS, old
+    ports = {
+        p.name for b in byoo.BLOCKS for p in (*b.inputs, *b.outputs)
+    }  # and each retired port and type
+    types = {t.__name__ for t in byoo.TYPES}
+    for old, new in RETIRED_PORTS.items():
+        assert any(re.search(rf"\.{old}\b", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in ports and new in ports, old
+    for old, new in RETIRED_TYPES.items():
+        assert any(re.search(rf"\| {old} \|", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in types and new in types, old

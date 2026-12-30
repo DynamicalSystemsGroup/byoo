@@ -116,6 +116,34 @@ def test_a_requirement_marked_tested_names_only_existing_tests(data):
     assert any("LR-1: marked tested, but no test" in p for p in problems)
 
 
+SUPPORT_TEST = "tests/support/test_support_world.py::test_the_fault_kinds_are_not_here"
+
+
+def test_a_requirement_may_cite_a_test_of_the_emulated_world_under_tests_support(data):
+    existing = "tests/support/test_support_faults.py::test_the_fault_kinds"
+    assert existing in rq.test_nodes()
+    assert rq.check(mutated(data, "LR-1", verified_by=[existing])) == []
+    problems = rq.check(mutated(data, "LR-1", verified_by=[SUPPORT_TEST]))
+    assert any("LR-1: marked tested, but no test" in p and SUPPORT_TEST in p for p in problems)
+
+
+@pytest.mark.parametrize(
+    "outside",
+    [
+        "tests/physical/test_phys_unit_emulated_bind.py::test_x",
+        "tests/scripts/test_carve_list.py::test_x",
+        "tests/other/test_support_world.py::test_x",
+    ],
+)
+def test_a_test_under_any_other_folder_is_refused_and_the_message_names_the_three_places(
+    data, outside
+):
+    problems = rq.check(mutated(data, "LR-1", verified_by=[outside], status="planned"))
+    assert any(
+        outside in p and "tests/logical, tests/functional or tests/support" in p for p in problems
+    ), problems
+
+
 def test_a_planned_requirement_may_name_a_test_that_does_not_exist_yet(data):
     ghost = ["tests/logical/test_logical_core.py::test_no_such_test"]
     assert rq.check(mutated(data, "LR-1", verified_by=ghost, status="planned")) == []
@@ -272,11 +300,11 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
         return lg.check(out, functional)
 
     assert any("clashes" in p for p in add(term="listing"))
-    assert any("clashes" in p for p in add(aka=["proposal"]))
+    assert any("clashes" in p for p in add(aka=["move"]))
     assert any("clashes" in p for p in add(term="Listing Evaluation"))
     assert any("already bound" in p for p in add(symbol="n"))
     assert any("already bound" in p for p in add(symbol="\\Gamma^{\\ast}"))
-    assert any("already the name" in p for p in add(term="seat"))
+    assert any("already the name" in p for p in add(term="role at a stage"))
     assert any("overlaps the functional" in p for p in add(term="state machine"))
     assert any("no source" in p for p in add(sources=[]))
     assert any("not declared" in p for p in add(section="nowhere"))
@@ -285,17 +313,44 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
 
 def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
     by = {t["term"]: {lg.norm(o["with"]): o["how"] for o in t["overlaps"]} for t in terms["terms"]}
-    assert by["policy slot"]["policy"] == "distinct"
+    assert by["function slot"].get("computation slot") == "specialises"
+    assert by["function slot"].get("slot") == "specialises"
+    assert "policy" not in by["function slot"]
     assert by["base component"]["component"] == "distinct"
+    assert by["slot"].get("computation slot") == "specialises"
+    assert by["slot"].get("data flow slot") == "distinct"
+    assert by["fitting"].get("binding") == "specialises"
+    assert by["fitting"].get("adapter") == "specialises"
+    assert by["simulator binding"].get("binding") == "specialises"
     assert (
-        by["slot"]["computation slot"] == "distinct" and by["slot"]["data flow slot"] == "distinct"
-    )
+        by["bind"].get("binding") == "distinct"
+    )  # the call that makes a binding is no kind of binding
+    assert by["execute-declared resolution"].get("resolution map") == "specialises"
+    assert "step" not in by["execute-declared resolution"]
+    for adapter in (
+        "adapter outcomes",
+        "how an adapter reports a change",
+        "read through a domain adapter",
+    ):
+        assert by["adapter"].get(adapter) == "distinct"
     assert by["read action"]["action"] == "specialises"
     broken = copy.deepcopy(terms)
-    next(t for t in broken["terms"] if t["term"] == "policy slot")["overlaps"] = []
-    assert any("policy" in p and "overlaps" in p for p in lg.check(broken))
-    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["policy slot"]
-    assert "role policy" in meaning and "logging policy" in meaning
+    next(t for t in broken["terms"] if t["term"] == "base component")["overlaps"] = []
+    assert any("component" in p and "overlaps" in p for p in lg.check(broken))
+    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["function slot"]
+    assert "roles slot" in meaning and "ledger slot" in meaning and "computation slot" in meaning
+
+
+def test_a_stale_citation_of_the_functional_wording_is_corrected(terms):
+    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}
+    assert (
+        "raw measure output" in meaning["widened type"]
+        and "raw output" not in meaning["widened type"]
+    )
+    declaration = next(t for t in terms["terms"] if t["term"] == "declaration")
+    assert "game declaration" in declaration["aka"]
+    for term in ("bind", "adapter"):
+        assert term in meaning
 
 
 def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
@@ -314,11 +369,12 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
     "name",
     [
         "declaration", "pre-soldered", "slot content", "assembly function", "widened type",
-        "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",
-        "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",
-        "policy slot", "slot kinds",
+        "execute-declared resolution", "LoopBinding", "boundary", "fitting", "role at a stage", "granted action",
+        "role's listing", "listed variables", "guard on a live action", "procedure", "live action", "consider",
+        "soldered", "base component", "oracle pattern", "processor",
+        "function slot", "slot kinds",
         # FA-1 section 7's new terms for D-7, and the terms of the review round
-        "hooks", "scoped items", "finding", "candidate", "process hook", "latency",
+        "hooks", "scoped items", "answer", "candidate", "process hook", "latency",
         "emulated world", "battery", "board configuration option", "declared reads",
         "assembling function",
     ],
@@ -326,6 +382,27 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
 def test_each_term_the_units_reported_is_a_term_or_a_name_of_one(terms, name):
     mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
     assert lg.norm(name) in mine
+
+
+def test_the_retired_names_are_no_term_of_the_glossary(terms):
+    """seat, seat view, knob, live knob, instrument, panel, interlock, finding, processor pattern and the
+    expected-loss and step entries are named by the glossary's words; `processor` stays an aka of the oracle
+    pattern, nothing else, and no retired name is an aka of another term."""
+    terms_only = {lg.norm(t["term"]): t["id"] for t in terms["terms"]}
+    gone = ("seat", "seat view", "knob", "live knob", "instrument", "panel", "interlock", "finding", "processor",
+            "processor pattern", "expected loss impact", "execute declared step")  # fmt: skip
+    for name in gone:
+        assert lg.norm(name) not in terms_only, name
+    akas = {lg.norm(a): t["id"] for t in terms["terms"] for a in t["aka"]}
+    assert {a: i for a, i in akas.items() if a in set(map(lg.norm, gone)) - {"processor"}} == {}
+    pattern = next(t for t in terms["terms"] if t["term"] == "oracle pattern")
+    assert pattern["aka"] == ["processor"]
+    ids = {t["id"] for t in terms["terms"]}
+    assert not ids & {"seat", "knob", "live-knob", "instrument", "panel", "interlock", "seat-view",
+                      "finding", "processor", "processor-pattern", "expected-loss-impact",
+                      "execute-declared-step"}  # fmt: skip
+    assert {"answer", "granted-action", "guard-on-live-action", "listed-variables", "live-action", "oracle-pattern",
+            "role-at-stage", "role-listing", "expected-metric-impact", "execute-declared-resolution"} <= ids  # fmt: skip
 
 
 def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
@@ -352,7 +429,7 @@ def test_the_glossary_markdown_equals_the_generated_text(terms):
 
 def test_a_stale_glossary_file_fails_the_check_mode(terms, tmp_path):
     stale = tmp_path / "glossary.md"
-    stale.write_text(lg.render(terms).replace("seat", "chair", 1), encoding="utf-8")
+    stale.write_text(lg.render(terms).replace("role at a stage", "chair", 1), encoding="utf-8")
     assert lg.main(["--check"], target=stale) == 1
     stale.write_text(lg.render(terms), encoding="utf-8")
     assert lg.main(["--check"], target=stale) == 0
@@ -417,13 +494,13 @@ def test_every_public_declaration_field_is_named_in_the_records() -> None:
     unnamed = [
         f"{cls}.{f.name}"
         for cls in (
-            "ClassDecl",
+            "GameDeclaration",
             "Action",
             "Hooks",
             "Condition",
             "Roles",
+            "Metrics",
             "Metric",
-            "Loss",
             "Rule",
             "EventKind",
             "LogRule",

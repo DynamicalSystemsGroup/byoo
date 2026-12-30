@@ -1,10 +1,10 @@
-"""R-18 on the placement guide (WP14d-U16, D-11, LR-44): each common policy is a class that fills only its slots.
+"""R-18 on the placement guide (D-11, LR-44): each common rule is a game that fills only its slots.
 
-Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
-declarations alone (ClassDecl: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
-world (:class:`~logical.binding.Plant`, sensors, an actuator) as a simulator, and run through the board to show the
-policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
-class declares. Person-level separation of duty is listed with its reason.
+Each common rule of ``notes/mission-2/logical/placement.md`` is a game of ``logical.examples.placement`` built from
+declarations alone (GameDeclaration: actions, grants, conditions, metrics, log rules, event kinds), bound to the emulated
+world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show what the
+rule does. The guide's code blocks are the source of those games, and its table is checked against what each
+game declares. Person-level separation of duty is listed with its reason.
 """
 
 from __future__ import annotations
@@ -16,44 +16,45 @@ from pathlib import Path
 
 import pytest
 from functional import base as ex
-from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.base import ALLOWED, Act, HeldState, Permissible, Pos, Who
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import components
 from logical.components import BASE
 from logical.examples import placement as px
 from logical.slots import fills_only_slots
+from support.harness import emulated_bind
+from support.world import Actuator, EmulatedWorld, Sensor
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
 CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
-# The instance: an authority, a store for the logging pipeline and an emulated world, in memory.
+# The deployment: an authority, a store for the ledger pipeline and an emulated world, in memory.
 
 
 class Rig:
-    """A class bound as a simulator: people with claims, one plant, and optional oracles, supply, sensors."""
+    """A game bound over the emulated world: people with claims and optional measures, supply, sensors."""
 
-    def __init__(self, decl, state, stage, people, *, oracles=(), supply=None, sensors=None):
-        self.decl, self.plant, self.stores = decl, bd.Plant(state), {}
+    def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
+        self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.plant) if sensors else [bd.Sensor("plant", self.plant)]
-        act = bd.Actuator(decl, self.plant, supply=supply)
-        pipe = self.pipeline if decl.logging is not None else None
+        sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
+        act = Actuator(decl, self.world, supply=supply)
+        pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
-        processors = components.oracle_calls(tuple(oracles)) if decl.metric else None
-        self.binding = bd.bind(decl, self.plant, sensing, act, custodian, processors=processors)
-        bd.assert_simulator(self.binding)
+        oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
+        self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
-        self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
+        self.x = {"world": self.world.snapshot(), "held": HeldState({"c1": Pos(stage)})}
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = self.claims.get(i["credential"])
-        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     def pipeline(self, i):
@@ -64,58 +65,58 @@ class Rig:
                 self.stores.setdefault(s, []).append(z)
         return {"entries": tuple(out)}
 
-    def step(self, who, action, case="c1", params=None, outside=None):
-        """One step; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
+    def resolve(self, who, action, case="c1", params=None, outside=None):
+        """One resolution; returns the decision as ``"permissible"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
-        shock = self.plant.disturbance(outside)
+        shock = self.world.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
-        self.x, v = self.ev.step(self.x, inputs)
-        d, answer = v["decide.decision"], v["land.answer"]
-        refusals = () if isinstance(d, Permit) else d.refusals
+        self.x, v = self.ev.resolve(self.x, inputs)
+        d, move_result = v["decide.decision"], v["actuate.move_result"]
+        refusals = () if isinstance(d, Permissible) else d.refusals
         verdict = (
-            "permit"
-            if isinstance(d, Permit)
+            "permissible"
+            if isinstance(d, Permissible)
             else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
         )
-        return verdict, answer and answer.kind
+        return verdict, move_result and move_result.kind
 
     @property
     def stage(self):
         return self.x["held"].sigma["c1"].stage
 
     def value(self, var):
-        return self.plant.values()[("c1", var)]
+        return self.world.values()[("c1", var)]
 
 
 def total(cases):
-    """The instance's oracle: the first bound variable's value, summed over the held cases."""
+    """The deployment's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 
-ROLE = ("role check", "not permitted to the role")
-GUARD = ("state check", "not permitted")
+ROLE = ("role check", "not permissible to the role")
+GUARD = ("state check", "not admissible")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
-OK = ("permit", "no write")
-LANDED = ("permit", "landed")
+OK = ("permissible", "no write")
+ACTUATED = ("permissible", "actuated")
 
 # Who verifies and who validates.
 
 
 @pytest.mark.parametrize("validator", ["human", "agent"])
-def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choice(validator):
+def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_game_s_choice(validator):
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(px.verification(validator), {("c1", "body"): ""}, "prepared", people)
-    assert GUARD in rig.step("bot", "verify")[0]  # the machine's check refuses an empty body
-    rig.plant.put(("c1", "body"), "text")
-    assert ROLE in rig.step("hal", "verify")[0]  # a person is not granted verify
-    assert rig.step("bot", "verify") == OK and rig.stage == "verified"
+    assert GUARD in rig.resolve("bot", "verify")[0]  # the machine's check refuses an empty body
+    rig.world.put(("c1", "body"), "text")
+    assert ROLE in rig.resolve("hal", "verify")[0]  # a person is not granted verify
+    assert rig.resolve("bot", "verify") == OK and rig.stage == "verified"
     ok, no = ("hal", "bot") if validator == "human" else ("bot", "hal")
-    assert ROLE in rig.step(no, "validate")[0]
-    assert rig.step(ok, "validate") == OK and rig.stage == "validated"
+    assert ROLE in rig.resolve(no, "validate")[0]
+    assert rig.resolve(ok, "validate") == OK and rig.stage == "validated"
 
 
-def test_the_two_validation_classes_differ_in_the_one_grant_alone():
+def test_the_two_validation_games_differ_in_the_one_grant_alone():
     human, agent = px.verification("human"), px.verification("agent")
     assert human.roles.grants ^ agent.roles.grants == {
         ("human", "validate", "*"),
@@ -138,13 +139,13 @@ def test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alon
     people = {"wes": ["writers"], "ed": ["editors"], "pat": ["printers"]}
     rig = Rig(decl, {("c1", "text"): ""}, "drafting", people)
     for who, action in [("ed", "review"), ("pat", "publish"), ("ed", "draft")]:
-        assert ROLE in rig.step(who, action)[0]  # not their concern
+        assert ROLE in rig.resolve(who, action)[0]  # not their concern
     for who, action, stage in [
         ("wes", "draft", "reviewing"),
         ("ed", "review", "publishing"),
         ("pat", "publish", "published"),
     ]:
-        assert rig.step(who, action) == OK and rig.stage == stage
+        assert rig.resolve(who, action) == OK and rig.stage == stage
 
 
 def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case():
@@ -152,20 +153,20 @@ def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case(
     holds = {r: {n for g, n, _ in decl.roles.grants if g == r} for r, _, _ in decl.roles.grants}
     assert holds == {"preparer": {"prepare"}, "approver": {"approve"}}
     rig = Rig(decl, {("c1", "terms"): "x"}, "new", {"pru": ["preparers"], "abe": ["approvers"]})
-    assert ROLE in rig.step("abe", "prepare")[0]
-    assert rig.step("pru", "prepare") == OK and rig.stage == "prepared"
-    assert ROLE in rig.step("pru", "approve")[0]  # the preparing role cannot approve
-    assert rig.step("abe", "approve") == OK and rig.stage == "approved"
+    assert ROLE in rig.resolve("abe", "prepare")[0]
+    assert rig.resolve("pru", "prepare") == OK and rig.stage == "prepared"
+    assert ROLE in rig.resolve("pru", "approve")[0]  # the preparing role cannot approve
+    assert rig.resolve("abe", "approve") == OK and rig.stage == "approved"
 
 
 def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles():
     """R-18's exception: permission reads roles, never the actor (CON-11), so four eyes between persons fails."""
     rig = Rig(px.four_eyes(), {("c1", "terms"): "x"}, "new", {"pat": ["preparers", "approvers"]})
-    assert rig.step("pat", "prepare") == OK
+    assert rig.resolve("pat", "prepare") == OK
     assert (
-        rig.step("pat", "approve") == OK and rig.stage == "approved"
+        rig.resolve("pat", "approve") == OK and rig.stage == "approved"
     )  # the same person, both eyes
-    # nothing a class declares can see the actor: a condition reads the belief, which holds none
+    # nothing a game declares can see the actor: a condition reads the belief, which holds none
     assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
 
 
@@ -191,15 +192,15 @@ class Now:
 
 
 def clocked(now=EARLY):
-    """The deadline class with its clock bound as a sensor (the world holds no clock variable)."""
+    """The deadline game with its clock bound as a sensor (the world holds no clock variable)."""
     source = Now(now)
     clock = bd.clock_sensor(source)
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
-    sensors = lambda plant: [
+    sensors = lambda world: [
         clock,
-        bd.Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
+        Sensor("world", world, {"due": "due", "last_check": "last_check"}),
     ]
-    supply = lambda plant, case, action, params: {"last_check": clock.instant()}
+    supply = lambda world, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
     rig.source = source
     return rig
@@ -207,20 +208,20 @@ def clocked(now=EARLY):
 
 def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
     rig = clocked()
-    assert GUARD in rig.step("wes", "escalate")[0]  # not yet overdue
-    assert rig.step("wes", "complete") == OK and rig.stage == "done"
+    assert GUARD in rig.resolve("wes", "escalate")[0]  # not yet overdue
+    assert rig.resolve("wes", "complete") == OK and rig.stage == "done"
     late = clocked(LATE)
-    assert GUARD in late.step("wes", "complete")[0]
-    assert late.step("wes", "escalate") == OK and late.stage == "escalated"
+    assert GUARD in late.resolve("wes", "complete")[0]
+    assert late.resolve("wes", "escalate") == OK and late.stage == "escalated"
 
 
 def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
     rig = clocked()
-    assert rig.step("wes", "check up") == LANDED and rig.stage == "open"
+    assert rig.resolve("wes", "check up") == ACTUATED and rig.stage == "open"
     assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
-    assert GUARD in rig.step("wes", "check up")[0]
+    assert GUARD in rig.resolve("wes", "check up")[0]
     rig.source.at = datetime.fromisoformat(NEXT_DAY)
-    assert rig.step("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
+    assert rig.resolve("wes", "check up") == ACTUATED and rig.value("last_check") == NEXT_DAY
 
 
 # Corroborating a surprise, by the pattern of logical.examples.sensing.
@@ -228,73 +229,75 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
 
 def corroborating(a, b, accepted=10.0):
     state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
-    sensors = lambda plant: [
-        bd.Sensor("sensor a", plant, {"reading_a": "reading_a"}),
-        bd.Sensor("sensor b", plant, {"reading_b": "reading_b"}),
-        bd.Sensor("record", plant, {"accepted": "accepted"}),
+    sensors = lambda world: [
+        Sensor("sensor a", world, {"reading_a": "reading_a"}),
+        Sensor("sensor b", world, {"reading_b": "reading_b"}),
+        Sensor("record", world, {"accepted": "accepted"}),
     ]
     return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
 
 
 def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates_it():
     rig = corroborating(30.0, 10.0)
-    assert GUARD in rig.step("wes", "accept", params={"accepted": 30.0})[0]
-    assert rig.step("wes", "flag") == OK and rig.stage == "corroborating"
-    assert GUARD in rig.step("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
-    rig.plant.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
-    assert rig.step("wes", "confirm", params={"accepted": 30.0}) == LANDED
+    assert GUARD in rig.resolve("wes", "accept", params={"accepted": 30.0})[0]
+    assert rig.resolve("wes", "flag") == OK and rig.stage == "corroborating"
+    assert GUARD in rig.resolve("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
+    rig.world.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
+    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == ACTUATED
     assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
 
 
 def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     rig = corroborating(12.0, 12.0)
-    assert GUARD in rig.step("wes", "flag")[0]
-    assert rig.step("wes", "accept", params={"accepted": 12.0}) == LANDED
+    assert GUARD in rig.resolve("wes", "flag")[0]
+    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == ACTUATED
     assert rig.value("accepted") == 12.0
 
 
-# Budgets and quality targets: a loss with its tolerance, read through C-K4's condition.
+# Budgets and quality targets: a metric with its acceptable range, read through C-K4's condition.
 
 
-def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
-    rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, oracles=[total])
-    spend = lambda to: rig.step("amy", "spend", params={"spent": to})
+def test_a_measured_metric_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
+    rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, measures=[total])
+    spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(
         "spend"
     )  # C-K4: the guard reads the measurement, so a new one stales it
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
-    assert rig.step("amy", "a_y", case=None) == LANDED  # L = 150, over the cap of 100
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
-    rig.plant.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
+    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
     assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
-    assert rig.step("amy", "a_y", case=None) == LANDED
-    assert spend(130.0) == LANDED and rig.value("spent") == 130.0
-    assert rig.step("amy", "a_y", case=None) == LANDED
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
+    assert spend(130.0) == ACTUATED and rig.value("spent") == 130.0
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
     assert GUARD in spend(140.0)[0]  # budget exhausted once measured
 
 
 def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them():
-    rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, oracles=[total])
-    measure = lambda: rig.step("qua", "a_y", case=None)
+    rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, measures=[total])
+    take_reading = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
-    assert measure() == LANDED and GUARD in rig.step("qua", "ship")[0]
-    assert rig.step("qua", "rework", params={"defects": 7.0}) == (
+    assert take_reading() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]
+    assert rig.resolve("qua", "rework", params={"defects": 7.0}) == (
         (("rule check", "improvement rule broken"),),
         None,
     )
-    assert rig.step("qua", "rework", params={"defects": 1.0}) == LANDED
-    assert GUARD in rig.step("qua", "ship")[0]  # the last measurement still says 5
-    assert measure() == LANDED and rig.step("qua", "ship") == OK and rig.stage == "shipped"
+    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == ACTUATED
+    assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
+    assert (
+        take_reading() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
+    )
 
 
-# Audit trails: a logging rule persists exactly the named kinds.
+# Audit trails: a ledger rule persists exactly the named kinds.
 
 
 def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
     rig = Rig(px.audit_trail(), {("c1", "note"): ""}, "new", {"ann": ["clerks"]})
-    rig.step("ann", "close")  # refused: not afforded at new
-    rig.step("ann", "file", params={"note": "n"})
-    rig.step("ann", "close")
+    rig.resolve("ann", "close")  # refused: not afforded at new
+    rig.resolve("ann", "file", params={"note": "n"})
+    rig.resolve("ann", "close")
     kinds = [z.env.kind for z in rig.stores["audit"]]
     assert kinds == [
         "decision",
@@ -304,8 +307,8 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
         "decision",
         "stage entered",
     ]
-    raised = {"decision", "refusal", "landing", "stage entered", "noted"}
-    assert raised - set(kinds) == {"landing", "noted"}  # raised, never named, never persisted
+    raised = {"decision", "refusal", "actuation", "stage entered", "noted"}
+    assert raised - set(kinds) == {"actuation", "noted"}  # raised, never named, never persisted
     assert {z.env.actor.subject for z in rig.stores["audit"]} == {"ann"}
     entered = [z.payload for z in rig.stores["audit"] if z.env.kind == "stage entered"]
     assert entered == [
@@ -318,37 +321,37 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 # Quarantine with re-entry (19:45).
 
 
-def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
+def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_allows():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
-    assert rig.step("wo", "work", params={"output": "o"}) == LANDED
-    assert rig.step("mo", "quarantine", params={"cause": "bad batch"}) == LANDED
+    assert rig.resolve("wo", "work", params={"output": "o"}) == ACTUATED
+    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == ACTUATED
     assert rig.stage == "quarantined"
     held = [("wo", "work", {"output": "o"}), ("mo", "quarantine", {"cause": "c"})]
     for who, action, params in held:  # granted, but the process affords neither here
-        assert NOT_AFFORDED in rig.step(who, action, params=params)[0]
-    assert ROLE in rig.step("re", "work", params={"output": "o"})[0]
-    assert ROLE in rig.step("mo", "release")[0]  # a monitor cannot re-enter the case
-    assert GUARD in rig.step("re", "release")[0]  # the cause is still held
-    rig.plant.put(("c1", "cause"), "")
-    assert rig.step("re", "release") == OK and rig.stage == "active"
-    assert rig.step("wo", "work", params={"output": "p"}) == LANDED
+        assert NOT_AFFORDED in rig.resolve(who, action, params=params)[0]
+    assert ROLE in rig.resolve("re", "work", params={"output": "o"})[0]
+    assert ROLE in rig.resolve("mo", "release")[0]  # a monitor cannot re-enter the case
+    assert GUARD in rig.resolve("re", "release")[0]  # the cause is still held
+    rig.world.put(("c1", "cause"), "")
+    assert rig.resolve("re", "release") == OK and rig.stage == "active"
+    assert rig.resolve("wo", "work", params={"output": "p"}) == ACTUATED
 
 
-def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
-    """Nothing in the class requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
+def test_a_quarantine_cause_is_unguarded_non_empty_a_game_s_choice():
+    """Nothing in the game requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
-    assert rig.step("mo", "quarantine", params={"cause": ""}) == LANDED
+    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == ACTUATED
     assert rig.stage == "quarantined"
     assert (
-        rig.step("re", "release") == OK and rig.stage == "active"
+        rig.resolve("re", "release") == OK and rig.stage == "active"
     )  # the empty cause is cleared at once
 
 
 def spied(decl, calls):
-    """The class with each condition's function replaced by one that records what it is given."""
+    """The game with each condition's function replaced by one that records what it is given."""
 
     def spy(c):
         def fn(*args, **kw):
@@ -365,14 +368,14 @@ def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
     calls = []
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(spied(px.verification("human"), calls), {("c1", "body"): "x"}, "prepared", people)
-    assert rig.step("bot", "verify") == OK
+    assert rig.resolve("bot", "verify") == OK
     rig = Rig(
         spied(px.quarantine(), calls),
         {("c1", "output"): "", ("c1", "cause"): ""},
         "quarantined",
         {"re": ["reviewers"]},
     )
-    assert rig.step("re", "release") == OK
+    assert rig.resolve("re", "release") == OK
     assert {name for name, _, _ in calls} == {"consistent", "cleared"}
     for name, args, kw in calls:
         assert kw == {} and len(args) == 1 and isinstance(args[0], ex.Belief), name
@@ -381,9 +384,9 @@ def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
         assert not hasattr(belief, "actor") and not hasattr(belief, "roles"), name
 
 
-# The guide: its code is the classes' source, its table is what the classes declare, and it lists what cannot be.
+# The guide: its code is the games' source, its table is what the games declare, and it lists what cannot be.
 
-POLICIES = {
+COMMON_RULES = {
     "verification": (px.consistent, px.verification),
     "concerns": (px.concerns,),
     "four_eyes": (px.four_eyes,),
@@ -408,16 +411,14 @@ DECLS = {
 
 
 def source(key):
-    return "\n\n".join(inspect.getsource(f) for f in POLICIES[key]).rstrip()
+    return "\n\n".join(inspect.getsource(f) for f in COMMON_RULES[key]).rstrip()
 
 
 def parts_of(d):
-    """The parts and couplings a class's declarations fill: the guide's columns, read off the ClassDecl."""
+    """The parts and couplings a game's declarations fill: the guide's columns, read off the GameDeclaration."""
     parts = ["process"] + ["domain"] * bool(d.conditions or d.scope)
     parts += (
-        ["role"] * bool(d.roles)
-        + ["metric"] * bool(d.metric)
-        + ["logging"] * (d.logging is not None)
+        ["role"] * bool(d.roles) + ["metric"] * bool(d.metric) + ["ledger"] * (d.ledger is not None)
     )
     k = (
         ["C-K1"] * bool(d.roles)
@@ -425,29 +426,29 @@ def parts_of(d):
         + ["C-K3"] * bool(d.metric)
     )
     k += ["C-K4"] * bool(any(c.y for c in d.conditions) or any(a.rule for a in d.actions))
-    k += ["C-K5"] * bool(d.logging and any(r.sigma for r in d.logging))
-    k += ["C-K6"] * bool(d.logging and any(r.observed for r in d.logging))
+    k += ["C-K5"] * bool(d.ledger and any(r.sigma for r in d.ledger))
+    k += ["C-K6"] * bool(d.ledger and any(r.observation_variables for r in d.ledger))
     return parts, k
 
 
 def table():
-    """The guide's table, by the class function of each row (``-`` for a policy that cannot be expressed)."""
+    """The guide's table, by the game function of each row (``-`` for a common rule that cannot be expressed)."""
     section = GUIDE.read_text(encoding="utf-8").split("\n## Table\n")[1].split("\n## 1.")[0]
     rows = [
         [c.strip() for c in line.strip().strip("|").split("|")]
         for line in section.splitlines()
-        if line.startswith("| ") and not line.startswith("| Policy") and "---" not in line
+        if line.startswith("| ") and not line.startswith("| Common rule") and "---" not in line
     ]
     return {r[2].strip("`"): r for r in rows}
 
 
-def test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason():
+def test_each_placed_rule_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason():
     rows = table()
-    assert set(rows) == set(POLICIES) | {"-"}
-    for key in POLICIES:
+    assert set(rows) == set(COMMON_RULES) | {"-"}
+    for key in COMMON_RULES:
         assert fills_only_slots(source(key)) == [], (
             key
-        )  # the class fills slots and writes no block, wire or type
+        )  # the game fills slots and writes no block, wire or type
         assert rows[key][1] == "yes", key
         parts, couplings = parts_of(DECLS[key])
         assert rows[key][3].split(", ") == parts, key
@@ -465,7 +466,7 @@ def test_the_examples_module_as_a_whole_defines_no_block_body_wire_or_port_type(
     assert fills_only_slots(Path(px.__file__).read_text(encoding="utf-8")) == []
 
 
-def test_the_guide_s_code_blocks_are_the_source_of_the_test_classes():
+def test_the_guide_s_code_blocks_are_the_source_of_the_test_games():
     guide = GUIDE.read_text(encoding="utf-8")
-    for key in POLICIES:
+    for key in COMMON_RULES:
         assert f"<!-- code: {key} -->\n```python\n{source(key)}\n```\n" in guide, key

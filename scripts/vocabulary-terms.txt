@@ -1,0 +1,87 @@
+# The code names retired (the identifier check: scripts/check_vocabulary.py --identifiers).
+#
+# Made from the rename table of work-packages/WP20-rename-list.md: the rows whose Kind is `every sense`, the picture's
+# rows (Kind `picture`) and the `verbose` row (Kind `verbose`), and by the ACE's call `loss` and `permit`. A name is
+# read as lower-case words split at underscores, capitals, digits and anything else, and a term hits a name when its
+# words are a run of the name's words: `step` holds `land_step` and `StepKind`; `class decl` is `ClassDecl` (and
+# `class_decl`). Case does not matter, so `plant` is both `plant` and `Plant`, and `outcome` is also the lower-case
+# word.
+#
+# The last word of a term also matches its inflections: `s`, `es`, `ed`, `ing`, and with a final `e` dropped `ed`
+# and `ing` (`step` holds `steps`; `processor` holds `processors`; `land` holds `landed`, `landing`; `observe`
+# holds `observed`, `observing`; `pairing` holds `pairings`; a doubled final consonant before `ed` and `ing` too:
+# `step` holds `stepped`, `stepping`; `permit` holds `permitted`; `heat`, `park` and `show` do not double). Another word that only begins with a term is not a
+# hit (`landscape`, `steppe`, `Stepford`, `stepwise`, `landlord`), and a term of several words is a run of words, so
+# `classdecl` and `DOMAINONTOLOGY` (one word each) are not `class decl` and `domain ontology`: write
+# `ClassDecl` and `DOMAIN_ONTOLOGY` and they are.
+#
+# In (the Kind `every sense` rows, one term each):
+#   step -> resolve              land -> actuate             observe -> observation or reading
+#   ClassDecl -> game_declaration (written `class decl`)     pairing -> world_model_and_rules
+#   waiver -> warning            tolerance -> acceptable_range   processor -> oracle
+#   tracking -> ledger or case_state     plant and Plant -> world or emulated, emulated_world (one term)
+#   Outcome -> move_result (also catches the lower-case `outcome`, which the one-sense row below keeps in
+#   some senses: the allow table says which)
+#   domain ontology -> world_model       process ontology -> rules      event log -> logs
+#   seat -> role_at_stage, listings      knob -> action      panel -> listed_variables
+#   instrument -> listing                interlock -> guard
+#   (the picture's words: `crew-stations.md` keeps them as its rows; spec/ and tests/ name the code by the glossary's words)
+# In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
+# In, by the ACE's call, for one kind: `attribute: logging`, the attribute `d.logging`, the ledger slot's old
+# name. A term written `kind: words` is a hit in names of that kind only (the kinds are those of the extractor:
+# attribute, function, keyword argument, ...), so the standard library's `logging` (`import logging`,
+# `logging.getLogger`, which are an import and a name) and the custodian's logs are not hits and need no allow row.
+# The ledger slot's other names (`logging_slot`, a `logging=` keyword) are found by the sorted search and the review.
+#
+# In, by the ACE's call, two words of Kind `one sense`: `loss` and `permit`. No name in `spec/` or `tests/` holds
+# either (the identifier check finds none), and neither keeps a sense in code, so they need no allow row and a
+# later name that holds one is a hit.
+#
+# Out, with the reason (this file holds only the names retired in every sense, and the two words above; the
+# rest is the sorted search's and the review's, because a word kept in another sense is ordinary and a script
+# cannot tell):
+#   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,
+#   logging (as any name but the attribute above), surface, finding, proposal: Kind `one sense`.
+#   tier: Kind `one sense`; kept as a level of abstraction.
+#   Port, port: Kind `avoid`; `Port` is kept as a block's typed connection point (call 1).
+#   operator, measurement, cause, effect, policy, protocol, control, model, system, score: Kind `avoid`;
+#   several say-instead words by sense, each kept where the glossary or an outside interface keeps it.
+#
+# Not read by this check: the ids of a parametrised test that pytest builds from argvalue strings (31 collected ids
+# at this unit hold a retired word only there, for example `[step-generated]`). Strings are data; each such id is
+# renamed with its data by the unit that renames the data, as a row of the rename list's test ids, and the sorted
+# search covers them.
+#
+# [allowed] lists names, as words in sequence, that hold a term and are allowed whole: the block that persists
+# the verbose store keeps its names, and `planted` and `planting` are the ordinary verb (a planted fault in a test's
+# name), which the inflection rule would take for the retired noun `plant`. A name that holds one of these and the bare term elsewhere is still a hit.
+
+step
+land
+observe
+class decl
+pairing
+waiver
+tolerance
+processor
+tracking
+plant
+outcome
+domain ontology
+process ontology
+event log
+verbose
+attribute: logging
+loss
+permit
+seat
+knob
+panel
+instrument
+interlock
+
+[allowed]
+verbose store
+verbose persistence
+planted
+planting

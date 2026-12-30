@@ -7,6 +7,8 @@ symbol in `spec.md`'s mathematics is a glossary symbol or built from glossary sy
 from __future__ import annotations
 
 import re
+import subprocess
+import sys
 
 import pytest
 from functional import byoo, glossary
@@ -68,6 +70,73 @@ def test_glossary_md_is_the_rendering_of_the_yaml(data):
     )
 
 
+def test_check_passes_on_the_real_files():
+    assert glossary.main(["--check"]) == 0
+
+
+@pytest.mark.parametrize("drift", ["trailing space", "trailing newline", "changed character"])
+def test_check_finds_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path, drift):
+    text = glossary.render(data)
+    drifted = {
+        "trailing space": text.rstrip("\n") + " \n",
+        "trailing newline": text + "\n",
+        "changed character": text.replace("glossary", "glossarv", 1),
+    }[drift]
+    assert drifted != text
+    target = tmp_path / "glossary.md"
+    target.write_text(drifted, encoding="utf-8")
+    before = target.read_bytes()
+    assert glossary.main(["--check"], target=target) == 1
+    assert target.read_bytes() == before
+
+
+def test_check_finds_a_missing_copy_and_does_not_create_it(tmp_path):
+    target = tmp_path / "glossary.md"
+    assert glossary.main(["--check"], target=target) == 1
+    assert not target.exists()
+
+
+def test_without_check_the_copy_is_written_and_then_passes(data, tmp_path):
+    target = tmp_path / "glossary.md"
+    assert glossary.main([], target=target) == 0
+    assert target.read_text(encoding="utf-8") == glossary.render(data)
+    assert glossary.main(["--check"], target=target) == 0
+
+
+def test_the_module_runs_as_a_script_path_with_check():
+    script = glossary.ROOT / "spec" / "functional" / "glossary.py"
+    run = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={},
+    )
+    assert run.returncode == 0, run.stderr
+
+
+def test_the_script_exits_1_on_a_drifted_copy_and_leaves_it_as_it_was(data, tmp_path):
+    script = tmp_path / "spec" / "functional" / "glossary.py"
+    source = tmp_path / "notes" / "mission-2" / "functional" / "glossary.yaml"
+    script.parent.mkdir(parents=True)
+    source.parent.mkdir(parents=True)
+    script.write_bytes(glossary.ROOT.joinpath("spec", "functional", "glossary.py").read_bytes())
+    source.write_bytes(glossary.SOURCE.read_bytes())
+    target = source.with_suffix(".md")
+    target.write_text(glossary.render(data) + " ", encoding="utf-8")
+    before = target.read_bytes()
+    run = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={},
+    )
+    assert run.returncode == 1, run.stderr
+    assert "stale" in run.stderr
+    assert target.read_bytes() == before
+
+
 def test_every_source_is_a_con_id_a_record_id_or_a_ruling_time(data):
     pattern = re.compile(
         r"CON-\d+"  # the conceptual architecture
@@ -81,9 +150,9 @@ def test_every_source_is_a_con_id_a_record_id_or_a_ruling_time(data):
 
 
 def test_no_word_lost_its_apostrophe(data):
-    """A possessive written as two adjacent quoted strings loses its apostrophe ("losss", "an actions name")."""
+    """A possessive written as two adjacent quoted strings loses its apostrophe ("bosss", "an actions name")."""
     dropped = re.compile(
-        r"\b\w+sss\b|\ban actions name\b|\bthe instances (?:authority|oracles|stores)\b"
+        r"\b\w+sss\b|\ban actions name\b|\bthe deployments (?:authority|measures|stores)\b"
     )
     for t in data["terms"]:
         for field in ("term", "type", "meaning"):
@@ -109,11 +178,13 @@ def _names(data) -> set[str]:
 
 
 def test_every_block_and_type_name_of_the_executable_specification_is_bound_by_the_glossary(data):
-    """R-2 over D-5: each block of byoo's step, and each data type on its ports, is a glossary term,
+    """R-2 over D-5: each block of byoo's resolution, and each data type on its ports, is a glossary term,
     symbol or aka name."""
     names = _names(data) | {t["symbol"].lower() for t in data["terms"]}
-    blocks = [b.name for b in byoo.STEP.blocks]
-    types = sorted({p.type.__name__ for b in byoo.STEP.blocks for p in (*b.inputs, *b.outputs)})
+    blocks = [b.name for b in byoo.RESOLUTION.blocks]
+    types = sorted(
+        {p.type.__name__ for b in byoo.RESOLUTION.blocks for p in (*b.inputs, *b.outputs)}
+    )
     assert [n for n in [*blocks, *types] if n.lower().strip() not in names] == []
 
 

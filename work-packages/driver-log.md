@@ -5,11 +5,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 2** (approved 25 Dec 13:44, freeze lifted): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
+0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`docs/vocabulary/glossary.md`, moved there by WP21-U3; the old path holds a pointer); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. **State at Tue 29 Dec 2026, 14:44:** phase 0, heading for M6. WP18 and WP19 accepted. WP20 built and merged to its freeze (L-5F at `fb11a5ca`, X = `ea7592eb`); left, in order: (a) WP20-L5R, records only, merges; (b) the ACE's acceptance of WP20 (a row in `WP20-decisions.md`, INDEX and board); (c) WP21-U3 Phase B (planned in `briefs/wp21-u3-driver.txt`, calls in `WP21-decisions.md`), then WP21's acceptance; (d) the M6 pull request for the chief engineer, a merge commit, carrying the package check's M6 list and `WP20-glossary-proposals.md`. Read with WP20: `WP20-scope-of-work.md`, `WP20-package-check.md`, `briefs/wp20-l5f-driver.txt`. **For phase 1's research sprint brief:** include `notes/mission-3/coupling-oracle-patterns.md` (his direction, 27 Dec).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
-   files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
+   files of the open packages (`WP20-decisions.md`, `WP21-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
-3. The PM is an app session: **PM7** (`local_a4cea24a-b762-4b1b-9d03-5f444028dd3d`, started 25 Dec 13:46 at the unfreeze), briefed from `work-packages/briefs/pm-handover.md` (PM6 to PM7) and `MISSION-2-breakdown.md`. PM6 (`local_d0b13fdb-...`) is retired, idle since the freeze; PM7's old card was dismissed. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
+3. The PM is an app session: **PM10** (`local_ab2e6027-7371-4cb1-866c-829e3c3a755c`, on Sonnet), which stays to M6 and then rotates. PM9 and earlier are idle and retired. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
 4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
 5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
    committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
@@ -545,3 +545,310 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Remaining work:** flat since 06:15 by design. WP16 and WP17 depend on his rulings (WP15's R-K, the R-12 overrun, PD-8, the surface name, the CLI against single-writer stores, the deployment gaps, the WP17 fold), and WP14d's acceptance is his. Flat here is waiting on the gate, not failure.
 - **Stale state:** one worktree; branches dev and main; no PM running (both retired after their reports); scratch 2xx MB kept as the brief's evidence until he has reviewed.
 - **Strategy:** hold at the gate; brief him on his return.
+
+## Step-back, Sun 27 Dec 2026, 09:23 (ACE)
+
+- **Two hours:** no package work; work is held at his gates. Merged to dev: the interface-standards investigation (387ac7b3), the terminology proposal, the closing plan with three audits (`notes/mission-2/audits/`), and seven decisions rows recording his 27 Dec directions (08:20 to now). PR #36 opened from `milestone/m5` (75f9c741) to main for his merge: WP13 to WP15 and the investigations; `src/` unchanged.
+- **Reviews:** two fresh reviews, of the interface-standards note (1 major, 4 minors) and of the closing plan (3 majors, 7 minors), all applied before commit.
+- **CI:** dev runs take about 40 to 55 minutes; pushes are batched behind them. 75f9c741's run gates PR #36.
+- **Remaining work:** rises by design. His reframing adds a Mission 2 close (pruning, documentation design, terminology, carve-back) and a Mission 3. Nothing is scoped until he and the ACE agree terminology and the split between the core package, the examples and the user documentation (his rule, 09:18): no autonomous run before then.
+- **Stale state:** one worktree; local branches dev and main; remote milestone branches m1 to m5 kept as merge records; no PM or agent running; scratch 186 MB.
+- **Strategy:** close the conversation loop with him on terms and scope, then the documentation-first close.
+
+## Sun 27 Dec 2026, 10:15: M5 merged
+
+PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). main merged back into dev; behind count 0. Mission 2 work up to WP15 is now on main. Next: agree the glossary (the SE spine) and the split of core, examples and documentation with him before any autonomous run.
+
+## Sun 27 Dec 2026, 11:23: step-back
+
+- **Last two hours:**
+  - 42 commits, all records and design notes.
+  - One milestone merge: PR #36, by the chief engineer at 10:05. main was merged back into dev, and the behind count is 0.
+  - No units open and no gates run. Autonomous work is held by his rule until the glossary and the split of core, examples and documentation are agreed.
+- **CI:** the post-merge run on dev passed. Five queued records runs were superseded by newer pushes, under the workflow's concurrency rule. None failed.
+- **Remaining work:** the package burn-down is flat, since nothing was accepted, but the critical path is the glossary, and it is converging. Ruled this period:
+  - player, participant, agent and principal;
+  - fieldsite;
+  - the world model and laws of motion;
+  - machinery;
+  - the two principles;
+  - satisficing;
+  - harm bounds and recovery;
+  - measure and metric;
+  - logs, ledger and reporting;
+  - move, actuation, observation, observability and controllability.
+
+  The fresh draft is out with him.
+- **His edits in progress:** two edits to the glossary draft are uncommitted in the working tree: "governance surface for the fieldsite", and "distributed control system". The ACE leaves them uncommitted until he finishes, and stages named files only.
+- **Stale state:** none. One worktree, branches dev and main, scratch 187 MB. Background readers are finished, and no PM unit is in flight.
+- **Rule:** batch records pushes. A push supersedes the queued run but not the running one, so CI is not starved. Push when a run completes, or with a batch.
+
+## Step-back, Sun 27 Dec 2026, 13:23
+
+- **Measured, last two hours:** 51 commits to dev, 0 merges, no units in flight (cowork on the glossary with him; no PM run). CI: 1 success (the run of 17:22Z, which took 32 minutes), 37 cancelled (superseded while queued), 2 pending, 0 failures.
+- **Strategy:** working. Every ruling of his is recorded, applied and pushed within minutes. The source check is complete: every crosswalk source has been read or had its bibliography confirmed, including SEBoK v2.14, which was read in its PDF export. The queue of glossary edits was applied in one pass and reviewed fresh. The draft (73 terms) is out with him.
+- **Remaining work:** going down, not flat. The queue fell from 12 items to 0. The open questions with him fell to one: his review of the draft. The term count grows only with his own additions, but it has gone from 62 to 73 in four hours. **Rule:** the glossary's term list is frozen except for terms he adds or asks for. Further changes are revisions, not new entries.
+- **Rework and defects:** the cold review found ten contradictions, all fixed before he read the draft. His corrections (Markov and the ledger, session, oracle) were applied as rulings, not as rework.
+- **Rule broken: batch records pushes.** 51 pushes in two hours meant 37 superseded CI runs and one completed check. CI was never red, but the gate barely sampled dev. **Rule, tightened:** commit locally as each ruling is recorded, and push at most once per completed CI run, or when he needs to read the result. The decisions file is the record; the push is only its delivery.
+- **Stale state:** none to clean. One worktree. Local branches are dev and main. The remote milestone branches m1 to m5 are merged PR branches; deleting them is a repository act, his. Scratch is 8 MB. The background readers are finished, and no PM is running.
+
+## Step-back, Sun 27 Dec 2026, 15:23
+
+- **Measured, last two hours:**
+  - 22 commits to dev, all records: his rulings and directions, and two cold reviews (the fifth, a subagent, and the sixth, a fresh session), each fixed in full.
+  - No merges to main; dev is 0 behind main.
+  - No units in flight and no PM running.
+- **CI:** 21 runs on dev: 2 passed, 17 superseded, 2 pending. No failure in the last 30 runs; the last completed run passed (created 19:17Z).
+- **Strategy:** working. Each ruling is recorded, applied, checked and pushed within minutes, while he reads the draft in parallel.
+  - The fifth review found 6 slips and the sixth found 14, all small; neither found anything structural.
+  - Every crosswalk definition agrees with the glossary, and every mapping direction agrees with its note.
+- **Remaining work:** going down. My open queue is empty. His additions took the terms from 79 to 80 (*turn*), and the avoid list traded *turn* for *system*. What remains is his final read and approval.
+- **Pushes:** about 20 pushes in two hours, again many superseded runs. Each push followed a ruling he was reading live, which the tightened rule allows ("or when he needs to read the result"). CI sampled dev twice, both green. Rule kept.
+- **Stale state:** none to clean.
+  - One worktree; local branches are dev and main; scratch is 8.4 MB.
+  - The glossary-read session finished its read and is idle. Archiving it is offered to him, not done.
+  - The remote milestone branches remain his to delete.
+- **Calls:** none needed. The next step after his approval is unchanged: record it, lock the glossary, then scope the core / examples / documentation split.
+
+## Mission 3 opens, Sun 27 Dec 2026, 16:27
+
+- **Approved:** Mission 3 and A-14, by his words "Approve both". WP14d and WP15 accepted through A-14; Mission 2 closed at phase 3 with M5 on `main`.
+- **Records:** `MISSION-3-decisions.md` started; `MISSION-2.md` edited per A-14; `INDEX.md`, `AGENTS.md` and the re-entry above point to Mission 3.
+- **Next:** scope WP18, the pruning, against `MISSION-3.md` (R-1, D-1) and the code inventory (`notes/mission-3/code-inventory.md`); the ACE approves it under the mandate.
+
+## Step-back, Sun 27 Dec 2026, 17:13
+
+- **Measured, last two hours:** 44 commits to dev, no merges to main or unit merges yet. Mission 3 and A-14 approved; WP14d and WP15 accepted through A-14; WP18's scope approved with two edits; PM10 started on his click. Units in flight: WP18 U0 to U2, each in its own worktree; U3 to U6 briefed and queued.
+- **CI:** of the last 30 runs on dev, 2 passed, 26 were cancelled by newer pushes, 2 are running; none failed. The last completed run passed (21:17Z). Unit branches run CI under `ci/**` before they merge.
+- **Strategy:** on track. Phase 0 is pruning and records only, so R-18 (design before code) is not yet in play; WP18 deletes code and adds none. WP18's R-10 keeps the stack lean: `pyshacl` goes, and `rdflib` stays only for the crosswalk build.
+- **Remaining work:** going down. Mission 2 is closed. Phase 0 has 4 packages: WP18 is in execution, and WP19 to WP21 are next.
+- **Pushes:** records pushes again cancelled most dev runs. CI is green where it completed, but the gate samples dev sparsely; WP18's merges will each wait on a completed run.
+- **Stale state:** none of mine to clean. The three worktrees are PM10's live units, and no processes of my own are running. PM7 and the earlier PM sessions are idle and stale, offered to him for archiving, not done. Scratch is 8.7 MB.
+- **PM rotation:** not due. PM10 started at the phase boundary.
+
+## Step-back, Sun 27 Dec 2026, 19:13
+
+- **Measured, last two hours:** 49 commits and 10 merges to dev. WP18 (the pruning) accepted: 2,196 files and 385,040 lines deleted, tracked files 2,603 to 417. No unit in flight; WP19's draft scope is in PM10's fresh review, committed locally, not yet sent.
+- **CI:** of the last 30 runs on dev, 7 passed, 2 failed, 21 were cancelled by newer pushes. The 2 failures were one cause, now fixed: a first-mission close test that listed every decisions file, broken by the new Mission 3 and WP18 decisions files. It was fixed forward by deleting the test early (U3a), not by merging on red. Dev has been green since. CI now takes about 50 seconds against 45 minutes before the pruning, so superseded runs cost little.
+- **Rework:** U1 went back once, for a vacuous guard test; U6 took two fix-forward commits (the ACE's three calls, then three slips the package review found). Nothing was merged with a known defect.
+- **Strategy:** on track. Phase 0 has added no code; R-18 (design before code) first applies in phase 1. WP18 made the stack leaner (`pyshacl` gone, `rdflib` only for the crosswalk, two CI jobs). His reminder to mine his policy-engine prototype is captured as a phase 1 input (`notes/mission-3/coupling-oracle-patterns.md`).
+- **Remaining work:** going down. Phase 0 has 1 of 4 packages accepted; WP19 is being scoped, then WP20 and WP21, then M6.
+- **Stale state:** cleared ignored caches the deleted code left in the main checkout. One worktree; local branches dev and main. The remote milestone branches are his to delete. Scratch is 8.7 MB. No processes of mine running.
+- **PM rotation:** not due; PM10's context is still workable, and the next boundary is M6.
+
+## Step-back, Sun 27 Dec 2026, 21:13
+
+- **Measured, last two hours:** 28 commits and 3 merges to dev (WP19's C0a, C0b and C1). WP19's scope approved with its 12 defaults and OD1 decided (a). No package accepted in the window. In flight: C2a (the emulated world and faults to `tests/support/`), in a fix round for one test.
+- **CI:** of the last 20 runs on dev, 18 passed and 2 were cancelled; none failed. Batched records pushes are working.
+- **Rework:** C2a's one red test, from WP18's list naming the old `tests/support/` as a folder; fixed forward by listing its 23 files, checker unchanged. Each unit's reviewer found small gaps; all were fixed or carried, by name, into a later unit's brief.
+- **Strategy:** on track. Phase 0 still adds no base code; WP19 carves the specification (one `bind`, test support), which mission G2 and R-2 require before phase 1's research. Calls kept within the mandate: OD1 (a) keeps his OD6 standing; anything that would reverse a ruling of his goes to him.
+- **Remaining work:** going down. Phase 0: WP18 accepted; WP19 3 of about 8 units merged; WP20 and WP21 to scope.
+- **Stale state:** none. Two worktrees (main and C2a, live). No processes of mine. Scratch unchanged.
+- **PM rotation:** not due; PM10 is working well and the next boundary is M6.
+
+## Step-back, Sun 27 Dec 2026, 23:13
+
+- **Measured, last two hours:** 37 commits and 5 merges to dev (WP19's C2a, C2b, C3a, C3b and C4a). No package accepted in the window. In flight: C4b (the requirements' wording, the 65 test-id labels re-labelled, the stale analysis datum fixed).
+- **CI:** the last 20 runs on dev all passed.
+- **Rework:** three fix rounds, each closed within its unit: C2b (requirements could not cite `tests/support`), C3b (a record named a moved test), C4a (the helper taken back out of `spec/`). Three proposed deferrals turned into fixes by ACE calls (the seat figures' header, the 65 labels, the stale datum). Nothing deferred outside the package.
+- **Strategy:** on track. The carve keeps `spec/` from growing: the one addition proposed (a hookup helper) was refused as phase 3's interface, and the one-binding check's debt set is empty. Design before code holds: no base code in phase 0.
+- **Remaining work:** going down. WP19: 8 of 11 units merged (C4b, C5 and C6 left, C5 the records); then WP20 and WP21, then M6.
+- **Stale state:** none. Two worktrees (main and C4b, live). No processes of mine.
+- **PM rotation:** not due; next boundary M6.
+- **Chief engineer:** told before he went to bed that nothing needed him overnight; the M6 PR waits for his merge when phase 0 is done, and phase 1's scoping proceeds on dev meanwhile.
+
+## Step-back, Mon 28 Dec 2026, 01:13
+
+- **Measured, last two hours:** 52 commits and 5 merges to dev (WP19's C4b, C5a, C5b, C5c and C5d). No package accepted in the window. In flight: C5e (the reckoning restated, the generators' prose, `adapter_flight` renamed); C6's brief is written.
+- **CI:** of the last 20 runs on dev, 19 passed and 1 was cancelled by a newer push; none failed.
+- **Rework:** every C5 unit had a small fix round from its review (wording slips, one missed 'switch is off'); none reopened a merged unit. ACE calls in the window turned carried items into fixes (a hand check into a test; the widened search into every unit; retired words in tests and the `sim_bound` column renamed in C6) and settled the reckoning's labels (`hookup` apart from the core, by mission R-12; estimates as stated, no number derived).
+- **Strategy:** on track. No base code; the specification only shrinks or is restated. The count script's rule for R-12 stays his open item, not needed in phase 0.
+- **Remaining work:** going down. WP19: 13 of 15 units merged (C5e, C6 left; the C-units grew from 11 to 15 by re-cuts, not by scope). Then WP20, WP21, M6.
+- **Stale state:** none. Two worktrees (main and C5e, live). No processes of mine.
+- **PM rotation:** not due; next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 03:13
+
+- **Measured, last two hours:** 40 commits and 3 merges to dev (WP19's C5e, C6, C7). **WP19 accepted** (burn-down sent). WP20 and WP21 scopes approved; in flight: WP20-W0 (rename table, terms file, baseline), WP20-W0a (WP19's closed id check frozen at acceptance), WP21-U0 (the documentation scope record and its test).
+- **CI:** of the last 20 runs on dev, 15 passed and 5 were cancelled by newer pushes; none failed.
+- **Rework:** C6 (ids in source) and C7 (seven test names the final search missed); C0b's size accepted after the fact. A closed package's checker blocked new test files; frozen at acceptance rather than filtered, since WP20's renames would break a filtered check too.
+- **Strategy:** on track. Phase 0 is half done (WP18, WP19 accepted); no base code; the specification shrank (13,718 to 12,792 lines). WP20 renames to the glossary's words with every test traced; WP21 records the site's structure and moves the glossary last.
+- **Remaining work:** going down. Phase 0: 2 of 4 packages accepted; WP20 about 14 units, WP21 a few; then M6.
+- **Stale state:** none; three live unit worktrees. No processes of mine.
+- **PM rotation:** not at a quiet point (three units in flight); next boundary M6.
+- **For the chief engineer, later:** WP20's proposal of a `binding` term for the approved glossary; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 05:13
+
+- **Measured (two hours):** five unit merges to dev: WP20-W0a, W0 and W1; WP21-U0, U1 and U2. No package accepted. CI green on dev at 4b553ce3. In flight: WP20-W2 (the renaming tools).
+- **Strategy:** on track, and design before code holds: no base code; WP20 renames, it adds no behaviour; WP21 records the site's structure. Lean stack: W1 and W2 use the standard library only, and W2's tools are a scaffold removed at WP20's last unit. Two calls held tests to proportion: one fault case per way a check fails; no standing test that encodes "not yet". W0's review rounds were capped at four, its last edge cases handed to W1's check.
+- **Remaining work:** going down. WP21's record units are all merged; only U3 (the move) remains, after WP20's acceptance. WP20: W0 and W1 done; W2, then the by-name units (about 14, starting with `step` and `plant`), then records, glossaries and status lines. The vocabulary check's allow table (279 rows, 2,091 hits, inflections counted) is the burn-down measure for WP20 from here.
+- **Stale state:** none. One live worktree (WP20-W2); no merged branches left; no processes of mine.
+- **PM rotation:** not at a quiet point (W2 in flight); next boundary M6.
+- **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 07:13
+
+- **Measured (two hours):** two unit merges to dev: WP20-W2 (the renaming tools) and W3a (the end-state exemption by file and the Kept hits check). No package accepted. CI green on dev at 06427c01. In flight: WP20-W3 (`step` to `resolve`), third round.
+- **Strategy:** on track against MISSION-3.md; design before code holds (WP20 renames, it adds no behaviour). Lean stack: the tools use the standard library and leave with the scaffold. The tools now fail closed in three places a review found silent wrong output (inflected forms, row pairing by position, row pairing by sorted position). W3 is the first by-name unit and carries the reading calls the rest reuse: nouns become *resolution*, the emulated world *advances*, `class Resolve` becomes `Resolution`.
+- **Remaining work:** flat in this window, by the measure set at the last step-back (allow table 279 rows, 2,091 hits, until W3 merges). That is the cost of the first by-name unit settling the method. **Watch:** if the next by-name unit (`land`) also needs more than one fix round, batch the small names (`observe`, `pairing`, `outcome`, `tolerance`) into one unit with one review, since their trees are small and their reading calls are now set.
+- **Stale state:** none. One live worktree (WP20-W3); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W3 in a round); next boundary M6.
+- **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 09:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W3 (`step`), W4 (`land`), W5 (`observe`), about 40 minutes apart once the method settled. No package accepted. CI green on dev at 94ac90a7. In flight: W6 (`Outcome` and `answer` to `move_result`), passed review, small fix round.
+- **Burn-down:** identifier hits left 2,091 (04:49) to 1,194 (W3) to 969 (W4) to 864 (W5); rows 279 to 124. Going down.
+- **Strategy:** on track; design before code holds. Reading rules settled and in the shared procedure: nouns take the noun; a slot's filling, wherever held, takes its slot's key; values and keys by sense, never kept for storage; a rename never weakens a checker; moved files leave no broken path. Every fix round gets a fresh look sized to the delta. The id-coverage check now runs at every merge.
+- **Plan:** after W6, `ClassDecl`, `processor` (with `Finding`), `Plant`, then one tail unit for the small names (WP20-decisions). Then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit. Estimate given to the chief engineer at 08:28: the M6 PR tomorrow morning; on pace.
+- **Stale state:** none. One live worktree (WP20-W6); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W6 in flight); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 11:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W6 (`move_result`), W7 (`GameDeclaration`), W8 (`processor` to `oracle`, `Finding` to `answer`, the old `oracle` to `measure`). No package accepted. CI green on dev at ff274e97. In flight: W9 (`Plant` to `EmulatedWorld`), senses review passed with one defect, mechanics review running, delta round with the `world` rule.
+- **Burn-down:** identifier hits left 864 (W5) to 805 (W6) to 670 (W7) to 543 (W8); rows 124 to 56. W9 takes `plant`'s 482, leaving about 61 for the tail. Going down.
+- **Strategy:** on track; design before code holds. Calls this window kept one word to one meaning: the block `oracle calls` kept in the glossary's sense; `MeasureInputs` beside `OracleInputs`; the `MEASURE` move to `TAKE_READING` (tail); a held emulated world is `world`. Defects found in passing are fixed, not left: the slot checker's unguarded entries (W9's first commit, then W9b: bans covered, dead allowances cut).
+- **Plan:** W9, W9b, the tail (`.logging`, `tolerance`, `verbose`, `pairing`, last `step` and `event log`, `TAKE_READING`); then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit; then WP20's acceptance, WP21-U3, M6. On pace for the estimate given at 08:28 (the M6 PR tomorrow morning).
+- **Stale state:** none. One live worktree (WP20-W9); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W9 in a round); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 13:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W9 (`Plant` to `EmulatedWorld`), W9b (the slot checker's sibling tables covered; 172 mutations, none green), W10 (the tail: `.ledger`, `acceptable_range`, `TAKE_READING`). No package accepted. CI green on dev at 26566289. In flight: W10b (the ledger part and its two blocks), fresh review running, ci/ green at its head.
+- **Burn-down:** the retired-in-every-sense identifier hits went 543 (W8) to 87 (W9) to 52 (W10); rows 56 to 27 to 14. The 10 `logging` rows left are W10b's red; the other four are quotations, kept. Going down. Scope added: W9b and W9c (coverage the renames turned up, bounded: the thread ends at W9c), W10b (the ledger part's name and blocks), W11 to W17 (the one-sense words, the avoid list and the picture's words, made explicit units after the PM's plan skipped R-2).
+- **Strategy:** on track. Design before code holds (no new behaviour; W9c's cuts are dead clauses proven equivalent). Calls this window kept one word to one meaning: a held emulated world is `world` and a state snapshot `world_state`; data and block names follow their slot's sense (`ledger`, `ledger rules`, `ledger pipeline`, `ledger_stores`); `DECLARING` and `BINDING` stay whole (no redesign in WP20).
+- **Plan:** W10b, W9c, W11 to W17 in `spec/` and `tests/` (in sequence: one shared rename list); then the records units by folder in parallel; the glossaries and status lines; the last unit; WP20's acceptance; WP21-U3; M6.
+- **Stale state:** none. One live worktree (WP20-W10b); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W10b in review); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 15:14
+
+- **Measured (two hours):** three unit merges to dev: WP20-W10b (the ledger part and blocks), W9c (the slot checker's last leftovers; the `type` alias bypass fixed), W11a (`query` to `question`, `surface` to `adapter`). No package accepted. CI green on dev. In flight: W11-K (the kept-hits search case-blind and inflected by the identifier check's one rule; the proof takes exact keeps and scoped renames, most specific wins; W9, W10, W10b and W11a now reproduce from the repository), delta review running.
+- **Burn-down:** the retired-in-every-sense names are done (four quotation rows). The measure for the rest is units: 17 merged before this window, 20 now; left in WP20: W11-K, W11b, W12 to W17, four records units, the glossaries and the last unit (14), then WP21-U3 and M6. Scope added this window, all inside WP20's scope: W11's split, and W11-K (two defects in R-2's check and a gap in the proof, each found by a review and fixed rather than left).
+- **Strategy:** on track, with one watch item. Design before code holds (no behaviour added; the checker fixes add findings only). W11-K grew to four tool parts and a plurals change; each closed a real gap in the gate the seven remaining units depend on (a case-blind, inflected R-2 search; a proof that reproduces from the repository for words renamed in one sense and kept in another). The tooling thread is now closed by call; the risk is time, not quality. One word one meaning held (`Metrics` beside `MetricVector`, `measure inputs`, `metric evaluation`).
+- **Plan:** W11-K merge, W11b (`loss`), W12 to W17 in sequence, the records units by folder in parallel, the glossaries and status lines, the last unit, WP20's acceptance, WP21-U3, M6. The estimate given at 08:28 (the M6 PR tomorrow morning) holds, with less margin than at 13:13.
+- **Stale state:** none. One live worktree (WP20-K); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W11-K in review); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 17:13
+
+- **Measured (two hours):** two merges into `dev`: W11-K (15:46, the gate tooling: case-blind, inflected kept-hits search; exact keeps and scoped renames in the proof) and W11b (16:35, `loss` to metric and measure, one fix round, the seat table's header now guarded). W12 (`class`, `instance`) built and in its fix round: the senses review passed with three items; the ACE revised its D3 (`instance_process` becomes `deployment_process`); the mechanics review is running. CI on `dev` and on `ci/WP20-W12` green. No package accepted.
+- **Burn-down:** WP20 units, by the git log: 19 merged, 12 left (W12 to W17, four records units, the glossaries, the last unit). (An earlier step-back's "20" counted one unit twice; the count is from the merge commits.) Remaining work goes down, one unit per 40 to 50 minutes this window.
+- **Strategy:** on track. Design before code holds: renames and checker fixes only, no behaviour added (R-18). Lean stack: no dependency added; the gds-proof demonstration ran outside the repository and is recorded as future work. The spine is unchanged. Rework this window: W11b's and W12's one fix round each, both found by fresh reviews, sized to the delta.
+- **Stale state:** none of mine. One live worktree (WP20-W12); no merged local branches; the pytest processes running belong to the PM's W12 reviewer. The remote `milestone/m1` to `m5` branches are milestone records, left as they are.
+- **PM rotation:** not at a quiet point (W12 in its fix round); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 19:13
+
+- **Measured (two hours):** one merge into `dev`: W12 (17:34, `class` to game and `instance` to deployment, one fix round). W13 in flight: Part 0 (the stock rule-table applier, all-or-nothing writes in it and in the renamer, the shared rule's doubled consonant) passed its fresh review's delta on every requirement; one plant for the renamer's failed-undo branch is being added, then it merges alone. W13's sense calls are made (D1 to D9). CI on `dev` and `ci/WP20-W13` green. No package accepted.
+- **Burn-down:** 20 merged, 11 left. The pace slowed to one merge in two hours, against one per 40 to 50 minutes in the window before.
+- **Strategy:** design before code holds (no behaviour added; R-18); no dependency added; the spine unchanged. **Watch item, acted on:** tooling. W11-K took four parts and W13's Part 0 three rounds, hardening tools the last unit removes unless a standing check imports them. Each round fixed a real defect, but the measure is units, and the tools now meet their need: the rule table's output reproduces, writes are all or nothing, and the floor is checked. **Call (recorded in WP20-decisions.md):** after Part 0 merges, WP20's tools are frozen; a further tool change is made only if a tool produces a wrong tree or a check passes something it should refuse.
+- **Stale state:** none of mine. One live worktree (WP20-W13), one unmerged local branch (`WP20-W13`); the PM's scratch worktree is gone.
+- **PM rotation:** not at a quiet point (W13 Part 0 about to merge); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 21:13
+
+- **Measured (two hours):** three merges into `dev`: W13 Part 0 (19:18, the stock rule-table applier; all-or-nothing writes; the doubled consonant), W13b (20:21, `permit` to admissible, permissible and allowed by sense; `proposal` to move; one fix round for a renamer that respelled digit-bearing names, fixed under the freeze's exception), W14 (20:51, `tier` as certainty to `certainty_counted`; `finding` unchanged). W15 (the first nine avoid-list words) has its calls and is building. CI on `dev` green on every merge. No package accepted.
+- **Burn-down:** 22 merged, 9 left (W15, W16, W17, four records units, the glossaries, the last unit). The pace recovered after the freeze: two merges in thirty minutes, against one in two hours before it.
+- **Strategy:** on track. Design before code holds (renames and checker fixes only; R-18). No dependency added. The spine unchanged. The freeze held: one tool change since, and it was the exception (a wrong tree). M6 proposals to the chief engineer now: `binding`, `tier`, and a glossary row for 'measurement' (the metrics against their ranges, W15 D4).
+- **Stale state:** none of mine. One live worktree (WP20-W15); no merged local branches.
+- **PM rotation:** not at a quiet point (W15 building); next boundary M6.
+
+### Step-back, Mon 28 Dec 2026, 23:14
+
+- **Measured (two hours):** two merges into `dev`: W15 (21:45, the avoid list's first nine words by sense) and W16 (23:00, `policy` by sense, the board's kind `function`; `port` and `model` all kept; the shared rule's `y` to `ies` under the freeze's exception). W16's senses review overturned my D5 on its evidence (the kind is the game's own function, not the standard's role); redecided and fixed in the unit. W17 (the picture's words) in census. CI on `dev` green on every merge. No package accepted.
+- **Burn-down:** 24 merged, 7 left (W17, four records units, the glossaries, the last unit). Pace about one unit an hour.
+- **Strategy:** on track. Renames and checker fixes only (R-18); no dependency; the spine unchanged. The freeze held: both tool changes since were its exceptions. M6 proposals to the chief engineer: `binding`, `tier`, 'measurement' (the `policy slot` proposal withdrawn by the rename). **Critical-path call (recorded in WP20-decisions.md):** the four records units may start as soon as W17's census names its files, for every folder W17 does not touch, instead of after W17 merges; serial, the seven units run past the morning. Each applies every decided call, W17's included.
+- **Record times:** the PM's items file dates several entries '29 Dec' by hand (it is 28 Dec); the PM corrects them from the commits, as it did the progress headings.
+- **Stale state:** none of mine. One live worktree (WP20-W17); no merged local branches.
+- **PM rotation:** not at a quiet point; next boundary M6.
+
+### Step-back, Tue 29 Dec 2026, 01:13 (ACE)
+
+- **Measured (two hours):** one merge, W17 (00:31). No package accepted. CI green on every `dev` run. Load 8 to 20, under the cap; the PM held starts above 20 for one stretch.
+- **Remaining:** 7 units at 23:00, now 9: W17 merged (−1); R0 added, because the kept-hits search could not see the design records (+1); the logical records unit split in three for size (+2). Seven units are in flight: R0, the four records units (RL as RL-1, with RL-2 and RL-3 to start after RF) and their reviews. Remaining went up, not down: the cause is one gate (R0) holding three built records units, and two size-driven splits, not new scope.
+- **Strategy:** WP20 is phase 0's vocabulary package, which MISSION-3.md puts before any design or code of later phases (R-18 untouched; no new dependency; the spine unchanged). The list is frozen: from here only defects found by review enter it, each placed in an existing unit or the last unit's items. R0's merge is the first priority, then the records units' rows, each with a small review.
+- **Rework:** fix rounds on every unit this window, all from fresh reviews; R0 reached a third round on an optional hint, now bounded (the hint is dropped if it fails again).
+- **M6:** promised for the chief engineer's morning; the morning report says whether it is ready and, if not, why.
+- **Clean-up:** no processes of mine running; W17's worktree is gone; no merged local branch is left; the milestone branches are history, untouched.
+- **PM:** PM10 stays through M6 (a phase boundary), with seven units in flight it is not a quiet point.
+
+### Step-back, Tue 29 Dec 2026, 03:13 (ACE)
+
+- **Measured (two hours):** four merges: R0 (01:33), RA (02:27), RP (02:41), RF (02:52); the three records merges were the first through a separate gate worktree. No package accepted. CI green on every `dev` head. Load 4 to 17.
+- **Remaining:** 9 units at 01:13, now 5: RL-1 (built and reviewed, re-deriving its rows on the new `dev`), RL-2 and RL-3 (started 03:00 after RF), the glossaries unit (with the proposals note) and the last unit. Remaining is going down.
+- **Strategy:** WP20 stays phase 0's vocabulary pass before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen: every item since the last step-back was a review-found defect placed in an existing unit. Reason-only findings are now read by the PM without another review round; retired-sense hits and red gates still take a review.
+- **Rework:** review rounds on every records unit, chiefly kept-row reasons; R0 needed one more fix after its gate merge exposed the rename threshold on real figures.
+- **Clean-up:** no processes of mine; no merged worktree or branch left (only RL, RL2, RL3 are live).
+- **PM:** PM10 stays to M6 (the phase boundary).
+- **M6:** after WP20's last three logical units, the glossaries unit and the last unit, then WP21-U3. The morning report says where it stands.
+
+### Step-back, Tue 29 Dec 2026, 05:13 (ACE)
+
+- **Measured (two hours):** three merges: RL-1 (03:17), RL-3 (03:48), RL-2 (04:52), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 3 to 10.
+- **Remaining:** 5 units at 03:13, now 3: G-1 (the records glossaries and the proposals note, building), G-2 (the six status lines and R-7's test; free since RL-2 merged) and the last unit. The glossaries unit split in two for size (+1). Remaining is going down. Every design record is now in the glossary's words.
+- **Strategy:** WP20 remains phase 0's vocabulary pass before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen. After WP20's acceptance: WP21-U3 (the glossary move), WP21's acceptance, then the M6 pull request with the proposals note.
+- **Clean-up:** no processes of mine; only WP20-G's worktree is live; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary, which is close.
+
+### Step-back, Tue 29 Dec 2026, 07:13 (ACE)
+
+- **Measured (two hours):** two merges: G-2 (05:47), G-1 (06:07, final after a re-gate at `c9200448`), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 2 to 9. One stall: G-1 sat green at its gate for about 20 minutes waiting on a size acceptance that never reached me; the PM now messages the ACE whenever blocked on him.
+- **Remaining:** 3 units at 05:13; then G-1 and G-2 merged and the last unit was cut into five (L-1 to L-5, each under about 600 hand lines), so the count reads 5. Remaining work went down (every records folder and both glossaries done); the count rose only by the re-cut. L-1, L-2, L-3 building in parallel; L-4 after L-1 and L-2; L-5 after L-4; then the whole-package review and WP20's acceptance.
+- **Strategy:** WP20 remains phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The list stays frozen; the one-time rename tools are removed in L-4 and the completeness checks freeze at acceptance, so no later work carries WP20's scaffolding.
+- **M6:** the pull request promised for this morning has slipped: WP20 has its last unit's five pieces, its review and acceptance left, then WP21-U3 and WP21's acceptance. The morning report says so.
+- **Clean-up:** no processes of mine; live worktrees are WP20-L (the record) and L1 to L3; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary.
+
+### Step-back, Tue 29 Dec 2026, 09:13 (ACE)
+
+- **Measured (two hours):** two merges: L-3 (07:17), L-2 (08:38), each through the gate worktree. CI green on every `dev` head. No package accepted. Load 4 to 16.
+- **Remaining:** 5 units at 07:13, now 3: L-1 (third round built at `d8adc86d`, small delta review running, gate green), L-4 (after L-1), L-5 (after L-4); then the whole-package review and WP20's acceptance. Remaining is going down.
+- **Rework:** L-1 is on its third round and twice its plan; each round fixed a real weakness in a check that freezes at acceptance. If this round's review fails on anything beyond wording, L-1's remaining fix is cut into its own small unit rather than a fourth round on the same files.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). To shorten the path to M6, WP21-U3's read-only Phase A runs now beside L-1; its edits wait for WP20's acceptance, as its scope says.
+- **Clean-up:** no processes of mine; live worktrees WP20-L (record), WP20-L1, WP21-U3; no merged branch left.
+- **PM:** PM10 stays to M6, the phase boundary.
+- **M6:** the pull request has slipped past this morning, as the 07:16 report said.
+
+### WP20's closing unit built (L-5), Tue 29 Dec 2026, 10:57 (the closing builder; the ACE re-enters here for WP20)
+
+- **State:** L-5 is built on branch `WP20-L5` (cut from `dev` at `2076db40`, the merge of L-4). It adds, to the rename list, the sections 'Totals' and 'Hand-over closed' with their checks (`totals_problems`, `closing_problems`), the Units table to the head (L1 and L4), the final searches and the derived-noun search; the Units check as it was before the unit (it reads the first-parent line of the head; two repairs for the shape of `main` and of a pull request's merge ref, `--topo-order` and a fallback to the second parent, were built and cut by the ACE's ruling, and at L-5F the check reads that line from the frozen commit); fix round 1 (the code review's four fixes, the senses review's records, the effect cluster as 'actuated change', the notes' counts; section 13 of the record); fix round 2 (the authority's replies as 'reply', the note's counts measured once, the Units check restored; section 14); and `work-packages/WP20-package-check.md` (R-1 to R-9 with the output pasted). Its record is `work-packages/briefs/wp20-l5-driver.txt`; it names exactly what L-5F adds.
+- **What is left, in order:** (1) the two fresh whole-package reviews (mechanics, senses) of L-5's head; (2) the PM adds the senses review's table to the package check (R-9) and writes progress and board; (3) L-5 merges through the gate; (4) L-5F, the freeze of the three live-tree checks (a tiny last step with its own tiny review); (5) the ACE's acceptance record in `WP20-decisions.md` (the index row says 'not yet accepted' until then); (6) WP21's U3; (7) the M6 pull request, a merge commit and not a squash, for the glossary move's history (before the freeze the Units check is red on `main` and on a pull request's merge ref, whatever the merge shape; from L-5F it reads the frozen commit (`WP20-decisions.md:121`), so L-5F must be on `dev` before the milestone pull request opens), with the chief engineer's list at the end of the package check.
+- **Read first on re-entry:** `work-packages/WP20-package-check.md`, `work-packages/briefs/wp20-l5-driver.txt`, then the last rows of `WP20-decisions.md`.
+
+### Step-back, Tue 29 Dec 2026, 11:13 (ACE)
+
+- **Measured (two hours):** two unit merges: L-1 (09:24), L-4 (10:21), each through the gate worktree, plus the last unit's Phase A record. CI green on every `dev` head. No package accepted. Load 4 to 11.
+- **Remaining:** 3 units at 09:13, now 1: L-5 (built at `6545f786`, about 590 hand lines; three fresh reviews running: L-5's code, the whole package's mechanics R-1 to R-8, senses R-9), then the freeze L-5F with its own tiny review, then WP20's acceptance. Remaining is going down.
+- **Found on the way:** L-5's builder found that the Units check, reading git's first-parent line, would refuse every row after the `dev` to `main` merge; fixed test first (`--topo-order`), simulated on that merge. The M6 merge must be a merge commit, as the pull request will say.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The scaffold is gone (L-4), the checks freeze at acceptance, and WP21-U3's Phase B is planned and waits only on that acceptance.
+- **Clean-up:** no processes of mine; WP20-L and WP20-L4 worktrees gone; live: WP20-L5, WP21-U3.
+- **PM:** PM10 stays to M6, now near.
+
+### Step-back, Tue 29 Dec 2026, 13:13 (ACE)
+
+- **Measured (two hours):** one merge: L-5 (`ea7592eb`), after five fresh reviews (L-5's code, the package's mechanics, senses and two follow-ups reading the large word groups in full) and three fix rounds (about 230, net −45, and under 15 docs lines). CI green on every `dev` head. No package accepted. Load 3 to 11.
+- **Remaining:** 1 unit at 11:13, now the freeze L-5F only (building against X = `ea7592eb`), then its tiny review, its gate, and WP20's acceptance. Remaining is going down.
+- **Rework and convergence:** the reviews found old senses the earlier units' reasons had hidden (`tier` as strictness, `answer` for an adapter's or authority's reply, `effect` for an actuated write's change), all renamed. The Units check's line-chooser failed three designs on branch shapes, so it was cut: the check reads `dev`'s first-parent line and, after the freeze, the frozen commit. One unit's missed size acceptance (K) was recorded after the fact.
+- **Strategy:** WP20 stays phase 0's vocabulary pass, before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The freeze leaves no tax on later work: every frozen check reads X through git. L-5F must be on `dev` before the M6 pull request opens.
+- **Clean-up:** no processes of mine; live worktrees WP20-L5F and WP21-U3; no merged branch left.
+- **PM:** PM10 stays to M6.
+
+### Step-back, Tue 29 Dec 2026, 15:14 (ACE)
+
+- **Measured (two hours):** three merges: L-5F (the freeze, `fb11a5ca`), L-5R (records of the close, `239c2ab9`), and the PM's close records. CI green on every `dev` head. **WP20 accepted** at this step-back (`WP20-decisions.md`).
+- **Remaining for M6:** WP21-U3 Phase B (planned; seven commits, the move alone in its own), WP21's acceptance, then the M6 pull request (a merge commit) with the package check's list. Remaining is going down: WP20's 31 units are done.
+- **Strategy:** phase 0's vocabulary pass is closed before any later design or code (R-18 untouched; no dependency added; the spine unchanged). The frozen checks leave no tax on later work.
+- **Clean-up:** no processes of mine. The gate and L-5R worktrees are the PM's to remove after its merge; WP21-U3's is live.
+- **PM:** PM10 stays through WP21-U3 and M6, then rotates.
+
+### Step-back, Tue 29 Dec 2026, 17:13 (ACE)
+
+- **Measured (two hours):** WP20 accepted (15:14). WP21 merges: U3, the glossary's move to `docs/vocabulary/` (16:00, history kept); R7, the record's stale sentences from the vocabulary review; R8, the whole-package review's fixes. CI green on every `dev` head.
+- **Remaining for M6:** WP21's package check (on `WP21-PC`, being finished after the whole-package review), its gate, the ACE's acceptance of WP21, then the M6 pull request (drafted, merge commit). Remaining is going down.
+- **Rework:** U3's 'older words' paragraph claimed a complete list twice and missed words; it now gives the search and its output (103 hits). One call of the ACE's (15:49) was sent before its row, recorded late and marked so.
+- **Strategy:** phase 0 closes with every package in the glossary's words and the glossary in the documentation source, before any later design or code (R-18 untouched; no dependency added; the spine unchanged).
+- **Clean-up:** no processes of mine; only `WP21-PC` is live.
+- **PM:** PM10 rotates after M6 is opened, at the phase boundary.

@@ -1,9 +1,9 @@
 """R-2 and R-3 on the traceability example (WP14d-U7b).
 
-The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
+The reduced game (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
-at every step, the same value on every port the functional step has: decisions, writes (the world), events,
-persisted entries, replies, and the logging stores.
+at every resolution, the same value on every port the functional resolution has: decisions, writes (the world), events,
+persisted entries, replies, and the ledger stores.
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ from logical.components import BASE
 from logical.declarations import Action
 from logical.examples import traceability as lx
 from logical.slots import fills_only_slots
+from support.hookup import keep, own
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
 REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}
@@ -41,7 +42,7 @@ TO_ATTEST = [
     ("ivy", "pass", "c1"),
 ]
 ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
-MEASURE = ("eli", "a_y", None)
+TAKE_READING = ("eli", "a_y", None)
 REOPEN = ("eli", "reopen", "c1")
 MOVED = Shock({("c1", "requirements"): REVISED})
 STALE_ATTEST = [*TO_ATTEST, (*ATTEST, MOVED)]
@@ -54,7 +55,7 @@ BARE = [
     (*ATTEST[:2], "c2", ATTEST[3]),
 ]
 SCRIPTS = {
-    "to closed and measured": [*TO_ATTEST, ATTEST, MEASURE],
+    "to closed and measured": [*TO_ATTEST, ATTEST, TAKE_READING],
     "wrong roles and stages": [
         *TO_ATTEST,
         ("ash", *ATTEST[1:]),
@@ -79,15 +80,15 @@ SCRIPTS = {
         *TO_ATTEST[2:],
         ATTEST,
     ],
-    "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
-    "reported once over two steps": [*STALE_ATTEST, ATTEST, REOPEN],
-    "unverified request ends the step": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
-    "reported on a step about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
-    "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
+    "no change, then measurement": [*TO_ATTEST, ATTEST, TAKE_READING],
+    "reported once over two resolutions": [*STALE_ATTEST, ATTEST, REOPEN],
+    "unverified request ends the resolution": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
+    "reported on a resolution about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
+    "measurements": [TAKE_READING, *TO_ATTEST, TAKE_READING, (*ATTEST, MOVED), TAKE_READING],
     "measurement stale on a changed record": [
         *TO_ATTEST,
-        (*MEASURE, MOVED),
-        (*MEASURE, Shock({("c2", "requirements"): REQS})),
+        (*TAKE_READING, MOVED),
+        (*TAKE_READING, Shock({("c2", "requirements"): REQS})),
     ],
     "malformed drafts": [
         ("ash", "open", "c1", {"x": 1}),
@@ -96,13 +97,13 @@ SCRIPTS = {
         ("ash", "a_y", None, {"x": 1}),
         ("ash", "open", "c1"),
     ],
-    "logging with refusals": [
+    "ledger with refusals": [
         *STALE_ATTEST,
         REOPEN,
         ("ivy", "submit", "c1"),
         ("zed", "open", "c2"),
     ],
-    "silent systems": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
+    "silent systems of record": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
 }
 VARIANTS = {
     "default": {},
@@ -111,37 +112,37 @@ VARIANTS = {
     "bad game": {
         "guards": {**GUARDS, "attest": (("MUST", all_evidenced), ("MUST NOT", all_evidenced))}
     },
-    "no operator grants": {"grants": frozenset()},
+    "no preparer grants": {"grants": frozenset()},
 }
 
 
 def scaled(cases):
-    """A shortfall oracle whose values fall between epsilon 0.5 and 0.6."""
+    """A shortfall measure whose values fall between epsilon 0.5 and 0.6."""
     return 0.55 * shortfall(cases)
 
 
 def malformed(cases):
-    """An oracle whose output is none of a non-negative number: refused (F-B29)."""
+    """A measure whose output is none of a non-negative number: refused (F-B29)."""
     return -1
 
 
 def counted(cases):
-    """An oracle that gives an integer where a real is read."""
+    """A measure that gives an integer where a real is read."""
     return int(shortfall(cases))
 
 
 def at_epsilon(cases):
-    """An oracle that gives exactly the shortfall's tolerance (0.5): not over it."""
+    """A measure that gives exactly the shortfall's acceptable range (0.5): not over it."""
     return 0.5
 
 
 def tiny(cases):
-    """An oracle that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
+    """A measure that gives a value in (0, 0.1], over the untraced acceptable range (0) and under the shortfall's."""
     return 0.05
 
 
-ORACLES = {
-    "exactly the tolerance": (at_epsilon, at_epsilon),
+MEASURES = {
+    "exactly the acceptable range": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
     "a malformed output": (untraced, malformed),
@@ -158,23 +159,25 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(verbose=True, oracles=None, **kw):
-    """The functional office and the reduced one over the same instance slots.
+def pair(bind=own, measures=None, **kw):
+    """The functional office and the reduced one over the same deployment slots.
 
-    A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
+    A default variant leaves the reduced game to its own tables; a varied one gives both the same values.
+    Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
-    extra = {} if oracles is None else {"oracles": oracles}
-    old = Office(Trace(**kw), verbose=verbose, **extra)
-    new = Office(Trace(**kw), verbose=verbose, **extra)
-    return old, old.binding(), new, lx.board(new, lx.trace(**kw) if kw else None)
+    extra = {} if measures is None else {"measures": measures}
+    old = Office(Trace(**kw), **extra)
+    new = Office(Trace(**kw), **extra)
+    reduced = lx.board(new, lx.trace(**kw) if kw else None)
+    return old, bind(old.binding(), old), new, bind(reduced, new)
 
 
-def step_both(a, b, x, y, move):
+def resolution_both(a, b, x, y, move):
     shock = None
     if isinstance(move[-1], Shock):
         *move, shock = move
-    x, vx = a.step(x, ask(*move, shock=shock))
-    y, vy = b.step(y, ask(*move, shock=shock))
+    x, vx = a.resolve(x, ask(*move, shock=shock))
+    y, vy = b.resolve(y, ask(*move, shock=shock))
     assert x == y
     assert {k: vy[k] for k in vx} == vx
     return x, y
@@ -184,7 +187,7 @@ def drive(old_binding, new_binding, moves, x0=X0):
     a, b = Evaluator(old_binding, **BASE_OLD), Evaluator(new_binding, **BASE)
     x = y = x0
     for move in moves:
-        x, y = step_both(a, b, x, y, move)
+        x, y = resolution_both(a, b, x, y, move)
 
 
 def same_stores(old, new):
@@ -195,45 +198,47 @@ def same_stores(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-@pytest.mark.parametrize("verbose", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(
-    verbose, variant, script
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(
+    hooked, variant, script
 ):
-    old, ob, new, nb = pair(verbose, **VARIANTS[variant])
+    old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
-    assert bool(old.store) == (verbose and bool(SCRIPTS[script]))
+    assert bool(old.store) == (hooked and bool(SCRIPTS[script]))
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)
-@pytest.mark.parametrize("oracles", ORACLES)
-def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
-    """The oracles are bound slots: the losses' conditions and tolerances read their outputs alike."""
-    old, ob, new, nb = pair(oracles=ORACLES[oracles])
+@pytest.mark.parametrize("measures", MEASURES)
+def test_other_measures_give_the_same_values_on_every_port(measures, script):
+    """The measures are bound slots: the metrics' conditions and acceptable ranges read their outputs alike."""
+    old, ob, new, nb = pair(measures=MEASURES[measures])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
 
 
-def test_late_landings_give_the_same_values():
+def test_late_actuations_give_the_same_values():
     """The functional test's checks of the positions read being stale-tested, on both bindings."""
     _, ob, _, nb = pair()
     ev = [Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)]
-    x = [e.step(X0, ask(*TO_ATTEST[0]))[0] for e in ev]
+    x = [e.resolve(X0, ask(*TO_ATTEST[0]))[0] for e in ev]
     for m in TO_ATTEST[1:3]:
-        x = [e.step(s, ask(*m))[0] for e, s in zip(ev, x, strict=True)]
-    later = [e.step(s, ask(*TO_ATTEST[3]))[0] for e, s in zip(ev, x, strict=True)]
+        x = [e.resolve(s, ask(*m))[0] for e, s in zip(ev, x, strict=True)]
+    later = [e.resolve(s, ask(*TO_ATTEST[3]))[0] for e, s in zip(ev, x, strict=True)]
     got = [
-        e.step(s, ask("ivy", "redirect", "c1"), late=lt)
+        e.resolve(s, ask("ivy", "redirect", "c1"), late=lt)
         for e, s, lt in zip(ev, x, later, strict=True)
     ]
-    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "stale"
+    assert got[0][1]["actuate.move_result"].kind == got[1][1]["actuate.move_result"].kind == "stale"
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
-    other = [e.step(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
+    other = [e.resolve(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
     got = [
-        e.step(s, ask("ivy", "redirect", "c1"), late=o)
+        e.resolve(s, ask("ivy", "redirect", "c1"), late=o)
         for e, s, o in zip(ev, x, other, strict=True)
     ]
-    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "no write"
+    assert (
+        got[0][1]["actuate.move_result"].kind == got[1][1]["actuate.move_result"].kind == "no write"
+    )
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
 
 
@@ -242,15 +247,15 @@ def test_a_rule_refusal_reads_the_same_on_both_bindings():
     _, ob, _, nb = pair(rules={"record": "elementwise"})
     drive(ob, nb, TO_ATTEST[:2])
     ev = Evaluator(nb, **BASE)
-    x, _ = ev.step(X0, ask(*TO_ATTEST[0]))
-    _, values = ev.step(x, ask(*TO_ATTEST[1]))
+    x, _ = ev.resolve(X0, ask(*TO_ATTEST[0]))
+    _, values = ev.resolve(x, ask(*TO_ATTEST[1]))
     assert values["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("record",)),
     )
 
 
 def reading():
-    """The class with ``view``, a read of the requirements and the evidence, granted to the engineer."""
+    """The game with ``view``, a read of the requirements and the evidence, granted to the engineer."""
     base = lx.trace(grants=lx.GRANTS | {("engineer", "view", "*")})
     view = Action("view", frozenset(), (None, *lx.SCOPE), kind="read", rel=frozenset(lx.BETA))
     return replace(base, actions=(*base.actions, view))
@@ -261,11 +266,11 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(Office(), decl), **BASE)
     x = X0
     for move in TO_ATTEST[:2]:
-        x, _ = ev.step(x, ask(*move))
-    nxt, v = ev.step(x, ask("eli", "view", "c1"))
-    seen = v["observe.observation"]
+        x, _ = ev.resolve(x, ask(*move))
+    nxt, v = ev.resolve(x, ask("eli", "view", "c1"))
+    seen = v["observation.observation"]
     assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
-    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "no write" and nxt["world"] == x["world"]
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

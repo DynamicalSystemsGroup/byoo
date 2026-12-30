@@ -72,7 +72,7 @@ H = {
         "spec 7.3 row 6: the refusal type for a store that declines an append",
         S(
             "PD-4",
-            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case",
+            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permissible; PD-5 gives the committed-after-actuation case",
         ),
     ),
     "7.3-row-7": (
@@ -80,7 +80,7 @@ H = {
         S("PD-4", "the `no-case` partition by date, `date=<UTC date>/no-case/`"),
     ),
     "7.3-row-8": (
-        "spec 7.3 row 8: the transport of a class's declarations to a bound fill",
+        "spec 7.3 row 8: the transport of a game's declarations to a bound fill",
         S(
             "PD-1",
             "the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form",
@@ -97,11 +97,11 @@ H = {
         "spec 7.3 row 10: the form of World, a handle",
         S(
             "PD-6",
-            "the adapters are the handle; the read contract keeps the dereference to observe and land",
+            "the adapters are the handle; the read contract keeps the dereference to observation and actuate",
         ),
     ),
     "7.3-row-11": (
-        "spec 7.3 row 11: observe's read set; batching and caching",
+        "spec 7.3 row 11: observation's read set; batching and caching",
         S(
             "PD-6",
             "batched read per adapter under the read contract; the held-state side is PD-5's batched read",
@@ -114,11 +114,11 @@ H = {
         ),
     ),
     "7.3-row-13": (
-        "spec 7.3 row 13: the reduced step is the class with its instance's settings",
-        SL("the class with the binding's settings; no physical content"),
+        "spec 7.3 row 13: the reduced resolution is the game with its deployment's settings",
+        SL("the game with the binding's settings; no physical content"),
     ),
     "7.3-row-14": (
-        "spec 7.3 row 14: how the surface gathers the result and the entries",
+        "spec 7.3 row 14: how the adapter gathers the result and the entries",
         S("PD-1", "one JSON envelope: `outcome`, `result`, `entries`"),
     ),
     "metric-version-source": (
@@ -138,14 +138,14 @@ H = {
         "boundaries.md section 7, P-1: clock-reading guards and the stale test",
         S(
             "PD-10",
-            "re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data)",
+            "re-check clock-reading guards at actuation; the permissible decision carries their names and the values they read (see d8-permit-clock-data)",
         ),
     ),
     "P-2": (
-        "boundaries.md section 7, P-2: tolerance-based staleness",
+        "boundaries.md section 7, P-2: acceptable-range staleness",
         S(
             "PD-10",
-            "an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions)",
+            "an inform-only estimate's reads stay in the permissible decision but leave the stale test (see d8-staleness-propositions)",
         ),
     ),
     "P-3": (
@@ -156,14 +156,14 @@ H = {
         ),
     ),
     "P-4": (
-        "boundaries.md section 7, P-4: jobs of the hosted processors (tickets)",
+        "boundaries.md section 7, P-4: jobs of the hosted oracles (tickets)",
         S(
             "PD-5",
-            "`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side",
+            "`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side",
         ),
     ),
     "K-5": (
-        "boundaries.md section 5, K-5: policy versions declared, published and refused if undeclared",
+        "boundaries.md section 5, K-5: rules versions declared, published and refused if undeclared",
         C(
             "WP17",
             "custodian-owned and physical, and no PD realises it (deployment.md section 9, gap 12): the design of where versions are published and fingerprinted is a component design",
@@ -177,7 +177,7 @@ H = {
         ),
     ),
     "LR-17": (
-        "requirements.md LR-17: an undeclared policy, metric or schema version is refused by the custodian, at the physical level",
+        "requirements.md LR-17: an undeclared rules, metric or schema version is refused by the custodian, at the physical level",
         C(
             "WP17",
             "not settled-logical: the logical half (each envelope names the versions in force it was given) is tested, but the refusal is custodian-owned and listed for the physical level, and WP14d's ruling 5 lists it with K-5 and C-6; the refusal is K-5's design",
@@ -196,7 +196,7 @@ H = {
         ),
     ),
     "flag-3": (
-        "boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary",
+        "boundaries.md section 8, flag 3: listing evaluation placed at the players' boundary",
         SL("the ACE's reading of a boundary placement; no physical content"),
     ),
     "flag-4": (
@@ -211,7 +211,7 @@ H = {
         ),
     ),
     "flag-6": (
-        "boundaries.md section 8, flag 6: `land.world` names two ports",
+        "boundaries.md section 8, flag 6: `actuate.world` names two ports",
         SL("a counting convention for a logical test; no physical content"),
     ),
     "flag-7": (
@@ -226,7 +226,7 @@ H = {
         S("PD-10", "as P-1", via="P-1"),
     ),
     "flag-9": (
-        "boundaries.md section 8, flag 9: tolerance staleness (P-2)",
+        "boundaries.md section 8, flag 9: acceptable-range staleness (P-2)",
         S("PD-10", "as P-2", via="P-2"),
     ),
     "flag-10": (
@@ -235,7 +235,7 @@ H = {
     ),
     "WP13-D4": (
         "WP13's items left to D-4: the MCP SDK line and the envelope",
-        S("PD-1", "`mcp>=2.4.1,<3` in the surface, none in the core; one JSON envelope"),
+        S("PD-1", "`mcp>=2.4.1,<3` in the adapter, none in the core; one JSON envelope"),
     ),
     "WP13-D3": (
         "WP13's role-policy authority study (trade-studies/role-policy-authority.md), recommendation A",
@@ -282,7 +282,7 @@ H = {
     ),
     "quoted-wp15-d4-image": (
         "WP15 scope D-4: the image",
-        S("PD-9", "the image definition is the surface's"),
+        S("PD-9", "the image definition is the adapter's"),
     ),
     "quoted-wp15-image-base": (
         "WP15 scope, 'Agent's defaults': the image's base",
@@ -311,7 +311,7 @@ H = {
     ),
     "gap-4": (
         "deployment.md gap 4: ports and environment names",
-        C("phase-4", "the surface build fixes them; no choice is open in the architecture"),
+        C("phase-4", "the adapter build fixes them; no choice is open in the architecture"),
     ),
     "gap-5": (
         "deployment.md gap 5: the existing Containerfile against PD-9",
@@ -323,10 +323,10 @@ H = {
     ),
     "gap-7": (
         "deployment.md gap 7: `/healthz` and authentication",
-        C("phase-4", "the route belongs to the surface's Starlette app built there"),
+        C("phase-4", "the route belongs to the adapter's Starlette app built there"),
     ),
     "gap-8": (
-        "deployment.md gap 8: the step lock's owner",
+        "deployment.md gap 8: the resolution lock's owner",
         C(
             "WP17",
             "PD-1 names PD-5 as the owner of the lock's kind and PD-5 disclaims it and carries the kind to phase 4 (default an asyncio lock); the records agree it is undecided, and who decides is a design call",
@@ -345,7 +345,7 @@ H = {
         C("WP17", "as flag-5"),
     ),
     "gap-12": (
-        "deployment.md gap 12: no PD realises K-5 (policy versions published, fingerprinted, refused if undeclared)",
+        "deployment.md gap 12: no PD realises K-5 (rules versions published, fingerprinted, refused if undeclared)",
         C(
             "WP17",
             "K-5 is its own row, and C-6 and LR-17 travel with it; the clock source moved to gap 16",
@@ -356,7 +356,7 @@ H = {
         C("phase-4", "the image's phase-4 unit fixes the mounts, with PD-9's volumes"),
     ),
     "gap-14": (
-        "deployment.md gap 14: secret delivery for world systems and the stdio credential",
+        "deployment.md gap 14: secret delivery for systems of record and the stdio credential",
         C("WP17", "no record decides it"),
     ),
     "gap-15": (
@@ -385,14 +385,14 @@ H = {
         ),
     ),
     "gap-19": (
-        "deployment.md gap 19: two instances and the volumes (mission R-14)",
+        "deployment.md gap 19: two deployments and the volumes (mission R-14)",
         C(
             "WP17",
-            "the rule that instances never share a volume, and a check that enforces it, are a design call; PD-9 only says two instances are two containers",
+            "the rule that deployments never share a volume, and a check that enforces it, are a design call; PD-9 only says two deployments are two containers",
         ),
     ),
     "gap-20": (
-        "deployment.md gap 20: the surface's git store against the distroless final stage",
+        "deployment.md gap 20: the adapter's git store against the distroless final stage",
         C(
             "WP17",
             "whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does",
@@ -440,13 +440,13 @@ D8 = [
         "d8-permit-clock-data",
         ["PD-10"],
         "clock-reading guards",
-        "the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it",
+        "the permissible decision gains its clock-reading guards' names and the values they read; the permissible decision's hash and log entry change with it",
     ),
     (
         "d8-staleness-propositions",
         ["PD-10"],
         "Proposition",
-        "spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck",
+        "spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck",
     ),
     (
         "d8-issuer-in-who",
@@ -470,7 +470,7 @@ D8 = [
         "d8-listing-mode-flag",
         ["PD-6"],
         "listing-mode",
-        "an explicit listing-mode flag through `listing._reading`, `binding.observe` and the flight filling, the alternative to the `apart` copy",
+        "an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy",
     ),
     ("d8-clock-volatile", ["PD-6"], "volatile", "`ClockSensor` gains a `volatile` attribute"),
     (
@@ -496,10 +496,10 @@ D8 = [
 # What a decision's Traces cite as handed on but its yaml `serves` omits: kept in table B, and flagged.
 EXTRA_TRACES: dict[str, list[tuple[str, str]]] = {}
 # Map rows whose `logical` id their decision does not serve: the links the decision does serve (the adapters read
-# and land a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
+# and actuate a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
 MAP_LINKS = {
     f"adapter_{n}": ["7.3-row-10", "7.3-row-11"]
-    for n in ("flight", "sqlite", "sysml", "rdf", "mongo")
+    for n in ("contract", "sqlite", "sysml", "rdf", "mongo")
 }
 
 serving = {}

@@ -2,39 +2,39 @@
 flowchart TB
     N1(("N-1 · x_0, the initial state<br/>initial condition; slice 0 only, for N-20⁻ and N-21⁻"))
     N2(("N-2 · w_n, outside change<br/>disturbance input"))
-    N3(("N-3 · ω_n, the systems' disposition<br/>disturbance input"))
+    N3(("N-3 · ω_n, the disposition of the systems of record<br/>disturbance input"))
     N4(("N-4 · ψ_n, the arrival order<br/>request"))
-    N7("N-7 · u_n, the proposal processed, with intake's verdict<br/>intake")
+    N7("N-7 · u_n, the move processed, with intake's verdict<br/>intake")
     N8("N-8 · α_n, the actor, with identify's verdict<br/>identify")
     N9("N-9 · ρ(α_n)<br/>role assignment")
-    N10("N-10 · x̂_n, with Aff_S; last carries idx(y), and the measured values under a C-K4 condition read (12:29); reports, the outside changes the adapters report<br/>observe")
+    N10("N-10 · x̂_n, with Aff_S; last carries idx(y), and the measured values under a C-K4 condition read (12:29); reports, the outside changes the adapters report<br/>observation")
     N11("N-11 · the role verdict<br/>role check")
     N12("N-12 · the first stage's verdict, with Warn<br/>state check")
-    N13("N-13 · the oracle queries<br/>loss inputs")
-    N14("N-14 · the raw oracle outputs<br/>oracle calls")
-    N15("N-15 · the estimate L̂ and Δ(x̂_n, u_n)<br/>loss evaluation")
-    N16("N-16 · the losses L(x̂_n), for the measurement<br/>loss evaluation")
+    N13("N-13 · the measure questions<br/>measure inputs")
+    N14("N-14 · the raw measure outputs<br/>oracle calls")
+    N15("N-15 · the estimate L̂ and Δ(x̂_n, u_n)<br/>metric evaluation")
+    N16("N-16 · the metrics L(x̂_n), for the measurement<br/>metric evaluation")
     N17("N-17 · the rule verdict<br/>rule check")
     N18("N-18 · d_n<br/>decide")
-    N19("N-19 · o_n<br/>land")
-    N20("N-20 · ξ_{n+1}<br/>land")
+    N19("N-19 · o_n<br/>actuate")
+    N20("N-20 · ξ_{n+1}<br/>actuate")
     N21("N-21 · (σ_{n+1}, y_{n+1})<br/>advance")
     N22("N-22 · ℰ_n<br/>raise events")
     N23("N-23 · the verbose entries<br/>verbose persistence")
-    N24("N-24 · the log payloads<br/>logging rules")
-    N25("N-25 · the log entries z_e<br/>logging pipeline")
+    N24("N-24 · the log payloads<br/>ledger rules")
+    N25("N-25 · the log entries z_e<br/>ledger pipeline")
     N26("N-26 · the result<br/>reply")
     subgraph actor ["actor plate, over the actors"]
         N5("N-5 · Λ_n^α, the listing<br/>listing evaluation")
-        N6["N-6 · u_n^α, the actor's proposal<br/>request"]
+        N6["N-6 · u_n^α, the actor's move<br/>request"]
     end
-    subgraph loss ["loss plate, i = 1, …, m"]
-        N27{"N-27 · L_i(ex(x_{n+1}))<br/>loss evaluation of slice n+1"}
+    subgraph metric ["metric plate, i = 1, …, m"]
+        N27{"N-27 · L_i(ex(x_{n+1}))<br/>metric evaluation of slice n+1"}
     end
-    subgraph prev ["step n−1"]
-        p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous step"]
-        p1["N-20 · ξ_{n+1}<br/>previous step"]
-        p2["N-26 · the result<br/>previous step"]
+    subgraph prev ["resolution n−1"]
+        p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous resolution"]
+        p1["N-20 · ξ_{n+1}<br/>previous resolution"]
+        p2["N-26 · the result<br/>previous resolution"]
     end
     p0 -. "CL-1, from n−1" .-> N5
     p1 -. "CL-2, from n−1" .-> N5

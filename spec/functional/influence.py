@@ -1,14 +1,14 @@
-"""The influence diagram of byoo's step and its map onto the step DAG, from the spec's section 5 (R-9).
+"""The influence diagram of byoo's resolution and its map onto the resolution DAG, from the spec's section 5 (R-9).
 
 :data:`NODES` and :data:`ARCS` transcribe section 5's node and arc tables: each node with its kind,
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
-loop of section 5.2 is the operators' loop across steps: real operators close it in operation, and
-modelled strategies in simulator mode and in the analysis. It is kept apart from
-:data:`functional.byoo.STEP`, which it leaves unchanged, because byoo holds no strategy: two more
+loop of section 5.2 is the players' loop across resolutions: the game's own players close it, and modelled
+strategies close it in the analysis and in the examples' runs. It is kept apart from
+:data:`functional.byoo.RESOLUTION`, which it leaves unchanged, because byoo holds no strategy: two more
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
 
 Indices are relative. An arc's ``lag`` is how many slices before its target's its source lies, and a
-node's ``lead`` how far its block's index is from its slice: N-27's block is the loss evaluation of the
+node's ``lead`` how far its block's index is from its slice: N-27's block is the metric evaluation of the
 next slice, and N-1's the initial condition, which sits before index 0 and stands, in slice 0, for
 N-20 and N-21 of the slice before.
 """
@@ -35,9 +35,9 @@ class Kind(StrEnum):
 
 
 class Lag(NamedTuple):
-    """An index difference: exactly ``steps``, or with ``at_least`` any number from ``steps`` up."""
+    """An index difference: exactly ``resolutions``, or with ``at_least`` any number from ``resolutions`` up."""
 
-    steps: int = 0
+    resolutions: int = 0
     at_least: bool = False
 
 
@@ -59,7 +59,7 @@ def total(lags: Iterable[Lag]) -> Lag:
         Their sum, open if any of them is.
     """
     lags = list(lags)
-    return Lag(sum(x.steps for x in lags), any(x.at_least for x in lags))
+    return Lag(sum(x.resolutions for x in lags), any(x.at_least for x in lags))
 
 
 @dataclass(frozen=True)
@@ -77,7 +77,7 @@ class Node:
     ports : tuple of str
         The block's output ports that carry the node.
     plate : str or None
-        ``"actor"`` or ``"loss"`` for a node repeated over a plate.
+        ``"actor"`` or ``"metric"`` for a node repeated over a plate.
     first_slice_only : bool
         True for N-1, which is in slice 0 alone.
     lead : int
@@ -142,9 +142,9 @@ class Link:
     lag : Lag
         How many indices before its target's its source lies.
     coupling : str or None
-        For a wire of the step, the coupling declaration it rests on.
+        For a wire of the resolution, the coupling declaration it rests on.
     droppable : bool
-        True when its target is a block a class or instance may drop.
+        True when its target is a block a game or deployment may drop.
     """
 
     source: str
@@ -158,43 +158,43 @@ class Link:
 
 
 D, C, U = Kind.DETERMINISTIC, Kind.CHANCE, Kind.UTILITY
-LE = "loss evaluation"
+LE = "metric evaluation"
 
 NODES: Mapping[str, Node] = MappingProxyType({
     "N-1": Node(r"$x_0$, the initial state", C, "initial condition", ("world", "held"),
                 first_slice_only=True, lead=-1),
     "N-2": Node(r"$w_n$, outside change", C, "disturbance input", ("disturbance",)),
-    "N-3": Node(r"$\omega_n$, the systems' disposition", C, "disturbance input", ("disturbance",)),
+    "N-3": Node(r"$\omega_n$, the disposition of the systems of record", C, "disturbance input", ("disturbance",)),
     "N-4": Node(r"$\psi_n$, the arrival order", C, "request", ("credential", "draft")),
     "N-5": Node(r"$\Lambda_n^\alpha$, the listing", D, "listing evaluation", ("listing",), "actor"),
-    "N-6": Node(r"$u_n^\alpha$, the actor's proposal", Kind.DECISION, "request", ("draft",),
+    "N-6": Node(r"$u_n^\alpha$, the actor's move", Kind.DECISION, "request", ("draft",),
                 "actor"),
-    "N-7": Node(r"$u_n$, the proposal processed, with intake's verdict", D, "intake",
-                ("proposal", "verdict")),
+    "N-7": Node(r"$u_n$, the move processed, with intake's verdict", D, "intake",
+                ("move", "verdict")),
     "N-8": Node(r"$\alpha_n$, the actor, with identify's verdict", D, "identify",
                 ("actor", "verdict")),
     "N-9": Node(r"$\rho(\alpha_n)$", D, "role assignment", ("roles",)),
     "N-10": Node(r"$\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the "
                  "measured values under a C-K4 condition read (12:29); `reports`, the outside "
-                 "changes the adapters report", D, "observe",
+                 "changes the adapters report", D, "observation",
                  ("positions", "observation", "last", "afforded", "reports")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
-    "N-13": Node("the oracle queries", D, "loss inputs", ("queries",)),
-    "N-14": Node("the raw oracle outputs", D, "oracle calls", ("raw",)),
+    "N-13": Node("the measure questions", D, "measure inputs", ("questions",)),
+    "N-14": Node("the raw measure outputs", D, "oracle calls", ("raw",)),
     "N-15": Node(r"the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$", D, LE, ("estimate",)),
-    "N-16": Node(r"the losses $L(\hat x_n)$, for the measurement", D, LE, ("losses",)),
+    "N-16": Node(r"the metrics $L(\hat x_n)$, for the measurement", D, LE, ("metrics",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
-    "N-19": Node(r"$o_n$", D, "land", ("answer",)),
-    "N-20": Node(r"$\xi_{n+1}$", D, "land", ("world",)),
+    "N-19": Node(r"$o_n$", D, "actuate", ("move_result",)),
+    "N-20": Node(r"$\xi_{n+1}$", D, "actuate", ("world",)),
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),
     "N-23": Node("the verbose entries", D, "verbose persistence", ("entries",)),
-    "N-24": Node("the log payloads", D, "logging rules", ("payloads",)),
-    "N-25": Node(r"the log entries $z_e$", D, "logging pipeline", ("entries",)),
+    "N-24": Node("the log payloads", D, "ledger rules", ("payloads",)),
+    "N-25": Node(r"the log entries $z_e$", D, "ledger pipeline", ("entries",)),
     "N-26": Node("the result", D, "reply", ("result",)),
-    "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("losses",), "loss", lead=1),
+    "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("metrics",), "metric", lead=1),
 })  # fmt: skip
 """The 27 nodes of section 5.1, by id: N-2 to N-27 in every slice, N-1 in slice 0 only."""
 
@@ -254,7 +254,7 @@ LOOP_BLOCKS = ("listing evaluation", "initial condition")
 
 LOOP: Mapping[str, Link] = MappingProxyType({
     "CL-1": Link("advance", "held", "listing evaluation", "held", "Held", BEFORE),
-    "CL-2": Link("land", "world", "listing evaluation", "world", "World", BEFORE),
+    "CL-2": Link("actuate", "world", "listing evaluation", "world", "World", BEFORE),
     "CL-3": Link("listing evaluation", "listing", "request", "listing_α", "Listing", Lag(0, True)),
     "CL-4": Link("reply", "result", "request", "result_α", "Result", Lag(1, True)),
 })  # fmt: skip
@@ -281,7 +281,7 @@ WIRING: Mapping[str, Link] = MappingProxyType(
 
 
 READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})
-"""The losses' reads (section 5.3): ξ, carried on ``world``, through observe's port ``observation``,
+"""The metrics' reads (section 5.3): ξ, carried on ``world``, through observation's port ``observation``,
 and σ, carried on ``held``, through its port ``positions``."""
 
 
@@ -299,8 +299,8 @@ def _routes(
 def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> set[tuple[str, ...]]:
     """The chains section 5.3 admits for an arc whose target's block lies in another slice.
 
-    A chain carries the source's variable into observe, leaves observe by the port through which
-    the losses read that variable (:data:`READS`), runs straight into loss inputs and goes on from
+    A chain carries the source's variable into observation, leaves observation by the port through which
+    the metrics read that variable (:data:`READS`), runs straight into measure inputs and goes on from
     there to the target's block. Only N-27's arcs from N-20 and N-21 have one.
 
     Parameters
@@ -315,14 +315,14 @@ def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> se
     set of tuple of str
         Each admitted chain, its wires' ids in order.
     """
-    tails = _routes("loss inputs", target.block, links)
+    tails = _routes("measure inputs", target.block, links)
     return {
         (w, v, *tail)
         for w, x in links.items()
-        if x.source == source.block and x.source_port in source.ports and x.target == "observe"
+        if x.source == source.block and x.source_port in source.ports and x.target == "observation"
         and x.source_port in READS
         for v, y in links.items()
-        if (y.source, y.source_port, y.target) == ("observe", READS[x.source_port], "loss inputs")
+        if (y.source, y.source_port, y.target) == ("observation", READS[x.source_port], "measure inputs")
         for tail in tails
     }  # fmt: skip
 
@@ -339,7 +339,7 @@ def _expected(nodes: Mapping[str, Node], links: Mapping[str, Link]) -> set[tuple
     for (sid, s), (tid, t) in product(nodes.items(), repeat=2):
         for c in chains(s, t, links) if s.lead != t.lead else ():
             lag = total(links[w].lag for w in c)
-            found.add((sid, tid, Lag(lag.steps - t.lead + s.lead, lag.at_least)))
+            found.add((sid, tid, Lag(lag.resolutions - t.lead + s.lead, lag.at_least)))
     return found
 
 
@@ -382,7 +382,7 @@ def problems(
             found.append(f"{name}: unknown node or no path")
             continue
         s, t = nodes[a.source], nodes[a.target]
-        want = Lag(a.lag.steps + t.lead - s.lead, a.lag.at_least)
+        want = Lag(a.lag.resolutions + t.lead - s.lead, a.lag.at_least)
         direct = {w for w, x in links.items() if x.source_port in s.ports
                   and (x.source, x.target, x.lag) == (s.block, t.block, want)}  # fmt: skip
         if (single := {p.wires[0] for p in a.paths if len(p.wires) == 1}) != direct:
@@ -426,12 +426,12 @@ Instance = tuple[str, int, int | None]
 
 def _back(k: int, lag: Lag) -> list[int]:
     """The indices, from 0, that lie ``lag`` before index ``k``."""
-    low = k - lag.steps
+    low = k - lag.resolutions
     return list(range(low + 1)) if lag.at_least else [low] if low >= 0 else []
 
 
 def unroll(
-    arcs: Iterable[Arc], slices: int, actors: int, losses: int, nodes: Mapping[str, Node] = NODES
+    arcs: Iterable[Arc], slices: int, actors: int, metrics: int, nodes: Mapping[str, Node] = NODES
 ) -> dict[Instance, set[Instance]]:
     """Unroll the diagram over slices and plates.
 
@@ -442,8 +442,8 @@ def unroll(
     ----------
     arcs : iterable of Arc
         The arc templates.
-    slices, actors, losses : int
-        The number of slices, and the sizes of the actor and loss plates.
+    slices, actors, metrics : int
+        The number of slices, and the sizes of the actor and metric plates.
     nodes : mapping of str to Node
         The nodes, by id.
 
@@ -452,7 +452,7 @@ def unroll(
     dict
         Each unrolled node ``(node, slice, member)`` with the set of its parents.
     """
-    size = {"actor": actors, "loss": losses, None: 1}
+    size = {"actor": actors, "metric": metrics, None: 1}
 
     def members(n: str) -> list[int | None]:
         plate = nodes[n].plate
@@ -467,7 +467,7 @@ def unroll(
         same = nodes[a.source].plate == nodes[a.target].plate
         for k in range(slices):
             sources = [(a.source, j, i) for j in _back(k, a.lag) for i in members(a.source)]
-            if k - a.lag.steps == -1 and not a.lag.at_least and a.source in STANDS_FOR:
+            if k - a.lag.resolutions == -1 and not a.lag.at_least and a.source in STANDS_FOR:
                 sources = [("N-1", 0, None)]
             for i in members(a.target):
                 graph[(a.target, k, i)] |= {u for u in sources if not same or u[2] == i}
@@ -487,13 +487,13 @@ def unroll_h(slices: int) -> dict[tuple[str, int], set[tuple[str, int]]]:
     dict
         Each ``(block, index)`` with the set of its predecessors.
     """
-    blocks = [b.name for b in byoo.STEP.blocks] + ["listing evaluation"]
+    blocks = [b.name for b in byoo.RESOLUTION.blocks] + ["listing evaluation"]
     graph = {(b, k): set() for k in range(slices) for b in blocks}
     graph[("initial condition", -1)] = set()
     for wid, x in WIRING.items():
         for k in range(slices):
             graph[(x.target, k)] |= {(x.source, j) for j in _back(k, x.lag)}
-            if k - x.lag.steps == -1 and wid in INITIAL:
+            if k - x.lag.resolutions == -1 and wid in INITIAL:
                 graph[(x.target, k)].add(("initial condition", -1))
     return graph
 

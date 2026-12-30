@@ -141,7 +141,7 @@ def check_decision(text: str) -> list[str]:
     lines = block.get("thin_code_lines")
     if not isinstance(lines, int) or isinstance(lines, bool):
         problems.append("thin_code_lines is not an int")
-    for optional in ("surface_lines", "extra_lines"):
+    for optional in ("adapter_lines", "extra_lines", "hookup_lines"):
         value = block.get(optional, 0)
         if not isinstance(value, int) or isinstance(value, bool):
             problems.append(f"{optional} is not an int")
@@ -337,7 +337,7 @@ def test_empty_serves_and_non_int_lines_are_caught():
 
 
 def test_optional_line_fields_are_ints_when_present():
-    assert check_decision(make_decision(extra="extra_lines: 7\nsurface_lines: 3\n")) == []
+    assert check_decision(make_decision(extra="extra_lines: 7\nadapter_lines: 3\n")) == []
     problems = check_decision(make_decision(extra="extra_lines: lots\n"))
     assert any("extra_lines" in p for p in problems)
 

@@ -1,0 +1,240 @@
+RECORD OF THE UNIT'S RUN (WP20-K; the file is a record, not a script of the repository: it changes none). The unit stopped after the search and its plants, because the recount of the terms that already have rows found
+158 new lines (more than about 100); the census below went to the ACE before any sorting, and the ACE's calls (sort by the defaults; exact limited renames; the proof from the repository) are done in the sections after the census (PART 3, SORTING, GATES).
+
+PART 1: TOOLS (commit 41ed2134, and the W11a record's section, commit 64fb6b09)
+ An entry whose two sides are one and the same name with a capital (`SURFACE=SURFACE`, `SURFACE_CONFTEST=SURFACE_CONFTEST`) is an exact keep: the name, whole and as written, is left alone beside the rename of its words
+ (`surface=adapter`); it is read by `parse_maps`, which the renamer, the row generator and the proof share (no second reader). A real double mapping (`surface=adapter` with `surface=area`; `SURFACE=SURFACE` with `SURFACE=ADAPTER`)
+ still dies with 'a term is mapped twice' (exit 2); an exact keep that matches no name is not an error (the tools do not complain of an unused entry, as with an unused rename). Equal-sided entries of words, or of a name with no capital
+ (`"logging pipeline=logging pipeline"`), stay ordinary rules, as W10 and W10b used them. Plants (tests/scripts/test_rename_tools.py): 8 tests; RED before the change (4 failed, 4 passed: the guards that a double mapping and an unused keep stay as they were pass both ways):
+FAILED tests/scripts/test_rename_tools.py::test_the_renamer_keeps_an_exact_name_beside_the_rename_of_its_words
+FAILED tests/scripts/test_rename_tools.py::test_the_exact_keep_holds_for_the_whole_name_and_by_case
+FAILED tests/scripts/test_rename_tools.py::test_the_proof_passes_an_exact_name_kept_and_fails_one_renamed_with_its_words
+FAILED tests/scripts/test_rename_tools.py::test_the_row_generator_reads_the_exact_keep_as_the_renamer_does
+4 failed, 4 passed, 74 deselected in 1.41s
+ GREEN: tests/scripts/test_rename_tools.py 82 passed.
+ W11a proof from the stock tool: see the section appended to wp20-w11a-driver.txt (exit 1 with differ 1 on the one listed deviation; exit 0, compared 2906, differ 0, docstrings changed 8, unmapped string changes 91 with it replaced).
+ The other drivers' proofs with the stock tool as it is now (old tree = the unit's base, new tree = the unit's merge, `git archive` of each):
+   W10b (wp20-w10b-driver.txt): reproduces: old2 = 921fc31e with tests/functional/test_derivation_trials.py replaced, new = 9febe6d8, maps `logging=ledger`, `logging and warnings=logging and warnings`: exit 0, compared 2899, differ 0, docstrings changed 24, unmapped string changes 81.
+   W10 (wp20-w10-driver.txt): does NOT reproduce: old 1cc4579a, new 921fc31e with its maps and `--string-map within_tolerance=within_acceptable_range`: exit 1, compared 2897, differ 52, missing 2, added 2. Its driver renamed `MEASURE` (nine files) and `measure` (four named files) to
+     `TAKE_READING` and `take_reading` by exact name, and per file: an exact RENAME, not a keep, which the stock tools read by words and so cannot say (the loss function's `measure` is the same words). Not changed here (the call was for keeps); a flag.
+   W9 (wp20-w9-case-driver.txt): needed the case-aware choice of `world` or `emulated` for the one lower-case word `plant`, by file and by scope: a rename by case and place, again beyond the stock tool: no change needed or made, as the call says.
+
+PART 2: THE SEARCH (tests/scripts/rename_list_checks.py: tree_hits, segments, hits_term; kept_rows merges a term's rows by words; kept_hit_problems finds a row's term by words)
+ Definition (the module note says it): a hit of a term is a LINE of a tracked text file of spec/ and tests/ (git grep -I scope) on which the term's words are a run of the words of one token, or of tokens that only spaces or tabs separate. A token is a maximal run of
+ [A-Za-z0-9_]; a token is read as a name (WORD: split at underscores, digits and case changes), lower-cased; the term is read the same way (`event log`, `event_log`, `EventLog`; `SURFACE`, `surface`, `Surface`: one term each). Not hits: longer words (`glossary`, `lost`,
+ `closure`), plurals and inflected forms (`steps`, `RawLosses` for `loss`, `event_logs`), a term split by punctuation (`event, log`), words in the other order. A line with two hits counts once. `git grep -z -I -i -E` lists the lines that hold the term's words in order
+ (one call for all the terms); the words decide. A row's count is lines of its file. A term's rows are one term's whatever the case they are written in (a second row of one file is a fault, 'two rows'); the first spelling met is the term's name in messages.
+ Existing tests changed by the new rule: the mini repository's `test_step_runs` is now a hit of `step`, so the rows of its fixture read 3 (was 2), and the totals 4 (was 3).
+ PLANTS (tests/scripts/test_rename_list.py; mini repositories): 19 hits and 11 non-hits (parametrised, by id), a data file counts and a file outside spec and tests does not, the merged row (SURFACE deleted: the row says 1, the tree has 2; a row spelt in capitals is the term's row; both spellings in one file: two rows),
+ a new hit by a name found, a stale row found. RED before the search change (26 failed, 89 passed, 1 skipped):
+   FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+   FAILED tests/scripts/test_rename_list.py::test_the_hits_of_a_term_are_the_whole_word_lines_of_the_tracked_files_of_spec_and_tests
+   FAILED tests/scripts/test_rename_list.py::test_kept_rows_that_are_the_tree_s_hits_have_no_problem
+   FAILED tests/scripts/test_rename_list.py::test_a_hit_with_no_row_a_wrong_count_and_a_row_with_no_hit_are_each_found
+   FAILED tests/scripts/test_rename_list.py::test_a_term_with_no_row_is_not_checked
+   FAILED tests/scripts/test_rename_list.py::test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[an upper-case constant]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a title-case class]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a part of a snake-case name]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a part of a camel-case name]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[an upper-case part of a constant]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[the other part of that constant]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a word in capitals in a comment]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a word in capitals in a docstring]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a title-case word in prose]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a multi-word term in a snake name]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a multi-word term in a camel name]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a multi-word term in prose, in capitals]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a term written with an underscore]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a name with a digit between]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[a name of a longer run]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[its words apart in prose]
+   FAILED tests/scripts/test_rename_list.py::test_a_term_hits...[two lines count twice]
+   FAILED tests/scripts/test_rename_list.py::test_a_hit_is_found_in_a_data_file_of_the_tree_and_not_outside_spec_and_tests
+   FAILED tests/scripts/test_rename_list.py::test_the_row_of_a_term_is_one_row_whatever_the_case_the_tree_spells_it_in
+   FAILED tests/scripts/test_rename_list.py::test_a_new_hit_by_a_name_and_a_stale_row_are_each_found_with_the_words_read
+   26 failed, 89 passed, 1 skipped in 27.44s
+ GREEN after: tests/scripts/test_rename_list.py: 114 passed, 1 failed, 1 skipped. The one failure is test_the_kept_hits_equal_the_tree: the real list's rows are the old search's counts (80 faults printed by `uv run python tests/scripts/rename_list_checks.py`), which the sorting will fix.
+
+THE RECOUNT (commands; scratch scripts in the scratchpad wk/, not in the repository)
+ old tree for the count: `git archive 8a574aeb` (dev at W11a's merge, what this branch was cut from) into a scratch git repository; the new search over it, for the terms that have rows (census.py, kinds.py), and for every other term of R-2's list (others.py):
+   uv run --frozen python $S/census.py $S/base work-packages/WP20-rename-list.md $S/census_base.json
+   uv run --frozen python $S/kinds.py  $S/base work-packages/WP20-rename-list.md $S/newfiles.json
+   uv run --frozen python $S/others.py $S/base work-packages/WP20-rename-list.md $S/others_base.json
+ 'New' = a line that the new search counts for a term and no row-spelling of the term (as written, whole word, case-sensitive) held.
+
+CENSUS A: TERMS THAT HAVE ROWS (new lines; the kinds: S snake part, C camel part, U upper-case part of a name, W whole word in another case, P multi-word run in prose)
+ term        new lines  files  kinds                       examples
+ oracle         87       33    S 67, C 20                  spec/functional/examples/eligibility.py `def oracle_calls(`; spec/logical/components.py `oracles.OracleRaw`; the slot key `oracle calls` and its names
+ verbose        28        5    S 25, U 3, C 1              spec/physical/component_map.py `"verbose_store"`; tests/logical/test_logical_one_binding.py `VERBOSE_SWITCH`; tests/scripts/test_vocabulary_identifiers.py `VerbosePersistence`
+ step           23        3    S 21, W 2 (Step, STEP), C 1, U 1   spec/functional/base.py `aicc_step`; tests/scripts/test_rename_list.py `test_step_runs`; tests/scripts/test_rename_tools.py (`class Step`, `STEP = 1`, `LAND_STEP`)
+ finding         4        2    S 4                         tests/functional/test_functional_requirements.py (a test name); tests/logical/test_logical_slots.py (a test name)
+ logging         4        3    S 4                         tests/conftest.py `_logging_and_warnings_state_given_back_after_the_module`; tests/logical/test_logical_one_binding.py (a test name)
+ answer          3        3    S 3                         tests/functional/test_example_minimal.py, tests/logical/test_logical_fa1_expected_loss.py (test names)
+ plant           3        1    S 3                         tests/test_check_vocabulary.py `plant_text`
+ surface         3        2    S 2, U 1                    spec/logical/board.py `"fa1_surface"` (the key kept as the verb); tests/test_module_state_given_back.py `SURFACE_CONFTEST`, a test name
+ land            2        1    S 2, C 1, U 1               tests/scripts/test_rename_tools.py (planted `land_step`, `LandStep`, `LAND_STEP`)
+ ClassDecl       1        1    P 1                         tests/scripts/test_vocabulary_identifiers.py `"class decl"`
+ observe, pairing, processor, queries, query, tolerance, outcome, event log: 0 new lines.
+ TOTAL 158 new lines (the dev tree, before this unit's own test files); `oracle` is 87 of them.
+ Merged rows (a term's rows written in two spellings): Answer/answer 35 rows (the same file under both spellings: tests/functional/test_derivation_trials.py, spec/logical/oracles.py, tests/logical/test_logical_fa1_invariants.py), Outcome/outcome 17 rows
+ (tests/scripts/rename_list_checks.py, tests/scripts/test_rename_list.py), Finding/finding 9 (spec/functional/requirements.py), Oracle/oracle 38 (spec/logical/components.py, spec/physical/replaces.yaml), Plant/plant 8 (tests/scripts/rename_list_checks.py,
+ tests/scripts/test_rename_list.py), SURFACE/surface 7 (tests/test_module_state_given_back.py). A file under both spellings is one row now: a count of lines (not the sum) from the tree.
+ Where the stale upper-case rows were: the three rows `Plant` of the tests/scripts files, which count the line the lower-case one counts too in part.
+
+CENSUS B: EVERY OTHER TERM OF R-2'S LIST (no rows: not checked; the sort is the unit that adds the term). 'old' = lines held by the table's spelling as a whole word (case-sensitive); 'new total' = by the new search; 'new-only' = lines the new search adds; files = files with such lines.
+ term             rows   old new total new-only files
+ answer           yes     73        92       19     7
+ autonomous                1         1        0     0
+ cause                    19        21        2     1
+ class                   616       726      110    44
+ ClassDecl        yes     10        11        1     1
+ control                  15        40       25    12
+ cooperative               1         1        0     0
+ domain ontology           2         3        1     1
+ effect                   29        29        0     0
+ event log        yes      2         2        0     0
+ finding          yes     15        23        8     4
+ game form                 1         1        0     0
+ gamify                    1         1        0     0
+ instance                147       177       30    12
+ institution               1         1        0     0
+ instrument                3         3        0     0
+ interlock                 3         3        0     0
+ knob                     22        26        4     2
+ land             yes     20        22        2     1
+ logging          yes     39        43        4     3
+ loss                    269       345       76    35
+ maximise                  1         1        0     0
+ measurement             146       198       52    25
+ model                    56        58        2     2
+ observe          yes     15        15        0     0
+ ontology                 14        14        0     0
+ operator                 58        59        1     1
+ optimise                  1         1        0     0
+ oracle           yes    107       196       89    34
+ Outcome          yes      4        20       16    14
+ outcome          yes     17        20        3     2
+ pairing          yes      2         2        0     0
+ panel                    70        81       11     4
+ permit                  172       359      187    39
+ plant            yes     39        57       18     2
+ Plant            yes     19        57       38     5
+ policy                   73       130       57    20
+ Port                     63       337      274    50
+ port                    152       337      185    37
+ process ontology          8         8        0     0
+ processor        yes      2         2        0     0
+ production mode           1         1        0     0
+ proposal                194       218       24    11
+ protocol                  9        22       13     4
+ queries          yes      3         3        0     0
+ query            yes      3         3        0     0
+ score                     3         5        2     1
+ seat                     77       195      118     8
+ simulation mode           1         1        0     0
+ skill                     2         2        0     0
+ socket                    4         4        0     0
+ step             yes    224       247       23     3
+ surface          yes     33        37        4     2
+ system                   21        29        8     4
+ tier                    109       240      131    26
+ tolerance        yes      5         5        0     0
+ tracking                  1         1        0     0
+ verbose          yes    148       176       28     5
+ waiver                    6         7        1     1
+ win                       6         6        0     0
+ (the terms with rows repeat here with the case-sensitive spelling of the table: `Plant`, `Outcome`, `ClassDecl`; the avoid-list words `class`, `instance`, `model`, `system`, `port`, `control`, `policy` are the large ones. No term `mode` stands alone in the list: only `game form`, `simulation mode`, `production mode`.)
+
+JUDGEMENT CALLS
+ 1. Prose words are matched by the same words reading as names, so `Event Log` in capitals and `class decl` in prose hit `ClassDecl`: a multi-word run across tokens needs spaces or tabs between them, nothing else.
+ 2. The term in a row is read by words: one row for `Plant` and `plant` per file; both spellings in one file is a fault ('two rows'), to be merged in the list.
+ 3. The census counts (census.py) kept as they were: its lines are the Q2 case-sensitive count the census cells say; only the kept hits change.
+
+
+================================================================================================================
+PART 3: EXACT RENAMES LIMITED BY PLACE (commit a66a9d4b; the common brief, 2b01764c; the W10 and W9 records, 509c9576)
+================================================================================================================
+SYNTAX (the renamer's docstring is the reference; the proof's and the common brief's say it too): `--map OLD=NEW@PATH[::UNIT][@PATH[::UNIT]...]`. OLD and NEW are each one name, case-exact and whole. PATH is a file path as the tools print it or a glob
+(`*` crosses `/`); UNIT is a unit as the proof lists them: `function`, `Class`, `Class.method`; a unit covers what is inside it (a class covers its methods; what a function nests is the function's); a yaml file has no unit. Everywhere else the name is untouched.
+DECISIONS (overlap; SUPERSEDED by PART 4: the most specific entry wins, only entries of one rank for one name clash): a name is renamed or kept by one entry only. Two limited entries that both cover a name where it stands, a limited entry beside a words entry that also renames that name, and a limited entry beside the exact keep of the same name are
+`overlapping entries` (exit 2, nothing written); the same name with the same place twice is `a term is mapped twice` (exit 2, at parse time). There is no default-with-exceptions. A limit that matches nothing is not an error, as an unused words entry is not.
+ONE READER: `parse_maps` returns the words rules, the limited entries (`Scoped`) and the keeps (word tuples for forms, strings for exact names); `Namer.at(path, unit)` tells the namer where the next names are: the renamer (per token: the unit of its line by
+`unit_of_each_line`, the same units as the proof's), the row generator (per part of an id: its file and `Class.test`) and the proof (per unit compared; the qualified name of a unit is renamed part by part, each part in the unit of its own name) set it.
+PLANTS (tests/scripts/test_rename_tools.py), RED before the change: 16 failed, 8 passed (the 8: the cases that already held: the same limit twice, the unused limit's neighbours, the keeps), then GREEN: 99 passed.
+  (a) the renamer and the proof rename only where named (a file, a glob, a class, a function, a method; the proof: the new tree that renamed only there exits 0, one that renamed more differs, one that did not rename there differs);
+  (b) the same word in another file is untouched; (c) the same name in another function or method of the file stays (the class has two methods, the limit names one); (d) four overlap cases in both tools (two limits; a limit beside a words entry; a limit beside the exact keep;
+  the same limit twice); (e) a limit that matches nothing is exit 0; (f) a real double mapping still fails (part 2's plants); (g) the exact keep (`SURFACE=SURFACE`) and a words rename (`surface=adapter`) work beside a limited rename; the row generator reads a limit by the file and the names of an id.
+REPRODUCTIONS WITH THE STOCK TOOL (the exact commands are in the records):
+  W11a (wp20-w11a-driver.txt, part 2's keeps): run 1 exit 1, compared 2906, differ 1; run 2 exit 0, compared 2906, differ 0, docstrings 8, strings 91.
+  W10 (wp20-w10-driver.txt): old = `git archive 1cc4579a`, new = `git archive 921fc31e`, the record's maps, `MEASURE` limited to its nine files and `measure` to the four files, `--string-map within_tolerance=within_acceptable_range`: exit 1, compared 2899, differ 2 (the invariants and crew-loop functions with
+    the hand-named locals), docstrings 23, unmapped strings 13: the record's numbers and nothing else; with the two hand renames as entries `measure=take_reading_rows@FILE::FUNCTION` and `measures=take_reading_indexes@FILE::FUNCTION`: exit 0, differ 0. The renamer on a copy of the old tree with the same maps: 27 files, 194 tokens, 0 collisions, and the proof of the old tree against the copy: differ 0.
+  W10b (wp20-w10b-driver.txt): stock already: exit 0 against 9febe6d8 (compared 2899, differ 0, docstrings 24, strings 81, with the one file replaced).
+  W9 (wp20-w9-case-driver.txt): NOT reproducible with stock maps, and no tool change: its choice for `plant` was a default (`world`) with exceptions (`emulated` where the scope holds another `world`): the overlap rule forbids it, so each of the 190 units of the 30 files that hold the word would need its own
+    entry, and the compound names (15 exact names: `LedgerPlant`, `PLANT_VARIABLES`, nine long test names...) each their own; the stock tools read `Plant` and `plant` as one term. Said in the record; the unit's proof stays as its record says.
+
+================================================================================================================
+SORTING (commit "the kept-hits rows by the new search"; a scratch script, rewrite_kept.py, not in the repository, wrote the table: it merges a term's rows by its words, takes each count from `tree_hits`, and adds the new rows)
+================================================================================================================
+The ACE's defaults stood. 209 rows became 219 (1022 hits, `uv run python tests/scripts/rename_list_checks.py`: '1022 hits, every one a kept row'; it was 805 at the head of W11a).
+MERGED (a term's rows under two spellings: one lower-case row; a file under both spellings is one row with the count of lines, not the sum, and the units and reasons joined): Answer/answer (35 rows; 3 files under both), Outcome/outcome (17; 2), Finding/finding (9; 1),
+ Oracle/oracle (38; 2), Plant/plant (8; 2), SURFACE/surface (7; 1: tests/test_module_state_given_back.py, 4 + 2 rows, now 7 lines). `ClassDecl` stays under its spelling (a name of two words).
+KEPT, NEW ROWS (unit K), by reason:
+ - `oracle`, 16 files: the glossary's oracle in names that carry it (`oracle_calls`, `OracleRaw`, `OracleInputs`, `OracleOutput`, `slot_oracle`, test names): the existing W8 reason; one row per file. Existing `oracle` rows grew (87 lines over 33 files in all) under the same reason.
+   tests/functional/test_derivation_trials.py: the retired type name quoted as the subject: the frozen trial records name the type by it, read as data (`"OracleInputs": "MeasureInputs"` in `RETIRED_TYPES`; the logical `OracleInputs` of the process hook keeps its name).
+ - `surface`, 3 files: spec/logical/board.py `fa1_surface` (the verb 'ports that surface': the board key kept by W11a's equal-sided map), tests/scripts/test_rename_list.py and test_rename_tools.py (planted data: `SURFACE_OLD`, `SURFACE_CONFTEST`, `surface_y`).
+ - `logging`, tests/logical/test_logical_one_binding.py (2 lines): two retired test names planted as subjects of the verbose-in-a-name check (the tests themselves are renamed).
+ - `event log`, tests/scripts/test_rename_list.py (7): planted data.
+KEPT, EXISTING ROWS WHOSE COUNT GREW (the new lines are the same kind as the row's reason): `step` spec/functional/base.py (+1: `aicc_step`, the AICC step of a stage, an outside standard's word in a name; reason extended), tests/scripts/* (planted: `test_step_runs`, `class Step`, `STEP`, `LandStep`);
+ `answer` (the verb in a test name, the oracle's answer in two test names: the rows' reasons); `finding` (the slot checker's findings and the requirements record's finding, in test names); `verbose` (the block `verbose_store`, planted names of the check); `logging` (the standard library's state-giving function name; planted);
+ `plant` (`plant_text`, the verb: planted text), `land`, `ClassDecl`, `outcome`, `surface` (planted), `event log` (the module note of the checker quotes it).
+RETIRED-SENSE HITS: none. Every new line was read (the lists: wk/newlines.py over the tree): none is a name carrying `finding`, `answer`, `plant`, `land`, `step`, `logging` or `surface` in the retired sense that an earlier unit missed (the two test names of tests/logical/test_logical_one_binding.py that say `logging_rules` are planted subjects of a check, not tests; the tests of that name are `test_ledger_rules_...`). No rename was done in this unit.
+Section B (the terms with no rows) is the census for W11b..W17: no rows for them here.
+
+================================================================================================================
+GATES (after the last commit; commands from the worktree)
+================================================================================================================
+ scripts/check.sh --full: 2665 passed, 4 skipped, 6 xfailed; every step passed (lint, format, lock, attribution, crosswalk, vocabulary, identifiers: 'no retired name ... (16 terms, 36 allowed hits)').
+ scripts/check.sh --checks: check passed. uv run python tests/scripts/rename_list_checks.py: 1022 hits, every one a kept row. uv run pytest tests/scripts/test_rename_tools.py: 99 passed; tests/scripts/test_rename_list.py with it: 214 passed, 1 skipped (Q2 shallow guard).
+ ruff check: All checks passed; ruff format --check .: 219 files already formatted.
+ The identifier check made me rename my own table `HIT_PLANTS` (the word `plant` in a name; the plural is a form the check reads) to `HIT_CASES`.
+
+================================================================================================================
+PART 4: THE MOST SPECIFIC ENTRY WINS (commit ccac4d25 and the records after it; it supersedes PART 3's 'overlapping entries' and 'no default-with-exceptions')
+================================================================================================================
+THE ORDER (the renamer's docstring is the reference; `Scoped.rank` is the code): for a name read where it stands (file, unit), the entries that cover it are ranked, and the highest wins:
+   unlimited (a words entry such as `plant=world`; the exact keep `NAME=NAME`; or no entry)  <  a glob (`*`, `?` or `[` in the PATH)  <  a path  ... all at 'no unit';
+   a unit beats a file whatever the file's kind: rank = (the unit's depth: none 0, `Class` or `function` 1, `Class.method` 2, ...; the file's kind: glob 1, path 2), compared in that order.
+   So: default < glob < path < `glob::Class` < `path::Class` < `glob::Class.method` < `path::Class.method`. `@*` is a glob, so `NAME=NEW@*` is an exact entry that beats a words default (it states a name the default would spell wrongly) and loses to any path or unit.
+   Two limited entries of the same rank for one name (two globs that both match the file; two globs of one class) are `overlapping entries` (exit 2, nothing written). The same name with the same path and unit twice is `a term is mapped twice` (exit 2, at parse time).
+   Nested units are compared by depth only, so `Class.method` over `Class` and `Class.method.inner` is not a unit (what a function nests belongs to it).
+THE EXACT KEEP beside a limited rename of the same name: the existing rule held where it did not conflict (`SURFACE=SURFACE` with `SURFACE=ADAPTER` unlimited is still 'mapped twice'); beside a LIMITED rename it conflicted with the new rule, so the limited entry now wins in its place and the keep is the default
+   (`SURFACE=SURFACE` with `SURFACE=ADAPTER@src/a.py::f` renames in f only). `OLD=OLD@PATH` is a limited keep (the reverse: a default rename, kept in a place).
+PLANTS (tests/scripts/test_rename_tools.py), RED first (14 failed, 99 passed), GREEN: 113 passed. Red: the 6 default-with-exception cases in the renamer and in the proof, the non-honoured exception, the keep beside a limited rename.
+   (a) an unlimited default and a file exception; a glob and a file; (b) a file and a function (a different name; and a limited keep `measure=measure@FILE::other`); (c) a class and a method; a file and a unit of a glob (the unit wins over the file);
+   (d) two globs that both match; two globs of one class; the same path twice and the same class twice ('mapped twice'): each exit 2, nothing written, in the renamer and the proof; (f) the proof: every case with the other file's answer swapped in differs; an exception the new tree does not honour differs (the unit named);
+   (g) the limited rename wins over the exact keep in its place and the keep holds elsewhere.
+   UPDATED PLANTS: PART 3's `OVERLAPS` table asserted 'overlapping' for three pairs that are now legal and are plants of the new rule: two limits where one is a unit (`src/*.py` with `src/a.py::other`), a limit beside the words rename of the same name, and a limit beside the exact keep of the same name. The table keeps the pairs that stay errors
+   and gains the two-glob pairs; the other PART 3 plants (a limit applies only where named, the same word elsewhere untouched, a class and a method, an unused limit, the row generator) pass unchanged.
+W9 REPRODUCED WITH THE STOCK TOOL (wp20-w9-case-driver.txt, the exact 22 maps there): OLD2 = `git archive eefb68ea` with tests/logical/test_logical_slots.py replaced, NEW = `git archive b52875c2`: exit 0, compared 2897, differ 0, docstrings changed 29, unmapped string changes 24. Without the replacement: compared 2895, differ 1 and added 2, all in that file.
+   The maps are the words default `plant=world`, 13 exact names `@*`, and 8 limited entries (the 3 `emulated` scopes, the kept verb file, the `world_state` file and 3 functions). The renamer's dry reading renames 467 tokens (the 467 that differ).
+   The W11a, W10 and W10b reproductions hold unchanged under the new rule (compared 2906/2899/2899, differ 0 where stated).
+ FLAG (accepted by the ACE): A limit names a module-level function, a class or a method; an inner (nested) function is reached through its enclosing unit.
+ FLAG D2 (the fresh review of add74a33): a class and one of its methods (`PATH::C` with `PATH::C.meth`) is legal since PART 4: the parse-time check dies only for the same name with the same (path, unit) pair twice, and the method takes its entry, the rest of the class the class's. Plants already there: test_rename_tools.py PRECEDENCE 'a class and a method' (renamer: test_the_renamer_takes_the_most_specific_entry_for_a_name; proof: test_the_proof_compares_each_name_with_the_entry_that_is_most_specific_for_it) and OVERLAPS 'the same class twice' / 'the same limit twice' ('mapped twice', both tools: test_two_entries_of_one_specificity_for_one_name_are_an_error_in_both_tools).
+
+================================================================================================================
+PART 5: THE LAST WORD OF A TERM IS READ IN ITS FORMS (ACE; commits c83222a5 search + plants, 3f234d2f rows)
+================================================================================================================
+THE DEFECT (R-2): the kept-hits search took a term's words whole, so `steps`, `losses`, `ports`, `seats`, `classes`, `event_logs` carried their words unseen by the check that guards the units that rename them. The identifier check (scripts/check_vocabulary.py) already reads the last word of a term in `s`, `es`, `ed` and `ing` (`_inflects`, a dropped final `e` too).
+THE FIX, one shared rule: tests/scripts/rename_list_checks.py loads scripts/check_vocabulary.py from the checkout and uses its `_inflects` and `name_words` as they are (no copy; `words()` IS `name_words`; the old `WORD` regex is gone). `hits_term` inflects the last word of the term only; the `git grep` prefilter takes the stem of the last word (a final `e` dropped).
+PLANTS (tests/scripts/test_rename_list.py), RED first against the old checker: 27 failed, 31 passed. 15 hit plants (`steps`, `RawLosses`, `LOSSES`, `Losses`, `steps_taken`, `event_logs`, `EventLogs`, `the event logs`, `classes`, `addresses`, `ports_of`, `ported`, `processing`, `losing`/`losed` for `lose`, `instances`, `losses` for `losses`); 12 of the one-test-per-term check that the search and the identifier check answer alike on 47 names (the same `_inflects`, `terms_in` against `hits_term`). GREEN: the file 142 passed (+ the kept-hits test, red until the rows). NON-HITS planted: `lost`, `glossary`, `closure`, `lossy`, `stepwise`, `portal`, `report`, `loss` for the term `losses`, `events_log` for `event log` (only the last word inflects), `log_event`, `event, log`; `stepping` is no hit of `step` (the rule does not double a letter) and `lossed` would be one of `loss` (the rule adds `ed`): both accepted, one shared rule.
+THE CENSUS (all terms with rows): 294 new lines (278 only by an inflected form; the rest this unit's own new plants), which the ACE sorted by the defaults. The terms without rows (Section B, for W11b..W17) have these inflected-only lines: loss 176, port 85, system 80, class 37, tier 35, operator 32, seat 31, knob 24, permit 19, instance 15, proposal 11, interlock 10, score 9, instrument 6, model 4 (`Modeling`), win 4, measurement 3, panel 2, socket 1.
+SORTING, line by line (the ACE's calls: `planted` family, `logical.oracles`, the tool tests kept; `findings` of an oracle's per-item values -> `answers`; `answers` holding move results -> `move_results`; `observed` the provenance value stays, `observed` the reading verb renamed): NO RENAME WAS NEEDED. Every hit was read:
+ * `answers` (40 lines in 11 files): `ProcessedResult.answers` and what holds it (`processed(v).answers`, `answers = run.consider(...)`, the docstrings): an oracle's per-item `Answer`s, the glossary's *answer*, kept; the verb in prose (`answers 503`, a middleware answers, `Jobs.ask` answers an unknown job, a ticket of another case answers as ...). None holds a move's result.
+ * `findings` (20 lines in 7 files): gds-core's `findings` (`Verdict.findings`, `gds.verify(system).findings`: the library's word for a check's result), the requirements records' `findings` (FND-n), the heading 'Findings of this derivation', a review's findings. None is an oracle's per-item value (that is `Answer`).
+ * `observed` (20 lines): the provenance value `"observed"` of a ledger entry (data), and the glossary's own verb in prose (W5's rule (d): `an adapter observed the change`, base.py, test_functional_base.py; two test-case descriptions, `sensor b never observed` and `reports logged observed`, which are test ids and stay). No identifier or name holds `observed` as a reading verb. THE ONE THAT I AM NOT SURE OF: the prose verb in spec/functional/base.py:207 and tests/functional/test_functional_base.py:188 is a reading verb in a docstring and a comment; W5 kept prose verbs, so I did too.
+ * `planted` and the family (92): the verb to plant a fault or a word, the terms file's allowed `planted` and `planting`; no `plants` or `plant` of the world is among them.
+ * `oracles` (82): the module `logical.oracles` named by callers and tests (the glossary's oracle pattern), and `the hosted oracles` in prose.
+ * `outcomes` (1): prose, a reason string; `event_logs` (the verb in a test name); `steps` (the steps check.sh runs, in prose); `class_decls`, `landed`, `landing`, `event_logs` as test data in this unit's own tests.
+THE ROWS (3f234d2f): 1026 -> 1320 hits, every one a kept row; sorted counts per term (before -> after): answer 93 -> 134, ClassDecl 13 -> 16, event log 12 -> 24, finding 23 -> 43, land 22 -> 23, observe 15 -> 35, oracle 196 -> 278, outcome 20 -> 21, plant 58 -> 150, step 254 -> 275, surface 86 -> 87; logging, pairing, processor, queries, query, tolerance, verbose unchanged. The row of `step` in spec/functional/base.py had its `aicc_step` clause twice: now once.
+

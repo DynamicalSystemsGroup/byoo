@@ -1,54 +1,58 @@
 """CT-AD-1 and CT-AD-2 (test design 3.2): the base suite every adapter also passes (PD-6's contract).
 
-An adapter is another representation of the world: it replaces a plant's ``record``, ``put`` and ``held`` and nothing
+An adapter is another representation of the world: it replaces an emulated world's ``record``, ``put`` and ``held`` and nothing
 else. The cases are written once, over :class:`AdapterContract`, whose ``make`` gives a world over a state. They run now
-on the spec's reference :class:`~logical.binding.Plant` and on a second representation of another kind (an append-only
+on the spec's reference :class:`~support.world.EmulatedWorld` and on a second representation of another kind (an append-only
 ledger), so that nothing here depends on the reference's own numbering; each adapter file of phase 4 subclasses the
 contract and binds ``make`` to its store.
 
 * CT-AD-1 (P-3): a sensor's ``read``, repeated with no outside change, returns the same value and token; it writes
   nothing and moves nothing, and its token comes from the store, never from a count of reads.
 * CT-AD-2 (outside change): an outside change moves the record's token, a rewrite of the same value included; a write
-  through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted answer where the store
+  through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted move result where the store
   gives no signal, and it too writes nothing.
 """
 
 from __future__ import annotations
 
 import pytest
-from functional.base import Act, HeldState, Permit, Shock
-from logical import binding as bd
+from functional.base import Act, HeldState, Permissible, Shock
 from logical.examples import minimal
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
-ACCEPTED = {"landed", "stale", "cannot be determined", "no write"}
-"""The answers a world may give a write (:class:`functional.base.Outcome`'s kinds)."""
+ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
+"""The move results a world may give a write (:class:`functional.base.MoveResult`'s kinds)."""
 
 
 class AdapterContract:
     """The base cases. A subclass sets :attr:`make`: a world holding the given state, as the adapter's store."""
 
-    def make(self, state: dict) -> bd.Plant:
+    def make(self, state: dict) -> EmulatedWorld:
         raise NotImplementedError
 
     @pytest.fixture
-    def world(self) -> bd.Plant:
+    def world(self) -> EmulatedWorld:
         return self.make({TEXT: "first", NOTE: "n0"})
 
     @staticmethod
-    def sensor(world: bd.Plant, name: str = "world") -> bd.Sensor:
-        return bd.Sensor(name, world)
+    def sensor(world: EmulatedWorld, name: str = "world") -> Sensor:
+        return Sensor(name, world)
 
     @staticmethod
-    def write(world: bd.Plant, token: int, text: str = "mine", **shock: object) -> str:
-        """Land a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
+    def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
+        """Actuate a permissible decision for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
-        permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
-        out = bd.Actuator(decl, world).land(
-            {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
+        permissible = Permissible(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
+        out = Actuator(decl, world).actuate(
+            {
+                "decision": permissible,
+                "held": HeldState({CASE: None}),
+                "disturbance": Shock(**shock),
+            }
         )
-        return out["answer"].kind
+        return out["move_result"].kind
 
     # CT-AD-1
 
@@ -101,28 +105,28 @@ class AdapterContract:
         assert self.write(world, token) == "stale"
         assert world.record(TEXT) == record and world.values()[TEXT] == "theirs"
 
-    def test_a_write_through_the_current_token_lands(self, world):
+    def test_a_write_through_the_current_token_actuates(self, world):
         token = self.sensor(world).read(TEXT, 0).token
-        assert self.write(world, token) == "landed"
+        assert self.write(world, token) == "actuated"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
-    def test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing(self, world):
+    def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         before = world.snapshot()
-        answer = self.write(world, token, disposition="cannot say")
-        assert answer == "cannot be determined" and answer in ACCEPTED
+        move_result_kind = self.write(world, token, disposition="cannot say")
+        assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
         assert world.snapshot() == before
         assert (
-            self.write(world, self.sensor(world).read(TEXT, 1).token) == "landed"
-        )  # after a re-read it lands
+            self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"
+        )  # after a re-read it actuates
 
 
-class TestReferencePlant(AdapterContract):
+class TestReferenceEmulatedWorld(AdapterContract):
     def make(self, state):
-        return bd.Plant(state)
+        return EmulatedWorld(state)
 
 
-class Ledger(bd.Plant):
+class Ledger(EmulatedWorld):
     """Another representation of the world: an append-only ledger, a record's token its entry's position in it."""
 
     def __init__(self, state=None, **kw):

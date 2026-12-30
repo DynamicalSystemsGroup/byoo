@@ -1,10 +1,10 @@
-"""Section 4.8's minimal class, reduced to declarations and slot content (WP14d-U6b).
+"""Section 4.8's minimal game, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.minimal`) hand-writes a body for each concrete block. Here the
-class declares the same domain and process, and nothing else: the actions with their parameters, where they
+game declares the same domain and process, and nothing else: the actions with their parameters, where they
 are afforded, what they write and their guards; the stages' write scopes; the position map tau; the two named
 conditions; E_P's one kind. The base components compute every block from them, and :func:`board` assembles
-the binding. The instance's slots (authority, adapters, systems, store) are the functional example's
+the binding. The deployment's slots (authority, adapters, systems of record, store) are the functional example's
 :class:`~functional.examples.minimal.Desk`, which are bound slots.
 """
 
@@ -17,7 +17,7 @@ from functional.base import Pos
 from functional.examples.minimal import Desk
 
 from logical import components
-from logical.declarations import Action, ClassDecl, Condition, EventKind
+from logical.declarations import Action, Condition, EventKind, GameDeclaration
 
 K_PHI = {"has_text": frozenset({"text"}), "too_long": frozenset({"text"})}
 """The variables each condition reads (C-K2)."""
@@ -44,7 +44,7 @@ def decide_values(p: Mapping[str, object]) -> dict[str, object]:
 
 
 def has_text(x: ex.Belief) -> bool | None:
-    """The case's text is not empty; cannot be determined if it was not observed."""
+    """The case's text is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else bool(r.value)
 
@@ -59,8 +59,8 @@ GUARDS = {"decide": (("MUST", has_text),), "write": (("SHOULD NOT", too_long),)}
 """guard(a): pairs of a strength and a condition."""
 
 
-def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
-    """The class's declarations; guards default to :data:`GUARDS`, and to none when not ``coupled``."""
+def review(guards: Mapping | None = None, coupled: bool = True) -> GameDeclaration:
+    """The game's declarations; guards default to :data:`GUARDS`, and to none when not ``coupled``."""
     guards = (GUARDS if coupled else {}) if guards is None else guards
     named = {phi.__name__: phi for g in guards.values() for _, phi in g}
     conditions = tuple(Condition(n, f, K_PHI.get(n, frozenset())) for n, f in named.items())
@@ -82,7 +82,7 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
             guards=guarded.get("decide", ()),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "document review",
         actions,
         tau,
@@ -90,7 +90,7 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
         conditions,
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
         off=() if coupled else ("C-K2",),
-        token_reads="class",
+        token_reads="game",
     )
 
 
@@ -98,7 +98,7 @@ def board(desk: Desk) -> components.LoopBinding:
     """The desk's slots on the board of the declarations in ``desk.review``."""
     return components.board(
         desk.review,
-        sensors=desk.observe,
-        actuators=desk.land,
-        custodian=components.Custodian(desk.identify, desk.persist if desk.verbose else None),
+        sensors=desk.observation,
+        actuators=desk.actuate,
+        custodian=components.Custodian(desk.identify, desk.persist),
     )

@@ -12,11 +12,12 @@ from random import Random
 from functional.base import HeldState, Pos
 from functional.evaluate import Evaluator
 from functional.examples import sensing as sx
-from logical import binding as bd
 from logical import components
 from logical.components import BASE
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
+from support.harness import emulated_bind
+from support.world import Actuator, EmulatedWorld, Sensor
 from test_logical_binding import JUMP, ask
 from test_logical_fa1_crew_loop import Rig
 from test_logical_fa1_crew_loop import world as tuning_world
@@ -47,51 +48,50 @@ def memory(obj, _seen=None):
 
 
 def sensing_kept():
-    """The sensing class bound over sensors the test keeps: (plant, binding, sensors)."""
-    plant = bd.Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
-    a = bd.Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = bd.Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = bd.Sensor("watch record", plant, {"accepted": "accepted"})
+    """The sensing game bound over sensors the test keeps: (world, binding, sensors)."""
+    world = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", world, {"accepted": "accepted"})
     decl = ls.watch()
-    act = bd.Actuator(
+    act = Actuator(
         decl,
-        plant,
+        world,
         alias={"reading_a": "level", "reading_b": "level"},
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.logging_pipeline)
+    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
     sensors = [a, b, record]
-    return plant, bd.bind(decl, plant, sensors, act, custodian), sensors
+    return world, emulated_bind(decl, sensors, act, custodian), sensors
 
 
 def sensing_to_flag():
-    plant, binding, sensors = sensing_kept()
+    world, binding, sensors = sensing_kept()
     ev = Evaluator(binding, **BASE)
-    x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
-    x, _ = ev.step(x, ask("accept", plant.disturbance(outside=JUMP)))
-    return plant, binding, ev, x, sensors
+    x = {"world": world.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
+    x, _ = ev.resolve(x, ask("accept", world.disturbance(outside=JUMP)))
+    return world, binding, ev, x, sensors
 
 
 def sensing_case():
     """(binding, state, credential, sensors): news pending that no sensor has looked at."""
-    plant, binding, _, x, sensors = sensing_to_flag()
-    plant.put(("c1", "level"), 99.0)
+    world, binding, _, x, sensors = sensing_to_flag()
+    world.put(("c1", "level"), 99.0)
     return binding, x, "tok-wes", sensors
 
 
 def tuning_kept(*make):
-    """The tuning rig bound over sensors the test makes and keeps: ``make(plant)`` each; (binding, state, token, sensors)."""
-    plant = tuning_world(seed=3)
-    sensors = [m(plant) for m in make]
+    """The tuning rig bound over sensors the test makes and keeps: ``make(world)`` each; (binding, state, token, sensors)."""
+    world = tuning_world(seed=3)
+    sensors = [m(world) for m in make]
     decl = tu.tuning()
-    binding = bd.bind(
+    binding = emulated_bind(
         decl,
-        plant,
         sensors,
-        bd.Actuator(decl, plant),
+        Actuator(decl, world),
         components.Custodian(Rig().identify),
-        processors=components.oracle_calls(tu.ORACLES),
+        oracle_calls=components.oracle_calls(tu.MEASURES),
     )
-    x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
-    return binding, x, "tok-operator", sensors
+    x = {"world": world.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
+    return binding, x, "tok-tuner", sensors

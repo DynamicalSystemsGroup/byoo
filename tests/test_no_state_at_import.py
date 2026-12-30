@@ -12,8 +12,9 @@ values, but not the body of a function or a lambda (that runs when called) and n
 `if __name__ == "__main__":` block (that runs only when the file is a program). The text of a child's script is
 a string, so it is not code here. The scan reads the syntax tree; nothing is imported.
 
-Four registrations at import are designed exemptions (`EXEMPTIONS`): each fills an append-only registry once, by
-decorator or by a call beside what it registers, and the scan does not look for registrations.
+A registration at import can be a designed exemption (`EXEMPTIONS`): it fills an append-only registry once, by
+decorator or by a call beside what it registers, and the scan does not look for registrations. The four the first
+mission's tests held were deleted with those tests (WP18); each exemption added here names the file that registers and its reason.
 """
 
 from __future__ import annotations
@@ -30,15 +31,7 @@ MODULES = (
     "os",
 )  # an attribute of these set, deleted or rebound (`setattr(sys, ...)`) is shared state
 STATE_CALLS = frozenset({"os.putenv", "os.unsetenv", "os.chdir", "os.fchdir", "site.addsitedir"})
-EXEMPTIONS = {
-    "register_hostile": "tests/shown/shown_hostile.py: surface_layer and surface_producers add hostile values "
-    "(HOSTILE, NAMES, NAME_LIKE) once, at import, beside the drivers that use them",
-    "driver": "tests/shown/shown_drivers.py: @driver adds each driver to DRIVERS where it is defined, once",
-    "REGISTRY": "src/byoo/shown_registry.py: shown_producers and surface_producers add the producers' rows once, "
-    "an append-only table the repo-wide net reads",
-    "_measured": "tests/support/budgets.py: the session's time factor, measured once by design and read by every "
-    "budget after",
-}
+EXEMPTIONS: dict[str, str] = {}
 """The registrations at import that rule 5 allows, by name, each with its reason (the ACE's ruling of 24 Dec)."""
 MUTATORS = frozenset(
     {

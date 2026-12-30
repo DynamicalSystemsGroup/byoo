@@ -1,13 +1,13 @@
-"""WP14b's letter-of-support class, reduced to declarations and slot content (WP14d-U7a).
+"""The letter-of-support game, reduced to declarations and slot content.
 
 The functional example (:mod:`functional.examples.letters`) hand-writes a body for each concrete block. Here the
-class declares the same domain and process and nothing else: the seven actions with their parameters, where
+game declares the same domain and process and nothing else: the seven actions with their parameters, where
 they are afforded, what they write, their guards and rules; the stages' write scopes; the position map tau;
-the two named conditions; the roles with mu and the grants; the two losses with their cond and tolerances;
+the two named conditions; the roles with mu and the grants; the two metrics with their cond and acceptable ranges;
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
-:func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles, stores) are
+:func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
-reads come from the declarations (:meth:`~logical.declarations.ClassDecl.records`), not from the functional class.
+reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional game.
 """
 
 from __future__ import annotations
@@ -24,13 +24,13 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     as_real,
@@ -63,7 +63,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def has_draft(x: ex.Belief) -> bool | None:
-    """The case's draft is not empty; cannot be determined if it was not observed."""
+    """The case's draft is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 
@@ -75,14 +75,14 @@ def measured_complete(x: ex.Belief) -> bool | None:
 
 
 def draft_sections(ctx: Mapping[str, object]) -> dict[str, object]:
-    """The sections a landed draft write names, sorted (E_D's payload)."""
+    """The sections an actuated draft write names, sorted (E_D's payload)."""
     return {"sections": tuple(sorted(ctx["draft"]))}  # type: ignore[call-overload]
 
 
 def letters(
     grants: frozenset = GRANTS, rules: Mapping[str, str] | None = None, nu: tuple[float, ...] = NU
-) -> ClassDecl:
-    """The class's declarations; its grants, rules (by action: a form) and weights may be varied."""
+) -> GameDeclaration:
+    """The game's declarations; its grants, rules (by action: a form) and weights may be varied."""
     rules = RULES if rules is None else rules
 
     rule = {a: Rule(f, nu if f == "directional" else ()) for a, f in rules.items()}
@@ -116,7 +116,7 @@ def letters(
             rule=rule.get("send"),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "letters of support",
         actions,
         tau,
@@ -126,16 +126,16 @@ def letters(
             Condition("measured_complete", measured_complete, y=True),
         ),
         roles=Roles(MU, grants),
-        metric=Metric(
+        metric=Metrics(
             (
-                Loss("missing parts", ("request", "draft", "signature"), as_real),
-                Loss("stages to go", ("σ",), as_real),
+                Metric("missing parts", ("request", "draft", "signature"), as_real),
+                Metric("stages to go", ("σ",), as_real),
             )
         ),
-        logging=(
-            LogRule("decision", "justifications", ("proposal", "estimate")),
+        ledger=(
+            LogRule("decision", "justifications", ("move", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
-            LogRule("draft written", "case log", observed=("request",)),
+            LogRule("draft written", "case log", observation_variables=("request",)),
         ),
         events=(
             EventKind("stage entered", stage=True, fields=("stage",)),
@@ -146,15 +146,13 @@ def letters(
     )
 
 
-def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
+def board(office: Office, decl: GameDeclaration) -> components.LoopBinding:
     """The office's slots on the board of the declarations ``decl``; its adapter reads what they name."""
     own = SimpleNamespace(letters=DeclaredReads(decl))
     return components.board(
         decl,
-        sensors=partial(Office.observe, own),
-        actuators=office.land,
-        processors=components.oracle_calls(office.oracles),
-        custodian=components.Custodian(
-            office.identify, office.persist if office.verbose else None, office.logging_pipeline
-        ),
+        sensors=partial(Office.observation, own),
+        actuators=office.actuate,
+        oracle_calls=components.oracle_calls(office.measures),
+        custodian=components.Custodian(office.identify, office.persist, office.ledger_pipeline),
     )

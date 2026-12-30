@@ -1,0 +1,432 @@
+WP20-L (the last unit(s) of WP20): Phase A record. Census, sense tables, mechanism, split, calls, risks.
+Written Tue 29 Dec 2026, 06:57 (TZ=America/New_York date). Base: dev c9200448 (worktree byoo-wt/WP20-L, branch WP20-L).
+Phase A edits nothing but this file. Phase B has not started. Pushed: nothing.
+
+Tools read and left alone (frozen until this unit's tool pass): tests/scripts/rename_list_checks.py (R0's `parse`, `kept_hits`,
+`design_files_now`, `finished_folders`, `handover_problems`, `ALL_FOLDERS`), test_rename_list.py, test_vocabulary_identifiers.py,
+scripts/check_vocabulary.py, scripts/rename_identifiers.py, check_rename_equivalence.py, apply_rule_table.py, scaffold_safety.py.
+Probes ran in scratch (the session scratchpad, a local clone for the move; the worktree's tracked files are unchanged).
+
+State at the base, measured: `uv run --frozen pytest -q tests/scripts` 879 passed, 4 skipped; `scripts/check.sh --checks` passed
+(identifiers: 21 terms, 36 allowed hits); `uv run --frozen python tests/scripts/rename_list_checks.py` prints
+"6313 hits, every one a kept row"; the seven module generators' `--check` exit 0.
+
+
+======================================================================
+1. CENSUS: every item of the last unit, with files, lines, owner, state
+======================================================================
+
+Owner: nobody holds any file (nothing else is in flight). "Open" was verified against the tree at c9200448.
+
+ #  Item (source)                                   Files and lines                                                          State
+ 1  Chained rows' unit labels (decisions 28 Dec     work-packages/WP20-rename-list.md 'Test ids' (1,151 rows: 1,015            OPEN
+    17:20; items LAST UNIT 1)                       re-id'd, 136 added; 'W3, W12' 417 rows, 'W12' 104, 'W3' 73 ...);
+                                                    tests/scripts/rename_list_checks.py `id_rows` (:638), `id_problems` (:667),
+                                                    `coverage_problems` (:729): they read ids only; the label cell is read as
+                                                    "not empty and not '-'" (:656).
+ 2  ALL_FOLDERS = True (R0)                         tests/scripts/rename_list_checks.py:1009 (False), used at :1100;           OPEN, and True is
+                                                    test_rename_list.py:1158, :1167-1170, :1277 and 54 call sites of                 now correct (below)
+                                                    `rl.kept_hits(...)` with no `all_folders` argument rely on the default.
+ 3  surface.md -> adapter.md (RA's D5)              notes/mission-2/architecture/contracts/surface.md (103 lines); live            OPEN, with fewer
+                                                    pointers now: contracts/README.md:33, bindings.md:7, couplings.md:7,             pointers than the
+                                                    parts.md:7 (RA's four rows), notes/mission-2/functional/spec.md:279              item says (below)
+                                                    and :970. NOT pointers any more: spec.md:1025 and :1026 (they name
+                                                    contracts/bindings.md) and notes/mission-3/documentation-scope.md:165
+                                                    (no contracts file named; a table row on slots and hookups).
+                                                    History records that name it stay: architecture/fit-check.md:7,:133,
+                                                    review-figures.md:22,:55,:56, review-package.md (8 lines), WP14*, WP19-carve-list.md
+                                                    (:904,:971,:1560,:1685), WP14-review.md, briefs.
+ 4  Derived nouns (-isation/-ization/-ification)    Design set (51 files) and spec/tests/scripts searched, case-blind, stems       DONE for the design set
+                                                    optimi[sz], maximi[sz], gamif, institutionali[sz], autonomi[sz],                 (0 hits); one record
+                                                    ontologi[sz], cooperati[sz]: design set 0 hits (RP sorted PD-6:55). Outside   to write (section 4, L-5)
+                                                    the set: glossary-frame.md:58 'optimisation's objective' (history, kept:
+                                                    proposals note :154-156; read by tests/scripts/test_glossary_gaps.py:92),
+                                                    notes/directions/corpus-catalogue.md:10 (not in the design set), history
+                                                    records, the approved glossary and crosswalk, and the tools' own data
+                                                    (rename_list_checks.py:113 the no-code-form list; test_rename_list.py:1081-1122
+                                                    the plant 'gamify').
+ 5  functional/glossary.py --check                  spec/functional/glossary.py:325-331 `main()` writes unconditionally and      OPEN
+                                                    takes no arguments; module docstring :1-9; its message in
+                                                    tests/functional/test_functional_glossary.py:67; the pattern to match is
+                                                    spec/functional/requirements.py:385-417 (`main(argv=None, target=TARGET) -> int`)
+                                                    and tests/functional/test_functional_requirements.py:119-129.
+ 6  The terms pin                                   scripts/vocabulary-terms.txt (21 terms + [allowed] 4);                         OPEN
+                                                    tests/scripts/test_vocabulary_identifiers.py:580-594 pins 8 terms
+                                                    (step land observe class decl plant outcome verbose attribute: logging) and
+                                                    the [allowed] list. Not pinned: pairing waiver tolerance processor tracking
+                                                    domain ontology process ontology event log (earlier calls) and seat knob panel
+                                                    instrument interlock (W17's D7): 13 of 21. Deleting any of the 13 stays green.
+ 7  Whether one-sense words join the terms file     Measured with `check_vocabulary.py --identifiers --terms <one term>            a call (C2)
+                                                    --seed-allow` over spec/ and tests/ (rows / names): query 0/0, queries 0/0,
+                                                    loss 0/0, permit 0/0; instance 1/8, logging 1/6 (stdlib), surface 2/15, operator 1/2,
+                                                    proposal 3/22, finding 5/18, class 11/30, policy 7/24, answer 9/123, oracle 33/181,
+                                                    tier 29/279, port 37/319. The hits of the first group beyond zero are kept senses
+                                                    (ClassVar, ClassDef, `Instance` of the influence graph, GDS's own `Finding`,
+                                                    the proposals note's names, `sensor_class`).
+ 8  Marker, scaffold, hand-over rows, _suffix       Marker `RENAME IN PROGRESS`: rename list line 3 and header text line 11;       OPEN
+                                                    rename_list_checks.py:51 MARKER, :173 `in_progress`; test_rename_list.py:424-427;
+                                                    test_vocabulary_identifiers.py:26 and :569-574 (the one test the marker
+                                                    skips today: the no-transitional-entry test; it passes when run: the allow
+                                                    table has 0 transitional rows, 4 kept rows).
+                                                    Scaffold: scripts/rename_identifiers.py 882, check_rename_equivalence.py 304,
+                                                    apply_rule_table.py 286, scaffold_safety.py 65 (1,537 lines); tests
+                                                    test_rename_tools.py 1,100, test_apply_rule_table.py 703 (1,803 lines);
+                                                    12 kept rows (222 hits) for those two test files in 'Kept hits'; 2 entries of
+                                                    `EXEMPT` (rename_list_checks.py:703-713) and their listing at test_rename_list.py:184-192.
+                                                    Imports (git grep): only the scaffold imports itself; rename_list_checks.py:431-450
+                                                    imports scripts/check_vocabulary.py (standing) and scaffold_safety.py (for
+                                                    `require_python`, :807, used at :515). `_suffix` ies/ied branch: scripts/
+                                                    rename_identifiers.py:232-235: goes with the file.
+                                                    Hand-over rows: rename list 'Hand-over' (4 rows, 3 cells), read by
+                                                    `handover_problems` (:757) and test_rename_list.py:198.
+ 9  The list's totals                               No 'Totals' section exists (11 sections: Rename table, Collisions, How to      OPEN
+                                                    apply, String references, Calls, Files, Kept hits, Kept hits (records), Census,
+                                                    Test ids, Hand-over). D-1 asks for 'the totals'.
+10  Final searches R-2, R-9                         R-2: now prints 6313 hits, every one a kept row (code table 614 rows /           to run at the end
+                                                    3,080 hits; records table 574 rows / 3,233 hits).
+11  Package check R-1..R-9                          section 6 below                                                              to write at the end
+12  Later-units items not yet done                  section 5 below: 1 open that the items file names (terms-file comment),      see section 5
+                                                    plus 2 the items do not name that the package check found (R-8, below)
+
+Counts with R0's own functions (rename list at base): rename table 48 rows (every sense 15, one sense 14, avoid 13, picture 5, verbose 1);
+calls 14; Files rules 121 (design 51, history 37, other 22, deferred 8, code 2, generated 1); census rows 110; baseline 2,191 ids;
+id rows 1,151 (1,015 re-id'd, 136 added); hand-over rows 4; design set 51 files, ALL in the four finished folders
+(architecture, physical, functional, logical): `finished_folders` reports no fault, `design_files_now` no lost file.
+
+ALL_FOLDERS: `rl.kept_hits(doc, repo, all_folders=True)` gives (6313, []) on this tree: no design file lies outside a finished folder, every
+design file's hits are rowed. So `ALL_FOLDERS = True` is correct now, and the whole-tree check proves it (the existing test
+`test_the_kept_hits_equal_the_tree` runs the default).
+
+Found by the package check, not in the items (to fix in L-4, no call needed, R-8 'no package or unit id in added source lines'):
+  tests/scripts/glossary_gaps.py docstring lines 1-4: '(WP20, D-5)' and 'R0's `rename_list_checks`', and its next docstring ('R-6 (WP20, D-5)' in
+  test_glossary_gaps.py:1), tests/scripts/test_status_lines.py:1 '(WP20, R-7)' and its docstring 'R0's `STATUS_FILES`'. The search
+  `git diff 5637f533 HEAD -U0 -- spec tests | grep '^+' | grep -E 'WP20|unit ids'` outside path strings ('work-packages/WP20-...') finds these 5
+  lines. They are defects (R-8), fixed by rewording, not documented.
+
+
+======================================================================
+2. SENSE TABLE AND DESIGN, item by item (exact edits, readers, the test first)
+======================================================================
+
+2.1 CHAINED ROWS' UNIT LABELS (item 1)
+
+  What a label is. The unit cell of an id row is the units that re-id'd the test, in merge order ('W3, W12' = renamed in W3, renamed again in
+  W12). Rows are collapsed: old id (baseline) to the id now. So the gap the W12 review found is: the units named are not read.
+
+  PROTOTYPE (scratch, not in the repository; 13 s on this tree): the check can be made real, from git alone.
+    - Units: the 36 unit merges on dev after Q2 (subjects 'Merge WP20-<unit>'; R0 has two, W13 has two (part 0 and W13b, labelled W13)).
+    - For each unit's merge state, parse every tests/**/*.py (ast) into the ordered list of test functions (`Class::name`), align the lists of the
+      previous state and this one (difflib; equal blocks and equal-length replace blocks pair by position; file renames by `git diff -M30%`),
+      and follow every baseline function through the states: the units where its name or file changed are its chain E.
+    - Result over the 1,015 re-id'd rows (1,005 usable; 10 skipped where an insertion makes the alignment ambiguous):
+        E == label exactly: 836 rows;  E is a subset of the label: all 978 rows whose function name or file changed (0 mismatch);
+        27 rows are parametrised-id changes only (function and file unchanged: the unit cannot be told from the ast; they are checked for
+        form only); every label in every row is a unit of the table, in merge order, no duplicate (0 violations).
+      The 'extras' in a label beyond E are units that renamed the data of a parameter (e.g. 'W3, W10b, W12': W10b renamed `logging kinds` in a
+      param id), which the ast of the function does not show: so the rule is E subset of label, not equality.
+    - The 136 `added` rows: the function exists from the label's first unit on in 136 of 136, and is first added by exactly that unit in 120 (the 16
+      others add a parameter to a function an earlier unit made).
+  THE CHECK (Phase B): `chain_problems(doc, repo, ...)` in rename_list_checks.py: (a) a unit labelled in a row is a row of a new section 'Units'
+    (unit, merge commit: 36 rows, generated from git once, then fixed data), the commits are ancestors of HEAD in the table's order and each
+    one's subject names its unit (so it does not depend on first-parent order, which a pull request's merge ref reverses); (b) labels are units of
+    the table, in order, each once (alias: W13b is the label W13); (c) the replay above: E subset of the label for every re-id'd row; (d) an `added` row's
+    first label unit is not before the unit that first holds the function. The last unit's own labels (L1 ...) have no merge yet: rows of
+    units not in the table are checked for form only.
+  TEST FIRST (small repository, as the file's other tests do: `mini` fixture): three commits in a test file where a function is renamed in
+    unit A's merge and again in unit B's; plants: label 'A' only (the W12 case) is red; label 'B, A' (order) red; a unit not in the table red;
+    an extra unit that renamed nothing in a parametrised-only row is green; the real list is green (needs history; skips on a shallow clone like its
+    neighbours). Red run pasted before the check exists, as the common brief says.
+  Readers: tests/scripts/test_rename_list.py (new tests beside the id tests, :151-182); the list gets one section ('Units', header added to
+    `HEADERS` and `section_problems`). Size: code about 110, tests about 130, 36 data rows. Time: 13 s (below the 20 s slow-test mark).
+
+2.2 ALL_FOLDERS = True (item 2)
+
+  Edit: rename_list_checks.py:1009 `ALL_FOLDERS = True`, its comment (the last unit has set it); module docstring unchanged. Tests: the `mini`
+  fixture sets `monkeypatch.setattr(rl, "ALL_FOLDERS", False)` so the 54 small-repository calls that mean 'folders finished one at a time' keep
+  their meaning (one fixture line, no call site changes); `test_the_last_unit_switches_on...` (:1155) and `test_the_constant_is_the_switch_the_last_unit_sets`
+  (:1167) become: the constant is True (pin: setting it back to False goes red), the default call on a plain mini list now reports the
+  'folder is not on the list' fault, and `all_folders=False` still does not. Mutation shown: constant False -> red.
+  The whole-tree proof: the unchanged `test_the_kept_hits_equal_the_tree` with the default now asks every design file; run before and after.
+  Size: about 35 lines.
+
+2.3 surface.md -> adapter.md (item 3)
+
+  Probe (scratch clone, `git mv` only): `pytest tests/scripts tests/functional tests/logical tests/physical` goes red in exactly TWO tests:
+    tests/scripts/test_pruning_list.py::test_every_deletion_since_p_falls_under_a_row (the old path is a deletion with no row), and
+    tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree (13 faults: the 12 rows of RA for contracts/surface.md name a file that has
+    no hit, and the 4 contracts files and spec.md count a `surface` hit less).
+  Edits (by a record script `recs.py`, counted rules, replayed, as the records units did):
+    git mv notes/mission-2/architecture/contracts/surface.md contracts/adapter.md (file content unchanged; its title already says 'the MCP and
+    command-line adapter');
+    contracts/README.md:33 `surface.md` -> `adapter.md`; bindings.md:7, couplings.md:7, parts.md:7 likewise (the cell lists `surface.md` among files);
+    notes/mission-2/functional/spec.md:279 and :970 `contracts/surface.md` -> `contracts/adapter.md`;
+    NOT edited: the history records above (fit-check, review-figures, review-package, WP14*, WP19 rows): by RA's D5 they stay. They now point
+    to a file that moved; the list says so once (a note in 'Kept hits (records)' or the Units section header: 'moved at <commit>').
+  Rows (by the unit's script; counted from R0's `tree_hits`): the 12 rows of file contracts/surface.md re-keyed to contracts/adapter.md (same counts,
+    same reasons); README.md's `surface` row 2 -> 1 (reason text drops 'and the file name surface.md (33; D5 ...)'); bindings.md, couplings.md,
+    parts.md `surface` rows removed (1 -> 0); spec.md `surface` row (RF, 2) removed (0 hits left: both lines named only the file). The 'Files' table row for
+    the old path stays (it is at Q2).
+  WP18-pruning-list.md: one row in the deleted groups for the old path, and the totals cell (2,204 files, 385,958 lines -> 2,205 files and the 103 lines),
+    by the record's script, as W3, W11b and W17 did (W17's driver record, lists_fix.py; the ACE confirmed it, 29 Dec 00:06).
+  NEW TEST FIRST: tests/scripts/test_record_pointers.py: every backticked `*.md` name in the five contracts files and the two spec.md lines resolves to a
+    file of that folder (or of `contracts/`); plants: a pointer to a file that is not there is red. Red run: after `git mv` and before the pointer edits it fails on the 6
+    lines; green after. (R-4 'each name a record cites exists' for the one set of pointers this unit moves.) About 60 lines.
+  The kept rows' regeneration uses R0's own functions (the driver record of G holds kept.py: its REASONS are the per-file reasons; the unit
+  re-keys and recounts, it does not write a reason). Size: about 100 hand lines plus the row edits by script.
+
+2.4 DERIVED NOUNS (item 4)
+  The search (a script printed verbatim in L-5's record and run once at the end, since the set may still change):
+    git grep -n -i -E 'optimi[sz]|maximi[sz]|gamif|institutionali[sz]|autonomi[sz]|ontologi[sz]|cooperati[sz]' over the 51 design files
+  Result now: 0 hits. Outside the set: listed in the census row above, each history or not the package's. No file edit; the record states 'every hit
+  renamed or kept with its reason' with the empty design-set result and the reasoned list. glossary-frame.md:58 stays (history; call H).
+
+2.5 functional/glossary.py --check (item 5)
+  Edit: `main(argv=None, target=TARGET) -> int` with `--check` (compare, never write; 1 when `target` differs or is missing; message
+  'glossary.md is stale: run without --check'), the same shape as functional/requirements.py:385-417; the module docstring line 5-6 names the command; the
+  `if __name__` calls `sys.exit(main())`. Tests (tests/functional/test_functional_glossary.py, beside :67): `main(["--check"]) == 0` on the real files; a
+  drifted copy in tmp_path: `main(["--check"], target=tmp) == 1` and the file is byte-identical afterwards; a missing target is 1 and is not created;
+  `main([], target=tmp)` writes and a following `--check` is 0; a subprocess run of the script with `--check` exits 0 (as the requirements test :184 does).
+  Red first: today `--check` is an unknown argument or writes (the function takes none): the drifted-copy test fails on the assertion.
+  Readers: nothing else calls the script (check.sh does not run generators; no pointer in README/docs). Message at test :67 names the command: kept.
+  Size: code about 18 lines, tests about 40.
+
+2.6 THE TERMS PIN (item 6)
+  Test (test_vocabulary_identifiers.py, replacing the 8-term assertion at :580): the terms file's terms equal what the rename table says:
+  the old names of the rows of kind `every sense`, `picture` and `verbose`, read as words (`ClassDecl` is `class decl`, `Plant` and `plant`
+  one term, `Outcome` and `outcome` one), plus the one kind-qualified term the decisions add (`attribute: logging`, W1) and whatever the ACE adds
+  in C2; both directions: deleting any row of the file is red (21 mutations shown, one per term), and a term in the file that no row and no decision
+  names is red. Reads the list through R0's `parse`/`table_rows` (imported as test_rename_list does). The `[allowed]` assertion stays.
+  Also the file's header comment: line 30 still names `logging_pipeline` and `logging_rules` as attributes (the blocks became `ledger pipeline` and
+  `ledger rules` in W10b; the items name 'line 26', it is line 30 now): reword to 'the attribute `d.logging`, the ledger slot's old name'. Comment only.
+  Size: about 35 lines.
+
+2.7 THE ONE-SENSE WORDS (item 7): see call C2.
+
+2.8 MARKER, SCAFFOLD, HAND-OVER (item 8)
+  What check.sh and CI run (read from scripts/check.sh and .github/workflows/ci.yml): the tests job runs `pytest` (the whole tests/ tree, BYOO_FULL=1);
+  the checks job runs `scripts/check.sh --checks` (lint, format, lock, attribution, crosswalk, vocabulary, identifiers). Nothing runs a scaffold
+  tool. R-1..R-9's 'Checked by' column names: R-1 the vocabulary check on the tree and tests of its allow table (standing); R-2 the sorted search (in
+  rename_list_checks.py: standing or frozen, C1); R-3 the id comparison (rename_list_checks.py) and 'an AST comparison of test bodies' (the proof:
+  scaffold; its evidence is the per-unit proof outputs: 'differ 0' in the driver records of W10, W10b, W11a, W11b, W12, W13b, W14, W16, W17 and K (wp20-wk-driver);
+  W3..W9c have briefs but no driver record in the repository, so their evidence is the merge messages and WP20-progress.md ('review PASS', the proof
+  reproduced by the mechanics review: lines 124-163 of the progress file); W13 part 0 and W15 state the proof in other words: L-5's table lists the line of each); R-4 the generators' --check; R-5 the plants in tests/scripts; R-6, R-7
+  the two new tests; R-8 git log and the reports; R-9 the review.
+  REMOVE (nothing standing imports them; grep shown above):
+    scripts/rename_identifiers.py, scripts/check_rename_equivalence.py, scripts/apply_rule_table.py (the stock tools), tests/scripts/test_rename_tools.py,
+    tests/scripts/test_apply_rule_table.py (their tests), 12 kept rows of those two test files, their two `EXEMPT` entries and the listing at
+    test_rename_list.py:184-192, rename_identifiers.py's `_suffix` branch (goes with the file; item (c) of W16's reviews met by removal).
+  KEEP: scripts/check_vocabulary.py and its terms and allow files (check.sh), rename_list_checks.py and test_rename_list.py (the list's checks),
+    tests/scripts/glossary_gaps.py and test_glossary_gaps.py (R-6), test_status_lines.py (R-7), test_carve_list.py, test_pruning_list.py,
+    test_documentation_scope.py, count_core.py (not WP20's).
+  scaffold_safety.py: imported by rename_list_checks.py only for the census's interpreter floor (`require_python`, test_rename_list.py:358-363). The floor is
+    now stated by pyproject (`requires-python >=3.12`, uv run --frozen): the guard keeps its test and moves in as ten lines inside rename_list_checks.py
+    (FLOOR and the message), the module goes. Nothing weakened: the test at :358 stays as it is.
+  Marker: remove the line (rename list :3), the header sentence (:11), MARKER and `in_progress` (rename_list_checks.py), the test at test_rename_list.py:424
+    (its subject is gone), the skip block at test_vocabulary_identifiers.py:569-574 and its MARKER; the no-transitional-entry test then runs (shown green).
+  'How to apply a unit' (rename list :94-100) and 'String references a rename will not follow' (:102-114): the tools they describe are gone: replace
+    the first by a note naming the last commit that holds them (`git show <commit>:scripts/rename_identifiers.py`), as WP18's list did for its deletions;
+    the second is a record of what the by-name units met: stays.
+  Hand-over rows: they are the record of what WP19 handed over, and `handover_problems` verifies it from Q2 (the six files read 'Draft' there), which stays
+    true forever. They are not deleted. The closing evidence is a new section 'Hand-over closed' (L-5): one row per hand-over row: the check that closes
+    it (a test or a record: R-6's test_glossary_gaps for `binding` and `tier`, R-7's test_status_lines for the six lines, the identifier check and the kept rows of
+    tests/support for the moved code, the kept rows of crew-stations.md for `operator`/`seat`/`knob`) and the commit; a check that each named test function exists
+    (ast) and each file exists, each row of 'Hand-over' has exactly one closing row. 'Retired with its check' is then literal: no row is closed without
+    naming the test that holds it closed.
+
+2.9 THE LIST'S TOTALS AND THE HAND-OVER (item 9)
+  A section 'Totals' (L-5) with one row per count, each recomputed from the list's own tables by a new `totals_problems(doc)` (no tree, no git: it stays true
+  after the freeze): rename table rows by kind (48: 15/14/13/5/1), calls (14), Files rules by disposition (121), census rows, kept rows and kept hits per
+  table (after L-2 and L-4: 614-12 and its hits, records table rows and hits), id rows by disposition and by unit, baseline ids (2,191), hand-over rows and their
+  closing rows (4 and 4), units (the Units table: 36). Test first: a wrong cell is red per row (a plant for each); the real list green.
+  Size: about 90 lines of code, 110 of tests, 25 table rows.
+
+2.10 FINAL SEARCHES (item 10)
+  R-2 over the whole set: `uv run --frozen python tests/scripts/rename_list_checks.py` once, after L-4, prints 'N hits, every one a kept row' over spec/, tests/
+  and the 51 design files with ALL_FOLDERS true (today 6,313; L-2 and L-4 lower it: the 4 `surface` rows and the 12 scaffold rows go). The output, the command
+  and the commit go into the list's 'Totals' note and L-5's driver record.
+  R-9 (the fresh vocabulary review) is a reviewer's job after Phase B: section 7 says what it is given.
+
+2.11 THE ONE-SENSE FREEZE AND THE LIVE CHECKS (decided by C1, planned for L-5)
+  The tests that read the live tree against the list today: test_every_test_id_row_is_true (rows' new ids collected now), test_the_ids_collected_equal_the_
+  baseline_as_the_list_maps_it (coverage against the live collection: any test added anywhere, or any test file, is red until a row or an EXEMPT entry names
+  it: WP21's U0..U2 had to add exemptions), test_a_live_re_id_row_taken_away... and ..._added_row... (the plants on the live collection),
+  test_the_kept_hits_equal_the_tree (any edit to any of 51 design files or to spec/tests that changes a hit count is red). After acceptance these
+  would tax every later package (phase 1 research and phase 3 design edit exactly these files). WP19's list was handled the same way (decisions 28 Dec
+  03:10): frozen at its acceptance, `WP19-final-ids.txt`, a test that the saved ids equal a fresh collection at the frozen commit and are skipped elsewhere.
+  The same, if C1 is (a): `work-packages/WP20-final-ids.txt` (ids collected at the frozen commit X), `FROZEN = X` in the checker; the rows' checks run against
+  the saved ids (static); the three tree comparisons (ids, kept hits at the default folders) run only when HEAD is X (skipped otherwise, with that reason);
+  X is the last commit of L-5 before a two-line freeze commit Y (the data file and the constant), so the constant never names its own commit.
+
+
+======================================================================
+3. MECHANISM AND SIZE PER UNIT
+======================================================================
+
+Test first everywhere there is behaviour (red run pasted, green after). The edits to records are made by the unit's own record script (`recs.py`,
+counted rules, replayed from a fresh archive of dev with `diff -rq` empty, printed verbatim in the unit's driver record), as the records units did;
+the list's rows are re-keyed or recounted with R0's own functions, never written by hand. No tool is edited except in this unit's own tool pass (below).
+A mutation is shown for each new check (the plant is the mutation).
+
+  L-1  CHECKS (tool pass, first part).   rename_list_checks.py, test_rename_list.py, WP20-rename-list.md (section 'Units' and the added rows),
+       test_vocabulary_identifiers.py, scripts/vocabulary-terms.txt (comment; terms if C2).
+       Contents: 2.1 chain labels, 2.6 terms pin (+ the terms of C2). Hand lines about 330 (code 110, tests 190, comment and terms 8, section 25) and 36 data rows.
+  L-2  THE MOVE.   notes/mission-2/architecture/contracts/{surface,README,bindings,couplings,parts}.md, notes/mission-2/functional/spec.md,
+       work-packages/WP18-pruning-list.md, WP20-rename-list.md (rows only), new tests/scripts/test_record_pointers.py.
+       Contents: 2.3. About 100 hand lines and the script's row edits (about 20 rows).
+  L-3  functional/glossary.py --check.   spec/functional/glossary.py, tests/functional/test_functional_glossary.py. Contents: 2.5. About 60 lines.
+  L-4  SWITCH-OVER AND REMOVAL.   rename_list_checks.py, test_rename_list.py, test_vocabulary_identifiers.py, WP20-rename-list.md, the scaffold files,
+       tests/scripts/glossary_gaps.py, test_glossary_gaps.py, test_status_lines.py (the five R-8 lines), scripts/vocabulary-allow.txt (comment only).
+       Contents: 2.2 ALL_FOLDERS, 2.8 marker and scaffold, the R-8 rewording. Hand lines about 200; deleted 3,340 lines in 6 files; 12 rows.
+  L-5  CLOSE.   rename_list_checks.py, test_rename_list.py, WP20-rename-list.md ('Totals', 'Hand-over closed', the final-ids reference), WP20-final-ids.txt (C1: data,
+       about 2,400 lines), work-packages/WP20-progress.md, board.md, INDEX.md, driver-log.md, this unit's record.
+       Contents: 2.9 totals, hand-over closing rows, 2.11 freeze (if C1 is (a)), 2.4 and 2.10 records, the package check table (section 6),
+       the acceptance prerequisites. Hand lines about 330.
+  Every unit is under about 600 hand lines; none needs a size acceptance.
+
+THE SPLIT (what depends on what, what runs in parallel):
+  Parallel at once (no shared source file; only the rename list's text, in different sections and rows, which merges text-clean as RL-1 to RL-3 and G did):
+    L-1, L-2, L-3.   Each gets its own worktree, builder, one fresh reviewer (L-1: mechanics and senses of tests; L-2: senses of the pointer lines and the rows;
+    L-3: one reviewer on mechanics), a delta review on any fix round, `check.sh --full` in a gate worktree off the shared checkout, `ci/<unit>`, merge into dev
+    in any order (each merges dev first; the list's rows re-keyed by script after the other merge).
+  Wait: L-4 waits for L-1 and L-2 (it edits the files L-1 edits and recounts the rows L-2 re-keys; the scaffold's removal is safe at any time: nothing
+    in L-1..L-3 uses the scaffold; but the rename list and the two checker files are shared). L-3 may merge before or after.
+  L-5 waits for L-4 (the totals count rows that L-4 deletes; the freeze needs the final checker files).
+  Whole-package review: after L-5 is built and green on its branch, before its merge: two fresh reviewers in parallel, bounded to R-1..R-9:
+    MECHANICS: a fresh clone at L-5's head; re-run `scripts/check.sh --full`, the nine generators' `--check`, the final search, the id coverage at the frozen
+      commit, the terms pin mutations (delete each of the 21 terms), the chain plant, `git grep` that nothing names a removed tool, the R-8 search,
+      the units table against `git log`, the totals recomputed independently; reads the package-check table (section 6) row by row.
+    SENSES (R-9): the table of senses, one row per kind (retired in every sense: 21 terms; retired in one sense: 14 words; avoid: 13 words; picture: 5; the
+      no-code-form words: 13), each with the hit count in spec/, tests/ and the design set, the senses found, and a sample read of the kept rows' reasons
+      against the glossary and the decided calls (a retired-sense hit behind a kept row is a defect; so is a renamed kept sense); plus the new prose of the
+      package's own documents (the list's prose, the proposals note, progress/board lines of this unit).
+    Then the fresh whole-package drift check (memory: a fresh broad consistency read of the package after the change rounds): scope against the
+    decisions file (each of D-1..D-6, G1..G6 met, no open decision), before asking the ACE.
+  After the reviews: L-5 merges (gate worktree, `check.sh --full`, `ci/WP20-L5`, CI green on dev), then the ACE's acceptance (his record in WP20-decisions.md).
+  Acceptance prerequisites for the ACE (what he is shown; the acceptance record is his): the package-check table with output pasted; the two reviews' tables;
+  `check.sh --full` and CI on dev green at the head; no marker; the list's totals; the hand-over closing rows; the deferrals and out-of-radius items (section 5);
+  the M6 list for the chief engineer (the proposals note's five entries and eight words, `MISSION-3.md:158`'s stale pointer, the README and docs/images
+  words below); the burn-down chart (memory: on acceptance).
+
+
+======================================================================
+4. DERIVED-NOUN SEARCH RECORD (item 4; the L-5 record repeats it with the final run)
+======================================================================
+  Command (run now; again at the end): the case-blind git grep above over the 51 design files (the list is `rl.design_files_now`). 0 hits.
+  Hits outside the design set, each with its reason: glossary-frame.md:58 (history, kept: call H of the glossaries unit; proposals note :154-156 says why);
+  notes/directions/corpus-catalogue.md:10 'optimisation' (a future-directions note, not the design set, not the package's: kept); work-packages history
+  (WP14-source-trace, WP14c/WP14d decisions and reviews, MISSION-2-decisions:146): history, kept; notes/mission-2/research/RS1,RS2,RS4,crosswalk, game-
+  vernacular: history or the crosswalk, kept; the approved glossary's own avoid list: the table itself; rename_list_checks.py:113, test_rename_list.py:1081-1122,
+  test_glossary_gaps.py:92: the tools' own data.
+
+
+======================================================================
+5. LATER-UNITS ITEMS: each verified against the tree (done at, or open)
+======================================================================
+Loss prose / 'expected-loss impact'                    done: RF f886b8b3, RL-1 3fe1b2d1, RL-3 18d78df9 (0 hits of 'expected-loss impact'; every `loss` hit a kept row)
+class/instance prose: '4.8 The minimal class', spec    done: RF f886b8b3 ('minimal class' only in interface-standards.md:70 'Concrete class packages', a history
+ row 13, deployment.md:12 'class package', the          record); RP 82967f20 (deployment.md); the typo pattern now reads 'the deployments (authority|measures|stores)'
+ possessive pattern at test_functional_glossary.py:86   (test_functional_glossary.py:86): done.
+Stale lines: board.md:59, spec.md:572/:777, 'oracle    done: RL-3, RF (no hit of 'No query' or 'oracle query' outside crosswalk and history); spec.md:341 and the ledger
+ query' term, spec.md:341, boundaries.md:168            rename: RF; boundaries.md:168 (logical) RL-2 61e0a7e1.
+'logging policy' prose                                 README.md:12 and docs/images/{abstraction-levels,dependency-structure}.svg: OPEN and outside WP20's
+                                                       blast radius (README, docs/images are non-goals: phases 6 and 7). Handed to them (section 7, the M6 list).
+                                                       In the design set 'logging policy' stays only as quoted titles (architecture/README.md:24 trade-study title;
+                                                       functional/README.md:21, :26 timeline rows of their day): kept rows (RA, RF).
+vocabulary-terms.txt line 26 comment                   OPEN (now line 30): L-1 (2.6).
+spec.md 'metric-logging'/'process-logging' (210, 346)  done: RF (0 hits).
+test-design.md header `logging`, `part_logging`        done: RP 82967f20 (test-design.md); sprints/S4-log-store.md `logging_stores`: history, stays.
+'plant dynamics' spec.md ~868, 'actuation answer',     done: 0 hits in notes (RF, RL-1); `ClassDecl` in FA-1/placement/crew-stations: 0 hits (RL-2, RL-3);
+ `finding` logical term, `ClassDecl`, 'any processor'  'any processor' in board.md: 0 hits (RL-3); the logical glossary's `finding` term became `answer` (RL-1, ACE call D3).
+PD-9 'one process per instance', deployment.md prose   done: RP (PD-9:1,:6 and component-map.md:843 say 'one process per deployment'; sprints/S1, S5, S9 are history).
+`support.world.Plant` / `Plant.dynamics` pointers      done in the design set (0 hits); physical/interface-standards.md:32 is a history record (not design); overbuild.md:24,
+                                                       code-inventory.md:101: audits (history) and notes/mission-3 (deferred to its owners).
+Two tests reading record prose (test_byoo_resolution,  done: RF (the regex in test_byoo_resolution.py reads 'resolution'; test_derivation_trials.py passes).
+ test_derivation_trials)
+Glossaries unit items (binding, tier, six status       done: G-1 013f91b0, G-2 b082dd22 (R-6 test_glossary_gaps, R-7 test_status_lines, the proposals note).
+ lines, function slot relation)
+RL items (LR-9 'move', board kind, FA-1 headings,      done: LR-9's statement no longer says 'proposal' (RL-3); board.md prose, FA-1:123 and boundaries.md:297 (RF/RL-2/RL-3).
+ boundaries.md:297, trace quotations)
+W17 reviews: seat-view and Panel symbols               done: no 'seat-view' term or id in the logical glossary, no `Panel(r, s)` (RL-1 3fe1b2d1); the glossary test's
+                                                       target was changed with it; requirements.yaml:27's comment table is aligned at head (lines 24-30); crew-stations.md
+                                                       keeps 'seat views' only in its picture (call 4); the rename list's old stale cell is now the hand-over row at the
+                                                       end of the list, which describes Q2 on purpose; overbuild.md:26 and code-inventory.md:105: their owners.
+Terms pin, derived nouns, --check, marker, scaffold,   this unit: L-1, L-3, L-4 and L-5.
+ totals, the move, ALL_FOLDERS
+Hand-over candidates (`type` annotation false positive  stay hand-over candidates by the ACE's calls (decisions 28 Dec 13:34): not WP20 work; recorded in L-5's
+ in the slot checker, later slot-checker coverage)      totals note as the package's deferrals.
+Open that the items did not name (R-8 defects above)   L-4.
+
+
+======================================================================
+6. THE PACKAGE CHECK R-1..R-9 (what proves each, and where the output is pasted: L-5's record and the list's 'Totals')
+======================================================================
+R-1  no retired-in-every-sense identifier          `scripts/check.sh --checks` identifiers step ('no retired name ... (21 terms, N allowed hits)'); test_vocabulary_identifiers.py:
+                                                   every allow entry live (stale row fails), no transitional entry (the skip is gone), the terms pin; the kinds planted
+                                                   (R-5). Evidence: step output and the three test ids, pasted.
+R-2  one-sense and avoid words absent in the        `uv run --frozen python tests/scripts/rename_list_checks.py` once over spec/, tests/ and the 51 design files
+     retired sense, kept hits rowed                  (ALL_FOLDERS true): 'N hits, every one a kept row' (today 6,313; recounted after L-2 and L-4); per unit: each unit's
+                                                    own record has its run. Pasted.
+R-3  behaviour unchanged, nothing lost               ids: `test_the_ids_collected_equal_the_baseline_as_the_list_maps_it` and `test_every_test_id_row_is_true` at the frozen commit
+                                                    (or live if C1 is (b)), plus the chain check; bodies: the proof's 'differ 0' of each by-name unit (the scaffold's last
+                                                    run): the driver records of W10, W10b, W11a, K, W11b, W12, W13b, W14, W16, W17 carry the line;
+                                                    W3..W9c have no driver record (merge messages and WP20-progress.md); W13 part 0 and W15 say it in other
+                                                    words: L-5's table names each source and line;
+                                                    `scripts/check.sh --full` pasted. (The proof cannot be run again after L-4; the commit before it holds the tools.)
+R-4  records agree with code                        the nine generators' `--check` (functional figures, requirements, glossary [new]; logical requirements, glossary, figures;
+                                                    physical component_map, trace; support.listing_figures) pasted; `test_record_pointers` (L-2); the status/glossary checks.
+R-5  planted retired identifier of each kind        tests/scripts/test_vocabulary_identifiers.py (kinds parametrised): test ids pasted from a run.
+R-6  replacement terms defined                      tests/scripts/test_glossary_gaps.py (+ glossary_gaps.py): run pasted; `binding` defined (functional glossary).
+R-7  six status lines                               tests/scripts/test_status_lines.py: run pasted.
+R-8  method                                         the Units table against `git log` (36 merges, each reviewed, `ci/<unit>`); the R-8 added-line search (empty after L-4); the
+                                                    attribution step; the unit reports. One list: units, their merge commits, their review verdicts (from the progress and
+                                                    decisions files).
+R-9  new prose and vocabulary review by sense       the senses table (section 3, SENSES reviewer): one row per kind, hits fixed before acceptance.
+
+
+======================================================================
+7. CALLS FOR THE ACE (consolidated, problem-level, my lean first; none asked mid-way)
+======================================================================
+C1. What do the list's checks against the live tree do after acceptance?  (Three of them: every collected test id is the baseline's as the rows map it; every
+    row's new id is collected; every kept hit equals the tree. Each fails on any later edit of a test or design record that changes a count or adds a test:
+    phase 1 and phase 3 edit exactly those files, and the generator that rewrites the rows (kept.py) is a record script, not repository code.)
+    (a) Freeze them at acceptance as WP19's id check was (decisions 28 Dec 03:10): save the ids at the accepting commit (`WP20-final-ids.txt`), run the rows'
+        checks against that file, and compare with the live tree only when that commit is checked out. The list stays true as a record; later work is not taxed. *(lean)*
+    (b) Keep them live: every later test or edit of a design record needs a row, by hand.
+    (c) Freeze the ids (a) and keep the kept-hits search live (design edits of phase 3 then need row edits by hand).
+C2. Do the one-sense words join `scripts/vocabulary-terms.txt` (item 7)?  Measured: `loss`, `permit`, `query`, `queries` have no identifier hit at all; `loss` and `permit`
+    have no kept sense in code; `query` is the glossary's own word for a player's read (a later MCP read may be named so); the others (class, instance, finding, proposal,
+    surface, answer, oracle, tier, port, policy, operator) each carry kept senses in names that exist now (1 to 37 allow rows).
+    (a) Add `loss` and `permit` only, pinned by the terms pin. *(lean)*   (b) Add none: R-1 stays 'retired in every sense'.   (c) Add the four with no hit.   (d) Add all with rows.
+C3. The chained-label check: (a) the replay from git with a units table (about 330 hand lines for L-1 with the terms pin; 978 of 978 re-id'd rows pass; the W12 plant is red) *(lean)*;
+    (b) form only: labels are units of a table in merge order (about 80 lines; the W12 gap stays open: removing ', W12' stays green).
+C4. The scaffold list (confirm): remove the renamer, the proof, the rule-table applier, scaffold_safety (its floor inlined), their two test files, 12 kept rows and
+    2 exemption entries; keep the vocabulary check, the list's checkers, R-6 and R-7 tests. The renaming tools stay readable at the commit before the removal (the list says
+    which). I am treating the list's checker as standing in its static parts and frozen (C1) in its live parts, not as scaffold. *(lean: confirm)*
+    One thing it loses: R-3's 'AST comparison of test bodies' cannot be run again at the head (the proof ran at every by-name unit's gate; the lines are in the
+    drivers). A one-time run Q2 to head is not possible (the maps are per unit and chain); if the ACE wants one more run before the removal, it is the proof over the last
+    dev head against a fresh worktree with no map (0 differing expected), a thirty-minute step in L-4.
+C5. The hand-over rows: kept as the record, with a new section 'Hand-over closed' naming each row's closing test and commit (checked by name) *(lean)*; or delete the four rows
+    (the test that requires them goes too).
+
+Not calls (the decided rules apply): the pruning-list row for the moved file (precedent W3, W11b, W17, confirmed 29 Dec 00:06); the R-8 rewordings; the ies/ied branch (goes with the file);
+the terms-file comment; moving the floor into the census; no `Co-Authored-By`. Handed out of WP20 (not defects of it, reported as deferrals): README.md:12 'a logging policy'
+and docs/images abstraction-levels.svg and dependency-structure.svg (phase 6 and 7: documentation and front doors, non-goals); `MISSION-3.md:158`'s stale pointer (the M6 list,
+W17 D5); the proposals note's five entries and eight words (M6, his ruling); the history records that name `contracts/surface.md` (stay by RA's D5; the list notes the move).
+
+
+======================================================================
+8. RISKS (what removing the scaffold loses; what stays)
+======================================================================
+ R1. No later bulk rename without the tools: a ruling at M6 that renames a word (for example on a proposal he does not accept) would need the renamer, the row generator and the
+     proof again. Mitigation: they stay in git at the commit before L-4 (named in the list), tested there; rebuilding is a revert of that one commit.
+ R2. R-3's body proof is not re-runnable at the head. Mitigation: its per-unit outputs are in 10 driver records, the merge messages and the progress file (table in L-5); the rows and ids stay checked; the frozen commit keeps
+     the tree the proof ran against (option C4's optional last run).
+ R3. The id and kept-hit checks stop guarding the tree after the freeze (C1 (a)). What still guards later work: the identifier check in check.sh and CI (retired code names, the
+     picture's five words, and with C2 `loss` and `permit`), the glossary and status-line tests, the generators' --check, and the phase gates' own vocabulary reviews. Prose in
+     design records and the one-sense words in code are guarded by review only, as the scope's default 5 says of prose.
+ R4. The chained-label check depends on merge commits being in the clone (`Merge WP20-<unit>` subjects, a full history): like Q2's checks it skips on a shallow clone; CI fetches all.
+     It keys on the Units table's commits, not on first-parent order, so it holds on a pull request's merge ref and after the milestone merge to main (the unit merges stay
+     ancestors).
+ R5. Removing 3,340 lines changes the collected-id set of exempt files only (both are whole files created after Q2, outside the baseline): no baseline id disappears; the count of tests falls.
+ R6. The kept rows of the removed test files go with them: their absence is checked by the existing 'a row with no hit in the tree' fault (so a forgotten row is red, not silent).
+ R7. L-1..L-3 in parallel edit the rename list (different sections); a text conflict is resolved by taking dev's list and re-running the unit's row script, as every records unit did.

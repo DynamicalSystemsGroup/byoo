@@ -1,11 +1,10 @@
-"""The kit of the physical level's cases: a class, a simulator binding and a run (test design section 8, flag 1).
+"""The kit of the physical level's cases: a game, a binding over the emulated world and a run (test design section 8, flag 1).
 
-``tests/logical/conftest.py``'s ``simulator_bind`` cannot be imported from here, and a second ``conftest`` copy is not
-wanted, so the kit gives the cases what they need and nothing more:
+The kit gives the cases what they need and nothing more:
 
-* :func:`simulator_bind`, which binds as :func:`logical.binding.bind` does and asserts the binding is a simulator;
-* :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one step at a time
-  (a draft by an actor, an outside change, the systems' disposition, a later state for the landing);
+* :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
+* :class:`Run`, a game bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
+  (a draft by an actor, an outside change, the disposition of the systems of record, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
 
@@ -22,23 +21,17 @@ from pathlib import Path
 from functional import base as ex
 from functional.base import Act, HeldState, Who
 from functional.evaluate import Evaluator
-from logical import binding as bd
 from logical import components, listing
 from logical.components import BASE
-from logical.declarations import ClassDecl
+from logical.declarations import GameDeclaration
+from support.harness import emulated_bind
+from support.world import Actuator, EmulatedWorld, Sensor
 
 PHYSICAL = Path(__file__).resolve().parent
 DESIGN = PHYSICAL.parents[1] / "notes" / "mission-2" / "physical" / "test-design.md"
 SPEC_EXAMPLES = PHYSICAL.parents[1] / "spec" / "logical" / "examples"
 
 # Binding.
-
-
-def simulator_bind(*args: object, **kwargs: object) -> bd.Bound:
-    """``bind`` for a case: the binding it returns has passed :func:`logical.binding.assert_simulator`."""
-    binding = bd.bind(*args, **kwargs)  # type: ignore[arg-type]
-    bd.assert_simulator(binding)
-    return binding
 
 
 def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dict]:
@@ -48,7 +41,7 @@ def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dic
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         who = tokens.get(i["credential"])
-        verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
+        verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
     return identify
@@ -56,7 +49,7 @@ def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dic
 
 @dataclass
 class Store:
-    """The custodian's storage slots in memory: every persisted entry, and each logging store's entries."""
+    """The custodian's storage slots in memory: every persisted entry, and each ledger store's entries."""
 
     entries: list[ex.Entry] = field(default_factory=list)
     logs: dict[str, list[ex.Entry]] = field(default_factory=dict)
@@ -79,65 +72,64 @@ class Store:
 
 
 class Run:
-    """A class bound to a plant, and the steps taken on it, one at a time.
+    """A game bound to an emulated world, and the resolutions taken on it, one at a time.
 
     Parameters
     ----------
     decl
-        The class's declarations.
-    plant
-        The world (a :class:`logical.binding.Plant` or a subclass of it).
+        The game's declarations.
+    world
+        The emulated world (a :class:`support.world.EmulatedWorld` or a subclass of it).
     sensors
-        The sensors; none reads every record of the plant through one sensor named ``world``.
+        The sensors; none reads every record of the emulated world through one sensor named ``world``.
     tokens
-        The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`step` sends).
+        The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`resolve` sends).
     cases
         The held cases' first positions, by case.
     actuator
-        The land slot; by default the kit's, over ``decl`` and ``plant``.
-    oracles, processes
-        The instance's oracles and its processor hooks (:func:`logical.components.oracle_calls`).
+        The actuate slot; by default the kit's, over ``decl`` and ``world``.
+    measures, processes
+        The deployment's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
-        Whether the custodian persists every event, and whether it runs the logging pipeline.
+        Whether the custodian persists every event, and whether it runs the ledger pipeline.
     afforded
-        The systems' Aff_S, which observe reports.
+        The Aff_S of the systems of record, which observation reports.
     """
 
     def __init__(
         self,
-        decl: ClassDecl,
-        plant: bd.Plant,
+        decl: GameDeclaration,
+        world: EmulatedWorld,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
         cases: Mapping[str, ex.Pos | None],
         *,
-        actuator: bd.Actuator | None = None,
-        oracles: tuple = (),
+        actuator: Actuator | None = None,
+        measures: tuple = (),
         processes: Mapping[str, Callable] | None = None,
         persist: bool = True,
         log: bool = False,
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
-        self.decl, self.plant, self.store = decl, plant, Store()
-        self.sensors = [bd.Sensor("world", plant)] if sensors is None else list(sensors)
-        self.binding = simulator_bind(
+        self.decl, self.world, self.store = decl, world, Store()
+        self.sensors = [Sensor("world", world)] if sensors is None else list(sensors)
+        self.binding = emulated_bind(
             decl,
-            plant,
             self.sensors,
-            actuator or bd.Actuator(decl, plant),
+            actuator or Actuator(decl, world),
             components.Custodian(
                 authority(tokens),
                 self.store.persist if persist else None,
                 self.store.pipeline if log else None,
             ),
-            processors=components.oracle_calls(oracles, processes)
-            if oracles or processes
+            oracle_calls=components.oracle_calls(measures, processes)
+            if measures or processes
             else None,
             afforded=afforded,
         )
         self.ev = Evaluator(self.binding, **BASE)
-        self.x: dict[str, object] = {"world": plant.snapshot(), "held": HeldState(dict(cases))}
-        self.steps: list[tuple[Act, dict[str, object]]] = []
+        self.x: dict[str, object] = {"world": world.snapshot(), "held": HeldState(dict(cases))}
+        self.resolutions: list[tuple[Act, dict[str, object]]] = []
 
     @property
     def held(self) -> HeldState:
@@ -157,10 +149,10 @@ class Run:
         disposition: str = "answer",
         draw: bool = True,
     ) -> dict[str, object]:
-        """The step's inputs: the actor's credential and draft, and the world's disturbance."""
+        """The resolution's inputs: the actor's credential and draft, and the world's disturbance."""
         draft = Act(action, case, dict(params or {}))
         shock = (
-            self.plant.disturbance(outside=outside, disposition=disposition)
+            self.world.disturbance(outside=outside, disposition=disposition)
             if draw
             else ex.Shock(dict(outside or {}), disposition)
         )
@@ -169,7 +161,7 @@ class Run:
             "disturbance input": {"disturbance": shock},
         }
 
-    def step(
+    def resolve(
         self,
         who: str,
         action: str,
@@ -179,37 +171,37 @@ class Run:
         late: Mapping[str, object] | None = None,
         **world: object,
     ) -> dict[str, object]:
-        """One step; the state moves on, and every port's value is returned. ``late`` is the landing's later state."""
+        """One resolution; the state moves on, and every port's value is returned. ``late`` is the actuation's later state."""
         given = self.request(who, action, case, params, **world)  # type: ignore[arg-type]
-        self.x, v = self.ev.step(self.x, given, late=late)
-        self.steps.append((given["request"]["draft"], v))
+        self.x, v = self.ev.resolve(self.x, given, late=late)
+        self.resolutions.append((given["request"]["draft"], v))
         return v
 
     def rows(self, who: str) -> components.Rows:
-        """The actor's listing on the state as it stands: its seat's rows (the step is not taken)."""
+        """The actor's listing on the state as it stands: its role's rows (the resolution is not taken)."""
         return listing.evaluate(self.binding, self.x, f"tok-{who}")
 
 
-# Reading a step.
+# Reading a resolution.
 
 
 def decision(v: Mapping[str, object]) -> object:
     return v["decide.decision"]
 
 
-def permitted(v: Mapping[str, object]) -> bool:
-    return isinstance(v["decide.decision"], ex.Permit)
+def permissible(v: Mapping[str, object]) -> bool:
+    return isinstance(v["decide.decision"], ex.Permissible)
 
 
 def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
-    """The refusals of a step's decision as (check, kinds, names); empty on a permit."""
+    """The refusals of a resolution's decision as (check, kinds, names); empty on a permissible decision."""
     d = v["decide.decision"]
     return d.refusals if isinstance(d, ex.Refusal) else ()
 
 
-def landed(v: Mapping[str, object]) -> str | None:
-    """The kind of land's answer (``landed``, ``no write``, ``stale``, ...), none when nothing reached land."""
-    out = v["land.answer"]
+def actuated(v: Mapping[str, object]) -> str | None:
+    """The kind of actuate's move result (``actuated``, ``no write``, ``stale``, ...), none when nothing reached actuate."""
+    out = v["actuate.move_result"]
     return out and out.kind
 
 
@@ -263,10 +255,10 @@ def covers(*columns: str) -> Callable:
 
 
 def declaration_lines(path: Path) -> int:
-    """The lines of an example module's declarations: its class function and conditions and maps (design 5.1).
+    """The lines of an example module's declarations: its game function and conditions and maps (design 5.1).
 
     Counted are the physical lines of code of every top-level statement of the module that is not an import, not
-    the module's docstring and not ``board`` (the instance's slots), leaving out blank lines, comments, and the
+    the module's docstring and not ``board`` (the deployment's slots), leaving out blank lines, comments, and the
     docstrings of functions and of constants (a string expression statement). A file that holds its declarations
     among test code (EX-7's) marks them with the comment lines ``# declarations`` and ``# end declarations``, and
     only the lines between are counted.
@@ -301,8 +293,8 @@ def declaration_lines(path: Path) -> int:
     return len(code)
 
 
-def declared_shape(decl: ClassDecl) -> dict[str, int]:
-    """The stages, actions and roles a class declares, by introspection (the design's bound of 5.1)."""
+def declared_shape(decl: GameDeclaration) -> dict[str, int]:
+    """The stages, actions and roles a game declares, by introspection (the design's bound of 5.1)."""
     stages = {
         s if isinstance(s, str) else s[0] for a in decl.actions for s in a.at if s is not None
     }
@@ -318,7 +310,7 @@ def declared_shape(decl: ClassDecl) -> dict[str, int]:
 
 @dataclass
 class VersionedStore(Store):
-    """:class:`Store` whose entries carry the declarations' versions in force: a mapping a case may change between steps.
+    """:class:`Store` whose entries carry the declarations' versions in force: a mapping a case may change between resolutions.
 
     A run takes it in place of the kit's store when a case sets ``kit.Store`` to it (``monkeypatch.setattr``); the
     kit's own :class:`Store` is untouched. Each entry is made with a copy of ``versions`` as they stand then.

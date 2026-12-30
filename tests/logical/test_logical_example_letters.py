@@ -1,10 +1,10 @@
-"""R-2 and R-3 for the letters example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the letters example: the reduced game gives the functional one's every value.
 
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
-every step every port the functional step has must hold the same value; so must the world, the held state, the
-persisted entries and the logging stores. Each variant the functional tests use is covered: the verbose mode,
-rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale landing.
+every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
+persisted entries and the ledger stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
+rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale actuation.
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from functional.examples import letters as fx
 from logical.components import BASE
 from logical.examples import letters as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -29,13 +30,13 @@ TO_SIGNING = [
     ("dov", "finish", "c1"),
 ]
 SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
-MEASURE = ("sol", "a_y", None)
+TAKE_READING = ("sol", "a_y", None)
 SEND = ("sol", "send", "c1")
 OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})
 OTHER = ("zed", "open", "c2", {"request": "x"})
 AMEND = Shock({("c1", "request"): "An amended request"})
 SCRIPTS = {
-    "to sent": [*TO_SIGNING, SIGN, MEASURE, SEND],
+    "to sent": [*TO_SIGNING, SIGN, TAKE_READING, SEND],
     "returned to drafting, then finished": [
         *TO_SIGNING,
         ("sol", "return", "c1"),
@@ -43,11 +44,32 @@ SCRIPTS = {
     ],
     "sign too early": [*TO_SIGNING[:3], SIGN],
     "drafter signs": [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})],
-    "positions loss": [MEASURE, OPEN, MEASURE, TO_SIGNING[1], MEASURE, *TO_SIGNING[2:], MEASURE]
-    + [SIGN, MEASURE, SEND, MEASURE],
-    "drafter measures": [*TO_SIGNING, ("dov", "a_y", None), MEASURE],
-    "measure, then outside change": [*TO_SIGNING, MEASURE, (*MEASURE, {}, AMEND), MEASURE],
-    "send blocked until measured": [*TO_SIGNING, SEND, MEASURE, SEND, SIGN, MEASURE, SEND],
+    "positions metric": [
+        TAKE_READING,
+        OPEN,
+        TAKE_READING,
+        TO_SIGNING[1],
+        TAKE_READING,
+        *TO_SIGNING[2:],
+        TAKE_READING,
+    ]
+    + [SIGN, TAKE_READING, SEND, TAKE_READING],
+    "drafter measures": [*TO_SIGNING, ("dov", "a_y", None), TAKE_READING],
+    "measure, then outside change": [
+        *TO_SIGNING,
+        TAKE_READING,
+        (*TAKE_READING, {}, AMEND),
+        TAKE_READING,
+    ],
+    "send blocked until measured": [
+        *TO_SIGNING,
+        SEND,
+        TAKE_READING,
+        SEND,
+        SIGN,
+        TAKE_READING,
+        SEND,
+    ],
     "inform only estimate": [*TO_SIGNING, SIGN],
     "directional refuses a shorter draft": [
         *TO_SIGNING[:3],
@@ -57,9 +79,9 @@ SCRIPTS = {
     ],
     "write at intake, no estimate": [TO_SIGNING[0], TO_SIGNING[2]],
     "empty request": [("rae", "open", "c1", {"request": ""})],
-    "logging kinds and a stranger": [*TO_SIGNING, SIGN, MEASURE, SEND, OTHER],
+    "ledger kinds and a stranger": [*TO_SIGNING, SIGN, TAKE_READING, SEND, OTHER],
     "a letter on a second case": [OPEN, OTHER, ("rae", "open", "c2", {"request": "y"})]
-    + [("rae", "submit", "c2"), MEASURE, ("dov", "write", "c2", {"draft": FULL})],
+    + [("rae", "submit", "c2"), TAKE_READING, ("dov", "write", "c2", {"draft": FULL})],
     "intake refusals": [
         ("rae", "open", "c9", {"request": "R"}),
         ("rae", "publish", "c1"),
@@ -91,9 +113,9 @@ SHOCKS = {
     "silent": Shock(disposition="no answer"),
 }
 VARIANTS = {
-    "verbose on": {},
-    "verbose off": {"verbose": False},
-    "no rules, quiet": {"rules": {}, "verbose": False},
+    "hookup bound": {},
+    "hookup unbound": {"bind": drop},
+    "no rules, quiet": {"rules": {}, "bind": drop},
     "no rules": {"rules": {}},
     "a stage-free grant": {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
@@ -106,9 +128,9 @@ VARIANTS = {
     "rule on open, directional, equal weights": {"rules": {"open": "directional"}},
     "rule on open, inform only": {"rules": {"open": "inform only"}},
 }
-FA1_PORTS = {"loss evaluation.processed"}
-"""The ports the reduced step adds to the functional one's (FA-1); every other port is compared."""
-ORACLES = {
+FA1_PORTS = {"metric evaluation.processed"}
+"""The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
+MEASURES = {
     "negative count": (lambda cases: -3, lambda cases: 0),
     "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
     "a bool": (lambda cases: True, lambda cases: 0),
@@ -124,13 +146,13 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="verbose on", **inst):
-    """The functional office and the reduced one: the same instance slots, over the two classes."""
+def pair(variant="hookup bound", **settings):
+    """The functional office and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
-    verbose = kw.pop("verbose", True)
-    old = fx.Office(fx.Letters(**kw), verbose=verbose, **inst)
-    new = fx.Office(verbose=verbose, **inst)
-    return old, old.binding(), new, lx.board(new, lx.letters(**kw))
+    bind = kw.pop("bind", keep)
+    old = fx.Office(fx.Letters(**kw), **settings)
+    new = fx.Office(**settings)
+    return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
 
 
 def unpack(move):
@@ -152,10 +174,10 @@ def drive(ob, nb, moves, x0=X0):
     x = y = x0
     for n, move in enumerate(moves):
         move, shock = unpack(move)
-        x, vx = a.step(x, ask(*move, shock=shock))
-        y, vy = b.step(y, ask(*move, shock=shock))
+        x, vx = a.resolve(x, ask(*move, shock=shock))
+        y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y, n
-        same(vx, vy, f"step {n} {move}")
+        same(vx, vy, f"resolution {n} {move}")
     return x
 
 
@@ -166,59 +188,59 @@ def agree(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
-    assert bool(old.store) == (variant not in ("verbose off", "no rules, quiet"))
+    assert bool(old.store) == (variant not in ("hookup unbound", "no rules, quiet"))
 
 
 @pytest.mark.parametrize("name", SHOCKS)
-def test_outside_change_and_silent_systems_give_the_same_values(name):
+def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     old, ob, new, nb = pair()
-    moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, MEASURE]
+    moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, TAKE_READING]
     drive(ob, nb, moves)
     agree(old, new)
 
 
-@pytest.mark.parametrize("name", ORACLES)
-def test_malformed_oracle_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(oracles=ORACLES[name])
-    drive(ob, nb, [MEASURE, *TO_SIGNING[:3], SIGN])
+@pytest.mark.parametrize("name", MEASURES)
+def test_malformed_measure_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(measures=MEASURES[name])
+    drive(ob, nb, [TAKE_READING, *TO_SIGNING[:3], SIGN])
     agree(old, new)
 
 
 def late(ob, nb, x, move, other):
-    """A step whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
+    """A resolution whose checks run on ``x`` and whose actuation sees ``other`` (an actuation in between)."""
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
-    _, vx = a.step(x, ask(*move), late=other)
-    _, vy = b.step(x, ask(*move), late=other)
+    _, vx = a.resolve(x, ask(*move), late=other)
+    _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, f"late {move}")
     return vy
 
 
-def test_a_measurement_landing_between_the_checks_and_landing_makes_send_stale_on_both():
+def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
     _, ob, _, nb = pair()
-    x = drive(ob, nb, [*TO_SIGNING, SIGN, MEASURE])
+    x = drive(ob, nb, [*TO_SIGNING, SIGN, TAKE_READING])
     a = Evaluator(ob, **BASE_OLD)
-    other, _ = a.step(x, ask(*MEASURE))
+    other, _ = a.resolve(x, ask(*TAKE_READING))
     values = late(ob, nb, x, SEND, other)
-    assert values["land.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, TO_SIGNING)
     a = Evaluator(ob, **BASE_OLD)
-    other, _ = a.step(x, ask("rae", "a_y", None, shock=AMEND))
+    other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
     # a late state in which the request changed: the measurement read it
-    values = late(ob, nb, x, MEASURE, other)
-    assert values["land.answer"].kind == "stale"
+    values = late(ob, nb, x, TAKE_READING, other)
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for verbose in (True, False):
-        _, ob, _, nb = pair("verbose on" if verbose else "verbose off")
+    for variant in ("hookup bound", "hookup unbound"):
+        _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
         assert nb.filling.off == ob.filling.off and not nb.folded

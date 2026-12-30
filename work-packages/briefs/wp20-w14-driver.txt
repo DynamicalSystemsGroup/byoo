@@ -1,0 +1,296 @@
+RECORD OF UNIT WP20-W14, PHASE A (`tier` as certainty, `finding` as fault). The file is a record, not a script of the repository: it changes none. Written on Mon Dec 28 20:28:46 EST 2026.
+
+Old tree: dev e2d8706d (the unit branch WP20-W14 is cut from it; the brief is its first commit). The scratch files are in scratchpad/w14/ (left.py, names.py, census.py, census.txt, lines_tier.txt, lines_finding.txt, maps.txt, rules.py, margs.sh, dry1.txt, trial/). No edit of spec/, tests/, the rename list or the records in Phase A. First mission: nothing in the first mission's engine (reference b19acf7a) is relevant to this rename; the only contact is the module paths `tiers/...` that spec/physical/replaces.yaml quotes as the subject of its replacement records (kept, below).
+
+================================================================================================================
+0. CENSUS (the shared kept-hits search, any case, identifier parts, inflections: tiers, tiered, tiering; findings)
+================================================================================================================
+tier:    277 lines in 38 files (spec 109, tests 168); 374 tokens by the token census (census.py): name 174, attribute 78, string 40, import 24, test name 17, docstring 15, data (yaml) 13, param 5, comment 3, class name 2, keyword 2, def 1.
+finding:  43 lines in 11 files (spec 28, tests 15); 47 tokens: string 19, attribute 10, docstring 8, name 4, test name 4, comment 2. EVERY ONE IS ALREADY A KEPT ROW (W8, W9b, K: counts 12, 11, 6, 3, 3, 2, 2, 1, 1, 1, 1 equal the 43 lines); the kept-hits search reads '1651 hits, every one a kept row' on this tree.
+No hit of either word is in a file name, a module name or a yaml key of a file of spec/ or tests/. `tier` has no row in scripts/vocabulary-terms.txt (Kind one sense: the kept-hits table is its only check) and no row in scripts/vocabulary-allow.txt, and none for `finding`; so there is no transitional row to delete (the W13 situation).
+Hits by node kind of the identifiers (names.py): `Tier` 130 tokens in 21 files, `tier` 87 / 13, `WrongTierError` 22 / 7, `tiers` 19 / 6, `TIERS` 15 / 6, `of_tier` 13 / 11, and 17 test names; `findings` 9 / 3, `Finding` 3 / 1, `finding` 2 / 1, 4 test names.
+
+================================================================================================================
+1. SENSE TABLE: `tier` (every hit read; 8 senses by the code; census.py, census.txt)
+================================================================================================================
+ sense                                                                          lines  files  tokens (kinds)                                                    treatment
+ A  a level of abstraction (abstract, concrete, bound): the class `Tier`,         225    29    315 (name 154, attribute 78, import 24, string 24, test name 14,  KEPT (the ACE's call 3, 28 Dec 03:17):
+    `.tier` of a block and a type, `of_tier`, `WrongTierError`, the glossary's                    docstring 12, param 3, comment 3, class 2, def 1)                    kept rows, one per file
+    and the requirements' `tier` field and `TIERS` of spec/functional/glossary.py
+    and requirements.py, the board's `tier` column (spec/logical/board.py), the gds
+    translation's tag `tier`, the spec.md tables' header 'Tier', 14 test names, the
+    messages 'is abstract, not concrete'
+ R  the component map's certainty counted: `TIERS`, `tier`, `tiers` of                26     2     34 (name 20, string 8, param 2, docstring 2, keyword 2)         RENAME: certainty / certainties
+    spec/physical/component_map.py (14 lines of which 13 are this sense) and its
+    test tests/physical/test_physical_component_map.py (15 lines of which 13)
+ P  the first mission's module paths `tiers/ledger.py`, `tiers/waiver.py`,         15     2     15 (yaml 13, string 2)                                            KEPT, a record's subject (as the `waiver` row
+    `assembly/tiers.py`, `tiers/tierset.py` (spec/physical/replaces.yaml 13,                                                                                 keeps the same paths)
+    tests/physical/test_physical_component_map.py:676-677)
+ T  the retired word quoted as the subject: the tools' own tests (rename_list_checks.py:106, test_rename_list.py 2, test_vocabulary_identifiers.py:536)        4     3     4 (string 4)                                                      KEPT, tool data (the W13b rows' reason)
+ S  the first mission's SCAT tier of check.sh: tests/test_check_sh.py:3 (a docstring) and :71 (the test `test_nothing_of_the_scat_tier_is_left_in_the_script`)     2     1     2                                                                 KEPT: the rename table already says so
+ C  check.sh's own fast tier and full tier: tests/test_check_sh_full_env.py:15 and :21 (the tests `test_full_tier_exports_byoo_full`, `test_fast_tier_does_not_set_it`)   2     1     2 (test name 2)                                                   CALL D2 (a fourth sense, not in the rename table)
+ K  the anchor of a record's heading: spec/physical/component_map.py:26 (`board.md#4-consistency-with-the-tier`, level of abstraction in a link)               1     1     1 (string)                                                        KEPT (record anchor; the records unit renames the heading)
+ Y  the synthetic term `tier 1`: tests/test_check_vocabulary.py:268               1     1     1 (string)                                                        KEPT, data
+ (lines: A 225 + R 26 + P 15 + T 4 + S 2 + C 2 + K 1 + Y 1 = 276; the search counts 277: one line holds two senses.)
+ NO `tier` hit means a guard's strength (MUST, SHOULD): the lines were read for MUST, SHOULD, strength, waiver, firm; none is. The glossary's row `tier, waiver` (none: a guard's strength and a warning) therefore has no hit to name by the strength. There is no hit of `tier` that the glossary alone cannot sort except sense C (D2).
+ The hits of sense A that sit beside other units' words are left untouched (W15, W16): `Role.POLICY`, `Port(...)`, `policy`, `operator`, `oracle calls` (names the glossary has not yet reached in tests/logical).
+
+ SENSE R in detail (the only code that changes). spec/physical/component_map.py: `TIERS = dict(firm=("firm only", {"firm"}), firm_plus_likely=(...), all=(...))` (747) is the table of certainty bases that a net figure counts (the generated table's column is headed 'Certainty counted'); `removed_by(tiers)` (755) takes a set of certainties and tests `m["certainty"] in tiers` (762); the loop `for tier, (_, tiers) in TIERS.items()` (767) and `dict(reading=reading, tier=tier, ...)` (774) build the figures; the figures' key `"tier"` is read at 883, 896, 901, 905, 906 and 913 (two of them inside f-strings). The generated notes/mission-2/physical/component-map.md embeds the figures as a yaml block (6 keys `tier: firm | firm_plus_likely | all`, lines 980-1005), beside the modules' own `certainty: firm | likely | possible` and the key `removed_by_certainty`. The test holds a copy of the table (TIERS at 521, `_removed(replaces, tier)` at 585, the loops at 600 and 636, `n["tier"]` at 616 and 644). The words 'firm', 'likely', 'possible' are the certainties by the record's own definition (component_map.py 1012: 'Certainty: firm means a record states the replacement; ...').
+
+================================================================================================================
+2. SENSE TABLE: `finding` (43 lines, every one read; nothing is renamed)
+================================================================================================================
+ sense                                                                                                      lines  files  existing kept row                       treatment
+ gds-core's own word: `gds.Finding`, `Verdict.findings`, `gds.verify(system).findings` (spec/functional/gds_bridge.py 11, tests/functional/test_byoo_resolution.py 2, test_gds_bridge.py 1)   14     3   W8 11, K 2, K 1                          KEPT, an outside library's name
+ the requirements records' FND-n findings: the field `findings`, its check's messages, the column 'Finding' (spec/functional/requirements.py 12) and the test's planted record (test_functional_requirements.py 3)  15   2   W8 12, W8 3    KEPT (the rename table's kept sense)
+ ordinary English: a finding of the slot checker (a violation it reports: spec/logical/slots.py 2, tests/logical/test_logical_slots.py 6, three of them test names/loops), the findings of a derivation and of a review (spec/physical/component_map.py 3, tests/physical/test_physical_component_map.py:672)   12   4   W8 2, W9b 6, W8 3, K 1   KEPT (settled in W8 and W9b)
+ a term of the records' logical glossary read as data (tests/logical/test_logical_requirements_glossary.py:349)  1   1   W8 1                                    KEPT (the records unit renames it with the glossary)
+ the tools' term list (tests/scripts/rename_list_checks.py:105)                                              1      1   W8 1                                    KEPT, tool data
+ THE SENSE THE ROW NAMES, 'the fault a refusal names' (and the oracle's per-item value of 5f): NO HIT. The oracle's per-item value `Finding` was renamed to `Answer` (W8, W11-K); no refusal in spec/ names its fault as a finding (a refusal carries its kind and reason). So `fault` needs no new name and the dry run has nothing to collide with. A refusal's fault, where meant, is already written 'the refusal' or 'the kind'.
+ Existing names that a draft map would meet: `answer` 54 tokens / `answers` 49 / `Answer` 15 (the oracle's per-item values; the finding map is moot); `fault` 31 / `faulted` 22 / `FAULTS` 7 / `Fault` 4 (a sensor's fault in tests/support: the rename table's reason the `fault` entry is by sense only).
+ => the `finding` work of this unit is: no code change, the 'Kept senses' cell of its row says what the kept rows already say (gds-core's name, ordinary English, the logical glossary's term as data), and nothing else.
+
+================================================================================================================
+3. CALLS FOR THE ACE (each: the question, options, my lean)
+================================================================================================================
+ D1. THE NAMES OF THE COMPONENT MAP'S CERTAINTY (spec/physical/component_map.py and its test; confirm). The rename table fixes `certainty` and `certainties` (the 03:30 call). The table of bases `TIERS` holds three COUNTING bases (firm only; firm and likely; all), each a label and a SET of certainties, and the figures' key says which basis a figure counts. Options: (a) the table's words: `TIERS` -> `CERTAINTIES`, the loop variable and the figures' key `tier` -> `certainty`, the parameter `tiers` -> `certainties` (a set of certainties: exact), the generated yaml key `certainty: firm_plus_likely` beside the modules' `certainty: firm` [LEAN: decided words; the generated table's own column is 'Certainty counted'; 24 name tokens, 8 strings]; (b) `certainty_counted` for the key, the loop variable and the dict (`COUNTED_CERTAINTIES`), the parameter `certainties`: one word is not used for a module's certainty and for a basis (the pass removes one word for two meanings), at the price of leaving the table's words and a 2-line longer generated key. The values `firm_plus_likely` and `all` are not themselves certainties, which is the case for (b).
+ D2. CHECK.SH'S OWN TIER (a fourth sense; the rename table lists three). scripts/check.sh names its three ways of running 'the fast tier', 'the full tier' (its header comments, lines 4, 7, 33, 34, 36 `in_tier()`, 45), README.md:40 ('--full is the merge gate's tier'), .github/workflows/ci.yml:14 ('the full tier'), and tests/test_check_sh_full_env.py names two tests `test_full_tier_exports_byoo_full` and `test_fast_tier_does_not_set_it` (the first mission's SCAT tier, the same family, is the table's kept sense S). None of it is a level of abstraction or a guard's strength. The glossary has no row for it. Options: (a) keep, as the build tool's own word for how it runs (the script, the README and the CI file are outside spec/ and tests/, and a rename there is a script and README edit that no unit owns): 2 kept rows (the two test names; the SCAT row exists), the 'Kept senses' cell of the `tier` row gains the sense, the records/scripts hand-over lists the word [LEAN: it is the tool's interface, the word is used in four files outside the blast zone, and a test-only rename would split the tests from the script they name]; (b) rename the two test names only ('...full_run...', '...fast_run...'; 2 id rows) and leave the script, README and CI: the tests then disagree with the script's words; (c) rename it everywhere in this unit (the script's comments and function `in_tier`, README.md:40, ci.yml:14, the two tests, the doc of test_check_sh.py): a widened blast zone (scripts/, README.md, .github/), the word `mode` being on the avoid list, 'run' or 'level' the candidates; needs the ACE to widen the zone.
+ D3. THE SIZE OF THE UNIT (information; no choice needed unless you want one). The sorted edits are about 60 lines of spec/ and tests/ (24 name tokens, 8 string tokens, 2 docstring lines, and the lines that ruff format wraps afterwards) and 6 lines of one generated file; no test id changes under (a) or (b)'s default, no file moves. The kept rows are the bulk: 38 rows (251 lines) for `tier`. Options: (a) run it as a unit of its own [LEAN]; (b) the lead folds it into the next by-name unit. Not mine to choose; said so the plan can.
+
+ Not calls (sorted by the approved defaults, listed so the reviewers can check them): sense A is kept by the ACE's call 3 (28 Dec 03:17); sense P by the rename table's own handling of the same paths for `waiver`; senses T, K, Y by the kept-rows rule (quotation, record anchor, data); the `finding` hits by the W8, W9b and K rows; D-5's proposal to the chief engineer (`tier` and `binding` defined in the records' glossary) is the records units'.
+
+================================================================================================================
+4. COLLISIONS (dry run, draft maps; dry1.txt)
+================================================================================================================
+ maps.txt (D1 (a); limited by file because the same word means the level of abstraction elsewhere):
+     tier=certainty@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+     tiers=certainties@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+     TIERS=CERTAINTIES@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+ `uv run --frozen python scripts/rename_identifiers.py <those --map> --dry-run --report dry1.txt`: 2 files changed of 143, 24 tokens renamed (component_map.py 12: TIERS x5, tier x3, tiers x4; the test 12: TIERS x4, tier x8), file moves 0, collisions 0, inflected forms without an entry 0, strings holding a renamed term left to the caller 0.
+ Names already in use: `certainty` as a name: none (only `removed_by_certainty`, a different name); `certainties` / `CERTAINTIES`: none; the strings `"certainty"` (the modules' key) exist and the figures' key joins them by D1 (a). `answer`, `answers`, `fault`, `faults` are in use (section 2): not renamed to, so no collision arises. No inflected form (`tiered`, `tiering`) occurs; the plural `tiers` in tests/functional/test_example_*.py (a dict of the blocks by level of abstraction) is sense A and the limited map does not reach it (the file limit; the dry run shows 0 tokens there).
+ A limit by file is enough: in both files every name `tier`, `tiers`, `TIERS` is sense R (read: the only other hit of either file is the string anchor at component_map.py:26 and the two module paths at test:676-677, which are strings).
+
+================================================================================================================
+5. MACHINE-READ RECORDS THE CHANGE REACHES (readers read, not assumed)
+================================================================================================================
+ CHANGES NOW: notes/mission-2/physical/component-map.md: the six lines `tier: ...` of the net_size figures (980-1005) become `certainty: ...`; the file is GENERATED by `PYTHONPATH=spec uv run python -m physical.component_map` (`--check` compares): regenerate, never edit. Its reader is tests/physical/test_physical_component_map.py (`table["net_size"]["figures"]`, `n["tier"]` at 616 and 644, the net-table tests, which also read the prose of section 4 by its totals and the label column, unchanged). No other reader: git grep of `net_size`, `figures`, `removed_by`, `net_figures` finds the generator and that test only (scripts/, .github/ and the other generators do not read the key).
+ NOT CHANGED (the level of abstraction, sense A): the `tier` field of notes/mission-2/functional/requirements.yaml (71 lines) and glossary.yaml (236), read by spec/functional/requirements.py and glossary.py and by test_functional_requirements.py and test_functional_glossary.py (`TIERS = ("abstract", "concrete", "bound", "n/a")` and `("abstract", "concrete", "bound")`: kept); the 'Tier' column of the board and of the spec.md tables, read by spec/logical/board.py (`r["tier"]`) and tests/functional/test_byoo_resolution.py (`table("| Block | GDS role | Tier |")`); the heading anchor `#4-consistency-with-the-tier` (component-map.md and trace.md `default_ref`, generated from the string at component_map.py:26).
+ The records that name the word, counts by file for the records units (prose, not touched here): notes/ 37 files (the largest: functional/glossary.yaml 236 lines, functional/requirements.yaml 71, functional/glossary.md 37, physical/component-map.md 31, logical/board.md 30, functional/spec.md 18, functional/trades/T1-encoding-form.md 14, logical/FA-1.md 12, physical/trace.md 10, architecture/fit-check.md 10, research/concept-audit.md 9); the line of component-map.md that says 'certainty' already uses the new word. For `finding`: 71 files of notes/ (concept-audit.md 16, physical/interface-standards.md 10, architecture/logical.md 10, ...): FND-n and ordinary English, the records units' reading.
+
+================================================================================================================
+6. TEST NAMES THAT CARRY THE WORDS (whole-name entries by sense: none)
+================================================================================================================
+ `tier`: 17 test names: 14 are sense A (test_a_fill_of_the_wrong_tier_is_refused x2, test_a_block_using_a_type_of_a_lower_tier_is_refused, ..._for_the_eligibility_game, ..._or_against_the_null_couplings_is_refused, test_a_resolution_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolution_wires, test_each_classification_is_consistent_with_the_blocks_tier, test_each_trial_s_block_tables_give_the_code_s_roles_tiers_order_and_statuses, test_every_dep_is_a_departure_of_the_spec_and_every_tier_is_known, test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound, test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check, test_the_translation_keeps_roles_tiers_traces_and_wires, test_the_types_and_their_tiers_are_the_spec_s_table, test_tiers_and_sections_are_from_the_declared_sets): kept; one is sense S (test_nothing_of_the_scat_tier_is_left_in_the_script: kept); two are sense C (D2). NONE is the certainty sense, so the renamer's limited map renames no test name and the unit has 0 id rows under D2 (a) (2 under (b)). The words 'roles' and 'ports' in some names are W15's and W16's.
+ `finding`: 4 test names (slot checker x3, requirements x1): kept.
+
+================================================================================================================
+7. SIZE (estimates from a trial in a copy of the tree, scratchpad/w14/trial)
+================================================================================================================
+ renamer 24 tokens in 2 files; rule table 8 tokens in 2 files (the two files only, by `--roots`: every other `"tier"` string is sense A); ruff format then wraps lines in the two files (the trial's diff: 49 added, 30 removed in 3 files with the generated one); hand edits 2 (the two docstrings: component_map.py:756 'Lines of replaced modules in the tiers' and the test's _removed docstring 'Lines the tier removes'); the generated file 6 lines. So the sorted added lines are about 60: far under 600. The kept rows (rename list, not spec/ or tests/): 38 for `tier` (251 lines) and the 'Kept senses' cells of the `tier` and `finding` rows.
+ In the trial, in a copy: renamer then rules then ruff format then the generator then the test file: the net-table tests pass (the four failures of the trial copy are the engine checks, which need the reference clone's commit b19acf7a that a git archive does not carry; in this worktree tests/physical/test_physical_component_map.py and test_physical_generators.py pass: 46 passed); the stock proof on the trial (old = its base commit): compared 3003, differ 0, missing 0, added 0 (docstrings changed 14, unmapped string changes 31: the string list is the general `--string-map tier=certainty` of the trial; Phase B limits it by file as the maps do).
+
+================================================================================================================
+8. ORDER OF PASSES (Phase B, as W13b; each its commit or more)
+================================================================================================================
+ 0. re-count on the branch; no transitional row exists. 1. RED: the unit has no vocabulary row to delete; its red is the passes' own: (i) after the renamer and before the rule table, `uv run --frozen pytest -q tests/physical` fails on the figures' key (the generator reads `n["tier"]` while the dict now holds `certainty`: KeyError); (ii) the kept-hits check: the first `tier` row is added alone and the check names every other hit (the term enters the table with its first row), then the 38 rows close it. 2. RENAMER with the three limited maps (D1 (a)), report read, then ruff format. 3. RULE TABLE by the stock applier, `--roots` the two files (8 tokens; the second run 0). 4. HAND: the two docstrings. 5. GENERATED: `PYTHONPATH=spec uv run --frozen python -m physical.component_map` then `--check` (and trace for the anchor: unchanged). 6. ROWS: --collect of the old tree and of mine: expected 0 rows (no id changes under D2 (a)). 7. KEPT ROWS: the 38 `tier` rows (file, count, reason as in section 1: A 29 files, P replaces.yaml 13 and the test 2, T 3 files, S, C, K, Y) after the last W13b row, and the cells of the `tier` and `finding` rows; `uv run python tests/scripts/rename_list_checks.py` -> 'N hits, every one a kept row' (1651 + 251 = 1902). 8. PROOF: `check_rename_equivalence.py --old-tree e2d8706d --new-tree . MAPS --string-map tier=certainty@F1@F2` (the string map limited to the two files, as the maps); exit 0 with no deviation expected (no tool test is edited). 9. GATE: scripts/check.sh --full and --checks, ruff check, ruff format --check .; the eight generators' --check. Then the two fresh reviews (mechanics; senses: every line of sense A, P, T, S, C, K, Y against section 1).
+ No package or unit id is added to any line of spec/ or tests/ (the rename list's kept-row reasons name no unit but the row's own unit column).
+
+================================================================================================================
+9. NOTES ON THE TOOLS (frozen; none is a wrong tree or a check that passes what it should refuse)
+================================================================================================================
+ (a) `--roots` of the applier takes files as well as folders (used: two files), so a rule file can stay global and the unit's roots limit it; a rule file has no per-file limit of its own. (b) A string of a rename that holds the word inside an f-string's braces (`{TIERS[n['tier']][0]}`) is read by the applier (its quoted word is a STRING token): the trial edited it. (c) `--string-map` goes through the same `parse_maps`, so it takes the `@PATH` limit as the maps do. (d) The kept-hits table takes a term in only with its first row, so a term without rows (`tier`) is checked by no standing test; 'whether the one-sense terms join scripts/vocabulary-terms.txt' is already item 4 of the last unit's list. No change to a tool is proposed.
+
+================================================================================================================
+FILES (verbatim; scratchpad/w14/)
+================================================================================================================
+================== maps.txt (one --map per line)
+tier=certainty@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+tiers=certainties@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+TIERS=CERTAINTIES@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+================== rules.py (the draft rule file; run: uv run --frozen python scripts/apply_rule_table.py rules.py --roots spec/physical/component_map.py tests/physical/test_physical_component_map.py)
+"""The rule table of the unit that renames the component map's `tier` (its certainty): the figures' key, as a string.
+
+Run from the repository's top, after the renamer, with `--roots` the two files that hold that sense (every other
+`"tier"` of `spec/` and `tests/` is the level of abstraction and stays).
+"""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+
+RULES = [
+    # the key of a net-size figure: the certainty counted (a quoted word, in a subscript or in an f-string's field)
+    (re.compile(r"""(?<=["'])tier(?=["'])"""), "certainty"),
+]
+================== margs.sh (maps.txt -> --map arguments)
+#!/bin/bash
+while IFS= read -r l; do [ -n "$l" ] && printf -- "--map %q " "$l"; done < "$1"
+================== left.py (the kept-hits lines of a term: uv run --frozen python left.py tier)
+import subprocess, sys
+sys.path.insert(0,"tests/scripts")
+import rename_list_checks as rl
+from pathlib import Path
+term=sys.argv[1]
+root=Path.cwd()
+w=rl.words(term)
+spans={}
+out=subprocess.run(["git","grep","-z","-n","-I","-i","-E","-e",".*".join(rl.stem(w)),"--","spec","tests"],capture_output=True,text=True).stdout
+for e in out.split("\n"):
+    p,nul,rest=e.partition("\0"); n,nul2,line=rest.partition("\0")
+    if not(nul and nul2): continue
+    if p.endswith(".py") and p not in spans: spans[p]=rl.keyword_spans(root/p)
+    l2=rl.blank_syntax(line,spans.get(p,{}).get(int(n),[]))
+    if rl.hits_term(l2,w): print(f"{p}:{n}: {line.rstrip()}")
+
+################################################################################################################
+PHASE B (the ACE's calls D1 (b), D2 (a), D3; run on Mon Dec 28 20:39:08 EST 2026)
+################################################################################################################
+Old tree: e2d8706d (dev). Branch WP20-W14. The ACE's calls: D1 (b) `certainty_counted` / `COUNTED_CERTAINTIES` for the counting basis (key, loop variable, dict), the parameter `tiers` -> `certainties`; D2 (a) check.sh's fast and full tier is kept (kept rows; the sense in the `tier` row's cell); D3 the unit stays its own, one fresh reviewer (mechanics and senses together). First mission: nothing in the first mission's engine (b19acf7a) is relevant to this rename.
+Scratch: scratchpad/w14/ (maps.txt, rules.py, hand.py, kept.py, replay.sh, margs.sh, red1.txt, green1.txt, proof1.txt, full.txt, checks.txt, ids_old.txt, ids_new.txt, left_tier.txt).
+
+RE-COUNT on the branch: kept-hits search tier 277 lines in 38 files, finding 43 lines in 11 files (as Phase A); 'rename_list_checks: 1651 hits, every one a kept row'.
+
+SITES (each `tier`/`TIERS` of the two files read by site; the module rows' own `certainty` field already has its word, so no site renames to `certainty`; every site of both files is the counting basis):
+  spec/physical/component_map.py: 747 TIERS = dict(...) the table of bases -> COUNTED_CERTAINTIES; 755 parameter `tiers` of removed_by (a set of certainties) -> certainties; 762 `m["certainty"] in tiers` -> certainties; 767 `for tier, (_, tiers) in TIERS.items()` -> certainty_counted, certainties, COUNTED_CERTAINTIES; 768 `removed_by(tiers)` -> certainties; 774 `dict(reading=reading, tier=tier, ...)` key and value -> certainty_counted; 883, 896, 901 `TIERS[n["tier"]]` (two in f-strings) -> COUNTED_CERTAINTIES[n["certainty_counted"]]; 905, 906, 913 `n["tier"]` -> `n["certainty_counted"]`. Not renamed: line 26 (the anchor of the board record's heading).
+  tests/physical/test_physical_component_map.py: 521 TIERS (the test's copy) and its uses 544, 590, 600; the parameter and uses of `_removed(replaces, tier)` (585, 590, 600-603); the loop at 636 `for (reading, tier)`; the figures' key `n["tier"]` at 616 and 644 -> certainty_counted. Not renamed: the two module paths `tiers/ledger.py`, `tiers/memory.py` (a record's subject).
+  `certainty_counted` / `COUNTED_CERTAINTIES` appear only where the basis is meant (44 sorted added lines, read: grep of the diff); `certainty` stays the module row's field (`m["certainty"]`, the key `removed_by_certainty`).
+
+1. RED (red1.txt). The renamer alone (committed as 8db835e9, red): pytest tests/physical/test_physical_component_map.py: 2 failed, 40 passed (test_the_generator_check_passes and test_the_generator_needs_neither_src_nor_packages: the generator exits 1, 'KeyError: 'tier'' at component_map.py:883, `COUNTED_CERTAINTIES[n["tier"]]`); tests/physical/test_physical_generators.py: 1 error at collection, the same KeyError. No vocabulary-allow row exists for either term (neither is in the terms file), so there is none to delete; the kept-hits term `tier` enters the table with its first row (the rows are added in one commit, closing 251 lines).
+2. THE RENAMER (stock tool): maps.txt (the one list of the renamer, the rows and the proof):
+     tier=certainty_counted@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+     tiers=certainties@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+     TIERS=COUNTED_CERTAINTIES@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+   Each limited entry is a name of the counting basis, the same word in the level of abstraction elsewhere (a file limit is enough: both files hold no other sense in a name). Command: `eval "uv run --frozen python scripts/rename_identifiers.py $(bash margs.sh maps.txt)"`. Result: 'files: 2 changed of 143 scanned; tokens renamed: 24; file moves 0; collisions 0; inflected forms without an entry 0; strings left to the caller 0' (component_map.py: TIERS x5, tier x3, tiers x4; the test: TIERS x4, tier x8). No allowed collision. No whole-name entry (no test name carries the certainty sense); every whole-name result is read: no digit join, no test id changes.
+3. RULE TABLE (stock applier; the rule file is verbatim below): `uv run --frozen python scripts/apply_rule_table.py rules.py --roots spec/physical/component_map.py tests/physical/test_physical_component_map.py`: '8 tokens edited in 2 files' (the one rule: 8); the second run '0 tokens edited in 0 files'. The roots limit it to the two files (every other `"tier"` of spec/ and tests/ is the level of abstraction); the anchor string of line 26 holds no quoted `tier` and is untouched. ruff format after (wraps lines in the two files).
+4. HAND (hand.py verbatim below; 2 edits, each found once): the docstring of removed_by ('Lines of replaced modules whose certainty is among ``certainties``; ...') and the test's _removed docstring ('Lines the counted certainties remove; ...').
+5. GENERATED: `PYTHONPATH=spec uv run --frozen python -m physical.component_map`: notes/mission-2/physical/component-map.md changes 6 lines (`tier:` -> `certainty_counted:`, the net_size figures); `--check` exit 0. Green after rules, hand and generator (green1.txt): tests/physical/test_physical_component_map.py and test_physical_generators.py: 46 passed. All eight generators' --check exit 0 (requirements, glossary, logical requirements, logical glossary, functional figures, logical figures, component_map, trace).
+6. ROWS: --collect of a copy of e2d8706d and of the worktree: 2358 ids each, IDENTICAL (diff empty); `--rows ids_old ids_new W14 MAPS` prints no row. No id row is added; the `tests/scripts/test_rename_list.py` id checks pass.
+7. THE RENAME LIST (commit 1c33991a): 38 kept rows for `tier` (251 lines): the level of abstraction in 29 files (reason A, with the file's own word for the glossary, requirements, gds tag and board files), the first mission's module paths (replaces.yaml 13, the component map test 2), the anchor (component_map.py 1), the tools' own tests (rename_list_checks.py 1, test_rename_list.py 2, test_vocabulary_identifiers.py 1), the SCAT tier (test_check_sh.py 2), check.sh's fast and full tier (test_check_sh_full_env.py 2, D2 (a)), the synthetic term (test_check_vocabulary.py 1). `uv run python tests/scripts/rename_list_checks.py` -> '1902 hits, every one a kept row' (1651 + 251). The cells: the `tier` row's New cell names `certainty`, `certainty_counted`, `certainties`, `counted_certainties` (the table, `TIERS`; lower case as the cell form wants) and its Kept senses cell gains the module paths, the anchor, the tools' tests and check.sh's own level; the `finding` row's Kept senses cell gains gds-core's names, ordinary English and the logical glossary's term as data. Two census rows (`certainty counted`, `counted certainties`, replacement, zeros: the names do not exist at Q2, which the check demands). tests/scripts/test_rename_list.py: 180 passed, 1 skipped.
+   Retired-sense hits behind a kept row: NONE (every line of left_tier.txt was read against section 1 of Phase A; no hit means a guard's strength; the `finding` hits are as Phase A).
+8. PROOF (stock tool, the same maps and the string map limited to the two files): `eval "uv run --frozen python scripts/check_rename_equivalence.py --old-tree e2d8706d --new-tree . $(bash margs.sh maps.txt) --string-map tier=certainty_counted@spec/physical/component_map.py@tests/physical/test_physical_component_map.py"`: exit 0, compared 3003, differ 0, missing 0, added 0, docstrings changed 2, unmapped string changes 8. No deviation (no tool test is edited; run 1 is run 2: no file replaced in the old tree). The 8 strings (proof1.txt) are all the one mechanical edit `'tier' -> 'certainty_counted'` (component_map.py 6: the keys at 883, 896, 901, 905, 906, 913; the test 2: 616, 644); the 2 docstrings are the hand edits of step 4.
+9. REPLAY from a fresh archive of e2d8706d (replay.sh below): the renamer (24 tokens, 0 collisions), the rule table (8 tokens), ruff format, hand.py, ruff format, the generator and its --check (exit 0): `diff -rq` of spec/, tests/ and notes/ against the worktree: NO difference (the rename list is the unit's own commit 1c33991a, by kept.py).
+10. GATE: scripts/check.sh --full: 2897 passed, 4 skipped, 6 xfailed in 134.18s; lint, format, lock, attribution, crosswalk, vocabulary, identifiers ('no retired name ... (16 terms, 36 allowed hits)'): 'check passed', exit 0. scripts/check.sh --checks: 'check passed', exit 0. ruff check .: All checks passed. ruff format --check .: 222 files already formatted.
+11. SIZE: the sorted added lines of spec/ and tests/ (git diff e2d8706d HEAD -U0, '+' lines, sorted -u): 44; by the renamer (24 tokens) and the rule table (8 tokens), 2 by hand, the rest ruff's wrapping. No unit or package id in a line added under spec/ or tests/ (grep: none). `git diff --stat dev...HEAD`: component-map.md 12, component_map.py 38, test_physical_component_map.py 37, WP20-rename-list.md 44 (+ the two briefs files).
+12. THE RECORDS THAT NAME THE WORDS (for the records units; prose, untouched): as Phase A section 5.
+
+JUDGEMENT CALLS
+  1. By D1 (b) the figures' key, the loop variable and the table are `certainty_counted` and `COUNTED_CERTAINTIES`; the parameter that holds a set of certainties is `certainties`; the module rows' `certainty` is unchanged.
+  2. The rename list's New cell gives the lower-case forms (`counted_certainties` for the table), as its cell grammar wants; the code's constant is `COUNTED_CERTAINTIES` by the case form of the old name.
+  3. The census rows for the two new names are zero rows (they do not exist at Q2).
+  4. The anchor string at component_map.py:26 is kept with the retired word in a link (the heading is the records unit's).
+TOOL NOTES (frozen; notes only): (a) `--string-map` with a `@PATH` limit still lists each changed string as 'unmapped' (8, all the one mechanical edit), where I expected the limited entry to account for them; the list is complete and read, so no tree is wrong and no check passes what it should refuse. (b) zsh does not word-split an unquoted variable, so a `--roots` list needs `${=VAR}` (my command, not a tool point). (c) The kept-hits table checks `tier` only now that it has its first row; whether one-sense terms join scripts/vocabulary-terms.txt is item 4 of the last unit's list.
+
+================== maps.txt
+tier=certainty_counted@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+tiers=certainties@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+TIERS=COUNTED_CERTAINTIES@spec/physical/component_map.py@tests/physical/test_physical_component_map.py
+================== rules.py
+"""The rule table of the unit that renames the component map's `tier` (the certainty a net figure counts): the key, as a string.
+
+Run from the repository's top, after the renamer, with `--roots` the two files that hold that sense (every other
+`"tier"` of `spec/` and `tests/` is the level of abstraction and stays).
+"""
+import re
+
+EXCLUDED = ()
+PROTECTED = []
+
+RULES = [
+    # the key of a net-size figure: the certainty counted (a quoted word, in a subscript or in an f-string's field)
+    (re.compile(r"""(?<=["'])tier(?=["'])"""), "certainty_counted"),
+]
+================== hand.py
+"""Hand edits of the unit that renames the component map's `tier` (certainty counted): two docstrings.
+
+Run from the repository's top, after the rule table and ruff format. Each `old` is found exactly once.
+"""
+from pathlib import Path
+
+DONE = 0
+
+
+def edit(path, old, new):
+    global DONE
+    p = Path(path)
+    t = p.read_text(encoding="utf-8")
+    assert t.count(old) == 1, (path, old, t.count(old))
+    p.write_text(t.replace(old, new), encoding="utf-8")
+    DONE += 1
+
+
+edit(
+    "spec/physical/component_map.py",
+    '"""Lines of replaced modules in the tiers; a moved module\'s lines are moved, not removed."""',
+    '"""Lines of replaced modules whose certainty is among ``certainties``; a moved module\'s lines are moved, not removed."""',
+)
+edit(
+    "tests/physical/test_physical_component_map.py",
+    '"""Lines the tier removes; a moved module\'s lines are moved, not removed, so they are left out."""',
+    '"""Lines the counted certainties remove; a moved module\'s lines are moved, not removed, so they are left out."""',
+)
+print(f"{DONE} hand edits")
+================== replay.sh
+#!/bin/bash
+# the unit from the commit before it: replay.sh DIR  (the stock tools of the worktree, the unit's scripts)
+S=/private/tmp/claude-501/s/139381849355/scratchpad/w14
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-W14
+PY=$W/.venv/bin/python
+D=$1
+rm -rf $D && mkdir $D && (cd $W && git archive e2d8706d | tar -x -C $D) && cd $D && git init -q && git add -A >/dev/null && git -c user.name=x -c user.email=x@x commit -qm base
+eval "$PY $W/scripts/rename_identifiers.py $(bash $S/margs.sh $S/maps.txt)" | grep -E "tokens|collisions|without"
+$PY $W/scripts/apply_rule_table.py $S/rules.py --roots spec/physical/component_map.py tests/physical/test_physical_component_map.py | tail -1
+$PY -m ruff format spec tests | tail -1
+$PY $S/hand.py
+$PY -m ruff format spec tests | tail -1
+PYTHONPATH=spec $PY -m physical.component_map | tail -1
+PYTHONPATH=spec $PY -m physical.component_map --check; echo "check exit $?"
+================== kept.py (the rename list's rows and cells; the counts file left_tier_counts.txt is 'count path' per line from left.py)
+"""The unit's kept rows and the cells of the `tier` and `finding` rows, in the rename list (scratch; run from the top)."""
+from pathlib import Path
+
+p = Path("work-packages/WP20-rename-list.md")
+text = p.read_text(encoding="utf-8")
+lines = text.split("\n")
+counts = [l.split(" ", 1) for l in Path("/private/tmp/claude-501/s/139381849355/scratchpad/w14/left_tier_counts.txt").read_text().splitlines()]
+
+A = "a level of abstraction (abstract, concrete, bound), kept and defined in the records' glossary (call 3): the class `Tier`, a block's and a type's `tier`, `of_tier`, `WrongTierError`, the messages and the tables that name them"
+SPECIAL = {
+    "spec/functional/glossary.py": "a level of abstraction, kept (call 3): the glossary records' `tier` field, its `TIERS` and its table's column",
+    "spec/functional/requirements.py": "a level of abstraction, kept (call 3): the requirements records' `tier` field, its `TIERS` and its table's column",
+    "spec/functional/gds_bridge.py": "a level of abstraction, kept (call 3): the tag `tier` that the translation gives a block",
+    "spec/logical/board.py": "a level of abstraction, kept (call 3): the board's `tier` column",
+    "spec/physical/component_map.py": "the anchor `board.md#4-consistency-with-the-tier` of a record's heading (a level of abstraction in a link); the records unit renames the heading with its link",
+    "spec/physical/replaces.yaml": "the first mission's module paths (`tiers/ledger.py`, `tiers/waiver.py`, `assembly/tiers.py`, `tiers/tierset.py`) quoted as the subject of the replacement records, kept as for `waiver`",
+    "tests/physical/test_physical_component_map.py": "the first mission's module paths `tiers/ledger.py` and `tiers/memory.py`, quoted as the subject of the replacement records, kept as for `waiver`",
+    "tests/functional/test_functional_glossary.py": "a level of abstraction, kept (call 3): the glossary records' `tier` field and `TIERS`",
+    "tests/functional/test_functional_requirements.py": "a level of abstraction, kept (call 3): the requirements records' `tier` field and `TIERS`",
+    "tests/logical/test_logical_records.py": "a level of abstraction, kept (call 3): the model's own check of a block's tier, in a statement of the records",
+    "tests/scripts/rename_list_checks.py": "the retired word quoted as the subject: the checker's term list",
+    "tests/scripts/test_rename_list.py": "the retired word quoted as the subject: planted source and a term of the tools' own tests",
+    "tests/scripts/test_vocabulary_identifiers.py": "the retired word quoted as the subject: a term the terms file does not hold, asserted by the tool's own test",
+    "tests/test_check_sh.py": "the first mission's SCAT tier of `scripts/check.sh` (a flag that is gone): a docstring and the test `test_nothing_of_the_scat_tier_is_left_in_the_script`, the first mission's word quoted as the subject",
+    "tests/test_check_sh_full_env.py": "the run's own level of `scripts/check.sh`, its fast tier and full tier (the tests `test_full_tier_exports_byoo_full` and `test_fast_tier_does_not_set_it`): a sense the glossary does not retire, kept with the script's words (ACE, D2)",
+    "tests/test_check_vocabulary.py": "a synthetic term, `tier 1`, in the planted data of the vocabulary check's test",
+}
+rows = [f"| W14 | `{f}` | `tier` | {c} | {SPECIAL.get(f, A)} |" for c, f in counts]
+last = max(i for i, l in enumerate(lines) if l.startswith("| W13b | `"))
+lines[last + 1 : last + 1] = rows
+text = "\n".join(lines)
+
+# the `tier` row: the new names and the kept senses
+old_new = "| `tier` | `tier` (a level of abstraction: abstract, concrete, bound; kept); `certainty` (a component map row's certainty: firm, likely, possible); `certainties` (its plural, `TIERS`) |"
+new_new = "| `tier` | `tier` (a level of abstraction: abstract, concrete, bound; kept); `certainty` (a component map module row's certainty: firm, likely, possible); `certainty_counted` (the certainty that a net figure counts: firm only, firm and likely, all); `certainties` (a set of certainties, the parameter `tiers`); `counted_certainties` (the table of the certainties counted, `TIERS`) |"
+assert text.count(old_new) == 1
+text = text.replace(old_new, new_new)
+old_k = "are read by sense by their units: a SCAT word is an outside interface's name, kept with that reason, and a synthetic term is data | 3 |"
+new_k = "are read by sense by their units: a SCAT word is an outside interface's name, kept with that reason, and a synthetic term is data; and, found by the unit that renamed the rest: the first mission's module paths `tiers/...` that the replacement records quote, the anchor of a record's heading (`#4-consistency-with-the-tier`), the retired word quoted in the tools' own tests, and the run's own level of `scripts/check.sh`, its fast tier and full tier (the glossary does not retire that sense; the script, `README.md` and the CI file say it and the two tests of `tests/test_check_sh_full_env.py` carry it) | 3 |"
+assert text.count(old_k) == 1
+text = text.replace(old_k, new_k)
+
+# the `finding` row's kept senses
+old_f = "| one sense | the requirements records' findings (FND-n), a kind of record the glossary does not touch | 5f |"
+new_f = "| one sense | the requirements records' findings (FND-n), a kind of record the glossary does not touch; gds-core's own `Finding` and `findings` (an outside library's names, which the adapter mirrors); ordinary English, a checker's violation or the findings of a review; and the logical glossary's term `finding`, read as data by the records unit | 5f |"
+assert text.count(old_f) == 1
+text = text.replace(old_f, new_f)
+p.write_text(text, encoding="utf-8")
+print(len(rows), "rows")

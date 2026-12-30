@@ -1,15 +1,15 @@
 # byoo: instructions for agents
 
-[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 2. `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
+[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 3. byoo's vocabulary is the approved glossary, `docs/vocabulary/glossary.md`.
 
 ## Read first
 
 1. [`ORG.md`](ORG.md): the roles (chief engineer, ACE, PM, activity-specific agents), who decides what, and how the PM is rotated.
-2. [`MISSION-2.md`](MISSION-2.md) and [`work-packages/MISSION-2-breakdown.md`](work-packages/MISSION-2-breakdown.md).
+2. [`MISSION-3.md`](MISSION-3.md), and the glossary it is written in ([`docs/vocabulary/glossary.md`](docs/vocabulary/glossary.md)). Mission 2 ([`MISSION-2.md`](MISSION-2.md)) closed at phase 3; its architecture records stay as inputs.
 3. [`work-packages/README.md`](work-packages/README.md) and `work-packages/INDEX.md`.
 4. [`notes/architecture-practice.md`](notes/architecture-practice.md): functional, logical and physical architecture; reuse of stable tools.
 
-`MISSION-2.md` governs; the breakdown plans; the primer ([`MISSION-2-primer.md`](MISSION-2-primer.md)) and the prior-art index ([`MISSION-2-prior-art.md`](MISSION-2-prior-art.md)) are informative. Mission 2 was approved, and the freeze lifted, on 25 Dec 2026 at 13:44; work runs from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
+`MISSION-3.md` governs; Mission 2's primer ([`MISSION-2-primer.md`](MISSION-2-primer.md)) and prior-art index ([`MISSION-2-prior-art.md`](MISSION-2-prior-art.md)) are informative. Mission 3 was approved on 27 Dec 2026 at 16:27; work runs from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
 
 ## Method
 
@@ -17,7 +17,7 @@
 - Every package has an explicit scope before work starts. Scopes come before specs, and engineering judgement works inside an approved scope.
 - Under the chief engineer's mandate, the ACE approves package scopes and accepts packages; the architecture review and every merge to `main` are his.
 - Ask the supervisor only problem-level questions, one at a time, with plain options. Details become *(default)* items, approved together.
-- Approvals and acceptances are verbal. Each is quoted with the time in the package's decisions file (`work-packages/WPn-decisions.md`; the mission's in `work-packages/MISSION-2-decisions.md`).
+- Approvals and acceptances are verbal. Each is quoted with the time in the package's decisions file (`work-packages/WPn-decisions.md`; the mission's in `work-packages/MISSION-3-decisions.md`).
 - Formal documents (scopes, primers, guides) synthesise the supervisor's intent in their own terms. His words are quoted verbatim only in `notes/inputs/`, in approval records, and where `ORG.md` cites his recorded decisions.
 - Work is test first, in small units of about 600 lines or fewer, each reviewed fresh before it is merged.
 
@@ -33,7 +33,6 @@
 - **Record times** come from `TZ=America/New_York date`, never typed by hand.
 - **The shared checkout**: no `--amend`, no reset, and no killing a process except by its PID.
 - **Outward acts are the supervisor's**: merges to `main`, tags, releases, publishing, and repository settings.
-- **`packages/scat-tools/`** is the imported scat-tools. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept while its tests read them; they are not instructions for byoo's agents.
 
 ## Tooling
 
@@ -52,4 +51,4 @@
 | Package status | `work-packages/INDEX.md` |
 | Mission 2's research and design records | `notes/mission-2/` (research index: `notes/mission-2/research/README.md`) |
 | Future directions | `notes/directions/` |
-| The first mission | `MISSION.md`, `work-packages/MISSION-decisions.md` |
+| The first mission | `work-packages/MISSION-decisions.md`; its engine, packages, documents and work-package records were deleted by WP18 and are read at the commit before it, as `work-packages/WP18-pruning-list.md` says |

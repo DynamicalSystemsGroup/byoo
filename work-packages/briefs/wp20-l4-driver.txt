@@ -1,0 +1,392 @@
+WP20-L4 (unit L-4 of WP20's last unit): the switch-over and the removal. Builder's driver record.
+Written Tue 29 Dec 2026, 09:58 (TZ=America/New_York date). Branch WP20-L4, cut from dev 902f3d74 (worktree byoo-wt/WP20-L4); the Phase A record
+(work-packages/briefs/wp20-l-driver.txt) merged in (9be4e9ce). Work commit: 77a372ce. This record is a second commit that adds this file only. Pushed: nothing.
+Reference clones outside byoo: not touched. The first mission's engine: nothing in it is relevant to this unit.
+The ACE's calls this unit carries out: C4 (remove the scaffold as listed; the tools stay at the commit before the removal, 902f3d74), C5 (the hand-over rows STAY),
+R-8 (the ids in added source lines are reworded out). C1 (the freeze) is L-5's.
+
+======================================================================
+1. WHAT THE UNIT DOES
+======================================================================
+  (1) ALL_FOLDERS = True (rename_list_checks.py; its comment says what the constant means now). The `mini` fixture of test_rename_list.py sets it False
+      (one line, plus the `monkeypatch` argument): the ~54 small-repository calls keep their meaning, no call site changed. ONE call site did change: a test that
+      does not use `mini` (`test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given`, built on `two_renamed_records(tmp_path)`) went red with the
+      constant True, on the folders fault rather than the count it is about; it sets the constant False itself (one line, `monkeypatch` added). The two tests about the
+      switch are replaced by: `test_every_design_folder_must_be_on_the_list_and_the_constant_says_so` (the constant, read at import before any fixture, is True: the
+      pin), and `test_the_default_call_asks_that_every_design_folder_is_listed` (the default call on a plain mini list reports the 'folder is not on the list' fault for
+      both design files, `all_folders=False` reports none, a list that names the folder is clean). The whole-tree proof: R0's own entry, run before and after.
+  (2) The marker: the line `RENAME IN PROGRESS` and the header sentence that spoke of it are out of the list; `MARKER` and `in_progress` out of rename_list_checks.py; the test
+      whose subject was the marker out of test_rename_list.py (with the `marker` argument of `list_text`, which only it used); the skip block and `MARKER` out of
+      test_vocabulary_identifiers.py, so `test_no_transitional_entry_remains_when_the_renaming_is_done` runs (below: SKIPPED before, passed after, and red on a planted
+      transitional row). The sentence about `ALL_FOLDERS` in the list's records section ('the last records unit sets ...') says what is now true.
+  (3) The scaffold: `scripts/rename_identifiers.py` (882), `scripts/check_rename_equivalence.py` (304), `scripts/apply_rule_table.py` (286), `scripts/scaffold_safety.py` (65),
+      `tests/scripts/test_rename_tools.py` (1,100), `tests/scripts/test_apply_rule_table.py` (703): 3,340 lines in 6 files, deleted by `git rm`. The interpreter floor is inlined
+      in rename_list_checks.py (`FLOOR = (3, 12)`, `require_python`: nine lines; the message is the old one but for the clause 'nothing was read or written', which was about
+      the writing tools; the test `test_the_census_needs_python_3_12_...` is untouched and green, and red with the floor at 3.9). The `_suffix` ies/ied branch went with the
+      renamer. The two EXEMPT entries and the listing of the two files in `test_the_exemption_table_names_whole_files_that_are_new_since_q2` are out.
+      The list: 12 kept rows of the two files (222 hits) removed and the one `system` row of rename_list_checks.py recounted 2 -> 3 (the new `SystemExit` line; the row's
+      reason already names `SystemExit`), by l4rows.py through R0's own functions (section 5), and the section 'How to apply a unit' replaced by 'The renaming tools',
+      a note naming 902f3d74 (`git show 902f3d74:scripts/rename_identifiers.py`), as WP18's list did for its deletions. 'String references a rename will not follow' stays.
+      The Hand-over rows and their tests STAY (C5): nothing about them changed. The list's census 'Files' rows are at Q2 and stay.
+  (4) R-8: the package and unit ids in added source lines, reworded to say what the line says (no id): tests/scripts/glossary_gaps.py (docstring: '(WP20, D-5)', two
+      'R0's'), test_glossary_gaps.py:1 ('R-6 (WP20, D-5)'), test_status_lines.py:1 ('WP20, R-7'), its docstring 'R0's `STATUS_FILES`' and a comment 'the gaps WP15 notes'
+      (the third found by the second search), and, found by the search the record asked to run once more over every file WP20 added under spec/ tests/ scripts/:
+      scripts/check_vocabulary.py:12 ('is WP20's' -> 'is `--identifiers`, below'), test_rename_list.py:871 ('the merge of unit A' -> 'of the first unit': a fixture
+      label that read as a unit id), scripts/vocabulary-allow.txt comment (two sentences that said each renaming unit deletes rows and the last unit leaves none: the
+      renaming is done, so they say what is true now). Section 4 has the search before and after.
+
+======================================================================
+2. THE NUMBERS
+======================================================================
+  The work commit (77a372ce) against 9be4e9ce (the base with the Phase A record): 15 files changed, 56 insertions, 3432 deletions. The six deletions are 3,340 lines; the other
+  changes are 49 added and 67 removed lines of code and comment in 8 files (hand lines: 49 added, 116 touched) and 7 added, 25 removed lines of the list (all by script).
+  `git diff --stat 902f3d74 HEAD` also shows the Phase A record (432 lines) and this record.
+  The tests: tests/scripts 928 collected -> 743 (184 tests of the two removed files and the one test of the marker: 185); `pytest tests/scripts` 924 passed, 4 skipped at the base
+  -> 740 passed, 3 skipped (the skip that went is the no-transitional test, which now runs). Whole tree (check.sh --full, below): 2897 passed, 3 skipped, 6 xfailed.
+  Test-id rows: NO new test id was added to a file the list names; the 2 ids that changed are the checker's own (test_rename_list.py, outside the rows) so the Units
+  table's id-row label rule needs no row regenerated: no L4 label anywhere. test_the_ids_collected_equal_the_baseline_as_the_list_maps_it and
+  test_every_test_id_row_is_true are in the full run, green.
+  R0's counts (the rows' hits, `uv run --frozen python tests/scripts/rename_list_checks.py`): 6333 hits at the base -> 6112 (6333 - 222 + 1: the 12 rows' 222 hits out, `system` +1).
+  The four L-2 `surface` rows are not in this branch (L-2 is separate): when L-2 merges its rows lower this count by their own hits; L-5 recounts the final figure.
+
+======================================================================
+3. RED AND GREEN (test first)
+======================================================================
+3a. The switch. The two new tests written and run with the constant still False and the mini fixture setting False (red):
+      $ uv run --frozen pytest -q tests/scripts/test_rename_list.py -k 'every_design_folder or default_call'
+      FAILED tests/scripts/test_rename_list.py::test_every_design_folder_must_be_on_the_list_and_the_constant_says_so
+      FAILED tests/scripts/test_rename_list.py::test_the_default_call_asks_that_every_design_folder_is_listed
+      2 failed, 266 deselected in 2.68s            (the second: 'AssertionError: nothing was found' from only(problems, "notes/design.md: its folder is not on the list ...")
+    Then `ALL_FOLDERS = True`: the whole file ran: 266 passed, 1 skipped, 1 FAILED: test_the_kept_hits_check_holds_the_design_set_to_the_count_it_is_given
+      (At index 0 diff: 'notes/a2.md: its folder is not on the list of finished folders' != 'the design set resolves to 2 tracked files, 3 are expected: ...')
+    the one test that does not use `mini` (section 1 (1)); its one line added; then:
+      $ uv run --frozen pytest -q tests/scripts/test_rename_list.py -k 'design_set or every_design or default_call'
+      12 passed, 256 deselected in 37.37s
+    The whole-tree proof, `uv run --frozen python tests/scripts/rename_list_checks.py`:
+      before the edit (ALL_FOLDERS = False, the base):   6333 hits, every one a kept row
+      after the constant is True (list untouched):        6333 hits, every one a kept row          (no design file lay outside a finished folder)
+      at the head (the 222 hits of the 12 rows out):       6112 hits, every one a kept row
+3b. The marker. Before (the real list carries the marker):
+      $ uv run --frozen pytest -q -rs tests/scripts/test_vocabulary_identifiers.py -k transitional
+      SKIPPED [1] tests/scripts/test_vocabulary_identifiers.py:572: RENAME IN PROGRESS: the renaming units remove the transitional entries; the last starts this test
+      1 passed, 1 skipped, 220 deselected
+    After (the skip block and the marker line gone): M0 in section 6: passed. Nothing else reads the marker: `git grep -n 'RENAME IN PROGRESS' -- . ':!work-packages'` is empty.
+3c. The scaffold: a removal; nothing to go red first. The tests that cover what moved (the floor) are unchanged and green (M4 shows them red on a wrong floor).
+3d. The full tests/scripts run at the work commit: 740 passed, 3 skipped (the three skips: Q is not this checkout (two, the carve list's) and Q2 is not this checkout (the rename list's)).
+
+======================================================================
+4. THE NO-IMPORT PROOF AND THE R-8 SEARCH
+======================================================================
+$ for n in rename_identifiers check_rename_equivalence apply_rule_table scaffold_safety test_rename_tools test_apply_rule_table; do git grep -n "$n" -- . ':!work-packages'; echo "(exit $?)"; done
+  (each: no output, exit 1). `git grep -n -i scaffold -- . ':!work-packages' ':!notes'`: no output. Outside work-packages/ nothing names a removed file; inside, the names
+  stay in history records (briefs, decisions, progress) and in the list's own note 'The renaming tools', which says where the tools are.
+R-8, the record's search over every file WP20 added under spec/ tests/ scripts/ (and check_vocabulary.py, which it edited), at the base:
+  git diff -M --diff-filter=A --name-only 5637f533 902f3d74 -- spec tests scripts   (20 files; the scaffold's 6 are among them), then git grep -E for
+  `WP[0-9]|unit [A-Z]|R0|RL-n|W[0-9]+[a-z]?|L-n|R-n|D-n`: 9 source lines named WP20, a unit or R0 (section 1 (4)), plus the data below. At the head:
+  $ (git diff -M --diff-filter=A --name-only 5637f533 HEAD -- spec tests scripts; echo scripts/check_vocabulary.py) | xargs git grep -n -E "WP[0-9]|unit [A-Z]\b|R0\b|RL-[0-9]|\bW[0-9]+[a-z]?\b|(^|[^A-Za-z-])L-?[1-5]([^A-Za-z0-9-]|$)|\bR-[0-9]|\bD-[0-9]" -- | grep -v 'work-packages/WP\|work-packages" / "WP\|test_status_lines.py:\(29\|3[0-4]\|15\|16\|2[0-9][0-9]\)\|tests/support/'
+  tests/scripts/test_rename_list.py:309:DECIDED = "DECIDED Mon 28 Dec 2026, 03:17 (`WP20-decisions.md`): (a)"        <- a path string (the one exception the ACE named)
+  What the two filters leave out, read, and kept: (a) tests/scripts/test_status_lines.py lines 29-34 and the fixtures below 150 name WP14c, WP14d and WP15: they are the
+  VALUES the test checks (what the six records' status lines say), not ids of this package's units; (b) tests/support/listings.py and test_support_listings.py hold the
+  Mission 2 deliverable and requirement ids of the records they implement (D-3, R-7, LR-33...), as the spec's and tests' modules do throughout, and one 'binding unit U9's'
+  that was already a line of tests/support/test_support_seats.py at Q2 (`git grep -n 'unit U9' 5637f533 -- tests`); moved text, not added by WP20: left as it is (a call
+  for the ACE if he wants it reworded: one comment line).
+
+======================================================================
+5. THE LIST'S EDITS BY SCRIPT (no hand-written reason, no new row)
+======================================================================
+  l4rows.py (printed below) does the list's prose edits (each a counted replacement: exactly one match or the script stops and restores the file) and the rows through R0:
+  `kept_hits` names every row with no hit in the tree and every row whose count differs; the script requires exactly 12 'has a row, and no hit' (all of the two removed test
+  files, 222 hits) and exactly one count change (`system`, rename_list_checks.py, 2 -> 3), refuses (exit 1, the list restored) on anything else, drops the 12 rows, recounts
+  the one, and ends with R0's check on the result: no fault. Rows only disappear; the one recount changes a number, not a reason.
+  The replay (replay.sh below): a fresh clone WITH HISTORY (6684 commits; Q2 5637f533c1948453c9b321489eddae00529d74fc present) at 902f3d74, the hand-written files taken from the
+  unit's head, the six files `git rm`'d, l4rows.py run; the second run says 'nothing to change'; R0's check on the replayed tree; then diff -rq against the worktree:
+Q2 is in the clone: 6684 commits
+prose: the marker line
+prose: the header sentence
+prose: the exemption sentence
+prose: the pointer in the test-id section
+prose: the sentence about ALL_FOLDERS
+prose: the section 'How to apply a unit' replaced by 'The renaming tools'
+rows: 12 dropped (222 hits), 1 recounted (system 2 -> 3); the rows' hits 6333 -> 6112; R0's check: no fault
+nothing to change: the list already has its note
+6112 hits, every one a kept row
+same: scripts
+same: tests/scripts
+same: work-packages/WP20-rename-list.md
+
+======================================================================
+6. THE MUTATIONS (each new or changed check: a planted fault goes red)
+======================================================================
+== M0 the head: the checks below are green
+.....                                                                    [100%]
+5 passed, 263 deselected in 16.26s
+== M1 ALL_FOLDERS = False in the checker: the pin and the default call go red
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_every_design_folder_must_be_on_the_list_and_the_constant_says_so
+FAILED tests/scripts/test_rename_list.py::test_the_default_call_asks_that_every_design_folder_is_listed
+2 failed, 265 deselected in 0.50s
+== M2 the default read ignores the constant (every = all_folders or False): the default call goes red
+tests/scripts/test_rename_list.py:371: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_the_default_call_asks_that_every_design_folder_is_listed
+1 failed, 266 deselected in 0.42s
+== M3 a transitional row in the allow file: the no-transitional test (it ran: no marker) goes red
+tests/scripts/test_vocabulary_identifiers.py:570: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_vocabulary_identifiers.py::test_no_transitional_entry_remains_when_the_renaming_is_done
+1 failed in 0.10s
+== M4 the census floor 3.12 -> 3.9: the floor test goes red
+tests/scripts/test_rename_list.py:406: Failed
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it
+1 failed, 266 deselected in 0.38s
+== M5 an exemption entry for a removed test file put back: the exemption test goes red
+tests/scripts/test_rename_list.py:232: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_the_exemption_table_names_whole_files_that_are_new_since_q2
+1 failed, 266 deselected in 0.20s
+== M6 a kept row of a removed test file put back (the W3 step row, 118): R0 says so; the live test goes red
+step: tests/scripts/test_rename_tools.py has a row, and no hit in the tree
+tests/scripts/test_rename_list.py:240: AssertionError
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename_list.py::test_the_kept_hits_equal_the_tree
+1 failed, 266 deselected in 15.55s
+== M7 a hit with no row (a retired word added to a kept file): R0 says so
+step: tests/scripts/glossary_gaps.py has 1 lines of it, no row
+== M8 the six removed files named again by a file that imports one: the git grep proof is what finds it
+tests/scripts/glossary_gaps.py:238:import scaffold_safety
+  Reading: M1 and M2 are the new switch tests (the pin on the constant; the default call reading it); M3 is the no-transitional test that now runs; M4 the floor that moved
+  into the checker; M5 the exemption table after the two entries went; M6 the one-way rows (a forgotten or put-back row of a removed file is red: R6 of the Phase A record);
+  M7 R0's 'a hit with no row'; M8 the no-import proof (the grep names the planted import).
+
+======================================================================
+7. check.sh --full AT THE COMMITTED HEAD
+======================================================================
+  Work commit 77a372ce, tree clean (git status --short: no line), `scripts/check.sh --full`, log /private/tmp/claude-501/s/139381849355/scratchpad/l4/check-full-A.log:
+    collected 2906 items ... 2897 passed, 3 skipped, 6 xfailed in 224.80s (0:03:44)
+    ==> lint   All checks passed!      ==> format   222 files already formatted      ==> lock  Resolved 18 packages      ==> attribution   (no output)
+    ==> crosswalk   ==> vocabulary   ==> identifiers   identifiers: no retired name in spec, tests (23 terms, 36 allowed hits)
+    check passed          (exit 0)
+  (23 terms: the 21 of the Phase A census and `loss` and `permit` of C2, added by L-1.) This record's commit adds this file only.
+
+======================================================================
+8. FOR THE ACE
+======================================================================
+  - No call needed. Two things you may want to know: (a) the unit changed one call site (one line) outside the `mini` fixture: a test built on tmp_path rather than `mini`
+    needed the constant False for the same reason the fixture does (section 1 (1)); (b) `tests/support/test_support_listings.py:226` says 'the binding unit U9's': text that
+    was at Q2 in tests/support/test_support_seats.py and was moved: a WP14d unit id, not WP20's; left (one comment line if you want it reworded).
+  - L-5 inherits: the Units table's row for this unit (L-4 is in the table when it merges: units.py as the earlier units), the 'Hand-over closed' section (the rows stay and
+    are checked as before), and the final recount of R0's figure (6112 here; L-2's removal of its `surface` rows lowers it further when it merges first).
+  - Nothing is pushed. No file outside the unit's list was touched.
+
+======================================================================
+SCRIPTS, VERBATIM
+======================================================================
+================== l4rows.py
+"""WP20-L4: the rename list's text and rows that follow the removal of the scaffold and of the marker.
+
+    uv run --frozen python -B l4rows.py      (run from the unit's worktree; R0's files are read, never edited)
+
+Prose: the marker line and its header sentence go; the exemption sentence loses the removed test file; 'How to apply a unit'
+becomes a note naming the commit that holds the tools; the test-id section's pointer to the renamer names that note.
+Rows: every row R0 finds with no hit in the tree (the kept rows of the two removed test files) is dropped, a row whose count
+the tree now holds differently is recounted (only counts), nothing else is changed, nothing is written by hand, no reason is
+new. The script refuses (exit 1, writes nothing) unless exactly 12 rows of those two files, 222 hits, go and one count changes.
+A second run finds the note and changes nothing.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+repo = Path.cwd()
+sys.path[:0] = [str(repo / "tests" / "scripts"), str(repo / "scripts")]
+import rename_list_checks as rc  # noqa: E402
+
+LIST = repo / "work-packages" / "WP20-rename-list.md"
+BASE = "902f3d744086d1ec27a02082112cad686dc3265f"
+GONE_FILES = ("tests/scripts/test_rename_tools.py", "tests/scripts/test_apply_rule_table.py")
+ROW = re.compile(r"^\| (?P<unit>[A-Za-z0-9-]+) \| `(?P<file>[^`]+)` \| `(?P<term>[^`]+)` \| (?P<count>\d+) \| (?P<why>.*) \|$")
+GONE = re.compile(r"^(?P<term>.+?): (?P<file>\S+) has a row, and no hit in the tree$")
+SAYS = re.compile(r"^(?P<term>.+?): (?P<file>\S+): the row says (?P<row>\d+), the tree has (?P<tree>\d+)$")
+
+text = LIST.read_text(encoding="utf-8")
+orig = text
+if "## The renaming tools\n" in text:
+    print("nothing to change: the list already has its note")
+    sys.exit(0)
+done = []
+
+
+def replace(old, new, what):
+    global text
+    assert text.count(old) == 1, (what, text.count(old))
+    text = text.replace(old, new)
+    done.append(what)
+
+
+replace("# WP20: the rename list\n\nRENAME IN PROGRESS\n\n", "# WP20: the rename list\n\n", "the marker line")
+replace(
+    " The check that the ids collected equal the baseline as the rows map it is skipped while the marker line `RENAME IN PROGRESS` stands in this header; the last unit removes the line and the check runs.",
+    "",
+    "the header sentence",
+)
+replace(
+    "; `test_vocabulary_identifiers.py`: unit W1; `test_rename_tools.py`: unit W2)",
+    "; `test_vocabulary_identifiers.py`: unit W1)",
+    "the exemption sentence",
+)
+replace(
+    "(`rename_identifiers.py --collect`, then `--rows`)",
+    "(the renamer's `--collect`, then `--rows`: see 'The renaming tools')",
+    "the pointer in the test-id section",
+)
+replace(
+    "the last records unit sets `ALL_FOLDERS = True` in the checker, which makes every design file count as finished and a design file outside the finished folders a fault.",
+    "`ALL_FOLDERS` is True in the checker, so every design file counts as finished and a design file outside the finished folders is a fault.",
+    "the sentence about ALL_FOLDERS",
+)
+start = text.index("## How to apply a unit\n")
+end = text.index("## String references a rename will not follow\n")
+NOTE = (
+    "## The renaming tools\n\n"
+    "The tools that applied the by-name units were removed by the package's last unit, with their tests, once nothing renamed was left to apply: "
+    "`scripts/rename_identifiers.py` (names, files, yaml keys, test-id rows, id collection), `scripts/check_rename_equivalence.py` (the body proof), "
+    "`scripts/apply_rule_table.py` (the rule-table applier), `scripts/scaffold_safety.py` (their interpreter floor and all-or-nothing write), "
+    "`tests/scripts/test_rename_tools.py` and `tests/scripts/test_apply_rule_table.py`. "
+    "They are at `" + BASE + "`, the commit that unit was cut from: `git show " + BASE + ":scripts/rename_identifiers.py` prints one, "
+    "`git ls-tree -r --name-only " + BASE + " -- scripts tests/scripts` lists them. A bulk rename that a later ruling needs restores them from that commit "
+    "(`git checkout " + BASE + " -- <paths>`), where their module notes say how each rule works and their tests pass. "
+    "The body proof's last runs are in the unit driver records and the merge messages of the by-name units.\n\n"
+)
+text = text[:start] + NOTE + text[end:]
+done.append("the section 'How to apply a unit' replaced by 'The renaming tools'")
+prose = text
+LIST.write_text(text, encoding="utf-8")  # R0 reads the list from the file below
+
+n_before, problems = rc.kept_hits(rc.parse(text), repo)
+gone, recount, other = [], [], []
+for p in problems:
+    if m := GONE.match(p):
+        gone.append(m)
+    elif m := SAYS.match(p):
+        recount.append(m)
+    else:
+        other.append(p)
+fail = []
+if other:
+    fail.append(f"other faults: {other}")
+if any(m["file"] not in GONE_FILES for m in gone) or len(gone) != 12:
+    fail.append(f"expected 12 rows of {GONE_FILES}, found {[(m['term'], m['file']) for m in gone]}")
+if len(recount) != 1 or (recount[0]["term"], recount[0]["file"], recount[0]["row"], recount[0]["tree"]) != ("system", "tests/scripts/rename_list_checks.py", "2", "3"):
+    fail.append(f"expected one recount (system, rename_list_checks.py, 2 -> 3), found {[m.groups() for m in recount]}")
+if fail:
+    LIST.write_text(orig, encoding="utf-8")
+    print("\n".join(fail))
+    sys.exit(1)
+
+out, dropped, hits = [], [], 0
+for line in text.split("\n"):
+    m = ROW.match(line)
+    if m:
+        key = (rc.words(m["term"]), m["file"])
+        if any((rc.words(g["term"]), g["file"]) == key for g in gone):
+            dropped.append(line)
+            hits += int(m["count"])
+            continue
+        if any((rc.words(r["term"]), r["file"]) == key for r in recount):
+            line = f"| {m['unit']} | `{m['file']}` | `{m['term']}` | {recount[0]['tree']} | {m['why']} |"
+    out.append(line)
+assert len(dropped) == 12 and hits == 222, (len(dropped), hits)
+LIST.write_text("\n".join(out), encoding="utf-8")
+n_after, problems = rc.kept_hits(rc.parse("\n".join(out)), repo)
+assert problems == [], problems
+for d in done:
+    print("prose:", d)
+print(f"rows: 12 dropped ({hits} hits), 1 recounted (system 2 -> 3); the rows' hits {n_before} -> {n_after}; R0's check: no fault")
+================== replay.sh
+#!/bin/bash
+# The replay of unit L-4 from a fresh clone of dev WITH HISTORY (base 902f3d74, the commit the unit was cut from).
+#   bash replay.sh OUT          (this file's folder holds l4rows.py)
+# W is the unit's worktree: it supplies the clone's source and the hand-written files; the replay edits no file by hand.
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-L4
+BASE=902f3d74
+Q2=5637f533c1948453c9b321489eddae00529d74fc
+R=$(cd "$(dirname "$0")" && pwd)
+OUT=$1
+rm -rf "$OUT"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q $BASE || exit 1        # a clone with history, at the base
+cd "$OUT" || exit 1
+git cat-file -e $Q2 && echo "Q2 is in the clone: $(git rev-list --count HEAD) commits"
+for f in scripts/check_vocabulary.py scripts/vocabulary-allow.txt tests/scripts/glossary_gaps.py tests/scripts/rename_list_checks.py \
+         tests/scripts/test_glossary_gaps.py tests/scripts/test_rename_list.py tests/scripts/test_status_lines.py \
+         tests/scripts/test_vocabulary_identifiers.py; do            # the hand-written files (tests first)
+  git -C "$W" show HEAD:$f > $f
+done
+git rm -q scripts/rename_identifiers.py scripts/check_rename_equivalence.py scripts/apply_rule_table.py scripts/scaffold_safety.py \
+         tests/scripts/test_rename_tools.py tests/scripts/test_apply_rule_table.py      # the six removed files
+git add -A scripts tests                                                        # the index is what R0's search reads
+uv run --frozen python -B "$R/l4rows.py" || exit 1                              # the list's prose and rows
+uv run --frozen python -B "$R/l4rows.py" | tail -1                              # the second run: it refuses, nothing is left to change
+uv run --frozen python tests/scripts/rename_list_checks.py                      # R0's check on the replayed tree
+# the files the unit changes, compared with the worktree's: diff -rq must print nothing
+for p in scripts tests/scripts work-packages/WP20-rename-list.md; do
+  diff -rq -x __pycache__ -x .venv "$OUT/$p" "$W/$p" && echo "same: $p"
+done
+================== mut.sh
+#!/bin/bash
+# The mutations of unit L-4: each plants one fault in a scratch clone of the unit's head and shows which check goes red.
+#   bash mut.sh MUT          MUT is a scratch directory (a clone of W at its head, made here)
+W=/Users/z/Documents/GitHub/byoo-wt/WP20-L4
+M=$1
+rm -rf "$M" && git clone -q "$W" "$M" && cd "$M" || exit 1
+R() { uv run --frozen pytest -q -p no:cacheprovider "$@" 2>&1 | tail -${TAIL:-4}; }
+back() { git checkout -q -- . ; }          # the scratch clone only
+py() { uv run --frozen python -B -c "$1"; }
+echo "== M0 the head: the checks below are green"
+R tests/scripts/test_rename_list.py -k 'every_design_folder or default_call or census_needs_python or exemption_table or kept_hits_equal' tests/scripts/test_vocabulary_identifiers.py::test_no_transitional_entry_remains_when_the_renaming_is_done
+echo "== M1 ALL_FOLDERS = False in the checker: the pin and the default call go red"
+py "
+from pathlib import Path
+p=Path('tests/scripts/rename_list_checks.py'); t=p.read_text(); assert t.count('\nALL_FOLDERS = True\n')==1
+p.write_text(t.replace('\nALL_FOLDERS = True\n','\nALL_FOLDERS = False\n'))"
+R tests/scripts/test_rename_list.py -k 'every_design_folder or default_call'; back
+echo "== M2 the default read ignores the constant (every = all_folders or False): the default call goes red"
+py "
+from pathlib import Path
+p=Path('tests/scripts/rename_list_checks.py'); t=p.read_text(); o='every = ALL_FOLDERS if all_folders is None else all_folders'; assert t.count(o)==1
+p.write_text(t.replace(o,'every = bool(all_folders)'))"
+R tests/scripts/test_rename_list.py -k 'default_call'; back
+echo "== M3 a transitional row in the allow file: the no-transitional test (it ran: no marker) goes red"
+echo 'tests/x.py|step|1|transitional: rename of step' >> scripts/vocabulary-allow.txt
+R tests/scripts/test_vocabulary_identifiers.py::test_no_transitional_entry_remains_when_the_renaming_is_done; back
+echo "== M4 the census floor 3.12 -> 3.9: the floor test goes red"
+py "
+from pathlib import Path
+p=Path('tests/scripts/rename_list_checks.py'); t=p.read_text(); assert t.count('FLOOR = (3, 12)')==1
+p.write_text(t.replace('FLOOR = (3, 12)','FLOOR = (3, 9)'))"
+R tests/scripts/test_rename_list.py -k 'census_needs_python'; back
+echo "== M5 an exemption entry for a removed test file put back: the exemption test goes red"
+py "
+from pathlib import Path
+p=Path('tests/scripts/rename_list_checks.py'); t=p.read_text(); o='    Exempt(\"tests/scripts/test_documentation_scope.py\"'; assert t.count(o)==1
+p.write_text(t.replace(o,'    Exempt(\"tests/scripts/test_rename_tools.py\", \"the renaming package\\'s tools\", NEW_FILE),\n'+o))"
+R tests/scripts/test_rename_list.py -k 'exemption_table'; back
+echo "== M6 a kept row of a removed test file put back (the W3 step row, 118): R0 says so; the live test goes red"
+py "
+from pathlib import Path
+p=Path('work-packages/WP20-rename-list.md'); t=p.read_text()
+row='| W3 | \`tests/scripts/test_rename_tools.py\` | \`step\` | 118 | the retired word quoted as the subject |\n'
+o='## Kept hits (records)'; assert t.count(o)==1
+p.write_text(t.replace(o,row+'\n'+o,1))"
+uv run --frozen python tests/scripts/rename_list_checks.py 2>&1 | tail -3
+R tests/scripts/test_rename_list.py -k 'kept_hits_equal'; back
+echo "== M7 a hit with no row (a retired word added to a kept file): R0 says so"
+echo '# step is a retired word' >> tests/scripts/glossary_gaps.py
+uv run --frozen python tests/scripts/rename_list_checks.py 2>&1 | tail -3; back
+echo "== M8 the six removed files named again by a file that imports one: the git grep proof is what finds it"
+echo 'import scaffold_safety' >> tests/scripts/glossary_gaps.py
+git grep -n -e rename_identifiers -e check_rename_equivalence -e apply_rule_table -e scaffold_safety -- . ':!work-packages'; back
+================== the edits made by hand-run Python (edit1..edit6: the tests' switch part, the constant, the marker, the floor, the exemption entries and the R-8 rewordings); their result is the diff of the work commit:
+  git diff 9be4e9ce 77a372ce -- scripts tests

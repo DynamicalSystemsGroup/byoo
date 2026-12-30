@@ -1,6 +1,6 @@
 """A synthetic game on the evaluator (WP14c, R-10): a shared work queue, read as section 6's game.
 
-The class, :class:`WorkQueue`, declares:
+The game, :class:`WorkQueue`, declares:
 
 - the domain: per case, ``defects``, a count (X_defects, the non-negative integers in use; no block
   checks it). Nothing is derived. K_ext is undeclared, so outside change may reach all of K. DW is
@@ -16,53 +16,53 @@ The class, :class:`WorkQueue`, declares:
   - ``submit``, at doing: to review;
   - ``approve``, at review: to (done, closed);
 - the write scopes: doing {defects}; every other stage ∅;
-- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's observed defects are
+- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's defects, as read, are
   zero (C-K2);
 - the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage, or
   every stage (C-K1):
   - worker: take, fix and submit, each at its stage;
   - reviewer: approve at review;
   - ``a_y``: both roles, at every stage;
-- three losses, each cond_i the identity on the oracles' counts:
+- three metrics, each cond_i the identity on the measures' counts:
   - remaining: the stages each case has still to pass (3 at queued down to 0 at done). β binds σ
     (C-K4's binding);
   - waiting: the cases at review. β binds σ (C-K4's binding);
   - defects: the open defects. β binds defects (C-K3);
-- the tolerances, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
+- the acceptable ranges, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
   ν = λ = (2, 1, 2) (C-K4's rule);
 - E_P: none declared, and none raised. E_D: no kind is declared, and no write raises one. An
   outside change the adapters reported would raise one event, but they report none. Nothing is
   logged;
-- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
-  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
+  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
-- no logging part: logging rules and the logging pipeline are dropped, so N_B = N_P = N_D = ∅;
+- no ledger part: ledger rules and the ledger pipeline are dropped, so N_B = N_P = N_D = ∅;
 - couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
-  and C-K6 go with the logging part.
+  and C-K6 go with the ledger part.
 
-The instance, :class:`Floor`, binds:
+The deployment, :class:`Floor`, binds:
 
-- request, to the agents, and the disturbance input, to the world and the systems;
+- request, to the agents, and the disturbance input, to the world and the systems of record;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
-- observe and land, to exact adapters and systems in memory, a ``(value, token)`` record per case:
-  - observe reads every held case's defects;
-  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observe reports
+- observation and actuate, to exact adapters and systems of record in memory, a ``(value, token)`` record per case:
+  - observation reads every held case's defects;
+  - Aff_S: the systems of record do not afford the actions in ``down``, none by default, and observation reports
     that;
-  - land stale-tests the positions and tokens read;
-- the exact oracles;
-- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  - actuate stale-tests the positions and tokens read;
+- the exact measures;
+- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
   dispositions always answer.
 
-:func:`play` closes the loop as section 5.2 does, in simulator mode: simulated operators, with
-better-reply strategies on listings and an arrival order ψ, and a simulated world close the loop
-that real ones close in operation; byoo holds no strategy. The helpers after it compute:
+:func:`play` closes the loop as section 5.2 does, over this example's own emulated world: modelled
+players, with better-reply strategies on listings and an arrival order ψ, and the emulated world close
+the loop that a game's own players and world close; byoo holds no strategy. The helpers after it compute:
 
 - section 6.6's measured change, expected reduction and residual;
 - Marden's dynamics condition (6.4);
 - section 6.7's conditions, as diagnostics of a run: never admission rules, and no guarantee of the
-  class.
+  game.
 """
 
 from __future__ import annotations
@@ -75,7 +75,18 @@ from itertools import pairwise
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import BASE, PERMIT, Act, Event, HeldState, Outcome, Permit, Pos, Read, Shock
+from functional.base import (
+    ALLOWED,
+    BASE,
+    Act,
+    Event,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Pos,
+    Read,
+    Shock,
+)
 from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
 
@@ -95,21 +106,21 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 """Γ: grants that name a stage, None for ∅, or ``"*"`` for every stage (C-K1)."""
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
-LOSSES = ("remaining", "waiting", "defects")
+METRICS = ("remaining", "waiting", "defects")
 EPS = (0, 0, 0)
-"""The tolerances ε (spec 2.3)."""
+"""The acceptable ranges ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
 """The analysis's weights λ (6.3): each step of the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
-LANDED = ("landed", "no write")
-ORACLES = (
+ACTUATED = ("actuated", "no write")
+MEASURES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
 )
-"""The instance's oracles ℓ_i, on each loss's inputs: the stages (β to σ) or the defects (β to ξ)."""
+"""The deployment's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
 
 
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
@@ -118,7 +129,7 @@ def _roles(claims: tuple[str, ...]) -> frozenset[str]:
 
 @dataclass(frozen=True)
 class WorkQueue:
-    """The class: domain, process, roles and metric, with C-K1, C-K2, C-K3 and C-K4's rule and binding."""
+    """The game: domain, process, roles and metric, with C-K1, C-K2, C-K3 and C-K4's rule and binding."""
 
     nu: Mapping[str, tuple[int, ...]] = field(default_factory=lambda: NU)
     grants: frozenset = frozenset(GRANTS)
@@ -135,109 +146,115 @@ class WorkQueue:
             found = [("malformed draft", d.action)]
         elif (d.case is not None) if d.action == A_Y else d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
-        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+        return {
+            "move": None if found else d,
+            "verdict": ex.refused(found) if found else ALLOWED,
+        }
 
     def role_assignment(self, i: Mapping) -> dict:
         return {"roles": None if i["actor"] is None else _roles(i["actor"].claims)}
 
     def role_check(self, i: Mapping) -> dict:
-        u, roles, sigma = i["proposal"], i["roles"], i["positions"]
+        u, roles, sigma = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or sigma is None:
             return {"verdict": ex.SKIPPED}
         stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
         if any((r, u.action, s) in self.grants for r in roles for s in stages):
-            return {"verdict": PERMIT}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+            return {"verdict": ALLOWED}
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     def state_check(self, i: Mapping) -> dict:
-        u, sigma, obs = i["proposal"], i["positions"], i["observation"]
+        u, sigma, obs = i["move"], i["positions"], i["observation"]
         if u is None or sigma is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y ∈ U_P^1 always
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         at, found = sigma[u.case], []
         if at.stage != TAU[u.action][0] or not i["afforded"]:
             found.append(("not afforded", u.action))
         beyond = set(self.writes(u)) - SCOPE.get(at.stage, set())
-        found += [("not permitted", k) for k in sorted(beyond)]
+        found += [("not admissible", k) for k in sorted(beyond)]
         r = obs.get((u.case, "defects"))
         if u.action in GUARDED and (r is None or r.value != 0):
-            found.append(("cannot be determined" if r is None else "not permitted", "no_defects"))
+            found.append(("cannot be determined" if r is None else "not admissible", "no_defects"))
         reads = {"positions": dict(sigma), "tokens": {(u.case, "defects"): r.token if r else 0}}
-        verdict = ex.refused(found, reads=reads) if found else ex.Ruling("permit", reads=reads)
+        verdict = ex.refused(found, reads=reads) if found else ex.Ruling("allowed", reads=reads)
         return {"verdict": verdict}
 
-    def loss_inputs(self, i: Mapping) -> dict:
-        u, sigma, obs = i["proposal"], i["positions"], i["observation"]
-        if u is None or i["after"].status != "permit" or u.action not in {*self.nu, A_Y}:
-            return {"queries": None}  # W-24: no oracle for a proposal the first stage refused
+    def measure_inputs(self, i: Mapping) -> dict:
+        u, sigma, obs = i["move"], i["positions"], i["observation"]
+        if u is None or i["after"].status != "allowed" or u.action not in {*self.nu, A_Y}:
+            return {"questions": None}  # W-24: no measure for a move the first stage refused
         here = {"stages": {c: p.stage for c, p in sigma.items()}}
         here["defects"] = {c: r.value for (c, _), r in obs.items()}
         reads = {"positions": dict(sigma), "tokens": {k: r.token for k, r in obs.items()}}
         if u.action == A_Y:
-            return {"queries": ex.Queries(here, None, reads)}
+            return {"questions": ex.Questions(here, None, reads)}
         w = self.writes(u)  # x̃: τ_a and the declared write values, not δ_{a,p} (G-3)
         asif = {"stages": {**here["stages"], u.case: TAU[u.action][1]}}
         asif["defects"] = {**here["defects"], **({u.case: w["defects"]} if w else {})}
-        return {"queries": ex.Queries(here, asif, reads)}
+        return {"questions": ex.Questions(here, asif, reads)}
 
-    def loss_evaluation(self, i: Mapping) -> dict:
+    def metric_evaluation(self, i: Mapping) -> dict:
         if i["raw"] is None:
-            return {"estimate": None, "losses": None}
-        now, then, reads = i["raw"]  # cond_i is the identity on the oracles' counts
+            return {"estimate": None, "metrics": None}
+        now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
         if then is None:
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": ex.Measurement(now, within, reads)}
+            return {"estimate": None, "metrics": ex.Measurement(now, within, reads)}
         delta = tuple(a - b for a, b in zip(then, now))
-        return {"estimate": ex.Estimated(then, delta, reads), "losses": None}
+        return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if u.action not in self.nu:
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
         if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
-            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+            return {"verdict": ex.Ruling("allowed", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)])}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in LANDED:
-            if d.proposal.action == A_Y:
-                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n)
+        if isinstance(d, Permissible) and o is not None and o.kind in ACTUATED:
+            if d.move.action == A_Y:
+                y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
-                stage = TAU[d.proposal.action][1]
-                sigma[d.proposal.case] = Pos(stage, status="closed" if stage == "done" else "open")
+                stage = TAU[d.move.action][1]
+                sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
-        case = (u := d.proposal) and u.case
+        case = (u := d.move) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in LANDED and u.action == A_Y:  # the measurement's landing
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in LANDED:  # σ⁺_c with the answer (spec 2.4)
+        if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the measurement's actuation
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
+        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the move result (spec 2.4)
             events.append(
-                Event("landing", case, *who, {"answer": o, "position": after.sigma[case]})
+                Event("actuation", case, *who, {"move_result": o, "position": after.sigma[case]})
             )
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's step."""
+        """The game's filling of byoo's resolution."""
         fills = {"intake": self.intake, "role assignment": self.role_assignment}
         fills |= {"role check": self.role_check, "state check": self.state_check}
-        fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
+        fills |= {
+            "measure inputs": self.measure_inputs,
+            "metric evaluation": self.metric_evaluation,
+        }
         fills |= {"rule check": self.rule_check, "advance": self.advance}
-        fills |= {"raise events": self.raise_events, "logging rules": None}
-        return Filling(b.STEP, "work queue", fills, ("logging",), ("C-K4:condition",))
+        fills |= {"raise events": self.raise_events, "ledger rules": None}
+        return Filling(b.RESOLUTION, "work queue", fills, ("ledger",), ("C-K4:condition",))
 
 
 ACTORS = ("ana", "bo", "cy")
@@ -246,7 +263,7 @@ TOKENS = {f"tok-{a}": ex.Who(a, (r,)) for a, r in zip(ACTORS, ("worker", "worker
 DEFECTS = {"c1": 1, "c2": 0, "c3": 1}
 K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
-ANALYSIS_DATA = ("players", "strategies", "plant dynamics", "weights", "oracle behaviour")
+ANALYSIS_DATA = ("players", "strategies", "world dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
 ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""
@@ -259,7 +276,7 @@ def x0(defects: Mapping[str, int] = DEFECTS) -> dict[str, object]:
 
 
 def outside(world: Mapping, shock: Shock) -> dict:
-    """w(ξ): the step's outside change applied, each changed record's token moved on."""
+    """w(ξ): the resolution's outside change applied, each changed record's token moved on."""
     world = dict(world)
     for key, value in shock.change.items():
         world[key] = (value, world.get(key, (None, 0))[1] + 1)
@@ -267,13 +284,13 @@ def outside(world: Mapping, shock: Shock) -> dict:
 
 
 def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
-    """ψ's selector: one of the actors with a proposal, uniformly at random."""
+    """ψ's selector: one of the actors with a move, uniformly at random."""
     return rng.choice(sorted(proposers))
 
 
 @dataclass
 class Floor:
-    """The instance: an authority, exact adapters and oracles, systems in memory, χ, and play's data.
+    """The deployment: an authority, exact adapters and measures, systems of record in memory, the persisting hookup, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
@@ -281,16 +298,15 @@ class Floor:
     """
 
     queue: WorkQueue = field(default_factory=WorkQueue)
-    verbose: bool = True
     outside: float = 0.0
     lag: int = 0
     every: int = 4
     seed: int = 0
     psi: Callable[[random.Random, Mapping[str, list[Act]]], str] = uniform
     disposition: str = "answer"
-    """The law of the dispositions on Ω: the systems always answer."""
+    """The law of the dispositions on Ω: the systems of record always answer."""
     down: frozenset[str] = frozenset()
-    """Aff_S: the actions the systems do not afford."""
+    """Aff_S: the actions the systems of record do not afford."""
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
@@ -301,8 +317,8 @@ class Floor:
         change = {(k := rng.choice(keys)): world[k][0] + 1} if hit else {}
         return Shock(change, self.disposition)
 
-    def effect(self, u: Act) -> dict[str, object]:
-        """δ_{a,p}: the systems' effect, here exactly the declared write."""
+    def declared_writes(self, u: Act) -> dict[str, object]:
+        """δ_{a,p}: what the systems of record apply for a move, here exactly the declared write."""
         return {} if u.action == A_Y else self.queue.writes(u)
 
     def identify(self, i: Mapping) -> dict:
@@ -310,11 +326,11 @@ class Floor:
             return {"actor": None, "verdict": stop}
         who = TOKENS.get(i["credential"])
         no = ex.refused([("credential not verified", "credential")])
-        return {"actor": who, "verdict": PERMIT if who else no}
+        return {"actor": who, "verdict": ALLOWED if who else no}
 
-    def observe(self, i: Mapping) -> dict:
-        """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
-        u, held, world = i["proposal"], i["held"], i["world"]
+    def observation(self, i: Mapping) -> dict:
+        """The adapters, exact: each record's value and token as the systems of record hold it, its source, now."""
+        u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         obs = {
@@ -327,30 +343,30 @@ class Floor:
         return out | {"reports": ()}  # the adapters report no outside change
 
     def oracle_calls(self, i: Mapping) -> dict:
-        if (q := i["queries"]) is None:
+        if (q := i["questions"]) is None:
             return {"raw": None}
         here, asif, reads = q
-        then = None if asif is None else tuple(o(asif) for o in ORACLES)
-        return {"raw": (tuple(o(here) for o in ORACLES), then, reads)}
+        then = None if asif is None else tuple(o(asif) for o in MEASURES)
+        return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
 
-    def land(self, i: Mapping) -> dict:
-        """The systems: outside change, the stale test, then δ_{a,p} and the answer ans."""
+    def actuate(self, i: Mapping) -> dict:
+        """The systems of record: outside change, the stale test, then δ_{a,p} and the move result ans."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
-        world = outside(i["world"], shock)  # never overwritten by the landing
-        if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+        world = outside(i["world"], shock)  # never overwritten by the actuation
+        if not isinstance(d, Permissible):
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = d.reads.get("positions", {})  # the checks' and the measurement's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
-            return {"answer": Outcome("stale"), "world": world}
-        u, writes = d.proposal, self.effect(d.proposal)
+            return {"move_result": MoveResult("stale"), "world": world}
+        u, writes = d.move, self.declared_writes(d.move)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
-        landed = writes or u.action == A_Y  # the measurement lands, writing nothing (1.4)
+        actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
-            "answer": Outcome("landed" if landed else "no write", tuple(writes)),
+            "move_result": MoveResult("actuated" if actuated else "no write", tuple(writes)),
             "world": world,
         }
 
@@ -360,29 +376,43 @@ class Floor:
         return {"entries": entries}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
-        binds = {"request": "the agents", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        """The deployment's binding of the game's filling."""
+        binds = {
+            "request": "the agents",
+            "disturbance input": "the world and the systems of record",
+        }
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
+        binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
+        binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
-    def analysis_data(self) -> dict[str, object]:
-        """Section 6.5's data: each the object that acts, where it acts."""
-        plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
-        plant |= {"answers": self.land, "dispositions": self.disposition}
+    def analysis_data(self, binding: Binding | None = None) -> dict[str, object]:
+        """Section 6.5's data: each the object that acts, where it acts.
+
+        ``binding`` is the binding the evaluation uses (a functional ``Binding``, a ``LoopBinding`` or a logical
+        ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
+        left unbound in it. The default is the deployment's own, ``self.binding()``.
+        """
+        world = {"outside change": self.law, "K_ext": K, "declared_writes": self.declared_writes}
+        world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
-        data += ({"chi": self.verbose, "N_B": ()},)
+        data += (world, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
+        used = self.binding() if binding is None else binding
+        bound = used.binds["verbose persistence"] is not None
+        data += ({"persisting hookup bound": bound, "N_B": ()},)
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
 
-# The closed loop (section 5.2), in simulator mode: simulated operators and world close it.
+# The closed loop (section 5.2), over this example's emulated world: modelled players and the world close it.
 
 
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
-    """The step's inputs for one actor's proposal and the step's disturbances."""
+    """The resolution's inputs for one actor's move and the resolution's disturbances."""
     request = {"credential": f"tok-{actor}", "draft": u}
     return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
 
@@ -401,28 +431,28 @@ def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
 
 
 U_ALPHA = ("intake", "identify", "role check", "state check")
-"""The checks whose permits make U_α: the protocol's restriction, the rule check aside."""
+"""The checks whose rulings are allowed make U_α: the rules' restriction, the rule check aside."""
 
 
 def _grants(ev: Evaluator) -> frozenset:
-    """Γ of the class the evaluator runs: the one its role check reads, so listings agree with it."""
+    """Γ of the game the evaluator runs: the one its role check reads, so listings agree with it."""
     return ev.binding.filling.fills["role check"].__self__.grants
 
 
 def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Callable) -> list:
-    """Each (α, u) of α's menu on ``x`` that the checks permit and that ``lowers`` accepts."""
+    """Each (α, u) of α's menu on ``x`` that the checks allow and that ``lowers`` accepts."""
     found = []
     for a in actors:
         for u in menu(_roles(TOKENS[f"tok-{a}"].claims), x, _grants(ev)):
-            nxt, v = ev.step(x, ask(a, u))
-            ok = all(v[f"{c}.verdict"].status == "permit" for c in checks)
+            nxt, v = ev.resolve(x, ask(a, u))
+            ok = all(v[f"{c}.verdict"].status == "allowed" for c in checks)
             found += [(a, u)] if ok and lowers(nxt, v) else []
     return found
 
 
 def better_replies(quiet: Evaluator, x: Mapping, actor: str) -> list[Act]:
-    """The rows of the actor's listing on ``x`` that every check permits and that lower λᵀL̂."""
-    gain = lambda _, v: potential(v["loss evaluation.estimate"].delta) < 0
+    """The rows of the actor's listing on ``x`` that every check allows and that lower λᵀL̂."""
+    gain = lambda _, v: potential(v["metric evaluation.estimate"].delta) < 0
     return [u for _, u in _rows(quiet, x, (actor,), (*U_ALPHA, "rule check"), gain)]
 
 
@@ -432,21 +462,22 @@ def offers(quiet: Evaluator, x: Mapping) -> dict[str, list[Act]]:
 
 
 def improving(floor: Floor, x: Mapping) -> list[tuple[str, Act]]:
-    """Each (α, u), u in α's menu and in U_α(ex(x)), whose landing lowers J ∘ ex (6.7), no rule applied.
+    """Each (α, u), u in α's menu and in U_α(ex(x)), whose actuation lowers J ∘ ex (6.7), no rule applied.
 
     An empty list is an admissible equilibrium; the observer is exact, so x̂ = ex(x).
     """
-    ev, j = _quiet(replace(floor, queue=replace(floor.queue, nu={}))), potential(ex_losses(x))
-    return _rows(ev, x, ACTORS, U_ALPHA, lambda nxt, _: potential(ex_losses(nxt)) < j)
+    ev, j = _quiet(replace(floor, queue=replace(floor.queue, nu={}))), potential(ex_metrics(x))
+    return _rows(ev, x, ACTORS, U_ALPHA, lambda nxt, _: potential(ex_metrics(nxt)) < j)
 
 
 Law = Callable[[Mapping], Shock]
-"""A deterministic law of outside change: the world to one step's disturbances."""
+"""A deterministic law of outside change: the world to one resolution's disturbances."""
 
 
 def _quiet(floor: Floor) -> Evaluator:
-    """The listings' evaluator: the act's own blocks on a copy with χ off, which persists nothing."""
-    return Evaluator(replace(floor, verbose=False, store=[]).binding(), **BASE)
+    """The listings' evaluator: the act's own blocks on a copy with no persisting hookup bound, which persists nothing."""
+    quiet = replace(floor, store=[]).binding()
+    return Evaluator(replace(quiet, binds={**quiet.binds, "verbose persistence": None}), **BASE)
 
 
 def defect_on(case: str) -> Law:
@@ -456,12 +487,12 @@ def defect_on(case: str) -> Law:
 
 @dataclass(frozen=True)
 class Play:
-    """A closed-loop run: trajectory, step values, disturbances, each move's staleness n - n'."""
+    """A closed-loop run: trajectory, resolution values, disturbances, each move's staleness n - n'."""
 
     floor: Floor
     quiet: Evaluator
     trajectory: tuple[Mapping, ...]
-    steps: tuple[Mapping, ...]
+    resolutions: tuple[Mapping, ...]
     shocks: tuple[Shock, ...]
     ages: tuple[int, ...]
 
@@ -470,18 +501,18 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     """Run better replies until no actor has one on the current state, then measure, or to ``limit``.
 
     An actor reads its listing ``floor.lag`` indices back, or the current one after a refusal (a
-    refused proposal is retried on a fresher listing); ψ picks among the actors with a better
+    refused move is retried on a fresher listing); ψ picks among the actors with a better
     reply. A measurement is proposed every ``floor.every`` indices, when no one proposes, and last.
     """
     floor = floor or Floor()
     floor.store.clear()
     ev, quiet = Evaluator(floor.binding(), **BASE), _quiet(floor)
     rng, rng_w = random.Random(floor.seed), random.Random(floor.seed + 1)
-    traj, steps, shocks, ages, fresh = [x0()], [], [], [], set()
-    while len(steps) < limit:
-        x, k = traj[-1], len(steps)
+    traj, resolutions, shocks, ages, fresh = [x0()], [], [], [], set()
+    while len(resolutions) < limit:
+        x, k = traj[-1], len(resolutions)
         now = offers(quiet, x)
-        last = steps[-1]["decide.decision"].proposal if steps else None
+        last = resolutions[-1]["decide.decision"].move if resolutions else None
         if not now and last is not None and last.action == A_Y:
             break  # a rest point, measured
         age = min(floor.lag, len(traj) - 1)
@@ -493,26 +524,26 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         else:
             actor, u, age = "cy", Act(A_Y), 0
         shock = floor.law(x["world"], rng_w)
-        nxt, values = ev.step(x, ask(actor, u, shock))
-        o = values["land.answer"]
-        (fresh.discard if o and o.kind in LANDED else fresh.add)(actor)
-        traj.append(nxt), steps.append(values), shocks.append(shock), ages.append(age)
-    return Play(floor, quiet, tuple(traj), tuple(steps), tuple(shocks), tuple(ages))
+        nxt, values = ev.resolve(x, ask(actor, u, shock))
+        o = values["actuate.move_result"]
+        (fresh.discard if o and o.kind in ACTUATED else fresh.add)(actor)
+        traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
+    return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
 
 
 # Section 6's analyses.
 
 
 def potential(v: tuple[float, ...]) -> float:
-    """λᵀv: J on a loss vector, or the weighted change."""
+    """λᵀv: J on a vector of metrics, or the weighted change."""
     return sum(lam * x for lam, x in zip(LAMBDA, v))
 
 
-def ex_losses(x: Mapping) -> tuple[int, ...]:
-    """L(ex(x)): the losses on the exact belief, reading ξ and σ directly; byoo never computes it."""
+def ex_metrics(x: Mapping) -> tuple[int, ...]:
+    """L(ex(x)): the metrics on the exact belief, reading ξ and σ directly; byoo never computes it."""
     q = {"stages": {c: at.stage for c, at in x["held"].sigma.items()}}
     q["defects"] = {c: v for (c, _), (v, _) in x["world"].items()}
-    return tuple(o(q) for o in ORACLES)
+    return tuple(o(q) for o in MEASURES)
 
 
 def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
@@ -521,12 +552,12 @@ def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
 
 
 def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
-    """The same, from the replies to the measurements, each at the index its step processed."""
+    """The same, from the replies to the measurements, each at the index its resolution processed."""
     out = []
-    for x, v in zip(p.trajectory, p.steps):
-        d, o = v["reply.result"].decision, v["reply.result"].answer
-        if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in LANDED:
-            out.append((d.losses.values, x["held"].n))
+    for x, v in zip(p.trajectory, p.resolutions):
+        d, o = v["reply.result"].decision, v["reply.result"].move_result
+        if isinstance(d, Permissible) and d.move.action == A_Y and o.kind in ACTUATED:
+            out.append((d.metrics.values, x["held"].n))
     return out
 
 
@@ -542,13 +573,13 @@ class Window:
 
 
 def windows(store: list[ex.Entry]) -> list[Window]:
-    """Section 6.6's windows, from the persisted record (χ on): estimates of landed actions only."""
-    landed = {z.env.n for z in store if z.env.kind == "landing"}
+    """Section 6.6's windows, from the persisted record (the persisting hookup bound): estimates of actuated actions only."""
+    actuated = {z.env.n for z in store if z.env.kind == "actuation"}
     decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
     for (l0, n0), (l1, n1) in pairwise(measured(store)):
-        deltas = [est[n] for n in est if n0 < n < n1 and n in landed]
-        expected = tuple(-sum(d[i] for d in deltas) for i in range(len(LOSSES)))
+        deltas = [est[n] for n in est if n0 < n < n1 and n in actuated]
+        expected = tuple(-sum(d[i] for d in deltas) for i in range(len(METRICS)))
         change = tuple(b - a for a, b in zip(l0, l1))
         out.append(Window(n0, n1, change, expected, tuple(c + e for c, e in zip(change, expected))))
     return out
@@ -556,9 +587,9 @@ def windows(store: list[ex.Entry]) -> list[Window]:
 
 @dataclass(frozen=True)
 class Diagnosis:
-    """Section 6.7's conditions observed on one run, what followed, and what weakened the reading.
+    """Section 6.7's conditions as they held on one run, what followed, and what weakened the reading.
 
-    A diagnostic, never a guarantee of the class and never an admission rule.
+    A diagnostic, never a guarantee of the game and never an admission rule.
     """
 
     conditions: Mapping[str, bool]
@@ -572,22 +603,26 @@ class Diagnosis:
 
 def diagnose(p: Play) -> Diagnosis:
     """The conditions of finite improvement, better-reply dynamics and the Lyapunov reading."""
-    pots = [potential(ex_losses(x)) for x in p.trajectory]
-    hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
-    landed = {k for k, v in enumerate(p.steps) if (o := v["land.answer"]) and o.kind in LANDED}
+    pots = [potential(ex_metrics(x)) for x in p.trajectory]
+    hit = [potential(ex_metrics({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
+    actuated = {
+        k
+        for k, v in enumerate(p.resolutions)
+        if (o := v["actuate.move_result"]) and o.kind in ACTUATED
+    }
     moves = {
-        k: a for k, a in enumerate(p.ages) if p.steps[k]["decide.decision"].proposal.action != A_Y
+        k: a for k, a in enumerate(p.ages) if p.resolutions[k]["decide.decision"].move.action != A_Y
     }
     ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
-    falls = [pots[k + 1] <= pots[k] for k in landed if not p.shocks[k].change]
+    falls = [pots[k + 1] <= pots[k] for k in actuated if not p.shocks[k].change]
     conditions = {
-        "landings that change J∘ex lower it": all(falls),
+        "actuations that change J∘ex lower it": all(falls),
         "no outside change raises J∘ex": all(h <= j for h, j in zip(hit, pots)),
-        "better replies on current listings land": all(
-            k in landed for k, a in moves.items() if not a
+        "better replies on current listings actuate": all(
+            k in actuated for k, a in moves.items() if not a
         ),
         # Holds by construction (play caps each age at the lag): it records the
-        # instance's assumption, not a test of it.
+        # deployment's assumption, not a test of it.
         "listings of bounded staleness": max(p.ages, default=0) <= p.floor.lag,
         "directional rules with ν = λ": all(nu == LAMBDA for nu in p.floor.queue.nu.values()),
         "λᵀRes_j ≤ 0 in every window": all(potential(w.residual) <= 0 for w in ws),
@@ -598,15 +633,15 @@ def diagnose(p: Play) -> Diagnosis:
         "admissible equilibrium": not improving(p.floor, p.trajectory[-1]),
         "rest point under the rule": not offers(p.quiet, p.trajectory[-1]),
     }
-    return Diagnosis(conditions, followed, {"wasted moves": len(set(moves) - landed)})
+    return Diagnosis(conditions, followed, {"wasted moves": len(set(moves) - actuated)})
 
 
 def successor(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | None = None) -> tuple:
-    """x^u = (ξ, σ, y) after one step under ``u`` and the law ``w``; under ∅, (w(ξ), σ, y)."""
+    """x^u = (ξ, σ, y) after one resolution under ``u`` and the law ``w``; under ∅, (w(ξ), σ, y)."""
     shock = w(x["world"]) if w else Shock()
     if u is None:
         return outside(x["world"], shock), x["held"].sigma, x["held"].y
-    nxt, _ = ev.step(x, ask(actor, u, shock))
+    nxt, _ = ev.resolve(x, ask(actor, u, shock))
     return nxt["world"], nxt["held"].sigma, nxt["held"].y
 
 
@@ -616,7 +651,7 @@ def _state(s: tuple, n: int = 0) -> dict:
 
 def phi(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | None = None) -> float:
     """Φ(x, u) = J(ex(x^u)) (6.4)."""
-    return potential(ex_losses(_state(successor(ev, x, actor, u, w))))
+    return potential(ex_metrics(_state(successor(ev, x, actor, u, w))))
 
 
 def utility(ev: Evaluator, x: Mapping, actor: str, u: Act | None, player: str) -> float:
@@ -635,7 +670,7 @@ def _candidates(x: Mapping, grants: frozenset) -> list[tuple[str, Act | None]]:
 
 
 def reachable(floor: Floor) -> list[dict]:
-    """The states the step reaches from x0 under every candidate and no outside change."""
+    """The states the resolution reaches from x0 under every candidate and no outside change."""
     ev, seen, todo = _quiet(floor), {}, deque([x0()])
     while todo:
         x = todo.popleft()
@@ -654,6 +689,6 @@ def marden(floor: Floor, states: list[dict], w: Law | None = None) -> Iterator[t
     for x in states:
         for actor, u in _candidates(x, _grants(ev)):
             after = _state(successor(ev, x, actor, u, w), x["held"].n + 1)
-            before, again = potential(ex_losses(after)), phi(ev, after, actor, u, w)
+            before, again = potential(ex_metrics(after)), phi(ev, after, actor, u, w)
             if again > before:
                 yield x, u, before, again

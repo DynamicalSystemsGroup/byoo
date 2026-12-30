@@ -19,74 +19,74 @@ flowchart TD
         intake[intake]:::policy
         identify[identify]:::policy
         role_assignment[role assignment]:::policy
-        observe[observe]:::policy
+        observation[observation]:::policy
         role_check[role check]:::policy
         state_check[state check]:::policy
-        loss_inputs[loss inputs]:::policy
+        measure_inputs[measure inputs]:::policy
         oracle_calls[oracle calls]:::policy
-        loss_evaluation[loss evaluation]:::policy
+        metric_evaluation[metric evaluation]:::policy
         rule_check[rule check]:::policy
         decide[decide]:::policy
     end
     subgraph mechanism ["Mechanism (f)"]
-        land[[land]]:::mechanism
+        actuate[[actuate]]:::mechanism
         advance[[advance]]:::mechanism
     end
     subgraph control ["Control"]
         raise_events[raise events]:::control
         verbose_persistence[verbose persistence]:::control
-        logging_rules[logging rules]:::control
-        logging_pipeline[logging pipeline]:::control
+        ledger_rules[ledger rules]:::control
+        ledger_pipeline[ledger pipeline]:::control
         reply[reply]:::control
     end
     request --> identify
     request --> intake
     intake --> decide
     intake --> identify
-    intake --> loss_inputs
-    intake --> observe
+    intake --> measure_inputs
+    intake --> observation
     intake --> role_check
     intake --> rule_check
     intake --> state_check
     identify --> decide
-    identify --> observe
+    identify --> observation
     identify --> raise_events
     identify --> role_assignment
     role_assignment --> raise_events
     role_assignment --> role_check
-    observe --> logging_rules
-    observe --> loss_inputs
-    observe --> raise_events
-    observe --> role_check
-    observe --> state_check
+    observation --> ledger_rules
+    observation --> measure_inputs
+    observation --> raise_events
+    observation --> role_check
+    observation --> state_check
     role_check --> decide
     state_check --> decide
-    state_check --> loss_inputs
-    loss_inputs --> oracle_calls
-    oracle_calls --> loss_evaluation
-    loss_evaluation --> decide
-    loss_evaluation --> raise_events
-    loss_evaluation --> reply
-    loss_evaluation --> rule_check
+    state_check --> measure_inputs
+    measure_inputs --> oracle_calls
+    oracle_calls --> metric_evaluation
+    metric_evaluation --> decide
+    metric_evaluation --> raise_events
+    metric_evaluation --> reply
+    metric_evaluation --> rule_check
     rule_check --> decide
+    decide --> actuate
     decide --> advance
-    decide --> land
     decide --> raise_events
     decide --> reply
-    disturbance_input --> land
-    land --> advance
-    land --> land
-    land --> observe
-    land --> raise_events
-    land --> reply
+    disturbance_input --> actuate
+    actuate --> actuate
+    actuate --> advance
+    actuate --> observation
+    actuate --> raise_events
+    actuate --> reply
+    advance --> actuate
     advance --> advance
     advance --> intake
-    advance --> land
-    advance --> observe
+    advance --> observation
     advance --> raise_events
-    raise_events --> logging_rules
+    raise_events --> ledger_rules
     raise_events --> verbose_persistence
-    logging_rules --> logging_pipeline
+    ledger_rules --> ledger_pipeline
     style boundary fill:#dbeafe,stroke:#60a5fa,stroke-width:1px,color:#1e40af
     style policy fill:#fef3c7,stroke:#fbbf24,stroke-width:1px,color:#92400e
     style mechanism fill:#dcfce7,stroke:#4ade80,stroke-width:1px,color:#166534

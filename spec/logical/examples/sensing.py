@@ -1,12 +1,12 @@
-"""The sensor-anomaly class, reduced to declarations and slot content (WP14d-U7b, R-2, R-3).
+"""The sensor-anomaly game, reduced to declarations and slot content (R-2, R-3).
 
 A surprising reading is handled by the process declarations alone: the conditions ``anomalous``,
-``corroborated`` and ``contradicted`` over the case's observed records, the guards that use them, the
+``corroborated`` and ``contradicted`` over the observation's records, the guards that use them, the
 affordances (accept and flag at monitoring, confirm and reject at corroborating) and the position map. No
 anomaly machinery is added: ``flag`` is afforded where a reading is anomalous, ``confirm`` and ``reject``
 where a second sensor corroborates or contradicts it, and E_P's ``flagged`` and the logged per-read tuples
-of E_D's ``reading reported`` (the class function ``reads_logged``, flagged F-3) record it. The metric
-part is null. The instance's slots (authority, the two sensors' adapters, systems, store) are the
+of E_D's ``reading reported`` (the game function ``reads_logged``, flagged F-3) record it. The metric
+part is null. The deployment's slots (authority, the two sensors' adapters, systems of record, store) are the
 functional example's :class:`~functional.examples.sensing.Post`, which are bound slots.
 """
 
@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.sensing import PLAUSIBLE, TOLERANCE, Post
+from functional.examples.sensing import ACCEPTABLE_RANGE, PLAUSIBLE, Post
 
 from logical import components
 from logical.declarations import (
     Action,
-    ClassDecl,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Roles,
 )
@@ -58,15 +58,15 @@ def anomalous(x: ex.Belief) -> bool | None:
 
 
 def corroborated(x: ex.Belief) -> bool | None:
-    """reading_b lies within the tolerance of reading_a."""
+    """reading_b lies within the acceptable range of reading_a."""
     v = [(r := x.observation.get((x.case, k))) and r.value for k in ("reading_a", "reading_b")]
-    return None if None in v else abs(v[0] - v[1]) <= TOLERANCE
+    return None if None in v else abs(v[0] - v[1]) <= ACCEPTABLE_RANGE
 
 
 def contradicted(x: ex.Belief) -> bool | None:
-    """reading_b lies outside the tolerance of reading_a."""
+    """reading_b lies outside the acceptable range of reading_a."""
     v = [(r := x.observation.get((x.case, k))) and r.value for k in ("reading_a", "reading_b")]
-    return None if None in v else abs(v[0] - v[1]) > TOLERANCE
+    return None if None in v else abs(v[0] - v[1]) > ACCEPTABLE_RANGE
 
 
 GUARDS = {
@@ -88,8 +88,8 @@ def reads_logged(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, obj
     }
 
 
-def watch() -> ClassDecl:
-    """The class's declarations: the process, the role and the logging policy; the metric null."""
+def watch() -> GameDeclaration:
+    """The game's declarations: the process, the role and the ledger slot; the metric null."""
     conditions = (
         Condition("anomalous", anomalous, K_PHI["anomalous"]),
         Condition("corroborated", corroborated, K_PHI["corroborated"]),
@@ -104,15 +104,15 @@ def watch() -> ClassDecl:
         )
         for name, at in AT.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "sensing",
         actions,
         tau,
         SCOPE,
         conditions,
         roles=Roles(MU, GRANTS),
-        logging=(
-            LogRule("decision", "watch log", fields=("proposal",)),
+        ledger=(
+            LogRule("decision", "watch log", fields=("move",)),
             LogRule("flagged", "watch log", fields=(), sigma=True),
             LogRule("reading reported", "watch log", fields=(), derive=reads_logged),
         ),
@@ -122,19 +122,18 @@ def watch() -> ClassDecl:
     )
 
 
-def board(post: Post, decl: ClassDecl | None = None) -> components.LoopBinding:
+def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBinding:
     """The post's slots on the board of the declarations in :func:`watch` (or of ``decl``, a variation).
 
-    The adapters' reads are the declarations' (:meth:`~logical.declarations.ClassDecl.records`), so an action the
-    class adds, a read or an execute, is read for as it declares.
+    The adapters' reads are the declarations' (:meth:`~logical.declarations.GameDeclaration.records`), so an action the
+    game adds, a read or an execute, is read for as it declares.
     """
     decl = decl or watch()
     own = SimpleNamespace(watch=DeclaredReads(decl), seen=post.seen)
     return components.board(
         decl,
-        sensors=partial(Post.observe, own),
-        actuators=post.land,
-        custodian=components.Custodian(
-            post.identify, post.persist if post.verbose else None, post.logging_pipeline
-        ),
+        sensors=partial(Post.observation, own),
+        actuators=post.actuate,
+        # no persisting hookup is bound by default, as in the functional deployment's binding
+        custodian=components.Custodian(post.identify, None, post.ledger_pipeline),
     )

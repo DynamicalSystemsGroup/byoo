@@ -2,6 +2,22 @@
 
 A proposal for the chief engineer's review (27 Dec 2026), from the terms inventory against his framing of 08:41 to 09:00 in `MISSION-2-decisions.md`. Nothing is renamed until he rules. "Replaces" names the current term.
 
+## Revision under discussion (27 Dec, 09:18): four stakeholders on the idealized and realized quadrants
+
+The chief engineer placed the four roles on a two-by-two of idealized and realized models against low and high complexity. All four are stakeholders; in collective governance the same people and agents may hold all four, with different affordances. The arrows between the quadrants are the interfaces.
+
+| Quadrant | Role | Its model | Gives | Receives |
+|---|---|---|---|---|
+| Idealized, low complexity | **command** (executive or board-level governance) | the narrative model: goals, user stories, theories of change | goals and resources, as stories of preferred futures, to the designer | refinements and expectation management from the designer (**reporting**); experiences of use from the operators |
+| Idealized, high complexity | **game designer** (a control systems engineer) | the designer's models: the sockets' components, formal requirements, metrics | a game version, by manufacture or intervention, to the implemented system; refinements to command | monitoring and data from the implemented system (**tracking**) |
+| Realized, high complexity | **custodian** | the implemented system, manufactured and emergent: software, hookups (sensors, actuators, oracles), infrastructure, security | affordances (views and controls) to the operators; monitoring and data to the designer | game versions; changes effected through use |
+| Realized, low complexity | **operators** (players: people and agents) | each player's own model of the system. Low complexity is their experience, not the system's: the game carries the complexity in aggregate and situates each operator in flow, with the information, tools, decision scope and levers fit for their role and situation | changes through use (actions) to the implemented system; experiences of use to command | affordances (the listing) |
+
+What it changes in this proposal:
+- **ruled (27 Dec):** the four **roles** replace the four planes of the first draft (command, custodian, instrumentation, operations), with the game designer as the fourth and instrumentation as part of the custodian's implemented system. Open: "command" or "governance" for the first role;
+- the three records follow the arrows: **tracking** (implemented system to designer), **reporting** (designer to command), **logging** (the custodian's own);
+- "plane" is free for the operators' views and controls, or retires.
+
 ## User roles
 
 | # | Item | Proposed term | Definition | Replaces |
@@ -9,7 +25,7 @@ A proposal for the chief engineer's review (27 Dec 2026), from the terms invento
 | 1 | The person who builds and tunes a game | **game designer** | The data scientist or ML engineer who brings a component for each socket, wires them, and keeps the game integrated, validated and calibrated. | class author |
 | 2 | Who sets the goals | **command** | Provides authority, goals and resources, and is accountable for the operators' actions, human or agentic. Reads reporting. | (kept) |
 | 3 | Who runs the system | **custodian** | Provides the software, hookups, infrastructure and security. Keeps the event log. | (kept) |
-| 4 | Who plays | **operator** (*player* in prose) | A human or an agent who plays the game through a role. A player, never part of the rules. | (kept) |
+| 4 | Who plays | **player** (ruled 27 Dec: of two kinds, *operators*, humans, and *agents*, machines; byoo does not prescribe the kind) | A human or an agent who plays the game through a role. A player, never part of the rules. | (kept) |
 
 ## The reference architecture
 

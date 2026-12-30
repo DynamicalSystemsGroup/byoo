@@ -36,7 +36,7 @@ DECISIONS = (
     *frq.DECISIONS,
     ROOT / "work-packages" / "WP14d-decisions.md",
 )
-TESTS = (ROOT / "tests" / "logical", ROOT / "tests" / "functional")
+TESTS = (ROOT / "tests" / "logical", ROOT / "tests" / "functional", ROOT / "tests" / "support")
 
 FIELDS = ("id", "statement", "traces_to", "serves", "records", "verified_by", "status")
 STATUSES = ("tested", "planned", "inspection")
@@ -44,7 +44,7 @@ INSPECTION = frq.INSPECTION
 ID = re.compile(r"LR-(\d+)([a-z]?)")
 FA1_TRACE = re.compile(r"FA-1(?: I-[1-5]| item [1-3])?")
 TIME = re.compile(r"\d\d:\d\d")
-NODE = re.compile(r"tests/(?:logical|functional)/test_\w+\.py::test_\w+")
+NODE = re.compile(r"tests/(?:logical|functional|support)/test_\w+\.py::test_\w+")
 # A statement states what the architecture does, not with what: these tools and formats are physical choices.
 TOOLS = re.compile(
     r"\b(?:pytest|python|yaml|json|mermaid|gds-viz|mkdocs|ruff|docker|sql|sqlite|postgres|http|rest api|kafka)\b",
@@ -93,7 +93,7 @@ def ruling_times() -> set[str]:
 
 
 def test_nodes() -> set[str]:
-    """Every test function under ``tests/logical`` and ``tests/functional``, as a pytest node id."""
+    """Every test function under ``tests/logical``, ``tests/functional`` and ``tests/support``, as a pytest node id."""
     return {node for folder in TESTS for node in frq.test_nodes(folder)}
 
 
@@ -233,7 +233,7 @@ def _verification(lid: str, fr: dict, nodes: set[str]) -> list[str]:
     for t in tests:
         if not NODE.fullmatch(t):
             problems.append(
-                f"{lid}: {t!r} is not a test node id of tests/logical or tests/functional"
+                f"{lid}: {t!r} is not a test node id of tests/logical, tests/functional or tests/support"
             )
         elif t.startswith("tests/logical/") and not Path(t).name.startswith("test_logical_"):
             problems.append(f"{lid}: {t}: test files of tests/logical are named test_logical_*")

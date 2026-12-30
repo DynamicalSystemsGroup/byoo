@@ -1,12 +1,12 @@
-"""The requirements-traceability class, reduced to declarations and slot content (WP14d-U7b, R-2, R-3).
+"""The requirements-traceability game, reduced to declarations and slot content (R-2, R-3).
 
 The functional example (:mod:`functional.examples.traceability`) hand-writes a body for each concrete block.
-Here the class declares the same domain and process and nothing else: the actions with their parameters,
+Here the game declares the same domain and process and nothing else: the actions with their parameters,
 afforded positions, declared writes, guards and the two inform-only rules; the stages' write scopes; the
-position map tau; the two named conditions; the role map and grants; the two losses with their tolerances;
-E_P's ``attested`` kind; and the three logging rules, with the one class function ``rerun`` that reads
+position map tau; the two named conditions; the role map and grants; the two metrics with their acceptable ranges;
+E_P's ``attested`` kind; and the three ledger rules, with the one game function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles,
+them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems of record, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 
@@ -23,13 +23,13 @@ from functional.examples.traceability import Office, changed
 from logical import components
 from logical.declarations import (
     Action,
-    ClassDecl,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     as_real,
@@ -44,9 +44,9 @@ MOVES |= {"redirect": "analyse", "reopen": "analyse"}
 SCOPE = {"analyse": {"evidence"}, "review": set(), "attest": {"attestation"}, "closed": set()}
 """The write scope of each stage, which has no AICC step."""
 BETA = ("requirements", "evidence")
-"""Each loss's input names, each bound to the variable of its name (C-K3)."""
+"""Each metric's input names, each bound to the variable of its name (C-K3)."""
 EPS = {"untraced": 0.0, "shortfall": 0.5}
-"""The tolerances."""
+"""The acceptable ranges."""
 STORES = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}
 """The named kinds, each with its store."""
 
@@ -85,11 +85,11 @@ GUARDS = {
 """guard(a): attest needs every requirement evidenced and none outdated; re-entry needs a change."""
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule(a): both estimates are shown, and neither gates."""
-MU = {"operators": {"operator"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
+MU = {"preparers": {"preparer"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
 """mu: the claims to roles."""
 GRANTS = frozenset(
-    {("operator", "open", None), ("operator", "reopen", "*")}
-    | {(r, a, "analyse") for r in ("operator", "engineer") for a in ("record", "submit")}
+    {("preparer", "open", None), ("preparer", "reopen", "*")}
+    | {(r, a, "analyse") for r in ("preparer", "engineer") for a in ("record", "submit")}
     | {("reviewer", "pass", "review"), ("reviewer", "redirect", "review")}
     | {("engineer", "attest", "attest"), ("engineer", "reopen", "*")}
     | {("reviewer", "a_y", None), ("engineer", "a_y", None)}
@@ -106,8 +106,8 @@ def trace(
     grants: Collection[tuple[str, str, str | None]] = GRANTS,
     guards: Mapping = GUARDS,
     rules: Mapping[str, str] = RULES,
-) -> ClassDecl:
-    """The class's declarations; the grants, guards and rules may be varied."""
+) -> GameDeclaration:
+    """The game's declarations; the grants, guards and rules may be varied."""
     conditions = tuple(
         Condition(phi.__name__, phi, K_PHI[phi.__name__])
         for phi in {p.__name__: p for g in guards.values() for _, p in g}.values()
@@ -123,17 +123,17 @@ def trace(
         )
         for name, at in AT.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "traceability",
         actions,
         tau,
         SCOPE,
         conditions,
         roles=Roles(MU, frozenset(grants)),
-        metric=Metric(tuple(Loss(n, BETA, as_real, e) for n, e in EPS.items())),
-        logging=(
+        metric=Metrics(tuple(Metric(n, BETA, as_real, e) for n, e in EPS.items())),
+        ledger=(
             LogRule("attested", STORES["attested"], sigma=True),
-            LogRule("refusal", STORES["refusal"], fields=("decision", "answer")),
+            LogRule("refusal", STORES["refusal"], fields=("decision", "move_result")),
             LogRule("changed outside", STORES["changed outside"], fields=(), derive=rerun),
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),
@@ -141,16 +141,15 @@ def trace(
     )
 
 
-def board(office: Office, decl: ClassDecl | None = None) -> components.LoopBinding:
+def board(office: Office, decl: GameDeclaration | None = None) -> components.LoopBinding:
     """The office's slots on the board of the declarations in :func:`trace` (or of ``decl``, a variation)."""
     decl = decl or trace()
     own = SimpleNamespace(trace=DeclaredReads(decl), seen=office.seen)
     return components.board(
         decl,
-        sensors=partial(Office.observe, own),
-        actuators=office.land,
-        processors=components.oracle_calls(office.oracles),
-        custodian=components.Custodian(
-            office.identify, office.persist if office.verbose else None, office.logging_pipeline
-        ),
+        sensors=partial(Office.observation, own),
+        actuators=office.actuate,
+        oracle_calls=components.oracle_calls(office.measures),
+        # no persisting hookup is bound by default, as in the functional deployment's binding
+        custodian=components.Custodian(office.identify, None, office.ledger_pipeline),
     )

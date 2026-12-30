@@ -1,10 +1,10 @@
-"""The board's base components: each block computed from a class's declarations alone (WP14d, D-1, D-4).
+"""The board's base components: each block computed from a game's declarations alone (D-1, D-4).
 
-:func:`board` takes a :class:`~logical.declarations.ClassDecl` and the bound slots' fillings and returns
-the binding, so that a class wires nothing. Seven blocks are components (intake, role assignment, role
-check, loss inputs, rule check, raise events, logging rules); three are policy slots whose body here is
-the base's fixed glue around the class's content (state check over the named conditions, advance over
-tau, loss evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
+:func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
+the binding, so that a game wires nothing. Seven blocks are components (intake, role assignment, role
+check, measure inputs, rule check, raise events, ledger rules); three are function slots whose body here is
+the base's fixed glue around the game's content (state check over the named conditions, advance over
+tau, metric evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
 """
 
 from __future__ import annotations
@@ -14,23 +14,23 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 from functional import base as ex
-from functional.base import PERMIT, Event, HeldState, Pos
+from functional.base import ALLOWED, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
-from logical import processors, step
-from logical.declarations import A_Y, ClassDecl, EventKind
+from logical import oracles, resolution
+from logical.declarations import A_Y, EventKind, GameDeclaration
 
-LoopBinding = step.LoopBinding
+LoopBinding = resolution.LoopBinding
 
 
 @dataclass(frozen=True)
 class Declared(LoopBinding):
     """A board's binding with the declarations it was built from, which listing evaluation reads (FA-1, I-5)."""
 
-    decl: ClassDecl | None = None
+    decl: GameDeclaration | None = None
 
 
-LANDED = ("landed", "no write")
+ACTUATED = ("actuated", "no write")
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
 """Each strength's negation flag: a NOT condition fails when it holds."""
@@ -44,8 +44,8 @@ class Row:
     source and time) or None where unobserved, ``"σ"`` to the case's position (the positions of every case for a
     row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
 
-    ``verdict`` is the step's decision on the action proposed with no parameter values (G-11), on the same state,
-    except where ``unevaluated`` says a check was not evaluated: a permit, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
+    ``verdict`` is the resolution's decision on the action proposed with no parameter values (G-11), on the same state,
+    except where ``unevaluated`` says a check was not evaluated: a permissible decision, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
     row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
     None; it is also None for a write whose declared values come from its parameters, since a row has none and
     would forecast nothing written (the parameterised listing form is the physical refinement of boundaries row 3).
@@ -58,7 +58,7 @@ class Row:
     case: str | None
     params: tuple[str, ...]
     rel: Mapping[str, object]
-    verdict: ex.Permit | ex.Refusal
+    verdict: ex.Permissible | ex.Refusal
     warnings: tuple[tuple[str, str], ...]
     estimate: ex.Estimated | None
     unevaluated: tuple[str, ...] = ()
@@ -72,33 +72,33 @@ class Rows:
     n: int
     rows: tuple[Row, ...]
 
-    def filtered(self, proposal: ex.Act) -> Rows:
-        """The rows of the proposal's case, and those naming no case; every row for a proposal of no case."""
-        keep = tuple(r for r in self.rows if proposal.case in (None, r.case) or r.case is None)
+    def filtered(self, move: ex.Act) -> Rows:
+        """The rows of the move's case, and those naming no case; every row for a move of no case."""
+        keep = tuple(r for r in self.rows if move.case in (None, r.case) or r.case is None)
         return Rows(self.actor, self.n, keep)
 
 
 @dataclass(frozen=True)
 class Replied(ex.Reply):
-    """Reply's result on a permit with a listing: the decision with the answer and the proposal's rows (I-3)."""
+    """Reply's result on a permissible decision with a listing: the decision with the move result and the move's rows (I-3)."""
 
     listing: Rows | None = None
-    processed: processors.ProcessedResult | None = None
+    processed: oracles.ProcessedResult | None = None
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's reply, with the listing and an execute's result: returned only on a permit, filtered to its proposal.
+    """The base's reply, with the listing and an execute's result: returned only on a permissible decision, filtered to its move.
 
-    ``listing`` is fed by CL-5 in the closed loop and absent in section 4's step alone (FR-48), where reply
-    gives the decision with the answer only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
+    ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolution alone (FR-48), where reply
+    gives the decision with the move result only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
     """
-    dec, answer, shown = i["decision"], i["answer"], i.get("listing")
+    dec, move_result, shown = i["decision"], i["move_result"], i.get("listing")
     done = i.get("processed")
-    if not isinstance(dec, ex.Permit) or (shown is None and done is None):
-        return {"result": ex.Reply(dec, answer)}
-    rows = None if shown is None else shown.filtered(dec.proposal)
-    result = None if done is None else done.filtered(dec.proposal)
-    return {"result": Replied(dec, answer, rows, result)}
+    if not isinstance(dec, ex.Permissible) or (shown is None and done is None):
+        return {"result": ex.Reply(dec, move_result)}
+    rows = None if shown is None else shown.filtered(dec.move)
+    result = None if done is None else done.filtered(dec.move)
+    return {"result": Replied(dec, move_result, rows, result)}
 
 
 BASE = {
@@ -106,15 +106,15 @@ BASE = {
     "constants": ex.BASE["constants"],
     "conforms": {
         **ex.BASE["conforms"],
-        step.Processed: lambda v: True,
-        step.Listing: lambda v: True,
+        resolution.Processed: lambda v: True,
+        resolution.Listing: lambda v: True,
     },
 }
-"""The keyword arguments :func:`functional.evaluate.run` takes for the FA-1 step."""
+"""The keyword arguments :func:`functional.evaluate.run` takes for the FA-1 resolution."""
 
 
 class Raw(NamedTuple):
-    """RawLosses: each oracle's output on the belief and, for an estimate, on the as-if belief; the reads."""
+    """Measures: each measure's output on the belief and, for an estimate, on the as-if belief; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -122,36 +122,37 @@ class Raw(NamedTuple):
 
 
 def oracle_calls(
-    oracles: tuple[Callable[[Mapping], object], ...],
-    processes: Mapping[str, Callable[[processors.Scoped], tuple]] | None = None,
+    measures: tuple[Callable[[Mapping], object], ...],
+    processes: Mapping[str, Callable[[oracles.Scoped], tuple]] | None = None,
 ) -> Fill:
-    """The processors' filling: oracles ell_i, each on its loss's input values, and the execute's process hooks.
+    """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
-    ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
-    (the hosted processor, FA-1 item 3). An execute with none runs the metric's oracles on each item.
+    ``processes`` is the deployment's process hook of each execute, by its name: ``Scoped`` to one output per item
+    (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
 
     def fill(i: Mapping) -> dict:
-        if (q := i["queries"]) is None:
+        if (q := i["questions"]) is None:
             return {"raw": None}
-        if isinstance(q, processors.Scoped):
-            run = (processes or {}).get(q.action) or (
-                oracles and processors.metric_process(oracles)
-            )
+        if isinstance(q, oracles.Scoped):
+            run = (processes or {}).get(q.action) or (measures and oracles.metric_process(measures))
             if not run:
                 raise LookupError(f"no process hook is bound for the execute {q.action!r}")
-            return {"raw": processors.ProcessorRaw(q.action, q, tuple(run(q)))}
+            return {"raw": oracles.OracleRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(oracles, inputs, strict=True))
+            return tuple(f(v) for f, v in zip(measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
     return fill
 
 
-def intake(d: ClassDecl) -> Fill:
-    """A, P_a and X_k: checks the draft's name, parameters and case, and returns the proposal."""
+_oracle_calls = oracle_calls  # ``board``'s parameter of the same name hides the function inside it
+
+
+def intake(d: GameDeclaration) -> Fill:
+    """A, P_a and X_k: checks the draft's name, parameters and case, and returns the move."""
 
     def fill(i: Mapping) -> dict:
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
@@ -164,14 +165,14 @@ def intake(d: ClassDecl) -> Fill:
             found = [("malformed draft", dr.action)]
         elif dr.case not in i["held"].sigma and not (a.kind != "write" and dr.case is None):
             found = [("case not held", dr.action)]
-        verdict = ex.refused(found) if found else PERMIT
-        return {"proposal": None if found else dr, "verdict": verdict}
+        verdict = ex.refused(found) if found else ALLOWED
+        return {"move": None if found else dr, "verdict": verdict}
 
     return fill
 
 
-def role_assignment(d: ClassDecl) -> Fill:
-    """rho(alpha), the union of mu over the actor's claims (the one role none under an empty policy)."""
+def role_assignment(d: GameDeclaration) -> Fill:
+    """rho(alpha), the union of mu over the actor's claims (the one role none under an empty roles slot)."""
     mu = d.roles.mu if d.roles else None
 
     def fill(i: Mapping) -> dict:
@@ -183,12 +184,12 @@ def role_assignment(d: ClassDecl) -> Fill:
     return fill
 
 
-def role_check(d: ClassDecl) -> Fill:
-    """Gamma: permits if a held role has a grant of the name at the case's stage (or at every stage)."""
+def role_check(d: GameDeclaration) -> Fill:
+    """Gamma: allows if a held role has a grant of the name at the case's stage (or at every stage)."""
     grants = d.roles.grants if d.roles else frozenset()
 
     def fill(i: Mapping) -> dict:
-        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        u, roles, positions = i["move"], i["roles"], i["positions"]
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = (
@@ -196,21 +197,21 @@ def role_check(d: ClassDecl) -> Fill:
         )  # the measurement, and a read of no case, read the empty position
         if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
             reads = {"positions": {u.case: at}} if at and d.role_reads else {}
-            return {"verdict": ex.Ruling("permit", reads=reads)}
-        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+            return {"verdict": ex.Ruling("allowed", reads=reads)}
+        return {"verdict": ex.refused([("not permissible to the role", u.action)])}
 
     return fill
 
 
-def state_check(d: ClassDecl) -> Fill:
-    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permit relied on."""
+def state_check(d: GameDeclaration) -> Fill:
+    """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on."""
 
     def fill(i: Mapping) -> dict:
-        u = i["proposal"]
+        u = i["move"]
         if u is None or i["positions"] is None:
             return {"verdict": ex.SKIPPED}
         if u.action == A_Y:  # a_y is always in U_P^1
-            return {"verdict": PERMIT}
+            return {"verdict": ALLOWED}
         a, at = d.action(u.action), i["positions"].get(u.case)
         found, warn = [], []
         if not a.afforded_at(at) or not i["afforded"]:
@@ -221,18 +222,18 @@ def state_check(d: ClassDecl) -> Fill:
             if d.coupled and a.kind == "write"
             else set()
         )
-        found += [("not permitted", k) for k in sorted(wr - scope)]
+        found += [("not admissible", k) for k in sorted(wr - scope)]
         x = ex.Belief(u.case, i["positions"], i.get("observation") or {}, i.get("last"))
         conds = [(s, d.condition(n)) for s, n in a.guards]
         for strength, phi in conds:
             v, soft = phi.fn(x), strength.startswith("SHOULD")
             if v is None or v == STRONG[strength]:
                 kind = (
-                    "cannot be determined" if v is None else "not met" if soft else "not permitted"
+                    "cannot be determined" if v is None else "not met" if soft else "not admissible"
                 )
                 (warn if soft else found).append((kind, phi.name))
         keys = [
-            (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "class" else d.phi_reads(a))
+            (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "game" else d.phi_reads(a))
         ]
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         reads = {
@@ -242,86 +243,86 @@ def state_check(d: ClassDecl) -> Fill:
         if any(phi.y for _, phi in conds):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
         kw = {"warnings": tuple(warn), "reads": reads}
-        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     return fill
 
 
-def loss_inputs(d: ClassDecl) -> Fill:
+def measure_inputs(d: GameDeclaration) -> Fill:
     """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values).
 
-    For an execute it is the scope hook's: what the processor is given (FA-1 item 3), computed after the first
+    For an execute it is the scope hook's: what the oracle is given (FA-1 item 3), computed after the first
     stage as the estimate is (W-24).
     """
 
     def fill(i: Mapping) -> dict:
-        u, after, positions = i["proposal"], i["after"], i["positions"]
+        u, after, positions = i["move"], i["after"], i["positions"]
         a = u and d.action(u.action)
-        if u is None or after.status != "permit":
-            return {"queries": None}  # W-24: stage 5 runs only after the first stage permits
+        if u is None or after.status != "allowed":
+            return {"questions": None}  # W-24: stage 5 runs only after the first stage allows
         if a and a.kind == "execute":
-            ctx = processors.Context(u, positions, i["observation"])
-            return {"queries": a.hooks.scope(d, ctx)}
+            ctx = oracles.Context(u, positions, i["observation"])
+            return {"questions": a.hooks.scope(d, ctx)}
         if d.metric is None or not (u.action == A_Y or (a and a.rule)):
-            return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
-        return {"queries": processors.queries_for(d, positions, i["observation"], u)}
+            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+        return {"questions": oracles.questions_for(d, positions, i["observation"], u)}
 
     return fill
 
 
-def loss_evaluation(d: ClassDecl) -> Fill:
-    """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta.
+def metric_evaluation(d: GameDeclaration) -> Fill:
+    """cond_i and epsilon: the measurement L(x) with each metric against its acceptable range, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
-    ``estimate`` nor ``losses`` (I-1: a processor result is neither the rule's estimate nor a measurement).
+    ``estimate`` nor ``metrics`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
     """
-    eps = tuple(loss.eps for loss in d.metric.losses) if d.metric else ()
+    eps = tuple(metric.eps for metric in d.metric.metrics) if d.metric else ()
 
     def fill(i: Mapping) -> dict:
-        none = {"estimate": None, "losses": None, "processed": None}
+        none = {"estimate": None, "metrics": None, "processed": None}
         if (raw := i["raw"]) is None:
             return none
-        if isinstance(raw, processors.ProcessorRaw):
+        if isinstance(raw, oracles.OracleRaw):
             return none | {"processed": d.action(raw.action).hooks.interpret(d, raw)}
-        now = processors.losses_of(d, raw.now)
-        if raw.as_if is None:  # the measurement: L(x), or the refusal, on losses
+        now = oracles.metrics_of(d, raw.now)
+        if raw.as_if is None:  # the measurement: L(x), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
-                return none | {"losses": now}
+                return none | {"metrics": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
-            return none | {"losses": ex.Measurement(now, within, raw.reads)}
-        return none | {"estimate": processors.estimate(d, raw.now, raw.as_if, raw.reads)}
+            return none | {"metrics": ex.Measurement(now, within, raw.reads)}
+        return none | {"estimate": oracles.estimate(d, raw.now, raw.as_if, raw.reads)}
 
     return fill
 
 
-def rule_check(d: ClassDecl) -> Fill:
+def rule_check(d: GameDeclaration) -> Fill:
     """rule(a) in its form: elementwise, directional with nu, or inform only."""
 
     def fill(i: Mapping) -> dict:
-        u, est = i["proposal"], i["estimate"]
+        u, est = i["move"], i["estimate"]
         if u is None:
             return {"verdict": ex.SKIPPED}
         if (a := d.action(u.action)) is None or a.rule is None:
-            return {"verdict": PERMIT}
-        if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
+            return {"verdict": ALLOWED}
+        if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
             return {"verdict": ex.Ruling("not evaluated", (d.not_evaluated,))}
-        return {"verdict": processors.rule_verdict(d, a, est)}
+        return {"verdict": oracles.rule_verdict(d, a, est)}
 
     return fill
 
 
-def advance(d: ClassDecl) -> Fill:
-    """Applies tau_a at a landing (or y at the measurement's) and increments n."""
+def advance(d: GameDeclaration) -> Fill:
+    """Applies tau_a at an actuation (or y at the measurement's) and increments n."""
 
     def fill(i: Mapping) -> dict:
-        dec, o, held = i["decision"], i["answer"], i["held"]
+        dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permit) and o is not None and o.kind in LANDED:
-            u = dec.proposal
+        if isinstance(dec, ex.Permissible) and o is not None and o.kind in ACTUATED:
+            u = dec.move
             if u.action == A_Y:
-                y = (dec.losses.values, held.n)  # y+ = (L(x), n)
+                y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
@@ -330,7 +331,12 @@ def advance(d: ClassDecl) -> Fill:
 
 
 def _fires(
-    k: EventKind, u: ex.Act, o: ex.Outcome, before: Pos | None, now: Pos | None, read: bool = False
+    k: EventKind,
+    u: ex.Act,
+    o: ex.MoveResult,
+    before: Pos | None,
+    now: Pos | None,
+    read: bool = False,
 ) -> bool:
     if read:  # a read moves no case and writes no variable: only an action trigger can name it
         return k.action == u.action
@@ -339,28 +345,28 @@ def _fires(
     return u.action == k.action if k.action else k.variable in o.written
 
 
-def raise_events(d: ClassDecl) -> Fill:
-    """E_B always, E_P from a landing, E_D from declared landed writes and from observe's reports."""
+def raise_events(d: GameDeclaration) -> Fill:
+    """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
-        dec, o, after = i["decision"], i["answer"], i["held_after"]
+        dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
-        u = dec.proposal
+        u = dec.move
         case = u.case if u else None
         made = i.get(
             "processed"
-        )  # W-55: an execute's result, recorded only by a rule or the verbose mode
+        )  # W-55: an execute's result, recorded only by a rule or a bound persisting hookup
         payload = {"decision": dec, "estimate": i["estimate"]} | (
             {} if made is None else {"processed": made}
         )
         events = [Event("decision", case, *who, payload)]
-        if o is not None and o.kind in LANDED and d.metric and u.action == A_Y:
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in LANDED:
+        if o is not None and o.kind in ACTUATED and d.metric and u.action == A_Y:
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
+        elif o is not None and o.kind in ACTUATED:
             read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
-            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
-            ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "answer": o}
+            events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
+            ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "move_result": o}
             ctx["processed"] = made
             ctx |= {"position": now, "stage": now.stage if now else None}
             for k in d.events:
@@ -370,7 +376,7 @@ def raise_events(d: ClassDecl) -> Fill:
                     )
                     events.append(Event(k.kind, case, *who, payload))
         elif isinstance(dec, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": dec, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": dec, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
@@ -382,20 +388,20 @@ def _field(ctx: Mapping, name: str) -> object:
     return ctx.get(name) if name == "processed" else ctx[name]
 
 
-def logging_rules(d: ClassDecl) -> Fill:
+def ledger_rules(d: GameDeclaration) -> Fill:
     """T(e) and Log: for each event of a named kind, its payload and store."""
-    rules = {r.kind: r for r in d.logging or ()}
+    rules = {r.kind: r for r in d.ledger or ()}
 
     def fill(i: Mapping) -> dict:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in rules):
             r, ctx = rules[e.kind], dict(e.payload)
             if "decision" in ctx:
-                ctx["proposal"] = ctx["decision"].proposal
+                ctx["move"] = ctx["decision"].move
             payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
-            if r.sigma:  # Log reads sigma before the step (C-K5)
+            if r.sigma:  # Log reads sigma before the resolution (C-K5)
                 payload["from"] = positions.get(e.case)
-            for k in r.observed:  # Log reads the observation (C-K6)
+            for k in r.observation_variables:  # Log reads the observation (C-K6)
                 payload[k] = (v := obs.get((e.case, k))) and v.value
             payload |= dict(r.derive(e, positions, obs)) if r.derive else {}
             out.append((e, payload, (r.store,)))
@@ -412,78 +418,76 @@ class Custodian(NamedTuple):
     pipeline: Fill | None = None
 
 
-def filling(d: ClassDecl) -> Filling:
-    """The class's filling of the FA-1 step: components and glue, null fillings where a part is null."""
+def filling(d: GameDeclaration) -> Filling:
+    """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
     fills: dict[str, object] = {
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
     }
-    fills |= {"advance": advance(d), "raise events": raise_events(d), "logging rules": None}
-    fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
-    fills |= {"rule check": NullFill("permit")}
-    hooked = (
-        d.has_executes
-    )  # with an execute the loss blocks are filled by the hooks, not null-filled (FR-12)
+    fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
+    fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("allowed")}
+    fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
+    fills |= {"rule check": NullFill("allowed")}
+    hooked = d.has_executes  # with an execute the measure and metric blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p
-        for p, part in (("role", d.roles), ("metric", d.metric), ("logging", d.logging))
+        for p, part in (("role", d.roles), ("metric", d.metric), ("ledger", d.ledger))
         if part is None and not (p == "metric" and hooked)
     ]
     cut = d.off
     if (
         d.metric is None and hooked
-    ):  # a class with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
+    ):  # a game with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
         cut = (*d.off, *(c for c in ("C-K3", "C-K4") if c not in d.off))
     if d.roles:
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
     if d.metric or hooked:
-        fills |= {"loss inputs": loss_inputs(d), "loss evaluation": loss_evaluation(d)}
+        fills |= {"measure inputs": measure_inputs(d), "metric evaluation": metric_evaluation(d)}
     if d.metric:
         fills |= {"rule check": rule_check(d)}
-    if d.logging is not None:
-        fills["logging rules"] = logging_rules(d)
-    return Filling(step.STEP, d.name, fills, tuple(null), cut)
+    if d.ledger is not None:
+        fills["ledger rules"] = ledger_rules(d)
+    return Filling(resolution.RESOLUTION, d.name, fills, tuple(null), cut)
 
 
 def board(
-    d: ClassDecl,
+    d: GameDeclaration,
     *,
     sensors: Fill,
     actuators: Fill,
-    processors: Fill | None = None,
+    oracle_calls: Fill | None = None,
     custodian: Custodian,
 ) -> Declared:
-    """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
+    """The binding of a game's declarations and a deployment's bound slots: the game wires nothing.
 
     Parameters
     ----------
     d
-        The class's declarations.
+        The game's declarations.
     sensors, actuators
-        observe's and land's fillings.
-    processors
+        observation's and actuate's fillings.
+    oracle_calls
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
-        The identity and the storage adapters; ``persist`` None while the verbose mode is off.
+        The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
 
     Returns
     -------
     Declared
-        The binding (a :class:`LoopBinding`), whose reduced step is the class's; it keeps ``decl``.
+        The binding (a :class:`LoopBinding`), whose reduced resolution is the game's; it keeps ``decl``.
     """
-    if d.logging is not None and custodian.pipeline is None:
-        raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")
-    if d.logging is None and custodian.pipeline is not None:
+    if d.ledger is not None and custodian.pipeline is None:
+        raise ValueError(f"{d.name!r} declares a ledger: the custodian needs a pipeline")
+    if d.ledger is None and custodian.pipeline is not None:
         raise ValueError(
-            f"{d.name!r} declares no logging: a bound logging pipeline has nothing to run (drop it, or declare logging rules)"
+            f"{d.name!r} declares no ledger: a bound ledger pipeline has nothing to run (drop it, or declare ledger rules)"
         )
     binds: dict[str, object] = {
         "request": "the agent",
-        "disturbance input": "the world and the systems",
+        "disturbance input": "the world and the systems of record",
     }
-    binds |= {"identify": custodian.identify, "observe": sensors, "land": actuators}
-    binds["oracle calls"] = processors or (
-        oracle_calls(()) if d.has_executes else NullFill("the empty family")
+    binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
+    binds["oracle calls"] = oracle_calls or (
+        _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
-    binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
-    return Declared(filling(d), f"{d.name} instance", binds, d)
+    binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
+    return Declared(filling(d), f"{d.name} deployment", binds, d)

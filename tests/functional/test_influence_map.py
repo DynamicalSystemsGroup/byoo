@@ -1,4 +1,4 @@
-"""The influence diagram maps onto the step DAG: section 5 of the spec and its Proposition 4 (R-9).
+"""The influence diagram maps onto the resolution DAG: section 5 of the spec and its Proposition 4 (R-9).
 
 The node, arc and closed-loop tables are read from ``spec.md`` and compared row by row with
 ``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test,
@@ -19,10 +19,11 @@ from functional import byoo
 from functional import influence as inf
 from functional.glossary import ROOT
 from functional.model import Binding, Filling, NullFill, Tier
+from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 TOKEN = re.compile(r"((?:W|CL)-\d+)(?: \[(C-K\d(?::\w+)?)\])?")
-STEP_WIRES = {**byoo.WIRES, **byoo.CROSS}
+RESOLUTION_WIRES = {**byoo.WIRES, **byoo.CROSS}
 
 
 def table(header: str) -> list[list[str]]:
@@ -79,7 +80,7 @@ def test_the_arcs_are_the_spec_s_table():
     assert spec_arcs() == list(inf.ARCS)
 
 
-def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_step_unchanged():
+def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unchanged():
     rows = table("| Id | Source port | Target port | Type |")
     assert [r[0] for r in rows] == list(inf.LOOP)
     for cid, source, target, kind in rows:
@@ -87,18 +88,18 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_step_unchanged
         ends = re.findall(r"`([^`]+)\.(\w+)`", source + target)
         assert ends == [(link.source, link.source_port), (link.target, link.target_port)], cid
         assert link.type == kind, cid
-    by_name = {b.name: b for b in byoo.STEP.blocks}
+    by_name = {b.name: b for b in byoo.RESOLUTION.blocks}
     sources = {(x.source, x.source_port, x.type) for x in inf.LOOP.values() if x.source in by_name}
     assert {(b, p, by_name[b].port("output", p).type.__name__) for b, p, _ in sources} == sources
-    assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
+    assert sources == {("advance", "held", "Held"), ("actuate", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
-    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(STEP_WIRES)
-    assert (len(byoo.STEP.blocks), len(byoo.STEP.wires)) == (20, 47)
+    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
+    assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (20, 47)
 
 
 def test_the_counts_are_the_spec_s():
     assert len(inf.NODES) == 27 and len(inf.ARCS) == 61
-    graph = inf.unroll(inf.ARCS, slices=3, actors=2, losses=4)
+    graph = inf.unroll(inf.ARCS, slices=3, actors=2, metrics=4)
     per_slice = Counter(k for _, k, _ in graph)
     assert per_slice == {0: 23 + 2 * 2 + 4 + 1, 1: 23 + 2 * 2 + 4, 2: 23 + 2 * 2 + 4}
     kinds = Counter(inf.NODES[n].kind for n, k, _ in graph if k == 1)
@@ -111,7 +112,7 @@ def test_proposition_4a_every_arc_s_paths_are_chains_of_wires_between_its_blocks
 
 
 def test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability():
-    g = inf.unroll(inf.ARCS, slices=3, actors=2, losses=2)
+    g = inf.unroll(inf.ARCS, slices=3, actors=2, metrics=2)
     h = inf.unroll_h(slices=4)
     below: dict[tuple[str, int], set[tuple[str, int]]] = {}
     for v in graphlib.TopologicalSorter(h).static_order():
@@ -129,37 +130,37 @@ def test_no_arc_joins_two_nodes_of_one_block_at_one_index():
 
 
 def _without(*couplings: str) -> Binding:
-    """The full class with couplings or declarations null, and the blocks they own null-filled."""
+    """The full game with couplings or declarations null, and the blocks they own null-filled."""
     full = byoo.full()
     fills = dict(full.filling.fills)
-    for b in byoo.STEP.of_tier(Tier.CONCRETE):
+    for b in byoo.RESOLUTION.of_tier(Tier.CONCRETE):
         if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
-    filling = Filling(byoo.STEP, f"no {', '.join(couplings)}", fills, (), couplings)
-    return Binding(filling, "instance", full.binds)
+    filling = Filling(byoo.RESOLUTION, f"no {', '.join(couplings)}", fills, (), couplings)
+    return Binding(filling, "deployment", full.binds)
 
 
 DECLARATIONS = ("C-K4:condition", "C-K4:binding", "C-K4:rule")
-CLASSES = {
+GAMES = {
     "full": byoo.full(),
     "minimal": byoo.minimal(),
-    "minimal, verbose off": byoo.minimal(verbose=False),
+    "minimal, hookup unbound": with_persisting_hookup(byoo.minimal(), None),
     "positions only": byoo.minimal(null_couplings=("C-K2",)),
 } | {f"without {c}": _without(c) for c in (*byoo.COUPLINGS, *DECLARATIONS)}
-CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
+GAMES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 
 def _kept(binding: Binding) -> set[str]:
-    """The ids of the step's wires that survive a class's reduction."""
-    step = binding.reduce()
-    return {k for k, w in STEP_WIRES.items() if w in (*step.wires, *step.cross)}
+    """The ids of the resolution's wires that survive a game's reduction."""
+    resolution = binding.reduce()
+    return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolution.wires, *resolution.cross)}
 
 
-@pytest.mark.parametrize("name", CLASSES)
+@pytest.mark.parametrize("name", GAMES)
 def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction(name):
-    binding = CLASSES[name]
-    step, off = binding.reduce(), binding.filling.off
-    blocks = {b.name for b in step.blocks} | set(inf.LOOP_BLOCKS)
+    binding = GAMES[name]
+    resolution, off = binding.reduce(), binding.filling.off
+    blocks = {b.name for b in resolution.blocks} | set(inf.LOOP_BLOCKS)
     wires = _kept(binding)
     wires |= {k for k, w in inf.LOOP.items() if {w.source, w.target} <= blocks}
     for a in inf.ARCS:
@@ -174,25 +175,25 @@ def test_an_or_arc_vanishes_only_when_both_of_its_alternatives_go():
     (arc,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-10", "N-13")]
     both = "without C-K3 and C-K4:binding"
     for name in ("full", "without C-K3", "without C-K4:binding", both):
-        wires = _kept(CLASSES[name])
+        wires = _kept(GAMES[name])
         assert any(set(p.wires) <= wires for p in arc.paths) == (name != both), name
 
 
 def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     images = {n.block for n in inf.NODES.values()}
-    assert images == {b.name for b in byoo.STEP.blocks} | set(inf.LOOP_BLOCKS)
+    assert images == {b.name for b in byoo.RESOLUTION.blocks} | set(inf.LOOP_BLOCKS)
     on_paths = {w for a in inf.ARCS for p in a.paths for w in p.wires}
     assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
 
 
-def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_step():
+def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_resolution():
     for a in inf.ARCS:
         wires = {w for p in a.paths for w in p.wires}
-        assert (wires <= set(STEP_WIRES)) == (a.target not in ("N-5", "N-6")), a
+        assert (wires <= set(RESOLUTION_WIRES)) == (a.target not in ("N-5", "N-6")), a
 
 
 def test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic():
-    graphlib.TopologicalSorter(inf.unroll(inf.ARCS, slices=4, actors=3, losses=2)).prepare()
+    graphlib.TopologicalSorter(inf.unroll(inf.ARCS, slices=4, actors=3, metrics=2)).prepare()
     graphlib.TopologicalSorter(inf.unroll_h(slices=4)).prepare()
 
 
@@ -265,17 +266,17 @@ def test_the_path_check_names_each_planted_fault(nodes, arcs, named):
     assert any(named in p for p in found), found
 
 
-def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
-    """Every chain of up to six wires from a node's ports to loss evaluation one index on."""
+def _routes_to_metrics(source: inf.Node) -> set[tuple[str, ...]]:
+    """Every chain of up to six wires from a node's ports to metric evaluation one index on."""
     found = set()
 
     def go(path: tuple[str, ...], at: str, lag: inf.Lag) -> None:
         for w, x in inf.WIRING.items():
             if x.source != at or w in path or (not path and x.source_port not in source.ports):
                 continue
-            if (span := inf.total([lag, x.lag])).steps == 1 and x.target == inf.LE:
+            if (span := inf.total([lag, x.lag])).resolutions == 1 and x.target == inf.LE:
                 found.add((*path, w))
-            elif span.steps <= 1 and len(path) < 5:
+            elif span.resolutions <= 1 and len(path) < 5:
                 go((*path, w), x.target, span)
 
     go((), source.block, inf.SAME)
@@ -291,7 +292,7 @@ def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
 )
 def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, excluded):
     (arc,) = [a for a in inf.ARCS if (a.source, a.target) == (source, "N-27")]
-    listed, routes = {p.wires for p in arc.paths}, _routes_to_losses(inf.NODES[source])
+    listed, routes = {p.wires for p in arc.paths}, _routes_to_metrics(inf.NODES[source])
     assert listed == inf.chains(inf.NODES[source], inf.NODES["N-27"]) and len(listed) == 1
     assert listed | excluded < routes
     for r in routes - listed:
@@ -301,9 +302,12 @@ def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, exc
             assert any(p.startswith(f"{source} -> N-27: chains") for p in found), r
 
 
-def test_a_direct_wire_into_the_next_slice_s_loss_evaluation_keeps_the_tables_valid():
-    """A correct change to section 4: land.world wired straight to loss evaluation at lag 1."""
-    links = {**inf.WIRING, "W-99": inf.Link("land", "world", inf.LE, "world", "World", inf.BEFORE)}
+def test_a_direct_wire_into_the_next_slice_s_metric_evaluation_keeps_the_tables_valid():
+    """A correct change to section 4: actuate.world wired straight to metric evaluation at lag 1."""
+    links = {
+        **inf.WIRING,
+        "W-99": inf.Link("actuate", "world", inf.LE, "world", "World", inf.BEFORE),
+    }
     (n27,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-20", "N-27")]
     arcs = _edit(inf.ARCS, "N-20", "N-27", paths=(*n27.paths, inf.Path(("W-99",))))
     new = [inf.Arc("N-20", t, (inf.Path(("W-99",)),), inf.BEFORE) for t in ("N-15", "N-16")]
@@ -324,4 +328,4 @@ def test_n1_carries_every_port_an_arc_from_the_slice_before_leaves_by():
 def test_an_added_cycle_is_caught():
     arcs = (*inf.ARCS, inf.Arc("N-18", "N-7", (inf.Path(("W-10",)),)))
     with pytest.raises(graphlib.CycleError):
-        graphlib.TopologicalSorter(inf.unroll(arcs, slices=2, actors=1, losses=1)).prepare()
+        graphlib.TopologicalSorter(inf.unroll(arcs, slices=2, actors=1, metrics=1)).prepare()

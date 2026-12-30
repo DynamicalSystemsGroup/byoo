@@ -20,6 +20,8 @@ The records predate the chief engineer's directions 55 to 57 (`notes/inputs/next
 
 - [`concept-audit.md`](concept-audit.md) sorts the 83 concepts of the first mission's base (14,998 lines in `src/byoo` at `5dc1b1a0`, M3). Each concept is kept (18 rows, 25%), made a block (20 rows, 43%), moved out (35 rows, 27%) or removed (10 rows, 5%), each with its reason.
 - [`spdg-check.md`](spdg-check.md) checks the layout against the Scientific Python Development Guide.
+- [`governance-lessons-sourcecred.md`](governance-lessons-sourcecred.md) reads SourceCred's ethnography and its 2019 research report for lessons on governing a game encoded as code (27 Dec 2026).
+- [`dsg-blog.md`](dsg-blog.md) indexes the 13 articles of the Dynamical Systems Group blog, with notes on each and a synthesis for presenting byoo's roles and governance (27 Dec 2026).
 - `scripts/count_core.py` measures R-12: core lines, core runtime dependencies and the process entries, on the working tree or at a ref.
 - For WP13: the verdicts that directions 55 to 57 put in question, listed in `work-packages/WP11-review.md`. They cover SCAT preservation, the dropped D-9, where blocks sit under a small core, and R-12's entry table.
 

@@ -1,5 +1,5 @@
-"""byoo's base at run time: decide on the losses and their reads, the persisted entry (E4e), and the
-domain events raised from observe's reports (S5)."""
+"""byoo's base at run time: decide on the metrics and their reads, the persisted entry (E4e), and the
+domain events raised from observation's reports (S5)."""
 
 from dataclasses import dataclass, field, replace
 from typing import ClassVar
@@ -7,41 +7,54 @@ from typing import ClassVar
 import pytest
 from functional import base as ex
 from functional import byoo
-from functional.base import BASE, PERMIT, Act, Event, HeldState, Permit, Refusal, Ruling, Shock
+from functional.base import (
+    ALLOWED,
+    BASE,
+    Act,
+    Event,
+    HeldState,
+    Permissible,
+    Refusal,
+    Ruling,
+    Shock,
+)
 from functional.evaluate import Evaluator, run
 from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
 from functional.model import Binding
+from support.hookup import with_persisting_hookup
 
 U = Act("write", "c1", {"text": "t"})
 
 
 class Measured(tuple):
-    """A class's losses value, which carries the reads it relied on."""
+    """A game's metrics value, which carries the reads it relied on."""
 
     reads: ClassVar = {"tokens": {("c2", "text"): 4}, "positions": {"c2": None}}
 
 
 def checks(**given):
-    return {"proposal": U, "losses": None} | {p: PERMIT for p in ex._CHECKS} | given
+    return {"move": U, "metrics": None} | {p: ALLOWED for p in ex._CHECKS} | given
 
 
-def test_decide_refuses_on_a_losses_refusal_last_in_the_order():
-    bad = ex.refused([("malformed oracle output", "missing parts")])  # planted: a malformed output
-    d = ex.decide(checks(losses=bad))["decision"]
-    assert d == Refusal(U, (("loss evaluation", ("malformed oracle output",), ("missing parts",)),))
-    state = ex.refused([("not permitted", "has_text")])
-    d = ex.decide(checks(state=state, losses=bad))["decision"]
-    assert [c for c, _, _ in d.refusals] == ["state check", "loss evaluation"]
+def test_decide_refuses_on_a_metrics_refusal_last_in_the_order():
+    bad = ex.refused([("malformed measure output", "missing parts")])  # planted: a malformed output
+    d = ex.decide(checks(metrics=bad))["decision"]
+    assert d == Refusal(
+        U, (("metric evaluation", ("malformed measure output",), ("missing parts",)),)
+    )
+    state = ex.refused([("not admissible", "has_text")])
+    d = ex.decide(checks(state=state, metrics=bad))["decision"]
+    assert [c for c, _, _ in d.refusals] == ["state check", "metric evaluation"]
 
 
-def test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit():
-    state = Ruling("permit", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
+def test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permissible_decision():
+    state = Ruling("allowed", reads={"positions": {"c1": None}, "tokens": {("c1", "text"): 0}})
     rule = Ruling(
-        "permit", reads={"tokens": {("c1", "note"): 2}}
+        "allowed", reads={"tokens": {("c1", "note"): 2}}
     )  # the estimate's, via its verdict
-    d = ex.decide(checks(state=state, rule=rule, losses=Measured((1.0,))))["decision"]
-    assert isinstance(d, Permit) and d.losses == (1.0,)
+    d = ex.decide(checks(state=state, rule=rule, metrics=Measured((1.0,))))["decision"]
+    assert isinstance(d, Permissible) and d.metrics == (1.0,)
     assert d.reads == {
         "positions": {"c1": None, "c2": None},
         "tokens": {("c1", "text"): 0, ("c1", "note"): 2, ("c2", "text"): 4},
@@ -70,18 +83,22 @@ def test_entries_are_tuples_of_entries(value, ok):
     assert ex.CONFORMS[byoo.Entries](value) is ok
 
 
-def test_a_losses_refusal_after_an_ended_action_is_not_evaluated():
-    bad = ex.refused([("malformed oracle output", "missing parts")])
-    d = ex.decide(checks(intake=ex.refused([("malformed draft", "write")]), losses=bad))["decision"]
+def test_a_metrics_refusal_after_an_ended_action_is_not_evaluated():
+    bad = ex.refused([("malformed measure output", "missing parts")])
+    d = ex.decide(checks(intake=ex.refused([("malformed draft", "write")]), metrics=bad))[
+        "decision"
+    ]
     assert [c for c, _, _ in d.refusals] == ["intake"]
-    assert d.skipped[-1] == ("loss evaluation", "an earlier stage ended the action")
+    assert d.skipped[-1] == ("metric evaluation", "an earlier stage ended the action")
 
 
-def test_the_losses_port_never_takes_a_permit():
-    with pytest.raises(TypeError, match="permit"):  # planted: a permit on the losses port
-        ex.decide(checks(losses=PERMIT))
-    for t in (byoo.Losses, byoo.Estimate):
-        assert not ex.CONFORMS[t](PERMIT) and ex.CONFORMS[t](ex.SKIPPED)
+def test_the_metrics_port_never_takes_an_allowed_ruling():
+    with pytest.raises(
+        TypeError, match="allowed"
+    ):  # planted: an allowed ruling on the metrics port
+        ex.decide(checks(metrics=ALLOWED))
+    for t in (byoo.MetricVector, byoo.Estimate):
+        assert not ex.CONFORMS[t](ALLOWED) and ex.CONFORMS[t](ex.SKIPPED)
 
 
 TAMPERS = {
@@ -90,7 +107,7 @@ TAMPERS = {
     "actor": ex.Who("ben"),
     "roles": frozenset(),
     "versions": {"metric": "2"},
-    "kind": "landing",
+    "kind": "actuation",
     "provenance": "reported",
 }
 
@@ -119,7 +136,7 @@ def test_h_ignores_dict_and_set_order_and_tells_kinds_apart():
 
 
 def test_the_provenance_follows_the_kind_and_is_one_of_four():
-    assert ex.entry(replace(E, kind="landing")).env.provenance == "landed"
+    assert ex.entry(replace(E, kind="actuation")).env.provenance == "actuated"
     assert ex.entry(E).env.provenance == "observed"
     with pytest.raises(ValueError, match="provenance"):  # planted: an undeclared provenance
         ex.entry(E, provenance="byoo")
@@ -127,14 +144,15 @@ def test_the_provenance_follows_the_kind_and_is_one_of_four():
 
 @dataclass
 class Reporting(Office):
-    """An instance whose adapters report each outside change to a request since they last looked."""
+    """A deployment whose adapters report each outside change to a request since they last looked."""
 
     seen: dict = field(default_factory=dict)
     sent: list = field(default_factory=list)
 
-    def observe(self, i):
-        out, world = super().observe(i), i["world"]
-        if out["reports"] is None:  # the action ended: no system is read (W-13); report next time
+    def observation(self, i):
+        out, world = super().observation(i), i["world"]
+        # the action ended: no system of record is read (W-13); report next time
+        if out["reports"] is None:
             return out
         changed = [k for k, (_, t) in world.items() if k[1] in K_EXT and self.seen.get(k, t) != t]
         self.seen |= {k: t for k, (_, t) in world.items()}
@@ -148,39 +166,52 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
          ("dov", "write", "c1", {"draft": {"purpose": "Why"}})]  # fmt: skip
 
 
-def _amend(office):
-    steps = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
+def _amend(office, binding=None):
+    resolutions = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
               "disturbance input": {"disturbance": (s or [Shock()])[0]}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
-    return run(office.binding(), {"world": {}, "held": HeldState({"c1": None})}, steps, **BASE)
+    x0 = {"world": {}, "held": HeldState({"c1": None})}
+    return run(binding or office.binding(), x0, resolutions, **BASE)
 
 
-def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
+def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists(
+    monkeypatch,
+):
     loud = Reporting()
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
-    assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
-    (z,) = [z for z in loud.store if z.env.kind == report.kind]  # the verbose mode keeps it whole
+    assert loud.sent == [
+        (),
+        (),
+        (report,),
+    ]  # observation reports it on W-53 the resolution after it actuated
+    (z,) = [
+        z for z in loud.store if z.env.kind == report.kind
+    ]  # the persisting hookup keeps it whole
     assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
     assert z.payload == report.change and z.env.provenance == "observed"
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
     monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
-    quiet = Reporting(verbose=False)
-    _amend(quiet)
+    quiet = Reporting()
+    _amend(quiet, with_persisting_hookup(quiet.binding(), None))
     (z,) = [z for z in quiet.stores["case log"] if z.env.kind == report.kind]
     assert z.payload == {"request": "An amended request"} and quiet.store == []
 
 
-def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_observed():
+def test_an_event_raised_from_an_adapter_s_report_is_persisted_with_the_adapter_provenance():
     (e,) = ex.reported((ex.Report("request amended", "c1", {"request": "r"}),), 3)
     assert ex.entry(e).env.provenance == "observed"  # C-B3.2: an adapter observed it, not R-8's
     assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "observed"
-    (clash,) = ex.reported((ex.Report("landing", "c1"),), 3)  # an E_D kind named as a base kind
+    (clash,) = ex.reported((ex.Report("actuation", "c1"),), 3)  # an E_D kind named as a base kind
     assert ex.entry(clash).env.provenance == "observed"
-    same = Event(clash.kind, clash.case, clash.n, None, None, clash.payload)  # the base's landing
-    assert ex.entry(same).env.provenance == "landed" and same != clash
+    same = Event(clash.kind, clash.case, clash.n, None, None, clash.payload)  # the base's actuation
+    assert ex.entry(same).env.provenance == "actuated" and same != clash
     assert ex.entry(e, provenance="reported").env.provenance == "reported"  # an explicit one wins
-    for kind, want in [("landing", "landed"), ("measurement", "landed"), ("decision", "observed")]:
+    for kind, want in [
+        ("actuation", "actuated"),
+        ("measurement", "actuated"),
+        ("decision", "observed"),
+    ]:
         assert ex.entry(replace(E, kind=kind)).env.provenance == want
     assert ex.entry(E) == ex.entry(E, E.payload)  # unchanged for every other event
 
@@ -193,7 +224,7 @@ def _ask(who, action, case, params=None):
     }
 
 
-CLASSES = {
+GAMES = {
     "minimal": (minimal.Desk, {"world": {}, "held": HeldState({"c1": None})},
                 _ask("tok-ana", "write", "c1", {"text": "A first draft"})),
     "letters": (Office, {"world": {}, "held": HeldState({"c1": None})},
@@ -203,24 +234,26 @@ CLASSES = {
 }  # fmt: skip
 
 
-@pytest.mark.parametrize("name", CLASSES)
-def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended(name):
-    instance, x0, given = CLASSES[name]
-    binding = instance().binding()
+@pytest.mark.parametrize("name", GAMES)
+def test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended(name):
+    deployment, x0, given = GAMES[name]
+    binding = deployment().binding()
     report = ex.Report("outside change", None, {"note": "planted"})
 
-    def observe(i):
-        out = binding.binds["observe"](i)
+    def observation(i):
+        out = binding.binds["observation"](i)
         return out if out["reports"] is None else out | {"reports": (report,)}
 
-    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observe})
+    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observation": observation})
     ev = Evaluator(reporting, **BASE)
-    _, out = ev.step(x0, given)
-    assert out["observe.reports"] == (report,)
+    _, out = ev.resolve(x0, given)
+    assert out["observation.reports"] == (report,)
     assert [e for e in out["raise events.events"] if e.reported] == list(ex.reported((report,), 0))
     unknown = {**given, "request": {**given["request"], "credential": "tok-nobody"}}
-    _, out = ev.step(x0, unknown)  # identify refuses, so observe reads nothing and reports nothing
-    assert out["observe.reports"] is None
+    _, out = ev.resolve(
+        x0, unknown
+    )  # identify refuses, so observation reads nothing and reports nothing
+    assert out["observation.reports"] is None
     assert not any(e.reported for e in out["raise events.events"])
 
 
@@ -233,13 +266,13 @@ MEASURERS = {
 
 
 @pytest.mark.parametrize("name", MEASURERS)
-def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
-    instance, x0, who = MEASURERS[name]
-    after, out = Evaluator(instance().binding(), **BASE).step(x0, _ask(who, "a_y", None))
-    events, o = out["raise events.events"], out["land.answer"]
-    assert [e.kind for e in events] == ["decision", "measurement"]  # no landing event (spec 2.4)
+def test_every_game_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
+    deployment, x0, who = MEASURERS[name]
+    after, out = Evaluator(deployment().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
+    events, o = out["raise events.events"], out["actuate.move_result"]
+    assert [e.kind for e in events] == ["decision", "measurement"]  # no actuation event (spec 2.4)
     (m,) = events[1:]
-    assert m.case is None and m.payload == {"answer": o, "y": after["held"].y}  # y⁺
+    assert m.case is None and m.payload == {"move_result": o, "y": after["held"].y}  # y⁺
 
 
 @pytest.mark.parametrize(
@@ -253,14 +286,14 @@ def test_the_reports_port_takes_only_a_tuple_of_reports_or_none(value, ok):
     assert ex.CONFORMS[byoo.Reports](value) is ok
 
 
-@pytest.mark.parametrize("name", CLASSES)
-def test_every_class_s_reads_carry_their_token_source_and_time(name):
-    instance, x0, given = CLASSES[name]
-    ev = Evaluator(instance().binding(), **BASE)
-    x1, _ = ev.step(x0, given)
+@pytest.mark.parametrize("name", GAMES)
+def test_every_game_s_reads_carry_their_token_source_and_time(name):
+    deployment, x0, given = GAMES[name]
+    ev = Evaluator(deployment().binding(), **BASE)
+    x1, _ = ev.resolve(x0, given)
     again = _ask("tok-dov", "write", "c1", {"draft": {}}) if name == "letters" else given
-    _, out = ev.step(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
-    reads = out["observe.observation"].values()
+    _, out = ev.resolve(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
+    reads = out["observation.observation"].values()
     assert reads and all(r.source and r.time == x1["held"].n == 1 for r in reads)
     with pytest.raises(TypeError):  # planted: a read with no source or time
         ex.Read(None, 0)

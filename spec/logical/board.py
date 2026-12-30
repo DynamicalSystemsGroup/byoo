@@ -16,13 +16,13 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 RECORDS = ROOT / "notes" / "mission-2" / "logical"
 
-KINDS = ("policy", "sensor", "actuator", "processor", "custodian", "unassigned")
+KINDS = ("function", "sensor", "actuator", "oracle", "custodian", "unassigned")
 """The kinds of slot, as board.md names them."""
 
 CLASSIFICATIONS = ("soldered", "component", "slot")
 """The three classifications of a block."""
 
-BOUNDARIES = ("operators", "world", "command", "custodian")
+BOUNDARIES = ("players", "world", "command", "custodian")
 """The four boundaries of boundaries.md."""
 
 

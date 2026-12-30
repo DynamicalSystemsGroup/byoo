@@ -6,7 +6,7 @@ mongo, that no process lists a dependency which the decision it cites does not n
 appear, hosted by a declared process.
 
 It also pins the record's claims to the decisions' words: the uid, the replica count, the 401 and 503 pair, the ports and
-the health path, the package names (the surface's name is a carried placeholder, not a settled value), the section
+the health path, the package names (the adapter's name is a carried placeholder, not a settled value), the section
 headings, every ``PD-n`` and ``gap n`` cited, and the numbering of section 9, whose open items are each checked against the
 decision text they come from.
 """
@@ -26,7 +26,7 @@ DECISIONS = {
     p.name.split("-", 2)[0] + "-" + p.name.split("-", 2)[1]: p
     for p in PHYSICAL.glob("decisions/PD-*.md")
 }
-BOUNDARIES = {"operators", "world", "command", "custodian"}
+BOUNDARIES = {"players", "world", "command", "custodian"}
 EXTRAS = {"rdf", "mongo"}
 
 
@@ -125,15 +125,15 @@ def _pd9_uid() -> int:
 
 def test_uid_is_pd9s_in_yaml_volumes_and_prose(deployment):
     uid = _pd9_uid()
-    assert _proc(deployment, "instance_process")["user"] == uid
+    assert _proc(deployment, "deployment_process")["user"] == uid
     assert {v["owner_uid"] for v in deployment["volumes"]} == {uid}
     prose = TEXT[:GAPS_START] + TEXT[YAML_START:]
     assert set(re.findall(r"uid (\d+)", prose)) == {str(uid)}
 
 
 def test_one_replica_as_pd9_and_the_single_writer_records_say(deployment):
-    assert _proc(deployment, "instance_process")["replicas"] == 1
-    assert "one process per instance" in _pd(9)
+    assert _proc(deployment, "deployment_process")["replicas"] == 1
+    assert "one process per deployment" in _pd(9)
     assert "single owning process per root" in _pd(4)
 
 
@@ -141,7 +141,7 @@ def test_http_failure_pair_is_pd7s(deployment):
     pd7, pd1 = _pd(7), _pd(1)
     assert re.search(r"answers 503 for unreachable and 401 for not verified", pd7)
     assert "401; 503 for an unreachable authority" in pd1
-    fails = next(b for b in deployment["boundaries"] if b["id"] == "operators")["fails"]
+    fails = next(b for b in deployment["boundaries"] if b["id"] == "players")["fails"]
     assert fails["http_unverified"] == 401
     assert fails["http_authority_unreachable"] == 503
     assert (
@@ -149,21 +149,22 @@ def test_http_failure_pair_is_pd7s(deployment):
     )
 
 
-def test_world_and_custodian_failure_answers_are_the_records(deployment):
+def test_world_and_custodian_failure_move_results_are_the_records(deployment):
     world = next(b for b in deployment["boundaries"] if b["id"] == "world")["fails"]
     assert world == {"refused": "stale", "unreachable": "cannot_be_determined"}
     assert "`Refused(current_token)`" in _pd(6) or "Refused(current_token)" in _pd(6)
-    assert "outcome `stale`" in _pd(6) and "`Unreachable` giving `cannot_be_determined`" in _pd(6)
+    assert "move result `stale`" in _pd(6)
+    assert "`Unreachable` giving `cannot_be_determined`" in _pd(6)
     cust = next(b for b in deployment["boundaries"] if b["id"] == "custodian")["fails"]
     assert cust == {"divergence": "cannot_be_determined"}
     assert "divergence" in _pd(5) and "cannot_be_determined" in _pd(5)
 
 
-def test_surface_package_name_is_a_carried_placeholder_in_yaml(deployment):
+def test_adapter_package_name_is_a_carried_placeholder_in_yaml(deployment):
     # MISSION-2.md says "No `byoo-surface`"; PD-1 and PD-9 use it; gap 1 is open, so yaml may not settle it.
     yaml_text = TEXT[YAML_START:]
     assert "byoo-surface" not in yaml_text
-    for pid in ("instance_process", "image_build"):
+    for pid in ("deployment_process", "image_build"):
         proc = _proc(deployment, pid)
         assert proc["packages"][0] == "byoo"
         assert any("carried" in str(x) and "gap 1" in str(x) for x in proc["packages"][1:]), proc[
@@ -192,13 +193,13 @@ def test_boundary_hosts_are_the_processes_prose_names(deployment):
     by_id = {b["id"]: b for b in deployment["boundaries"]}
     procs = {p["id"]: p for p in deployment["processes"]}
     vols = {v["id"] for v in deployment["volumes"]}
-    assert by_id["world"]["hosted_by"] == ["instance_process"]
-    assert set(by_id["operators"]["hosted_by"]) == {"instance_process", "cli_adapter"}
-    # command has no process of its own: it is the class package in the image
+    assert by_id["world"]["hosted_by"] == ["deployment_process"]
+    assert set(by_id["players"]["hosted_by"]) == {"deployment_process", "cli_adapter"}
+    # command has no process of its own: it is the game package in the image
     assert by_id["command"]["hosted_by"] == ["image_build"]
     assert "Has no process of its own" in TEXT
     assert set(by_id["custodian"]["hosted_by"]) == {
-        "instance_process",
+        "deployment_process",
         "state_volume",
         "log_volume",
         "image_build",
@@ -241,7 +242,7 @@ def test_volume_files_and_modes_are_the_records(deployment):
 def test_section_headings_are_in_order():
     headings = re.findall(r"^## (\d+)\. ", TEXT, re.MULTILINE)
     assert headings == [str(n) for n in range(1, 11)]
-    for sub in ("Operators", "World", "Command", "Custodian"):
+    for sub in ("Players", "World", "Command", "Custodian"):
         assert f"### {sub}\n" in TEXT
     assert "## 9. Gaps and contradictions" in TEXT and "## 10. Machine-readable inventory" in TEXT
 
@@ -287,7 +288,7 @@ CARRIED_FROM_THE_RECORDS = [
     (5, "until the custodian reconciles it", 10, "reconcil"),
     (6, "writable directory or an existing `-shm`", 13, "-shm"),
     (6, "`byoo[rdf]`", 15, "pyshacl"),
-    (9, "an init so a processor job's children are reaped", 17, "init"),
+    (9, "an init so an oracle job's children are reaped", 17, "init"),
     (9, "keeps its git store", 20, "git"),
     (8, "`byoo.records`", 20, "byoo.records"),
     (5, "`user_version`", 22, "user_version"),
@@ -306,7 +307,7 @@ def test_each_carried_item_is_in_the_gap_that_lists_it(pd, phrase, gap, word):
     assert word.lower() in block, f"gap {gap} does not mention {word!r}"
 
 
-def test_the_two_instance_rule_and_clock_source_have_gaps():
+def test_the_two_deployment_rule_and_clock_source_have_gaps():
     assert (
         "two instances" in (ROOT / "MISSION-2.md").read_text()
         and "R-14" in (ROOT / "MISSION-2.md").read_text()

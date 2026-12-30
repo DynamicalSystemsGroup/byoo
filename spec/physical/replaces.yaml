@@ -1,5 +1,5 @@
 replaces:
-- component: s-logging-stores
+- component: s-ledger-stores
   pd: PD-4
   adds_core: 265
   modules:
@@ -37,9 +37,9 @@ replaces:
   pd: PD-5
   adds_core: 120
   modules: []
-  note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_flight (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held
+  note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_contract (CN-54 gives the first mission's state port's implementations to the domain adapters, not to a byoo-held
     store).
-- component: s-processor-jobs
+- component: s-oracle-jobs
   pd: PD-5
   adds_core: 35
   modules: []
@@ -49,7 +49,7 @@ replaces:
   adds_core: 50
   modules: []
   note: File stand-in of verified claim sets; the first mission's oidc.py is in packages/byoo-surface (outside src/byoo) and PD-7 says it is not carried.
-- component: role_policy_core
+- component: roles_slot_core
   pd: PD-7
   adds_core: 50
   modules:
@@ -58,7 +58,7 @@ replaces:
     certainty: possible
     why: 'Docstring: ''may a role take an action'' (role, action, stage/status query, allow/deny); notes/mission-2/research/concept-audit.md CN-28 ''moved out'' to the role-process coupling, status/stage
       keys dropped; PD-7 builds that role check directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded from likely (WP15-Uf): CN-28 says ''moved
-      out'', not removed; kept process/status.py and tiers/waiver.py import it; PD-7''s 50-line role policy is not a drop-in'
+      out'', not removed; kept process/status.py and tiers/waiver.py import it; PD-7''s 50-line roles-slot core is not a drop-in'
 - component: wire_codec
   pd: PD-2
   adds_core: 130
@@ -70,7 +70,7 @@ replaces:
   modules: []
   note: PD-3 edits spec/functional/base.py canonical (PD-3 line 100), not src/byoo/step/canonical.py (plain-copy hardening of action parameters, CN-68 'block'). It supersedes only the Record.id hash expression
     inside records/kinds.py (sprints/S3 'Research reused'), a few lines of a 526-line module.
-- component: adapter_flight
+- component: adapter_contract
   pd: PD-6
   adds_core: 330
   modules: []
@@ -148,16 +148,16 @@ replaces:
   pd: PD-10
   adds_core: 65
   modules: []
-  note: PD-10 adds permit data and a landing re-check; the first mission's stale test (step/step.py STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
-- component: surface_seam
+  note: PD-10 adds permissible-decision data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
+- component: adapter_seam
   pd: PD-1
   adds_core: 0
-  surface_lines: 550
+  adapter_lines: 550
   modules:
   - path: records/command.py
     lines: 640
     certainty: possible
-    why: notes/mission-2/research/concept-audit.md CN-63 'moved out' to the surface (the command line adapter, R-2); PD-1's seam is the surface and its Call says the command line is an adapter over the
+    why: notes/mission-2/research/concept-audit.md CN-63 'moved out' to the adapter (the command line adapter, R-2); PD-1's seam is the adapter and its Call says the command line is an adapter over the
       same interface, but PD-1 does not name the records command, a vault CLI (init, check, one subcommand per kind) that may instead leave with the SCAT class
   - path: records/__main__.py
     lines: 7
@@ -166,9 +166,9 @@ replaces:
 - component: authority_http_wrapper
   pd: PD-7
   adds_core: 0
-  surface_lines: 80
+  adapter_lines: 80
   modules: []
-  note: Surface wrapper; new.
+  note: Adapter wrapper; new.
 kept_unreplaced:
 - path: __init__.py
   lines: 21
@@ -367,7 +367,7 @@ kept_unreplaced:
   lines: 748
   audit_verdict: moved out (partly; the hardening stays)
   unquantified: true
-  why: notes/mission-2/research/concept-audit.md CN-54 gives the state port's implementations to the domain adapters (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays;
+  why: notes/mission-2/research/concept-audit.md CN-54 gives the first mission's state port's implementations to the domain adapters (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays;
     no record sizes the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
 - path: step/step.py
   lines: 941
@@ -392,7 +392,9 @@ kept_unreplaced:
 summary:
   baseline: 15029
   limit: 14998
-  added_core: 1665
+  # the sum of `adds_core` over all components: the lines added to `src/byoo`, the core's own 1,010 and the hookups' 655
+  # (the map's "core lines added" counts the core apart from the hookups)
+  added_src_lines: 1665
   new_extras: 290
   moved_to_extra: 1045
   removed_lines_by_certainty:

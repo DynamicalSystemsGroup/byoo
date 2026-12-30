@@ -1,0 +1,479 @@
+WP20-G2 DRIVER RECORD: the second glossaries unit (G-2): the six status lines (D-6) and the R-7 test. Builder. Branch WP20-G2, cut from dev e887e285 (records units R0, RA, RP, RF, RL-1 to RL-3 merged). G-1 (WP20-G) builds beside this unit and is not merged.
+Written Tue Dec 29 05:44:04 EST 2026 (from TZ=America/New_York date); first committed 9fc9d1f9, then fixed forward (5(c)), then the review's small round (section 11).
+
+SCOPE (ACE call F): the six records' status lines restated from the decisions files (spec.md:5, board.md:5, FA-1.md:5, placement.md:5, crew-stations.md:7, test-design.md:5), the new test tests/scripts/test_status_lines.py (R-7), and the rows the new test's ids need in the rename list. Not touched: the tools (frozen), the approved glossary, G-1's files, R0's tests, every other line of the six files.
+
+1. WHAT THE RECORDS ARE (the decisions files): WP14c accepted Sat 26 Dec 2026, 21:21 (work-packages/WP14c-decisions.md, 'WP14c accepted'); WP14d accepted Sun 27 Dec 2026, 16:27 (WP14d-decisions.md, 'Accepted ... through A-14'); WP15 accepted Sun 27 Dec 2026, 16:27 (WP15-decisions.md, 'Accepted ... with the review's gaps noted'). The lines say it in the glossary's words and the records' own style (synthesised, no quotation): accepted by the chief engineer, which package, when, and where the decisions file records it. The supersession statement of spec.md and each line's deliverable and scope reference are kept.
+
+2. THE SIX LINES (read at dev e887e285; the line numbers are Phase A's and each was confirmed; the new text is Phase A's section 2.7):
+notes/mission-2/functional/spec.md:5
+  OLD | **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 7, with the departures in section 7. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
+  NEW | **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Accepted by the chief engineer on 26 Dec 2026 at 21:21 (`work-packages/WP14c-decisions.md`): sections 1 to 7, with the departures in section 7. It supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
+
+notes/mission-2/logical/board.md:5
+  OLD | **Status** | WP14d, deliverable D-1 (`work-packages/WP14d-scope-of-work.md`). Draft for the fresh review |
+  NEW | **Status** | WP14d, deliverable D-1 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
+
+notes/mission-2/logical/FA-1.md:5
+  OLD | **Status** | WP14d, deliverable D-10 (`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). Draft until WP14d is accepted |
+  NEW | **Status** | WP14d, deliverable D-10 (`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
+
+notes/mission-2/logical/placement.md:5
+  OLD | **Status** | WP14d, deliverable D-11 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
+  NEW | **Status** | WP14d, deliverable D-11 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
+
+notes/mission-2/logical/crew-stations.md:7
+  OLD | **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
+  NEW | **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
+
+notes/mission-2/physical/test-design.md:5
+  OLD | **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Draft for the fresh review |
+  NEW | **Status** | WP15, deliverable D-5 (`work-packages/WP15-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27, with the review's gaps noted (`work-packages/WP15-decisions.md`) |
+
+3. THE R-7 TEST (tests/scripts/test_status_lines.py, 279 lines, 26 collected ids; reads `STATUS_FILES` from the source of tests/scripts/rename_list_checks.py by `ast` and edits nothing of R0's; see 5(c)): `line_problems(path, text, root)` reads one record's status row (among the first 12 lines, exactly one) and fails when: it reads 'Draft'; it does not say 'Accepted'; it is not the line of the expected package; the scope reference has gone or the scope file does not exist; it does not say the expected time as 'DD Mon YYYY at HH:MM'; the file's own extra statement has gone (spec.md: 'supersedes `notes/mission-2/architecture/math-spec.md`'; test-design.md: 'with the review's gaps noted'); it names no decisions file, the file is another package's, or does not exist; or the decisions file has no row whose time cell is that day and time (weekday free) and whose text says accepted. `file_problems(files, expected)` fails on a file of STATUS_FILES with no expectation and on an expectation with no file in it; `status_files_of(source)` reads the tuple from a module's source and fails when it is not assigned. Real tests: the six files equal STATUS_FILES as the checks' source assigns it; each line passes (parametrised by file); no 'Draft' in the first 12 lines of any of the six. Fault cases (each on a small repository in tmp_path, each asserting exactly one problem): a 'Draft' left; no status line (the row renamed, and the row after line 12); not 'Accepted'; a decisions path missing (the file gone; the line naming none); a decisions file of another package; a time no row has (the line's time wrong; the row's time wrong); a row at the time that does not say accepted; a scope reference gone or its file gone; a line of another package; a supersession or a note gone; a file not in STATUS_FILES (and an expectation without one); the reader of the source (found, and not assigned).
+   RED BEFORE: on the base with the test copied in (replay below): `12 failed, 14 passed` (the 6 real line tests and the 6 draft tests fail on the six Draft lines; the fault cases and the file-set test pass because they carry their own small data). GREEN AFTER: `26 passed`.
+   MUTATIONS OF THE REAL RECORDS (mut.sh, run on a scratch mini-root holding the test, R0's module, the six files and the decisions and scope files; each shown, none touches the worktree): see section 6.
+
+4. THE SCRIPTS: recs.py: six hand edits, each a whole line at a stated line number: the old line exactly, or the new line exactly (already done); every file is read before any is written; any other state refuses (exit 1, nothing written); line endings are kept; a second run edits 0. checks.py (after): each line equals the new line, holds no 'Draft', and against a second clone of the base the file differs from the base in that one line only (same line count) and the base line is the old line. ids.py: the 26 ids pytest collects from the new test file, as `| G2 | added | - | id |` rows after the last row of the rename list's 'Test ids' table; idempotent. replay.sh, mut.sh: below.
+
+5. THE RENAME LIST AND THE GUARDS (three things, each decided by reading the checker): (a) HAND-OVER ROW 'The six status lines (D-6)' STAYS. R0's `handover_problems` (tests/scripts/test_rename_list.py::test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2) needs a row for 'status line' and the path of each of the six files in the hand-over rows' text, and reads each file at Q2; without the row the test is red (and its own mutation test too). It is true as written (the files read 'Draft' at Q2). The last unit that retires the hand-over rows retires it with the check. (b) THE NEW TEST FILE'S IDS: coverage_problems (test_the_ids_collected_equal_the_baseline_as_the_list_maps_it, test_a_live_added_row_taken_away_is_found_on_the_real_collection) is live and names every collected id of a file outside the baseline as 'collected, not named by the list' unless the file is in rc.EXEMPT, which lives in the frozen tests/scripts/rename_list_checks.py (the four exempt files). Not editable here, so the ids are `added` rows (the form the checker accepts for any id not in the baseline): 26 rows, unit G2, written by ids.py. FLAG for the ACE: G-1's R-6 test file meets the same check; the clean mechanism is one row each in rc.EXEMPT (a tool edit, the ACE's gate), after which the 26 rows go; the lean here is the rows (no tool edit) and no more in this unit.
+   (c) THE TEST DOES NOT IMPORT R0's MODULE. The brief said it imports `rc.STATUS_FILES`; the first full check at the committed head was red: tests/test_no_state_at_import.py::test_no_helper_that_two_test_files_import_holds_a_cache refuses a helper that two test files import and that holds a cache (rename_list_checks.py:216 `tracked`, :506 `name_words`), and the second importer was this test. The module is frozen, so the test reads the constant from the module's source (`ast`, one tuple literal), still from R0's own constant and not a copy. FLAG for the ACE: G-1's R-6 test, which needs `rc.new_names` and the like, cannot import the module either unless the caches go or the guard allows them (both tool-side); the lean is that R-6 reads what it needs the same way or the ACE rules.
+   Kept rows: none changes (R0's `tree_hits` over the design set: the six new lines hit no term of the rename table; `uv run python tests/scripts/rename_list_checks.py` prints `6275 hits, every one a kept row`, the same as at the base).
+
+6. MUTATIONS (shown, each undone: they run on scratch copies; the worktree was not touched). Output of mut.sh:
+== M1 an old line changed (board: 'fresh' -> 'first')
+other notes/mission-2/logical/board.md:5
+refused, nothing written: neither the old line nor the new line at notes/mission-2/logical/board.md:5
+exit 1
+files changed from the base: 0
+== M2 a line number moved (crew-stations 7 -> 6)
+other notes/mission-2/logical/crew-stations.md:6
+refused, nothing written: neither the old line nor the new line at notes/mission-2/logical/crew-stations.md:6
+exit 1
+files changed from the base: 0
+== M3 the new text keeps 'Draft' (checks.py refuses)
+notes/mission-2/logical/board.md:5: still reads 'Draft'
+notes/mission-2/logical/board.md:5: the line is not the new line
+status lines: 2 faults
+exit 1
+== M4 a second line of a file changed (checks.py refuses)
+notes/mission-2/logical/FA-1.md: lines changed from the base: [3, 5], expected [5]
+status lines: 1 faults
+exit 1
+== R-7 on the unmutated mini-root
+26 passed in 0.04s
+== M5 'Draft' put back into placement.md:5
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/placement.md]
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_reads_draft_nowhere_in_the_head_of_its_record[notes/mission-2/logical/placement.md]
+2 failed, 24 passed in 0.06s
+== M6 a time no row has (test-design 16:27 -> 16:28)
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/physical/test-design.md]
+1 failed, 25 passed in 0.06s
+== M7 the accepted row taken out of WP14c-decisions.md
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/functional/spec.md]
+1 failed, 25 passed in 0.06s
+== M8 the status line deleted from crew-stations.md
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/crew-stations.md]
+1 failed, 25 passed in 0.06s
+== M9 the decisions path of FA-1.md names a file that is not there
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/logical/FA-1.md]
+1 failed, 25 passed in 0.05s
+== M10 the supersession of spec.md taken out
+FAILED tests/scripts/test_status_lines.py::test_a_status_line_says_accepted_by_which_package_when_and_where[notes/mission-2/functional/spec.md]
+1 failed, 25 passed in 0.06s
+== M11 a file taken out of R0's STATUS_FILES
+FAILED tests/scripts/test_status_lines.py::test_the_six_files_are_the_status_files_of_the_rename_list_checks
+1 failed, 25 passed in 0.06s
+== G1 two status rows allowed (len != 1 -> len < 1)
+FAILED tests/scripts/test_status_lines.py::test_a_record_without_a_status_line_is_found
+1 failed, 25 passed in 0.06s
+== G2a the verdict anywhere in the row (the old rule)
+FAILED tests/scripts/test_status_lines.py::test_a_row_at_the_time_that_does_not_say_accepted_is_found
+1 failed, 25 passed in 0.05s
+== G2b the verdict without 'not ' and 'un' before it
+FAILED tests/scripts/test_status_lines.py::test_a_row_at_the_time_that_does_not_say_accepted_is_found
+1 failed, 25 passed in 0.05s
+== G3a an annotated assignment ignored
+FAILED tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none
+1 failed, 25 passed in 0.06s
+== G3b a bare annotation read as a value
+FAILED tests/scripts/test_status_lines.py::test_the_status_files_are_read_from_the_source_of_the_checks_and_not_found_when_it_has_none
+1 failed, 25 passed in 0.07s
+
+7. REPLAY (bash replay.sh OUT from a fresh clone WITH HISTORY of the base, exit 0). Output:
+== R-7 on the base (red: 12 failed, 14 passed; the six lines read Draft)
+12 failed, 14 passed in 0.09s
+old   notes/mission-2/functional/spec.md:5
+old   notes/mission-2/logical/board.md:5
+old   notes/mission-2/logical/FA-1.md:5
+old   notes/mission-2/logical/placement.md:5
+old   notes/mission-2/logical/crew-stations.md:7
+old   notes/mission-2/physical/test-design.md:5
+applied 6 of 6 (already: 0)
+applied 0 of 6 (already: 6)
+status lines: ok
+== the test ids of the new file, as rows of the rename list (the second run adds nothing)
+added 26 rows after line 2696
+0 rows missing
+== R-7 after the edit (green)
+26 passed in 0.04s
+== R0: hand-over and kept rows
+232 passed, 1 skipped in 52.46s
+6275 hits, every one a kept row
+same: notes/mission-2/functional/spec.md
+same: notes/mission-2/logical/board.md
+same: notes/mission-2/logical/FA-1.md
+same: notes/mission-2/logical/placement.md
+same: notes/mission-2/logical/crew-stations.md
+same: notes/mission-2/physical/test-design.md
+same: work-packages/WP20-rename-list.md
+
+8. SIZE: hand lines: test_status_lines.py 279; the six lines 6 (the diff is 6 lines changed in 6 files); the 26 rename-list rows are generated. Under 600.
+
+9. READERS of the six lines: R0's hand-over check reads them at Q2 only (a `git show`), unaffected; no other test reads them (the full battery below).
+
+10. CHECKS: see the unit report (scripts/check.sh --full at the committed head).
+
+11. THE REVIEW'S SMALL ROUND (after G-2's reviews of 21de8aec; test, record and nothing of the six lines): (1) two status rows in the head are a fault case of their own (in test_a_record_without_a_status_line_is_found: a record whose second row is a copy of the status row is refused, '2 status lines'); (2) `row_with_time` now takes the verdict from the call cell (the second) with VERDICT = word 'accepted', not preceded by 'not ' or 'un', so 'Not accepted', 'not accepted yet', 'Unaccepted' and the word only in another cell are refused (fault cases in test_a_row_at_the_time_that_does_not_say_accepted_is_found); (3) `status_files_of` reads an annotated assignment (`STATUS_FILES: tuple[str, ...] = (...)`) and refuses a bare annotation with the same message 'is not assigned' (fault cases in the reader's test). The cases were folded into the existing tests, so the ids stay 26 and ids.py adds no row (0 rows missing). Each new guard disabled once goes red (section 6, G1 to G3b, in mut.sh), then undone.
+
+UNPACK CONVENTION: the files below (delimiters `================== rules/NAME`, up to the next delimiter or `================== end`) go into DIR/rules; the last copy of a name wins. The unit's worktree W holds the virtual environment (uv sync) and the branch; `bash DIR/rules/replay.sh OUT` replays the unit.
+================== rules/recs.py
+"""WP20-G2 record script: the six status lines (D-6), restated from the decisions files.
+
+    python recs.py [REPO]            apply (REPO defaults to the current directory)
+    python recs.py [REPO] --counts   print each line's state, apply nothing
+
+Six hand edits, each a whole line of one file at a stated line number: the old line exactly (or, when the script has
+run, the new line exactly).  Every file is read before any is written; if any line is neither, nothing is written
+and the exit status is 1.  A second run edits nothing.  Only these six lines are touched.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+SCOPE = "(`work-packages/{wp}-scope-of-work.md`)"
+HEAD = "| **Status** | {wp}, deliverable {d} " + SCOPE + ". "
+THROUGH = (
+    "Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 "
+    "(`work-packages/WP14d-decisions.md`) |"
+)
+
+# (file, line number, the old line, the new line)
+EDITS = [
+    (
+        "notes/mission-2/functional/spec.md",
+        5,
+        HEAD.format(wp="WP14c", d="D-2")
+        + "Draft: sections 1 to 7, with the departures in section 7. On acceptance it supersedes "
+        "`notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |",
+        HEAD.format(wp="WP14c", d="D-2")
+        + "Accepted by the chief engineer on 26 Dec 2026 at 21:21 "
+        "(`work-packages/WP14c-decisions.md`): sections 1 to 7, with the departures in section 7. "
+        "It supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |",
+    ),
+    (
+        "notes/mission-2/logical/board.md",
+        5,
+        HEAD.format(wp="WP14d", d="D-1") + "Draft for the fresh review |",
+        HEAD.format(wp="WP14d", d="D-1") + THROUGH,
+    ),
+    (
+        "notes/mission-2/logical/FA-1.md",
+        5,
+        "| **Status** | WP14d, deliverable D-10 "
+        '(`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). '
+        "Draft until WP14d is accepted |",
+        "| **Status** | WP14d, deliverable D-10 "
+        '(`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). ' + THROUGH,
+    ),
+    (
+        "notes/mission-2/logical/placement.md",
+        5,
+        HEAD.format(wp="WP14d", d="D-11") + "Draft, for the fresh review and the ACE |",
+        HEAD.format(wp="WP14d", d="D-11") + THROUGH,
+    ),
+    (
+        "notes/mission-2/logical/crew-stations.md",
+        7,
+        HEAD.format(wp="WP14d", d="D-3") + "Draft, for the fresh review and the ACE |",
+        HEAD.format(wp="WP14d", d="D-3") + THROUGH,
+    ),
+    (
+        "notes/mission-2/physical/test-design.md",
+        5,
+        HEAD.format(wp="WP15", d="D-5") + "Draft for the fresh review |",
+        HEAD.format(wp="WP15", d="D-5")
+        + "Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27, with the review's "
+        "gaps noted (`work-packages/WP15-decisions.md`) |",
+    ),
+]
+
+
+def read(path: Path) -> list[str]:
+    """The lines of a file with their line endings (only \\n ends a line; no other separator splits one)."""
+    with open(path, encoding="utf-8", newline="") as f:
+        return re.findall(r"[^\n]*\n|[^\n]+", f.read())
+
+
+def write(path: Path, lines: list[str]) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("".join(lines))
+
+
+def state(lines: list[str], n: int, old: str, new: str) -> str:
+    """'old', 'new' or 'other' for line n (1-based) of a file, ignoring the line ending."""
+    if n > len(lines):
+        return "other"
+    line = lines[n - 1].rstrip("\r\n")
+    return "old" if line == old else "new" if line == new else "other"
+
+
+def main(argv: list[str]) -> int:
+    counts_only = "--counts" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    root = Path(args[0] if args else ".")
+    texts: dict[str, list[str]] = {}
+    states: list[tuple[str, int, str]] = []
+    for path, n, old, new in EDITS:
+        if path not in texts:
+            texts[path] = read(root / path)
+        states.append((path, n, state(texts[path], n, old, new)))
+    for path, n, st in states:
+        print(f"{st:5} {path}:{n}")
+    if counts_only:
+        return 0
+    bad = [f"{p}:{n}" for p, n, st in states if st == "other"]
+    if bad:
+        print("refused, nothing written: neither the old line nor the new line at " + ", ".join(bad))
+        return 1
+    done = 0
+    for (path, n, _old, new), (_p, _n, st) in zip(EDITS, states, strict=True):
+        if st != "old":
+            continue
+        end = texts[path][n - 1][len(texts[path][n - 1].rstrip("\r\n")) :]
+        texts[path][n - 1] = new + end
+        done += 1
+    for path in {p for p, _n, _o, _w in EDITS}:
+        write(root / path, texts[path])
+    print(f"applied {done} of {len(EDITS)} (already: {len(EDITS) - done})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== rules/checks.py
+"""WP20-G2 checks of the status lines edit.
+
+    python checks.py [ROOT] [BASE]
+
+ROOT is the tree the script left (default: the current directory).  BASE is a clone or archive of the unit's base
+(optional).  For each of the six files: the line says what the Phase A text says, holds no 'Draft', and (with BASE)
+the file differs from BASE's in exactly that one line, line count unchanged.  Exit status 1 and a message per fault.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from recs import EDITS, read  # noqa: E402
+
+
+def problems(root: Path, base: Path | None) -> list[str]:
+    found = []
+    for path, n, old, new in EDITS:
+        lines = [x.rstrip("\r\n") for x in read(root / path)]
+        if len(lines) < n:
+            found.append(f"{path}:{n}: the file has no such line")
+            continue
+        if "Draft" in lines[n - 1]:
+            found.append(f"{path}:{n}: still reads 'Draft'")
+        if lines[n - 1] != new:
+            found.append(f"{path}:{n}: the line is not the new line")
+            continue
+        if base is not None:
+            before = [x.rstrip("\r\n") for x in read(base / path)]
+            if len(before) != len(lines):
+                found.append(f"{path}: the line count changed ({len(before)} -> {len(lines)})")
+                continue
+            changed = [i + 1 for i, (a, b) in enumerate(zip(before, lines, strict=True)) if a != b]
+            if changed != [n]:
+                found.append(f"{path}: lines changed from the base: {changed}, expected [{n}]")
+            if before[n - 1] != old:
+                found.append(f"{path}:{n}: the base line is not the old line")
+    return found
+
+
+def main(argv: list[str]) -> int:
+    root = Path(argv[0]) if argv else Path(".")
+    base = Path(argv[1]) if len(argv) > 1 else None
+    found = problems(root, base)
+    for f in found:
+        print(f)
+    print("status lines: " + ("ok" if not found else f"{len(found)} faults"))
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== rules/ids.py
+"""WP20-G2: the `added` rows of the new R-7 test file in the rename list's 'Test ids' table.
+
+    python ids.py [REPO]            append the missing rows (REPO defaults to the current directory)
+    python ids.py [REPO] --check    print what is missing, change nothing
+
+The checker's exemption table names whole test files that others created after Q2, but it is frozen in this unit,
+so the ids of tests/scripts/test_status_lines.py are written as `added` rows (the form the checker accepts for any id
+not in the baseline).  The ids are the ones pytest collects from the file.  A second run adds nothing.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+UNIT = "G2"
+FILE = "tests/scripts/test_status_lines.py"
+LIST = "work-packages/WP20-rename-list.md"
+
+
+def collected(root: Path) -> list[str]:
+    done = subprocess.run(
+        [sys.executable, "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", FILE],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return [ln for ln in done.stdout.splitlines() if ln.startswith(FILE + "::")]
+
+
+def main(argv: list[str]) -> int:
+    check = "--check" in argv
+    args = [a for a in argv if not a.startswith("--")]
+    root = Path(args[0] if args else ".")
+    path = root / LIST
+    with open(path, encoding="utf-8", newline="") as f:
+        lines = f.read().split("\n")
+    start = lines.index("## Test ids")
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    last = max(i for i in range(start, end) if lines[i].startswith("| "))
+    have = {ln for ln in lines[start:end]}
+    new = [
+        f"| {UNIT} | added | - | `{i}` |" for i in collected(root) if f"| {UNIT} | added | - | `{i}` |" not in have
+    ]
+    print(f"{len(new)} rows missing")
+    if check or not new:
+        return 1 if (check and new) else 0
+    lines[last + 1 : last + 1] = new
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(lines))
+    print(f"added {len(new)} rows after line {last + 1}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+================== rules/replay.sh
+#!/bin/bash
+# Replay of WP20-G2 from a fresh clone WITH HISTORY (R0's checks read the rename list's Q2 commit) of the unit's base.
+#   bash replay.sh OUT     (this file's folder holds recs.py and checks.py; W is the unit's worktree: the clone's source,
+#                           the owner of the virtual environment and of the R-7 test file, which is hand-written)
+# Steps: R-7 red on the base; recs.py twice (the second edits nothing); checks.py against a second clone of the base;
+# the 26 `added` rows of the new test file's ids (ids.py, twice); R-7 green; R0's checks green (the id coverage, the hand-over,
+# the kept rows); `cmp` of the six files and the rename list with the worktree's. Exit 1 on any failure.
+set -u
+D="$(cd "$(dirname "$0")" && pwd)"
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G2}
+BASE=${BASE:-e887e2854f5adb78bfdbb3d2d5baf15e529b431f}
+OUT=$1
+rc=0
+rm -rf "$OUT" "$OUT.base"
+git clone -q "$W" "$OUT" && git -C "$OUT" checkout -q "$BASE" || exit 1
+git clone -q "$W" "$OUT.base" && git -C "$OUT.base" checkout -q "$BASE" || exit 1
+PY="$W/.venv/bin/python"
+cd "$OUT" || exit 1
+cp "$W/tests/scripts/test_status_lines.py" tests/scripts/
+echo "== R-7 on the base (red: 12 failed, 14 passed; the six lines read Draft)"
+"$PY" -B -m pytest -q -p no:cacheprovider tests/scripts/test_status_lines.py 2>&1 | tail -1
+"$PY" -B "$D/recs.py" . || exit 1
+"$PY" -B "$D/recs.py" . | tail -1
+"$PY" -B "$D/checks.py" . "$OUT.base" || exit 1
+echo "== the test ids of the new file, as rows of the rename list (the second run adds nothing)"
+"$PY" -B "$D/ids.py" . | tail -1
+"$PY" -B "$D/ids.py" . | tail -1
+echo "== R-7 after the edit (green)"
+"$PY" -B -m pytest -q -p no:cacheprovider tests/scripts/test_status_lines.py 2>&1 | tail -1 | tee /dev/stderr | grep -q "26 passed" || rc=1
+echo "== R0: hand-over and kept rows"
+"$PY" -B -m pytest -q -p no:cacheprovider tests/scripts/test_rename_list.py 2>&1 | tail -1 | tee /dev/stderr | grep -q " passed" || rc=1
+"$PY" -B tests/scripts/rename_list_checks.py | tail -1
+for f in notes/mission-2/functional/spec.md notes/mission-2/logical/board.md notes/mission-2/logical/FA-1.md \
+         notes/mission-2/logical/placement.md notes/mission-2/logical/crew-stations.md notes/mission-2/physical/test-design.md \
+         work-packages/WP20-rename-list.md; do
+  if cmp -s "$f" "$W/$f"; then echo "same: $f"; else echo "DIFF: $f"; rc=1; fi
+done
+exit $rc
+================== rules/mut.sh
+#!/bin/bash
+# Mutations of recs.py and of the files, each shown and undone (they run on scratch copies; the worktree is untouched).
+S=${S:-/private/tmp/claude-501/s/139381849355/scratchpad/g2}
+W=${W:-/Users/z/Documents/GitHub/byoo-wt/WP20-G2}
+BASE=${BASE:-e887e2854f5adb78bfdbb3d2d5baf15e529b431f}
+PY="$W/.venv/bin/python"
+F="notes/mission-2/functional/spec.md notes/mission-2/logical/board.md notes/mission-2/logical/FA-1.md notes/mission-2/logical/placement.md notes/mission-2/logical/crew-stations.md notes/mission-2/physical/test-design.md"
+fresh() { # a mini-root of the six files at the base
+  rm -rf $S/mroot && mkdir -p $S/mroot && for f in $F; do mkdir -p $S/mroot/$(dirname $f); git -C $W show $BASE:$f > $S/mroot/$f; done
+}
+changed() { n=0; for f in $F; do git -C $W show $BASE:$f | cmp -s - $S/mroot/$f || n=$((n+1)); done; echo "files changed from the base: $n"; }
+run() { # name, sed-expr on recs.py
+  rm -rf $S/mrules && mkdir $S/mrules && cp $S/rules/checks.py $S/mrules/ && sed "$2" $S/rules/recs.py > $S/mrules/recs.py
+  cmp -s $S/rules/recs.py $S/mrules/recs.py && { echo "$1: MUTATION DID NOT CHANGE THE SCRIPT"; return; }
+  fresh; echo "== $1"; (cd $S/mroot && $PY -B $S/mrules/recs.py . | grep -v "^old\|^new"; echo "exit ${PIPESTATUS[0]}"); changed
+}
+run "M1 an old line changed (board: 'fresh' -> 'first')" 's/d="D-1") + "Draft for the fresh review/d="D-1") + "Draft for the first review/'
+run "M2 a line number moved (crew-stations 7 -> 6)" $'/crew-stations.md",$/{\nn\ns/7,/6,/\n}'
+echo "== M3 the new text keeps 'Draft' (checks.py refuses)"
+fresh; (cd $S/mroot && $PY -B $S/rules/recs.py . >/dev/null; sed -i '' '5s/Accepted by the chief engineer through A-14/Draft, accepted by the chief engineer through A-14/' notes/mission-2/logical/board.md; $PY -B $S/rules/checks.py . ; echo "exit $?")
+echo "== M4 a second line of a file changed (checks.py refuses)"
+fresh; (cd $S/mroot && $PY -B $S/rules/recs.py . >/dev/null; sed -i '' '3s/^/x/' notes/mission-2/logical/FA-1.md; mkdir -p $S/mbase && rm -rf $S/mbase/* && for f in $F; do mkdir -p $S/mbase/$(dirname $f); git -C $W show $BASE:$f > $S/mbase/$f; done; $PY -B $S/rules/checks.py . $S/mbase; echo "exit $?")
+# R-7 on the real records: a mini-root holding the test, R0's module, the six files and the decisions and scope files
+rmini() {
+  rm -rf $S/rroot && mkdir -p $S/rroot/tests/scripts $S/rroot/work-packages
+  cp -R $W/scripts $S/rroot/scripts; cp $W/LICENSE $W/NOTICE $S/rroot/; cp $W/tests/scripts/test_status_lines.py $W/tests/scripts/rename_list_checks.py $S/rroot/tests/scripts/
+  for f in $F; do mkdir -p $S/rroot/$(dirname $f); cp $W/$f $S/rroot/$f; done
+  cp $W/work-packages/WP14c-decisions.md $W/work-packages/WP14d-decisions.md $W/work-packages/WP15-decisions.md $S/rroot/work-packages/
+  cp $W/work-packages/WP14c-scope-of-work.md $W/work-packages/WP14d-scope-of-work.md $W/work-packages/WP15-scope-of-work.md $S/rroot/work-packages/
+}
+rtest() { (cd $S/rroot && $PY -B -m pytest -q -p no:cacheprovider tests/scripts/test_status_lines.py 2>&1 | grep -E "^FAILED|^ERROR|passed|failed" | cut -c1-200); }
+echo "== R-7 on the unmutated mini-root"; rmini; rtest
+echo "== M5 'Draft' put back into placement.md:5"; rmini
+sed -i '' '5s/Accepted by the chief engineer through A-14/Draft. Accepted by the chief engineer through A-14/' $S/rroot/notes/mission-2/logical/placement.md; rtest
+echo "== M6 a time no row has (test-design 16:27 -> 16:28)"; rmini
+sed -i '' '5s/16:27/16:28/' $S/rroot/notes/mission-2/physical/test-design.md; rtest
+echo "== M7 the accepted row taken out of WP14c-decisions.md"; rmini
+grep -v "^| Sat 26 Dec 2026, 21:21 " $W/work-packages/WP14c-decisions.md > $S/rroot/work-packages/WP14c-decisions.md; rtest
+echo "== M8 the status line deleted from crew-stations.md"; rmini
+sed -i '' '7d' $S/rroot/notes/mission-2/logical/crew-stations.md; rtest
+echo "== M9 the decisions path of FA-1.md names a file that is not there"; rmini
+sed -i '' '5s/WP14d-decisions/WP14d-decisionz/' $S/rroot/notes/mission-2/logical/FA-1.md; rtest
+echo "== M10 the supersession of spec.md taken out"; rmini
+sed -i '' '5s/It supersedes `notes\/mission-2\/architecture\/math-spec.md`, //' $S/rroot/notes/mission-2/functional/spec.md; rtest
+echo "== M11 a file taken out of R0's STATUS_FILES"; rmini
+sed -i '' '/"notes\/mission-2\/logical\/board.md",$/d' $S/rroot/tests/scripts/rename_list_checks.py; rtest
+# the guards of the checks themselves (the fix round): each disabled once in a copy of the test, which must go red
+gmut() { # name, sed-expr on the copy of the test
+  rmini; sed -i '' "$2" $S/rroot/tests/scripts/test_status_lines.py
+  cmp -s $S/rroot/tests/scripts/test_status_lines.py $W/tests/scripts/test_status_lines.py && { echo "$1: MUTATION DID NOT CHANGE THE TEST"; return; }
+  echo "== $1"; rtest
+}
+gmut "G1 two status rows allowed (len != 1 -> len < 1)" 's/if len(lines) != 1:/if len(lines) < 1:/'
+gmut "G2a the verdict anywhere in the row (the old rule)" 's/if cell.match(row) and len(cells) > 2 and VERDICT.search(cells\[2\]):/if cell.match(row) and "accepted" in row.lower():/'
+gmut "G2b the verdict without 'not ' and 'un' before it" 's/(?<!not )(?<!un)//'
+gmut "G3a an annotated assignment ignored" 's/elif isinstance(node, ast.AnnAssign) and node.value is not None:/elif False:/'
+gmut "G3b a bare annotation read as a value" 's/elif isinstance(node, ast.AnnAssign) and node.value is not None:/elif isinstance(node, ast.AnnAssign):/'
+================== end

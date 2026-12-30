@@ -1,0 +1,208 @@
+# byoo glossary
+
+Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47, and *policy* added by his ruling at 16:25. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+
+## What byoo does
+
+**byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
+
+Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and a way to evaluate outcomes, through metrics or by judgement, left open to adjudication. The game becomes a means of governing an organisation populated by participants within the fieldsite.
+
+**Why software.** byoo moves the locus of coordination from tacit agreements and documents into a natively version-controlled substrate. Its world models remain tools; the substrate is what transforms. This is self-governance after endemic generative AI.
+
+**Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
+
+Underneath, a game is a distributed control system. It sees the world only through a world model that respects what can be observed and what can be acted upon. A game respects the limits of this representation and works effectively and legitimately within those limits.
+
+**Every game is a dynamic game.** Play moves a state of play forward through time under the game's laws of motion. Each part is a slot, filled by a component that meets the slot's contract. A game **must** have a world model and rules, the two parts of the ontology the user must bring. It **should** have roles, metrics, a ledger and playbooks, each optional but easy to add, and it **may** have couplings. Its **game profile** says which of these it fills: a *bare game* has only the two it must have, and a *full game* has every one it should. An empty slot is not model-free: it is a modelling choice.
+
+**Three principles for every game:**
+1. **Make the right way the easy way.** What is right comes from governance.
+2. **As simple as possible, but no simpler.** A stable pattern of behaviour is the goal. Build the simplest world model that reliably produces it.
+3. **Evolve the game rather than future-proof it.** Legible and effective is more legitimate than future-proofed but inscrutable. Configuration management and release control can be used to implement the rules of change.
+
+**How to read the entries.** Each gives the everyday sense, byoo's sense, and the gap between them:
+- **same:** use the word as people already do;
+- **narrower:** byoo means one part of the everyday sense, and says so once;
+- **broader:** byoo's sense covers more than the everyday sense;
+- **defined:** a word people will not know, which byoo has to define.
+
+**The name.** byoo stands for *bring your own ontology*, and is said "by you", for the self-governance it serves. *Ontology* has its computer-science sense. It is a designed artefact that specifies the vocabulary for modelling a domain: its classes of things, their attributes and relationships, what each means, and the constraints on using them consistently. It sits at the level of meaning, apart from any implementation, and may take any form, from a plain glossary to a logical theory; an ontology in RDF Schema or OWL is one narrower way to write one (Gruber, *Ontology*, in the *Encyclopedia of Database Systems*, 2009; [PDF](https://tomgruber.org/writing/definition-of-ontology.pdf)). What a user brings is their game's ontology: at least its world model and rules, and whatever else they add, such as what an identity is. To commit to an ontology is to keep what one says and does at an interface consistent with it, whatever one's internal workings. So a game's players, people or agents, commit to its world model and rules at the game's interface, and need not think in those terms inside. byoo's ontologies explicitly include dynamics. The laws of motion are part of what is specified, as constraints on how the state of play may change.
+
+The theory behind byoo comes from three places: Ostrom's work on rules, at the top, with governance; AI engineering, in the middle, with the players; and distributed control and potential games, at the bottom, in the game as a control system. It is built into the software and the guides, and no reader needs it to use byoo.
+
+## 1. People and responsibilities
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **participant** | someone who takes part | A person in the world around a game. Participants may take part in its governance, and they experience outcomes, which happen in the world. Participants are always human | narrower |
+| **governance** | who decides, and how | Whoever sets the goals, provides resources and authority, adopts changes to the game, and answers for it. byoo does not say who that is or how they decide | same |
+| **game designer** | someone who designs games | Writes the game, calibrates its metrics, reads the ledger and logs, and proposes changes | same |
+| **custodian** | a caretaker of something held in trust | Provides, runs and secures the game's facilities, puts adopted versions into use, and keeps the logs | narrower |
+| **player** | someone who takes part in a game | Whoever makes moves inside the game: players are in the game, participants in the world. Inside the game it is always just *player*, never saying whether the player is a person, directly or with an assistant, or an agent. Every player has an identity in the game's own sense, which may be none (see *identity*) | narrower. Say once that an agent can be a player |
+| **identity** | who someone is | What a game holds of who a player is. What an identity is belongs to the ontology the user brings: anything from nothing, for anonymous and indistinguishable players, to a strict identity regime. byoo binds only to an abstract contract; identity standards are ones a component may meet, never dependencies | narrower |
+| **agent** | an AI agent, which acts for someone | An AI agent acting for a principal. Used outside the game; inside it, an agent is a player, with a known human principal. Outside the game, an agent whose principal is unknown is treated as a possible threat, not presumed aligned | narrower |
+| **principal** | who an agent acts for | The participant an agent acts for, who bounds what it may do and answers for what it does. An agent always has one. When an organisation provides the agent, the custodian provisions and handles it | narrower |
+| **assistant** | an AI that helps a person | An AI that helps a participant. It is a tool while it only advises, and an agent once it makes moves itself | narrower |
+| **stakeholder** | anyone with a stake | Anyone the game affects: the participants, and those affected by what it does at the fieldsite | same |
+
+## 2. The game and its setting
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **game** | an activity with rules and players; also a pastime | A world model and rules, usually with roles, metrics, a ledger and playbooks, that players play to coordinate real work. Each adopted version is a *game version* | narrower. Say once that the game is serious work |
+| **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. Good enough for play, not a model of everything, and judged by whether it serves play, not by whether it is true | narrower |
+| **state of play** | where a game stands | The current values of the world model's facts. It is the game's picture of the world, not the world | same |
+| **laws of motion** | how things move | How the facts change: when a move is applied, and on their own as the world changes. They encode the game's understanding of cause and effect, in interpretable parts of the ontology the user brings, not claims about the world | narrower |
+| **fieldsite** | a real place studied in the field | The real setting a game is laid over: the organisation, its people and practices, the work, and the world. It is studied before the game is designed | narrower |
+| **world** | everything out there | What lies beyond the game at its fieldsite, which the game can only observe and actuate | narrower |
+| **goals** | what we are trying to achieve | What governance wants the game to achieve at its fieldsite: its purpose, made specific. There are usually several, and they compete, so they are balanced and met well enough, not maximised | same |
+| **facilities** | the buildings and services something needs to operate | Everything the custodian provides and runs for a game, taken together: where it runs, its storage, its hookups, the means of sign-in and access, the logs, and the means to release a version | narrower |
+
+## 3. Playing
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **situation** | the circumstances someone is in | What one player faces at one moment: what it can see, which actions it can take, the machinery that resolves its choice, and the playbook, where there is one, that guides it | narrower |
+| **action** | something someone does | A kind of thing a player can do in its situation: **read** (query: look something up inside the game), **write** (change the state of play) or **execute** (ask an oracle to work something out). As a mass noun, as in the opening line, *action* keeps its everyday sense | narrower |
+| **move** | something a player does in a game | One write or execute a player takes, now; a read is a query, not a move. The game **resolves** a move: checks it, applies it to the state of play, and, where there is a ledger, enters it there | narrower |
+| **result** | what something came to | How a move was resolved: refused, stale (the state of play changed since the player looked), applied, or applied and actuated. A warning can come with any of them. A result is in the game; it never stands in for an outcome | narrower |
+| **case** | one instance of something to handle | One item moving through the stages of play, such as one order or one request | same |
+| **stage** | a step in a process | One of the named steps a case moves through, as the rules lay them out. The stage decides which actions are available, and each stage limits what may be written | same |
+| **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). Admissibility depends only on the state of play, never on who is moving; permissibility depends on who is moving, through the roles; in a permissionless game every admissible move is permissible. The rules also lay out the stages each case moves through | narrower |
+| **role** | a part someone plays; a job | A position in the game. It sets which actions are permissible for the player who holds it, so permission attaches to players through roles. A game with no role differentiation has one role, held by every player. The roles slot also holds players' identity: who each one is, and which roles they hold. If it does not define identity, identity is inherited from the tools and services the game acts on. A game with no roles slot at all is *permissionless* | narrower |
+| **session** | a period of use | A bounded sequence of related activity by one player in the game: it is started and ended, and what happens in it belongs together | narrower |
+| **turn** | a player's go | One pass by a player within a session: for an agent, one pass of its loop; for a person or an assistant, one exchange. It may hold many calls, queries and moves alike | broader |
+| **call** | a request | One request to the game: a query or a move | narrower |
+| **listing** | a list | The actions a player may take now, with what it needs to see to choose | narrower |
+| **query** | a question put to a database | A read: looking something up inside the game, in the state of play, the ledger or the listing. It never leaves the game; a question the game cannot answer from inside goes to an oracle | narrower |
+| **playbook** | a set of plays for given situations | The game's guidance for a situation: a markdown file saying what to do, once the state of play, role and stage have narrowed the choices. A person, an assistant or an agent can read it. It is guidance, not rules: the machinery enforces the rules, and the choice stays the player's | narrower |
+| **policy** | a course of action adopted by an organisation | A player's way of choosing: a mapping from what the player sees (the listing and features of the state of play) to a move. The rules say what is allowed; a policy chooses within them. It may be written by hand, follow a playbook, or be learned: a pipeline of classifiers or regressors can be one. The game supplies none; a policy belongs to a player, though a designer may write one for an agent | narrower |
+| **SOP** | a standard operating procedure | What players meet in a situation: the machinery, which enforces the rules through the calls they make, and the playbook, where there is one, which guides their choice | narrower |
+| **machinery** | the working parts | The procedures that turn a player's choice into a resolved move, and an actuation where there is one. Players meet it, with the game's playbooks where it has them, as SOPs. Without it, a game is only a description | narrower |
+
+## 4. Between the game and the world
+
+A game is a control system. These words keep apart what happens inside its world model and what reaches the world.
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **hookup** | a connection | How a game reaches outside itself: a **sensor** takes readings, each carrying its source, an **actuator** actuates, scoped to what it is provisioned to do and returning a receipt, and an **oracle** answers a question the game cannot answer by querying itself (see *oracle*). The custodian keeps hookups calibrated and secure, and replaces any that are compromised | narrower |
+| **oracle** | a source of authoritative answers | A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself. Its contract is a question in and an answer out, each interpretable through a declared schema or data dictionary that says what it means; whatever sits behind it, such as an AI model, a solver, a service or a lookup elsewhere, is free and hidden. Executes are answered by oracles, and a coupling is an oracle in a slot. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
+| **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
+| **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whether or not an actuation came first | narrower |
+| **outcome** | how things turned out | What happens in the world, as participants experience it. Outcomes are evaluated, through metrics or by judgement; measurement pulls them back into the game, where they can be analysed. The evaluation stays open to adjudication, and the game's results and metrics never replace the outcomes themselves | narrower |
+| **actuation** | making something move | The game acting on the world through a named actuator, for a resolved move: code shipped, money moved. An actuation never goes out unqualified. It carries which move and player it serves, what was asked, and when. The actuator returns a receipt, and only a later reading confirms what changed. Only an applied write can actuate, and only if it is not stale: the facts it relied on have not changed since the player looked | narrower |
+| **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
+| **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
+| **controllability** | how much can be steered | What the game can change in the world through its actuators, and so what it cannot | narrower |
+
+## 5. Measuring and recording
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **measure** | how something is quantified | A quantity computed from the state of play. A reading is about the world; a measure is about the game's picture of it | narrower |
+| **metric** | a number used to judge performance | A measure conditioned to be comparable with the others. Together the metrics make the game interpretable as a potential game: a quantified surrogate for governance's goals, not a fact about the world. Each has an acceptable range. Once a measure becomes a metric, play steers towards it and it drifts from what it stood for, so governance can change the metrics | narrower |
+| **potential** | stored energy, in physics | One function, built from the metrics, that improves when any player improves its own standing within the rules. Through it, the game is interpretable as a *potential game*, and coordination follows from each player pursuing its own aims | defined |
+| **ledger** | a book of accounts | The record of the trajectory of play: each move, by whom and why, its result, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
+| **logs** | low-level machine records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too. They come with the tooling, as part of the facilities, so every game has them; they are not a slot | same |
+| **reporting** | summaries for decision-makers | Rolled-up views of the ledger and the metrics, for governance and for any stakeholder. What they show bears on legitimacy | broader |
+
+## 6. Building and changing a game
+
+For game designers and custodians.
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **slot** | a place where something fits | A part of a game with a fixed job and a contract; a component fills it. A game **must** fill the world model and the rules, **should** fill the roles (with players' identity), the metrics, the ledger and the playbooks, and **may** add couplings | narrower |
+| **component** | a part | What fills a slot. Supplied by the designer, it may be built any way that meets the slot's contract | same |
+| **coupling** | a link between two parts | An optional rule linking slots, such as a permission that holds only while a metric is in its acceptable range. A coupling is an oracle in a slot, answering a boolean question over boolean facts from the slots. Its booleans are three-valued: true, false, or cannot be determined, and an unknown fact never silently counts as false. Its contract is these values in and one out, with the schemas, from the ontology the user brings, that say what each one means; behind that contract it can be anything. The slot holds its contract; what answers stays outside the game's machinery, computing over facts that a query can only look up | narrower |
+| **game profile** | (none) | Which optional slots a game fills: roles or none (*permissionless*), metrics or none (*unquantified*), a ledger or none (*memoryless*), playbooks or none, and couplings or none. Every byoo game is a dynamic game; the profile says what kind | defined |
+| **permissionless** | open to anyone | A game with no roles slot: admissibility alone decides what anyone can do, so it has no identity-based permissions, and its players need no distinguishing identity | narrower |
+| **unquantified** | not put into numbers | A game whose goals are not rolled up into metrics. Readings and measures still exist. It is not interpretable as a potential game, and it has no envelope, so no formal guarantee, harm bound or hazard. Some games fit their situation better this way, since metrics are surrogates for real goals | narrower |
+| **memoryless** | without memory | A game that keeps no ledger. Records still exist, but none is reduced to a record of its trajectory, so procedural legitimacy cannot be shown. Its next state depends only on the current state of play | narrower |
+| **bare game** | (none) | A game with only the two slots it must have: permissionless, unquantified, memoryless, and without playbooks | defined |
+| **full game** | (none) | A game with every slot it should have: roles, metrics, a ledger and playbooks. Couplings remain optional | defined |
+| **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
+| **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the tools participants already use, and, where the roles slot leaves identity empty, the identities those tools already hold. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | narrower |
+| **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
+| **rules of change** | how the rules get changed | The rules by which a game's own rules change: who may propose a revision, how it is decided, and how it is adopted and put into use. Governance sets them on its surface; play cannot change them. They are themselves part of the rules, and they name who adjudicates | same |
+| **adjudication** | settling a dispute | Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name, including how outcomes in the world were measured and judged. It keeps those choices contestable rather than taken for granted, and its rulings can lead to a revision | same |
+| **governance surface** | the controls a governing body can reach | The parameters through which governance can change the game, and through it the organisation: the goals, the metrics and their acceptable ranges, the rules and the rules of change, the roles, and the resources. What governance sees comes back separately, through the metrics, the ledger and reporting. It should be large enough to keep the goals reachable and no larger. Players are the fast inner loops of play; governance closes a slower outer loop around them, steering the game rather than making moves | defined |
+| **revision** | a change | A change to a game: written, adopted under the rules of change and put into use, producing a new game version. The adopted version is the one in force. Slow, where play is fast | same |
+| **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
+| **validation** | checking it is the right thing | Judging, as people, whether the game is fit for its purpose at the fieldsite. It is not a proof that the game is correct. The ledger serves it | same |
+
+## 7. What the rules guarantee
+
+These words appear when someone asks whether a game can be trusted, or what could go wrong. They are plain words for ideas from control and safety engineering, which [the crosswalk](crosswalk/crosswalk.md) maps; the theory is available, not required.
+
+| Word | Everyday sense | byoo's sense | Gap |
+|---|---|---|---|
+| **envelope** | the limits within which something operates safely | The range of play that counts as acceptable: every metric within its acceptable range. Set by governance's goals, encoded by the designer. Envelopes need metrics: each acceptable range works as a requirement, so whether the goals are met well enough can be checked formally (*satisficing*, in the crosswalk) | narrower |
+| **guarantee** | a promise | What the rules are written to ensure, whatever permitted moves players make: that play the game mediates stays within the envelope, and that it tends to return to the envelope if a disturbance knocks it out | narrower |
+| **reach** | what could happen | Every state of play the rules allow from here, whatever players choose. What lies outside the reach cannot happen through play | narrower |
+| **harm bound** | (none) | How far outside the envelope any player can push play while keeping to the rules, whatever it intends: the edge of the reach, measured against the envelope; zero where the guarantee holds | defined |
+| **sensitivity** | how strongly something responds | How much play changes when something small changes: a reading, a setting of the game, one player's move. A game with low sensitivity is harder to manipulate and easier to trust | same |
+| **hazard** | a source of danger | A state of play outside the envelope that could lead to harm at the fieldsite. The rules are written to keep play away from hazards | narrower |
+| **disturbance** | an upset | A failure, shock or attack from the world that pushes play off course | same |
+| **recovery** | getting back to normal | How play returns to the envelope after a disturbance, and how quickly | same |
+| **pattern** | something that keeps happening | A regularity the ledger shows holding over time | same |
+| **black box** | something judged only by what it does | A game seen only by its behaviour. Governance judges play this way (is it effective, within the envelope and towards the goals?), but steers through the glass box, on its governance surface | same |
+| **glass box** | something you can see into | A game whose rules, and its rules of change, anyone can read without touching its implementation. Effectiveness can be judged from outside, but substantive and procedural legitimacy need the glass box | narrower |
+| **white box** | something open to full inspection | A game open down to its implementation: the code, the facilities and the logs. This is the designer's and custodian's view, used for verification | narrower |
+| **legitimacy** | being accepted as rightful | Whether a game and its changes are accepted as rightful. It has three senses, which can disagree. **Substantive:** the participants judge its rules and their outcomes in the world good, by their values and its purpose. **Procedural:** the rules were followed, and changes came through the rules of change. **External:** outside parties, such as another organisation, a regulator or a state, accept it; each judges for itself, and they need not agree with the participants or with each other. The first two are internal: held by the game's own participants and its own record; the third is conferred from outside, and it matters at the hookups, where actuation depends on others accepting what the game does. Procedural legitimacy can be proved, from the ledger and the record of revisions; substantive legitimacy is argued | narrower |
+
+## 8. Words to avoid
+
+| Word | Why it misleads | Say instead |
+|---|---|---|
+| cause, effect | They are about the world, which byoo does not suppose it can truly know; outside direct actuation, cause is only the mirror of effect | laws of motion, for the game's understanding; actuation, then observation, for what happened |
+| policy, for the rules or for governance's decisions | In public policy and access control it means what is allowed or what was decided; byoo keeps it for a player's way of choosing | rules, role; goals, revision |
+| ontology | A specialist word, with other senses in philosophy | world model, rules. Kept in the name and in *the ontology the user brings*, in Gruber's broad sense (see *The name*). Its narrower semantic-web sense, an ontology written in RDF Schema or OWL, appears only where a component uses those standards |
+| protocol | It means MCP here, and rules elsewhere | MCP; rules |
+| control (on its own) | It suggests command and control | governance; actuation; controllability |
+| institution | Contested, and too abstract | guarantee, pattern |
+| operator | It suggests a system operator, the custodian's job | participant, player |
+| socket, port | Socket suggests web sockets; in byoo's code a port is an interface to a store, and to most readers a network port | slot |
+| measurement, for a sensor's output | In control engineering it is a sensor's output, too close to *measure* | reading |
+| game form | In mechanism design it means a game without payoffs, so it cannot name a profile that includes metrics | game profile; unquantified |
+| skill, skill file | It assumes an AI reader, and a player may be a person | playbook |
+| model (on its own) | It could mean several models | world model; the designer's analysis |
+| system (on its own) | Too vague: it could mean almost anything. Systems concepts stay, used precisely | the precise term: control system, distributed control system; or name what is meant: the game, the fieldsite, a hookup, an organisation |
+| cooperative | It suggests the game trusts everyone | shared goals; and state the harm bound |
+| optimise, maximise | Goals are balanced and met well enough | balance, meet, satisfy |
+| win, score, gamify | They trivialise the game, and no one wins a shared game | metrics, how play is going |
+| autonomous | It suggests no one answers for an agent | agent, with its principal |
+| simulation mode, production mode | byoo cannot tell the two apart, and does not need to | a game played at a fieldsite, or in a test |
+
+## 9. Code names to change at the terminology refactor
+
+| Code today | Glossary word |
+|---|---|
+| `step` | resolving a move |
+| `land` | actuation |
+| `observe` | reading, then observation |
+| answer, for a move's result | result; *answer* is kept for an oracle's reply |
+| `Outcome`, for a move's result | result; *outcome* is kept for the world |
+| domain ontology | world model |
+| process ontology | rules |
+| tracking | the ledger, or the state of each case |
+| event log | logs |
+| oracle, for a metric's loss functions | measure, computed from the state of play; *oracle* is kept for machines outside the game's own machinery |
+| queries, for an oracle's inputs | an oracle's question; *query* is kept for looking something up inside the game |
+| class, `ClassDecl` | game; a game's declaration |
+| instance | deployment |
+| pairing | a game's world model and rules |
+| `logging`, for the ledger slot | ledger; *logs* are kept for the custodian's records |
+| loss, loss vector | metric, metrics; *measure* for a quantity not conditioned to compare |
+| tolerance | acceptable range |
+| processor | oracle |
+| proposal | move |
+| permit | admissible and permissible |
+| finding | the fault a refusal names |
+| plant | the world; in test support, the emulated world behind emulated hookups |
+| seat | a role at a stage, whose view is the listing |
+| knob | action |
+| surface, for the MCP and command-line adapter | the MCP and command-line adapter; *governance surface* is unaffected |
+| tier, waiver | none: a guard's strength (MUST, SHOULD) and a warning |

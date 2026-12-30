@@ -2,6 +2,8 @@
 
 The status of every package. Scope files carry no live status line. Reading a removed document: `git show <accepted>:work-packages/<file>`.
 
+**WP18 removed the documents of WP0 to WP9b** (the first mission's packages): the rows of packages 0 to 9b below, and the documents they name, are history, and so are the code and records those rows name under `src/`, `packages/`, `docs/`, `spikes/` and `baselines/`. Read any of them at the commit before the pruning, `f2d8fcec7685`: `git show f2d8fcec7685:work-packages/<file>`. [`WP18-pruning-list.md`](WP18-pruning-list.md) lists what was removed and the command to read each part. Only `references.md` of the first mission's documents stays, because `scripts/check-refs.sh` reads it.
+
 | WP | Title | State | Scope locked | Accepted | Documents |
 |---|---|---|---|---|---|
 | Mission | BYOO mission-level scope of work | approved 2026-12-20 (verbal); in execution | fc39f49 | — | `MISSION.md`, `MISSION-decisions.md` |
@@ -27,7 +29,7 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 6e | Refinement on the candidate solution (amendment 2) | approved by the ACE 2026-12-24 (amendment 1); U1, U2 on `dev`; U6a in WP9a; the rest moved to Mission 2 (OD-1), then dropped (direction 56, D-9); closes unfinished with M4 | — | — | `WP6e-scope-of-work.md`, `WP6e-decisions.md` |
 | 7 | Architecture note, D-8 closed, D-13 | WP7 U3's close record on `dev`; the rest moved to Mission 2 (OD-1, 2026-12-25) | — | — | `WP7-scope-of-work.md`, `WP7-decisions.md`, `D-8-close.md` |
 | 8 | Onboarding, documentation, release readiness, TQ1 | accepted by the ACE 2026-12-25 at 12d3ee79; carried in M4 | — | 12d3ee79 | `WP8-scope-of-work.md`, `WP8-decisions.md`, `WP8-review.md` |
-| Mission 2 | The refactor to an abstract base class for MCP servers in the SOP role | approved 2026-12-25 13:44 (verbal); phases 0 and 1 in execution | 71d4fdca | — | `MISSION-2.md`, `MISSION-2-decisions.md`, `MISSION-2-breakdown.md` |
+| Mission 2 | The refactor to an abstract base class for MCP servers in the SOP role | approved 2026-12-25 13:44 (verbal); closed at phase 3 by A-14, approved 2026-12-27 16:27 (M5 on main, `b19acf7a`) | 71d4fdca | — | `MISSION-2.md`, `MISSION-2-decisions.md`, `MISSION-2-breakdown.md` |
 | 9a | Mission 1 close-out (parked units, CLI-NAME) | done: gates 62 to 64; carried by M4 | — | — | `MISSION-2-breakdown.md`, `board.md` |
 | 9b | The front doors (D-11) | accepted by the ACE 2026-12-25; carried by M4 | 00129fa0 | see `WP9b-decisions.md` | `WP9b-scope-of-work.md`, `WP9b-decisions.md`, `WP9b-review.md`, `WP9b-writer-notes.md` |
 | 10 | Research spikes RS1 to RS7 | accepted by the ACE 2026-12-25 at 92347f66 | 00129fa0 | 92347f66 | `WP10-scope-of-work.md`, `WP10-decisions.md`, `WP10-review.md`; records in `notes/mission-2/research/` |
@@ -37,5 +39,10 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 14 | Interface contracts and the architecture review package (phase 2, mission D-3) | accepted by the ACE 2026-12-26; ready for M5 | 0e284595 | 6bb5a3d1 | `WP14-scope-of-work.md`, `WP14-decisions.md`, `WP14-review.md`; records in `notes/mission-2/architecture/` (`contracts/`, `fit-check.md`, `review-package.md`) |
 | 14b | The mathematical specification of the functional architecture (phase 2, inside M5) | accepted by the ACE 2026-12-26 (CI green at 24cb236e) | | | `WP14b-scope-of-work.md`, `WP14b-decisions.md`; `notes/mission-2/architecture/math-spec.md` |
 | 14c | The functional architecture candidate (a sub-mission, phase 2, inside M5) | accepted by the chief engineer 2026-12-26, 21:21 (R-15's full check cited in the review) | | | `WP14c-scope-of-work.md`, `WP14c-decisions.md` |
-| 14d | The logical architecture candidate (phase 2, inside M5; carries FA-1) | delivered 2026-12-27 (R-15 met on b964d757); acceptance by the chief engineer | 98c57ebc | | `WP14d-scope-of-work.md`, `WP14d-decisions.md` |
-| 15 | The physical architecture (phase 3, recast 23:27) | merged to dev at cf96c961 (R-9 met: full check and CI green); `WP15-review.md` recommends acceptance with gaps noted; acceptance by the chief engineer, with his rulings | | | `WP15-scope-of-work.md`, `WP15-decisions.md` |
+| 14d | The logical architecture candidate (phase 2, inside M5; carries FA-1) | accepted by the chief engineer 2026-12-27 16:27, through A-14 | 98c57ebc | | `WP14d-scope-of-work.md`, `WP14d-decisions.md` |
+| 15 | The physical architecture (phase 3, recast 23:27) | accepted by the chief engineer 2026-12-27 16:27, through A-14, with `WP15-review.md`'s gaps noted | | | `WP15-scope-of-work.md`, `WP15-decisions.md` |
+| Mission 3 | The byoo base, in the glossary's vocabulary | approved 2026-12-27 16:27 (verbal); phase 0 opening (WP18 to WP21, scoped one at a time) | — | — | `MISSION-3.md`, `MISSION-3-decisions.md` |
+| 18 | The pruning: everything off mission leaves the tree (Mission 3, phase 0) | accepted by the ACE 2026-12-27 19:07; dev green at 0b65cec6 | | 3cf7f9d9 | `WP18-scope-of-work.md`, `WP18-decisions.md`, `WP18-pruning-list.md` |
+| 19 | The carve-back: the context of use leaves the design (Mission 3, phase 0) | accepted by the ACE 2026-12-28; dev green at 7c6aaec2; waits for M6 | | | `WP19-scope-of-work.md`, `WP19-decisions.md`, `WP19-carve-list.md` |
+| 20 | The vocabulary applied to the specification, its tests and the records (Mission 3, phase 0) | accepted by the ACE 2026-12-29 15:14; dev green at 239c2ab9; waits for M6 | | | `WP20-scope-of-work.md`, `WP20-decisions.md`, `WP20-rename-list.md`, `WP20-package-check.md`, `WP20-glossary-proposals.md`, `WP20-progress.md` |
+| 21 | The documentation scope record (Mission 3, phase 0) | accepted by the ACE 2026-12-29 17:36; dev green at 925f9746; waits for M6 | | | `WP21-scope-of-work.md`, `WP21-decisions.md`, `WP21-progress.md` |

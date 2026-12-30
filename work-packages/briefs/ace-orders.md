@@ -277,3 +277,5 @@ script reproduces them:
 
 A read-only test-suite audit; its spec is the 24 Dec row in `WP8-decisions.md`. No edits. The ACE
 sizes the refactor from it.
+
+From Mission 3 on, orders are recorded in the decisions files.

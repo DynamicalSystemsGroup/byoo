@@ -1,15 +1,18 @@
 """A module of tests gives back the process-wide logging state it changed, whichever directory it is in (WP7-T1).
 
-The one-process check of the whole tree runs the files of every directory in one process. Code that starts the
-service in this process (`lines.install`) puts in a record factory and sends warnings through logging; a
-directory without its own restoring fixture (`tests/guide` had none) left both for every later file, and
-`tests/surface/conftest.py`, which saves the state a module began with, then saved the leaked one.
+The one-process check of the whole tree runs the files of every directory in one process. Code that starts a
+service in this process puts in a record factory and sends warnings through logging; a directory without its own
+restoring fixture left both for every later file, and a directory's own conftest that saves the state a module
+began with then saved the leaked one. The first mission's tests had a service to start (`lines.install`) and a
+conftest of that kind (`tests/surface/conftest.py`); both were deleted by WP18, and the case keeps their shape
+in the stand-ins below.
 
 The case builds a small tree of its own and runs it in ONE separate pytest process (never in this one):
 
 - `a_polluter`: a module whose module-scoped fixture starts the service and leaves it started;
 - `b_plain`: a module whose own module-scoped fixture finds the state it began with;
-- `surface`: the real `tests/surface/conftest.py` and a test that finds the state it began with.
+- `surface`: a conftest that saves the state a module began with, as the deleted one did, and a test that
+  finds the state it began with.
 
 The root `tests/conftest.py` is copied in as the tree's root conftest.
 """
@@ -26,12 +29,23 @@ POLLUTER = """
 import logging
 
 import pytest
-from byoo_surface.mcp import lines
+
+
+def install():
+    # what starting the service did: warnings go through logging, and a marked record factory goes in
+    logging.captureWarnings(True)
+    current = logging.getLogRecordFactory()
+
+    def factory(*args, **kwargs):
+        return current(*args, **kwargs)
+
+    factory.bounded = True
+    logging.setLogRecordFactory(factory)
 
 
 @pytest.fixture(scope="module")
 def serving():
-    lines.install()  # what starting the service does
+    install()
     yield  # and it leaves it started
 
 
@@ -54,6 +68,20 @@ def test_a_module_scoped_fixture_finds_the_state_it_began_with(begun):
     assert begun == (False, None)
 """
 
+SURFACE_CONFTEST = """
+import logging
+
+import pytest
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _record_factory_restored_after_the_file():
+    factory = logging.getLogRecordFactory()
+    yield
+    logging.setLogRecordFactory(factory)
+    logging.captureWarnings(False)
+"""
+
 SURFACE = """
 import logging
 
@@ -72,7 +100,7 @@ def test_a_module_that_starts_the_service_leaves_the_state_it_found_for_every_la
         ("a_polluter/test_polluter.py", POLLUTER),
         ("b_plain/test_plain.py", PLAIN),
         ("surface/test_surface_victim.py", SURFACE),
-        ("surface/conftest.py", (ROOT / "tests" / "surface" / "conftest.py").read_text("utf-8")),
+        ("surface/conftest.py", SURFACE_CONFTEST),
     ):
         (tests / name).parent.mkdir(parents=True, exist_ok=True)
         (tests / name).write_text(text, encoding="utf-8")

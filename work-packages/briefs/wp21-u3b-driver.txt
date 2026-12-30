@@ -1,0 +1,286 @@
+WP21-U3: Phase B record. The move of the approved glossary and its crosswalk to docs/vocabulary/ (D-3, G6, R-6).
+Written Tue Dec 29 15:33:37 EST 2026 (TZ=America/New_York date). Branch WP21-U3, worktree byoo-wt/WP21-U3, dev merged in at d701feee (a merge; no rebase). Pushed: nothing.
+Phase A's record is work-packages/briefs/wp21-u3-driver.txt; its section numbers are quoted below. The ACE's calls of 29 Dec 09:20 (WP21-decisions.md) and D1 to D8 are applied as approved.
+
+======================================================================
+1. THE COMMITS (head ea82bb6a before this record's own commit)
+======================================================================
+  5859bfe9  C1  the tests T1..T5 and the plant T3b, in tests/scripts/test_documentation_scope.py, the old checker still there (red, by design)
+  f3d63969  C2  THE MOVE: five git mv, nothing else in the commit (five R100 renames)
+  c162f2bb  C3  the two pointers: notes/mission-2/glossary-draft.md (one line) and notes/mission-2/crosswalk/README.md (one line)
+  a99935c0  C4  the live readers: 12 files, 16 citations, plus the two words in the moved files, by u3b_readers.py (section 4); crosswalk.md rebuilt by build.py
+  2beee22a  C5  the record: 27 citations by u3b_record.py, section 9 rewritten as a short record of the move, the 'older words' paragraph in section 1; the checker of the
+                'sources that move' table removed from the test file
+  ea82bb6a  C6  the pruning list's row for the four crosswalk paths and its totals cell, by u3b_pruning.py
+  (this commit) C7  this record
+
+======================================================================
+2. P0: THE CENSUS RE-RUN AT THE HEAD (d701feee, dev with WP20 accepted)
+======================================================================
+Commands of Phase A 1.1, run unchanged. Result: the same 12 live files as Phase A (and the same line counts: 36 lines in 14 files for the narrow pattern, the 17 files of the wide one).
+Differences from Phase A, all small: (a) tests/scripts/test_rename_list.py names the glossary at line 41 (GLOSSARY = ROOT / "notes" / "mission-2" / "glossary-draft.md"), not 37/39;
+the rule is by text, so the line number does not matter. (b) tests/scripts/glossary_gaps.py:19 is unchanged by L-4 (it changed the docstring). (c) rename_list_checks.py has the frozen design
+(its checks read the frozen commit X, ea7592eb, through git, so they read OLD paths at X and not the checkout): it holds no glossary path; no edit. (d) rename_list_checks.py prints
+"6081 hits, every one a kept row" at d701feee and at the head: Phase A's 6,317 was measured before WP20's last units; the move changes no kept hit (6081 before, 6081 after).
+No NEW reader of an old path: searches by every other form (glossary_draft, glossary draft, mission-2/glossary[^-], ../glossary, "(glossary-draft", "(crosswalk", names built in
+pieces in *.py *.sh *.toml *.yml) find nothing but the glossary's own link, the FRAME constant (glossary-frame.md, which does not move) and the readers already listed.
+The WP20 package check and the rename list are records and are not edited (the pruning list, a WP18 record, takes its row by the record's script, as W3, W11b, W17 and L-2 did).
+THE FREEZE: tests/scripts/test_rename_list.py passes after the move with its one live-path edit and no tool edit (472 passed, 2 skipped across the four files in section 6; the full run
+in section 6 too). The Q2 'Files' rules (notes/mission-2/crosswalk/**, notes/mission-2/*.md) still match the pointers.
+The scope's Owned line already names the contracts pointer lines ("amended at U3's Phase A"), so call C3 needs no further scope edit.
+Q3 of the documentation scope record (section 10): present: "What does exclude_docs hold for the crosswalk folder?", options (a) exclude build.py and crosswalk.ttl and publish
+crosswalk.md and sources.md, recommendation (a). Adequate; the move does not decide it.
+
+======================================================================
+3. THE RED RUN (C1; tests/scripts/test_documentation_scope.py before the move: 8 failed, 78 passed)
+======================================================================
+FAILED tests/scripts/test_documentation_scope.py::test_the_glossary_and_the_crosswalk_are_at_their_new_paths_and_the_glossarys_link_holds
+FAILED tests/scripts/test_documentation_scope.py::test_each_old_path_is_a_pointer_to_the_new_one
+FAILED tests/scripts/test_documentation_scope.py::test_no_file_outside_the_records_of_history_names_an_old_path
+FAILED tests/scripts/test_documentation_scope.py::test_git_log_follows_each_moved_file_back_through_its_old_path[docs/vocabulary/glossary.md]
+FAILED tests/scripts/test_documentation_scope.py::test_git_log_follows_each_moved_file_back_through_its_old_path[docs/vocabulary/crosswalk/build.py]
+FAILED tests/scripts/test_documentation_scope.py::test_git_log_follows_each_moved_file_back_through_its_old_path[docs/vocabulary/crosswalk/crosswalk.md]
+FAILED tests/scripts/test_documentation_scope.py::test_git_log_follows_each_moved_file_back_through_its_old_path[docs/vocabulary/crosswalk/crosswalk.ttl]
+FAILED tests/scripts/test_documentation_scope.py::test_git_log_follows_each_moved_file_back_through_its_old_path[docs/vocabulary/crosswalk/sources.md]
+8 failed, 78 passed in 3.52s
+Failure messages (assertions, not errors):
+  T1  assert False  where False = is_file()  (docs/vocabulary/glossary.md)
+  T2  assert (208 == 1)  (the old glossary path is still the whole glossary)
+  T3  assert ['.claude/agents/pm.md', 'AGENTS.md', ...] == []   12 files: .claude/agents/pm.md, AGENTS.md, notes/directions/README.md, notes/directions/glossary-complex-example.md,
+      the contracts README.md and bindings.md, notes/mission-2/crosswalk/build.py, crosswalk.ttl, pyproject.toml, scripts/check.sh, tests/scripts/glossary_gaps.py, tests/scripts/test_rename_list.py
+  T4  AssertionError: docs/vocabulary/glossary.md: 0 commits, none is 7ef6bfc9   (and the same for build.py, crosswalk.md and crosswalk.ttl 'none is bbfb897c', sources.md 'none is cc5115d7')
+  T3b and T5 pass before the move (T3b is the check's own plant; T5 holds already: the three figures are tracked).
+After the move (C2): the scope's old checker's two record tests, T2 and T3 red; after C3 T2 green; after C4 T3 green and the two record tests still red (the record's paths); after C5: 79 passed.
+GREEN at C5: tests/scripts/test_documentation_scope.py 79 passed (the old table's 2 tests, 7 cases, gone; T1, T2, T3, T3b, T4 in 5 cases and T5 added; the real record's generated-table test kept under 'test_the_generated_table_passes_on_this_checkout').
+
+======================================================================
+4. THE MOVE (C2) AND THE HISTORY'S COUNTS (D5: the glossary's content is not edited)
+======================================================================
+ {notes/mission-2 => docs/vocabulary}/crosswalk/build.py          | 0
+ {notes/mission-2 => docs/vocabulary}/crosswalk/crosswalk.md      | 0
+ {notes/mission-2 => docs/vocabulary}/crosswalk/crosswalk.ttl     | 0
+ {notes/mission-2 => docs/vocabulary}/crosswalk/sources.md        | 0
+ notes/mission-2/glossary-draft.md => docs/vocabulary/glossary.md | 0
+ 5 files changed, 0 insertions(+), 0 deletions(-)
+ rename {notes/mission-2 => docs/vocabulary}/crosswalk/build.py (100%)
+ rename {notes/mission-2 => docs/vocabulary}/crosswalk/crosswalk.md (100%)
+ rename {notes/mission-2 => docs/vocabulary}/crosswalk/crosswalk.ttl (100%)
+ rename {notes/mission-2 => docs/vocabulary}/crosswalk/sources.md (100%)
+ rename notes/mission-2/glossary-draft.md => docs/vocabulary/glossary.md (100%)
+
+Counts after the move (before the pointers), and again after C3 (they do not change): `git log --follow --oneline -- <new> | wc -l`, `git blame -s <new>` distinct commits, the creating commit:
+docs/vocabulary/glossary.md follow=64 blame_commits=41 creator=7ef6bfc9
+docs/vocabulary/crosswalk/build.py follow=6 blame_commits=4 creator=bbfb897c
+docs/vocabulary/crosswalk/crosswalk.md follow=43 blame_commits=15 creator=bbfb897c
+docs/vocabulary/crosswalk/crosswalk.ttl follow=48 blame_commits=40 creator=bbfb897c
+docs/vocabulary/crosswalk/sources.md follow=17 blame_commits=10 creator=cc5115d7
+(Before the move: glossary 63 and 41; build.py 5 and 4; crosswalk.md 42 and 15; crosswalk.ttl 47 and 40; sources.md 16 and 10. The follow counts are one more: the move. The blame counts are
+unchanged: plain `git blame -s` reaches the original commits, which a move and a pointer in one commit would have lost, Phase A 3.1.)
+After C3: glossary follow 64, blame 41; crosswalk.ttl follow 48, blame 40. After C4 edits: crosswalk.ttl blame 41 (one edited line), the rest as above.
+`git diff -M f3d63969~1 f3d63969` is empty of content: five 100% renames. The pointers are the next commit, so git sees a rename and not a copy.
+
+======================================================================
+5. THE SCRIPTS (counted rules) AND THE REPLAY
+======================================================================
+Replay: fresh `git clone --no-hardlinks` of the branch (history included), checkout of the commit before, run the script, `diff -rq -x .git -x .venv -x __pycache__ -x .ruff_cache -x .pytest_cache`:
+  C4  clone at c162f2bb, python3 u3b_readers.py   ->  diff -rq against a99935c0: empty
+  C6  clone at 2beee22a, python3 u3b_pruning.py f3d639694f86f7b33771071ab65c948d36761987  ->  diff -rq against ea82bb6a: empty
+  C5  clone at a99935c0, python3 u3b_record.py (27 citations: 14 + 13), then diff against 2beee22a's record: only the hand edits remain (19 changed lines in 4 places: the line under the title,
+      the last paragraph of section 7 where the 'after the move' wording changed, the section 1 paragraph, section 9 whole).
+Citations in the record: 27 on 20 lines (glossary-draft.md 14; the crosswalk folder 13: build.py 6, crosswalk.ttl 3, sources.md 3, the folder 1).
+
+--- u3b_readers.py (C4) -------------------------------------------------
+"""WP21-U3 C4: the live readers of the old paths, by counted rules, then the crosswalk table rebuilt by its own builder.
+
+Run from the root of a checkout at the pointers' commit:  python3 u3b_readers.py
+Each rule is (file, old text, new text, how many times the file holds the old text); a count that differs stops the script.
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+OLD_G, NEW_G = "notes/mission-2/glossary-draft.md", "docs/vocabulary/glossary.md"
+OLD_B, NEW_B = "notes/mission-2/crosswalk/build.py", "docs/vocabulary/crosswalk/build.py"
+OLD_C, NEW_C = "notes/mission-2/crosswalk/", "docs/vocabulary/crosswalk/"
+OLD_PY_G = 'ROOT / "notes" / "mission-2" / "glossary-draft.md"'
+NEW_PY_G = 'ROOT / "docs" / "vocabulary" / "glossary.md"'
+OLD_W, NEW_W = "the glossary draft", "the approved glossary"
+CONTRACTS = "notes/mission-2/architecture/contracts"
+
+RULES = [
+    ("scripts/check.sh", OLD_B, NEW_B, 2),
+    ("tests/scripts/glossary_gaps.py", OLD_PY_G, NEW_PY_G, 1),
+    ("tests/scripts/test_rename_list.py", OLD_PY_G, NEW_PY_G, 1),
+    ("AGENTS.md", OLD_G, NEW_G, 3),
+    (".claude/agents/pm.md", OLD_G, NEW_G, 1),
+    ("pyproject.toml", OLD_B, NEW_B, 1),
+    ("notes/directions/README.md", OLD_C, NEW_C, 1),
+    ("notes/directions/glossary-complex-example.md", OLD_C, NEW_C, 1),
+    (f"{CONTRACTS}/README.md", OLD_G, NEW_G, 1),
+    (f"{CONTRACTS}/bindings.md", OLD_G, NEW_G, 1),
+    ("docs/vocabulary/crosswalk/build.py", OLD_B, NEW_B, 2),
+    ("docs/vocabulary/crosswalk/build.py", OLD_W, NEW_W, 1),
+    ("docs/vocabulary/crosswalk/crosswalk.ttl", OLD_B, NEW_B, 1),
+    ("docs/vocabulary/crosswalk/crosswalk.ttl", OLD_W, NEW_W, 1),
+]
+
+for name, old, new, count in RULES:
+    path = Path(name)
+    text = path.read_text(encoding="utf-8")
+    if text.count(old) != count:
+        sys.exit(f"{name}: {text.count(old)} of {old!r}, expected {count}")
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    print(f"{name}: {count} x {old!r}")
+
+# the table is the builder's own output, never edited by hand
+subprocess.run(["uv", "run", "--frozen", "python", "docs/vocabulary/crosswalk/build.py"], check=True)
+subprocess.run(["uv", "run", "--frozen", "python", "docs/vocabulary/crosswalk/build.py", "--check"], check=True)
+
+--- u3b_record.py (C5) -------------------------------------------------
+"""WP21-U3 C5: the record's citations of the old paths, by two counted rules (27 citations on 20 lines).
+
+Run from the root of a checkout at C4:  python3 u3b_record.py
+"""
+
+import sys
+from pathlib import Path
+
+RULES = [
+    ("notes/mission-2/glossary-draft.md", "docs/vocabulary/glossary.md", 14),
+    ("notes/mission-2/crosswalk/", "docs/vocabulary/crosswalk/", 13),
+]
+
+path = Path("notes/mission-3/documentation-scope.md")
+text = path.read_text(encoding="utf-8")
+for old, new, count in RULES:
+    if text.count(old) != count:
+        sys.exit(f"{text.count(old)} of {old!r}, expected {count}")
+    text = text.replace(old, new)
+    print(f"{count} x {old!r}")
+path.write_text(text, encoding="utf-8")
+
+--- u3b_pruning.py (C6) ------------------------------------------------
+"""WP21-U3 C6: the pruning list's row for the four crosswalk paths, and the totals cell, by script, checked against the rows' sum.
+
+Run from the root of a checkout at C5:  python3 u3b_pruning.py <the move's full hash>
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+move = sys.argv[1]
+path = Path("work-packages/WP18-pruning-list.md")
+lines = path.read_text(encoding="utf-8").split("\n")
+names = ["build.py", "crosswalk.md", "crosswalk.ttl", "sources.md"]
+old = [f"notes/mission-2/crosswalk/{n}" for n in names]
+P = "f2d8fcec7685"
+counts = [
+    int(subprocess.run(["git", "show", f"{P}:{p}"], capture_output=True, text=True, check=True).stdout.count("\n")) for p in old
+]
+files, nlines = len(old), sum(counts)
+
+
+def cells(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def num(cell):
+    return int(cell.replace(",", "")) if re.fullmatch(r"[\d,]+", cell) else None
+
+
+def sum_rows():
+    f = n = 0
+    for line in lines:
+        c = cells(line)
+        if line.startswith("|") and len(c) == 7 and num(c[2]) is not None and num(c[3]) is not None:
+            f, n = f + num(c[2]), n + num(c[3])
+    return f, n
+
+
+before = sum_rows()
+row = (
+    "| The crosswalk (moved to `docs/vocabulary/crosswalk/` by the documentation site's scope) | "
+    + "; ".join(f"`{p}`" for p in old)
+    + f" | {files} | {nlines:,} | `{move}` | move: the documentation site's scope moved the crosswalk folder with `git mv` to `docs/vocabulary/crosswalk/`"
+    + " (the commit is a pure rename; three of the files then changed by a few lines); git pairs the old and new paths only while the tree stays under its"
+    + " rename limit, which the documentation's pages will pass, so the four old paths are named here. | "
+    + f"`git ls-tree -r --name-only {P} -- {old[0]}` |"
+)
+at = next(i for i, line in enumerate(lines) if line.startswith("| The contracts record of the MCP and command-line adapter"))
+lines.insert(at + 1, row)
+after = sum_rows()
+assert after == (before[0] + files, before[1] + nlines), (before, after)
+
+total = next(i for i, line in enumerate(lines) if line.startswith("| Files and lines of the deleted set"))
+cell = lines[total]
+old_cell = f"{before[0]:,} files, {before[1]:,} lines"
+assert cell.count(old_cell) == 1, cell
+new_cell = f"{after[0]:,} files, {after[1]:,} lines"
+cell = cell.replace(old_cell, new_cell)
+tail = "and the 1 file and 103 lines of the contracts record of the adapter: files git no longer pairs as moved)"
+assert cell.count(tail) == 1
+cell = cell.replace(
+    tail,
+    f"and the 1 file and 103 lines of the contracts record of the adapter and the {files} files and {nlines:,} lines of the crosswalk's"
+    + " source, build and tables, moved by the documentation site's scope: files git no longer pairs as moved)",
+)
+lines[total] = cell
+path.write_text("\n".join(lines), encoding="utf-8")
+print(f"row: {files} files, {nlines} lines {counts}; rows sum {before} -> {after}; totals cell: {new_cell}")
+
+======================================================================
+6. THE CHECKS (3.2), at ea82bb6a, clean tree
+======================================================================
+  scripts/check.sh --full (started 15:24:49, EST; log under the scratchpad, u3b-full.log): exit 0. Tests: 2988 passed, 4 skipped, 6 xfailed in 256.14s (all of tests/ with BYOO_FULL); then
+      lint: All checks passed; format: 227 files already formatted; lock; attribution; crosswalk (docs/vocabulary/crosswalk/build.py); vocabulary; identifiers: "no retired name ... (23 terms, 36 allowed hits)";
+      "check passed".
+  uv run --frozen pytest -q tests/scripts/test_pruning_list.py test_documentation_scope.py test_rename_list.py test_glossary_gaps.py: 472 passed, 2 skipped (test_pruning_list.py: 24 passed).
+  uv run --frozen python tests/scripts/rename_list_checks.py: "6081 hits, every one a kept row" (the same at d701feee).
+  uv run --frozen python docs/vocabulary/crosswalk/build.py --check: exit 0 (also what scripts/check.sh's crosswalk step runs).
+  git ls-files docs/images: abstraction-levels.svg, action-arena.svg, dependency-structure.svg (T5).
+  git ls-files docs: those three, docs/vocabulary/glossary.md and the four crosswalk files.
+  ls notes/mission-2/crosswalk: README.md only.
+  pruning row: 4 files, 864 lines (110 + 68 + 656 + 30 at f2d8fcec); the rows' sum before 2,205 files, 386,061 lines (44 rows), after 2,209 and 386,925; the totals cell by the same script; test_pruning_list.py green.
+  ruff check . and ruff format --check . (build.py enters their scope at the move): pass.
+
+R-6 search (git grep -n -E 'glossary-draft|mission-2/crosswalk' -- . ':!work-packages' ':!MISSION-2*.md' ':!MISSION-3.md'), at ea82bb6a: only
+  notes/mission-3/documentation-scope.md:324 (section 9, the record of the move, which names the old paths as what moved) and tests/scripts/test_documentation_scope.py:987-989 (the test's data), both allowed by C4 (a).
+  The two pointers do not name the old paths (they say where the files went).
+
+======================================================================
+7. SIZE
+======================================================================
+  git diff --stat d701feee HEAD (before this record): 20 files changed, 367 insertions(+), 367 deletions(-), of which the glossary's 208 lines show as an add and a modify (the pointer) in the sum.
+  Hand-written: tests/scripts/test_documentation_scope.py +119 / -115 (C1 +109; C5 removes the table checker, its fixtures and 2 tests and rewords the docstring); the record's prose +19 / -26 (the older-words
+  paragraph, section 9); the two pointer lines. By script: 16 citations in 12 files (C4), 27 in the record (C5), the pruning row and cell (C6). Well under 600; no split.
+
+======================================================================
+8. FOR THE CHIEF ENGINEER (M6)
+======================================================================
+  The M6 pull request body must say: the dev to main merge is a MERGE COMMIT, not a squash (a squash flattens the five renames and the 64/48/43/17/6-commit histories that git log --follow and git blame reach).
+  Section 9 of documentation-scope.md says the same.
+
+Vocabulary inputs the record now carries (documentation-scope.md section 1, 'Older words that the figures and the front door still carry'): README.md line 12 and the three figures' 'logging policy';
+the figures' and README's 'domain ontology', 'process ontology', 'role policy', 'coupling policy', 'operator(s)', 'instance', 'class'/'concrete class'/'base class'; README lines 5, 14, 16, 18 'operators', 'instance';
+line 24 'MCP surface' and 'pairings'; line 40 names the checks without the identifiers step. Nothing is edited (WP20 left them; phases 6 and 7 do).
+
+======================================================================
+9. FIX ROUND 1 (the PM's review and the ACE's ruling), Tue Dec 29 15:49:47 EST 2026
+======================================================================
+  cb9f61e3  the record's 'older words' paragraph (notes/mission-3/documentation-scope.md, section 1) no longer claims 'the whole set': it gives the search that finds them
+            (a short python script over scripts/vocabulary-terms.txt plus the glossary's section 8 and 9 words that carry a retired sense of their own), what it prints at this head
+            (103 hits, file:line: word; each hit sorted as kept, to judge, or the retired sense), and says it is a search and not a ruling. Defects 2 and 3 fixed where they survive:
+            'role policy' is README.md:13 and 'coupling policies' README.md:8 (also abstraction-levels.svg and dependency-structure.svg); the glossary retires 'ontology' on its own
+            except in 'the ontology the user brings' (README.md:3 is that kept sense and is listed as kept). Places verified in README.md and docs/images/*.svg by the script itself
+            (the script block in the record was extracted and run: its output is the table's source). Checked by hand: 'Tools, oracles' (action-arena.svg:56) is kept, and so are
+            'outcomes' (action-arena.svg:69, 93), 'permits' (dependency-structure.svg:3, 76) and README.md:40 'tier'. The BSD grep of macOS misses matches under -o -w, so the search is
+            python (re, \b), not grep.
+            Also: the old crosswalk folder's pointer README says 'the record of how its sources were checked' for sources.md (which is the record of how each source was checked).
+  52798f10  item 4, test first. RED (before the fix): the plant of T3b parametrised per old name, as R-6's search names them ('glossary-draft', 'mission-2/crosswalk'):
+              FAILED test_a_file_that_names_an_old_path_is_found[mission-2/crosswalk]   assert [] == ['live.md', 'sub/MISSION-3.md']   (1 failed, 79 passed)
+            (OLD_NAMES held 'notes/mission-2/crosswalk', narrower than the search: a file naming 'mission-2/crosswalk' alone went unfound). A mutated OLD_NAMES = (OLD_CROSSWALK,) turns
+            both cases red (2 failed, 78 passed). GREEN after OLD_NAMES = ("glossary-draft", "mission-2/crosswalk"): 80 passed. Hand lines: +8 / -7 in test_documentation_scope.py.
+  Hand lines of the round: test file +8 / -7; the record's paragraph replaced (+27 / -1 lines, prose and the script's text); the pointer 1 line; this section.

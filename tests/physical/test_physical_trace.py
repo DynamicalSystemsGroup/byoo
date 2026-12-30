@@ -56,14 +56,14 @@ OPEN_ITEMS = {
     "spec 7.3 row 9": "7.3-row-9",
     "the MCP SDK line and the envelope": "WP13-D4",
     "the parameterised listing form": "7.3-row-3",
-    "policy versions published and refused": "K-5",
+    "rules versions published and refused": "K-5",
     "the clock sensor's physical source": "flag-7",
-    "policy versions: the refusal (WP14d ruling 5, LR-17)": "LR-17",
-    "policy versions: published and refused (WP14d ruling 5, K-5)": "K-5",
-    "policy versions: a past entry keeps its version (WP14d ruling 5, C-6)": "C-6",
+    "rules versions: the refusal (WP14d ruling 5, LR-17)": "LR-17",
+    "rules versions: published and refused (WP14d ruling 5, K-5)": "K-5",
+    "rules versions: a past entry keeps its version (WP14d ruling 5, C-6)": "C-6",
     "the schema version (WP14d ruling 5)": "7.3-row-5",
     "the clock-guard exception (boundaries.md section 8, flag 8)": "P-1",
-    "tolerance staleness (boundaries.md section 8, flag 9)": "P-2",
+    "acceptable-range staleness (boundaries.md section 8, flag 9)": "P-2",
     "listing reads of a stateful source (boundaries.md section 8, flag 10)": "P-3",
 }
 # Section 7's two named paragraphs, by their bold lead-in.
@@ -78,12 +78,24 @@ def _literal(row: dict) -> str:
     return str(row.get("source_text", row["id"]))
 
 
+# The scope files `_packages` reads: Mission 2's packages, the ones the trace's "carried" rows and the
+# breakdown can name. Pinned, so that a file that goes missing fails the test instead of shrinking the set
+# of known packages. (At P the glob `WP*-scope-of-work.md` also read the first mission's 22 scope files;
+# the trace cites none of them: it carries items to WP14d, WP17 and phase-4 only. WP18's scope file, and
+# those of later missions, are not read.)
+SCOPE_PACKAGES = ("WP10", "WP11", "WP12", "WP13", "WP14", "WP14b", "WP14c", "WP14d", "WP15")
+
+
+def _scope_files() -> list[Path]:
+    return [WORK / f"{package}-scope-of-work.md" for package in SCOPE_PACKAGES]
+
+
 def _packages() -> set[str]:
-    """Packages that exist: a scope-of-work file, or a package the breakdown names, and the literal phase-4."""
+    """Packages that exist: a pinned scope-of-work file, or a package the breakdown names, and the literal phase-4."""
     found = {
         m.group(1)
-        for p in WORK.glob("WP*-scope-of-work.md")
-        if (m := re.match(r"(WP\d+[a-z]?)-", p.name))
+        for p in _scope_files()
+        if p.is_file() and (m := re.match(r"(WP\d+[a-z]?)-", p.name))
     }
     breakdown = (WORK / "MISSION-2-breakdown.md").read_text(encoding="utf-8")
     found |= set(re.findall(r"\bWP\d+[a-z]?\b", breakdown))
@@ -234,6 +246,13 @@ def test_a_quoted_reference_keeps_its_text_and_has_a_short_alias(trace):
             assert " " not in str(row["id"]), (
                 f"{row['id']!r} is free text: give it an alias and source_text"
             )
+
+
+def test_every_pinned_scope_file_exists_and_names_its_package():
+    missing = [p.name for p in _scope_files() if not p.is_file()]
+    assert missing == [], f"scope files the trace reads are missing: {missing}"
+    assert {p.name for p in _scope_files()} == {f"{n}-scope-of-work.md" for n in SCOPE_PACKAGES}
+    assert set(SCOPE_PACKAGES) <= _packages()
 
 
 def test_each_disposition_is_valid_and_reasoned(trace, serving):

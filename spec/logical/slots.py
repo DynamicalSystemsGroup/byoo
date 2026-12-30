@@ -1,7 +1,7 @@
-"""R-3's check: a reduced class fills slots and defines no block, wire, port type or block body (WP14d).
+"""R-3's check: a reduced game fills slots and defines no block, wire, port type or block body.
 
 :func:`fills_only_slots` reads the source of a reduced example and returns its violations, none when it
-declares and fills slots only. The rules, each a way a class could write the board's structure or a block's
+declares and fills slots only. The rules, each a way a game could write the board's structure or a block's
 body instead of declaring what the base components compute from:
 
 - no function or lambda takes a parameter named ``i`` (the input mapping of a block's fill), of any kind
@@ -9,29 +9,30 @@ body instead of declaring what the base components compute from:
 - every import is on an allow-list taken from what the nine examples use (below); any other import, plain,
   aliased, relative or of a name the list does not give, is a finding, which closes ``operator``, ``sys``,
   ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
-- no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
-  (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Step``, ``Filling``, ``Binding``) as a name
-  or an attribute, nor the modules ``model``, ``byoo`` and ``step`` reached as attributes;
+- no class definition, no ``type(...)`` call, ``type`` read other than as the function of a call (assigned, passed, returned,
+  aliased; the class an ``isinstance`` or ``issubclass`` tests against is not one), no ``make_dataclass``, and none of the structural names
+  (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Resolution``, ``Filling``, ``Binding``) as a name
+  or an attribute, nor the modules ``model``, ``byoo`` and ``resolution``, nor the method ``resolve``, reached as attributes;
 - no ``exec``, ``eval``, ``compile``, ``getattr``, ``setattr``, ``delattr``, ``globals``, ``locals``, ``vars``,
   ``new_class`` or ``FunctionType`` call or name, no import of ``builtins``, no dunder attribute but ``__name__``, and no decorator,
   and no import of a structural name (``from functional.base import Block``), whether aliased or not;
 - no nested function, and no lambda unless it is a direct argument of a declaration constructor;
-- the arguments of a call that binds slots (``board``, ``Custodian``) are references to the instance (a parameter
+- the arguments of a call that binds slots (``board``, ``Custodian``) are references to the deployment (a parameter
   of the enclosing function, or a local built from them) or to imported objects, or calls on them, and never a
-  module-level function, lambda or table; ``oracle_calls`` alone takes the example's own oracle functions. No
+  module-level function, lambda or table; ``oracle_calls`` alone takes the example's own measure functions. No
   ``*`` or ``**`` splat goes into a binding call;
-- a function that assembles (calls ``ClassDecl`` or ``board``) is only ever called; any other module-level
+- a function that assembles (calls ``GameDeclaration`` or ``board``) is only ever called; any other module-level
   function is only ever placed (never called, never aliased, never read through a name), as follows:
 - every module-level function either appears only as an argument of a declaration constructor (``Action``,
-  ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``ClassDecl``, ``Metric``, ``Roles``, ``LogRule``) or of a
+  ``Condition``, ``Metric``, ``Rule``, ``EventKind``, ``GameDeclaration``, ``Metrics``, ``Roles``, ``LogRule``) or of a
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
-  tuple, list or set of names), or is an assembly function, one that itself calls ``ClassDecl`` or ``board``.
+  tuple, list or set of names), or is an assembly function, one that itself calls ``GameDeclaration`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
 
 The allow-list (``ALLOWED_MODULES``, ``ALLOWED_NAMES``): ``__future__``, ``collections.abc``,
 ``functional.examples.*`` as modules; from ``datetime`` the names ``datetime`` and
 ``timedelta``, from ``functools`` ``partial``, from ``types`` ``SimpleNamespace``, from ``functional`` the module
-``base`` and from ``logical`` the modules ``components``, ``declarations`` and ``processors``, from ``functional.base``
+``base`` and from ``logical`` the modules ``components`` and ``oracles``, from ``functional.base``
 ``Pos`` and from ``logical.declarations`` the declaration constructors and helpers the examples import. A star
 import is a finding. An attribute read off an imported allowed module must be one the examples use
 (``MODULE_ATTRS``), which closes ``components.sys``, ``base.b`` and the like.
@@ -51,33 +52,60 @@ ALLOWED_NAMES = {
     "functools": frozenset({"partial"}),
     "types": frozenset({"SimpleNamespace"}),
     "functional": frozenset({"base"}),
-    "logical": frozenset({"components", "declarations", "processors"}),
+    "logical": frozenset({"components", "oracles"}),
     "functional.base": frozenset({"Pos"}),
     "logical.declarations": frozenset(
-        {"A_Y", "Action", "ClassDecl", "Condition", "DeclaredReads", "EventKind", "LogRule"}
-        | {"Loss", "Metric", "Roles", "Rule", "SIGMA", "as_real", "declares", "with_declared_reads"}
+        {"A_Y", "Action", "GameDeclaration", "Condition", "DeclaredReads", "EventKind", "LogRule"}
+        | {
+            "Metric",
+            "Metrics",
+            "Roles",
+            "Rule",
+            "SIGMA",
+            "as_real",
+            "declares",
+            "with_declared_reads",
+        }
     ),
 }
 MODULE_ATTRS = {
     "functional.base": frozenset({"Belief", "Event"}),
     "logical.components": frozenset({"Custodian", "LoopBinding", "board", "oracle_calls"}),
     "logical.declarations": frozenset(),
-    "logical.processors": frozenset({"consider"}),
+    "logical.oracles": frozenset({"consider"}),
 }
 """The attributes an example may read off an imported allowed module (what the nine examples use)."""
 BANNED_NAMES = frozenset(
-    {"Block", "Wire", "CrossWire", "DataType", "Port", "Step", "Filling", "Binding"}
+    {"Block", "Wire", "CrossWire", "DataType", "Port", "Resolution", "Filling", "Binding"}
 )
-BANNED_ATTRS = BANNED_NAMES | {"model", "byoo", "step", "new_class", "FunctionType", "CodeType"}
+BANNED_ATTRS = BANNED_NAMES | {
+    "model",
+    "byoo",
+    "resolution",
+    "resolve",
+    "new_class",
+    "FunctionType",
+    "CodeType",
+}
 REFLECTION = frozenset(
     {"exec", "eval", "compile", "getattr", "setattr", "delattr", "globals", "locals", "vars"}
 )
 BANNED_CALLS = frozenset({"type", "make_dataclass", "__import__", "new_class"}) | REFLECTION
 DECLARING = frozenset(
-    {"Action", "Condition", "Loss", "Rule", "EventKind", "ClassDecl", "Metric", "Roles", "LogRule"}
+    {
+        "Action",
+        "Condition",
+        "Metric",
+        "Rule",
+        "EventKind",
+        "GameDeclaration",
+        "Metrics",
+        "Roles",
+        "LogRule",
+    }
 )
 BINDING = frozenset({"board", "Custodian", "oracle_calls"})
-ASSEMBLING = frozenset({"ClassDecl", "board"})
+ASSEMBLING = frozenset({"GameDeclaration", "board"})
 TABLE = (ast.Dict, ast.Tuple, ast.List, ast.Set, ast.Starred)
 ASSIGNING = (ast.Assign, ast.AnnAssign, ast.AugAssign)
 
@@ -110,9 +138,21 @@ def _imports(node: ast.AST) -> list[str]:
             )
             if not ok or a.name in names:
                 out.append(text)
-            elif a.asname and a.name in DECLARING | BINDING | ASSEMBLING:
+            elif a.asname and a.name in DECLARING | BINDING:
                 out.append(f"{text} as {a.asname}")
     return out
+
+
+def _tested_against(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Whether a reference is the class (or a tuple of classes) an ``isinstance`` or ``issubclass`` tests against."""
+    parent = parents.get(node)
+    if isinstance(parent, ast.Tuple):
+        node, parent = parent, parents.get(parent)
+    return (
+        isinstance(parent, ast.Call)
+        and _called(parent) in ("isinstance", "issubclass")
+        and node in parent.args[1:]
+    )
 
 
 def _params(node: ast.AST) -> list[ast.arg]:
@@ -207,6 +247,14 @@ def fills_only_slots(source: str) -> list[str]:
             at(node, f"builds a type, reflects or imports dynamically: {_called(node)}")
         if isinstance(node, ast.Name) and node.id in BANNED_NAMES | (BANNED_CALLS - {"type"}):
             at(node, f"structural name: {node.id}")
+        if (
+            isinstance(node, ast.Name)
+            and node.id == "type"
+            and isinstance(node.ctx, ast.Load)
+            and not (isinstance(parents.get(node), ast.Call) and parents[node].func is node)
+            and not _tested_against(node, parents)
+        ):
+            at(node, "structural name: type")  # a call of type is reported on its own, above
         if isinstance(node, ast.Name) and node.id == "__builtins__":
             at(node, "reaches the builtins")
         if (
@@ -242,7 +290,7 @@ def fills_only_slots(source: str) -> list[str]:
             node.value, ast.Name | ast.Attribute
         ):
             v = node.value
-            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING | ASSEMBLING:
+            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING:
                 at(node, "an alias of a declaring or binding callable")
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)}
     module = set(funcs) | {
@@ -258,18 +306,18 @@ def fills_only_slots(source: str) -> list[str]:
         if any(isinstance(n, ast.Call) and _called(n) in ASSEMBLING for n in ast.walk(fn))
     }
 
-    def instance_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
-        """Every name under a binding call's argument is the instance's, an import, or builds from them."""
+    def deployment_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
+        """Every name under a binding call's argument is the deployment's, an import, or builds from them."""
         if isinstance(node, ast.Call) and _called(node) == "oracle_calls":
             for a in (*node.args, *(k.value for k in node.keywords)):
                 splat(a, node)
-            return  # the oracles are the example's own functions
+            return  # the measures are the example's own functions
         if isinstance(node, ast.Name) and node.id in module and node.id not in scope:
             call_of = isinstance(parents.get(node), ast.Call) and parents[node].func is node
             if not (call_of and node.id in assembling):
                 at(node, f"{node.id}, of the module, is bound to a slot of {_called(where)}")
         for child in ast.iter_child_nodes(node):
-            instance_only(child, where, scope)
+            deployment_only(child, where, scope)
 
     def splat(node: ast.AST, call: ast.Call) -> None:
         if isinstance(node, ast.Starred):
@@ -285,7 +333,7 @@ def fills_only_slots(source: str) -> list[str]:
         for a in (*node.args, *(k.value for k in node.keywords)):
             splat(a, node)
             if _called(node) != "oracle_calls":
-                instance_only(a, node, scope)
+                deployment_only(a, node, scope)
     refs: dict[str, list[ast.Name]] = {n: [] for n in funcs}
     for node in ast.walk(tree):
         if isinstance(node, ast.Name) and node.id in funcs and isinstance(node.ctx, ast.Load):

@@ -1,0 +1,151 @@
+RECORD OF THE UNIT'S RUN (WP20-W10b; the file is a record, not a script of the repository: it changes none).
+
+Old tree: 921fc31e (dev at W10's merge). RED commit 767681ee, unit commit ccdb09d3. The scratch files are named as the run's scratchpad (scratchpad/w10b/...); the old tree
+was made with `git archive 921fc31e | tar -x -C scratchpad/w10b/old` (and a copy, old2, with tests/functional/test_derivation_trials.py replaced by the new file).
+MAPS (the same for the renamer, the rows and the proof):
+    --map logging=ledger --map "logging and warnings=logging and warnings"
+An entry whose two sides are the same keeps a name: the function of tests/conftest.py that gives back the standard library's logging state.
+
+1. RED: the ten `attribute: logging` rows leave scripts/vocabulary-allow.txt (the rows of the fillings logging_pipeline and logging_rules); then
+     uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt
+   lists 16 hits (all `attribute: logging`: the fillings). The evidence list (every line holding `logging`, any case or substring, by file, kind and sense: 181 lines in 48 files)
+   was made before any run by scratchpad/w10b/evidence.py (a regex classifier over `git ls-files spec tests`).
+2. THE RENAMER (stock tool, no driver):
+     uv run --frozen python scripts/rename_identifiers.py MAPS --dry-run --report scratchpad/w10b/dry2.txt     (30 tokens, 1 move, 0 collisions, 0 inflected forms)
+     uv run --frozen python scripts/rename_identifiers.py MAPS --report scratchpad/w10b/apply1.txt
+   Result: 30 name tokens in 15 files (the fillings logging_rules/logging_pipeline, five test functions) and the move
+   tests/logical/test_logical_roles_metric_logging.py -> tests/logical/test_logical_roles_metric_ledger.py. No collision allowed.
+3. STRINGS, DOCSTRINGS, COMMENTS, DATA: the ordered literal-rule table below (edits.py, verbatim), applied to every tracked .py/.yaml of spec/ and tests/ except the excluded files;
+   130 replacements in 37 files; it prints each rule's count per file and ends with `LEFT in the files edited: none`.
+4. THE ONE-LINE EDIT: the docstring of tests/logical/test_logical_roles_metric_ledger.py lost its inherited unit id: "...events and the ledger, on a second small class." (no id in an edited line).
+   RETIRED of tests/functional/test_derivation_trials.py gained "logging rules": "ledger rules" and "logging pipeline": "ledger pipeline" (the existing guard test
+   test_each_retired_name_is_still_read_in_the_frozen_trials_and_is_no_block_of_the_code covers them). `ruff format tests/logical/test_logical_placement.py` wrapped one line.
+5. RECORDS A TEST OR GENERATOR READS (below, RECORDS), then the generated files, each by its own command, then `--check`:
+     uv run --frozen python spec/functional/requirements.py            and  ... --check
+     uv run --frozen python spec/functional/glossary.py
+     PYTHONPATH=spec uv run --frozen python -m functional.figures      (--check)
+     PYTHONPATH=spec uv run --frozen python -m logical.figures         (--check; run again after boundaries.md)
+     PYTHONPATH=spec uv run --frozen python -m physical.component_map  (--check)
+     PYTHONPATH=spec uv run --frozen python -m physical.trace          (--check; run again after PD-4)
+6. ROWS:
+     uv run --frozen python scripts/rename_identifiers.py --collect scratchpad/w10b/old scratchpad/w10b/ids_old.txt
+     uv run --frozen python scripts/rename_identifiers.py --collect . scratchpad/w10b/ids_new.txt
+     uv run --frozen python scripts/rename_identifiers.py --rows scratchpad/w10b/ids_old.txt scratchpad/w10b/ids_new.txt W10b MAPS      (50 rows: 25 chained, 25 new; no --pairs)
+   merge_rows.py (scratch) chains a row whose old id is an earlier row's new id into that row (unit "W3, W10b") and appends the others after the table's last row.
+   Kept hits: kept.py (scratch) deleted the 35 stale W10 `logging` rows (files with no hit left), reworded the row of tests/logical/test_logical_requirements_glossary.py, added one row for
+   tests/functional/test_derivation_trials.py (2 lines: the retired block names); the rename table's `logging` row lost "held until the part and the blocks are renamed".
+     uv run --frozen python tests/scripts/rename_list_checks.py      ->  764 hits, every one a kept row
+7. PROOF (two runs; the old-tree argument may be a folder):
+     uv run --frozen python scripts/check_rename_equivalence.py --old-tree 921fc31e --new-tree . MAPS
+       exit 1: compared 2899, differ 1: tests/functional/test_derivation_trials.py::<module> (the two added RETIRED entries, four string constants): the one listed deviation.
+     uv run --frozen python scripts/check_rename_equivalence.py --old-tree scratchpad/w10b/old2 --new-tree . MAPS
+       exit 0: compared 2899, differ 0, missing 0, added 0, docstrings changed 24, unmapped string changes 81.
+   String pairing check (pairs.py, scratch): each pair of the proof's list, the rule table applied to the old string equals the new one: 106 pairs, 91 by the table as written and 15 the
+   single-word part-name strings 'logging' -> 'ledger' (the table writes them quoted).
+8. GATE: scripts/check.sh --full and --checks, ruff check, ruff format --check .: all pass.
+
+EXCLUDED FROM THE RULE TABLE (each by sense)
+  tests/conftest.py, tests/test_module_state_given_back.py: the standard library's logging (an outside interface), kept rows.
+  tests/scripts/*: planted data of the vocabulary and renaming tools' own tests, kept rows.
+  tests/logical/test_logical_one_binding.py: planted names of tests that stated the retired verbose switch (identifier-like strings, not whole-word hits).
+  tests/logical/test_logical_requirements_glossary.py: quotes the records' glossary text "logging policy" (a kept row; the records units rename that text).
+
+JUDGMENT CALLS
+  1. The test file test_logical_roles_metric_logging.py is renamed to test_logical_roles_metric_ledger.py (23 ids): W10 kept it only while the part's name was data.
+  2. The store family `s-logging-stores` / `logging_stores` becomes `s-ledger-stores` / `ledger_stores` (component map, replaces.yaml, boundaries.md, PD-4's front matter): the same slot's stores and a
+     machine-read link; not on the ACE's list, easy to revert.
+  3. The prose "logging policy" becomes "ledger policy" (the avoid word `policy` is left to its own unit); "logs" and "logged" stay (the custodian's logs).
+
+================================================================================================================
+THE RULE TABLE (edits.py, verbatim)
+================================================================================================================
+
+"""WP20-W10b: strings, docstrings, comments and data by sense, as ordered literal rules (old, new); each rule's count per file is printed.
+
+Files left out, each with its sense: the standard library's `logging` (tests/conftest.py, tests/test_module_state_given_back.py), the
+renaming and vocabulary tools' planted data (tests/scripts/), the one-binding check's planted names of tests that stated the retired
+verbose switch (tests/logical/test_logical_one_binding.py), and the one quotation of a record's own text
+(tests/logical/test_logical_requirements_glossary.py: `"logging policy" in meaning`, the records' glossary).
+"""
+import re, subprocess, sys, collections
+OUT = {"tests/conftest.py", "tests/test_module_state_given_back.py", "tests/logical/test_logical_one_binding.py",
+       "tests/logical/test_logical_requirements_glossary.py"}
+RULES = [  # (old, new), applied in this order
+    ("s-logging-stores", "s-ledger-stores"),
+    ("b-logging-", "b-ledger-"),
+    ("logging_stores", "ledger_stores"),
+    ("part_logging", "part_ledger"),
+    ("logging rules", "ledger rules"),
+    ("logging rule ", "ledger rule "),
+    ("logging pipeline", "ledger pipeline"),
+    ("drop logging", "drop ledger"),
+    ('"logging"', '"ledger"'),
+    ("logging part", "ledger part"),
+    ("logging policy", "ledger policy"),
+    ("logging stores", "ledger stores"),
+    ("logging store's", "ledger store's"),
+    ("logging kinds and a stranger", "ledger kinds and a stranger"),
+    ("logging with refusals", "ledger with refusals"),
+    ("logging null", "ledger null"),
+    ("declares logging:", "declares a ledger:"),
+    ("declares no logging:", "declares no ledger:"),
+    ("an empty role policy and no logging.", "an empty role policy and no ledger."),
+    ("no metric and no logging.", "no metric and no ledger."),
+    ("- logging, with three named kinds:", "- the ledger, with three named kinds:"),
+    ("- logging, every named kind to the watch log:", "- the ledger, every named kind to the watch log:"),
+    ("- logging: ledger rules and the pipeline", "- ledger: ledger rules and the pipeline"),
+    ("with the role, metric and logging parts", "with the role, metric and ledger parts"),
+    ("events and logging, on a second", "events and the ledger, on a second"),
+    ("# Events and logging.", "# Events and the ledger."),
+]
+files = [f for f in subprocess.run(["git", "ls-files", "spec", "tests"], capture_output=True, text=True).stdout.split()
+         if f.endswith((".py", ".yaml")) and f not in OUT and not f.startswith("tests/scripts/")]
+counts = collections.Counter()
+for f in files:
+    text = orig = open(f, encoding="utf-8").read()
+    for old, new in RULES:
+        n = text.count(old)
+        if n:
+            counts[(old, new, f)] += n
+            text = text.replace(old, new)
+    if text != orig:
+        open(f, "w", encoding="utf-8").write(text)
+for (old, new, f), n in sorted(counts.items(), key=lambda kv: (kv[0][2], kv[0][0])):
+    print(f"{n}\t{f}\t{old!r} -> {new!r}")
+print("replacements:", sum(counts.values()), "in", len({k[2] for k in counts}), "files")
+left = subprocess.run(["git", "grep", "-n", "-i", "logging", "--", *files], capture_output=True, text=True).stdout
+print("LEFT in the files edited:", left or "none")
+
+
+================================================================================================================
+RECORDS (rec*.py, scratch): line-targeted edits; the helper rec.py asserts that the old text is on the named line (line numbers as the file stood before the pass)
+================================================================================================================
+
+Only machine-read lines change; the records' prose stays for the records units.
+
+R1  notes/mission-2/functional/spec.md  (tables the spec tests read)
+      "logging rules" -> "ledger rules" and "logging pipeline" -> "ledger pipeline" on lines 341 342 387 424 425 524 525 526 527 679 680 (where present);
+      "process–logging" -> "process–ledger" on lines 203 341;  "domain–logging" -> "domain–ledger" on lines 204 342.   (17 edits)
+R2  notes/mission-2/functional/glossary.yaml
+      1724 "block-logging-rules" -> "block-ledger-rules";  1725 "logging rules" -> "ledger rules";
+      1733 "block-logging-pipeline" -> "block-ledger-pipeline";  1734 "logging pipeline" -> "ledger pipeline".   (the aka entries naming WP14b's words stay)
+R3  test ids and block lists, by a pass over `git grep -l` of the old names under notes/:
+      test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part -> ..._null_ledger_part
+      test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact -> test_with_ledger_null_...
+      test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest -> test_ledger_rules_persist_...
+      test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound -> test_ledger_rules_persist_...
+      test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message -> test_a_pipeline_bound_while_ledger_is_null_...
+      test_logical_roles_metric_logging -> test_logical_roles_metric_ledger
+      (files: functional/README.md 2, functional/requirements.md 11, functional/requirements.yaml 11, logical/requirements.md 1, logical/requirements.yaml 1)
+      notes/mission-2/functional/requirements.yaml: on every line matching `^\s+blocks: \[`, "logging rules" -> "ledger rules", "logging pipeline" -> "ledger pipeline" (18 lines),
+      and line 1053 (the wrapped continuation "verbose persistence, logging rules]", asserted) -> "ledger rules".
+      Then `spec/functional/requirements.py` rewrites requirements.md.
+R4  notes/mission-2/logical/board.md  yaml block: line 232 "- block: logging rules" -> "- block: ledger rules"; line 236 "- block: logging pipeline" -> "- block: ledger pipeline" (both asserted).
+    notes/mission-2/logical/boundaries.md: "logging pipeline" -> "ledger pipeline" on lines 168 169 170 220 221 222; "logging_stores" -> "ledger_stores" on lines 172 224.
+R5  notes/mission-2/logical/placement.md line 26: "process, domain, logging" -> "process, domain, ledger".
+R6  notes/mission-2/physical/test-design.md lines 208 210-216 (the yaml of the case matrix): "part_logging" -> "part_ledger" (8 lines; the prose table header at 154 stays).
+R7  notes/mission-2/physical/decisions/PD-4-log-store.md lines 13 and 30 (front matter `logical:` and `serves:`): "logging_stores" -> "ledger_stores".
+Generated after these (commands in step 5): functional/{glossary.md,requirements.md,figures/*}, logical/figures/{gds-spec.mmd,stage-view.mmd},
+physical/{component-map.md,trace.md}. spec/physical/replaces.yaml (`s-ledger-stores`) is in spec/ and goes by the rule table.
+Left for the records units (prose): about 70 lines in notes/mission-2 (spec.md, board.md, glossary.yaml, requirements.yaml, math-spec.md and others), README.md and docs/images/*.svg;
+S4-log-store.md and deployment.md also name the id `logging_stores` in prose. scripts/vocabulary-terms.txt line 26 (a comment) names logging_pipeline/logging_rules: outside the unit's zone, flagged.

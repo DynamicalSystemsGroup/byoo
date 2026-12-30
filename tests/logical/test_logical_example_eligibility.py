@@ -1,10 +1,10 @@
-"""R-2 and R-3 for the eligibility example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the eligibility example: the reduced game gives the functional one's every value.
 
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
-at every step every port the functional step has must hold the same value (the queries and raw values included:
-the base's loss-input form is the example's own), and so must the world, the held state and the persisted
-entries. Variants: the verbose mode, the rule form, a second held case, and malformed oracle outputs.
+at every resolution every port the functional resolution has must hold the same value (the questions and raw values included:
+the base's measure-input form is the example's own), and so must the world, the held state and the persisted
+entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed measure outputs.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import eligibility as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**V2, "min_age": 16}
@@ -31,19 +32,19 @@ SUBMIT = ("ivy", "submit", "p1")
 PASS = ("ivy", "review", "p1", {"verdict": "pass"})
 FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
 RELEASE = ("ivy", "release", "p1")
-MEASURE = ("oto", "a_y", None)
+TAKE_READING = ("oto", "a_y", None)
 SCRIPTS = {
-    "to release": [AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "to release": [AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE],
     "no-op amendment, a warning": [("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
     "forced derived write": [("ivy", "amend", "p1", {"draft": V2, "changed": frozenset()})],
-    "unverified and unrelated": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT],
-    "own review and release": [AMEND, SUBMIT, PASS, MEASURE, RELEASE],
-    "release guard over tolerance": [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS]
-    + [MEASURE, RELEASE, FAIL, AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "unverified and unrelated": [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT],
+    "own review and release": [AMEND, SUBMIT, PASS, TAKE_READING, RELEASE],
+    "release guard over acceptable range": [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS]
+    + [TAKE_READING, RELEASE, FAIL, AMEND, SUBMIT, PASS, RELEASE, TAKE_READING, RELEASE],
     "rule refuses a rise": [AMEND, ("ivy", "amend", "p1", {"draft": BAD})],
     "bad draft first": [("ivy", "amend", "p1", {"draft": BAD})],
     "re-amendment": [AMEND, ("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
-    "events and persistence": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE],
+    "events and persistence": [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE],
     "afforded and stage refusals": [
         ("ivy", "amend", "p1"),
         ("ivy", "release", "p1"),
@@ -69,20 +70,20 @@ MALFORMED = [
     {**V2, "intended": ["a4"]},  # a list, not a tuple
 ]
 VARIANTS = {
-    "verbose on": {},
-    "verbose off": {"verbose": False},
+    "hookup bound": {},
+    "hookup unbound": {"bind": drop},
     "inform only": {"rules": {"amend": "inform only"}},
-    "inform only, quiet": {"rules": {"amend": "inform only"}, "verbose": False},
+    "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
 }
-ORACLES = {
+MEASURES = {
     "negative": lambda cases: -2,
     "unreadable": lambda cases: "n/a",
     "a bool": lambda cases: False,
     "a real": lambda cases: 0.5,
 }
-FA1_PORTS = {"loss evaluation.processed"}
-"""The ports the reduced step adds to the functional one's (FA-1); every other port is compared."""
+FA1_PORTS = {"metric evaluation.processed"}
+"""The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -93,13 +94,13 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="verbose on", **inst):
-    """The functional board and the reduced one: the same instance slots, over the two classes."""
+def pair(variant="hookup bound", **settings):
+    """The functional board and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
-    verbose = kw.pop("verbose", True)
-    old = fx.Board(fx.Eligibility(**kw), verbose=verbose, **inst)
-    new = fx.Board(verbose=verbose, **inst)
-    return old, old.binding(), new, lx.board(new, lx.eligibility(**kw))
+    bind = kw.pop("bind", keep)
+    old = fx.Board(fx.Eligibility(**kw), **settings)
+    new = fx.Board(**settings)
+    return old, bind(old.binding()), new, bind(lx.board(new, lx.eligibility(**kw)))
 
 
 def same(vx, vy, where):
@@ -113,20 +114,20 @@ def drive(ob, nb, moves, x0=None):
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     x = y = x0 or initial()
     for n, move in enumerate(moves):
-        x, vx = a.step(x, ask(*move))
-        y, vy = b.step(y, ask(*move))
+        x, vx = a.resolve(x, ask(*move))
+        y, vy = b.resolve(y, ask(*move))
         assert x == y, n
-        same(vx, vy, f"step {n} {move}")
+        same(vx, vy, f"resolution {n} {move}")
     return x
 
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
-    assert bool(old.store) == (variant not in ("verbose off", "inform only, quiet"))
+    assert bool(old.store) == (variant not in ("hookup unbound", "inform only, quiet"))
 
 
 @pytest.mark.parametrize("draft", MALFORMED)
@@ -136,70 +137,70 @@ def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
     assert new.store == old.store
 
 
-@pytest.mark.parametrize("name", ORACLES)
-def test_malformed_oracle_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(oracle=ORACLES[name])
-    drive(ob, nb, [MEASURE, AMEND, SUBMIT])
+@pytest.mark.parametrize("name", MEASURES)
+def test_malformed_measure_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(measure=MEASURES[name])
+    drive(ob, nb, [TAKE_READING, AMEND, SUBMIT])
     assert new.store == old.store
 
 
-def test_a_changed_that_was_never_observed_cannot_be_determined_on_both():
-    """No case set, so the systems derive no ``changed``: submit's SHOULD condition cannot be determined."""
+def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
+    """No case set, so the systems of record derive no ``changed``: submit's SHOULD condition cannot be determined."""
     x = initial()
     world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
     old, ob, new, nb = pair()
     drive(ob, nb, [AMEND, SUBMIT, PASS], {"world": world, "held": x["held"]})
     assert new.store == old.store
     ev = Evaluator(nb, **BASE)
-    y, _ = ev.step({"world": world, "held": x["held"]}, ask(*AMEND))
-    _, v = ev.step(y, ask(*SUBMIT))
+    y, _ = ev.resolve({"world": world, "held": x["held"]}, ask(*AMEND))
+    _, v = ev.resolve(y, ask(*SUBMIT))
     assert v["decide.decision"].warnings == (("cannot be determined", "changes_something"),)
 
 
-def test_the_loss_reads_every_held_case_on_both():
+def test_the_metric_reads_every_held_case_on_both():
     x = initial()
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
     world[("p2", "draft")] = (BAD, 2)
     x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
     old, ob, new, nb = pair()
-    drive(ob, nb, [AMEND, MEASURE, ("ivy", "amend", "p2", {"draft": V2}), MEASURE], x0)
+    drive(ob, nb, [AMEND, TAKE_READING, ("ivy", "amend", "p2", {"draft": V2}), TAKE_READING], x0)
     assert new.store == old.store
 
 
-def test_a_late_change_makes_the_permit_stale_on_both():
+def test_a_late_change_makes_the_permissible_decision_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [AMEND])
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
-    for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (MEASURE, AMEND)):
-        later, _ = a.step(x, ask(*other))
-        _, vx = a.step(x, ask(*move), late=later)
-        _, vy = b.step(x, ask(*move), late=later)
+    for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (TAKE_READING, AMEND)):
+        later, _ = a.resolve(x, ask(*other))
+        _, vx = a.resolve(x, ask(*move), late=later)
+        _, vy = b.resolve(x, ask(*move), late=later)
         same(vx, vy, f"late {move}")
-        assert vy["land.answer"].kind == "stale"
-    y = drive(ob, nb, [SUBMIT, PASS, MEASURE], x)
-    later, _ = a.step(y, ask(*MEASURE))
-    _, vx = a.step(y, ask(*RELEASE), late=later)
-    _, vy = b.step(y, ask(*RELEASE), late=later)
+        assert vy["actuate.move_result"].kind == "stale"
+    y = drive(ob, nb, [SUBMIT, PASS, TAKE_READING], x)
+    later, _ = a.resolve(y, ask(*TAKE_READING))
+    _, vx = a.resolve(y, ask(*RELEASE), late=later)
+    _, vy = b.resolve(y, ask(*RELEASE), late=later)
     same(vx, vy, "late release")
-    assert vy["land.answer"].kind == "stale"
+    assert vy["actuate.move_result"].kind == "stale"
 
 
-def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
     with pytest.raises(ValueError, match="directional"):
         lx.eligibility(rules={"amend": "directional"})
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("verbose on", "verbose off"):
+    for variant in ("hookup bound", "hookup unbound"):
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
-        # the FA-1 step has no coupling C-K4:binding to switch off (its wires stay with an execute)
+        # the FA-1 resolution has no coupling C-K4:binding to switch off (its wires stay with an execute)
         assert nb.filling.off == ob.filling.off - {"C-K4:binding"}
 
 
 def reading():
-    """The class with ``view``, a read of the draft and the released result, granted under the empty role policy."""
+    """The game with ``view``, a read of the draft and the released result, granted under the empty roles slot."""
     base = lx.eligibility()
     stages = (None, "amend", "review", "released")
     view = Action("view", frozenset(), stages, kind="read", rel=frozenset({"draft", "released"}))
@@ -209,12 +210,12 @@ def reading():
 
 def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(fx.Board(), reading()), **BASE)
-    x, _ = ev.step(initial(), ask(*AMEND))
-    nxt, v = ev.step(x, ask("ivy", "view", "p1"))
-    seen = v["observe.observation"]
+    x, _ = ev.resolve(initial(), ask(*AMEND))
+    nxt, v = ev.resolve(x, ask("ivy", "view", "p1"))
+    seen = v["observation.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
-    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "no write" and nxt["world"] == x["world"]
     assert nxt["held"].sigma == x["held"].sigma
 
 
