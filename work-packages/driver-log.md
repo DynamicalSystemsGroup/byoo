@@ -902,3 +902,11 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; one worktree (the shared checkout); no local branches besides dev and main.
 - **PM rotation:** PM11 stood down at 01:08 after its hand-over (`briefs/pm-handover.md`, `4c5861b1`). PM12 is proposed to the chief engineer as a card (WP23, then phase 2's breakdown); no PM runs until he starts it.
 - **Waiting on him:** the glossary text; the PM12 card.
+
+### Step-back, Wed 30 Dec 2026, 03:13 (ACE)
+
+- **Measured (two hours):** no merges, no acceptance; one records commit (WP23's index row). CI green on dev. Nothing in flight.
+- **Remaining work:** flat, by design: WP23 waits on the chief engineer's approval of the glossary text, and no PM runs until he starts the PM12 card. Nothing is blocked inside the mandate.
+- **Strategy:** unchanged; on the mission.
+- **Clean-up:** nothing to clean: one worktree, no stray branches, no processes of mine.
+- **Waiting on him:** the glossary text; the PM12 card.
