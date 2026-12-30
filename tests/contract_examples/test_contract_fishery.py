@@ -1,4 +1,4 @@
-"""The fishery played against the contracts: a reading's how and when (F3), a metric range's default (F6) and who owns
+"""The fishery played against the contracts: a reading's how and when (F3), a metric's range (F6) and who owns
 the laws of motion (Q1).
 
 Each test pins what the contract does today and passes; a correction of the contract is what turns one red.
@@ -77,25 +77,13 @@ def test_f3_a_readings_time_is_the_resolution_index_not_a_time_at_the_sensor():
         )  # the world's change shows in the token, not in a time
 
 
-# F6: a metric range's silent default.
+# F6: a metric range has no default.
 
 
-def test_f6_a_metric_declared_with_no_range_has_eps_zero_and_is_not_refused():
-    metric = fishery().metric.metrics[0]
-    assert metric.eps == 0.0
-    assert Metric("m", ("catch",)).eps == 0.0
-
-
-def test_f6_the_default_range_decides_within_only_at_zero():
-    """Played: a catch at the quota is within; one fish over the quota is not, whatever the game meant by acceptable."""
-    exact = opened(catch=9.0)
-    exact.do("harvest", params={"haul": 1.0})  # catch 10, the quota: overcatch 0
-    m = exact.assessment()
-    assert (m.values, m.within) == ((0.0,), (True,))
-    over = opened(catch=9.0)
-    over.do("harvest", params={"haul": 1.5})  # catch 10.5: overcatch 0.5
-    m = over.assessment()
-    assert (m.values, m.within) == ((0.5,), (False,))
+def test_f6_a_metric_declared_with_no_range_is_refused_naming_it():
+    with pytest.raises(ValueError, match=r"C-P3\.3: the metric 'm' declares no acceptable range"):
+        Metric("m", ("catch",))
+    assert fishery().metric.metrics[0].eps == 0.0  # the game declares its range, here zero
 
 
 def test_f6_a_declared_range_decides_the_same_overcatch_otherwise():

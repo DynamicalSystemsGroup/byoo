@@ -207,12 +207,20 @@ class Roles:
 
 @dataclass(frozen=True)
 class Metric:
-    """A metric: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i."""
+    """A metric: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i.
+
+    The acceptable range ``eps`` has no default: a metric declared without one is refused, naming it (C-P3.3). It is
+    ``None`` until declared so that ``cond``, which has a default, can come before it.
+    """
 
     name: str
     beta: tuple[str, ...]
     cond: Callable[[object], float | None] = nonneg
-    eps: float = 0.0
+    eps: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.eps is None:
+            raise ValueError(f"C-P3.3: the metric {self.name!r} declares no acceptable range")
 
 
 @dataclass(frozen=True)

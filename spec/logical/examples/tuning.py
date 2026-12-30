@@ -114,7 +114,8 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
         tau,
         SCOPE,
         roles=Roles({"tuner": frozenset({ROLE})}, GRANTS),
-        metric=Metrics(tuple(Metric(name, ("setting",)) for name in METRICS)),
+        # exact: computed from the state itself, so the range is zero
+        metric=Metrics(tuple(Metric(name, ("setting",), eps=0.0) for name in METRICS)),
         off=("C-K4:condition",),
         sigma_reads="all",
         token_reads="game",
