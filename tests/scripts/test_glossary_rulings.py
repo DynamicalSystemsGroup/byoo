@@ -770,7 +770,7 @@ def test_skill_file_in_a_sentence_that_only_mentions_playing_or_implementing_is_
         assert len(check_skill_words(sentence)) == 1, sentence
 
 
-def test_the_play_entry_and_c_p6_do_not_use_the_word_outcome():
+def test_the_play_entry_and_c_p6_say_whether_it_worked_in_those_words():
     glossary = GLOSSARY.read_text(encoding="utf-8")
     entry = next(c for c in sections(glossary)[3] if plain(c[0]) == "play")
     assert "outcome" not in " ".join(entry).lower()
