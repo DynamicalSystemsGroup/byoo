@@ -19,7 +19,7 @@ from logical.declarations import Action, Condition, GameDeclaration, Undetermine
 OUTSTANDING = {("m1", "reports"): ("accept", None)}
 SETTLED = {("m1", "reports"): ("accept", "accept")}
 CANNOT = "cannot be determined"
-HELD = "held for a person"
+UNDETERMINED = (("state check", (CANNOT,), ("reports_settled",)),)
 
 
 def tau(action, at, p):
@@ -105,12 +105,12 @@ def test_a_handler_that_warns_leaves_a_should_warned_and_a_must_refused():
     assert (must.status, must.kinds, must.warnings) == ("refused", (CANNOT,), ((CANNOT, "c"),))
 
 
-def test_a_handler_that_holds_the_move_for_a_person_holds_it_under_both_strengths():
+def test_a_handler_that_holds_the_move_for_a_person_refuses_it_as_cannot_be_determined_under_both_strengths():
     for action in ("must", "should"):
         v = check(Undetermined("why"), action, handler_answering("hold"))
         assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
             "refused",
-            (HELD,),
+            (CANNOT,),
             ("c",),
             {"c": "why"},
         )
@@ -143,11 +143,15 @@ def test_a_binding_names_the_handler_and_the_desk_is_played_under_it():
     seen: list = []
     d = Desk(OUTSTANDING, handler=handler_answering("hold", seen))
     v = d.resolve("ed", "decide")
-    assert refusals(v) == (("state check", (HELD,), ("reports_settled",)),)
+    assert refusals(v) == (("state check", (CANNOT,), ("reports_settled",)),)
     assert reasons(v) == {"reports_settled": "a report is outstanding"}
     assert seen == [("decide", ("MUST", "reports_settled"), "a report is outstanding")]
     assert d.world.values() == OUTSTANDING and d.x["held"].sigma["m1"] == Pos("review")
     assert not refusals(Desk(SETTLED, handler=handler_answering("hold")).resolve("ed", "decide"))
+    for says in ("warn", "allow"):  # a MUST is refused whatever a handler would let through
+        w = Desk(OUTSTANDING, handler=handler_answering(says))
+        assert refusals(w.resolve("ed", "decide")) == UNDETERMINED
+        assert w.world.values() == OUTSTANDING and w.x["held"].sigma["m1"] == Pos("review")
     warned = Desk(OUTSTANDING, handler=handler_answering("warn")).resolve("ed", "advise")
     assert not refusals(warned) and warnings(warned) == ((CANNOT, "reports_settled"),)
     assert desk().conditions == Desk(OUTSTANDING).decl.conditions

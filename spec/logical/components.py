@@ -203,7 +203,6 @@ def role_check(d: GameDeclaration) -> Fill:
 
 
 CANNOT = "cannot be determined"
-HELD = "held for a person"
 HANDLINGS = ("refuse", "warn", "hold", "allow")
 """What a binding's handler answers for a guard that cannot be determined (C-B5.24)."""
 
@@ -212,15 +211,14 @@ def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], li
     """The refusal kinds and warning kinds of a guard that cannot be determined, given its handler's answer.
 
     With no handler (``None``) a MUST refuses and a SHOULD warns. A handler's answer stands, except that nothing
-    lets a move land past a MUST guard that was not true: its ``warn`` and ``allow`` refuse as cannot be determined.
+    lets a move land past a MUST guard that was not true: its ``warn``, ``hold`` and ``allow`` refuse as cannot be determined
+    (a hold leaves the move with a person, so it is not actuated).
     """
     if answer is not None and answer not in HANDLINGS:
         raise ValueError(f"a handler answers one of {HANDLINGS}, not {answer!r}")
     soft = strength.startswith("SHOULD")
-    if answer == "hold":
-        return [HELD], []
     if soft:
-        return ([CANNOT] if answer == "refuse" else []), (
+        return ([CANNOT] if answer in ("refuse", "hold") else []), (
             [CANNOT] if answer in (None, "warn") else []
         )
     return [CANNOT], ([CANNOT] if answer == "warn" else [])
