@@ -133,14 +133,14 @@ def test_q1_the_declaration_names_three_updates_and_tau_moves_stages_only():
     assert callable_fields == {
         "tau"
     }  # the position map is still the one function slot of the declaration
-    assert {f.name for f in fields(Updates)} == {"moves", "forecast", "observation"}
+    assert {f.name for f in fields(Updates)} == {"moves", "forecast", "observation", "writes"}
     run = opened()
     before = run.x["held"].sigma[CASE]
     run.grow()
     assert (
         tau("harvest", before, {"haul": 1.0}) == before
     )  # a stage from an action and a position, whatever the stock
-    updates = fishery().world
+    updates = fishery().updates
     assert set(updates.moves) == {"harvest"} and updates.forecast and updates.observation
 
 

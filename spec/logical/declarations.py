@@ -51,6 +51,10 @@ class Undetermined:
         raise TypeError("cannot be determined is neither true nor false")
 
 
+class OutsideDeclared(ValueError):
+    """A move update gave a fact outside the kinds it declares it writes (C-K2.5): the move is not admissible."""
+
+
 @dataclass(frozen=True)
 class Updates:
     """The world model's three updates of the state of play, each possibly empty (C-P1.9).
@@ -59,12 +63,14 @@ class Updates:
     ``(state, parameters, time) -> facts``. ``forecast`` is ``(state, interval) -> facts``, run only where a condition
     reads one. ``observation`` is ``(state, variable, reading) -> facts``, the reading a :class:`~functional.base.Read`
     with its source and time. ``state`` maps a fact to its value; each update returns the facts it touches, and no other
-    fact changes. The base holds no form of uncertainty about a fact (C-P1.12).
+    fact changes. ``writes`` declares the kinds of fact each move update writes, which assembly checks against the
+    action's ``wr`` and its step's scope (C-K2.5). The base holds no form of uncertainty about a fact (C-P1.12).
     """
 
     moves: Mapping[str, Callable[[Mapping, Mapping, int], Mapping]] = field(default_factory=dict)
     forecast: Callable[[Mapping, object], Mapping] | None = None
     observation: Callable[[Mapping, str, ex.Read], Mapping] | None = None
+    writes: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -311,7 +317,7 @@ class GameDeclaration:
     rule_reads
         Whether a rule check's refusal carries the estimate's reads (the default, as its allowed ruling does). A game
         whose refusal records none declares False.
-    world
+    updates
         The world model's three updates of the state of play, each possibly empty (:class:`Updates`).
     """
 
@@ -331,7 +337,7 @@ class GameDeclaration:
     assessment_case: str = "malformed draft"
     role_reads: bool = True
     rule_reads: bool = True
-    world: Updates = field(default_factory=Updates)
+    updates: Updates = field(default_factory=Updates)
 
     def __post_init__(self) -> None:
         for a in self.actions:
@@ -339,15 +345,42 @@ class GameDeclaration:
                 raise ValueError(
                     f"action {a.name!r}: its hooks read the metric part, which is null"
                 )
-            if a.update is not None and a.update not in self.world.moves:
+            if a.update is not None and a.update not in self.updates.moves:
                 raise ValueError(
                     f"action {a.name!r} names the update {a.update!r}, which the world model does not declare"
                 )
+        self._check_updates()
         for c in self.conditions:
-            if c.forecast and self.world.forecast is None:
+            if c.forecast and self.updates.forecast is None:
                 raise ValueError(
                     f"condition {c.name!r} reads a forecast and the world model declares none"
                 )
+
+    def _check_updates(self) -> None:
+        """C-P1.4, C-K2.5, at assembly: an update's name is the world model's own, and its kinds lie within the action's
+        writes and its step's scope."""
+        roles = {r for rs in ((self.roles.mu if self.roles else None) or {}).values() for r in rs}
+        stages = {s[0] if isinstance(s, tuple) else s for a in self.actions for s in a.at} - {None}
+        for name in self.updates.moves:
+            for part, names in (("role", roles), ("stage", stages | set(self.scope))):
+                if name in names:
+                    raise ValueError(
+                        f"the update {name!r} is named for a {part}: the world model names no {part} (C-P1.4)"
+                    )
+        for a in self.actions:
+            if a.update is None or not self.coupled:
+                continue
+            if (kinds := self.updates.writes.get(a.update)) is None:
+                raise ValueError(f"the update {a.update!r} declares no kinds it writes")
+            for k in sorted(kinds - self.wr_of(a)):
+                raise ValueError(
+                    f"the update {a.update!r} writes {k!r}, which action {a.name!r} does not write"
+                )
+            for stage in sorted({s[0] if isinstance(s, tuple) else s for s in a.at} - {None}):
+                for k in sorted(kinds - set(self.scope.get(stage, ()))):
+                    raise ValueError(
+                        f"the update {a.update!r} writes {k!r} beyond the scope of step {stage!r}"
+                    )
 
     def check_grants(self) -> None:
         """C-K1.1, C-K1.3, at assembly: a grant names a declared action and may name a declared role and stage; ``"*"`` is reserved."""
@@ -569,18 +602,22 @@ class GameDeclaration:
         """The declared write values (for what a system of record applies); none with C-K2 null or for no action.
 
         The values of the action's parameters (:meth:`Action.declared`), overwritten by the facts its move update
-        gives over ``state``, the state of play, at ``time`` (C-P1.9); an update that writes a fact the action does
-        not write is refused.
+        gives over ``state``, the state of play, at ``time`` (C-P1.9); with no ``state`` no update is applied.
+
+        Raises
+        ------
+        OutsideDeclared
+            For an update that gives a fact outside the kinds it declares it writes.
         """
         a = self.action(action)
         if not (a and self.coupled):
             return {}
         out = a.declared(params)
-        if a.update is not None:
-            given = dict(self.world.moves[a.update](state or {}, params, time))
-            if beyond := given.keys() - a.written(params):
-                raise ValueError(
-                    f"the update {a.update!r} writes {min(beyond)!r}, which action {a.name!r} does not write"
+        if a.update is not None and state is not None:
+            given = dict(self.updates.moves[a.update](state, params, time))
+            if beyond := given.keys() - self.updates.writes[a.update]:
+                raise OutsideDeclared(
+                    f"the update {a.update!r} gave {min(beyond)!r}, which it does not declare it writes"
                 )
             out |= given
         return out
@@ -595,7 +632,7 @@ class GameDeclaration:
         reported with the kind observation (C-P1.10). With no update the readings are as they were.
         """
         out, reports = dict(reads), []
-        if (update := self.world.observation) is None:
+        if (update := self.updates.observation) is None:
             return out, ()
         for (case, var), r in sorted(reads.items()):
             state = {v: x.value for (c, v), x in out.items() if c == case}

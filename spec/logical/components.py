@@ -256,7 +256,9 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             if phi.forecast:
                 state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
                 got = {
-                    k: v for k, v in d.world.forecast(state, phi.over).items() if k in phi.forecast
+                    k: v
+                    for k, v in d.updates.forecast(state, phi.over).items()
+                    if k in phi.forecast
                 }
                 asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
                 seen = replace(x, forecast=got)

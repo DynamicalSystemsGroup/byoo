@@ -97,7 +97,7 @@ def gauged(state: Mapping, variable: str, reading: ex.Read) -> dict:
     return {"stock": reading.value} if variable in ALIAS else {}
 
 
-UPDATES = Updates({"harvest": harvested}, grown, gauged)
+UPDATES = Updates({"harvest": harvested}, grown, gauged, {"harvest": frozenset({"catch", "stock"})})
 """The world model's three updates."""
 
 
@@ -164,7 +164,7 @@ def fishery(eps: float | None = None, *, forecasting: bool = False) -> GameDecla
         ),
         metric=Metrics((metric,)),
         sigma_reads="case",
-        world=UPDATES,
+        updates=UPDATES,
     )
 
 

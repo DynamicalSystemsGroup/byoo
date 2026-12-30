@@ -482,14 +482,20 @@ def test_the_specifications_docstrings_use_no_unbound_symbol():
 
 
 def test_every_public_declaration_field_is_named_in_the_records() -> None:
-    """Each public field of the declaration classes is named, as a word, in FA-1, the glossary or the board."""
+    """Each public field of the declaration classes is named, as a word, in FA-1, the glossary, the board or the contracts."""
     import dataclasses
 
     from logical import declarations as dc
 
+    contracts = LOGICAL.parent / "architecture" / "contracts"
     text = "\n".join(
-        (LOGICAL / name).read_text(encoding="utf-8")
-        for name in ("FA-1.md", "glossary.yaml", "board.md")
+        [
+            *(
+                (LOGICAL / name).read_text(encoding="utf-8")
+                for name in ("FA-1.md", "glossary.yaml", "board.md")
+            ),
+            *(p.read_text(encoding="utf-8") for p in sorted(contracts.glob("*.md"))),
+        ]
     )
     unnamed = [
         f"{cls}.{f.name}"

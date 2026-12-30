@@ -7,7 +7,9 @@ the facts (C-B1.12). The planted cases here run one three-fact game, ``a``, ``b`
 
 from __future__ import annotations
 
-from dataclasses import fields
+import dataclasses
+import inspect
+from dataclasses import fields, replace
 
 import pytest
 from functional import base as ex
@@ -15,7 +17,7 @@ from functional.base import Act, HeldState, Pos, Shock
 from functional.evaluate import Evaluator
 from logical import components
 from logical.components import BASE
-from logical.declarations import Action, Condition, GameDeclaration, Updates
+from logical.declarations import Action, Condition, GameDeclaration, Roles, Updates
 from support.harness import emulated_bind
 from support.world import Actuator, EmulatedWorld, Sensor
 
@@ -32,6 +34,8 @@ class Rig:
 
     def __init__(self, updates: Updates, *, asks=None, supply=None, wr=("a",), update="bump"):
         self.seen: list = []
+        if updates.moves and not updates.writes:  # each move update declares the kinds it writes
+            updates = replace(updates, writes=dict.fromkeys(updates.moves, frozenset(wr)))
         conds = (Condition("asks", lambda x: True, frozenset({"a", "b", "c"}), **(asks or {})),)
         self.decl = GameDeclaration(
             "three facts",
@@ -48,7 +52,7 @@ class Rig:
             tau,
             {"s": {"a", "b", "c"}},
             conds,
-            world=updates,
+            updates=updates,
         )
         self.world = EmulatedWorld({(CASE, k): v for k, v in START.items()})
         self.binding = emulated_bind(
@@ -80,7 +84,7 @@ def test_a_game_with_all_three_updates_empty_runs_as_before():
         wr=("a", "b"),
         update=None,
     )
-    assert rig.decl.world == Updates() == Updates({}, None, None)
+    assert rig.decl.updates == Updates() == Updates({}, None, None)
     v = rig.do()
     assert v["actuate.move_result"] == ex.MoveResult("actuated", ("a", "b"))  # no change recorded
     assert v["observation.reports"] == ()
@@ -88,10 +92,40 @@ def test_a_game_with_all_three_updates_empty_runs_as_before():
     assert rig.world.values() == {(CASE, "a"): 10.0, (CASE, "b"): 20.0, (CASE, "c"): 3.0}
 
 
-def test_the_updates_declare_no_spread_weight_or_probability():
-    banned = ("spread", "weight", "prob", "variance")
-    for form in (Updates, Action, Condition, GameDeclaration, ex.Change, ex.MoveResult, ex.Read):
-        assert not [f.name for f in fields(form) if any(b in f.name for b in banned)]
+BANNED = ("spread", "weight", "prob", "variance")
+
+
+def test_no_declaration_or_record_of_the_base_has_a_spread_weight_or_probability():
+    """C-P1.12: every dataclass the base defines, in the records and in the declarations, is swept."""
+    from functional import base
+    from logical import declarations
+
+    forms = {
+        c: tuple(f.name for f in fields(c)) if dataclasses.is_dataclass(c) else c._fields
+        for m in (base, declarations)
+        for _, c in inspect.getmembers(m, inspect.isclass)
+        if c.__module__ == m.__name__ and (dataclasses.is_dataclass(c) or hasattr(c, "_fields"))
+    }
+    swept = {c.__name__ for c in forms}
+    assert swept >= {"Belief", "Report", "Assessment", "Permissible", "Refusal", "Event", "Change"}
+    assert swept >= {"Updates", "Condition", "Action", "GameDeclaration"}
+    assert not [
+        (c.__name__, n) for c, names in forms.items() for n in names if any(b in n for b in BANNED)
+    ]
+
+
+def test_a_game_keeping_a_spread_as_an_ordinary_kind_of_fact_assembles_and_runs():
+    decl = GameDeclaration(
+        "spread kept",
+        (Action("widen", frozenset({"by"}), ("s",), wr=frozenset({"spread"}), update="widen"),),
+        tau,
+        {"s": {"spread"}},
+        updates=Updates(
+            {"widen": lambda s, p, t: {"spread": s["spread"] + p["by"]}},
+            writes={"widen": frozenset({"spread"})},
+        ),
+    )
+    assert decl.writes("widen", {"by": 2.0}, {"spread": 1.0}, 0) == {"spread": 3.0}
 
 
 def test_a_stub_update_is_given_exactly_the_inputs_named():
@@ -199,12 +233,70 @@ def test_each_kind_is_on_its_change_in_the_order_they_come():
     assert [e.kind for e in v["raise events.events"] if e.reported] == ["observation"]
 
 
-def test_an_action_naming_an_undeclared_update_is_refused_and_so_is_a_write_outside_its_wr():
+def test_an_action_naming_an_undeclared_update_is_refused_at_assembly():
     with pytest.raises(
         ValueError, match="names the update 'bump', which the world model does not declare"
     ):
         Rig(Updates())
-    with pytest.raises(ValueError, match="writes 'c', which action 'bump' does not write"):
-        Rig(Updates({"bump": lambda s, p, t: {"c": 0.0}})).decl.writes("bump", {}, START, 0)
     with pytest.raises(ValueError, match="reads a forecast and the world model declares none"):
         Rig(Updates({"bump": bump_a}), asks={"forecast": frozenset({"a"})})
+
+
+def declared(update, stage="s", **kw):
+    """One action naming ``update``, with the update's kinds and a role or stage of the game as given."""
+    return GameDeclaration(
+        "planted",
+        (
+            Action(
+                "bump",
+                frozenset({"by"}),
+                (stage,),
+                wr=kw.pop("wr", frozenset({"a"})),
+                update=update,
+            ),
+        ),
+        tau,
+        kw.pop("scope", {stage: {"a", "b"}}),
+        updates=Updates({update: bump_a}, writes={update: kw.pop("kinds", frozenset({"a"}))}),
+        **kw,
+    )
+
+
+def test_a_move_update_named_for_a_role_or_a_stage_is_refused_naming_the_part():
+    roles = Roles({"claim": {"owner"}}, frozenset({("owner", "bump", "s")}))
+    with pytest.raises(ValueError, match="update 'owner' is named for a role"):
+        declared("owner", roles=roles)
+    with pytest.raises(ValueError, match="update 's' is named for a stage"):
+        declared("s")
+    declared("bump_a")  # a name of the world model's own assembles
+
+
+def test_an_update_whose_kinds_lie_outside_its_actions_wr_or_its_stages_scope_is_refused_at_assembly():
+    with pytest.raises(ValueError, match="update 'u' writes 'c' beyond the scope of step 's'"):
+        declared("u", wr=frozenset({"a", "c"}), kinds=frozenset({"a", "c"}))
+    with pytest.raises(
+        ValueError, match="update 'u' writes 'b', which action 'bump' does not write"
+    ):
+        declared("u", kinds=frozenset({"a", "b"}))
+    with pytest.raises(ValueError, match="update 'u' declares no kinds"):
+        replace_kinds = declared("u")
+        GameDeclaration(
+            "none", replace_kinds.actions, tau, {"s": {"a"}}, updates=Updates({"u": bump_a})
+        )
+
+
+def test_an_update_that_gives_a_fact_beyond_its_declared_kinds_is_a_refusal_not_a_raise():
+    rig = Rig(
+        Updates({"bump": lambda s, p, t: {"a": 5.0, "c": 0.0}}, writes={"bump": frozenset({"a"})})
+    )
+    before = rig.world.values()
+    v = rig.do()
+    assert v["actuate.move_result"] == ex.MoveResult("not admissible")
+    assert rig.world.values() == before and rig.x["held"].sigma[CASE] == Pos("s")
+
+
+def test_writes_with_no_state_gives_the_declared_values_alone():
+    """A caller with no state of play (a stand-in actuator over declared values) gets no update applied."""
+    rig = Rig(Updates({"bump": bump_a}))
+    assert rig.decl.writes("bump", {"by": 1.0}) == {}
+    assert rig.decl.writes("bump", {"by": 1.0}, START, 0) == {"a": 2.0}
