@@ -89,7 +89,7 @@ def _checked(
 
     ins = {"move": u, "positions": sensed["positions"], "roles": roles}
     role = run("role check", ins, {"verdict": ALLOWED})["verdict"]
-    state = run("state check", {**sensed, "move": u}, {"verdict": ALLOWED})["verdict"]
+    state = run("state check", {**sensed, "move": u, "row": True}, {"verdict": ALLOWED})["verdict"]
     after = ex.ended(role, state) or ALLOWED
     a = d.action(u.action)
     estimate = rule = metrics = None

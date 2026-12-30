@@ -64,13 +64,15 @@ class Updates:
     reads one. ``observation`` is ``(state, variable, reading) -> facts``, the reading a :class:`~functional.base.Read`
     with its source and time. ``state`` maps a fact to its value; each update returns the facts it touches, and no other
     fact changes. ``writes`` declares the kinds of fact each move update writes, which assembly checks against the
-    action's ``wr`` and its step's scope (C-K2.5). The base holds no form of uncertainty about a fact (C-P1.12).
+    action's ``wr`` and its step's scope (C-K2.5). ``reads`` declares the prior facts each move update reads (an update
+    that reads none declares the empty set); a guard over the posterior state is stale when one of them changes (C-P2.6). The base holds no form of uncertainty about a fact (C-P1.12).
     """
 
     moves: Mapping[str, Callable[[Mapping, Mapping, int], Mapping]] = field(default_factory=dict)
     forecast: Callable[[Mapping, object], Mapping] | None = None
     observation: Callable[[Mapping, str, ex.Read], Mapping] | None = None
     writes: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    reads: Mapping[str, frozenset[str]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -80,7 +82,8 @@ class Condition:
     ``fn`` returns True, False, or cannot be determined: :class:`Undetermined` with a reason, or None with none. ``reads`` is K_phi, the variables it
     reads (C-K2); ``y`` says it reads the values in y (C-K4's condition read), so that its permissible decision reads
     the assessment index. ``forecast`` names the facts it reads a forecast of, over ``over`` (C-K2.3): no forecast runs
-    where it is empty.
+    where it is empty. ``posterior`` says it reads the posterior state (``x.after``), so that the prior facts its action's
+    move update reads join its reads (C-P2.6); a condition that does not declare it is given no posterior to read.
     """
 
     name: str
@@ -89,6 +92,7 @@ class Condition:
     y: bool = False
     forecast: frozenset[str] = frozenset()
     over: object = None
+    posterior: bool = False
 
 
 @dataclass(frozen=True)
@@ -394,6 +398,8 @@ class GameDeclaration:
                 continue
             if (kinds := self.updates.writes.get(a.update)) is None:
                 raise ValueError(f"the update {a.update!r} declares no kinds it writes")
+            if a.update not in self.updates.reads:
+                raise ValueError(f"the update {a.update!r} declares no facts it reads")
             for k in sorted(kinds - self.wr_of(a)):
                 raise ValueError(
                     f"the update {a.update!r} writes {k!r}, which action {a.name!r} does not write"
@@ -450,6 +456,12 @@ class GameDeclaration:
     def phi_reads(self, action: Action) -> list[str]:
         """K_phi over the action's guards, sorted: nothing with C-K2 null."""
         names = {k for _, n in action.guards for k in self.condition(n).reads}
+        if action.update in self.updates.reads and any(
+            self.condition(n).posterior for _, n in action.guards
+        ):
+            names |= self.updates.reads[
+                action.update
+            ]  # the guard's verdict rests on what the update reads
         return sorted(names) if self.coupled else []
 
     def rel(self, name: str) -> frozenset[str]:
