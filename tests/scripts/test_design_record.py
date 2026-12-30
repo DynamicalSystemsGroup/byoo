@@ -420,10 +420,25 @@ class GitRepo:
             tar.extractall(dest, filter="data")
 
 
+def sittings(text: str) -> dict[int, str]:
+    """Each batch -> its sitting."""
+    rows, _ = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
+    return {int(plain(r[0])): plain(r[2]) for r in rows if plain(r[0]).isdigit()}
+
+
 def sent_cells(text: str) -> dict[int, str]:
     """Each batch -> its `sent` cell: a short commit or `unsent`."""
     rows, _ = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
     return {int(plain(r[0])): plain(r[3]) for r in rows if plain(r[0]).isdigit()}
+
+
+def ruled_row_ok(row: str) -> bool:
+    """Whether a Ruled row is one table row that names a time as hh:mm and the decisions file."""
+    return (
+        bool(re.fullmatch(r"\| \*\*Ruled\*\* \| .* \|", row.strip()))
+        and bool(re.search(r"\b\d{2}:\d{2}\b", row))
+        and "MISSION-3-decisions.md" in row
+    )
 
 
 def only_ruled_added(name: str, sent: str, live: str) -> list[str]:
@@ -440,6 +455,11 @@ def only_ruled_added(name: str, sent: str, live: str) -> list[str]:
                 for x in new[j1:j2]
                 if not x.startswith(RULED_ROW)
             ]
+    problems += [
+        f"{name}: a Ruled row must be `| **Ruled** | ... |` naming a time as hh:mm and MISSION-3-decisions.md"
+        for x in new
+        if x.startswith(RULED_ROW) and x not in old and not ruled_row_ok(x)
+    ]
     ruled = sum(1 for x in new if x.startswith(RULED_ROW))
     if ruled > 1:
         problems.append(f"{name}: {ruled} Ruled rows, and a sent request takes at most one")
@@ -463,9 +483,17 @@ def sent_view(
         if not repo.exists(cell) or not repo.is_ancestor(cell):
             problems.append(f"batch {batch}: {cell} is not a commit that HEAD has as an ancestor")
             continue
-        if not any("sent" in r[1] and cell in "|".join(r) for r in decided if len(r) > 1):
+        sitting = sittings(index_text)[batch]
+        if not any(
+            re.search(r"\bsent\b", r[1])
+            and re.search(rf"\b{sitting}\b", r[1])
+            and cell in "|".join(r)
+            for r in decided
+            if len(r) > 1
+        ):
             problems.append(
-                f"batch {batch}: no row of {DECISIONS} whose title says sent names {cell}"
+                f"batch {batch}: no row of {DECISIONS} whose title says sent in the {sitting} "
+                f"sitting names {cell}"
             )
         sent = repo.show(cell, REQUESTS_REL + name)
         if sent is None:
@@ -1149,7 +1177,7 @@ class Planted:
 
 PARTS = "notes/mission-2/architecture/contracts/parts.md"
 REQ1 = REQUESTS_REL + "1-declaration.md"
-RULED = "| **Ruled** | In the first sitting. |\n"
+RULED = "| **Ruled** | In the first sitting; 1.1 at 13:33 in `work-packages/MISSION-3-decisions.md`. |\n"
 
 
 def sent_case(tmp: Path, **kw) -> list[str]:
@@ -1171,6 +1199,12 @@ def sent_case(tmp: Path, **kw) -> list[str]:
     }
     for rel, text in live_files.items():
         (root / rel).write_text(text, encoding="utf-8")
+    if "title" in kw:
+        (root / DECISIONS).write_text(
+            planted_files()[DECISIONS].replace(
+                "Phase 3, first sitting sent: request 1 (ACE)", kw["title"]
+            )
+        )
     if kw.get("no_row"):
         (root / DECISIONS).write_text(
             planted_files()[DECISIONS].split("| Wed 30 Dec 2026, 12:02")[0]
@@ -1193,6 +1227,26 @@ def test_a_request_as_sent_is_in_form(tmp_path):
     ("kw", "expect"),
     [
         ({"no_row": True}, "no row of work-packages/MISSION-3-decisions.md whose title says sent"),
+        ({"title": "Consent given (ACE)"}, "whose title says sent in the first sitting"),
+        (
+            {"title": "Phase 3, second sitting sent: requests 2 to 5 (ACE)"},
+            "whose title says sent in the first sitting",
+        ),
+        (
+            {"title": "Phase 3, first sitting resent: request 1 (ACE)"},
+            "whose title says sent in the first sitting",
+        ),
+        (
+            {"live_request": "| **Ruled** | In the first sitting. |\n" + good_question()},
+            "a Ruled row must be `| **Ruled** | ... |` naming a time as hh:mm",
+        ),
+        (
+            {
+                "live_request": RULED.replace("`work-packages/MISSION-3-decisions.md`", "a file")
+                + good_question()
+            },
+            "naming a time as hh:mm and MISSION-3-decisions.md",
+        ),
         ({"orphan": True}, "aaa1111 is not a commit that HEAD has as an ancestor"),
         ({"cell": "bbb2222"}, "bbb2222 is not a commit that HEAD has as an ancestor"),
         ({"cell": "later"}, "sent must be a short commit or unsent"),
@@ -1233,6 +1287,13 @@ def test_a_later_version_a_renamed_test_and_a_ruled_row_leave_a_sent_request_gre
     ruled = RULED + good_question()
     assert sent_case(tmp_path / "c", live_request=ruled) == []
     assert any("2 Ruled rows" in p for p in sent_case(tmp_path / "d", live_request=RULED + ruled))
+
+
+def test_the_checks_read_the_request_as_sent_and_not_the_live_one(tmp_path):
+    # the live request cites a Version no contract has; read live it would be named, as sent it is not
+    problems = sent_case(tmp_path, live_request=good_question(version="0.3"))
+    assert any("a sent line changed or went" in p for p in problems), problems
+    assert not any("is not the contract's" in p for p in problems), problems
 
 
 def test_a_ruled_row_is_the_only_line_a_sent_request_may_gain():
