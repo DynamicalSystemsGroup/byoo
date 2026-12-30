@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 23:06: U6 merged; the package check started
+
+- **Merged to dev:** U6 (`e3299e0e`): every row of the Quotations list fetched and kept only where its words are on the page: 53 rows now (51 verbatim, 2 repointed), eight paraphrased and removed, the Python `ast` licence corrected from the page's footer (PSF-2.0; examples 0BSD), the negatives about the five cut pages limited to 'in the part read (the first 100,000 characters)'. Tiny fresh review PASS WITH FIXES (it raw-read all 54 rows: 53 verbatim, the py_trees tagline unreadable raw, so now a paraphrase); one fix round read by the PM; `check.sh --full` green in the gate, `ci/WP22-U6` green.
+- **Started:** WP22-PC, the package check (R-1 to R-12 with evidence), in `../byoo-wt/WP22-PC`; brief `briefs/wp22-pc-brief.txt`. Then the whole-package review, bounded to R-1 to R-12, which reads every quotation raw against its page.
+- **Discoveries:** 15 in the index (F1 to F6, Q1 to Q9, no changed dispositions); none new in U6.
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 22:36: U5 merged; U6 started
 
 - **Merged to dev:** U5 (`8713ba20`): the index's contract-faults table (F1 to F6), 'None changed.' for the dispositions, the new-questions table (Q1 to Q9) and the Quotations list, the check's binding of them (181 then 182 tests), the area files' Contract faults fields and the vocabulary review. Fresh review PASS WITH FIXES (six of 17 sampled quotations not on their pages, one check guard unplanted, four 'outcomes', one sentence); one fix round and a delta review PASS; `check.sh --full` and CI green. The test diff was about 457 lines, within the guide (the ACE, 22:0x).
