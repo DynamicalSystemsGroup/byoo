@@ -1,0 +1,43 @@
+UNIT WP25-U0: the design record's check and the index (D-3, D-2; R-1, R-2, R-3 and R-5 by form, R-4, R-8).
+
+Agent: test engineer, model Sonnet. Writes small, exact checks of a record's form, each failing loudly on the fault it names, and an index that two writers can fill without colliding.
+
+Read first, to the end: work-packages/briefs/wp25-brief-common.txt, then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP25-U0 (branch WP25-U0, cut from dev).
+Model the check on tests/scripts/test_examples_record.py: read its helpers, copy what you need, and do not import from it.
+
+Blast zone: two new files, tests/scripts/test_design_record.py and notes/mission-3/design/README.md, and nothing else. U1 (requests 1 to 3) and U2 (requests 4 and 5) run after you, in parallel. Each writes only its own files under notes/mission-3/design/requests/, so neither should ever need to edit your files.
+
+1. THE CHECK FIRST (D-3).
+
+   Write this data into the test from the scope and the breakdown:
+   - The twenty ids: F1, F2, F3, F4, F6, Q1, Q2, Q7, Q8, Q9, X1 to X7, F5, Q3, RK.
+   - Each id's kind: change for Q1, X7, F1, F2, X2, X3, F3, Q2, RK, X4, X5, Q7, X6 and F5; new for Q8 and Q9; ruling for X1, F4 and Q3; none for F6.
+   - Each id's batch and question, from the breakdown's table: RK is 4.4, X4 and X5 are 4.5, Q3 is 4.6, and F6 is the notice in batch 2.
+   - The five request files: 1-declaration.md, 2-metrics.md, 3-playbooks.md, 4-hookups.md, 5-ledger-and-logs.md.
+   - Fifteen questions and one notice.
+   - The six question labels in order (Items, Contract, Question, Evidence, Options, What a ruling changes) and the four notice labels (Items, Contract, Evidence, What changes).
+   - The index's columns: id | name | source | kind | contract touched | question | ruling | status.
+
+   Write functions of text and a root, each with a planted case that is red first, for these faults:
+   - The index: an id missing or repeated; a kind outside the four, or not the one the data gives; a question cell not the data's; a ruling cell other than "asked" or a time; a status outside asked, ruled and applied; a contract id not in notes/mission-2/architecture/contracts/README.md's table; a `spec/` path that does not exist, or a `path::Symbol` whose symbol is not defined in that file (use ast for .py).
+   - A request: a question heading not `### n.m <name>`, or n not the file's batch; labels missing, out of order or repeated; fewer than two or more than four lettered options; a lettered option without its line under "What a ruling changes"; a Question cell not ending in "?"; a Contract cell's `C-xx (Version n)` whose Version differs from that contract file's Version line; an Evidence test `file::function` that is not defined, or not cited for any of the question's ids in notes/mission-3/examples/README.md (F5, Q3 and RK may instead cite a record row, as described below); a notice with an Options label.
+   - Across the requests: an id in no question or notice, or in two; a question count other than fifteen, or a notice count other than one; an id whose question differs from the data.
+
+   Evidence for F5, Q3 and RK (default 5, extended to RK by the ACE's approval): the research record's row or the code inventory's section, plus the `spec/` symbol. RK may also cite Q2's dock gate tests that show `cannot be determined` as the only result for a lost receipt, since those are cited for Q2 in the examples record. Report this reading.
+
+   Real tests on this checkout:
+   - The index's form, and its twenty rows against the data.
+   - Each request file that exists. None exists yet, so that loop is empty and passes, and its docstring says so.
+   - Whether every id is in a question. Bind this only once all five request files exist, and say in your report that the last unit turns it on unconditionally.
+
+2. THE INDEX, notes/mission-3/design/README.md:
+   - A short paragraph saying what the record is: D-6, phase 3's design record, opened by the requests to the chief engineer (R-15), and extended by later packages.
+   - The four kinds.
+   - The two sittings (batch 1, then batches 2 to 5).
+   - `## Items`: the table of twenty rows, filled from the breakdown. The ruling cell reads "asked" and the status cell "asked".
+   - `## Batches`: the five request files, with their contract areas and question counts, and the totals (fifteen questions, one notice; change 14, new 2, ruling 3, none 1).
+   - `## The form of a request`: the six labels and their rules, and the notice's four, from R-3 and R-5, so that U1 and U2 copy them.
+   - `## Sources`: the evidence records, and "No private source was read."
+
+3. Run the check and ruff. Do not run check.sh.

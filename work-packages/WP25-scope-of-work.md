@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT (Wed 30 Dec 2026, 10:35, by the scope agent for PM12; revised 10:42 after a fresh drift review). Approved only by the recorded act below. Nothing in this package is executed before then |
+| **Status** | APPROVED by the ACE, Wed 30 Dec 2026, 10:46 (`WP25-decisions.md`), with open decision 1 taken as (a) and default 9 amended; counts applied by the PM as that approval directs. Drafted 10:35 by the scope agent for PM12, revised 10:42 after a fresh drift review. Before approval, nothing in this package was executed before then |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`, on `dev`; this document is `work-packages/WP25-scope-of-work.md` |
 | **Approval record** | The ACE's approval under the chief engineer's mandate, quoted with its time in `work-packages/WP25-decisions.md` (`ORG.md`; not yet written) |
@@ -11,7 +11,7 @@
 
 ## Purpose
 
-Phase 3 corrects the slot and hookup contracts by what phases 1 and 2 found, and each change goes to the chief engineer (R-15). Nineteen items come in: the ten phase 2 rows other than Q6 (wrong: F1, F2, F3, F4, F6, Q2, Q7; not expressible: Q1, Q8, Q9), the seven discoveries of the examples record, and WP22's F5 and Q3. This package turns them into the requests he rules on: each item sorted by kind and merged where it shares a question, the questions batched by contract area into five requests, each question with one answer, plain options with no leaning, the played evidence and what a ruling changes. It opens the design record (D-6) with an index that the later packages extend. It changes no contract, writes no base code and adds no dependency.
+Phase 3 corrects the slot and hookup contracts by what phases 1 and 2 found, and each change goes to the chief engineer (R-15). Nineteen items come in: the ten phase 2 rows other than Q6 (wrong: F1, F2, F3, F4, F6, Q2, Q7; not expressible: Q1, Q8, Q9), the seven discoveries of the examples record, and WP22's F5 and Q3; the ACE adds a twentieth, the typed result of a move, which the phase 3 row names. This package turns them into the requests he rules on: each item sorted by kind and merged where it shares a question, the questions batched by contract area into five requests, each question with one answer, plain options with no leaning, the played evidence and what a ruling changes. It opens the design record (D-6) with an index that the later packages extend. It changes no contract, writes no base code and adds no dependency.
 
 ## Reference commit
 
@@ -21,7 +21,7 @@ Phase 3 corrects the slot and hookup contracts by what phases 1 and 2 found, and
 
 ## Goals
 
-- **G1. Each of the nineteen sorted (D-6, G6; the 10:27 row).** Into one of four kinds, citing the contract it touches, and merged with the items it shares a question with.
+- **G1. Each of the twenty sorted (D-6, G6; the 10:27 row).** Into one of four kinds, citing the contract it touches, and merged with the items it shares a question with.
 - **G2. His review asked in few, well-formed questions (R-15; the phase 3 row).** One request per contract area, each question settling its items, with options he can choose among without opening the records.
 - **G3. Contracts untouched until ruled (R-15, R-18).** No contract text, `spec/` module or pinned test changes in this package.
 - **G4. A design record that phase 3 extends (D-6).** Its index records each item's kind, batch, question, ruling and status, in a form that the applying packages and the trade studies extend and a check binds.
@@ -42,16 +42,16 @@ Phase 3 corrects the slot and hookup contracts by what phases 1 and 2 found, and
 
 | ID | Deliverable | Serves |
 |---|---|---|
-| D-1 | **The five requests**, `notes/mission-3/design/requests/`: `1-declaration.md` (world model, rules, roles, couplings: 1.1 to 1.4), `2-metrics.md` (2.1, 2.2, and F6's notice), `3-playbooks.md` (3.1), `4-hookups.md` (4.1 to 4.5), `5-ledger-and-logs.md` (5.1, 5.2) | G1, G2 |
-| D-2 | **The design record's index**, `notes/mission-3/design/README.md`: the nineteen rows (id, name, source, kind, contract touched, batch and question, ruling, status), the batches, and the counts | G1, G4 |
+| D-1 | **The five requests**, `notes/mission-3/design/requests/`: `1-declaration.md` (world model, rules, roles, couplings: 1.1 to 1.4), `2-metrics.md` (2.1, 2.2, and F6's notice), `3-playbooks.md` (3.1), `4-hookups.md` (4.1 to 4.6), `5-ledger-and-logs.md` (5.1, 5.2) | G1, G2 |
+| D-2 | **The design record's index**, `notes/mission-3/design/README.md`: the twenty rows (id, name, source, kind, contract touched, batch and question, ruling, status), the batches, and the counts | G1, G4 |
 | D-3 | **The record's check**, `tests/scripts/test_design_record.py` | G1 to G4 |
 
 ## Requirements
 
 | ID | Requirement | Checked by |
 |---|---|---|
-| R-1 | **Kinds.** The index has the nineteen ids once each: F1, F2, F3, F4, F6, Q1, Q2, Q7, Q8, Q9; X1 to X7, the examples record's discoveries in its table's order; F5, Q3. Each has one kind: **change** (an existing slot or hookup contract), **new** (no contract exists), **ruling** (a design question settled before any contract text), **none** (no contract change, with why). Each cites what it touches: a contract id of `notes/mission-2/architecture/contracts/README.md`, a `spec/` path and symbol, or "none" with the reason | D-3: the ids, the kinds, and that ids, paths and symbols resolve; a fresh review against the examples and research records |
-| R-2 | **Merges and batches.** Items sharing a question share its id; every id is in exactly one question or notice; each question is in one batch, and each batch is one request. The merges, batches and question count are the breakdown's (fourteen questions, one notice), and the index states the count; a change to them is an ACE note in `WP25-decisions.md` | D-3: every id placed once, and the counts in the index match the requests |
+| R-1 | **Kinds.** The index has the twenty ids once each: F1, F2, F3, F4, F6, Q1, Q2, Q7, Q8, Q9; X1 to X7, the examples record's discoveries in its table's order; F5, Q3; RK, the typed result of a move (the phase 3 row; WP25-decisions, 10:46). Each has one kind: **change** (an existing slot or hookup contract), **new** (no contract exists), **ruling** (a design question settled before any contract text), **none** (no contract change, with why). Each cites what it touches: a contract id of `notes/mission-2/architecture/contracts/README.md`, a `spec/` path and symbol, or "none" with the reason | D-3: the ids, the kinds, and that ids, paths and symbols resolve; a fresh review against the examples and research records |
+| R-2 | **Merges and batches.** Items sharing a question share its id; every id is in exactly one question or notice; each question is in one batch, and each batch is one request. The merges, batches and question count are the breakdown's (fifteen questions, one notice), and the index states the count; a change to them is an ACE note in `WP25-decisions.md` | D-3: every id placed once, and the counts in the index match the requests |
 | R-3 | **A well-formed question.** A heading `### n.m <name>` and six bold labels in order. **Items:** its ids. **Contract:** each contract id with its current Version, and the `spec/` symbols. **Question:** one sentence ending in a question mark, about what a game or the base must do, naming no tool or library. **Evidence:** at least one pinned test as `file::function`, each with one sentence on what it shows today (F5 and Q3: the research record's row and the `spec/` symbol). **Options:** two to four, lettered, each one plain sentence; where today's behaviour is coherent, one option keeps it and states it in the contract. **What a ruling changes:** a line per option naming the contract text and invariants edited, the `spec/` symbols, the pinned tests that turn from a pin of today into a check of the new behaviour, whether the glossary changes, and any other question it bears on. A question has one answer, and its options carry no leaning | D-3: labels in order, two to four lettered options, a ruling line for each letter, each Version equal to its contract's Version line, each test function defined, the question line ending in `?`; a fresh review for one plain sentence, one answer, the problem level, no tool and no leaning |
 | R-4 | **Played evidence.** Each cited test exists, passes at the unit's head, and is cited for that item in the examples record's results or discoveries table, so that a ruling knows the pin it turns | D-3: the test is defined and cited for that id; `uv run pytest tests/contract_examples` green |
 | R-5 | **A notice for each item of kind none**, in its batch's request under `### Notice: <id>`, with **Items**, **Contract**, **Evidence** and **What changes**, and no options. It asks nothing; it shows him every `spec/` edit phase 3 will make | D-3; a fresh review of the reason |
@@ -66,8 +66,8 @@ Phase 3 corrects the slot and hookup contracts by what phases 1 and 2 found, and
 
 ## Definition of good enough
 
-- Five requests, with fourteen questions and one notice; each of the nineteen ids in exactly one of them (D-3 green).
-- The index has nineteen rows with their ruling and status columns, each in one of the four kinds, the batches, and the counts stated (change 13, new 2, ruling 3, none 1; fourteen questions; or as amended by an ACE note).
+- Five requests, with fifteen questions and one notice; each of the twenty ids in exactly one of them (D-3 green).
+- The index has twenty rows with their ruling and status columns, each in one of the four kinds, the batches, and the counts stated (change 14, new 2, ruling 3, none 1; fifteen questions; or as amended by an ACE note).
 - Every cited test is defined and `uv run pytest tests/contract_examples` is green; every cited Version matches its contract.
 - No file outside the blast radius changed; `uv.lock` unchanged.
 - A fresh review of the package bounded to R-1 to R-8, and a fresh vocabulary review, find no open defect; `scripts/check.sh --full` and CI on `dev` green.
@@ -78,7 +78,7 @@ Good enough is met, **no open item remains unresolved**, and the ACE has accepte
 
 ## Suggested units (the PM's call after approval; not a requirement)
 
-- **U0**: the check (D-3), test first with its planted cases, and the index skeleton with the nineteen rows.
+- **U0**: the check (D-3), test first with its planted cases, and the index skeleton with the twenty rows.
 - **U1** (after U0): requests 1 to 3 (declaration, metrics, playbooks). **U2**: requests 4 and 5 (hookups, ledger and logs). U1 and U2 own disjoint files and run in parallel.
 - **U3** (last): the index's counts and ruling column from the requests; the fresh reviews of R-1 to R-8 and of the vocabulary.
 
@@ -98,9 +98,9 @@ The ACE approves or changes this list as one decision.
 6. **F6 is a notice, not a question:** C-P3.3 already requires an acceptable range and refuses its absence, and `Metric.eps`'s default departs from it. F2 is a question: C-K1.4 says a grant names no stage, while `spec/` (`Roles`, `role_check`) makes a grant a role, an action and a stage, and the review desk needs the stage; whether to loosen C-K1.4 or tighten `spec/` is the question, and the departure is part of its options. *(default)*
 7. **The index's ruling column** reads "asked" until the ACE records his ruling in `MISSION-3-decisions.md`, then that row's time; status is asked, ruled or applied. WP26 to WP28 extend the index, and D-3 binds its form as WP22's and WP24's checks bound theirs: form, ids, paths, symbols, test names and Versions, never content. *(default)*
 8. **No leaning:** a request gives plain options and no recommendation, as the decision loop requires. *(default)*
-9. **Order of asking:** batch 1 first, since 1.1 bears on 1.2 and 1.4 on 3.1; the ACE may send all five at once. *(default)*
+9. **Order of asking** (as amended by the ACE, 10:46): two sittings, batch 1 first (1.1 bears on 1.2, and 1.4 on 3.1), then batches 2 to 5 together; the requests stay five files.
 10. **Mission 2's titles** in a retired or other sense are cited as titles, with the difference said (R-7). *(default)*
 
 ## Open decisions (for the supervisor)
 
-1. **The typed result of a move.** The phase 3 row of `MISSION-3.md` names the result kinds among the contracts to correct, and the code inventory's R-5 gap finds no "applied and actuated" and warnings on a permissible move only, but they are not among the nineteen. (a) Add them as a twentieth item, kind change, in batch 4 beside the receipt question 4.3. For (a): the mission's phase row names them, and WP22 tied a missing receipt to the result kinds (Q2). (b) Leave them to phase 4 as machinery with no contract change, and say so in the index. For (b): the ACE's nineteen do not include them, and phase 4 builds the result machinery. Choosing (a) changes the counts in the breakdown, R-2 and good enough together, to fifteen questions.
+None. The one item, the typed result of a move, was resolved through the decision loop: (a), a twentieth item (RK) in batch 4 as question 4.4 (`WP25-decisions.md`, 10:46). Decided 1, deferred 0, raised 0.
