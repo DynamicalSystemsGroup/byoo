@@ -921,3 +921,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 
 - **Measured (two hours):** no merges, no acceptance; CI green; nothing in flight.
 - **Remaining work:** flat, waiting on the chief engineer (the glossary text; the PM12 card). Nothing blocked inside the mandate; nothing to clean.
+
+### Step-back, Wed 30 Dec 2026, 09:14 (ACE)
+
+- **Measured (two hours):** PM12 started (about 08:40, by the chief engineer). WP24 (phase 2's first package, eleven discoveries played by five example games) approved 08:51. WP23's U4 (the one-question request to him) gated about 09:14; U1 (the glossary text, held for his approval) and U3 (the 28 old-path citations) in review; WP24's U0 (the record's check) in review. CI green on dev; load about 11.
+- **Remaining work:** moving again after the night's hold. WP23: U1 waits on his approval of the glossary text (revised 09:00 to avoid two open words and to read the tier row as ruled); U2 follows it. WP24: U1 to U5 (the five games) start after U0.
+- **Strategy:** on the mission. Phase 2 plays examples against the contracts before any base code (R-18), changing nothing in `spec/`; 'not expressible' counts as a finding. No dependency added.
+- **Clean-up:** no processes of mine; the worktrees are the PM's live units.
+- **PM:** PM12, rotated at the phase boundary; no rotation due.
+- **Waiting on him:** the glossary text.
