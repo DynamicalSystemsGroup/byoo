@@ -33,8 +33,8 @@ def test_the_desk_fills_roles_metric_and_ledger_and_plays_a_move_through():
     moved = d.resolve("rae", "report", reports=REPORT)
     assert not refusals(moved) and moved["actuate.move_result"].kind == "actuated"
     assert d.world.values()[("m1", "reports")] == REPORT
-    reading = d.resolve("ed", "a_y", case=None)["decide.decision"]
-    assert reading.metrics.values == (0.0,)
+    assessed = d.resolve("ed", "a_y", case=None)["decide.decision"]
+    assert assessed.metrics.values == (0.0,)
     kinds = [z.env.kind for z in d.log.stores["desk log"]]
     assert kinds == ["decision", "decision"]
     d.resolve("ed", "decide")
