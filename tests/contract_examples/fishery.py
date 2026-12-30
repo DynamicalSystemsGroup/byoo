@@ -188,7 +188,7 @@ class Run:
         self.x, v = self.ev.resolve(self.x, i)
         return v
 
-    def reading(self):
+    def assessment(self):
         """The assessment's metrics (``a_y`` is the contract's name for the act)."""
         return self.do("a_y", case=None)["metric evaluation.metrics"]
 

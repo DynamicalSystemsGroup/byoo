@@ -90,11 +90,11 @@ def test_f6_the_default_range_decides_within_only_at_zero():
     """Played: a catch at the quota is within; one fish over the quota is not, whatever the game meant by acceptable."""
     exact = opened(catch=9.0)
     exact.do("harvest", params={"haul": 1.0})  # catch 10, the quota: overcatch 0
-    m = exact.reading()
+    m = exact.assessment()
     assert (m.values, m.within) == ((0.0,), (True,))
     over = opened(catch=9.0)
     over.do("harvest", params={"haul": 1.5})  # catch 10.5: overcatch 0.5
-    m = over.reading()
+    m = over.assessment()
     assert (m.values, m.within) == ((0.5,), (False,))
 
 
@@ -102,7 +102,7 @@ def test_f6_a_declared_range_decides_the_same_overcatch_otherwise():
     run = Run(fishery(eps=1.0), {**START, "catch": 9.0})
     run.do("open_season")
     run.do("harvest", params={"haul": 1.5})
-    m = run.reading()
+    m = run.assessment()
     assert (m.values, m.within) == ((0.5,), (True,))
 
 
@@ -135,7 +135,7 @@ def test_q1_the_declaration_has_no_slot_for_a_law_of_motion_and_tau_moves_stages
     )  # names variables, gives no law
 
 
-def test_q1_a_harvests_effect_on_the_stock_is_not_declared_but_supplied_by_the_systems_of_record():
+def test_q1_what_a_harvest_does_to_the_stock_is_not_declared_but_supplied_by_the_systems_of_record():
     decl = fishery()
     assert (
         decl.writes("harvest", {"haul": 3.0}) == {}

@@ -7,11 +7,9 @@ its Results table has one row per row the game presses.
 The checks are functions of a text (and a repository root, where a path or a test is cited), so that each is shown
 on a small text to fail on the fault it is for. What the record must hold (the eleven ids, the four result kinds, the
 five games and their rows, the labels and columns) is written here as data, from the scope, and never read from the
-record. The real tests read the index's diversity table now. They check an entry only if its file exists (none
-does yet, so that loop is empty and passes), and the index's results and discoveries tables only once they hold rows
-or 'None found.'. Three bindings are deferred to the last unit, which fills the index and adds them: that all five
-entries exist, that the index's results table holds the eleven ids (`results_problems`), and that each entry covers
-exactly its game's rows (`entry_rows_complete`, shown on planted cases only until then).
+record. The real tests read the whole record: the index's diversity table, its results table of the eleven rows
+(`results_problems`) and its discoveries table (`discoveries_problems`), which a placeholder left in either fails;
+that all five entries exist and are in form; and that each entry covers exactly its game's rows (`entry_rows_complete`).
 """
 
 from __future__ import annotations
@@ -828,23 +826,26 @@ def test_the_diversity_profiles_match_the_scope_s_assignment(index_text):
 
 
 @pytest.mark.parametrize("game", list(GAMES))
-def test_an_entry_that_exists_is_in_form(game):
-    """Runs over every entry file that exists; today none does, so each case passes with nothing to read."""
+def test_the_entry_exists_is_in_form_and_covers_exactly_its_games_rows(game):
     path = EXAMPLES / GAMES[game][1]
-    if path.exists():
-        assert entry_problems(game, path.read_text(encoding="utf-8"), ROOT) == []
+    assert path.exists()
+    text = path.read_text(encoding="utf-8")
+    assert entry_problems(game, text, ROOT) == []
+    assert entry_rows_complete(game, text) == []
 
 
-def test_the_results_table_is_in_form_once_it_holds_rows(index_text):
-    """Until the last unit fills the table the section holds the placeholder and there is nothing to read."""
-    if not unfilled(index_text, "Results"):
-        assert results_problems(index_text, ROOT) == []
+def test_all_five_entries_exist():
+    assert sorted(p.name for p in EXAMPLES.glob("*.md") if p.name != "README.md") == sorted(
+        g[1] for g in GAMES.values()
+    )
 
 
-def test_the_discoveries_section_is_in_form_once_it_holds_rows_or_none_found(index_text):
-    """Until the last unit fills the section it holds the placeholder and there is nothing to read."""
-    if not unfilled(index_text, "Discoveries"):
-        assert discoveries_problems(index_text) == []
+def test_the_results_table_holds_the_eleven_ids_in_form(index_text):
+    assert results_problems(index_text, ROOT) == []
+
+
+def test_the_discoveries_table_is_in_form(index_text):
+    assert discoveries_problems(index_text) == []
 
 
 def test_each_nearest_example_named_in_the_diversity_table_exists(index_text):

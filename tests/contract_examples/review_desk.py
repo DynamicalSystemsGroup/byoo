@@ -148,7 +148,7 @@ class Desk:
         self.x: dict[str, object] = {"world": self.world.snapshot(), "held": HeldState({case: pos})}
 
     def resolve(self, who: str, action: str, case: str | None = "m1", **params: object) -> dict:
-        """One resolution by ``who``: the state moves on, and every port's value is returned."""
+        """One resolution by ``who``: the state moves on, and every block output's value is returned."""
         shock = self.world.disturbance()
         given = {
             "request": {"credential": f"tok-{who}", "draft": Act(action, case, params)},
