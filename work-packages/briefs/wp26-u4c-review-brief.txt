@@ -1,0 +1,15 @@
+REVIEW WP26-U4c (fresh reviewer; you did not build it).
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-u4c-brief.txt (the unit's contract). Added to it on the PM's call (the ACE agreed): `wr_of` no longer swallows KeyError, since its probe sets every declared parameter, so a KeyError there means a key no parameter names and must raise, in a row as in the act. On dev: adapter.md C-B5.4. Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP26-U4c diff dev...WP26-U4c` (head b2dbe879). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4c-review/, deleted after.
+
+Check, pasting each:
+1. The fix: `GameDeclaration._probed(a)` (catches only TypeError, ValueError, AttributeError), used by `wr_of` and `_written_for`; `_observation_variables` takes the probe for a row's empty params; a probe failure reads the event's variables (conservative). Sound against C-B5.4 (a row computed by the same checks as the act)? Does `{}` vs None now behave right for an action with no params, a fixed `wr`, and values needing params?
+2. Rows before and after over every example game (tests/contract_examples: fishery, tender at every stage and token, dock gate, review desk, route choice; and the guard-inputs rig), a scratch script comparing `listing.evaluate` at dev and at the head: which rows change, and is each change the fix (the tender bidder's rows at `open` no longer raising)? Any row whose `reads` grew: is that right (a row reads what any parameter could write)?
+3. Removing the KeyError swallow from `wr_of`: does any path, in spec/ or tests/, call `wr_of` where a KeyError could arise for a reason other than an undeclared key (a prior-state read inside `values`, a missing world key)? Look, and say.
+4. Mutations: revert the `_observation_variables` change (the tender tests red); restore the KeyError swallow in the probe (the row typo test red); catch KeyError in `_written_for` (the tender typo pin red).
+5. Runs: `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; `uv run --frozen pytest -q tests/scripts/test_examples_anchors.py tests/scripts/test_examples_record.py tests/scripts/test_design_record.py`; `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` then `echo rc=$?` on its own line (not through a pipe); ruff check; ruff format --check.
+6. Size; no unit ids under spec/ or tests/; no section 8 words; no AI attribution in `git log --format=%B dev..WP26-U4c`.
+
+Verdict: PASS, PASS WITH FIXES (each exact) or FAIL. Report no private source opened.

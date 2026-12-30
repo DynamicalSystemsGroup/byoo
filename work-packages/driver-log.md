@@ -959,3 +959,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Clean-up:** no processes of mine; the worktrees are PM13's live units; no merged unit branch left.
 - **PM:** PM13 since 14:01; no rotation due.
 - **Waiting on him:** the third sitting (three contract texts), once WP29-U1 passes its delta review.
+
+### Step-back, Wed 30 Dec 2026, 17:13 (ACE)
+
+- **Measured (15:14 to now):** his third sitting: all three texts approved as written (WP26-U1b, WP27-U1, WP29-U1) and merged at their reviewed heads, verified by rebuilding them on the merge's parent. Nine merges: the three texts, WP26-U2b, U3, U4a, U4b, U7, U0c, and WP27-U6 and U2. Q1 and Q3 read applied in the design record. CI green on every completed dev run in the window; none red.
+- **Remaining work:** going down. About fourteen units remain: WP26 U4c (at its gate), U5 and U6; WP27 U3 (in review), U4r (in review), U4, U5a, U5b, U7a, U7b, U8 and U9; WP29 U2 and U3. Then WP28 (the trade studies) and the design acceptance. Nothing waits on him.
+- **Calls made to keep it moving:** up to three spec units build at once; first ready, first merged (two dependency orders kept); a mechanical rename split out of WP27-U4 so a 42-file change has a short conflict window; U4b's list frozen after its fourth round, with the next finding fixed forward in U4c; the examples record's anchors checked by a test (U0c).
+- **Strategy:** on the mission. All phase 3 contract text was reviewed by him before any `spec/` edit (R-15); the `spec/` edits are the executable design, not base code (R-18); no dependency added; the base stays lean (no estimator, no store, no outcome record, no default procedure or range). One ACE call was wrong (a reading with no time) and corrected to his approved text (C-B1.5) within the hour.
+- **Clean-up:** no processes of mine; the worktrees and branches are PM13's live units; none merged and left.
+- **PM:** PM13 since 14:01, steady; rotation at the next quiet point, when no unit is at a gate, so the hand-over carries no half-merged state.

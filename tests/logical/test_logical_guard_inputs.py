@@ -379,3 +379,18 @@ def test_values_that_read_a_key_no_parameter_declares_are_a_defect_that_raises()
     i = {"move": Act("typo", CASE, {"by": 1.0}), "positions": {CASE: Pos("s")}, "afforded": True}
     with pytest.raises(KeyError, match="tpyo"):
         components.state_check(decl)({**i, "observation": obs})
+
+
+def test_values_that_read_an_undeclared_key_raise_in_a_row_as_in_the_act():
+    typo = Action("typo", frozenset({"by"}), ("s",), values=lambda p: {"a": p["tpyo"]})
+    decl = GameDeclaration("typo", (typo,), tau, {"s": {"a"}})
+    world = EmulatedWorld({(CASE, "a"): 1.0})
+    binding = emulated_bind(
+        decl,
+        [Sensor("rec", world)],
+        Actuator(decl, world),
+        components.Custodian(lambda i: Rig._who(i), None, None),
+    )
+    x = {"world": {}, "held": HeldState({CASE: Pos("s")})}
+    with pytest.raises(KeyError, match="tpyo"):
+        listing.evaluate(binding, x, "any")

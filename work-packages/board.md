@@ -139,7 +139,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U2b | Python developer | WP26-U2b | merged | | the five functional examples' grant lookups through one helper |
 | WP26-U3 | Python developer | WP26-U3 | merged | | 1.3: `Undetermined` and the handler; merged `2e06eacc` |
 | WP26-U4a | Python developer | WP26-U4a | merged | | 1.1: the three updates and each change's kind; merged `9a238bea` |
-| WP26-U4c | Python developer | WP26-U4c | building | | a row never raises on an action whose writes need parameters |
+| WP26-U4c | Python developer | WP26-U4c | merged | | a row never raises on an action whose writes need parameters |
 | WP27-U4r | Python developer | WP27-U4r | building | | the move result kinds renamed, mechanical |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |
