@@ -1,0 +1,15 @@
+REVIEW WP27-U4r as a MECHANICAL change (fresh reviewer; you did not build it). The ACE's terms: no behaviour change; the full suite equal before and after; the grep for old names empty.
+
+Agent: reviewer, a test engineer. Model Sonnet. You run things.
+
+Read first: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (its mutation guard holds for you; read WP27 for WP26 in its unit-id rule) and /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp27-u4r-brief.txt (the unit). Diff: `git -C /Users/z/Documents/GitHub/byoo-wt/WP27-U4r diff dev...WP27-U4r` (head ba1dc70e; 45 files, +188/-180). Read-only there; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/u4r-review/, deleted after.
+
+Check, pasting each:
+1. Equal counts: at dev (`git archive dev` into scratch) and at the head, `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`: passed, skipped, xfailed equal. Also the same set of test node ids (collect with `--collect-only -q` on both and diff): list every added, removed or renamed test and say why each.
+2. The greps at the head: `git grep -nE "MoveResult\(\"(actuated|no write)\"" -- spec tests` empty; `git grep -nE '"(actuated|no write)"' -- spec tests` only provenance uses (check each line: an event's provenance, not a move's kind). Also `git grep -nE "kind (==|in|!=) .*(actuated|no write)" -- spec tests` and `git grep -n "ACTUATED" -- spec tests`: empty or explained.
+3. No logic change in spec/: read every spec/ hunk. A kind chooser collapsed to "applied" is the only allowed change in behaviour of a value; anything else (a branch removed, a condition changed, a write altered) is a finding. Where a chooser went, did any caller branch on "no write" vs "actuated" to do something different? Find each caller.
+4. No weakened test: every test hunk that changed an assertion. Where "no write" was the only distinction, a writes assertion must take its place; check each the builder lists (eligibility, letters, traceability x2, minimal, sensing, custodian, phys minimal, staleness limits' `late_move_result`, fa1 crew loop). For the crew loop: it counted "actuated" results and now counts "moves that wrote something or were the assessment": is that the same count as before on its fixture (compute both at dev in scratch), and the same claim?
+5. "cannot be determined" untouched as a move kind; provenance "actuated" untouched; no edit in notes/mission-2/ or docs/.
+6. `uv run --frozen pytest -q tests/scripts` (background, wait for it); check_vocabulary with `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt`, `echo rc=$?` on its own; ruff check; ruff format --check; no AI attribution in `git log --format=%B dev..WP27-U4r`.
+
+Verdict: PASS, PASS WITH FIXES (each exact) or FAIL. Report no private source opened.
