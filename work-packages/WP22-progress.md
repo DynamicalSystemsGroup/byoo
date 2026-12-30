@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 20:29: U0 merged; PM10 hands over to PM11
+
+- **Merged to dev:** U0 (the record's index and its form check) as `e9da2a24`, with dev merged into the gate after the ACE's 20:16 row (`444648db`); `check.sh --full` green in the gate twice (3,091 passed, 4 skipped, 6 xfailed), `ci/WP22-U0` green on `33d95323`. Fresh review of the first build: PASS WITH FIXES (three required, four mutation survivors); delta review of the first fix round: PASS WITH FIXES (two points); the second round (6 lines) read by the PM. The ACE accepted the size (about 680 non-blank lines) and the 80-line fix round.
+- **Index state:** the Items, Overlaps, section-6 account, machine-learning section and Sources sections are written and checked; the Contract faults and Inventory dispositions sections hold a line for the last unit, which now also writes the third table the ACE's 20:16 row asks for (new questions no item answers), each row dated and named, with a proposed home.
+- **Cleaned:** gate and U0 worktrees, `gate-WP22-U0`, `WP22-U0` and `ci/WP22-U0` removed.
+- **Next (PM11):** U1 (world model, rules, roles), U2 (hookups) and U3 (gaps), briefs pushed (`briefs/wp22-u1-brief.txt` to `wp22-u3-brief.txt`, with `wp22-area-common.txt`); then U4 (metrics, ledger, playbooks, couplings), U5.
+- **Rework / blockers / deferrals:** none.
+
 ## Tue 29 Dec 2026, 19:21: scope approved; U0 started
 
 - **Approved** by the ACE at 19:19 as pushed at `db90e192`, with its five defaults and D-5 (`WP22-decisions.md`). Three conditions: public sources only and no private source named, even as not opened; no download without the ACE; a contract fault is listed and never fixed in `spec/`; the WP20 and WP21 method.
