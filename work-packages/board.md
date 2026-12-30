@@ -1,10 +1,10 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover to PM13 (PM12, Wed 30 Dec 2026, 13:58; kept current until PM13 takes over)
+## Handover to PM13 (PM12, Wed 30 Dec 2026, 13:58; taken over by PM13 at 14:01)
 
 **Open, in order:**
-1. **WP26 (to approve, then run).** Scope drafted for the ACE at `work-packages/WP26-scope-of-work.md` (two fresh reviews, fixes applied). On approval: U0 (the design-record check reads each request at the commit it was sent, from a new sent cell), then U1 (contract text for C-P1, C-P2, C-P5, C-K1, C-K2, C-B1, C-B5 and the glossary lines, one diff for his review under R-15; nothing in `spec/`, the pins or the glossary lands before his recorded review), then U2 (1.4), U3 (1.3), U4a (1.1), U4b (1.2), U5 (the estimator test), U6 (rows applied, fresh reviews). Defaults 5, 7 and 8 go to him explicitly in U1's trace table.
+1. **WP26 (to approve, then run).** Scope drafted for the ACE at `work-packages/WP26-scope-of-work.md` (two fresh reviews, fixes applied). On approval: U0 (the design-record check reads each request at the commit it was sent, from a new sent cell), then U1 (contract text for C-P1, C-P2, C-P5, C-K1, C-K2, C-B1, C-B5 and the glossary lines, one diff for his review under R-15; nothing in `spec/`, the pins or the glossary lands before his recorded review), then U2 (1.4), U3 (1.3), U4a (1.1), U4b (1.2), U5 (the estimator test), U6 (rows applied, fresh reviews). Defaults 4, 5, 7 and 8 go to him explicitly in U1's trace table.
 2. **WP25-F (for the ACE's acceptance).** Merged at `842af82a`: before the second sitting, requests 2 to 5 no longer rest on a request 1 option he did not choose; bearings on the rulings cited as "as ruled (hh:mm)"; batch 1 ruled in the index; the check reads ruling times. On acceptance the ACE sends the second sitting (batches 2 to 5 together); batches 2 and 3 may then join WP26 by his amendment (default 12).
 3. **Accepted today:** WP23 (vocabulary, 498801f8), WP24, WP25 (requests, af18d1ab).
 
