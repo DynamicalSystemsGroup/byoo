@@ -14,7 +14,7 @@ from logical import binding as bd
 from logical.declarations import GameDeclaration, Metric
 from support.world import EmulatedWorld, Sensor
 
-from contract_examples.fishery import CASE, START, Run, fishery, gauges, sensed_twice
+from contract_examples.fishery import CASE, START, Run, fishery, gauges, sensed_twice, tau
 
 
 def refusal(v):
@@ -121,16 +121,18 @@ def test_q1_the_stock_regrows_by_the_emulated_worlds_dynamics_and_no_resolution_
 
 
 def test_q1_the_declaration_has_no_slot_for_a_law_of_motion_and_tau_moves_stages_only():
-    names = [f.name for f in fields(GameDeclaration)]
-    assert names == [
-        "name", "actions", "tau", "scope", "conditions", "roles", "metric", "ledger", "events",
-        "off", "sigma_reads", "token_reads", "not_evaluated", "measurement_case", "role_reads",
-        "rule_reads",
-    ]  # fmt: skip
+    """The nearest declarations, `tau` and `wr`, and what they lack: no field gives a law over the variables' values."""
+    callable_fields = {f.name for f in fields(GameDeclaration) if "Callable" in str(f.type)}
+    assert callable_fields == {"tau"}  # the one function slot of the declaration is a position map
+    run = opened()
+    before = run.x["held"].sigma[CASE]
+    run.grow()
     assert (
-        GameDeclaration.__dataclass_fields__["tau"].type
-        == ("Callable[[str, Pos | None, Mapping[str, object]], Pos]")
-    )  # a position map from an action, a position and its parameters: no variable's value is given to it
+        tau("harvest", before, {"haul": 1.0}) == before
+    )  # a stage from an action and a position, whatever the stock
+    assert fishery().action("harvest").wr == frozenset(
+        {"catch", "stock"}
+    )  # names variables, gives no law
 
 
 def test_q1_a_harvests_effect_on_the_stock_is_not_declared_but_supplied_by_the_systems_of_record():

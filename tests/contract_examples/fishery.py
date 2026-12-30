@@ -93,9 +93,9 @@ MEASURES = (overcatch,)
 
 def fishery(eps: float | None = None) -> GameDeclaration:
     """The game's declarations; the metric has no range unless ``eps`` is given."""
-    metric = Metric("overcatch", ("catch", "quota"), as_real)
-    if eps is not None:
-        metric = Metric("overcatch", ("catch", "quota"), as_real, eps)
+    metric = Metric(
+        "overcatch", ("catch", "quota"), as_real, **({} if eps is None else {"eps": eps})
+    )
     return GameDeclaration(
         "fishery",
         (
