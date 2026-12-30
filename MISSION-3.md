@@ -10,7 +10,7 @@
 
 ## Intent
 
-byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action. Mission 2 settled what that means: an architecture, an executable specification, and a glossary of 81 terms. Mission 3 builds the base for the games the glossary describes.
+byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action. Mission 2 settled what that means: an architecture, an executable specification, and a glossary of 81 terms (88 after the rulings of 29 Dec 2026). Mission 3 builds the base for the games the glossary describes.
 
 Every game is a dynamic game. A game fills slots with components that meet each slot's contract:
 - it **must** have a world model and rules, the two parts of the ontology the user must bring;
@@ -111,7 +111,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
 | D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each, and where and why it departs; and the research of phases 5 and 6's opening sprints | G6, G10, G11 |
-| D-13 | **A game's lifecycle**: a template game, in byoo's tree (for example under `examples/`), whose CI/CD tests and builds each revision and hands the adopted version to an emulated deployment in test, publishing nothing; and CA/CP on that running deployment | G11 |
+| D-13 | **A game's lifecycle**: a template game, in byoo's tree (for example under `examples/`), whose CI/CD tests and builds each revision and hands the adopted version to a rig in test, publishing nothing; and CA/CP on that running rig | G11 |
 
 ## Requirements
 
@@ -129,13 +129,13 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | R-10 | The roles slot holds players' identity, or identity is inherited from the tools the game acts on; a permissionless game checks admissibility only | Tests of each |
 | R-11 | Each game is served through MCP and a command line over the same interface, from an image definition built locally | Each example served and built in CI |
 | R-12 | The core imports no library of a representation, an adapter or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
-| R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two deployments side by side, with separate state, and ledgers where kept | A game in a temporary folder; two deployments of one example |
+| R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two rigs side by side, with separate state, and ledgers where kept | A game in a temporary folder; two rigs of one example |
 | R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the code in its guides runs as tests | Docstring lint; a strict build in CI; the guides' tests |
 | R-15 | From phase 3 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
 | R-16 | Each unit that builds the base or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
 | R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
 | R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
-| R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands the adopted version to an emulated deployment in test, publishing nothing (CD); a running deployment reports, continuously, play against governance's goals: where the game has metrics, each metric against its acceptable range and whether play is within the envelope; where it has a ledger, its record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; a CD run handing an example's adopted version to an emulated deployment; CA/CP reports from that deployment |
+| R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands the adopted version to a rig in test, publishing nothing (CD); a running rig reports, continuously, play against governance's goals: where the game has metrics, each metric against its acceptable range and whether play is within the envelope; where it has a ledger, its record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; a CD run handing an example's adopted version to a rig in test; CA/CP reports from that rig |
 | R-20 | The examples are diverse: they span different subjects (world models) and different rules of play, and no two share both | A table in D-5 and D-8 of each game's world model, rules and game profile |
 | R-21 | Three examples are preconfigured games: each is simple, runs once its hookups are bound with no other change, and is documented as a starting point; the three differ from each other in world model, rules and game profile, to show the breadth | A guide for each that binds emulated hookups and plays it, run as a test; the R-20 table |
 
@@ -149,7 +149,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 
 - His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
 - Diagram labels are brought into the glossary's words where their source is editable (Mermaid); a rendered SVG with no source gets a caption mapping its old names to the glossary's, until it is redrawn for the documentation. The three figures in `docs/images/` move to the documentation source.
-- A real deployment is the custodian's, and publishing is his; Mission 3 shows CI/CD and CA/CP on an emulated deployment (D-13).
+- A real deployment is the custodian's, and publishing is his; Mission 3 shows CI/CD and CA/CP on a rig in test (D-13).
 - The code inventory (`notes/mission-3/code-inventory.md`) is the starting map for the research sprint and for R-16.
 - The pruning also edits what still reads the deleted paths: `spec/physical`'s component map and its test, the core count script, `check.sh`, CI's SCAT job and the vocabulary check (the inventory's section 9).
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
