@@ -77,3 +77,36 @@ def test_the_role_check_does_not_read_the_state_of_play():
         states = [verdict(d, "a", ("staff",), stage, state=s) for s in (None, "open", "closed")]
         assert {v.status for v in states} == {expected}
 
+
+def refusal(*grants, mu=MU, at=("s1", "s2")) -> str:
+    actions = tuple(Action(n, at=at) for n in ("a", "b"))
+    with pytest.raises(ValueError, match="C-K1") as e:
+        components.filling(
+            GameDeclaration("grant desk", actions, tau, roles=Roles(mu, frozenset(grants)))
+        )
+    return str(e.value)
+
+
+def test_a_grant_to_an_undeclared_role_action_or_stage_is_refused_naming_it():
+    assert "'r9'" in refusal(("r9", "a", "s1"))
+    assert "'zz'" in refusal(("r1", "zz", "s1"))
+    assert "'s9'" in refusal(("r1", "a", "s9"))
+
+
+def test_a_grant_naming_a_metric_a_domain_kind_or_a_state_is_refused_as_no_stage_of_the_rules():
+    for name in ("reports outstanding", "manuscript", "held"):
+        assert repr(name) in refusal(("r1", "a", name))
+
+
+def test_a_grant_with_no_role_and_one_with_no_stage_assemble():
+    for grant in (("*", "a", "s1"), ("r1", "a", "*"), ("r1", "a", None)):
+        assert components.filling(desk(grant))
+
+
+def test_the_assessment_may_be_granted_without_being_declared_as_an_action():
+    assert components.filling(desk(("r1", "a_y", None)))
+
+
+def test_the_star_is_reserved_so_no_role_and_no_stage_is_named_star():
+    assert "'*'" in refusal(mu={"c": {"*"}})
+    assert "'*'" in refusal(at=("*",))

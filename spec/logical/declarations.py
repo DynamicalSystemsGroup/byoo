@@ -301,6 +301,30 @@ class GameDeclaration:
                     f"action {a.name!r}: its hooks read the metric part, which is null"
                 )
 
+    def check_grants(self) -> None:
+        """C-K1.1, C-K1.3, at assembly: a grant names a declared action and may name a declared role and stage; ``"*"`` is reserved."""
+        if (roles := self.roles) is None:
+            return
+        declared = {
+            "role": {r for rs in (roles.mu or {"": {"none"}}).values() for r in rs},
+            "action": {a.name for a in self.actions} | {A_Y},
+            "stage": {s for a in self.actions for s in a.at if s is not None} | set(self.scope),
+        }
+        for kind, names in declared.items():
+            if "*" in names:
+                raise ValueError(f"C-K1: {kind} named '*', which is reserved for every {kind}")
+        for role, name, stage in roles.grants:
+            for kind, named, free in (
+                ("role", role, "*"),
+                ("action", name, None),
+                ("stage", stage, "*"),
+            ):
+                if named not in (free, None) and named not in declared[kind]:
+                    raise ValueError(
+                        f"C-K1: grant {(role, name, stage)!r} names undeclared {kind} {named!r}"
+                        " (a grant names an action and may name a declared role and stage)"
+                    )
+
     @property
     def coupled(self) -> bool:
         """Whether C-K2 is present: conditions read variables, writes are declared and scoped."""

@@ -121,7 +121,7 @@ VARIANTS = {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
     },
     "bad game": {
-        "grants": fx.GRANTS - {("signer", "send", "signing")} | {("auditor", "send", "signing")}
+        "grants": fx.GRANTS - {("signer", "send", "signing")} | {("drafter", "send", "signing")}
     },
     "rule on open, elementwise": {"rules": {"open": "elementwise"}},
     "rule on open, directional": {"rules": {"open": "directional"}, "nu": (0.0, 1.0)},

@@ -438,6 +438,7 @@ def filling(d: GameDeclaration) -> Filling:
     ):  # a game with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
         cut = (*d.off, *(c for c in ("C-K3", "C-K4") if c not in d.off))
     if d.roles:
+        d.check_grants()
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
     if d.metric or hooked:
         fills |= {"measure inputs": measure_inputs(d), "metric evaluation": metric_evaluation(d)}
