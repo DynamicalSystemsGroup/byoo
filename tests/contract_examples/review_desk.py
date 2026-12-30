@@ -102,7 +102,8 @@ def desk() -> GameDeclaration:
         SCOPE,
         (Condition("reports_settled", reports_settled, frozenset({"reports"})),),
         roles=Roles(MU, GRANTS),
-        metric=Metrics((Metric("reports outstanding", ("reports",), as_real),)),
+        # exact: computed from the state itself, so the range is zero
+        metric=Metrics((Metric("reports outstanding", ("reports",), as_real, eps=0.0),)),
         ledger=(
             LogRule("decision", "desk log", fields=("move",)),
             LogRule("stage entered", "desk log", fields=("stage",), sigma=True),

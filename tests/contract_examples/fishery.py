@@ -8,8 +8,8 @@ bears on the stock (:func:`gauged`). The stock also regrows on its own in the em
 ``dynamics`` (:func:`regrowth`), which no resolution runs. Two gauges read the one stock under two declared
 variables, ``stock_sonar`` and ``stock_trawl``; a third reads ``catch`` and ``quota``. The rules: the season is
 opened, and ``harvest`` is afforded while the catch is under the quota and both gauges sight fish. The one metric,
-``overcatch``, is the catch above the quota, and is declared with no acceptable range. The game fills the world
-model, the rules and the metrics; roles, ledger and playbooks are empty.
+``overcatch``, is the catch above the quota, and is declared with the acceptable range 0.0: it comes from the recorded catch and the quota, so any excess is
+outside it. The game fills the world model, the rules and the metrics; roles, ledger and playbooks are empty.
 """
 
 from __future__ import annotations
@@ -125,15 +125,14 @@ def overcatch(cases: Mapping[str, Mapping[str, object]]) -> float | None:
 MEASURES = (overcatch,)
 
 
-def fishery(eps: float | None = None, *, forecasting: bool = False) -> GameDeclaration:
-    """The game's declarations; the metric has no range unless ``eps`` is given.
+def fishery(eps: float = 0.0, *, forecasting: bool = False) -> GameDeclaration:
+    """The game's declarations; the metric's range is ``eps``, the catch's excess over the quota that is acceptable.
 
     With ``forecasting`` a harvest also has the SHOULD guard ``stock_recovers``, which reads the stock's forecast
     over one step; without it no condition asks for a forecast and none runs.
     """
-    metric = Metric(
-        "overcatch", ("catch", "quota"), as_real, **({} if eps is None else {"eps": eps})
-    )
+    # exact: from the recorded catch and the quota (the stock is estimated, but it is not a metric)
+    metric = Metric("overcatch", ("catch", "quota"), as_real, eps)
     return GameDeclaration(
         "fishery",
         (
