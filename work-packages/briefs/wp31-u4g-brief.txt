@@ -1,0 +1,11 @@
+WP31-U4g brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4g, branch WP31-U4g, cut from dev at b49bc9aca (WP31-U4e merged).
+
+Basis: WP31-decisions 16:04 (2): a metric whose inputs include the unknown mark (UnknownFact) is not evaluated and reads as cannot be determined with the mark's reason, as a guard does. And the ACE's 16:07 call (WP30-decisions, U4g): a forecast over the mark raises Unreadable(mark.reason) before the forecast is called, instead of failing with a TypeError reason.
+
+Do:
+1. Find where metrics are evaluated over the state: spec/logical/oracles.py questions_for, spec/logical/components.py measure_inputs, and the functional layer's measuring path (each example's measure_inputs is fed by the base; find the base's caller). When any input the metric reads is ex.UnknownFact, the metric is not called; its reading is cannot be determined with the mark's reason (the first such fact in sorted order, as U4e's components.py:281 does). Both layers must agree.
+2. spec/logical/components.py state_check's forecast branch (around the `state = {k: r.value ...}` / d.updates.forecast call): before the forecast is called, raise ex.Unreadable(v.reason) for the first value in sorted key order that is ex.UnknownFact.
+3. Tests first, red on dev's spec/: a metric over a fact whose record is the mark reads cannot be determined with the mark's reason, in both layers, and the metric's function is not called; fishery(forecasting=True) with the mark on stock warns cannot be determined on stock_recovers with the mark's reason, not a TypeError.
+4. A trace file work-packages/WP31-U4g-trace.md (clause, change, basis, test).
+
+Bounds: size it first and stop at 60 hand lines in spec/ and tests/ at a clean commit. Do not edit spec/functional/base.py (WP31-U4d edits it). Targeted tests only for the files you touch, plus tests/scripts/test_examples_anchors.py; never the full suite. No package or unit ids on spec/ or tests/ lines; glossary words only. Rules: no AI attribution; record times from TZ=America/New_York date; no amend, reset or stash; stage named files; commit only in the worktree; do not push. Report hash, diff stat, red and green lines, judgement calls.
