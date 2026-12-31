@@ -3,7 +3,7 @@
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
-persisted entries and the ledger stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
+persisted entries and the ledger stores. Each variant the functional tests use is covered:
 rule forms and weights, grants (a bad game, a stage-free grant), assessment, outside change and a stale actuation.
 """
 
@@ -19,7 +19,6 @@ from functional.examples import letters as fx
 from logical.components import BASE
 from logical.examples import letters as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -113,9 +112,7 @@ SHOCKS = {
     "silent": Shock(disposition="no answer"),
 }
 VARIANTS = {
-    "hookup bound": {},
-    "hookup unbound": {"bind": drop},
-    "no rules, quiet": {"rules": {}, "bind": drop},
+    "default": {},
     "no rules": {"rules": {}},
     "a stage-free grant": {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
@@ -149,13 +146,12 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="hookup bound", **settings):
+def pair(variant="default", **settings):
     """The functional office and the reduced one: the same rig slots, over the two games."""
     kw = dict(VARIANTS[variant])
-    bind = kw.pop("bind", keep)
     old = fx.Office(fx.Letters(**kw), **settings)
     new = fx.Office(**settings)
-    return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
+    return old, old.binding(), new, lx.board(new, lx.letters(**kw))
 
 
 def unpack(move):
@@ -185,7 +181,6 @@ def drive(ob, nb, moves, x0=X0):
 
 
 def agree(old, new):
-    assert new.store == old.store
     assert new.stores == old.stores
 
 
@@ -195,7 +190,6 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
-    assert bool(old.store) == (variant not in ("hookup unbound", "no rules, quiet"))
 
 
 @pytest.mark.parametrize("name", SHOCKS)
@@ -242,7 +236,7 @@ def test_an_outside_change_to_a_read_input_makes_the_assessment_stale_on_both():
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("hookup bound", "hookup unbound"):
+    for variant in ("default",):
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded

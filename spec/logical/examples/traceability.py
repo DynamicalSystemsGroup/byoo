@@ -150,6 +150,5 @@ def board(office: Office, decl: GameDeclaration | None = None) -> components.Loo
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls(office.measures),
-        # no persisting hookup is bound by default, as in the functional rig's binding
-        custodian=components.Custodian(office.identify, None, office.ledger_pipeline),
+        custodian=components.Custodian(office.identify, pipeline=office.ledger_pipeline),
     )

@@ -50,8 +50,6 @@ The rig, :class:`Floor`, binds:
     that;
   - actuate stale-tests the positions and tokens read;
 - the exact measures;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
   dispositions always answer.
 
@@ -275,7 +273,6 @@ K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
 ANALYSIS_DATA = ("players", "strategies", "world dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
-ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""
 
 
@@ -300,7 +297,7 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The rig: an authority, exact adapters and measures, systems of record in memory, the persisting hookup, and play's data.
+    """The rig: an authority, exact adapters and measures, systems of record in memory, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the assessment schedule; ``psi`` the
@@ -317,8 +314,6 @@ class Floor:
     """The law of the dispositions on Ω: the systems of record always answer."""
     down: frozenset[str] = frozenset()
     """Aff_S: the actions the systems of record do not afford."""
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
     def law(self, world: Mapping, rng: random.Random) -> Shock:
         """The law of outside change on W, within K^ext = K: one more defect, with chance ``outside``."""
@@ -384,11 +379,6 @@ class Floor:
             "world": world,
         }
 
-    def persist(self, i: Mapping) -> dict:
-        entries = tuple(ex.entry(e) for e in i["events"])
-        self.store.extend(entries)
-        return {"entries": entries}
-
     def binding(self) -> Binding:
         """The rig's binding of the game's filling."""
         binds = {
@@ -401,24 +391,15 @@ class Floor:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
-        binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
-    def analysis_data(self, binding: Binding | None = None) -> dict[str, object]:
-        """Section 6.5's data: each the object that acts, where it acts.
-
-        ``binding`` is the binding the evaluation uses (a functional ``Binding``, a ``LoopBinding`` or a logical
-        ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
-        left unbound in it. The default is the rig's own, ``self.binding()``.
-        """
+    def analysis_data(self) -> dict[str, object]:
+        """Section 6.5's data: each the object that acts, where it acts."""
         world = {"outside change": self.law, "K_ext": K, "declared_writes": self.declared_writes}
         world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (world, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
-        used = self.binding() if binding is None else binding
-        bound = used.binds["verbose persistence"] is not None
-        data += ({"persisting hookup bound": bound, "N_B": ()},)
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
 
@@ -493,9 +474,8 @@ Law = Callable[[Mapping], Shock]
 
 
 def _quiet(floor: Floor) -> Evaluator:
-    """The listings' evaluator: the act's own blocks on a copy with no persisting hookup bound, which persists nothing."""
-    quiet = replace(floor, store=[]).binding()
-    return Evaluator(replace(quiet, binds={**quiet.binds, "verbose persistence": None}), **BASE)
+    """The listings' evaluator: the act's own blocks."""
+    return Evaluator(floor.binding(), **BASE)
 
 
 def defect_on(case: str) -> Law:
@@ -528,7 +508,6 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     reply. An assessment is proposed every ``floor.every`` indices, when no one proposes, and last.
     """
     floor = floor or Floor()
-    floor.store.clear()
     ev, quiet = Evaluator(floor.binding(), **BASE), _quiet(floor)
     rng, rng_w = random.Random(floor.seed), random.Random(floor.seed + 1)
     traj, resolutions, shocks, ages, fresh = [x0()], [], [], [], set()

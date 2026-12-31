@@ -12,16 +12,15 @@ import pytest
 from functional.base import BASE, Act, Permissible
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from support.hookup import drop, keep, own
 
 ZERO = (0, 0, 0)
 WORKER, REVIEWER = frozenset({"worker"}), frozenset({"reviewer"})
 
 
-def test_the_deployment_supplies_every_analysis_datum_of_section_6_5():
+def test_the_deployment_supplies_every_analysis_datum_of_section_6_5_but_the_persistence_setting():
     floor = g.Floor()
     data = floor.analysis_data()
-    assert tuple(data) == g.ANALYSIS_DATA  # the ten data, in section 6.5's order
+    assert tuple(data) == g.ANALYSIS_DATA  # the nine data, in section 6.5's order
     roles = {a: r for a, (_, r) in data["players"].items()}  # claims, so ρ and the player types
     assert roles == {"ana": WORKER, "bo": WORKER, "cy": REVIEWER}
     assert data["strategies"] is g.better_replies
@@ -37,24 +36,10 @@ def test_the_deployment_supplies_every_analysis_datum_of_section_6_5():
     assert [o(q) for o in data["measure behaviour"]] == [1, 1, 2]  # functions of their inputs
     assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
     assert data["initial state"] == g.x0() and g.potential(g.ex_metrics(g.x0())) == 22
-    assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}
     _, out = Evaluator(floor.binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     seen = {k: (r.value, r.token) for k, r in out["observation.observation"].items()}
     assert data["observer's fidelity"] == floor.observation and seen == g.x0()["world"]  # exact
     assert out["observation.afforded"] is True
-
-
-@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
-def test_the_persisting_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
-    floor = g.Floor()
-    data = floor.analysis_data(bind(floor.binding(), floor))
-    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
-    assert tuple(data) == g.ANALYSIS_DATA
-
-
-def test_a_default_call_of_the_analysis_data_equals_one_with_the_floor_s_own_binding():
-    floor = g.Floor()
-    assert floor.analysis_data() == floor.analysis_data(floor.binding())
 
 
 @pytest.mark.parametrize("seed", [0, 1, 2])
@@ -71,20 +56,11 @@ def test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_th
     assert g.measured(p.record) == g.measured_from_replies(p)  # events and replies agree
 
 
-def test_the_analysis_reads_the_run_s_own_record_and_gives_the_same_numbers_with_the_hookup_unbound(
-    monkeypatch,
-):
-    bound = g.play(g.Floor(seed=1))
-    own = g.Floor.binding
-    monkeypatch.setattr(g.Floor, "binding", lambda self: drop(own(self)))
-    unbound = g.play(g.Floor(seed=1))
-    assert bound.floor.store and unbound.floor.store == []  # nothing is persisted on the second run
-    assert unbound.record == bound.record  # the events the resolutions raised, whole
-    assert (
-        g.measured(unbound.record) == g.measured(bound.record) == g.measured_from_replies(unbound)
-    )
-    assert g.windows(unbound.record) == g.windows(bound.record) and g.windows(unbound.record)
-    assert g.diagnose(unbound).failed == () and unbound.record == tuple(bound.floor.store)
+def test_the_analysis_reads_the_run_s_own_record():
+    p = g.play(g.Floor(seed=1))
+    assert p.record == g.record(p.resolutions)  # the events the resolutions raised, whole
+    assert g.measured(p.record) == g.measured_from_replies(p)
+    assert g.windows(p.record) and g.diagnose(p).failed == ()
 
 
 def test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions():
@@ -113,9 +89,6 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert d.failed == ()  # the conditions held, and what followed:
     assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving move
     assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
-    assert len(p.floor.store) == sum(
-        len(v["raise events.events"]) for v in p.resolutions
-    )  # listings: none
     assert g.potential(g.ex_metrics(p.trajectory[-1])) == 0  # here also global; not claimed
 
 

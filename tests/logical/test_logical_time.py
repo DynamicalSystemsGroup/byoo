@@ -45,7 +45,6 @@ class Yard:
     measures: tuple = tk.MEASURES
     entry: object = ex.entry
     """The entry factory the custodian gives the adapters: the stamper's, so what is stored carries the time."""
-    store: list = field(default_factory=list)
     stores: dict = field(default_factory=lambda: {"tank log": []})
 
     def identify(self, i):
@@ -58,11 +57,6 @@ class Yard:
             if who
             else ex.refused([("credential not verified", "credential")]),
         }
-
-    def persist(self, i):
-        z = tuple(self.entry(e) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
 
     def ledger_pipeline(self, i):
         out = []
@@ -124,7 +118,7 @@ class Run:
                 self.emulated,
                 supply=lambda emulated, case, action, params: {"entered_at": self.clock.instant()},
             ),
-            components.Custodian(self.yard.identify, self.yard.persist, self.yard.ledger_pipeline),
+            components.Custodian(self.yard.identify, pipeline=self.yard.ledger_pipeline),
             oracle_calls=components.oracle_calls(self.yard.measures),
         )
         self.ev = Evaluator(self.binding, **BASE)
@@ -296,8 +290,8 @@ def test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed():
 
 
 def stored(run):
-    """Every entry the rig's stores hold: its persistence store and each named store."""
-    return [*run.yard.store, *(z for log in run.yard.stores.values() for z in log)]
+    """Every entry the rig's stores hold: each named store's."""
+    return [z for log in run.yard.stores.values() for z in log]
 
 
 def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact():
@@ -305,8 +299,8 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
     run.start()
     run.elapse(60)
     v = run.do("check_up")
-    entries = (*v["verbose persistence.entries"], *v["ledger pipeline.entries"])
-    assert entries and run.yard.store and run.yard.stores["tank log"]
+    entries = v["ledger pipeline.entries"]
+    assert entries and run.yard.stores["tank log"]
     for z in stored(run):  # what reaches the store, not a copy of it
         assert datetime.fromisoformat(z.env.time).utcoffset() is not None
         assert ex.intact(z)

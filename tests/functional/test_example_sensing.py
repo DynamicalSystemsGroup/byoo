@@ -10,6 +10,8 @@ from functional.evaluate import run
 from functional.examples.sensing import Post, x0
 from functional.gds_bridge import build, verify
 from functional.model import Tier
+from support.record import record
+from support.record import run as run_kept
 
 
 def ask(action, shock=None, who="wes"):
@@ -47,7 +49,7 @@ def test_the_sensing_game_fills_every_slot_and_verifies_under_gds_core():
     binding = Post().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     assert binding.folded == {"measure inputs", "oracle calls", "metric evaluation", "rule check"}
     verdict = verify(*build(binding.reduce()))
     assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
@@ -111,3 +113,10 @@ def test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_neve
     assert at(r) == Pos("corroborating")  # only the second flag's actuation moved it
     kinds = [z.env.kind for z in post.stores["watch log"]]
     assert kinds.count("flagged") == 1 and kinds.count("decision") == 2
+
+
+def test_the_run_s_record_names_the_versions_in_force():
+    post = Post()
+    r = run_kept(post.binding(), x0(a=30.0, b=11.0), [ask("flag")], **BASE)
+    entries = record(post, r.values)
+    assert entries and all(z.env.versions == {"sensing": "1"} for z in entries)

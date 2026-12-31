@@ -44,8 +44,7 @@ The rig, :class:`Desk`, binds:
   - Aff_S: the systems of record afford every action, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions and tokens read;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``). Each entry's versions in force map ``document review`` to ``1``.
+- the versions in force of its entries: ``document review`` is at ``1`` (``versions``).
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
@@ -62,7 +61,7 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
-"""The game's version, in force in every entry it persists."""
+"""The game's version, in force in every entry the rig makes."""
 K = ("text", "note")
 """The domain's variables, held per case."""
 PARAMS = {"write": {"text", "submit"}, "decide": {"verdict", "note", "edit"}}
@@ -225,15 +224,13 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The rig: an authority, adapters and systems of record in memory, and the persisting hookup."""
+    """The rig: an authority, adapters and systems of record in memory."""
 
     versions: ClassVar[Mapping[str, str]] = {"document review": VERSION}
     """The versions in force its entries carry."""
 
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -278,11 +275,6 @@ class Desk:
         move_result = MoveResult(kind, tuple(sorted(writes)))
         return {"move_result": move_result, "world": world}
 
-    def persist(self, i: Mapping) -> dict:
-        entries = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
-        self.store.extend(entries)
-        return {"entries": entries}
-
     def binding(self) -> Binding:
         """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
@@ -292,5 +284,4 @@ class Desk:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": NullFill("the empty family"), "ledger pipeline": None}
-        binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

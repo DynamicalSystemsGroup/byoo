@@ -29,7 +29,6 @@ from logical.declarations import (
 )
 from logical.examples import minimal as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 DRAFT = ("ana", "write", "c1", {"text": "A first draft"})
@@ -81,8 +80,7 @@ def c2_unstarted(belief):
 
 
 VARIANTS = {
-    "hookup bound": {},
-    "hookup unbound": {"bind": drop},
+    "default": {},
     "uncoupled": {"coupled": False},
     "uncoupled, guards kept": {"coupled": False, "guards": fx.GUARDS},
     "a guard on write only": {"guards": {"write": fx.GUARDS["write"]}},
@@ -103,11 +101,11 @@ def test_an_actuation_on_another_case_a_condition_read_makes_the_permissible_dec
     assert values["actuate.move_result"].kind == "stale"
 
 
-def pair(bind=keep, **kw):
-    """The functional example's desk and the reduced one over the same rig slots, both bound by ``bind``."""
+def pair(**kw):
+    """The functional example's desk and the reduced one over the same rig slots."""
     old = fx.Desk(fx.Review(**kw))
     new = fx.Desk(lx.review(**kw))
-    return old, bind(old.binding()), new, bind(lx.board(new))
+    return old.binding(), lx.board(new)
 
 
 def drive(old_binding, new_binding, moves):
@@ -128,30 +126,25 @@ def drive(old_binding, new_binding, moves):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
-    kw = dict(VARIANTS[variant])
-    bind = kw.pop("bind", keep)
-    old, ob, new, nb = pair(bind, **kw)
+    ob, nb = pair(**VARIANTS[variant])
     drive(ob, nb, SCRIPTS[script])
-    assert new.store == old.store
-    assert bool(old.store) == (bind is keep)
 
 
 @pytest.mark.parametrize("name", SHOCKS)
 def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
-    old, ob, new, nb = pair()
+    ob, nb = pair()
     moves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS[name])]
     drive(ob, nb, moves)
-    assert new.store == old.store
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    _, ob, _, nb = pair()
+    ob, nb = pair()
     assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
     assert nb.nulls == ob.nulls and nb.folded == ob.folded
 
 
 def test_a_part_left_null_takes_its_null_filling():
-    _, _, _, nb = pair()
+    _, nb = pair()
     assert {
         "role assignment",
         "role check",
@@ -217,7 +210,7 @@ def measured(decl):
         sensors=sense,
         actuators=actuate,
         oracle_calls=components.oracle_calls((shortfall,)),
-        custodian=components.Custodian(desk.identify, desk.persist),
+        custodian=components.Custodian(desk.identify),
     )
 
 
@@ -258,7 +251,7 @@ def test_the_game_wide_token_read_is_declared_and_the_default_is_per_action():
 
 def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
     guards = {"write": fx.GUARDS["write"]}
-    _, ob, _, nb = pair(guards=guards)
+    ob, nb = pair(guards=guards)
     moves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"])]
     drive(ob, nb, moves)
     ev, x = Evaluator(nb, **BASE), X0
@@ -317,7 +310,7 @@ def metric_board(decl):
             sensors=desk.observation,
             actuators=desk.actuate,
             oracle_calls=components.oracle_calls((shortfall,)),
-            custodian=components.Custodian(desk.identify, desk.persist),
+            custodian=components.Custodian(desk.identify),
         ),
         **BASE,
     )
@@ -365,7 +358,7 @@ def test_a_cond_keeps_the_type_of_what_it_is_given_and_nonneg_does_not_coerce_an
 
 def test_a_pipeline_bound_while_ledger_is_null_is_refused_with_a_clear_message():
     desk = fx.Desk(lx.review())
-    cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
+    cust = components.Custodian(desk.identify, None, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no ledger: a bound ledger pipeline"):
         components.board(
             desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust

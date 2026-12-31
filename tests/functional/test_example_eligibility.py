@@ -9,7 +9,6 @@ from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Sho
 from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
 from functional.model import Binding, Filling, Tier, WrongTierError
-from support.hookup import with_persisting_hookup
 from support.record import record, run
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}  # a4 meant to change
@@ -50,21 +49,18 @@ def value(x, k):
     return x["world"][("p1", k)][0]
 
 
-@pytest.mark.parametrize("hooked", [True, False])
-def test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part(hooked):
+def test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part():
     binding = Board().binding()
-    if not hooked:
-        binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     assert binding.filling.off == {"ledger", "C-K5", "C-K6", "C-K4:binding"}
     assert not binding.folded  # roles and metrics present: nothing folded to a constant
-    dropped = {"ledger rules", "ledger pipeline", *(() if hooked else ("verbose persistence",))}
+    dropped = {"ledger rules", "ledger pipeline", "verbose persistence"}
     assert binding.nulls == dropped
     resolution = binding.reduce()
     assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
-    gone = {"W-25", "W-43", "W-44", "W-45", "W-46"} | (set() if hooked else {"W-42"})
+    gone = {"W-25", "W-42", "W-43", "W-44", "W-45", "W-46"}
     assert set(resolution.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
     assert set(resolution.cross) == set(byoo.CROSS.values())
 
@@ -224,27 +220,20 @@ def test_an_assessment_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 
-def test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
+def test_with_the_ledger_null_the_run_s_record_holds_every_event_and_its_entries_are_intact():
     board = Board()
-    ev, x = Evaluator(board.binding(), **BASE), initial()
+    ev, x, kept = Evaluator(board.binding(), **BASE), initial(), []
     for m in [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
         x, values = ev.resolve(x, ask(*m))
-        events, entries = values["raise events.events"], values["verbose persistence.entries"]
-        assert [(z.env.kind, z.env.n, z.payload) for z in entries] == [
-            (e.kind, e.n, e.payload) for e in events
-        ]
-    assert ev.outputs == ("verbose persistence.entries", "reply.result")  # no ledger pipeline
+        kept.append(values)
+    entries = record(board, kept)
+    assert [(z.env.kind, z.payload) for z in entries] == [
+        (e.kind, e.payload) for v in kept for e in v["raise events.events"]
+    ]
+    assert ev.outputs == ("reply.result",)  # no ledger pipeline: nothing else leaves the resolution
     kinds = {"decision", "actuation", "stage entered", "measurement", "refusal"}
-    assert {z.env.kind for z in board.store} == kinds
-    assert all(intact(z) and z.env.versions == {"eligibility amendment": "1"} for z in board.store)
-    quiet = Board()
-    r = run(
-        with_persisting_hookup(quiet.binding(), None),
-        initial(),
-        [ask(*m) for m in [AMEND, SUBMIT]],
-        **BASE,
-    )
-    assert quiet.store == [] and set(r.outputs[0]) == {"reply.result"}  # nothing persisted
+    assert {z.env.kind for z in entries} == kinds
+    assert all(intact(z) and z.env.versions == {"eligibility amendment": "1"} for z in entries)
 
 
 def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_game():

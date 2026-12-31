@@ -23,6 +23,7 @@ from logical import requirements as rq
 from logical.components import BASE
 from logical.examples import letters as ll
 from logical.examples import minimal as lm
+from support.record import record
 
 RESOLUTION = resolution.RESOLUTION
 LOGICAL = rq.LOGICAL
@@ -374,11 +375,12 @@ def ask(who, action, case, params=None):
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
 
-def entries_of(ev, moves):
+def resolutions_of(ev, moves):
+    """Every resolution's values over the moves."""
     x, out = X0, []
     for move in moves:
         x, v = ev.resolve(x, ask(*move))
-        out += list(v["verbose persistence.entries"] or ())
+        out.append(v)
     return out
 
 
@@ -397,8 +399,8 @@ LETTERS = [
 
 def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_minimal():
     desk = fm.Desk(lm.review())
-    entries = entries_of(Evaluator(lm.board(desk), **BASE), MINIMAL)
-    assert entries and entries == desk.store
+    entries = record(desk, resolutions_of(Evaluator(lm.board(desk), **BASE), MINIMAL))
+    assert entries
     assert {z.env.versions["document review"] for z in entries} == {fm.VERSION}
     assert all(z.env.versions == {"document review": fm.VERSION} for z in entries)
     assert fm.VERSION == "1"
@@ -406,8 +408,9 @@ def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_versio
 
 def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_letters():
     office = fl.Office()
-    entries = entries_of(Evaluator(ll.board(office, ll.letters()), **BASE), LETTERS)
-    assert entries and entries == office.store
+    runs = resolutions_of(Evaluator(ll.board(office, ll.letters()), **BASE), LETTERS)
+    entries = [z for v in runs for z in v["ledger pipeline.entries"]]
+    assert entries
     assert all(z.env.versions == {} for z in entries)  # letters declares no version map
 
 

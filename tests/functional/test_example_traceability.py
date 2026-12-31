@@ -20,7 +20,6 @@ from functional.examples.traceability import (
 )
 from functional.gds_bridge import build, verify
 from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
-from support.hookup import with_persisting_hookup
 from support.record import record, run
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
@@ -68,20 +67,16 @@ def stale_attest():
     return [*TO_ATTEST, ask(*ATTEST, shock=Shock({("c1", "requirements"): REVISED}))]
 
 
-@pytest.mark.parametrize("hooked", [False, True])
-def test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
-    office = Office()  # it binds no persisting hookup by default
-    binding = office.binding()
-    if hooked:
-        binding = with_persisting_hookup(binding, office.persist)
+def test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block():
+    binding = Office().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     assert all(callable(f) for f in binding.filling.fills.values()) and not binding.folded
     assert binding.filling.off == {"C-K4:binding", "C-K4:condition"}  # only the rule of C-K4
-    resolution, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
+    resolution, dropped = binding.reduce(), {"verbose persistence"}
     assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
-    gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"]} | ({byoo.WIRES["W-42"]} if dropped else set())
+    gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"], byoo.WIRES["W-42"]}
     assert set(resolution.wires) == set(byoo.RESOLUTION.wires) - gone
     verdict = verify(*build(resolution))
     assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
@@ -229,8 +224,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 def test_the_assessment_actuates_y_over_every_case():
     office = Office()
     moves = [TAKE_READING, *TO_ATTEST, TAKE_READING, *stale_attest()[4:], TAKE_READING]
-    bound = with_persisting_hookup(office.binding(), office.persist)
-    r = run(bound, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
+    r = run(office.binding(), X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
     assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)
     assert decision(r.outputs[5]).metrics.within == (True, False)  # against ε = (0, 0.5)
@@ -254,11 +248,10 @@ def test_the_assessment_actuates_y_over_every_case():
     ) == ["stale"]
 
 
-def test_ledger_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():
+def test_ledger_rules_store_attestations_refusals_and_reruns():
     office = Office()
     moves = [*stale_attest(), REOPEN, ("ivy", "submit", "c1"), ("zed", "open", "c2")]
     play(office, moves)
-    assert office.store == []  # no persisting hookup is bound
     logged = {s: [z.env.kind for z in zs] for s, zs in office.stores.items()}
     assert logged == {
         "attestations": [],
