@@ -155,7 +155,7 @@ def _required() -> dict[str, str]:
         if i["kind"] == "store":
             need[i["item"]] = "store"
         elif i["kind"] == "block":
-            assert i["item"] in need, f"bound block {i['item']} is not one of the board's twenty"
+            assert i["item"] in need, f"bound block {i['item']} is not one of the board's nineteen"
     for i in bd["closed_loop"]:
         if i["kind"] == "block":
             need[i["item"]] = "listing"

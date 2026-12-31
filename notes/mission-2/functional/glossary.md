@@ -174,7 +174,7 @@ a game), bound (supplied by a rig, or a value that exists only at run time), n/a
 | descent condition | $\mathrm{rule}$ | partial map $A \to \mathcal R$ | concrete | Which actions need an estimate, and the rule their estimate must pass. | improvement rule; process–metric coupling (byoo records (contracts)) | C-K4.3 |
 | weighting | $\nu$ | $\mathbb R_{\ge 0}^{m}$ | concrete | The weights of a directional rule, declared with each action's rule. |  | C-P3.5 |
 
-## 2.4 The raw log, verbose persistence and the ledger rules
+## 2.4 The raw log and the ledger rules
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
@@ -186,9 +186,7 @@ a game), bound (supplied by a rig, or a value that exists only at run time), n/a
 | event | $e$ | $\mathfrak E$ | bound | One event. |  | C-B3 |
 | event kind of | $\mathrm{kind}$ | $\mathfrak E \to E$ | abstract | An event's kind. |  | C-B3 |
 | raw log | $\mathcal E$ | for each $n$, a finite subset of $\mathfrak E$ | bound | E_n is every event that resolution n raises, byoo's record of its own behaviour before any filter. Always raised. | raw event logs (09:53) (chief engineer's rulings); controller event stream (control theory); Events (executable specification (spec/functional)) | CON-19, 09:53 |
-| persisting hookup bound |  | $\mathbb B$ | bound | Whether the custodian's persisting hookup is bound in the rig's binding, read off the binding and set by no rig. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production. | verbose mode (10:48); debug mode (10:47) (chief engineer's rulings) | CON-21, 10:47, 10:48 |
-| verbose store | $\mathcal S_\chi$ | store | bound | Where verbose persistence persists every raw event whole, bound by the rig: the custodian's log. |  | CON-21, 10:47 |
-| event-triggered recording | $T$ | $\mathfrak E \to \mathbb B$ | abstract | The ledger rules' trigger, whether an event's kind is named. Independent of verbose persistence. | logging rules (10:43) (chief engineer's rulings); trigger; logging policy (byoo records (contracts)); event-triggered sampling (control theory) | C-P4.1, CON-19 |
+| event-triggered recording | $T$ | $\mathfrak E \to \mathbb B$ | abstract | The ledger rules' trigger, whether an event's kind is named. | logging rules (10:43) (chief engineer's rulings); trigger; logging policy (byoo records (contracts)); event-triggered sampling (control theory) | C-P4.1, CON-19 |
 | process triggering kinds | $N_P$ | subset of $E_P$ | concrete | The process event kinds the ledger rules name, through the process–ledger coupling. | triggers through C-K5 (byoo records (contracts)) | C-P4.2, C-K5 |
 | domain triggering kinds | $N_D$ | subset of $E_D$ | concrete | The domain event kinds the ledger rules name, through the domain–ledger coupling. | triggers through C-K6 (byoo records (contracts)) | C-P4.2, C-K6 |
 | base triggering kinds | $N_B$ | subset of $E_B$ | concrete | The base's own event kinds the ledger slot names directly. | base events named by the policy (byoo records (contracts)) | C-P4.2, CA 2.4 |
@@ -254,7 +252,6 @@ a game), bound (supplied by a rig, or a value that exists only at run time), n/a
 | actuate |  | block: Mechanism, bound | bound | On a permissible decision, the stale test and the writes the systems of record apply; on every path, outside change. Gives the move result and the next domain state. | landing (byoo records (contracts)) | C-B5.14, C-B1.7, CON-5 |
 | advance |  | block: Mechanism, concrete | concrete | Moves the case's position at an actuation, and writes the measured metrics when the assessment is actuated. |  | C-B5.16, CON-16 |
 | raise events |  | block: ControlAction, concrete | concrete | Raises the resolution's raw events on every path, whatever the game declares, the domain's among them from the outside changes that observation reports. | raw event log (WP14b (math-spec.md)) | C-B3, CON-18, CON-20 |
-| verbose persistence |  | block: ControlAction, bound | bound | Persists every raw event whole to the verbose store while a persisting hookup is bound. |  | CON-21, 10:47, 10:48 |
 | ledger rules |  | block: ControlAction, concrete | concrete | Applies the trigger and the log map to the raw events, passing each triggered event with its payload. | logging policy (WP14b (math-spec.md)) | C-P4, C-K5, C-K6, CON-19 |
 | ledger pipeline |  | block: ControlAction, bound | bound | Forms each entry with its envelope and hash and appends it to the rig's stores. | logging pipeline (WP14b (math-spec.md)) | C-B3, CON-19 |
 | reply |  | block: ControlAction, abstract | abstract | Forms the typed result or refusal returned to the caller. | typed result (byoo records (contracts)) | C-B5.11, C-B5.18, CON-8 |
@@ -270,7 +267,7 @@ a game), bound (supplied by a rig, or a value that exists only at run time), n/a
 | measure input values |  | input values with tokens, per metric and belief | abstract | What each measure is computed from, and so what the oracles are asked: each measure's input values on the belief, and on the predicted belief for an estimate. | MeasureInputs (executable specification (spec/functional)) | C-B2, C-K3.6 |
 | raw measure output |  | in the domain of each conditioning map | concrete | Each oracle's raw answer, before conditioning. Its form is the game's. | Measures (executable specification (spec/functional)) | C-B2, C-P3.3 |
 | held state |  | $\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$ | abstract | What the rig holds: the case positions, the measured metrics and the resolution index, which advance increments. | Held (executable specification (spec/functional)) | C-B5.16, 10:26 |
-| result |  | a typed result or a typed refusal | abstract | The decision with its move result, or with none for a refusal, in the typed result or refusal reply forms. The resolution's outputs are it and the entries of each persisting block in the resolution, which the adapter gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
+| result |  | a typed result or a typed refusal | abstract | The decision with its move result, or with none for a refusal, in the typed result or refusal reply forms. The resolution's outputs are it and the entries of the ledger pipeline where it is in the resolution, which the adapter gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
 | log payload |  | triggered events with their payloads | concrete | Each triggered event with the payload the log map gives it and the stores it goes to. Its form is the game's. | Payloads (executable specification (spec/functional)) | C-P4.2, C-K5.4 |
 | listing |  | data type | n/a | Carries one actor's listing, its information set, from listing evaluation to the player at request. Outside section 4's resolution, in the closed loop; the logical level (FA-1) gives it a tier. | listing operation's rows (byoo records (contracts)) | C-B5.3, CON-8 |
 
