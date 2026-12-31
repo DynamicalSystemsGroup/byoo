@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.traceability import SHAPE, Office, changed, rerun_record
+from functional.examples.traceability import SHAPE, Office, _logged, changed, rerun_record
 
 from logical import components
 from logical.declarations import (
@@ -120,6 +120,7 @@ def trace(
             declares("evidence", "attestation"),  # each declared write is the parameter of its name
             guards=tuple((s, phi.__name__) for s, phi in guards.get(name, ())),
             rule=Rule(rules[name]) if name in rules else None,
+            valid=_logged,  # a refusal is logged with its move, so every value it gives has a canonical form
         )
         for name, at in AT.items()
     )

@@ -159,6 +159,15 @@ def _order(k: object) -> str:
         return ""
 
 
+def _logged(v: object) -> bool:
+    """Whether Log can hash ``v``: it has a canonical form."""
+    try:
+        ex.canonical(v)
+    except TypeError:
+        return False
+    return True
+
+
 def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[object, ...]:
     """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
@@ -276,7 +285,7 @@ class Trace:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
         elif d.action not in PARAMS:
             found = [("undeclared action", d.action)]
-        elif not set(d.params) <= PARAMS[d.action]:
+        elif not set(d.params) <= PARAMS[d.action] or not _logged(d.params):  # Log hashes it
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
@@ -467,12 +476,12 @@ empty record), and no evidence recorded; any other absent record is the unknown 
 
 class _Of(type):
     """A record's shape: a mapping of its entry's shape, its fields of their declared types (a bool is no number), or
-    none where the record may be absent (C-K2.3)."""
+    none where the record may be absent (C-K2.3). Each key has a canonical form, so Log can hash it."""
 
     absent = False
 
     def __instancecheck__(cls, v: object) -> bool:
-        entries = isinstance(v, Mapping) and all(cls.fits(e) for e in v.values())
+        entries = isinstance(v, Mapping) and all(_logged(k) and cls.fits(v[k]) for k in v)
         return entries or (v is None and cls.absent)
 
     def fits(cls, e: object) -> bool:
@@ -484,7 +493,10 @@ class _Of(type):
 
     def found(cls, v: object) -> str:
         """The shape of ``v`` as found: its type's name, and a mapping's first entry, in key order, that does not fit,
-        by its key and its type's name, never a value; the type's name alone where the key cannot be shown."""
+        by its key and its type's name, never a value; the type's name alone where the key cannot be shown. A key
+        with no canonical form is named first, by its type alone."""
+        if odd := [k for k in v if not _logged(k)] if isinstance(v, Mapping) else []:
+            return f"{type(v).__name__} whose key is of type {type(min(odd, key=_order)).__name__}"
         bad = [k for k in v if not cls.fits(v[k])] if isinstance(v, Mapping) else []
         try:
             k = min(bad, key=_order)  # the first in key order
@@ -523,6 +535,7 @@ def rerun_record(reqs: object, evidence: object) -> dict[str, object]:
     if (gone := next((g for g in seen if isinstance(g, ex.UnknownFact)), None)) is None:
         return {"rerun": changed(reqs, evidence)}
     ids = tuple(sorted(reqs, key=_order)) if isinstance(reqs, Mapping) else ()
+    ids = tuple(k for k in ids if _logged(k))  # an id Log cannot hash is left out, with the reason
     return {"rerun": ids, "cannot be determined": gone.reason}
 
 
