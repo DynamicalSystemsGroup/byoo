@@ -119,7 +119,10 @@ def identify(i: Mapping[str, object]) -> dict:
     if stop := ex.ended(i["after"]):
         return {"actor": None, "verdict": stop}
     who = TOKENS.get(i["credential"])  # type: ignore[arg-type]
-    return {"actor": who, "verdict": ex.ALLOWED if who else ex.refused([("not verified", "x")])}
+    return {
+        "actor": who,
+        "verdict": ex.ALLOWED if who else ex.refused([("credential not verified", "x")]),
+    }
 
 
 @dataclass
