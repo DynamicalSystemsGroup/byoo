@@ -216,9 +216,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U8 | writer | WP30-pack | sent | U6 | three follow-up questions; Q2 reframed (the ACE), two delta rounds, fixes verified; in the pack |
 | WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
 | WP30-U9 | interface designer | WP30-pack | sent | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack |
-| WP30-pack | PM | WP30-pack | approved | U4, U7, U8, U9 | approved by him as written (15:47); CI green; to merge after its gate |
-| WP30-U10 | interface designer | WP30-U10 | active | pack | his sixth sitting: 8.1 (b) engine per case, 8.5 *bundle*, Q1 the entry as a lookup (brief `briefs/wp30-u10-brief.txt`) |
-| WP30-U11 | interface designer | WP30-U11 | active | pack | his sixth sitting: Q2 (b) by identity, Q3's two switches (brief `briefs/wp30-u11-brief.txt`) |
+| WP30-pack | PM | WP30-pack | merged | U4, U7, U8, U9 | approved by him as written (15:47); gate 3984 passed, CI green; merged into dev |
+| WP30-U10 | interface designer | WP30-U10 | review | pack | 8.1 (b) engine per case, Q1 the entry as a lookup (`d94cc311b`, 39 lines); fresh review running; 8.5 split to U12 |
+| WP30-U11 | interface designer | WP30-U11 | review | pack | Q2 (b) by identity, Q3's two switches (`bdbe02f95`, 54 lines); fresh review running |
+| WP30-U12 | glossary writer | WP30-U12 | active | U10 | 8.5 *bundle* in the contracts and the glossary (brief `briefs/wp30-u12-brief.txt`) |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |

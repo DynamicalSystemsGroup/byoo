@@ -1,0 +1,11 @@
+WP30-U12: TEXT FOR 8.5 "bundle" (his sixth sitting, 15:47), split from WP30-U10 by size. Glossary writer and interface designer.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP30-U12, branch WP30-U12, cut from WP30-U10 (d94cc311b, in review), so its Versions follow U10's (C-B3 0.7, C-B5 0.13). Read wp30-sixth-sitting-common.txt first, and wp30-u10-brief.txt item 2, which is this unit's task:
+
+- In the contracts and the glossary (docs/vocabulary/glossary.md), the wrapper a ledger event carries is the *bundle*: every place notes/mission-3/design/sheets/8.5-wrapper-word.md lists (C-P4, C-B3, C-K5, C-K6, C-B4, C-B5) says *bundle*. The glossary gains the entry and records *envelope*'s retired use in its retired-names section, in its own form (read test_glossary_rulings.py and the glossary's head). spec/physical's PD-1 sense (the adapter's JSON reply) stays.
+- Do not rename spec/ symbols; where the text names one (`Envelope`, `TimedEnvelope`, `refuse_envelope`, `ENVELOPE`), say it is renamed to `Bundle`, `TimedBundle`, `refuse_bundle`, `BUNDLE` in spec/ after his review.
+- Raise each contract you change by one minor Version with one revision line, after U10's where U10 raised it (C-B3 0.7 to 0.8, C-B5 0.13 to 0.14); the README contracts table follows.
+- Also (records, not counted): in the design README's Findings table, the rows S5 F3 (request 8, 8.1) and S12 F1 (8.4) may say they are settled in the text for his sixth sitting; update their cells in the table's own form if the table has such a cell (read test_design_record.py for what it requires).
+- A new work-packages/WP30-U12-trace.md.
+
+WP30-U10's writer sized this at about 45 hand lines; one unit, since a half-renamed set of contracts would be inconsistent. Estimate first; stop at 60 at a clean commit and report.
