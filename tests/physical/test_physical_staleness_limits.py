@@ -340,9 +340,7 @@ def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarde
     rig, permissible, held = decision_formed_at(CHECK)
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
     out = actuate_of(rig)({"decision": permissible, "held": held, "disturbance": Shock()})
-    assert (
-        out["move_result"].kind == "cannot be determined"
-    )  # as actuate answers for a source it cannot reach
+    assert out["move_result"].kind == "queued"  # as actuate answers for a source it cannot reach
 
 
 # The kind of a guard changing between check and actuation (PD-10's clause: any change of kind, warnings included).

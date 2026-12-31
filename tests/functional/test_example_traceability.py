@@ -262,13 +262,13 @@ def test_ledger_rules_persist_attestations_refusals_and_reruns_with_no_persistin
     logged = {s: [z.env.kind for z in zs] for s, zs in office.stores.items()}
     assert logged == {
         "attestations": [],
-        "case log": ["refusal"] * 3,  # stale, the reviewer's submit, the unverified open
+        "case log": ["refusal"] * 2,  # the reviewer's submit, the unverified open
         "rerun records": ["changed outside"],
     }
     entries = [z for zs in office.stores.values() for z in zs]
     assert all(intact(z) for z in entries)
     assert not intact(replace(entries[0], payload={"move_result": None}))
-    assert office.stores["case log"][0].payload["move_result"].kind == "stale"
+    assert office.stores["case log"][0].payload["move_result"] is None  # a refusal has no move
     unverified = office.stores["case log"][-1].env
     assert unverified.actor is unverified.roles is None
     assert "tok-" not in repr(office.stores)

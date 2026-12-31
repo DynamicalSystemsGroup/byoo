@@ -349,7 +349,7 @@ def test_logical_fa1_a_permissible_decision_not_actuated_still_returns_the_rows(
     shock = Shock(disposition="down")
     nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
     assert isinstance(v["decide.decision"], Permissible)
-    assert v["actuate.move_result"].kind == "cannot be determined"
+    assert v["actuate.move_result"].kind == "queued"
     assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
     assert rows_of(v) is not None and rows_of(v).rows
 
@@ -801,3 +801,37 @@ def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_moves_cas
     )
     assert [answer.value for answer in done.filtered(Act("x", "c1")).answers] == [1, 3]
     assert [answer.value for answer in done.filtered(Act("x", None)).answers] == [3]
+
+
+def test_a_move_that_changes_nothing_is_applied_whatever_the_actuator_found():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    sent, _ = ev.resolve(
+        x, ask("sol", "send", "c1")
+    )  # the case moves between the checks and actuation
+    for who, action, case in (("dov", "view", "c1"), ("dov", "overview", None)):
+        for shock, late in ((Shock(disposition="down"), None), (None, sent)):
+            _, v = ev.resolve(x, ask(who, action, case, shock=shock), late=late)
+            assert isinstance(v["decide.decision"], Permissible)
+            assert v["actuate.move_result"] == MoveResult("applied", ())
+
+
+def test_a_move_whose_only_change_is_the_stage_is_queued_when_unreachable_and_stale_when_the_case_moved():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    sent, _ = ev.resolve(x, ask("sol", "send", "c1"))
+    _, v = ev.resolve(x, ask("sol", "return", "c1", shock=Shock(disposition="down")))
+    assert v["actuate.move_result"] == MoveResult("queued")
+    _, v = ev.resolve(x, ask("sol", "return", "c1"), late=sent)
+    assert v["actuate.move_result"] == MoveResult("stale")
+
+
+def test_a_stage_only_move_is_stale_even_where_a_late_move_put_the_case_at_its_target():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    back, _ = ev.resolve(x, ask("sol", "return", "c1"))  # c1 is at drafting, where return leads
+    _, v = ev.resolve(x, ask("sol", "return", "c1"), late=back)
+    assert v["actuate.move_result"] == MoveResult("stale")

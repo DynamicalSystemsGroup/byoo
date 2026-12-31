@@ -20,7 +20,7 @@ from support.world import Sensor, resolution_instant
 from contract_examples import dock_gate as dg
 
 APPLIED = MoveResult("applied", ("confirmed",))
-UNKNOWN = MoveResult("cannot be determined")
+UNKNOWN = MoveResult("queued")
 
 
 def ask(action: str, case: str) -> dict:
@@ -99,7 +99,7 @@ def test_f4_the_binding_does_not_ask_that_a_source_name_one_sensor_and_a_reading
 # Q2: an actuation whose receipt arrives late or never.
 
 
-@pytest.mark.parametrize("says", [UNKNOWN, None], ids=["cannot be determined", "nothing"])
+@pytest.mark.parametrize("says", [UNKNOWN, None], ids=["queued", "nothing"])
 def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move(says):
     w = dg.world()
     lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=says)

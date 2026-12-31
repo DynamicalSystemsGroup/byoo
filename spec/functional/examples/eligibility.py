@@ -175,6 +175,8 @@ GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
 METRIC = "unexpected changes"
 BETA = ("draft", "released", "cases")
 """β: the metric's input names, each bound to the variable of its name (C-K3); none to σ."""
+ASSESSMENTS = frozenset({A_Y}) if METRIC else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0.0,)
 """The acceptable range ε."""
 RULES = {"amend": "elementwise"}
@@ -333,7 +335,14 @@ class Eligibility:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = d.move
         case = u.case if u else None
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
         if o is not None and o.kind == "applied" and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind == "applied":
@@ -341,7 +350,7 @@ class Eligibility:
             events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -455,18 +464,22 @@ class Board:
         derive(world)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
-        if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
-            return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
+        written = tuple(sorted(WR.get(u.action, ())))
+        stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
+        )  # a declared action of a case
+        change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
         if u.action == "amend":
             _put(world, (u.case, "draft"), u.params["draft"])
         elif u.action == "release":  # δ: the released marker moves to the draft
             _put(world, (u.case, "released"), world[(u.case, "draft")][0])
         derive(world)  # the derived variable, behind actuate
-        written = tuple(sorted(WR.get(u.action, ())))
-        kind = "applied"
         return {"move_result": MoveResult(kind, written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
