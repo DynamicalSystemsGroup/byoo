@@ -108,6 +108,11 @@ def check(decl):
         raise ValueError(f"the machinery orders only by {list(KEYS)}")
     if "kind" in decl["order"] and sorted(decl.get("kind_priority", ())) != sorted(SIGNALS):
         raise ValueError("ordering by kind needs a priority over every signal kind")
+    close, late = decl["batch"].get("close"), decl.get("late")
+    if close not in ("count", "instant"):
+        raise ValueError(f"a batch closes by count or by instant, not {close!r}")
+    if late not in ("refuse", "admit") and (close == "instant" or late is not None):
+        raise ValueError(f"a late item is refused or admitted, not {late!r}")
 
 
 @dataclass
@@ -139,7 +144,7 @@ class Run:
         """Close one batch: every signal clears before any request, each part in the declared order."""
         self.slot = 0
         signals = sorted((i for i in items if i.kind in SIGNALS), key=self.key)
-        requests = self.waiting + sorted((i for i in items if i.kind == REQUEST), key=self.key)
+        requests = sorted(self.waiting + [i for i in items if i.kind == REQUEST], key=self.key)
         self.waiting = []
         for item in signals:
             self.apply(item)
@@ -175,8 +180,9 @@ class Run:
         b, held = item.body, self.held
         key = (item.source, b["identity"])  # an identity is scoped by its actor
         if key in held.spent:
-            first = held.spent[key]
-            return self.fix(item, f"repeat of {key}", f"repeat: the first move's state ({first})")
+            first, state = held.spent[key], "queued" if key in held.queue else "applied"
+            reason = f"repeat: the first move's state, {state} ({first})"
+            return self.fix(item, f"repeat of {key}", reason)
         verdict, reason = self.rule(held, b)
         if verdict != "admitted":
             return self.fix(item, f"{verdict} {key} haul {b['haul']}", f"{verdict}: {reason}")
@@ -204,10 +210,11 @@ def sequence(stream, decl, rule, held):
             while pool and shut(w := min(map(window, pool))) < item.arrived:
                 run.close([i for i in pool if window(i) == w])
                 pool = [i for i in pool if window(i) != w]
-            if shut(window(item)) < item.arrived and decl.get("late") == "refuse":
-                late = f"late: its batch closed at arrival {shut(window(item))}"
+            if shut(window(item)) < item.arrived and decl["late"] == "refuse":
+                late = f"late: its batch took arrivals up to {shut(window(item))}"
                 run.refused.append((None, item, late))
                 continue
+            # under "admit", a late item joins the pool and closes, alone, at the next arrival
         pool.append(item)
         if batch["close"] == "count" and len(pool) == batch["size"]:
             run.close(pool)
