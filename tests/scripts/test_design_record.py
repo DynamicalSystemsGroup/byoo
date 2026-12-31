@@ -1565,7 +1565,19 @@ def test_the_working_copy_is_the_head_of_the_history(tmp_path):
     target.parent.mkdir(parents=True)
     target.write_text(applied_index("0.3"), encoding="utf-8")
     git("add", HISTORY_FILE)
-    git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "applied")
+    git(
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-q",
+        "--no-verify",
+        "-m",
+        "applied",
+    )
     target.write_text(applied_index("0.3", status="ruled"), encoding="utf-8")  # uncommitted
     assert status_regression_problems(history_of_index(tmp_path)) == [
         "Q1: applied at an earlier commit, and ruled at the head"
