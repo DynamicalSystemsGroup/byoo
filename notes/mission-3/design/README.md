@@ -55,10 +55,11 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 | 5 | 5-ledger-and-logs.md | second | `e2bc5b4d` | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
 | 6 | 6-phase-3-findings.md | third | `4ad2f97e7` | the findings of the phase 3 studies and two glossary words (C-P1, C-P2, C-B1, C-B2, C-B3, C-B5, the glossary) | 14 | 0 |
 | 7 | 7-potentials.md | fourth | `8ef8de21d` | rules on a move's expected change in potential: the potentials check's gaps (C-P3, C-K4) | 1 | 0 |
+| 8 | 8-sequencing.md | fifth | unsent | the sequencing engine (C-P2, C-P4, C-B1, C-B3, C-B5) | 6 | 0 |
 
 The `sent` cell is the short commit at which the batch's request was put to him, or `unsent`; the commit is named by a row of `work-packages/MISSION-3-decisions.md` whose title says sent. A request is a record of what he was asked: the check reads a sent request, and the index's contract cells for its items, at that commit, together with the contracts, `spec/` and the examples record as they stood there, so a later Version or test rename leaves it green. The live request may differ from the sent one only by one added `| **Ruled** |` row.
 
-The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight). Batch 7: 1 question, no notice, settling P1 and P2 of `potentials-check.md` (item 2, reopened Thu 31 Dec 2026, 08:32), put to him in a fourth sitting with the text that applies request 6's rulings; it is outside the twenty items and the Findings table.
+The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight). Batch 7: 1 question, no notice, settling P1 and P2 of `potentials-check.md` (item 2, reopened Thu 31 Dec 2026, 08:32), put to him in a fourth sitting with the text that applies request 6's rulings; it is outside the twenty items and the Findings table. Batch 8: 6 questions, no notice, put to him in a fifth sitting with WP30's text (`notes/mission-3/design/sequencing.md`; the trace `work-packages/WP30-U3-trace.md`): six of the Findings rows in five questions (8.1 to 8.5), and one question outside the twenty items and the Findings table (8.6, WP31-decisions, 10:07); it closes with the points sent for his explicit sight that ask nothing.
 
 ## The form of a request
 
@@ -77,7 +78,7 @@ A notice has a heading `### Notice: <id>` and four bold labels in this order: **
 
 ## Sources
 
-The records this index and the requests rest on are `notes/mission-3/examples/README.md` and its five entries, `tests/contract_examples/`, `notes/mission-3/research/README.md`, `notes/mission-3/code-inventory.md`, the contracts in `notes/mission-2/architecture/contracts/`, the specification in `spec/`, and the glossary in `docs/vocabulary/glossary.md`. The scope is `work-packages/WP25-scope-of-work.md` and the breakdown `work-packages/MISSION-3-phase-3-breakdown.md`.
+The records this index and the requests rest on are `notes/mission-3/examples/README.md` and its five entries, `tests/contract_examples/`, `notes/mission-3/research/README.md`, `notes/mission-3/code-inventory.md`, the contracts in `notes/mission-2/architecture/contracts/`, the specification in `spec/`, and the glossary in `docs/vocabulary/glossary.md`. The scope is `work-packages/WP25-scope-of-work.md` and the breakdown `work-packages/MISSION-3-phase-3-breakdown.md`. Request 8 rests also on the engine's design, `notes/mission-3/design/sequencing.md`, its trace, `work-packages/WP30-U3-trace.md`, and the sequencing research record, `notes/mission-3/research/sequencing/README.md`.
 
 No private source was read.
 
@@ -149,43 +150,43 @@ The fourteen items of `notes/mission-3/research/README.md`, each to a study or t
 
 ### Findings
 
-A contract found wrong, incomplete or missing is recorded here and sent to him as a request; none is edited by the studies. One row for each numbered finding of each study (S3, S11 and a few others also have a note the ACE sorted), as the closing re-read of each study left it. The Request cell is `request 6, 6.m` for a finding the decisions files send to him, naming the question of request 6 that puts it (it read `batch for his sitting` until the request was written), `none:` with the reason and time for one the ACE ruled, sent to phase 4 or fixed in WP27, and sorted by the Thu 31 Dec 2026, 04:54 row for the findings the studies left unsorted.
+A contract found wrong, incomplete or missing is recorded here and sent to him as a request; none is edited by the studies. One row for each numbered finding of each study (S3, S11 and a few others also have a note the ACE sorted), as the closing re-read of each study left it. The Request cell is `request 6, 6.m` for a finding the decisions files send to him, naming the question of request 6 that puts it (it read `batch for his sitting` until the request was written), `none:` with the reason and time for one the ACE ruled, sent to phase 4 or fixed in WP27, and sorted by the Thu 31 Dec 2026, 04:54 row for the findings the studies left unsorted. For the eleven findings WP30 took in (6.2 to 6.6, 6.8 to 6.13), the Ruling cell says where each stands: settled in WP30's text, naming its clauses, or the question of request 8 that puts it (`work-packages/WP30-U3-trace.md`).
 
 | Id | Finding | Study | Request | Ruling |
 |---|---|---|---|---|
 | S1 F1 | C-P1 has no invariant that a value of the wrong kind is refused and what the refusal names (incomplete) | S1 | request 6, 6.1 | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
 | S1 F2 | `GameDeclaration` lacks the kinds of fact with authority, refused-confirm status, derived kinds and the world model's version (the spec lags C-P1) | S1 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input: the base implements the contract as written (Wed 30 Dec 2026, 20:33) |
-| S2 F1 | Several guards bearing on one move: no clause says what the refusal carries (C-P2.5, C-B5.9; incomplete) | S2 | request 6, 6.2 | awaits his sitting |
+| S2 F1 | Several guards bearing on one move: no clause says what the refusal carries (C-P2.5, C-B5.9; incomplete) | S2 | request 6, 6.2 | settled in WP30's text (C-P2.11; C-B5.29, C-B5.35) |
 | S2 F2 (a), (b) | `state_check` let a guard's other exception escape and passed a malformed answer as met (the spec lags C-K2.3) | S2 | none: fixed by WP27-U5d | fixed at `51cc38f2` (Wed 30 Dec 2026, 22:45) |
 | S2 F2 (c) | `GameDeclaration` has no lifecycle or loop block and none of the assembly refusals of C-P2.1, C-P2.2, C-P2.10 | S2 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: a gap the spec leaves against complete contract text (Wed 30 Dec 2026, 22:45; Thu 31 Dec 2026, 04:54) |
 | S2 F3 | The research record's F1 row said the glossary gives three values to a coupling alone (a records note) | S2 | none: records fix (Wed 30 Dec 2026, 22:46) | corrected in `notes/mission-3/research/README.md` (Wed 30 Dec 2026, 22:46) |
 | S3 note | C-P3.1 names a version the vector carries; `Metrics` and `Assessment` carry none (the spec lags its contract) | S3 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input, not for his sight; the view reads the version from the envelope (Wed 30 Dec 2026, 20:33) |
 | S4 F1 | C-B5.10 leaves open what C-B5.8 closes: whether the estimate may be gated on the role check | S4 | none: ruled by the ACE (Thu 31 Dec 2026, 01:59) | Thu 31 Dec 2026, 01:59: the estimate is not gated, so C-B5.8's commute holds in both stages and no contract changes |
-| S4 F2 | A spent identity repeated by another actor is refused as the role check's, though the answer is a fact of the state of play (C-B5.26) | S4 | request 6, 6.3 | awaits his sitting; the ACE ruled the refusal's type at Wed 30 Dec 2026, 20:09 and 20:14 |
+| S4 F2 | A spent identity repeated by another actor is refused as the role check's, though the answer is a fact of the state of play (C-B5.26) | S4 | request 6, 6.3 | settled in WP30's text (C-B5.26, C-B5.36); the ACE ruled the refusal's type at Wed 30 Dec 2026, 20:09 and 20:14 |
 | S4 F3 | `Roles` has no list of roles (the spec lags C-P5) | S4 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S5 F1 (defect) | `Envelope` lacked the schema version and read the covered fields from the dataclass | S5 | none: fixed by WP27-U2b | fixed at `f1abacf59` and `1818d28b2` (Thu 31 Dec 2026, 02:44) |
-| S5 F1 (remainder) | Whether C-B3's item (b) names the covered fields and their order for each version | S5 | request 6, 6.4 | awaits his sitting |
+| S5 F1 (remainder) | Whether C-B3's item (b) names the covered fields and their order for each version | S5 | request 6, 6.4 | settled in WP30's text (C-B3 item (b) and its table, C-B3.4, C-B3.14, C-B3.18) |
 | S5 F2 | Which time the envelope carries and the hash covers | S5 | none: ruled by the ACE (Thu 31 Dec 2026, 03:26) | Thu 31 Dec 2026, 03:26: `time` is inside H, fixed when the entry is built; fixed by WP27-U2c at `eb3d85670` |
-| S5 F3 | A retry after the head moved, and two appends on one head: C-B3.13's proposed sentence | S5 | request 6, 6.5 | awaits his sitting |
-| S5 F4 | Events with no case: whether they form one chain, one per kind, or none | S5 | request 6, 6.6 | awaits his sitting |
+| S5 F3 | A retry after the head moved, and two appends on one head: C-B3.13's proposed sentence | S5 | request 6, 6.5 | request 8, 8.1 |
+| S5 F4 | Events with no case: whether they form one chain, one per kind, or none | S5 | request 6, 6.6 | request 8, 8.1 |
 | S5 F5 | The index's Q7 row cited old Versions of C-P4 and C-B3 (a records note) | S5 | none: records note | Q7's row cites C-P4 (Version 0.3) and C-B3 (Version 0.5) now |
 | S6 F1 | C-P6's "its label" reads as the playbook part's own label; `GameDeclaration.playbook` carries none (a reading, no change) | S6 | none: ruled by the ACE (Thu 31 Dec 2026, 04:54) | Thu 31 Dec 2026, 04:54: no change; the label is the situation row's, which the declaration carries, so the study's reading stands |
 | S6 F2 | No bound on a listing's size: every row carries every play it meets in full (C-P6.2, C-B5.3) | S6 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: the bound is chosen beside S11's line bound (Thu 31 Dec 2026, 04:54) |
 | S7 F1 | The coupling slot has no contract: six joins (C-K1 to C-K6) and none for the three-valued slot | S7 | request 6, 6.7 | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
-| S8 F1 | C-B1.5 and the research entry disagree on whether a variable has one sensor or several kept apart | S8 | request 6, 6.8 | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
-| S9 F1 | How long a spent identity is remembered, and what a repeat after that answers (C-B5.26) | S9 | request 6, 6.9 | awaits his sitting |
-| S9 F2 | No clause says the actuation carries its player and time, or how a late receipt names a move with no identity (C-B1, C-B5.26, C-B5.27) | S9 | request 6, 6.10 | awaits his sitting |
+| S8 F1 | C-B1.5 and the research entry disagree on whether a variable has one sensor or several kept apart | S8 | request 6, 6.8 | request 8, 8.2 (sorted Thu 31 Dec 2026, 04:54) |
+| S9 F1 | How long a spent identity is remembered, and what a repeat after that answers (C-B5.26) | S9 | request 6, 6.9 | settled in WP30's text (C-P4.12; C-B5.16, C-B5.36) |
+| S9 F2 | No clause says the actuation carries its player and time, or how a late receipt names a move with no identity (C-B1, C-B5.26, C-B5.27) | S9 | request 6, 6.10 | settled in WP30's text (C-B1's write, C-B1.15; C-B5.27, C-B5.34) |
 | S9 F3 | C-B5.16's restart clause has no spec symbol and no test (the spec lags its contract) | S9 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S9 F4 | PD-5's rows predate the queue and the spent identities (a records note) | S9 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
-| S10 F1 | A per-call deadline is an addition to C-B2.6, which states no bound and no field to declare one | S10 | request 6, 6.11 | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
+| S10 F1 | A per-call deadline is an addition to C-B2.6, which states no bound and no field to declare one | S10 | request 6, 6.11 | request 8, 8.3 (sorted Thu 31 Dec 2026, 04:54) |
 | S10 F2 | `metric_process` and the measures lag C-B2: no probe, no signature check, +inf passes, a wrong count raises `ValueError` | S10 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S10 F3 | "Cannot be determined" has no oracle type in the spec (C-B2.5 is clear) | S10 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S11 F1 | `KINDS` omitted two refusal kinds the contracts name (a spec defect) | S11 | none: fixed by WP27-U8b | fixed at `a90bc48c2` (Thu 31 Dec 2026, 02:37) |
 | S11 F2 | Which clock the line shows (the 02:37 row calls it S11's F3) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: the line shows the logical `instant(held.n)`; the sink adapter stamps the recorded time beside it |
 | S11 note | `listed()` actuates nothing, so C-B5.18's guard does not apply to it (the 02:37 row calls it S11's F2) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: not a defect; a one-line docstring reason by WP27-U8b |
-| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | request 6, 6.12 | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
+| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | request 6, 6.12 | request 8, 8.4 (sorted Thu 31 Dec 2026, 04:54) |
 | S12 F2 | The research record has no entry for the adapter (a records note) | S12 | none: records note (Wed 30 Dec 2026, 20:45) | kept as a records note (Wed 30 Dec 2026, 20:45) |
-| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | awaits his sitting |
+| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | request 8, 8.5 |
 | V2 | *answer* names two senses: a guard's reply and an adapter's reply | WP27 vocabulary review | request 6, 6.14 | awaits his sitting |
 
 ### Items for his sight
