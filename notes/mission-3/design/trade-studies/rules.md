@@ -35,6 +35,12 @@ What does the base build the rules on: its own code, as the specification stands
   - Carried from the research record, read there 2026-12-29 and not re-read: XACML 3.0 (OASIS Standard, 2013-01-22), Cedar's `cedar-policy-symcc` crate, SMT-LIB 2.7.
 - No tool was installed or run; the pages' statements are what the cells cite.
 
+**Re-read after WP27's acceptance (`47c866fd7`).** Commit read: `20c5835aa` (the Commit read row). `git diff 20c5835aa 47c866fd7 --stat` of the cited files: `parts.md` 10 lines, `adapter.md` 14, `couplings.md` unchanged, `spec/logical/declarations.py` unchanged, `spec/logical/components.py` 37, `spec/functional/base.py` 329. Rescored: no cell; the totals, sweeps and both draw sets stand as printed.
+- `Belief` gained `actuation` (WP27-U5b), which `state_check` fills from the actuations with no receipt and a guard reads as it reads `positions` (C-B5.16). It is the status of the case's position (C-P2.3), not the actor, so criterion 2's cell for A (the actor is out of what a guard reads) holds; the Side row anticipated this field.
+- `state_check` now types a guard's answer by its real type and shows a failed guard or a malformed answer safely (WP27-U5b-3 at `2a2256350`, `00b2465b2` and `2c8ecae58`, the U5f fix): a guard that raises or answers outside the three values is still cannot be determined with a reason (C-K2.3), so criterion 1's cell for A stays 5. Finding 2 (a) and (b) are resolved (`51cc38f2`, hardened by these); (c) stays open, as `declarations.py` is unchanged.
+- The replay guard on the actuate block (WP27-U5c, U5e) and the receipts' settling in `advance` touch the actuation and the held state, not the rules slot's form, so they move no cell. The outcome-to-status rename (U10) in C-P1.3 and C-B5.15 changes no clause this study cites.
+- Versions cited and since risen, read at the earlier Version and not rewritten: C-P1 0.4 to 0.5 and C-B5 0.7 to 0.8 (the rename). C-P2 (Version 0.5), C-K1, C-K2, C-K4 and C-K5 are unchanged. The recommendation (A, own code) stands.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; last release; read |
