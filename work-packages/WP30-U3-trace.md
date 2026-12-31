@@ -45,7 +45,7 @@ A row per clause of this unit's text, with its tag (R-3): *machinery* is the bas
 
 | Clause | What changed | Functions | Tag | Questions | Sight |
 |---|---|---|---|---|---|
-| C-P4 Interface | the sequencing declarations; the closed list of fields with its reason | E-3 to E-9 | rule (the declarations); machinery (the list) | 6.9 | |
+| C-P4 Interface | the sequencing declarations; the closed list of fields with its reason | E-3 to E-9 | rule (the declarations); machinery (the list) | 6.9 | **for his explicit sight** (item 4) |
 | C-P4.7 | added: no rule fixed in the base; nulls are today's behaviour | E-3 to E-9; section 6 | machinery, the rules declared | | **for his explicit sight** (item 2) |
 | C-P4.8 | added: when a batch closes | E-4 | rule (ledger slot); null each request | | |
 | C-P4.9 | added: what a late item meets | E-4 | rule (ledger slot); required under source time | 6.2 | **for his explicit sight** (item 3) |
@@ -79,6 +79,13 @@ A row per clause of this unit's text, with its tag (R-3): *machinery* is the bas
 
 Versions raised, each with a Revision line naming WP30 and his review as pending: C-P2 to 0.8 and C-B5 to 0.11, each after WP31-U7a and U7b's pending Version (C-P2 0.7, C-B5 0.10: theirs, reaching him first; the ACE's input, WP31-decisions), so each Revision line runs from their number; C-P4 0.3 to 0.4, C-B1 0.5 to 0.6, C-B3 0.5 to 0.6. C-B2 is unchanged: an oracle's answer is not pooled (C-B5.34) and when an oracle is called stays the process's (C-P3.6). C-B4 is unchanged (section 9, item 8, above).
 
+## Gaps the design leaves
+
+- Who sets a request's counter (C-P4.11, C-B5.36): the ACE's call pending.
+- The identity span's measure (C-P4.12): left unstated, **for his explicit sight** under section 9, item 5.
+- Version 2's field order (C-B3 item (b)): the builder's order, version 1's list then the new fields and the schema version, recorded as the ACE's default under 6.4 (WP30-decisions, 09:19), pending his confirmation.
+- What $n$ the event of a refusal at entry carries (C-B5.29, C-B3.18): the ACE's call pending.
+
 ## Placement (WP30 default 2)
 
 The clauses land in existing contracts, not a new one. The rules are the ledger slot's, an existing part, so they are C-P4's, beside its other declarations; the machinery extends the action contract's flow, its identity, its receipts and its working state, which are C-B5's, so the order of the checks stays in one contract; what an actuation and an entry carry are C-B1's and C-B3's. A new contract would split C-B5's order across two contracts and add an id to the contracts README's table with nothing new to hold.
@@ -89,7 +96,7 @@ C-P2.5 (WP31's text for 6.7 (b)) is unchanged; C-P2.11 sits beside it for 6.2. C
 
 ## Glossary candidates
 
-For the ACE to send with the text (WP30-decisions, 09:41). None is adopted until he rules, and the glossary is not edited.
+For the ACE to send with the text (WP30-decisions, 09:41). None is adopted until he rules, and the glossary is not edited. The glossary's *resolution* (it takes in the receipts that arrived since the last) may need revisiting: under C-B5.27 and C-B5.34 a receipt clears at its own index.
 
 | Word | Proposed sense | Where used | Nearest existing word |
 |---|---|---|---|
