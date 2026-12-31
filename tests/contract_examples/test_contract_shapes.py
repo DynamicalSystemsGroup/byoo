@@ -160,7 +160,9 @@ def passed(state, params, time) -> dict:
 
 
 @pytest.mark.parametrize("coupled", [False, True])
-@pytest.mark.parametrize("update, shapes", [(None, False), (passed, False), (passed, True)])
+@pytest.mark.parametrize(
+    "update, shapes", [(None, False), (None, True), (passed, False), (passed, True)]
+)
 def test_an_update_that_reads_an_unknown_prior_leaves_what_the_move_writes_cannot_be_determined(
     update, shapes, coupled
 ):
