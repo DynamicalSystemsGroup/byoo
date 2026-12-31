@@ -8,7 +8,7 @@ Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 a
 
 | Unit | Branch, worktree | State | Next step |
 |---|---|---|---|
-| WP28-U16, request 6 | `WP28-U16`, `../byoo-wt/WP28-U16` | building (brief `briefs/wp28-u16-brief.txt`) | the check extended red first, then `notes/mission-3/design/requests/6-phase-3-findings.md` and the index's Batches row 6 and Findings Request cells; then a fresh review for leaning, form and a test behind each evidence line; then the gate |
+| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | the check extended red first, then `notes/mission-3/design/requests/6-phase-3-findings.md` and the index's Batches row 6 and Findings Request cells; then a fresh review for leaning, form and a test behind each evidence line; then the gate |
 
 ## Order
 

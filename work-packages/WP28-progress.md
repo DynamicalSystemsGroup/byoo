@@ -138,3 +138,9 @@ Newest first. Times from `TZ=America/New_York date`.
 - **A gate item for the ACE, not a defect:** fourteen findings await his sitting (S1 F1, S2 F1, S4 F2, S5 F1's remainder, S5 F3, S5 F4, S7 F1, S8 F1, S9 F1, S9 F2, S10 F1, S12 F1, V1, V2). R-10 reads them as sent as a request and ruled; no request file in `notes/mission-3/design/requests/` holds them yet.
 - **Observations, no change:** U1a's 1,069 lines (ruled at 20:57); S4's and S9's reviews are on the board but not narrated here; `slots.md`'s one-line edit, covered by the 20:33 row; a scratch path in `logs.md`, as in earlier records.
 
+## Thu 31 Dec 2026, 05:41 (PM13)
+
+- **WP28-U16** merged at `4ad2f97e7` (the ACE, 05:15): `notes/mission-3/design/requests/6-phase-3-findings.md`, fourteen questions (6.1 to 6.14), one per finding awaiting his sitting, none grouped since no two share a question; the index's Batches row 6 (third sitting, unsent) and each Findings row's Request cell naming its question; the check extended red first (233 lines in `test_design_record.py`; batch 6's ids read from the Findings table). Evidence: a pinned test where one exists; 6.1, 6.11, 6.13 and 6.14 stand on a clause and a symbol and say no test pins them; 6.2, 6.5, 6.6 and 6.9 say what is only partly pinned.
+- The fresh review passed with fixes, prose only (about 25 lines): 6.10's option (a) restated as today's specification; 6.12's options reordered with all three marked constructed, since no adapter exists; 6.13's (b) and (c) swapped by how much changes; three evaluative phrases neutralised; 6.14 reconciled with WP27's 03:53 wording. PM13 verified the round from the diff. `scripts/check.sh --full` rc 0 and CI green.
+- **Next:** the ACE sends request 6 with the items for his sight as one sitting at his next session; his rulings recorded; the applying package scoped and merged; WP28 accepted as the design acceptance.
+
