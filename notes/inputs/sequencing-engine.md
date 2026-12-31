@@ -13,3 +13,7 @@ At about 08:09, asked where the work sits relative to phase 3's design acceptanc
 > whether we actual use some existing open source tech from the blockchain world to manage ledgers is an implementation detail question
 
 Asked which borderline questions also go to the engine work, he chose all three offered: 6.8 (sensors per variable), 6.13 (the word *envelope*) and 6.2 (refusal combining, which he had ruled (c)).
+
+At about 08:17, on 6.12 (what one tool of the adapter is):
+
+> fold this in to the smart contract research sprint. also look at blockscience work on maids, gds and cadcad again in detail. https://blog.block.science/complex-systems-modeling-maids-gds-cadcad/ there is also plenty of other work on economic games as estimators and the like. going back into our work on mechanism and market design via gds and maids will help build byoo to match our skills in producing games that elicit information or induce desired properties in the system governed
