@@ -370,7 +370,7 @@ def test_a_condition_with_an_input_unobserved_is_undetermined_not_true_or_false(
         assert tk.past_deadline(belief(**both | {missing: None})) is None
 
 
-def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_and_the_clock_reads_once():
+def test_the_factory_reads_the_clock_once_per_entry_and_the_stamper_keeps_what_it_built():
     reads = []
 
     def source():
@@ -378,13 +378,9 @@ def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_
         return datetime(2026, 12, 26, 9, tzinfo=UTC)
 
     stamper = bd.Stamper(bd.clock_sensor(source))
-    event = ex.Event("decision", None, 0, None, None, {})
-    wrapped = stamper.stamped(lambda i: {"entries": (stamper.entry(event),)})
-    (z,) = wrapped({})["entries"]
+    z = stamper.entry(ex.Event("decision", None, 0, None, None, {}))
     assert len(reads) == 1 and z.env.time == "2026-12-26T09:00:00+00:00" and ex.intact(z)
-    assert stamper.entries == (z,)
-    legacy = stamper.stamped(lambda i: {"entries": (ex.entry(event),)})({})["entries"][0]
-    assert len(reads) == 2 and legacy.env.time and ex.intact(legacy) and len(stamper.entries) == 2
+    assert stamper.stamp(z) is z and len(reads) == 1 and stamper.entries == (z,)
 
 
 # LR-42: the metric on time to the threshold.
