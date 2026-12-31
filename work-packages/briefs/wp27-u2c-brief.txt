@@ -1,0 +1,24 @@
+WP27-U2c: TIME IS SUPPLIED WHEN THE EVENT IS BUILT; NOTHING RE-HASHES A BUILT ENTRY (C-B3.4, C-B3.8, C-B3.14; ACE, WP27-decisions, after U2b's review)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS; never git stash; edits by python or `sed -i ''`, never `sed -i -E`).
+
+Why. bindings.md's C-B3 table makes `time` ("when the base made the event") an envelope field, so by C-B3.4 it is under H; the logical `TimedEnvelope` declares it (`covered_extra = ("time",)`, WP27-U2b). The defect is `spec/logical/clock.py::Stamper`: `stamp` takes an entry already built (hashed, perhaps linked) and re-hashes a copy with the time, so an entry's hash changes after it was made, and entries linked first and stamped after break the chain (the Stamper's own docstring says so; tests/functional/test_functional_chain.py::test_stamping_changes_the_hash_so_a_chain_links_over_the_stamped_entries pins that behaviour). The ACE's ruling: `time` is supplied when the event is built, before it is hashed or linked; stamping a built entry is removed or refused. The "recorded time stamped outside" of the S5 F2 ruling is the sink's write time, which is not an envelope field and is not this unit's.
+
+The design, within the ruling (your judgement on the form, stated in your report):
+1. The timed entry is built once with its time: the clock is read, the `TimedEnvelope` is made with `time`, and H and the id are computed once over `COVERED[schema]` and `covered_extra`. Reuse `functional.base`'s building path rather than copying it where you can do so without the functional level importing the logical (functional is not to depend on logical).
+2. Nothing re-hashes a built entry: `Stamper.stamp` of a built entry, and the `stamped` and `custodian` wrappers that stamp entries an adapter already made, are removed or made to refuse (raise) a built entry without a time. Where a caller (tests/logical/test_logical_placement.py's rig, binding.py's exports) relied on stamping after the fact, move it to building with the time (`Stamper.entry` as the adapters' factory) or say in your report why a caller cannot.
+3. The module and class docstrings say this, citing C-B3.4, C-B3.8 and the ruling; the sentence "Stamping changes an entry's hash ... break the chain" goes.
+
+Tests, red first (each on its own assertion against today's code):
+- A linked chain of timed entries (built with their times, each linking its case's head) passes `check_chain` and each is `intact`.
+- A changed `time` changes H (and the id): two entries equal but for `time` differ.
+- Nothing re-hashes a built entry: the hash and id of an entry, once built, are never changed by the stamper; a built entry without a time handed to the stamper is refused, not re-hashed.
+The pinning test of the old behaviour (`test_stamping_changes_the_hash_so_a_chain_links_over_the_stamped_entries`) is rewritten to the new rule, and its name too. Mutations: restore a re-hash in the stamper; drop `time` from `covered_extra`; build the time after hashing. Each killed on its own assertion.
+
+Size: estimate it first, from the callers (`grep -rn "Stamper\|\.stamp(\|\.stamped(\|\.custodian(" spec tests`). If over 60 hand lines, report the estimate and the split before building. Otherwise stop and report at 60.
+
+Radius: spec/logical/clock.py, spec/logical/binding.py only where an export changes; the tests that use the stamper (tests/functional/test_functional_chain.py, tests/logical/test_logical_time.py, test_logical_binding.py, test_logical_placement.py); anchors in notes/mission-3/examples recomputed (tests/scripts/test_examples_anchors.py). spec/functional/base.py only if building needs a hook the logical level calls, kept free of any logical import.
+
+Where: branch WP27-U2c from origin/dev after WP27-U2b merges, worktree ../byoo-wt/WP27-U2c.
+
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/physical; tests/scripts; ruff; both requirements.py --check. Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push.
