@@ -270,7 +270,7 @@ Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do 
 
 **Revision 0.2 to 0.3 (31 Dec 2026, his ruling 15:47, Q1, as the ACE read it, and WP30-decisions, 16:07; his review pending).** Interface (a coupling answers at an act's state check; a listing calls none, C-B5.4) (`work-packages/WP30-U10-trace.md`).
 
-**Revision 0.3 to 0.4 (his ruling, 31 Dec 2026, 17:16 (2), as the ACE read it; his review pending).** Interface: a listing's row calls a coupling where no answer is kept or a fact it reads has changed, and otherwise reuses the answer kept with its reason (C-B5.4), replacing *a listing calls none* (`work-packages/WP30-U13a-trace.md`).
+**Revision 0.3 to 0.4 (his ruling, 31 Dec 2026, 17:16 (2), as the ACE read it; his review pending).** Interface: a listing's row calls a coupling where no answer is kept or a fact it reads has changed, and otherwise reuses the answer kept with its reason (C-B5.4), replacing *a listing calls none*, kept by coupling, case and the facts' values, not per adapter session (the ACE's call, WP30-decisions, 17:41); an answer that timed out or could not be reached is not kept (`work-packages/WP30-U13a-trace.md`).
 
 **Rests on.** F-B2, F-B8, F-B12, F-B20, F-I7; LB2, LB6, LB8; LR-6; mission R-7; the glossary's *coupling* and *oracle*; C-P2.5, C-P2.6, C-K2.3, C-B2.5, C-B2.6, C-B2.8; trade study S7 (`notes/mission-3/design/trade-studies/coupling-slot.md`), whose finding this contract answers.
 
