@@ -186,6 +186,7 @@ def rule_holds(rule: Rule, delta: tuple) -> bool:
         return all(x <= 0 for x in delta)
     if rule.form == "directional":
         return sum(n * x for n, x in zip(rule.nu, delta, strict=True)) <= 0
+    assert rule.form == "inform only", rule.form  # Rule refuses any other form (C-K4.3)
     return True
 
 

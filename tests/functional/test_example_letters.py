@@ -206,6 +206,12 @@ def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, allowe
     assert refusals(r.outputs[0]) == (() if allowed else broken)
 
 
+@pytest.mark.parametrize("form", ["elementwize", "fourth"])
+def test_a_rule_form_outside_the_three_is_refused_naming_it(form):
+    with pytest.raises(ValueError, match=rf"C-K4\.3: the rule form '{form}' is outside the three"):
+        Letters(rules={"open": form})
+
+
 def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
     negative = Office(measures=(lambda cases: -3, lambda cases: 0))
     r = play(negative, [TAKE_READING])

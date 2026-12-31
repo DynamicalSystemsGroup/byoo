@@ -222,6 +222,19 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
     assert z.payload["from"] == Pos("attest")  # σ before the resolution, read through C-K5
 
 
+@pytest.mark.parametrize(
+    ("form", "why"),
+    [
+        ("elementwize", r"C-K4\.3: the rule form 'elementwize' is outside the three"),
+        ("fourth", r"C-K4\.3: the rule form 'fourth' is outside the three"),
+        ("directional", r"the rule form 'directional' is not supported"),
+    ],
+)
+def test_a_rule_form_the_game_does_not_support_is_refused_naming_it(form, why):
+    with pytest.raises(ValueError, match=why):
+        Trace(rules={"record": form})
+
+
 def test_the_assessment_actuates_y_over_every_case():
     office = Office()
     moves = [TAKE_READING, *TO_ATTEST, TAKE_READING, *stale_attest()[4:], TAKE_READING]

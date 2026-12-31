@@ -1,0 +1,12 @@
+WP31-U2b: A RULE OF AN UNKNOWN FORM IS REFUSED (a spec defect against C-K4.3, fixed under mandate; WP31-decisions). Start from work-packages/briefs/wp31-brief-common.txt. This unit is OUTSIDE R-2's gate by the ACE's call: it merges on its own review, before his review of D-1.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U2b, branch WP31-U2b (from origin/dev).
+
+The defect: C-K4.3 (notes/mission-2/architecture/contracts/couplings.md) and C-P3.5 (parts.md) allow three forms of improvement rule and no fourth. `spec/logical/declarations.py::Rule` accepts any `form` string, and `spec/logical/oracles.py::rule_holds` reads an unknown form as "inform only", so a misspelt form admits every move, a rising one included.
+
+DO, test first:
+1. A test, in the contract examples file that already covers rules and metrics (find it by grep for `Rule(` under tests/contract_examples/; or a small new test file there if none fits), that a `Rule` whose form is not one of `FORMS` is refused, naming the form found, with the refusal the contract gives (read C-K4.3 and C-K4's Refusals for its kind and words; if the contract says the refusal is a conformance finding at assembly, refuse at construction of `Rule` only if that is how the spec raises other conformance findings for declarations; otherwise follow the existing pattern and say which in your report). Red first on its own assertion (quote it), then green.
+2. The fix: `Rule` checks `form in FORMS` (and, if the contract requires it, that `nu` is given exactly for the directional form: only if C-K4.3 says so, and say so). `rule_holds` no longer falls through to True for an unknown form: an unknown form cannot reach it, and its last branch tests "inform only" explicitly or asserts.
+3. Run every test file that imports `spec.logical.declarations` or `spec.logical.oracles` (grep), each passing; and the common brief's checks.
+
+Size: about 20 to 40 hand lines. Stop and report at 60.

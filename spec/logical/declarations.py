@@ -102,6 +102,10 @@ class Rule:
     form: str
     nu: tuple[float, ...] = ()
 
+    def __post_init__(self) -> None:
+        if self.form not in FORMS:
+            raise ValueError(f"C-K4.3: the rule form {self.form!r} is outside the three: {FORMS}")
+
 
 @dataclass(frozen=True)
 class Hooks:
