@@ -8,7 +8,7 @@ This is the research record of WP30, the sequencing engine brought to design par
 - [`sources-ledgers.md`](sources-ledgers.md) (U2a): production ledgers, permissioned and public, and their smart-contract machinery: Hyperledger Fabric, CometBFT with ABCI++, the Cosmos SDK, Ethereum, Chainlink, and Canton with Daml.
 - [`sources-blockscience.md`](sources-blockscience.md) (U2b): BlockScience's post on MAIDs, GDS and cadCAD, the works it cites, and gds-core's public documentation.
 - [`sources-mechanisms.md`](sources-mechanisms.md) (U2c): games that estimate (scoring rules, peer prediction, a recursive filter), potential games, and mechanism and market design, BlockScience's and the Dynamical Systems Group's included.
-- `study-6-4.md` (U2e, to follow): the trade study for 6.4, the entry's covered fields, with the ACE's call.
+- [`study-6-4.md`](study-6-4.md): the trade study for 6.4, the entry's covered fields; it recommends request 6's option (b), and the ACE's call, (b), is recorded in `work-packages/WP30-decisions.md` (09:19).
 
 **How to read a source id.** The letter names the file and the source in its Sources table. In `sources-ledgers.md`: F (Fabric), C (CometBFT), S (the Cosmos SDK; not WP28's studies), E (Ethereum), L (Chainlink), D (Canton with Daml). In `sources-blockscience.md`: B. In `sources-mechanisms.md`: M. The spike is cited as *spike need n* or *spike question n*, after its README's two numbered lists. Contract clauses keep their ids (C-B5.26) and `spec/` its paths and symbols.
 
@@ -24,8 +24,8 @@ One table for each of R-2's dimensions. Each cell summarises what its file found
 |---|---|
 | Ledgers | Fabric has no shared pool: endorsed transactions wait at the ordering service until a block is cut (F2; F4, 4.2). CometBFT filters each transaction on entry (`CheckTx`), rechecks the pool after each block, keeps arrival order, skips repeats by a cache and bounds the pool by configuration; an `app` pool hands it all to the application (C1, C3; S1, S3). Ethereum's pool holds pending and queued transactions keyed by account and nonce, bounded, a queued one dropped after a lifetime (E3, E4). Chainlink's request is a transaction that stores a commitment (L1, L2). Canton has no pool; a second submission of a change in flight is refused (D1). |
 | BlockScience's frameworks | Not addressed in MAIDs, GDS or cadCAD: every decision is made at its node, and cadCAD calls each function once per substep, synchronously; a pool would have to be a state variable written by an update (B2, B6, B16; the last an inference from B6). |
-| Games that estimate and mechanism design | Peer prediction holds every announcement until the last arrives (M3). In a frequent batch auction, orders arrive during the interval, may be changed or withdrawn, and are unseen until the auction runs (M12); CoW takes a snapshot of eligible orders, unfilled ones from earlier auctions included (M14); Augur's orders wait in a book (M15). The others take each report as it comes (M1, M2, M4). |
-| byoo today | No pool: each call is resolved alone, atomically at the index `HeldState.n` (`notes/mission-2/functional/spec.md` 4.9), and which actor's move is processed at an index is a chance node, the arrival order (spec.md 5). `HeldState.queue` holds admitted moves awaiting a receipt (C-B5.16), not requests awaiting a decision. A late receipt enters a later resolution and settles first (C-B5.27; `spec/functional/base.py::settle`). |
+| Games that estimate and mechanism design | Peer prediction holds every announcement until the last arrives (M3). In a frequent batch auction, orders arrive during the interval, may be changed or withdrawn, and are unseen until the auction runs (M12); CoW takes a snapshot of eligible orders, unfilled ones from earlier auctions included (M14); Augur's orders wait in a book (M15). M1 and M4 take each report or trade as it comes; M2 does not address it. |
+| byoo today | No pool: each call is resolved alone, atomically at the index `spec/functional/base.py::HeldState.n` (`notes/mission-2/functional/spec.md` 4.9), and which actor's move is processed at an index is a chance node, the arrival order (spec.md 5). `spec/functional/base.py::HeldState.queue` holds admitted moves awaiting a receipt (C-B5.16), not requests awaiting a decision. A late receipt enters a later resolution and settles first (C-B5.27; `spec/functional/base.py::settle`). |
 | The spike | Every item enters a pending pool, and the declaration says when a batch of it closes (`sequence`, `Run`); under per-actor order a request waits for its actor's earlier ones (spike need 9; `Run.waiting`). A request waiting in the pool is in no state of C-B5.25 (spike question 6). |
 
 ### 2.2 Ordering
@@ -65,7 +65,7 @@ One table for each of R-2's dimensions. Each cell summarises what its file found
 | Ledgers | Fabric derives a transaction's identifier from the client and its nonce and filters duplicates after ordering by the read-version check (F4, 3.2 to 3.4). CometBFT keeps only a cache of seen transactions (C3). The Cosmos SDK uses each account's sequence number, or for an unordered transaction a timeout of at most ten minutes, pruned once passed (S2, S4). Ethereum uses the account nonce (E1); EIP-2718 puts a type byte inside the signed bytes (E5). Chainlink's request id hashes the requester and a nonce, and a second answer is refused (L2). Daml scopes a change id by its submitting parties and keeps it for a declared period, after which a repeat may be accepted again (D1). |
 | BlockScience's frameworks | Each MAID decision variable belongs to one agent, so another agent's decision is another variable (B2). cadCAD has no identity and no de-duplication: each recorded state is keyed by run, timestep and substep, and replay is a rerun (B6). gds-core gives no input an identity (B13). |
 | Games that estimate and mechanism design | Attribution only: each report is paid to the one who made it against the state before (M1, M4); each rater is known (M3); each improvement path names its deviator (M6); each account enters its own term (M9). Not addressed otherwise. |
-| byoo today | A move may carry an identity, scoped to its case; it resolves once, a repeat returning the first move's state, and a refused decision spends none (C-B5.26). `HeldState.spent` keys it by case and identity and drops none. Another actor naming a spent identity is refused at the role check (`spec/functional/base.py::decide`); the 07:57 ruling, an input, scopes the identity by its actor. An entry's id derives from its content, its predecessor included (C-B3.5, C-B3.8). |
+| byoo today | A move may carry an identity, scoped to its case; it resolves once, a repeat returning the first move's state, and a refused decision spends none (C-B5.26). `spec/functional/base.py::HeldState.spent` keys it by case and identity and drops none. Another actor naming a spent identity is refused at the role check (`spec/functional/base.py::decide`); the 07:57 ruling, an input, scopes the identity by its actor. An entry's id derives from its content, its predecessor included (C-B3.5, C-B3.8). |
 | The spike | Spent identities keyed by actor and identity (spike need 10). Each request carries its actor's sequence number, and the held state keeps each actor's next one (spike need 9). A refused request takes a position and uses its sequence number (spike question 3). |
 
 ### 2.6 Finality
@@ -74,7 +74,7 @@ One table for each of R-2's dimensions. Each cell summarises what its file found
 |---|---|
 | Ledgers | Fabric's committed blocks are never reverted, and invalid transactions stay in the block, marked, changing no state (F2; F4, 3.4). CometBFT's application executes the decided block and returns a code per transaction (C1, C2); the Cosmos SDK runs a transaction's messages all or none (S1). Ethereum's block is included, then justified, then finalized (E1). Chainlink has its host chain's. Canton's accepted views are final (D3). |
 | BlockScience's frameworks | cadCAD's writes are final when their batch ends; the history only grows (B6, B9; B17). A MAID decision once made is fixed (B2). Not addressed by gds-core (B16). |
-| Games that estimate and mechanism design | Each batch's result is fixed and announced at its end (M12). A CoW settlement must land by an absolute block number (M14). An Augur market is final when a dispute round passes undisputed (M15). A forecast is fixed when issued (M2). |
+| Games that estimate and mechanism design | Each batch's result is fixed and announced at its end (M12). A CoW settlement must be included in a block no later than an absolute block number (M14). An Augur market is final when a dispute round passes undisputed (M15). A forecast is fixed when issued (M2). |
 | byoo today | Applied and stale are final and meet every event unchanged; a refused decision has no move (C-B5.25). A queued move waits for its receipt with no timeout from the base (C-B5.16). The base keeps no store; the chain runs per case and is checked over a list (C-B3.8, C-B3.9, C-B3.17). |
 | The spike | Each event is fixed at a position, its index in the canonical sequence, with its batch and slot; an item refused before any batch takes it has none (spike need 11). |
 
@@ -82,7 +82,7 @@ One table for each of R-2's dimensions. Each cell summarises what its file found
 
 | Source kind | Summary |
 |---|---|
-| Ledgers | Fabric gives every client, peer and orderer an identity from its organisation; each channel names who may read, write and administer, each chaincode who must endorse (F1, F2, F3). CometBFT leaves submitters to the application's `CheckTx` and changes validators through it (C1, C2). Ethereum has none (E1). Chainlink accepts answers from authorised senders only, and OCR needs a quorum (L2, L4). Canton's domain declares a confirmation rule and a timeout (D3). |
+| Ledgers | Fabric gives every client, peer and orderer an identity from its organisation; each channel names who may read, write and administer, each chaincode who must endorse (F1, F2, F3). CometBFT leaves submitters to the application's `CheckTx`, and the validator set changes through the application's `FinalizeBlock` response (C1, C2). Ethereum has none (E1). Chainlink accepts answers from authorised senders only, and OCR needs a quorum (L2, L4). Canton's domain declares a confirmation rule and a timeout (D3). |
 | BlockScience's frameworks | MAID decisions are partitioned among agents (B2). gds-core states the admissible input set as structure, checks of behaviour needing a runtime (B12, B13). cadCAD separates kinds of actor, a controlling party's functions from players' behaviour, not named actors (B9). MakerDAO lists its feeders (B4); legal action sets fix what can be reached (B11). |
 | Games that estimate and mechanism design | The center chooses the raters (M3). Each player's allowed actions depend on its previous one (M7). Legal action sets fix what can be reached (M8). Open submission and bidding (M13); solvers bound by enforced rules, traders open (M14); a designated reporter assigned by the market's creator (M15). |
 | byoo today | The authority verifies a credential and gives one of three replies (C-B4.1); the actor is issuer and subject together (C-B4.3); the game maps claims to roles (C-B4.5, C-P5); the role check reads only the roles, the action and the stage (C-B5.8); the base keeps no identity (C-B4.4). Players are permissioned, not trustless (08:09). |
@@ -92,7 +92,7 @@ One table for each of R-2's dimensions. Each cell summarises what its file found
 
 The mechanisms the four files tag, merged into one table. *Machinery* is the base's, applied the same way for every game; a *rule* is declared by the game through the ledger slot or another slot (R-3). Where a file splits a mechanism (the value declared, its application fixed), the tag says both. Observations clearing before moves is machinery, fixed by the direction (08:04, 08:18), and never a declared rule.
 
-| Mechanism | Tag | Files that tag it | Where they differ |
+| Mechanism | Tag | Files that tag it | Where they differ, or a note |
 |---|---|---|---|
 | One canonical order of everything sequenced, with each event fixed at a position | Machinery | ledgers (F2, F4, D3, C2); spike need 11 | |
 | An orderer that does not read content | Machinery | ledgers (F2, F4, D3) | |
@@ -103,8 +103,8 @@ The mechanisms the four files tag, merged into one table. *Machinery* is the bas
 | A resolving fact read after the report it judges | Rule, inside the machinery above | mechanisms (M1, M2, M3, M15) | |
 | Two instants on every item, its source's and its arrival's | Machinery | spike need 1 | |
 | Carrying each reading's source and time, and a fact keeping its source instant | Machinery | mechanisms (M3, M5); spike need 12 | |
-| A closed list of fields a declaration may order by, with a check refusing others | Machinery | spike need 2; blockscience (B16, structural checks at assembly) | |
-| When a batch closes: count, size, time, or a length | Rule, applied by machinery | ledgers (F3, F4); blockscience (B6, B9); mechanisms (M9, M12, M14, M15); spike need 6 | `sources-mechanisms.md` tags it rule alone, then leaves cutting to the base (its part 5) |
+| A closed list of fields a declaration may order by, with a check refusing others | Machinery | spike need 2; blockscience (B16 tags structural checks at assembly as machinery, the same kind of check) | |
+| When a batch closes: count, size, time, or a length | Rule, applied by machinery | ledgers (F3, F4); blockscience (B6, B9); mechanisms (M9, M12, M14, M15); spike need 6 | `sources-mechanisms.md` tags it rule alone, each length being the designer's choice (M12, M14, M15), and leaves cutting to the base (its part 5); `sources-ledgers.md` splits it: the values are configuration, and cutting on the first criterion met is the orderer's (F3, F4) |
 | Closing the last batch when nothing arrives | Machinery | spike need 8 | |
 | A bound on a batch by cost | Rule, applied by machinery | ledgers (E2, E6, S1, S3) | |
 | The order within a batch | Rule | ledgers (C1, C2, S3); mechanisms (M1, M6, M7, M12, M13); spike need 3; blockscience (B6, B17: the list of batches, applied by machinery) | `sources-blockscience.md` takes cadCAD's snapshot rule, under which every update in a batch reads the state as the batch began, as machinery that makes the order inside a batch need no rule (B6). The spike and the others decide requests one at a time against the state the last left, where the order inside a batch changes verdicts |
@@ -120,7 +120,7 @@ The mechanisms the four files tag, merged into one table. *Machinery* is the bas
 | Replacing a pending entry for a higher fee | Rule (economic) | ledgers (E3) | The same file advises against it for permissioned players |
 | A type tag inside the hashed or signed bytes | Machinery | ledgers (E5) | |
 | A call for an outside fact with an id and an expiry | Machinery for the call; rule for the deadline's value | ledgers (L2) | |
-| A deadline on an outside reply or an undecided request, and what follows it | Rule, applied by machinery | ledgers (D3); mechanisms (M14, M15) | `sources-mechanisms.md` tags the deadline and its sequel rule alone |
+| A deadline on an outside reply or an undecided request, and what follows it | Rule, applied by machinery | ledgers (D3); mechanisms (M14, M15) | `sources-mechanisms.md` tags the deadline and its sequel rule alone, each declared by the mechanism (M14, M15); `sources-ledgers.md` splits it: the timeout is a domain parameter, and rejecting on expiry is the machinery's (D3) |
 | Combining several readings of one quantity | Rule | ledgers (L4); blockscience (B4; B7, merge machinery, reduction a rule); mechanisms (M3, M5, M9) | cadCAD's default reduction, when none is declared, is a rule its engine fixes, which under R-3 needs an owner (B7) |
 | Detecting stale outside data | Rule | ledgers (L5) | |
 | Which confirmations a request needs; who may change the ordering's parameters | Rule, checked by machinery | ledgers (F1, F2, F3, D3) | |
@@ -146,7 +146,7 @@ One finding for each folded question, in request 6's order. Each option is reque
 
 **Today.** No clause says; the specification's reading is every kind found with its names (`spec/logical/components.py::state_check`, `spec/functional/base.py::refused`), and C-B5.11 says a refusal SHOULD report every failed check in its fixed order. The 07:57 ruling, (c) the game declares, is an input, reopened here (08:09).
 
-**Evidence.** Ledgers return one code per request: ABCI++'s application-defined code (C1), Daml's one error per completion (D1), Fabric's valid-or-invalid mark (F4, 3.4); Canton's mediator combines responses into one verdict under the domain's declared confirmation rule (D3). No ledger source refuses with a list of reasons. cadCAD merges outputs by name with a declared reduction, addition by default, an analogy of form only (B7). The mechanism sources do not bear on it. The spike adds two refusals of its own: a late item refused with no position, and a request waiting in the pool, in no state of C-B5.25 (spike question 6).
+**Evidence.** Ledgers return one code per request: ABCI++'s application-defined code (C1), Daml's one error per completion (D1), Fabric's valid-or-invalid mark (F4, 3.4); Canton's mediator combines responses into one verdict under the domain's declared confirmation rule (D3). No ledger source refuses with a list of reasons. cadCAD merges outputs by name with a declared reduction, addition by default, an analogy of form only (B7). The mechanism sources do not bear on it. The spike adds two cases no refusal kind covers today: a late item refused with no position, and a request waiting in the pool, undecided and in no state of C-B5.25 (spike question 6).
 
 **Options.**
 - (a) Every kind found, each with its declared name, no kind outranking another; the contract states it.
@@ -161,7 +161,7 @@ One finding for each folded question, in request 6's order. Each option is reque
 
 **Question.** When an actor other than the one who spent a move's identity repeats it, is the refusal the role check's, the state check's, or a kind of its own?
 
-**Today.** The role check refuses it as not permissible to the role, and the second actor sees nothing of the first move (`spec/functional/base.py::decide`; `tests/functional/test_move_identity.py`; WP27-decisions, 20:09 and 20:14). C-B5.26 scopes an identity to its case. The 07:57 ruling, an input: an identity is scoped by its actor, so the same identity from another actor is a new move, decided on its merits, and it may be refused once the first move has resolved.
+**Today.** The role check refuses it as not permissible to the role, and the second actor sees nothing of the first move (`spec/functional/base.py::decide`; `tests/functional/test_move_identity.py`; WP27-decisions, 20:09 and 20:14). C-B5.26 scopes an identity to its case. The 07:57 ruling, an input: an identity is scoped by its actor, so the same identity from another actor is a new move, not a repeat, admitted or refused on its merits (for example inadmissible once the first move has resolved); the same-actor rule of WP27's 20:09 row stands.
 
 **Evidence.** Every ledger source scopes an identity by its submitter: client and nonce (F4, 3.2), requester and nonce (L2), submitting parties and command (D1), account and nonce (E4). Daml also shows the ruling's second half: a command that consumes a contract succeeds once, and a later one from anyone is refused on the state (D1). In a MAID each decision variable belongs to one agent (B2). The mechanism sources tie each report to its maker and name each deviator (M1, M3, M4, M6), and none treats one actor's report as a repeat of another's. The spike keys spent identities by actor and identity, and ben's h1 is decided on its merits, refused under A and admitted under B (spike need 10). It also finds that a refused request takes a position and uses its sequence number, while C-B5.26 says a refused decision spends no identity (spike question 3).
 
@@ -190,7 +190,7 @@ One finding for each folded question, in request 6's order. Each option is reque
 
 **For the design.** The ACE's call on the study decides it; a clause in C-B3's item (b), with a note if the design makes a batch an entry.
 
-6.4's study: `study-6-4.md`, the ACE's call to follow.
+6.4's study: [`study-6-4.md`](study-6-4.md); the ACE's call is (b) (WP30-decisions, 09:19).
 
 ### 6.5 A retry after the head moved
 
@@ -204,7 +204,7 @@ One finding for each folded question, in request 6's order. Each option is reque
 - (a) Today, stated: an event built again on a new head is a new entry, and a game or custodian that cannot accept two resends the entry as built.
 - (b) A retry resends the entry as built, and the append names the head it was built on, so a lost race is refused.
 - (c) The id is taken without the predecessor, the hash still covering it.
-- Constructed (`sources-blockscience.md`, after `sources-ledgers.md`'s reading of Fabric): the machinery that fixes the canonical order assigns the predecessor when it places the entry, so no caller builds on a head; it touches C-B3.8's "the base keeps no head".
+- Constructed (`sources-blockscience.md`, from B6 and B17; `sources-ledgers.md` reads Fabric's orderer as linking blocks, F4, 3.3): the machinery that fixes the canonical order assigns the predecessor when it places the entry, so no caller builds on a head; it touches C-B3.8's "the base keeps no head".
 - Constructed (`sources-ledgers.md`): the link made at batch cutting rather than per entry, if the design batches.
 
 **For the design.** Where the link is made (the pipeline, the sequencing machinery, or the batch), which decides whether a retry can lose a race at all; a clause in C-B3, decided with 6.6.
@@ -224,7 +224,7 @@ One finding for each folded question, in request 6's order. Each option is reque
 - Constructed (`sources-ledgers.md`; `sources-blockscience.md`, after the 08:04 direction): one chain for the whole rig's canonical sequence, with or without a case, each case's chain read from it by its key; it changes C-B3.8's chain per case.
 - Constructed (`sources-mechanisms.md`): a batch or period as the key of its events' chain, beside the case.
 
-The last two files each call their option the largest change, and neither compares them.
+`sources-blockscience.md` and `sources-mechanisms.md` each call their option the largest change, and neither compares them.
 
 **For the design.** Whether the canonical sequence is itself the chain, with each case's chain a view of it; a clause in C-B3.8 and C-B3.9, decided with 6.5.
 
