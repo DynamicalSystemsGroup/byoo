@@ -134,7 +134,7 @@ def test_with_no_sink_bound_no_line_is_made(monkeypatch):
     assert made == []
 
 
-def test_a_raising_sink_after_an_actuation_still_returns_the_result_with_the_line_outcome():
+def test_a_raising_sink_after_an_actuation_still_returns_the_result_with_the_line_said_cannot_be_determined():
     """C-B5.18, C-B3.13: the world changed, so the result goes out and says the line is cannot be determined."""
     binding, x = rig()
 
