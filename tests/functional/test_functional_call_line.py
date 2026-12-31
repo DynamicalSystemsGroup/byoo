@@ -74,6 +74,7 @@ def test_a_case_id_cannot_break_the_line(bad):
     """A line break or control character in a case id gives one line, with no raw break."""
     out = line("c1" + bad + "time=2000 op=act")
     assert len(out.splitlines()) == 1 and out.count("\n") == out.count("\r") == 0
+    assert out.isprintable()
     assert out.count("time=") == 1 and out.count(" op=") == 1
 
 
@@ -90,3 +91,21 @@ def test_long_ids_that_share_a_prefix_past_the_cut_give_different_lines():
 
 def test_two_ids_the_escape_makes_equal_stay_distinct():
     assert line("a b") != line("a=b")
+
+
+def test_a_lone_surrogate_in_a_case_id_gives_one_bounded_line_without_raising():
+    try:
+        out = line("c\ud800")
+    except Exception as e:  # noqa: BLE001
+        out = e
+    assert isinstance(out, str), f"raised {out!r}"
+    assert len(out.splitlines()) == 1 and len(out) <= ex.LINE_BOUND
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["2026-01-01T00:00:00+00:00\n", "2026-01-01 00:00:00+00:00", "2026-01-01\n00:00:00+00:00"],
+)
+def test_a_time_with_a_line_break_or_a_space_is_a_programming_error(bad):
+    with pytest.raises(ValueError):
+        ex.call_line(bad, "act", "c1", ())

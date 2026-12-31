@@ -132,3 +132,35 @@ def test_with_no_sink_bound_no_line_is_made(monkeypatch):
     listing.run_read(binding, x, CREDENTIAL, "view", "c1")
     listing.listed(binding, x, CREDENTIAL)
     assert made == []
+
+
+def test_a_raising_sink_after_an_actuation_still_returns_the_result_with_the_line_outcome():
+    """C-B5.18, C-B3.13: the world changed, so the result goes out and says the line is cannot be determined."""
+    binding, x = rig()
+
+    def down(line):
+        raise OSError("sink is down")
+
+    try:
+        got = listing.run_read(binding, x, CREDENTIAL, "write", "c1", {"draft": FULL}, sink=down)
+    except Exception as e:  # noqa: BLE001
+        got = e
+    assert not isinstance(got, Exception), f"the failed sink escaped: {got!r}"
+    nxt, v = got
+    assert nxt["held"].n == x["held"].n + 1
+    assert v["call line"] == "cannot be determined"
+    assert v["reply.result"].move_state == "applied"
+
+
+def test_a_listing_line_takes_its_refused_kind_from_identifys_verdict():
+    binding, x = rig()
+
+    def unreachable(i):
+        return {"verdict": ex.refused([("cannot be determined", "credential")]), "actor": None}
+
+    stub = replace(binding, binds={**binding.binds, "identify": unreachable})
+    sink = Sink()
+    listing.listed(stub, x, CREDENTIAL, sink)
+    assert sink.lines == [
+        f"time={ex.instant(2)} op=listing case=- kinds=refused,cannot be determined"
+    ]

@@ -847,7 +847,9 @@ def _case_text(case: str) -> str:
     safe = "".join(c if c in _SAFE else "?" for c in case)
     if len(safe) <= CASE_CUT and safe == case:
         return safe
-    return f"{safe[:CASE_CUT]}~{hashlib.sha256(case.encode()).hexdigest()[:8]}"
+    return (
+        f"{safe[:CASE_CUT]}~{hashlib.sha256(case.encode(errors='surrogatepass')).hexdigest()[:8]}"
+    )
 
 
 def call_line(
@@ -887,7 +889,12 @@ def call_line(
     if operation not in OPERATIONS:
         raise ValueError(f"operation {operation!r} is not one of {OPERATIONS}")
     try:
-        ok = len(time) <= 40 and datetime.fromisoformat(time).tzinfo is not None
+        ok = (
+            len(time) <= 40
+            and time.isprintable()
+            and " " not in time
+            and datetime.fromisoformat(time).tzinfo is not None
+        )
     except ValueError:
         ok = False
     if not ok:

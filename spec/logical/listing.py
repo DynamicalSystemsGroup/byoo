@@ -147,10 +147,17 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     Rows
         The actor's rows, with its identity; none, and no actor, for a credential identify does not verify.
     """
+    return _evaluated(binding, state, credential)[0]
+
+
+def _evaluated(
+    binding: components.Declared, state: Mapping[str, object], credential: str
+) -> tuple[Rows, ex.Ruling]:
+    """:func:`evaluate`'s rows with identify's verdict, which a listing's line takes its refused kinds from."""
     d, held, world = binding.decl, state["held"], state["world"]
     who = binding.binds["identify"]({"credential": credential, "after": ALLOWED})
     if who["verdict"].status != "allowed":
-        return Rows(None, held.n, ())
+        return Rows(None, held.n, ()), who["verdict"]
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
     observation, rows = binding.binds["observation"], []
     for case in sorted(held.sigma):
@@ -185,7 +192,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         plays = _plays(d, roles, None)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped, plays))
-    return Rows(who["actor"], held.n, tuple(rows))
+    return Rows(who["actor"], held.n, tuple(rows)), who["verdict"]
 
 
 def run_with_listing(
@@ -217,7 +224,10 @@ def run_with_listing(
     }
     out = ev.resolve(state, given)
     if sink is not None:
-        sink(_act_line(state, draft, out[1]))
+        try:
+            sink(_act_line(state, draft, out[1]))
+        except Exception:  # noqa: BLE001  the world may have changed: the result still goes out, with the line's outcome beside it (C-B5.18, C-B3.13)
+            out[1]["call line"] = "cannot be determined"
     return out
 
 
@@ -249,11 +259,13 @@ def listed(
     """The listing of :func:`evaluate`, with the call's one line handed to ``sink`` as the last step (C-B3.16).
 
     A credential identify does not verify gives a refused line, an actor's listing an admitted one; the listing
-    makes no entry, so its line has no hash. With no ``sink`` nothing is made and nothing kept (C-B3.17).
+    makes no entry, so its line has no hash. With no ``sink`` nothing is made and nothing kept (C-B3.17). The
+    refused kinds are identify's own. The listing actuates nothing, so a failing sink is not guarded here: the
+    phase 4 adapter maps its failure.
     """
-    rows = evaluate(binding, state, credential)
+    rows, verdict = _evaluated(binding, state, credential)
     if sink is not None:
-        kinds = ("admitted",) if rows.actor else ("refused", "credential not verified")
+        kinds = ("admitted",) if rows.actor else ("refused", *verdict.kinds)
         sink(ex.call_line(ex.instant(state["held"].n), "listing", None, kinds))
     return rows
 
