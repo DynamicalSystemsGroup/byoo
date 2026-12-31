@@ -174,3 +174,12 @@ def test_an_interrupt_in_the_sink_is_not_swallowed():
 
     with pytest.raises(KeyboardInterrupt):
         listing.run_read(binding, x, CREDENTIAL, "view", "c1", sink=stop)
+
+
+def test_an_act_refused_by_the_improvement_rule_names_that_kind_and_not_other():
+    refusal = Refusal(
+        Act("triage", "c1"), (("rule check", ("improvement rule broken",), ("triage",)),)
+    )
+    state = {"held": HeldState({"c1": None})}
+    out = listing._act_line(state, Act("triage", "c1"), {"decide.decision": refusal})
+    assert "kinds=refused,improvement rule broken" in out and ex.OTHER not in out
