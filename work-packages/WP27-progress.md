@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Thu 31 Dec 2026, 03:09: U5b, U8, U8b and U9 merged; U2b building
+
+- **U5b**, re-cut by the ACE into three units, all merged: U5b-1 (the pure core: `Receipt`, the held queue, `settle`) at `f5843753`; U5b-2 (the receipt input block, its wires, the forced records) at `e23625bc`; U5b-3 (the dock gate's pins, the unmatched receipt raised for a game's log rule, the answer checked by its real type) at `a32aa2e2`. The WIP branch is deleted.
+- **U8** (the call's line, C-B3.16: `call_line`, the sink on the listing reads, never raising after actuation, the case id escaped and digested) merged at `5949dc5c`.
+- **U8b** (S11's finding 1: `KINDS` takes every refusal kind the contracts name and the spec raises; the bound is 480; `listed()` says why it is unguarded; the examples' credential refusals named as section 5 names them) merged at `27156878c`.
+- **U9** (phase 0: the ten items of batches 4 and 5 read applied at their landing Versions, checked by the design record; the examples record cites its three uncited tests) merged at `2a245f263`.
+- **U2b** (S5's finding 1, C-B3.14: `Envelope` carries its schema version; version 1 covers today's fields, later versions cover `schema`) approved by the ACE and building. WP28's S5 merges after it.
+- **What's left:** U2b; then WP27's closing fresh reviews (R-1 to R-12, and the vocabulary over the whole diff, with the two words noted for U9 in WP28-progress); then the ACE's acceptance.
+
 ## Wed 30 Dec 2026, 20:14: U5a held for U7a-3
 
 - **U5a** round 2 at `0043b79e`: identity first (the ACE's option (a)): a spent identity short-circuits at intake through one helper per site and is not decided again; a repeat raises only a decision event, marked repeat with the first move's state; a refused decision spends none; reds and mutations on assertions; battery 2,178 passed. An automated security review found the short-circuit ran before identification (C-B5.2); the ACE ruled identification first and the same actor only. `decide` cannot see the actor, so the actor's subject rides in identify's verdict (the ACE's way (1), no new wire). The kit's `Custodian.identify` is in the class U7a-3 is editing, so U5a holds unmerged until U7a-3 merges, then merges dev and adds the actor, two planted cases (an unverified credential refused at identification; another actor refused, seeing nothing of the first move) and two mutations, then the full fresh read. The head is not mergeable until then.
