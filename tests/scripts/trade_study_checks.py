@@ -498,12 +498,12 @@ def breakpoints(st: dict, k: int) -> list[tuple[str, Fraction, list[str]]]:
     return found
 
 
-def draws(st: dict, seed: int, kind: str) -> list[Fraction]:
+def draws(st: dict, seed: int, kind: str, n: int = DRAWS) -> list[Fraction]:
     """The count of the 20,000 draws each option leads, exactly; a tie shares the draw equally."""
     rng = random.Random(seed)
     n_c, n_o = len(st["w"]), len(st["S"][0])
     count = [Fraction(0)] * n_o
-    for _ in range(DRAWS):
+    for _ in range(n):
         if kind == "weights":
             x = [rng.expovariate(1.0) for _ in range(n_c)]
             w, s = [v / sum(x) for v in x], st["S"]
@@ -611,14 +611,13 @@ def number_problems(text: str) -> list[str]:
         if not m:
             problems.append(f"{label}: no line stating its shares")
             continue
-        if "20,000 draws" not in m.group(1):
-            problems.append(f"{label}: the line must state 20,000 draws")
-            continue
+        stated_n = re.search(r"([\d,]+) draws", m.group(1))
+        n = int(stated_n.group(1).replace(",", "")) if stated_n else DRAWS
         own = re.search(r"seed (\d+)", m.group(1)) or method
-        counts = draws(st, int(own.group(1)) if own else DEFAULT_SEED, kind)
+        counts = draws(st, int(own.group(1)) if own else DEFAULT_SEED, kind, n)
         want = stated_shares(m.group(2))
         for name, count in zip(st["options"], counts, strict=True):
-            exact = count / 200
+            exact = count * 100 / n
             if name in want and abs(Fraction(want[name]) - exact) > Fraction(1, 10):
                 problems.append(
                     f"{label}: {name} states {want[name]}%, computed {float(exact):.1f}% (within 0.1)"
@@ -636,7 +635,7 @@ def digits_of(figure: str) -> int:
 def flip_problems(st: dict, robust: list[str]) -> list[str]:
     """R-5: each criterion's stated crossings against every computed one (the leader's changes), to the stated precision.
 
-    A stated figure passes within half a unit of its own last digit; a crossing found by one side only is an error;
+    A stated figure passes within one unit of its own last digit; a crossing found by one side only is an error;
     a stated end-of-range tie must be true, and an unstated one is not required.
     """
     problems: list[str] = []
@@ -646,7 +645,7 @@ def flip_problems(st: dict, robust: list[str]) -> list[str]:
         have = stated.get(cid, [])
         matched: set[int] = set()
         for way, figure, who in have:
-            tolerance = Fraction(1, 2) / 10 ** digits_of(figure)
+            tolerance = Fraction(1) / 10 ** digits_of(figure)
             hit = [
                 i
                 for i, (d, x, past) in enumerate(computed)

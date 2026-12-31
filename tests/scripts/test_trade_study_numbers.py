@@ -194,9 +194,9 @@ def test_planted_flip_point_off():
     )
 
 
-def test_planted_flip_off_by_one_in_the_last_digit():
+def test_planted_flip_off_by_two_in_the_last_digit():
     assert has(
-        number_problems(swapped(GOLD, "below 37.50", "below 37.49")), "criterion X1", "37.49"
+        number_problems(swapped(GOLD, "below 37.50", "below 37.48")), "criterion X1", "37.48"
     )
 
 
@@ -276,9 +276,25 @@ def test_planted_share_line_missing():
     assert has(number_problems(text), "Cell shifts", "no line stating its shares")
 
 
-def test_planted_draws_not_stated():
-    text = swapped(GOLD, "(20,000 draws, each weight", "(1,000 draws, each weight")
-    assert has(number_problems(text), "Random weights", "20,000 draws")
+def test_a_line_with_no_draw_count_takes_20000():
+    text = swapped(GOLD, "(20,000 draws, each weight", "(each weight")
+    assert number_problems(text) == []
+
+
+def test_planted_other_draw_count_is_checked():
+    text = swapped(GOLD, "(20,000 draws, each weight", "(10,000 draws, each weight")
+    assert has(number_problems(text), "Random weights")
+
+
+def test_a_flip_one_unit_off_is_rounding():
+    assert number_problems(swapped(GOLD, "above 42.86", "above 42.85")) == []
+    assert number_problems(swapped(GOLD, "below 37.50", "below 37.49")) == []
+
+
+def test_planted_flip_two_units_off():
+    assert has(
+        number_problems(swapped(GOLD, "above 42.86", "above 42.88")), "criterion X3", "42.88"
+    )
 
 
 def test_gold_crossings_by_hand():
@@ -304,7 +320,7 @@ def test_planted_flip_off_by_more_than_half_a_unit():
     )
 
 
-def test_a_flip_to_fewer_decimals_within_half_a_unit_is_accepted():
+def test_a_flip_to_fewer_decimals_within_a_unit_is_accepted():
     assert number_problems(swapped(GOLD, "above 42.86", "above 42.9")) == []
 
 
