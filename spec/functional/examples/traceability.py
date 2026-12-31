@@ -155,8 +155,10 @@ def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
     """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
     if not isinstance(evidence, Mapping):
-        return tuple(sorted(reqs))
-    return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
+        return tuple(sorted(reqs, key=str))
+    return tuple(
+        r for r in sorted(reqs, key=str) if r in evidence and evidence[r].rev < reqs[r].rev
+    )
 
 
 def all_evidenced(x: ex.Belief) -> bool | None:
@@ -481,12 +483,16 @@ def _seen(fact: str, value: object) -> object:
     return ex.UnknownFact(wrong) if wrong else value
 
 
-def rerun_record(reqs: Mapping | None, evidence: object) -> dict[str, object]:
-    """Log's re-run record (C-K6): the requirements changed, and over the mark or an evidence record of another shape,
-    every requirement, with why which changed cannot be determined (C-K2.3)."""
-    gone = _seen("evidence", evidence)
-    why = {"cannot be determined": gone.reason} if isinstance(gone, ex.UnknownFact) else {}
-    return {"rerun": changed(reqs, evidence)} | why
+def rerun_record(reqs: object, evidence: object) -> dict[str, object]:
+    """Log's re-run record (C-K6): the requirements changed, none where there are none. Over the mark or a record of
+    another shape, every requirement it can read, with why which changed cannot be determined (C-K2.3)."""
+    if reqs is None or (isinstance(reqs, Mapping) and not reqs):
+        return {"rerun": ()}
+    seen = (_seen(k, v) for k, v in (("evidence", evidence), ("requirements", reqs)))
+    if (gone := next((g for g in seen if isinstance(g, ex.UnknownFact)), None)) is None:
+        return {"rerun": changed(reqs, evidence)}
+    ids = tuple(sorted(reqs, key=str)) if isinstance(reqs, Mapping) else ()
+    return {"rerun": ids, "cannot be determined": gone.reason}
 
 
 def _unknown(fact: str) -> ex.UnknownFact:

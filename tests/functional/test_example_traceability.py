@@ -19,6 +19,8 @@ from functional.examples.traceability import (
     Req,
     Trace,
     all_evidenced,
+    changed,
+    rerun_record,
 )
 from functional.gds_bridge import build, verify
 from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
@@ -351,6 +353,12 @@ def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_wi
     assert d.reasons == {"all_evidenced": why}
     assert (m.kinds, m.names) == (("cannot be determined",) * 2, METRICS)
     assert m.reasons == dict.fromkeys(METRICS, why)
+    assert rerun_record(None, value) == {"rerun": ()}  # no requirements: nothing to rerun
+
+
+def test_the_requirements_changed_are_read_over_ids_of_mixed_types():
+    ev = Ev("ev-1", 1.0, 1)
+    assert changed({1: Req(1.0, 2), "R1": Req(1.0, 2)}, {1: ev, "R1": ev}) == (1, "R1")
 
 
 def test_a_read_of_a_fact_the_adapters_hold_no_record_of_and_give_no_meaning_is_the_mark():
