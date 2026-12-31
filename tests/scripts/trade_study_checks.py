@@ -406,6 +406,8 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
     head = [c.lower() for c in ct[0][0]]
     if "id" not in head:
         return None, ["numbers: the criteria table needs an Id column"]
+    if any(len(r) != len(head) for r in ct[0][2:]):
+        return None, ["numbers: the criteria table rows differ in width from its header"]
     ids = [plain(r[head.index("id")]) for r in ct[0][2:]]
     try:
         weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
@@ -417,6 +419,11 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
         scale = 0.01
     else:
         return None, [f"numbers: the weights sum to {sum(weights)}, not 1 or 100"]
+    width = len(st[0][0])
+    if any(len(r) != width for r in st[0][2:]) or not all(plain(c).split() for c in st[0][0][1:]):
+        return None, [
+            "numbers: the Scores table rows differ in width from its header (or an option is unnamed)"
+        ]
     cells: dict[str, list[int]] = {}
     stated: list[float] = []
     places: list[int] = []
@@ -483,8 +490,7 @@ def number_problems(text: str) -> list[str]:
         r"\b((?:\w+,\s*)+(?:and )?\w+|(?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat
     ):
         names_in = re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(1))
-        at_clause = re.search(r"\bat\s+\d+(?:\.\d+)?,\s*$", flat[: m.start()], re.IGNORECASE)
-        if at_clause or not all(n in st["options"] for n in names_in):
+        if not all(n in st["options"] for n in names_in):
             continue
         claims.append(m.group(1))
     for claim in claims:
@@ -504,9 +510,8 @@ def number_problems(text: str) -> list[str]:
 NOT_RANKED = re.compile(
     r"\b((?:\w+, )*\w+ (?:and|against) \w+) (?:are |is )?not ranked|(?:does|do) not rank them"
 )
-SHARED_DECISION = re.compile(
-    r"\b(share[sd]?|same|identical|no (?:new )?dependency)\b", re.IGNORECASE
-)
+LOCAL = re.compile(r"\b(?:share[sd]?|same|identical)\b", re.IGNORECASE)
+REC = re.compile(r"\bno (?:new )?dependenc(?:y|ies)\b", re.IGNORECASE)
 
 
 def unranked_problems(text: str) -> list[str]:
@@ -516,5 +521,5 @@ def unranked_problems(text: str) -> list[str]:
     return [
         "not ranked: the line names no shared decision"
         for unit in units
-        if NOT_RANKED.search(unit) and not SHARED_DECISION.search(unit + "\n" + recommendation)
+        if NOT_RANKED.search(unit) and not (LOCAL.search(unit) or REC.search(recommendation))
     ]

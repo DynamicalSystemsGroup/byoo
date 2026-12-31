@@ -202,3 +202,48 @@ def test_planted_score_cell_that_is_not_a_digit_is_a_problem_not_a_crash():
 def test_a_total_to_one_decimal_is_held_to_one_decimal():
     assert number_problems(swapped(GOLD, "**3.70**", "**3.7**")) == []
     assert has(number_problems(swapped(GOLD, "**3.70**", "**3.8**")), "totals", "A states 3.8")
+
+
+def test_planted_total_cell_with_no_number_is_a_problem_not_a_crash():
+    assert has(number_problems(swapped(GOLD, "**2.90**", "n/a")), "numbers:", "Total")
+
+
+def weighted_373() -> str:
+    """GOLD with the weights 51, 29 and 20, so A's true total is 3.73, B's 3.29 and C's 2.89."""
+    text = GOLD
+    for old, new in (
+        ("| 50 |", "| 51 |"),
+        ("| 30 |", "| 29 |"),
+        ("**3.70** | **3.30** | **2.90**", "**3.73** | **3.29** | **2.89**"),
+    ):
+        text = swapped(text, old, new)
+    return text
+
+
+def test_a_total_is_held_to_its_stated_places_not_to_a_fixed_hundredth():
+    text = weighted_373()
+    assert [p for p in number_problems(text) if p.startswith("totals")] == []
+    assert not [p for p in number_problems(swapped(text, "**3.73**", "**3.7**")) if "totals" in p]
+    assert has(number_problems(swapped(text, "**3.73**", "**3.8**")), "totals", "A states 3.8")
+
+
+def test_planted_ragged_tables_are_problems_not_crashes():
+    short = swapped(GOLD, "| X3 | third | c | 20 |", "| X3 | third | c |")
+    assert has(number_problems(short), "numbers:", "differ in width")
+    long = swapped(GOLD, "| X1 | 5: r | 3: r | 2: r |", "| X1 | 5: r | 3: r | 2: r | 1: r |")
+    assert has(number_problems(long), "numbers:", "differ in width")
+    empty = swapped(GOLD, "| | A own | B tool | C other |", "| | A own | B tool | |")
+    assert has(number_problems(empty), "numbers:", "differ in width")
+    total = swapped(
+        GOLD,
+        "| **Total** | **3.70** | **3.30** | **2.90** |",
+        "| **Total** | **3.70** | **3.30** |",
+    )
+    assert has(number_problems(total), "numbers:", "differ in width")
+
+
+def test_planted_not_ranked_with_a_same_word_in_the_recommendation_is_red():
+    text = (
+        GOLD + "\nA and B are not ranked.\n\n## Recommendation\n\nPick A, it is the same price.\n"
+    )
+    assert has(number_problems(text), "not ranked: the line names no shared decision")
