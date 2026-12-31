@@ -15,7 +15,7 @@ Each item has one kind.
 
 ## The sittings
 
-He rules in two sittings: batch 1 first, since question 1.1 bears on 1.2 and question 1.4 on 3.1, then batches 2 to 5 together. The first sitting was held on Wed 30 Dec 2026: he ruled 1.2, 1.3 and 1.4 at 13:10, and 1.1, asked again with reconciled options, at 13:33. The second sitting was held on the same day: he ruled 2.1, 2.2, 3.1 and 4.1 at 14:17, 4.2 to 4.5 at 14:30, and 4.6, 5.1 and 5.2 at 14:35, where F6's notice was also shown; every item is now ruled.
+He rules in two sittings: batch 1 first, since question 1.1 bears on 1.2 and question 1.4 on 3.1, then batches 2 to 5 together. The first sitting was held on Wed 30 Dec 2026: he ruled 1.2, 1.3 and 1.4 at 13:10, and 1.1, asked again with reconciled options, at 13:33. The second sitting was held on the same day: he ruled 2.1, 2.2, 3.1 and 4.1 at 14:17, 4.2 to 4.5 at 14:30, and 4.6, 5.1 and 5.2 at 14:35, where F6's notice was also shown; every item is now ruled, and the ten items of batches 4 and 5 are applied.
 
 ## Items
 
@@ -33,16 +33,16 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 | X2 | a move that leaves the mover's cost unchanged is admitted | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5, F-B18: a weighting that does not rise); C-K4 (Version 0.2) (C-K4.3, C-K4.4, C-K4.7); `spec/logical/oracles.py::rule_holds` | 2.2 | Wed 30 Dec 2026, 14:17 | ruled |
 | X3 | the weights name a metric, not a mover | examples record (discovery) | change | C-P3 (Version 0.1) (C-P3.5); C-K4 (Version 0.2); `spec/logical/declarations.py::Rule` | 2.2 | Wed 30 Dec 2026, 14:17 | ruled |
 | Q9 | what keys a playbook | examples record | new | C-P6 (Version 0.1) (the new playbook contract; no revision line: it began there); C-B5 (Version 0.5) (C-B5.3, the listing's guidance, with the plays a row meets); `spec/logical/listing.py` | 3.1 | Wed 30 Dec 2026, 14:17 | applied |
-| F3 | a reading's how and when | examples record and research record | change | C-B1 (Version 0.2); `spec/functional/base.py::Read`, `spec/logical/binding.py::observation` | 4.1 | Wed 30 Dec 2026, 14:17 | ruled |
-| F4 | the source is a label, not a proof | examples record and research record | ruling | C-B1 (Version 0.2); `spec/functional/base.py::Read`, `spec/logical/binding.py::bind` | 4.2 | Wed 30 Dec 2026, 14:30 | ruled |
-| Q2 | a late or lost receipt, and a retry's identity | examples record and research record | change | C-B1 (Version 0.2) (the conditional write and its receipt); C-B5 (Version 0.3) (C-B5.14 to C-B5.16); `spec/functional/base.py::MoveResult`, `spec/logical/components.py::advance` | 4.3 | Wed 30 Dec 2026, 14:30 | ruled |
-| RK | the typed result of a move | phase 3 row of `MISSION-3.md`; `WP25-decisions.md` | change | C-B5 (Version 0.3) (the typed results); `spec/functional/base.py::MoveResult`, `spec/functional/base.py::Reply` | 4.4 | Wed 30 Dec 2026, 14:30 | ruled |
-| X4 | the second badge while a receipt is dropped | examples record (discovery) | change | C-B1 (Version 0.2); C-B5 (Version 0.3) (C-B5.14 to C-B5.16); `spec/functional/base.py::HeldState` | 4.5 | Wed 30 Dec 2026, 14:30 | ruled |
-| X5 | a late receipt has no input | examples record (discovery) | change | C-B1 (Version 0.2); C-B5 (Version 0.3) (C-B5.14 to C-B5.16); `spec/functional/base.py::MoveResult` | 4.5 | Wed 30 Dec 2026, 14:30 | ruled |
+| F3 | a reading's how and when | examples record and research record | change | C-B1 (Version 0.4); `spec/functional/base.py::Read`, `spec/logical/binding.py::observation` | 4.1 | Wed 30 Dec 2026, 14:17 | applied |
+| F4 | the source is a label, not a proof | examples record and research record | ruling | C-B1 (Version 0.4); `spec/functional/base.py::Read`, `spec/logical/binding.py::bind` | 4.2 | Wed 30 Dec 2026, 14:30 | applied |
+| Q2 | a late or lost receipt, and a retry's identity | examples record and research record | change | C-B1 (Version 0.4) (the conditional write and its receipt); C-B5 (Version 0.6) (C-B5.14 to C-B5.16); `spec/functional/base.py::MoveResult`, `spec/logical/components.py::advance` | 4.3 | Wed 30 Dec 2026, 14:30 | applied |
+| RK | the typed result of a move | phase 3 row of `MISSION-3.md`; `WP25-decisions.md` | change | C-B5 (Version 0.6) (the typed results); `spec/functional/base.py::MoveResult`, `spec/functional/base.py::Reply` | 4.4 | Wed 30 Dec 2026, 14:30 | applied |
+| X4 | the second badge while a receipt is dropped | examples record (discovery) | change | C-B1 (Version 0.4); C-B5 (Version 0.6) (C-B5.14 to C-B5.16); `spec/functional/base.py::HeldState` | 4.5 | Wed 30 Dec 2026, 14:30 | applied |
+| X5 | a late receipt has no input | examples record (discovery) | change | C-B1 (Version 0.4); C-B5 (Version 0.6) (C-B5.14 to C-B5.16); `spec/functional/base.py::MoveResult` | 4.5 | Wed 30 Dec 2026, 14:30 | applied |
 | Q3 | an oracle never acts on the world | research record | ruling | C-B2 (Version 0.2); `spec/logical/oracles.py::execute` | 4.6 | Wed 30 Dec 2026, 14:35 | applied |
-| Q7 | ledger integrity across entries | examples record and research record | change | C-P4 (Version 0.2); C-B3 (Version 0.4) (the envelope); `spec/functional/base.py::entry`, `spec/functional/base.py::intact`, `spec/logical/declarations.py::LogRule` | 5.1 | Wed 30 Dec 2026, 14:35 | ruled |
-| X6 | a chain check over several entries | examples record (discovery) | change | C-B3 (Version 0.4); C-P4 (Version 0.2) (C-P4.1, C-P4.4); `spec/functional/base.py::intact` | 5.1 | Wed 30 Dec 2026, 14:35 | ruled |
-| F5 | the logs' persistence binding | research record | change | C-B3 (Version 0.4); C-P4 (Version 0.2); `spec/logical/components.py::Custodian`, `spec/functional/byoo.py` | 5.2 | Wed 30 Dec 2026, 14:35 | ruled |
+| Q7 | ledger integrity across entries | examples record and research record | change | C-P4 (Version 0.3); C-B3 (Version 0.5) (the envelope); `spec/functional/base.py::entry`, `spec/functional/base.py::intact`, `spec/logical/declarations.py::LogRule` | 5.1 | Wed 30 Dec 2026, 14:35 | applied |
+| X6 | a chain check over several entries | examples record (discovery) | change | C-B3 (Version 0.5); C-P4 (Version 0.3) (C-P4.1, C-P4.4); `spec/functional/base.py::intact` | 5.1 | Wed 30 Dec 2026, 14:35 | applied |
+| F5 | the logs' persistence binding | research record | change | C-B3 (Version 0.5); C-P4 (Version 0.3); `spec/logical/components.py::Custodian`, `spec/functional/byoo.py` | 5.2 | Wed 30 Dec 2026, 14:35 | applied |
 
 ## Batches
 
