@@ -388,3 +388,138 @@ def study_file(root: Path, sid: str, index: str) -> Path | None:
         if path.name != "README.md" and (re.search(rf"\b{sid}\b", first) or path.stem == stem):
             return path
     return None
+
+
+# --- a study: the numbers (weights, scores, totals, the lead) -------------------------------------------
+
+
+def parse_study(text: str) -> tuple[dict | None, list[str]]:
+    """The weights and scores of a study (ids, options, the stated totals), and what is wrong with them."""
+    ct = [
+        t
+        for t in tables(block(text, "Criteria and weights") or [])
+        if "weight" in [c.lower() for c in t[0]]
+    ]
+    st = tables(block(text, "Scores") or [])
+    if not ct or not st:
+        return None, ["numbers: the Criteria and Scores sections each need a table"]
+    head = [c.lower() for c in ct[0][0]]
+    if "id" not in head:
+        return None, ["numbers: the criteria table needs an Id column"]
+    if any(len(r) != len(head) for r in ct[0][2:]):
+        return None, ["numbers: the criteria table rows differ in width from its header"]
+    ids = [plain(r[head.index("id")]) for r in ct[0][2:]]
+    try:
+        weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
+    except ValueError as err:
+        return None, [f"numbers: a weight cell is not a plain number ({err})"]
+    if abs(sum(weights) - 1) < 1e-6:
+        scale = 1.0
+    elif abs(sum(weights) - 100) < 1e-6:
+        scale = 0.01
+    else:
+        return None, [f"numbers: the weights sum to {sum(weights)}, not 1 or 100"]
+    width = len(st[0][0])
+    if any(len(r) != width for r in st[0][2:]) or not all(plain(c).split() for c in st[0][0][1:]):
+        return None, [
+            "numbers: the Scores table rows differ in width from its header (or an option is unnamed)"
+        ]
+    cells: dict[str, list[int]] = {}
+    stated: list[float] = []
+    places: list[int] = []
+    for row in st[0][2:]:
+        if "total" in plain(row[0]).lower():
+            found = [re.search(r"\d+(?:\.(\d+))?", c) for c in row[1:]]
+            if not all(found):
+                return None, ["numbers: a Total cell holds no number"]
+            stated = [float(f.group()) for f in found if f]
+            places = [len(f.group(1) or "") for f in found if f]
+        else:
+            lead = [re.match(r"\**(\d)", c.strip()) for c in row[1:]]
+            if not all(lead):
+                bad = next(c for c, m in zip(row[1:], lead, strict=True) if not m)
+                return None, [
+                    f"numbers: the Scores cell {bad.strip()!r} does not start with a digit"
+                ]
+            cells[plain(row[0])] = [int(m.group(1)) for m in lead if m]
+    if set(cells) != set(ids) or not stated:
+        return None, ["numbers: the Scores rows must be the criteria's ids, then a Total row"]
+    return (
+        {
+            "ids": ids,
+            "w": [x * scale for x in weights],
+            "scale": 1 / scale,  # the study's top weight: 1 for decimals, 100 for points
+            "options": [plain(c).split()[0] for c in st[0][0][1:]],
+            "S": [cells[i] for i in ids],
+            "totals": stated,
+            "places": places,
+        },
+        [],
+    )
+
+
+def totals(w: list[float], s: list[list[int]]) -> list[float]:
+    """The weighted total of each option."""
+    return [sum(w[i] * s[i][j] for i in range(len(w))) for j in range(len(s[0]))]
+
+
+def winners(tot: list[float]) -> list[int]:
+    """The options that lead, totals rounded to nine decimals."""
+    top = max(round(t, 9) for t in tot)
+    return [j for j, t in enumerate(tot) if round(t, 9) == top]
+
+
+def number_problems(text: str) -> list[str]:
+    """R-6: the weights, the stated totals and the lead (a tie for it stated and verified)."""
+    st, problems = parse_study(text)
+    if st is None:
+        return problems
+    robust = block(text, "Robustness") or []
+    flat = " ".join(
+        line for line in robust if not line.lstrip().startswith("|")
+    )  # prose, not sweep rows
+    for name, want, got, d in zip(
+        st["options"], st["totals"], totals(st["w"], st["S"]), st["places"], strict=True
+    ):
+        if abs(want - got) > 0.5 * 10**-d + 1e-9:
+            problems.append(f"totals: {name} states {want:.{d}f}, computed {got:.{max(d, 2)}f}")
+    lead = winners(totals(st["w"], st["S"]))
+    names = [st["options"][j] for j in lead]
+    claims = []
+    for m in re.finditer(
+        r"\b((?:\w+,\s*)+(?:and )?\w+|(?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat
+    ):
+        names_in = re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(1))
+        if not all(n in st["options"] for n in names_in):
+            continue
+        claims.append(m.group(1))
+    for claim in claims:
+        stated = sorted(re.split(r",\s*(?:and\s+)?|\s+and\s+", claim))
+        if stated != sorted(names):
+            problems.append(
+                f"tie: the study states a tie of {', '.join(stated)}, computed leaders {', '.join(names)}"
+            )
+    if len(lead) > 1 and not claims:
+        problems.append(
+            f"tie: the base totals tie for the lead ({', '.join(names)}) and the study does not say so"
+        )
+    problems += unranked_problems(text)
+    return problems
+
+
+NOT_RANKED = re.compile(
+    r"\b((?:\w+, )*\w+ (?:and|against) \w+) (?:are |is )?not ranked|(?:does|do) not rank them"
+)
+LOCAL = re.compile(r"\b(?:share[sd]?|same|identical)\b", re.IGNORECASE)
+REC = re.compile(r"\bno (?:new )?dependenc(?:y|ies)\b", re.IGNORECASE)
+
+
+def unranked_problems(text: str) -> list[str]:
+    """`Not ranked` is for options making the same decision: the paragraph or bullet, or the Recommendation, names it."""
+    units = [u for chunk in re.split(r"\n\s*\n", text) for u in re.split(r"\n(?=\s*[-*] )", chunk)]
+    recommendation = "\n".join(block(text, "Recommendation") or [])
+    return [
+        "not ranked: the line names no shared decision"
+        for unit in units
+        if NOT_RANKED.search(unit) and not (LOCAL.search(unit) or REC.search(recommendation))
+    ]
