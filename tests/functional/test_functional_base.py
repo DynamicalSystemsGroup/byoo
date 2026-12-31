@@ -1,7 +1,7 @@
 """byoo's base at run time: decide on the metrics and their reads, the persisted entry (E4e), and the
 domain events raised from observation's reports (S5)."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from typing import ClassVar
 
 import pytest
@@ -73,6 +73,78 @@ def test_an_entry_is_its_envelope_and_payload_with_a_content_hash():
     assert ex.intact(z)
     tampered = replace(z, payload={"decision": "forged"})  # planted: an entry altered after hashing
     assert not ex.intact(tampered)
+
+
+V1_HASH = "c9372540392177e4213ec9a64ece7b5beaf83d507fe679cb549cfd5461adad89"  # pinned before schema
+
+
+def test_an_entry_of_schema_1_keeps_its_hash_and_id():
+    z = ex.entry(Event("k", "c", 3, None, None, {"a": 1}))
+    assert (z.env.hash, z.env.id) == (V1_HASH, "z-" + V1_HASH[:16])
+
+
+def test_raising_the_schema_changes_the_hash_and_the_id(monkeypatch):
+    monkeypatch.setitem(ex.COVERED, 2, (*ex.COVERED[1], "schema"))  # planted: a later version
+    z1, z2 = ex.entry(E), ex.entry(E, schema=2)
+    assert z2.env.hash != z1.env.hash
+    assert z2.env.id != z1.env.id
+    assert ex.intact(z2)
+
+
+def test_an_altered_schema_fails_intact(monkeypatch):
+    monkeypatch.setitem(ex.COVERED, 2, (*ex.COVERED[1], "schema"))
+    z = ex.entry(E, schema=2)
+    assert not ex.intact(replace(z, env=replace(z.env, schema=1)))
+
+
+@dataclass(frozen=True)
+class Wider(ex.Envelope):
+    extra: str = ""
+
+
+@dataclass(frozen=True)
+class WiderDeclared(Wider):
+    covered_extra: ClassVar[tuple[str, ...]] = ("extra",)
+
+
+def _widened(kind, extra):
+    z = ex.entry(E)
+    return kind(**{f.name: getattr(z.env, f.name) for f in fields(ex.Envelope)}, extra=extra)
+
+
+def test_a_subclass_field_it_does_not_declare_leaves_h_unmoved():
+    assert ex._h(_widened(Wider, "x"), {}) == ex._h(_widened(Wider, "y"), {})
+
+
+def test_a_subclass_field_it_declares_moves_h():
+    assert ex._h(_widened(WiderDeclared, "x"), {}) != ex._h(_widened(WiderDeclared, "y"), {})
+
+
+def _versions_without_schema(covered):
+    return [v for v, names in covered.items() if v >= 2 and "schema" not in names]
+
+
+def test_every_version_from_2_covers_schema(monkeypatch):
+    assert _versions_without_schema(ex.COVERED) == []
+    monkeypatch.setitem(ex.COVERED, 2, ex.COVERED[1])  # planted: a version that omits it
+    assert _versions_without_schema(ex.COVERED) == [2]
+
+
+def result_or_kind(f):
+    """What f returns, or the kind of what it raises: so a crash is an unequal result_or_kind, not an error."""
+    try:
+        return f()
+    except Exception as x:  # noqa: BLE001
+        return type(x)
+
+
+def test_an_unknown_schema_is_not_intact():
+    z = ex.entry(E)
+    assert result_or_kind(lambda: ex.intact(replace(z, env=replace(z.env, schema=99)))) is False
+
+
+def test_an_unknown_schema_is_not_built():
+    assert result_or_kind(lambda: ex.entry(E, schema=99)) is ValueError
 
 
 @pytest.mark.parametrize(

@@ -17,6 +17,7 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, fields, replace
 from datetime import datetime
+from typing import ClassVar
 
 from functional import base as ex
 from functional.base import Read
@@ -82,6 +83,7 @@ class TimedEnvelope(ex.Envelope):
     """The envelope with the time the custodian's clock sensor stamped (ISO 8601 with offset)."""
 
     time: str = ""
+    covered_extra: ClassVar[tuple[str, ...]] = ("time",)
 
 
 class Stamper:

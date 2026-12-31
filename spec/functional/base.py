@@ -16,7 +16,7 @@ import json
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from functional import byoo as b
 
@@ -666,7 +666,10 @@ class Envelope:
     force, the kind, the content hash H, the provenance and the predecessor's hash (spec 2.4, C-B3).
 
     The predecessor is the hash of the case's previous entry in resolution order, None for a case's first
-    (C-B3.8); H covers it.
+    (C-B3.8); H covers it. ``schema`` is the envelope's version (C-B3.14): H covers the fields
+    :data:`COVERED` names for it, and from version 2 on that list includes ``schema``. A subclass
+    that adds a field puts it under H only by declaring it in ``covered_extra`` (C-B3.14); a field
+    it does not declare is not covered.
     """
 
     id: str
@@ -679,6 +682,8 @@ class Envelope:
     hash: str
     provenance: str
     predecessor: str | None = None
+    schema: int = 1
+    covered_extra: ClassVar[tuple[str, ...]] = ()
 
 
 @dataclass(frozen=True)
@@ -730,8 +735,24 @@ def _dump(v: object) -> str:
     return json.dumps(v, separators=(",", ":"), allow_nan=False)
 
 
+COVERED: dict[int, tuple[str, ...]] = {
+    1: ("case", "n", "actor", "roles", "versions", "kind", "provenance", "predecessor"),
+}
+"""The envelope fields H covers, per schema version (C-B3.14). Version 1's list is the fields of
+the envelope before ``schema`` existed, so its hashes do not move; every later list includes
+``schema`` itself, so from version 2 on the version is covered."""
+
+
 def _h(env: Envelope, payload: Mapping[str, object]) -> str:
-    covered = [[f.name, getattr(env, f.name)] for f in fields(env) if f.name not in ("id", "hash")]
+    """H over the fields :data:`COVERED` names for the envelope's schema version, the fields the
+    envelope's ``covered_extra`` declares, and the payload.
+
+    Raises
+    ------
+    KeyError
+        If the envelope's schema names no known version: it is never hashed over another list.
+    """
+    covered = [[n, getattr(env, n)] for n in (*COVERED[env.schema], *env.covered_extra)]
     return hashlib.sha256(_dump(canonical([covered, payload])).encode()).hexdigest()
 
 
@@ -742,6 +763,7 @@ def entry(
     versions: Mapping[str, str] | None = None,
     provenance: str | None = None,
     predecessor: str | None = None,
+    schema: int = 1,
 ) -> Entry:
     """Persist an event: its envelope and payload, the event's own payload by default.
 
@@ -753,13 +775,15 @@ def entry(
     so equal events give equal entries. The envelope carries ``predecessor``, the hash of the case's
     previous entry (C-B3.8), and H covers it. The base keeps no head: the pipeline the custodian binds
     supplies each predecessor's hash, and an entry made with none has none.
-    The schema version of C-B3's logical table, which versions the hash's byte form, is a matter
-    for the logical level.
+    The envelope carries ``schema``, the version of the hash's byte form (C-B3.14): :data:`COVERED`
+    names the fields H covers for each version, and an envelope change raises the version, so
+    entries of earlier versions stay readable and intact.
 
     Raises
     ------
     ValueError
-        If the provenance is not one of :data:`PROVENANCES`, or a float in the content is not
+        If the provenance is not one of :data:`PROVENANCES`, the schema is not a known version
+        (:data:`COVERED`), or a float in the content is not
         finite.
     TypeError
         If the content holds a value with no canonical form.
@@ -769,15 +793,32 @@ def entry(
         provenance = "observed" if e.reported else _PROVENANCE.get(e.kind, "observed")
     if provenance not in PROVENANCES:
         raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
+    if schema not in COVERED:
+        raise ValueError(f"schema {schema!r} is not a known version {tuple(COVERED)}")
     env = Envelope(
-        "", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance, predecessor
+        "",
+        e.case,
+        e.n,
+        e.actor,
+        e.roles,
+        dict(versions or {}),
+        e.kind,
+        "",
+        provenance,
+        predecessor,
+        schema,
     )
     h = _h(env, payload)
     return Entry(replace(env, id=f"z-{h[:16]}", hash=h), payload)
 
 
 def intact(z: Entry) -> bool:
-    """Whether an entry's envelope and payload still give its hash H and id."""
+    """Whether an entry's envelope and payload still give its hash H and id.
+
+    An envelope whose schema names no known version is not intact (C-B3.14).
+    """
+    if z.env.schema not in COVERED:
+        return False
     h = _h(z.env, z.payload)
     return z.env.hash == h and z.env.id == f"z-{h[:16]}"
 
