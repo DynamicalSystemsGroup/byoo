@@ -182,6 +182,24 @@ def test_the_prose_check_passes_this_checkout_with_its_terms_and_allow_table():
     assert got.returncode == 0, got.stdout + got.stderr
 
 
+def test_the_prose_terms_flag_answer_for_a_guards_or_the_adapters_reply(base):
+    """6.14: *answer* is kept for an oracle's reply, so a guard's or the adapter's reply called so is a hit."""
+    plant(base, "# a guard's answer is true, false or cannot be determined")
+    plant(base, "# the reply is an adapter's answer, not a move's kind", "process/guard.py")
+    plant(base, "# cannot be determined is an answer of an adapter", "process/port.py")
+    plant(base, "# an oracle's answer is kept, and so is its answer", "domain/conform.py")
+    got = run("--terms", str(ROOT / "scripts" / "vocabulary-prose-terms.txt"), base=base)
+    assert got.returncode == 1, got.stdout + got.stderr
+    hits = [line for line in got.stdout.splitlines() if "answer" in line]
+    for name, term in (
+        ("stage.py", "guard's answer"),
+        ("guard.py", "adapter's answer"),
+        ("port.py", "answer of an adapter"),
+    ):
+        assert any(name in line and term in line for line in hits), (name, term)
+    assert not any("conform.py" in line for line in hits)
+
+
 def test_the_import_rule_is_gone():
     got = run("--imports")
     assert got.returncode == 2 and "unrecognized arguments" in got.stderr

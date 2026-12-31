@@ -1,0 +1,9 @@
+WP31-U3: 6.14 IN spec/ (D-3, R-5). Start from work-packages/briefs/wp31-brief-common.txt. His review of the text is recorded (MISSION-3-decisions and WP31-decisions, 09:51: approved as written), so THE GATE no longer holds this unit's spec/ and scripts/ files; the PM still holds the merge.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U3, branch WP31-U3 (from origin/dev, which carries WP31's reviewed text).
+
+Do, test first:
+1. Replace the retired *answer* (a guard's verdict, the adapter's reply) in the docstrings and names of the four files 6.14 (b) lists: spec/logical/components.py, spec/logical/oracles.py, spec/logical/declarations.py, spec/functional/base.py; and in tests/logical/test_logical_undetermined_guard.py (outside 6.14 (b)'s four, named in WP31-U1's trace). Use the glossary's words: *verdict* for a guard's, the role check's, the state check's and the identification's three-valued return; *reply* for the adapter's; *answer* stays an oracle's and a coupling's (a coupling is an oracle in a slot). Add no new symbol for *signal*. A renamed public name keeps no alias unless a test or example outside these files needs one: list each rename and every caller you updated.
+2. Remove the three transitional rows of scripts/vocabulary-prose-allow.txt (spec/functional/base.py, spec/logical/declarations.py, tests/logical/test_logical_undetermined_guard.py) and any transitional rows of scripts/vocabulary-allow.txt that WP31 added for 6.14. Red first: with the rows removed and before your edits, the prose check fails naming those files; paste that output. After your edits it passes.
+3. Change no behaviour: the whole test suite's results are unchanged except names. Run `uv run --frozen pytest -q -p no:cacheprovider` once at the end (not check.sh) and paste the summary line.
+Size: about 150 hand lines; stop at a clean commit and report if more.
