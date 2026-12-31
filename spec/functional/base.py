@@ -159,7 +159,7 @@ class Belief:
         """The posterior value of ``fact``: the move's update applied to the prior state.
 
         Cannot be read in a listing row (no posterior state), nor for a fact the move writes that its update does
-        not give (``unknown``, with its reason).
+        not give (``unknown``, with its reason), nor where the value is the unknown mark (with its reason, C-P2.6).
         """
         if self.posterior is None:
             raise Unreadable(NO_POSTERIOR)
@@ -167,7 +167,9 @@ class Belief:
             raise Unreadable(self.unknown[fact])
         if fact not in self.posterior:
             raise Unreadable(f"the posterior state holds no {fact!r}")
-        return self.posterior[fact]
+        if isinstance(v := self.posterior[fact], UnknownFact):
+            raise Unreadable(v.reason)
+        return v
 
 
 NO_POSTERIOR = "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"
