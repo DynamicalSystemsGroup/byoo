@@ -2,6 +2,13 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Thu 31 Dec 2026, 03:09: S4, S9 and S11 merged; S5 passed
+
+- **S4** (roles) merged at `dd468d04`; **S9** (actuator) at `4b696fad`. Their findings are ruled by the ACE or batched for the chief engineer (WP28-decisions).
+- **S11** (the logs' interface) merged at `763c52830`, after WP27-U8b fixed its finding 1. The line's byte form is ASCII key=value, the bound 480, written to standard error and taken by the image's runtime. The review caught a total that didn't match its table: the numbers check was not run by writers or reviewers, and both briefs now require it.
+- **S5** (the ledger) passed fresh review and a delta: own code in the core, A 4.35 against B 4.05. Its finding 1 (no schema version on `Envelope`) is a defect in existing spec, fixed by WP27-U2b, after which S5 gates. Finding 2 is ruled by the ACE; findings 1's remainder, 3 and 4 go in the batch for the chief engineer.
+- **What's left:** S5's gate after WP27-U2b; the re-reads of S2, S4, S5, S9 and S11 after WP27's acceptance; U15.
+
 ## Wed 30 Dec 2026, 22:25: U1 complete; every merged study passes the number checks
 
 - **U1b-1** (the parser, totals, stated tie and "not ranked") merged at `79e2b963`, after a fresh review and two delta rounds. Its findings, all fixed:
