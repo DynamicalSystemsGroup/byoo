@@ -75,7 +75,7 @@ Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
 | T4 | 5: no parser, no dependency | 3: a grammar and parser to write and test (unmeasured) | 4: no dependency, no parser; the allow-list walk is the base's | 2: a parser library in the core | 1: an expression engine in the core | 2: small, but in the core and its semantics are wrong for T1 |
 | T5 | 2: a function is opaque: equivalence by enumerating 3 to the n values; no tree to render | 5: tree enumerated and rendered | 4: tree enumerated and rendered; Python-shaped | 5: same as B | 3: the library's tree access was not read | 3: a readable JSON tree, but its semantics are the library's |
 | T6 | 5: an estimator is wrapped as a callable; one call | 4: a tree's call and an estimator's `predict` meet behind a base wrapper | 4: same | 4: same | 3: a learned one is wrapped outside the activation | 3: same |
-| T7 | 5: none outside byoo | 4: own parser to keep; no upstream to follow | 4: `ast` node kinds shift between Python versions; the allow-list is the base's | 4: MIT, 1.3.1 on 2025-10-27, over a year old, active repository | 3: Apache-2.0, 0.5.0 on 2026-01-31, a port of a specification that moves (v0.27.0 on 2026-12-11) | 1: last release 2015 |
+| T7 | 5: none outside byoo | 4: own parser to keep; no upstream to follow | 4: `ast` node kinds shift between Python versions; the allow-list is the base's | 4: MIT, 1.3.1 on 2025-10-27, over a year old, active repository | 3: Apache-2.0, 0.5.0 on 2026-01-31, an implementation of a specification that moves (v0.27.0 on 2026-12-11) | 1: last release 2015 |
 | **Total** | **3.25** | **4.25** | **4.20** | **4.05** | **2.75** | **2.05** |
 
 ## Robustness
