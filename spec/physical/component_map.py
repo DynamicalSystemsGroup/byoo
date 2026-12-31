@@ -128,15 +128,6 @@ row(
 )
 engine("b-advance", "advance")
 engine("b-raise-events", "raise events")
-row(
-    "b-verbose-persistence",
-    "verbose persistence",
-    "block",
-    "via",
-    "core",
-    "PD-4",
-    realised_by=["s-ledger-stores"],
-)
 engine("b-ledger-rules", "ledger rules")
 row(
     "b-ledger-pipeline",
@@ -165,15 +156,6 @@ row(
     note="Rows reach the caller as the catalogue and the envelope's `listing`; the rows' computation is the core's operations interface (LB13), which no decision estimates",
 )
 row(
-    "s-verbose-store",
-    "verbose_store",
-    "store",
-    "via",
-    "core",
-    "PD-4",
-    realised_by=["s-ledger-stores"],
-)
-row(
     "s-ledger-stores",
     "ledger_stores",
     "store",
@@ -184,7 +166,6 @@ row(
     why_not_import="Standard-library `os`, `json`, `hashlib`, `datetime` only; the rotating loggers have no case partition, append outcome or read, and no store library is in scope (S4: the mission's default, files by date and case)",
     reason="Partitioned JSON Lines files, the mission's default log store, kept by weighted maximum (4.18 against 3.97 for SQLite per date)",
     serves=[
-        "verbose_store",
         "ledger_stores",
         "K-2",
         "7.3-row-4",

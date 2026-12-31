@@ -203,7 +203,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/physical/component_map.py` | deployment | 1 | PD-9's words 'one process per deployment', which a test reads: a deployment on the custodian's facilities |
 | `spec/physical/trace.py` | deployment | 37 | the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and PD-9's two deployments as two containers |
-| `tests/functional/test_derivation_trials.py` | deployment | 2 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/functional/test_evaluate_resolution.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `tests/functional/test_example_eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
 | `tests/functional/test_example_eligibility.py` | trajectory | 19 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |

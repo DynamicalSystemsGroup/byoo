@@ -27,7 +27,6 @@ from logical import components, listing
 from logical.components import BASE
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
-from support.block import with_verbose_persistence
 from support.faults import Bias, Dropout, Noise, Stuck
 from support.harness import actuate, permissible
 from support.world import Actuator, EmulatedWorld, Sensor, emulated_world, resolution_instant
@@ -569,10 +568,7 @@ def _functional_bindings():
     return {
         "full": byoo.full(),
         "minimal": minimal,
-        "minimal quiet": with_verbose_persistence(byoo.minimal(), False),
-        "minimal, C-K2 null": with_verbose_persistence(
-            byoo.minimal(null_couplings=("C-K2",)), False
-        ),
+        "minimal, C-K2 null": byoo.minimal(null_couplings=("C-K2",)),
         "a coupling held null with a folded rule check": m.Binding(held, "held", byoo.full().binds),
         "letters": fx.Office().binding(),
         "letters quiet": fx.Office().binding(),

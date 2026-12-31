@@ -9,7 +9,6 @@
 **What reopens it.** The chief engineer choosing SQLite per date; a need to detect deleted lines (add an anchored chain); several hosts or processes appending to one log (another adapter); a named consumer needing strict CloudEvents conformance (string-encode `actor`, `roles`, `versions`); a power-loss test showing `fsync` insufficient on a target volume; a logical event kind for the retention line.
 
 **Traces.**
-logical: verbose_store
 logical: ledger_stores
 logical: K-2
 handed-on: 7.3-row-4
@@ -27,5 +26,5 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 265
 adapter_lines: 0
-serves: [verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
+serves: [ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
 ```
