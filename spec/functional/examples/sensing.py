@@ -121,6 +121,9 @@ class Watch:
         return sorted({(u.case, k) for _, phi in GUARDS[u.action] for k in K_PHI[phi.__name__]})
 
     def intake(self, i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         d, found = i["draft"], []
         if d.action not in MOVES:
             found = [("undeclared action", d.action)]
@@ -165,11 +168,14 @@ class Watch:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
+        if ex.moved(d, o):
             sigma[d.move.case] = Pos(MOVES[d.move.action])
-        return {"held": HeldState(sigma, held.y, held.n + 1)}
+        return {"held": HeldState(sigma, held.y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
@@ -268,6 +274,8 @@ class Post:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u, written = d.move, tuple(sorted(WR.get(d.move.action, ())))
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items())
@@ -295,7 +303,7 @@ class Post:
         """The rig's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }

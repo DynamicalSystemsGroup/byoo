@@ -61,7 +61,7 @@ STAGES = {
     5: ("measure inputs", "oracle calls", "metric evaluation", "rule check"),
     6: ("decide",),
     7: ("actuate", "advance"),
-    8: ("raise events", "verbose persistence", "ledger rules", "ledger pipeline", "reply"),
+    8: ("raise events", "ledger rules", "ledger pipeline", "reply"),
 }
 """Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolution's two inputs from
 outside and are not in 4.1's table: they form stage 0. The rule check is placed in stage 5, with the estimate

@@ -71,12 +71,12 @@ def test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_bl
     binding = Office().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
+    assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values()) and not binding.folded
     assert binding.filling.off == {"C-K4:binding", "C-K4:condition"}  # only the rule of C-K4
-    resolution, dropped = binding.reduce(), {"verbose persistence"}
-    assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
-    gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"], byoo.WIRES["W-42"]}
+    resolution = binding.reduce()
+    assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks}
+    gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"]}
     assert set(resolution.wires) == set(byoo.RESOLUTION.wires) - gone
     verdict = verify(*build(resolution))
     assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
