@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:29: U4 merged; U4b building
+
+- **U4** merged into `dev` at `266ebd3f` after its last round (delta review PASS on the three frozen items and the two-dot integrity check). Gate: `scripts/check.sh --full` rc 0, 3,836 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `2c2a54b3`. The decision and move state machines are in `spec/functional/base.py`; a move is applied, queued or stale; a refusal event only for a refused decision, the move's state in the decision event.
+- **U4b** (the ACE's approval: σ only from the declared transition in letters, traceability, eligibility and minimal, a planted case red first) building, from `266ebd3f`.
+
 ## Wed 30 Dec 2026, 19:22: U7a-2 built; U4's last round in review
 
 - **U7a-2** at `991f9ab8` (50 files, +299/−785): no rig binds the persisting hookup; the four hookup test files deleted, the bound/unbound variants collapsed, the four stamped readers retargeted to the ledger pipeline; zero per-test differences over the 276 shared tests; R-9's grep 120 to 41, all named against U7a-3. Forced: `work-packages/WP23-rename-list.md` (three rows of deleted files, one count 4 to 2). Two questions with the ACE: no WP18 pruning-list rows for files born after P, and the eight Mission 2-cited test names now false (proposed for U7a-3). Full fresh review running.
