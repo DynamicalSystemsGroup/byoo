@@ -1717,12 +1717,45 @@ def test_batch_6s_row_is_bound(tmp_path, row, expect):
     assert any(expect in p for p in problems), problems
 
 
-def test_the_real_request_6_places_each_finding_the_index_names():
+def findings_view(index_text: str, live: str, repo, root: Path, work: Path) -> tuple[str, Path]:
+    """Request 6 and the tree it is read against: as it stood at batch 6's sent commit, against the tree there
+    (as `sent_view` reads requests 1 to 5), or live at `root` while the cell reads `unsent`."""
+    cell = sent_cells(index_text).get(6, "unsent")
+    if not re.fullmatch("[0-9a-f]{7,40}", cell):
+        return live, root
+    sent = repo.show(cell, REQUESTS_REL + FINDINGS_FILE)
+    assert sent is not None, f"{FINDINGS_FILE} is not at {cell}"
+    repo.export(
+        cell, [*AT_SENT, "tests"], work / cell
+    )  # its evidence cites tests beyond the examples
+    return sent, work / cell
+
+
+def test_request_6_as_sent_is_read_at_its_commit_so_a_later_version_does_not_fail(tmp_path):
+    root = make_root(tmp_path / "live")
+    (root / PARTS).write_text(read(root, PARTS).replace("0.2.", "0.3.", 1), encoding="utf-8")
+    sent = {**planted_files(), REQUESTS_REL + FINDINGS_FILE: findings_request()}
+    row = f"| 6 | {FINDINGS_FILE} | third | `bbb2222` | area | 14 | 0 |"
+    index = findings_index(batch_row=row)
+    live = findings_request()
+    assert any(
+        "is not the contract's Version 0.3" in p for p in findings_problems(index, live, root)
+    )
+    text, tree = findings_view(index, live, Planted({"bbb2222": sent}, {"bbb2222"}), root, tmp_path)
+    assert findings_problems(index, text, tree) == []
+    unsent = findings_index()
+    assert findings_view(unsent, live, Planted({}, set()), root, tmp_path) == (live, root)
+
+
+def test_the_real_request_6_places_each_finding_the_index_names(tmp_path):
     request = REQUESTS_DIR / FINDINGS_FILE
     assert request.is_file(), f"{FINDINGS_FILE} is not written"
     index = INDEX.read_text(encoding="utf-8")
-    assert findings_problems(index, request.read_text(encoding="utf-8"), ROOT) == []
-    assert bears_problems(request.read_text(encoding="utf-8"), rulings_of(index)) == []
+    text, tree = findings_view(
+        index, request.read_text(encoding="utf-8"), GitRepo(ROOT), ROOT, tmp_path
+    )
+    assert findings_problems(index, text, tree) == []
+    assert bears_problems(text, rulings_of(index)) == []
 
 
 APPLIED_IN_BATCHES_4_AND_5 = ("F3", "F4", "Q2", "RK", "X4", "X5", "Q3", "Q7", "X6", "F5")
