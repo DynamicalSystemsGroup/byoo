@@ -407,7 +407,10 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
     if "id" not in head:
         return None, ["numbers: the criteria table needs an Id column"]
     ids = [plain(r[head.index("id")]) for r in ct[0][2:]]
-    weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
+    try:
+        weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
+    except ValueError as err:
+        return None, [f"numbers: a weight cell is not a plain number ({err})"]
     if abs(sum(weights) - 1) < 1e-6:
         scale = 1.0
     elif abs(sum(weights) - 100) < 1e-6:
@@ -416,11 +419,22 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
         return None, [f"numbers: the weights sum to {sum(weights)}, not 1 or 100"]
     cells: dict[str, list[int]] = {}
     stated: list[float] = []
+    places: list[int] = []
     for row in st[0][2:]:
         if "total" in plain(row[0]).lower():
-            stated = [float(re.search(r"\d+\.\d+", c).group()) for c in row[1:]]  # type: ignore[union-attr]
+            found = [re.search(r"\d+(?:\.(\d+))?", c) for c in row[1:]]
+            if not all(found):
+                return None, ["numbers: a Total cell holds no number"]
+            stated = [float(f.group()) for f in found if f]
+            places = [len(f.group(1) or "") for f in found if f]
         else:
-            cells[plain(row[0])] = [int(re.match(r"\**(\d)", c.strip()).group(1)) for c in row[1:]]  # type: ignore[union-attr]
+            lead = [re.match(r"\**(\d)", c.strip()) for c in row[1:]]
+            if not all(lead):
+                bad = next(c for c, m in zip(row[1:], lead, strict=True) if not m)
+                return None, [
+                    f"numbers: the Scores cell {bad.strip()!r} does not start with a digit"
+                ]
+            cells[plain(row[0])] = [int(m.group(1)) for m in lead if m]
     if set(cells) != set(ids) or not stated:
         return None, ["numbers: the Scores rows must be the criteria's ids, then a Total row"]
     return (
@@ -431,6 +445,7 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
             "options": [plain(c).split()[0] for c in st[0][0][1:]],
             "S": [cells[i] for i in ids],
             "totals": stated,
+            "places": places,
         },
         [],
     )
@@ -456,14 +471,24 @@ def number_problems(text: str) -> list[str]:
     flat = " ".join(
         line for line in robust if not line.lstrip().startswith("|")
     )  # prose, not sweep rows
-    for name, want, got in zip(st["options"], st["totals"], totals(st["w"], st["S"]), strict=True):
-        if abs(want - got) > 0.005 + 1e-9:
-            problems.append(f"totals: {name} states {want:.2f}, computed {got:.2f}")
+    for name, want, got, d in zip(
+        st["options"], st["totals"], totals(st["w"], st["S"]), st["places"], strict=True
+    ):
+        if abs(want - got) > 0.5 * 10**-d + 1e-9:
+            problems.append(f"totals: {name} states {want:.{d}f}, computed {got:.{max(d, 2)}f}")
     lead = winners(totals(st["w"], st["S"]))
     names = [st["options"][j] for j in lead]
-    claims = re.findall(r"\b((?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat)
+    claims = []
+    for m in re.finditer(
+        r"\b((?:\w+,\s*)+(?:and )?\w+|(?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat
+    ):
+        names_in = re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(1))
+        at_clause = re.search(r"\bat\s+\d+(?:\.\d+)?,\s*$", flat[: m.start()], re.IGNORECASE)
+        if at_clause or not all(n in st["options"] for n in names_in):
+            continue
+        claims.append(m.group(1))
     for claim in claims:
-        stated = sorted(re.split(r",\s*|\s+and\s+", claim))
+        stated = sorted(re.split(r",\s*(?:and\s+)?|\s+and\s+", claim))
         if stated != sorted(names):
             problems.append(
                 f"tie: the study states a tie of {', '.join(stated)}, computed leaders {', '.join(names)}"
@@ -472,4 +497,24 @@ def number_problems(text: str) -> list[str]:
         problems.append(
             f"tie: the base totals tie for the lead ({', '.join(names)}) and the study does not say so"
         )
+    problems += unranked_problems(text)
     return problems
+
+
+NOT_RANKED = re.compile(
+    r"\b((?:\w+, )*\w+ (?:and|against) \w+) (?:are |is )?not ranked|(?:does|do) not rank them"
+)
+SHARED_DECISION = re.compile(
+    r"\b(share[sd]?|same|identical|no (?:new )?dependency)\b", re.IGNORECASE
+)
+
+
+def unranked_problems(text: str) -> list[str]:
+    """`Not ranked` is for options making the same decision: the paragraph or bullet, or the Recommendation, names it."""
+    units = [u for chunk in re.split(r"\n\s*\n", text) for u in re.split(r"\n(?=\s*[-*] )", chunk)]
+    recommendation = "\n".join(block(text, "Recommendation") or [])
+    return [
+        "not ranked: the line names no shared decision"
+        for unit in units
+        if NOT_RANKED.search(unit) and not SHARED_DECISION.search(unit + "\n" + recommendation)
+    ]

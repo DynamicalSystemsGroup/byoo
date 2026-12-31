@@ -139,3 +139,66 @@ def test_planted_tie_stated_where_there_is_none():
 def test_a_tie_at_an_end_of_a_sweep_is_not_a_claim_about_the_lead():
     row = "| Criterion (base) | Flip point of the leader (A) |\n|---|---|\n| X1 (50) | at 0, A and B tie; none in 0 to 100 |\n\nMethod:"
     assert number_problems(swapped(GOLD, "Method:", row)) == []
+
+
+def test_planted_not_ranked_names_no_shared_decision():
+    problems = number_problems(GOLD + "\n**Rec. A and B are not ranked.** Nothing more.\n")
+    assert has(problems, "not ranked: the line names no shared decision")
+
+
+def test_not_ranked_with_the_shared_core_named_is_accepted():
+    assert number_problems(GOLD + "\nA and B are not ranked. They share this core.\n") == []
+
+
+def test_not_ranked_with_no_dependency_in_the_recommendation_is_accepted():
+    text = GOLD + "\nThe study does not rank them.\n"
+    text += "\n## Recommendation\n\nEither costs no dependency.\n"
+    assert number_problems(text) == []
+
+
+def test_a_tie_at_an_end_of_a_sweep_in_prose_is_not_a_claim_about_the_base_lead():
+    assert number_problems(swapped(GOLD, "Method:", "At 100, A and B tie. Method:")) == []
+
+
+def test_a_tie_of_names_that_are_not_options_is_not_a_claim():
+    assert number_problems(swapped(GOLD, "Method:", "Fast and slow tie. Method:")) == []
+
+
+def test_a_tie_with_an_oxford_comma_is_read():
+    assert has(
+        number_problems(swapped(GOLD, "Method:", "A, B, and C tie; not ranked. Method:")),
+        "states a tie of A, B, C",
+    )
+
+
+def test_planted_total_off_by_one_hundredth():
+    assert has(number_problems(swapped(GOLD, "**3.70**", "**3.71**")), "totals", "A states 3.71")
+
+
+def test_planted_near_tie_is_not_a_tie():
+    text = tie_study("A and B tie.")
+    for old, new in (
+        ("| 50 |", "| 51 |"),
+        ("| 30 |", "| 29 |"),
+        ("**3.70** | **3.70**", "**3.73** | **3.71**"),
+        ("**2.90**", "**2.89**"),
+    ):
+        text = swapped(text, old, new)
+    assert has(number_problems(text), "states a tie of A, B", "computed leaders A")
+
+
+def test_planted_weight_cell_that_is_not_a_number_is_a_problem_not_a_crash():
+    assert has(number_problems(swapped(GOLD, "| 20 |", "| 20% |")), "numbers:", "20%")
+
+
+def test_planted_score_cell_that_is_not_a_digit_is_a_problem_not_a_crash():
+    assert has(
+        number_problems(swapped(GOLD, "| 3: r | 3: r | 5: r |", "| n/a | 3: r | 5: r |")),
+        "numbers:",
+        "n/a",
+    )
+
+
+def test_a_total_to_one_decimal_is_held_to_one_decimal():
+    assert number_problems(swapped(GOLD, "**3.70**", "**3.7**")) == []
+    assert has(number_problems(swapped(GOLD, "**3.70**", "**3.8**")), "totals", "A states 3.8")
