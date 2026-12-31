@@ -163,7 +163,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
 | WP28-U1a | test engineer | WP28-U1 | merged | | the skeleton, coverage and form checks; merged `ab5c5284` |
 | WP28-U1b-1 | test engineer | WP28-U1b | merged | | the parser, totals and stated tie; merged `79e2b963` |
-| WP28-U1b-2 | test engineer | WP28-U1b2 | fix round (an identifier rename) | | the sweeps and draws; S3, S6, S8 to rule on |
+| WP28-U1b-2 | test engineer | WP28-U1b2 | merged | | the sweeps and draws; S3's phrase; merged `cd904181` |
 | WP28-U2 | study writer | WP28-S1 | merged | | S1, the world model (`69cf25f6`) |
 | WP28-U3 | study writer | WP28-S3 | merged | | S3, metrics (`69cf25f6`) |
 | WP28-U4 | study writer | WP28-S6 | merged | | S6, playbooks (`69cf25f6`) |
