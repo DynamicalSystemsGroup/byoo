@@ -1,0 +1,14 @@
+WP30-U4: THE 8.1 OPTION SHEET. Expert writer: an engineer who has built append-only logs, event-sourced systems and permissioned ledgers. Fresh to byoo.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U4, branch WP30-U4. Read first: wp30-brief-common.txt and wp30-fifth-sitting-common.txt (both in work-packages/briefs/); requests/8-sequencing.md section 8.1 (the question, its evidence and its four options); C-B3 (notes/mission-2/architecture/contracts/bindings.md: C-B3.5, C-B3.8, C-B3.9, C-B3.13, C-B3.18) and C-B5.16, C-B5.33 (adapter.md); request 6's question 6.6 (requests/6-phase-3-findings.md), whose option (b), one chain per event kind, request 8 left out; the research record notes/mission-3/research/sequencing/ (README.md, sources-ledgers.md) for what production systems do. spec/functional/base.py (`entry`, `check_chain`, `Envelope`) shows today's behaviour.
+
+Why: he declined to rule 8.1 as asked; he wants a sheet legible enough for an informed call. Write for a reader who designs mechanisms and is not a ledger engineer.
+
+Write notes/mission-3/design/sheets/8.1-chain-options.md (a new folder; index it wherever the design record's checks require, and say where):
+- Two or three sentences on what is being decided, in plain words: where a case entry's link to the one before it is made, and what chain the events with no case form, and why it matters (a retry after the head moved; one picture for every reader).
+- One section per option: (a) to (d) as request 8 states them, and request 6's per-event-kind chain as (e) only if you judge it worth restoring (say why either way). For each: what it means, in two or three plain sentences; pros; cons; what it costs to build (which contract clauses and spec/ symbols change, taken from request 8's "What a ruling changes", with a rough size); and what production systems do, each claim with a public source (link, publisher, date read) or a pointer into the research record.
+- A comparison table (options as rows; columns such as retry safety, one picture, per-case reading, events with no case, build cost).
+- No recommendation and no ranking; order (a) first, as today. Do not lean in adjectives.
+About one to two pages; under 60 lines.
+
+Report as wp30-brief-common.txt says.

@@ -1,0 +1,11 @@
+WP30, AFTER THE FIFTH SITTING: COMMON LINES (PM14, Thu 31 Dec 2026). Units WP30-U4 to WP30-U7 start here, after work-packages/briefs/wp30-brief-common.txt, whose lines all hold except its size line.
+
+Basis: WP30's text (notes/mission-3/design/sequencing.md; contracts C-P2 0.8, C-P4 0.4, C-B1 0.6, C-B3 0.6, C-B5 0.11) and request 8 (notes/mission-3/design/requests/8-sequencing.md) were approved as written and are merged. His answers to request 8 and the ACE's reading of each are the two rows of Thu 31 Dec 2026 at 12:58 and 14:46 in work-packages/WP30-decisions.md; his words are in notes/inputs/sequencing-engine.md. Read his words there and cite them by time; quote him nowhere in what you write. Attribute each reading to the ACE.
+
+Size (the ACE, 31 Dec): under 60 hand-written lines per unit, counted as added plus changed lines in `git diff --stat`. Estimate before writing; if your unit cannot fit, stop before writing and report the split you propose.
+
+Your output comes back to him with the other units' in one sitting. Each unit is reviewed fresh before it goes.
+
+Guards for every unit: write nothing under spec/, tests/, scripts/, docs/vocabulary/ (the glossary changes only by his ruling), pyproject.toml or uv.lock. Do not edit requests/8-sequencing.md: a sent request may gain only Ruled rows, which are the PM's. Commit on your unit branch only; do not merge or push.
+
+Checks to run and paste: `uv run --frozen ruff format --check .`; the prose vocabulary check (in wp30-brief-common.txt); `uv run --frozen pytest tests/scripts/test_design_record.py tests/scripts/test_trade_studies.py tests/scripts/test_research_record.py tests/scripts/test_record_pointers.py tests/scripts/test_glossary_rulings.py -q`.
