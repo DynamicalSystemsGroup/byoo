@@ -70,6 +70,13 @@ REQUEST_FILES = {
     4: "4-hookups.md",
     5: "5-ledger-and-logs.md",
 }
+FINDINGS_FILE = (
+    "6-phase-3-findings.md"  # batch 6 is read from the index's Findings table, not from ITEMS
+)
+FINDINGS = 14  # the findings whose Request cell names a question of request 6
+FINDINGS_COLUMNS = ["id", "finding", "study", "request", "ruling"]
+FINDING_ID = re.compile(r"\bS\d+ F\d+(?: \(remainder\))?|\bV\d\b")
+IN_SIX = re.compile(r"request 6, (6\.\d+)")
 QUESTIONS, NOTICES = 15, 1
 TOTALS = ["fifteen questions and one notice", "change 14, new 2, ruling 3, none 1"]
 QUESTION_LABELS = ["Items", "Contract", "Question", "Evidence", "Options", "What a ruling changes"]
@@ -397,6 +404,9 @@ def index_problems(text: str, root: Path, at_sent: dict[int, Path] | None = None
         ]
     batches, shape = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
     problems += shape
+    batches = [
+        r for r in batches if plain(r[0]) in map(str, REQUEST_FILES)
+    ]  # batch 6: findings_problems
     files = [plain(r[1]) for r in batches]
     if not shape and files != list(REQUEST_FILES.values()):
         problems.append(f"Batches: the requests must be {', '.join(REQUEST_FILES.values())}")
@@ -667,6 +677,116 @@ def cross_problems(requests: dict[str, str]) -> list[str]:
         problems.append(f"{questions} questions, and there must be {QUESTIONS}")
     if notices != NOTICES:
         problems.append(f"{notices} notices, and there must be {NOTICES}")
+    return problems
+
+
+# --- the checks: request 6, the findings --------------------------------------------------------------
+
+
+def findings_rows(text: str) -> list[list[str]]:
+    """The body rows of the index's Findings table."""
+    lines = section(text, "Sources") or []
+    start = next((i for i, x in enumerate(lines) if x.strip() == "### Findings"), None)
+    rest = lines[start + 1 :] if start is not None else []
+    rest = rest[: next((i for i, x in enumerate(rest) if x.startswith("### ")), len(rest))]
+    return table_in(rest, "Findings", FINDINGS_COLUMNS)[0]
+
+
+def finding_evidence_problems(text: str, root: Path) -> list[str]:
+    """What is wrong with a finding's Evidence: a test not defined, or neither a test nor `no test pins it` with a clause and symbol."""
+    problems = [
+        f"{path}::{func}: not defined"
+        for path, func in TEST_REF.findall(text)
+        if not (root / path).is_file() or func not in defined_names(root / path)
+    ]
+    clause = (
+        "no test pins" in text.lower()
+        and CONTRACT_ID.search(text)
+        and any("::" in ref for ref in SPEC_REF.findall(text))
+    )
+    if not TEST_REF.search(text) and not clause:
+        problems.append(
+            "Evidence: no pinned test, and no `no test pins` with a clause and a symbol"
+        )
+    return problems + spec_problems(text, root)
+
+
+def findings_problems(index_text: str, request_text: str, root: Path) -> list[str]:
+    """What is wrong with request 6 and its index rows: the Findings rows against the questions, each question's form, batch 6's row.
+
+    A Findings row names its question in its Request cell (`request 6, 6.m`); it must stand in exactly that question.
+    """
+    problems: list[str] = []
+    want: dict[str, str] = {}
+    for row in findings_rows(index_text):
+        ident = plain(row[0])
+        if match := IN_SIX.search(row[3]):
+            want[ident] = match.group(1)
+        elif "batch for his sitting" in row[3]:
+            problems.append(
+                f"{ident}: still reads batch for his sitting, and must name its question"
+            )
+    if len(want) != FINDINGS:
+        problems.append(f"Findings: {len(want)} rows name request 6, and there must be {FINDINGS}")
+    got: dict[str, list[str]] = {}
+    heads: list[str] = []
+    for heading, body in blocks(request_text):
+        head = QUESTION_HEAD.match(heading)
+        if not head or head.group(1) != "6":
+            problems.append(f"{heading}: a heading of request 6 must be `### 6.m <name>`")
+            continue
+        heads.append(f"6.{head.group(2)}")
+        found, texts = label_texts(body)
+        problems += [f"{heading}: {p}" for p in label_problems(found, QUESTION_LABELS)]
+        items = FINDING_ID.findall(texts.get("Items", ""))
+        if not items:
+            problems.append(f"{heading}: Items names no finding")
+        for ident in items:
+            got.setdefault(ident, []).append(heads[-1])
+        problems += [
+            f"{heading}: {p}"
+            for p in contract_cell_problems(texts.get("Contract", ""), root)
+            + finding_evidence_problems(texts.get("Evidence", ""), root)
+        ]
+        if not texts.get("Question", "").endswith("?"):
+            problems.append(f"{heading}: the Question cell must end in a question mark")
+        problems += [
+            f"{heading}: {p}"
+            for p in options_problems(
+                texts.get("Options", ""), texts.get("What a ruling changes", "")
+            )
+        ]
+    for ident, place in want.items():
+        if not got.get(ident):
+            problems.append(f"{ident}: in no question of request 6")
+        elif got[ident] != [place]:
+            problems.append(
+                f"{ident}: placed at {', '.join(got[ident])}, and the index gives {place}"
+            )
+    problems += [
+        f"{i}: in a question, and no Findings row names request 6 for it"
+        for i in got
+        if i not in want
+    ]
+    rows, shape = table_in(section(index_text, "Batches"), "Batches", BATCH_COLUMNS)
+    six = [r for r in rows if plain(r[0]) == "6"]
+    if not six:
+        return problems + shape + ["Batches: no row for batch 6"]
+    row = six[0]
+    counts = (str(len(set(want.values()))), "0")
+    if plain(row[1]) != FINDINGS_FILE:
+        problems.append(f"Batches: batch 6's request must be {FINDINGS_FILE}")
+    if not SENT_CELL.fullmatch(plain(row[3])):
+        problems.append("Batches: batch 6: sent must be a short commit or unsent")
+    if (plain(row[5]), plain(row[6])) != counts or len(heads) != int(counts[0]):
+        problems.append(f"Batches: batch 6 has {counts[0]} questions and {counts[1]} notices")
+    if not any(
+        f"Batch 6: {FINDINGS} findings in {counts[0]} questions" in x
+        for x in section(index_text, "Batches") or []
+    ):
+        problems.append(
+            f"Batches: the totals must say: Batch 6: {FINDINGS} findings in {counts[0]} questions"
+        )
     return problems
 
 
@@ -1490,6 +1610,119 @@ def test_requests_open_to_a_sitting_cite_each_ruled_question_as_ruled():
     ]  # a ruled request keeps its questions as they were put
     texts = {name: (REQUESTS_DIR / name).read_text(encoding="utf-8") for name in open_}
     assert {n: bears_problems(t, rulings) for n, t in texts.items()} == {n: [] for n in open_}
+
+
+# --- request 6: the findings -----------------------------------------------------------------------
+
+
+def findings_index(request_cell: str = "request 6, 6.1", batch_row: str | None = None) -> str:
+    """An index with fourteen Findings rows, two of them named in planted questions, and a batch 6 row."""
+    rows = [("S1 F1", request_cell), ("V1", "request 6, 6.2")]
+    rows += [(f"S{n} F9", f"request 6, 6.{n}") for n in range(3, 15)]
+    table = "\n".join(f"| {i} | f | S | {c} | awaits |" for i, c in rows)
+    table += "\n| S2 F2 | f | S | none: phase 4 input | a phase 4 input |"
+    row = batch_row or f"| 6 | {FINDINGS_FILE} | third | unsent | area | 14 | 0 |"
+    return (
+        "# The design record\n\n## Batches\n\n"
+        "| batch | request | sitting | sent | contract area | questions | notices |\n|---|---|---|---|---|---|---|\n"
+        f"{row}\n\nTotals: Batch 6: 14 findings in 14 questions.\n\n"
+        "## Sources\n\n### Findings\n\n| Id | Finding | Study | Request | Ruling |\n|---|---|---|---|---|\n"
+        f"{table}\n\n### Items for his sight\n"
+    )
+
+
+def findings_request(ids: Iterable[str] = ("S1 F1", "V1")) -> str:
+    """Fourteen planted questions: the first two take `ids`, the rest the planted rows."""
+    named = [*ids, *[f"S{n} F9" for n in range(3, 15)]]
+    return "\n".join(good_question(i, f"### 6.{n} finding {n}") for n, i in enumerate(named, 1))
+
+
+def test_the_planted_findings_are_in_form(tmp_path):
+    assert findings_problems(findings_index(), findings_request(), make_root(tmp_path)) == []
+
+
+FINDING_FAULTS = [
+    ("**Evidence.**", "**Evidences.**", "missing label: Evidence"),
+    ("C-P1 (Version 0.2)", "C-P1 (Version 0.1)", "Version 0.1 is not the contract's Version 0.2"),
+    ("test_q1_a", "test_q9_a", "test_q9_a: not defined"),
+    ("- (b) change it.\n", "", "1 lettered options, and there must be two to four"),
+    (
+        "What must the base do with a law?",
+        "What the base does with a law.",
+        "must end in a question mark",
+    ),
+]
+
+
+@pytest.mark.parametrize(("old", "new", "expect"), FINDING_FAULTS)
+def test_each_fault_in_a_finding_question_is_named(tmp_path, old, new, expect):
+    request = replaced(findings_request(), old, new)
+    problems = findings_problems(findings_index(), request, make_root(tmp_path))
+    assert any(expect in p for p in problems), problems
+
+
+def test_a_finding_without_a_test_may_stand_on_a_clause_and_a_symbol(tmp_path):
+    cite = "`tests/contract_examples/test_x.py::test_q1_a` shows today."
+    stands = "No test pins it; C-P1 (Version 0.2) and `spec/functional/base.py::Read` say it."
+    ok = replaced(findings_request(), cite, stands)
+    assert findings_problems(findings_index(), ok, make_root(tmp_path)) == []
+    bare = replaced(findings_request(), cite, "It is so.")
+    problems = findings_problems(findings_index(), bare, tmp_path)
+    assert any("no pinned test" in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("index", "request_ids", "expect"),
+    [
+        (findings_index(), ("S1 F1",), "V1: in no question of request 6"),
+        (
+            findings_index(),
+            ("S1 F1", "S1 F1"),
+            "S1 F1: placed at 6.1, 6.2, and the index gives 6.1",
+        ),
+        (
+            findings_index("request 6, 6.2"),
+            ("S1 F1", "V1"),
+            "S1 F1: placed at 6.1, and the index gives 6.2",
+        ),
+        (
+            findings_index("batch for his sitting"),
+            ("S1 F1", "V1"),
+            "S1 F1: still reads batch for his sitting",
+        ),
+    ],
+)
+def test_each_finding_row_stands_in_exactly_the_question_it_names(
+    tmp_path, index, request_ids, expect
+):
+    problems = findings_problems(index, findings_request(request_ids), make_root(tmp_path))
+    assert any(expect in p for p in problems), problems
+
+
+@pytest.mark.parametrize(
+    ("row", "expect"),
+    [
+        ("| 6 | 6-x.md | third | unsent | area | 14 | 0 |", f"request must be {FINDINGS_FILE}"),
+        (f"| 6 | {FINDINGS_FILE} | third | later | area | 14 | 0 |", "sent must be a short commit"),
+        (
+            f"| 6 | {FINDINGS_FILE} | third | unsent | area | 9 | 0 |",
+            "batch 6 has 14 questions and 0 notices",
+        ),
+    ],
+)
+def test_batch_6s_row_is_bound(tmp_path, row, expect):
+    problems = findings_problems(
+        findings_index(batch_row=row), findings_request(), make_root(tmp_path)
+    )
+    assert any(expect in p for p in problems), problems
+
+
+def test_the_real_request_6_places_each_finding_the_index_names():
+    request = REQUESTS_DIR / FINDINGS_FILE
+    assert request.is_file(), f"{FINDINGS_FILE} is not written"
+    index = INDEX.read_text(encoding="utf-8")
+    assert findings_problems(index, request.read_text(encoding="utf-8"), ROOT) == []
+    assert bears_problems(request.read_text(encoding="utf-8"), rulings_of(index)) == []
 
 
 APPLIED_IN_BATCHES_4_AND_5 = ("F3", "F4", "Q2", "RK", "X4", "X5", "Q3", "Q7", "X6", "F5")
