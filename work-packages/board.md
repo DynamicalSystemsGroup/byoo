@@ -200,10 +200,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |
 | WP30 | PM14 (ACE accepts) | dev | active | | the sequencing engine to design parity; scope approved by the ACE 2026-12-31 08:33 (`WP30-decisions.md`) |
-| WP30-U1 | builder | WP30-U1 | active | | the spike: one interleaved fixture under two sequencing-rule declarations, and the needs it found (brief `briefs/wp30-u1-brief.txt`) |
-| WP30-U2a | researcher | WP30-U2a | active | | production permissioned ledgers and smart-contract systems (brief `briefs/wp30-u2a-brief.txt`) |
-| WP30-U2b | researcher | WP30-U2b | active | | BlockScience's MAIDS, GDS and cadCAD, and what they cite (brief `briefs/wp30-u2b-brief.txt`) |
-| WP30-U2c | researcher | WP30-U2c | active | | economic games that estimate; mechanism and market design via GDS and MAIDS (brief `briefs/wp30-u2c-brief.txt`) |
+| WP30-U1 | builder | WP30-U1 | built | | the spike at `5e3b9bf43`; fresh review PASS WITH FIXES (six); fix round, then a delta review (brief `briefs/wp30-u1-brief.txt`) |
+| WP30-U2a | researcher | WP30-U2a | review | | `sources-ledgers.md` at `bf1430e7f`, in fresh review (brief `briefs/wp30-u2a-brief.txt`) |
+| WP30-U2b | researcher | WP30-U2b | review | | `sources-blockscience.md` at `34f548a2a`, in fresh review (brief `briefs/wp30-u2b-brief.txt`) |
+| WP30-U2c | researcher | WP30-U2c | review | | `sources-mechanisms.md` at `d4c825e87`, in fresh review (brief `briefs/wp30-u2c-brief.txt`) |
 | WP30-U2d | researcher | | todo | U1, U2a to U2c | the research record's README: the comparison, a finding per folded question, 6.4's study for the ACE's call |
 | WP30-U3 | interface designer | | todo | U2d | the design, its trace and request 7, reviewed fresh, for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
