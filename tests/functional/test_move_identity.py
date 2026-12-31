@@ -1,0 +1,140 @@
+"""A move's identity (C-B5.26, C-B1.2): resolved once per case, spent by an admitted decision, no way round a token.
+
+Expected values come from the contract's text, never from the code under test.
+"""
+
+from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
+from functional.evaluate import Evaluator
+from functional.examples.minimal import Desk
+from functional.model import Binding
+
+X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
+
+
+def move(who, case, text, identity=None, shock=None, **params):
+    return {
+        "request": {
+            "credential": f"tok-{who}",
+            "draft": Act("write", case, {"text": text, **params}, identity),
+        },
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def play(*asks, x=X0):
+    ev, seen = Evaluator(Desk().binding(), **BASE), []
+    for a in asks:
+        x, v = ev.resolve(x, a)
+        seen.append(v["reply.result"])
+    return x, seen
+
+
+def test_a_repeat_with_the_identity_actuates_nothing_and_returns_the_first_moves_state():
+    x, (first, repeat) = play(move("ana", "c1", "x", "m1"), move("ana", "c1", "y", "m1"))
+    assert x["world"] == {("c1", "text"): ("x", 1)}  # one write: the second value never lands
+    assert first.move_result == MoveResult("applied", ("text",)) == repeat.move_result
+    assert x["held"].n == 2
+
+
+def test_a_repeat_with_none_is_a_new_move_and_writes_again():
+    x, (_, again) = play(move("ana", "c1", "x"), move("ana", "c1", "y"))
+    assert x["world"] == {("c1", "text"): ("y", 2)}
+    assert again.move_state == "applied"
+
+
+def test_a_refused_decision_spends_no_identity_and_a_later_call_is_decided_afresh():
+    x, (refused, later) = play(move("zed", "c1", "x", "m1"), move("ana", "c1", "x", "m1"))
+    assert isinstance(refused.decision, Refusal) and refused.move_result is None
+    assert later.move_state == "applied" and x["world"] == {("c1", "text"): ("x", 1)}
+
+
+def test_two_cases_use_one_identity_independently():
+    x, (one, two) = play(move("ana", "c1", "x", "m1"), move("ana", "c2", "y", "m1"))
+    assert one.move_state == two.move_state == "applied"
+    assert x["world"] == {("c1", "text"): ("x", 1), ("c2", "text"): ("y", 1)}
+
+
+def test_an_identity_with_an_old_token_is_a_mismatch_all_the_same():
+    outside = Shock({("c1", "text"): "Made outside"})
+    x, (first,) = play(move("ana", "c1", "x", "m1", outside))
+    assert first.move_result == MoveResult("stale")
+    assert x["world"] == {("c1", "text"): ("Made outside", 1)}  # nothing written over it
+
+
+def submit_then_repeat():
+    """A draft, then a submit with identity m1 that moves c1 to review, where a write is not afforded, then its repeat."""
+    ev = Evaluator(Desk().binding(), **BASE)
+    x, _ = ev.resolve(X0, move("ana", "c1", "x"))
+    x, first = ev.resolve(x, move("ana", "c1", "x", "m1", submit=True))
+    after = x
+    x, again = ev.resolve(x, move("ana", "c1", "z", "m1"))
+    return after, x, first, again
+
+
+def test_a_repeat_is_not_decided_again_where_the_checks_would_now_refuse_it():
+    after, x, first, again = submit_then_repeat()
+    assert after["held"].sigma["c1"].stage == "review"  # the first move moved the position
+    reply, repeat = first["reply.result"], again["reply.result"]
+    assert isinstance(
+        repeat.decision, Permissible
+    )  # a write at review is not afforded: it is not decided
+    assert repeat.decision.move == reply.decision.move and repeat.move_result == reply.move_result
+    assert (
+        repeat.decision.move.params == reply.decision.move.params == {"text": "x", "submit": True}
+    )
+    assert x["held"].sigma == after["held"].sigma and x["world"] == after["world"]
+
+
+def test_a_repeat_raises_one_decision_event_marked_a_repeat_and_no_actuation_event():
+    _, _, first, again = submit_then_repeat()
+    both = [*first["raise events.events"], *again["raise events.events"]]
+    assert [e.kind for e in both].count("actuation") == 1
+    events = again["raise events.events"]
+    assert [e.kind for e in events] == ["decision"]
+    assert events[0].payload["repeat"] is True
+    assert events[0].payload["move_result"] == first["reply.result"].move_result
+
+
+def spent_by_ana():
+    ev = Evaluator(Desk().binding(), **BASE)
+    x, first = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    return ev, x, first
+
+
+def test_an_unverified_credential_naming_a_spent_identity_is_refused_at_identification():
+    ev, x, _ = spent_by_ana()
+    _, v = ev.resolve(x, move("zed", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert isinstance(reply.decision, Refusal) and reply.move_result is None
+    assert [r[0] for r in reply.decision.refusals] == ["identify"]
+    assert reply.decision.refusals[0][1] == ("credential not verified",)
+
+
+def test_another_verified_actor_naming_a_spent_identity_is_refused_and_sees_nothing_of_it():
+    ev, x, _ = spent_by_ana()
+    x2, v = ev.resolve(x, move("ben", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert isinstance(reply.decision, Refusal) and reply.move_result is None
+    assert reply.decision.refusals == (
+        ("role check", ("not permissible to the role",), ("write",)),
+    )
+    assert reply.decision.move is None  # not the first move's
+    events = v["raise events.events"]
+    assert "repeat" not in repr(events) and "actuation" not in [e.kind for e in events]
+    assert all("move_result" not in e.payload or e.payload["move_result"] is None for e in events)
+    assert "tokens" not in repr(reply) and x2["world"] == x["world"]
+
+
+def test_a_repeat_whose_authority_gives_no_actor_is_refused_and_not_replayed():
+    desk = Desk()
+    unwrapped = Binding(
+        desk.review.filling(), "desk", {**desk.binding().binds, "identify": desk.identify}
+    )
+    ev = Evaluator(unwrapped, **BASE)
+    x, _ = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    x2, v = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert reply.decision == Refusal(
+        None, (("role check", ("not permissible to the role",), ("write",)),)
+    )
+    assert reply.move_result is None and x2["world"] == x["world"]
