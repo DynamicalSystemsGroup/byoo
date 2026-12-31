@@ -104,17 +104,26 @@ PARAMS |= {"sign": {"signature"}, "return": set(), "send": set()}
 AFFORDED = {None: {"open"}, "intake": {"submit"}, "drafting": {"write", "finish"}}
 AFFORDED |= {"signing": {"sign", "return", "send"}, "sent": set()}
 """Aff_P by stage, None for no case yet: open starts a case in intake, the entry stage."""
-MOVES = {"open": "intake", "submit": "drafting", "write": "drafting", "finish": "signing"}
-MOVES |= {"sign": "signing", "return": "drafting"}
+MOVES = {
+    a: Pos(s) for a, s in {"open": "intake", "submit": "drafting", "write": "drafting"}.items()
+}
+MOVES |= {
+    a: Pos(s) for a, s in {"finish": "signing", "sign": "signing", "return": "drafting"}.items()
+}
+MOVES["send"] = Pos("sent", status="closed")
 SCOPE = {"intake": {"request"}, "drafting": {"draft"}, "signing": {"signature"}, "sent": set()}
 """The write scope of each stage; no stage has an AICC step."""
 WRITES = {"open": "request", "write": "draft", "sign": "signature"}
 """Wr(a, p): the variable an action writes, from its parameter of that name."""
 
 
+TRANSITIONS = frozenset(MOVES)
+"""The actions that declare a stage transition: the keys of MOVES, the one table τ reads."""
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: each action leads to one stage, wherever it starts; send closes the case."""
-    return Pos("sent", status="closed") if action == "send" else Pos(MOVES[action])
+    return MOVES[action]
 
 
 def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
@@ -482,8 +491,10 @@ class Office:
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
         before = held.sigma.get(u.case)
         after = (
-            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
-        )  # a declared action of a case
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":

@@ -106,13 +106,18 @@ SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
 WR = {"amend": {"draft"}, "release": {"released"}}
 """Wr(a, p): amend writes the draft it declares; release marks the draft released, by δ."""
 MOVES = {"amend": Pos("amend"), "submit": Pos("review")}
-MOVES["release"] = Pos("released", status="closed")
+MOVES |= {"review": Pos("amend"), "release": Pos("released", status="closed")}
+"""A review sent back leads to amend; a passed one is approved at review, which τ decides by the verdict."""
+
+
+TRANSITIONS = frozenset(MOVES)
+"""The actions that declare a stage transition: the keys of MOVES, the one table τ reads."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: a passed review approves the amendment for release, a failed one sends it back."""
-    if action == "review":
-        return Pos("review", status="approved") if p.get("verdict") == "pass" else Pos("amend")
+    if action == "review" and p.get("verdict") == "pass":
+        return Pos("review", status="approved")
     return MOVES[action]
 
 
@@ -469,8 +474,10 @@ class Board:
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
         before = held.sigma.get(u.case)
         after = (
-            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
-        )  # a declared action of a case
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
