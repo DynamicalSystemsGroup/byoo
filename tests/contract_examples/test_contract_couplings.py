@@ -38,7 +38,7 @@ def flag(v: object) -> bool:
     return isinstance(v, bool)
 
 
-def verdict(v: object) -> bool:
+def three_valued(v: object) -> bool:
     """The answer's schema: true, false or cannot be determined, with or without a reason."""
     return v is None or isinstance(v, bool | Undetermined)
 
@@ -60,7 +60,7 @@ class Stub:
         return self.says
 
 
-def coupling(fn, name=NAME, condition="cleared", facts=None, answer=verdict) -> Coupling:
+def coupling(fn, name=NAME, condition="cleared", facts=None, answer=three_valued) -> Coupling:
     facts = {"pressure": real} if facts is None else facts
     return Coupling(name, condition, facts, answer, fn)
 
@@ -196,6 +196,16 @@ def test_a_malformed_declaration_is_a_conformance_finding_naming_the_coupling_an
     with pytest.raises(ValueError, match=f"{NAME!r}.*malformed") as found:
         game(coupling(Stub(), **fault))
     assert "the-secret-value" not in str(found.value)
+
+
+def test_two_couplings_answering_one_condition_are_refused_naming_both():
+    with pytest.raises(ValueError, match="'a'.*'b'.*'cleared'"):
+        game(coupling(Stub(True), name="a"), coupling(Stub(False), name="b"))
+
+
+def test_an_answer_of_the_three_values_outside_its_declared_schema_is_a_malformed_answer():
+    v = check(game(coupling(Stub(None), answer=lambda v: isinstance(v, bool))), "open")
+    assert (v.status, v.kinds, v.names) == ("refused", ("malformed answer",), (NAME,))
 
 
 # C-K7.6: one coupling's failure does not stop the others.

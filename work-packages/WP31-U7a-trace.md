@@ -41,6 +41,7 @@ Each has a Revision line citing 09:51. The design record's Contracts table (`not
 | A time-out or an unreachable coupling gives cannot be determined, never a fault | C-K7.5 | C-B2.5's test form and C-B2.6 say so of an oracle; following C-B2.5 carries it over |
 | C-B5.9 and C-B5's Refusals change, beyond the brief's list | C-B5.9; C-B5, Refusals | Before, a coupling's failure was cannot be determined, which C-B5.9 and the Refusals already listed at the first stage; with the failure its own type, leaving them would make C-B5 list the first stage's types short |
 | A binding handler's return is a *handling* (refuse, warn, hold or allow) | C-B5.24; spec/logical/components.py::HANDLINGS | The spec unit applying 6.14 named it so: it is neither a verdict (a check's three values) nor a reply (the adapter's, outward). Plain English for what the cannot-tell handler decides, not a glossary term (the ACE, WP31-decisions). |
+| Two couplings answering one condition | C-K7's Refusals (a malformed declaration); C-P3.3 | A reading of C-K7's Refusals, not new text: refused at assembly naming the condition and both couplings, as C-P3.3 refuses a duplicate; a silent last-wins is a defect (the ACE, WP31-decisions). **for his explicit sight** |
 
 ## Checked and unchanged
 

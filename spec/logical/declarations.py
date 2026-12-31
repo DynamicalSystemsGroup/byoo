@@ -507,7 +507,13 @@ class GameDeclaration:
     def _check_couplings(self) -> None:
         """C-K7.1, at assembly: a coupling answers a condition the rules name, over facts that condition observes."""
         named = {n for a in self.actions for _, n in a.guards}
+        answered: dict[str, str] = {}
         for c in self.couplings:
+            if c.condition in answered:
+                raise ValueError(
+                    f"a malformed declaration: the couplings {answered[c.condition]!r} and {c.name!r} both answer {c.condition!r}"
+                )
+            answered[c.condition] = c.name
             phi = next((x for x in self.conditions if x.name == c.condition), None)
             if phi is None or c.condition not in named:
                 raise ValueError(
