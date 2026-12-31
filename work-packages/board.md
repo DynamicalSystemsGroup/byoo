@@ -191,7 +191,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U12 | study writer | WP28-S9 | merged | | S9, actuator and receipts; re-read after WP27's acceptance (`4b696fad`) |
 | WP28-U13 | study writer | WP28-S5 | merged at 2489017d4 | | S5, ledger (C-P4, C-B3's Envelope and chain) |
 | WP28-U14 | study writer | WP28-S11 | merged at 763c52830 | | S11, the logs' interface; merges after WP27-U8b |
-| WP28-U15a | study writer | WP28-RR1, RR2, RR3 | gating | | R-7's re-reads after WP27's acceptance (`47c866fd7`), all thirteen studies in three writers (brief `briefs/wp28-reread-brief.txt`) |
+| WP28-U15a | study writer | WP28-RR1, RR2, RR3 | merged at 8a83b7454 | | R-7's re-reads after WP27's acceptance (`47c866fd7`), all thirteen studies in three writers (brief `briefs/wp28-reread-brief.txt`) |
 | WP28-U15 | study writer | WP28-U15 | building | | the index closed (studies, findings, physical choices, items for his sight) and Q4's seam (brief `briefs/wp28-u15-brief.txt`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
