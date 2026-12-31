@@ -67,7 +67,7 @@ Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
 
 ## Robustness
 
-A leads B by 0.15, and C, D and E trail by 1.2 or more. The lead is close: B overtakes A at single weights and at one-point cell changes, listed below.
+A leads B by 0.15, and C, D and E trail A by 1.2 or more. The lead is close: B overtakes A at single weights and at one-point cell changes, listed below.
 
 **Method (rerunnable).** Single-weight sweep: for each criterion in turn its weight runs from 0 to 100 and the other six keep their base proportions and are rescaled to sum to 100 minus that weight; totals are recomputed from the Scores table (weighted mean of the scores) at every point, and the flip point is the weight at which another option first leads (a crossing of two totals, solved exactly; the sweep is checked on a 0.01 step). A tie at a weight is not a lead. Scores are not changed. Random draws use the standard library's `random.Random(4)`, a fresh generator for each set. Weights: for each of 20,000 draws, `expovariate(1.0)` per criterion in table order, normalised. Cells: for each of 20,000 draws, for each option and criterion in table order, `choice((-1, 0, 1))` added and clipped to 1 to 5, at base weights. A tie shares the draw. Shares are rounded half up to one decimal place from the draw counts.
 
@@ -84,11 +84,11 @@ A leads B by 0.15, and C, D and E trail by 1.2 or more. The lead is close: B ove
 - **C, D and E are never first.** They lead under no single weight in 0 to 100.
 - **A against B.** B takes the lead at P4 above 20.9 (authoring by plain files), at P6 above 21.7 (one seam for a change of authoring form) and at P3 below 5.9 (a thin core counted almost for nothing). Single cells: one point off A on P1 or P3 hands B the lead, and one point off A on P2 or P4, or one point on B's P2, ties them; one point on B's P3 hands B the lead. Any other one-point change leaves A first.
 - **Random weights** (20,000 draws, each weight exponential and normalised, seed 4): A 66.8% (13,365 draws), B 33.2% (6,635 draws). **Each score shifted by -1, 0 or +1** (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 4; a tie shares the draw): A 55.7%, B 44.2%, C 0.1%.
-- **Flip point named:** if games are mostly written by people who keep plays as files (P4 above 20.9), or a change of authoring form must touch one place for every game (P6 above 21.7), choose B, and place its loader beside assembly, never in the core. The choice is a close one, and rests on the thin core (P3) and nothing to keep (P5).
+- **Flip point named:** if games are mostly written by people who keep plays as files (P4 above 20.9), or a change of authoring form must touch one place for every game (P6 above 21.7), ship B's loader, placed beside assembly and never in the core. A and B are not ranked: the core is the same in both, and whether a loader ships is left to the game or phase 5.
 
 ## Recommendation
 
-**A: own code. Plays stay values of the game's declaration; the core holds them as given, checks them at assembly and returns those a row meets; no tool is added.** Place: **the core**, which already holds it (`spec/logical/declarations.py::Play`, `spec/logical/declarations.py::GameDeclaration`, `spec/logical/components.py::Row`, `spec/logical/listing.py`). A lighter tool would not do because there is none: the slot is a nonempty text and two optional names, and the research record's tests are met by that value alone; no candidate gives a guidance-only slot (the formats read either run what they hold or are written for coding agents alone). For the ACE's call.
+**The core holds A: own code. Plays stay values of the game's declaration; the core holds them as given, checks them at assembly and returns those a row meets; no tool is added. A and B are not ranked.** They share this core; B adds only a loader of about thirty lines outside it, which the scope assigns to the game or phase 5. A's 0.15 lead lies within the study's own noise (B first under 33.2% of random weights and 44.2% of cell shifts), and B's P3 of 4 is a judgement, since B puts nothing in the core. Place: **the core**, which already holds it (`spec/logical/declarations.py::Play`, `spec/logical/declarations.py::GameDeclaration`, `spec/logical/components.py::Row`, `spec/logical/listing.py`). A lighter tool would not do because there is none: the slot is a nonempty text and two optional names, and the research record's tests are met by that value alone; no candidate gives a guidance-only slot (the formats read either run what they hold or are written for coding agents alone). For the ACE's call.
 
 **Physical choices.** The scope assigns none to this study. Recorded as left: the file form in which a game keeps its plays (B's loader, or a play as a skill file, C's layout, in the glossary's one allowed sense). It is the template game's and test support's, phase 5's, since the base opens no file and C-B5 (Version 0.7) clause C-B5.23 has a game outside the repository supply its own declarations. A game may therefore write a play as a skill file and read it in its own code.
 
@@ -103,7 +103,7 @@ To S12, not a finding: C-B5 clause C-B5.22 makes an MCP tool list equal the list
 
 ## Losing options and what would reopen them
 
-- **B (own loader):** reopen if the template game or several games keep plays as files and each rewrites the same loader; then place it in the template game's support, still outside the core (P4 above 20.9).
+- **B (own loader, not ranked against A):** reopen if the template game or several games keep plays as files and each rewrites the same loader; then place it in the template game's support, still outside the core (P4 above 20.9).
 - **C (Agent Skills layout):** reopen if games want their plays read by assistants as skill files, with the loader refusing `allowed-tools`; it is B with another file form, and needs a YAML reader as a component's dependency. The specification has no release; reread its upkeep first.
 - **D (CDS Hooks card):** reopen if a ruling wants a one-line summary and an urgency in a play (a change to C-P6's play and C-B5.3's row, a request to him); take the shape and not `systemActions`.
 - **E (CACAO) and the screened-out formats:** reopen only if a game's plays must be run by an actuator, which is no longer guidance (C-P6.7) and belongs to S9.
