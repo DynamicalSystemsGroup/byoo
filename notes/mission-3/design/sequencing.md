@@ -121,7 +121,7 @@ Each is a rule the machinery applies, with its null filling. A sequencing declar
 2. What a late reading or request meets: refused at entry, or taken into the open batch (E-4); a receipt always joins it. Required when batches close by source time, and its absence then is refused at assembly as a conformance finding naming the ledger slot; otherwise there is no late item.
 3. The precedence over the closed list, for signals and for requests (E-5). Null: arrival.
 4. The priority between the signal kinds, where kind is in the precedence (E-5). Required where kind is in the precedence, its absence refused at assembly (E-5); otherwise none.
-5. Per-actor order: whether an actor's requests wait for its earlier ones by counter (E-3, E-5). Null: no.
+5. Per-actor order: whether an actor's requests wait for its earlier ones by counter, and a bound on that wait shorter than the custodian's (E-3, E-5; C-P4.11). Null: no; the custodian's bound.
 6. How long a spent identity is remembered, and what a repeat after that meets (E-9). Null: while its case is held.
 7. What a player may see of its own waiting requests (E-12), if his ruling on 6.12 leaves it to the game. Null: none shown (E-12).
 8. What a batch's requests read: the state the previous index left, or the state after the batch's signals clear (E-8). Null: the previous index's.
@@ -134,7 +134,7 @@ Each is a rule the machinery applies, with its null filling. A sequencing declar
 - "Which confirmations a request needs; who may change the ordering's parameters" (F1 to F3, D3): no confirmation is needed (section 5), and who may change the parameters is the rules of change: a declaration changes only with a new game version, and the base adds no change at run time.
 - "A time-driven update between moves" (M9) is the world model's forecast, run where a check asks for one; it needs no function here.
 - "A resolving fact read after the report it judges" (M1, M2, M3, M15) needs nothing beyond E-5: the fact arrives as a later signal and clears before the moves after it.
-- Fusing several readings is the world model's declared observation update (C-P1.9), and an oracle call's bound is C-B2.6's: his rulings of 12:58 on 8.2 and 8.3.
+- Fusing several readings is the world model's declared observation update (C-P1.9), and an oracle call's bound is C-B2.6's and a held request's C-P4.11's: his rulings of 12:58 on 8.2 and 8.3.
 - No ledger software, clock, store or wire format: phase 4's. No contract text, invariant or test form: the logical unit's.
 
 ## 9. For his explicit sight
