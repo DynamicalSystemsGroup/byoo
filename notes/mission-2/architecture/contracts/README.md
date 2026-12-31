@@ -51,7 +51,7 @@ Every contract has a heading `## C-xn Name` and these five labelled fields, each
 - **Trace.** Each invariant traces to a mission goal or requirement, an F-id, an LB, OB, LR or CA- id, a direction, or a recorded call (a rec or an item). An invariant with no trace is removed.
 - **Test form.** Each invariant carries, in the last column, what a later test would do: the fixture, what it varies, and what it asserts, in plain words and with no tool or framework named. The suite itself is phase 4's. An invariant with no test form is a defect.
 - **Cite, do not copy.** A contract names another by id (C-K2) and states nothing of what it holds. It names no library, format or engine unless the mission names it (MCP, SysML v2, SQLite, MongoDB, RDF; the MCP SDK, mission R-12) or a WP13 study chose it and says why, and it then says which. Rec 4 lends vocabulary only: `gds-core`'s words enter through `terms.md`'s mapping, never its structure.
-- **No physical choice.** Where a contract needs a form that phase 3 chooses, it says that one exists and what it must carry. That a canonical byte form for hashing exists and is versioned with the envelope is item (b); its form is phase 3's.
+- **No physical choice.** Where a contract needs a form that phase 3 chooses, it says that one exists and what it must carry. That a canonical byte form for hashing exists and is versioned with the bundle is item (b); its form is phase 3's.
 
 ## 3. The version rule (WP14 default 3)
 
