@@ -100,12 +100,12 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-K4 | C-K4.1 to C-K4.9 | 0.5 | S2, S3 |
 | C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
 | C-K6 | C-K6.1 to C-K6.8 | 0.3 | S1, S5 |
-| C-K7 | C-K7.1 to C-K7.8 | 0.3 | S7 |
+| C-K7 | C-K7.1 to C-K7.8 | 0.4 | S7 |
 | C-B1 | C-B1.1 to C-B1.16 | 0.7 | S8, S9 |
 | C-B2 | C-B2.1 to C-B2.8 | 0.6 | S10 |
-| C-B3 | C-B3.1 to C-B3.18 | 0.8 | S5, S11 |
+| C-B3 | C-B3.1 to C-B3.18 | 0.9 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.1 | S4 |
-| C-B5 | C-B5.1 to C-B5.37 | 0.14 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.37 | 0.15 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
