@@ -1,4 +1,4 @@
-"""Route choice played against the metrics contract: which potential, exact or ordinal (Q6).
+"""Route choice played against the metrics contract: which potential, exact or ordinal (Q6); the three rules.
 
 Each test says what the contract does today. The potential ``phi`` is the game's own (``route_choice.phi``): the
 contract declares none, so every comparison with it is made here.
@@ -9,6 +9,7 @@ from __future__ import annotations
 import itertools
 from dataclasses import fields
 
+import pytest
 from functional import base as ex
 from logical import declarations as decl
 
@@ -123,3 +124,13 @@ def test_q6_best_response_play_ends_with_the_potential_falling_in_both_variants(
         assert all(
             own(weights, state, t, r)[1] >= 0 for t, r in itertools.product(TRAVELLERS, ROUTES)
         )
+
+
+def test_a_rule_outside_the_three_is_refused_naming_its_form():
+    """C-K4.3: the rule is elementwise, directional or inform only; a misspelt form is refused, not read as
+    inform only."""
+    outside = r"C-K4\.3: the rule form 'elementwize' is outside the three"
+    with pytest.raises(ValueError, match=outside):
+        decl.Rule("elementwize")
+    for form in ("elementwise", "directional", "inform only"):
+        assert decl.Rule(form).form == form
