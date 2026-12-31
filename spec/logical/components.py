@@ -318,27 +318,35 @@ class Failed(NamedTuple):
     reason: str
 
 
-def _facts(c: Coupling, phi: Condition, x: ex.Belief) -> dict[str, object]:
-    """The facts a coupling reads, by its declared names, from the state the check reads (C-K7.1).
+def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
+    """A fact's observed value, read as a guard reads it: an absent record (token 0) under a declared shape is an unknown
+    fact (C-P2.6), and a value of the wrong shape cannot be determined with that reason (C-K2.3)."""
+    if fact in d.shape and r.token == 0 and r.value is None:
+        raise ex.Unreadable(f"an unknown fact: no record of {fact!r}")
+    if wrong := _misfit(d, fact, r.value, "the observation"):
+        raise ex.Unreadable(wrong)
+    return r.value
 
-    A condition that reads the posterior state gives the posterior; any other, the case's observed state. A fact
-    unknown there is given as cannot be determined with its reason, never as false or a default (C-K7.3).
-    """
-    if not phi.posterior:
-        state = {k: r.value for (case, k), r in x.observation.items() if case == x.case}
-        unknown: Mapping[str, str] = {}
-    elif x.posterior is None:  # a listing row has no posterior state
-        state, unknown = {}, dict.fromkeys(c.facts, "there is no posterior state to read")
-    else:
-        state, unknown = x.posterior, x.unknown
-    return {
-        k: Undetermined(unknown[k])
-        if k in unknown
-        else state[k]
-        if k in state
-        else Undetermined(f"no value of {k!r} is held")
-        for k in c.facts
-    }
+
+def _facts(d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief) -> dict[str, object]:
+    """The facts a coupling reads, by its declared names, through the read its condition uses (C-K7.1): the posterior
+    for a condition that reads it (C-P2.6), else the case's observed state. A fact that cannot be read is given as cannot
+    be determined with the reason a condition would meet, never as false or a default (C-K7.3)."""
+
+    def read(k: str) -> object:
+        if phi.posterior:
+            return x.after(k)
+        if (r := x.observation.get((x.case, k))) is None:
+            raise ex.Unreadable(f"no value of {k!r} is held")
+        return _read_value(d, k, r)
+
+    given: dict[str, object] = {}
+    for k in c.facts:
+        try:
+            given[k] = read(k)
+        except ex.Unreadable as cannot:
+            given[k] = Undetermined(cannot.reason)
+    return given
 
 
 def ask(c: Coupling, facts: Mapping[str, object]) -> bool | Undetermined | None | Failed:
@@ -421,13 +429,10 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             try:
                 # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
                 for k in sorted(phi.reads):
-                    r = obs.get((u.case, k))
                     # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
                     # for it is fixed at the source in a follow-up
-                    if r and k in d.shape and r.token == 0 and r.value is None:
-                        raise ex.Unreadable(f"an unknown fact: no record of {k!r}")  # C-P2.6
-                    if r and (wrong := _misfit(d, k, r.value, "the observation")):
-                        raise ex.Unreadable(wrong)
+                    if r := obs.get((u.case, k)):
+                        _read_value(d, k, r)
                 if phi.forecast:
                     ran = "forecast"
                     state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
@@ -439,7 +444,11 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                     asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
                     seen = replace(seen, forecast=got)
                     ran = "condition"
-                v = phi.fn(seen) if coupling is None else ask(coupling, _facts(coupling, phi, seen))
+                v = (
+                    phi.fn(seen)
+                    if coupling is None
+                    else ask(coupling, _facts(d, coupling, phi, seen))
+                )
             except ex.Unreadable as cannot:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)

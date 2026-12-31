@@ -65,9 +65,9 @@ def coupling(fn, name=NAME, condition="cleared", facts=None, answer=three_valued
     return Coupling(name, condition, facts, answer, fn)
 
 
-def game(*couplings: Coupling, off: tuple[str, ...] = ()) -> GameDeclaration:
+def game(*couplings: Coupling, off: tuple[str, ...] = (), shape=None, fn=None) -> GameDeclaration:
     own = Undetermined("the condition's own function")
-    no = lambda x: own  # the function a coupling's answer stands in for
+    no = fn or (lambda x: own)  # the function a coupling's answer stands in for
     conditions = (
         Condition("cleared", no, frozenset({"pressure", "latched"})),
         Condition("level_ok", no, frozenset({"level"}), posterior=True),
@@ -98,13 +98,17 @@ def game(*couplings: Coupling, off: tuple[str, ...] = ()) -> GameDeclaration:
         conditions,
         off=off,
         updates=updates,
+        shape=shape or {},
         couplings=couplings,
     )
 
 
-def check(d: GameDeclaration, action: str, readings: Mapping = READINGS):
-    obs = {(CASE, k): Read(v, 1, "records", 0, "records lookup") for k, v in readings.items()}
-    i = {"move": Act(action, CASE), "positions": {CASE: Pos(STAGE)}, "afforded": True}
+def check(d: GameDeclaration, action: str, readings: Mapping = READINGS, row: bool = False):
+    def read(v):
+        return v if isinstance(v, Read) else Read(v, 1, "records", 0, "records lookup")
+
+    obs = {(CASE, k): read(v) for k, v in readings.items()}
+    i = {"move": Act(action, CASE), "positions": {CASE: Pos(STAGE)}, "afforded": True, "row": row}
     return components.state_check(d)(i | {"observation": obs})["verdict"]
 
 
@@ -157,6 +161,44 @@ def test_an_unknown_fact_is_given_as_cannot_be_determined_and_that_answer_is_nev
     unseen = Stub(True)
     check(game(coupling(unseen)), "open", readings={"latched": True})
     assert [isinstance(args[0]["pressure"], Undetermined) for args, _ in unseen.calls] == [True]
+
+
+def echo(fact: str) -> Coupling:
+    """A coupling that answers with the fact it was given: its guard's result is its fact's reading."""
+    return coupling(lambda facts: facts[fact], condition="level_ok", facts={fact: real})
+
+
+@pytest.mark.parametrize("row", [False, True])
+def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_reading_one_result(row):
+    """C-P2.6: a posterior fact unknown, or a posterior a row lacks, is cannot be determined with its reason."""
+    own = check(game(fn=lambda x: x.after("level")), "fill", row=row)
+    coupled = check(game(echo("level")), "fill", row=row)
+    assert (coupled.kinds, dict(coupled.reasons)) == (own.kinds, dict(own.reasons))
+
+
+@pytest.mark.parametrize(
+    "reading, reason",
+    [
+        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'pressure'"),
+        ("high", None),
+    ],
+)
+def test_an_absent_or_wrongly_shaped_fact_gives_the_couplings_guard_the_state_checks_reason(
+    reading, reason
+):
+    readings = {"pressure": reading, "latched": True}
+    own = check(game(shape={"pressure": float}), "open", readings)
+    coupled = check(game(coupling(Stub(True)), shape={"pressure": float}), "open", readings)
+    assert coupled.kinds == own.kinds == (CANNOT,)
+    assert dict(coupled.reasons) == dict(own.reasons)
+    said = coupled.reasons["cleared"]
+    assert said == reason if reason else "'pressure'" in said and "high" not in said  # C-K2.3
+
+
+def test_a_conditions_own_function_is_never_called_while_a_coupling_answers_it():
+    called = []
+    v = check(game(coupling(Stub(True)), fn=lambda x: called.append(x)), "open")
+    assert (v.status, called) == ("allowed", [])
 
 
 # C-K7.4: a declared schema for each fact and for the answer.
