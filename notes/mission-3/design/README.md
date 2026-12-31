@@ -90,22 +90,22 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 |---|---|---|---|
 | C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
 | C-P2 | C-P2.1 to C-P2.11 | 0.8 | S2 |
-| C-P3 | C-P3.1 to C-P3.8 | 0.4 | S3 |
-| C-P4 | C-P4.1 to C-P4.13 | 0.5 | S5, S11 |
+| C-P3 | C-P3.1 to C-P3.8 | 0.5 | S3 |
+| C-P4 | C-P4.1 to C-P4.13 | 0.6 | S5, S11 |
 | C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
 | C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
 | C-K1 | C-K1.1 to C-K1.8 | 0.2 | S2, S4 |
 | C-K2 | C-K2.1 to C-K2.10 | 0.6 | S1, S2 |
 | C-K3 | C-K3.1 to C-K3.8 | 0.3 | S1, S3 |
-| C-K4 | C-K4.1 to C-K4.9 | 0.4 | S2, S3 |
-| C-K5 | C-K5.1 to C-K5.8 | 0.2 | S2, S5 |
-| C-K6 | C-K6.1 to C-K6.8 | 0.2 | S1, S5 |
-| C-K7 | C-K7.1 to C-K7.8 | 0.2 | S7 |
+| C-K4 | C-K4.1 to C-K4.9 | 0.5 | S2, S3 |
+| C-K5 | C-K5.1 to C-K5.8 | 0.3 | S2, S5 |
+| C-K6 | C-K6.1 to C-K6.8 | 0.3 | S1, S5 |
+| C-K7 | C-K7.1 to C-K7.8 | 0.3 | S7 |
 | C-B1 | C-B1.1 to C-B1.16 | 0.7 | S8, S9 |
-| C-B2 | C-B2.1 to C-B2.8 | 0.5 | S10 |
-| C-B3 | C-B3.1 to C-B3.18 | 0.6 | S5, S11 |
+| C-B2 | C-B2.1 to C-B2.8 | 0.6 | S10 |
+| C-B3 | C-B3.1 to C-B3.18 | 0.8 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.1 | S4 |
-| C-B5 | C-B5.1 to C-B5.37 | 0.12 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.37 | 0.14 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
@@ -167,8 +167,8 @@ A contract found wrong, incomplete or missing is recorded here and sent to him a
 | S5 F1 (defect) | `Envelope` lacked the schema version and read the covered fields from the dataclass | S5 | none: fixed by WP27-U2b | fixed at `f1abacf59` and `1818d28b2` (Thu 31 Dec 2026, 02:44) |
 | S5 F1 (remainder) | Whether C-B3's item (b) names the covered fields and their order for each version | S5 | request 6, 6.4 | settled in WP30's text (C-B3 item (b) and its table, C-B3.4, C-B3.14, C-B3.18) |
 | S5 F2 | Which time the envelope carries and the hash covers | S5 | none: ruled by the ACE (Thu 31 Dec 2026, 03:26) | Thu 31 Dec 2026, 03:26: `time` is inside H, fixed when the entry is built; fixed by WP27-U2c at `eb3d85670` |
-| S5 F3 | A retry after the head moved, and two appends on one head: C-B3.13's proposed sentence | S5 | request 6, 6.5 | request 8, 8.1 |
-| S5 F4 | Events with no case: whether they form one chain, one per kind, or none | S5 | request 6, 6.6 | request 8, 8.1 |
+| S5 F3 | A retry after the head moved, and two appends on one head: C-B3.13's proposed sentence | S5 | request 6, 6.5 | settled in the text for his sixth sitting (C-B3.8, C-B3.13; C-B5.33) |
+| S5 F4 | Events with no case: whether they form one chain, one per kind, or none | S5 | request 6, 6.6 | settled in the text for his sixth sitting (C-B3.8; C-B5.16) |
 | S5 F5 | The index's Q7 row cited old Versions of C-P4 and C-B3 (a records note) | S5 | none: records note | Q7's row cites C-P4 (Version 0.3) and C-B3 (Version 0.5) now |
 | S6 F1 | C-P6's "its label" reads as the playbook part's own label; `GameDeclaration.playbook` carries none (a reading, no change) | S6 | none: ruled by the ACE (Thu 31 Dec 2026, 04:54) | Thu 31 Dec 2026, 04:54: no change; the label is the situation row's, which the declaration carries, so the study's reading stands |
 | S6 F2 | No bound on a listing's size: every row carries every play it meets in full (C-P6.2, C-B5.3) | S6 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: the bound is chosen beside S11's line bound (Thu 31 Dec 2026, 04:54) |
@@ -184,9 +184,9 @@ A contract found wrong, incomplete or missing is recorded here and sent to him a
 | S11 F1 | `KINDS` omitted two refusal kinds the contracts name (a spec defect) | S11 | none: fixed by WP27-U8b | fixed at `a90bc48c2` (Thu 31 Dec 2026, 02:37) |
 | S11 F2 | Which clock the line shows (the 02:37 row calls it S11's F3) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: the line shows the logical `instant(held.n)`; the sink adapter stamps the recorded time beside it |
 | S11 note | `listed()` actuates nothing, so C-B5.18's guard does not apply to it (the 02:37 row calls it S11's F2) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: not a defect; a one-line docstring reason by WP27-U8b |
-| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | request 6, 6.12 | request 8, 8.4 (sorted Thu 31 Dec 2026, 04:54) |
+| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | request 6, 6.12 | settled in the text for his sixth sitting (C-B5.22), after request 8, 8.4 (sorted Thu 31 Dec 2026, 04:54) |
 | S12 F2 | The research record has no entry for the adapter (a records note) | S12 | none: records note (Wed 30 Dec 2026, 20:45) | kept as a records note (Wed 30 Dec 2026, 20:45) |
-| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | request 8, 8.5 |
+| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | settled in the text for his sixth sitting (C-P4, C-B3, C-K5, C-K6; the glossary's *bundle* and section 9 row) |
 | V2 | *answer* names two senses: a guard's reply and an adapter's reply | WP27 vocabulary review | request 6, 6.14 | awaits his sitting |
 
 ### Items for his sight
@@ -219,12 +219,12 @@ Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physic
 
 | File | Marker | Choice | Status | Study |
 |---|---|---|---|---|
-| README.md | No physical choice | The canonical byte form for hashing, versioned with the envelope (S5) | answered | S5 |
+| README.md | No physical choice | The canonical byte form for hashing, versioned with the bundle (S5) | answered | S5 |
 | adapter.md | C-B5.10 | Whether the estimate may be gated on the role check (S4) | answered | S4 |
 | adapter.md | C-B5.16 | How a case's position is held (S9) | answered | S9 |
 | adapter.md | Where a case's position lives | Its form, and whether a read of the log by case may re-establish it (S9) | answered | S9 |
 | adapter.md | The estimate across a listing | Whether the estimate may be gated on the role check, for a listing (S4) | answered | S4 |
-| bindings.md | Clause, item (b) | The envelope's canonical byte form and its hash (S5) | answered | S5 |
+| bindings.md | Clause, item (b) | The bundle's canonical byte form and its hash (S5) | answered | S5 |
 | bindings.md | C-B3.16 | The bound and the byte form of the call's line (S11) | answered | S11 |
 | couplings.md | Open point 9 | The acceptable-range gate's form, named in C-K4's rests-on (S3) | left | the ACE's row of Thu 31 Dec 2026, 04:54: a phase 4 input, chosen beside S3's emit route; C-K4 fixes what the gate decides and only its form is open |
 

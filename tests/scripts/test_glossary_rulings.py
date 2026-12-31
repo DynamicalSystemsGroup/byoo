@@ -122,6 +122,7 @@ SNAPSHOT = {
         "metric",
         "potential",
         "ledger",
+        "bundle",
         "logs",
         "reporting",
         "assessment",
@@ -245,6 +246,7 @@ SECTION_9 = [
     "knob",
     "surface, for the MCP and command-line adapter",
     "tier (for a guard's strength), waiver",
+    "envelope, for a ledger event's wrapper; `Envelope`",
     "`Measurement`",
     "`fitting`",
 ]
@@ -524,7 +526,7 @@ def test_the_snapshot_holds_exactly_signal_and_verdict_as_the_entries_of_31_dec(
     assert SIGNAL_VERDICT == {"signal": (4, "narrower"), "verdict": (3, "narrower")}
     for name, (number, _) in SIGNAL_VERDICT.items():
         assert SNAPSHOT[number].count(name) == 1
-    assert sum(len(names) for names in SNAPSHOT.values()) == 95
+    assert sum(len(names) for names in SNAPSHOT.values()) == 96
 
 
 def test_a_missing_signal_or_verdict_entry_is_found():
