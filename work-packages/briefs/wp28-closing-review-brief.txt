@@ -1,0 +1,20 @@
+WP28 CLOSING REVIEW: R-1 TO R-11 OVER THE WHOLE PACKAGE (definition of good enough)
+
+One reviewer, fresh; you wrote or reviewed no WP28 unit. Work read-only in /Users/z/Documents/GitHub/byoo at origin/dev (fetch first; never commit; never `git stash`; never run commands inside a reference clone; scratch under /private/tmp/claude-501/s/658110908725/scratchpad/wp28-close/, deleted after). Read AGENTS.md, work-packages/WP28-scope-of-work.md (D-1 to D-5, R-1 to R-11, the definitions of good and good enough, the blast radius), work-packages/WP28-decisions.md and WP28-progress.md, and the design record notes/mission-3/design/README.md as closed by U15.
+
+The package's span: from the scope's approval (`233e91e8`, WP28-decisions 30 Dec 20:20) to origin/dev. WP28's files: notes/mission-3/design/ (the record and trade-studies/), tests/scripts/trade_study_checks.py and its tests (test_trade_studies.py, test_trade_study_numbers.py), test_design_record.py's index checks, notes/mission-3/research/README.md's rows it corrected, and the WP28 records. Set aside WP26's, WP27's and WP29's commits in the span (`git log --first-parent --format='%h %s' 233e91e8..origin/dev`), saying how.
+
+For each requirement R-1 to R-11, run its stated verification exactly as the table gives it, paste the output that decides it, and judge it met or not with evidence. In particular:
+- R-1: the coverage and index checks (and their planted cases, red first, from U1a's record); each contract's Versions in the index equal to its Version line at the head.
+- R-2: headings in order in all thirteen; each criterion traced; every score reasoned; cited Versions equal at the commit read (the check); symbols as `path::Symbol`.
+- R-3: for three studies of your choice (one own-code, S12, S13), re-verify one tool's licence and last release on its public page with today's date; the lighter-route sentence.
+- R-4: one place each; `uv lock --check`; `git diff 233e91e8 origin/dev -- pyproject.toml uv.lock` empty; the import-graph test.
+- R-5 and R-6: rerun one study's numbers yourself in full (S7 or S5): totals, every single-weight sweep and flip, 20,000 exponential weight draws and 20,000 cell shifts at its seed, ties shared; any figure outside rounding is a defect.
+- R-7: each later study's first commit against WP27-U5b's or U8's merge as amended; each study's closing re-read note present, against `47c866fd7`.
+- R-8: Q4's seam, seven rows against gaps.md; the pull question answered.
+- R-9: `grep -n "his sight" work-packages/*-decisions.md`, each hit in the index.
+- R-10: every finding in the index with its disposition and the decisions row; `git log 233e91e8..origin/dev -- notes/mission-2/architecture/contracts` shows no commit of WP28's.
+- R-11: the blast radius; section 8's avoided words in WP28's added lines; WP23's renamed words; no quotation of the chief engineer's rulings (MISSION-3-decisions 14:17 to 14:40) in the studies; sources public; units' sizes and fresh reviews from the progress file and board; no attribution in WP28's commits; `scripts/check.sh` (not --full).
+Also the definition of good enough's "the ACE's call recorded for each study and finding".
+
+Report a table: R-n, met or not, the evidence (command and the deciding line), and for each not met the exact fix and its size. Only defects against R-1 to R-11 or a recorded ruling. Say you opened no private source. Verdict: no open defect, or the list.
