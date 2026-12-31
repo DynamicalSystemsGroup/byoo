@@ -224,20 +224,7 @@ def test_rule_ii_is_not_rule_i_on_the_planted_cases():
 # --- a rule outside the three forms ---------------------------------------------------------------------
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=pytest.fail.Exception,
-    reason="gap: C-K4.3 refuses a rule outside the three forms, naming it; spec/logical/declarations.py::Rule "
-    "and spec/logical/declarations.py::GameDeclaration accept any form",
-)
 def test_a_rule_outside_the_three_forms_is_refused_at_assembly():
-    with pytest.raises(ValueError, match="strict"):
+    """C-K4.3: a rule outside the three forms is refused, naming it, before any move is played."""
+    with pytest.raises(ValueError, match="outside the three"):
         game(("move", decl.Rule("strict", P)))
-
-
-def test_today_a_rule_outside_the_three_forms_admits_a_move_that_raises_the_potential():
-    """Pins today: rule_holds reads a form it does not know as inform only, so the move is admitted."""
-    d = game(("move", decl.Rule("strict", P)))
-    after = (4.0, 5.0, 4.0)
-    assert weighted(P, after) == 1.0
-    assert play(d, "move", after)[0].status == "allowed"

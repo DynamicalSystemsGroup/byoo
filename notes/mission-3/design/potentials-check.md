@@ -4,8 +4,8 @@
 |---|---|
 | **What** | Whether today's contracts and `spec/` can express and enforce an admissibility rule on a move's expected change in potential, for a game with one or more configured potentials |
 | **Asked by** | `work-packages/WP28-decisions.md`, Thu 31 Dec 2026, 08:32 (item 2 reopened), in `work-packages/WP31-scope-of-work.md` (D-2, R-7, default 5) |
-| **Run against** | `c895218b1` (the contracts and `spec/` unchanged since) |
-| **Test** | `tests/contract_examples/test_contract_potentials.py`: 14 passed, 15 xfailed (strict) |
+| **Run against** | `c895218b1`, and again after `f7523c1c7` (a rule outside the three forms refused at assembly), with the same result for both rules |
+| **Test** | `tests/contract_examples/test_contract_potentials.py`: 14 passed, 14 xfailed (strict) |
 | **Result** | Rule (i): expressible and enforced, one potential to an action. Rule (ii): not expressible. A move under two potentials at once: not expressible as two rules; held today only by declaring each potential as a metric under the elementwise form. The gaps are one question, `requests/7-potentials.md` |
 
 ## What was asked
@@ -62,7 +62,7 @@ P1 and P2 are put to him as one question, 7.1 in `requests/7-potentials.md`, wit
 
 ## Observations outside the question
 
-- **A rule outside the three forms is accepted (the spec lags C-K4.3).** C-K4.3's test form refuses a rule outside the three, naming it. `Rule` and `GameDeclaration` check no form, and `rule_holds` reads a form it does not know as inform only, so a designer who writes a fourth form today gets a rule that admits every move, a rising one included (`test_today_a_rule_outside_the_three_forms_admits_a_move_that_raises_the_potential`; the contract's refusal is `test_a_rule_outside_the_three_forms_is_refused_at_assembly`, xfail). The contract is clear, so this is not a question for him; it is reported for sorting.
+- **A rule outside the three forms: closed by the assembly check.** The spec lagged C-K4.3: `Rule` checked no form and `rule_holds` read an unknown one as inform only, so a fourth form admitted every move. Since `f7523c1c7`, `Rule` refuses a form outside the three, naming it (`test_a_rule_outside_the_three_forms_is_refused_at_assembly`).
 - **A potential has no declaration of its own.** It is configured only as a rule's weights, repeated in each action that uses it, where C-K4.4 places the weighting in the vector; no declaration names a potential (`tests/contract_examples/test_contract_route_choice.py::test_q6_nothing_in_the_declarations_or_the_estimate_names_a_potential`). Enforcement does not need the name, so the fixture is unaffected.
 - **A potential that is not a weighting is not tested.** C-P3.8 allows any function from the metrics to the nonnegative reals, and the directional form weighs only the change in each metric, so a potential that is not linear in the metrics cannot be the subject of today's rule. The check's potentials are weightings, as asked, so this is noted and not tested.
 
