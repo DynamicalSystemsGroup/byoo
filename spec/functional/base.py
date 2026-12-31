@@ -436,6 +436,8 @@ def never_replayed(actuate: Callable[[Mapping], dict]) -> Callable[[Mapping], di
 
     The fill never sees a repeat. It is given the outside change alone, as a refusal that has no move would give it,
     so the world takes the change and no write; the move result is the first move's, from ``spent``.
+    This guarantee is a property of byoo's declaration (``byoo.RESOLUTION``), which every game and rig uses, so a
+    resolution built by hand without the guard on its actuate block is not guarded.
     """
 
     def fill(i: Mapping) -> dict:
