@@ -19,7 +19,7 @@ No other unit is in flight. Remove each worktree, branch and `ci/` branch after 
 
 ## For the ACE
 
-- **Scope:** WP27's scope lists `state_check` and `listing.py` under *Not* (WP26's). The ACE assigned U5d (`state_check`) to WP27 at 22:45; a scope amendment row may be wanted. U5c's `.but` in `listing.py` is reverted by U5e, so check the net diff there at the gate.
+- **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
 - **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add: S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9), when S2 merges. S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
 
 ## Standing rules from today
