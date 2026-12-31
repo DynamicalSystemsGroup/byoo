@@ -2,55 +2,60 @@
 flowchart LR
     b0(["request<br/>BoundaryAction · bound"])
     b1(["disturbance input<br/>BoundaryAction · bound"])
-    b2["intake<br/>Policy · concrete"]
-    b3["identify<br/>Policy · bound"]
-    b4["observation<br/>Policy · bound"]
-    b5["state check<br/>Policy · concrete"]
-    b6["decide<br/>Policy · abstract"]
-    b7[["actuate<br/>Mechanism · bound"]]
-    b8[["advance<br/>Mechanism · concrete"]]
-    b9{{"raise events<br/>ControlAction · concrete"}}
-    b10{{"reply<br/>ControlAction · abstract"}}
-    b0 -- "credential → credential: Credential" --> b3
-    b0 -- "draft → draft: Draft" --> b2
-    b2 -- "verdict → after: Verdict" --> b3
-    b2 -- "verdict → intake: Verdict" --> b6
-    b2 -- "move → move: Move" --> b4
-    b2 -- "move → move: Move" --> b5
-    b2 -- "move → move: Move" --> b6
-    b3 -- "actor → actor: Actor" --> b9
+    b2(["receipt input<br/>BoundaryAction · bound"])
+    b3["intake<br/>Policy · concrete"]
+    b4["identify<br/>Policy · bound"]
+    b5["observation<br/>Policy · bound"]
+    b6["state check<br/>Policy · concrete"]
+    b7["decide<br/>Policy · abstract"]
+    b8[["actuate<br/>Mechanism · bound"]]
+    b9[["advance<br/>Mechanism · concrete"]]
+    b10{{"raise events<br/>ControlAction · concrete"}}
+    b11{{"reply<br/>ControlAction · abstract"}}
+    b0 -- "credential → credential: Credential" --> b4
+    b0 -- "draft → draft: Draft" --> b3
     b3 -- "verdict → after: Verdict" --> b4
-    b3 -- "verdict → identity: Verdict" --> b6
-    b4 -- "positions → positions: Positions" --> b5
-    b4 -- "observation → observation: Observation" --> b5
-    b4 -- "afforded → afforded: Affordance" --> b5
-    b5 -- "verdict → state: Verdict" --> b6
-    b6 -- "decision → decision: Decision" --> b7
-    b6 -- "decision → decision: Decision" --> b8
-    b6 -- "decision → decision: Decision" --> b9
-    b6 -- "decision → decision: Decision" --> b10
-    b1 -- "disturbance → disturbance: Disturbance" --> b7
-    b7 -- "move_result → move_result: MoveResult" --> b8
-    b7 -- "move_result → move_result: MoveResult" --> b9
-    b7 -- "move_result → move_result: MoveResult" --> b10
-    b8 -- "held → held_after: Held" --> b9
-    b4 -- "reports → reports: Reports" --> b9
+    b3 -- "verdict → intake: Verdict" --> b7
+    b3 -- "move → move: Move" --> b5
+    b3 -- "move → move: Move" --> b6
+    b3 -- "move → move: Move" --> b7
+    b4 -- "actor → actor: Actor" --> b10
+    b4 -- "verdict → after: Verdict" --> b5
+    b4 -- "verdict → identity: Verdict" --> b7
+    b5 -- "positions → positions: Positions" --> b6
+    b5 -- "observation → observation: Observation" --> b6
+    b5 -- "afforded → afforded: Affordance" --> b6
+    b6 -- "verdict → state: Verdict" --> b7
+    b7 -- "decision → decision: Decision" --> b8
+    b7 -- "decision → decision: Decision" --> b9
+    b7 -- "decision → decision: Decision" --> b10
+    b7 -- "decision → decision: Decision" --> b11
+    b1 -- "disturbance → disturbance: Disturbance" --> b8
+    b8 -- "move_result → move_result: MoveResult" --> b9
+    b8 -- "move_result → move_result: MoveResult" --> b10
+    b8 -- "move_result → move_result: MoveResult" --> b11
+    b9 -- "held → held_after: Held" --> b10
+    b5 -- "reports → reports: Reports" --> b10
+    b2 -- "receipts → receipts: Receipts" --> b5
+    b2 -- "receipts → receipts: Receipts" --> b8
+    b2 -- "receipts → receipts: Receipts" --> b9
+    b5 -- "status → status: Positions" --> b6
     subgraph prev ["resolution n−1"]
         p0["actuate<br/>previous resolution"]
         p1["advance<br/>previous resolution"]
     end
-    p0 -. "world: world → world: World" .-> b4
-    p0 -. "world: world → world: World" .-> b7
-    p1 -. "held: held → held: Held" .-> b2
-    p1 -. "held: held → held: Held" .-> b4
-    p1 -. "held: held → held: Held" .-> b7
+    p0 -. "world: world → world: World" .-> b5
+    p0 -. "world: world → world: World" .-> b8
+    p1 -. "held: held → held: Held" .-> b3
+    p1 -. "held: held → held: Held" .-> b5
     p1 -. "held: held → held: Held" .-> b8
+    p1 -. "held: held → held: Held" .-> b9
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
     class p0,p1 previous
     classDef abstract fill:#eeeeee,stroke:#555555
     classDef concrete fill:#dde8f6,stroke:#2b5797
     classDef bound fill:#f6eedd,stroke:#97652b
-    class b6,b10 abstract
-    class b2,b5,b8,b9 concrete
-    class b0,b1,b3,b4,b7 bound
+    class b7,b11 abstract
+    class b3,b6,b9,b10 concrete
+    class b0,b1,b2,b4,b5,b8 bound

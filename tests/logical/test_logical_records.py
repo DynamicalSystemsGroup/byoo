@@ -235,11 +235,15 @@ def test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters
     names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in resolution_types()]
     assert [n for n in names if "command" in n.lower()] == []
     assert {i["boundary"] for i in board.ITEMS} == set(board.BOUNDARIES) - {"command"}
-    assert {b.name for b in RESOLUTION.blocks if not b.inputs} == {"request", "disturbance input"}
+    assert {b.name for b in RESOLUTION.blocks if not b.inputs} == {
+        "request",
+        "disturbance input",
+        "receipt input",
+    }
     assert not [
         w
         for w in (*RESOLUTION.wires, *RESOLUTION.cross)
-        if w.target.name in {"request", "disturbance input"}
+        if w.target.name in {"request", "disturbance input", "receipt input"}
     ]
     # a view of command (the log's entries, the positions, the series) has no port that takes it into the resolution
     assert not [b.name for b in RESOLUTION.blocks if any(p.type is byoo.Entries for p in b.inputs)]
@@ -368,6 +372,7 @@ def ask(who, action, case, params=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

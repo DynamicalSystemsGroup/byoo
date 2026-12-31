@@ -47,6 +47,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 |---|---|---|
 | In | Observation $\hat\xi$ (each value with token, source and time; base schema; owner: the sensors, as the world reports it), Reports (outside changes, each with its kind in $E_D$) | `observation` (sensors, W-53) |
 | In | Disturbance $(w, \omega)$ (the outside change and the dispositions of the systems of record) | `disturbance input.disturbance` (W-37) |
+| In | Receipts that arrive with a resolution, each naming the queued move it answers (C-B5.27) | `receipt input.receipts` (W-56 to W-58) |
 | Out | the permissible writes $\delta_{a,p}$ (declared writes of a Decision; owner: the game's declarations), answered by a move result $o$ | `actuate` (actuators) |
 | Carried | World, the form of $\xi$ as the systems of record hold it, a handle (row 10, section 7) | `actuate.world`, `observation.world` (W-47, W-48) |
 
@@ -60,7 +61,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 **What may never cross.**
 
 - WB-1. No block other than `observation` and `actuate` has a port of type World (spec 4.3, rule 7); no check or decide reads $\xi$.
-- WB-2. The disturbance enters `actuate` alone: the only wire out of `disturbance input` is W-37 (DST-001).
+- WB-2. The disturbance enters `actuate` alone: the only wire out of `disturbance input` is W-37 (DST-001). The receipts enter through `receipt input`, which is not disturbance-tagged: W-56 to W-58 reach `observation`, `actuate` and `advance`.
 - WB-3. An actuator is reached only by a Decision that is permissible: `actuate`'s only upstream decision wire is W-33.
 - WB-4. No Estimate, Processed or MetricVector value is written to the world as observation: no wire from `metric evaluation` or `oracle calls` reaches `observation` or `actuate`.
 - WB-5. A sensor's value is never written to $y$: `observation.last` carries $\mathrm{idx}(y)$ and held values only; only `advance` writes $y$.
@@ -137,6 +138,8 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the f
 | request.draft | port | players | the draft out of the player |
 | disturbance input | block | world | the outside change $w$ and the dispositions $\Omega$ |
 | disturbance input.disturbance | port | world | $(w, \omega)$ |
+| receipt input | block | world | the receipts the actuators give after the resolution that sent the actuation |
+| receipt input.receipts | port | world | the receipts, each naming a queued move |
 | identify | block | custodian | the identity plugin, the authority |
 | identify.credential | port | custodian | the credential into the authority |
 | identify.after | port | custodian | the intake verdict, ordering only |
@@ -152,6 +155,8 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the f
 | observation.last | port | world | $\mathrm{idx}(y)$ and held values |
 | observation.afforded | port | world | the affordance of the systems of record |
 | observation.reports | port | world | outside changes reported |
+| observation.receipts | port | world | the receipts that settle queued moves before the checks |
+| observation.status | port | world | the cases with an actuation sent and no receipt |
 | oracle calls | block | custodian | the hosted oracles |
 | oracle calls.questions | port | custodian | the inputs to the oracles |
 | oracle calls.raw | port | custodian | each oracle's raw output |
@@ -160,6 +165,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the f
 | actuate.disturbance | port | world | the disturbance, which only actuate takes |
 | actuate.held | port | world | positions for the stale test |
 | actuate.world | port | world | the state of the systems of record in and out, by handle |
+| actuate.receipts | port | world | the receipts, so the stale test reads the settled position |
 | actuate.move_result | port | world | the actuators' move result |
 | ledger pipeline | block | custodian | the storage plugin, the ledger slot |
 | ledger pipeline.payloads | port | custodian | the triggered events' payloads |
@@ -185,6 +191,8 @@ items:
   - {item: request.draft, kind: port, boundary: players}
   - {item: disturbance input, kind: block, boundary: world}
   - {item: disturbance input.disturbance, kind: port, boundary: world}
+  - {item: receipt input, kind: block, boundary: world}
+  - {item: receipt input.receipts, kind: port, boundary: world}
   - {item: identify, kind: block, boundary: custodian}
   - {item: identify.credential, kind: port, boundary: custodian}
   - {item: identify.after, kind: port, boundary: custodian}
@@ -200,6 +208,8 @@ items:
   - {item: observation.last, kind: port, boundary: world}
   - {item: observation.afforded, kind: port, boundary: world}
   - {item: observation.reports, kind: port, boundary: world}
+  - {item: observation.receipts, kind: port, boundary: world}
+  - {item: observation.status, kind: port, boundary: world}
   - {item: oracle calls, kind: block, boundary: custodian}
   - {item: oracle calls.questions, kind: port, boundary: custodian}
   - {item: oracle calls.raw, kind: port, boundary: custodian}
@@ -208,6 +218,7 @@ items:
   - {item: actuate.disturbance, kind: port, boundary: world}
   - {item: actuate.held, kind: port, boundary: world}
   - {item: actuate.world, kind: port, boundary: world}
+  - {item: actuate.receipts, kind: port, boundary: world}
   - {item: actuate.move_result, kind: port, boundary: world}
   - {item: ledger pipeline, kind: block, boundary: custodian}
   - {item: ledger pipeline.payloads, kind: port, boundary: custodian}

@@ -73,7 +73,11 @@ class Rig:
         """One resolution; returns the decision as ``"permissible"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.world.disturbance(outside)
-        inputs = {"request": req, "disturbance input": {"disturbance": shock}}
+        inputs = {
+            "request": req,
+            "disturbance input": {"disturbance": shock},
+            "receipt input": {"receipts": ()},
+        }
         self.x, v = self.ev.resolve(self.x, inputs)
         d, move_result = v["decide.decision"], v["actuate.move_result"]
         refusals = () if isinstance(d, Permissible) else d.refusals
@@ -180,6 +184,7 @@ def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold
         "positions",
         "observation",
         "measured",
+        "actuation",
         "forecast",
         "params",
         "posterior",

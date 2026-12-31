@@ -61,7 +61,7 @@ The game, :class:`Trace`, declares:
 
 The rig, :class:`Office`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems of record;
+- request, to the agent, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to a toy authority over a fixed token table: assistant-1 (preparers), ivy (reviewers)
   and eli (engineers);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
@@ -87,7 +87,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
+from functional.base import ALLOWED, Event, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -350,13 +350,13 @@ class Trace:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(d, o):
+        if ex.moved(d, o) or ex.sent(d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
         # a repeat raises its decision event alone
@@ -468,7 +468,9 @@ class Office:
         u, held, world = i["move"], i["held"], i["world"]
         # no system of record is read (W-13): report it next time
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
         news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
         self.seen |= ext  # a record first seen now is not a change
@@ -488,7 +490,11 @@ class Office:
         }
         afforded = u.action != "attest" or bool(u.params.get("attestation"))  # no empty rationale
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
-        return out | {"last": None if held.y is None else held.y[1], "reports": reports}
+        return out | {
+            "last": None if held.y is None else held.y[1],
+            "reports": reports,
+            "status": {},
+        }
 
     def oracle_calls(self, i: Mapping) -> dict:
         q = i["questions"]
@@ -534,7 +540,11 @@ class Office:
 
     def binding(self) -> Binding:
         """The rig's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
+        binds = {
+            "request": "the agent",
+            "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
+        }
         binds |= {
             "identify": ex.with_actor(self.identify),
             "observation": self.observation,

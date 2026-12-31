@@ -1,6 +1,6 @@
 """The FA-1 resolution: the functional resolution with read, write and execute (WP14d, FA-1, R-4).
 
-It is built from :mod:`functional.byoo` without editing it. The nineteen blocks keep their names and tiers.
+It is built from :mod:`functional.byoo` without editing it. The twenty blocks keep their names and tiers.
 FA-1 adds no block. It adds the types :class:`Processed` and :class:`Listing`, widens three types by subtype
 (:class:`OracleInputs`, :class:`OracleOutput`, :class:`ReplyResult`, swapped on the ports that carried the
 functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their coupling: with an execute they
@@ -68,7 +68,7 @@ WIDENED = {
 TYPES = tuple(WIDENED.get(t, t) for t in byoo.TYPES) + (Processed, Listing)
 """The types of the resolution's ports: the functional ones with the widened swapped in, then the two new."""
 
-# The blocks: the same nineteen, by name, with FA-1's ports.
+# The blocks: the same twenty, by name, with FA-1's ports.
 
 _ADDED = {
     "metric evaluation": ((), (Port("processed", Processed),)),
@@ -87,7 +87,7 @@ def _rebuilt(b: Block) -> Block:
 
 
 BLOCKS = tuple(_rebuilt(b) for b in byoo.BLOCKS)
-"""The nineteen blocks, those of :data:`functional.byoo.BLOCKS` by name, in order, with FA-1's ports."""
+"""The twenty blocks, those of :data:`functional.byoo.BLOCKS` by name, in order, with FA-1's ports."""
 
 _BY_NAME = {b.name: b for b in BLOCKS}
 

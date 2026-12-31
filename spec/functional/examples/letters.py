@@ -53,7 +53,7 @@ The game, :class:`Letters`, declares:
 
 The rig, :class:`Office`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems of record;
+- request, to the agent, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
@@ -338,13 +338,13 @@ class Letters:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(d, o):
+        if ex.moved(d, o) or ex.sent(d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
         # a repeat raises its decision event alone
@@ -461,7 +461,9 @@ class Office:
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = self.letters.reads(u, held.sigma)
         obs = {
             key: Read(*world[key], "letters", held.n, "letter register", instant(held.n))
@@ -470,7 +472,10 @@ class Office:
         }
         afforded = u.action != "open" or bool(u.params.get("request"))  # Aff_S: no empty request
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
-        out |= {"reports": ()}  # the adapters report no outside change
+        out |= {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
         return out | {"last": held.y}  # idx(y) and, under C-K4's condition read, y's values
 
     def oracle_calls(self, i: Mapping) -> dict:
@@ -516,7 +521,11 @@ class Office:
 
     def binding(self) -> Binding:
         """The rig's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
+        binds = {
+            "request": "the agent",
+            "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
+        }
         binds |= {
             "identify": ex.with_actor(self.identify),
             "observation": self.observation,

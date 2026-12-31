@@ -14,6 +14,7 @@ flowchart TD
     subgraph boundary ["Boundary (U)"]
         request([request]):::boundary
         disturbance_input([disturbance input]):::boundary
+        receipt_input([receipt input]):::boundary
     end
     subgraph policy ["Policy (g)"]
         intake[intake]:::policy
@@ -85,6 +86,9 @@ flowchart TD
     advance --> raise_events
     raise_events --> ledger_rules
     ledger_rules --> ledger_pipeline
+    receipt_input --> actuate
+    receipt_input --> advance
+    receipt_input --> observation
     style boundary fill:#dbeafe,stroke:#60a5fa,stroke-width:1px,color:#1e40af
     style policy fill:#fef3c7,stroke:#fbbf24,stroke-width:1px,color:#92400e
     style mechanism fill:#dcfce7,stroke:#4ade80,stroke-width:1px,color:#166534

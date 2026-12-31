@@ -789,6 +789,15 @@ terms:
     section: '1.4'
     aka: []
     sources: ['C-B1.7']
+  - id: 'receipts'
+    term: 'receipts'
+    symbol: ''
+    type: 'finite set'
+    meaning: 'The receipts that arrive with one resolution, each naming a queued move by its case and key; a receipt that names none changes nothing.'
+    tier: 'abstract'
+    section: '1.4'
+    aka: [{name: 'Receipts', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B5.27']
   - id: 'move-result-map'
     term: 'move result map'
     symbol: '\mathrm{ans}'
@@ -1577,6 +1586,15 @@ terms:
     section: '4.2'
     aka: [{name: 'disturbances', in: 'WP14b (math-spec.md)'}]
     sources: ['CON-5', 'CON-7', 'F-B23']
+  - id: 'block-receipt-input'
+    term: 'receipt input'
+    symbol: ''
+    type: 'block: BoundaryAction, bound'
+    meaning: 'The receipts that arrive with a resolution for actuations sent by earlier ones, each naming the queued move it answers; they enter observation, actuate and advance, and carry no disturbance tag.'
+    tier: 'bound'
+    section: '4.2'
+    aka: []
+    sources: ['C-B5.27', 'C-B1.14']
   - id: 'block-intake'
     term: 'intake'
     symbol: ''

@@ -42,7 +42,7 @@ The game, :class:`WorkQueue`, declares:
 
 The rig, :class:`Floor`, binds:
 
-- request, to the agents, and the disturbance input, to the world and the systems of record;
+- request, to the agents, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
 - observation and actuate, to exact adapters and systems of record in memory, a ``(value, token)`` record per case:
   - observation reads every held case's defects;
@@ -224,13 +224,13 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(d, o):
+        if ex.moved(d, o) or ex.sent(d, o):
             if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.move.action][1]
                 sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
-        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
         # a repeat raises its decision event alone
@@ -343,7 +343,9 @@ class Floor:
         """The adapters, exact: each record's value and token as the systems of record hold it, its source, now."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         obs = {
             k: Read(*world[k], "work queue", held.n, "queue listing", instant(held.n))
             for c in held.sigma
@@ -351,7 +353,10 @@ class Floor:
         }
         last, ok = None if held.y is None else held.y[1], u.action not in self.down
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
-        return out | {"reports": ()}  # the adapters report no outside change
+        return out | {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
 
     def oracle_calls(self, i: Mapping) -> dict:
         if (q := i["questions"]) is None:
@@ -390,6 +395,7 @@ class Floor:
         binds = {
             "request": "the agents",
             "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
         }
         binds |= {
             "identify": ex.with_actor(self.identify),
@@ -415,7 +421,11 @@ class Floor:
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
     """The resolution's inputs for one actor's move and the resolution's disturbances."""
     request = {"credential": f"tok-{actor}", "draft": u}
-    return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
+    return {
+        "request": request,
+        "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
+    }
 
 
 def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:

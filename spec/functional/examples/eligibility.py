@@ -53,7 +53,7 @@ The game, :class:`Eligibility`, declares:
 
 The rig, :class:`Board`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems of record;
+- request, to the agent, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``eligibility staff``, and
   oto, with none;
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
@@ -329,13 +329,13 @@ class Eligibility:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(d, o):
+        if ex.moved(d, o) or ex.sent(d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
+        return {"held": ex.advanced(held, d, o, sigma, y)}
 
     def raise_events(self, i: Mapping) -> dict:
         # a repeat raises its decision event alone
@@ -442,7 +442,9 @@ class Board:
         """The reads K_φ and β name; an absent record is read as none with token 0."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if (
             u.action == A_Y or u.action in self.eligibility.rules
@@ -455,7 +457,10 @@ class Board:
             for key in sorted(keys)
         }
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
-        out |= {"reports": ()}  # the adapters report no outside change
+        out |= {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
     def oracle_calls(self, i: Mapping) -> dict:
@@ -494,7 +499,11 @@ class Board:
 
     def binding(self) -> Binding:
         """The rig's binding: no ledger pipeline, since the game has no ledger part."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
+        binds = {
+            "request": "the agent",
+            "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
+        }
         binds |= {
             "identify": ex.with_actor(self.identify),
             "observation": self.observation,

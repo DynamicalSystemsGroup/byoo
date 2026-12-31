@@ -163,6 +163,7 @@ class Run:
         return {
             "request": {"credential": f"tok-{who}", "draft": draft},
             "disturbance input": {"disturbance": shock},
+            "receipt input": {"receipts": ()},
         }
 
     def resolve(

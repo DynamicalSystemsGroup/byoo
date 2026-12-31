@@ -86,6 +86,7 @@ def proposed(binding, x, cred, row):
     given = {
         "request": {"credential": cred, "draft": Act(row.action, row.case, {})},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
     _, v = Evaluator(binding, **BASE).resolve(x, given)
     return v

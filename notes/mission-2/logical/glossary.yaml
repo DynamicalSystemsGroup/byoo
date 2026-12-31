@@ -203,7 +203,7 @@ terms:
   - id: 'pre-soldered-board'
     term: 'pre-soldered board'
     symbol: ''
-    meaning: 'The nineteen blocks of the resolution as the base wires them, so that a game wires nothing and a user fills only the slots.'
+    meaning: 'The twenty blocks of the resolution as the base wires them, so that a game wires nothing and a user fills only the slots.'
     aka: ['the board', 'pre-soldered']
     sources: ['board.md 1', '18:08', '18:14']
     overlaps: []

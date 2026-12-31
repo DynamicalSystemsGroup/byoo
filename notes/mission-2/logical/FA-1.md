@@ -143,7 +143,7 @@ No oracle result is written as an assessment or observation, and only $a_y$ writ
 | FR-33 | Raise events raises the resolution's raw events on every path, with the decision's event carrying what the decision carries | The decision's event also carries `processed` when one was computed, on W-55 | W-55 |
 | FR-38 | The decision's event carries the estimate where one was computed, so a ledger rule may record it as the justification | It carries Processed too, so a rule may record what informed a decision (CON-20); it persists only by a rule | W-55 |
 | FR-39 | The resolution ends in reply's result with the entries; reply runs beside the ledger pipeline | The result carries the listing or execute's result on a permissible decision (I-3) | W-54; CL-5 |
-| FR-46 | Exactly the nineteen blocks, the 46 wires of section 4.3 and the six cross-resolution wires | Still nineteen blocks. The inside wires gain W-54 and W-55, present with an execute (so the 46 is for a game with none), and W-25 and W-26 present with one. CL-5 is a closed-loop wire, not one of the resolution's | W-54; W-55; CL-5 |
+| FR-46 | Exactly the twenty blocks, the 50 wires of section 4.3 and the six cross-resolution wires | Still twenty blocks (the receipt input and W-56 to W-59 came with the late receipt, C-B5.27). The inside wires gain W-54 and W-55, present with an execute (so the 46 is for a game with none), and W-25 and W-26 present with one. CL-5 is a closed-loop wire, not one of the resolution's | W-54; W-55; CL-5 |
 | FR-47 | Every block, port and type has a tier; a block uses no type of a tier farther from the base | Processed and Listing are abstract; reply, abstract, uses both; the widened types keep their tiers (abstract MeasureInputs and Result; concrete Measures) | Processed; Listing |
 | FR-50 | The order is fixed by the wiring; the estimate runs after the first stage by W-24 | Stage 5 also runs for an execute, after the first stage by W-24 as for an estimate; W-54 and W-55 add no ordering that an earlier wire does not give | W-54; W-55 |
 | FR-55 | Reply returns the decision with the move result | Reply also returns, on a permissible decision and filtered to its move, the listing (on CL-5) or the execute's result (on W-54) | W-54; CL-5 |
@@ -174,7 +174,7 @@ The tier of a wire is that of its type, by spec 4.2's tier rule (a block uses on
 | each action's kind | declaration | write, read or execute | n/a | concrete | none (as $\mathrm{Rel}_a$: with the declarations of the rules) |
 | each execute's hooks | declaration | when, scope, process, interpret | n/a | when, scope and interpret concrete; process bound | none for the declaration (with the declarations of the rules); the hosted oracle is the custodian's, at `oracle calls` |
 
-The additions list adds no block. The count of blocks stays nineteen (FR-46).
+The additions list adds no block. The count of blocks stays twenty (FR-46).
 
 The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Condition.y` and the `derive` callables (`EventKind.derive`, `LogRule.derive`) are parts of the hooks pattern and of the functional declarations, not additions to FA-1's list. The other public fields of the declaration classes are the functional declarations' own: `Action.params` is $P_a$, `Condition.fn` is the condition's map $\varphi$, `Metric.beta` and `Metric.eps` are a metric's input names and its acceptable range, and `Action.valid` checks the parameters' values ($X_k$).
 

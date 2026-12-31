@@ -127,6 +127,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `deployment:image_build` | PD-9 |
 | `map:b-request` | request |
 | `map:b-disturbance-input` | disturbance input |
+| `map:b-receipt-input` | receipt input |
 | `map:b-intake` | intake |
 | `map:b-identify` | identify |
 | `map:b-role-assignment` | role assignment |
@@ -712,6 +713,11 @@ trace:
     logical: disturbance input
     traces:
     - disturbance input
+  - id: map:b-receipt-input
+    pd: PD-6
+    logical: receipt input
+    traces:
+    - receipt input
   - id: map:b-intake
     pd: default
     logical: intake

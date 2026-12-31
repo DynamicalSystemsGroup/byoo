@@ -132,7 +132,11 @@ class Run:
     def do(self, action, case=CASE, params=None, who="valve_keeper"):
         act = Act(action, case, params or {})
         request = {"credential": f"tok-{who}", "draft": act}
-        i = {"request": request, "disturbance input": {"disturbance": self.emulated.disturbance()}}
+        i = {
+            "request": request,
+            "disturbance input": {"disturbance": self.emulated.disturbance()},
+            "receipt input": {"receipts": ()},
+        }
         self.x, v = self.ev.resolve(self.x, i)
         return v
 

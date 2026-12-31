@@ -53,7 +53,7 @@ TITLES = {
     8: "8 · Record",
 }
 STAGES = {
-    0: ("request", "disturbance input"),
+    0: ("request", "disturbance input", "receipt input"),
     1: ("intake",),
     2: ("identify", "role assignment"),
     3: ("observation",),
@@ -63,7 +63,7 @@ STAGES = {
     7: ("actuate", "advance"),
     8: ("raise events", "ledger rules", "ledger pipeline", "reply"),
 }
-"""Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolution's two inputs from
+"""Spec 4.1's stages and the blocks each holds. Request, disturbance input and receipt input are the resolution's three inputs from
 outside and are not in 4.1's table: they form stage 0. The rule check is placed in stage 5, with the estimate
 it reads, which is where 4.1's table has it, so the stages form an acyclic chain."""
 
@@ -190,6 +190,7 @@ LOOP_IDS = {
     "advance": "adv",
     "reply": "rep",
     "disturbance input": "dist",
+    "receipt input": "rcpt",
 }
 """The blocks the loop view draws, by block name, and their ids; the other blocks are the node ``checks``."""
 
@@ -232,6 +233,7 @@ def loop() -> str:
     lines.append('subgraph world ["world: what lies beyond the game"]')
     lines.append('    world_node(("world<br/>systems of record, sensors, actuators"))')
     lines.append("    " + node(by_name["disturbance input"], ids["disturbance input"]))
+    lines.append("    " + node(by_name["receipt input"], ids["receipt input"]))
     lines.append("end")
     # Inside the resolution and across its boundaries.
     lines += [
@@ -252,6 +254,9 @@ def loop() -> str:
         'actuate -- "permissible writes" --> world_node',
         'world_node -- "observation, reports" --> obs',
         'dist -- "disturbance: Disturbance (W-37)" --> actuate',
+        'rcpt -- "receipts (W-56)" --> obs',
+        'rcpt -- "receipts (W-57)" --> actuate',
+        'rcpt -- "receipts (W-58)" --> adv',
     ]
     # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
     ids_cross = {b.name: ids.get(b.name) for b in RESOLUTION.blocks if b.name in ids}

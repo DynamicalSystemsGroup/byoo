@@ -36,7 +36,7 @@ The game, :class:`Review`, declares:
 
 The rig, :class:`Desk`, binds:
 
-- request, to the agent, and the disturbance input, to the world and the systems of record;
+- request, to the agent, the disturbance input, to the world and the systems of record, and the receipt input, to the actuators;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
   for the systems of record:
@@ -57,7 +57,7 @@ from typing import ClassVar
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, Pos, Read, instant
+from functional.base import ALLOWED, Event, MoveResult, Permissible, Pos, Read, instant
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
@@ -173,12 +173,10 @@ class Review:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if ex.moved(d, o):
+        if ex.moved(d, o) or ex.sent(d, o):
             u = d.move
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {
-            "held": HeldState(sigma, held.y, held.n + 1, ex.spend(held, d, o))
-        }  # n counts the actions processed
+        return {"held": ex.advanced(held, d, o, sigma, held.y)}  # n counts the actions processed
 
     def raise_events(self, i: Mapping) -> dict:
         # a repeat raises its decision event alone
@@ -250,7 +248,9 @@ class Desk:
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
         last = None if held.y is None else held.y[1]
         obs = {
@@ -258,7 +258,10 @@ class Desk:
             for key in keys
         }
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
-        return out | {"reports": ()}  # the adapters report no outside change
+        return out | {
+            "reports": (),
+            "status": ex.status_of(held),
+        }  # the adapters report no outside change
 
     def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
@@ -285,7 +288,11 @@ class Desk:
 
     def binding(self) -> Binding:
         """The rig's binding of the game's filling."""
-        binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
+        binds = {
+            "request": "the agent",
+            "disturbance input": "the world and the systems of record",
+            "receipt input": "the actuators",
+        }
         binds |= {
             "identify": ex.with_actor(self.identify),
             "observation": self.observation,

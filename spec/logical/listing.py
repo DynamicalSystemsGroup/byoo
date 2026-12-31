@@ -208,6 +208,7 @@ def run_with_listing(
     given = {
         "request": {"credential": credential, "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
     return ev.resolve(state, given)
 

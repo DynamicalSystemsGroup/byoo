@@ -3,39 +3,40 @@ flowchart TB
     subgraph s0 ["0 · Inputs (outside spec 4.1's stages)"]
         b0{{"request<br/>slot · unassigned<br/>boundary: players"}}
         b1{{"disturbance input<br/>slot · unassigned<br/>boundary: world"}}
+        b2{{"receipt input<br/>slot · unassigned<br/>boundary: world"}}
     end
     subgraph s1 ["1 · Intake"]
-        b2("intake<br/>component")
+        b3("intake<br/>component")
     end
     subgraph s2 ["2 · Identify"]
-        b3{{"identify<br/>slot · custodian<br/>boundary: custodian"}}
-        b4("role assignment<br/>component")
+        b4{{"identify<br/>slot · custodian<br/>boundary: custodian"}}
+        b5("role assignment<br/>component")
     end
     subgraph s3 ["3 · Observation"]
-        b5{{"observation<br/>slot · sensor<br/>boundary: world"}}
+        b6{{"observation<br/>slot · sensor<br/>boundary: world"}}
     end
     subgraph s4 ["4 · Checks"]
-        b6("role check<br/>component")
-        b7{{"state check<br/>slot · function"}}
+        b7("role check<br/>component")
+        b8{{"state check<br/>slot · function"}}
     end
     subgraph s5 ["5 · Estimate"]
-        b8("measure inputs<br/>component")
-        b9{{"oracle calls<br/>slot · oracle<br/>boundary: custodian"}}
-        b10{{"metric evaluation<br/>slot · function"}}
-        b11("rule check<br/>component")
+        b9("measure inputs<br/>component")
+        b10{{"oracle calls<br/>slot · oracle<br/>boundary: custodian"}}
+        b11{{"metric evaluation<br/>slot · function"}}
+        b12("rule check<br/>component")
     end
     subgraph s6 ["6 · Decide"]
-        b12["decide<br/>soldered"]
+        b13["decide<br/>soldered"]
     end
     subgraph s7 ["7 · Actuate"]
-        b13{{"actuate<br/>slot · actuator<br/>boundary: world"}}
-        b14{{"advance<br/>slot · function"}}
+        b14{{"actuate<br/>slot · actuator<br/>boundary: world"}}
+        b15{{"advance<br/>slot · function"}}
     end
     subgraph s8 ["8 · Record"]
-        b15("raise events<br/>component")
-        b16("ledger rules<br/>component")
-        b17{{"ledger pipeline<br/>slot · custodian<br/>boundary: custodian"}}
-        b18["reply<br/>soldered<br/>boundary: players"]
+        b16("raise events<br/>component")
+        b17("ledger rules<br/>component")
+        b18{{"ledger pipeline<br/>slot · custodian<br/>boundary: custodian"}}
+        b19["reply<br/>soldered<br/>boundary: players"]
     end
     g2>"gate: verdicts must all allow<br/>W-3 intake"]
     s1 ==> g2 ==> s2
@@ -45,44 +46,47 @@ flowchart TB
     s4 ==> g5 ==> s5
     g6>"gate: verdicts must all allow<br/>W-4 intake<br/>W-14 identify<br/>W-22 role check<br/>W-23 state check<br/>W-32 rule check"]
     s5 ==> g6 ==> s6
-    b0 -- "Credential" --> b3
-    b0 -- "Draft" --> b2
-    b2 -- "Move" --> b5
-    b2 -- "Move" --> b6
-    b2 -- "Move" --> b7
-    b2 -- "Move" --> b8
-    b2 -- "Move" --> b11
-    b2 -- "Move" --> b12
-    b3 -- "Actor" --> b4
-    b4 -- "RoleSet" --> b6
-    b5 -- "Positions" --> b6
-    b5 -- "Positions, Observation, Measured, Affordance" --> b7
-    b5 -- "Positions, Observation" --> b8
-    b8 -- "OracleInputs" --> b9
-    b9 -- "OracleOutput" --> b10
-    b10 -- "Estimate" --> b11
-    b10 -- "MetricVector" --> b12
-    b12 -- "Decision" --> b13
-    b12 -- "Decision" --> b14
-    b1 -- "Disturbance" --> b13
-    b13 -- "MoveResult" --> b14
-    b3 -- "Actor" --> s8
-    b4 -- "RoleSet" --> s8
-    b10 -- "Estimate, Processed" --> s8
-    b12 -- "Decision" --> s8
-    b13 -- "MoveResult" --> s8
-    b14 -- "Held" --> s8
-    b5 -- "Positions, Observation, Reports" --> s8
+    b0 -- "Credential" --> b4
+    b0 -- "Draft" --> b3
+    b3 -- "Move" --> b6
+    b3 -- "Move" --> b7
+    b3 -- "Move" --> b8
+    b3 -- "Move" --> b9
+    b3 -- "Move" --> b12
+    b3 -- "Move" --> b13
+    b4 -- "Actor" --> b5
+    b5 -- "RoleSet" --> b7
+    b6 -- "Positions" --> b7
+    b6 -- "Positions, Observation, Measured, Affordance" --> b8
+    b6 -- "Positions, Observation" --> b9
+    b9 -- "OracleInputs" --> b10
+    b10 -- "OracleOutput" --> b11
+    b11 -- "Estimate" --> b12
+    b11 -- "MetricVector" --> b13
+    b13 -- "Decision" --> b14
+    b13 -- "Decision" --> b15
+    b1 -- "Disturbance" --> b14
+    b14 -- "MoveResult" --> b15
+    b2 -- "Receipts" --> b6
+    b2 -- "Receipts" --> b14
+    b2 -- "Receipts" --> b15
+    b4 -- "Actor" --> s8
+    b5 -- "RoleSet" --> s8
+    b11 -- "Estimate, Processed" --> s8
+    b13 -- "Decision" --> s8
+    b14 -- "MoveResult" --> s8
+    b15 -- "Held" --> s8
+    b6 -- "Positions, Observation, Reports" --> s8
     subgraph prev ["resolution n−1"]
         p0["actuate<br/>previous resolution"]
         p1["advance<br/>previous resolution"]
     end
-    p0 -. "world: world → world: World" .-> b5
-    p0 -. "world: world → world: World" .-> b13
-    p1 -. "held: held → held: Held" .-> b2
-    p1 -. "held: held → held: Held" .-> b5
-    p1 -. "held: held → held: Held" .-> b13
+    p0 -. "world: world → world: World" .-> b6
+    p0 -. "world: world → world: World" .-> b14
+    p1 -. "held: held → held: Held" .-> b3
+    p1 -. "held: held → held: Held" .-> b6
     p1 -. "held: held → held: Held" .-> b14
+    p1 -. "held: held → held: Held" .-> b15
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
     class p0,p1 previous
@@ -94,11 +98,11 @@ flowchart TB
     classDef slot_oracle fill:#efe2f6,stroke:#7a2b97,stroke-width:2px
     classDef slot_custodian fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px
     classDef slot_unassigned fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2
-    class b12,b18 soldered
-    class b2,b4,b6,b8,b11,b15,b16 component
-    class b7,b10,b14 slot_function
-    class b5 slot_sensor
-    class b13 slot_actuator
-    class b9 slot_oracle
-    class b3,b17 slot_custodian
-    class b0,b1 slot_unassigned
+    class b13,b19 soldered
+    class b3,b5,b7,b9,b12,b16,b17 component
+    class b8,b11,b15 slot_function
+    class b6 slot_sensor
+    class b14 slot_actuator
+    class b10 slot_oracle
+    class b4,b18 slot_custodian
+    class b0,b1,b2 slot_unassigned

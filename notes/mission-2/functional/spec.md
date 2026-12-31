@@ -364,7 +364,7 @@ $$
 with the controlled inputs $\eta_n$, a credential and a draft, and the disturbances $(w_n, \omega_n) \in W$, which enter $f$ only (section 1.4). The index $n$, held beside the state, enters $f$ through $y^{+}$; $h$ is read at that index. This section is the contract the executable specification implements (D-5). Its resolution has exactly the blocks of section 4.2, the types and wires of section 4.3, and the wires of section 4.4.
 
 In GDS terms (`gds-core`, `blocks.md`):
-- The two BoundaryActions are request, carrying $\eta_n$, and disturbance input, carrying $(w_n, \omega_n)$. Disturbance input carries `gds-core`'s disturbance tag, so its check DST-001 applies: no disturbance reaches a Policy.
+- The three BoundaryActions are request, carrying $\eta_n$, disturbance input, carrying $(w_n, \omega_n)$, and receipt input, carrying the receipts that arrive with the resolution (C-B5.27). Disturbance input carries `gds-core`'s disturbance tag, so its check DST-001 applies: no disturbance reaches a Policy. Receipt input carries none, since observation, a Policy, reads the receipts.
 - $g$ is the Policies, intake to decide. Two of them read outside systems of record: identify reads the authority, and observation the adapters. They are Policies, not BoundaryActions, because what they answer depends on what is asked, and a BoundaryAction has no inputs.
 - $f$ is the two Mechanisms. Actuate, which the systems of record fill, gives $\xi_{n+1}$; advance gives $\sigma_{n+1}$ and $y_{n+1}$ (F-B28; C-B1.7).
 - The output map is the ControlActions: the record (section 4.5) and reply. No byoo block reads them; the reply returns to the player, who closes the loop (section 5.2).
@@ -404,19 +404,20 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 |---|---|---|---|---|---|---|---|
 | request | BoundaryAction | bound | none | `credential: Credential`; `draft: Draft` | the agent, once per action | never null | CON-12, CON-24; C-B5.6 |
 | disturbance input | BoundaryAction | bound | none | `disturbance: Disturbance` | the world (its outside change $w$, which the world model assumes lies in $\mathcal W$) and the answering systems of record ($\Omega$) | never null | CON-5, CON-7; F-B23; C-B1.7 |
+| receipt input | BoundaryAction | bound | none | `receipts: Receipts` | the rig's actuators, for an actuation sent by an earlier resolution and answered after it (C-B5.27) | never null | C-B5.27; C-B1.14 |
 | intake | Policy | concrete | `draft: Draft`; `held: Held` | `move: Move`; `verdict: Verdict` | the process's $A$ and $P_a$; the rig's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the rig's authority | never null: verification applies whatever the roles slot | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the roles slot's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
-| observation | Policy | bound | `move: Move`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the rig's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
+| observation | Policy | bound | `move: Move`; `after: Verdict`; `held: Held`; `world: World`; `receipts: Receipts` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports`; `status: Positions` | the rig's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `move: Move`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant allowed verdict for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
-| state check | Policy | concrete | `move: Move`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
+| state check | Policy | concrete | `move: Move`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `status: Positions` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
 | measure inputs | Policy | concrete | `move: Move`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
 | oracle calls | Policy | bound | `questions: MeasureInputs` | `raw: Measures` | the rig's oracles, which compute the measures $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
 | metric evaluation | Policy | concrete | `raw: Measures` | `estimate: Estimate`; `metrics: MetricVector` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each metric reported against its $\varepsilon_i$; `metrics` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
 | rule check | Policy | concrete | `move: Move`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it allows | CON-16; C-K4.3; C-P3.5 |
 | decide | Policy | abstract | `move: Move`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `metrics: MetricVector` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
-| actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | the rig's systems of record ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
-| advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
+| actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World`; `receipts: Receipts` | `move_result: MoveResult`; `world: World` | the rig's systems of record ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
+| advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held`; `receipts: Receipts` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
 | raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `move_result: MoveResult`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from an actuation; $E_D$'s from the actuated writes the game maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
 | ledger rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the ledger slot | CON-19, CON-20; C-P4; C-K5; C-K6 |
 | ledger pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the rig's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the ledger slot | CON-19; C-B3 |
@@ -424,7 +425,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 
 Measure inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound change is known only at actuation. A malformed measure output, or one that cannot be determined, comes out on the port metric evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `metrics`, decide does.
 
-Of the nineteen blocks, two are abstract, ten concrete and seven bound. By GDS role, two are BoundaryActions, eleven Policies, two Mechanisms and four ControlActions. Only decide and reply are the base's alone. Every other slot needs a game's declaration or a rig's system of record: the base fixes the form of what fills it, not the fill.
+Of the twenty blocks, two are abstract, ten concrete and eight bound. By GDS role, three are BoundaryActions, eleven Policies, two Mechanisms and four ControlActions. Only decide and reply are the base's alone. Every other slot needs a game's declaration or a rig's system of record: the base fixes the form of what fills it, not the fill.
 
 Departure DEP-15. `terms.md` maps the metric vector to GDS's `StateMetric`, and gives Mechanism only to a declared write actuated through an adapter (Δ-15). Here the metrics are computed in Policy blocks, measure inputs, oracle calls and metric evaluation, because they feed decide; and advance, which applies $\tau_a$, is a Mechanism beside actuate. Δ-15 is settled here with Δ-12, by the scope's default.
 
@@ -442,10 +443,11 @@ A type is abstract when the base fixes its form, concrete when a game declares i
 | Verdict | abstract | allowed, a finite set of typed refusals, or not evaluated with its reason; with $\mathrm{Warn}$ and the reads the check relied on (positions, tokens and $\mathrm{idx}(y)$) | 4.7 |
 | Actor | abstract | $\alpha$ with its claims $\gamma$ | 2.5 |
 | RoleSet | abstract | $\rho(\alpha) \subseteq R$ | 2.5 |
-| Positions | abstract | $\sigma \in \Sigma_\varnothing^{\,C}$ | 1.4 |
+| Positions | abstract | $\sigma \in \Sigma_\varnothing^{\,C}$; on the port `status`, each case with an actuation sent and no receipt, with the status unknown (C-B5.16) | 1.4 |
 | Observation | abstract | $\hat\xi \in \hat X_D$, each value with its token, source and time | 1.1 |
 | Measured | abstract | $\mathrm{idx}(y) \in \mathbb N \cup \{\varnothing\}$, and the values in $y$ where a C-K4 condition reads them | 1.2 |
 | Affordance | abstract | $\mathrm{Aff}_S(a, p) \in \mathbb B$ | 1.5 |
+| Receipts | abstract | the receipts that arrive with this resolution, each naming the queued move it answers by its case and key (C-B5.27) | 1.3 |
 | Reports | abstract | the outside changes the adapters report with this observation, each with its kind in $E_D$, its case and the change | 1.3 |
 | MeasureInputs | abstract | each metric's input values on $\hat x$, and on $\tilde x$ for an estimate, with their tokens | 2.3 |
 | Measures | concrete | each oracle's raw output, in the domain of $\mathrm{cond}_i$ | 2.3 |
@@ -522,8 +524,12 @@ The wiring rules:
 | W-45 | `observation.observation` | `ledger rules.observation` | Observation | C-K6 |
 | W-46 | `ledger rules.payloads` | `ledger pipeline.payloads` | Payloads | with its target |
 | W-53 | `observation.reports` | `raise events.reports` | Reports | always |
+| W-56 | `receipt input.receipts` | `observation.receipts` | Receipts | always |
+| W-57 | `receipt input.receipts` | `actuate.receipts` | Receipts | always |
+| W-58 | `receipt input.receipts` | `advance.receipts` | Receipts | always |
+| W-59 | `observation.status` | `state check.status` | Positions | always |
 
-The resolution has 46 wires inside it: 36 in every game, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and two with a droppable target (W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. W-53 was added after section 4.4's cross-resolution wires were numbered, so it is numbered after them, though it lies inside the resolution. Every input port is fed, by a wire or by the constant of a folded block (section 4.2), except where a coupling is null, and the block's map is then constant in that input. An output port may have no wire.
+The resolution has 50 wires inside it: 40 in every game, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and two with a droppable target (W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. W-53 and W-56 to W-59 were added after section 4.4's cross-resolution wires were numbered, so they are numbered after them, though they lie inside the resolution. Every input port is fed, by a wire or by the constant of a folded block (section 4.2), except where a coupling is null, and the block's map is then constant in that input. An output port may have no wire.
 
 ### 4.4 The cross-resolution wires
 
@@ -601,7 +607,7 @@ The minimal game declares only the domain, the process and C-K2 (section 2.1). I
 - null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (allowed, for every verified actor); measure inputs, oracle calls and metric evaluation (none, since $m = 0$); rule check (allowed);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; and W-43 to W-46, with the dropped ledger blocks.
 
-No assessment exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced resolution: request, disturbance input, intake, identify, observation, state check, decide, actuate, advance, raise events and reply. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53 and the six cross-resolution wires. It is the domain with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
+No assessment exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced resolution: request, disturbance input, receipt input, intake, identify, observation, state check, decide, actuate, advance, raise events and reply. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-56 to W-59 and the six cross-resolution wires. It is the domain with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
 
 ### 4.9 The trajectory and interleaving
 
@@ -639,7 +645,7 @@ A finer diagram, with one node per state variable as WP14b drew it, refines N-10
 
 ### 5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes
 
-- **Chance nodes** are what neither an agent nor a block of byoo chooses: the initial state $x_0$, the disturbances $w_n$ and $\omega_n$, and the arrival order $\psi_n$, which actor's move the base processes at index $n$ (section 4.9).
+- **Chance nodes** are what neither an agent nor a block of byoo chooses: the initial state $x_0$, the disturbances $w_n$ and $\omega_n$, the arrival order $\psi_n$ and the receipts $r_n$, which actor's move the base processes at index $n$ (section 4.9).
 - A **decision node** is one actor's move, $u_n^\alpha \in \mathcal U \cup \{\varnothing\}$, owned by that actor, where $\varnothing$ is no move. Its parents are the actor's history of listings and results (section 5.2). A $\varnothing$ decision is never processed: $n$ counts the actions the base processes (CON-24), so the arrival order selects only actors who propose.
 - **Deterministic nodes** are the checks, the update, the metrics and the log payloads and the log entries. Each is a function of its parents, computed by one block.
 - **Utility nodes** are the metric components of the state after the resolution, $L_i(\mathrm{ex}(x_{n+1}))$. The exact belief map $\mathrm{ex} : X \to \hat X$ observes every variable of $\xi$ at its current value and token, with $\sigma$ and $y$ as held. byoo never computes $\mathrm{ex}(x)$, which needs $\xi$ (CON-5); an analysis uses it. Every player shares every utility node (section 6.4).
@@ -657,7 +663,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-7 | $u_n$, the move processed, with intake's verdict | deterministic | | intake | `move`; `verdict` |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
 | N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports` |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report; `status`, the cases with an actuation sent and no receipt | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports`; `status` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
 | N-13 | the measure questions | deterministic | | measure inputs | `questions` |
@@ -674,6 +680,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-25 | the log entries $z_e$ | deterministic | | ledger pipeline | `entries` |
 | N-26 | the result | deterministic | | reply | `result` |
 | N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | metric | metric evaluation of slice $n+1$ | `metrics` |
+| N-28 | $r_n$, the receipts | chance | | receipt input | `receipts` |
 
 A slice has $22 + 2|\mathcal A| + m$ nodes: 3 chance, $|\mathcal A|$ decision, $19 + |\mathcal A|$ deterministic and $m$ utility nodes; slice 0 adds N-1. Without plates, that is 25 node templates per slice and N-1.
 
@@ -720,11 +727,12 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 | N-10 | N-8 | W-13 | |
 | N-10 | N-20⁻ | W-47 | |
 | N-10 | N-21⁻ | W-50 | |
+| N-10 | N-28 | W-56 | |
 | N-11 | N-7 | W-6 | |
 | N-11 | N-9 | W-15 | |
 | N-11 | N-10 | W-17 [C-K1] | |
 | N-12 | N-7 | W-7 | |
-| N-12 | N-10 | W-18 \| W-19 [C-K2] \| W-20 [C-K4:condition] \| W-21 | |
+| N-12 | N-10 | W-18 \| W-19 [C-K2] \| W-20 [C-K4:condition] \| W-21 \| W-59 | |
 | N-13 | N-7 | W-8 | |
 | N-13 | N-12 | W-24 | |
 | N-13 | N-10 | W-25 [C-K4:binding] \| W-26 [C-K3] | |
@@ -742,15 +750,18 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 | N-19 | N-18 | W-33 | |
 | N-19 | N-2 | W-37 | |
 | N-19 | N-3 | W-37 | |
+| N-19 | N-28 | W-57 | |
 | N-19 | N-20⁻ | W-48 | |
 | N-19 | N-21⁻ | W-51 | |
 | N-20 | N-18 | W-33 | |
 | N-20 | N-2 | W-37 | |
 | N-20 | N-3 | W-37 | |
+| N-20 | N-28 | W-57 | |
 | N-20 | N-20⁻ | W-48 | |
 | N-20 | N-21⁻ | W-51 | |
 | N-21 | N-18 | W-34 | |
 | N-21 | N-19 | W-38 | |
+| N-21 | N-28 | W-58 | |
 | N-21 | N-21⁻ | W-52 | |
 | N-22 | N-8 | W-12 | |
 | N-22 | N-9 | W-16 | |
@@ -769,11 +780,11 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 
 The table is complete, and holds no other arc. Each wire from a node's port into a block gives an arc, at the wire's lag, to each node of that block, other than a chance node or N-27; N-27's arcs follow its chains, below. So the arrival order N-4, on request, has no parent. An arc's single-wire paths are every wire that runs from the source's ports to the target's block at the arc's lag. Only N-27's paths are chains, since only N-27's block lies in another slice than its node, apart from N-1, which has no arc of its own. The metrics read $\sigma$ through observation's port `positions` and $\xi$ through its port `observation`. So a chain of N-27 carries its parent's variable into observation, leaves observation by the port the metrics read that variable through, runs straight into measure inputs, and reaches metric evaluation by the measure input values and the raw outputs (W-27, W-28). No other route carries the metrics' inputs: not one through the state check's verdict (W-24), through intake (W-49 → W-8) or through the agents (CL-1 → CL-3), nor one with the ports crossed (W-47 → W-25, W-50 → W-26).
 
-There are 61 arc templates. No arc joins two nodes of one block at one index.
+There are 65 arc templates. No arc joins two nodes of one block at one index.
 
 Proposition 4. (a) Every arc of $\mathcal G$ maps under $\mathrm{blk}$ to a non-empty path of $\mathcal H$. So $\mathrm{blk}$ is a graph homomorphism from $\mathcal G$ into the reachability relation of $\mathcal H$, its transitive closure. (b) An arc maps to one or more paths. On each, every marked wire carries the declaration noted, and every other wire is present in every game or leaves with the arc's target. So an arc exists exactly when one of its paths survives, judged by declaration: N-13's arc from N-10, for instance, survives under C-K3 or under C-K4's binding. (c) Every block of section 4.2 is the image of a node, and every wire of sections 4.3 and 4.4 lies on the image of an arc. (d) Every arc but those into N-5 and N-6 maps into section 4's resolution unrolled. (e) $\mathcal G$ is acyclic.
 
-Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the declaration noted. (c): the node table names all nineteen blocks, and the arc table names W-1 to W-53. (e): $\mathcal H$ is acyclic. Each resolution is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
+Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the declaration noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-53 and W-56 to W-59. (e): $\mathcal H$ is acyclic. Each resolution is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
 
 So each block is a slot for one to three of the diagram's variables, and each wire a slot for its arcs (CON-25). The resolution DAG has no block or wire the diagram does not account for, and the diagram has no arc the wiring does not carry.
 

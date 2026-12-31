@@ -31,6 +31,7 @@ def move(who, case, text, identity=None, shock=None, **params):
             "draft": Act("write", case, {"text": text, **params}, identity),
         },
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

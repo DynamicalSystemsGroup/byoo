@@ -30,6 +30,7 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

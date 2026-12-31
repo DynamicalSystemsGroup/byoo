@@ -320,6 +320,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
         {
             "request": {"credential": "tok-ana", "draft": Act("peek")},
             "disturbance input": {"disturbance": Shock()},
+            "receipt input": {"receipts": ()},
         },
     )
     assert v["metric evaluation.processed"].answers[0].value == "seen"

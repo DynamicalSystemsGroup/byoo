@@ -19,7 +19,11 @@ TRIALS = ROOT / "work-packages" / "WP14c-trials"
 ALL = {**byoo.WIRES, **byoo.CROSS}
 NAME = {id(w): k for k, w in ALL.items()}
 CROSS = set(byoo.CROSS)
-BLOCKS = {b.name: b for b in byoo.BLOCKS}
+LATER = {"W-56", "W-57", "W-58", "W-59"}
+LATER_BLOCKS = {
+    "receipt input"
+}  # the receipt input and its wires came after the trials, which are not edited
+BLOCKS = {b.name: b for b in byoo.BLOCKS if b.name not in LATER_BLOCKS}
 RETIRED = {
     "land": "actuate",
     "observe": "observation",
@@ -91,7 +95,7 @@ def tables(trial: str) -> list[list[tuple[list[str], list[str]]]]:
 
 
 def inside(binding) -> set[str]:
-    return {NAME[id(w)] for w in binding.reduce().wires}
+    return {NAME[id(w)] for w in binding.reduce().wires} - LATER
 
 
 def unfolded(binding) -> set[str]:
@@ -100,7 +104,7 @@ def unfolded(binding) -> set[str]:
     return {
         k
         for k, w in byoo.WIRES.items()
-        if not w.leaves_with & off and not {w.source.name, w.target.name} & gone
+        if k not in LATER and not w.leaves_with & off and not {w.source.name, w.target.name} & gone
     }
 
 

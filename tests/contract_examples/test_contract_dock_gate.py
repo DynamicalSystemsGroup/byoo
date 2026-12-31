@@ -27,6 +27,7 @@ def ask(action: str, case: str, identity: str | None = None) -> dict:
     return {
         "request": {"credential": "tok-guard", "draft": Act(action, case, {}, identity)},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

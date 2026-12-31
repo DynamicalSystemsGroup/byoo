@@ -17,6 +17,7 @@ flowchart LR
     subgraph world ["world: what lies beyond the game"]
         world_node(("world<br/>systems of record, sensors, actuators"))
         dist{{"disturbance input<br/>slot · unassigned<br/>boundary: world"}}
+        rcpt{{"receipt input<br/>slot · unassigned<br/>boundary: world"}}
     end
     req -- "credential: Credential<br/>(W-1)" --> ident
     req -- "draft: Draft (W-2)" --> intake
@@ -35,6 +36,9 @@ flowchart LR
     actuate -- "permissible writes" --> world_node
     world_node -- "observation, reports" --> obs
     dist -- "disturbance: Disturbance (W-37)" --> actuate
+    rcpt -- "receipts (W-56)" --> obs
+    rcpt -- "receipts (W-57)" --> actuate
+    rcpt -- "receipts (W-58)" --> adv
     subgraph earlier ["an earlier resolution"]
         p2["reply<br/>earlier resolution"]
     end
@@ -77,4 +81,4 @@ flowchart LR
     class obs slot_sensor
     class actuate slot_actuator
     class ident slot_custodian
-    class req,dist slot_unassigned
+    class req,dist,rcpt slot_unassigned

@@ -96,7 +96,11 @@ class Tank:
 
     def do(self, action, params=None, case=CASE):
         request = {"credential": "tok-valve_keeper", "draft": Act(action, case, params or {})}
-        i = {"request": request, "disturbance input": {"disturbance": self.world.disturbance()}}
+        i = {
+            "request": request,
+            "disturbance input": {"disturbance": self.world.disturbance()},
+            "receipt input": {"receipts": ()},
+        }
         self.x, v = Evaluator(self.binding, **BASE).resolve(self.x, i)
         return v
 

@@ -258,6 +258,7 @@ def test_actuate_reads_the_permissible_decision_the_disturbance_and_the_state_it
         "disturbance": "disturbance input",
         "world": "actuate",
         "held": "advance",
+        "receipts": "receipt input",
     }
 
 
@@ -333,7 +334,7 @@ def test_no_reader_of_the_record_feeds_a_check_or_the_update():  # FR-68, rule 8
     control = {b.name for b in byoo.BLOCKS if b.role is Role.CONTROL}
     assert all(w.target.name in control for w in every if w.source.name in control)
     outside = {b.name for b in byoo.BLOCKS if b.role is Role.BOUNDARY}
-    assert outside == {"request", "disturbance input"}
+    assert outside == {"request", "disturbance input", "receipt input"}
     record = (byoo.Events, byoo.Payloads, byoo.Entries, byoo.Result)
     boundary = {p.type for b in byoo.BLOCKS if b.name in outside for p in b.outputs}
     assert not boundary & set(record)
