@@ -1,0 +1,18 @@
+WP31-U4c: THE UNKNOWN MARK AT THE SOURCE (defect 1, first part). Python developer.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U4c, branch WP31-U4c, cut from WP31-U4b (8c101d262, the overwrite fix, in review), since both touch spec/logical/components.py. Read first: wp31-brief-common.txt (every line holds) and wp31-u4b-brief.txt (defect 1); the ACE's calls in work-packages/WP31-decisions.md (latest row: the split, the mark's form, absence with a meaning); contracts C-P2.6, C-K2.3, C-K7.3.
+
+The ACE's calls:
+1. One small type in spec/functional/base.py carrying its reason (e.g. "an unknown fact: no record of 'quota'"), with a NumPy docstring tied to C-P2.6. It is spec/'s one value-level mark of an unknown fact. `_read_value` reads it as cannot be determined (raises Unreadable with its reason), whether or not a shape is declared.
+2. A condition that reads absence on purpose keeps its verdict by testing for the mark by name; absence no condition tests for reads as cannot be determined. (This applies in U4d's example sensors; in this unit, only state it in the trace.)
+
+This unit (about 35 lines estimated):
+- the mark type in base.py;
+- `with_declared_reads` (spec/logical/declarations.py) gives an absent record as the mark with token 0, not None;
+- `_read_value` and the state check read the mark, not "token 0 and None"; the stale comment goes;
+- the stale assert in tests/contract_examples/test_contract_shapes.py (about line 134), keeping token 0; the fixture `Read(None, 0, ...)` in test_contract_couplings.py (about line 196);
+- a red-first test at the source: an absent record under `with_declared_reads` is the mark with token 0, and a guard reading it is cannot be determined with the mark's reason, coupled (the coupling gets cannot be determined with its reason) and uncoupled.
+- Leave the three functional example sensors (spec/functional/examples/) to U4d; if a test of theirs breaks because of this unit, report it rather than fixing past the cap.
+- A new work-packages/WP31-U4c-trace.md: one row per change and its basis (time), and a row listing the ACE's reading (2) for his design review.
+
+Size first: estimate before writing; stop at 60 hand lines (spec/ and tests/) at a clean commit and report. Commit on WP31-U4c; do not push or merge. Run the checks in the common brief, including every test file that imports a module you change. Report as the common brief says, with your estimate.
