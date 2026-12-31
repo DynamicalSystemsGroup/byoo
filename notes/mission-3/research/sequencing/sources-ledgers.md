@@ -192,7 +192,7 @@ Options suggested: the list stays the code's, where from version 2 the version f
 
 Today: an event built again on a new head has another id; C-B3.13 says only that a retry of the same event is safe; the base keeps no head.
 Evidence: in Fabric the link to the previous block is made by the ordering service when it cuts a block, never by the submitter (F4, 3.3); in CometBFT the submitter sends a bare transaction, and the results' commitments go into the next block's header (C2); Canton's sequencer orders and timestamps and is not described as linking (D3). In none of them does a submission's identity cover a predecessor. Fabric's identifier is fixed by client and nonce before ordering (F4, 3.2). Daml tells a retry from a new change by the change id alone, the submission id being fresh on every attempt (D1). A Fabric transaction whose read versions changed is invalid after ordering and must be built again (F4, 3.4).
-Options suggested: today, stated; the retry resends the entry as built and the append names its head (option (b)); the id taken without the predecessor (option (c)), the separation the sources make by linking at the orderer and identifying at the submitter; a fourth shape, linking at batch cutting rather than per entry, follows if the design batches.
+Options suggested: today, stated; the retry resends the entry as built and the append names its head (option (b)); the id taken without the predecessor (option (c)), the separation Fabric makes by linking at the ordering service and identifying at the submitter; a fourth shape, linking at batch cutting rather than per entry, follows if the design batches.
 
 ### 6.6 Events with no case
 
