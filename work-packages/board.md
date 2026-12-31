@@ -148,7 +148,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
 | WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
-| WP27-U5a | Python developer | WP27-U5a | building | | the move's identity; the actor check resumes after U7a-3's merge |
+| WP27-U5a | Python developer | WP27-U5a | review fixes | | the move's identity; the actor check resumes after U7a-3's merge |
+| WP27-U5c | Python developer | WP27-U5c | ready (after U5a; before U5b) | | the base skips actuation for a repeat; the per-actuator guards go (C-B5.26) |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
 | WP27-U7a-3 | Python developer | WP27-U7a3 | merged | | the spec's component and the forced records; merged `2c515a71` |
