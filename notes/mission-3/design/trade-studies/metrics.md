@@ -27,7 +27,7 @@ Read now, 30 Dec 2026, from public pages and repository files only.
 
 | Candidate | Link | Licence | Last release | Read |
 |---|---|---|---|---|
-| scikit-learn | https://pypi.org/project/scikit-learn/ ; https://scikit-learn.org/stable/modules/model_evaluation.html | BSD-3-Clause (PyPI licence expression) | 1.10.0, released 2026-12-09 (the research record's date; the version re-read now; requires numpy, scipy, joblib, narwhals, threadpoolctl) | 2026-12-30 |
+| scikit-learn | https://pypi.org/project/scikit-learn/ ; https://scikit-learn.org/stable/modules/model_evaluation.html | BSD-3-Clause (PyPI licence expression) | 1.10.0, uploaded to PyPI 2026-12-09 (the research record's date, matching the version now read; requires numpy, scipy, joblib, narwhals, threadpoolctl) | 2026-12-30 |
 | Hugging Face Evaluate | https://pypi.org/project/evaluate/ ; https://huggingface.co/docs/evaluate/index | Apache-2.0 (PyPI) | 0.4.6, uploaded 2025-09-18, still the latest; core requirements include datasets, pandas, numpy, huggingface-hub, requests | 2026-12-30 |
 | RTAMT | https://pypi.org/project/rtamt/ ; https://github.com/nickovic/rtamt | BSD-3-Clause (PyPI metadata) | 0.4.10, uploaded 2026-09-19; one requirement, antlr4-python3-runtime pinned to 4.7 | 2026-12-30 |
 
@@ -72,13 +72,13 @@ Scale 1 to 5, higher is better. Totals are weights times scores.
 
 ## Robustness
 
-Computed by a script run in scratch, not kept. Method: Python `random`, seed 4 for both draws, reseeded before each; weights, 20,000 draws of independent exponential(1) values normalised to sum 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights; totals rounded to 9 decimals and a tie goes to the first-listed option; single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
+Computed by a script run in scratch, not kept. Method: Python `random`, seed 4 for both draws, reseeded before each; weights, 20,000 draws of independent exponential(1) values normalised to sum 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights; totals rounded to 9 decimals and a tie shares the draw (each tied option takes an equal fraction of it); single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded to one place.
 
 - M1 leads M2 by 0.05, M4 by 2.05, M3 by 2.80 and M5 by 2.90. This is a near tie between two forms of own code.
 - Single-weight sweeps: only two weights flip the leader, both to M2. Criterion 5 (thin core and upkeep): M1 leads above 0.158 (base 0.20). Criterion 6 (what a view reads): M2 leads above 0.191 (base 0.15). No weight puts M3, M4 or M5 first.
-- Random weights (20,000 draws): M1 51%, M2 49%, M3 0%, M4 0%, M5 0%.
-- Each cell varied by up to one point (20,000 draws): M1 57%, M2 43%, M3 0%, M4 0%, M5 0%.
-- A tool never leads: no weight and no cell shift of one or two points puts M3, M4 or M5 first. The single changes of two points or less that flip M1 to M2 are any one-point or two-point fall in an M1 cell, or a one-point rise of M2 in criterion 2 or 5.
+- Random weights (20,000 draws): M1 50.6%, M2 49.4%, M3 0%, M4 0%, M5 0%.
+- Each cell varied by up to one point (20,000 draws): M1 54.1%, M2 45.9%, M3 0%, M4 0%, M5 0%.
+- A tool never leads: no weight and no ±1 cell shift puts M3, M4 or M5 first. The single changes of two points or less that flip M1 to M2 are any one-point or two-point fall in an M1 cell, or a one-point rise of M2 in criterion 2 or 5.
 - Open point from research (Q6, exact or ordinal potential): left. C-P3.8 requires no potential, so no slot choice depends on it.
 
 ## Recommendation
@@ -87,11 +87,12 @@ For the ACE's call.
 
 - **Place: own code, in the core, as the specification stands (M1).** The metrics seam is a declaration of metrics with ranges, a check of values against ranges, an estimate and three rules, all of which `spec/` already holds in standard-library Python. A tool in the core needs a shown absence of a lighter route; here the lighter route exists and is the code already written, and no tool reads a range as data or checks a set of values against ranges. A metric's measure function, and any library behind it (a scorer, a signal monitor), is the dependency of the component that a game brings (the research's Placement), not the core's.
 - **What a metric exposes, read-only (Q4's seam).** For each metric: its name and acceptable range (`spec/logical/declarations.py::Metric`), its assessed value and whether it lies within the range (`spec/functional/base.py::Assessment`, `values` and `within`, a frozen tuple), the reads the values relied on, and the version in force (the entry's versions). Nothing in it is callable or writable, and nothing reaches a check or a move. A game with no metrics exposes none and has no envelope (C-P3.2). That answers tests 1 to 3 of research `gaps.md`'s CA/CP entry for this slot; a series over time (test 4) is the ledger's, not the slot's.
-- **M2 is a no-regret deferral, not a rival.** The margin is range minus value; a view derives it from `values` and `Metric.eps` in one line, so the base need not carry a second source of it. Reopen M2 if a view cannot hold the declaration beside the assessment.
+- **How a view gets them.** It cannot pull a metric's value through C-B5.1's five operations and C-B5.5's working state, which holds the positions and the versions in force only. A value comes only from an act's reply (`spec/functional/base.py::Permissible`, field `metrics`) or from the ledger. A version in force exists only on the ledger's event `Envelope` (`spec/functional/base.py::Envelope`), not on `Assessment`. So a pull of values would need a sixth operation or a wider C-B5.5, which goes to him as a request (mission R-8, R-10). The other route is emit, which S11 supplies; this study fixes only what is emitted, as above.
+- **M2 is a low-regret deferral, not a rival.** Choosing M1 over M2 is a judgement within a tie, not a scored lead (0.05). The margin is range minus value; a view derives it from `values` and `Metric.eps` in one line, so the base need not carry a second source of it. Reopen M2 if a view cannot hold the declaration beside the assessment. The regret is not nil: `Assessment` is read by position, so a field added later breaks a positional reader; adding it at the end, and naming the fields, keeps that cost small.
 - **No new dependency.** `pyproject.toml` and `uv.lock` are unchanged.
 - **Physical choices.** None assigned to S3 and none left.
 
-**Findings.** None. C-P3 (Version 0.2) states what the study needed. Two notes, neither a defect: the cited `Measurement` of the research record is `Assessment` in `spec/functional/base.py` as merged, so the reading there is renamed and no contract changes; and C-P3.1 names a version "the vector" carries while `Metrics` has no version field (the version in force reaches an entry by the entry's `versions`), which phase 4 settles when it writes the declaration's form and which no clause forbids.
+**Findings.** None. C-P3 (Version 0.2) states what the study needed. Two notes, neither a defect: the cited `Measurement` of the research record is `Assessment` in `spec/functional/base.py` as merged, so the reading there is renamed and no contract changes; and C-P3.1 names a version "the vector" carries while `Metrics` has no version field (the version in force reaches an entry by the entry's `versions`), which phase 4 settles when it writes the declaration's form and which no clause forbids. It is a note and not a finding, but the seam depends on it (the version reaches a view only through the ledger), so it is marked for the index's items for his sight.
 
 ## Losing options and what would reopen them
 
