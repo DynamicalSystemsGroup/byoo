@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import fields, replace
 from decimal import Decimal
 
-from functional.base import Act, HeldState, Permissible, Pos, Read
+from functional.base import Act, HeldState, Permissible, Pos, Read, UnknownFact
 from logical import components
 from logical.declarations import GameDeclaration, with_declared_reads
 
@@ -131,7 +131,10 @@ def test_a_record_read_absent_under_a_declared_shape_is_an_unknown_fact_not_a_va
     move = Act("harvest", CASE, {"haul": 3.0})
     i = {"move": move, "held": HeldState({CASE: Pos("open")}), "world": world}
     seen = with_declared_reads(lambda i: {"observation": {}}, decl, "records")(i)["observation"]
-    assert (seen[(CASE, "quota")].value, seen[(CASE, "quota")].token) == (None, 0)
+    assert (seen[(CASE, "quota")].value, seen[(CASE, "quota")].token) == (
+        UnknownFact("an unknown fact: no record of 'quota'"),
+        0,
+    )
     i = {"move": move, "positions": {CASE: Pos("open")}, "afforded": True, "observation": seen}
     v = components.state_check(decl)(i)["verdict"]
     assert ("cannot be determined", "under_quota") in zip(v.kinds, v.names)

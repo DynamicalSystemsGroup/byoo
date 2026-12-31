@@ -16,7 +16,7 @@ from dataclasses import replace
 
 import pytest
 from functional import byoo
-from functional.base import Act, Pos, Read
+from functional.base import Act, HeldState, Pos, Read, UnknownFact
 from logical import components, resolution
 from logical.declarations import (
     Action,
@@ -25,11 +25,14 @@ from logical.declarations import (
     GameDeclaration,
     Undetermined,
     Updates,
+    with_declared_reads,
 )
 
 CASE, STAGE, CANNOT = "k", "s", "cannot be determined"
 READINGS = {"pressure": 3.0, "latched": True}
 NAME = "cleared by the plan"
+GONE = "an unknown fact: no record of 'pressure'"
+NO_LEVEL = "an unknown fact: no record of 'level'"
 
 
 def real(v: object) -> bool:
@@ -185,7 +188,7 @@ def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_read_one_result(
 @pytest.mark.parametrize(
     "reading, reason",
     [
-        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'pressure'"),
+        (Read(UnknownFact(GONE), 0, "records", 0, "records lookup"), GONE),
         ("high", None),
     ],
 )
@@ -205,6 +208,27 @@ def test_an_absent_or_wrongly_shaped_fact_goes_to_the_coupling_as_cannot_be_dete
     else:
         assert "'pressure'" in given.reason and "str" in given.reason and "high" not in given.reason
     assert (coupled.status, coupled.kinds) == ("allowed", ())
+
+
+@pytest.mark.parametrize("shape", [None, {"pressure": float}])
+@pytest.mark.parametrize("coupled", [False, True])
+def test_an_absent_record_is_the_unknown_mark_at_the_source_and_its_guard_cannot_be_determined(
+    coupled, shape
+):
+    """C-P2.6: the declared reads give a record the world does not hold as the unknown mark, with token 0 and its
+    reason. A guard reading it cannot be determined with that reason, a shape declared or not; a coupled guard's
+    coupling is given it as cannot be determined with the reason, and its answer is the guard's (C-K7.3)."""
+    couplings = (coupling(lambda facts: facts["pressure"]),) if coupled else ()
+    d = game(*couplings, shape=shape)
+    world = {(CASE, "latched"): (True, 1)}
+    i = {"move": Act("open", CASE), "held": HeldState({CASE: Pos(STAGE)}), "world": world}
+    seen = with_declared_reads(lambda i: {"observation": {}}, d, "records")(i)["observation"]
+    assert (seen[(CASE, "pressure")].value, seen[(CASE, "pressure")].token) == (
+        UnknownFact(GONE),
+        0,
+    )
+    v = check(d, "open", {k: r for (_, k), r in seen.items()})
+    assert (v.kinds, dict(v.reasons)) == ((CANNOT,), {"cleared": GONE})
 
 
 @pytest.mark.parametrize("coupled", [False, True])
@@ -240,7 +264,7 @@ def test_a_fact_the_move_overwrites_is_read_on_the_posterior_as_the_moves_value(
     "reading, reason",
     [
         (True, None),
-        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'level'"),
+        (Read(UnknownFact(NO_LEVEL), 0, "records", 0, "records lookup"), NO_LEVEL),
     ],
 )
 def test_a_posterior_guards_read_of_the_prior_of_a_fact_the_move_writes_is_as_before(
