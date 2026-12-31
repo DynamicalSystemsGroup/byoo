@@ -140,7 +140,7 @@ class Block:
     null_filling: bool = False
     disturbance: bool = False
     owner: str | None = None
-    around: Callable[[Callable], Callable] | None = None
+    around: Callable[[Callable], Callable] | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         for side, ports in (("input", self.inputs), ("output", self.outputs)):
