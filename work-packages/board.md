@@ -150,6 +150,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
 | WP27-U5a | Python developer | WP27-U5a | merged | | the move's identity; the actor in the verdict and in spent; merged `687145ba` |
 | WP27-U5c | Python developer | WP27-U5c | fix round | | the base skips actuation for a repeat; the per-actuator guards go (C-B5.26) |
+| WP27-U5d | Python developer | WP27-U5d | building | | a raising guard or a malformed answer cannot be determined (S2's review; ACE option 1) |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
 | WP27-U7a-3 | Python developer | WP27-U7a3 | merged | | the spec's component and the forced records; merged `2c515a71` |
@@ -172,7 +173,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U7 | study writer | WP28-S10 | merged | | S10, oracle (`69cf25f6`) |
 | WP28-U8 | study writer | WP28-S12 | merged | | S12, the adapter (`69cf25f6`) |
 | WP28-U9 | study writer | WP28-S13 | merged | | S13, the image (`69cf25f6`) |
-| WP28-U10 | study writer | WP28-S2 | building | | S2, rules (C-P2; reads `Belief`; re-read after WP27's acceptance) |
+| WP28-U10 | study writer | WP28-S2 | held for WP27-U5d | | S2, rules (C-P2; reads `Belief`; re-read after WP27's acceptance) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
