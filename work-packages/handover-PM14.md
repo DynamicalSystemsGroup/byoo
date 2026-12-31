@@ -14,7 +14,7 @@ No other unit is in flight. Remove each worktree, branch and `ci/` branch after 
 
 ## Order
 
-- **WP27:** U5c and U5e through one gate. U5b (4.5: the unknown status, the queue, the late receipt; `HeldState`, the receipt input, `Belief`'s one field, the receipt pins) after U5e, since it shares `advance`. Then U8 (the call's line and the sink test), then U9 last (the ten rows applied; the fresh reviews of R-1 to R-12 and the vocabulary). No brief exists yet for U5b, U8 or U9. Vocabulary notes for U9: *outcome* in C-B5.15, and "three modes" in C-B2.5.
+- **WP27:** U5c and U5e through one gate. U5b (4.5: the unknown status, the queue, the late receipt; `HeldState`, the receipt input, `Belief`'s one field, the receipt pins) after U5e, since it shares `advance`. Then U8 (the call's line and the sink test), then U9 last (the ten rows applied; the fresh reviews of R-1 to R-12 and the vocabulary). U5b's brief is written (`work-packages/briefs/wp27-u5b-brief.txt`, phase 0 first, with a split if over 600); none yet for U8 or U9. Vocabulary notes for U9: *outcome* in C-B5.15, and "three modes" in C-B2.5.
 - **WP28 (R-7 as amended, WP28-decisions):** S2 after U5d; S4 and S9 after U5b; S5 and S11 after U8. Every later study is re-read against `dev` after WP27's acceptance and rescored where a cited symbol changed; S12 and S13 are re-read after S11. Then U15: Q4's seam table, the re-reads, point 17's spike (in U15 if the load allows, else phase 4's first adapter task; U15's plan says which), the index closed, the closing review.
 
 ## For the ACE
