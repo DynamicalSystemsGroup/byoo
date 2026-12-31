@@ -69,13 +69,22 @@ class Base(dict):
     """The base's fills of the abstract blocks, with the wrappers it puts around other blocks' fills.
 
     A caller that hands the evaluator the base hands it the guarantees too: ``around`` is carried with the fills.
+    A copy made by ``|``, :meth:`copy`, :meth:`but` or ``Base(b)`` keeps it; ``dict(b)`` and ``{**b}`` give a
+    plain dict, which does not.
     """
 
     def __init__(
         self, fills: Mapping[str, Fill], around: Mapping[str, Callable[[Fill], Fill]] | None = None
     ):
         super().__init__(fills)
-        self.around = dict(around or {})
+        self.around = dict(getattr(fills, "around", {}) if around is None else around)
+
+    def __or__(self, other: Mapping[str, Fill]) -> Base:  # type: ignore[override]
+        return Base({**self, **other}, self.around)
+
+    def copy(self) -> Base:  # type: ignore[override]
+        """A copy that keeps the wrappers."""
+        return Base(self, self.around)
 
     def but(self, **fills: Fill) -> Base:
         """The same base with some fills replaced; the wrappers stay."""
@@ -286,7 +295,6 @@ def run(
     base: Mapping[str, Fill] | None = None,
     constants: Mapping[str, object] | None = None,
     conforms: Mapping[type[DataType], Callable[[object], bool]] | None = None,
-    around: Mapping[str, Callable[[Fill], Fill]] | None = None,
 ) -> Run:
     """Evaluate a binding over a sequence of resolution inputs.
 
@@ -298,7 +306,7 @@ def run(
         The initial state, by loop name.
     inputs
         Each resolution's BoundaryAction outputs, as :meth:`Evaluator.resolve` takes them.
-    base, constants, conforms, around
+    base, constants, conforms
         As :class:`Evaluator` takes them; each empty by default.
 
     Returns
@@ -307,7 +315,12 @@ def run(
         The trajectory, ``x0`` first, and each resolution's outputs: the ControlActions' output ports that
         feed no wire of the base resolution, where their blocks are in the reduced resolution.
     """
-    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {}, around or {})
+    evaluator = Evaluator(
+        binding,
+        {} if base is None else base,
+        {} if constants is None else constants,
+        {} if conforms is None else conforms,
+    )
     trajectory, outputs = [dict(x0)], []
     for given in inputs:
         x, values = evaluator.resolve(trajectory[-1], given)

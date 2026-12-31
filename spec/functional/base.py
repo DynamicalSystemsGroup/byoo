@@ -3,7 +3,7 @@
 :mod:`functional.evaluate` is generic; this module gives it what byoo's resolution needs to run, for every
 game. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
 (:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
-blocks, decide and reply, the base's fills, and its guard on every actuate fill (:func:`never_replayed`). :data:`BASE` passes all four to the evaluator. ``None``
+blocks, decide and reply, the base's fills, and its guard on every actuate fill (:func:`never_replayed`). :data:`BASE` passes the fills with that guard, the null fillings' values and the predicates to the evaluator. ``None``
 is what a later block receives where a stage that ended the action would have given its output
 (spec 4.1). A refusal on the ``metrics`` or ``estimate`` port is a :class:`Ruling` that refuses or
 was not evaluated, never allowed.
