@@ -113,7 +113,7 @@ RETIRED: tuple[Retired, ...] = (
     Retired(
         "verbose in a name",
         "a function's name or a parametrised id label that states the verbose switch or mode "
-        "(the block's own names, `verbose store` and `verbose persistence`, are not it); in the two files "
+        "(the retired block's own names are not it); in the two files "
         "whose subject is the retired words, also any code name (a Name, argument, keyword, attribute or "
         "alias) that is or contains the word as its own word",
         named=VERBOSE_SWITCH,
@@ -129,7 +129,7 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
     ("tests/scripts/test_count_core.py", 310): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 319): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 341): ("mode", _FILE_MODE),
-    ("spec/physical/component_map.py", 475): (
+    ("spec/physical/component_map.py", 456): (
         "mode",
         "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
     ),
@@ -512,7 +512,7 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
         "def test_verbose_persistence_is_droppable():\n    pass\n",
         "def test_a_planted_parameter_named_verbose_is_found():\n    pass\n",
         "CASES = {'hookup bound': {}, 'minimal, hookup unbound': {}}\n",
-        "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose persistence'])\ndef f(x):\n    pass\n",
+        "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose store'])\ndef f(x):\n    pass\n",
         "d = {'chic': 1}\nchi_squared = 2\n",
     ],
 )

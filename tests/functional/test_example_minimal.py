@@ -9,7 +9,6 @@ from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Sho
 from functional.evaluate import Evaluator, MissingFillError
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
-from support.block import with_verbose_persistence
 from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -45,10 +44,10 @@ def same(x, y):
 )
 def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, null):
     binding = desk.binding()
-    spec = with_verbose_persistence(byoo.minimal(null_couplings=null), False)
+    spec = byoo.minimal(null_couplings=null)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
-    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
+    assert set(binding.binds) == tiers[Tier.BOUND]
     ours, theirs = binding.reduce(), spec.reduce()
     assert [b.name for b in ours.blocks] == [b.name for b in theirs.blocks]
     assert set(ours.wires) == set(theirs.wires) and set(ours.cross) == set(theirs.cross)

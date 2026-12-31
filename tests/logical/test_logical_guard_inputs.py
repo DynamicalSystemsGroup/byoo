@@ -119,7 +119,7 @@ class Rig:
             self.decl,
             [Sensor("rec", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world, supply=lambda w, c, a, p: {"a": 0.0}),
-            components.Custodian(lambda i: self._who(i), None, None),
+            components.Custodian(lambda i: self._who(i), None),
         )
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": {}, "held": HeldState({CASE: Pos("s")})}
@@ -391,7 +391,7 @@ def test_values_that_read_an_undeclared_key_raise_in_a_row_as_in_the_act():
         decl,
         [Sensor("rec", world, procedure="emulated read")],
         Actuator(decl, world),
-        components.Custodian(lambda i: Rig._who(i), None, None),
+        components.Custodian(lambda i: Rig._who(i), None),
     )
     x = {"world": {}, "held": HeldState({CASE: Pos("s")})}
     with pytest.raises(KeyError, match="tpyo"):

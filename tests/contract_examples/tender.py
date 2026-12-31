@@ -152,7 +152,7 @@ class Desk:
             self.decl,
             [Sensor("desk", self.world, procedure="emulated read")],
             Actuator(self.decl, self.world),
-            components.Custodian(self.identify, None, self.pipeline),
+            components.Custodian(self.identify, self.pipeline),
         )
         return Evaluator(bound, **BASE)
 

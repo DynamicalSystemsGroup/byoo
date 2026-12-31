@@ -29,7 +29,6 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-20 | $\xi_{n+1}$ | deterministic |  | actuate | n | world |
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic |  | advance | n | held |
 | N-22 | $\mathcal E_n$ | deterministic |  | raise events | n | events |
-| N-23 | the verbose entries | deterministic |  | verbose persistence | n | entries |
 | N-24 | the log payloads | deterministic |  | ledger rules | n | payloads |
 | N-25 | the log entries $z_e$ | deterministic |  | ledger pipeline | n | entries |
 | N-26 | the result | deterministic |  | reply | n | result |
@@ -92,7 +91,6 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-18 → N-22 | n | W-35 |
 | N-19 → N-22 | n | W-39 |
 | N-21 → N-22 | n | W-41 |
-| N-22 → N-23 | n | W-42 |
 | N-22 → N-24 | n | W-43 |
 | N-10 → N-24 | n | W-44 [C-K5] \| W-45 [C-K6] |
 | N-24 → N-25 | n | W-46 |

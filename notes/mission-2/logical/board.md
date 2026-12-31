@@ -83,7 +83,6 @@ Each bound block is filled by a rig's systems of record or settings, not by a de
 | observation | Policy | sensor | `move: Move`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The rig's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the game's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
 | oracle calls | Policy | oracle | `questions: MeasureInputs` | `raw: Measures` | custodian (it hosts the oracle) | The rig's oracles, which compute the measures $\ell_i$, any oracle; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
 | actuate | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | world | The rig's systems of record: the actuated write's change $\delta_{a,p}$ and the result $\mathrm{ans}$, under the base's stale test; an execute or a read actuates but writes nothing (I-2) | Never null |
-| verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The rig's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
 | ledger pipeline | ControlAction | custodian (storage adapter) | `payloads: Payloads` | `entries: Entries` | custodian | The rig's stores $\mathcal S$, bound to backends, under the base's envelope $\mathrm{Env}$ and hash $H$ | Dropped with the ledger slot |
 
 ## 3. FA-1 on the board
@@ -117,7 +116,6 @@ The rule: an abstract block is soldered by the base; a concrete block is a base 
 | actuate | bound | slot | actuator | It actuates (G1) |
 | advance | concrete | slot | function | $\tau_a$ is the game's map over the action's parameters (1.4) |
 | raise events | concrete | base component | none | $E_P$ and $E_D$ are kinds with their triggers and payloads (2.4) |
-| verbose persistence | bound | slot | custodian | A storage adapter (G1) |
 | ledger rules | concrete | base component | none | $N_B$, $N_P$, $N_D$ and $\mathrm{Log}$ name kinds, fields and stores (2.4) |
 | ledger pipeline | bound | slot | custodian | Storage adapters (G1) |
 | reply | abstract | soldered | none | The base alone fills it |
@@ -225,10 +223,6 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: concrete
   classification: component
   kind: none
-- block: verbose persistence
-  tier: bound
-  classification: slot
-  kind: custodian
 - block: ledger rules
   tier: concrete
   classification: component
