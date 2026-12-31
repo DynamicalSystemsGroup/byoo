@@ -200,13 +200,14 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |
 | WP30 | PM14 (ACE accepts) | dev | active | | the sequencing engine to design parity; scope approved by the ACE 2026-12-31 08:33 (`WP30-decisions.md`) |
-| WP30-U1 | builder | WP30-U1 | built | | the spike at `5e3b9bf43`; fresh review PASS WITH FIXES (six); fix round, then a delta review (brief `briefs/wp30-u1-brief.txt`) |
-| WP30-U2a | researcher | WP30-U2a | review | | `sources-ledgers.md` at `bf1430e7f`, in fresh review (brief `briefs/wp30-u2a-brief.txt`) |
-| WP30-U2b | researcher | WP30-U2b | review | | `sources-blockscience.md` at `34f548a2a`, in fresh review (brief `briefs/wp30-u2b-brief.txt`) |
-| WP30-U2c | researcher | WP30-U2c | review | | `sources-mechanisms.md` at `d4c825e87`, in fresh review (brief `briefs/wp30-u2c-brief.txt`) |
-| WP30-U2d | researcher | | todo | U1, U2a to U2c | the research record's README: the comparison, a finding per folded question, 6.4's study for the ACE's call |
+| WP30-U1 | builder | WP30-U1 | merged | | the spike; reviews PASS WITH FIXES, two rounds; merged `5902161c6` |
+| WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
+| WP30-U2b | researcher | WP30-U2b | merged | | `sources-blockscience.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
+| WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
+| WP30-U2d | researcher | WP30-U2d | active | | the research record's README: comparison, machinery and rules, a finding per folded question (brief `briefs/wp30-u2d-brief.txt`) |
+| WP30-U2e | study writer | WP30-U2e | active | | 6.4's trade study, for the ACE's call (brief `briefs/wp30-u2e-brief.txt`) |
 | WP30-U3 | interface designer | | todo | U2d | the design, its trace and request 7, reviewed fresh, for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
-| WP31-U1 | interface designer | WP31-U1 | active | | the text for his review: 6.1, 6.7, 6.14, item 2, the vocabulary checks, the trace (brief `briefs/wp31-u1-brief.txt`) |
-| WP31-U2 | Python developer | WP31-U2 | review | | the potentials check at `a6e7b9048`: rule (i) enforced; rule (ii) and two potentials on one move are gaps, put as request 7 (ACE: request 7); in fresh review (brief `briefs/wp31-u2-brief.txt`) |
-| WP31-U2b | Python developer | WP31-U2b | active | | a rule of an unknown form refused (C-K4.3), outside R-2's gate by the ACE's call (brief `briefs/wp31-u2b-brief.txt`) |
+| WP31-U1 | interface designer | WP31-U1 | review | | the text and trace at `7e907da3a`; request 6's check reads it at its sent commit; in fresh review |
+| WP31-U2 | Python developer | WP31-U2 | built | | the potentials check and request 7 at `8ef8de21d`; review PASS WITH FIXES, round verified; the two unknown-form tests turn after U2b; records land with D-1, the test after his review |
+| WP31-U2b | Python developer | WP31-U2b | built | | a rule form outside the three refused: `Rule`, the letters and traceability examples (`2259763a6`); review PASS, delta review PASS; to the gate |

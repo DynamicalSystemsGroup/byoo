@@ -1,0 +1,13 @@
+WP30-U2d: THE RESEARCH RECORD'S README (D-2, R-2, G2, G4). Start from work-packages/briefs/wp30-brief-common.txt.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U2d, branch WP30-U2d (from origin/dev, which carries the spike and the three source files).
+
+Inputs, merged on dev: notes/mission-3/research/sequencing/spike/README.md (U1: the needs and questions), sources-ledgers.md (U2a), sources-blockscience.md (U2b), sources-mechanisms.md (U2c). Read each in full. They are reviewed; cite them by file and source id (F1, C2, B14, M12 and so on) and do not re-research.
+
+Write `notes/mission-3/research/sequencing/README.md` (about 300 to 500 lines), with these parts in order:
+1. **What this record is**: one paragraph; the four files and the spike, each in one line with what it covers; how to read a source id.
+2. **The comparison**: one table per R-2 dimension (pending moves, ordering, block or batch sizing, how observations clear, identities and replay, finality, permissioning), a row per source kind (ledgers, BlockScience's frameworks, games that estimate and mechanism design) plus a row for byoo today (the contracts and spec/, cited by clause and symbol) and a row for the spike, each cell a short summary citing source ids. No new claim beyond the four files and the contracts.
+3. **Machinery and rules**: one merged table of the mechanisms the files tag, each tagged machinery or rule (R-3), with the files that tag it; where two files disagree, say so and give both reasons; observations clearing before moves is machinery (fixed by the direction), never a declared rule.
+4. **The findings**: one per folded question, in order 6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13, each with the same bold labels: **Question** (request 6's, in one line), **Today** (byoo's behaviour, as request 6 and the contracts state it; for 6.2 and 6.3 add the 07:57 ruling as an input), **Evidence** (from the files, by source id; say where the files bear on it and where none does), **Options** (request 6's options, then any the files constructed, each marked constructed, today's first then by how much changes, no leaning), **For the design** (one line: what the design loop must decide, and whether it looks like a clause, a question for request 8, or beyond parity, as a suggestion only). For 6.4 add: "6.4's study: `study-6-4.md`, the ACE's call to follow".
+5. **Open across the files**: at most eight lines, the disagreements and gaps the four files leave (for example the gds-core reading of *signal*; sources read at abstract only), each with where it is.
+Chooses nothing; no contract text. Size: about 600 hand lines at most.
