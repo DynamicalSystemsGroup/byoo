@@ -140,6 +140,9 @@ class WorkQueue:
         return {k: u.params[k] for k in PARAMS[u.action] if k in u.params}
 
     def intake(self, i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         d, found = i["draft"], []
         if d.action not in PARAMS:
             found = [("undeclared action", d.action)]
@@ -221,15 +224,18 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in APPLIED:
+        if ex.moved(d, o):
             if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.move.action][1]
                 sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
-        return {"held": HeldState(sigma, y, held.n + 1)}
+        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
@@ -360,6 +366,8 @@ class Floor:
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u, writes = d.move, self.declared_writes(d.move)
         moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})
@@ -386,7 +394,7 @@ class Floor:
             "disturbance input": "the world and the systems of record",
         }
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }

@@ -19,7 +19,6 @@ from functional.examples import eligibility, game, letters
 from functional.gds_bridge import build, verify
 from functional.glossary import ROOT
 from functional.model import Block, NullFill, Port, Role, Tier, Wire
-from support.block import with_verbose_persistence
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 BY_NAME = {b.name: b for b in byoo.RESOLUTION.blocks}
@@ -118,19 +117,19 @@ def test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match():
 def test_the_counts_are_the_spec_s():
     resolution = byoo.RESOLUTION
     assert (
-        len(resolution.blocks) == 20 and len(resolution.wires) == 47 and len(resolution.cross) == 6
+        len(resolution.blocks) == 19 and len(resolution.wires) == 46 and len(resolution.cross) == 6
     )
-    roles = {Role.BOUNDARY: 2, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 5}
+    roles = {Role.BOUNDARY: 2, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 4}
     assert Counter(b.role for b in resolution.blocks) == roles
     assert Counter(b.tier for b in resolution.blocks) == {
         Tier.ABSTRACT: 2,
         Tier.CONCRETE: 10,
-        Tier.BOUND: 8,
+        Tier.BOUND: 7,
     }
     coupled = {k for k, w in byoo.WIRES.items() if w.coupling}
     droppable = {k for k, w in byoo.WIRES.items() if w.target.nullable and not w.coupling}
     assert coupled == wire_ids("W-17, W-19, W-20, W-25, W-26, W-29, W-44, W-45")
-    assert droppable == wire_ids("W-42, W-43, W-46") and 47 - len(coupled | droppable) == 36
+    assert droppable == wire_ids("W-43, W-46") and 46 - len(coupled | droppable) == 36
     assert {c.name for c in resolution.cross} == resolution.declared == {"world", "held"}
 
 
@@ -186,27 +185,22 @@ def test_the_full_game_keeps_the_whole_resolution():
 
 
 REDUCED = re.search(
-    r"gives the reduced resolution: (.+?), with verbose persistence while a persisting hookup is bound\. "
-    r"Its wires are (.+?), W-42 while a persisting hookup is bound, and the six cross-resolution wires\.",
+    r"gives the reduced resolution: (.+?)\. "
+    r"Its wires are (.+?) and the six cross-resolution wires\.",
     SPEC,
 )
 POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", SPEC)
 
 
-@pytest.mark.parametrize("hooked", [True, False])
-def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution(hooked):
-    binding = byoo.minimal()  # it binds the block; the helper leaves it unbound
-    resolution = (binding if hooked else with_verbose_persistence(binding, False)).reduce()
-    blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
-    assert {b.name for b in resolution.blocks} == blocks
-    wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if hooked else set())
-    assert ids(resolution) == wires
+def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution():
+    resolution = byoo.minimal().reduce()
+    assert {b.name for b in resolution.blocks} == set(re.split(r", | and ", REDUCED[1]))
+    assert ids(resolution) == wire_ids(REDUCED[2]) | set(byoo.CROSS)
     verified(resolution)
 
 
 def test_the_positions_only_variant_also_removes_w19():
-    binding = byoo.minimal(null_couplings=("C-K2",))
-    resolution = with_verbose_persistence(binding, False).reduce()
+    resolution = byoo.minimal(null_couplings=("C-K2",)).reduce()
     assert ids(resolution) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
     verified(resolution)
 
@@ -214,15 +208,9 @@ def test_the_positions_only_variant_also_removes_w19():
 WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": game.Floor}
 
 
-@pytest.mark.parametrize("hooked", [True, False])
 @pytest.mark.parametrize("name", WORKED)
-def test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification(
-    name, hooked
-):
-    binding = with_verbose_persistence(WORKED[name]().binding(), hooked)  # a rig binds no block
-    resolution = binding.reduce()
-    assert ("verbose persistence" in {b.name for b in resolution.blocks}) is hooked
-    verified(resolution)
+def test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification(name):
+    verified(WORKED[name]().binding().reduce())
 
 
 # Planted faults, one or more for each extension.
@@ -241,8 +229,8 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
         m.Filling(byoo.RESOLUTION, "bad", fills, ("role", "metric", "ledger"))
     with pytest.raises(m.DeclarationError, match="'state check' cannot take a null filling"):
         filling({"state check": NullFill("allowed")})
-    binds = {**minimal.binds, "verbose persistence": NullFill("nothing")}
-    with pytest.raises(m.DeclarationError, match="'verbose persistence' cannot take a null"):
+    binds = {**minimal.binds, "ledger pipeline": NullFill("nothing")}
+    with pytest.raises(m.DeclarationError, match="'ledger pipeline' cannot take a null"):
         m.Binding(minimal.filling, "bad", binds)
     with pytest.raises(m.DeclarationError, match="dropped block takes no null filling"):
         replace(BY_NAME["ledger rules"], null_filling=True)

@@ -99,9 +99,8 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
 | In | Rules: a game's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the rig's binding |
-| Out | Bound plugins (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, verbose persistence, ledger pipeline |
-| Out | The persisting hookup's entries to the verbose store, `S_chi`, while a persisting hookup is bound; whether one is bound is read off the rig's binding (row 13) | `verbose persistence` |
-| Out | Versions in force, in each envelope | `ledger pipeline`, `verbose persistence` |
+| Out | Bound plugins (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, ledger pipeline |
+| Out | Versions in force, in each envelope | `ledger pipeline` |
 
 **The bound plugins.**
 
@@ -129,7 +128,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 ## 6. Every bound block, port and store, and its boundary
 
-Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the six stores, which are this record's labels (D-2's) for the rig's state and the plugins' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
+Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the five stores, which are this record's labels (D-2's) for the rig's state and the plugins' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
 
 | Item | Kind | Boundary | Why |
 |---|---|---|---|
@@ -162,13 +161,9 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | actuate.held | port | world | positions for the stale test |
 | actuate.world | port | world | the state of the systems of record in and out, by handle |
 | actuate.move_result | port | world | the actuators' move result |
-| verbose persistence | block | custodian | the storage plugin, the persisting hookup |
-| verbose persistence.events | port | custodian | the raw events |
-| verbose persistence.entries | port | custodian | the append outcome |
 | ledger pipeline | block | custodian | the storage plugin, the ledger slot |
 | ledger pipeline.payloads | port | custodian | the triggered events' payloads |
 | ledger pipeline.entries | port | custodian | the append outcome |
-| verbose_store | store | custodian | $\mathcal S_\chi$ |
 | ledger_stores | store | custodian | $\mathcal S$ |
 | held_state | store | custodian | $(\sigma, y, n)$ as the rig holds it |
 | world_state | store | world | $\xi$ as the systems of record hold it |
@@ -214,13 +209,9 @@ items:
   - {item: actuate.held, kind: port, boundary: world}
   - {item: actuate.world, kind: port, boundary: world}
   - {item: actuate.move_result, kind: port, boundary: world}
-  - {item: verbose persistence, kind: block, boundary: custodian}
-  - {item: verbose persistence.events, kind: port, boundary: custodian}
-  - {item: verbose persistence.entries, kind: port, boundary: custodian}
   - {item: ledger pipeline, kind: block, boundary: custodian}
   - {item: ledger pipeline.payloads, kind: port, boundary: custodian}
   - {item: ledger pipeline.entries, kind: port, boundary: custodian}
-  - {item: verbose_store, kind: store, boundary: custodian}
   - {item: ledger_stores, kind: store, boundary: custodian}
   - {item: held_state, kind: store, boundary: custodian}
   - {item: world_state, kind: store, boundary: world}
@@ -266,8 +257,8 @@ print(dict(Counter(i['boundary'] for i in it)))
 Output:
 
 ```text
-8 bound blocks; 27 ports; 6 stores; 41 items, each once
-{'players': 3, 'world': 19, 'custodian': 19}
+7 bound blocks; 25 ports; 5 stores; 37 items, each once
+{'players': 3, 'world': 19, 'custodian': 15}
 ```
 
 Command owns no block, port or store: it is the outside party that declares and watches (it holds no role at a stage in the resolution), so it appears in the table of section 4 and in C-1 to C-6, not in the yaml.

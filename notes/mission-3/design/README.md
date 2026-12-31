@@ -78,3 +78,132 @@ A notice has a heading `### Notice: <id>` and four bold labels in this order: **
 The records this index and the requests rest on are `notes/mission-3/examples/README.md` and its five entries, `tests/contract_examples/`, `notes/mission-3/research/README.md`, `notes/mission-3/code-inventory.md`, the contracts in `notes/mission-2/architecture/contracts/`, the specification in `spec/`, and the glossary in `docs/vocabulary/glossary.md`. The scope is `work-packages/WP25-scope-of-work.md` and the breakdown `work-packages/MISSION-3-phase-3-breakdown.md`.
 
 No private source was read.
+
+### Contracts
+
+Each of the seventeen contracts, with its invariant ids and its Version as the contract's text has them, and the study or studies that weigh its part. A coupling's studies are those of the two parts it joins (`couplings.md`, the matrix). The checks of `tests/scripts/test_trade_studies.py` read this table against the contracts.
+
+| Contract | Invariants | Version | Study |
+|---|---|---|---|
+| C-P1 | C-P1.1 to C-P1.12 | 0.4 | S1 |
+| C-P2 | C-P2.1 to C-P2.10 | 0.5 | S2 |
+| C-P3 | C-P3.1 to C-P3.8 | 0.2 | S3 |
+| C-P4 | C-P4.1 to C-P4.6 | 0.3 | S5, S11 |
+| C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
+| C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
+| C-K1 | C-K1.1 to C-K1.8 | 0.2 | S2, S4 |
+| C-K2 | C-K2.1 to C-K2.10 | 0.4 | S1, S2 |
+| C-K3 | C-K3.1 to C-K3.8 | 0.3 | S1, S3 |
+| C-K4 | C-K4.1 to C-K4.9 | 0.3 | S2, S3 |
+| C-K5 | C-K5.1 to C-K5.8 | 0.2 | S2, S5 |
+| C-K6 | C-K6.1 to C-K6.8 | 0.2 | S1, S5 |
+| C-B1 | C-B1.1 to C-B1.14 | 0.4 | S8, S9 |
+| C-B2 | C-B2.1 to C-B2.8 | 0.2 | S10 |
+| C-B3 | C-B3.1 to C-B3.17 | 0.5 | S5, S11 |
+| C-B4 | C-B4.1 to C-B4.8 | 0.1 | S4 |
+| C-B5 | C-B5.1 to C-B5.27 | 0.7 | S4, S6, S9, S12, S13 |
+
+### Studies
+
+The thirteen studies of `trade-studies/`. The Part cell is the file's name without its extension. The recommendation, its place and the ACE's call are filled as each study is made and called.
+
+| Study | Part | Recommendation | Place | The ACE's call |
+|---|---|---|---|---|
+| S1 | `world-model` | | | |
+| S2 | `rules` | | | |
+| S3 | `metrics` | | | |
+| S4 | `roles` | | | |
+| S5 | `ledger` | | | |
+| S6 | `playbooks` | | | |
+| S7 | `coupling-slot` | | | |
+| S8 | `sensor` | | | |
+| S9 | `actuator` | | | |
+| S10 | `oracle` | | | |
+| S11 | `logs-interface` | | | |
+| S12 | `mcp-cli-adapter` | | | |
+| S13 | `image` | | | |
+
+### The research items
+
+The fourteen items of `notes/mission-3/research/README.md`, each to a study or to out with its reason.
+
+| Item | Study |
+|---|---|
+| world model | S1 |
+| rules | S2 |
+| roles | S4 |
+| metrics | S3 |
+| ledger | S5 |
+| playbooks | S6 |
+| couplings | S7 |
+| sensor | S8 |
+| actuator | S9 |
+| oracle | S10 |
+| the logs' interface | S11 |
+| the image definition | S13 |
+| CI/CD for games | out: phase 5's template game (D-13) and the custodian's tooling; only its seam is Q4's |
+| CA/CP for games | out: phase 5's template game (D-13); only its seam is here, in Q4's seam |
+
+### Findings
+
+A contract found wrong, incomplete or missing is recorded here and sent to him as a request; none is edited by the studies.
+
+| Id | Finding | Study | Request | Ruling |
+|---|---|---|---|---|
+
+### Items for his sight
+
+Every line of `work-packages/*-decisions.md` that says `his sight`, with where it is and whether he has seen it.
+
+| Decisions file | Time | Item | Seen by him |
+|---|---|---|---|
+| WP26-decisions.md | Wed 30 Dec 2026, 14:37 | Six readings in WP26-U1's contract text, among them the third kind named observation and a forecast only where a condition asks | shown at 14:37, in his review of the text |
+| WP26-decisions.md | Wed 30 Dec 2026, 14:38 | 'Skill file' (his word) written as a text, in the glossary entry for play | not yet |
+| WP26-decisions.md | Wed 30 Dec 2026, 14:40 | Three glossary lines reworded so that no game is said to have a potential | not yet |
+| WP26-decisions.md | Wed 30 Dec 2026, 17:38 | An estimator's belief carries between resolutions only through a move that writes it | not yet |
+| WP26-decisions.md | Wed 30 Dec 2026, 18:32 | C-B5.24's wording fix: the retired word replaced by its glossary word | not yet |
+| WP26-decisions.md | Wed 30 Dec 2026, 19:02 | WP26's acceptance restates C-B5.24's wording fix and the estimator's belief | not yet |
+| WP27-decisions.md | Wed 30 Dec 2026, 14:59 | C-B3's retitle, and WP27's choices beyond the defaults (the write receipt done; a move of several writes; the caller gives the move identity) | not yet |
+| WP27-decisions.md | Wed 30 Dec 2026, 15:06 | Consistency edits to the contracts for the log store, stale and actuated, listed in the trace table | not yet |
+| WP27-decisions.md | Wed 30 Dec 2026, 20:09 | A repeat must come from the actor who spent the identity (C-B5.26, read as a security rule) | not yet |
+| WP27-decisions.md | Wed 30 Dec 2026, 20:14 | The actor rides in the identification's verdict; a spent identity's first move records its player; with the same-actor repeat | not yet |
+| WP28-decisions.md | Wed 30 Dec 2026, 20:20 | The approval row says these items are shown to him with the design's acceptance | not yet |
+| WP28-decisions.md | Wed 30 Dec 2026, 20:33 | S3's note that the spec lags C-P3.1 is marked not for his sight (a phase 4 input) | not for him |
+
+### Physical choices
+
+Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physical choice`), by the marker that the line holds. A choice is `open` until a study answers it (`answered`, with the study) or the ACE records it as `left`.
+
+| File | Marker | Choice | Status | Study |
+|---|---|---|---|---|
+| README.md | No physical choice | The canonical byte form for hashing, versioned with the envelope (S5) | open | |
+| adapter.md | C-B5.10 | Whether the estimate may be gated on the role check (S4) | open | |
+| adapter.md | C-B5.16 | How a case's position is held (S9) | open | |
+| adapter.md | Where a case's position lives | Its form, and whether a read of the log by case may re-establish it (S9) | open | |
+| adapter.md | The estimate across a listing | Whether the estimate may be gated on the role check, for a listing (S4) | open | |
+| bindings.md | Clause, item (b) | The envelope's canonical byte form and its hash (S5) | open | |
+| bindings.md | C-B3.16 | The bound and the byte form of the call's line (S11) | open | |
+| couplings.md | Open point 9 | The acceptable-range gate's form, named in C-K4's rests-on (S3) | open | |
+
+### Q4's seam
+
+The seam on which phase 5's template game builds the common operating picture (option (a) of `work-packages/WP28-decisions.md`): what the view reads, and that it is one read-only, continuous picture that reaches no check or move. One row for each numbered test of the CA/CP entry of `notes/mission-3/research/gaps.md`; the answer is written when the studies are made, with its source. A pull that would need a sixth operation or a wider C-B5.5 goes to him as a request.
+
+| Test | Answer | Source |
+|---|---|---|
+| 1 | | S3, S5 |
+| 2 | | S3 |
+| 3 | | S5 |
+| 4 | | S5, S11 |
+| 5 | | the tests |
+| 6 | | the tests, S11 |
+| 7 | | S11 |
+
+### How to read a study
+
+A study is a file of `trade-studies/` whose first heading names it (`# Trade study S1: ...`) or whose name is its Part cell above. It has these headings, in this order: `Question`, `Sources`, `Alternatives`, `Criteria and weights`, `Scores`, `Robustness`, `Recommendation` and `Losing options and what would reopen them`. A contract is cited as `C-xx (Version n)`, a Version the contract has reached (its Version line or a revision line), and a symbol as `path::Symbol`, read as merged.
+
+- **Weights.** A table with the columns Id, Criterion, Trace and Weight. The weights are decimals that sum to 1 or points that sum to 100; the two read alike.
+- **Scores.** A table whose first column is the criterion's Id, one column for each option headed by its letter or id and its name, and cells of the form `n: reason` with n from 1 to 5. The last row, in bold, is the Total, the weighted mean to two decimals.
+- **Robustness.** A method line stating the seed (default 4). The leader's single-weight sweep, as a table with the columns `Criterion (base)` and `Flip point of the leader (X)` holding `above n` or `below n` clauses, or as sentences reading `criterion k ... above n`; it states every criterion whose weight alone flips the leader (another option passes it strictly inside 0 to the top weight; a tie at an end is not a flip) and no other. Then the two distributions, each of 20,000 draws: `Random weights (20,000 draws, seed 4): A 36.9%, B 27.7%.` and `Cell shifts (20,000 draws, seed 4): ...`.
+- **The draws, one generator.** Python's `random.Random(seed)`, reseeded before each distribution. Random weights: one `expovariate(1.0)` for each criterion in table order, normalised. Cell shifts: base weights; for each option in table order, for each criterion in table order, `choice((-1, 0, 1))` added to the score and clipped to 1 to 5. Totals are rounded to nine decimals, and a tie shares the draw equally. Shares are stated to one decimal and pass within 0.1; totals pass within half a unit of their last digit, and a flip point within half a unit of its last digit.

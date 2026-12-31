@@ -190,13 +190,12 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-20": Node(r"$\xi_{n+1}$", D, "actuate", ("world",)),
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),
-    "N-23": Node("the verbose entries", D, "verbose persistence", ("entries",)),
     "N-24": Node("the log payloads", D, "ledger rules", ("payloads",)),
     "N-25": Node(r"the log entries $z_e$", D, "ledger pipeline", ("entries",)),
     "N-26": Node("the result", D, "reply", ("result",)),
     "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("metrics",), "metric", lead=1),
 })  # fmt: skip
-"""The 27 nodes of section 5.1, by id: N-2 to N-27 in every slice, N-1 in slice 0 only."""
+"""The 26 nodes of section 5.1, by id: N-2 to N-27 but N-23 in every slice, N-1 in slice 0 only."""
 
 
 def _arc(source: str, target: str, *paths: str, lag: Lag = SAME) -> Arc:
@@ -240,7 +239,6 @@ ARCS = (
     _arc("N-8", "N-22", "W-12"), _arc("N-9", "N-22", "W-16"), _arc("N-10", "N-22", "W-53"),
     _arc("N-15", "N-22", "W-31"),
     _arc("N-18", "N-22", "W-35"), _arc("N-19", "N-22", "W-39"), _arc("N-21", "N-22", "W-41"),
-    _arc("N-22", "N-23", "W-42"),
     _arc("N-22", "N-24", "W-43"), _arc("N-10", "N-24", "W-44/C-K5", "W-45/C-K6"),
     _arc("N-24", "N-25", "W-46"),
     _arc("N-18", "N-26", "W-36"), _arc("N-19", "N-26", "W-40"),

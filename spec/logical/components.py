@@ -167,6 +167,9 @@ def intake(d: GameDeclaration) -> Fill:
     """A, P_a and X_k: checks the draft's name, parameters and case, and returns the move."""
 
     def fill(i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:
             found = [("malformed draft", A_Y)] if dr.params else []
@@ -433,13 +436,15 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permissible) and o is not None and o.kind in APPLIED:
+        if ex.moved(dec, o):
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
+        return {
+            "held": HeldState(sigma, y, held.n + 1, ex.spend(held, dec, o))
+        }  # n counts the actions processed
 
     return fill
 
@@ -463,13 +468,14 @@ def raise_events(d: GameDeclaration) -> Fill:
     """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.move
         case = u.case if u else None
-        made = i.get(
-            "processed"
-        )  # W-55: an execute's result, recorded only by a rule or a bound persisting hookup
+        made = i.get("processed")  # W-55: an execute's result, recorded only by a rule
         payload = {"decision": dec, "estimate": i["estimate"]} | (
             {} if made is None else {"processed": made}
         )
@@ -528,10 +534,9 @@ def ledger_rules(d: GameDeclaration) -> Fill:
 
 
 class Custodian(NamedTuple):
-    """The custodian's adapters: the authority (identify) and the storage adapters (None: dropped)."""
+    """The custodian's adapters: the authority (identify) and the ledger's pipeline (None: dropped)."""
 
     identify: Fill
-    persist: Fill | None = None
     pipeline: Fill | None = None
 
 
@@ -590,7 +595,7 @@ def board(
     oracle_calls
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
-        The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
+        The identity and the ledger's pipeline.
     handler
         The binding's handler of a guard that cannot be determined (see :func:`state_check`); none by default.
 
@@ -609,9 +614,13 @@ def board(
         "request": "the agent",
         "disturbance input": "the world and the systems of record",
     }
-    binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
+    binds |= {
+        "identify": ex.with_actor(custodian.identify),
+        "observation": sensors,
+        "actuate": actuators,
+    }
     binds["oracle calls"] = oracle_calls or (
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
-    binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
+    binds["ledger pipeline"] = custodian.pipeline
     return Declared(filling(d, handler), f"{d.name} rig", binds, d)
