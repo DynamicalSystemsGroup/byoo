@@ -204,10 +204,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2b | researcher | WP30-U2b | merged | | `sources-blockscience.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
-| WP30-U2d | researcher | WP30-U2d | active | | the research record's README: comparison, machinery and rules, a finding per folded question (brief `briefs/wp30-u2d-brief.txt`) |
-| WP30-U2e | study writer | WP30-U2e | active | | 6.4's trade study, for the ACE's call (brief `briefs/wp30-u2e-brief.txt`) |
-| WP30-U3 | interface designer | | todo | U2d | the design, its trace and request 7, reviewed fresh, for the ACE to send |
+| WP30-U2d | researcher | WP30-U2d | review | | the research record's README at `50dd30c3f`, 340 lines; in fresh review; gates with U2e |
+| WP30-U2e | study writer | WP30-U2e | built | | 6.4's study at `389c479b3`; review PASS WITH FIXES (numbers matched), wording round verified; the ACE's call (b) at 09:19; gates with U2d |
+| WP30-U3 | interface designer | | todo | U2d, U2e | the design, its trace and request 8, reviewed fresh, for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
-| WP31-U1 | interface designer | WP31-U1 | review | | the text and trace at `7e907da3a`; request 6's check reads it at its sent commit; in fresh review |
-| WP31-U2 | Python developer | WP31-U2 | built | | the potentials check and request 7 at `8ef8de21d`; review PASS WITH FIXES, round verified; the two unknown-form tests turn after U2b; records land with D-1, the test after his review |
-| WP31-U2b | Python developer | WP31-U2b | built | | a rule form outside the three refused: `Rule`, the letters and traceability examples (`2259763a6`); review PASS, delta review PASS; to the gate |
+| WP31-U1 | interface designer | WP31-U1 | sent | | the text and trace at `ac8402868`; fresh review PASS WITH FIXES, a round, delta review, a wording round verified; sent to him 09:17 (D-1) |
+| WP31-U2 | Python developer | WP31-U2 | built | | the potentials check and request 7 at `8ef8de21d`; request 7 sent 09:17; merging dev to turn the two unknown-form tests; records land with D-1, the test after his review |
+| WP31-U2b | Python developer | WP31-U2b | merged | | a rule form outside the three refused at assembly; review PASS, delta PASS; gate CI red on 13 stale example anchors, fixed `08090cf76`; merged `f7523c1c7` |
