@@ -1,6 +1,6 @@
 # WP32-U1: trace of the blockchain and replicated state machine survey
 
-The unit writes `notes/mission-3/research/reuse/blockchain.md` (WP32 D-1 (1); the common brief, `work-packages/briefs/wp32-common.txt`). Worked from Thu 31 Dec 2026, 17:29, to 17:41 (New York, from `TZ=America/New_York date`). Public sources only; no private source was opened. Local reference clones were not read: every source was a public web page, a GitHub repository read through the GitHub API, or WP30's sources file.
+The unit writes `notes/mission-3/research/reuse/blockchain.md` (WP32 D-1 (1); the common brief, `work-packages/briefs/wp32-common.txt`). Worked from Thu 31 Dec 2026, 17:29, to 17:40 (New York, from `TZ=America/New_York date`). Public sources only; no private source was opened. Local reference clones were not read: every source was a public web page, a GitHub repository read through the GitHub API, or WP30's sources file.
 
 ## What was read in the repository
 
