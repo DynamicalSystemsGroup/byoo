@@ -40,4 +40,13 @@ C-B5.1, C-B5.6, C-B5.23, C-B5.25, C-B5.26, C-B5.30 to C-B5.33, C-B5.35, C-B5.37;
 - The prose vocabulary check, run as `scripts/check.sh` runs it and again with `--base notes/mission-3/research/reuse`: no listed word in the file (the second run reports only allow entries that are stale for that base, as expected).
 - Words to avoid (glossary section 8): after review, "model" appears only in DEVS names, *world model*, *model checking*, Mesa's `Model` class and radCAD's own word, glossed; four uses on its own were fixed in the review round (the first draft's claim here was wrong). cadCAD's `policy` is kept in code type.
 
+## After the merge of dev
+
+WP30-join reached `dev` after this branch was cut. `dev` at `4c7f8d7e6` was merged in (`Merge dev into WP32-U2`, `78dcfb464`; no rebase or reset) after the review round's commit, and every clause the file cites was read again in the merged text: C-B3 0.8, C-B5 0.14, C-P3 0.5, C-P4 0.6 (the file's opening now names them). Clauses reread: C-B5.1, C-B5.6, C-B5.23, C-B5.25, C-B5.26, C-B5.28, C-B5.30 to C-B5.33, C-B5.35, C-B5.37; C-P3.5, C-P4.6 to C-P4.8, C-P4.10, C-P4.13; C-B3.1, C-B3.4, C-B3.8; E-1, E-4, E-6. Fixes:
+
+- *Bundle* for the ledger entry's wrapper, where the file said *envelope* (his ruling of 15:47, 8.5; glossary section 9): three places.
+- The ledger finding: the engine now keeps a head per case and one for events with no case, and writes each predecessor's hash at the sequence index (C-B3.8, C-B5.33, E-6; 8.1). Added to the family's finding 3; PythonPDEVS's claim on C-B5.33 narrowed to the indices.
+- cadCAD: C-P3.5's two switches, *wait* and *judge again*, each on unless declared off (Q3 of 15:47; C-B5.35, C-P4.13). Its block rule meets C-P4.13's batch's state only with both switches off, and as the engine it would have neither.
+- Read and unchanged for the file's claims: C-B5.28, C-B5.31, E-1 and E-4 now count an execute's answer as a signal; C-B5.37's reply to an execute changed; C-B5.30 links a held request's refusal in the chain of no case. The file's readings of them stand.
+
 No private source was opened. No local clone was read.
