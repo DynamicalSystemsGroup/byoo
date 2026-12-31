@@ -21,7 +21,6 @@ from logical.declarations import A_Y, SIGMA, Action, GameDeclaration, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
 
 from support import listing_figures, listings
-from support.hookup import drop
 
 RECORD = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/crew-stations.md"
 EXAMPLES = {
@@ -222,12 +221,12 @@ def test_diagnostics_list_a_role_with_listed_variables_and_no_read_and_an_action
 def test_a_roles_listing_is_identical_under_a_second_emulated_source():
     """LR-36: the view is the same whichever rig fills the slots (determinism, and two sources).
 
-    The second source here is a second office with no persisting hookup bound; the example's full second
+    The second source here is a second office; the example's full second
     binding (sensors and actuators rebound) is the binding unit U9's, and this test is to be extended there.
     """
     decl = letters.letters()
     first = letters.board(Office(), decl)
-    second = drop(letters.board(Office(), decl))
+    second = letters.board(Office(), decl)
     assert first is not second
     assert (
         listings.game_listings(first.decl)

@@ -78,7 +78,7 @@ def identify(i: Mapping) -> dict:
 
 
 def custodian() -> components.Custodian:
-    """The custodian's components: the authority, no persisting hookup."""
+    """The custodian's components: the authority."""
     return components.Custodian(identify, None)
 
 

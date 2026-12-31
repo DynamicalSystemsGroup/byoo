@@ -14,7 +14,7 @@ from functional import byoo
 from functional.examples import eligibility, letters, minimal, traceability
 from functional.glossary import ROOT
 from functional.model import Tier
-from support.hookup import with_persisting_hookup
+from support.block import with_verbose_persistence
 
 TRIALS = ROOT / "work-packages" / "WP14c-trials"
 ALL = {**byoo.WIRES, **byoo.CROSS}
@@ -51,23 +51,18 @@ def current(name: str) -> str:
 
 
 def bound(deployment):
-    """The rig's binding with its persisting hookup bound."""
-    return with_persisting_hookup(deployment.binding(), deployment.persist)
-
-
-def unbound(deployment):
-    """The rig's binding with no persisting hookup bound."""
-    return with_persisting_hookup(deployment.binding(), None)
+    """The rig's binding with the block ``verbose persistence`` bound."""
+    return with_verbose_persistence(deployment.binding(), True)
 
 
 CASES = {
-    "letters": lambda: letters.Office().binding(),
-    "eligibility": lambda: eligibility.Board().binding(),
-    "minimal": lambda: minimal.Desk().binding(),
-    "minimal, χ off": lambda: unbound(minimal.Desk()),
-    "positions-only": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
-    "positions-only, χ off": lambda: unbound(minimal.Desk(minimal.Review(coupled=False))),
-    "traceability": lambda: traceability.Office().binding(),  # no persisting hookup by default
+    "letters": lambda: bound(letters.Office()),
+    "eligibility": lambda: bound(eligibility.Board()),
+    "minimal": lambda: bound(minimal.Desk()),
+    "minimal, χ off": lambda: minimal.Desk().binding(),
+    "positions-only": lambda: bound(minimal.Desk(minimal.Review(coupled=False))),
+    "positions-only, χ off": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
+    "traceability": lambda: traceability.Office().binding(),  # the block unbound
     "traceability, χ on": lambda: bound(traceability.Office()),
 }  # fmt: skip
 

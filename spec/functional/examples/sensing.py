@@ -50,8 +50,7 @@ The rig, :class:`Post`, binds:
   - Aff_S: the systems of record afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
-- the watch log;
-- verbose persistence, its hookup left unbound by default.
+- the watch log.
 
 Everything is synthetic.
 """
@@ -67,7 +66,7 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, NullFill
 
 VERSION = {"sensing": "1"}
-"""The game's version, in force in every entry it persists."""
+"""The game's version, in force in every entry the rig makes."""
 K_EXT = ("reading_a", "reading_b")
 SOURCE = {"reading_a": "sensor a", "reading_b": "sensor b", "accepted": "watch record"}
 """Each record's system of record: the adapters read each reading from its own sensor."""
@@ -222,13 +221,11 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 
 @dataclass
 class Post:
-    """The rig: an authority, two sensors' adapters, systems of record and the watch log in memory; no persisting hookup bound."""
+    """The rig: an authority, two sensors' adapters, systems of record and the watch log in memory."""
 
     versions = VERSION
     """The versions in force its entries carry."""
     watch: Watch = field(default_factory=Watch)
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {"watch log": []})
     seen: dict[tuple[str, str], int] = field(default_factory=dict)
     """The adapters' memory: the token each reading had when they last looked."""
@@ -277,11 +274,6 @@ class Post:
             "world": world,
         }
 
-    def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
-
     def ledger_pipeline(self, i: Mapping) -> dict:
         entries = []
         for e, payload, stores in i["payloads"]:
@@ -300,5 +292,4 @@ class Post:
         }
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"ledger pipeline": self.ledger_pipeline}
-        binds["verbose persistence"] = None
         return Binding(self.watch.filling(), "post", binds)

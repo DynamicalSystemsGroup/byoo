@@ -584,7 +584,7 @@ def test_a_new_name_that_is_not_snake_case_is_found(mini):
 
 
 def test_retired_is_for_the_row_of_the_retired_switch_alone(mini):
-    row = "| `{}` | retired | row | {} | `verbose persistence` | - |"
+    row = "| `{}` | retired | row | {} | `verbose cache` | - |"
     doc = table_with(mini, row.format("step", "every sense"))
     only(rl.table_problems(doc, MINI_EXPECTED), "only the verbose row")
     doc = table_with(mini, row.format("verbose", "verbose"))

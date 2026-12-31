@@ -19,7 +19,7 @@ from functional.examples import eligibility, game, letters
 from functional.gds_bridge import build, verify
 from functional.glossary import ROOT
 from functional.model import Block, NullFill, Port, Role, Tier, Wire
-from support.hookup import with_persisting_hookup
+from support.block import with_verbose_persistence
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 BY_NAME = {b.name: b for b in byoo.RESOLUTION.blocks}
@@ -195,8 +195,8 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 
 @pytest.mark.parametrize("hooked", [True, False])
 def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution(hooked):
-    binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
-    resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    binding = byoo.minimal()  # it binds the block; the helper leaves it unbound
+    resolution = (binding if hooked else with_verbose_persistence(binding, False)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
     assert {b.name for b in resolution.blocks} == blocks
     wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if hooked else set())
@@ -206,7 +206,7 @@ def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution(hooked):
 
 def test_the_positions_only_variant_also_removes_w19():
     binding = byoo.minimal(null_couplings=("C-K2",))
-    resolution = with_persisting_hookup(binding, None).reduce()
+    resolution = with_verbose_persistence(binding, False).reduce()
     assert ids(resolution) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
     verified(resolution)
 
@@ -219,8 +219,8 @@ WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": g
 def test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification(
     name, hooked
 ):
-    binding = WORKED[name]().binding()  # each binds its persisting hookup by default
-    resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    binding = with_verbose_persistence(WORKED[name]().binding(), hooked)  # a rig binds no block
+    resolution = binding.reduce()
     assert ("verbose persistence" in {b.name for b in resolution.blocks}) is hooked
     verified(resolution)
 

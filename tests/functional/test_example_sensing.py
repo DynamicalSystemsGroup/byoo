@@ -47,7 +47,7 @@ def test_the_sensing_game_fills_every_slot_and_verifies_under_gds_core():
     binding = Post().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     assert binding.folded == {"measure inputs", "oracle calls", "metric evaluation", "rule check"}
     verdict = verify(*build(binding.reduce()))
     assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS

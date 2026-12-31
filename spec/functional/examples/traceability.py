@@ -74,8 +74,7 @@ The rig, :class:`Office`, binds:
   - actuate stale-tests the positions and tokens read;
 - the two measures;
 - the ledger pipeline's stores;
-- verbose persistence, its hookup left unbound by default. Each entry's versions in force map
-  ``traceability`` to ``1``.
+- the versions in force of its entries: ``traceability`` is at ``1`` (``versions``).
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
@@ -94,7 +93,7 @@ from functional.model import Binding, Filling, Tier
 A_Y = "a_y"
 """The assessment, which the base supplies with the metric part."""
 VERSION = {"traceability": "1"}
-"""The game's version, in force in every entry it persists."""
+"""The game's version, in force in every entry the rig makes."""
 K = ("requirements", "evidence", "attestation")
 """The domain's variables, held per case."""
 K_EXT = {"requirements"}
@@ -424,15 +423,13 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The rig: an authority, adapters, systems of record, measures and stores in memory; no persisting hookup bound."""
+    """The rig: an authority, adapters, systems of record, measures and stores in memory."""
 
     versions = VERSION
     """The versions in force its entries carry."""
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measures: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
     """The ledger slot's stores."""
     seen: dict[tuple[str, str], int] = field(default_factory=dict)
@@ -498,11 +495,6 @@ class Office:
         kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
-    def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
-
     def ledger_pipeline(self, i: Mapping) -> dict:
         entries = []
         for e, payload, stores in i["payloads"]:
@@ -520,5 +512,4 @@ class Office:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": self.ledger_pipeline}
-        binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

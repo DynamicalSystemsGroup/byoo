@@ -26,7 +26,7 @@ ALLOW = ROOT / "scripts" / "vocabulary-allow.txt"
 RENAME_LIST = ROOT / "work-packages" / "WP20-rename-list.md"
 HANG = 60
 PLANTED_TERMS = (
-    "step\nclass decl\nverbose\nattribute: logging\n[allowed]\nverbose store\nverbose persistence\n"
+    "step\nclass decl\nverbose\nattribute: logging\n[allowed]\nverbose store\nverbose cache\n"
 )
 
 
@@ -441,7 +441,7 @@ def test_a_clean_planted_tree_passes(tmp_path):
 
 @pytest.mark.parametrize(
     "source",
-    ["def verbose_store(): pass", "x.verbose_persistence", "class VerbosePersistence: pass"],
+    ["def verbose_store(): pass", "x.verbose_cache", "class VerboseCache: pass"],
 )
 def test_the_allowed_names_that_hold_a_term_are_not_hits(tmp_path, source):
     got = check(tmp_path, {"spec/a.py": source + "\n"})

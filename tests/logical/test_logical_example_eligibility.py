@@ -4,7 +4,7 @@
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
 at every resolution every port the functional resolution has must hold the same value (the questions and raw values included:
 the base's measure-input form is the example's own), and so must the world, the held state and the persisted
-entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed measure outputs.
+entries. Variants: the rule form, a second held case, and malformed measure outputs.
 """
 
 from __future__ import annotations
@@ -22,7 +22,6 @@ from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import eligibility as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**V2, "min_age": 16}
@@ -70,10 +69,8 @@ MALFORMED = [
     {**V2, "intended": ["a4"]},  # a list, not a tuple
 ]
 VARIANTS = {
-    "hookup bound": {},
-    "hookup unbound": {"bind": drop},
+    "default": {},
     "inform only": {"rules": {"amend": "inform only"}},
-    "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
 }
 MEASURES = {
@@ -94,13 +91,12 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="hookup bound", **settings):
-    """The functional board and the reduced one: the same rig slots, over the two games."""
+def pair(variant="default", **settings):
+    """The functional board's binding and the reduced one: the same rig slots, over the two games."""
     kw = dict(VARIANTS[variant])
-    bind = kw.pop("bind", keep)
     old = fx.Board(fx.Eligibility(**kw), **settings)
     new = fx.Board(**settings)
-    return old, bind(old.binding()), new, bind(lx.board(new, lx.eligibility(**kw)))
+    return old.binding(), lx.board(new, lx.eligibility(**kw))
 
 
 def same(vx, vy, where):
@@ -124,33 +120,28 @@ def drive(ob, nb, moves, x0=None):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
-    old, ob, new, nb = pair(variant)
+    ob, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
-    assert new.store == old.store
-    assert bool(old.store) == (variant not in ("hookup unbound", "inform only, quiet"))
 
 
 @pytest.mark.parametrize("draft", MALFORMED)
 def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
-    old, ob, new, nb = pair()
+    ob, nb = pair()
     drive(ob, nb, [("ivy", "amend", "p1", {"draft": draft})])
-    assert new.store == old.store
 
 
 @pytest.mark.parametrize("name", MEASURES)
 def test_malformed_measure_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(measure=MEASURES[name])
+    ob, nb = pair(measure=MEASURES[name])
     drive(ob, nb, [TAKE_READING, AMEND, SUBMIT])
-    assert new.store == old.store
 
 
 def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
     """No case set, so the systems of record derive no ``changed``: submit's SHOULD condition cannot be determined."""
     x = initial()
     world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
-    old, ob, new, nb = pair()
+    ob, nb = pair()
     drive(ob, nb, [AMEND, SUBMIT, PASS], {"world": world, "held": x["held"]})
-    assert new.store == old.store
     ev = Evaluator(nb, **BASE)
     y, _ = ev.resolve({"world": world, "held": x["held"]}, ask(*AMEND))
     _, v = ev.resolve(y, ask(*SUBMIT))
@@ -162,13 +153,12 @@ def test_the_metric_reads_every_held_case_on_both():
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
     world[("p2", "draft")] = (BAD, 2)
     x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
-    old, ob, new, nb = pair()
+    ob, nb = pair()
     drive(ob, nb, [AMEND, TAKE_READING, ("ivy", "amend", "p2", {"draft": V2}), TAKE_READING], x0)
-    assert new.store == old.store
 
 
 def test_a_late_change_makes_the_permissible_decision_stale_on_both():
-    _, ob, _, nb = pair()
+    ob, nb = pair()
     x = drive(ob, nb, [AMEND])
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (TAKE_READING, AMEND)):
@@ -191,8 +181,8 @@ def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("hookup bound", "hookup unbound"):
-        _, ob, _, nb = pair(variant)
+    for variant in ("default",):
+        ob, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
         # the FA-1 resolution has no coupling C-K4:binding to switch off (its wires stay with an execute)

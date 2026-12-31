@@ -100,5 +100,5 @@ def board(desk: Desk) -> components.LoopBinding:
         desk.review,
         sensors=desk.observation,
         actuators=desk.actuate,
-        custodian=components.Custodian(desk.identify, desk.persist),
+        custodian=components.Custodian(desk.identify),
     )

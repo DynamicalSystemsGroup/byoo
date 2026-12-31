@@ -203,7 +203,7 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `spec/logical/components.py` | measurement | 1 | the event kind `measurement`, a value of code kept by default 2 |
 | `spec/physical/component_map.py` | deployment | 1 | PD-9's words 'one process per deployment', which a test reads: a deployment on the custodian's facilities |
 | `spec/physical/trace.py` | deployment | 37 | the file `deployment.md` (its gap titles, its sections and its yaml key `deployment`), the physical record of a deployment on the custodian's facilities, and PD-9's two deployments as two containers |
-| `tests/functional/test_derivation_trials.py` | deployment | 4 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
+| `tests/functional/test_derivation_trials.py` | deployment | 2 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/functional/test_evaluate_resolution.py` | trajectory | 1 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `tests/functional/test_example_eligibility.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
 | `tests/functional/test_example_eligibility.py` | trajectory | 19 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
@@ -216,14 +216,12 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/functional/test_functional_base.py` | deployment | 6 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/functional/test_functional_base.py` | measurement | 2 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
 | `tests/functional/test_game_deployment.py` | trajectory | 5 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
-| `tests/functional/test_persisting_hookup.py` | deployment | 12 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/logical/test_logical_components.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
 | `tests/logical/test_logical_example_game.py` | measurement | 2 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
 | `tests/logical/test_logical_example_game.py` | trajectory | 4 | a trajectory of states, the sequence x_0 to x_N of a run, and the field `trajectory` that holds it: a code name kept by default 2, and no run of play as moves and resolutions |
 | `tests/logical/test_logical_example_traceability.py` | measurement | 4 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
 | `tests/logical/test_logical_fa1_expected_metric.py` | measurement | 1 | the name of a scenario, which is a test id: kept so that no id moves (default 2) |
 | `tests/logical/test_logical_one_binding.py` | deployment | 3 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
-| `tests/logical/test_logical_persisting_hookup.py` | deployment | 7 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `tests/logical/test_logical_roles_metric_ledger.py` | measurement | 1 | the event kind `measurement`, a value of code that a test reads: kept by default 2 |
 | `tests/physical/test_physical_deployment.py` | deployment | 47 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
 | `tests/physical/test_physical_trace.py` | deployment | 8 | the file `deployment.md` and its `deployment` yaml block, the physical record of a deployment on the custodian's facilities |
@@ -245,7 +243,6 @@ One row for each remaining whole-word hit of *deployment*, *measurement*, *fitti
 | `tests/scripts/test_vocabulary_renames.py` | fitting | 11 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | measurement | 12 | the rename table's own words and the planted cases of this check, data of the check |
 | `tests/scripts/test_vocabulary_renames.py` | trajectory | 4 | the rename table's own words and the planted cases of this check, data of the check |
-| `tests/support/hookup.py` | deployment | 5 | the identifier `deployment` (a parameter, a variable or a table's name): a code name that section 9 does not list, kept by default 2 |
 | `work-packages/INDEX.md` | trajectory | 1 | the title of the first mission's package 5f in the index's history (its engine is pruned): not a run of play as moves and resolutions |
 
 ## Unowned hits

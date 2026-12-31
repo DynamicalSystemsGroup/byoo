@@ -511,7 +511,6 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
         "def test_the_verbose_store_holds_every_event():\n    pass\n",
         "def test_verbose_persistence_is_droppable():\n    pass\n",
         "def test_a_planted_parameter_named_verbose_is_found():\n    pass\n",
-        "def test_with_a_persisting_hookup_bound_every_event_is_persisted():\n    pass\n",
         "CASES = {'hookup bound': {}, 'minimal, hookup unbound': {}}\n",
         "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose persistence'])\ndef f(x):\n    pass\n",
         "d = {'chic': 1}\nchi_squared = 2\n",
@@ -690,7 +689,7 @@ def test_the_check_does_not_read_itself_nor_a_cache_nor_a_file_of_another_kind(t
 
 
 def test_no_deployment_has_a_verbose_field_and_no_game_constructor_a_verbose_argument():
-    """The persisting hookup is bound or not (``with_persisting_hookup``): no setting names it, in any example."""
+    """No setting turns the logging on or off in any example."""
     from dataclasses import fields
 
     from functional import byoo
@@ -824,23 +823,3 @@ def test_every_excluded_line_is_still_a_hit_of_its_name():
     for (relative, number), (name, reason) in EXCLUDED.items():
         assert (relative, number, name) in unexcluded, f"{relative}:{number} no longer has {name!r}"
         assert reason
-
-
-def test_the_specification_has_no_function_that_binds_the_hookup_and_the_test_support_has_it():
-    """Unbinding is one entry of the binding: the helper is a test aid, and no module of spec/ defines it."""
-    from functional import byoo
-    from support import hookup
-
-    defined = [
-        relative
-        for relative, path in files(ROOT)
-        if relative.startswith("spec/")
-        and (tree := tree_of(path)) is not None
-        and any(
-            isinstance(node, ast.FunctionDef) and node.name == "with_persisting_hookup"
-            for node in ast.walk(tree)
-        )
-    ]
-    assert defined == []
-    assert not hasattr(byoo, "with_persisting_hookup")
-    assert callable(hookup.with_persisting_hookup)

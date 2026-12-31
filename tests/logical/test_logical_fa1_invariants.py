@@ -33,7 +33,6 @@ from logical.components import BASE
 from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
 from logical_listing_helpers import memory, sensing_case
-from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -63,10 +62,10 @@ def reading(rel: frozenset[str] | None = None, ledger=None) -> GameDeclaration:
     )
 
 
-def machine(decl: GameDeclaration | None = None, bind=keep):
-    """A fresh office and the board of ``decl`` over it, bound by ``bind`` (its persisting hookup as it is, or not)."""
+def machine(decl: GameDeclaration | None = None):
+    """A fresh office and the board of ``decl`` over it."""
     office = Office()
-    return office, bind(lx.board(office, decl or reading()), office)
+    return office, lx.board(office, decl or reading())
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -85,9 +84,9 @@ def play(moves, decl=None):
     return x
 
 
-def read(x, who, action="view", case="c1", decl=None, bind=keep, params=None):
+def read(x, who, action="view", case="c1", decl=None, params=None):
     """One read through the resolution with the listing fed: the office, the next state and every port."""
-    office, binding = machine(decl, bind)
+    office, binding = machine(decl)
     nxt, values = listing.run_read(binding, x, f"tok-{who}", action, case, params)
     return office, binding, nxt, values
 
@@ -149,28 +148,19 @@ def actuations(entries):
 def test_logical_fa1_a_rule_naming_the_actuation_kind_records_it():
     x = play(TO_SIGNING)
     named = (LogRule("actuation", "case log", ("move_result", "position")),)
-    office, *_ = read(x, "sol", decl=reading(ledger=named), bind=drop)
+    office, *_ = read(x, "sol", decl=reading(ledger=named))
     (z,) = office.stores["case log"]  # the read's actuation and nothing else
     assert z.env.kind == "actuation" and z.env.provenance == "actuated"
     assert z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
-    assert office.store == []  # no persisting hookup bound, so nothing else is persisted
 
 
-def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_no_persisting_hookup_is_bound():
+def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind():
     x = play(TO_SIGNING)
     other = (LogRule("stage entered", "case log", ("stage",)),)
     for rules in ((), other):
-        office, *_ = read(x, "sol", decl=reading(ledger=rules), bind=drop)
-        assert office.store == []
+        office, *_ = read(x, "sol", decl=reading(ledger=rules))
         assert not any(office.stores.values())
-
-
-def test_logical_fa1_a_persisting_hookup_records_a_reads_actuation_whether_or_not_a_rule_names_it():
-    x = play(TO_SIGNING)
-    office, *_ = read(x, "sol", decl=reading(ledger=()), bind=keep)
-    assert len(actuations(office.store)) == 1
-    assert [z.env.kind for z in office.store] == ["decision", "actuation"]
 
 
 def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_alone():
@@ -181,9 +171,9 @@ def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_
     decl = replace(
         decl, events=(*decl.events, EventKind("looked", action="view", fields=("move_result",)))
     )
-    office, *_ = read(x, "sol", "view", decl=decl, bind=drop)
+    office, *_ = read(x, "sol", "view", decl=decl)
     assert [z.env.kind for z in office.stores["case log"]] == ["looked"]
-    office, *_ = read(x, "sol", "overview", None, decl=decl, bind=drop)
+    office, *_ = read(x, "sol", "overview", None, decl=decl)
     assert not any(office.stores.values())  # a read of another name raises no such event
 
 
@@ -466,17 +456,17 @@ def thinking(ledger=None, events=()) -> GameDeclaration:
     )
 
 
-def thinker(decl=None, bind=keep):
+def thinker(decl=None):
     """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
     office = Office()
-    binding = bind(lx.board(office, decl or thinking()), office)
+    binding = lx.board(office, decl or thinking())
     oracle_calls = components.oracle_calls(office.measures, PROCESSES)
     return office, replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
 
-def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, bind=keep):
+def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None):
     """One execute through the resolution (CL-5 not fed): the office, the next state and every port."""
-    office, binding = thinker(decl, bind)
+    office, binding = thinker(decl)
     given = {"candidates": (FINISH_ACT,)} if params is None else params
     nxt, values = Evaluator(binding, **BASE).resolve(x, ask(who, name, case, given))
     return office, nxt, values
@@ -653,30 +643,27 @@ def processed_of_resolution(values):
 def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
     x = play(TO_DRAFTING)
     named = (LogRule("decision", "case log", ("move", "processed")),)
-    office, _, v = run_execute(x, decl=thinking(ledger=named), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=named))
     (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
     assert z.env.kind == "decision" and z.payload["processed"] == processed_of_resolution(v)
     assert z.payload["processed"].answers[0].act == FINISH_ACT
-    assert office.store == []
     # without the field the decision is recorded and the result is not
     unnamed = (LogRule("decision", "case log", ("move", "estimate")),)
-    office, _, v = run_execute(x, decl=thinking(ledger=unnamed), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=unnamed))
     (z,) = office.stores["case log"]
     assert set(z.payload) == {"move", "estimate"} and processed_of_resolution(v) is not None
-    # the persisting hookup records it whole in the decision's event, and in no other
-    office, _, v = run_execute(x, decl=thinking(ledger=()), bind=keep)
-    kinds = {z.env.kind: z.payload for z in office.store}
+    # the decision's event carries it whole, and no other event does
+    office, _, v = run_execute(x, decl=thinking(ledger=()))
+    kinds = {e.kind: e.payload for e in v["raise events.events"]}
     assert kinds["decision"]["processed"] == processed_of_resolution(v)
     assert all("processed" not in p for k, p in kinds.items() if k != "decision")
-    # neither a rule nor a persisting hookup bound: nothing is persisted
+    # no rule names the kind: nothing is recorded
     other = (LogRule("stage entered", "case log", ("stage",)),)
-    office, _, v = run_execute(x, decl=thinking(ledger=other), bind=drop)
-    assert office.store == [] and not any(office.stores.values())
+    office, _, v = run_execute(x, decl=thinking(ledger=other))
+    assert not any(office.stores.values())
     assert processed_of_resolution(v) is not None  # it was computed, and returned
     # a ledger rule may also name the decision's kind for a write: the result is none there
-    office, *_ = run_execute(
-        x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(ledger=named), bind=drop
-    )
+    office, *_ = run_execute(x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(ledger=named))
     assert office.stores["case log"][0].payload["processed"] is None
 
 
@@ -684,7 +671,7 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
     x = play(TO_DRAFTING)
     asked = EventKind("considered", action="consider", fields=("processed",))
     rule = (LogRule("considered", "case log"),)
-    office, _, v = run_execute(x, decl=thinking(ledger=rule, events=(asked,)), bind=drop)
+    office, _, v = run_execute(x, decl=thinking(ledger=rule, events=(asked,)))
     (z,) = office.stores["case log"]
     assert z.env.kind == "considered" and z.payload["processed"] == processed_of_resolution(v)
     office, *_ = run_execute(
@@ -692,7 +679,6 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
         name="peek",
         case=None,
         params={"q": 1},
-        bind=drop,
         decl=thinking(ledger=rule, events=(asked,)),
     )
     assert not any(office.stores.values())  # another execute raises no such event
@@ -721,20 +707,18 @@ def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
 def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuation():
     x = play(TO_SIGNING)
     named = (LogRule("actuation", "case log", ("move_result", "position")),)
-    office, *_ = run_execute(x, "sol", decl=thinking(ledger=named), bind=drop)
+    office, *_ = run_execute(x, "sol", decl=thinking(ledger=named))
     (z,) = office.stores["case log"]
     assert z.env.kind == "actuation" and z.payload["move_result"] == MoveResult("applied", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
-    assert office.store == []
     other = (LogRule("stage entered", "case log", ("stage",)),)
-    for rules in ((), other):  # a rule naming another kind, or none, and no persisting hookup bound
-        office, *_ = run_execute(x, "sol", decl=thinking(ledger=rules), bind=drop)
-        assert office.store == [] and not any(office.stores.values())
-    office, *_ = run_execute(x, "sol", decl=thinking(ledger=()), bind=keep)
-    assert [z.env.kind for z in office.store] == [
-        "decision",
-        "actuation",
-    ]  # the persisting hookup records both
+    for rules in ((), other):  # a rule naming another kind, or none
+        office, _, v = run_execute(x, "sol", decl=thinking(ledger=rules))
+        assert not any(office.stores.values())
+        assert [e.kind for e in v["raise events.events"]] == [
+            "decision",
+            "actuation",
+        ]  # both raised
 
 
 # T-9 (considering half)

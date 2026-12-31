@@ -49,20 +49,25 @@ def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dic
 
 @dataclass
 class Store:
-    """The custodian's storage slots in memory: every persisted entry, and each ledger store's entries."""
+    """The run's record in memory: an entry of every event it raised, and each ledger store's entries.
+
+    :meth:`take` reads the events a resolution raised from its values, as the rig that ran makes an entry,
+    with a copy of ``versions`` as they stand then (a mapping a case may change between resolutions).
+    """
 
     entries: list[ex.Entry] = field(default_factory=list)
     logs: dict[str, list[ex.Entry]] = field(default_factory=dict)
+    versions: dict[str, str] = field(default_factory=dict)
 
-    def persist(self, i: Mapping[str, object]) -> dict:
-        made = tuple(ex.entry(e) for e in i["events"])
-        self.entries.extend(made)
-        return {"entries": made}
+    def take(self, v: Mapping[str, object]) -> None:
+        self.entries.extend(
+            ex.entry(e, versions=dict(self.versions)) for e in v["raise events.events"]
+        )
 
     def pipeline(self, i: Mapping[str, object]) -> dict:
         out = []
         for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload))
+            out.append(z := ex.entry(e, payload, versions=dict(self.versions)))
             for name in stores:
                 self.logs.setdefault(name, []).append(z)
         return {"entries": tuple(out)}
@@ -90,8 +95,8 @@ class Run:
         The actuate slot; by default the kit's, over ``decl`` and ``world``.
     measures, processes
         The rig's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
-    persist, log
-        Whether the custodian persists every event, and whether it runs the ledger pipeline.
+    log
+        Whether the custodian runs the ledger pipeline.
     afforded
         The Aff_S of the systems of record, which observation reports.
     """
@@ -107,7 +112,6 @@ class Run:
         actuator: Actuator | None = None,
         measures: tuple = (),
         processes: Mapping[str, Callable] | None = None,
-        persist: bool = True,
         log: bool = False,
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
@@ -121,11 +125,7 @@ class Run:
             decl,
             self.sensors,
             actuator or Actuator(decl, world),
-            components.Custodian(
-                authority(tokens),
-                self.store.persist if persist else None,
-                self.store.pipeline if log else None,
-            ),
+            components.Custodian(authority(tokens), pipeline=self.store.pipeline if log else None),
             oracle_calls=components.oracle_calls(measures, processes)
             if measures or processes
             else None,
@@ -179,6 +179,7 @@ class Run:
         given = self.request(who, action, case, params, **world)  # type: ignore[arg-type]
         self.x, v = self.ev.resolve(self.x, given, late=late)
         self.resolutions.append((given["request"]["draft"], v))
+        self.store.take(v)
         return v
 
     def rows(self, who: str) -> components.Rows:
@@ -320,21 +321,6 @@ class VersionedStore(Store):
     kit's own :class:`Store` is untouched. Each entry is made with a copy of ``versions`` as they stand then.
     """
 
-    versions: dict[str, str] = field(default_factory=dict)
-
-    def persist(self, i: Mapping[str, object]) -> dict:
-        made = tuple(ex.entry(e, versions=dict(self.versions)) for e in i["events"])
-        self.entries.extend(made)
-        return {"entries": made}
-
-    def pipeline(self, i: Mapping[str, object]) -> dict:
-        out = []
-        for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload, versions=dict(self.versions)))
-            for name in stores:
-                self.logs.setdefault(name, []).append(z)
-        return {"entries": tuple(out)}
-
 
 # A store that declines every append (CT-CU-1).
 
@@ -350,9 +336,8 @@ class DecliningStore(Store):
 
     declined: int = 0
 
-    def persist(self, i: Mapping[str, object]) -> dict:
-        self.declined += len(i["events"])
-        return {"entries": ()}
+    def take(self, v: Mapping[str, object]) -> None:
+        self.declined += len(v["raise events.events"])
 
     def pipeline(self, i: Mapping[str, object]) -> dict:
         self.declined += len(i["payloads"])

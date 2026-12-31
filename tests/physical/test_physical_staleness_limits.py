@@ -69,7 +69,7 @@ class Tank:
             self.decl,
             [gauge, self.clock],
             self.actuator,
-            components.Custodian(self._identify, self._persist, self._pipeline),
+            components.Custodian(self._identify, pipeline=self._pipeline),
             oracle_calls=components.oracle_calls(tk.MEASURES),
         )
         self.x = {"world": {}, "held": HeldState({CASE: None})}
@@ -85,10 +85,6 @@ class Tank:
             return {"actor": None, "verdict": stop}
         verdict = ex.ALLOWED if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
-
-    @staticmethod
-    def _persist(i):
-        return {"entries": tuple(ex.entry(e) for e in i["events"])}
 
     @staticmethod
     def _pipeline(i):

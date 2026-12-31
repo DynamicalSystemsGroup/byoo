@@ -74,7 +74,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     assert (
         run.store.declined == len(v["raise events.events"]) > 0
     )  # every event was offered to the store
-    assert v["verbose persistence.entries"] == () and run.store.entries == []
+    assert run.store.entries == []
     reply = v["reply.result"]
     assert reply.move_result.kind == "applied" and reply.decision == v["decide.decision"]
     assert reply.move_result.written
