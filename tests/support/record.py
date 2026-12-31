@@ -41,12 +41,12 @@ class Recorded(Run):
     values: tuple[Mapping[str, object], ...] = ()
 
 
-def run(binding, x0, inputs, *, base=None, constants=None, conforms=None) -> Recorded:
+def run(binding, x0, inputs, *, base=None, constants=None, conforms=None, around=None) -> Recorded:
     """:func:`functional.evaluate.run`, and each resolution's values kept as :attr:`Recorded.values`.
 
     A copy of that function's loop: a change to ``evaluate.run`` is made here too.
     """
-    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
+    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {}, around or {})
     states, outputs, kept = [dict(x0)], [], []
     for given in inputs:
         x, values = evaluator.resolve(states[-1], given)

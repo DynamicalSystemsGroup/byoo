@@ -366,8 +366,6 @@ class Floor:
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
-            return {"move_result": ex.first_move(held, d.move), "world": world}
         u, writes = d.move, self.declared_writes(d.move)
         moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})

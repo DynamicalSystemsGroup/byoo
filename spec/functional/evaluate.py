@@ -81,6 +81,10 @@ class Evaluator:
     conforms
         A predicate per data type; a value conforms to a port when the predicate of the nearest type
         in the port type's lineage holds.
+    around
+        A wrapper per block, by block name: the fill that runs is the wrapper applied to the fill given
+        (the game's, the rig's or the base's), so that what the base guarantees of a block does not depend
+        on the filling it is given.
 
     Raises
     ------
@@ -96,6 +100,7 @@ class Evaluator:
     base: Mapping[str, Fill] = field(default_factory=dict)
     constants: Mapping[str, object] = field(default_factory=dict)
     conforms: Mapping[type[DataType], Callable[[object], bool]] = field(default_factory=dict)
+    around: Mapping[str, Callable[[Fill], Fill]] = field(default_factory=dict)
     reduced: Resolution = field(init=False)
     """The reduced resolution that runs."""
     order: tuple[str, ...] = field(init=False)
@@ -115,6 +120,11 @@ class Evaluator:
             if (t := by_name[name].tier) is not Tier.ABSTRACT:
                 raise WrongTierError(f"base: block {name!r} is {t}, not abstract")
         given = {**self.binding.filling.fills, **self.binding.binds, **self.base}
+        for name, wrap in self.around.items():
+            if name not in by_name:
+                raise DeclarationError(f"around: resolution {full.name!r} has no block {name!r}")
+            if callable(given.get(name)):
+                given[name] = wrap(given[name])
         off, kept = self.binding.filling.off, {*resolution.wires, *resolution.cross}
         blocks = {b.name: b for b in resolution.blocks}
         for b in resolution.blocks:
@@ -259,6 +269,7 @@ def run(
     base: Mapping[str, Fill] | None = None,
     constants: Mapping[str, object] | None = None,
     conforms: Mapping[type[DataType], Callable[[object], bool]] | None = None,
+    around: Mapping[str, Callable[[Fill], Fill]] | None = None,
 ) -> Run:
     """Evaluate a binding over a sequence of resolution inputs.
 
@@ -270,7 +281,7 @@ def run(
         The initial state, by loop name.
     inputs
         Each resolution's BoundaryAction outputs, as :meth:`Evaluator.resolve` takes them.
-    base, constants, conforms
+    base, constants, conforms, around
         As :class:`Evaluator` takes them; each empty by default.
 
     Returns
@@ -279,7 +290,7 @@ def run(
         The trajectory, ``x0`` first, and each resolution's outputs: the ControlActions' output ports that
         feed no wire of the base resolution, where their blocks are in the reduced resolution.
     """
-    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
+    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {}, around or {})
     trajectory, outputs = [dict(x0)], []
     for given in inputs:
         x, values = evaluator.resolve(trajectory[-1], given)

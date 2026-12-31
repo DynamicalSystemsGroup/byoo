@@ -116,6 +116,7 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
 BASE = {
     "base": {**ex.BASE["base"], "reply": reply},
     "constants": ex.BASE["constants"],
+    "around": ex.BASE["around"],
     "conforms": {
         **ex.BASE["conforms"],
         resolution.Processed: lambda v: True,
