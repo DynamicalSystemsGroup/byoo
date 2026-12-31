@@ -1461,3 +1461,62 @@ def test_requests_open_to_a_sitting_cite_each_ruled_question_as_ruled():
     ]  # a ruled request keeps its questions as they were put
     texts = {name: (REQUESTS_DIR / name).read_text(encoding="utf-8") for name in open_}
     assert {n: bears_problems(t, rulings) for n, t in texts.items()} == {n: [] for n in open_}
+
+
+# --- an applied item stays applied -----------------------------------------------------------------
+
+
+def _statuses(index_text: str) -> dict[str, str]:
+    rows, _ = table_in(section(index_text, "Items"), "Items", INDEX_COLUMNS)
+    return {plain(r[0]): plain(r[7]) for r in rows}
+
+
+def status_regression_problems(history: list[str]) -> list[str]:
+    """The items that read applied in some text of the history (oldest first) and do not in the last (the head)."""
+    head = _statuses(history[-1])
+    seen = {
+        i for text in history[:-1] for i, status in _statuses(text).items() if status == "applied"
+    }
+    return [
+        f"{i}: applied at an earlier commit, and {head.get(i, 'absent')} at the head"
+        for i in sorted(seen)
+        if head.get(i) != "applied"
+    ]
+
+
+def test_an_item_that_reverts_from_applied_to_ruled_is_named(tmp_path):
+    applied, ruled = applied_index("0.3"), applied_index("0.3", status="ruled")
+    (problem,) = status_regression_problems([ruled, applied, ruled])
+    assert problem.startswith("Q1: applied at an earlier commit, and ruled at the head")
+
+
+def test_an_item_applied_and_still_applied_is_not_named():
+    applied = applied_index("0.3")
+    assert (
+        status_regression_problems([applied_index("0.3", status="ruled"), applied, applied]) == []
+    )
+
+
+def test_every_item_that_was_applied_in_the_records_history_is_applied_now():
+    log = subprocess.run(
+        ["git", "log", "--format=%H", "--", "notes/mission-3/design/README.md"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    if not log:
+        pytest.skip("no history")
+    texts = []
+    for sha in reversed(log):  # oldest first
+        shown = subprocess.run(
+            ["git", "show", f"{sha}:notes/mission-3/design/README.md"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if shown.returncode == 0:
+            texts.append(shown.stdout)
+    texts.append(INDEX.read_text(encoding="utf-8"))  # the working copy is the head
+    assert status_regression_problems(texts) == []
