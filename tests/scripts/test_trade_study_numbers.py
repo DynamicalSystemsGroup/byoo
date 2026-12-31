@@ -407,3 +407,35 @@ def test_planted_score_cell_that_is_not_a_digit_is_a_problem_not_a_crash():
 def test_a_total_to_one_decimal_is_held_to_one_decimal():
     assert number_problems(swapped(GOLD, "**3.70**", "**3.7**")) == []
     assert has(number_problems(swapped(GOLD, "**3.70**", "**3.8**")), "totals", "A states 3.8")
+
+
+def test_shares_with_a_draw_count_in_brackets_are_all_read():
+    text = swapped(
+        GOLD,
+        "A 36.9%, B 27.7%, C 35.4%",
+        "A 36.9% (7,389 draws), B 27.7% (5,538 draws), C 35.4% (7,073 draws)",
+    )
+    assert number_problems(text) == []
+    bad = swapped(text, "B 27.7%", "B 28.7%")
+    assert has(number_problems(bad), "Random weights", "B states 28.7%")
+
+
+def test_a_flip_sentence_with_a_decimal_in_its_brackets_is_read_and_checked():
+    text = swapped(GOLD, "Method:", "Criterion X3 (third, base 0.20): above 42.86. Method:")
+    assert number_problems(text) == []
+    assert has(
+        number_problems(swapped(text, "above 42.86.", "above 42.5.")), "criterion X3", "42.5"
+    )
+
+
+def test_a_study_with_no_seed_uses_seed_4():
+    text = GOLD.replace(", seed 4", "").replace("seed 4", "")
+    assert "seed" not in text
+    assert number_problems(text) == []
+
+
+def test_planted_share_off_by_fifteen_hundredths_fails():
+    assert has(
+        number_problems(swapped(GOLD, "A 36.9%", "A 37.05%")), "Random weights", "A states 37.05%"
+    )
+    assert number_problems(swapped(GOLD, "A 36.9%", "A 36.95%")) == []

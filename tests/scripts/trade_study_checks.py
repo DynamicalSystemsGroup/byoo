@@ -556,7 +556,7 @@ def stated_flips(robust: list[str]) -> dict[str, list[tuple[str, str, str | None
                 )
     prose = " ".join(line for line in robust if not line.lstrip().startswith("|"))
     for cid, way, figure in re.findall(
-        r"[Cc]riterion (\w+)\b[^.\n]*?(above|below) (\d+(?:\.\d+)?)", prose
+        r"[Cc]riterion (\w+)\b(?:[^.\n]|\.(?=\d))*?(above|below) (\d+(?:\.\d+)?)", prose
     ):
         flips.setdefault(cid, []).append((way, figure, None))
     return flips
@@ -577,7 +577,7 @@ def tie_mentions(robust: list[str]) -> dict[str, bool]:
 
 def stated_shares(rest: str) -> dict[str, str]:
     """The `Option n%` shares at the start of `rest` as written (`C, D and E 0.0%` gives each of C, D and E)."""
-    cut = re.search(r"\.(?=\s|$)|\(", rest)
+    cut = re.search(r"\.(?=\s|$)|\((?![\d,]+ draws\))", rest)
     shares: dict[str, str] = {}
     for names, figure in re.findall(
         r"([A-Za-z][\w ,-]*?)\s+(\d+(?:\.\d+)?)%", rest[: cut.start() if cut else None]
