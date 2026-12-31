@@ -144,13 +144,14 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U6 | Python developer | WP26-U6 | merged | | the records; merged `9e60df92`; WP26 accepted |
 | WP29-U2 | Python developer | WP29-U2 | merged | | the playbook executable; merged `c59840ca` |
 | WP29-U3 | Python developer | WP29-U3 | merged | | the records (Q9 applied; applied stays applied); merged `30f4290c` |
-| WP29-U3b | Python developer | WP29-U3b | building | | the working copy is the head, pinned |
+| WP29-U3b | Python developer | WP29-U3b | merged | | the working copy is the head, pinned; merged |
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
 | WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
 | WP27-U5a | Python developer | WP27-U5a | building | | the move's identity |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
-| WP27-U7a-2 | Python developer | WP27-U7a2 | building | | the rigs and tests stop binding the hookup |
+| WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
+| WP27-U7a-3 | Python developer | WP27-U7a3 | building | | the spec's component and the forced records |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |
 | WP26-U0c | Python developer | WP26-U0c | merged | | the examples record's anchors checked; merged `983d57f2` |
