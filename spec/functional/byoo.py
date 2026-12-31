@@ -1,6 +1,6 @@
 """byoo's abstract resolution, transcribed from the functional specification's section 4 (WP14c, D-5).
 
-The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 47 wires inside
+The data types and their tiers are section 4.3's, the nineteen blocks section 4.2's, the 46 wires inside
 the resolution section 4.3's and the six wires across resolutions, in the loops ``world`` and ``held``, section 4.4's.
 A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the resolution, is numbered after
 the wires across resolutions. Two worked fillings close it:
@@ -176,7 +176,6 @@ actuate | Mechanism | bound | decision disturbance held world | move_result worl
 advance | Mechanism | concrete | decision move_result held | held | CON-9 CON-16 C-B5.16 |
 raise events | ControlAction | concrete | decision actor roles estimate move_result held_after reports
     | events | CON-18 CON-20 C-B3 |
-verbose persistence | ControlAction | bound | events | entries | CON-21 | drop
 ledger rules | ControlAction | concrete | events positions observation | payloads
     | CON-19 CON-20 C-P4 C-K5 C-K6 | drop ledger
 ledger pipeline | ControlAction | bound | payloads | entries | CON-19 C-B3 | drop ledger
@@ -198,7 +197,7 @@ def _block(row: str) -> Block:
 
 
 BLOCKS = tuple(_block(r) for r in _BLOCKS.replace("\n    |", " |").strip().splitlines())
-"""The twenty blocks, in section 4.2's order, which is also an order of the wires."""
+"""The nineteen blocks, in section 4.2's order, which is also an order of the wires."""
 
 # Sections 4.3 and 4.4: the wires, in the spec's order, from W-1.
 
@@ -244,7 +243,8 @@ _INSIDE = (
     ("actuate.move_result", "raise events.move_result"),
     ("actuate.move_result", "reply.move_result"),
     ("advance.held", "raise events.held_after"),
-    ("raise events.events", "verbose persistence.events"),
+)
+_RECORD = (
     ("raise events.events", "ledger rules.events"),
     ("observation.positions", "ledger rules.positions", "C-K5"),
     ("observation.observation", "ledger rules.observation", "C-K6"),
@@ -283,11 +283,11 @@ COUPLINGS = MappingProxyType(
 WIRES: Mapping[str, Wire] = MappingProxyType(
     {
         f"W-{i}": Wire(*_end(src), *_end(tgt), coupling=(*rest, None)[0])
-        for start, wires in ((1, _INSIDE), (53, _LATE))
+        for start, wires in ((1, _INSIDE), (43, _RECORD), (53, _LATE))
         for i, (src, tgt, *rest) in enumerate(wires, start=start)
     }
 )
-"""The 47 wires inside the resolution, by spec id: W-1 to W-46 and W-53."""
+"""The 46 wires inside the resolution, by spec id: W-1 to W-41, W-43 to W-46 and W-53."""
 
 CROSS: Mapping[str, CrossWire] = MappingProxyType(
     {
@@ -326,13 +326,12 @@ _DEPLOYMENT = {
     "observation": "the adapters",
     "oracle calls": "the measures",
     "actuate": "the systems of record",
-    "verbose persistence": "S_chi",
     "ledger pipeline": "the stores",
 }
 
 
 def full() -> Binding:
-    """A game with every part and coupling present, and a rig that binds the persisting hookup.
+    """A game with every part and coupling present.
 
     Returns
     -------
@@ -344,9 +343,6 @@ def full() -> Binding:
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
     """Section 4.8's minimal game: the domain, the process and C-K2, every other part null.
-
-    Its rig binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
-    ``verbose persistence`` entry to None.
 
     Parameters
     ----------

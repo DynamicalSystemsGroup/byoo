@@ -33,10 +33,9 @@ flowchart TB
     end
     subgraph s8 ["8 · Record"]
         b15("raise events<br/>component")
-        b16{{"verbose persistence<br/>slot · custodian<br/>boundary: custodian"}}
-        b17("ledger rules<br/>component")
-        b18{{"ledger pipeline<br/>slot · custodian<br/>boundary: custodian"}}
-        b19["reply<br/>soldered<br/>boundary: players"]
+        b16("ledger rules<br/>component")
+        b17{{"ledger pipeline<br/>slot · custodian<br/>boundary: custodian"}}
+        b18["reply<br/>soldered<br/>boundary: players"]
     end
     g2>"gate: verdicts must all allow<br/>W-3 intake"]
     s1 ==> g2 ==> s2
@@ -95,11 +94,11 @@ flowchart TB
     classDef slot_oracle fill:#efe2f6,stroke:#7a2b97,stroke-width:2px
     classDef slot_custodian fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px
     classDef slot_unassigned fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2
-    class b12,b19 soldered
-    class b2,b4,b6,b8,b11,b15,b17 component
+    class b12,b18 soldered
+    class b2,b4,b6,b8,b11,b15,b16 component
     class b7,b10,b14 slot_function
     class b5 slot_sensor
     class b13 slot_actuator
     class b9 slot_oracle
-    class b3,b16,b18 slot_custodian
+    class b3,b17 slot_custodian
     class b0,b1 slot_unassigned
