@@ -1,6 +1,6 @@
 # The logical architecture: the case
 
-WP14d, deliverable D-8 (G7, R-14). byoo's logical architecture fixes the pre-soldered board of twenty blocks, the four boundaries, the crew stations (documentation: a view of the game by role, made by a generator in `tests/support/`), and FA-1's read, write and execute, before any physical choice. This file maps each of the chief engineer's directions and design statements of 26 Dec, from 17:27 on, to where it lives: the record that states it, the requirement that holds it, the code that encodes it, the test that checks it, and the figure that draws it. It is the logical level's counterpart of `notes/mission-2/functional/README.md`, and it states nothing the records do not: the directions are cited by time (the words are in `work-packages/MISSION-2-decisions.md`, `work-packages/WP14c-decisions.md` and `work-packages/WP14d-decisions.md`).
+WP14d, deliverable D-8 (G7, R-14). byoo's logical architecture fixes the pre-soldered board of nineteen blocks, the four boundaries, the crew stations (documentation: a view of the game by role, made by a generator in `tests/support/`), and FA-1's read, write and execute, before any physical choice. This file maps each of the chief engineer's directions and design statements of 26 Dec, from 17:27 on, to where it lives: the record that states it, the requirement that holds it, the code that encodes it, the test that checks it, and the figure that draws it. It is the logical level's counterpart of `notes/mission-2/functional/README.md`, and it states nothing the records do not: the directions are cited by time (the words are in `work-packages/MISSION-2-decisions.md`, `work-packages/WP14c-decisions.md` and `work-packages/WP14d-decisions.md`).
 
 **Read in this order.**
 1. `FA-1.md`: the one amendment to the functional architecture (read, write and execute; oracles; considering alternatives), with its invariants I-1 to I-5.
@@ -28,7 +28,7 @@ Drop `--check` to regenerate `requirements.md`, `glossary.md` and `figures/`. Be
 
 ## What a user fills
 
-`board.md` section 5 is the map, in the order of the user's workflow: declare the domain and the process (required), then roles, metrics and the ledger (optional), then the couplings C-K1 to C-K6 where two parts meet; then fill the bound slots: sensors (observation), actuators (actuate) and oracles (oracle calls), with the custodian's plugins (identity, storage, the persisting hookup, the clock sensor). A game wires nothing and writes no block body (LR-2, LR-5a); `placement.md` says which slot each common rule takes (LR-44).
+`board.md` section 5 is the map, in the order of the user's workflow: declare the domain and the process (required), then roles, metrics and the ledger (optional), then the couplings C-K1 to C-K6 where two parts meet; then fill the bound slots: sensors (observation), actuators (actuate) and oracles (oracle calls), with the custodian's plugins (identity, storage, the clock sensor). A game wires nothing and writes no block body (LR-2, LR-5a); `placement.md` says which slot each common rule takes (LR-44).
 
 ## The case table
 

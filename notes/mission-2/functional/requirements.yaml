@@ -701,8 +701,8 @@ requirements:
   - id: FR-46
     statement: >-
       One resolution shall be the state transition map h(x, η, (w, ω)) = f(x, g(x, η), (w, ω)), with
-      exactly the twenty blocks of section 4.2 (two BoundaryActions; eleven Policies, which form g;
-      two Mechanisms, which form f; five ControlActions, which form the output map), the 47 wires of
+      exactly the nineteen blocks of section 4.2 (two BoundaryActions; eleven Policies, which form g;
+      two Mechanisms, which form f; four ControlActions, which form the output map), the 46 wires of
       section 4.3 and the six cross-resolution wires of section 4.4.
     traces_to: [CON-24, CON-25]
     realised_by:

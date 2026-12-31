@@ -15,7 +15,7 @@ sections:
   '2.1': '2.1 The parts'
   '2.2': '2.2 Couplings and cross terms'
   '2.3': '2.3 The metrics, the estimate and the assessment'
-  '2.4': '2.4 The raw log, verbose persistence and the ledger rules'
+  '2.4': '2.4 The raw log and the ledger rules'
   '2.5': '2.5 Roles, permission assignment and attribution'
   '3': '3. Couplings and the interconnection matrix'
   '4': '4. The state transition map'
@@ -1239,7 +1239,7 @@ terms:
     aka: []
     sources: ['C-P3.5']
 
-  # 2.4 The raw log, verbose persistence and the ledger rules
+  # 2.4 The raw log and the ledger rules
   - id: 'event-kinds'
     term: 'event kinds'
     symbol: 'E'
@@ -1312,29 +1312,11 @@ terms:
     section: '2.4'
     aka: [{name: 'raw event logs (09:53)', in: 'chief engineer''s rulings'}, {name: 'controller event stream', in: 'control theory'}, {name: 'Events', in: 'executable specification (spec/functional)'}]
     sources: ['CON-19', '09:53']
-  - id: 'verbose-mode'
-    term: 'persisting hookup bound'
-    symbol: ''
-    type: '$\mathbb B$'
-    meaning: 'Whether the custodian''s persisting hookup is bound in the rig''s binding, read off the binding and set by no rig. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
-    tier: 'bound'
-    section: '2.4'
-    aka: [{name: 'verbose mode (10:48); debug mode (10:47)', in: 'chief engineer''s rulings'}]
-    sources: ['CON-21', '10:47', '10:48']
-  - id: 'verbose-store'
-    term: 'verbose store'
-    symbol: '\mathcal S_\chi'
-    type: 'store'
-    meaning: 'Where verbose persistence persists every raw event whole, bound by the rig: the custodian''s log.'
-    tier: 'bound'
-    section: '2.4'
-    aka: []
-    sources: ['CON-21', '10:47']
   - id: 'trigger'
     term: 'event-triggered recording'
     symbol: 'T'
     type: '$\mathfrak E \to \mathbb B$'
-    meaning: 'The ledger rules'' trigger, whether an event''s kind is named. Independent of verbose persistence.'
+    meaning: 'The ledger rules'' trigger, whether an event''s kind is named.'
     tier: 'abstract'
     section: '2.4'
     aka: [{name: 'logging rules (10:43)', in: 'chief engineer''s rulings'}, {name: 'trigger; logging policy', in: 'byoo records (contracts)'}, {name: 'event-triggered sampling', in: 'control theory'}]
@@ -1721,15 +1703,6 @@ terms:
     section: '4.2'
     aka: [{name: 'raw event log', in: 'WP14b (math-spec.md)'}]
     sources: ['C-B3', 'CON-18', 'CON-20']
-  - id: 'block-verbose-persistence'
-    term: 'verbose persistence'
-    symbol: ''
-    type: 'block: ControlAction, bound'
-    meaning: 'Persists every raw event whole to the verbose store while a persisting hookup is bound.'
-    tier: 'bound'
-    section: '4.2'
-    aka: []
-    sources: ['CON-21', '10:47', '10:48']
   - id: 'block-ledger-rules'
     term: 'ledger rules'
     symbol: ''
@@ -1815,7 +1788,7 @@ terms:
     term: 'result'
     symbol: ''
     type: 'a typed result or a typed refusal'
-    meaning: 'The decision with its move result, or with none for a refusal, in the typed result or refusal reply forms. The resolution''s outputs are it and the entries of each persisting block in the resolution, which the adapter gathers for the caller (DEP-12).'
+    meaning: 'The decision with its move result, or with none for a refusal, in the typed result or refusal reply forms. The resolution''s outputs are it and the entries of the ledger pipeline where it is in the resolution, which the adapter gathers for the caller (DEP-12).'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'Result', in: 'executable specification (spec/functional)'}]
