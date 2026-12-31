@@ -317,7 +317,7 @@ Each question is taken as request 6 states it (`notes/mission-3/design/requests/
 
 ## 5. For the design loop
 
-- Take: clear a resolution's observations before its moves, and announce each batch's result before the next batch's moves are decided (M5's forecast and correction cycle; M12's disclosure at each batch's end).
+- Take: clear a resolution's observations before its moves, and announce each batch's result before the next batch's moves are decided (M12's disclosure at each batch's end).
 - Take: batch length, order within a batch, ties and what is shown mid-batch as rules the game declares through the ledger slot, with the base only holding, cutting and applying (M12, M14).
 - Take: where a game declares a potential-based admissibility rule, apply moves one at a time against the state the last one left, or as a group the game declares, because the convergence results assume one deviator or one declared group per move (M6, M7).
 - Take: carry each reading's source and time with it into the state of play, and leave any combining of readings to the game's observation update (M3, M5).
