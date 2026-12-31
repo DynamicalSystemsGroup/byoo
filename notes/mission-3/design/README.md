@@ -59,7 +59,7 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 
 The `sent` cell is the short commit at which the batch's request was put to him, or `unsent`; the commit is named by a row of `work-packages/MISSION-3-decisions.md` whose title says sent. A request is a record of what he was asked: the check reads a sent request, and the index's contract cells for its items, at that commit, together with the contracts, `spec/` and the examples record as they stood there, so a later Version or test rename leaves it green. The live request may differ from the sent one only by one added `| **Ruled** |` row.
 
-The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight). Batch 7: 1 question, no notice, settling P1 and P2 of `potentials-check.md` (item 2, reopened Thu 31 Dec 2026, 08:32), put to him in a fourth sitting with the text that applies request 6's rulings; it is outside the twenty items and the Findings table. Batch 8: 6 questions, no notice, put to him in a fifth sitting with WP30's text (`notes/mission-3/design/sequencing.md`; the trace `work-packages/WP30-U3-trace.md`): six of the Findings rows in five questions (8.1 to 8.5), and one question outside the twenty items and the Findings table (8.6, WP31-decisions, 10:07); it closes with the points sent for his explicit sight that ask nothing.
+The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight). Batch 7: 1 question, no notice, settling P1 and P2 of `potentials-check.md` (item 2, reopened Thu 31 Dec 2026, 08:32), put to him in a fourth sitting with the text that applies request 6's rulings; it is outside the twenty items and the Findings table. Batch 8: 6 questions, no notice, put to him in a fifth sitting with WP30's text (`notes/mission-3/design/sequencing.md`; the trace `work-packages/WP30-U3-trace.md`): six of the Findings rows in five questions (8.1 to 8.5), and one question outside the twenty items and the Findings table (8.6, WP31-decisions, 10:07); it closes with the points sent for his explicit sight that ask nothing. 8.1, which he did not rule (Thu 31 Dec 2026, 12:58), goes back to him with an option sheet, `notes/mission-3/design/sheets/8.1-chain-options.md`. 8.5, which he ruled at 14:46, leaves the ledger event's wrapper a new word, which goes to him with candidates, `notes/mission-3/design/sheets/8.5-wrapper-word.md`, and the three questions his rulings on 8.4 and 8.6 leave open with a sheet of their own, `notes/mission-3/design/sheets/8-followups.md`.
 
 ## The form of a request
 
@@ -88,10 +88,10 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 
 | Contract | Invariants | Version | Study |
 |---|---|---|---|
-| C-P1 | C-P1.1 to C-P1.13 | 0.6 | S1 |
+| C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
 | C-P2 | C-P2.1 to C-P2.11 | 0.8 | S2 |
-| C-P3 | C-P3.1 to C-P3.8 | 0.3 | S3 |
-| C-P4 | C-P4.1 to C-P4.13 | 0.4 | S5, S11 |
+| C-P3 | C-P3.1 to C-P3.8 | 0.4 | S3 |
+| C-P4 | C-P4.1 to C-P4.13 | 0.5 | S5, S11 |
 | C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
 | C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
 | C-K1 | C-K1.1 to C-K1.8 | 0.2 | S2, S4 |
@@ -101,11 +101,11 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-K5 | C-K5.1 to C-K5.8 | 0.2 | S2, S5 |
 | C-K6 | C-K6.1 to C-K6.8 | 0.2 | S1, S5 |
 | C-K7 | C-K7.1 to C-K7.8 | 0.2 | S7 |
-| C-B1 | C-B1.1 to C-B1.16 | 0.6 | S8, S9 |
-| C-B2 | C-B2.1 to C-B2.8 | 0.4 | S10 |
+| C-B1 | C-B1.1 to C-B1.16 | 0.7 | S8, S9 |
+| C-B2 | C-B2.1 to C-B2.8 | 0.5 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.6 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.1 | S4 |
-| C-B5 | C-B5.1 to C-B5.37 | 0.11 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.37 | 0.12 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
