@@ -1,0 +1,12 @@
+# The prose check's words (scripts/check_vocabulary.py): words of the glossary's section 8, each with no everyday
+# sense in this tree. More come in one unit at a time, each with its fixes or with allow rows that give their reasons.
+gamify
+cooperative
+autonomous
+optimise
+maximise
+institution
+socket
+game form
+simulation mode
+production mode

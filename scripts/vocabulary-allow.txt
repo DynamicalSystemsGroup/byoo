@@ -18,4 +18,4 @@
 spec/functional/base.py|step|1|kept sense: the AICC lifecycle step, a glossary sense the position carries
 tests/logical/test_logical_one_binding.py|verbose|8|quotation: the one-binding check's own table of retired names; its constants and tests name the retired switch (its subject)
 tests/physical/test_phys_example_sensing.py|event log|1|kept sense: `logs` is the ordinary verb in the test name ('the flagged event logs its position'), not the retired noun 'event log'
-tests/test_check_vocabulary.py|plant|26|kept sense: the verb to plant, ordinary English like the allowed planted and planting: the helper that puts a fault into a synthetic tree and the local that holds its text
+tests/test_check_vocabulary.py|plant|18|kept sense: the verb to plant, ordinary English like the allowed planted and planting: the helper that puts a fault into a synthetic tree and the local that holds its text

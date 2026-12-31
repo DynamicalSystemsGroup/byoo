@@ -86,6 +86,6 @@ step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
 step "crosswalk (docs/vocabulary/crosswalk/build.py)" uv run --frozen python docs/vocabulary/crosswalk/build.py --check
-step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py
+step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
 step "identifiers (scripts/check_vocabulary.py --identifiers)" uv run --frozen python scripts/check_vocabulary.py --identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt
 echo "check passed"

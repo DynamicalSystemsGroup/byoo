@@ -1,11 +1,18 @@
-"""The vocabulary check: a word list scanned for in the base by whole words, and the import rule.
+"""The vocabulary check: a word list scanned for in the specification, the tests and the contracts by whole words.
 
-    uv run python scripts/check_vocabulary.py             both checks
-    uv run python scripts/check_vocabulary.py --words     the vocabulary only
-    uv run python scripts/check_vocabulary.py --imports   the import rule only
+    uv run python scripts/check_vocabulary.py [--words] --terms FILE --allow FILE   the prose check
     uv run python scripts/check_vocabulary.py --identifiers --terms FILE --allow FILE
                                                           the identifier check only (see below)
-    options: --base DIR (default src/byoo), --terms FILE (the words to scan for, default none)
+    options: --base DIR... (default spec/, tests/ and notes/mission-2/architecture/contracts/),
+    --terms FILE (the words to scan for, default none), --allow FILE (the allow table, default none)
+
+The prose check. It reads every file under the roots, prose and code alike, and fails when a root holds no
+file: a scan of nothing never passes. `docs/vocabulary/` is not a root, because the glossary's section 8 table
+would hit itself. Its words (`scripts/vocabulary-prose-terms.txt`) come in one unit at a time, each with its
+fixes or with allow rows that give their reasons (the allow table is the identifier check's, below).
+
+The import rule is gone. It guarded `src/byoo`, which does not exist, so it scanned nothing and passed;
+no other tree holds the base.
 
 The vocabulary. The first mission's word lists (SCAT's, ANT's, the agentic process's and the glossary's, read
 from the entry packages) are dropped, and with them the reading of `packages/*`; the check that fails on
@@ -51,13 +58,9 @@ A hit no row covers fails with file, line, term and kind; so does a file whose c
 that the tree no longer meets in full (stale). `--seed-allow` prints a table, every row transitional, for the
 tree as it is. Exit 1 on a problem, 2 on a file that cannot be read or a table that is not well formed.
 
-The import rule. `src/byoo/` imports nothing from a pairing or an entry package (`PAIRING_PACKAGES`), and
-`byoo.process` imports nothing from `byoo.domain` (the process side is checked on its own, PH-1).
+No files to scan. A base that is absent or holds no file fails the prose check, naming it.
 
-No files to scan. A base that is absent, or holds no file (no `.py` file, for the import rule), has nothing
-to check: each check passes and says so.
-
-Exit status: 0 clean, 1 a hit, 2 a usage or setup error.
+Exit status: 0 clean, 1 a hit or an empty base, 2 a usage or setup error.
 """
 
 from __future__ import annotations
@@ -73,14 +76,13 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BASE = ROOT / "src" / "byoo"
+DEFAULT_BASES = (
+    ROOT / "spec",
+    ROOT / "tests",
+    ROOT / "notes" / "mission-2" / "architecture" / "contracts",
+)
 LICENCE_TEXT = (ROOT / "LICENSE").read_bytes()
 """The root licence: a byte-identical copy of it is not scanned (see the module note)."""
-
-PAIRING_PACKAGES = frozenset(
-    {"scat_tools", "ant_entry", "agentic_entry", "glossary_entry", "byoo_registry"}
-)
-"""The packages the base does not import: SCAT, which it is derived from, and the entries and the registry."""
 
 
 class Hit:
@@ -261,46 +263,14 @@ def _files(base: Path) -> list[Path]:
 def scan_vocabulary(
     base: Path, terms: dict[str, str], ordinary_words: frozenset[str] = frozenset()
 ) -> list[Hit]:
+    """The hits under base; a path in a hit starts at the repository root (else at base's parent)."""
+    top = ROOT if base.is_relative_to(ROOT) else base.parent
     hits: list[Hit] = []
     for path in _files(base):
         if path.read_bytes() == LICENCE_TEXT:
             continue
-        hits += scan_file(path, path.relative_to(base.parent), terms, ordinary_words)
+        hits += scan_file(path, path.relative_to(top), terms, ordinary_words)
     return hits
-
-
-def _py_files(base: Path) -> list[Path]:
-    """The `.py` files under base; none if base is absent."""
-    return sorted(base.rglob("*.py")) if base.is_dir() else []
-
-
-def scan_imports(base: Path) -> list[str]:
-    problems: list[str] = []
-    for path in _py_files(base):
-        rel = path.relative_to(base.parent)
-        in_process = "process" in path.relative_to(base).parts[:1]
-        for node in ast.walk(ast.parse(path.read_text())):
-            names: list[str] = []
-            if isinstance(node, ast.Import):
-                names = [a.name for a in node.names]
-            elif isinstance(node, ast.ImportFrom):
-                mod = node.module or ""
-                if node.level == 2 and in_process:  # `from ..domain import x` inside byoo.process
-                    mod = f"byoo.{mod}"
-                elif node.level:
-                    mod = ""
-                names = [mod] + ([f"{mod}.{a.name}" for a in node.names] if mod == "byoo" else [])
-            for name in names:
-                top = name.split(".")[0]
-                if top in PAIRING_PACKAGES:
-                    problems.append(
-                        f"{rel}:{node.lineno}: imports {name} (the base imports no pairing)"
-                    )
-                elif in_process and (name == "byoo.domain" or name.startswith("byoo.domain.")):
-                    problems.append(
-                        f"{rel}:{node.lineno}: byoo.process imports {name} (byoo.domain)"
-                    )
-    return problems
 
 
 # ---- the identifiers ----
@@ -632,56 +602,50 @@ def identifiers_main(args: argparse.Namespace) -> int:
     return 0
 
 
+def words_main(args: argparse.Namespace) -> int:
+    for option in (args.terms, args.allow):
+        if option is not None and not option.is_file():
+            print(f"cannot read {option}", file=sys.stderr)
+            return 2
+    terms, ordinary = build_terms(args.terms)
+    bases = args.base or list(DEFAULT_BASES)
+    empty = [b for b in bases if not _files(b)]
+    if empty:
+        print(
+            f"vocabulary: no files to scan in {', '.join(str(b) for b in empty)}", file=sys.stderr
+        )
+        return 1
+    try:
+        allow = read_allow(args.allow) if args.allow else {}
+    except SystemExit as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    hits = [h for b in bases for h in scan_vocabulary(b, terms, ordinary)]
+    problems = check_allow(hits, allow)
+    for problem in problems:
+        print(problem)
+    where = ", ".join(str(b) for b in bases)
+    if problems:
+        print(f"vocabulary: {len(problems)} problem(s) in {where}", file=sys.stderr)
+        return 1
+    print(f"vocabulary: no listed word in {where} ({len(terms)} terms, {len(hits)} allowed hits)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
+    ap.add_argument(
+        "--base", type=Path, nargs="+", default=None, help="the roots of the prose check"
+    )
     ap.add_argument("--terms", type=Path, default=None, help="the words to scan for, one per line")
-    ap.add_argument("--words", action="store_true", help="the vocabulary check only")
-    ap.add_argument("--imports", action="store_true", help="the import rule only")
+    ap.add_argument("--words", action="store_true", help="the prose check (the default)")
     ap.add_argument("--identifiers", action="store_true", help="the identifier check only")
-    ap.add_argument("--allow", type=Path, default=None, help="the identifier check's allow table")
+    ap.add_argument("--allow", type=Path, default=None, help="the allow table")
     ap.add_argument("--roots", type=Path, nargs="+", default=None, help="default: spec/ and tests/")
     ap.add_argument("--relative-to", type=Path, default=ROOT, help="the paths of hits start here")
     ap.add_argument("--seed-allow", action="store_true", help="print an allow table for the hits")
     args = ap.parse_args(argv)
-    both = not (args.words or args.imports or args.identifiers)
-    failed = False
-    if args.identifiers:
-        return identifiers_main(args)
-    if args.words or both:
-        if args.terms is not None and not args.terms.is_file():
-            print(f"cannot read the term file {args.terms}", file=sys.stderr)
-            return 2
-        terms, ordinary = build_terms(args.terms)
-        if not _files(args.base):
-            print(f"vocabulary: no files to scan in {args.base}")
-        else:
-            hits = scan_vocabulary(args.base, terms, ordinary)
-            for h in hits:
-                print(h)
-            if hits:
-                print(
-                    f"vocabulary: {len(hits)} hit(s) of listed words in {args.base}",
-                    file=sys.stderr,
-                )
-                failed = True
-            else:
-                print(f"vocabulary: no listed word in {args.base} ({len(terms)} terms)")
-    if args.imports or both:
-        if not _py_files(args.base):
-            print(f"imports: no files to scan in {args.base}")
-        else:
-            problems = scan_imports(args.base)
-            for p in problems:
-                print(p)
-            if problems:
-                print(
-                    f"imports: {len(problems)} forbidden import(s) in {args.base}", file=sys.stderr
-                )
-                failed = True
-            else:
-                print(f"imports: none forbidden in {args.base}")
-    return 1 if failed else 0
+    return identifiers_main(args) if args.identifiers else words_main(args)
 
 
 if __name__ == "__main__":
