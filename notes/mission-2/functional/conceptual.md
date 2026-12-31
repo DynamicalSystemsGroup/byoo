@@ -56,7 +56,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-18 | The ledger is the game's record of its own behaviour. It is not a record of the world the world model describes. | 09:54 |
 | CON-19 | The ledger slot acts on the raw log: it reads the raw events and triggers the ledger pipeline, which writes to the persistent store. | 09:05; 09:53 |
 | CON-20 | An action's expected consequences, its estimate, may be logged as the justification for taking it. | 10:28 |
-| CON-21 | byoo always supports a verbose mode that persists the raw log, every actuation included. It can be turned off because of volume, and it may run in production. Ledger rules are independent of it. With neither, the writes to the systems of record suffice as the record. | 09:52; 10:43; 10:47; 10:48 |
+| CON-21 | byoo always supports a verbose mode that persists the raw log, every actuation included. It can be turned off because of volume, and it may run in production. Ledger rules are independent of it. With neither, the writes to the systems of record suffice as the record. (Removed from the base by WP27: the verbose mode is gone, and the ledger rules are the one record, FR-36.) | 09:52; 10:43; 10:47; 10:48 |
 
 ## Structure
 

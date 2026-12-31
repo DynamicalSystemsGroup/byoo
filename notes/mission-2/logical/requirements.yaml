@@ -35,7 +35,7 @@ requirements:
   # The board (D-1; R-1 to R-4)
   - id: LR-1
     statement: >-
-      The board shall classify each of the twenty blocks exactly once, as soldered, a base component
+      The board shall classify each of the nineteen blocks exactly once, as soldered, a base component
       or a slot, consistently with the block's tier: abstract blocks soldered, concrete blocks base
       components or function slots, bound blocks slots of the sensor, actuator, oracle, custodian or
       unassigned kind.
@@ -127,7 +127,7 @@ requirements:
     status: tested
   - id: LR-6a
     statement: >-
-      The board shall be the functional resolution plus exactly the additions of FA-1: twenty blocks, the
+      The board shall be the functional resolution plus exactly the additions of FA-1: nineteen blocks, the
       functional wires plus W-54 and W-55 and the loosened W-25 and W-26, the closed-loop wire CL-5,
       the new and widened types, and no other block, wire, type or tier.
     traces_to: [FA-1, FR-46]
@@ -256,7 +256,7 @@ requirements:
     status: tested
   - id: LR-15
     statement: >-
-      The record shall feed no check: no wire from a persisting block, store or event shall reach any
+      The record shall feed no check: no wire from the ledger pipeline, a store or an event shall reach any
       check, decide or the update, and the players shall read the record only through a read
       action or a view of command.
     traces_to: [FR-34, "19:13"]

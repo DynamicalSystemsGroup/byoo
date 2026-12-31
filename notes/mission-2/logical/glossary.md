@@ -39,7 +39,7 @@ specialises that term or is distinct from it.
 | Term | Symbol | Meaning | Also known as | Overlaps | Sources |
 |---|---|---|---|---|---|
 | soldered |  | A block the base alone fills; its tier is abstract. |  |  | board.md 1, 18:08 |
-| pre-soldered board |  | The twenty blocks of the resolution as the base wires them, so that a game wires nothing and a user fills only the slots. | the board; pre-soldered |  | board.md 1, 18:08, 18:14 |
+| pre-soldered board |  | The nineteen blocks of the resolution as the base wires them, so that a game wires nothing and a user fills only the slots. | the board; pre-soldered |  | board.md 1, 18:08, 18:14 |
 | base component |  | A block that is the base's fixed computation driven by a game's declarations in forms the base fixes (a table, a binding of names, a list of kinds, a choice among the spec's forms, a threshold or a weight); its tier is concrete. |  | distinct component | board.md 1 |
 | slot |  | A computation slot filled from outside the base, of one slot kind, where a user drops a function or binds a plugin, as a part drops into a socket on a pre-soldered board. The functional glossary's computation slot is any place a block fills, whether the base, a game or a rig fills it; its data-flow slot, which a wire holds, is another thing. |  | specialises computation slot; distinct data-flow slot | board.md 1, 18:08 |
 | slot kind |  | One of function, sensor, actuator, oracle, custodian (and unassigned, for request and disturbance input, which the specification gives no kind). | slot kinds | specialises slot | board.md 1, 18:14, 18:25 |
