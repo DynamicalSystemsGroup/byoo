@@ -122,19 +122,22 @@ PARAMS |= {"redirect": set(), "attest": {"attestation"}, "reopen": set()}
 AFFORDED = {None: {"open"}, "analyse": {"record", "submit"}, "review": {"pass", "redirect"}}
 AFFORDED |= {"attest": {"attest", "reopen"}, "closed": {"reopen"}}
 """Aff_P by stage, None for no case yet; closed may be re-entered."""
-MOVES = {"open": "analyse", "record": "analyse", "submit": "review", "pass": "attest"}
-MOVES |= {"redirect": "analyse", "reopen": "analyse"}
+MOVES = {a: Pos(s) for a, s in {"open": "analyse", "record": "analyse", "submit": "review"}.items()}
+MOVES |= {
+    a: Pos(s) for a, s in {"pass": "attest", "redirect": "analyse", "reopen": "analyse"}.items()
+}
+MOVES["attest"] = Pos("closed", status="closed")
 SCOPE = {"analyse": {"evidence"}, "review": set(), "attest": {"attestation"}, "closed": set()}
 """The write scope of each stage; no stage has an AICC step."""
 
 
-TRANSITIONS = frozenset({*MOVES, "attest"})
-"""The actions that declare a stage transition: those of MOVES, and attest, which closes the case."""
+TRANSITIONS = frozenset(MOVES)
+"""The actions that declare a stage transition: the keys of MOVES, the one table τ reads."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: each action leads to one stage; attest closes the case."""
-    return Pos("closed", status="closed") if action == "attest" else Pos(MOVES[action])
+    return MOVES[action]
 
 
 def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:

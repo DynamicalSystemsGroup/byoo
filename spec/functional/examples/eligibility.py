@@ -106,17 +106,18 @@ SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
 WR = {"amend": {"draft"}, "release": {"released"}}
 """Wr(a, p): amend writes the draft it declares; release marks the draft released, by δ."""
 MOVES = {"amend": Pos("amend"), "submit": Pos("review")}
-MOVES["release"] = Pos("released", status="closed")
+MOVES |= {"review": Pos("amend"), "release": Pos("released", status="closed")}
+"""A review sent back leads to amend; a passed one is approved at review, which τ decides by the verdict."""
 
 
-TRANSITIONS = frozenset({*MOVES, "review"})
-"""The actions that declare a stage transition: those of MOVES, and review, which τ decides by its verdict."""
+TRANSITIONS = frozenset(MOVES)
+"""The actions that declare a stage transition: the keys of MOVES, the one table τ reads."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: a passed review approves the amendment for release, a failed one sends it back."""
-    if action == "review":
-        return Pos("review", status="approved") if p.get("verdict") == "pass" else Pos("amend")
+    if action == "review" and p.get("verdict") == "pass":
+        return Pos("review", status="approved")
     return MOVES[action]
 
 

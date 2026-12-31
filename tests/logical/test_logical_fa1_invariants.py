@@ -845,6 +845,8 @@ def test_an_action_declaring_no_stage_transition_and_no_write_is_applied_whateve
 ):
     module = importlib.import_module(f"functional.examples.{example}")
     monkeypatch.setitem(module.PARAMS, "note", set())  # declared, with no transition and no write
+    tau = module.tau  # a position for "note" too, as a declaration that reached tau would give
+    monkeypatch.setattr(module, "tau", lambda a, at, p: at if a == "note" else tau(a, at, p))
     rig = getattr(module, "Board" if example == "eligibility" else "Office")()
     held = HeldState({"c1": Pos("amend") if example == "eligibility" else Pos("intake")})
     decision = Permissible(
