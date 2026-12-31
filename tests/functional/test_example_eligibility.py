@@ -4,7 +4,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 """
 
 import pytest
-from functional import byoo
+from functional import base, byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
@@ -104,6 +104,17 @@ def test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_wri
     assert decision(noop.outputs[1]).warnings == (("not met", "changes_something"),)
     forced = play(Board(), [("ivy", "amend", "p1", {"draft": V2, "changed": frozenset()})])
     assert refusals(forced.outputs[0]) == (("intake", ("malformed draft",), ("amend",)),)
+
+
+def test_a_changed_never_derived_is_the_unknown_mark_and_no_case_set_is_no_applicants():
+    x = initial()
+    world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
+    r = play(Board(), [AMEND, SUBMIT], {"world": world, "held": x["held"]})
+    gone, seen = base.UnknownFact("an unknown fact: no record of 'changed'"), r.values[1]
+    assert seen["observation.observation"][("p1", "changed")].value == gone
+    assert r.values[0]["observation.observation"][("p1", "cases")].value == {}
+    assert seen["decide.decision"].warnings == (("cannot be determined", "changes_something"),)
+    assert seen["decide.decision"].reasons == {"changes_something": gone.reason}
 
 
 def test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none():

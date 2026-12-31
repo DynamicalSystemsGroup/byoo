@@ -156,13 +156,15 @@ class Watch:
         if u.action not in AFFORDED[at.stage] or not i["afforded"]:
             found.append(("not afforded", u.action))
         found += [("not admissible", k) for k in sorted(WR.get(u.action, set()) - SCOPE[at.stage])]
-        x = ex.Belief(u.case, i["positions"], i["observation"], None)
+        x, why = ex.Belief(u.case, i["positions"], i["observation"], None), {}
         for strength, phi in GUARDS[u.action]:
-            if (v := phi(x)) is None or v == strength.endswith("NOT"):
+            if gone := ex.unknown_reason(x.observation, u.case, K_PHI[phi.__name__]):
+                why[phi.__name__] = gone  # the mark reads as cannot be determined (C-P2.6)
+            if (v := None if gone else phi(x)) is None or v == strength.endswith("NOT"):
                 kind = "cannot be determined" if v is None else "not admissible"
                 found.append((kind, phi.__name__))
         tokens = {k: r.token if (r := x.observation.get(k)) else 0 for k in self.reads(u)}
-        kw = {"reads": {"positions": {u.case: at}, "tokens": tokens}}
+        kw = {"reads": {"positions": {u.case: at}, "tokens": tokens}, "reasons": why}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def advance(self, i: Mapping) -> dict:
@@ -262,8 +264,12 @@ class Post:
         reports = tuple(ex.Report("reading reported", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.watch.reads(u), *news}  # with Log's reads of each reported reading
         obs = {
-            k: Read(
-                *world.get(k, (None, 0)), SOURCE[k[1]], held.n, "level reading", instant(held.n)
+            k: Read(  # no record of a reading or the accepted value is unknown: the mark, token 0
+                *world.get(k, (ex.UnknownFact(f"an unknown fact: no record of {k[1]!r}"), 0)),
+                SOURCE[k[1]],
+                held.n,
+                "level reading",
+                instant(held.n),
             )
             for k in sorted(keys)
         }

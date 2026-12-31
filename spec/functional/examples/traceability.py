@@ -27,7 +27,7 @@ The game, :class:`Trace`, declares:
 - the write scopes: analyse {evidence}, review ∅, attest {attestation}, closed ∅;
 - the guards, each reading the case's requirements and evidence (C-K2):
   - ``all_evidenced``: every requirement has an evidence record, and an absent requirements record
-    is not evidenced;
+    (none) is not evidenced, where an empty one is;
   - ``outdated``: some requirement's revision is above the one its evidence covers;
   - ``attest`` MUST all_evidenced and MUST NOT outdated; ``submit`` SHOULD all_evidenced;
     ``reopen`` MUST outdated, so re-entry needs a change;
@@ -70,7 +70,8 @@ The rig, :class:`Office`, binds:
     evidence;
   - Aff_S: the systems of record do not afford an ``attest`` with an empty attestation, and observation reports
     that;
-  - an absent record is read as none with token 0;
+  - an absent requirements record is read as none, absent evidence as the empty mapping, and any
+    other absent record as the unknown mark, each with token 0;
   - actuate stale-tests the positions and tokens read;
 - the two measures;
 - the ledger pipeline's stores;
@@ -83,6 +84,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import NamedTuple
 
 from functional import base as ex
@@ -146,7 +148,7 @@ def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
 
 def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
-    return None if req is None or ev is None else (req.value, ev.value or {})
+    return None if req is None or ev is None else (req.value, ev.value)
 
 
 def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
@@ -296,6 +298,12 @@ class Trace:
         found += [
             ("not admissible", k) for k in sorted(set(declared_writes(u.action, u.params)) - scope)
         ]
+        why, ev = {}, declared_writes(u.action, u.params).get("evidence", {})
+        if not isinstance(ev, Mapping):  # X_evidence: a move's value of another shape (C-P1.13)
+            found.append(("not admissible", "evidence"))
+            why["evidence"] = (
+                f"the move gives 'evidence' a value of the shape {type(ev).__name__}, not Mapping"
+            )
         x, guards = (
             ex.Belief(u.case, i["positions"], i["observation"], None),
             self.guards.get(u.action, ()),
@@ -310,7 +318,7 @@ class Trace:
         keys = [(u.case, k) for _, phi in guards for k in sorted(K_PHI[phi.__name__])]
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         reads = {"positions": {u.case: at}, "tokens": tokens}  # no condition reads a position
-        kw = {"warnings": tuple(warn), "reads": reads}
+        kw = {"warnings": tuple(warn), "reads": reads, "reasons": why}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def measure_inputs(self, i: Mapping) -> dict:
@@ -422,7 +430,7 @@ class Trace:
 def untraced(cases: Mapping) -> int:
     """ℓ_1: the requirements, over every case, with no evidence for their current revision."""
     return sum(
-        r not in (ev := v["evidence"] or {}) or ev[r].rev < q.rev
+        r not in (ev := v["evidence"]) or ev[r].rev < q.rev
         for v in cases.values()
         for r, q in (v["requirements"] or {}).items()
     )
@@ -434,8 +442,17 @@ def shortfall(cases: Mapping) -> float:
         max(0.0, q.floor - ev[r].value)
         for v in cases.values()
         for r, q in (v["requirements"] or {}).items()
-        if r in (ev := v["evidence"] or {}) and ev[r].rev == q.rev
+        if r in (ev := v["evidence"]) and ev[r].rev == q.rev
     )
+
+
+NO_RECORD = {"requirements": None, "evidence": MappingProxyType({})}
+"""What the adapters read where the system of record holds no record, with token 0: no requirements (none, not an
+empty record), and no evidence recorded; any other absent record is the unknown mark."""
+
+
+def _unknown(fact: str) -> ex.UnknownFact:
+    return ex.UnknownFact(f"an unknown fact: no record of {fact!r}")
 
 
 def _token(world: Mapping, key: tuple[str, str]) -> int:
@@ -488,10 +505,9 @@ class Office:
         reports = tuple(ex.Report("changed outside", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.trace.reads(u, held.sigma)}  # with Log's reads for each reported case
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
-        # The adapters report an absent record as read absent: no value, token 0.
         obs = {
             key: Read(
-                *world.get(key, (None, 0)),
+                *world.get(key, (NO_RECORD.get(key[1], _unknown(key[1])), 0)),
                 "requirements",
                 held.n,
                 "requirement lookup",
