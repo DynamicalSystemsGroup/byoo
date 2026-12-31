@@ -34,6 +34,11 @@ What does the base build the roles slot's check on: its own code, as the specifi
   - Carried from the research record, read there 2026-12-29 and not re-read: NIST RBAC, ANSI/INCITS 359; NIST SP 800-162; XACML 3.0; OpenID Connect Core 1.0.
 - No tool was installed or run; the pages' statements are what the cells cite.
 
+**Re-read after WP27's acceptance (`47c866fd7`).** Commit read: `2dcce2552` (the Commit read row). `git diff 2dcce2552 47c866fd7 --stat` of the cited files: `parts.md` 10 lines (C-P1 only; C-P5 untouched), `bindings.md` 16 (C-B1 only; C-B4 untouched), `adapter.md` 14, `couplings.md` unchanged, `coupling-analysis.md` unchanged, `spec/logical/declarations.py` unchanged, `spec/logical/components.py` unchanged, `spec/functional/base.py` 171. Rescored: no cell; the totals, sweeps and both draw sets stand as printed.
+- The hunks of `base.py` are the status wording (U10), the envelope's `schema` and covered fields (U2b), and the call's line (U8, U8b); none touches `HeldState`, `decide` or `Who`, so criteria 1, 2, 3 and 7 read the same code. `Roles`, `role_assignment`, `role_check` and `measure_inputs` are byte for byte as read, so criterion 6's cell (the estimate waits for the first stage, not the role check) is unchanged.
+- The adapter's change is the rename of a write's declared outcome to status in C-B5.15 and the Refusals paragraph; the role check's refusal (not permissible to the role alone) is as cited. Findings 1 to 3 stay open as they stand; finding 2's ruling (WP27-U5a, 20:09 and 20:14) is already recorded.
+- Versions cited and since risen, read at the earlier Version and not rewritten: C-B5 0.7 to 0.8. C-P5 (0.2), C-B4 (0.1), C-K1 (0.2) and C-K4 (0.3) are unchanged. The recommendation (A1, the estimate not gated) stands.
+
 ## Alternatives
 
 | Id | Option | Concretely | Licence; last release; read |
