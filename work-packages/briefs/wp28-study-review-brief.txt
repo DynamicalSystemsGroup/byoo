@@ -16,4 +16,6 @@ Check, each with evidence:
 7. R-10: each finding real, with its clause; each physical choice answered or left as the scope assigns.
 8. R-11: public sources only; the glossary's words, none of section 8's avoided words; no quotation of the chief engineer.
 
+Run `uv run --frozen pytest -q tests/scripts/test_trade_studies.py tests/scripts/test_trade_study_numbers.py` in the study's worktree: the second recomputes the totals, flips and draws from the table, and any failure is a defect.
+
 Verdict: PASS, PASS WITH FIXES (each fix exact) or FAIL. Say you opened no private source. A reviewer who proposed a fix does not pass it: a fix round goes to a delta reviewer under this same brief.
