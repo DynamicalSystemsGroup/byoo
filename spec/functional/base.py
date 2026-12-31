@@ -497,15 +497,15 @@ def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
 
 
 def earlier(held: HeldState, draft: Act) -> dict | None:
-    """What intake returns for a repeat of a spent identity, none for any other draft (C-B5.26).
-
-    The identity is a nonce that resolves once, so a repeat is not decided again: the verdict carries the first
-    move's decision, marked a repeat, and no later check reads the draft.
-    """
-    if draft.identity is None or (draft.case, draft.identity) not in held.spent:
+    """Intake's verdict on a draft of the wrong form (C-B5.6) or a repeat (C-B5.26), none otherwise."""
+    a, key = draft.action, (draft.case, draft.identity)
+    if not isinstance(a, str) or not all(isinstance(v, str | None) for v in key):
+        names = (a,) if isinstance(a, str) else ()  # a value that is not text is never named
+        return {"move": None, "verdict": Ruling("refused", ("malformed draft",), names)}
+    if draft.identity is None or key not in held.spent:
         return None
-    first = replace(held.spent[(draft.case, draft.identity)][0], repeat=True)
-    return {"move": None, "verdict": Ruling("allowed", names=(draft.action,), earlier=first)}
+    first = replace(held.spent[key][0], repeat=True)
+    return {"move": None, "verdict": Ruling("allowed", names=(a,), earlier=first)}
 
 
 def with_actor(identify: Callable[[Mapping], dict]) -> Callable[[Mapping], dict]:
