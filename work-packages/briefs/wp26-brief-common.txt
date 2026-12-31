@@ -41,3 +41,5 @@ Report, as your final message:
 - each judgement call, with the reason.
 
 Mutation guard (every review and build): any script that edits files for a mutation or a probe starts with `case "$PWD" in */byoo-wt/*|/private/tmp/claude-501/*) ;; *) echo "refusing: not in a byoo-wt or scratch path"; exit 1;; esac` (or its Python equivalent) and runs nowhere else; never in /Users/z/Documents/GitHub/byoo itself.
+
+WAITING (the ACE, 30 Dec): wait on a task notification or a file the job writes, never `pgrep -f` in a loop (it matches the loop's own command line, so the loop never ends). Run long jobs in the background and wait for the notification; stop only processes you started, by their PID.
