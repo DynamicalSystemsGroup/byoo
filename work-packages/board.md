@@ -186,7 +186,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U11 | study writer | WP28-S4 | merged | | S4, roles and authority; re-read after WP27's acceptance (`dd468d04`) |
 | WP28-U12 | study writer | WP28-S9 | merged | | S9, actuator and receipts; re-read after WP27's acceptance (`4b696fad`) |
 | WP28-U13 | study writer | WP28-S5 | building | | S5, ledger (C-P4, C-B3's Envelope and chain) |
-| WP28-U14 | study writer | WP28-S11 | review | | S11, the logs' interface (C-B3's line, C-P4) |
+| WP28-U14 | study writer | WP28-S11 | fixes (review: E's total and the figures, RFC 5424, the rulings) | | S11, the logs' interface (C-B3's line, C-P4) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
