@@ -19,6 +19,8 @@ HONESTY (the ACE's rule, since the house leans toward own code):
 - One tie rule across WP28: in both draw sets a tie shares the draw. Weights may be decimals or per hundred.
 - The reviewer will score the two leading alternatives blind, without your scores, and compare: a cell more than one point apart from the blind score needs a reason that survives it.
 
+THE DRAWS, ONE GENERATOR (so the check reproduces them exactly; the project has no numpy): standard-library `random.Random(seed)`, seed stated (default 4). Random weights: a fresh `random.Random(seed)`; for each of 20,000 draws, `[r.expovariate(1.0) for each criterion in table order]`, normalised. Cell shifts: a fresh `random.Random(seed)`; for each of 20,000 draws, for each option in table order, for each criterion in table order, `r.choice((-1, 0, 1))`, added and clipped to 1..5, base weights. In both, a tie among leaders shares the draw equally. Shares to one decimal place. Name this generator in the method line.
+
 Radius: your one study file. Nothing else.
 
 Worktree and branch as the PM names them, from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots).
