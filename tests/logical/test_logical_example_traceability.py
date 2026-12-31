@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, Belief, HeldState, Read, Shock
+from functional.base import Act, Belief, HeldState, Permissible, Read, Shock, UnknownFact, refused
 from functional.evaluate import Evaluator
 from functional.examples.traceability import (
     GUARDS,
@@ -25,7 +25,8 @@ from functional.examples.traceability import (
     shortfall,
     untraced,
 )
-from logical.components import BASE
+from logical import components
+from logical.components import BASE, rule_check
 from logical.declarations import Action
 from logical.examples import traceability as lx
 from logical.slots import fills_only_slots
@@ -300,3 +301,51 @@ def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
 def test_absent_requirements_are_not_evidenced_and_an_empty_record_is(reqs, held):
     obs = {("c1", "requirements"): Read(reqs, 1, "r", 0), ("c1", "evidence"): Read({}, 1, "r", 0)}
     assert lx.all_evidenced(Belief("c1", {}, obs, None)) is held
+
+
+MARK = UnknownFact("an unknown fact: no record of 'evidence'")
+MARKED = {**X0, "world": {**X0["world"], ("c1", "evidence"): (MARK, 1)}}
+CBD, BAD = "cannot be determined", "malformed measure output"
+UNSURE = {  # an inform-only rule (record) over an estimate with no value (C-K4.7)
+    "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall"))),
+    "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),)),
+}
+
+
+@pytest.mark.parametrize("case", UNSURE)
+def test_an_inform_only_rule_warns_on_an_estimate_with_no_value_and_the_move_goes_on(case):
+    kw, x0, warned = UNSURE[case]
+    _, ob, _, nb = pair(**kw)
+    drive(ob, nb, TO_ATTEST[:2], x0)
+    ev = Evaluator(nb, **BASE)
+    y, v = ev.resolve(ev.resolve(x0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
+    d = v["decide.decision"]
+    assert isinstance(d, Permissible) and y["world"][("c1", "evidence")][0] == EVIDENCE
+    assert (d.warnings, d.reasons) == (warned, {n: MARK.reason for k, n in warned if k == CBD})
+
+
+@pytest.mark.parametrize(("says", "verdict"), [("refuse", "refused"), ("allow", "allowed")])
+def test_an_inform_only_estimate_with_no_value_asks_the_bindings_handler(says, verdict):
+    seen, u = [], Act("record", "c1", {"evidence": EVIDENCE})
+    est = refused([(CBD, "untraced")], reasons={"untraced": MARK.reason})
+    check = rule_check(lx.trace(), lambda *a: seen.append(a) or says)
+    v = check({"move": u, "estimate": est})["verdict"]
+    assert seen == [(u, ("SHOULD", "untraced"), MARK.reason)]
+    assert (v.status, v.kinds, v.warnings) == (verdict, est.kinds[: says == "refuse"], ())
+
+
+def test_a_handler_bound_on_the_board_is_asked_by_the_rule_check_under_inform_only():
+    seen, office = [], Office(measures=(untraced, malformed))
+    b = lx.board(office)
+    nb = components.board(
+        b.decl,
+        sensors=b.binds["observation"],
+        actuators=office.actuate,
+        oracle_calls=b.binds["oracle calls"],
+        custodian=components.Custodian(office.identify, pipeline=office.ledger_pipeline),
+        handler=lambda *a: seen.append(a) or "refuse",
+    )
+    ev = Evaluator(nb, **BASE)
+    _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
+    assert v["decide.decision"].refusals == (("rule check", (BAD,), ("shortfall",)),)
+    assert [a[1] for a in seen] == [("SHOULD", "shortfall")]

@@ -590,8 +590,9 @@ def metric_evaluation(d: GameDeclaration) -> Fill:
     return fill
 
 
-def rule_check(d: GameDeclaration) -> Fill:
-    """rule(a) in its form: elementwise, directional with nu, or inform only."""
+def rule_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
+    """rule(a) in its form: elementwise, directional with nu, or inform only, under which an estimate with no value
+    warns as a SHOULD guard that cannot be determined does, asking ``handler`` (C-K4.7, C-B5.24)."""
 
     def fill(i: Mapping) -> dict:
         u, est = i["move"], i["estimate"]
@@ -599,6 +600,14 @@ def rule_check(d: GameDeclaration) -> Fill:
             return {"verdict": ex.SKIPPED}
         if (a := d.action(u.action)) is None or a.rule is None:
             return {"verdict": ALLOWED}
+        if isinstance(est, ex.Ruling) and a.rule.form == "inform only":
+            found, warn = [], []
+            for k, n in zip(est.kinds, est.names, strict=True):
+                h = handler(u, ("SHOULD", n), est.reasons.get(n)) if handler else None
+                refuse, warns = undetermined_guard("SHOULD", h)
+                (found if refuse else warn if warns else []).append((k, n))
+            kw = {"warnings": tuple(warn), "reasons": est.reasons}
+            return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
         if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
@@ -720,7 +729,7 @@ class Custodian(NamedTuple):
 def filling(d: GameDeclaration, handler: Callable | None = None) -> Filling:
     """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null.
 
-    ``handler`` is the binding's, for the state check."""
+    ``handler`` is the binding's, for the state check and the rule check."""
     fills: dict[str, object] = {
         "intake": intake(d),
         "state check": state_check(d, handler),
@@ -746,7 +755,7 @@ def filling(d: GameDeclaration, handler: Callable | None = None) -> Filling:
     if d.metric or hooked:
         fills |= {"measure inputs": measure_inputs(d), "metric evaluation": metric_evaluation(d)}
     if d.metric:
-        fills |= {"rule check": rule_check(d)}
+        fills |= {"rule check": rule_check(d, handler)}
     if d.ledger is not None:
         fills["ledger rules"] = ledger_rules(d)
     return Filling(resolution.RESOLUTION, d.name, fills, tuple(null), cut)
@@ -774,7 +783,8 @@ def board(
     custodian
         The identity and the ledger's pipeline.
     handler
-        The binding's handler of a guard that cannot be determined (see :func:`state_check`); none by default.
+        The binding's handler of a guard that cannot be determined (see :func:`state_check` and :func:`rule_check`,
+        where under an inform-only rule the metric's name stands in the guard's place); none by default.
 
     Returns
     -------

@@ -131,9 +131,10 @@ def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
     drive(ob, nb, [("ivy", "amend", "p1", {"draft": draft})])
 
 
+@pytest.mark.parametrize("variant", ["default", "inform only"])  # inform only warns (C-K4.7)
 @pytest.mark.parametrize("name", MEASURES)
-def test_malformed_measure_outputs_refuse_the_same_way(name):
-    ob, nb = pair(measure=MEASURES[name])
+def test_malformed_measure_outputs_read_the_same_way(name, variant):
+    ob, nb = pair(variant, measure=MEASURES[name])
     drive(ob, nb, [TAKE_READING, AMEND, SUBMIT])
 
 

@@ -325,7 +325,7 @@ class Eligibility:
         if (form := self.rules.get(u.action)) is None:
             return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
-            return {"verdict": est}
+            return {"verdict": ex.informed(est) if form == "inform only" else est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
         if form == "inform only" or all(d <= 0 for d in est.delta):

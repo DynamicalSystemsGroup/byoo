@@ -39,10 +39,12 @@ class Act:
 class Ruling:
     """A verdict: allowed, refused or not evaluated; its kinds (or reason), names, warnings and reads.
 
-    Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name. ``reasons`` holds the
-    reason a guard that cannot be determined gave, by its name; a guard that gave none has no entry. ``earlier`` is
-    set only on intake's verdict for a repeat of a spent identity: the first move's decision, which decide returns to
-    the actor who spent it. ``actor`` is set on identify's verdict: the actor it verified.
+    Each warning is a kind with the name it concerns: a guard's (``"not met"`` or ``"cannot be determined"``), or
+    under an inform-only rule a metric's, with the estimate's kind (C-K4.7). ``reasons`` holds the reason a guard
+    that cannot be determined gave, by its name (a guard that gave none has no entry), and, by fact, why a value a
+    move gives is of the wrong shape (C-K2.3). ``earlier`` is set only on intake's verdict for a repeat of a spent
+    identity: the first move's decision, which decide returns to the actor who spent it. ``actor`` is set on
+    identify's verdict: the actor it verified.
     """
 
     status: str
@@ -190,6 +192,8 @@ class UnknownFact:
 
     The one mark of an unknown fact a value carries: None never stands for one, though a game may declare None as a
     domain value. A guard that reads the mark cannot be determined, with its reason, and no condition tests for it.
+    A metric's input value of the wrong declared shape is carried as the mark, with the shape's reason, so its metric
+    cannot be determined (C-K2.3).
     """
 
     reason: str
@@ -1100,3 +1104,9 @@ def unknown_input(inputs: Mapping) -> UnknownFact | None:
     metric's measure is not called, and the metric cannot be determined, with the mark's reason (C-P2.6)."""
     values = [inputs[c][k] for c in sorted(inputs) for k in sorted(inputs[c])]
     return next((v for v in values if isinstance(v, UnknownFact)), None)
+
+
+def informed(est: Ruling) -> Ruling:
+    """An inform-only rule's verdict on an estimate with no value: allowed, warning with each of its kinds and names and
+    keeping its reasons, as a SHOULD guard that cannot be determined warns; it never refuses (C-K4.7)."""
+    return Ruling("allowed", warnings=tuple(zip(est.kinds, est.names)), reasons=est.reasons)

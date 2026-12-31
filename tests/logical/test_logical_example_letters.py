@@ -201,9 +201,10 @@ def test_outside_change_and_silent_systems_of_record_give_the_same_values(name):
     agree(old, new)
 
 
+@pytest.mark.parametrize("variant", ["default", "rule on open, inform only"])  # it warns (C-K4.7)
 @pytest.mark.parametrize("name", MEASURES)
-def test_malformed_measure_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(measures=MEASURES[name])
+def test_malformed_measure_outputs_read_the_same_way(name, variant):
+    old, ob, new, nb = pair(variant, measures=MEASURES[name])
     drive(ob, nb, [TAKE_READING, *TO_SIGNING[:3], SIGN])
     agree(old, new)
 
