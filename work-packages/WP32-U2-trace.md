@@ -46,7 +46,7 @@ WP30-join reached `dev` after this branch was cut. `dev` at `4c7f8d7e6` was merg
 
 - *Bundle* for the ledger entry's wrapper, where the file said *envelope* (his ruling of 15:47, 8.5; glossary section 9): three places.
 - The ledger finding: the engine now keeps a head per case and one for events with no case, and writes each predecessor's hash at the sequence index (C-B3.8, C-B5.33, E-6; 8.1). Added to the family's finding 3; PythonPDEVS's claim on C-B5.33 narrowed to the indices.
-- cadCAD: C-P3.5's two switches, *wait* and *judge again*, each on unless declared off (Q3 of 15:47; C-B5.35, C-P4.13). Its block rule meets C-P4.13's batch's state only with both switches off, and as the engine it would have neither.
+- cadCAD: C-P3.5's two switches, *wait* and *judge again*, each on unless declared off (Q3 of 15:47; C-B5.35, C-P4.13). Its block rule meets C-P4.13's batch's state only where *judge again* is off, or no fourth-form rule is declared, and as the engine it would have neither.
 - Read and unchanged for the file's claims: C-B5.28, C-B5.31, E-1 and E-4 now count an execute's answer as a signal; C-B5.37's reply to an execute changed; C-B5.30 links a held request's refusal in the chain of no case. The file's readings of them stand.
 
 No private source was opened. No local clone was read.
