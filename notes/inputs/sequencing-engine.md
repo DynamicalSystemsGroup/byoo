@@ -17,3 +17,7 @@ Asked which borderline questions also go to the engine work, he chose all three 
 At about 08:17, on 6.12 (what one tool of the adapter is):
 
 > fold this in to the smart contract research sprint. also look at blockscience work on maids, gds and cadcad again in detail. https://blog.block.science/complex-systems-modeling-maids-gds-cadcad/ there is also plenty of other work on economic games as estimators and the like. going back into our work on mechanism and market design via gds and maids will help build byoo to match our skills in producing games that elicit information or induce desired properties in the system governed
+
+At about 08:26, on 6.14 (the word *answer*), after the list of reserved words and candidates:
+
+> i want a proposed mapping. i do want a term that is for the category of messages that the core system gets from its various other subsystems. it seems like message passing albeit with a lot of preordained pattering. signal may also be on the table. you can do a little glossary spike. keep in mind we want to stay consistent with the glossary work we've already done. remain intuitive for a user and be technically correct. i am well aware these may conflict so you can tradespace it out.
