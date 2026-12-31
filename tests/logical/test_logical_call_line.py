@@ -65,7 +65,8 @@ def test_an_admitted_and_a_refused_act_each_give_exactly_one_line_with_the_last_
     ):
         sink = Sink()
         v = act(sink, credential, action, params=params)
-        (out,) = sink.lines
+        assert len(sink.lines) == 1, sink.lines
+        out = sink.lines[0]
         assert out.startswith(f"time={ex.instant(2)} op=act case=c1 kinds={first},"), out
         assert out.split(" hash=")[0].endswith(last), out
         assert out.endswith(" hash=" + v["ledger pipeline.entries"][-1].env.hash)
