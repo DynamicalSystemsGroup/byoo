@@ -1,0 +1,12 @@
+WP31-U4: 6.1 IN spec/ (D-3, R-3, default 1). Start from work-packages/briefs/wp31-brief-common.txt. His review is recorded (09:51: approved as written); THE GATE no longer holds this unit's spec/ and tests/contract_examples/ files; the PM holds the merge.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U4, branch WP31-U4 (from origin/dev after WP31-U3 merges, so the names are settled).
+
+The text: C-K2.3 and C-B5.9 (the shape check: a move whose posterior holds a value of the wrong shape for its kind of fact is refused as not admissible; an observation of the wrong shape reads as cannot be determined with that reason; each names the fact and the shape found), C-P1.13 (the world model leaves the check to the state check; a forbidden combination is a guard on the posterior, C-P2.5, C-P2.6), default 1 (the state check reads the shape C-P1 already declares for each kind of fact; `GameDeclaration` gains only that shape, optional in spec/ so existing examples run unchanged).
+
+Do, test first, red before green on each test's own assertion:
+1. Planted tests in tests/contract_examples/ (R-3's four cases): a wrong-shape move refused as not admissible naming the fact and the shape found; a wrong-shape observation read as cannot be determined with that reason; a right-shape value admitted; an example game with no shape declared, unchanged. Plus one test of the test form of each of C-K2.3, C-B5.9 and C-P1.13 not already covered.
+2. The change in spec/logical/ (and spec/functional/ only if the text requires it): the optional shape on `GameDeclaration`, read by the state check. Nothing else.
+3. Any examples record line that must cite the new tests (notes/mission-3/examples/README.md) only if tests/scripts/test_examples_record.py requires it.
+Run every test file that imports a module you change, and `uv run --frozen pytest -q -p no:cacheprovider` once at the end; paste the summary line.
+Size: about 300 hand lines; stop at a clean commit and report if more.

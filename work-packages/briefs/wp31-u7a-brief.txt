@@ -1,0 +1,13 @@
+WP31-U7a: "FOLLOW C-B2.5": A COUPLING'S FAILURE AS ITS OWN TYPED REFUSAL (new contract text after his review; WP31-decisions and MISSION-3-decisions, 09:51). Start from work-packages/briefs/wp31-brief-common.txt. THE GATE holds: contract text and trace only; nothing under spec/, tests/ or scripts/. This text goes to him through the ACE before any spec/ change.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U7a, branch WP31-U7a (from origin/dev, which carries WP31's reviewed text at its merge).
+
+His ruling (read it at 09:51, cite it by time): a coupling's failure follows C-B2.5, so it is its own typed refusal, as an oracle's is; C-K7.2's one answer gains that outcome beside true, false and cannot be determined. The carve-out WP31's text made (failure read as cannot be determined with a reason) is withdrawn.
+
+Write, in the contracts' form (five fields; each changed invariant with its trace and test form; Versions raised with a Revision line citing 09:51):
+1. C-K7.2: the answer is true, false or cannot be determined, or a typed failure (malformed output, a code failure), the two types C-B2.5 gives an oracle.
+2. C-K7.5: the failure types as C-B2.5's, each naming the coupling; neither reads as false or as cannot be determined; what the guard does with each (refuses, or warns by its strength, C-P2.5), stated from C-B2.5 and C-P2.5, no new rule.
+3. C-K7's Refusals; C-B2.5's coupling sentence (now: a coupling's failures are C-B2.5's types, C-K7.5); C-P2.5's reading of a coupling's answer (met, unmet, cannot be determined, or a failure of a stated type); any C-K7.n or C-K2.3 line that repeats the carve-out.
+4. The glossary only if an entry states the carve-out (*verdict* stays three-valued: say in the trace whether a guard's verdict on a failed coupling is a refusal of the failure's type, as C-B2.5 does for an oracle, and cite where).
+5. A trace, work-packages/WP31-U7a-trace.md: each change, its ruling, its clause; the test form each turns into later.
+Size: about 40 hand lines of contract text; stop and report at 60.

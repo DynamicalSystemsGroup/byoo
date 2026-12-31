@@ -206,10 +206,15 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `928fd3206` with U2e |
 | WP30-U2e | study writer | WP30-U2e | merged | | 6.4's study; review PASS WITH FIXES, rounds verified; the ACE's call (b), 09:19; merged `928fd3206` |
-| WP30-U3a | interface designer | WP30-U3a | active | | the engine's functional design and the trace (brief `briefs/wp30-u3a-brief.txt`) |
-| WP30-U3b | interface designer | | todo | U3a | the contract text, invariants and test forms, on WP31's text; the trace's clause numbers |
+| WP30-U3a | interface designer | WP30-U3a | built | | the functional design and trace at `44acbe679`; review PASS WITH FIXES, a round with the ACE's 09:41 rulings, delta review PASS WITH FIXES, wording round verified; held for his review with U3b and U3c |
+| WP30-U3b | interface designer | WP30-U3b | active | U3a | the contract text on WP31's text, the trace's clause numbers, the glossary candidates note (brief `briefs/wp30-u3b-brief.txt`) |
 | WP30-U3c | interface designer | | todo | U3b | request 8 and the records (Findings rows, Batches row 8), for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
-| WP31-U1 | interface designer | WP31-U1 | sent | | the text and trace at `ac8402868`; fresh review PASS WITH FIXES, a round, delta review, a wording round verified; sent to him 09:17 (D-1) |
-| WP31-U2 | Python developer | WP31-U2 | built | | the potentials check and request 7 at `8ef8de21d`; request 7 sent 09:17; merging dev to turn the two unknown-form tests; records land with D-1, the test after his review |
+| WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
+| WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
 | WP31-U2b | Python developer | WP31-U2b | merged | | a rule form outside the three refused at assembly; review PASS, delta PASS; gate CI red on 13 stale example anchors, fixed `08090cf76`; merged `f7523c1c7` |
+| WP31-U3 | Python developer | WP31-U3 | active | | 6.14 in spec/: the retired *answer* replaced, the transitional allow rows removed (brief `briefs/wp31-u3-brief.txt`) |
+| WP31-U4 | Python developer | | todo | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`) |
+| WP31-U5 | Python developer | | held | U7a, his sight | 6.7 in spec/: held until U7a's text has been seen by him (09:51) |
+| WP31-U7a | interface designer | WP31-U7a | active | | "Follow C-B2.5": a coupling's failure its own typed refusal (brief `briefs/wp31-u7a-brief.txt`) |
+| WP31-U7b | interface designer | WP31-U7b | active | | 7.1 (d): the fourth form, several rules per action, universal or contextual binding (brief `briefs/wp31-u7b-brief.txt`) |
