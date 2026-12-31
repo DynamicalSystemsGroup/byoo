@@ -68,7 +68,7 @@
 - An oracle is a callable taking a batch of states and returning an array of shape `(n_states, k)`: row i is the measures for state i; k is the number of metrics the vector's declaration gives that oracle; each measure is finite and non-negative, smaller being better (rec 3, `oracles.md` O1).
 - **Declaration side.** Names, version and acceptable range belong to the metric vector's declaration (C-P3.4), with the measure input names; the domain–metric coupling says which state feeds each input (C-K3). The oracle needs no byoo metadata and MAY report names or a version, which must then match the declaration.
 - **Assembly.** The base inspects that a call exists and takes a batch, compares any reported names and version with the declaration, and calls the oracle once on a probe batch of states, checking its shape. The source of the probe batch is a gap.
-- **Run time.** Each call's output is checked for shape, finiteness and sign. An oracle has three kinds of answer, typed apart: a value; "cannot be determined", a result that is neither a value nor a fault (the oracle, its engine or its network cannot say); a fault. The answer to an estimate is taken in the resolution that asks; the answer to an execute action is taken when the oracle gives it, not inside the resolution that asks, and read later (C-B5.34, C-B5.37).
+- **Run time.** Each call's output is checked for shape, finiteness and sign. An oracle has three kinds of answer, typed apart: a value; "cannot be determined", a result that is neither a value nor a fault (the oracle, its engine or its network cannot say); a fault. The answer to an estimate is taken in the resolution that asks; the answer to an execute action is held by the oracle, and a later execute asking it reads it in its own resolution, within that call's bound (C-B2.6); byoo keeps no answer between calls (`spec/logical/declarations.py::Hooks`; C-B5.34, C-B5.37).
 - **Not here.** Which actions need an estimate and under which rule is C-K4's; the improvement rules and the estimate are LB9's (C-P3.5); when the oracle is called is the process's (C-P3.6).
 
 **Invariants.**
@@ -92,7 +92,7 @@
 
 **Revision 0.3 to 0.4 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-B2.5 (a coupling's failures are this clause's types, malformed answer and code failure, C-K7.5); Refusals.
 
-**Revision 0.4 to 0.5 (31 Dec 2026, his ruling 12:58, 8.3; his ruling 14:46 with his choice of 15:00, 8.4, and the ACE's call of 15:02; his review pending).** C-B2.6 (the custodian's bound on a call's wait, a game's shorter one, the expiry); Refusals. Interface (run time: an execute action's answer is taken when the oracle gives it and read later).
+**Revision 0.4 to 0.5 (31 Dec 2026, his ruling 12:58, 8.3; his ruling 14:46 with his choice of 15:00, 8.4, and the ACE's calls of 15:02 and 15:14; his review pending).** C-B2.6 (the custodian's bound on a call's wait, a game's shorter one, the expiry); Refusals. Interface (run time: an execute action's answer is held by the oracle and read by a later execute, within that call's bound).
 
 **Rests on.** F-B2, F-B6, F-B8, F-B20, F-B29, F-B30, F-I2, F-I7; LB9, OB2; CA-9; rec 3 (the interface; names, version and acceptable range in the declaration); rec 1 (the vector apart from the oracles, via C-P3.1). Point 19 is named below.
 

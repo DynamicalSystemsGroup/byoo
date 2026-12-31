@@ -90,7 +90,7 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 |---|---|---|---|
 | C-P1 | C-P1.1 to C-P1.13 | 0.7 | S1 |
 | C-P2 | C-P2.1 to C-P2.11 | 0.8 | S2 |
-| C-P3 | C-P3.1 to C-P3.8 | 0.3 | S3 |
+| C-P3 | C-P3.1 to C-P3.8 | 0.4 | S3 |
 | C-P4 | C-P4.1 to C-P4.13 | 0.5 | S5, S11 |
 | C-P5 | C-P5.1 to C-P5.6 | 0.2 | S4 |
 | C-P6 | C-P6.1 to C-P6.8 | 0.1 | S6 |
