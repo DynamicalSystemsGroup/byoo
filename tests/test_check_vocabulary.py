@@ -161,6 +161,19 @@ def test_an_allowed_hit_passes_and_a_stale_row_fails(tmp_path):
     assert got.returncode == 1 and "stale allow entry" in got.stdout
 
 
+def test_a_planted_term_in_the_default_spec_root_fails_with_no_base(tmp_path):
+    tree = synthetic_tree(tmp_path / "tree")
+    for root in ("spec", "tests", "notes/mission-2/architecture/contracts"):
+        (tree / root).mkdir(parents=True)
+        (tree / root / "m.py").write_text('"""A clean module."""\n')
+    (tree / "spec" / "m.py").write_text('"""A module that must frobnicate."""\n')
+    terms = terms_file(tmp_path, "frobnicate\n")
+    cmd = [sys.executable, str(tree / "scripts" / "check_vocabulary.py"), "--terms", str(terms)]
+    got = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=tree, timeout=HANG)
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "spec/m.py:1: 'frobnicate'" in got.stdout
+
+
 def test_the_prose_check_passes_this_checkout_with_its_terms_and_allow_table():
     got = run(
         "--terms", str(ROOT / "scripts" / "vocabulary-prose-terms.txt"),
