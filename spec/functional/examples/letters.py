@@ -158,6 +158,8 @@ GRANTS = frozenset(
 METRICS = ("missing parts", "stages to go")
 BETA = {"missing parts": ("request", "draft", "signature"), "stages to go": ("σ",)}
 """β_i: each metric's input names, each bound to the variable of its name or to σ (C-K3, C-K4)."""
+ASSESSMENTS = frozenset({A_Y}) if METRICS else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0.0, 0.0)
 """The acceptable ranges ε."""
 RULES = {"write": "directional", "finish": "elementwise", "sign": "inform only"}
@@ -337,7 +339,14 @@ class Letters:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         u = d.move
         case = u.case if u else None
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
         if o is not None and o.kind == "applied" and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind == "applied":
@@ -348,7 +357,7 @@ class Letters:
             if "draft" in o.written:  # E_D
                 sections = tuple(sorted(u.params["draft"]))
                 events.append(Event("draft written", case, *who, {"sections": sections}))
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
@@ -465,14 +474,19 @@ class Office:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
-        if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
-            return {"move_result": MoveResult("stale"), "world": world}
         u = d.move
-        for k, value in (writes := declared_writes(u.action, u.params)).items():
+        writes = declared_writes(u.action, u.params)
+        stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
+        before = held.sigma.get(u.case)
+        after = (
+            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
+        )  # a declared action of a case
+        change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
+        for k, value in writes.items():
             _put(world, (u.case, k), value)
-        kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def ledger_pipeline(self, i: Mapping) -> dict:

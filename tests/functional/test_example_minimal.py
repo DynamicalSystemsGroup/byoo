@@ -134,14 +134,14 @@ def test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_a
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
-def test_actuate_gives_cannot_be_determined_when_the_systems_of_record_do_not_answer_and_nothing_moves():
+def test_actuate_queues_the_move_when_the_systems_of_record_do_not_answer_and_nothing_moves():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
     silent = Shock(disposition="no answer")
     y = run(
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )
     out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
-    assert isinstance(out.decision, Permissible) and out.move_result.kind == "cannot be determined"
+    assert isinstance(out.decision, Permissible) and out.move_result.kind == "queued"
     assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
 
 

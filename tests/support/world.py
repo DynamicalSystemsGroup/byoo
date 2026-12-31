@@ -306,18 +306,26 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permissible decision, give the move result: cannot be determined, stale, or applied."""
+        """Apply the outside change, then, on a permissible decision, give the move result: queued where the systems of record do not answer, stale, or applied."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), **world_state}
-        if self._stale(d.reads, held):
-            return {"move_result": MoveResult("stale"), **world_state}
         u = d.move
         names, changes = self._written(u), ()
+        before, after = held.sigma.get(u.case), None
+        if u.case is not None and (a := self.decl.action(u.action)) and a.kind == "write":
+            after = self.decl.tau(u.action, before, u.params)  # τ_a, as advance applies it
+        assesses = (
+            self.decl.metric is not None and self.decl.action(u.action) is None
+        )  # the metric part supplies it
+        change = ex.declared_change(dict.fromkeys(names), after, assesses)
+        kind = ex.actuation_state(
+            bool(change), shock.disposition != "answer", self._stale(d.reads, held)
+        )
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), **world_state}
         if names:
             state = {k: v for (c, k), v in self.world.values().items() if c == u.case}
             values = dict(self.decl.writes(u.action, u.params, state, held.n))
@@ -334,7 +342,6 @@ class Actuator:
                     )
                 values |= {k: supplied[k] for k in missing}
             self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
-        kind = "applied"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names)), changes),
             "world": self.world.snapshot(),

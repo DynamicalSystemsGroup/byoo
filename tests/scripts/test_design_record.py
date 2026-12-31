@@ -238,7 +238,7 @@ def reached(root: Path, cid: str) -> set[str]:
         if row[0] == cid:
             text = read(root, str(Path(CONTRACTS).parent / plain(row[2])))
             mine = re.search(rf"^## {cid}\b.*?(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-            return set(REVISION.findall(mine.group(0))) if mine else set()
+            return {"0.1", *REVISION.findall(mine.group(0))} if mine else set()
     return set()
 
 
@@ -278,8 +278,9 @@ def contract_cell_problems(text: str, root: Path, live: Path | None = None) -> l
     With `live` (an applied item's cell), a Version is not read against `root`'s contract but against the Revision
     lines of the contract under `live`, which must record it as reached.
     """
-    known = contracts(root)
-    problems = contract_id_problems(text, root)
+    seen = live if live is not None else root
+    known = contracts(seen)
+    problems = contract_id_problems(text, seen)
     versioned = VERSIONED.findall(text)
     for cid, version in versioned:
         if live is not None:
@@ -692,7 +693,8 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
         if ident not in asked:
             continue
         have, want = set(CONTRACT_ID.findall(cell)), set(CONTRACT_ID.findall(asked[ident]))
-        if have != want:
+        applied = plain(row[7]) == "applied"
+        if (want - have) if applied else (have != want):
             problems.append(
                 f"{ident}: the index names {', '.join(sorted(have)) or 'no contract'} "
                 f"and its question names {', '.join(sorted(want)) or 'no contract'}"
@@ -703,7 +705,6 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
             f"{ident}: the index names {c} without its Version"
             for c in sorted(have - set(versions))
         ]
-        applied = plain(row[7]) == "applied"
         shared = sorted(set(versions) & set(wanted))
         if applied:  # it cites the Version its ruling landed in, later than the request's
             problems += [
@@ -1192,6 +1193,34 @@ def test_an_applied_item_citing_a_version_no_revision_line_records_is_named(tmp_
     )
 
 
+def test_an_applied_item_may_add_a_contract_born_after_its_request(tmp_path):
+    cell = "C-P1 (Version 0.3); C-B1 (Version 0.1)"
+    index = replaced(applied_index("0.3"), "C-P1 (Version 0.3)", cell)
+    assert contract_agreement_problems(index, with_contracts("C-P1 (Version 0.2)")) == []
+    assert (
+        contract_cell_problems(
+            cell, make_root(tmp_path / "sent"), reaching(tmp_path / "live", "0.3")
+        )
+        == []
+    )
+
+
+def test_an_applied_item_dropping_a_contract_its_request_named_is_named():
+    requests = with_contracts("C-P1 (Version 0.2); C-P2 (Version 0.3)")
+    problems = contract_agreement_problems(applied_index("0.3"), requests)
+    assert any("Q1: the index names C-P1 and its question names C-P1, C-P2" in p for p in problems)
+
+
+def test_a_ruled_item_adding_a_contract_is_named():
+    index = replaced(
+        applied_index("0.3", "ruled"),
+        "C-P1 (Version 0.3)",
+        "C-P1 (Version 0.2); C-P2 (Version 0.3)",
+    )
+    problems = contract_agreement_problems(index, with_contracts("C-P1 (Version 0.2)"))
+    assert any("Q1: the index names C-P1, C-P2 and its question names C-P1" in p for p in problems)
+
+
 def test_a_ruled_item_citing_a_later_version_is_named(tmp_path):
     problems = contract_agreement_problems(
         applied_index("0.3", "ruled"), with_contracts("C-P1 (Version 0.2)")
@@ -1461,3 +1490,63 @@ def test_requests_open_to_a_sitting_cite_each_ruled_question_as_ruled():
     ]  # a ruled request keeps its questions as they were put
     texts = {name: (REQUESTS_DIR / name).read_text(encoding="utf-8") for name in open_}
     assert {n: bears_problems(t, rulings) for n, t in texts.items()} == {n: [] for n in open_}
+
+
+# --- an applied item stays applied -----------------------------------------------------------------
+
+
+def _statuses(index_text: str) -> dict[str, str]:
+    rows, _ = table_in(section(index_text, "Items"), "Items", INDEX_COLUMNS)
+    return {plain(r[0]): plain(r[7]) for r in rows}
+
+
+def status_regression_problems(history: list[str]) -> list[str]:
+    """The items that read applied in some text of the history (oldest first) and do not in the last (the head)."""
+    head = _statuses(history[-1])
+    seen = {
+        i for text in history[:-1] for i, status in _statuses(text).items() if status == "applied"
+    }
+    return [
+        f"{i}: applied at an earlier commit, and {head.get(i, 'absent')} at the head"
+        for i in sorted(seen)
+        if head.get(i) != "applied"
+    ]
+
+
+def test_an_item_that_reverts_from_applied_to_ruled_is_named(tmp_path):
+    applied, ruled = applied_index("0.3"), applied_index("0.3", status="ruled")
+    assert status_regression_problems([ruled, applied, ruled]) == [
+        "Q1: applied at an earlier commit, and ruled at the head"
+    ]
+
+
+def test_an_item_applied_and_still_applied_is_not_named():
+    applied = applied_index("0.3")
+    assert (
+        status_regression_problems([applied_index("0.3", status="ruled"), applied, applied]) == []
+    )
+
+
+def test_every_item_that_was_applied_in_the_records_history_is_applied_now():
+    log = subprocess.run(
+        ["git", "log", "--format=%H", "--", "notes/mission-3/design/README.md"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.split()
+    if not log:
+        pytest.skip("no history")
+    texts = []
+    for sha in reversed(log):  # oldest first
+        shown = subprocess.run(
+            ["git", "show", f"{sha}:notes/mission-3/design/README.md"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if shown.returncode == 0:
+            texts.append(shown.stdout)
+    texts.append(INDEX.read_text(encoding="utf-8"))  # the working copy is the head
+    assert status_regression_problems(texts) == []

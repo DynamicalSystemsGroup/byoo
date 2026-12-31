@@ -173,13 +173,20 @@ class Watch:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.move) and u.case
-        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        events = [
+            Event(
+                "decision",
+                case,
+                *who,
+                {"decision": d, "estimate": i["estimate"]} | ex.move_field(o),
+            )
+        ]
         if o is not None and o.kind == "applied":
             actuation = {"move_result": o, "position": after.sigma[case]}
             events.append(Event("actuation", case, *who, actuation))
             if u.action == "flag":  # E_P
                 events.append(Event("flagged", case, *who, {"decision": d}))
-        elif isinstance(d, ex.Refusal) or o is not None:
+        elif isinstance(d, ex.Refusal):
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         return {"events": (*events, *ex.reported(i["reports"], after.n - 1))}  # E_D, from W-53
 
@@ -261,16 +268,18 @@ class Post:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), "world": world}
-        moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
-        if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
-            return {"move_result": MoveResult("stale"), "world": world}
         u, written = d.move, tuple(sorted(WR.get(d.move.action, ())))
+        moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
+        stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items())
+        after = Pos(MOVES[u.action]) if u.action in MOVES else None
+        change = ex.declared_change(dict.fromkeys(written), after, False)
+        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        if kind != "applied":
+            return {"move_result": MoveResult(kind), "world": world}
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
         return {
-            "move_result": MoveResult("applied", written),
+            "move_result": MoveResult(kind, written),
             "world": world,
         }
 

@@ -22,7 +22,7 @@ from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
-ACCEPTED = {"applied", "stale", "cannot be determined"}
+ACCEPTED = {"applied", "stale", "queued"}
 """The move results a world may give a write (:class:`functional.base.MoveResult`'s kinds)."""
 
 
@@ -121,7 +121,7 @@ class AdapterContract:
         before = world.snapshot()
         moved = self.result(world, token, disposition="cannot say")
         move_result_kind = moved.kind
-        assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
+        assert move_result_kind == "queued" and move_result_kind in ACCEPTED
         assert moved.written == ()
         assert world.snapshot() == before
         assert (

@@ -255,22 +255,143 @@ class Change:
             raise ValueError(f"a change's kind is one of {CHANGE_KINDS}, not {self.kind!r}")
 
 
+DECISION_STATES = ("admitted", "admitted with a warning", "refused")
+"""The states a decision ends in (C-B5.25)."""
+
+MOVE_STATES = ("applied", "queued", "stale")
+"""A move's kinds, its states: *cannot be determined* is an answer of an adapter, a guard and a pipeline, never a move's."""
+
+ANY = "any event"
+Transition = tuple[str, str, str, str]
+"""A machine, the state it is in, the event, the state it goes to."""
+
+_ADMITTED = ("admitted", "admitted with a warning")
+TRANSITIONS: tuple[Transition, ...] = (
+    ("Decision", "reached the decision", "every check allows", "admitted"),
+    (
+        "Decision",
+        "reached the decision",
+        "every check allows, and a SHOULD or SHOULD NOT departed",
+        "admitted with a warning",
+    ),
+    ("Decision", "reached the decision", "a check refuses", "refused"),
+    *(("Move", a, "the move has nothing to write", "applied") for a in _ADMITTED),
+    *(("Move", a, "the move has a write", "queued") for a in _ADMITTED),
+    ("Move", "queued", "the receipt is done", "applied"),
+    ("Move", "queued", "the stale test fails at actuation", "stale"),
+    ("Move", "queued", "the receipt is mismatch", "stale"),
+    ("Move", "queued", "the receipt is declined as compensated", "stale"),
+    ("Move", "queued", "the receipt is declined as deferred", "queued"),
+    ("Move", "queued", "the receipt is declined as staged", "queued"),
+    ("Move", "queued", "the system of record is unreachable", "queued"),
+    ("Move", "queued", "no receipt arrives", "queued"),
+    ("Move", "applied", ANY, "applied"),
+    ("Move", "stale", ANY, "stale"),
+)
+"""The two state machines of C-B5's Interface, exactly and no others (C-B5.25). Applied and stale meet any event."""
+
+
+def next_state(machine: str, state: str, event: str) -> str | None:
+    """The state a machine goes to from ``state`` on ``event``: none where the table has no such transition.
+
+    An event the machine's table does not name is no event: it raises.
+    """
+    if event not in {on for m, _, on, _ in TRANSITIONS if m == machine and on != ANY}:
+        raise ValueError(f"{event!r} is not an event of the {machine} machine")
+    for m, frm, on, to in TRANSITIONS:
+        if (m, frm) == (machine, state) and on in (event, ANY):
+            return to
+    return None
+
+
+def settled(has_write: bool, event: str | None = None) -> str:
+    """The state an admitted move ends in within its resolution: queued when it has a write, then settled by ``event``.
+
+    ``event`` is the receipt or stale-test event that settles a queued move; none leaves it queued. A move with
+    nothing to write is applied (C-B5.25).
+    """
+    state = next_state(
+        "Move", "admitted", "the move has a write" if has_write else "the move has nothing to write"
+    )
+    return state if event is None or state != "queued" else next_state("Move", state, event)
+
+
 @dataclass(frozen=True)
 class MoveResult:
-    """A move's result: applied, stale or cannot be determined; the variables written, and the move's
+    """A move's result: its state (applied, queued or stale), the variables written, and the move's
     changes where the world model's update gave them."""
 
     kind: str
     written: tuple[str, ...] = ()
     changes: tuple[Change, ...] = ()
 
+    def __post_init__(self) -> None:
+        if self.kind not in MOVE_STATES:
+            raise ValueError(f"a move's kind is one of {MOVE_STATES}, not {self.kind!r}")
+
+
+def declared_change(
+    writes: Mapping[str, object], after: Pos | None, assesses: bool
+) -> tuple[str, ...]:
+    """What a move declares it changes: the variables it writes, its case's position, and y for an assessment.
+
+    ``after`` is the position its declared transition leads to, none for an action with no transition. A declared
+    transition is a change whatever the case's position now, a stage transition named ``σ``: the stale test reaches
+    the position (C-B5.14, C-B5.16). ``assesses`` is true for the assessment, whose change is y. A move that
+    declares none (a read or an execute) changes nothing.
+    """
+    return (
+        *sorted(writes),
+        *(("σ",) if after is not None else ()),
+        *(("y",) if assesses else ()),
+    )
+
+
+def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
+    """The state an admitted move ends in at actuation: its path follows from what it declares it changes.
+
+    A move that changes nothing is applied, whatever the system of record answered and whatever the stale test
+    found. One that changes something is queued, then settled: unreachable leaves it queued, a failed stale test
+    makes it stale, and otherwise the receipt is done.
+    """
+    event = "the receipt is done"
+    if unreachable:
+        event = "the system of record is unreachable"
+    elif stale:
+        event = "the stale test fails at actuation"
+    return settled(has_change, event)
+
+
+def move_field(o: MoveResult | None) -> dict[str, MoveResult]:
+    """The decision event's ``move_result`` field: present where there is a move, with the state it ends in."""
+    return {} if o is None else {"move_result": o}
+
 
 @dataclass(frozen=True)
 class Reply:
-    """Reply's result: the decision with the move result."""
+    """Reply's result: the decision and, where there is a move, the move's state (C-B5.25).
+
+    A refused decision has no move: its move result is none (C-B5.11).
+    """
 
     decision: Permissible | Refusal
     move_result: MoveResult | None
+
+    def __post_init__(self) -> None:
+        if isinstance(self.decision, Refusal) and self.move_result is not None:
+            raise ValueError("a refused decision has no move result")
+
+    @property
+    def decision_state(self) -> str:
+        """Admitted, admitted with a warning or refused."""
+        if isinstance(self.decision, Refusal):
+            return "refused"
+        return "admitted with a warning" if self.decision.warnings else "admitted"
+
+    @property
+    def move_state(self) -> str | None:
+        """The move's state: none where the decision is refused or no move was made."""
+        return None if self.move_result is None else self.move_result.kind
 
 
 @dataclass(frozen=True)

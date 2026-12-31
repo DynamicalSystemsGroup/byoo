@@ -44,9 +44,8 @@ def test_a_permissible_write_on_a_record_an_outside_change_has_moved_actuates_as
     assert run.world.record((D1, "text"))[1] == 2  # the token is the outside change's alone
     assert run.position(D1) == Pos("drafting")
     assert kit.event_kinds(v) == [
-        "decision",
-        "refusal",
-    ]  # stale is told as a refusal, not an actuation
+        "decision"
+    ]  # stale is a move's state, told in the decision, no refusal
 
 
 def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_never_before():
