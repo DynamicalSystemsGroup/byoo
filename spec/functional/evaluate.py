@@ -65,6 +65,23 @@ class Run:
     outputs: tuple[Mapping[str, object], ...]
 
 
+class Base(dict):
+    """The base's fills of the abstract blocks, with the wrappers it puts around other blocks' fills.
+
+    A caller that hands the evaluator the base hands it the guarantees too: ``around`` is carried with the fills.
+    """
+
+    def __init__(
+        self, fills: Mapping[str, Fill], around: Mapping[str, Callable[[Fill], Fill]] | None = None
+    ):
+        super().__init__(fills)
+        self.around = dict(around or {})
+
+    def but(self, **fills: Fill) -> Base:
+        """The same base with some fills replaced; the wrappers stay."""
+        return Base({**self, **fills}, self.around)
+
+
 @dataclass(frozen=True, eq=False)
 class Evaluator:
     """One binding, checked once for evaluation, then evaluated one resolution at a time.
@@ -74,7 +91,7 @@ class Evaluator:
     binding
         The game's filling and the rig's binding; its reduced resolution is what runs.
     base
-        The fills of the abstract blocks, by block name.
+        The fills of the abstract blocks, by block name; a :class:`Base` brings its wrappers.
     constants
         The value of each null filling, by its words (:attr:`NullFill.constant`): one value for
         every output port, or a :class:`ByPort` giving one per port.
@@ -120,7 +137,7 @@ class Evaluator:
             if (t := by_name[name].tier) is not Tier.ABSTRACT:
                 raise WrongTierError(f"base: block {name!r} is {t}, not abstract")
         given = {**self.binding.filling.fills, **self.binding.binds, **self.base}
-        for name, wrap in self.around.items():
+        for name, wrap in {**getattr(self.base, "around", {}), **self.around}.items():
             if name not in by_name:
                 raise DeclarationError(f"around: resolution {full.name!r} has no block {name!r}")
             if callable(given.get(name)):

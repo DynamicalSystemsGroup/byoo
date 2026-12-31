@@ -19,6 +19,7 @@ from datetime import UTC, datetime, timedelta
 from typing import NamedTuple
 
 from functional import byoo as b
+from functional.evaluate import Base
 
 
 @dataclass(frozen=True)
@@ -780,9 +781,8 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
 
 
 BASE = {
-    "base": {"decide": decide, "reply": reply},
+    "base": Base({"decide": decide, "reply": reply}, around={"actuate": never_replayed}),
     "constants": CONSTANTS,
     "conforms": CONFORMS,
-    "around": {"actuate": never_replayed},
 }
 """The keyword arguments :func:`functional.evaluate.run` takes for byoo's resolution."""

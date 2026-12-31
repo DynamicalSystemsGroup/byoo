@@ -203,7 +203,7 @@ def run_with_listing(
         The next state and every port's value, as :meth:`functional.evaluate.Evaluator.resolve` gives them.
     """
     shown = evaluate(binding, state, credential)
-    base = {**components.BASE["base"], "reply": lambda i: components.reply({**i, "listing": shown})}
+    base = components.BASE["base"].but(reply=lambda i: components.reply({**i, "listing": shown}))
     ev = Evaluator(binding, **{**components.BASE, "base": base})
     given = {
         "request": {"credential": credential, "draft": draft},

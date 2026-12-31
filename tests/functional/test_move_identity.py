@@ -3,10 +3,13 @@
 Expected values come from the contract's text, never from the code under test.
 """
 
+from dataclasses import replace
+
+import pytest
 from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
-from functional.evaluate import Evaluator
+from functional.evaluate import Evaluator, run
 from functional.examples.minimal import Desk
-from functional.model import Binding
+from functional.model import Binding, WrongTierError
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
@@ -181,3 +184,51 @@ def test_an_outside_change_arriving_with_a_replay_is_applied_and_the_move_is_not
     x2, again = ev.resolve(x, move("ana", "c1", "y", "m1", outside))
     assert x2["world"] == {("c1", "text"): ("x", 1), ("c1", "note"): ("outside", 0)}
     assert again["reply.result"].move_result == MoveResult("applied", ("text",))
+
+
+def replayed(ev):
+    x, first = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    x2, again = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    return x, x2, first, again
+
+
+def check_nothing_written(x, x2, first, again):
+    assert x2["world"] == x["world"] == {("c1", "text"): ("x", 1)}
+    assert again["reply.result"].move_result == first["reply.result"].move_result
+
+
+def test_the_guard_holds_through_run_with_the_base_alone_and_no_other_key():
+    desk, rig = Desk(), Unguarded()
+    binding = Binding(
+        desk.review.filling(), "desk", {**desk.binding().binds, "actuate": rig.actuate}
+    )
+    inputs = [move("ana", "c1", "x", "m1"), move("ana", "c1", "y", "m1")]
+    got = run(
+        binding,
+        X0,
+        inputs,
+        base=BASE["base"],
+        constants=BASE["constants"],
+        conforms=BASE["conforms"],
+    )
+    assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]
+    assert got.outputs[1]["reply.result"].move_result == got.outputs[0]["reply.result"].move_result
+
+
+def test_the_guard_holds_for_an_evaluator_given_the_base_mapping_alone():
+    desk, rig = Desk(), Unguarded()
+    binding = Binding(
+        desk.review.filling(), "desk", {**desk.binding().binds, "actuate": rig.actuate}
+    )
+    ev = Evaluator(
+        binding, base=BASE["base"], constants=BASE["constants"], conforms=BASE["conforms"]
+    )
+    check_nothing_written(*replayed(ev))
+
+
+def test_a_games_filling_cannot_give_an_actuator_that_would_escape_the_guard():
+    desk, rig = Desk(), Unguarded()
+    filling = desk.review.filling()
+    # a game cannot fill a bound slot, so no actuator comes that way
+    with pytest.raises(WrongTierError):
+        replace(filling, fills={**filling.fills, "actuate": rig.actuate})
