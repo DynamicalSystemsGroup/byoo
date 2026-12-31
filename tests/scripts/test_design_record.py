@@ -1723,7 +1723,7 @@ def findings_view(
     """Request 6, the tree it is read against, and what is wrong with its sending: as it stood at batch 6's sent
     commit, against the tree there (as `sent_view` reads requests 1 to 5), or live at `root` while the cell reads
     `unsent`. Of `sent_view`'s checks it makes two: the commit exists and is an ancestor, and the live request
-    adds at most a Ruled row; the sending row is in WP28's decisions, not in MISSION-3-decisions.md."""
+    adds at most a Ruled row; its sending row is not in MISSION-3-decisions.md, where `sent_view` looks for one."""
     cell = sent_cells(index_text).get(6, "unsent")
     if not re.fullmatch("[0-9a-f]{7,40}", cell):
         return live, root, []
