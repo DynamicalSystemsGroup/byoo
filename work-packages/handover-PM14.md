@@ -4,11 +4,11 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 
 ## Units in flight
 
-Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 at `47c866fd7`). WP28's units are all merged, and its closing review found no open defect (WP28-progress). One unit is in flight:
+Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 at `47c866fd7`). WP28's units are all merged, and its closing review found no open defect (WP28-progress). No unit is in flight; the last one:
 
 | Unit | Branch, worktree | State | Next step |
 |---|---|---|---|
-| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | the check extended red first, then `notes/mission-3/design/requests/6-phase-3-findings.md` and the index's Batches row 6 and Findings Request cells; then a fresh review for leaning, form and a test behind each evidence line; then the gate |
+| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | the ACE sends it with the items for his sight as one sitting at his next session; then his rulings, the applying package, WP28's acceptance |
 
 ## Order
 
