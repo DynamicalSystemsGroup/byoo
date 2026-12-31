@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:03: U6 merged; WP26 accepted
+
+- **U6** merged at `9e60df92` (gate rc 0, 3,794 passed, 4 skipped, 6 xfailed; `ci/WP26-U6` green at `b7d5876f`). The fresh read of its fix round PASS: the 12 cells confirmed independently from the revision lines (WP26's 11 and Q3's C-B2 0.2), the check red under three mutations and ready for WP27's and WP29's rows, the bindings.md revision line restored verbatim and no other line dropped across the contracts' history, the *land* fix with C-B5 0.7.
+- **WP26 accepted** by the ACE (WP26-decisions).
+
 ## Wed 30 Dec 2026, 18:36: the closing review: one defect; U6's fix round
 
 - **Closing review (R-1 to R-10)**: OPEN on one defect. R-1 to R-8 and R-10 MET (each contract raised exactly one minor; R-2's gate held, U1's and U1b's merges equal his reviewed text in WP26's clauses; one mutation per area red; the glossary within WP26's approved lines). R-9 NOT MET only for 13 stale Version cells in the Items table's Q1, X7, F1, Q8 and F2 rows, which still cite the base Versions where the ACE's ruling asks the landing Versions; the record's check enforced the opposite, so it changes too.

@@ -44,6 +44,8 @@
 
 **Version.** 0.4.
 
+**Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** C-B1.12 added.
+
 **Revision 0.3 to 0.4 (30 Dec 2026, his rulings 14:17 and 14:30, 4.1 to 4.5).** C-B1.5 (4.1, 4.2); C-B1.9 (4.2); C-B1.2 (4.3, 4.4); C-B1.7 (4.4); C-B1.13 and C-B1.14 added (4.1; 4.5); Interface (the read, the conditional write and its receipt, the custodian's).
 
 **Rests on.** F-B3, F-B4, F-B5, F-B19, F-B22 to F-B25, F-B27, F-B40, F-I3, F-I7; LB12, OB1; LR-1 to LR-4; `coupling-analysis.md` section 3; rec 2 (every invariant; the grain G-key); the catalogue Lessons L2 to L4 as `domain-interface.md` cites them. Points 12 and 18 are named below.

@@ -223,7 +223,7 @@ def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], li
     """The refusal kinds and warning kinds of a guard that cannot be determined, given its handler's answer.
 
     With no handler (``None``) a MUST refuses and a SHOULD warns. A handler's answer stands, except that nothing
-    lets a move land past a MUST guard that was not true: its ``warn``, ``hold`` and ``allow`` refuse as cannot be determined
+    lets a move be actuated past a MUST guard that was not true: its ``warn``, ``hold`` and ``allow`` refuse as cannot be determined
     (a hold leaves the move with a person, so it is not actuated).
     """
     if answer is not None and answer not in HANDLINGS:

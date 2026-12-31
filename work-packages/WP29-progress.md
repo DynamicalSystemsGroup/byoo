@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:13: U3's records built; the closing review
+
+- **U3** at `c70c8c4a`: Q9 applied (C-B5 at 0.5, the playbook contract at 0.1), the examples record already current; the check that an item once applied stays applied (the ACE's carry-forward from WP26), about 2 s with its history scan.
+- **Closing review (R-1 to R-9)**: OPEN on two items, everything else MET (the gate held, both WP29 merges after his 15:36 review; one mutation per R-3 to R-6 red; the glossary and vocabulary clean; `uv.lock` unchanged). D1: the planted case went red by an unpacking error, which the ACE ruled does not count; the fix asserts the check's whole answer, naming Q1. D2: the check cannot name a contract born after its request (C-P6 for Q9); the reviewer's three-edit fix is put to the ACE.
+- The forced edits of U2, in full (the progress entry named two): `notes/mission-2/logical/boundaries.md` (the `Row` line), `tests/scripts/test_examples_record.py` (`PROFILE_ROWS`), `tests/logical/test_logical_fa1_listing_rows.py` (`Row`'s fields gain `plays`), and line-number anchors only in `notes/mission-3/examples/dock_gate.md`, `fishery.md`, `route_choice.md` and `tender.md`.
+
 ## Wed 30 Dec 2026, 18:17: U2 merged
 
 - **U2** (R-3 to R-6, D-2, D-3): the playbook executable: `Play`, `GameDeclaration.playbook` (empty by default), the refusals at assembly (empty text, a fourth value for whether a play worked, an undeclared role or stage, naming the playbook), `Row.plays` in declared order chosen by address only, the review desk's guidance as a declared playbook, the Q9 pin turned. Review PASS WITH FIXES, all tests (C-P6.3 over real moves, C-P6.4's four values listed alike, C-P6.8's planted action, condition, metric and ledger names, and three small cases); the fix round's fresh delta review PASS (no leak from the two-roles test; four mutations red). The forced edits to `boundaries.md`'s `Row` line and `PROFILE_ROWS` were judged forced. Gate rc 0 (3,790 passed, 4 skipped, 6 xfailed); `ci/WP29-U2` green at `b75dfe19`; merged `c59840ca`. U3 (records, Q9 applied, the fresh review of R-1 to R-9) follows WP26's design-record edits (WP26-U6).

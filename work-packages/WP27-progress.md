@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:09: U4's full read; round 3
+
+- **U4** round 2 at `b8194948` (`declared_change`, `actuation_state`; 13 of the 14 tests restored; B6 stale again). The full fresh read PASS WITH FIXES: the table, the refusal event (412 refusal entries gone, all from admitted moves ending stale or queued; decision entries gain `move_result`; nothing else changed), the rename, the anchors and five mutations good. Required: `declared_change` compared the declared target with the position at actuation, so a late position change could slip past C-B5.14's stale test (the sensing c2 flag); it now counts a declared transition as a change whatever the position. The assessment set is tied to each example's metric slot, per the ACE's condition (the kit already reads the declaration). Four traceability parametrisations missing at the head are to be explained or restored. Round 3 sent; a delta review follows. The unit is about 634 touched lines in all, at the bound.
+
+## Wed 30 Dec 2026, 19:05: U7a-1 merged; U7a-2 building
+
+- **U7a-1** (the readers move off the hookup's store onto the run's own record; mechanical): review PASS WITH FIXES (one statement of each rig's versions); the fix round's delta review PASS WITH FIXES (a literal pin for each rig's versions, surviving U7a-2); the pin's check PASS (five mutations red). 3,070 pinned values equal before and after. Gate rc 0 (3,803 passed, 4 skipped, 6 xfailed); `ci/WP27-U7a1` green at `d23ad790`; merged `3ff16518`.
+- **U7a-2** (the rigs and tests stop binding the hookup) building on its own branch, cut from U7a-1; it merges dev before it reports.
+
 ## Wed 30 Dec 2026, 18:44: U4's second fix round
 
 - **U4** fix round 1 at `ccb83614`: the refusal event only for a refused decision, the move's state in the decision event's payload (no new kind, the ACE's ruling); `next_state` refuses an unknown event; the test renamed and `requirements.md` regenerated under the Mission 2 records exception. Its reading of "nothing to write" (a system-of-record write only) turned 14 tests' stale and queued to applied, losing C-B5.14's reach to the case's position for stage-only moves; I held the review and put it to the ACE.
