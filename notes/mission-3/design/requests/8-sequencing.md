@@ -23,17 +23,17 @@
 - `tests/functional/test_functional_chain.py::test_two_cases_each_have_their_own_chain` shows that a chain is one case's entries; no test builds entries with no case, which `Envelope` allows and `check_chain` passes as one chain.
 - `tests/contract_examples/test_contract_tender.py::test_q7_each_entry_names_its_predecessor_in_the_envelope_and_no_log_rule_does` shows that the link is the envelope's and that no ledger slot rule names it.
 
-**Options.** This question reopens your ruling 5.1 (Wed 30 Dec 2026, 14:35): (a) keeps it as the ACE read it (C-B3.8, the pipeline supplies each predecessor and the base keeps no head), and (b) to (d) move the link to where the engine gives the entry its sequence index (C-B5.33), so that no caller builds on a head and no retry can lose a race. The chain per case stands under every option. (b) to (d) are constructed for this request from the research record's findings for 6.5 and 6.6.
+**Options.** This question reopens your ruling 5.1 (Wed 30 Dec 2026, 14:35): (a) keeps it as the ACE read it (C-B3.8, the pipeline supplies each predecessor and the base keeps no head), and (b) to (d) move the link to where the engine gives the entry its sequence index (C-B5.33), so that no caller builds on a head and no retry can lose a race. The chain per case stands under (a) to (c); under (d) each case's chain is read from the one chain. One chain for each event kind, request 6's 6.6 (b), is not offered again: no source the research read keeps one (the research record, 6.6), and four options are the limit. (b) to (d) are constructed for this request from the research record's findings for 6.5 and 6.6.
 - (a) The pipeline supplies each case entry's predecessor and the base keeps no head, as today, a retry resends the entry as built, and the events with no case form one chain, as the check passes them today; the contract says so.
 - (b) The engine assigns each case entry's predecessor when it gives the entry its sequence index, so a retry resends the same entry, and the events with no case form one chain, linked the same way.
-- (c) As (b), with the events with no case forming one chain for each event kind.
-- (d) As (b), with the events with no case forming no chain: each carries no predecessor, and the check claims nothing for them.
+- (c) As (b), with the events with no case forming no chain: each carries no predecessor, and the check claims nothing for them.
+- (d) The engine links every item, with a case or none, to the one before it in the canonical sequence, so that the sequence is the one chain and each case's chain is read from it by its key, and a retry resends the same entry.
 
 **What a ruling changes.**
 - (a) C-B3.8, C-B3.9 and C-B3.13 each gain a sentence and C-B3's Version is raised; no `spec/` symbol changes; the link and head pins stay pins of a stated rule, and a new test builds entries with no case; the glossary is unchanged; it bears on 5.1 as ruled (14:35): none, and on 8.5, since no option makes a batch an entry.
-- (b) C-B3.8 says the engine assigns each predecessor at the sequence index, C-B3.13 that a retry resends the entry as built, C-B3.18 and C-B5.33 carry the link, and C-B5.16's working state gains each chain's head; C-B3's and C-B5's Versions are raised; `entry` takes its predecessor from the engine and `check_chain` is unchanged; the head pin turns, and a new test appends, loses the acknowledgement, retries and finds one entry; the glossary is unchanged; it bears on 5.1 as ruled (14:35), whose reading by the ACE (default 10) it replaces, and on 8.5 as in (a).
-- (c) As (b), and C-B3.8 and C-B3.9 name the event kind as the key of a case-less chain; `check_chain` reads the kind; the head pin turns, and a new test builds two kinds of case-less entry; the glossary is unchanged; it bears on 5.1 as ruled (14:35) and on 8.5, as in (b).
-- (d) As (b), and C-B3.8, C-B3.9 and C-B5.18 say the base's case-less events are not chained; `check_chain` refuses a case-less list as unchainable; the head pin turns, and a new test builds case-less entries; the glossary is unchanged; it bears on 5.1 as ruled (14:35) and on 8.5, as in (b).
+- (b) C-B3.8 says the engine assigns each predecessor at the sequence index, C-B3.13 that a retry resends the entry as built, C-B3.18 and C-B5.33 carry the link, and C-B5.16's working state gains each chain's head; C-B3's and C-B5's Versions are raised; `entry` takes its predecessor from the engine and `check_chain` is unchanged; the head pin turns, and a new test appends, loses the acknowledgement, retries and finds one entry; the glossary is unchanged; it bears on 5.1 as ruled (14:35), whose reading by the ACE (WP27 default 10) it replaces, and on 8.5 as in (a).
+- (c) As (b), and C-B3.8, C-B3.9 and C-B5.18 say the base's case-less events are not chained; `check_chain` refuses a case-less list as unchainable; the head pin turns, and a new test builds case-less entries; the glossary is unchanged; it bears on 5.1 as ruled (14:35) and on 8.5, as in (b).
+- (d) C-B3.8 and C-B3.9 say that the canonical sequence is the one chain and a case's chain is read from it by its key, C-B3.13 that a retry resends the entry as built, C-B3.18 and C-B5.33 carry the link, and C-B5.16's working state gains the sequence's head; C-B3's and C-B5's Versions are raised; `entry` takes its predecessor from the engine and `check_chain` checks the whole sequence and reads a case's chain by its key; the head pin and the per-case chain pin turn, and a new test reads two cases' chains from one sequence; the glossary is unchanged; it bears on 5.1 as ruled (14:35), whose chain per case it makes a view of the one chain, and on 8.5 as in (a).
 
 ### 8.2 Several sensors for one variable
 
@@ -158,11 +158,12 @@ These go to you with WP30's text for your explicit sight. None asks a question: 
 - Item 2: with nothing declared, the engine runs as today's resolution does (C-P4.7).
 - Item 3: a late item is refused as a conformance finding, so no refusal type is coined (C-P4.9).
 - Item 4: the ordering's fields name no actor and no role (C-P4.10, C-B5.32).
-- Item 5: a spent identity's span is a ledger slot rule with today as its null, and C-B5.16's bound leaves out the spent identities and the pool (C-P4.12, C-B5.16).
-- Item 6: an actuation carries its player, what was asked and when (C-B1's write, C-B1.15).
-- Item 7: whether a batch's requests read the previous index's state or the batch's is a ledger slot rule, serial by default (C-P4.13, C-B5.35).
+- Item 5: 6.9: a spent identity's span is a ledger slot rule with today as its null, request 6's (b) and (c) becoming declarable, and C-B5.16's bound leaves out the spent identities and the pool (C-P4.12, C-B5.16, C-B5.36).
+- Item 6: 6.10: an actuation carries its player, what was asked and when, as the glossary's *actuation* says, request 6's (b) (C-B1's write, C-B1.15).
+- Item 7: whether a batch's requests read the previous index's state or the batch's is a ledger slot rule, serial by default (C-P4.13, C-B5.35; the ACE, WP30-decisions, 09:41, point 1).
 - Item 8: spent identities and counters are kept by actor across calls, as keys, which C-B4.4 and C-B5.2 are read as not covering (C-B5.36).
 - The counter: the caller gives it with its request (C-P4's Interface, C-P4.11; the ACE, WP30-decisions, 11:33).
-- The identity span's measure is left unstated (C-P4.12).
+- The identity span's measure is left unstated (C-P4.12; the ACE, WP30-decisions, 11:33).
 - The ordering fields: a closed list, the machinery's interface, with the reason each field is kept or left out (C-P4's Interface; the ACE, WP30-decisions, 09:41, point 2).
 - *Unreachable*, under 6.14: the system of record's reading or receipt cannot be determined, where C-B5 said *answer* (C-B5's Interface, the state machines; the ACE, WP31-decisions, 11:33).
+- *Pool*, *batch*, *sequence index* and *counter*: glossary candidates, reported and not adopted (the ACE, WP30-decisions, 09:41).
