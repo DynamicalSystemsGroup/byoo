@@ -151,13 +151,21 @@ def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
     return None if req is None or ev is None else (req.value, ev.value)
 
 
+def _order(k: object) -> str:
+    """A requirement id's place in the order read: its text, or first where that cannot be read."""
+    try:
+        return str(k)
+    except Exception:  # noqa: BLE001  an id whose text cannot be read is still an id
+        return ""
+
+
 def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[object, ...]:
     """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
     if not isinstance(evidence, Mapping):
-        return tuple(sorted(reqs, key=str))
+        return tuple(sorted(reqs, key=_order))
     return tuple(
-        r for r in sorted(reqs, key=str) if r in evidence and evidence[r].rev < reqs[r].rev
+        r for r in sorted(reqs, key=_order) if r in evidence and evidence[r].rev < reqs[r].rev
     )
 
 
@@ -468,9 +476,21 @@ class _Of(type):
         return entries or (v is None and cls.absent)
 
     def fits(cls, e: object) -> bool:
-        return isinstance(e, cls.entry) and all(
-            isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields)
+        return (
+            isinstance(e, cls.entry)
+            and len(e) == len(cls.fields)
+            and all(isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields))
         )
+
+    def found(cls, v: object) -> str:
+        """The shape of ``v`` as found: its type's name, and a mapping's first entry, in key order, that does not fit,
+        by its key and its type's name, never a value; the type's name alone where the key cannot be shown."""
+        bad = [k for k in v if not cls.fits(v[k])] if isinstance(v, Mapping) else []
+        try:
+            k = min(bad, key=_order)  # the first in key order
+            return f"{type(v).__name__} whose entry {k!r} is of type {type(v[k]).__name__}"
+        except Exception:  # noqa: BLE001  no such entry, or a key that cannot be shown: the type's name alone
+            return type(v).__name__
 
 
 NUMBER = (int, float)
@@ -483,7 +503,7 @@ SHAPE["requirements"] = _Of(
 
 def _misfit(value: object, by: str = "the observation", fact: str = "evidence") -> str | None:
     """Why a record of ``fact`` that ``by`` gives is of another shape than its X, else none (C-K2.3)."""
-    shape = None if isinstance(value, SHAPE[fact]) else type(value).__name__
+    shape = None if isinstance(value, SHAPE[fact]) else SHAPE[fact].found(value)
     return shape and f"{by} gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}"
 
 
@@ -502,7 +522,7 @@ def rerun_record(reqs: object, evidence: object) -> dict[str, object]:
     seen = (_seen(k, v) for k, v in (("evidence", evidence), ("requirements", reqs)))
     if (gone := next((g for g in seen if isinstance(g, ex.UnknownFact)), None)) is None:
         return {"rerun": changed(reqs, evidence)}
-    ids = tuple(sorted(reqs, key=str)) if isinstance(reqs, Mapping) else ()
+    ids = tuple(sorted(reqs, key=_order)) if isinstance(reqs, Mapping) else ()
     return {"rerun": ids, "cannot be determined": gone.reason}
 
 
