@@ -1,6 +1,6 @@
 # WP30-U11: trace of the text for Q2 (b) by identity and Q3's two switches
 
-Each change made to WP30-pack (`77e8cf69f`, approved as written at 15:47), with its basis by time: his sixth sitting and the ACE's reading of it (`work-packages/WP30-decisions.md`, Thu 31 Dec 2026, 15:47). Drafted by WP30-U11 on Thu 31 Dec 2026 at 15:52. Versions, as if this unit's were the only change: C-B5 0.13, C-B2 0.6.
+Each change made to WP30-pack (`77e8cf69f`, approved as written at 15:47), with its basis by time: his sixth sitting and the ACE's reading of it (`work-packages/WP30-decisions.md`, Thu 31 Dec 2026, 15:47). Drafted by WP30-U11 on Thu 31 Dec 2026 at 15:52. Versions, as if this unit's were the only change: C-B5 0.13, C-B2 0.6, C-P3 0.5, C-P4 0.6, C-K4 0.5.
 
 | Change | Replaces | Basis (time) |
 |---|---|---|
@@ -10,3 +10,5 @@ Each change made to WP30-pack (`77e8cf69f`, approved as written at 15:47), with 
 | C-B5.16, C-B5.36: the working state holds answers under their identities for the span, and an answer goes with its identity | none | 15:47 (Q2 (b), by identity) |
 | C-B5.37, `sequencing.md` E-12: every execute is replied to with its decision and no answer, awaiting only the oracle's taking of the job; its actor reads the answer later through the move's identity, and an execute with no identity has no readable answer | A later execute replied to with the oracle's finished answer (the ACE, 15:20), and the first execute's reply (the ACE, 15:27), kept only as to awaiting the taking of the job | 15:47 (Q2 (b), by identity), replacing 15:14, 15:20 and 15:27 where they differ |
 | C-B2's Interface (run time), C-B2.6: the binding delivers an execute's answer whenever given, with the move it answers, which the oracle does not see; the bound applies to an estimate's answer, and an execute's late answer is not discarded | The later execute's read within its bound (the ACE, 15:20, 15:27) | 15:47 (Q2 (b)) |
+| C-P3.5, C-K4.4: a fourth-form rule declares two switches with it, *wait* and *judge again*, each on unless declared off, all four combinations allowed; they live in the vector, never in the coupling | none | his ruling, 15:47 (Q3); the ACE's reading, 15:47 |
+| C-B5.35, C-P4.13, C-B5's Refusals: *wait* holds the stale test's judgement again until the batch's earlier receipts clear, within a bound the custodian provisions; *judge again* decides a move with nothing to write against the state the batch's earlier moves left; what each of the four combinations guarantees, under the batch's state only | The claim's two named exceptions (the ACE, 15:02; `work-packages/WP30-U6-trace.md`), which now hold only where a switch is off | 15:47 (Q3) |
