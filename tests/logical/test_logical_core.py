@@ -49,7 +49,7 @@ def test_the_resolution_has_exactly_the_functional_blocks():
     assert [(b.name, b.role, b.tier) for b in RESOLUTION.blocks] == [
         (b.name, b.role, b.tier) for b in byoo.RESOLUTION.blocks
     ]
-    assert len(RESOLUTION.blocks) == 20
+    assert len(RESOLUTION.blocks) == 19
 
 
 def test_the_wires_are_the_functional_ones_plus_w54_and_w55_and_w25_w26_uncoupled():
@@ -112,7 +112,7 @@ def test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1():
 
 def test_the_arcs_are_the_functional_ones_plus_fa1s_three_and_the_tables_agree():
     old, new = influence.ARCS, resolution.ARCS
-    assert (len(old), len(new)) == (61, 63)
+    assert (len(old), len(new)) == (60, 62)
 
     def key(a):
         return (a.source, a.target)
@@ -201,7 +201,7 @@ def test_w25_and_w26_stay_with_an_execute_where_c_k3_and_c_k4_are_null_and_w54_w
 
 
 def test_every_block_is_classified_exactly_once():
-    assert len(board.ROWS) == len(set(board.ROWS)) == 20
+    assert len(board.ROWS) == len(set(board.ROWS)) == 19
     assert list(board.ROWS) == [b.name for b in RESOLUTION.blocks]
     assert {e.classification for e in board.BOARD.values()} <= set(board.CLASSIFICATIONS)
     assert {e.kind for e in board.BOARD.values()} <= {"none", *board.KINDS}
@@ -227,7 +227,7 @@ def test_each_classification_is_consistent_with_the_blocks_tier():
 def test_the_kinds_are_the_boards_six():
     assert board.KINDS == ("function", "sensor", "actuator", "oracle", "custodian", "unassigned")
     assert Counter(e.classification for e in board.BOARD.values()) == {
-        "slot": 11,
+        "slot": 10,
         "component": 7,
         "soldered": 2,
     }
@@ -253,7 +253,7 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
         *(b.name for b in bound),
         "listing evaluation",
     }
-    assert sum(v == "store" for v in items.values()) == 6
+    assert sum(v == "store" for v in items.values()) == 5
     assert {k for k in items if k.startswith("reply.")} == {"reply.processed", "reply.listing"}
 
 
@@ -264,7 +264,6 @@ BLOCK_BOUNDARY = {
     "actuate": "world",
     "identify": "custodian",
     "oracle calls": "custodian",
-    "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
 BOUND_KINDS = {
@@ -274,7 +273,6 @@ BOUND_KINDS = {
     "actuate": "actuator",
     "oracle calls": "oracle",
     "identify": "custodian",
-    "verbose persistence": "custodian",
     "ledger pipeline": "custodian",
 }
 FUNCTION_SLOTS = {"state check", "metric evaluation", "advance"}
@@ -410,9 +408,8 @@ def test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_
     }
 
 
-def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check():
-    for name in ("verbose persistence", "ledger pipeline"):
-        assert not out_of(name)
+def test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check():
+    assert not out_of("ledger pipeline")
     roles = {b.name: b.role for b in RESOLUTION.blocks}
     for w in (*RESOLUTION.wires, *RESOLUTION.cross):
         if roles[w.source.name] is Role.CONTROL:

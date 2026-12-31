@@ -23,9 +23,9 @@ APPLIED = MoveResult("applied", ("confirmed",))
 UNKNOWN = MoveResult("queued")
 
 
-def ask(action: str, case: str) -> dict:
+def ask(action: str, case: str, identity: str | None = None) -> dict:
     return {
-        "request": {"credential": "tok-guard", "draft": Act(action, case, {})},
+        "request": {"credential": "tok-guard", "draft": Act(action, case, {}, identity)},
         "disturbance input": {"disturbance": Shock()},
     }
 
@@ -116,12 +116,47 @@ def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move
     }  # the contract held no entry, so nobody is inside
     assert x["held"].n == 2  # each counted as an action processed
     assert first["reply.result"].move_result == says == retry["reply.result"].move_result
-    assert {f.name for f in fields(Act)} == {"action", "case", "params"}  # nothing in a move or
     assert {f.name for f in fields(MoveResult)} == {
         "kind",
         "written",
         "changes",
-    }  # a receipt names a retry's identity
+    }  # a receipt names no retry's identity
+
+
+@pytest.mark.parametrize("says", [UNKNOWN, None], ids=["queued", "nothing"])
+def test_q2_a_retry_with_the_moves_identity_actuates_nothing_and_returns_the_first_moves_state(
+    says,
+):
+    w = dg.world()
+    lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=says)
+    binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
+    x, (first, retry) = play(binding, w, ("enter", "b1", "m1"), ("enter", "b1", "m1"))
+    assert w.record(("b1", "confirmed")) == (True, 2)  # the write counter is one
+    assert lossy.attempts == [APPLIED]
+    assert first["reply.result"].move_result == says == retry["reply.result"].move_result
+    assert x["held"].n == 2 and x["held"].sigma == {"b1": None, "b2": None}
+
+
+def test_q2_two_badges_with_one_identity_each_resolve_their_own_move():
+    w = dg.world()
+    lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=UNKNOWN)
+    binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
+    _, (one, two) = play(binding, w, ("enter", "b1", "m1"), ("enter", "b2", "m1"))
+    assert [w.record((b, "confirmed")) for b in dg.BADGES] == [(True, 2), (True, 2)]
+    assert lossy.attempts == [APPLIED, APPLIED]
+    assert one["reply.result"].move_result == UNKNOWN == two["reply.result"].move_result
+
+
+def test_q2_a_repeat_of_an_applied_entry_is_not_decided_again_though_the_badge_is_now_inside():
+    w = dg.world()
+    binding = bd.bind(dg.gate(), [dg.records(w)], dg.actuator(w), dg.custodian())
+    x, (first, again) = play(binding, w, ("enter", "b1", "m1"), ("enter", "b1", "m1"))
+    assert x["held"].sigma["b1"] == Pos("inside")  # a second enter is not afforded at inside
+    assert isinstance(again["decide.decision"], ex.Permissible)
+    assert again["reply.result"].move_result == first["reply.result"].move_result == APPLIED
+    assert w.record(("b1", "confirmed")) == (True, 2)
+    kinds = [e.kind for e in again["raise events.events"]]
+    assert kinds == ["decision"]
 
 
 def test_q2_a_dropped_receipt_lets_a_second_badge_enter_the_occupied_berth():

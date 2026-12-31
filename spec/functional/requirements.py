@@ -295,7 +295,9 @@ def _wires(ids: Sequence[str]) -> str:
 def _realised(r: dict) -> str:
     parts = ["§" + ", §".join(r["sections"])]
     if r["blocks"]:
-        parts.append("; ".join(r["blocks"]) if len(r["blocks"]) < 20 else "every block")
+        parts.append(
+            "; ".join(r["blocks"]) if len(r["blocks"]) < len(byoo.BLOCKS) else "every block"
+        )
     if r["wires"]:
         ids = expand(r["wires"])
         parts.append("every wire" if set(ids) >= set(wires()) else _wires(ids))

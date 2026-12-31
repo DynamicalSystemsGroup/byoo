@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | WP14d, deliverable D-1 (`work-packages/WP14d-scope-of-work.md`). Accepted by the chief engineer through A-14 on 27 Dec 2026 at 16:27 (`work-packages/WP14d-decisions.md`) |
-| **What it is** | The twenty blocks of the functional resolution (`notes/mission-2/functional/spec.md` 4.2; `spec/functional/byoo.py`, `BLOCKS`), each classified once: soldered by the base, a base component driven by declarations, or a slot of a named kind |
+| **What it is** | The nineteen blocks of the functional resolution (`notes/mission-2/functional/spec.md` 4.2; `spec/functional/byoo.py`, `BLOCKS`), each classified once: soldered by the base, a base component driven by declarations, or a slot of a named kind |
 | **Source** | The spec's 4.2 table, its tiers, 6.5, and the scope's G1, R-1, R-4 and FA-1's additions list. No block, wire, type or tier is added |
 | **Machine-checkable** | The table in the last section, whose block names and tiers a later unit's test compares with `byoo.BLOCKS` |
 
@@ -83,7 +83,6 @@ Each bound block is filled by a rig's systems of record or settings, not by a de
 | observation | Policy | sensor | `move: Move`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The rig's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the game's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
 | oracle calls | Policy | oracle | `questions: MeasureInputs` | `raw: Measures` | custodian (it hosts the oracle) | The rig's oracles, which compute the measures $\ell_i$, any oracle; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
 | actuate | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | world | The rig's systems of record: the actuated write's change $\delta_{a,p}$ and the result $\mathrm{ans}$, under the base's stale test; an execute or a read actuates but writes nothing (I-2) | Never null |
-| verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The rig's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
 | ledger pipeline | ControlAction | custodian (storage adapter) | `payloads: Payloads` | `entries: Entries` | custodian | The rig's stores $\mathcal S$, bound to backends, under the base's envelope $\mathrm{Env}$ and hash $H$ | Dropped with the ledger slot |
 
 ## 3. FA-1 on the board
@@ -93,7 +92,7 @@ FA-1 adds no block (its additions list: wires W-54 and W-55 from `metric evaluat
 - An **oracle** is the oracle calls' kind: any machine outside the game, whether the expected-metric impact, a forecast or another. It is hosted by the custodian.
 - The **oracle pattern** is named by its hooks, and the board places them on the blocks the spec already has: *when* (stage, affordance, grants and guards) is the state check and the role check; *scope* is measure inputs, which attaches the scoped context (the board, not the user's oracle, as the scope's default has it); *process* is oracle calls, the oracle slot; *interpret* is metric evaluation, a function slot.
 - The hooks are declarations on no new block. Where they are declared is flagged (F-5).
-- The listing evaluation of the players' loop is not one of the twenty blocks of section 4's resolution. Spec 1.1 tiers it bound, supplied by the rig, and I-5 has `spec/logical/` run it. This record does not classify it (F-4).
+- The listing evaluation of the players' loop is not one of the nineteen blocks of section 4's resolution. Spec 1.1 tiers it bound, supplied by the rig, and I-5 has `spec/logical/` run it. This record does not classify it (F-4).
 
 ## 4. Consistency with the tier
 
@@ -117,12 +116,11 @@ The rule: an abstract block is soldered by the base; a concrete block is a base 
 | actuate | bound | slot | actuator | It actuates (G1) |
 | advance | concrete | slot | function | $\tau_a$ is the game's map over the action's parameters (1.4) |
 | raise events | concrete | base component | none | $E_P$ and $E_D$ are kinds with their triggers and payloads (2.4) |
-| verbose persistence | bound | slot | custodian | A storage adapter (G1) |
 | ledger rules | concrete | base component | none | $N_B$, $N_P$, $N_D$ and $\mathrm{Log}$ name kinds, fields and stores (2.4) |
 | ledger pipeline | bound | slot | custodian | Storage adapters (G1) |
 | reply | abstract | soldered | none | The base alone fills it |
 
-By tier, two are abstract (both soldered), ten concrete (seven base components and three function slots) and eight bound (eight slots: one sensor, one actuator, one oracle, three custodian, two unassigned). Soldered blocks and components together are nine of the twenty, and eleven are slots (three function, eight bound): every block but the slots is the base's, as 6.5 and G1 have it.
+By tier, two are abstract (both soldered), ten concrete (seven base components and three function slots) and seven bound (seven slots: one sensor, one actuator, one oracle, two custodian, two unassigned). Soldered blocks and components together are nine of the nineteen, and ten are slots (three function, seven bound): every block but the slots is the base's, as 6.5 and G1 have it.
 
 **The concrete blocks with a game-supplied computation that is not a base form.** Three: the state check (the named conditions $\varphi$), metric evaluation (the conditioning maps $\mathrm{cond}_i$) and advance (the position maps $\tau_a$). In each the spec declares only that the map exists, with its signature, and gives no form for its body. The other seven concrete blocks declare tables, bindings, kinds, choices of form and weights, which the base evaluates, so they are components. The metric evaluation's $\mathrm{cond}_i$ is a declaration in the sense of the part's declarations (2.1: "a conditioning map $\mathrm{cond}_i$"), but a map with no base form, so it is a function slot. The same slot carries FA-1's *interpret* hook, which is also a function the game writes.
 
@@ -139,7 +137,7 @@ In the order of the user's workflow: declare the five parts, then fill the three
 7. **Sensors** (observation): adapters that read the variables the declarations name and report outside change; a clock read is a sensor (19:29).
 8. **Actuators** (actuate): the systems of record that apply the writes, answer, and decline.
 9. **Oracles** (oracle calls): any oracle, hosted by the custodian, one per measure and any others an execute calls.
-10. **The custodian's plugins**: the authority (identify), the stores and the persisting hookup (verbose persistence, ledger pipeline), and the clock sensor (19:31), which is a plugin and no block.
+10. **The custodian's plugins**: the authority (identify), the stores (ledger pipeline), and the clock sensor (19:31), which is a plugin and no block.
 
 What a game declares, in the board's sense, is items 1 to 5's declarations and the three game-written maps among them. A rig fills 7 to 10 and, with the agent and the world, request and disturbance input (F-1).
 
@@ -150,7 +148,7 @@ Left undetermined by the spec, as this classification needs it. None is decided 
 - **F-1. Request and disturbance input have no kind (resolved provisionally: kind `unassigned`).** The scope's G1 names four slot kinds and the custodian's plugins. Request (the agent's credential and draft, players) and disturbance input (the world's outside change and the dispositions of the systems of record) are bound blocks filled from outside the base, but the agent and the world are not sensors, actuators, oracles or custodian plugins. The board classifies both as slots of the provisional kind `unassigned`, so that the table has exactly one classification per block, and leaves the naming to the architect; they sit on the players and world boundaries as ports, not as slots of those parts (PM ruling, 27 Dec 00:10, item 3).
 - **F-2. The test for a function slot is the board's derivation, not the spec's (open).** The spec states tiers (4.2) and that every block but the slots is a component (6.5), but gives no criterion for when a declaration is a base form. The board derived it (section 1): the spec gives a base form for grants, $\mu$, names, $\beta_i$, rule forms, event kinds and $\mathrm{Log}$, and none for $\varphi$, $\mathrm{cond}_i$ and $\tau_a$. If the logical level gives a condition language, a conditioning form or a position table, the state check, metric evaluation or advance become components with no change to the tier.
 - **F-3. The payload and log declarations' form (open).** The spec says each event kind is declared "with what raises it and its payload" (2.4) and gives $\mathrm{Log}$ as a map from the event, positions and observation to a payload, whose output form "is the game's" (the docstring of `Payloads` in `spec/functional/byoo.py`; 7.3 leaves the data standard to the logical level). The board classifies raise events and ledger rules as components, reading the payload as a selection of what the event, $\sigma$ and $\hat\xi$ carry. If a payload may be computed by a game function, both are function slots.
-- **F-4. Listing evaluation (open).** Not one of the twenty blocks, so not classified here. Spec 1.1 tiers it bound, supplied by the rig; I-5 has `spec/logical/` run it; its kind is not given (it reads held state).
+- **F-4. Listing evaluation (open).** Not one of the nineteen blocks, so not classified here. Spec 1.1 tiers it bound, supplied by the rig; I-5 has `spec/logical/` run it; its kind is not given (it reads held state).
 - **F-5. The home of FA-1's declarations (resolved: the rules, 26 Dec 21:35 (7)).** $\mathrm{Rel}_a$, each action's kind and each execute's hooks are declared with no block. The board puts them with the process (items of the action), by the scope's *(default)*, but the part is not stated.
 - **F-6. Null filling of `processed` (resolved: the hooks fill the metric blocks, `resolution.minimal(execute=True)`).** FA-1 adds `metric evaluation.processed` and keeps W-25 and W-26 for an execute where C-K3 and C-K4 are null, but states no null filling for the new port when the metric part is null and an execute is declared (FR-48's third case covers only the closed-loop port).
 - **F-7. Boundary of the function slots (resolved).** The three function slots have boundary "none (inside the engine)"; their declarations arrive as command's versioned mandate through the custodian's medium (`boundaries.md` 4, 5).
@@ -225,10 +223,6 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: concrete
   classification: component
   kind: none
-- block: verbose persistence
-  tier: bound
-  classification: slot
-  kind: custodian
 - block: ledger rules
   tier: concrete
   classification: component

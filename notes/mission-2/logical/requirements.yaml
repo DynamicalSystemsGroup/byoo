@@ -249,7 +249,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
-      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution
       - tests/logical/test_logical_records.py::test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role
       - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the resolution, so no test of the logical level can show it"
@@ -263,7 +263,7 @@ requirements:
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check
       - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in
       - "inspection: the players read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
@@ -337,9 +337,8 @@ requirements:
   - id: LR-21
     statement: >-
       A processed result that informed an action shall be recorded exactly when a ledger rule names
-      the decision kind or verbose persistence is on (a persisting hookup is bound), and otherwise
-      nothing shall be persisted.
-    traces_to: [FA-1 I-1, FR-33, FR-38, FR-35, "18:35"]
+      the decision kind, and otherwise nothing shall be persisted.
+    traces_to: [FA-1 I-1, FR-33, FR-38, FR-36, "18:35"]
     serves: [R-8]
     records: [FA-1.md]
     verified_by:
@@ -399,7 +398,7 @@ requirements:
     statement: >-
       Reads and executes shall be refused like any action, as not permissible to the role, not
       afforded or broken by a rule, and a read or execute shall be recorded exactly when a rule names
-      its kind or verbose persistence is on (a persisting hookup is bound).
+      its kind.
     traces_to: [FA-1 item 2, "18:17", "19:39", FR-52a, FR-8]
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]

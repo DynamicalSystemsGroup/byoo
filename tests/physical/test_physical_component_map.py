@@ -191,8 +191,8 @@ def _logical_id_exists(lid: str) -> bool:
 
 def test_the_required_set_is_the_real_one():
     need = _required()
-    assert len(_board_blocks()) == 20
-    assert sum(1 for v in need.values() if v == "store") == 6
+    assert len(_board_blocks()) == 19
+    assert sum(1 for v in need.values() if v == "store") == 5
     assert "listing evaluation" in need
     assert "W-54" in need and "CL-5" in need
 
