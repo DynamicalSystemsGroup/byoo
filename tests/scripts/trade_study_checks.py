@@ -343,6 +343,7 @@ def form_problems(text: str, root: Path) -> list[str]:
     number = re.compile(r"(\d+\.\d+)(?=[,:;\s).]|$)")
 
     def checked(cid: str, version: str | None, shown: str) -> None:
+        cid = cid.upper()
         if version is None:
             problems.append(f"{cid} ({shown}): the cited Version cannot be read")
         elif cid not in have:
@@ -353,7 +354,11 @@ def form_problems(text: str, root: Path) -> list[str]:
     for cid, inner in bracket.findall(text):
         if re.match(r"\s*versions?", inner, re.IGNORECASE):
             m = re.match(r"\s*versions?\s+" + number.pattern, inner, re.IGNORECASE)
-            checked(cid, m.group(1) if m else None, inner.strip())
+            if m and re.match(r"\s*versions\b", inner, re.IGNORECASE):
+                for each in number.findall(re.split(r"[:;]", inner)[0]):
+                    checked(cid, each, inner.strip())
+            else:
+                checked(cid, m.group(1) if m else None, inner.strip())
     for cid, _, after in comma.findall(text):
         m = number.match(after)
         checked(cid, m.group(1) if m else None, f"Version {after}")
