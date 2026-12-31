@@ -238,12 +238,57 @@ class Shock:
     disposition: str = "answer"
 
 
+RECEIPT_KINDS = ("done", "mismatch", "declined")
+"""What a receipt says (C-B1): the write is done, the token mismatched, or the authority declined it."""
+DECLARED = ("compensated", "deferred", "staged")
+"""The outcomes a declined write may declare (C-B5.15)."""
+UNKNOWN = "unknown"
+"""The status of an actuation sent that has no receipt (C-B5.16): only a receipt changes it."""
+
+
+@dataclass(frozen=True)
+class Receipt:
+    """A receipt: what the authority answered to the actuation of the queued move ``key`` on ``case`` (C-B5.27).
+
+    ``key`` is the move's identity or, where it has none, the index n of the resolution that sent it (C-B5.26).
+    ``declared`` names the outcome a declined write declared.
+    """
+
+    case: str | None
+    key: object
+    kind: str
+    declared: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in RECEIPT_KINDS:
+            raise ValueError(f"a receipt's kind is one of {RECEIPT_KINDS}, not {self.kind!r}")
+        if (self.kind == "declined") != (self.declared in DECLARED):
+            raise ValueError(f"a declined receipt names one of {DECLARED}, no other receipt one")
+
+    @property
+    def event(self) -> str:
+        """The event of the move machine this receipt is (C-B5.25)."""
+        return f"the receipt is {self.kind}" + (f" as {self.declared}" if self.declared else "")
+
+
+@dataclass(frozen=True)
+class Queued:
+    """A queued move: its ``key``, its ``move`` and what it does when done: the position ``after`` it and ``y``, or none."""
+
+    key: object
+    move: Act
+    after: Pos | None = None
+    y: object = None
+
+
 @dataclass(frozen=True)
 class HeldState:
     """The held state (σ, y, n) and the identities spent: each held case's position or none, the last assessment, the index.
 
     ``spent`` maps a case and an identity (C-B5.26) to the first move that spent it: its decision and its state, the
     state none where its receipt said nothing. The case's position lives here too (C-B5.16), and so do the identities a case has spent.
+    ``queue`` holds, per case, its queued moves: each has an actuation with no receipt, so its status is unknown
+    (C-B5.16); a case with none has no entry.
     """
 
     sigma: Mapping[str, Pos | None]
@@ -252,6 +297,42 @@ class HeldState:
     spent: Mapping[tuple[str | None, str], tuple[Permissible, MoveResult | None]] = field(
         default_factory=dict
     )
+    queue: Mapping[str, tuple[Queued, ...]] = field(default_factory=dict)
+
+
+def key_of(move: Act, n: int) -> object:
+    """The key a receipt names a move by: its identity or, with none, the index ``n`` of the resolution that sent it.
+
+    The actuation carries it: the actuator is given the move and ``held.n``, and the queue is keyed by it (C-B5.27).
+    """
+    return n if move.identity is None else move.identity
+
+
+def status_of(held: HeldState) -> dict[str, str]:
+    """The status of each case with an actuation sent and no receipt: ``"unknown"`` (C-B5.16)."""
+    return {case: UNKNOWN for case, moves in held.queue.items() if moves}
+
+
+def settle(held: HeldState, receipts: Sequence[Receipt]) -> tuple[HeldState, tuple[Receipt, ...]]:
+    """The held state once ``receipts`` have settled the queued moves they name, and the receipts that named none (C-B5.27).
+
+    A receipt settles by the move machine: done applies the move, mismatch and declined as compensated make it
+    stale, declined as deferred or staged leave it queued. A receipt that names no queued move, because the key is
+    unknown or the move is already applied or stale, changes nothing and is returned as unmatched.
+    """
+    sigma, y = dict(held.sigma), held.y
+    queue, stray = {c: list(q) for c, q in held.queue.items()}, []
+    for r in receipts:
+        hit = next((q for q in queue.get(r.case, ()) if q.key == r.key), None)
+        if hit is None:
+            stray.append(r)
+        elif (state := next_state("Move", "queued", r.event)) != "queued":
+            queue[r.case].remove(hit)
+            if state == "applied":
+                sigma[r.case] = hit.after if hit.after is not None else sigma[r.case]
+                y = hit.y if hit.y is not None else y
+    kept = {c: tuple(q) for c, q in queue.items() if q}
+    return replace(held, sigma=sigma, y=y, queue=kept), tuple(stray)
 
 
 CHANGE_KINDS = ("move", "forecast", "observation")
