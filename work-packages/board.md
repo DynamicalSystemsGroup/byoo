@@ -222,7 +222,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U12 | glossary writer | WP30-join | merged | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
 | WP30-join | PM | — | merged | U10, U11, U12 | approved by him as written (seventh sitting, 17:16); the rename check's exception for *envelope*; gate 4027 passed, CI green; merged `9a70f0eeb` |
 | WP30-U13 | interface designer | — | merged | join | his seventh-sitting answers as text; approved by him as written (eighth sitting); gate 4052 passed, CI green; merged `f94c67e92` |
-| WP30-U14 | records | WP30-U14 | in review | U13 | the closing records: request 8's Ruled row, the batch boundary (C-P4 0.7, a low-level call), D-5, progress, and C-B5.37's read aligned with C-B5.31 and C-B5.34 (C-B5 0.17) (brief `briefs/wp30-u14-brief.txt`) |
+| WP30-U14 | records | — | merged | U13 | the closing records: request 8's Ruled row, the batch boundary (C-P4 0.7, a low-level call), D-5, progress, and C-B5.37's read aligned with C-B5.31 and C-B5.34 (C-B5 0.17); review PASS WITH FIXES, rounds verified; gate 4058 passed, CI green; merged `0e26ce8c6` |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -237,8 +237,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4l | Python developer | — | merged | U4k | the rest of U4k: measures that raise in eligibility and letters (brief `briefs/wp31-u4l-brief.txt`); merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
 | WP31-U4m | Python developer | — | merged | U4l | F1, F2 and the shapes as types (brief `briefs/wp31-u4m-brief.txt`); review PASS WITH FIXES; merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
 | WP31-U4n | Python developer | — | merged | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`), delta PASS; stack gate 4052 passed, CI green; merged `b0219db64` |
-| WP31-U6a | Python developer | WP31-U6a | reviewed | stack | the frozen list's named fixes: entry length, which entry misfits, unshowable keys (brief `briefs/wp31-u6a-brief.txt`); review PASS WITH FIXES, delta PASS; gate next |
-| WP31-U6c | Python developer | WP31-U6c | active | U6a | a requirements key with no canonical form escapes resolve, a defect on dev (brief `briefs/wp31-u6c-brief.txt`) |
+| WP31-U6a | Python developer | — | merged | stack | the frozen list's named fixes (brief `briefs/wp31-u6a-brief.txt`); review PASS WITH FIXES, delta PASS; gate 4058 passed, CI green; merged `d301f3e8b` |
+| WP31-U6c | Python developer | WP31-U6c | in review | U6a | a key, a move value or a number Log cannot hash escapes resolve, a defect on dev (brief `briefs/wp31-u6c-brief.txt`); review PASS WITH FIXES; round in delta review |
+| WP31-U6d | Python developer | WP31-U6d | active | U6a | a draft's identity, case or action Log cannot hash escapes every game's intake, a defect on dev (brief `briefs/wp31-u6d-brief.txt`) |
 | WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
