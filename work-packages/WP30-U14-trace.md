@@ -40,7 +40,7 @@ Calls made in writing. Each is a preferred default under MISSION-3-decisions 17:
 
 ## The progress line
 
-`WP30-progress.md` has lines only up to U3a (09:58). The brief asks for a closing line for U10 to U14. The line written covers those units with their first and last commits, the join's and U13's sent heads and merges, and the gates. U3b to U9, and the pack, have no progress line. U3b to U9 and the pack were then given lines in item 7.
+`WP30-progress.md` has lines only up to U3a (09:58). The brief asks for a closing line for U10 to U14. The line written covers those units with their first and last commits, the join's and U13's sent heads and merges, and the gates. U3b to U9, and the pack, had no progress line. U3b to U9 and the pack were then given lines in item 7.
 
 ## Item 6: the read at a job's bound (WP32-U6's delta review, relayed by PM14)
 
