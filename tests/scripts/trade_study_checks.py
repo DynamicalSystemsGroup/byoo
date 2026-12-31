@@ -8,7 +8,10 @@ the thirteen ids) is written here as data, from the scope, and never read from a
 from __future__ import annotations
 
 import ast
+import random
 import re
+from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 
 INDEX_REL = "notes/mission-3/design/README.md"
@@ -44,6 +47,8 @@ SKELETON = [
     "Q4's seam",
     "How to read a study",
 ]
+DRAWS = 20_000
+DEFAULT_SEED = 4
 PHYSICAL = re.compile(r"phase 3's|physical choice")
 
 # --- reading -----------------------------------------------------------------------------------------
@@ -410,9 +415,10 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
         return None, ["numbers: the criteria table rows differ in width from its header"]
     ids = [plain(r[head.index("id")]) for r in ct[0][2:]]
     try:
-        weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
+        exact = [Fraction(plain(r[head.index("weight")])) for r in ct[0][2:]]
     except ValueError as err:
         return None, [f"numbers: a weight cell is not a plain number ({err})"]
+    weights = [float(x) for x in exact]
     if abs(sum(weights) - 1) < 1e-6:
         scale = 1.0
     elif abs(sum(weights) - 100) < 1e-6:
@@ -448,7 +454,11 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
         {
             "ids": ids,
             "w": [x * scale for x in weights],
-            "scale": 1 / scale,  # the study's top weight: 1 for decimals, 100 for points
+            "scale": Fraction(1)
+            if scale == 1.0
+            else Fraction(100),  # the top weight: 1 for decimals, 100 for points
+            "wx": [x * Fraction(scale).limit_denominator(100) for x in exact],
+            "digits": 3 if scale == 1.0 else 2,  # the precision a flip point is stated to
             "options": [plain(c).split()[0] for c in st[0][0][1:]],
             "S": [cells[i] for i in ids],
             "totals": stated,
@@ -469,15 +479,143 @@ def winners(tot: list[float]) -> list[int]:
     return [j for j, t in enumerate(tot) if round(t, 9) == top]
 
 
+def breakpoints(st: dict, k: int) -> list[tuple[str, Fraction, list[str]]]:
+    """Every crossing at which the leader changes as the weight of criterion `k` runs across its range.
+
+    The other weights are scaled in proportion (w_j (1 - x) / (1 - w_k)). Each total is a line in x, so the leader's
+    changes are found exactly, in closed form: the pairwise crossings inside the range, and the leader (the set of
+    leaders, where lines coincide) between each two. A breakpoint is (`above` or `below` the base weight, its weight
+    on the study's scale, the options that lead past it, away from the base).
+    """
+    w = st["wx"]
+    share = [x / sum(w) for x in w]
+    rest = 1 - share[k]
+    if rest == 0:
+        return []
+    n_o = len(st["S"][0])
+    icpt = [
+        sum(share[i] / rest * st["S"][i][o] for i in range(len(share)) if i != k)
+        for o in range(n_o)
+    ]
+    slope = [st["S"][k][o] - icpt[o] for o in range(n_o)]
+    cuts = {Fraction(0), Fraction(1)}
+    for o in range(n_o):
+        for p in range(o + 1, n_o):
+            if slope[o] != slope[p]:
+                x = (icpt[p] - icpt[o]) / (slope[o] - slope[p])
+                if 0 < x < 1:
+                    cuts.add(x)
+    cuts_sorted = sorted(cuts)
+
+    def leaders(x: Fraction) -> frozenset[int]:
+        tot = [icpt[o] + slope[o] * x for o in range(n_o)]
+        return frozenset(o for o in range(n_o) if tot[o] == max(tot))
+
+    sides = [leaders((a + b) / 2) for a, b in pairwise(cuts_sorted)]
+    found: list[tuple[str, Fraction, list[str]]] = []
+    for x, left, right in zip(cuts_sorted[1:], sides, sides[1:], strict=False):
+        if left != right:
+            above = x > share[k]
+            past = right if above else left
+            found.append(
+                (
+                    "above" if above else "below",
+                    x * st["scale"],
+                    [st["options"][o] for o in sorted(past)],
+                )
+            )
+    return found
+
+
+def draws(st: dict, seed: int, kind: str, n: int = DRAWS) -> list[Fraction]:
+    """The count of the 20,000 draws each option leads, exactly; a tie shares the draw equally."""
+    rng = random.Random(seed)
+    n_c, n_o = len(st["w"]), len(st["S"][0])
+    count = [Fraction(0)] * n_o
+    for _ in range(n):
+        if kind == "weights":
+            x = [rng.expovariate(1.0) for _ in range(n_c)]
+            w, s = [v / sum(x) for v in x], st["S"]
+        else:
+            w, s = st["w"], [[0] * n_o for _ in range(n_c)]
+            for j in range(n_o):
+                for i in range(n_c):
+                    s[i][j] = min(5, max(1, st["S"][i][j] + rng.choice((-1, 0, 1))))
+        lead = winners(totals(w, s))
+        for j in lead:
+            count[j] += Fraction(1, len(lead))
+    return count
+
+
+def stated_flips(robust: list[str]) -> dict[str, list[tuple[str, str, str | None]]]:
+    """The flip clauses a Robustness section states, by criterion id: (direction, figure, who leads).
+
+    From a sweep table (`above n, X leads`, `below n, X leads`, `none`), or from sentences reading
+    `criterion k ... above n`, which name no leader.
+    """
+    flips: dict[str, list[tuple[str, str, str | None]]] = {}
+    for t in tables(robust):
+        if plain(t[0][0]).lower().startswith("criterion"):
+            for r in t[2:]:
+                found = re.findall(r"(above|below) (\d+(?:\.\d+)?)(?:,? (\w+) leads)?", r[1])
+                flips.setdefault(plain(r[0]).split()[0], []).extend(
+                    (d, n, who or None) for d, n, who in found
+                )
+    prose = " ".join(line for line in robust if not line.lstrip().startswith("|"))
+    for cid, way, figure in re.findall(
+        r"[Cc]riterion (\w+)\b(?:[^.\n]|\.(?=\d))*?(above|below) (\d+(?:\.\d+)?)", prose
+    ):
+        flips.setdefault(cid, []).append((way, figure, None))
+    return flips
+
+
+def tie_mentions(robust: list[str]) -> dict[str, bool]:
+    """Whether a criterion's row of the sweep table, or its sentence, says `tie`."""
+    said: dict[str, bool] = {}
+    for t in tables(robust):
+        if plain(t[0][0]).lower().startswith("criterion"):
+            for r in t[2:]:
+                said[plain(r[0]).split()[0]] = "tie" in r[1]
+    for line in robust:
+        for cid in re.findall(r"[Cc]riterion (\w+)\b", line):
+            said[cid] = said.get(cid, False) or "tie" in line
+    return said
+
+
+def stated_shares(rest: str) -> dict[str, str]:
+    """The `Option n%` shares at the start of `rest` as written (`C, D and E 0.0%` gives each of C, D and E)."""
+    cut = re.search(r"\.(?=\s|$)|\((?![\d,]+ draws\))", rest)
+    shares: dict[str, str] = {}
+    for names, figure in re.findall(
+        r"([A-Za-z][\w ,-]*?)\s+(\d+(?:\.\d+)?)%", rest[: cut.start() if cut else None]
+    ):
+        for name in re.split(r",\s*|\s+and\s+", names.strip()):
+            if name:
+                shares[name] = figure
+    return shares
+
+
+SHARE_LINES = (
+    ("Random weights", "weights", r"Random weights\**\s*\(([^)]*)\):\s*(.*)"),
+    (
+        "Cell shifts",
+        "cells",
+        (
+            r"(?:Cell shifts|Cells shifted by one point|Each cell varied by up to one point"
+            r"|Each score shifted by -1, 0 or \+1)\**\s*\(([^)]*)\):\s*(.*)"
+        ),
+    ),
+)
+
+
 def number_problems(text: str) -> list[str]:
-    """R-6: the weights, the stated totals and the lead (a tie for it stated and verified)."""
+    """R-5 and R-6: the weights, totals, lead (a tie stated and verified), flip points and the two draw sets."""
     st, problems = parse_study(text)
     if st is None:
         return problems
     robust = block(text, "Robustness") or []
-    flat = " ".join(
-        line for line in robust if not line.lstrip().startswith("|")
-    )  # prose, not sweep rows
+    flat = " ".join(robust)
+    prose = " ".join(line for line in robust if not line.lstrip().startswith("|"))  # not sweep rows
     for name, want, got, d in zip(
         st["options"], st["totals"], totals(st["w"], st["S"]), st["places"], strict=True
     ):
@@ -487,7 +625,7 @@ def number_problems(text: str) -> list[str]:
     names = [st["options"][j] for j in lead]
     claims = []
     for m in re.finditer(
-        r"\b((?:\w+,\s*)+(?:and )?\w+|(?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat
+        r"\b((?:\w+,\s*)+(?:and )?\w+|(?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", prose
     ):
         names_in = re.split(r",\s*(?:and\s+)?|\s+and\s+", m.group(1))
         if not all(n in st["options"] for n in names_in):
@@ -503,7 +641,112 @@ def number_problems(text: str) -> list[str]:
         problems.append(
             f"tie: the base totals tie for the lead ({', '.join(names)}) and the study does not say so"
         )
+    if len(lead) == 1:
+        problems += flip_problems(st, robust)
+    method = re.search(r"seed (\d+)", flat)
+    for label, kind, pattern in SHARE_LINES:
+        m = re.search(pattern, flat)
+        if not m:
+            problems.append(f"{label}: no line stating its shares")
+            continue
+        stated_n = re.search(r"([\d,]+) draws", m.group(1))
+        n = int(stated_n.group(1).replace(",", "")) if stated_n else DRAWS
+        own = re.search(r"seed (\d+)", m.group(1)) or method
+        counts = draws(st, int(own.group(1)) if own else DEFAULT_SEED, kind, n)
+        want = stated_shares(m.group(2))
+        for name, count in zip(st["options"], counts, strict=True):
+            exact = count * 100 / n
+            if name in want and abs(Fraction(want[name]) - exact) > Fraction(1, 10):
+                problems.append(
+                    f"{label}: {name} states {want[name]}%, computed {float(exact):.1f}% (within 0.1)"
+                )
+            elif name not in want and exact > Fraction(1, 10):
+                problems.append(f"{label}: {name} is not stated and computed {float(exact):.1f}%")
     problems += unranked_problems(text)
+    return problems
+
+
+def digits_of(figure: str) -> int:
+    """The decimals a figure is stated to."""
+    return len(figure.split(".")[1]) if "." in figure else 0
+
+
+def flip_problems(st: dict, robust: list[str]) -> list[str]:
+    """R-5: each criterion's stated crossings against every computed one (the leader's changes), to the stated precision.
+
+    A stated figure passes within one unit of its own last digit; a crossing found by one side only is an error;
+    a stated end-of-range tie must be true, and an unstated one is not required.
+    """
+    problems: list[str] = []
+    stated = stated_flips(robust)
+    for k, cid in enumerate(st["ids"]):
+        computed = breakpoints(st, k)
+        have = stated.get(cid, [])
+        matched: set[int] = set()
+        for way, figure, who in have:
+            margin = Fraction(1) / 10 ** digits_of(figure)
+            hit = [
+                i
+                for i, (d, x, past) in enumerate(computed)
+                if d == way and abs(x - Fraction(figure)) <= margin and (who is None or who in past)
+            ]
+            if hit:
+                matched |= set(hit)
+            else:
+                near = [
+                    f"{d} {float(x):.{max(digits_of(figure), 2)}f} ({', '.join(p)} lead)"
+                    for d, x, p in computed
+                ]
+                close = [
+                    p for d, x, p in computed if d == way and abs(x - Fraction(figure)) <= margin
+                ]
+                if close and who is not None:
+                    problems.append(
+                        f"flip: criterion {cid} {way} {figure} names {who}, computed {', '.join(close[0])}"
+                    )
+                else:
+                    problems.append(
+                        f"flip: criterion {cid} states {way} {figure}, but none exists there (computed {near or 'none'})"
+                    )
+        for i, (d, x, past) in enumerate(computed):
+            if i not in matched:
+                problems.append(
+                    f"flip: criterion {cid} flips the leader {d} {float(x):.{st['digits']}f} ({', '.join(past)} lead) and the study states none"
+                )
+    problems += tie_claim_problems(st, robust)
+    return problems
+
+
+def tie_claim_problems(st: dict, robust: list[str]) -> list[str]:
+    """A stated `at 100, A and B tie` must be true: the named options have equal totals there."""
+    problems: list[str] = []
+    for t in tables(robust):
+        if not plain(t[0][0]).lower().startswith("criterion"):
+            continue
+        for r in t[2:]:
+            cid = plain(r[0]).split()[0]
+            if cid not in st["ids"]:
+                continue
+            k = st["ids"].index(cid)
+            for at, names in re.findall(r"at (\d+(?:\.\d+)?), ((?:\w+, )*\w+ and \w+) tie", r[1]):
+                named = re.split(r",\s*|\s+and\s+", names)
+                if any(n not in st["options"] for n in named):
+                    continue
+                x = Fraction(at) / Fraction(st["scale"])
+                w = st["wx"]
+                share = [v / sum(w) for v in w]
+                rest = 1 - share[k]
+                tot = {
+                    o: x * st["S"][k][j]
+                    + (1 - x)
+                    * sum(share[i] / rest * st["S"][i][j] for i in range(len(share)) if i != k)
+                    for j, o in enumerate(st["options"])
+                    if rest != 0
+                }
+                if len({tot.get(n) for n in named}) != 1:
+                    problems.append(
+                        f"flip: criterion {cid} at {at}: {' and '.join(named)} do not tie"
+                    )
     return problems
 
 

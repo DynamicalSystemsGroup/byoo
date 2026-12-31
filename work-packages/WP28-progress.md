@@ -2,6 +2,34 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Wed 30 Dec 2026, 22:25: U1 complete; every merged study passes the number checks
+
+- **U1b-1** (the parser, totals, stated tie and "not ranked") merged at `79e2b963`, after a fresh review and two delta rounds. Its findings, all fixed:
+  - ragged tables crashed the parser instead of returning a problem;
+  - tie claims in sweep prose were read as claims about the base lead;
+  - the Oxford comma wasn't read;
+  - two mutations survived;
+  - the totals tolerance was a fixed figure, not taken from the stated places;
+  - a loose "not ranked" check passed almost anything.
+  - **"Not ranked"** is allowed only between options making the same decision (the ACE). The check verifies that the line names the shared decision; whether it is really shared stays the study reviewer's judgement.
+- **U1b-2** (the sweeps, every crossing in closed form, and the two draw sets) merged at `cd904181`. Its fresh review reproduced every figure independently and ruled on the three disputed studies:
+  - **S6:** a check error. The share parser stopped at "(n draws)".
+  - **S8:** a check error. The flip regex stopped at the decimal point in "base 0.15"; S8 does state its criterion 8 flip.
+  - **S3:** a wording error, with no figure changed. Criterion 5 now names who leads past the crossing (M2 below 0.158). The PM wrote the fix; U1b-2's delta reviewer confirmed it against the crossing.
+  - So no merged study has a substantive error.
+- **Rulings on the numbers check** (the ACE):
+  - values compared within a tolerance: shares within 0.1 points, flips within one unit of the last stated digit, any precision;
+  - a missing draw count defaults to 20,000;
+  - an end-of-range tie is stated only where it changes the leader;
+  - only substance is a study error.
+  - The study brief now gives the form for stating flips and shares, so the five later studies write to what the check reads.
+- **Size:**
+  - **U1a:** over the bound, at 887 lines over two files, about 190 of them fixtures. The ACE took the trims and didn't split it.
+  - **U1b:** split into U1b-1 (about 218 lines) and U1b-2 (about 414 lines), each within the bound.
+- **What's left in WP28:**
+  - S2, S4, S5, S9 and S11, after WP27's acceptance;
+  - U15: Q4's seam table, the re-reads of S12 and S13 after S11, point 17's spike (in U15 if the load allows, otherwise phase 4's first adapter task), the index closed, and the closing review.
+
 ## Wed 30 Dec 2026, 21:47: U1a and eight studies merged
 
 - **U1a** (the index skeleton, coverage and form checks; `tests/scripts/trade_study_checks.py`) merged at `ab5c5284`, after a fresh review and two delta rounds. The fixes:

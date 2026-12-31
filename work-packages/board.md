@@ -163,7 +163,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
 | WP28-U1a | test engineer | WP28-U1 | merged | | the skeleton, coverage and form checks; merged `ab5c5284` |
 | WP28-U1b-1 | test engineer | WP28-U1b | merged | | the parser, totals and stated tie; merged `79e2b963` |
-| WP28-U1b-2 | test engineer | WP28-U1b2 | fix round (an identifier rename) | | the sweeps and draws; S3, S6, S8 to rule on |
+| WP28-U1b-2 | test engineer | WP28-U1b2 | merged | | the sweeps and draws; S3's phrase; merged `cd904181` |
 | WP28-U2 | study writer | WP28-S1 | merged | | S1, the world model (`69cf25f6`) |
 | WP28-U3 | study writer | WP28-S3 | merged | | S3, metrics (`69cf25f6`) |
 | WP28-U4 | study writer | WP28-S6 | merged | | S6, playbooks (`69cf25f6`) |
@@ -172,6 +172,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U7 | study writer | WP28-S10 | merged | | S10, oracle (`69cf25f6`) |
 | WP28-U8 | study writer | WP28-S12 | merged | | S12, the adapter (`69cf25f6`) |
 | WP28-U9 | study writer | WP28-S13 | merged | | S13, the image (`69cf25f6`) |
+| WP28-U10 | study writer | WP28-S2 | building | | S2, rules (C-P2; reads `Belief`; re-read after WP27's acceptance) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
