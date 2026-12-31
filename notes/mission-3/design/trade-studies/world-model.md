@@ -1,0 +1,96 @@
+# Trade study S1: the world model's declaration and laws of motion
+
+Serves C-P1 (Version 0.4), as merged on `dev` at `a34c9298` (the commit read). The symbols cited are `spec/logical/declarations.py::GameDeclaration` and `spec/logical/declarations.py::Action`, as merged at that commit; the study does not read the step function, which WP27 still edits. Logical level; the one physical question asked is what the core's declaration form is built on. "Mission" ids are `MISSION-3.md`'s.
+
+## Question
+
+What does the base build the world model's declaration, its checks and its laws of motion on: its own code, or an existing tool, so that:
+
+- a game holds one world model, each kind of fact has one authority, each write declares what a refused confirm leaves, and the declaration names no other part (C-P1.1 to C-P1.5, C-P1.8);
+- the world model carries a name and a comparable version (C-P1.6) and assumes no store or representation (C-P1.7);
+- the three updates (a move's, the forecast, an observation's) are declared, each possibly empty, and overwrite only the facts they touch (C-P1.9, C-P1.11), with no form of uncertainty in the base (C-P1.12);
+- a value of the wrong kind, or a combination a constraint forbids, is refused naming what was found and where (the slot's tests 1 and 2 in `notes/mission-3/research/slots.md`; mission R-4)?
+
+It serves mission G4 and G7 (the world model is the user's, in any representation) and R-12 and R-18 (no dependency without a recorded study). It is hard to undo because every game's world model is written against the form chosen, and a library's types would reach each game's declaration.
+
+The scope assigns S1 no physical choice (`work-packages/WP28-scope-of-work.md`, the parts table). No hit of `grep -nE "phase 3's|physical choice"` falls in C-P1, so none is left here either.
+
+## Sources
+
+- The contract: `notes/mission-2/architecture/contracts/parts.md`, C-P1 (Version 0.4: revisions 0.2 to 0.3 on his ruling of 30 Dec 2026, 13:33, 1.1; 0.3 to 0.4 on his ruling at 14:30, 4.4). Its Rests on names rec 2: the adapter interface consumes the declared authority and refused-confirm outcome.
+- The research entry: `notes/mission-3/research/slots.md`, "world model" (contract, candidates, takes, departs, placement), whose candidates are the alternatives below. Read 29 Dec; the licences and releases below are re-read on 30 Dec.
+- The nearest Mission 2 study, an input under default 3: `notes/mission-2/architecture/trade-studies/domain-interface.md`. It weighed how a domain ontology binds to four representations (the adapter side, now C-B1), and its D3 (RDF as the common model, reused in the core) scored 1 on core size and 3 on most else. D3 here is option D, whose scores are carried in kind: the core importing a representation library is still refused (mission G7). Nothing it weighed moved; the new question (the declaration form and the laws of motion) it did not ask. `gds-core.md` was read and bears only on vocabulary.
+- The specification as merged: `spec/logical/declarations.py::GameDeclaration` (its `updates`, `events`, `scope`, `conditions`) and `spec/logical/declarations.py::Action` (its `update`, `values`, `wr`), and `Updates`, whose callables are as C-P1.9 reads. `pyproject.toml`: `dependencies = []`.
+- Glossary: `docs/vocabulary/glossary.md`, *world model*, *laws of motion*, *state of play*.
+- Tools, read on 2026-12-30 from their public pages: https://pypi.org/pypi/pydantic/json; https://pypi.org/pypi/jsonschema/json; https://pypi.org/pypi/pyshacl/json; https://pypi.org/pypi/linkml/json (licence, latest release and its date, declared requirements); https://www.w3.org/TR/shacl/; https://www.w3.org/TR/owl2-overview/; https://www.w3.org/TR/rdf11-concepts/; https://json-schema.org/specification; https://docs.python.org/3/library/dataclasses.html. SysML v2 (https://www.omg.org/spec/SysML/2.0/) and FMI (https://fmi-standard.org/) are carried from the research entry (read 29 Dec) and not scored, for the reason under Alternatives.
+
+## Alternatives
+
+| Id | Option | Concretely | Licence; latest release; read | Adds to the core |
+|---|---|---|---|---|
+| A | **Own code, standard library only** | The declaration is frozen dataclasses (as `spec/logical/declarations.py::GameDeclaration` is); a kind of fact and its authority, outcome, derivation and version are fields; the assembly checks are plain functions naming the kind or part; the three updates are callables. A game may validate its values with any tool it brings. | Python's `dataclasses`: PSF-2.0 page, 0BSD examples; documents 3.15.3; 2026-12-30 | nothing (`dependencies = []`) |
+| B | Pydantic as the declaration form | Each kind and the declaration are Pydantic models; `extra="forbid"` closes the fields; validators hold the cross-checks. | MIT; 2.14.4, 2026-11-19; 2026-12-30 | 4 declared requirements (`pydantic-core` pinned to one version, `typing-extensions` and two more); a Rust extension |
+| C | JSON Schema for facts and constraints, own mover | The kinds of fact are a JSON Schema document checked by the `jsonschema` package; the updates and cross-checks stay own code. | JSON Schema 2020-12 (the page names no later one); `jsonschema` MIT, 4.26.0, 2026-01-07; 2026-12-30 | 4 requirements (`attrs`, `referencing`, `rpds-py` and one more) |
+| D | RDF and SHACL, with pySHACL, own mover | The world model is an RDF graph; SHACL shapes check it, `sh:closed` refuses an undeclared fact; the mover is own code. This is Mission 2's D3 for the core. | W3C Recommendations (RDF 1.1, 25 Feb 2014; SHACL, 20 Jul 2017; OWL 2, 11 Dec 2012); pySHACL Apache-2.0, 0.40.2, 2026-10-28; 2026-12-30 | 6 requirements, among them `rdflib` and `owlrl` |
+| E | LinkML as the declaration | One YAML schema, converted to JSON Schema, SHACL, Pydantic or OWL. | Apache-2.0; 1.12.2, 2026-12-18; 2026-12-30 | 28 declared requirements, among them `pydantic`, `rdflib`, `sqlalchemy`, `jsonschema` |
+
+SysML v2 and FMI are not alternatives for this slot. The research entry says the SysML page does not mention states or constraints and that RS1 weighed it as a store with an API (the adapter side, C-B1); FMI exchanges dynamic simulation models between tools, which C-P1.7 and the glossary's local, simplified world model do not ask of the core. Pydantic's and jsonschema's requirement lists are from PyPI's declared requirements; none of the trees was installed or measured.
+
+Each tool in B to E can be a **game's own component** whatever the core does (the research entry's placement). The question is which one the core takes.
+
+## Criteria and weights
+
+| Id | Criterion | Trace | Weight |
+|---|---|---|---|
+| 1 | Core free of a dependency and of a representation | C-P1.7; mission G7, R-12, R-18 | 0.25 |
+| 2 | Assembly refusals name the kind or the part: one world model, one authority per kind, a stated outcome, no other part's name, unique event kinds, derived kinds | C-P1.1 to C-P1.5, C-P1.8 | 0.15 |
+| 3 | The laws of motion: three updates as declared callables over the state of play, overwriting only what they touch | C-P1.9, C-P1.11, C-P1.12 | 0.20 |
+| 4 | A wrong kind of value or a forbidden combination refused, naming what and where | the slot's tests 1 and 2 (`research/slots.md`); mission R-4 | 0.15 |
+| 5 | Upkeep: effort to keep current, and the version of the world model comparable | C-P1.6; mission R-18 | 0.10 |
+| 6 | A game may use any tool or none for its own values and facts | C-P1.7; mission G4, G7 | 0.15 |
+
+Criterion 4 traces to the slot's tests and not to a C-P1 invariant: C-P1 has none on checking values (finding 1 below).
+
+## Scores
+
+Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
+
+| | A Own code | B Pydantic | C JSON Schema | D RDF and SHACL | E LinkML |
+|---|---|---|---|---|---|
+| 1 | 5: the core stays at no dependencies; the declaration is the code already in `spec/` | 3: one library with a compiled part, the core's first; no representation forced | 3: a validator package and its four requirements, one compiled | 1: an RDF library and its reasoner in the core, a representation (mission G7) | 1: 28 requirements, representation libraries among them |
+| 2 | 4: each check is a short function that names the kind or part; the cross-checks are written either way | 4: `extra="forbid"` leaves no field for another part's name (C-P1.4); uniqueness and authority checks are still own validators | 2: the declaration holds callables and kinds with no JSON form; a schema checks a document, not a declaration | 2: a closed shape refuses an undeclared field; the declaration with its callables is not a graph | 2: a schema language for data, as C |
+| 3 | 5: the callables are the form of `Updates`; no translation | 3: callables pass through as fields; the library adds nothing to motion and the existing frozen dataclasses would be rewritten | 1: silent on change; the mover is all own code | 1: SHACL says it changes nothing (research entry); motion is all own code | 1: the page says nothing of dynamics (not confirmed) |
+| 4 | 3: type tests and fault lists are own code, small per type, and grow with the kinds a game uses | 5: types, constraints and located error lists native | 4: types and constraints native, errors with a path; no cross-fact rule beyond the standard's keywords | 4: report with severity and the node, the standard's own | 4: types and constraints, through its conversions |
+| 5 | 4: no outside releases to follow; code the base keeps (not measured) | 3: current (2026-11-19); a major line has been breaking before (known, not re-read here), and `pydantic-core` is pinned | 4: a stable standard; the package's last release is 12 months before the read (2026-01-07) | 3: standards fixed, pySHACL a 0.x series, current (2026-10-28) | 2: current (2026-12-18), the widest tree to keep in step |
+| 6 | 5: the core holds the contract; a game's own validator is its dependency | 3: its classes become the declaration; a game on another tool translates | 3: as B, in JSON | 1: the graph form is the world model | 2: its schema is the world model |
+| **Total** | **4.45** | **3.45** | **2.70** | **1.80** | **1.85** |
+
+## Robustness
+
+Throwaway script, not kept (in scratch, `world-model/robust.py`). Method: Python `random`, seed 4; weights, 20,000 draws of independent exponential(1) values normalised to sum 1, seed 4; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal chance, clipped to 1 to 5, at the base weights, seed 4 (reseeded before each); totals rounded to 9 decimals and a tie goes to the first-listed option; single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion, a tie at a weight is not a lead.
+
+- A leads B by 1.00 and C by 1.75, D and E by 2.6 or more. **Single-weight sweeps:** no weight from 0 to 1 moves A from first except criterion 4 (facts and types), above 0.434 (base 0.15), where B leads.
+- **Random weights** (20,000 draws, seed 4): A 91.8%, B 8.1%, C, D and E 0%. **Cells shifted by one point** (20,000 draws, seed 4): A 98.2%, B 1.8%, others 0%. Lowering any one of A's cells by one point keeps A first.
+- The cell most open to doubt is A's criterion 4 (3): how much of the value checking a game writes for itself. A is robust to it only so long as the weight of 4 stays under 0.434; if the games in phase 5 need many kinds of value checked, that is the flip.
+
+## Recommendation
+
+**Own code, standard library only, in the core.** The declaration, the assembly checks, the three updates and the version stay the code that `spec/logical/declarations.py::GameDeclaration` and `Action` show; the base takes no dependency for the world model. Place: **the core**.
+
+Why a lighter tool would not do: none is lighter. Every tool read adds requirements to a core that has none, and none of them states the laws of motion (the research entry: SHACL changes nothing; the dynamic standard read exchanges simulation models). Pydantic, the nearest, gives located error lists for values but leaves the cross-checks, the updates and the version as own code, and puts a compiled library in the core for one criterion (4) that the contract does not state as an invariant. Own code is chosen, so no tool in the core needs a shown absence of a lighter route.
+
+The base should define the value check as a small validator contract in the core: values in, a list of faults out, each naming the kind and what was found (the research entry's "takes", and the inventory's "about 60 lines"). A game binds Pydantic, JSON Schema or pySHACL behind it as **its own component's dependency** (the research entry's placement), so that the tools remain open to a game without being the base's.
+
+Physical choices: none assigned by the scope; none left by C-P1.
+
+**Finding 1 (C-P1, incomplete).** C-P1 declares "the kinds of fact and their shape" and offers "the checks of LB2" but has no invariant saying a value of the wrong kind, or a combination a constraint forbids, is refused and what the refusal names; its Refusals end at assembly. The slot's tests 1 and 2 and mission R-4 ask for it. The check may belong to C-K2's state check rather than to C-P1; the ruling is whose. Criterion 4 is traced to the slot's tests for that reason. Request to him, or the ACE records why it is no change.
+
+**Finding 2 (the specification behind the contract, not a contract change).** `spec/logical/declarations.py::GameDeclaration` carries `updates` (C-P1.9) and events, but no declaration of kinds of fact with authority (C-P1.2), refused-confirm outcome (C-P1.3), derived kinds (C-P1.8), or the world model's own version (C-P1.6); `grep -rn "authority" spec/logical/declarations.py` finds none. Phase 4 builds the declaration form of the kinds first; where the laws of motion finally sit (Q1 of the design record) does not change this study.
+
+## Losing options and what would reopen them
+
+- **B Pydantic.** The nearest. Reopen if the value check (criterion 4) weighs above 0.434, if the games of phase 5 show many kinds of value written by hand, or if the base accepts one compiled library for it: then B sits in the core and the validator contract is its own seam. A game may already use it as a component.
+- **C JSON Schema.** Reopen only if a game's world model is held in JSON by its system of record and the check is wanted there; a component's dependency, not the core's.
+- **D RDF and SHACL.** Reopen if the mission lets the core import a representation library (reverses G7); Mission 2's D3 reopening condition carried. It is the right component for a game whose world model is a graph; the inventory's move of the first mission's graph parts to an example stands.
+- **E LinkML.** Reopen if a game wants one schema converted to several forms; its tree and its silence on dynamics make it a component, never the core's.
+- **Untested here:** own code's size (criterion 5, "not measured") and the value-check contract's size against the inventory's 60 lines; phase 4's declaration code settles both.
