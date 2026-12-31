@@ -492,9 +492,35 @@ def test_planted_cite_forms_are_checked(tmp_path):
 
 def test_planted_cite_that_cannot_be_parsed_is_flagged(tmp_path):
     root = world(tmp_path)
-    for cite in ("C-P1 (Version two)", "C-P1, Version 0.2", "C-P1 (Version0.2)"):
+    for cite in ("C-P1 (Version two)", "C-P1 (Version )", "C-P1 (Version0.2)", "C-P1, Version two"):
         text = swapped(STUDY, "C-P1 (Version 0.2)", cite)
         assert has(form_problems(text, root), "C-P1", "cannot be read"), cite
+
+
+def test_planted_legitimate_cite_forms_are_read_and_checked(tmp_path):
+    root = world(tmp_path)
+    good = (
+        "C-P1 (Version 0.2: C-P1.1 to C-P1.2)",
+        "C-P1 (Version 0.2: revisions 0.1 to 0.2 on his ruling, 13:33, 1.1; 0.2 on the next)",
+        "C-P1 (Version 0.2; as read)",
+        "(C-P1, Version 0.2)",
+        "C-P1, Version 0.2.",
+    )
+    for cite in good:
+        assert form_problems(swapped(STUDY, "C-P1 (Version 0.2)", cite), root) == [], cite
+    for cite in ("C-P1 (Version 0.9: C-P1.1)", "(C-P1, Version 0.9)", "C-P1, Version 0.9."):
+        problems = form_problems(swapped(STUDY, "C-P1 (Version 0.2)", cite), root)
+        assert has(problems, "C-P1", "0.9", "reached"), cite
+
+
+def test_planted_prose_naming_a_version_line_is_not_a_cite(tmp_path):
+    root = world(tmp_path)
+    text = swapped(
+        STUDY,
+        "## Robustness\n\nr",
+        "## Robustness\n\nC-P6's Version line, which the study read, and C-P1's Version number.",
+    )
+    assert form_problems(text, root) == []
 
 
 def test_a_study_is_found_by_its_h1_or_its_stem(tmp_path):

@@ -337,22 +337,25 @@ def form_problems(text: str, root: Path) -> list[str]:
     if found != HEADINGS:
         problems.append(f"headings must be {', '.join(HEADINGS)} in order, not {', '.join(found)}")
     have = contracts(root)
-    cite = re.compile(
-        r"\b(C-[PKB]\d+)(?:\.\d+)?\s*\(((?:[^()]*)[Vv][Ee][Rr][Ss][Ii][Oo][Nn][^()]*)\)"
-    )
-    for cid, inner in cite.findall(text):
-        m = re.match(r"versions? (\d+\.\d+)(?:,|$)", inner.strip(), re.IGNORECASE)
-        if m is None:
-            problems.append(f"{cid} ({inner}): the cited Version cannot be read")
+    bracket = re.compile(r"\b(C-[PKB]\d+)(?:\.\d+)?\s*\(([^()]*versions?[^()]*)\)", re.IGNORECASE)
+    comma = re.compile(r"\b(C-[PKB]\d+)(?:\.\d+)?,\s*(versions?\b\s*)(\S*)", re.IGNORECASE)
+    number = re.compile(r"(\d+\.\d+)(?=[,:;\s).]|$)")
+
+    def checked(cid: str, version: str | None, shown: str) -> None:
+        if version is None:
+            problems.append(f"{cid} ({shown}): the cited Version cannot be read")
         elif cid not in have:
-            problems.append(f"{cid} (Version {m.group(1)}): no such contract")
-        elif m.group(1) not in have[cid]["reached"]:
-            problems.append(f"{cid} (Version {m.group(1)}): reached {sorted(have[cid]['reached'])}")
-    loose = re.sub(cite, "", text)
-    for stray in re.findall(
-        r"\bC-[PKB]\d+(?:\.\d+)?[^\n.;()]{0,40}?\bVersion\b[^\n.;]{0,12}", loose
-    ):
-        problems.append(f"{stray.strip()!r}: the cited Version cannot be read")
+            problems.append(f"{cid} (Version {version}): no such contract")
+        elif version not in have[cid]["reached"]:
+            problems.append(f"{cid} (Version {version}): reached {sorted(have[cid]['reached'])}")
+
+    for cid, inner in bracket.findall(text):
+        if re.match(r"\s*versions?", inner, re.IGNORECASE):
+            m = re.match(r"\s*versions?\s+" + number.pattern, inner, re.IGNORECASE)
+            checked(cid, m.group(1) if m else None, inner.strip())
+    for cid, _, after in comma.findall(text):
+        m = number.match(after)
+        checked(cid, m.group(1) if m else None, f"Version {after}")
     for rel, symbol in sorted(
         set(re.findall(r"([\w./-]+\.\w+)::([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)", text))
     ):
