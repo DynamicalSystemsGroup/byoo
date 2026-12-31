@@ -2,6 +2,20 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Wed 30 Dec 2026, 20:30: reviews, honesty rules, one generator; S7 and S10 written
+
+- **Reviews.** S1, S3 and S6 are PASS WITH FIXES, with their recommendations unchanged:
+  - **S1:** tie rule; the validator contract made conditional on the ruling on its finding; scores rescored for tilt (A 4.45, B 3.65).
+  - **S3:** tie rule; "low-regret"; Q4: metric values are not readable by pull under C-B5.5, and the ACE set emit as the default (WP28-decisions).
+  - **S6:** licences read now; Finding 1 was a misreading, since "its label" is the part's own per LB1; Finding 2 restated against C-P6.2.
+- **The ACE's honesty rules** are in `briefs/wp28-study-brief.txt`, with a new `briefs/wp28-study-review-brief.txt`:
+  - every cell gives a sourced reason;
+  - the reviewer scores the two leaders blind;
+  - a study recommending own code names the closest outside tool and what would flip the choice.
+- **One generator** (a defect fixed). The studies' draws used different numpy generators, which the check could not reproduce, and the project has no numpy. Both briefs now fix stdlib `random.Random(seed)` with a stated draw order, ties sharing; U1 asserts the shares within 0.1. Every study reruns.
+- **S7** (the coupling slot, `b122d4dd`): own code; finding: the slot has no contract. **S10** (oracle, `5e6a3c4a`): own code; it answers the cost bound in part; its findings are spec gaps against C-B2. Both are taking up the new rules; S10 also reads its carried sources now.
+- **Q8 and F1's C-K2 (Version 0.3)** is correct under WP26's ruling: their clauses C-K2.3 and C-K2.8 landed at 0.3, and 0.4 touched only C-K2.5 and Refusals.
+
 ## Wed 30 Dec 2026, 20:26: S1, S3 and S6 written; S7, S8 and S10 started
 
 - **S1** (world model, `574b29eb`): own code in the core; A 4.45 against Pydantic 3.45; findings: C-P1 lacks a wrong-kind or forbidden-combination refusal (or it is C-K2's); the spec lags C-P1 (not a contract change). **S3** (metrics, `e588fba2`): own code in the core; M1 4.70 against M2 (a signed margin field) 4.65, a near tie between two forms of own code; what a metric exposes read-only, for Q4. **S6** (playbooks, `072de405`): own code in the core; findings: C-P6's "its label" names no owner; no bound on a play's text or plays per row. Each in a fresh review, its numbers rerun independently; each merges after U1, whose check will read decimals or per-hundred weights and Mission 2's independent cell shifts.
