@@ -101,6 +101,8 @@ PARTS = """# parts
 
 | C-P2.1 | one |
 
+**Rests on.** An older Version 0.3 of the notes.
+
 **Version.** 0.1.
 """
 COUPLINGS = """# couplings
@@ -379,6 +381,120 @@ def test_planted_cited_symbol_missing(tmp_path):
 def test_planted_cited_file_missing(tmp_path):
     text = swapped(STUDY, "spec/m.py::", "spec/gone.py::")
     assert has(form_problems(text, world(tmp_path)), "spec/gone.py", "no such file")
+
+
+def test_planted_headings_swapped(tmp_path):
+    text = swapped(
+        STUDY,
+        "## Sources\n\ns\n\n## Alternatives\n\na\n",
+        "## Alternatives\n\na\n\n## Sources\n\ns\n",
+    )
+    assert has(form_problems(text, world(tmp_path)), "headings must be")
+
+
+def test_planted_prose_version_is_not_reached(tmp_path):
+    text = swapped(STUDY, "C-P1 (Version 0.2)", "C-P1 (Version 0.2); C-P2 (Version 0.3)")
+    assert has(form_problems(text, world(tmp_path)), "C-P2 (Version 0.3)", "reached")
+
+
+def test_planted_unindexed_sight_line_at_another_time(tmp_path):
+    root = world(tmp_path)
+    path = root / "work-packages/WP9-decisions.md"
+    path.write_text(
+        path.read_text() + "| Wed 1 Jan, 12:00 | another, for his sight |\n", encoding="utf-8"
+    )
+    assert has(sight_problems(INDEX, root), "WP9-decisions.md", "12:00", "not in the index")
+
+
+def test_planted_sight_item_seen_cell_empty(tmp_path):
+    index = swapped(INDEX, "| a reading | no |", "| a reading | |")
+    assert has(sight_problems(index, world(tmp_path)), "11:00", "seen by him is empty")
+
+
+def test_planted_physical_status_unknown(tmp_path):
+    index = swapped(INDEX, "| the bound | open |", "| the bound | maybe |")
+    assert has(physical_problems(index, world(tmp_path)), "status must be open, answered or left")
+
+
+def test_planted_physical_answered_without_study(tmp_path):
+    index = swapped(INDEX, "| the bound | open |", "| the bound | answered |")
+    assert has(physical_problems(index, world(tmp_path)), "answered needs its study")
+
+
+def test_planted_study_outside_s1_to_s13(tmp_path):
+    index = swapped(INDEX, "| 0.1 | S2 |", "| 0.1 | S14 |")
+    assert has(contract_problems(index, world(tmp_path)), "C-P2", "S14 is not one of S1 to S13")
+
+
+def test_planted_note_words_missing():
+    assert has(skeleton_problems(swapped(INDEX, "expovariate, ", "")), "must mention 'expovariate'")
+    assert has(skeleton_problems(swapped(INDEX, "`Sources`, ", "")), "must mention 'Sources'")
+
+
+def test_planted_skeleton_section_missing():
+    assert has(
+        skeleton_problems(swapped(INDEX, "### Findings", "### Findingz")),
+        "missing section: Findings",
+    )
+
+
+def test_planted_skeleton_studies_out_of_order():
+    rows = "| S2 | `pS2` | | | |\n| S3 | `pS3` | | | |"
+    index = swapped(INDEX, rows, "| S3 | `pS3` | | | |\n| S2 | `pS2` | | | |")
+    assert has(skeleton_problems(index), "Studies: the rows must be")
+
+
+def test_planted_extra_q4_row(tmp_path):
+    index = swapped(INDEX, "| 3 | | the tests |\n", "| 3 | | the tests |\n| 4 | | S3 |\n")
+    assert has(q4_problems(index, world(tmp_path)), "row 4", "not a numbered test")
+
+
+def test_planted_contract_outside_the_readme_table(tmp_path):
+    index = swapped(INDEX, "| C-P2 | C-P2.1 |", "| C-P9 | C-P9.1 | 0.1 | S1 |\n| C-P2 | C-P2.1 |")
+    assert has(
+        contract_problems(index, world(tmp_path)), "C-P9", "not a contract of the README's id table"
+    )
+
+
+def test_planted_item_outside_the_research_record(tmp_path):
+    index = swapped(INDEX, "| sensor | out:", "| gadget | S1 |\n| sensor | out:")
+    assert has(research_problems(index, world(tmp_path)), "gadget", "not a research item")
+
+
+def test_index_sections_at_the_second_level_read_alike(tmp_path):
+    root = world(tmp_path)
+    index = INDEX.replace("\n### ", "\n## ")
+    assert skeleton_problems(index) == []
+    assert contract_problems(index, root) == []
+    assert research_problems(index, root) == []
+    assert q4_problems(index, root) == []
+    assert sight_problems(index, root) == []
+    assert physical_problems(index, root) == []
+
+
+def test_planted_symbol_before_a_full_stop_is_read(tmp_path):
+    text = swapped(STUDY, "## Robustness\n\nr", "## Robustness\n\nSee spec/m.py::Thing. Then more.")
+    assert form_problems(text, world(tmp_path)) == []
+
+
+def test_planted_cite_forms_are_checked(tmp_path):
+    root = world(tmp_path)
+    for cite in ("C-P1 (version 0.2)", "C-P1 (Versions 0.2, 0.1)", "C-P1 (Version 0.2, as read)"):
+        assert form_problems(swapped(STUDY, "C-P1 (Version 0.2)", cite), root) == [], cite
+    for cite in ("C-P1 (version 0.9)", "C-P1 (Versions 0.9, 0.2)", "C-P1 (VERSION 0.9, as read)"):
+        assert has(
+            form_problems(swapped(STUDY, "C-P1 (Version 0.2)", cite), root),
+            "C-P1",
+            "0.9",
+            "reached",
+        ), cite
+
+
+def test_planted_cite_that_cannot_be_parsed_is_flagged(tmp_path):
+    root = world(tmp_path)
+    for cite in ("C-P1 (Version two)", "C-P1, Version 0.2", "C-P1 (Version0.2)"):
+        text = swapped(STUDY, "C-P1 (Version 0.2)", cite)
+        assert has(form_problems(text, root), "C-P1", "cannot be read"), cite
 
 
 def test_a_study_is_found_by_its_h1_or_its_stem(tmp_path):

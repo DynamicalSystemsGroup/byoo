@@ -120,7 +120,7 @@ The thirteen studies of `trade-studies/`. The Part cell is the file's name witho
 | S9 | `actuator` | | | |
 | S10 | `oracle` | | | |
 | S11 | `logs-interface` | | | |
-| S12 | `adapter` | | | |
+| S12 | `mcp-cli-adapter` | | | |
 | S13 | `image` | | | |
 
 ### The research items

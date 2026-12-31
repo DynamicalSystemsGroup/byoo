@@ -248,6 +248,11 @@ def sight_problems(text: str, root: Path) -> list[str]:
     if problems:
         return problems
     keys = {(plain(r[0]), plain(r[1])) for r in rows}
+    problems += [
+        f"his sight: {plain(r[0])}, {plain(r[1])}: seen by him is empty"
+        for r in rows
+        if not plain(r[3])
+    ]
     for path in sorted((root / "work-packages").glob("*-decisions.md")):
         for line in path.read_text(encoding="utf-8").splitlines():
             if "his sight" in line:
@@ -328,12 +333,25 @@ def form_problems(text: str, root: Path) -> list[str]:
     if found != HEADINGS:
         problems.append(f"headings must be {', '.join(HEADINGS)} in order, not {', '.join(found)}")
     have = contracts(root)
-    for cid, version in re.findall(r"\b(C-[PKB]\d+)(?:\.\d+)? \(Version (\d+\.\d+)\)", text):
-        if cid not in have:
-            problems.append(f"{cid} (Version {version}): no such contract")
-        elif version not in have[cid]["reached"]:
-            problems.append(f"{cid} (Version {version}): reached {sorted(have[cid]['reached'])}")
-    for rel, symbol in sorted(set(re.findall(r"([\w./-]+\.\w+)::([A-Za-z_][\w.]*)", text))):
+    cite = re.compile(
+        r"\b(C-[PKB]\d+)(?:\.\d+)?\s*\(((?:[^()]*)[Vv][Ee][Rr][Ss][Ii][Oo][Nn][^()]*)\)"
+    )
+    for cid, inner in cite.findall(text):
+        m = re.match(r"versions? (\d+\.\d+)(?:,|$)", inner.strip(), re.IGNORECASE)
+        if m is None:
+            problems.append(f"{cid} ({inner}): the cited Version cannot be read")
+        elif cid not in have:
+            problems.append(f"{cid} (Version {m.group(1)}): no such contract")
+        elif m.group(1) not in have[cid]["reached"]:
+            problems.append(f"{cid} (Version {m.group(1)}): reached {sorted(have[cid]['reached'])}")
+    loose = re.sub(cite, "", text)
+    for stray in re.findall(
+        r"\bC-[PKB]\d+(?:\.\d+)?[^\n.;()]{0,40}?\bVersion\b[^\n.;]{0,12}", loose
+    ):
+        problems.append(f"{stray.strip()!r}: the cited Version cannot be read")
+    for rel, symbol in sorted(
+        set(re.findall(r"([\w./-]+\.\w+)::([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)", text))
+    ):
         path = root / rel
         if not path.is_file():
             problems.append(f"{rel}::{symbol}: no such file")
