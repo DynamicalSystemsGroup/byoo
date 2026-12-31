@@ -442,7 +442,10 @@ def number_problems(text: str) -> list[str]:
     st, problems = parse_study(text)
     if st is None:
         return problems
-    flat = " ".join(block(text, "Robustness") or [])
+    robust = block(text, "Robustness") or []
+    flat = " ".join(
+        line for line in robust if not line.lstrip().startswith("|")
+    )  # prose, not sweep rows
     for name, want, got in zip(st["options"], st["totals"], totals(st["w"], st["S"]), strict=True):
         if abs(want - got) > 0.005 + 1e-9:
             problems.append(f"totals: {name} states {want:.2f}, computed {got:.2f}")

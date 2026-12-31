@@ -134,3 +134,8 @@ def test_planted_false_tie_stated():
 def test_planted_tie_stated_where_there_is_none():
     problems = number_problems(swapped(GOLD, "Method:", "A and B tie; not ranked. Method:"))
     assert has(problems, "states a tie of A, B", "computed leaders A")
+
+
+def test_a_tie_at_an_end_of_a_sweep_is_not_a_claim_about_the_lead():
+    row = "| Criterion (base) | Flip point of the leader (A) |\n|---|---|\n| X1 (50) | at 0, A and B tie; none in 0 to 100 |\n\nMethod:"
+    assert number_problems(swapped(GOLD, "Method:", row)) == []
