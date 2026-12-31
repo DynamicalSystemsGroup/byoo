@@ -13,7 +13,7 @@ from decimal import Decimal
 
 import pytest
 from functional.base import Act, Belief, HeldState, Permissible, Pos, Read, UnknownFact, Unreadable
-from logical import components
+from logical import components, oracles
 from logical.declarations import Coupling, GameDeclaration, Undetermined, with_declared_reads
 
 from contract_examples.fishery import CASE, START, UPDATES, Run, fishery
@@ -212,3 +212,22 @@ def test_a_forecast_over_an_unknown_fact_is_not_called_and_its_guard_warns_with_
     v = checked(fishery(forecasting=True), "stock", gone := "an unknown fact: no record of 'stock'")
     assert ("cannot be determined", "stock_recovers") in v.warnings
     assert v.reasons["stock_recovers"] == gone
+
+
+def test_the_expected_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_determined():
+    """C-P2.6: the execute's measure is not called; its answer has no value and overcatch is cannot be determined."""
+    obs = {
+        (CASE, k): Read(v, 1, "records", 0)
+        for k, v in {**START, "catch": UnknownFact(NO_CATCH)}.items()
+    }
+    never = (lambda c: pytest.fail("the measure was called"),)
+    move = Act("harvest", CASE, {"haul": 3.0})
+    (got,) = oracles.expected_metric(fishery(), never, {CASE: Pos("open")}, obs, move).answers
+    r = got.ruling
+    assert (got.value, r.status, r.kinds, r.names, dict(r.reasons)) == (
+        None,
+        "refused",
+        ("cannot be determined",),
+        ("overcatch",),
+        {"overcatch": NO_CATCH},
+    )

@@ -250,10 +250,13 @@ def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
 
 
 def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
-    """process: the metric's measures ell_i on each item's inputs, now and as if (oracle calls)."""
+    """process: the metric's measures ell_i on each item's inputs, now and as if (oracle calls).
+
+    A measure whose input values hold the unknown mark is not called (C-P2.6).
+    """
 
     def ell(given: tuple) -> tuple:
-        return tuple(f(v) for f, v in zip(measures, given, strict=True))
+        return tuple(unknown(v) or f(v) for f, v in zip(measures, given, strict=True))
 
     def run(s: Scoped) -> tuple:
         return tuple(
