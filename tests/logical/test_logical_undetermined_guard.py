@@ -14,7 +14,7 @@ import pytest
 from contract_examples.review_desk import Desk, desk, reasons, refusals, warnings
 from functional.base import Act, Pos
 from logical import components
-from logical.declarations import Action, Condition, GameDeclaration, Undetermined
+from logical.declarations import Action, Condition, GameDeclaration, Undetermined, Updates
 
 OUTSTANDING = {("m1", "reports"): ("accept", None)}
 SETTLED = {("m1", "reports"): ("accept", "accept")}
@@ -155,3 +155,98 @@ def test_a_binding_names_the_handler_and_the_desk_is_played_under_it():
     warned = Desk(OUTSTANDING, handler=handler_answering("warn")).resolve("ed", "advise")
     assert not refusals(warned) and warnings(warned) == ((CANNOT, "reports_settled"),)
     assert desk().conditions == Desk(OUTSTANDING).decl.conditions
+
+
+def strict_check(fn, strength, handler=None):
+    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
+    d = GameDeclaration("strict game", actions, tau, conditions=(Condition("c", fn),))
+    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    return components.state_check(d, handler)(i)["verdict"]
+
+
+RAISED = [RuntimeError, ValueError, KeyError, ZeroDivisionError]
+
+
+def failing(kind):
+    def fn(x):
+        raise kind("boom")
+
+    return fn
+
+
+@pytest.mark.parametrize("kind", RAISED)
+def test_a_must_guard_that_raises_refuses_as_cannot_be_determined_naming_the_failure(kind):
+    v = strict_check(failing(kind), "MUST")
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert f"the condition failed: {kind.__name__}:" in dict(v.reasons)["c"]
+
+
+@pytest.mark.parametrize("kind", RAISED)
+def test_a_should_guard_that_raises_warns_naming_the_failure(kind):
+    v = strict_check(failing(kind), "SHOULD")
+    assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
+    assert f"the condition failed: {kind.__name__}:" in dict(v.reasons)["c"]
+
+
+def forecast_check(strength, forecast, fn):
+    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
+    cond = Condition("c", fn, forecast=frozenset({"f"}), over=1)
+    d = GameDeclaration(
+        "forecast game", actions, tau, conditions=(cond,), updates=Updates(forecast=forecast)
+    )
+    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    return components.state_check(d)(i)["verdict"]
+
+
+def refused_or_warned(v, strength):
+    if strength == "MUST":
+        assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    else:
+        assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
+
+
+@pytest.mark.parametrize("strength", ["MUST", "SHOULD"])
+def test_a_forecast_that_raises_makes_the_guard_cannot_be_determined_naming_the_forecast(strength):
+    def forecast(state, interval):
+        raise ValueError("no model")
+
+    v = forecast_check(strength, forecast, lambda x: True)
+    assert "the forecast failed: ValueError: no model" in dict(v.reasons)["c"]
+    refused_or_warned(v, strength)
+    assert "forecasts" not in v.reads
+
+
+@pytest.mark.parametrize("strength", ["MUST", "SHOULD"])
+def test_a_condition_that_raises_after_its_forecast_ran_names_the_condition(strength):
+    def condition(x):
+        raise ValueError("bad")
+
+    v = forecast_check(strength, lambda state, interval: {"f": 1}, condition)
+    reason = dict(v.reasons)["c"]
+    assert "the condition failed: ValueError" in reason
+    assert "forecast failed" not in reason
+    refused_or_warned(v, strength)
+    assert "c" in v.reads["forecasts"]
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+@pytest.mark.parametrize("answer", ["no", 1, 0, "", []])
+def test_a_malformed_answer_cannot_be_determined_under_must_and_must_not(strength, answer):
+    v = strict_check(lambda x: answer, strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert repr(answer) in dict(v.reasons)["c"]
+
+
+@pytest.mark.parametrize(
+    "strength, answer, status",
+    [
+        ("MUST", True, "allowed"),
+        ("MUST", False, "refused"),
+        ("MUST NOT", False, "allowed"),
+        ("MUST NOT", True, "refused"),
+    ],
+)
+def test_a_true_or_false_answer_behaves_as_before(strength, answer, status):
+    v = strict_check(lambda x: answer, strength)
+    assert v.status == status
+    assert CANNOT not in getattr(v, "kinds", ())

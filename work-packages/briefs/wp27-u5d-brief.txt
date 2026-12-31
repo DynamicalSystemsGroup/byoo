@@ -1,0 +1,23 @@
+WP27-U5d: A GUARD THAT RAISES, OR ANSWERS WRONGLY, CANNOT BE DETERMINED (ACE, WP28-decisions, S2 option 1)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS).
+
+Why. WP28's S2 review ran both defects. In `state_check` (spec/logical/components.py), a guard's answer is read only through `except ex.Unreadable`, and then by `v is None or isinstance(v, Undetermined)` and `v == STRONG[strength]`. So:
+(a) a condition function that raises anything else escapes `state_check`, where C-K2.3 makes a failed computation "cannot be determined", and C-P2.5 and C-B5.9 then refuse a MUST and warn on a SHOULD;
+(b) an answer that is not True, False, None or `Undetermined` (for example "no", 1, "" or []) passes as met under MUST, and under MUST NOT, 1 equals True and refuses. C-K2.3 calls a malformed answer "cannot be determined".
+
+The change (about 30 lines):
+- After the `Unreadable` clause, `except Exception as failed:` gives `Undetermined` with a reason naming the failure, for example "the condition failed: <type>: <message>". It does not catch BaseException.
+- Before the comparison, any answer that is not None, a bool or an `Undetermined` becomes `Undetermined` with a reason naming the malformed answer and its repr. The check is `isinstance(v, bool)`, never truthiness or `==`, so 1 and 0 are malformed.
+- Both then take the existing path: the binding's handler if any, otherwise a MUST refuses as cannot be determined and a SHOULD warns (C-B5.24). The reason reaches `why`.
+
+Tests, red first (tests/logical/test_logical_undetermined_guard.py, or a sibling file):
+- A MUST guard that raises a RuntimeError refuses as cannot be determined and names the reason; a SHOULD guard that raises warns. Red today: the error escapes. Quote the failure, and note that an escaped exception is the expected red here.
+- Parametrize MUST and MUST NOT over "no", 1, 0, "" and []: each refuses as cannot be determined, with a reason. Red today: it passes as met, or refuses as not admissible.
+- A guard answering True or False still behaves exactly as before, as a regression check.
+
+Out: the missing lifecycle and loop block (S2's finding 2(c)) is a gap in the contract's assembly, not this unit's. No contract text changes.
+
+Where: branch WP27-U5d from origin/dev, worktree ../byoo-wt/WP27-U5d. This runs beside WP27-U5c, which edits evaluate.py and base.py; it shares no function with this unit. Whichever merges second merges origin/dev first.
+
+Runs, one at a time, in the background: tests/logical with tests/contract_examples, then tests/functional, then tests/scripts; ruff; both requirements.py --check. If a test outside your files changes its result, name it. In `git diff origin/dev HEAD` (two dots), account for every removed line. Report the head and the hand-line count. Commit with no attribution. Don't push.
