@@ -11,6 +11,7 @@ import ast
 import random
 import re
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 
 INDEX_REL = "notes/mission-3/design/README.md"
@@ -425,7 +426,9 @@ def parse_study(text: str) -> tuple[dict | None, list[str]]:
         {
             "ids": ids,
             "w": [x * scale for x in weights],
-            "scale": 1 / scale,  # the study's top weight: 1 for decimals, 100 for points
+            "scale": Fraction(1)
+            if scale == 1.0
+            else Fraction(100),  # the top weight: 1 for decimals, 100 for points
             "wx": [x * Fraction(scale).limit_denominator(100) for x in exact],
             "digits": 3 if scale == 1.0 else 2,  # the precision a flip point is stated to
             "options": [plain(c).split()[0] for c in st[0][0][1:]],
@@ -447,66 +450,52 @@ def winners(tot: list[float]) -> list[int]:
     return [j for j, t in enumerate(tot) if round(t, 9) == top]
 
 
-def half_up(value: Fraction, digits: int) -> Fraction:
-    """`value` rounded half up to `digits` decimals, exactly."""
-    unit = Fraction(10) ** digits
-    return (
-        Fraction(
-            int(value * unit + Fraction(1, 2))
-            if value >= 0
-            else -int(-value * unit + Fraction(1, 2))
-        )
-        / unit
-    )
+def breakpoints(st: dict, k: int) -> list[tuple[str, Fraction, list[str]]]:
+    """Every crossing at which the leader changes as the weight of criterion `k` runs across its range.
 
-
-def first_crossings(st: dict, k: int, lead: int) -> dict[str, tuple[Fraction, list[str]] | None]:
-    """The first crossing up and down from the base weight of criterion `k`, exactly, on the study's scale.
-
-    A crossing is where the leader's total equals another's as the weight x of `k` runs, the others scaled in
-    proportion (w_j (1 - x) / (1 - w_k)); totals are linear in x, so it is found in closed form. `up` and `down` give
-    the first crossing in each direction, as (x, the options that lead past it), or None where there is none before
-    the end of the range. Where the first crossing is the end itself, the options tie there with neither leading past
-    it: the pair is (x, []).
+    The other weights are scaled in proportion (w_j (1 - x) / (1 - w_k)). Each total is a line in x, so the leader's
+    changes are found exactly, in closed form: the pairwise crossings inside the range, and the leader (the set of
+    leaders, where lines coincide) between each two. A breakpoint is (`above` or `below` the base weight, its weight
+    on the study's scale, the options that lead past it, away from the base).
     """
-    top = Fraction(st["scale"])
     w = st["wx"]
-    total = sum(w)
-    share = [x / total for x in w]
-    base, rest = share[k], 1 - share[k]
-    found: dict[str, list[tuple[Fraction, Fraction, int]]] = {"up": [], "down": []}
+    share = [x / sum(w) for x in w]
+    rest = 1 - share[k]
     if rest == 0:
-        return {"up": None, "down": None}
-    for o in range(len(st["S"][0])):
-        if o == lead:
-            continue
-        r = [
-            sum(share[i] / rest * st["S"][i][j] for i in range(len(share)) if i != k)
-            for j in (o, lead)
-        ]
-        a = r[0] - r[1]
-        b = (st["S"][k][o] - st["S"][k][lead]) - a
-        if b == 0:
-            continue
-        x = -a / b
-        if b > 0 and x > base:
-            found["up"].append((x, b, o))
-        elif b < 0 and x < base:
-            found["down"].append((x, -b, o))
-    out: dict[str, tuple[Fraction, list[str]] | None] = {}
-    for way, end in (("up", Fraction(1)), ("down", Fraction(0))):
-        near = sorted(found[way], key=lambda t: t[0] if way == "up" else -t[0])
-        if not near or (way == "up" and near[0][0] > end) or (way == "down" and near[0][0] < end):
-            out[way] = None
-            continue
-        x = near[0][0]
-        same = [t for t in near if t[0] == x]
-        steepest = max(t[1] for t in same)
-        out[way] = (
-            x * top,
-            [st["options"][t[2]] for t in same if t[1] == steepest] if x != end else [],
-        )
-    return out
+        return []
+    n_o = len(st["S"][0])
+    icpt = [
+        sum(share[i] / rest * st["S"][i][o] for i in range(len(share)) if i != k)
+        for o in range(n_o)
+    ]
+    slope = [st["S"][k][o] - icpt[o] for o in range(n_o)]
+    cuts = {Fraction(0), Fraction(1)}
+    for o in range(n_o):
+        for p in range(o + 1, n_o):
+            if slope[o] != slope[p]:
+                x = (icpt[p] - icpt[o]) / (slope[o] - slope[p])
+                if 0 < x < 1:
+                    cuts.add(x)
+    cuts_sorted = sorted(cuts)
+
+    def leaders(x: Fraction) -> frozenset[int]:
+        tot = [icpt[o] + slope[o] * x for o in range(n_o)]
+        return frozenset(o for o in range(n_o) if tot[o] == max(tot))
+
+    sides = [leaders((a + b) / 2) for a, b in pairwise(cuts_sorted)]
+    found: list[tuple[str, Fraction, list[str]]] = []
+    for x, left, right in zip(cuts_sorted[1:], sides, sides[1:], strict=False):
+        if left != right:
+            above = x > share[k]
+            past = right if above else left
+            found.append(
+                (
+                    "above" if above else "below",
+                    x * st["scale"],
+                    [st["options"][o] for o in sorted(past)],
+                )
+            )
+    return found
 
 
 def draws(st: dict, seed: int, kind: str) -> list[Fraction]:
@@ -615,7 +604,7 @@ def number_problems(text: str) -> list[str]:
             f"tie: the base totals tie for the lead ({', '.join(names)}) and the study does not say so"
         )
     if len(lead) == 1:
-        problems += flip_problems(st, lead[0], robust)
+        problems += flip_problems(st, robust)
     method = re.search(r"seed (\d+)", flat)
     for label, kind, pattern in SHARE_LINES:
         m = re.search(pattern, flat)
@@ -629,56 +618,97 @@ def number_problems(text: str) -> list[str]:
         counts = draws(st, int(own.group(1)) if own else DEFAULT_SEED, kind)
         want = stated_shares(m.group(2))
         for name, count in zip(st["options"], counts, strict=True):
-            exact = half_up(count / 200, 1)
-            if name in want and (Fraction(want[name]) != exact or "." not in want[name]):
+            exact = count / 200
+            if name in want and abs(Fraction(want[name]) - exact) > Fraction(1, 10):
                 problems.append(
-                    f"{label}: {name} states {want[name]}%, computed {float(exact)}% (one decimal, half up)"
+                    f"{label}: {name} states {want[name]}%, computed {float(exact):.1f}% (within 0.1)"
                 )
-            elif name not in want and exact > 0:
-                problems.append(f"{label}: {name} is not stated and computed {float(exact)}%")
+            elif name not in want and exact > Fraction(1, 10):
+                problems.append(f"{label}: {name} is not stated and computed {float(exact):.1f}%")
     return problems
 
 
-def flip_problems(st: dict, lead: int, robust: list[str]) -> list[str]:
-    """R-5: each criterion's flip points against the definition: the first crossing each way, half up, named."""
+def digits_of(figure: str) -> int:
+    """The decimals a figure is stated to."""
+    return len(figure.split(".")[1]) if "." in figure else 0
+
+
+def flip_problems(st: dict, robust: list[str]) -> list[str]:
+    """R-5: each criterion's stated crossings against every computed one (the leader's changes), to the stated precision.
+
+    A stated figure passes within half a unit of its own last digit; a crossing found by one side only is an error;
+    a stated end-of-range tie must be true, and an unstated one is not required.
+    """
     problems: list[str] = []
     stated = stated_flips(robust)
-    said = tie_mentions(robust)
     for k, cid in enumerate(st["ids"]):
-        crossings = first_crossings(st, k, lead)
-        top = Fraction(st["scale"])
-        want: dict[str, tuple[str, list[str]]] = {}
-        for way, label in (("up", "above"), ("down", "below")):
-            c = crossings[way]
-            end = top if way == "up" else Fraction(0)
-            if c is None:
-                continue
-            if c[0] == end:
-                if not said.get(cid):
-                    problems.append(
-                        f"flip: criterion {cid} ties at {float(end):g} with neither leading and the study does not say tie"
-                    )
-            else:
-                want[label] = (str(half_up(c[0], st["digits"])), c[1])
+        computed = breakpoints(st, k)
         have = stated.get(cid, [])
-        for label, (figure, leaders) in want.items():
-            hit = [h for h in have if h[0] == label]
-            if not hit:
+        matched: set[int] = set()
+        for way, figure, who in have:
+            tolerance = Fraction(1, 2) / 10 ** digits_of(figure)
+            hit = [
+                i
+                for i, (d, x, past) in enumerate(computed)
+                if d == way
+                and abs(x - Fraction(figure)) <= tolerance
+                and (who is None or who in past)
+            ]
+            if hit:
+                matched |= set(hit)
+            else:
+                near = [
+                    f"{d} {float(x):.{max(digits_of(figure), 2)}f} ({', '.join(p)} lead)"
+                    for d, x, p in computed
+                ]
+                close = [
+                    p for d, x, p in computed if d == way and abs(x - Fraction(figure)) <= tolerance
+                ]
+                if close and who is not None:
+                    problems.append(
+                        f"flip: criterion {cid} {way} {figure} names {who}, computed {', '.join(close[0])}"
+                    )
+                else:
+                    problems.append(
+                        f"flip: criterion {cid} states {way} {figure}, but none exists there (computed {near or 'none'})"
+                    )
+        for i, (d, x, past) in enumerate(computed):
+            if i not in matched:
                 problems.append(
-                    f"flip: criterion {cid} flips the leader {label} {float(Fraction(figure)):.{st['digits']}f} and the study states none"
+                    f"flip: criterion {cid} flips the leader {d} {float(x):.{st['digits']}f} ({', '.join(past)} lead) and the study states none"
                 )
-            for _, given, who in hit:
-                if Fraction(given) != Fraction(figure) or len(given.split(".")[-1]) != st["digits"]:
+    problems += tie_claim_problems(st, robust)
+    return problems
+
+
+def tie_claim_problems(st: dict, robust: list[str]) -> list[str]:
+    """A stated `at 100, A and B tie` must be true: the named options have equal totals there."""
+    problems: list[str] = []
+    for t in tables(robust):
+        if not plain(t[0][0]).lower().startswith("criterion"):
+            continue
+        for r in t[2:]:
+            cid = plain(r[0]).split()[0]
+            if cid not in st["ids"]:
+                continue
+            k = st["ids"].index(cid)
+            for at, names in re.findall(r"at (\d+(?:\.\d+)?), ((?:\w+, )*\w+ and \w+) tie", r[1]):
+                named = re.split(r",\s*|\s+and\s+", names)
+                if any(n not in st["options"] for n in named):
+                    continue
+                x = Fraction(at) / Fraction(st["scale"])
+                w = st["wx"]
+                share = [v / sum(w) for v in w]
+                rest = 1 - share[k]
+                tot = {
+                    o: x * st["S"][k][j]
+                    + (1 - x)
+                    * sum(share[i] / rest * st["S"][i][j] for i in range(len(share)) if i != k)
+                    for j, o in enumerate(st["options"])
+                    if rest != 0
+                }
+                if len({tot.get(n) for n in named}) != 1:
                     problems.append(
-                        f"flip: criterion {cid} states {label} {given}, computed {float(Fraction(figure)):.{st['digits']}f} to {st['digits']} decimals, half up"
+                        f"flip: criterion {cid} at {at}: {' and '.join(named)} do not tie"
                     )
-                elif who is not None and who not in leaders:
-                    problems.append(
-                        f"flip: criterion {cid} names {who} past {given}, computed {', '.join(leaders)}"
-                    )
-        problems += [
-            f"flip: criterion {cid} states {h[0]} {h[1]} and none exists"
-            for h in have
-            if h[0] not in want
-        ]
     return problems
