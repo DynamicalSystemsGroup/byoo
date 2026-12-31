@@ -1058,3 +1058,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Cleanup:** no processes of mine. WP30-U5 and U6 are absorbed into U56 and are removed once U56 is reviewed. PM14 stays.
 
 - **Thu 31 Dec 2026, 15:52, load over the cap (ACE):** the one-minute load is 43.7, against the cap of 25, with U4c's full check and four writers running tests at once. PM14 is told to hold every unit's full suite until the load is under 20: writers run only the targeted tests of the files they touch, and \`check.sh --full\` runs alone.
+
+### Step-back, Thu 31 Dec 2026, 17:17 (ACE)
+
+- **Measured since 15:13:** nine merges into `dev`: WP31-U4b, U4c, U4d with U4f, U4e, U4g, U4h, U4i and U4j (the unknown mark through sensors, updates, metrics and forecasts, and inform only never refusing), and WP30-pack, his approved 8.2 to 8.6 text. The last gate ran 4,027 tests. No package accepted. CI green on every merge. Load about 10.
+- **His sittings:** the sixth (8.1 (b), *bundle*, the listing as a lookup, Q2 (b) by identity, Q3's two switches) and the seventh (WP30-join approved; refusals link in the case's chain with identity gates revisited; a coupled guard cached per session; the execute's job bounded; the null as written; *settle first* and *judge in order*). The load figure became a warning, not a gate, in his words.
+- **Remaining work:** 5 units (10 at 15:13): WP30-join (in its gate), WP30-U13 (the seventh sitting's text), WP30's closing records; WP31-U4k (a measure that raises, the rerun never under-reporting) and WP31-U6 (records and the closing review). Thirteen units were added since 15:13, each from his rulings or a defect found in review, and eighteen closed.
+- **Rework:** WP31's unknown mark took eight small units (U4b to U4k), each finding the next edge (an overwrite, an update over an unknown prior, metrics, forecasts, inform only). Each unit stayed near the cap, and every finding was fixed, not deferred. U4k closes the last found edge.
+- **Strategy:** holds. Design before code: WP30 writes no `spec/`, and WP31's `spec/` follows text he approved (U7, request 7). The *bundle* renames and the sequencing machinery wait for phase 4. Phase 3 closes after WP30-U13 goes back to him, WP31-U6, his review of the whole design at one level, then WP28's acceptance and M7.
+- **Cleanup:** no processes of mine. WP30-U10, U11, U12 and U12b are absorbed into WP30-join, and their worktrees and branches go when it merges. No stale `ci/` branches. PM14 stays (started 08:32, mid-flow); rotate at phase 3's close.
