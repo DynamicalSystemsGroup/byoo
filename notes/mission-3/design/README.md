@@ -151,7 +151,7 @@ A contract found wrong, incomplete or missing is recorded here and sent to him a
 | Id | Finding | Study | Request | Ruling |
 |---|---|---|---|---|
 | S1 F1 | C-P1 has no invariant that a value of the wrong kind is refused and what the refusal names (incomplete) | S1 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
-| S1 F2 | `GameDeclaration` lacks the kinds of fact with authority, refused-confirm status, derived kinds and the model's version (the spec lags C-P1) | S1 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input: the base implements the contract as written (Wed 30 Dec 2026, 20:33) |
+| S1 F2 | `GameDeclaration` lacks the kinds of fact with authority, refused-confirm status, derived kinds and the world model's version (the spec lags C-P1) | S1 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input: the base implements the contract as written (Wed 30 Dec 2026, 20:33) |
 | S2 F1 | Several guards bearing on one move: no clause says what the refusal carries (C-P2.5, C-B5.9; incomplete) | S2 | batch for his sitting | awaits his sitting |
 | S2 F2 (a), (b) | `state_check` let a guard's other exception escape and passed a malformed answer as met (the spec lags C-K2.3) | S2 | none: fixed by WP27-U5d | fixed at `51cc38f2` (Wed 30 Dec 2026, 22:45) |
 | S2 F2 (c) | `GameDeclaration` has no lifecycle or loop block and none of the assembly refusals of C-P2.1, C-P2.2, C-P2.10 | S2 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: a gap the spec leaves against complete contract text (Wed 30 Dec 2026, 22:45; Thu 31 Dec 2026, 04:54) |
