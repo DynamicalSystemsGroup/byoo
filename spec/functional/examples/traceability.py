@@ -196,6 +196,10 @@ EPS = (0.0, 0.5)
 """The acceptable ranges ε."""
 RULES = {"record": "inform only", "attest": "inform only"}
 """rule (C-K4): both estimates are shown, and neither gates."""
+THREE = ("elementwise", "directional", "inform only")
+"""The three rule forms (C-K4.3); there is no fourth."""
+FORMS = ("elementwise", "inform only")
+"""The rule forms this game supports."""
 LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}
 """The named kinds, N_P, N_B and N_D, each with its store."""
 
@@ -228,6 +232,13 @@ class Trace:
     grants: frozenset = GRANTS
     guards: Guards = field(default_factory=lambda: GUARDS)
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
+
+    def __post_init__(self) -> None:
+        for form in self.rules.values():
+            if form not in THREE:
+                raise ValueError(f"C-K4.3: the rule form {form!r} is outside the three: {THREE}")
+            if form not in FORMS:
+                raise ValueError(f"the rule form {form!r} is not supported; only {FORMS}")
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
         """What observation reads for a move: the variables K_φ and β_i name. Log's reads (C-K6)
