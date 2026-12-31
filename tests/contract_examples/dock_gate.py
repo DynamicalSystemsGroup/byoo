@@ -12,17 +12,21 @@ confirmed  the system of record's confirmation of an entry the entering action's
 ========== =============================================== ==============================================
 
 Two actuators belong to this module alone, for the late and the lost receipt: :class:`Lossy` writes and then drops its
-receipt, and :class:`Slow` gives each receipt a resolution after the write.
+receipt, and :class:`Slow` writes and holds each receipt for the rig to deliver with a later resolution. Two guards
+for entry: :func:`berth_free` reads the positions alone, :func:`berth_clear` reads the status of an actuation
+sent and not answered as well (``gate(reads_status=True)``). The game declares a ledger rule that records an unmatched
+receipt (C-K5): a receipt for no queued move is raised, and the game says it is logged.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from functional import base as ex
 from functional.base import ALLOWED, HeldState, MoveResult, Pos, Who
 from logical import components
-from logical.declarations import Action, Condition, GameDeclaration
+from logical.declarations import Action, Condition, GameDeclaration, LogRule
 from support.world import Actuator, EmulatedWorld, Sensor
 
 RECORDS = "dock records"
@@ -51,19 +55,31 @@ def confirmed_by_records(x: ex.Belief) -> bool | None:
     return None if r is None else r.value is True and r.source == RECORDS
 
 
+def berth_clear(x: ex.Belief) -> bool | None:
+    """No other badge is inside, and none has an entry sent and not answered (its status is unknown)."""
+    return berth_free(x) and ex.UNKNOWN not in {s for c, s in x.actuation.items() if c != x.case}
+
+
+K_PHI["berth_clear"] = frozenset()
 GUARDS = {"enter": (("MUST", berth_free),), "leave": (("MUST", confirmed_by_records),)}
 
 
-def gate() -> GameDeclaration:
-    """The game's declarations: two actions, two conditions, no slot beyond the required two."""
+def gate(reads_status: bool = False) -> GameDeclaration:
+    """The game's declarations: two actions, two conditions and the ledger rule for an unmatched receipt.
+
+    ``reads_status`` makes the entry's guard :func:`berth_clear`, which reads the status as the position is read.
+    """
+    guards = {**GUARDS, "enter": (("MUST", berth_clear),)} if reads_status else GUARDS
     conditions = tuple(
-        Condition(f.__name__, f, K_PHI[f.__name__]) for g in GUARDS.values() for _, f in g
+        Condition(f.__name__, f, K_PHI[f.__name__]) for g in guards.values() for _, f in g
     )
+    enter = guards["enter"][0][1].__name__
     actions = (
-        Action("enter", at=(None,), wr=frozenset({"confirmed"}), guards=(("MUST", "berth_free"),)),
+        Action("enter", at=(None,), wr=frozenset({"confirmed"}), guards=(("MUST", enter),)),
         Action("leave", at=("inside",), guards=(("MUST", "confirmed_by_records"),)),
     )
-    return GameDeclaration("dock gate", actions, tau, SCOPE, conditions)
+    ledger = (LogRule(ex.UNMATCHED, "dock log", fields=("receipt",)),)
+    return GameDeclaration("dock gate", actions, tau, SCOPE, conditions, ledger=ledger)
 
 
 def identify(i: Mapping) -> dict:
@@ -77,9 +93,26 @@ def identify(i: Mapping) -> dict:
     }
 
 
-def custodian() -> components.Custodian:
-    """The custodian's components: the authority."""
-    return components.Custodian(identify, None)
+@dataclass
+class Log:
+    """The dock log in memory: each entry, by store name, each case's entries linked (C-B3.8)."""
+
+    stores: dict[str, list[ex.Entry]] = field(default_factory=dict)
+    heads: dict[str | None, str] = field(default_factory=dict)
+
+    def pipeline(self, i: Mapping) -> dict:
+        out = []
+        for e, payload, stores in i["payloads"]:
+            out.append(z := ex.entry(e, payload, predecessor=self.heads.get(e.case)))
+            self.heads[e.case] = z.env.hash
+            for name in stores:
+                self.stores.setdefault(name, []).append(z)
+        return {"entries": tuple(out)}
+
+
+def custodian(log: Log | None = None) -> components.Custodian:
+    """The custodian's components: the authority and the dock log's pipeline (a fresh log unless one is given)."""
+    return components.Custodian(identify, (log or Log()).pipeline)
 
 
 def world(confirmed: bool = False) -> EmulatedWorld:
@@ -122,27 +155,34 @@ class Lossy(Actuator):
 
 
 class Slow(Actuator):
-    """The kit's actuator, but each receipt comes a resolution after the write.
+    """The kit's actuator, but each receipt is held back after the write.
 
-    At the write's resolution it answers a queued move; the receipt waits in ``due`` and is ``arrived`` at the
-    next resolution, whatever that resolution asks. Where the receipt goes then is the contract's, not the actuator's.
+    At the write's resolution it answers a queued move; the receipt waits in ``due`` until the rig calls
+    :meth:`deliver`, which hands it over to give a later resolution, named by the move's key (C-B5.27), and moves it
+    to ``arrived``. :class:`Lossy` never delivers one.
     """
 
     def __init__(self, *args: object, **kw: object) -> None:
         super().__init__(*args, **kw)
+        # lists, changed in place: bind's copy of the actuator shares them
         self.due: list[MoveResult] = []
         self.arrived: list[MoveResult] = []
+        self.owed: list[ex.Receipt] = []
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        self.arrived[:] = (
-            self.due
-        )  # lists, changed in place: bind's copy of the actuator shares them
-        self.due.clear()
         out = super().actuate(i)
         if out["move_result"] is not None and out["move_result"].kind == "applied":
+            move = i["decision"].move
+            self.owed.append(ex.Receipt(move.case, ex.key_of(move, i["held"].n), "done"))
             self.due.append(out["move_result"])
             out["move_result"] = MoveResult("queued")
         return out
+
+    def deliver(self) -> tuple[ex.Receipt, ...]:
+        """The receipts that have come in since the last call, to give the next resolution."""
+        self.arrived[:], got = self.due, tuple(self.owed)
+        self.due.clear(), self.owed.clear()
+        return got
 
 
 def start() -> dict:

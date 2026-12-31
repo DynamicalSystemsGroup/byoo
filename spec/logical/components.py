@@ -356,9 +356,8 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
                 v = Undetermined(f"the {ran} failed: {_named(failed)}: {_shown(failed, str)}")
-            if v is not None and not isinstance(
-                v, bool | Undetermined
-            ):  # a malformed answer likewise
+            kind = type(v)  # the real type: an answer's ``__class__`` is its own claim
+            if v is not None and kind is not bool and not issubclass(kind, Undetermined):
                 v = Undetermined(f"the condition gave a malformed answer: {_shown(v, repr)}")
             soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):

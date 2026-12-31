@@ -281,6 +281,65 @@ def test_a_malformed_answer_that_cannot_be_shown_is_still_cannot_be_determined(s
     assert "Unshowable" in dict(v.reasons)["c"]
 
 
+class Exotic:
+    """An answer whose ``__class__`` cannot be read: the type check of a guard's answer must not raise on it."""
+
+    @property
+    def __class__(self):
+        raise RuntimeError("no class")
+
+
+class Interrupting:
+    """An answer whose ``__class__`` raises a BaseException: nothing reads it, so nothing is caught or escapes."""
+
+    @property
+    def __class__(self):
+        raise KeyboardInterrupt
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_an_answer_whose_class_raises_an_interrupt_is_still_cannot_be_determined(strength):
+    v = strict_check(lambda x: Interrupting(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_an_answer_whose_class_cannot_be_read_is_still_cannot_be_determined(strength):
+    v = strict_check(lambda x: Exotic(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "Exotic" in dict(v.reasons)["c"]
+
+
+class Disguised:
+    """An answer that says its class is ``bool``: only its real type counts."""
+
+    @property
+    def __class__(self):
+        return bool
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_an_answer_that_claims_to_be_a_bool_is_not_believed(strength):
+    v = strict_check(lambda x: Disguised(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "Disguised" in dict(v.reasons)["c"]
+
+
+class DisguisedUndetermined:
+    """An answer that says its class is ``Undetermined``: only its real type counts."""
+
+    @property
+    def __class__(self):
+        return Undetermined
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_an_answer_that_claims_to_be_undetermined_is_not_believed(strength):
+    v = strict_check(lambda x: DisguisedUndetermined(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "DisguisedUndetermined" in dict(v.reasons)["c"]
+
+
 NAMELESS = {"on": False}
 
 
