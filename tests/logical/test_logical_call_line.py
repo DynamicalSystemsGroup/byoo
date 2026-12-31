@@ -164,3 +164,13 @@ def test_a_listing_line_takes_its_refused_kind_from_identifys_verdict():
     assert sink.lines == [
         f"time={ex.instant(2)} op=listing case=- kinds=refused,cannot be determined"
     ]
+
+
+def test_an_interrupt_in_the_sink_is_not_swallowed():
+    binding, x = rig()
+
+    def stop(line):
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        listing.run_read(binding, x, CREDENTIAL, "view", "c1", sink=stop)

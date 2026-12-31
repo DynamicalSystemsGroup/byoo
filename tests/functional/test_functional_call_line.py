@@ -69,7 +69,9 @@ def test_only_a_programming_error_raises():
             ex.call_line(bad, "act", "c1", ())
 
 
-@pytest.mark.parametrize("bad", ["a\nb", "a\rb", "a\x00b", "a\x7fb", "a b", "a=b", "a\u2028b", "é"])
+@pytest.mark.parametrize(
+    "bad", ["a\nb", "a\rb", "a\x00b", "a\x7fb", "a b", "a=b", "a\x1bb", "a\u2028b", "é"]
+)
 def test_a_case_id_cannot_break_the_line(bad):
     """A line break or control character in a case id gives one line, with no raw break."""
     out = line("c1" + bad + "time=2000 op=act")
@@ -109,3 +111,7 @@ def test_a_lone_surrogate_in_a_case_id_gives_one_bounded_line_without_raising():
 def test_a_time_with_a_line_break_or_a_space_is_a_programming_error(bad):
     with pytest.raises(ValueError):
         ex.call_line(bad, "act", "c1", ())
+
+
+def test_two_lone_surrogates_in_a_case_id_stay_distinct():
+    assert line("c\ud800") != line("c\ud801")
