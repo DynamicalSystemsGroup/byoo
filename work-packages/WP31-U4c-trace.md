@@ -11,6 +11,8 @@ Defect 1 of WP31-U4b, first part: an absent record read through the declared rea
 | The shape test's assert of the absent quota: the mark with token 0, not None with token 0 | `tests/contract_examples/test_contract_shapes.py` | C-P2.6; 15:22 (1) |
 | The coupling test's absent-record fixture: `Read(UnknownFact(...), 0, ...)`, not `Read(None, 0, ...)` | `tests/contract_examples/test_contract_couplings.py` | C-K7.3; 15:00 |
 | A new test at the source, coupled and uncoupled, a shape declared and not: the declared reads give the mark with token 0, and the guard is cannot be determined with the mark's reason; a coupled guard's coupling is given it as cannot be determined with the reason, and its answer is the guard's | `tests/contract_examples/test_contract_couplings.py` | C-P2.6, C-K2.3, C-K7.3; 15:22 (1) |
+| After the merge of WP31-U4b's fix round (`b5db572c3`), its new test's absent-record fixture: `Read(UnknownFact(...), 0, ...)`, not `Read(None, 0, ...)`, as the other fixture (15:34) | `tests/contract_examples/test_contract_couplings.py` | C-P2.6; 15:22 (1) |
+| The examples' anchors into `spec/functional/base.py` and `spec/logical/components.py` follow the lines this unit moved, each still on the same source line (15:34) | `notes/mission-3/examples/` | the anchors check |
 
 ## For his design review
 

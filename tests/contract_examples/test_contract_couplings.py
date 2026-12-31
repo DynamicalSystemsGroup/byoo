@@ -32,6 +32,7 @@ CASE, STAGE, CANNOT = "k", "s", "cannot be determined"
 READINGS = {"pressure": 3.0, "latched": True}
 NAME = "cleared by the plan"
 GONE = "an unknown fact: no record of 'pressure'"
+NO_LEVEL = "an unknown fact: no record of 'level'"
 
 
 def real(v: object) -> bool:
@@ -263,7 +264,7 @@ def test_a_fact_the_move_overwrites_is_read_on_the_posterior_as_the_moves_value(
     "reading, reason",
     [
         (True, None),
-        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'level'"),
+        (Read(UnknownFact(NO_LEVEL), 0, "records", 0, "records lookup"), NO_LEVEL),
     ],
 )
 def test_a_posterior_guards_read_of_the_prior_of_a_fact_the_move_writes_is_as_before(
