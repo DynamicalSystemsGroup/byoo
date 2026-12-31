@@ -1717,18 +1717,24 @@ def test_batch_6s_row_is_bound(tmp_path, row, expect):
     assert any(expect in p for p in problems), problems
 
 
-def findings_view(index_text: str, live: str, repo, root: Path, work: Path) -> tuple[str, Path]:
-    """Request 6 and the tree it is read against: as it stood at batch 6's sent commit, against the tree there
-    (as `sent_view` reads requests 1 to 5), or live at `root` while the cell reads `unsent`."""
+def findings_view(
+    index_text: str, live: str, repo, root: Path, work: Path
+) -> tuple[str, Path, list[str]]:
+    """Request 6, the tree it is read against, and what is wrong with its sending: as it stood at batch 6's sent
+    commit, against the tree there (as `sent_view` reads requests 1 to 5), or live at `root` while the cell reads
+    `unsent`. Of `sent_view`'s checks it makes two: the commit exists and is an ancestor, and the live request
+    adds at most a Ruled row; the sending row is in WP28's decisions, not in MISSION-3-decisions.md."""
     cell = sent_cells(index_text).get(6, "unsent")
     if not re.fullmatch("[0-9a-f]{7,40}", cell):
-        return live, root
+        return live, root, []
+    if not repo.exists(cell) or not repo.is_ancestor(cell):
+        return live, root, [f"batch 6: {cell} is not a commit that HEAD has as an ancestor"]
     sent = repo.show(cell, REQUESTS_REL + FINDINGS_FILE)
-    assert sent is not None, f"{FINDINGS_FILE} is not at {cell}"
-    repo.export(
-        cell, [*AT_SENT, "tests"], work / cell
-    )  # its evidence cites tests beyond the examples
-    return sent, work / cell
+    if sent is None:
+        return live, root, [f"batch 6: {FINDINGS_FILE} is not at {cell}"]
+    # its evidence cites tests beyond the examples
+    repo.export(cell, [*AT_SENT, "tests"], work / cell)
+    return sent, work / cell, only_ruled_added(FINDINGS_FILE, sent, live)
 
 
 def test_request_6_as_sent_is_read_at_its_commit_so_a_later_version_does_not_fail(tmp_path):
@@ -1741,19 +1747,37 @@ def test_request_6_as_sent_is_read_at_its_commit_so_a_later_version_does_not_fai
     assert any(
         "is not the contract's Version 0.3" in p for p in findings_problems(index, live, root)
     )
-    text, tree = findings_view(index, live, Planted({"bbb2222": sent}, {"bbb2222"}), root, tmp_path)
-    assert findings_problems(index, text, tree) == []
+    repo = Planted({"bbb2222": sent}, {"bbb2222"})
+    text, tree, faults = findings_view(index, live, repo, root, tmp_path)
+    assert faults == [] and findings_problems(index, text, tree) == []
     unsent = findings_index()
-    assert findings_view(unsent, live, Planted({}, set()), root, tmp_path) == (live, root)
+    assert findings_view(unsent, live, Planted({}, set()), root, tmp_path) == (live, root, [])
+    orphan = findings_view(index, live, Planted({"bbb2222": sent}, set()), root, tmp_path)[2]
+    assert orphan == ["batch 6: bbb2222 is not a commit that HEAD has as an ancestor"]
+
+
+def test_request_6_changed_after_sending_by_more_than_a_ruled_row_is_flagged(tmp_path):
+    root = make_root(tmp_path / "live")
+    sent = {**planted_files(), REQUESTS_REL + FINDINGS_FILE: findings_request()}
+    index = findings_index(batch_row=f"| 6 | {FINDINGS_FILE} | third | `bbb2222` | area | 14 | 0 |")
+    repo = Planted({"bbb2222": sent}, {"bbb2222"})
+    ruled = (
+        findings_request()
+        + "| **Ruled** | 6.1 at 07:57 in `work-packages/MISSION-3-decisions.md`. |\n"
+    )
+    assert findings_view(index, ruled, repo, root, tmp_path)[2] == []
+    edited = findings_request() + "A line added after sending.\n"
+    assert findings_view(index, edited, repo, root, tmp_path)[2] != []
 
 
 def test_the_real_request_6_places_each_finding_the_index_names(tmp_path):
     request = REQUESTS_DIR / FINDINGS_FILE
     assert request.is_file(), f"{FINDINGS_FILE} is not written"
     index = INDEX.read_text(encoding="utf-8")
-    text, tree = findings_view(
+    text, tree, faults = findings_view(
         index, request.read_text(encoding="utf-8"), GitRepo(ROOT), ROOT, tmp_path
     )
+    assert faults == []
     assert findings_problems(index, text, tree) == []
     assert bears_problems(text, rulings_of(index)) == []
 
