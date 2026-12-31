@@ -4,6 +4,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 """
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from functional import base, byoo
@@ -335,3 +336,23 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
     m = Trace().metric_evaluation(office.oracle_calls({"questions": q}))[port]
     assert (m.kinds, m.names) == (("cannot be determined",) * 2, METRICS)
     assert m.reasons == dict.fromkeys(METRICS, mark.reason)
+
+
+def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_with_its_reason():
+    """C-K2.3: submit's guard over it warns, and the assessment's metrics over it are not measured."""
+    x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
+    r = play(Office(), [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
+    why = "the observation gives 'evidence' a value of the shape NoneType, not Mapping"
+    d, m = decision(r.outputs[1]), r.values[-1]["metric evaluation.metrics"]
+    assert d.warnings == (("cannot be determined", "all_evidenced"),)
+    assert d.reasons == {"all_evidenced": why}
+    assert (m.kinds, m.names) == (("cannot be determined",) * 2, METRICS)
+    assert m.reasons == dict.fromkeys(METRICS, why)
+
+
+def test_a_read_of_a_fact_the_adapters_hold_no_record_of_and_give_no_meaning_is_the_mark():
+    stub = SimpleNamespace(reads=lambda u, cases: [("c1", "attestation")])
+    i = {"move": Act("submit", "c1"), "held": HeldState({}), "world": {}, "after": base.ALLOWED}
+    seen = Office(trace=stub).observation(i)["observation"][("c1", "attestation")]
+    gone = base.UnknownFact("an unknown fact: no record of 'attestation'")
+    assert (seen.value, seen.token) == (gone, 0)

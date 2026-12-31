@@ -206,6 +206,13 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     same_stores(old, new)
 
 
+def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every_port():
+    x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
+    old, ob, new, nb = pair()
+    drive(ob, nb, [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
+    same_stores(old, new)
+
+
 @pytest.mark.parametrize("script", OVER_EPSILON)
 @pytest.mark.parametrize("measures", MEASURES)
 def test_other_measures_give_the_same_values_on_every_port(measures, script):

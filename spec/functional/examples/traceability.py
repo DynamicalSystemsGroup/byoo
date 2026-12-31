@@ -83,7 +83,7 @@ The held cases C and x₀ come from the run's initial state. Everything is synth
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -302,17 +302,15 @@ class Trace:
             ("not admissible", k) for k in sorted(set(declared_writes(u.action, u.params)) - scope)
         ]
         why, ev = {}, declared_writes(u.action, u.params).get("evidence", {})
-        if not isinstance(ev, Mapping):  # X_evidence: a move's value of another shape (C-P1.13)
+        if wrong := _misfit(ev, "the move"):  # a move's value of another shape (C-P1.13)
             found.append(("not admissible", "evidence"))
-            why["evidence"] = (
-                f"the move gives 'evidence' a value of the shape {type(ev).__name__}, not Mapping"
-            )
-        x, guards = (
-            ex.Belief(u.case, i["positions"], i["observation"], None),
-            self.guards.get(u.action, ()),
-        )
+            why["evidence"] = wrong
+        obs = {k: replace(r, value=_seen(k[1], r.value)) for k, r in i["observation"].items()}
+        x, guards = ex.Belief(u.case, i["positions"], obs, None), self.guards.get(u.action, ())
         for strength, phi in guards:
-            v, soft = phi(x), strength.startswith("SHOULD")
+            if gone := ex.unknown_reason(obs, u.case, K_PHI[phi.__name__]):
+                why[phi.__name__] = gone  # the mark, or a stored value of another shape (C-K2.3)
+            v, soft = None if gone else phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
                 kind = (
                     "cannot be determined" if v is None else "not met" if soft else "not admissible"
@@ -333,7 +331,7 @@ class Trace:
         ):
             return {"questions": None}
         obs = i["observation"]
-        now = {key: r.value for key, r in obs.items()}
+        now = {key: _seen(key[1], r.value) for key, r in obs.items()}
         declared = {(u.case, k): v for k, v in declared_writes(u.action, u.params).items()}
         as_if = None if u.action == A_Y else _inputs(now | declared)  # x̃; σ is not read
         reads = {"tokens": {key: r.token for key, r in obs.items()}}
@@ -452,6 +450,19 @@ def shortfall(cases: Mapping) -> float:
 NO_RECORD = {"requirements": None, "evidence": MappingProxyType({})}
 """What the adapters read where the system of record holds no record, with token 0: no requirements (none, not an
 empty record), and no evidence recorded; any other absent record is the unknown mark."""
+
+
+def _misfit(value: object, by: str = "the observation") -> str | None:
+    """Why an evidence record ``by`` gives is of another shape than X_evidence, a mapping, else none (C-K2.3)."""
+    shape = None if isinstance(value, Mapping) else type(value).__name__
+    return shape and f"{by} gives 'evidence' a value of the shape {shape}, not Mapping"
+
+
+def _seen(fact: str, value: object) -> object:
+    """A stored value as a guard and a measure read it: an evidence record of another shape is the mark, with that
+    reason, so the guard or the metric cannot be determined with it (C-K2.3, C-P2.6)."""
+    wrong = fact == "evidence" and not isinstance(value, ex.UnknownFact) and _misfit(value)
+    return ex.UnknownFact(wrong) if wrong else value
 
 
 def _unknown(fact: str) -> ex.UnknownFact:
