@@ -1,0 +1,17 @@
+WP29-U3b: pin "the working copy is the head" in the applied-stays-applied check (small unit, after U3's merge; the ACE's ruling, WP29-decisions).
+
+Agent: builder, a test engineer. Model Sonnet. Test first.
+
+Read first: work-packages/briefs/wp26-brief-common.txt (all its rules, the waiting, restoring and mutation-guard rules included; read WP29 for WP26 in its unit-id rule); tests/scripts/test_design_record.py: `status_regression_problems` and the function that reads the history of notes/mission-3/design/README.md (`git log --format=%H` plus `git show`) and appends the working copy as the head.
+
+The defect: a mutation survives in which the history reader appends the last committed text instead of the working copy. On a clean tree they are equal, so nothing pins that an uncommitted reversion is caught.
+
+The fix: a test that builds a temporary git repository under pytest's tmp_path (git init, a committed README whose Items table has an item applied, then the working copy edited to show it ruled, uncommitted), runs the history reader on it, and asserts the whole answer: `== ["Q1: applied at an earlier commit, and ruled at the head"]` (or the form the check uses). If the reader takes the repository path from a module constant, give it a parameter with the current default; change nothing else in its behaviour. Configure git user and email locally in the temp repo (`git -c user.name=t -c user.email=t@example.invalid commit`); never touch the global config.
+
+Red first: with the mutation (append the last committed text instead of the working copy), the new test fails on its own assertion; paste it. Then green. Run time of tests/scripts/test_design_record.py.
+
+Radius: tests/scripts/test_design_record.py only.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP29-U3b, branch WP29-U3b from origin/dev after U3's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+
+Report: red and green runs, `uv run --frozen pytest -q tests/scripts` in full (background, wait on its notification), ruff check and format --check, hand lines, head hash. Commit on the branch, no push.
