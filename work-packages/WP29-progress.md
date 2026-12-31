@@ -2,6 +2,10 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 20:06: WP29 accepted
+
+- **Accepted by the ACE** at 20:06 (WP29-decisions), with Linux CI green at `e1155352`. Units: U1 (the text, `57b3d91f`), U2 (the playbook executable, `c59840ca`), U3 (the records, `30f4290c`), U3b (the working copy as the head, `79b9755b`). Nothing open.
+
 ## Wed 30 Dec 2026, 20:01: U3b merged; WP29 ready for acceptance
 
 - **U3b** merged into `dev`: `history_of_index(root)` reads the record's history and appends the working copy as the head; a temporary repository whose uncommitted working copy reverts an item pins it (the mutation red on the test's own assertion; the newest-first mutation equivalent, since the check unions earlier statuses). Fix round: the temporary commit is independent of the user's git config (`--no-verify`, `commit.gpgsign=false`), passing under a failing template hook, signing on, and no global identity. Fresh review and delta check PASS. Gate: `scripts/check.sh --full` rc 0, 3,849 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `742d614d`.
