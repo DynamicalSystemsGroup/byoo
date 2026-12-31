@@ -8,7 +8,7 @@ Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 a
 
 | Unit | Branch, worktree | State | Next step |
 |---|---|---|---|
-| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | the ACE sends it with the items for his sight as one sitting at his next session; then his rulings, the applying package, WP28's acceptance |
+| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | sent to him by the ACE with the items for his sight (WP28-decisions); stand by for his rulings, no new units until then; then the applying package, scoped by the ACE, and WP28's acceptance |
 
 ## Order
 
