@@ -53,14 +53,14 @@ def test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part():
     binding = Board().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
+    assert set(binding.binds) == tiers[Tier.BOUND]
     assert binding.filling.off == {"ledger", "C-K5", "C-K6", "C-K4:binding"}
     assert not binding.folded  # roles and metrics present: nothing folded to a constant
-    dropped = {"ledger rules", "ledger pipeline", "verbose persistence"}
+    dropped = {"ledger rules", "ledger pipeline"}
     assert binding.nulls == dropped
     resolution = binding.reduce()
     assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
-    gone = {"W-25", "W-42", "W-43", "W-44", "W-45", "W-46"}
+    gone = {"W-25", "W-43", "W-44", "W-45", "W-46"}
     assert set(resolution.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
     assert set(resolution.cross) == set(byoo.CROSS.values())
 

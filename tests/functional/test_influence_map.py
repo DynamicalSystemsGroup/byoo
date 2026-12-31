@@ -19,7 +19,6 @@ from functional import byoo
 from functional import influence as inf
 from functional.glossary import ROOT
 from functional.model import Binding, Filling, NullFill, Tier
-from support.block import with_verbose_persistence
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 TOKEN = re.compile(r"((?:W|CL)-\d+)(?: \[(C-K\d(?::\w+)?)\])?")
@@ -94,16 +93,16 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unc
     assert sources == {("advance", "held", "Held"), ("actuate", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
     assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
-    assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (20, 47)
+    assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (19, 46)
 
 
 def test_the_counts_are_the_spec_s():
-    assert len(inf.NODES) == 27 and len(inf.ARCS) == 61
+    assert len(inf.NODES) == 26 and len(inf.ARCS) == 60
     graph = inf.unroll(inf.ARCS, slices=3, actors=2, metrics=4)
     per_slice = Counter(k for _, k, _ in graph)
-    assert per_slice == {0: 23 + 2 * 2 + 4 + 1, 1: 23 + 2 * 2 + 4, 2: 23 + 2 * 2 + 4}
+    assert per_slice == {0: 22 + 2 * 2 + 4 + 1, 1: 22 + 2 * 2 + 4, 2: 22 + 2 * 2 + 4}
     kinds = Counter(inf.NODES[n].kind for n, k, _ in graph if k == 1)
-    assert kinds == {inf.Kind.CHANCE: 3, inf.Kind.DECISION: 2, inf.Kind.DETERMINISTIC: 22,
+    assert kinds == {inf.Kind.CHANCE: 3, inf.Kind.DECISION: 2, inf.Kind.DETERMINISTIC: 21,
                      inf.Kind.UTILITY: 4}  # fmt: skip
 
 
@@ -144,7 +143,6 @@ DECLARATIONS = ("C-K4:condition", "C-K4:binding", "C-K4:rule")
 GAMES = {
     "full": byoo.full(),
     "minimal": byoo.minimal(),
-    "minimal, hookup unbound": with_verbose_persistence(byoo.minimal(), False),
     "positions only": byoo.minimal(null_couplings=("C-K2",)),
 } | {f"without {c}": _without(c) for c in (*byoo.COUPLINGS, *DECLARATIONS)}
 GAMES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
@@ -183,7 +181,7 @@ def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     images = {n.block for n in inf.NODES.values()}
     assert images == {b.name for b in byoo.RESOLUTION.blocks} | set(inf.LOOP_BLOCKS)
     on_paths = {w for a in inf.ARCS for p in a.paths for w in p.wires}
-    assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
+    assert on_paths == {f"W-{i}" for i in range(1, 54) if i != 42} | set(inf.LOOP)
 
 
 def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_resolution():
