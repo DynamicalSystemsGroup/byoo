@@ -1,0 +1,18 @@
+WP31-U4h brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4h, branch WP31-U4h, cut from dev at a0bc417bf (WP31-U4d and U4f merged). WP31-U4g (logical half, branch WP31-U4g, 862264b0a) is separate and in review; read its diff (`git diff b49bc9aca 862264b0a`) to match its behaviour, but do not merge it.
+
+Basis: WP31-decisions 16:04 (2) (a metric whose inputs include the unknown mark is not evaluated and reads as cannot be determined with the mark's reason), the ACE's approval of U4h, and his call folding WP31-U4d's review findings F1 to F4 into U4h if the total stays under 60, otherwise into WP31-U4i.
+
+Size it first. Part A, then Part B in order; stop at 60 hand lines in spec/ and tests/ at a clean commit and report the rest as U4i.
+
+Part A (the functional half of U4g):
+1. A helper in spec/functional/base.py beside unknown_reason: the first mark among a metric's inputs (same order as U4g's logical choice: by case, then fact, sorted) or none.
+2. Use it in the functional examples whose metrics can read a sensed fact (eligibility, traceability; game and letters only if they can receive the mark): the metric is not called, and the assessment and estimate read cannot be determined with the mark's reason, giving the same ports as the logical layer under U4g.
+3. Tests first, red on dev: a functional metric over a marked input is not called and reads cannot be determined with the mark's reason. If no example can feed its metric a mark through its sensors, test through the helper and one example's oracle calls with a planted mark, and say so.
+
+Part B (WP31-U4d's review findings):
+F1. A stored non-mapping evidence record (for example None in x0) makes the layers disagree: functional raises TypeError at spec/functional/examples/traceability.py:165, logical reads cannot be determined with "the observation gives 'evidence' a value of the shape NoneType, not Mapping". Add the observation-side shape mirror to the functional traceability state check so a guard reading such a fact reads cannot be determined with that reason; add a comparison script whose x0 stores None evidence (open, then submit) giving the same value on every port. If the measure on a_y then crashes in untraced on such a record, make the metric over a misshapen input read cannot be determined with the shape reason in both layers only if it fits; otherwise report it.
+F2. A functional test for traceability's fallback: Office.observation with a trace whose reads include ("c1","attestation") and an empty world gives UnknownFact("an unknown fact: no record of 'attestation'") with token 0 (red on 09c2cc69c with KeyError).
+F3. work-packages/WP31-U4d-trace.md:22-23: append "(requirements' None test restored in the review round below)" to both rows.
+F4. spec/functional/base.py Ruling.reasons docstring (lines 42-43): add "and, by fact, why a value a move gives is of the wrong shape (C-K2.3)".
+
+A trace file work-packages/WP31-U4h-trace.md (clause, change, basis, test). Targeted tests only for files you touch plus tests/scripts/test_examples_anchors.py; never the full suite. No package or unit ids on spec/ or tests/ lines; glossary words only. Rules: no AI attribution; record times from TZ=America/New_York date; no amend, reset or stash; stage named files; commit only in the worktree; do not push. Report hashes, diff stat, red and green lines, judgement calls.
