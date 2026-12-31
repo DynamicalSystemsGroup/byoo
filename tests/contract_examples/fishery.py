@@ -229,7 +229,7 @@ class Run:
             self.decl,
             sensors if sensors is not None else gauges(self.world),
             Actuator(self.decl, self.world, alias=ALIAS),
-            components.Custodian(self.yard.identify, None, None),
+            components.Custodian(self.yard.identify, None),
             oracle_calls=components.oracle_calls(MEASURES),
         )
         self.ev = Evaluator(self.binding, **BASE)
@@ -264,5 +264,5 @@ def sensed_twice() -> None:
         fishery(),
         sensors,
         Actuator(fishery(), world),
-        components.Custodian(Yard().identify, None, None),
+        components.Custodian(Yard().identify, None),
     )

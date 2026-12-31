@@ -475,9 +475,7 @@ def raise_events(d: GameDeclaration) -> Fill:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.move
         case = u.case if u else None
-        made = i.get(
-            "processed"
-        )  # W-55: an execute's result, recorded only by a rule or a bound persisting hookup
+        made = i.get("processed")  # W-55: an execute's result, recorded only by a rule
         payload = {"decision": dec, "estimate": i["estimate"]} | (
             {} if made is None else {"processed": made}
         )
@@ -536,10 +534,9 @@ def ledger_rules(d: GameDeclaration) -> Fill:
 
 
 class Custodian(NamedTuple):
-    """The custodian's adapters: the authority (identify) and the storage adapters (None: dropped)."""
+    """The custodian's adapters: the authority (identify) and the ledger's pipeline (None: dropped)."""
 
     identify: Fill
-    persist: Fill | None = None
     pipeline: Fill | None = None
 
 
@@ -598,7 +595,7 @@ def board(
     oracle_calls
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
-        The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
+        The identity and the ledger's pipeline.
     handler
         The binding's handler of a guard that cannot be determined (see :func:`state_check`); none by default.
 
@@ -621,5 +618,5 @@ def board(
     binds["oracle calls"] = oracle_calls or (
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
-    binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
+    binds["ledger pipeline"] = custodian.pipeline
     return Declared(filling(d, handler), f"{d.name} rig", binds, d)

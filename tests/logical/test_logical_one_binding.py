@@ -47,14 +47,14 @@ class Retired:
 
 
 # A name or label that states the retired verbose switch: `verbose_on`, `verbose off`, `the verbose mode`,
-# `verbose adds the rest`, `... or verbose`, `when_verbose`; not the block's own `verbose store`/`persistence`.
+# `verbose adds the rest`, `... or verbose`, `when_verbose`.
 VERBOSE_SWITCH = (
     r"(?i)(?<![a-z])verbose[ _](?:on|off|mode|switch|setting|adds)(?![a-z])"
-    r"|(?<![a-z])(?:or|and|when)[ _]verbose(?![a-z])(?![ _](?:store|persistence))"
+    r"|(?<![a-z])(?:or|and|when)[ _]verbose(?![a-z])"
 )
 
-# Any name that has the word verbose as a word of its own (`with_verbose`), but not the block's own names.
-VERBOSE_NAME = r"(?i)(?<![a-z])verbose(?![a-z])(?![ _](?:store|persistence))"
+# Any name that has the word verbose as a word of its own (`with_verbose`).
+VERBOSE_NAME = r"(?i)(?<![a-z])verbose(?![a-z])"
 
 _FSTRING_TEXT = tuple(
     getattr(tokenize, name) for name in ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END")
@@ -112,8 +112,7 @@ RETIRED: tuple[Retired, ...] = (
     Retired("chi", "chi as a rig setting in analysis data", r"""["']chi["']"""),
     Retired(
         "verbose in a name",
-        "a function's name or a parametrised id label that states the verbose switch or mode "
-        "(the block's own names, `verbose store` and `verbose persistence`, are not it); in the two files "
+        "a function's name or a parametrised id label that states the verbose switch or mode; in the two files "
         "whose subject is the retired words, also any code name (a Name, argument, keyword, attribute or "
         "alias) that is or contains the word as its own word",
         named=VERBOSE_SWITCH,
@@ -129,7 +128,7 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
     ("tests/scripts/test_count_core.py", 310): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 319): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 341): ("mode", _FILE_MODE),
-    ("spec/physical/component_map.py", 475): (
+    ("spec/physical/component_map.py", 456): (
         "mode",
         "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
     ),
@@ -508,11 +507,8 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
         "def f(modes, model, submode=None):\n    return modes\n",
         "class Sensors:\n    pass\n\nclass Planter:\n    pass\n",
         "def verbosity(verbose_level=1):\n    return 1\n",
-        "def test_the_verbose_store_holds_every_event():\n    pass\n",
-        "def test_verbose_persistence_is_droppable():\n    pass\n",
         "def test_a_planted_parameter_named_verbose_is_found():\n    pass\n",
         "CASES = {'hookup bound': {}, 'minimal, hookup unbound': {}}\n",
-        "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose persistence'])\ndef f(x):\n    pass\n",
         "d = {'chic': 1}\nchi_squared = 2\n",
     ],
 )

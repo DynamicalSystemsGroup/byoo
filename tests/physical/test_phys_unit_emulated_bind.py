@@ -21,7 +21,7 @@ from support.world import Actuator, EmulatedWorld, Sensor, resolution_instant
 
 def _custodian():
     post = sx.Post()
-    return components.Custodian(post.identify, None, post.ledger_pipeline)
+    return components.Custodian(post.identify, post.ledger_pipeline)
 
 
 def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():

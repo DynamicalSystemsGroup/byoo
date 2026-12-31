@@ -148,16 +148,26 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
 | WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
-| WP27-U5a | Python developer | WP27-U5a | building | | the move's identity |
+| WP27-U5a | Python developer | WP27-U5a | building | | the move's identity; the actor check resumes after U7a-3's merge |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
-| WP27-U7a-3 | Python developer | WP27-U7a3 | building | | the spec's component and the forced records |
+| WP27-U7a-3 | Python developer | WP27-U7a3 | merged | | the spec's component and the forced records; merged `2c515a71` |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |
 | WP26-U0c | Python developer | WP26-U0c | merged | | the examples record's anchors checked; merged `983d57f2` |
 | WP27-U2 | Python developer | WP27-U2 | merged | | 5.1: the chain; merged `8d2887f4` |
 | WP27-U3 | Python developer | WP27-U3 | merged | | 4.1 and 4.2, the reading; merged `56b83b06` |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
+| WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
+| WP28-U1 | test engineer | WP28-U1 | review (U1a); U1b ready on WP28-U1b | | U1a the skeleton, coverage and form checks; U1b the numbers |
+| WP28-U2 | study writer | WP28-S1 | ready (after U1) | | S1, the world model |
+| WP28-U3 | study writer | WP28-S3 | ready (after U1) | | S3, metrics |
+| WP28-U4 | study writer | WP28-S6 | ready (after U1) | | S6, playbooks |
+| WP28-U5 | study writer | WP28-S7 | ready (after U1) | | S7, the coupling slot |
+| WP28-U6 | study writer | WP28-S8 | ready (after U1) | | S8, sensor |
+| WP28-U7 | study writer | WP28-S10 | ready (after U1) | | S10, oracle |
+| WP28-U8 | study writer | WP28-S12 | ready (after U1) | | S12, the adapter |
+| WP28-U9 | study writer | WP28-S13 | ready (after U1) | | S13, the image |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
