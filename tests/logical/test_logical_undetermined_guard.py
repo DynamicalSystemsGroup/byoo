@@ -178,14 +178,31 @@ def failing(kind):
 def test_a_must_guard_that_raises_refuses_as_cannot_be_determined_naming_the_failure(kind):
     v = strict_check(failing(kind), "MUST")
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
-    assert f"{kind.__name__}:" in dict(v.reasons)["c"]
+    assert f"the condition failed: {kind.__name__}:" in dict(v.reasons)["c"]
 
 
 @pytest.mark.parametrize("kind", RAISED)
 def test_a_should_guard_that_raises_warns_naming_the_failure(kind):
     v = strict_check(failing(kind), "SHOULD")
     assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
-    assert f"{kind.__name__}:" in dict(v.reasons)["c"]
+    assert f"the condition failed: {kind.__name__}:" in dict(v.reasons)["c"]
+
+
+def forecast_check(strength, forecast, fn):
+    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
+    cond = Condition("c", fn, forecast=frozenset({"f"}), over=1)
+    d = GameDeclaration(
+        "forecast game", actions, tau, conditions=(cond,), updates=Updates(forecast=forecast)
+    )
+    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    return components.state_check(d)(i)["verdict"]
+
+
+def refused_or_warned(v, strength):
+    if strength == "MUST":
+        assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    else:
+        assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
 
 
 @pytest.mark.parametrize("strength", ["MUST", "SHOULD"])
@@ -193,22 +210,23 @@ def test_a_forecast_that_raises_makes_the_guard_cannot_be_determined_naming_the_
     def forecast(state, interval):
         raise ValueError("no model")
 
-    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
-    cond = Condition("c", lambda x: True, forecast=frozenset({"f"}), over=1)
-    d = GameDeclaration(
-        "forecast game",
-        actions,
-        tau,
-        conditions=(cond,),
-        updates=Updates(forecast=forecast),
-    )
-    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
-    v = components.state_check(d)(i)["verdict"]
+    v = forecast_check(strength, forecast, lambda x: True)
     assert "the forecast failed: ValueError: no model" in dict(v.reasons)["c"]
-    if strength == "MUST":
-        assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
-    else:
-        assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
+    refused_or_warned(v, strength)
+    assert "forecasts" not in v.reads
+
+
+@pytest.mark.parametrize("strength", ["MUST", "SHOULD"])
+def test_a_condition_that_raises_after_its_forecast_ran_names_the_condition(strength):
+    def condition(x):
+        raise ValueError("bad")
+
+    v = forecast_check(strength, lambda state, interval: {"f": 1}, condition)
+    reason = dict(v.reasons)["c"]
+    assert "the condition failed: ValueError" in reason
+    assert "forecast failed" not in reason
+    refused_or_warned(v, strength)
+    assert "c" in v.reads["forecasts"]
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
