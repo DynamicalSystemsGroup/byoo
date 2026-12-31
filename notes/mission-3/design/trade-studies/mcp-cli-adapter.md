@@ -30,11 +30,12 @@ All read on 30 Dec 2026; public pages and repository files only; no private sour
 
 | ID | Option | Concretely |
 |---|---|---|
-| A | **Own code**: the wire over the standard library | `tools/list` and `tools/call` over stdio (newline-delimited JSON-RPC) and a Streamable HTTP POST endpoint without streaming; the JSON-RPC errors, input validation, Origin and Host checks and the token's passage are ours. No dependency. |
-| B | **`mcp` 2.x low-level server behind one seam file** | `mcp` 2.4.1 (`>=2.4.1,<3`), the carried alternative B. The seam registers `on_list_tools` and `on_call_tool` and supplies schemas from the declarations. |
-| C | **`mcp` 1.x behind one seam** | `mcp` 1.30.0 (`<2`), the carried alternative A. |
+| A | **Own code**: the wire over the standard library, `argparse` | `tools/list` and `tools/call` over stdio (newline-delimited JSON-RPC) and a Streamable HTTP POST endpoint without streaming; the JSON-RPC errors, input validation, Origin and Host checks and the token's passage are ours. No dependency. |
+| B | **`mcp` 2.x low-level server behind one seam file**, `argparse` | `mcp` 2.4.1 (`>=2.4.1,<3`), the carried alternative B. The seam registers `on_list_tools` and `on_call_tool` and supplies schemas from the declarations. |
+| C | **`mcp` 1.x behind one seam**, `argparse` | `mcp` 1.30.0 (`<2`), the carried alternative A. |
+| D | **`mcp` 2.x behind one seam, with Click for the command line** | As B, with the command line on Click 8.5.1. |
 
-Not scored: the SDK in the core (carried C), which C-B5.19 forbids; and the command-line library. In every option the command line is a separate adapter that imports no `mcp` and builds one subcommand per operation and per action from the catalogue; a scored command-line row would be equal across A, B and C, so the library is argued under Recommendation, "Why argparse".
+In every option the command line is a separate adapter that imports no `mcp` and builds one subcommand per operation and per action from the catalogue. Not scored: the SDK in the core (carried C), which C-B5.19 forbids; and Typer, which is D with 11 more packages (measured).
 
 ## Criteria and weights
 
@@ -46,55 +47,61 @@ Not scored: the SDK in the core (carried C), which C-B5.19 forbids; and the comm
 | C4 | Upkeep: the effort to keep current with a protocol and an SDK that move | mission G10, R-18 | 15 |
 | C5 | A change of wire touches one seam | C-B5.19 | 10 |
 | C6 | Footprint and new dependencies: packages resolved and image weight, counted once | mission R-18; C-B5.23; `pyproject.toml` | 20 |
-| C7 | Standard clients can use it: the current revision, as the clients meet it | mission R-11 | 15 |
+| C7 | Standard clients can use it: the current revision, as the clients meet it | mission G6, R-11 | 10 |
+| C8 | The command line renders the catalogue, with help and exit codes that name the kind | C-B5.20; mission R-11 | 5 |
 
-The carried study's M1 (core free of a surface library) is dropped as a criterion: the core is free in all three options, which C-B5.19 requires, so it would score 5 throughout. Its "no new dependency" half is C6, where packages are counted once. A command-line row is dropped for the reason above.
+The weights are the writer's judgement, and the flip table shows what each would change. The carried study's M1 (core free of a surface library) is not a criterion: the core is free in all four options, as C-B5.19 requires, so it would score 5 throughout; its "no new dependency" half is C6.
 
 ## Scores
 
 Scale 1 (poor) to 5 (good). Totals are weighted means (maximum 5).
 
-| | A Own code | B SDK 2.x | C SDK 1.x |
-|---|---|---|---|
-| C1 | 4: our handler maps each `Reply` and `Refusal` (`spec/functional/base.py::Reply`) to a result or an `isError` result, but we also own the JSON-RPC error and input-validation paths (tools page, error handling) | 4: v2 turns an uncaught handler exception into a generic internal error, so the seam catches every one and returns `isError`; automatic input validation is gone (migration guide), as it is ours anyway | 4: v1's low-level handler maps exceptions to `isError` itself (migration guide); validation is ours |
-| C2 | 2: Origin, Host and token checks by hand for HTTP (transports page); the carried study scored a built wire 1 on protocol and security risk (`mcp-image.md`, M7), and this one is smaller only because 2026-07-28 has no session | 4: transports and the HTTP binding are the SDK's; the migration guide shows a verified access token read from the request, not how a low-level handler reaches the credential per call (page truncated), so not 5 | 4: the first mission's proven path (`mcp-image.md`, M7 scored 5); critical and security fixes only (v1.x README) |
-| C3 | 5: our `tools/list` handler returns the listing for the credential on the request; the spec lets the list vary by the authorization presented (tools page) | 4: `on_list_tools` returns a full result with explicit schemas (migration guide); the credential's route into it per call is unconfirmed (the same truncated page) | 4: v1's `@server.list_tools()` has the same shape (`mcp-image.md`, M6 scored 4) |
-| C4 | 2: we own every revision (2025-11-25, 2026-07-28) and the old-era `initialize` fallback that clients expect (transports page, "Backward Compatibility") | 3: the SDK tracks revisions behind the seam, but its one major in five months changed registration, errors and the HTTP library, seven releases followed, and `mcp-types` is pinned exactly (PyPI history, migration guide); the seam absorbs it and is rewritten at a major | 2: maintenance only, no release since 7 Sep 2026 while 2.x had three more (PyPI history); a line to leave |
-| C5 | 4: the wire is one module of ours, which is the seam; nothing third-party to replace | 5: one file holds every `mcp` import (`adapter_seam` in `spec/physical/component_map.py`; C-B5.19) | 5: as B |
-| C6 | 5: no package; `dependencies = []` stays (`pyproject.toml`) | 2: 28 packages resolved (measured), among them `cryptography` and `cffi`, and a new runtime dependency that mission R-18 wants studied, as this study does | 2: 29 packages resolved (measured), the same R-18 case |
-| C7 | 2: the current revision by our reading of two pages, no client tried; the old-era fallback is counted in C4, not here | 5: the README says v2 speaks 2026-07-28; the SDK is what clients are tested against | 3: the v1.x README names no revision, so whether 1.30.0 speaks 2026-07-28 is unconfirmed; scored for the doubt |
-| **Total** | **3.40** | **3.70** | **3.25** |
+| | A Own code | B SDK 2.x | C SDK 1.x | D SDK 2.x with Click |
+|---|---|---|---|---|
+| C1 | 4: our handler maps each `Reply` and `Refusal` (`spec/functional/base.py::Reply`) to a result or an `isError` result, but we also own the JSON-RPC error and input-validation paths (tools page, error handling) | 4: v2 turns an uncaught handler exception into a generic internal error, so the seam catches every one and returns `isError`; automatic input validation is gone (migration guide), as it is ours anyway | 4: v1's low-level handler maps exceptions to `isError` itself (migration guide); validation is ours | 4: as B |
+| C2 | 2: Origin, Host and token checks by hand for HTTP (transports page); the carried study scored a built wire 1 on protocol and security risk (`mcp-image.md`, M7), and this one is smaller only because 2026-07-28 has no session | 4: transports and the HTTP binding are the SDK's; the migration guide shows a verified access token read from the request, not how a low-level handler reaches the credential per call (page truncated), so not 5 | 4: the first mission's proven path (`mcp-image.md`, M7 scored 5); critical and security fixes only (v1.x README) | 4: as B |
+| C3 | 5: our `tools/list` handler returns the listing for the credential on the request; the spec lets the list vary by the authorization presented (tools page) | 4: `on_list_tools` returns a full result with explicit schemas (migration guide); the credential's route into it per call is unconfirmed (the same truncated page) | 4: v1's `@server.list_tools()` has the same shape (`mcp-image.md`, M6 scored 4) | 4: as B |
+| C4 | 2: we own every revision (2025-11-25, 2026-07-28) and the old-era `initialize` fallback that clients expect (transports page, "Backward Compatibility") | 3: the SDK tracks revisions behind the seam, but its one major in five months changed registration, errors and the HTTP library, seven releases followed, and `mcp-types` is pinned exactly (PyPI history, migration guide); the seam is rewritten at a major | 2: maintenance only, no release since 7 Sep 2026 while 2.x had three more (PyPI history); a line to leave | 3: as B; Click is already in `mcp`'s tree (measured), so it adds no line to track |
+| C5 | 4: the wire is one module of ours, which is the seam; nothing third-party to replace | 5: one file holds every `mcp` import (`adapter_seam` in `spec/physical/component_map.py`; C-B5.19) | 5: as B | 5: as B; Click is imported only by the command-line adapter |
+| C6 | 5: no package; `dependencies = []` stays (`pyproject.toml`) | 2: 28 packages resolved (measured), among them `cryptography` and `cffi`, and a new runtime dependency that mission R-18 wants studied, as this study does | 2: 29 packages resolved (measured), the same R-18 case | 2: as B; Click is among the 28, and a command-line-only image would gain one package |
+| C7 | 2: the current revision by our reading of two pages, no client tried; the old-era fallback is counted in C4, not here | 5: the README says v2 speaks 2026-07-28; the SDK is what clients are tested against | 3: the v1.x README names no revision, so whether 1.30.0 speaks 2026-07-28 is unconfirmed; scored for the doubt | 5: as B |
+| C8 | 4: `add_subparsers` builds a subcommand per operation and action from the catalogue; usage errors come back through an `ArgumentParser.error` override, a few lines (argparse page) | 4: as A | 4: as A | 5: groups, help and exit handling come with Click (Click page) |
+| **Total** | **3.50** | **3.65** | **3.30** | **3.70** |
 
 ## Robustness
 
 Method: seed 4, one standard-library `random.Random(seed)` generator for both draw sets, reseeded before each; single-weight sweep solved exactly (a tie is not a lead); in both draws a tie among leaders shares the draw; shares rounded half up from the counts (count / 200). The script is in scratch and not kept.
 
-B leads A by 0.30 at the base weights (3.70 against 3.40); C is 3.25.
+D leads at the base weights (3.70), B is 3.65, A 3.50 and C 3.30. B and D share every cell but C8, so D weakly dominates B, and B's share of the draws is not a measure of the SDK line. The real contest is A against the pair, which leads A by 0.15 (B) to 0.20 (D).
 
-| Criterion (base) | Flip point of the leader (B) |
+| Criterion (base) | Flip point of the leader (D) |
 |---|---|
 | C1 (15) | none in 0 to 100 |
-| C2 (15) | none in 0 to 100 |
-| C3 (10) | above 30.77, A leads |
+| C2 (15) | below 5.56, A leads |
+| C3 (10) | above 25.0, A leads |
 | C4 (15) | none in 0 to 100 |
 | C5 (10) | none in 0 to 100 |
-| C6 (20) | above 27.27, A leads |
-| C7 (15) | below 5.56, A leads |
+| C6 (20) | above 25.0, A leads |
+| C7 (10) | below 3.57, A leads |
+| C8 (5) | none in 0 to 100 |
 
-- **Random weights** (20,000 draws, seed 4): A 24.1%, B 75.9%, C 0.0%. Counts: A 4,829, B 15,171, C 0.
-- **Cell shifts** (20,000 draws, seed 4): A 18.0%, B 68.6%, C 13.4%. Counts: A 3,605.33, B 13,718.33, C 2,676.33 (ties shared).
-- **One cell alone** changes neither the leader nor makes a tie. Two cells tie A with B at 3.70 each (A's C4 and C7 each raised a point).
-- **The dropped criterion, as a sensitivity.** With the carried study's M1 kept at its old weight of 20 (core free and no new dependency, scored A 5, B 4, C 4) and the seven above scaled to 80, the totals are A 3.72, B 3.76, C 3.40: B still leads, by 0.04.
+- **Random weights** (20,000 draws, seed 4): A 18.4%, B 0.0%, C 0.0%, D 81.6%. Counts: A 3,685, B 0, C 0, D 16,315.
+- **Cell shifts** (20,000 draws, seed 4): A 13.9%, B 36.6%, C 8.1%, D 41.4%. Counts: A 2,783.42, B 7,317.42, C 1,610.08, D 8,289.08 (ties shared).
+- **One cell alone** can change the leader inside the pair: a point more on B's C1, C2, C3, C4 or C6, or a point less on D's C1 to C7, puts B first; a point more on B's C8 or less on D's C8 ties them. No single cell puts A first.
+- **The dropped criterion, as a sensitivity.** With the carried study's M1 at its old weight of 20 (core free and no new dependency, scored A 5, B 4, C 4, D 3) and the eight above scaled to 80, the totals are A 3.80, B 3.72, C 3.44, D 3.56: A leads, by 0.08.
 
 ## Recommendation
 
-**B as the working choice: `mcp` 2.x behind a one-file seam, in the adapter, never the core; `argparse` for the command line.** C-B5.19 already places the SDK behind one seam; this study confirms it on the scores (B 3.70, A 3.40, C 3.25; B leads in 75.9% of random weights and 68.6% of cell shifts). Point 17's spike confirms the line: a stdio and Streamable HTTP wire, with Origin, Host and token checks, against two revisions (2025-11-25 and 2026-07-28), and the per-call credential route read whole. A returns only if the SDK fails one of those checks, and then as a contract-change request on C-B5.19 naming the failed check.
+**D as the working choice: `mcp` 2.x behind a one-file seam, with Click for the command line, in the adapter, never the core.** C-B5.19 already places the SDK behind one seam; this study confirms it on the scores (D 3.70, B 3.65, A 3.50, C 3.30). B and D share every cell but C8, so D weakly dominates B, and the real contest is A against the pair, which leads A by 0.15 to 0.20. Point 17's spike confirms the line: a stdio and Streamable HTTP wire, with Origin, Host and token checks, against two revisions (2025-11-25 and 2026-07-28), and the per-call credential route read whole. Two conditions:
 
-**The strongest alternative, A (own wire), and what would bring it back.** Its case is C6 and C3: it adds nothing, and the 2026-07-28 revision, with no session and newline-delimited stdio, makes a tools-only server small. The scores favour B when the weight on footprint (C6) stays under 27.27 and on the tool list (C3) under 30.77, or when B's C7 stays at 5; the weight on current-client reach (C7) below 5.56 would favour A. The fact that would bring A back is a failed spike check, not a weight: for instance the credential not reaching a low-level handler per call, or a revision the SDK cannot speak. The seam keeps either choice cheap to reverse.
+- **Click is a direct dependency**, pinned in the lock and never relied on through `mcp`'s tree.
+- **A rescore if the spike fails:** if the spike sends the MCP side to own code (A), the command-line choice is rescored then.
 
-**Why argparse.** Mission R-18 asks why a lighter tool or own code would not do. For the command line one does: `argparse` builds a subcommand per operation and per action from the catalogue in a loop, and its usage errors come back through an `ArgumentParser.error` override. Click 8.5.1 would do the same loop and is already in `mcp`'s resolved tree (measured), so under these criteria it ties; but the command-line adapter imports no `mcp`, and a command-line-only image would take Click as a new package that the standard library does without. Typer adds 11 further packages (measured). FastMCP (Apache-2.0, read, not weighed) has no trace in `mcp-image.md`.
+**The strongest alternative, A (own wire), and what would bring it back.** Its case is C6 and C3: it adds nothing, and the 2026-07-28 revision, with no session and newline-delimited stdio, makes a tools-only server small. A leads if the weight on footprint (C6) or on the tool list (C3) passes 25.0, or the weight on wire checks (C2) or on current-client reach (C7) falls below 5.56 or 3.57; each is far from its base. A returns only if the SDK fails a spike check (the Origin, Host or token checks, either revision, or the per-call credential route), and then as a contract-change request on C-B5.19 naming the failed check. The seam keeps either choice cheap to reverse.
 
-**Place.** The adapter package (`byoo-surface`), outside the core; no dependency in the base's set. `pyproject.toml` and `uv.lock` are unchanged by this study; adoption is the ACE's call and the code is phase 4's.
+**argparse: the criterion not scored.** That `argparse` is in the standard library, and so adds no package to a command-line-only image, is a criterion this study did not score, and it is not scored now. It would weigh only if the MCP side went to own code, when the whole footprint argument turns and the command-line choice is rescored.
+
+**Place.** The adapter package (`byoo-surface`), outside the core. `pyproject.toml` and `uv.lock` are unchanged by this study; adoption is the ACE's call and the code is phase 4's.
 
 **The five operations over the two adapters.** One catalogue from the declarations renders both (C-B5.1, C-B5.20): the MCP wire serves one tool per action in the actor's listing plus the fixed reads, the command line a subcommand for the same set, and a typed result or refusal is one body (`spec/functional/base.py::Refusal`, `spec/logical/components.py::Replied`) carried as `structuredContent` and as JSON on standard output, a refusal as `isError` and a nonzero exit that names the kind.
 
@@ -119,7 +126,8 @@ B leads A by 0.30 at the base weights (3.70 against 3.40); C is 3.25.
 
 ## Losing options and what would reopen them
 
-- **A (own wire):** reopen on a failed spike check, as above: the SDK failing the Origin, Host or token checks, either revision, or the per-call credential route. It then goes to him as a contract-change request on C-B5.19 naming the check.
+- **B (`mcp` 2.x with `argparse`):** reopen if the spike fails and the MCP side goes to own code, or if a standard-library criterion is scored and outweighs Click's one point on C8.
+- **A (own wire):** reopen on a failed spike check, as above, through a contract-change request on C-B5.19 naming the check.
 - **C (`mcp` 1.x):** reopen only if 2.x proves unstable in its first releases; a line with no release in nearly four months is not a base to start from.
-- **Click, Typer:** reopen Click if the command line grows past what the catalogue loop serves cleanly; Typer is Click with 11 more packages.
+- **Typer:** D with 11 more packages; reopen only with Click.
 - **The SDK in the core:** not reopened; C-B5.19 and mission R-12 forbid it.
