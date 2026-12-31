@@ -114,7 +114,7 @@ A leads at 4.40, 0.35 ahead of D (4.05) and 0.40 ahead of B (4.00).
 
 ### Physical choices answered, no finding
 
-The reference image installs the game's lock as locked (`uv sync --frozen --no-dev --no-editable`) and is named by the content digest of its build, which the CI job records (R-11). No contract clause requires either of every game's image: C-B5.23 asks that the definition builds locally and that two rigs of one game stay apart, and `adapter.md`, `bindings.md` and `MISSION-3.md` R-11 and R-13 name neither a lock nor a digest. A game's own copy of the definition may therefore differ. It would be a finding only if a clause on reproducibility or verification of the image were added to C-B5.
+The reference image installs the game's lock as locked (`uv sync --frozen --no-dev --no-editable`; uv's Docker guide sets `UV_NO_DEV=1`, and the flag is the same setting) and is named by the content digest of its build, which the CI job this study supplies records (R-11 asks only for the build and serve in CI). No contract clause requires either of every game's image: C-B5.23 asks that the definition builds locally and that two rigs of one game stay apart, and `adapter.md`, `bindings.md` and `MISSION-3.md` R-11 and R-13 name no image lock and no image digest. A game's own copy of the definition may therefore differ. It would be a finding only if a clause on reproducibility or verification of the image were added to C-B5.
 
 ## Losing options and what would reopen them
 
