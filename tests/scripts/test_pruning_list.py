@@ -230,7 +230,7 @@ def uncovered_deletions(doc: Doc, repo: Path, p: str, head: str = "HEAD") -> lis
     """Files deleted between P and `head` that no row of the list names.
 
     Rename detection is made exhaustive (``-l0``): past git's rename limit a renamed file would come
-    back as a deletion, and the answer would turn on how many files the diff holds.
+    back as a deletion, and whether the check passes would turn on how many files the diff holds.
     """
     listed = listed_deleted_paths(doc)
     deleted = names(repo, "diff", "-l0", "--diff-filter=D", "--name-only", p, head)
