@@ -43,4 +43,6 @@ Targeted tests run green here: the logical and functional traceability, eligibil
 | The game example's measures | As the U4k trace says, its functional `oracle_calls` calls its measures on the whole belief and reads no mark. Left for the ACE, as U4k left it |
 | `oracles.unknown` has no caller in `spec/` | Kept so that no anchor moves (K4). Removing it is the ACE's call |
 
+Review round, Thu 31 Dec 2026, 17:32: the review's wording fixes F1 (`Ruling`'s docstring now names a metric's code failure and a failed coupling's reason) and F2 (eligibility's `_cond` docstring names code failure) were applied, wording only, with the anchors unmoved.
+
 No private source opened.

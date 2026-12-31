@@ -200,8 +200,8 @@ class Raw(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond: a count read as a real; over the unknown mark the metric cannot be determined, with its reason (C-P2.6);
-    anything else is malformed (F-B29)."""
+    """cond: a count read as a real; over the unknown mark the metric cannot be determined, and a code failure is
+    one, each with its reason (C-P2.6, C-B5.10); anything else is malformed (F-B29)."""
     if kind := ex.unmeasured(v := raw[0]):  # the mark, or a code failure (C-B5.10)
         return ex.refused([(kind, METRIC)], reasons={METRIC: v.reason})
     if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):

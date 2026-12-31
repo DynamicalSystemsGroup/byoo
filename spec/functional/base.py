@@ -40,11 +40,11 @@ class Ruling:
     """A verdict: allowed, refused or not evaluated; its kinds (or reason), names, warnings and reads.
 
     Each warning is a kind with the name it concerns: a guard's (``"not met"`` or ``"cannot be determined"``), or
-    under an inform-only rule a metric's, with the estimate's kind (C-K4.7). ``reasons`` holds the reason a guard or
-    metric that cannot be determined or is a code failure gave, by its name (one that gave none has no entry), and,
-    by fact, why a value a move gives is of the wrong shape (C-K2.3). ``earlier`` is set only on intake's verdict for
-    a repeat of a spent identity: the first move's decision, which decide returns to the actor who spent it.
-    ``actor`` is set on identify's verdict: the actor it verified.
+    under an inform-only rule a metric's, with the estimate's kind (C-K4.7). ``reasons`` holds the reason a guard
+    or metric that cannot be determined, a metric that is a code failure, or a failed coupling gave, by its name
+    (one that gave none has no entry), and, by fact, why a value a move gives is of the wrong shape (C-K2.3).
+    ``earlier`` is set only on intake's verdict for a repeat of a spent identity: the first move's decision, which
+    decide returns to the actor who spent it. ``actor`` is set on identify's verdict: the actor it verified.
     """
 
     status: str
