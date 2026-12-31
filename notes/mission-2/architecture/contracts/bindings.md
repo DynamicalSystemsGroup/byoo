@@ -92,7 +92,7 @@
 
 **Revision 0.3 to 0.4 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-B2.5 (a coupling's failures are this clause's types, malformed answer and code failure, C-K7.5); Refusals.
 
-**Revision 0.4 to 0.5 (31 Dec 2026, his ruling 12:58, 8.3; his ruling 14:46 with his choice of 15:00, 8.4, and the ACE's calls of 15:02 and 15:14; his review pending).** C-B2.6 (the custodian's bound on a call's wait, a game's shorter one, the expiry); Refusals. Interface (run time: an execute action's answer is held by the oracle and read by a later execute, within that call's bound).
+**Revision 0.4 to 0.5 (31 Dec 2026, his ruling 12:58, 8.3; his ruling 14:46 with his choice of 15:00, 8.4, and the ACE's calls of 15:02, 15:14 and 15:27; his review pending).** C-B2.6 (the custodian's bound on a call's wait, a game's shorter one, the expiry; by the ACE's call of 15:27, the bound applies where a call awaits an answer, and a first execute awaits only the oracle's taking of the job); Refusals. Interface (run time: an execute action's answer is held by the oracle and read by a later execute, within that call's bound).
 
 **Rests on.** F-B2, F-B6, F-B8, F-B20, F-B29, F-B30, F-I2, F-I7; LB9, OB2; CA-9; rec 3 (the interface; names, version and acceptable range in the declaration); rec 1 (the vector apart from the oracles, via C-P3.1). Point 19 is named below.
 
