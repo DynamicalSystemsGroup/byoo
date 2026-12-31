@@ -2,6 +2,18 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Thu 31 Dec 2026, 04:32: the closing review of R-1 to R-12: no open defect; red first, reproduced
+
+- **Reviewer A** (brief `work-packages/briefs/wp27-closing-review-brief.txt`, at `205e8bab8`): every requirement met, R-9 against U8's rulings; `scripts/check.sh --full` rc 0 (3,899 passed, 4 skipped, 6 xfailed). The vocabulary step's vacuity it noted is closed by U11a, merged at `d3740edcc`, whose gate printed the three roots scanned.
+- **Red first, reproduced against each unit's parent** (each merge's tests run on the parent's `spec/`):
+  - U2b: 7 tests fail at the old code; U2c: 3; U8b: 3 (Reviewer A).
+  - U5c with U5e (`67007d1e`): 11 fail, each on an assertion (a repeat actuated where the base must skip it).
+  - U5d (`51cc38f2`): 22 fail, on assertions (`'allowed' != 'refused'`) and two on the defect itself (the guard's `ZeroDivisionError` escaping where the base must say it cannot be determined).
+  - U5f (`8bc90224`): 5 fail, on the defect itself (a guard's reason raising `RuntimeError` where it must not raise).
+  - U10 is a wording change with nothing to fail first; U9 and U11a were red first in their own reports, verified by the PM.
+- **R-9's "entries equal those at P27"** held at U7a-3 (3,070 values unchanged); it no longer holds literally at the head because U2 put the predecessor under H (R-8, default 10). U2b and U2c moved no hash relative to their parents (Reviewer A recomputed both pins at four commits).
+- **WP27 is ready for the ACE's acceptance.**
+
 ## Thu 31 Dec 2026, 04:31: every unit merged; the closing review of R-1 to R-12 running
 
 - **U2c** (time supplied at build, hashed once; nothing re-hashes a built entry; the stamper's after-the-fact wrappers removed) merged at `5cfe953c4`, after a fresh review with no fixes.
