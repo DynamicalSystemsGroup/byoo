@@ -143,6 +143,7 @@ GLOSSARY_ONLY = {
     "skill file": "a compound of `skill`, which has no code form",
     "Measurement": "a code name the 29 Dec rulings rename (to `Assessment`): a row of section 9, no row in the list",
     "fitting": "a code name the 29 Dec rulings rename (to plugin or adapter): a row of section 9, no row in the list",
+    "envelope": "the ledger wrapper's retired word, a row of section 9 (his ruling of 31 Dec 2026, 15:47, 8.5: bundle); the 29 Dec rename list predates it, no row in the list",
 }
 
 
