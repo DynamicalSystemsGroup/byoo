@@ -2,7 +2,7 @@
 
 With no handler a MUST guard that cannot be determined refuses as cannot be determined and a SHOULD warns, each
 naming the reason where there is one. A binding may name a handler, which receives the action, the guard and the
-reason and returns refuse, warn, hold or allow; a move it would let land past a MUST guard that was not true is
+reason and returns refuse, warn, hold or allow; a move it would let be actuated past a MUST guard that was not true is
 refused as cannot be determined. The handler is the binding's: the declaration names none.
 """
 

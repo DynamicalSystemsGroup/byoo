@@ -250,7 +250,7 @@ UNKNOWN = "unknown"
 
 @dataclass(frozen=True)
 class Receipt:
-    """A receipt: the authority's reply to the actuation of the queued move ``key`` on ``case`` (C-B5.27).
+    """A receipt: what the authority returned for the actuation of the queued move ``key`` on ``case`` (C-B5.27).
 
     ``key`` is the move's identity or, where it has none, the index n of the resolution that sent it (C-B5.26).
     ``declared`` names the status a declined write declared.
@@ -375,7 +375,7 @@ DECISION_STATES = ("admitted", "admitted with a warning", "refused")
 """The states a decision ends in (C-B5.25)."""
 
 MOVE_STATES = ("applied", "queued", "stale")
-"""A move's kinds, its states: *cannot be determined* is a guard's verdict and the adapter's or a pipeline's reply, never a move's."""
+"""A move's kinds, its states: *cannot be determined* is a guard's verdict, the adapter's reply and a pipeline's log outcome (C-B5.18), never a move's."""
 
 ANY = "any event"
 Transition = tuple[str, str, str, str]
@@ -466,7 +466,7 @@ def declared_change(
 def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
     """The state an admitted move ends in at actuation: its path follows from what it declares it changes.
 
-    A move that changes nothing is applied, whatever the system of record replied and whatever the stale test
+    A move that changes nothing is applied, whatever the system of record returned and whatever the stale test
     found. One that changes something is queued, then settled: unreachable leaves it queued, a failed stale test
     makes it stale, and otherwise the receipt is done.
     """
@@ -506,7 +506,7 @@ def first_move(held: HeldState, move: Act) -> MoveResult | None:
 
 
 def sent(decision: object, result: MoveResult | None) -> bool:
-    """Whether this resolution sent the decision's move and it is queued: an admitted first move whose reply says queued."""
+    """Whether this resolution sent the decision's move and it is queued: an admitted first move whose result is queued."""
     return (
         isinstance(decision, Permissible)
         and not decision.repeat
