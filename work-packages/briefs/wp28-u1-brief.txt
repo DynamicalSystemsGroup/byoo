@@ -1,0 +1,24 @@
+WP28-U1: the checks (D-4), red first, and the index's skeleton.
+
+Agent: builder, a test engineer. Model Sonnet. Test first; about 600 hand lines at most.
+
+Read first: work-packages/briefs/wp26-brief-common.txt (all its rules: waiting, restoring, red runs on the test's own assertion, the mutation guard; never git stash; read WP28 for WP26 in its unit-id rule); work-packages/WP28-scope-of-work.md in full (as approved at 233e91e8) and WP28-decisions.md; the house form: notes/mission-2/architecture/trade-studies/*.md (read logging-form.md and mcp-image.md in full: their headings, their Scores tables, their Robustness method lines); notes/mission-2/architecture/contracts/README.md and the four contract files (ids, invariant ids, Version lines, revision lines); notes/mission-3/research/README.md (the fourteen research items); notes/mission-3/design/README.md and tests/scripts/test_design_record.py (the existing index and its check: WP27-U9 still edits the item rows; do not touch them).
+
+Build tests/scripts/test_trade_studies.py (one file; helpers inside it), checking against notes/mission-3/design/trade-studies/*.md and the index:
+1. R-1, coverage: a mapping table in the index skeleton (each of the seventeen contract ids and fourteen research items to a study S1 to S13 or to "out" with a reason), checked complete against contracts/*.md and research/README.md; C-K1 to C-K6 each to the two studies of the parts it joins, read from couplings.md. For each contract, the index's invariant ids and Version equal the contract text (this part is checked once the table is filled; the skeleton carries the ids and Versions now, read from the contracts).
+2. R-2, form: each study file has the eight headings in order (`Question`, `Sources`, `Alternatives`, `Criteria and weights`, `Scores`, `Robustness`, `Recommendation`, `Losing options and what would reopen them`); every `C-xx (Version n)` cited equals a Version the contract has reached (its Version line or a revision line), and every `path::Symbol` names a file and a symbol that exist.
+3. R-6 and R-5, the numbers: parse a study's weights and Scores table; weights sum to one (or 100); recompute the weighted totals, the leader, the single-weight sweep flip points, and the two 20,000-draw distributions (random exponential weights; cell shifts of one point, clipped 1 to 5) with the study's stated seed; assert they match the study's stated figures within rounding (state the tolerance). Model the parser on the house form; if the Mission 2 studies' tables are not uniform, fix one form for WP28's studies and state it in the index skeleton's "How to read a study" note.
+4. R-8: Q4's table has one row per numbered CA/CP test of research/gaps.md, each with a nonempty source.
+5. R-9: every `his sight` hit in work-packages/*-decisions.md appears in the index's sight table.
+6. R-3 support: the `grep -nE "phase 3's|physical choice"` hits over the contracts each appear in the index's physical-choices table (answered by a study, or left).
+Until a study exists, its checks skip by name (pytest.skip naming the study), never pass vacuously; the coverage and skeleton checks run now.
+
+Red first, for each check: a planted case under tmp_path (an unmapped id, a missing invariant, a stale Version, a missing heading, a wrong cited Version, a robustness figure off by more than the tolerance, a Q4 table one row short, a sight item missing, a physical choice missing), each failing on the check's own assertion, quoted. Then the real files green (the skeleton's checks green; the studies' checks skipped by name).
+
+The index skeleton, in notes/mission-3/design/README.md, new sections only (do not touch the Items table or WP27's rows): the contracts table (each id, its invariant ids, its Version, its study), the studies table (S1 to S13, recommendation, place, the ACE's call: empty), the findings table (empty), the items for his sight (filled from the grep), the physical choices (filled from the grep, each "open"), Q4's seam (a heading and the seven test rows, answers empty), and a short "How to read a study" note (the form, the method line). Keep tests/scripts/test_design_record.py green.
+
+Radius: tests/scripts/test_trade_studies.py, notes/mission-3/design/README.md (new sections), notes/mission-3/design/trade-studies/ (only a README.md if the form note belongs there instead). Nothing else.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP28-U1, branch WP28-U1 from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
+
+Report: each red (quoted assertion), the green run, `uv run --frozen pytest -q tests/scripts` in full (background, wait on its notification), ruff check and format --check, check_vocabulary alone then `echo rc=$?` on its own line, hand lines, head hash. Commit on the branch, no push.
