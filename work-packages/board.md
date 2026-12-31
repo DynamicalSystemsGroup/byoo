@@ -160,9 +160,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
 | WP28-U1 | test engineer | WP28-U1 | building | | the checks and the index's skeleton |
-| WP28-U2 | study writer | WP28-S1 | building | | S1, the world model |
-| WP28-U3 | study writer | WP28-S3 | building | | S3, metrics |
-| WP28-U4 | study writer | WP28-S6 | building | | S6, playbooks |
+| WP28-U2 | study writer | WP28-S1 | review | | S1, the world model |
+| WP28-U3 | study writer | WP28-S3 | review | | S3, metrics |
+| WP28-U4 | study writer | WP28-S6 | review | | S6, playbooks |
+| WP28-U5 | study writer | WP28-S7 | building | | S7, the coupling slot |
+| WP28-U6 | study writer | WP28-S8 | building | | S8, sensor |
+| WP28-U7 | study writer | WP28-S10 | building | | S10, oracle |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
