@@ -238,7 +238,7 @@ def reached(root: Path, cid: str) -> set[str]:
         if row[0] == cid:
             text = read(root, str(Path(CONTRACTS).parent / plain(row[2])))
             mine = re.search(rf"^## {cid}\b.*?(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-            return set(REVISION.findall(mine.group(0))) if mine else set()
+            return {"0.1", *REVISION.findall(mine.group(0))} if mine else set()
     return set()
 
 
@@ -278,8 +278,9 @@ def contract_cell_problems(text: str, root: Path, live: Path | None = None) -> l
     With `live` (an applied item's cell), a Version is not read against `root`'s contract but against the Revision
     lines of the contract under `live`, which must record it as reached.
     """
-    known = contracts(root)
-    problems = contract_id_problems(text, root)
+    seen = live if live is not None else root
+    known = contracts(seen)
+    problems = contract_id_problems(text, seen)
     versioned = VERSIONED.findall(text)
     for cid, version in versioned:
         if live is not None:
@@ -692,7 +693,8 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
         if ident not in asked:
             continue
         have, want = set(CONTRACT_ID.findall(cell)), set(CONTRACT_ID.findall(asked[ident]))
-        if have != want:
+        applied = plain(row[7]) == "applied"
+        if (want - have) if applied else (have != want):
             problems.append(
                 f"{ident}: the index names {', '.join(sorted(have)) or 'no contract'} "
                 f"and its question names {', '.join(sorted(want)) or 'no contract'}"
@@ -703,7 +705,6 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
             f"{ident}: the index names {c} without its Version"
             for c in sorted(have - set(versions))
         ]
-        applied = plain(row[7]) == "applied"
         shared = sorted(set(versions) & set(wanted))
         if applied:  # it cites the Version its ruling landed in, later than the request's
             problems += [
@@ -1192,6 +1193,34 @@ def test_an_applied_item_citing_a_version_no_revision_line_records_is_named(tmp_
     )
 
 
+def test_an_applied_item_may_add_a_contract_born_after_its_request(tmp_path):
+    cell = "C-P1 (Version 0.3); C-B1 (Version 0.1)"
+    index = replaced(applied_index("0.3"), "C-P1 (Version 0.3)", cell)
+    assert contract_agreement_problems(index, with_contracts("C-P1 (Version 0.2)")) == []
+    assert (
+        contract_cell_problems(
+            cell, make_root(tmp_path / "sent"), reaching(tmp_path / "live", "0.3")
+        )
+        == []
+    )
+
+
+def test_an_applied_item_dropping_a_contract_its_request_named_is_named():
+    requests = with_contracts("C-P1 (Version 0.2); C-P2 (Version 0.3)")
+    problems = contract_agreement_problems(applied_index("0.3"), requests)
+    assert any("Q1: the index names C-P1 and its question names C-P1, C-P2" in p for p in problems)
+
+
+def test_a_ruled_item_adding_a_contract_is_named():
+    index = replaced(
+        applied_index("0.3", "ruled"),
+        "C-P1 (Version 0.3)",
+        "C-P1 (Version 0.2); C-P2 (Version 0.3)",
+    )
+    problems = contract_agreement_problems(index, with_contracts("C-P1 (Version 0.2)"))
+    assert any("Q1: the index names C-P1, C-P2 and its question names C-P1" in p for p in problems)
+
+
 def test_a_ruled_item_citing_a_later_version_is_named(tmp_path):
     problems = contract_agreement_problems(
         applied_index("0.3", "ruled"), with_contracts("C-P1 (Version 0.2)")
@@ -1486,8 +1515,9 @@ def status_regression_problems(history: list[str]) -> list[str]:
 
 def test_an_item_that_reverts_from_applied_to_ruled_is_named(tmp_path):
     applied, ruled = applied_index("0.3"), applied_index("0.3", status="ruled")
-    (problem,) = status_regression_problems([ruled, applied, ruled])
-    assert problem.startswith("Q1: applied at an earlier commit, and ruled at the head")
+    assert status_regression_problems([ruled, applied, ruled]) == [
+        "Q1: applied at an earlier commit, and ruled at the head"
+    ]
 
 
 def test_an_item_applied_and_still_applied_is_not_named():
