@@ -1,6 +1,6 @@
 # WP32-U2: trace of the discrete-event simulation survey
 
-The research writer's trace for `notes/mission-3/research/reuse/discrete-event.md` (WP32 D-1, family (2); R-1 to R-3, R-7), written on Thu 31 Dec 2026, 17:28 to 17:39 (New York), in the worktree `WP32-U2`.
+The research writer's trace for `notes/mission-3/research/reuse/discrete-event.md` (WP32 D-1, family (2); R-1 to R-3, R-7), written on Thu 31 Dec 2026, 17:28 to 17:39 (New York), with the review round's fixes after, in the worktree `WP32-U2`.
 
 ## Inputs read
 
@@ -28,7 +28,7 @@ The research writer's trace for `notes/mission-3/research/reuse/discrete-event.m
 
 ## Low-level calls
 
-No low-level call is challenged or revised by this unit (MISSION-3-decisions, 17:17). The file names, per candidate, the calls an adoption would revise: WP30-decisions 09:41 (1) for cadCAD as the engine (low-level call), and 09:41 (2) for Mesa's shuffled stepping (with C-B5.32, contract's meaning, for him). It names one gap, not a revision: C-P4.8 and C-B5.31 do not say which batch takes an item that arrives at the instant a time criterion is met; a PDEVS kernel must settle it by its confluent transition (xDEVS's default: the next batch). It is left for D-2 or the PM, as a candidate low-level call.
+No low-level call is challenged or revised by this unit (MISSION-3-decisions, 17:17). The file names, per candidate, the calls an adoption would revise: for cadCAD as the engine, the batch's state fixed by the base, which removes C-P4.13's null for batches of more than one request and breaks C-P4.7 (his direction, 08:04 and 08:09), revising WP30-decisions 09:41 (1), which sends a choice that cannot be declared at parity to him (contract's meaning, for him; corrected after review from "low-level call"); and 09:41 (2) for Mesa's shuffled stepping (with C-B5.32, contract's meaning, for him). It names one gap, not a revision: C-P4.8 and C-B5.31 do not say which batch takes an item that arrives at the instant a time criterion is met; a PDEVS kernel must settle it by its confluent transition (the defaults of both PythonPDEVS's `confTransition` and xDEVS's `deltcon` run internal first, so the next batch). The same edge holds for source time: E-4 does not say which batch takes an item whose source instant equals the boundary. It is left for D-2 or the PM, as a candidate low-level call.
 
 ## Clause ids sampled against the contracts
 
@@ -38,6 +38,6 @@ C-B5.1, C-B5.6, C-B5.23, C-B5.25, C-B5.26, C-B5.30 to C-B5.33, C-B5.35, C-B5.37;
 
 - `uv run --frozen ruff format --check notes/mission-3/research/reuse/discrete-event.md`: already formatted.
 - The prose vocabulary check, run as `scripts/check.sh` runs it and again with `--base notes/mission-3/research/reuse`: no listed word in the file (the second run reports only allow entries that are stale for that base, as expected).
-- Words to avoid (glossary section 8): none used on its own; "model" appears only in DEVS names, *model checking* and Mesa's `Model` class; cadCAD's `policy` kept in code type.
+- Words to avoid (glossary section 8): after review, "model" appears only in DEVS names, *world model*, *model checking*, Mesa's `Model` class and radCAD's own word, glossed; four uses on its own were fixed in the review round (the first draft's claim here was wrong). cadCAD's `policy` is kept in code type.
 
 No private source was opened. No local clone was read.

@@ -9,18 +9,18 @@
 
 ## What the family is, and why it bears on byoo
 
-A discrete-event simulation (DES) advances a clock from one event to the next, and each event changes the state at one instant. Outside words, glossed once here: the *event queue* (OMNeT++ says *future event set*) is the kernel's list of scheduled events in time order; the *kernel* is the loop that takes the next one. *DEVS*, the Discrete Event System Specification, is Zeigler's formalism. Its *atomic model* is a timed state machine: a *time advance* `ta` says how long the current state lasts, an *external transition* `δext` takes an input and the time elapsed, an *internal transition* `δint` fires when `ta` runs out, and an *output function* `λ` emits just before it. A *coupled model* wires atomic models port to port. *Parallel DEVS* (PDEVS) hands an atomic model all its simultaneous inputs as one *bag*, an unordered multiset, and settles an input that coincides with an internal transition by a *confluent transition* `δcon`. In SimPy and salabim a *process* is a Python generator that yields to wait. A *real-time mode* paces the kernel's clock to the wall clock. cadCAD's `policy` and *partial state update block* are used as `sources-blockscience.md` glosses them. "Model" appears only in these DEVS names, in *model checking*, and as Mesa's `Model` class.
+A discrete-event simulation (DES) advances a clock from one event to the next, and each event changes the state at one instant. Outside words, glossed once here: the *event queue* (OMNeT++ says *future event set*) is the kernel's list of scheduled events in time order; the *kernel* is the loop that takes the next one. *DEVS*, the Discrete Event System Specification, is Zeigler's formalism. Its *atomic model* is a timed state machine: a *time advance* `ta` says how long the current state lasts, an *external transition* `δext` takes an input and the time elapsed, an *internal transition* `δint` fires when `ta` runs out, and an *output function* `λ` emits just before it. A *coupled model* wires atomic models port to port. *Parallel DEVS* (PDEVS) hands an atomic model all its simultaneous inputs as one *bag*, an unordered multiset, and settles an input that coincides with an internal transition by a *confluent transition* `δcon`. In SimPy and salabim a *process* is a Python generator that yields to wait. A *real-time mode* paces the kernel's clock to the wall clock. cadCAD's `policy` and *partial state update block* are used as `sources-blockscience.md` glosses them. "Model" appears only in these DEVS names, in *world model*, in *model checking*, as Mesa's `Model` class, and as radCAD's own word.
 
 byoo's engine is a discrete-event loop in all but name. Items arrive with two instants (E-1, C-B5.28), wait in a pool (E-3, C-B5.30), close into batches on a count or a time (E-4, C-B5.31), and are fixed in one total order whose last tie-break is arrival (E-5, E-6, C-B5.32, C-B5.33). DES kernels have ordered simultaneous events deterministically for decades, at scale, and cadCAD is the BlockScience tool closest to byoo's game. The question is whether one of them could carry the sequencing and the two state machines (C-B5.25, C-B5.26), and what each lacks for admission (C-B5.6 to C-B5.14) and the ledger (C-B3, C-P4).
 
-**Beyond the named list.** Mesa, ns-3 and OMNeT++ (named as examples in the brief) each get an entry. Found by search and given one line: SystemC, Cadmium, desmod, Ciw, radCAD-core and RustyCAD, and cadCAD-tools. Searched: PyPI and GitHub, the DEVStone benchmark paper (<https://arxiv.org/abs/2402.05483>, read 31 Dec 2026), and Wikipedia's DEVS and Adevs pages.
+**Beyond the named list.** Mesa, ns-3 and OMNeT++ each get an entry. Found by search and given one line: SystemC, Cadmium, desmod, Ciw, DEVS# and XSY, radCAD-core and RustyCAD, and cadCAD-tools. Searched: PyPI and GitHub, the DEVStone benchmark paper (<https://arxiv.org/abs/2402.05483>, read 31 Dec 2026), and Wikipedia's DEVS and Adevs pages.
 
 **What holds across the family.**
 
 1. **Their tie rule is E-5's.** Every kernel read orders simultaneous events by a declared priority and then by insertion order: SimPy by time, priority, event counter; salabim by time, priority, then urgency; Mesa by time, priority, unique id; OMNeT++ by arrival time, scheduling priority, insertion order; ns-3 by time, then a growing id. That is C-P4.10's precedence with arrival as its last key (C-B5.32). But in every kernel the first key is the event's own time. byoo orders by batch first, then signals before requests, and only then by the declared precedence.
 2. **None admits.** No candidate knows a credential, a role, a guard's strength, a typed refusal or a refused call with no move. C-B5.6 to C-B5.14 would stay byoo's code under any of them.
 3. **None keeps a ledger in C-B3's sense.** They keep traces of state (DEVS tracers, cadCAD's table of every substep, Mesa's data collector), with no envelope, content hash or chain per case (C-B3.1, C-B3.4, C-B3.8). C-P4.6 holds trivially: nothing is read back.
-4. **Their clock is a simulation's.** The base must reply to each call (C-B5.37) and close a batch on its own clock when nothing arrives (C-B5.31). Real-time modes exist (SimPy, PythonPDEVS, xDEVS, DEVS-Suite, ns-3, OMNeT++), but they pace a simulation, best effort, and none has a channel that replies to a caller. Only PythonPDEVS and xDEVS document input pushed in from outside while the clock runs.
+4. **Their clock is a simulation's.** The base must reply to each call (C-B5.37) and close a batch on its own clock when nothing arrives (C-B5.31). Real-time modes exist (SimPy, PythonPDEVS, xDEVS, DEVS-Suite, ns-3, OMNeT++), but they pace a simulation, best effort, and none has a channel that replies to a caller. Among the Python kernels only PythonPDEVS and xDEVS document input pushed in from outside while the clock runs; OMNeT++'s scheduler interface does so in C++.
 5. **Where they fit best** is the designer's test bench rather than the engine: a rig played in a test, driving byoo's resolution under many arrival orders. As the engine, the most any of them carries is the pool and batch closing (a DEVS atomic model) or the event queue (SimPy).
 6. **No drop-in slot takes them.** The ledger slot declares the sequencing rules (C-P4.7 to C-P4.13); closing, ordering and fixing are the base's machinery, the same for every game. A kernel would sit inside the base as its loop, not fill a slot, so any reuse here is a wrap inside the base rather than a component a game binds.
 
@@ -42,11 +42,11 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **What it is.** A family of Python DEVS kernels, classic and Parallel, from the University of Antwerp's MSDL. It offers real-time simulation with outside input on three platforms (threads, Tk, a caller's loop), tracers, checkpointing, and distributed runs over MPI.
 
-**Fit.** *Sequencing:* carries a part. One atomic model can hold the pool: `δext` appends each arriving item with its elapsed time, and `ta` returns the time left to C-P4.8's time criterion, or zero once the count is met. `δint` then closes the batch, and `λ` hands it, ordered, to a resolver atomic model. The order inside a batch is byoo's code, since a bag has no order. *State machines:* carries a part. C-B5.25's table can be written as an atomic model's transitions, but the kernel checks no transition table, and C-B5.26's spent identities are plain state. *Admission:* no fit. There is no identity or guard, and real-time input reaches the model as a string ("portname data"), so intake's plain values (C-B5.6) need a parser in front. *Ledger:* no fit. The tracers write transitions (verbose, XML, VCD) with no envelope or chain.
+**Fit.** *Sequencing:* carries a part. One atomic model can hold the pool: `δext` appends each arriving item with its elapsed time, and `ta` returns the time left to C-P4.8's time criterion, or zero once the count is met. `δint` then closes the batch, and `λ` hands it, ordered, to a resolver atomic model. The order inside a batch is byoo's code, since a bag has no order. *State machines:* carries a part. C-B5.25's table can be written as an atomic model's transitions, but the kernel checks no transition table, and C-B5.26's spent identities are plain state. *Admission:* no fit. There is no identity or guard, and real-time input reaches the atomic model as a string ("portname data"), so intake's plain values (C-B5.6) need a parser in front. *Ledger:* no fit. The tracers write transitions (verbose, XML, VCD) with no envelope or chain.
 
-**Meets as they stand.** C-B5.30 (the pool as working state; a checkpoint may keep it, which the clause allows); C-B5.31 and C-P4.8 (`ta` closes a batch on the kernel's clock when nothing arrives); C-B5.33 (indices from a counter in state); C-B5.23 (one process).
+**Meets as they stand.** C-B5.30 (the pool as working state; a checkpoint may keep it, which the clause allows); C-B5.31 and C-P4.8 (`ta` closes a batch on the kernel's clock when nothing arrives); C-B5.33 (indices from a counter in state); it does not prevent C-B5.23 (one process).
 
-**Would change.** No clause and no call. It adds one: PDEVS must settle an item that arrives at the very instant a time criterion is met (`δcon`), and C-P4.8 and C-B5.31 do not say which batch takes it. That is a new low-level call, not a revision. The reply to a call (C-B5.37) must come back from an output port through a wrapper.
+**Would change.** No clause and no call. It adds one: PDEVS must settle an item that arrives at the very instant a time criterion is met (`δcon`), and C-P4.8 and C-B5.31 do not say which batch takes it; PythonPDEVS's default `confTransition`, internal first, puts it in the next batch. The same edge holds for source time: E-4 does not say which batch takes an item whose source instant equals the boundary. That is a new low-level call, not a revision. The reply to a call (C-B5.37) must come back from an output port through a wrapper.
 
 **Licence.** Apache-2.0, per the public mirror; the upstream server returned HTTP 503 on the date read.
 
@@ -54,17 +54,17 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **Python reach.** Native (pure Python; PyPy recommended).
 
-**Sources.** <https://msdl.uantwerpen.be/documentation/PythonPDEVS/>; <https://msdl.uantwerpen.be/documentation/PythonPDEVS/realtime.html>; <https://msdl.uantwerpen.be/documentation/PythonPDEVS/tracers_all.html>; <https://github.com/capocchi/PythonPDEVS>; <https://msdl.uantwerpen.be/git/yentl/PythonPDEVS/src/v2.4.1>. All read 31 Dec 2026.
+**Sources.** <https://msdl.uantwerpen.be/documentation/PythonPDEVS/>; <https://msdl.uantwerpen.be/documentation/PythonPDEVS/realtime.html>; <https://msdl.uantwerpen.be/documentation/PythonPDEVS/tracers_all.html>; <https://github.com/capocchi/PythonPDEVS>; <https://msdl.uantwerpen.be/git/yentl/PythonPDEVS/src/v2.4.1> (HTTP 503 on the date read; the version is taken from the documentation). All read 31 Dec 2026.
 
 ## xDEVS
 
 **What it is.** A DEVS framework from Complutense University of Madrid (ISCAR group): xdevs.py in Python, and a multi-language family repository. It has virtual-time and real-time simulation, input and output handlers (MQTT and TCP), and ports that hold bags. Its default `δcon` runs the internal transition first, then the external one with zero elapsed time.
 
-**Fit.** As PythonPDEVS for sequencing and the state machines. Its input handlers come nearest in the family to receiving signals at their own times (E-1): an MQTT or TCP handler injects into an input port while the clock runs. Its default `δcon` would put an item that arrives as a batch closes into the next batch. Admission and ledger: no fit, for PythonPDEVS's reasons.
+**Fit.** As PythonPDEVS for sequencing and the state machines. Its input handlers come nearest in the family to receiving signals at their own times (E-1): an MQTT or TCP handler injects into an input port while the clock runs. Its default `δcon`, like PythonPDEVS's, would put an item that arrives as a batch closes into the next batch. Admission and ledger: no fit, for PythonPDEVS's reasons.
 
 **Meets as they stand.** As PythonPDEVS: C-B5.30, C-B5.31, C-P4.8, C-B5.33, C-B5.23.
 
-**Would change.** No clause. Its `δcon` default would supply the coincidence call that PythonPDEVS leaves open (a new low-level call). The Python package's GPL-3.0 does not sit with byoo's Apache-2.0 (`pyproject.toml`) as a dependency that ships with it.
+**Would change.** No clause. Its default `δcon`, like PythonPDEVS's, would answer the coincidence call (a new low-level call). The Python package's GPL-3.0 does not sit with byoo's Apache-2.0 (`pyproject.toml`) as a dependency that ships with it.
 
 **Licence.** xdevs.py GPL-3.0; the family repository LGPL-3.0.
 
@@ -122,7 +122,7 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **Licence.** MIT.
 
-**Maturity and liveness.** 4.1.2, 24 May 2026, on GitLab. desmod is a modelling layer built on it; no production engine is named on its pages.
+**Maturity and liveness.** 4.1.2, 24 May 2026, on GitLab. desmod is a layer built on it; no production engine is named on its pages.
 
 **Python reach.** Native.
 
@@ -154,7 +154,7 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **Meets as they stand.** In a test bench: C-P4.13 (its batch's-state value is the block rule); C-B5.32's signals first (block order); C-P4.6 (no read-back).
 
-**Would change.** As the engine: one reading for every batch, the batch's state, revising WP30-decisions 09:41 (1), serial by default (low-level call). No re-judging of a batch's later moves at actuation, so the improvement bound would no longer compose along a batch (C-B5.35; his ruling of 14:46 on 8.6, WP30-decisions 15:02): contract's meaning, for him. Several moves merged in one block by reduction (B7), where C-B5.33 and C-B5.35 resolve one request per index: contract's meaning, for him. Players inside the run as `policy` functions, where byoo's players call in through five operations (C-B5.1): contract's meaning, for him.
+**Would change.** As the engine: one reading for every batch, the batch's state, fixed by the base. This removes C-P4.13's null for batches of more than one request and breaks C-P4.7's rule that the base fixes no ordering rule of its own (his direction, 08:04 and 08:09). It revises WP30-decisions 09:41 (1), which sends a choice that cannot be declared at parity to him: contract's meaning, for him. No re-judging of a batch's later moves at actuation, so the improvement bound would no longer compose along a batch (C-B5.35; his ruling of 14:46 on 8.6, WP30-decisions 15:02): contract's meaning, for him. Several moves merged in one block by reduction (B7), where C-B5.33 and C-B5.35 resolve one request per index: contract's meaning, for him. Players inside the run as `policy` functions, where byoo's players call in through five operations (C-B5.1): contract's meaning, for him.
 
 **Licence.** MIT.
 
@@ -166,7 +166,7 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 ## radCAD
 
-**What it is.** A cadCAD-compatible framework from CADLabs: models of state update blocks with policies and update functions, simulations, experiments, parameter sweeps, Monte Carlo runs, and an engine with backends (Ray among them), hooks and exception handling that returns partial results. **cadCAD's successors** were searched for: gds-sim (B17; Apache-2.0, 0.1.0 alpha, 4 Mar 2026); radCAD-core (Rust, 0.1.2, Dec 2020) and RustyCAD (last pushed April 2022), both inactive; and cadCAD-tools (MIT, 0.1.0, Dec 2023). None adds arrivals, admission or a ledger.
+**What it is.** A cadCAD-compatible framework from CADLabs: radCAD's *models* (its word) of state update blocks with policies and update functions, simulations, experiments, parameter sweeps, Monte Carlo runs, and an engine with backends (Ray among them), hooks and exception handling that returns partial results. **cadCAD's successors** were searched for: gds-sim (B17; Apache-2.0, 0.1.0 alpha, 4 Mar 2026); radCAD-core (Rust, 0.1.2, Dec 2020) and RustyCAD (last pushed April 2022), both inactive; and cadCAD-tools (MIT, 0.1.0, Dec 2023). None adds arrivals, admission or a ledger.
 
 **Fit.** As cadCAD. Its hooks are where byoo's resolution could be called from inside a run, a test-bench use. Admission, sequencing and ledger: no fit.
 
@@ -186,11 +186,11 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **What it is.** A Python framework for agent-based simulation. Since 3.5 its events are scheduled on the `Model` object (`schedule_event`, `schedule_recurring`, `run_until`), and the older simulator classes are deprecated for removal in 4.0. Events are ordered by time, then priority (high, default, low), then a unique id. Agents are commonly stepped in shuffled order (`shuffle_do`).
 
-**Fit.** *Sequencing:* carries a part, the event list, with E-5's tie shape. Shuffled stepping is not byoo's order. *State machines, admission, ledger:* no fit. The data collector gathers tables of agent and model state.
+**Fit.** *Sequencing:* carries a part, the event list, with E-5's tie shape. Shuffled stepping is not byoo's order. *State machines, admission, ledger:* no fit. The data collector gathers tables of agent and `Model` state.
 
 **Meets as they stand.** C-B5.32's last tie-break, through the event list's id.
 
-**Would change.** Shuffled stepping as the order of a batch's requests would replace arrival as the last tie-break, a total order that reads nothing else (C-B5.32), and the closed list of WP30-decisions 09:41 (2): contract's meaning, for him.
+**Would change.** Shuffled stepping as the order of a batch's requests would replace arrival as the last tie-break, a total order that reads nothing else (C-B5.32, C-P4.10), and the closed list of WP30-decisions 09:41 (2): contract's meaning, for him.
 
 **Licence.** Apache-2.0.
 
@@ -222,7 +222,7 @@ byoo's engine is a discrete-event loop in all but name. Items arrive with two in
 
 **What it is.** A C++ framework for discrete-event simulation, mostly of networks. Its future event set orders by arrival time, then scheduling priority, then insertion order. Pluggable schedulers cover real time and hardware in the loop, with events coming from other processes.
 
-**Fit.** The event queue's ordering is E-5's three keys exactly (time standing in for the batch). Its scheduler interface, which may wait for outside events, is the family's clearest model for E-1. Nothing else of the engine is carried.
+**Fit.** The event queue's ordering is E-5's three keys exactly (time standing in for the batch). Its scheduler interface, which may wait for outside events, is the family's clearest example for E-1. Nothing else of the engine is carried.
 
 **Meets as they stand.** C-B5.32's shape, by analogy only.
 
