@@ -365,6 +365,10 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
                 for k in sorted(phi.reads):
                     r = obs.get((u.case, k))
+                    # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
+                    # for it is fixed at the source in a follow-up
+                    if r and k in d.shape and r.token == 0 and r.value is None:
+                        raise ex.Unreadable(f"an unknown fact: no record of {k!r}")  # C-P2.6
                     if r and (wrong := _misfit(d, k, r.value, "the observation")):
                         raise ex.Unreadable(wrong)
                 if phi.forecast:

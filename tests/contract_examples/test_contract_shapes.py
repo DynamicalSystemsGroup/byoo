@@ -11,8 +11,9 @@ from __future__ import annotations
 from dataclasses import fields, replace
 from decimal import Decimal
 
-from functional.base import Permissible, Read
-from logical.declarations import GameDeclaration
+from functional.base import Act, HeldState, Permissible, Pos, Read
+from logical import components
+from logical.declarations import GameDeclaration, with_declared_reads
 
 from contract_examples.fishery import CASE, START, UPDATES, Run, fishery
 
@@ -100,10 +101,14 @@ def test_each_update_applies_a_value_of_the_wrong_shape_as_given_and_the_state_c
     assert "Decimal" in d.reasons["catch"] and "bool" in d.reasons["under_quota"]
 
 
-def test_an_integer_is_a_real_and_a_truth_value_is_never_a_number():
-    """C-K2.3: the integer 10 under a real shape is admitted; true under an integer shape is refused, naming the
-    fact and the shape found."""
+def test_an_integer_under_a_real_shape_is_admitted():
+    """C-K2.3: an integer counts as a real, so the integer 10 under a real shape is admitted."""
     assert type(harvest(planted(), quota=10)) is Permissible
+
+
+def test_a_truth_value_under_an_integer_shape_cannot_be_determined_naming_the_fact_and_the_shape():
+    """C-K2.3: a truth value is never a number, so true under an integer shape is refused, naming the fact and the
+    shape found."""
     d = harvest(planted(quota=int), quota=True)
     assert refusals(d) == {("cannot be determined", "under_quota")}
     why = d.reasons["under_quota"]
@@ -116,3 +121,18 @@ def test_a_move_whose_update_gives_none_where_a_real_is_declared_is_refused_nami
     assert ("not admissible", "catch") in refusals(d)
     why = d.reasons["catch"]
     assert "'catch'" in why and "NoneType" in why
+
+
+def test_a_record_read_absent_under_a_declared_shape_is_an_unknown_fact_not_a_value_of_a_shape():
+    """C-K2.3, C-P2.6: a quota with no record, read through the declared reads, leaves ``under_quota`` cannot be
+    determined as an unknown fact; the reason names no shape."""
+    decl = planted()
+    world = {(CASE, k): (v, 1) for k, v in START.items() if k != "quota"}
+    move = Act("harvest", CASE, {"haul": 3.0})
+    i = {"move": move, "held": HeldState({CASE: Pos("open")}), "world": world}
+    seen = with_declared_reads(lambda i: {"observation": {}}, decl, "records")(i)["observation"]
+    assert (seen[(CASE, "quota")].value, seen[(CASE, "quota")].token) == (None, 0)
+    i = {"move": move, "positions": {CASE: Pos("open")}, "afforded": True, "observation": seen}
+    v = components.state_check(decl)(i)["verdict"]
+    assert ("cannot be determined", "under_quota") in zip(v.kinds, v.names)
+    assert v.reasons["under_quota"] == "an unknown fact: no record of 'quota'"

@@ -378,8 +378,9 @@ class GameDeclaration:
     shape
         The shape of each kind of fact, a type a value is an instance of (C-P1); a kind with none is not checked, and
         none is declared by default. An int counts as a float, a bool is never a number (true is refused under int and
-        under float), and None is checked like any value. The state check reads it (C-P1.13): a move giving a fact a value of the wrong
-        shape is not admissible, and a condition reading a fact observed with one cannot be determined (C-K2.3).
+        under float), and None is checked like any value. The state check reads it (C-P1.13): a move giving a fact a
+        value of the wrong shape is not admissible, and a condition reading a fact observed with one cannot be
+        determined (C-K2.3).
     """
 
     name: str
