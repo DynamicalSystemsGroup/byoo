@@ -8,7 +8,7 @@ The game, :class:`Watch`, declares:
 
   K_ext = {reading_a, reading_b}. Υ_D is undeclared, and no block reads it, so whether a reading is
   surprising is the game's own judgement, through its conditions. DW is Wr below, one write to one
-  case's variable, with no consistency scope beyond it and no refused-confirm outcome;
+  case's variable, with no consistency scope beyond it and no refused-confirm status;
 - the stages: monitoring and corroborating, S₀ = {monitoring}; no AICC step; Θ = {open}. No start
   action is declared: x₀ holds each case at monitoring (DEP-19);
 - the actions, none with parameters (P_a = ∅), with Aff_P, then τ, then Wr:

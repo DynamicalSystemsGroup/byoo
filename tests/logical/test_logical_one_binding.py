@@ -112,7 +112,7 @@ RETIRED: tuple[Retired, ...] = (
     Retired("chi", "chi as a rig setting in analysis data", r"""["']chi["']"""),
     Retired(
         "verbose in a name",
-        "a function's name or a parametrised id label that states the verbose switch or mode; in the two files "
+        "a function's name or a parametrised id label that states the verbose switch or setting; in the two files "
         "whose subject is the retired words, also any code name (a Name, argument, keyword, attribute or "
         "alias) that is or contains the word as its own word",
         named=VERBOSE_SWITCH,

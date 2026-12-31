@@ -12,7 +12,7 @@ The game, :class:`Eligibility`, declares:
     actuate, and no action writes it.
 
   K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
-  consistency scope beyond it and no refused-confirm outcome;
+  consistency scope beyond it and no refused-confirm status;
 - the stages: amend, review and released, S₀ = {amend}; none has an AICC step. Θ = {open, approved,
   closed}, and a position's status is open unless the action says otherwise. ``amend``, the start
   action, moves a held case from ∅ into amend;

@@ -243,7 +243,7 @@ class Shock:
 RECEIPT_KINDS = ("done", "mismatch", "declined")
 """What a receipt says (C-B1): the write is done, the token mismatched, or the authority declined it."""
 DECLARED = ("compensated", "deferred", "staged")
-"""The outcomes a declined write may declare (C-B5.15)."""
+"""The statuses a declined write may declare (C-B5.15)."""
 UNKNOWN = "unknown"
 """The status of an actuation sent that has no receipt (C-B5.16): only a receipt changes it."""
 
@@ -253,7 +253,7 @@ class Receipt:
     """A receipt: what the authority answered to the actuation of the queued move ``key`` on ``case`` (C-B5.27).
 
     ``key`` is the move's identity or, where it has none, the index n of the resolution that sent it (C-B5.26).
-    ``declared`` names the outcome a declined write declared.
+    ``declared`` names the status a declined write declared.
     """
 
     case: str | None

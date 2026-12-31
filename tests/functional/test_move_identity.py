@@ -45,7 +45,7 @@ def play(*asks, x=X0):
 
 def test_a_repeat_with_the_identity_actuates_nothing_and_returns_the_first_moves_state():
     x, (first, repeat) = play(move("ana", "c1", "x", "m1"), move("ana", "c1", "y", "m1"))
-    assert x["world"] == {("c1", "text"): ("x", 1)}  # one write: the second value never lands
+    assert x["world"] == {("c1", "text"): ("x", 1)}  # one write: the second value is never applied
     assert first.move_result == MoveResult("applied", ("text",)) == repeat.move_result
     assert x["held"].n == 2
 

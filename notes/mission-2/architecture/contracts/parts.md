@@ -22,7 +22,7 @@
 |---|---|---|---|
 | C-P1.1 | A game holds exactly one world model, however many systems of record hold its facts. | LR-1; F-C1; mission G3 | Declare two world models in one game: refused. Declare one world model bound to two adapters (C-B1): assembles. |
 | C-P1.2 | Every kind of fact names exactly one authority. | F-B5; LR-2, LR-3; mission R-6, R-1 | Fixtures with no authority, one and two for a kind: the first and last refused naming the kind, the middle assembles. No adapter is involved. |
-| C-P1.3 | Each kind declares what byoo does with it, and each write declares what a refused confirm leaves: deferred, staged or compensated, and no other value. | F-C1; F-B25; mission R-6 | Omit the outcome of one write, then give it a fourth value: each refused naming the kind. Each of the three values assembles. |
+| C-P1.3 | Each kind declares what byoo does with it, and each write declares what a refused confirm leaves: deferred, staged or compensated, and no other value. | F-C1; F-B25; mission R-6 | Omit the status of one write, then give it a fourth value: each refused naming the kind. Each of the three values assembles. |
 | C-P1.4 | The world model names no other part, no coupling, no role, no process element, no metric and no ledger trigger. | F-B2; CA-1, CA-2; mission R-17 | Plant a role name, a stage name and a metric name in a kind in turn: each refused naming the part. The declaration form has no field that could carry them. |
 | C-P1.5 | Each event kind its facts undergo has a name unique in the world model and a payload shape in its own terms. | CA section 6, question 3; F-C1 | Two kinds with one name: refused naming it. A kind declaration that carries a trigger is refused (triggers are C-K6's). |
 | C-P1.6 | The world model carries a name and a comparable version; the version in force is recorded with what runs under it. How it reaches an event is C-B3's (point 4). | F-B35; LB1; mission R-7 | Assemble the same world model at two versions: the assembled game reports each. A missing or non-comparable version is refused. |
@@ -33,15 +33,17 @@
 | C-P1.11 | A move's update and an observation's update overwrite the facts they touch and no other fact. A forecast runs only where a condition declares that it reads one (C-K2.3), is carried with its kind on the reads of the check that asked, overwrites no fact and never reaches the world. | F-C1; F-B23; C-K2.3; his ruling, 30 Dec 2026, 13:33 (1.1); the ACE's reading (default 5) | An observation touching one of three facts: the other two keep their values. A move with an empty update: it overwrites no fact by its update. Run a game with no condition asking: no forecast runs. Run one asking: the forecast is on that check's reads, the state of play is unchanged and no write reaches a system of record stub. |
 | C-P1.12 | The base holds no form of uncertainty about the facts: no declaration, record or check of the base carries a spread, a weight or a probability over a fact. Any uncertainty is the game's, kept as facts of its own world model, and the base applies the updates as they come and combines none. | F-C1; direction 57; his ruling, 30 Dec 2026, 13:33 (1.1) | Read every declaration form and record the base defines: none has a field for a spread, weight or probability. A game that keeps such a fact as an ordinary kind of its world model assembles. |
 
-**Version.** 0.4.
+**Version.** 0.5.
 
 **Revision 0.2 to 0.3 (30 Dec 2026, his ruling 13:33, 1.1).** Interface; C-P1.9 to C-P1.12 added; Rests on (F-B23).
 
 **Revision 0.3 to 0.4 (30 Dec 2026, his ruling 14:30, 4.4).** Refusals (stale is a move's final state, no refusal).
 
-**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B23, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
+**Revision 0.4 to 0.5 (31 Dec 2026, the vocabulary review, the ACE's ruling of 31 Dec).** C-P1 says *status* where it said *outcome* for a write's declared status (glossary section 9 keeps *outcome* for the world); no meaning changes.
 
-**Refusals.** At assembly, conformance findings: a second world model; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: cannot be determined arises at actuation and observation (C-B1, C-B5), and a stale move (a final state, no refusal, C-B5.25) at actuation.
+**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B23, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm status; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
+
+**Refusals.** At assembly, conformance findings: a second world model; a kind with no authority or with two; a write with no declared refused-confirm status (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: cannot be determined arises at actuation and observation (C-B1, C-B5), and a stale move (a final state, no refusal, C-B5.25) at actuation.
 
 ## C-P2 The base with the rules
 
