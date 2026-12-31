@@ -57,11 +57,11 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def all_evidenced(x: ex.Belief) -> bool | None:
-    """Every requirement of the case has an evidence record; no requirements is not evidenced."""
+    """Every requirement of the case has an evidence record; an absent requirements record is not evidenced."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
     if req is None or ev is None:
         return None
-    return bool(req.value) and all(r in ev.value for r in req.value)
+    return req.value is not None and all(r in ev.value for r in req.value)
 
 
 def outdated(x: ex.Belief) -> bool | None:
@@ -138,6 +138,7 @@ def trace(
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),
         sigma_reads="case",
+        shape={"evidence": Mapping},  # X_evidence: a move giving another shape is not admissible
     )
 
 

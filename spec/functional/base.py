@@ -186,8 +186,8 @@ class UnknownFact:
     """The mark of an unknown fact, with its reason: the value a reading gives for a fact the world holds no record
     of, such as ``UnknownFact("an unknown fact: no record of 'quota'")`` (C-P2.6).
 
-    The one mark of an unknown fact a value carries, never None: a guard that reads it cannot be determined, with its
-    reason, and no condition tests for it, since a "no record" with a domain meaning is read as that domain value.
+    The one mark of an unknown fact a value carries: None never stands for one, though a game may declare None as a
+    domain value. A guard that reads the mark cannot be determined, with its reason, and no condition tests for it.
     """
 
     reason: str

@@ -140,9 +140,18 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
     bare = [(w, a, "c2", *p) for w, a, _, *p in [*TO_ATTEST[:1], *TO_ATTEST[2:], ATTEST]]
     no_reqs = play(Office(), bare)  # c2 has no requirements record: nothing is evidenced
     assert refusals(no_reqs.outputs[-1]) == refusals(r.outputs[-1])
-    for run_, key in ((none, ("c1", "evidence")), (no_reqs, ("c2", "requirements"))):
-        seen = run_.values[-1]["observation.observation"][key]  # "no record" is the empty mapping
-        assert (seen.value, seen.token) == ({}, 0)
+    for run_, key, meant in (
+        (none, ("c1", "evidence"), {}),
+        (no_reqs, ("c2", "requirements"), None),
+    ):
+        seen = run_.values[-1]["observation.observation"][key]  # "no record", as its domain value
+        assert (seen.value, seen.token) == (meant, 0)
+    empty = {"world": {("c2", "requirements"): ({}, 1)}, "held": X0["held"]}
+    assert move_result_kinds(play(Office(), bare, empty))[-1] == "applied"  # an empty record holds
+    shaped = play(Office(), [TO_ATTEST[0], ("ash", "record", "c1", {"evidence": None})])
+    assert refusals(shaped.outputs[-1]) == (("state check", ("not admissible",), ("evidence",)),)
+    why = "the move gives 'evidence' a value of the shape NoneType, not Mapping"  # C-P1.13
+    assert decision(shaped.outputs[-1]).reasons == {"evidence": why}
     blank = play(Office(), [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})])
     assert refusals(blank.outputs[-1]) == (
         ("state check", ("not afforded",), ("attest",)),

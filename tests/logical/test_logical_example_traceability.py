@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, HeldState, Shock
+from functional.base import Act, Belief, HeldState, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples.traceability import (
     GUARDS,
@@ -103,6 +103,7 @@ SCRIPTS = {
         ("zed", "open", "c2"),
     ],
     "silent systems of record": [*TO_ATTEST, (*ATTEST, Shock(disposition="no receipt"))],
+    "evidence of another shape": [TO_ATTEST[0], ("ash", "record", "c1", {"evidence": None})],
 }
 VARIANTS = {
     "default": {},
@@ -286,3 +287,9 @@ SOURCE = Path(lx.__file__)
 
 def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
+
+
+@pytest.mark.parametrize(("reqs", "held"), [(None, False), ({}, True)])
+def test_absent_requirements_are_not_evidenced_and_an_empty_record_is(reqs, held):
+    obs = {("c1", "requirements"): Read(reqs, 1, "r", 0), ("c1", "evidence"): Read({}, 1, "r", 0)}
+    assert lx.all_evidenced(Belief("c1", {}, obs, None)) is held

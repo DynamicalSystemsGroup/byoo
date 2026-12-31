@@ -58,8 +58,9 @@ The rig, :class:`Board`, binds:
   oto, with none;
 - observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the systems of record recompute ``changed`` behind actuate;
-  - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
-    reads as none with token 0;
+  - observation reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record of
+    ``draft`` or ``released`` reads as none (no draft, no released version), of ``cases`` as the empty mapping (no
+    applicants), and of any other variable as the unknown mark, each with token 0;
   - Aff_S: the systems of record do not afford an ``amend`` without a draft, and observation reports that;
   - actuate stale-tests the positions, tokens and assessment index read;
 - the measure;
@@ -78,6 +79,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import ClassVar, NamedTuple
 
 from functional import base as ex
@@ -419,7 +421,7 @@ def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
     )
 
 
-NO_RECORD = {"draft": None, "released": None, "cases": {}}
+NO_RECORD = {"draft": None, "released": None, "cases": MappingProxyType({})}
 """Each "no record" with a domain meaning, as the one value it is read as: no draft (as x_0 holds it), no released
 version and no applicants, under each of which :func:`changed` finds no change. Any other absent record, such as a
 ``changed`` the systems of record never derived, is the unknown mark."""
