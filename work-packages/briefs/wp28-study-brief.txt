@@ -16,6 +16,7 @@ Write notes/mission-3/design/trade-studies/<part>.md in the house form, eight he
 HONESTY (the ACE's rule, since the house leans toward own code):
 - Every score cell gives its reason, citing a source (a URL in Sources, a file path, a release note) or a contract clause (`C-xx.n`). "Not measured", "known" or "unconfirmed" is not a reason: confirm it, or score the doubt and say so.
 - A study recommending own code names the outside tool that came closest, and what would flip the choice to it (a criterion's weight, a cell's change, or a fact that would change a score), in the Recommendation.
+- No option is dropped, and no weight moved, after scoring: a tie is stated, with what separates the tied options, never escaped.
 - One tie rule across WP28: in both draw sets a tie shares the draw. Weights may be decimals or per hundred.
 - The reviewer will score the two leading alternatives blind, without your scores, and compare: a cell more than one point apart from the blind score needs a reason that survives it.
 
