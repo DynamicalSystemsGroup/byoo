@@ -19,3 +19,8 @@ Radius: exactly the files above (the ACE's exception, for U7a-4 only). Nothing i
 Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U7a4, branch WP27-U7a4, from origin/dev after U7a-3 merges. Before reporting: merge current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
 
 Report: each file and what changed, each passage left as history and why; `uv run --frozen pytest -q tests/scripts` (background, wait on its notification); ruff format --check; check_vocabulary alone then `echo rc=$?` on its own line; head hash. Commit on the branch, no push.
+
+Added after U7a-3's delta review: these live descriptions remain in records that the R-9 test does not grep:
+- notes/mission-2/logical/boundaries.md: S_chi (about lines 40, 88, 108 and 123); "persisting hookup" (about lines 116, 288 and 316); and "the check above counts 27 names" (about line 320), where the check now counts 25.
+- notes/mission-2/functional/spec.md: "verbose persistence" and "persisting hookup" (about lines 273-277 and 548), and the "verbose store" row (about line 289).
+Grep both files for S_chi, persist, verbose store and verbose persistence, and fix every live hit.
