@@ -81,11 +81,11 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Revision 0.4 to 0.5 (31 Dec 2026, his ruling 07:57, confirmed 08:09, 6.1 (c)).** C-K2.3 (the check of a value's shape and the reading of an observed one); Refusals.
 
-**Revision 0.5 to 0.6 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-K2.3 (where a coupling answers a condition, its failure reads as its own type, not as cannot be determined with a reason, C-K7.5).
+**Revision 0.5 to 0.6 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-K2.3 (where a coupling answers a condition, its failure reads as its own type, not as cannot be determined with a reason, C-K7.5); Refusals.
 
 **Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; an action naming an undeclared move update, or one that writes a kind outside its stage's or step's scope; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope, a value of the wrong shape given by a move's update); cannot be determined (a system of record that cannot say, a condition reading a value of the wrong shape an observation gave). Not afforded is the process's (C-P2.8). A stale move (a final state, no refusal, C-B5.25) arises at actuation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; an action naming an undeclared move update, or one that writes a kind outside its stage's or step's scope; a name of a role, metric or trigger; a strictness or wording field. At run time: not admissible (a MUST or MUST NOT broken, a write beyond scope, a value of the wrong shape given by a move's update); cannot be determined (a system of record that cannot say, a condition reading a value of the wrong shape an observation gave). Not afforded is the process's (C-P2.8). A stale move (a final state, no refusal, C-B5.25) arises at actuation (C-B1, C-B5). Where a coupling answers a condition, its malformed answer and code failure arise in C-K7 (C-K2.3, C-K7.5).
 
 ## C-K3 Domain–metric coupling
 
