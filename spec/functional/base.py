@@ -41,10 +41,10 @@ class Ruling:
 
     Each warning is a kind with the name it concerns: a guard's (``"not met"`` or ``"cannot be determined"``), or
     under an inform-only rule a metric's, with the estimate's kind (C-K4.7). ``reasons`` holds the reason a guard
-    that cannot be determined gave, by its name (a guard that gave none has no entry), and, by fact, why a value a
-    move gives is of the wrong shape (C-K2.3). ``earlier`` is set only on intake's verdict for a repeat of a spent
-    identity: the first move's decision, which decide returns to the actor who spent it. ``actor`` is set on
-    identify's verdict: the actor it verified.
+    or metric that cannot be determined, a metric that is a code failure, or a failed coupling gave, by its name
+    (one that gave none has no entry), and, by fact, why a value a move gives is of the wrong shape (C-K2.3).
+    ``earlier`` is set only on intake's verdict for a repeat of a spent identity: the first move's decision, which
+    decide returns to the actor who spent it. ``actor`` is set on identify's verdict: the actor it verified.
     """
 
     status: str
@@ -1110,3 +1110,41 @@ def informed(est: Ruling) -> Ruling:
     """An inform-only rule's verdict on an estimate with no value: allowed, warning with each of its kinds and names and
     keeping its reasons, as a SHOULD guard that cannot be determined warns; it never refuses (C-K4.7)."""
     return Ruling("allowed", warnings=tuple(zip(est.kinds, est.names)), reasons=est.reasons)
+
+
+@dataclass(frozen=True)
+class CodeFailure:
+    """A measure's output where it raised: its metric is a code failure, with this reason (C-B5.10)."""
+
+    reason: str
+
+
+CANNOT_SAY = (TimeoutError, ConnectionError)
+"""What a measure or what answers raises where it times out or cannot be reached: it cannot say (C-B2.5, C-B2.6)."""
+
+
+def _named(x: BaseException) -> str:
+    try:
+        return type(x).__name__
+    except Exception:  # noqa: BLE001  a type whose name cannot be read is still an exception
+        return "an exception"
+
+
+def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
+    """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), the
+    mark where it times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10)."""
+    if (mark := unknown_input(inputs)) is not None:
+        return mark
+    try:
+        return f(inputs)
+    except CANNOT_SAY as cannot:  # cannot say (C-B2.5, C-B2.6)
+        return UnknownFact(f"the measure could not say: {_named(cannot)}")
+    except Exception as failed:  # noqa: BLE001  a fault in the measure is its code failure
+        return CodeFailure(f"the measure raised {_named(failed)}")
+
+
+def unmeasured(output: object) -> str | None:
+    """The kind of a metric whose measure gave nothing to read: cannot be determined, code failure, or none."""
+    if isinstance(output, UnknownFact):
+        return "cannot be determined"
+    return "code failure" if isinstance(output, CodeFailure) else None

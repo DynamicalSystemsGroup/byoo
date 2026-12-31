@@ -151,10 +151,14 @@ def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
     return None if req is None or ev is None else (req.value, ev.value)
 
 
-def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
-    """The requirements revised after the evidence for them was recorded."""
+def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[object, ...]:
+    """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
-    return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
+    if not isinstance(evidence, Mapping):
+        return tuple(sorted(reqs, key=str))
+    return tuple(
+        r for r in sorted(reqs, key=str) if r in evidence and evidence[r].rev < reqs[r].rev
+    )
 
 
 def all_evidenced(x: ex.Belief) -> bool | None:
@@ -215,13 +219,14 @@ class Pair(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond_i: a non-negative number read as a real; the unknown mark cannot be determined, with its reason (C-P2.6);
-    anything else is malformed (F-B29)."""
-    gone = {n: v.reason for n, v in zip(METRICS, raw, strict=True) if isinstance(v, ex.UnknownFact)}
+    """cond_i: a non-negative number read as a real; the unknown mark cannot be determined and a code failure is one,
+    each with its reason (C-P2.6, C-B5.10); anything else is malformed (F-B29)."""
+    gone = {n: v for n, v in zip(METRICS, raw, strict=True) if ex.unmeasured(v)}
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
     bad = [("malformed measure output", n) for n, good in zip(METRICS, ok, strict=True) if not good]
-    bad = [("cannot be determined" if n in gone else k, n) for k, n in bad]
-    return ex.refused(bad, reasons=gone) if bad else tuple(float(v) for v in raw)
+    bad = [(ex.unmeasured(gone.get(n)) or k, n) for k, n in bad]
+    reasons = {n: v.reason for n, v in gone.items()}
+    return ex.refused(bad, reasons=reasons) if bad else tuple(float(v) for v in raw)
 
 
 def _inputs(values: Mapping) -> tuple:
@@ -415,7 +420,7 @@ class Trace:
                 payload = {**e.payload, "from": positions.get(e.case)}
             elif e.kind == "changed outside":  # Log reads ξ̂ (C-K6): what to re-run
                 rv = _both(ex.Belief(e.case, positions, obs, None))
-                payload = {"rerun": changed(*rv) if rv else ()}
+                payload = rerun_record(*rv) if rv else {"rerun": ()}
             else:
                 payload = dict(e.payload)
             out.append((e, payload, (LOG[e.kind],)))
@@ -452,17 +457,53 @@ NO_RECORD = {"requirements": None, "evidence": MappingProxyType({})}
 empty record), and no evidence recorded; any other absent record is the unknown mark."""
 
 
-def _misfit(value: object, by: str = "the observation") -> str | None:
-    """Why an evidence record ``by`` gives is of another shape than X_evidence, a mapping, else none (C-K2.3)."""
-    shape = None if isinstance(value, Mapping) else type(value).__name__
-    return shape and f"{by} gives 'evidence' a value of the shape {shape}, not Mapping"
+class _Of(type):
+    """A record's shape: a mapping of its entry's shape, its fields of their declared types (a bool is no number), or
+    none where the record may be absent (C-K2.3)."""
+
+    absent = False
+
+    def __instancecheck__(cls, v: object) -> bool:
+        entries = isinstance(v, Mapping) and all(cls.fits(e) for e in v.values())
+        return entries or (v is None and cls.absent)
+
+    def fits(cls, e: object) -> bool:
+        return isinstance(e, cls.entry) and all(
+            isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields)
+        )
+
+
+NUMBER = (int, float)
+SHAPE = {"evidence": _Of("a mapping of Ev", (), {"entry": Ev, "fields": (str, NUMBER, int)})}
+SHAPE["requirements"] = _Of(
+    "a mapping of Req or none", (), {"entry": Req, "fields": (NUMBER, int), "absent": True}
+)
+"""X_evidence and X_requirements, the shapes of the stored records the guards and measures read."""
+
+
+def _misfit(value: object, by: str = "the observation", fact: str = "evidence") -> str | None:
+    """Why a record of ``fact`` that ``by`` gives is of another shape than its X, else none (C-K2.3)."""
+    shape = None if isinstance(value, SHAPE[fact]) else type(value).__name__
+    return shape and f"{by} gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}"
 
 
 def _seen(fact: str, value: object) -> object:
-    """A stored value as a guard and a measure read it: an evidence record of another shape is the mark, with that
+    """A stored value as a guard and a measure read it: a record of another shape is the mark, with that
     reason, so the guard or the metric cannot be determined with it (C-K2.3, C-P2.6)."""
-    wrong = fact == "evidence" and not isinstance(value, ex.UnknownFact) and _misfit(value)
+    wrong = fact in SHAPE and not isinstance(value, ex.UnknownFact) and _misfit(value, fact=fact)
     return ex.UnknownFact(wrong) if wrong else value
+
+
+def rerun_record(reqs: object, evidence: object) -> dict[str, object]:
+    """Log's re-run record (C-K6): the requirements changed, none where there are none. Over the mark or a record of
+    another shape, every requirement it can read, with why which changed cannot be determined (C-K2.3)."""
+    if reqs is None or (isinstance(reqs, Mapping) and not reqs):
+        return {"rerun": ()}
+    seen = (_seen(k, v) for k, v in (("evidence", evidence), ("requirements", reqs)))
+    if (gone := next((g for g in seen if isinstance(g, ex.UnknownFact)), None)) is None:
+        return {"rerun": changed(reqs, evidence)}
+    ids = tuple(sorted(reqs, key=str)) if isinstance(reqs, Mapping) else ()
+    return {"rerun": ids, "cannot be determined": gone.reason}
 
 
 def _unknown(fact: str) -> ex.UnknownFact:
@@ -542,9 +583,8 @@ class Office:
         if q is None:
             return {"raw": None}
 
-        def ell(inputs: tuple) -> tuple:  # a measure over the unknown mark is not called (C-P2.6)
-            pairs = zip(self.measures, inputs, strict=True)
-            return tuple(ex.unknown_input(v) or f(v) for f, v in pairs)
+        def ell(inputs: tuple) -> tuple:  # the mark, uncalled, or a code failure (C-P2.6, C-B5.10)
+            return tuple(ex.measured(f, v) for f, v in zip(self.measures, inputs, strict=True))
 
         return {"raw": Pair(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 

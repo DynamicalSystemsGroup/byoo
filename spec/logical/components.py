@@ -141,7 +141,7 @@ def oracle_calls(
 ) -> Fill:
     """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
-    A measure whose input values hold the unknown mark is not called: its output is the mark (C-P2.6).
+    A measure over the unknown mark is not called, and one that raises is a code failure (C-P2.6, C-B5.10).
 
     ``processes`` is the rig's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
@@ -157,7 +157,7 @@ def oracle_calls(
             return {"raw": oracles.OracleRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(oracles.unknown(v) or f(v) for f, v in zip(measures, inputs, strict=True))
+            return tuple(ex.measured(f, v) for f, v in zip(measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
@@ -316,7 +316,7 @@ def _shown(x: object, show: Callable[[object], str]) -> str:
         return f"a {_named(x)} that could not be shown"
 
 
-CANNOT_SAY = (TimeoutError, ConnectionError)
+CANNOT_SAY = ex.CANNOT_SAY
 """What answers and times out or cannot be reached: cannot be determined, never a fault (C-B2.5, C-B2.6, C-K7.5)."""
 
 
@@ -784,7 +784,7 @@ def board(
         The identity and the ledger's pipeline.
     handler
         The binding's handler of a guard that cannot be determined (see :func:`state_check` and :func:`rule_check`,
-        where under an inform-only rule the metric's name stands in the guard's place); none by default.
+        which under an inform-only rule asks it of an estimate with no value, by the metric's name); none by default.
 
     Returns
     -------

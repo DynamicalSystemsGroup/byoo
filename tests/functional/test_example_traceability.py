@@ -13,12 +13,15 @@ from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.traceability import (
     GUARDS,
     METRICS,
+    SHAPE,
     VERSION,
     Ev,
     Office,
     Req,
     Trace,
     all_evidenced,
+    changed,
+    rerun_record,
 )
 from functional.gds_bridge import build, verify
 from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
@@ -152,7 +155,7 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
     assert move_result_kinds(play(Office(), bare, empty))[-1] == "applied"  # an empty record holds
     shaped = play(Office(), [TO_ATTEST[0], ("ash", "record", "c1", {"evidence": None})])
     assert refusals(shaped.outputs[-1]) == (("state check", ("not admissible",), ("evidence",)),)
-    why = "the move gives 'evidence' a value of the shape NoneType, not Mapping"  # C-P1.13
+    why = "the move gives 'evidence' a value of the shape NoneType, not a mapping of Ev"  # C-P1.13
     assert decision(shaped.outputs[-1]).reasons == {"evidence": why}
     blank = play(Office(), [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})])
     assert refusals(blank.outputs[-1]) == (
@@ -338,16 +341,30 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
     assert m.reasons == dict.fromkeys(METRICS, mark.reason)
 
 
-def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_with_its_reason():
+@pytest.mark.parametrize(
+    ("fact", "value", "shape"),
+    [("evidence", None, "NoneType"), ("evidence", [1], "list"), ("evidence", "x", "str")]
+    + [("requirements", ["R1"], "list"), ("requirements", {"R1": 3}, "dict")]
+    + [("evidence", {"R1": 5}, "dict")],
+)
+def test_a_stored_record_of_another_shape_reads_cannot_be_determined_with_its_reason(
+    fact, value, shape
+):
     """C-K2.3: submit's guard over it warns, and the assessment's metrics over it are not measured."""
-    x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
+    x0 = {"world": {**X0["world"], ("c1", fact): (value, 1)}, "held": X0["held"]}
     r = play(Office(), [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
-    why = "the observation gives 'evidence' a value of the shape NoneType, not Mapping"
+    why = f"the observation gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}"
     d, m = decision(r.outputs[1]), r.values[-1]["metric evaluation.metrics"]
     assert d.warnings == (("cannot be determined", "all_evidenced"),)
     assert d.reasons == {"all_evidenced": why}
     assert (m.kinds, m.names) == (("cannot be determined",) * 2, METRICS)
     assert m.reasons == dict.fromkeys(METRICS, why)
+    assert rerun_record(None, value) == {"rerun": ()}  # no requirements: nothing to rerun
+
+
+def test_the_requirements_changed_are_read_over_ids_of_mixed_types():
+    ev = Ev("ev-1", 1.0, 1)
+    assert changed({1: Req(1.0, 2), "R1": Req(1.0, 2)}, {1: ev, "R1": ev}) == (1, "R1")
 
 
 def test_a_read_of_a_fact_the_adapters_hold_no_record_of_and_give_no_meaning_is_the_mark():

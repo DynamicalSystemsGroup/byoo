@@ -221,7 +221,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U11 | interface designer | WP30-join | merged | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
 | WP30-U12 | glossary writer | WP30-join | merged | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
 | WP30-join | PM | — | merged | U10, U11, U12 | approved by him as written (seventh sitting, 17:16); the rename check's exception for *envelope*; gate 4027 passed, CI green; merged `9a70f0eeb` |
-| WP30-U13 | interface designer | WP30-U13 | with him | join | his seventh-sitting answers as text (briefs `briefs/wp30-u13-common.txt`, `-u13a`, `-u13b`); U13a and U13b reviewed, joined, consistency review PASS WITH FIXES, round verified; sent for his eighth sitting at `4081dd6f8` (`ci/WP30-U13`) |
+| WP30-U13 | interface designer | — | merged | join | his seventh-sitting answers as text; approved by him as written (eighth sitting); gate 4052 passed, CI green; merged `f94c67e92` |
+| WP30-U14 | records | WP30-U14 | active | U13 | the closing records: request 8's Ruled row, the batch-boundary default (a low-level call), D-5 checked (brief `briefs/wp30-u14-brief.txt`); then the acceptance review for the ACE |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -232,10 +233,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
 | WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
 | WP31-U4j | Python developer | — | merged | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24) |
-| WP31-U4k | Python developer | WP31-U4k | reviewed | U4j | a measure that raises; Log's rerun over misshapen evidence (brief `briefs/wp31-u4k-brief.txt`); review PASS WITH FIXES, F1 and F2 fixed in U4m; merges with the stack |
-| WP31-U4l | Python developer | WP31-U4l | reviewed | U4k | the rest of U4k: measures that raise in eligibility and letters (brief `briefs/wp31-u4l-brief.txt`); merges with the stack |
-| WP31-U4m | Python developer | WP31-U4m | reviewed | U4l | F1, F2 and the shapes as types (brief `briefs/wp31-u4m-brief.txt`); review PASS WITH FIXES; merges with the stack |
-| WP31-U4n | Python developer | WP31-U4n | in review | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`) in delta review; the list is frozen; then the stack U4k to U4n is gated once |
+| WP31-U4k | Python developer | — | merged | U4j | a measure that raises; Log's rerun over misshapen evidence (brief `briefs/wp31-u4k-brief.txt`); review PASS WITH FIXES, F1 and F2 fixed in U4m; merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4l | Python developer | — | merged | U4k | the rest of U4k: measures that raise in eligibility and letters (brief `briefs/wp31-u4l-brief.txt`); merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4m | Python developer | — | merged | U4l | F1, F2 and the shapes as types (brief `briefs/wp31-u4m-brief.txt`); review PASS WITH FIXES; merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4n | Python developer | — | merged | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`), delta PASS; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U6a | Python developer | WP31-U6a | active | stack | the frozen list's named fixes (brief `briefs/wp31-u6a-brief.txt`) |
+| WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
@@ -245,4 +248,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U3 | researcher | — | merged | | state machines and verification, `reuse/state-machines.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U4 | researcher | — | merged | | event sourcing and durable workflow, `reuse/event-sourcing-workflow.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U5 | researcher | — | merged | | the evidentiary burden, `reuse/evidence.md`; C-B3 3 met, 16 not met, 5 not addressed; C-P4 6, 1, 17; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
-| WP32-U6 | researcher | WP32-U6 | active | U1–U5 | the shortlist and `reuse/README.md`, rechecked against dev after WP30-U13 |
+| WP32-U6 | researcher | WP32-U6 | active | U1–U5 | the shortlist and `reuse/README.md`; recommendation: build; review and delta rounds verified; the recheck against WP30-U13 next |

@@ -191,10 +191,14 @@ class Raw(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond_i: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
+    """cond_i: a count read as a real; the unknown mark cannot be determined and a code failure is one, each with its
+    reason (C-P2.6, C-B5.10); anything else is malformed (F-B29)."""
+    gone = {n: v for n, v in zip(METRICS, raw, strict=True) if ex.unmeasured(v)}
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
     bad = [("malformed measure output", n) for n, good in zip(METRICS, ok, strict=True) if not good]
-    return ex.refused(bad) if bad else tuple(float(v) for v in raw)
+    bad = [(ex.unmeasured(gone.get(n)) or k, n) for k, n in bad]
+    reasons = {n: v.reason for n, v in gone.items()}
+    return ex.refused(bad, reasons=reasons) if bad else tuple(float(v) for v in raw)
 
 
 def _inputs(positions: Mapping, values: Mapping) -> tuple:
@@ -494,7 +498,7 @@ class Office:
             return {"raw": None}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(self.measures, inputs, strict=True))
+            return tuple(ex.measured(f, v) for f, v in zip(self.measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
