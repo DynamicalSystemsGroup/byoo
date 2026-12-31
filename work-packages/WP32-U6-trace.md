@@ -50,3 +50,30 @@ Applied as one commit on `9975dc040`, committed Thu 31 Dec 2026, 18:22 (the comm
 ## Delta round (PASS WITH FIXES)
 
 Thu 31 Dec 2026, 18:26 (`TZ=America/New_York date`), one commit on `d74d476d2`: nine wording fixes from the delta review. eventsourcing moved from the left-off line into Tessera's entry and section 5; the tie-break reason narrowed to Python reach; Hypothesis's U13 list adds E-7 and E-11; Fabric's and Canton's share of admission cited by contract; CometBFT's U13 point put as a question; the Raft and event-store cases in what would change it now keep the call as build; the DEVS kernels' facts cited to `discrete-event.md`'s summary table.
+
+## Recheck after WP30-U13 merged
+
+Thu 31 Dec 2026, 18:32 (`TZ=America/New_York date`). dev at `a002dd89d`, holding WP30-U13's merge `f94c67e92`, was merged into the branch as `dbb4eb104` (`git merge --no-ff`; no rebase or reset). The merged contracts are the text read earlier at `4081dd6f8`: `git diff 4081dd6f8 dbb4eb104` over the contracts and `sequencing.md` is empty. New Versions: C-B2 0.7, C-B3 0.10, C-B5 0.16, C-K7 0.4, C-P3 0.6; the others are unchanged. Read again in the merged text: C-B2.6, C-B2.8, C-B3.8, C-B5.16, C-B5.29, C-B5.30, C-B5.33 to C-B5.37; E-2, E-7, E-11, E-12.
+
+Neither the ranking nor the call changed: no claim moved a candidate's fit or its count of contracts' meanings or low-level calls.
+
+| Claim | Result |
+|---|---|
+| Temporal and DBOS meet C-B2.6 | changed: still met, but no longer because byoo sets no bound. The custodian bounds the job, byoo enters cannot be determined at it, and a late result is held for no one; the workflow's timeouts stay the oracle's (C-B2.8). Entry 5 rewritten |
+| Temporal and DBOS: C-B5.34, C-B5.36, C-B5.37 | held |
+| Temporal: C-B5.16 (no base timeout; how it is held is phase 3's) | held |
+| TLA+: C-B5.29, C-B5.30 (no index for a refusal at entry or at a held request's bound) | held; the specification must model the chain each such event joins |
+| TLA+: C-B3.8, the chain-link property | held |
+| TLA+: C-B5.35, C-P3.5, the switches | held, renamed *settle first* and *judge in order* |
+| TLA+: the execute answer's timed property (C-B2.6, C-B5.34, C-B5.36) | changed: now a stated property, an answer or a cannot be determined by the job's bound, not one the bound would add |
+| Hypothesis: the execute answers rule | changed: the rules now include the job's bound and the cannot be determined entered at it |
+| Hypothesis: its reference (E-2, E-7, E-11, E-12, C-B5.29, C-B5.30) | held, written against the merged text |
+| CometBFT: C-B3.8 | held |
+| CometBFT: C-B5.34, the cannot be determined at the bound | changed: answered. It is a signal that passes no entry check, so the application would submit it on its own clock, bypassing `CheckTx`. This is the writer's reading of C-B5.34 with `blockchain.md`'s mapping, and it adds no contract's meaning |
+| CometBFT: C-B5.29, C-B5.30, C-B5.33, C-B5.36 | held |
+| CometBFT: C-B5.35, its break | held |
+| Tessera, immudb, eventsourcing: C-B3.8 | held |
+| python-statemachine: C-B5.16 | held |
+| C-B5.4 | no shortlisted claim rests on it |
+
+Also updated: the basis line, the U13 line (now past tense), and `README.md`'s method line, which now notes the recheck. The survey records themselves are not edited: `event-sourcing-workflow.md`'s question 3 deferred this recheck to the recommendation, and section 5 holds it.
