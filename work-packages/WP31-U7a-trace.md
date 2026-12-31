@@ -40,6 +40,7 @@ Each has a Revision line citing 09:51. The design record's Contracts table (`not
 | A condition's own answer malformed or failed still reads as cannot be determined with a reason | C-K2.3 | That reading is his ruling 1.3 of 30 Dec 2026, 13:10, for a guard's condition in general (request 1's option (b)); it predates the coupling slot and is not the carve-out. 09:51 rules on a coupling only, so C-K2.3 keeps 1.3's reading and adds the coupling's exception. **for his explicit sight** |
 | A time-out or an unreachable coupling gives cannot be determined, never a fault | C-K7.5 | C-B2.5's test form and C-B2.6 say so of an oracle; following C-B2.5 carries it over |
 | C-B5.9 and C-B5's Refusals change, beyond the brief's list | C-B5.9; C-B5, Refusals | Before, a coupling's failure was cannot be determined, which C-B5.9 and the Refusals already listed at the first stage; with the failure its own type, leaving them would make C-B5 list the first stage's types short |
+| A binding handler's return is a *handling* (refuse, warn, hold or allow) | C-B5.24; spec/logical/components.py::HANDLINGS | The spec unit applying 6.14 named it so: it is neither a verdict (a check's three values) nor a reply (the adapter's, outward). Plain English for what the cannot-tell handler decides, not a glossary term (the ACE, WP31-decisions). |
 
 ## Checked and unchanged
 
