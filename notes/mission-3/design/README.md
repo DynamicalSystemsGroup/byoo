@@ -167,6 +167,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP27-decisions.md | Wed 30 Dec 2026, 15:06 | Consistency edits to the contracts for the log store, stale and actuated, listed in the trace table | not yet |
 | WP27-decisions.md | Wed 30 Dec 2026, 20:09 | A repeat must come from the actor who spent the identity (C-B5.26, read as a security rule) | not yet |
 | WP27-decisions.md | Wed 30 Dec 2026, 20:14 | The actor rides in the identification's verdict; a spent identity's first move records its player; with the same-actor repeat | not yet |
+| WP27-decisions.md | Wed 30 Dec 2026, 23:37 | Nineteen blocks become twenty: the receipt is its own input block, `receipt input` (gds-core's DST-001), with the 18:05 exception extended to the edits it forces | not yet |
 | WP28-decisions.md | Wed 30 Dec 2026, 20:20 | The approval row says these items are shown to him with the design's acceptance | not yet |
 | WP28-decisions.md | Wed 30 Dec 2026, 20:33 | S3's note that the spec lags C-P3.1 is marked not for his sight (a phase 4 input) | not for him |
 

@@ -79,3 +79,9 @@ def test_the_key_is_the_identity_or_the_index_of_the_sending_resolution():
 def test_a_receipt_names_a_kind_and_a_declined_one_what_it_declared(args):
     with pytest.raises(ValueError, match="receipt"):
         Receipt(*args)
+
+
+def test_settle_leaves_its_input_as_it_was():
+    held = queued()
+    ex.settle(held, (Receipt("c1", 3, "done"),))
+    assert held == queued()
