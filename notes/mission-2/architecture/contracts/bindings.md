@@ -108,7 +108,7 @@
 | Field | What it holds |
 |---|---|
 | id | Derived from the event's content (LB10) |
-| case; time | The case the event concerns; when the base made the event, and for an observed or reported event the time observed or reported where it differs (`logging-form.md`, two clocks). In version 1 the base's time is the resolution index $n$ (item (b)). The chain the event is in is its case's for a sequenced entry of a case the rig holds, and otherwise the chain of no case once the item resolves (C-B3.8) |
+| case; time | The case the event concerns; when the base made the event, and for an observed or reported event the time observed or reported where it differs (`logging-form.md`, two clocks). In version 1 the base's time is the resolution index $n$ (item (b)). The chain the event is in is its case's for a sequenced entry of a case the rig holds once the item resolves, and otherwise the chain of no case (C-B3.8) |
 | sequence index; batch; two instants | From version 2: the item's sequence index, its batch's number and its place in the batch, and its arrival and source instants (C-B3.18); a refusal at entry's event carries the two instants alone (C-B5.29) |
 | actor | The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential. Trace: CA-14; `logging-form.md` D |
 | schema version | The bundle's version, independent of any store; it also versions the canonical byte form of the hash |
