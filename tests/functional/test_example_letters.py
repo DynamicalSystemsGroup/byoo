@@ -56,14 +56,12 @@ def test_the_letters_game_fills_every_slot_and_its_reduction_keeps_every_block()
     binding = Office().binding()
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
+    assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values())
     assert not binding.filling.off and not binding.folded  # every part and coupling present
-    resolution, dropped = binding.reduce(), {"verbose persistence"}
-    assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
-    assert set(resolution.wires) == {
-        w for w in byoo.RESOLUTION.wires if w.target.name not in dropped
-    }
+    resolution = binding.reduce()
+    assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks}
+    assert set(resolution.wires) == set(byoo.RESOLUTION.wires)
     assert set(resolution.cross) == set(byoo.RESOLUTION.cross)
 
 

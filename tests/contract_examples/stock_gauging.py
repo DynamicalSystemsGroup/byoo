@@ -219,7 +219,6 @@ class Run:
                     "verdict": ex.ended(i["after"]) or ex.ALLOWED,
                 },
                 None,
-                None,
             ),
         )
         self.ev = Evaluator(self.binding, **BASE)

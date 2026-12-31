@@ -34,7 +34,6 @@ flowchart TD
     end
     subgraph control ["Control"]
         raise_events[raise events]:::control
-        verbose_persistence[verbose persistence]:::control
         ledger_rules[ledger rules]:::control
         ledger_pipeline[ledger pipeline]:::control
         reply[reply]:::control
@@ -85,7 +84,6 @@ flowchart TD
     advance --> observation
     advance --> raise_events
     raise_events --> ledger_rules
-    raise_events --> verbose_persistence
     ledger_rules --> ledger_pipeline
     style boundary fill:#dbeafe,stroke:#60a5fa,stroke-width:1px,color:#1e40af
     style policy fill:#fef3c7,stroke:#fbbf24,stroke-width:1px,color:#92400e
