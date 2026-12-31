@@ -1,5 +1,7 @@
 # WP30-U6: trace of the text for 8.4 and 8.6
 
+Rows on C-B5.34 and C-B5.37 are superseded by `work-packages/WP30-U9-trace.md`.
+
 Each clause written for request 8's questions 8.4 and 8.6, traced to his ruling of Thu 31 Dec 2026 at 14:46 as the ACE read it, with 8.4's *execute* in the glossary's sense by his choice of 15:00, which replaces the ACE's 14:46 reading of it (`work-packages/WP30-decisions.md`), and to its test form. Drafted by WP30-U6 on Thu 31 Dec 2026 at 14:54; 8.4 rewritten at 15:00; the fresh review's fixes and the ACE's calls of 15:02 at 15:04. Versions: C-B5 0.12, C-P4 0.5.
 
 | Clause | What it says | Ruling (time) | Test form |
