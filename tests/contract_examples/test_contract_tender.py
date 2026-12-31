@@ -149,7 +149,7 @@ def test_q7_each_entry_names_its_predecessor_in_the_envelope_and_no_log_rule_doe
     assert [e.env.predecessor for e in z] == [None, z[0].env.hash, z[1].env.hash]
     names = {f.name for f in fields(ex.Envelope)}
     assert names == {
-        "id", "case", "n", "actor", "roles", "versions", "kind", "hash", "provenance", "predecessor",
+        "id", "case", "n", "actor", "roles", "versions", "kind", "hash", "provenance", "predecessor", "schema",
     }  # fmt: skip
     assert {f.name for f in fields(LogRule)} == {
         "kind", "store", "fields", "sigma", "observation_variables", "derive",
