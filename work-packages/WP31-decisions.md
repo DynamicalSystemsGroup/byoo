@@ -1,0 +1,7 @@
+# WP31: decisions
+
+Calls and approvals for request 6's rulings applied (6.1, 6.7, 6.14) and the potentials reworded, quoted with their times (append-only).
+
+| Time | Decision | Detail |
+|---|---|---|
+| Thu 31 Dec 2026, 08:43 | **Scope approved, with its defaults (ACE)** | `WP31-scope-of-work.md` at `2381b870c` is approved under the chief engineer's mandate, with the Agent's defaults 1 to 8 as one decision. Checked against his rulings in `WP28-decisions.md` and `notes/inputs/sequencing-engine.md`: 6.1 (c) is in the state check, with a wrong-shape observation read as cannot be determined (R-3); 6.7 (b) is the interface and core with no text form (R-4); 6.14 is the whole approved mapping (two new entries, *answer* the oracle's, the two C-B5 edits, the retired use flagged by the vocabulary check) (R-5); item 2 is the four glossary lines and the crosswalk, plus a check that a rule on a move's expected change in each configured potential is expressible and enforced, any gap sent to him as a question, not an edit (R-6, R-7, D-2). The text goes to him before any `spec/` change (R-2), with D-2's result. Defaults 1, 2, 4 and 8 are shown to him in the trace table as the ACE's reading. On 6.14 the ACE notes that the coupling's three-valued return keeps *answer*, since the glossary makes a coupling an oracle in a slot. PM14 runs the package beside WP30; where they share a clause, WP31's text lands first. |
