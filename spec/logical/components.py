@@ -167,6 +167,9 @@ def intake(d: GameDeclaration) -> Fill:
     """A, P_a and X_k: checks the draft's name, parameters and case, and returns the move."""
 
     def fill(i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:
             found = [("malformed draft", A_Y)] if dr.params else []
@@ -433,13 +436,15 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permissible) and o is not None and o.kind in APPLIED:
+        if ex.moved(dec, o):
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
+        return {
+            "held": HeldState(sigma, y, held.n + 1, ex.spend(held, dec, o))
+        }  # n counts the actions processed
 
     return fill
 
@@ -463,6 +468,9 @@ def raise_events(d: GameDeclaration) -> Fill:
     """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.move
@@ -606,7 +614,11 @@ def board(
         "request": "the agent",
         "disturbance input": "the world and the systems of record",
     }
-    binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
+    binds |= {
+        "identify": ex.with_actor(custodian.identify),
+        "observation": sensors,
+        "actuate": actuators,
+    }
     binds["oracle calls"] = oracle_calls or (
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
