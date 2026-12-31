@@ -21,9 +21,6 @@ tests/scripts/test_glossary_rulings.py|simulation mode|1|the test pins section 8
 tests/scripts/test_glossary_rulings.py|socket|1|the test pins section 8's table, so it holds each avoided word as its expected data
 tests/scripts/test_rename_list.py|gamify|3|the test plants the avoided word in a sample, or quotes section 8, as data
 tests/scripts/test_rename_list.py|socket|1|the test plants the avoided word in a sample, or quotes section 8, as data
-spec/functional/base.py|answer of an adapter|1|transitional: the retired *answer* for the adapter's reply and a guard's verdict (6.14), removed by the spec unit that applies 6.14 (b)
-spec/logical/declarations.py|guard's answer|1|transitional: the retired *answer* for a guard's verdict (6.14), removed by the spec unit that applies 6.14 (b)
-tests/logical/test_logical_undetermined_guard.py|guard's answer|1|transitional: the retired *answer* for a guard's verdict (6.14), removed by the spec unit that applies 6.14 (b)
 tests/test_check_vocabulary.py|adapter's answer|2|the test plants the retired use of *answer* as data, to show the check flags it
 tests/test_check_vocabulary.py|answer of an adapter|2|the test plants the retired use of *answer* as data, to show the check flags it
 tests/test_check_vocabulary.py|guard's answer|2|the test plants the retired use of *answer* as data, to show the check flags it
