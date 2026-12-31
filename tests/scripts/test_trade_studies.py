@@ -59,7 +59,7 @@ SKELETON = [
 ]
 DRAWS = 20_000
 DEFAULT_SEED = 4
-SHARE_TOLERANCE = 0.1
+SHARE_MARGIN = 0.1
 PHYSICAL = re.compile(r"phase 3's|physical choice")
 
 # --- reading -----------------------------------------------------------------------------------------
@@ -552,7 +552,7 @@ def number_problems(text: str) -> list[str]:
         )
         want = stated_shares(m.group(2))
         for name, share in got.items():
-            if name in want and abs(want[name][0] - share) > SHARE_TOLERANCE + 1e-9:
+            if name in want and abs(want[name][0] - share) > SHARE_MARGIN + 1e-9:
                 problems.append(f"{label}: {name} states {want[name][0]}%, computed {share:.1f}%")
             elif name not in want and share >= 0.05:
                 problems.append(f"{label}: {name} is not stated and computed {share:.1f}%")
@@ -686,7 +686,7 @@ GAPS = """## CA/CP for games
 
 **Contract.** The tests.
 
-1. It takes only what a deployment holds.
+1. It takes only what a rig holds.
 2. It shows each metric.
 3. It decides nothing.
 
