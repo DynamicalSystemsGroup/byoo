@@ -37,7 +37,7 @@ For each, an entry says whether the candidate carries it, carries a part (which)
 
 | File | Unit | Finding |
 |---|---|---|
-| [`blockchain.md`](blockchain.md) | U1 | Deliver, transition and commit map onto E-1 to E-12 almost step for step, and CometBFT with ABCI++ comes closest, but every candidate breaks a contract's meaning at resolution's outside reads, the base's keeping no store, or one process per rig; stores such as immudb and Tessera sit behind the custodian's pipeline with no change |
+| [`blockchain.md`](blockchain.md) | U1 | Deliver, transition and commit map onto E-1 to E-12 almost step for step, and CometBFT with ABCI++ comes closest, but every candidate that would carry admission or sequencing breaks a contract's meaning at resolution's outside reads, the base's keeping no store, or one process per rig; stores such as immudb and Tessera sit behind the custodian's pipeline with no change |
 | [`discrete-event.md`](discrete-event.md) | U2 | Every kernel's tie rule ends in arrival, as C-B5.32's does, but each orders by the event's own time first, none admits or keeps a ledger, and their clocks are a simulation's; their best place is a test bench, and they leave one gap, which batch takes an item arriving at a batch's closing instant |
 | [`state-machines.md`](state-machines.md) | U3 | Statechart engines carry only C-B5.25's table, which byoo already holds in a few lines, and synchronous languages are a reading of batches, not a runtime; the verification tools (TLA+, P, Hypothesis's stateful testing) check what is load-bearing and change no contract |
 | [`event-sourcing-workflow.md`](event-sourcing-workflow.md) | U4 | An event store can be the custodian's pipeline, and a durable workflow the job behind an oracle, each with no contract changed; none carries admission or the one sequence across cases without changing a contract's meaning |
@@ -48,9 +48,9 @@ For each, an entry says whether the candidate carries it, carries a part (which)
 
 The glossary's words (`docs/vocabulary/glossary.md`) name byoo's own things. Outside words are kept in their tools' or sources' senses. Each is glossed below once, gathered from the five files, each of which may keep its own gloss too; the tag names the file: (1) `blockchain.md`, (2) `discrete-event.md`, (3) `state-machines.md`, (4) `event-sourcing-workflow.md`, (E) `evidence.md`. Where a tool's word is also a byoo word (*actor*, *bundle*, *guard*, *signal*, *query*), it is the tool's only where that tool is described. cadCAD's words are used as `sources-blockscience.md` glosses them (2).
 
+- *actions*, a tool's: code run on a transition, not byoo's actions (3).
 - *active object*: a tool's concurrent unit with its own event queue (3).
 - *activity*, or *step*: a durable workflow's outside call, with timeouts and retries (4).
-- *actions*, a tool's: code run on a transition, not byoo's actions (3).
 - *actor*, a tool's (XState, Ptolemy II, QP): a concurrent unit with its own state and mailbox, not the contracts' actor, the one who calls (3).
 - *aggregate*: an entity whose state is replayed from its own stream (4).
 - *algorithmic entity*: LoPucki's term for an entity that no person directs (E).
@@ -81,7 +81,7 @@ The glossary's words (`docs/vocabulary/glossary.md`) name byoo's own things. Out
 - *event store*: a store that keeps every change as an immutable event appended to a stream, and rebuilds state by replaying it (4).
 - *EVM*: Ethereum's virtual machine for contract code (1).
 - *execution control chart*: an IEC 61499 function block's state machine (3).
-- *expected version*: the version a writer read; an append carrying it succeeds only if the stream is still there, which is *optimistic concurrency* (4).
+- *expected version*: the version a writer read; an append carrying it succeeds only if the stream is still at that version, which is *optimistic concurrency* (4).
 - *external transition* (`δext`): a DEVS atomic model's step on an input and the time elapsed (2).
 - *extrinsic*: Substrate's transaction or other input from outside the chain (1).
 - *fairness*: an assumption that an action continuously or repeatedly enabled is eventually taken (3).
