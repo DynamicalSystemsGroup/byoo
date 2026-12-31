@@ -15,7 +15,7 @@ What does the base build the sensor's reading on: its own code, or an existing t
 
 It serves mission R-12 and R-18. It is hard to undo because every sensor a game or fieldsite binds is written against the form chosen.
 
-**Physical choices.** The scope assigns S8 none (`work-packages/WP28-scope-of-work.md`, the parts table), and `grep -nE "phase 3's|physical choice"` over the contracts has no hit in C-B1, C-P1.9 to C-P1.12, C-K2 or C-B2; none of its hits (C-B3, C-B5.10, C-B5.16) concerns a reading's procedure or time. The form of a reading's time is open in C-B1.5 and is answered under Recommendation.
+**Physical choices.** The scope assigns S8 none (`work-packages/WP28-scope-of-work.md`, the parts table), and `grep -nE "phase 3's|physical choice"` over the contracts has no hit in C-B1, C-P1.9 to C-P1.12, C-K2 or C-B2; none of its hits (in C-B3, C-B5, C-K4 and the contracts README) concerns a reading's procedure or time. The form of a reading's time is open in C-B1.5 and is answered under Recommendation.
 
 ## Sources
 
@@ -94,7 +94,7 @@ Why a lighter tool would not do: none is lighter than the code that stands. Ever
 - the index of the resolution is kept beside the time, as `spec/functional/base.py::Read` has it;
 - the gap: `spec/logical/binding.py::observation`'s `complete()` checks only that `taken_at` is nonempty, and only `spec/logical/clock.py`'s `ClockSensor` refuses a naive time, so phase 4 enforces the offset under test.
 
-Point 18 of `bindings.md` (a store's token or digest and what a store can say of outside change) is assigned to no WP28 study; its home stays phase 4's prototype, for the index.
+Point 18 of `bindings.md` (a store's token or digest and what a store can say of outside change) is assigned to no WP28 study; its home stays as `bindings.md`'s points table gives it (row 18), for the index.
 
 **Finding 1 (C-B1, unclear, for him).** C-B1.5's test form says: "Two sensors reading one record under different procedures give readings that differ in procedure and in time." `spec/logical/binding.py::observation` refuses two cases: "the variable ... is claimed by two sensors", and "sensor ... claims every variable, and another sensor is bound". The contract has no clause on how many sensors a record may have, and the research entry contradicts itself: its contract paragraph has each declared variable claimed by one sensor, and its test 4 asks that two sensors give one variable from different sources and stay apart. The decision for him: one sensor per variable, or several kept apart by source and procedure. The recommendation holds either way, since the claim check is own code in every option.
 
