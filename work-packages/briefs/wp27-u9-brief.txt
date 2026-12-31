@@ -1,0 +1,24 @@
+WP27-U9: THE TEN ROWS APPLIED; THE CLOSING CHECKS (WP27 D-5, R-11, R-12; the last unit)
+
+Agent: Python developer and records, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS; never git stash).
+
+Why. Every spec unit of WP27 has merged (U1 to U8, with U5a to U5f, U7a-1 to U7a-4). The design record still shows nine of WP27's ten items as `ruled`: F3, F4, Q2, RK, X4, X5, Q7, X6, F5 (Q3 is already `applied`). R-11 asks that all ten read `applied` at the end, each citing the contract Version its ruling landed in, that the check read each request at the commit it was sent, and that the examples record cite each turned pin by its new name.
+
+Read: WP27-scope-of-work.md (D-5, R-11, R-12, the definition of done, and the writes list); notes/mission-3/design/README.md (the items table, its form, and "The form of a request"); tests/scripts/test_design_record.py (how `applied` is read: a Version later than the question's, the Revision line it landed in); the contracts' Version and Revision lines as merged (notes/mission-2/architecture/contracts/); notes/mission-3/examples/README.md and the example records; tests/scripts/test_examples_record.py.
+
+PHASE 0 FIRST, NO CODE. Report:
+1. For each of the nine items: the contract(s) and Version it now lands at, the Revision line that records it, the spec symbols it cites (each still exists?), and which WP27 unit applied it. Any item not fully applied in spec is a finding: name what is missing, and stop for my answer before marking it.
+2. What test_design_record.py needs: does it already read `applied` for these items, and does it have "a planted case for each reading" (R-11)? Which planted cases are missing.
+3. The examples record: does every turned pin (the dock gate, the fishery, the tender, from U5a to U5b-3) cite its test by the current name? List each stale citation.
+4. An estimate of hand lines, tests included. Stop at about 300.
+Then stop for my answer.
+
+Then, when approved: test first (a planted case red before each marking where the check lacks one); mark the nine `applied` with their landing Versions; fix the examples record's citations; run tests/scripts/test_design_record.py and test_examples_record.py and test_examples_anchors.py.
+
+The closing reviews (R-12's definition of done) are not this builder's: after U9 merges, the PM launches a fresh review bounded to R-1 to R-12 and a fresh vocabulary review, each over WP27's whole diff from its base; their findings fix forward in new small units.
+
+Radius: notes/mission-3/design/README.md (status and Version cells), tests/scripts/test_design_record.py, notes/mission-3/examples/README.md and the example records' citations, the PM's records. Nothing under spec/.
+
+Where: branch WP27-U9 from origin/dev, worktree ../byoo-wt/WP27-U9. Runs beside WP28's S5 and S11 studies, which edit only their study files.
+
+Runs, one at a time in the background: tests/scripts; ruff (Markdown python blocks too). Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push. Any fix round is sized first; stop at 60.
