@@ -217,9 +217,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
 | WP30-U9 | interface designer | WP30-pack | sent | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack |
 | WP30-pack | PM | WP30-pack | merged | U4, U7, U8, U9 | approved by him as written (15:47); gate 3984 passed, CI green; merged into dev |
-| WP30-U10 | interface designer | WP30-join | sent | pack | 8.1 (b), Q1; in the pack sent to him (seventh sitting) |
-| WP30-U11 | interface designer | WP30-join | sent | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
-| WP30-U12 | glossary writer | WP30-join | sent | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
+| WP30-U10 | interface designer | WP30-join | merged | pack | 8.1 (b), Q1; in the pack sent to him (seventh sitting) |
+| WP30-U11 | interface designer | WP30-join | merged | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
+| WP30-U12 | glossary writer | WP30-join | merged | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
+| WP30-join | PM | — | merged | U10, U11, U12 | approved by him as written (seventh sitting, 17:16); the rename check's exception for *envelope*; gate 4027 passed, CI green; merged `9a70f0eeb` |
+| WP30-U13 | interface designer | — | active | join | his seventh-sitting answers as text (briefs `briefs/wp30-u13-common.txt`, `-u13a`, `-u13b`); U13a and U13b in parallel from dev |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -230,7 +232,14 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
 | WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
 | WP31-U4j | Python developer | — | merged | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24) |
-| WP31-U4k | Python developer | WP31-U4k | active | U4j | a measure that raises; Log's rerun over misshapen evidence; review follow-ups (brief `briefs/wp31-u4k-brief.txt`); U4i merged `9f905eea4` (gate 4014), U4j merged (gate 4027), CI green |
+| WP31-U4k | Python developer | WP31-U4k | in review | U4j | a measure that raises; Log's rerun over misshapen evidence; review follow-ups (brief `briefs/wp31-u4k-brief.txt`); U4i merged `9f905eea4` (gate 4014), U4j merged (gate 4027), CI green |
+| WP31-U4l | Python developer | WP31-U4l | reviewed | U4k | the rest of U4k: measures that raise in eligibility and letters; Log's rerun never under-reports; review follow-ups (brief `briefs/wp31-u4l-brief.txt`) |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
+| WP32 | PM14 (ACE accepts) | dev | active | | the reuse spike and the evidentiary burden; scope approved by the ACE 2026-12-31 17:26 (`WP32-decisions.md`); brief `briefs/wp32-common.txt` |
+| WP32-U1 | researcher | WP32-U1 | active | | blockchain and replicated state machines, `reuse/blockchain.md` |
+| WP32-U2 | researcher | WP32-U2 | active | | discrete-event simulation, `reuse/discrete-event.md` |
+| WP32-U3 | researcher | WP32-U3 | active | | state machines and verification, `reuse/state-machines.md` |
+| WP32-U4 | researcher | WP32-U4 | active | | event sourcing and durable workflow, `reuse/event-sourcing-workflow.md` |
+| WP32-U5 | researcher | WP32-U5 | active | | the evidentiary burden, `reuse/evidence.md` |
