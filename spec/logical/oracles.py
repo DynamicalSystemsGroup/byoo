@@ -144,7 +144,7 @@ def questions_for(
     An action that is not a write (a read or an execute) moves no case and writes nothing, so its as-if belief
     is the belief (I-2).
     """
-    now = {key: r.value for key, r in observation.items()}
+    now = {key: _fit(d, key[1], r.value) for key, r in observation.items()}
     as_if = None
     if u.action != A_Y:
         a = d.action(u.action)
@@ -459,3 +459,12 @@ class Jobs:
             )
             out.append(result if result is not _UNKNOWN and case == it.case else "unknown job")
         return tuple(out)
+
+
+def _fit(d: GameDeclaration, fact: str, value: object) -> object:
+    """A metric's input value as its measure reads it: one of the wrong declared shape is the mark, with that reason,
+    so the measure is not called and the metric cannot be determined with it (C-K2.3, C-P2.6)."""
+    from logical.components import _misfit  # components imports this module
+
+    wrong = not isinstance(value, ex.UnknownFact) and _misfit(d, fact, value, "the observation")
+    return ex.UnknownFact(wrong) if wrong else value
