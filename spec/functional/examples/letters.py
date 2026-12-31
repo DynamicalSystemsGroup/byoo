@@ -112,6 +112,10 @@ WRITES = {"open": "request", "write": "draft", "sign": "signature"}
 """Wr(a, p): the variable an action writes, from its parameter of that name."""
 
 
+TRANSITIONS = frozenset({*MOVES, "send"})
+"""The actions that declare a stage transition: those of MOVES, and send, which closes the case."""
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: each action leads to one stage, wherever it starts; send closes the case."""
     return Pos("sent", status="closed") if action == "send" else Pos(MOVES[action])
@@ -482,8 +486,10 @@ class Office:
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
         before = held.sigma.get(u.case)
         after = (
-            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
-        )  # a declared action of a case
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":

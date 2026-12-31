@@ -128,6 +128,10 @@ SCOPE = {"analyse": {"evidence"}, "review": set(), "attest": {"attestation"}, "c
 """The write scope of each stage; no stage has an AICC step."""
 
 
+TRANSITIONS = frozenset({*MOVES, "attest"})
+"""The actions that declare a stage transition: those of MOVES, and attest, which closes the case."""
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: each action leads to one stage; attest closes the case."""
     return Pos("closed", status="closed") if action == "attest" else Pos(MOVES[action])
@@ -502,8 +506,10 @@ class Office:
         stale = moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items())
         before = held.sigma.get(u.case)
         after = (
-            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
-        )  # a declared action of a case
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":

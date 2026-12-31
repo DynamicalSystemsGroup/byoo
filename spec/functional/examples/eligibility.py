@@ -109,6 +109,10 @@ MOVES = {"amend": Pos("amend"), "submit": Pos("review")}
 MOVES["release"] = Pos("released", status="closed")
 
 
+TRANSITIONS = frozenset({*MOVES, "review"})
+"""The actions that declare a stage transition: those of MOVES, and review, which τ decides by its verdict."""
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """τ_a: a passed review approves the amendment for release, a failed one sends it back."""
     if action == "review":
@@ -469,8 +473,10 @@ class Board:
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's
         before = held.sigma.get(u.case)
         after = (
-            tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
-        )  # a declared action of a case
+            tau(u.action, before, u.params)
+            if u.case is not None and u.action in TRANSITIONS
+            else None
+        )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":

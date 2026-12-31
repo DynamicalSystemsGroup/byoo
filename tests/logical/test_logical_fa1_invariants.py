@@ -11,6 +11,7 @@ added at the end of this file; the game's execute tests are in ``test_logical_fa
 
 from __future__ import annotations
 
+import importlib
 from dataclasses import replace
 
 import pytest
@@ -835,3 +836,19 @@ def test_a_stage_only_move_is_stale_even_where_a_late_move_put_the_case_at_its_t
     back, _ = ev.resolve(x, ask("sol", "return", "c1"))  # c1 is at drafting, where return leads
     _, v = ev.resolve(x, ask("sol", "return", "c1"), late=back)
     assert v["actuate.move_result"] == MoveResult("stale")
+
+
+@pytest.mark.parametrize("example", ["letters", "traceability", "eligibility"])
+@pytest.mark.parametrize("shock", [Shock(), Shock(disposition="down")])
+def test_an_action_declaring_no_stage_transition_and_no_write_is_applied_whatever_the_actuator_found(
+    monkeypatch, example, shock
+):
+    module = importlib.import_module(f"functional.examples.{example}")
+    monkeypatch.setitem(module.PARAMS, "note", set())  # declared, with no transition and no write
+    rig = getattr(module, "Board" if example == "eligibility" else "Office")()
+    held = HeldState({"c1": Pos("amend") if example == "eligibility" else Pos("intake")})
+    decision = Permissible(
+        Act("note", "c1", {}), {"positions": {"c1": Pos("elsewhere")}}
+    )  # a stale read
+    out = rig.actuate({"decision": decision, "held": held, "disturbance": shock, "world": {}})
+    assert out["move_result"] == MoveResult("applied", ())
