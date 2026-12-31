@@ -219,24 +219,24 @@ def role_check(d: GameDeclaration) -> Fill:
 
 CANNOT = "cannot be determined"
 HANDLINGS = ("refuse", "warn", "hold", "allow")
-"""What a binding's handler answers for a guard that cannot be determined (C-B5.24)."""
+"""The handlings a binding's handler may return for a guard that cannot be determined (C-B5.24)."""
 
 
-def undetermined_guard(strength: str, answer: str | None) -> tuple[list[str], list[str]]:
-    """The refusal kinds and warning kinds of a guard that cannot be determined, given its handler's answer.
+def undetermined_guard(strength: str, handling: str | None) -> tuple[list[str], list[str]]:
+    """The refusal kinds and warning kinds of a guard that cannot be determined, given its handler's handling.
 
-    With no handler (``None``) a MUST refuses and a SHOULD warns. A handler's answer stands, except that nothing
+    With no handler (``None``) a MUST refuses and a SHOULD warns. A handler's handling stands, except that nothing
     lets a move be actuated past a MUST guard that was not true: its ``warn``, ``hold`` and ``allow`` refuse as cannot be determined
     (a hold leaves the move with a person, so it is not actuated).
     """
-    if answer is not None and answer not in HANDLINGS:
-        raise ValueError(f"a handler answers one of {HANDLINGS}, not {answer!r}")
+    if handling is not None and handling not in HANDLINGS:
+        raise ValueError(f"a handler returns one of {HANDLINGS}, not {handling!r}")
     soft = strength.startswith("SHOULD")
     if soft:
-        return ([CANNOT] if answer in ("refuse", "hold") else []), (
-            [CANNOT] if answer in (None, "warn") else []
+        return ([CANNOT] if handling in ("refuse", "hold") else []), (
+            [CANNOT] if handling in (None, "warn") else []
         )
-    return [CANNOT], ([CANNOT] if answer == "warn" else [])
+    return [CANNOT], ([CANNOT] if handling == "warn" else [])
 
 
 def _posterior(
@@ -356,15 +356,15 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
                 v = Undetermined(f"the {ran} failed: {_named(failed)}: {_shown(failed, str)}")
-            kind = type(v)  # the real type: an answer's ``__class__`` is its own claim
+            kind = type(v)  # the real type: a verdict's ``__class__`` is its own claim
             if v is not None and kind is not bool and not issubclass(kind, Undetermined):
-                v = Undetermined(f"the condition gave a malformed answer: {_shown(v, repr)}")
+                v = Undetermined(f"the condition gave a malformed verdict: {_shown(v, repr)}")
             soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)
                 why |= {} if reason is None else {phi.name: reason}
-                answer = handler(u, (strength, phi.name), reason) if handler else None
-                refuse, warns = undetermined_guard(strength, answer)
+                handling = handler(u, (strength, phi.name), reason) if handler else None
+                refuse, warns = undetermined_guard(strength, handling)
                 found += [(k, phi.name) for k in refuse]
                 warn += [(k, phi.name) for k in warns]
             elif v == STRONG[strength]:
