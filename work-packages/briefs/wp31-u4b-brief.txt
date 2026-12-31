@@ -1,0 +1,9 @@
+WP31-U4b: THE PER-FACT READ, FIXED AT THE SOURCE (two defects; the ACE, WP31-decisions). Python developer. Starts after WP31-U5 merges (both touch spec/logical/components.py). Size it first; stop at 60 hand lines in spec/ and tests/ and report.
+
+Defect 1, the absent record: the declared-reads sensor (`with_declared_reads`) and the sensors in spec/logical/sensing.py, traceability.py and eligibility.py give an absent record as value None with token 0, where C-P2.6 asks for the unknown mark. Today the state check tells the two Nones apart by origin (token 0); fix it where the record is made, keeping the stale test's token 0, so that no None stands for an unknown fact.
+
+Defect 2, the overwrite (found in WP31-U5's second delta review): when a move overwrites a fact, a guard reading the posterior is still refused on the observed record's shape, though the value it reads is the move's. The per-fact read must check the value the condition actually reads: the observed record for the prior state and for a posterior fact the move leaves alone, the move's value (already checked as admissible) for a fact the move writes.
+
+Tests, red first, expected values from C-P2.6, C-K2.3 and C-K7.3: an absent record read as the unknown mark at the source; a move that overwrites a wrongly shaped record, with the guard reading the posterior, admitted on the move's value; the same with a coupled guard; uncoupled prior-state guards unchanged.
+
+Basis: WP31-decisions rows on U4's shape calls (11:44), the absent-record reading, and the ACE's call on WP31-U5's second delta review. Common lines: work-packages/briefs/wp31-brief-common.txt.

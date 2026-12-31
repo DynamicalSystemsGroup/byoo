@@ -2,7 +2,7 @@ WP30, AFTER THE FIFTH SITTING: COMMON LINES (PM14, Thu 31 Dec 2026). Units WP30-
 
 Basis: WP30's text (notes/mission-3/design/sequencing.md; contracts C-P2 0.8, C-P4 0.4, C-B1 0.6, C-B3 0.6, C-B5 0.11) and request 8 (notes/mission-3/design/requests/8-sequencing.md) were approved as written and are merged. His answers to request 8 and the ACE's reading of each are the two rows of Thu 31 Dec 2026 at 12:58 and 14:46 in work-packages/WP30-decisions.md; his words are in notes/inputs/sequencing-engine.md. Read his words there and cite them by time; quote him nowhere in what you write. Attribute each reading to the ACE.
 
-Size (the ACE, 31 Dec): under 60 hand-written lines per unit, counted as added plus changed lines in `git diff --stat`. Estimate before writing; if your unit cannot fit, stop before writing and report the split you propose.
+Size (the ACE, 31 Dec): under 60 hand-written lines per unit, counted as added plus changed lines in `git diff --stat`. Estimate before writing; if your unit cannot fit, stop before writing and report the split you propose. If you reach 60 lines while writing, stop there at a clean commit and report: never finish past 60 (the ACE).
 
 Your output comes back to him with the other units' in one sitting. Each unit is reviewed fresh before it goes.
 
