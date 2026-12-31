@@ -75,7 +75,7 @@ Scale 1 to 5, higher is better. Totals are weights times scores.
 Computed by a script run in scratch, not kept. Method: the standard library's `random.Random(4)`, a fresh one for each draw set; weights, 20,000 draws, each `[r.expovariate(1.0) for each criterion in table order]` normalised to sum 1; cells, 20,000 draws, each taking for every option in table order and every criterion in table order `r.choice((-1, 0, 1))`, added and clipped to 1 to 5, at the base weights; totals rounded to 9 decimals and a tie shares the draw (each tied option takes an equal fraction of it); single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded to one place.
 
 - M1 leads M2 by 0.05, M4 by 2.05, M3 by 2.80 and M5 by 2.90. This is a near tie between two forms of own code.
-- Single-weight sweeps: only two weights flip the leader, both to M2. Criterion 5 (thin core and upkeep): M1 leads above 0.158 (base 0.20). Criterion 6 (what a view reads): M2 leads above 0.191 (base 0.15). No weight puts M3, M4 or M5 first.
+- Single-weight sweeps: only two weights flip the leader, both to M2. Criterion 5 (thin core and upkeep): M2 leads below 0.158 (base 0.20). Criterion 6 (what a view reads): M2 leads above 0.191 (base 0.15). No weight puts M3, M4 or M5 first.
 - Random weights (20,000 draws): M1 50.6%, M2 49.4%, M3 0%, M4 0%, M5 0%.
 - Each cell varied by up to one point (20,000 draws): M1 54.1%, M2 45.9%, M3 0%, M4 0%, M5 0%.
 - A tool never leads: no weight and no ±1 cell shift puts M3, M4 or M5 first. The single changes of two points or less that flip M1 to M2 are any one-point or two-point fall in an M1 cell, or a one-point rise of M2 in criterion 2 or 5.
