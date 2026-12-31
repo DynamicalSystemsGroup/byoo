@@ -181,6 +181,18 @@ class Unreadable(LookupError):
         self.reason = reason
 
 
+@dataclass(frozen=True)
+class UnknownFact:
+    """The mark of an unknown fact, with its reason: the value a reading gives for a fact the world holds no record
+    of, such as ``UnknownFact("an unknown fact: no record of 'quota'")`` (C-P2.6).
+
+    It is the one mark of an unknown fact a value carries: no None stands for one. A guard that reads it cannot be
+    determined, with its reason, and a condition that reads absence on purpose tests for it by name.
+    """
+
+    reason: str
+
+
 class Questions(NamedTuple):
     """MeasureInputs: each metric's input values on x̂ and, for an estimate, on x̃; the reads."""
 

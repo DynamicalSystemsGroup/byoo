@@ -863,8 +863,9 @@ def with_declared_reads(
 ) -> Callable[[Mapping], dict]:
     """A sensor that also reads what the declarations name: the rig's ``observation`` plus ``decl.records``.
 
-    A record the rig's sensor did not read is read here as the world holds it (none with token 0 for an
-    absent one), from ``source``. A sensor that reads nothing (no move, or the resolution ended) still reads nothing.
+    A record the rig's sensor did not read is read here as the world holds it, from ``source``: an absent one is
+    the unknown mark with its reason and token 0 (C-P2.6). A sensor that reads nothing (no move, or the resolution
+    ended) still reads nothing.
     """
 
     def sense(i: Mapping) -> dict:
@@ -875,7 +876,11 @@ def with_declared_reads(
         near = decl.records(u.action, u.case, u.params, held.sigma)
         more = {
             k: ex.Read(
-                *world.get(k, (None, 0)), source, held.n, "declared read", ex.instant(held.n)
+                *world.get(k, (ex.UnknownFact(f"an unknown fact: no record of {k[1]!r}"), 0)),
+                source,
+                held.n,
+                "declared read",
+                ex.instant(held.n),
             )
             for k in near
         }

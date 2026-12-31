@@ -320,10 +320,10 @@ class Failed(NamedTuple):
 
 
 def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
-    """A fact's observed value, read as a guard reads it: an absent record (token 0) under a declared shape is an unknown
-    fact (C-P2.6), and a value of the wrong shape cannot be determined with that reason (C-K2.3)."""
-    if fact in d.shape and r.token == 0 and r.value is None:
-        raise ex.Unreadable(f"an unknown fact: no record of {fact!r}")
+    """A fact's observed value, read as a guard reads it: the unknown mark, a shape declared or not, cannot be
+    determined with its reason (C-P2.6), and so can a value of the wrong shape, with that reason (C-K2.3)."""
+    if isinstance(r.value, ex.UnknownFact):
+        raise ex.Unreadable(r.value.reason)
     if wrong := _misfit(d, fact, r.value, "the observation"):
         raise ex.Unreadable(wrong)
     return r.value
@@ -440,8 +440,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             try:
                 # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
                 for k in sorted(phi.reads):
-                    # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
-                    # for it is fixed at the source in a follow-up
+                    # the unknown mark is an unknown fact, not a value of a shape
                     # a fact the guard's coupling reads is read by _facts and given to it (C-K7.3)
                     # a posterior fact the move gives is its value, checked above, not the record's
                     if (r := obs.get((u.case, k))) and (
