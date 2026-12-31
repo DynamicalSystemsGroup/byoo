@@ -52,7 +52,7 @@ class Ruling:
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
     reasons: Mapping[str, str] = field(default_factory=dict)
     earlier: Permissible | None = None
-    actor: Who | None = None
+    actor: Who | None = field(default=None, compare=False, repr=False)
 
 
 ALLOWED = Ruling("allowed")
@@ -217,7 +217,7 @@ class Permissible:
     metrics: object = None
     reasons: Mapping[str, str] = field(default_factory=dict)
     repeat: bool = False
-    actor: Who | None = None
+    actor: Who | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -712,7 +712,8 @@ _CHECKS["rule"] = "rule check"
 def decide(i: Mapping[str, object]) -> dict[str, object]:
     """The base's decide: a permissible decision if every check allows, else the refusals in the fixed order.
 
-    A repeat of a spent identity is the exception: intake's verdict carries the first move's decision, returned as is.
+    A repeat of a spent identity, once identify allows, is the exception: the actor who spent it gets the first move's
+    decision as is, and any other actor a refusal that shows nothing of the first move.
 
     The order is intake, identify, role check, state check, rule check, then a refusal on
     ``metrics``, raised by metric evaluation. When intake or identify ends the action, every later
