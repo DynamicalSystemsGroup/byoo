@@ -394,7 +394,7 @@ class Floor:
             "disturbance input": "the world and the systems of record",
         }
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }

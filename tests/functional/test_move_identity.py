@@ -89,3 +89,33 @@ def test_a_repeat_raises_one_decision_event_marked_a_repeat_and_no_actuation_eve
     assert [e.kind for e in events] == ["decision"]
     assert events[0].payload["repeat"] is True
     assert events[0].payload["move_result"] == first["reply.result"].move_result
+
+
+def spent_by_ana():
+    ev = Evaluator(Desk().binding(), **BASE)
+    x, first = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    return ev, x, first
+
+
+def test_an_unverified_credential_naming_a_spent_identity_is_refused_at_identification():
+    ev, x, _ = spent_by_ana()
+    _, v = ev.resolve(x, move("zed", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert isinstance(reply.decision, Refusal) and reply.move_result is None
+    assert [r[0] for r in reply.decision.refusals] == ["identify"]
+    assert reply.decision.refusals[0][1] == ("credential not verified",)
+
+
+def test_another_verified_actor_naming_a_spent_identity_is_refused_and_sees_nothing_of_it():
+    ev, x, _ = spent_by_ana()
+    x2, v = ev.resolve(x, move("ben", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert isinstance(reply.decision, Refusal) and reply.move_result is None
+    assert reply.decision.refusals == (
+        ("role check", ("not permissible to the role",), ("write",)),
+    )
+    assert reply.decision.move is None  # not the first move's
+    events = v["raise events.events"]
+    assert "repeat" not in repr(events) and "actuation" not in [e.kind for e in events]
+    assert all("move_result" not in e.payload or e.payload["move_result"] is None for e in events)
+    assert "tokens" not in repr(reply) and x2["world"] == x["world"]

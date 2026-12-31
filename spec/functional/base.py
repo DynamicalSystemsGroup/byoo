@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import NamedTuple
@@ -41,7 +41,8 @@ class Ruling:
 
     Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name. ``reasons`` holds the
     reason a guard that cannot be determined gave, by its name; a guard that gave none has no entry. ``earlier`` is
-    set only on intake's verdict for a repeat of a spent identity: the first move's decision, which decide returns.
+    set only on intake's verdict for a repeat of a spent identity: the first move's decision, which decide returns to
+    the actor who spent it. ``actor`` is set on identify's verdict: the actor it verified.
     """
 
     status: str
@@ -51,6 +52,7 @@ class Ruling:
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
     reasons: Mapping[str, str] = field(default_factory=dict)
     earlier: Permissible | None = None
+    actor: Who | None = None
 
 
 ALLOWED = Ruling("allowed")
@@ -205,7 +207,8 @@ class Assessment(NamedTuple):
 class Permissible:
     """A permissible decision: the move, the reads its checks relied on, the warnings, and any metrics.
 
-    ``repeat`` marks the first move's decision as returned for a repeat of its identity (C-B5.26).
+    ``repeat`` marks the first move's decision as returned for a repeat of its identity (C-B5.26). ``actor`` is the
+    actor verified when it was decided: only that actor gets the replay.
     """
 
     move: Act
@@ -214,6 +217,7 @@ class Permissible:
     metrics: object = None
     reasons: Mapping[str, str] = field(default_factory=dict)
     repeat: bool = False
+    actor: Who | None = None
 
 
 @dataclass(frozen=True)
@@ -389,7 +393,17 @@ def earlier(held: HeldState, draft: Act) -> dict | None:
     if draft.identity is None or (draft.case, draft.identity) not in held.spent:
         return None
     first = replace(held.spent[(draft.case, draft.identity)][0], repeat=True)
-    return {"move": None, "verdict": Ruling("not evaluated", ("a spent identity",), earlier=first)}
+    return {"move": None, "verdict": Ruling("allowed", names=(draft.action,), earlier=first)}
+
+
+def with_actor(identify: Callable[[Mapping], dict]) -> Callable[[Mapping], dict]:
+    """An authority's fill that also puts the actor it verified on its verdict, so that decide can compare actors."""
+
+    def fill(i: Mapping) -> dict:
+        out = identify(i)
+        return {**out, "verdict": replace(out["verdict"], actor=out["actor"])}
+
+    return fill
 
 
 def first_move(held: HeldState, move: Act) -> MoveResult | None:
@@ -706,8 +720,17 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
     permissible decision carries the reads of every verdict, the rule check's (and so the estimate's) included,
     and of the metrics where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
     """
-    if (first := i["intake"].earlier) is not None:
-        return {"decision": first}
+    first, who = i["intake"].earlier, i["identity"]
+    if first is not None and who.status == "allowed":
+        # a repeat by the actor who spent the identity runs no check again; anyone else is refused and sees nothing
+        if (
+            who.actor is not None
+            and first.actor is not None
+            and who.actor.subject == first.actor.subject
+        ):
+            return {"decision": first}
+        refusal = (("role check", ("not permissible to the role",), i["intake"].names),)
+        return {"decision": Refusal(None, refusal)}
     rulings = [(check, i[port]) for port, check in _CHECKS.items()]
     if isinstance(metrics := i["metrics"], Ruling):
         if metrics.status == "allowed":
@@ -723,7 +746,11 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
             for key, value in r.items():
                 reads.setdefault(key, {}).update(value)
         warnings = tuple(w for _, r in rulings for w in r.warnings)
-        return {"decision": Permissible(i["move"], reads, warnings, metrics, reasons)}
+        return {
+            "decision": Permissible(
+                i["move"], reads, warnings, metrics, reasons, actor=i["identity"].actor
+            )
+        }
     found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
     skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
     return {"decision": Refusal(i["move"], found, skipped, reasons)}

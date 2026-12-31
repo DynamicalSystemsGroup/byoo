@@ -498,7 +498,7 @@ class Board:
         """The rig's binding: no ledger pipeline, since the game has no ledger part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
         binds |= {
-            "identify": self.identify,
+            "identify": ex.with_actor(self.identify),
             "observation": self.observation,
             "actuate": self.actuate,
         }

@@ -614,7 +614,11 @@ def board(
         "request": "the agent",
         "disturbance input": "the world and the systems of record",
     }
-    binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
+    binds |= {
+        "identify": ex.with_actor(custodian.identify),
+        "observation": sensors,
+        "actuate": actuators,
+    }
     binds["oracle calls"] = oracle_calls or (
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
