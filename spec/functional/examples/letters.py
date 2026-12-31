@@ -176,6 +176,8 @@ RULES = {"write": "directional", "finish": "elementwise", "sign": "inform only"}
 estimate is only shown."""
 NU = (1.0, 1.0)
 """The directional rule's weights ν, by default."""
+FORMS = ("elementwise", "directional", "inform only")
+"""The three rule forms (C-K4.3); there is no fourth."""
 LOG = {"decision": "justifications", "stage entered": "case log", "draft written": "case log"}
 """The named kinds, N_B, N_P and N_D, each with its store."""
 
@@ -211,6 +213,11 @@ class Letters:
     grants: frozenset = GRANTS
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
     nu: tuple[float, ...] = NU
+
+    def __post_init__(self) -> None:
+        for form in self.rules.values():
+            if form not in FORMS:
+                raise ValueError(f"C-K4.3: the rule form {form!r} is outside the three: {FORMS}")
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
         """The variables observation reads for a move: those K_φ, β_i and Log name."""
@@ -327,10 +334,13 @@ class Letters:
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
-        holds = {
-            "elementwise": all(d <= 0 for d in est.delta),
-            "directional": sum(n * d for n, d in zip(self.nu, est.delta, strict=True)) <= 0,
-        }.get(form, True)  # inform only: always, with the estimate shown
+        if form == "elementwise":
+            holds = all(d <= 0 for d in est.delta)
+        elif form == "directional":
+            holds = sum(n * d for n, d in zip(self.nu, est.delta, strict=True)) <= 0
+        else:
+            assert form == "inform only", form  # __post_init__ refuses any other form (C-K4.3)
+            holds = True  # inform only: always, with the estimate shown
         if holds:
             return {"verdict": ex.Ruling("allowed", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
