@@ -167,6 +167,9 @@ def intake(d: GameDeclaration) -> Fill:
     """A, P_a and X_k: checks the draft's name, parameters and case, and returns the move."""
 
     def fill(i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:
             found = [("malformed draft", A_Y)] if dr.params else []
@@ -433,7 +436,7 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(held, dec, o):
+        if ex.moved(dec, o):
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
@@ -465,6 +468,9 @@ def raise_events(d: GameDeclaration) -> Fill:
     """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.move

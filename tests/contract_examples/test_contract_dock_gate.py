@@ -142,6 +142,18 @@ def test_q2_two_badges_with_one_identity_each_resolve_their_own_move():
     assert one["reply.result"].move_result == UNKNOWN == two["reply.result"].move_result
 
 
+def test_q2_a_repeat_of_an_applied_entry_is_not_decided_again_though_the_badge_is_now_inside():
+    w = dg.world()
+    binding = bd.bind(dg.gate(), [dg.records(w)], dg.actuator(w), dg.custodian())
+    x, (first, again) = play(binding, w, ("enter", "b1", "m1"), ("enter", "b1", "m1"))
+    assert x["held"].sigma["b1"] == Pos("inside")  # a second enter is not afforded at inside
+    assert isinstance(again["decide.decision"], ex.Permissible)
+    assert again["reply.result"].move_result == first["reply.result"].move_result == APPLIED
+    assert w.record(("b1", "confirmed")) == (True, 2)
+    kinds = [e.kind for e in again["raise events.events"]]
+    assert kinds == ["decision"]
+
+
 def test_q2_a_dropped_receipt_lets_a_second_badge_enter_the_occupied_berth():
     w = dg.world()
     lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=UNKNOWN)

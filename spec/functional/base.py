@@ -40,7 +40,8 @@ class Ruling:
     """A verdict: allowed, refused or not evaluated; its kinds (or reason), names, warnings and reads.
 
     Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name. ``reasons`` holds the
-    reason a guard that cannot be determined gave, by its name; a guard that gave none has no entry.
+    reason a guard that cannot be determined gave, by its name; a guard that gave none has no entry. ``earlier`` is
+    set only on intake's verdict for a repeat of a spent identity: the first move's decision, which decide returns.
     """
 
     status: str
@@ -49,6 +50,7 @@ class Ruling:
     warnings: tuple[tuple[str, str], ...] = ()
     reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
     reasons: Mapping[str, str] = field(default_factory=dict)
+    earlier: Permissible | None = None
 
 
 ALLOWED = Ruling("allowed")
@@ -201,13 +203,17 @@ class Assessment(NamedTuple):
 
 @dataclass(frozen=True)
 class Permissible:
-    """A permissible decision: the move, the reads its checks relied on, the warnings, and any metrics."""
+    """A permissible decision: the move, the reads its checks relied on, the warnings, and any metrics.
+
+    ``repeat`` marks the first move's decision as returned for a repeat of its identity (C-B5.26).
+    """
 
     move: Act
     reads: Mapping[str, Mapping[object, object]]
     warnings: tuple[tuple[str, str], ...] = ()
     metrics: object = None
     reasons: Mapping[str, str] = field(default_factory=dict)
+    repeat: bool = False
 
 
 @dataclass(frozen=True)
@@ -232,14 +238,16 @@ class Shock:
 class HeldState:
     """The held state (σ, y, n) and the identities spent: each held case's position or none, the last assessment, the index.
 
-    ``spent`` maps a case and an identity (C-B5.26) to the state of the first move that spent it, none where its
-    receipt said nothing. The case's position lives here too (C-B5.16), and so do the identities a case has spent.
+    ``spent`` maps a case and an identity (C-B5.26) to the first move that spent it: its decision and its state, the
+    state none where its receipt said nothing. The case's position lives here too (C-B5.16), and so do the identities a case has spent.
     """
 
     sigma: Mapping[str, Pos | None]
     y: object = None
     n: int = 0
-    spent: Mapping[tuple[str | None, str], MoveResult | None] = field(default_factory=dict)
+    spent: Mapping[tuple[str | None, str], tuple[Permissible, MoveResult | None]] = field(
+        default_factory=dict
+    )
 
 
 CHANGE_KINDS = ("move", "forecast", "observation")
@@ -372,38 +380,50 @@ def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
     return settled(has_change, event)
 
 
-def repeated(held: HeldState, move: Act | None) -> bool:
-    """Whether the move carries an identity its case has already spent (C-B5.26)."""
-    return (
-        move is not None and move.identity is not None and (move.case, move.identity) in held.spent
-    )
+def earlier(held: HeldState, draft: Act) -> dict | None:
+    """What intake returns for a repeat of a spent identity, none for any other draft (C-B5.26).
+
+    The identity is a nonce that resolves once, so a repeat is not decided again: the verdict carries the first
+    move's decision, marked a repeat, and no later check reads the draft.
+    """
+    if draft.identity is None or (draft.case, draft.identity) not in held.spent:
+        return None
+    first = replace(held.spent[(draft.case, draft.identity)][0], repeat=True)
+    return {"move": None, "verdict": Ruling("not evaluated", ("a spent identity",), earlier=first)}
 
 
 def first_move(held: HeldState, move: Act) -> MoveResult | None:
     """The state of the first move that spent the move's identity on its case: what a repeat returns."""
-    return held.spent[(move.case, move.identity)]  # type: ignore[index]
+    return held.spent[(move.case, move.identity)][1]  # type: ignore[index]
 
 
-def moved(held: HeldState, decision: object, result: MoveResult | None) -> bool:
-    """Whether this resolution applied the decision's move: a repeat of a spent identity applied nothing."""
+def moved(decision: object, result: MoveResult | None) -> bool:
+    """Whether this resolution applied the decision's move: a repeat applied nothing."""
     return (
         isinstance(decision, Permissible)
+        and not decision.repeat
         and result is not None
         and result.kind == "applied"
-        and not repeated(held, decision.move)
     )
 
 
 def spend(held: HeldState, decision: object, result: MoveResult | None) -> Mapping:
-    """The identities spent once this resolution is done: an admitted decision's move spends its identity.
+    """The identities spent once this resolution is done: an admitted decision spends its move's identity.
 
     A refused decision spends none, a move with no identity has none to spend, and a repeat spends no more.
     """
-    if not isinstance(decision, Permissible) or decision.move.identity is None:
+    if not isinstance(decision, Permissible) or decision.repeat or decision.move.identity is None:
         return held.spent
-    if repeated(held, decision.move):
-        return held.spent
-    return {**held.spent, (decision.move.case, decision.move.identity): result}
+    return {**held.spent, (decision.move.case, decision.move.identity): (decision, result)}
+
+
+def repeat_events(i: Mapping[str, object]) -> tuple[Event, ...] | None:
+    """The events of a repeat: one decision event, marked a repeat, with the first move's state; none for a first move."""
+    d, after = i["decision"], i["held_after"]
+    if not (isinstance(d, Permissible) and d.repeat):
+        return None
+    payload = {"decision": d, "estimate": None, "repeat": True} | move_field(i["move_result"])
+    return (Event("decision", d.move.case, after.n - 1, i["actor"], i["roles"], payload),)
 
 
 def move_field(o: MoveResult | None) -> dict[str, MoveResult]:
@@ -678,12 +698,16 @@ _CHECKS["rule"] = "rule check"
 def decide(i: Mapping[str, object]) -> dict[str, object]:
     """The base's decide: a permissible decision if every check allows, else the refusals in the fixed order.
 
+    A repeat of a spent identity is the exception: intake's verdict carries the first move's decision, returned as is.
+
     The order is intake, identify, role check, state check, rule check, then a refusal on
     ``metrics``, raised by metric evaluation. When intake or identify ends the action, every later
     check is reported not evaluated, a null-filled one included, whatever constant it gives. A
     permissible decision carries the reads of every verdict, the rule check's (and so the estimate's) included,
     and of the metrics where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
     """
+    if (first := i["intake"].earlier) is not None:
+        return {"decision": first}
     rulings = [(check, i[port]) for port, check in _CHECKS.items()]
     if isinstance(metrics := i["metrics"], Ruling):
         if metrics.status == "allowed":

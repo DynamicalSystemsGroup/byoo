@@ -222,6 +222,9 @@ class Letters:
         return sorted(keys)
 
     def intake(self, i: Mapping) -> dict:
+        # a spent identity is not decided again
+        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+            return r
         d, found = i["draft"], []
         if d.action == A_Y:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
@@ -335,7 +338,7 @@ class Letters:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(held, d, o):
+        if ex.moved(d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
@@ -344,6 +347,9 @@ class Letters:
         return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
+        # a repeat raises its decision event alone
+        if (events := ex.repeat_events(i)) is not None:
+            return {"events": events}
         d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         u = d.move
@@ -483,7 +489,7 @@ class Office:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
             return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         writes = declared_writes(u.action, u.params)

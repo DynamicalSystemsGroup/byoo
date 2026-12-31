@@ -312,7 +312,7 @@ class Actuator:
         world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permissible):
             return {"move_result": None, **world_state}
-        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
             return {"move_result": ex.first_move(held, d.move), **world_state}
         u = d.move
         names, changes = self._written(u), ()

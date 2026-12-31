@@ -3,18 +3,18 @@
 Expected values come from the contract's text, never from the code under test.
 """
 
-from functional.base import BASE, Act, HeldState, MoveResult, Refusal, Shock
+from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples.minimal import Desk
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
 
-def move(who, case, text, identity=None, shock=None):
+def move(who, case, text, identity=None, shock=None, **params):
     return {
         "request": {
             "credential": f"tok-{who}",
-            "draft": Act("write", case, {"text": text}, identity),
+            "draft": Act("write", case, {"text": text, **params}, identity),
         },
         "disturbance input": {"disturbance": shock or Shock()},
     }
@@ -58,3 +58,34 @@ def test_an_identity_with_an_old_token_is_a_mismatch_all_the_same():
     x, (first,) = play(move("ana", "c1", "x", "m1", outside))
     assert first.move_result == MoveResult("stale")
     assert x["world"] == {("c1", "text"): ("Made outside", 1)}  # nothing written over it
+
+
+def submit_then_repeat():
+    """A draft, then a submit with identity m1 that moves c1 to review, where a write is not afforded, then its repeat."""
+    ev = Evaluator(Desk().binding(), **BASE)
+    x, _ = ev.resolve(X0, move("ana", "c1", "x"))
+    x, first = ev.resolve(x, move("ana", "c1", "x", "m1", submit=True))
+    after = x
+    x, again = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    return after, x, first, again
+
+
+def test_a_repeat_is_not_decided_again_where_the_checks_would_now_refuse_it():
+    after, x, first, again = submit_then_repeat()
+    assert after["held"].sigma["c1"].stage == "review"  # the first move moved the position
+    reply, repeat = first["reply.result"], again["reply.result"]
+    assert isinstance(
+        repeat.decision, Permissible
+    )  # a write at review is not afforded: it is not decided
+    assert repeat.decision.move == reply.decision.move and repeat.move_result == reply.move_result
+    assert x["held"].sigma == after["held"].sigma and x["world"] == after["world"]
+
+
+def test_a_repeat_raises_one_decision_event_marked_a_repeat_and_no_actuation_event():
+    _, _, first, again = submit_then_repeat()
+    both = [*first["raise events.events"], *again["raise events.events"]]
+    assert [e.kind for e in both].count("actuation") == 1
+    events = again["raise events.events"]
+    assert [e.kind for e in events] == ["decision"]
+    assert events[0].payload["repeat"] is True
+    assert events[0].payload["move_result"] == first["reply.result"].move_result
