@@ -227,9 +227,13 @@ def listed_deleted_paths(doc: Doc) -> list[str]:
 
 
 def uncovered_deletions(doc: Doc, repo: Path, p: str, head: str = "HEAD") -> list[str]:
-    """Files deleted between P and `head` that no row of the list names."""
+    """Files deleted between P and `head` that no row of the list names.
+
+    Rename detection is made exhaustive (``-l0``): past git's rename limit a renamed file would come
+    back as a deletion, and the answer would turn on how many files the diff holds.
+    """
     listed = listed_deleted_paths(doc)
-    deleted = names(repo, "diff", "--diff-filter=D", "--name-only", p, head)
+    deleted = names(repo, "diff", "-l0", "--diff-filter=D", "--name-only", p, head)
     return [path for path in deleted if not covered(path, listed)]
 
 
@@ -499,6 +503,24 @@ def test_a_deletion_under_no_row_is_found(small):
 def test_a_folder_row_covers_the_files_under_it(small):
     doc = parse(list_text(small))
     assert uncovered_deletions(doc, Path(small["repo"]), small["p"]) == []
+
+
+def test_a_rename_past_the_rename_limit_is_not_a_deletion(tmp_path):
+    repo = tmp_path / "renamed"
+    repo.mkdir()
+    assert git(repo, "init", "-q").returncode == 0
+    # a low limit stands in for a diff too big for git's default one
+    assert git(repo, "config", "diff.renameLimit", "1").returncode == 0
+    record = [f"line {k} of a record\n" for k in range(10)]
+    write(repo, "notes/old.md", "".join(record))
+    p = commit(repo, "p")
+    (repo / "notes" / "old.md").unlink()
+    write(repo, "notes/new.md", "".join(record[:-1]) + "edited\n")
+    write(repo, "notes/other.md")
+    write(repo, "notes/third.md")
+    moving = commit(repo, "move and edit the note, add two more")
+    doc = parse(list_text({"m5": p, "p": p, "removing": moving}))
+    assert uncovered_deletions(doc, repo, p) == []
 
 
 def test_the_marker_is_read_from_the_header_only():
