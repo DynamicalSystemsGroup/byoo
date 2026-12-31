@@ -1047,3 +1047,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Lesson:** request 8's 8.1 was too technical to put to him as options alone. Questions to him at this depth come with pros and cons in plain terms, as 8.4 to 8.6 then did. That goes in the design record's practice for requests from now on.
 - **Strategy:** design before code holds: WP30 writes no `spec/`, and WP31's `spec/` follows text he approved. Phase 3 closes after WP30's follow-ups and WP31's last units, then his review of the whole design, WP28's acceptance and M7.
 - **Cleanup:** no processes of mine. Worktrees are live units only (WP30-U3b, U3c, WP31-U5, U7) plus the gate tree. PM14 stays mid-flow.
+
+### Step-back, Thu 31 Dec 2026, 15:13 (ACE; 40 minutes after the last, as the schedule fired)
+
+- **Measured since 14:47:** one merge, WP30-U3c, his approved text (`36a90fdc4`). WP31-U5 with U7 is in its gate. No package accepted. CI green.
+- **His answers:** 8.4's *execute* is the glossary's (an oracle working something out), so the ACE's 14:46 reading was corrected.
+- **Remaining work:** 10 units: WP30-U4, U5, U6, U7 and U8 (U5 and U6 joined as U56 for his sitting); WP31-U5, U7a, U7b, U6 and U4b. In chat at 15:0x and 15:1x the ACE said 12 and then 13. Both were miscounts that did not take off WP30-U3a to U3c, merged at `36a90fdc4`. Corrected here and to him.
+- **Rework:** WP31-U5 took four rounds (one over the cap, one failed delta review). Round 4 passed and no re-cut was needed. The per-fact read is the weak spot: its last defect (an overwrite) is in WP31-U4b.
+- **Strategy:** holds. WP30 writes no `spec/`. Questions to him now come with plain pros and cons (the 14:4x lesson), as WP30-U4, U7 and U8 do. Phase 3 closes after his sixth sitting (the three sheets and WP30-U56), WP31's last units, his review of the whole design, then WP28's acceptance and M7.
+- **Cleanup:** no processes of mine. WP30-U5 and U6 are absorbed into U56 and are removed once U56 is reviewed. PM14 stays.
