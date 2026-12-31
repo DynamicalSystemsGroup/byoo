@@ -66,7 +66,7 @@
 - An oracle is a callable taking a batch of states and returning an array of shape `(n_states, k)`: row i is the measures for state i; k is the number of metrics the vector's declaration gives that oracle; each measure is finite and non-negative, smaller being better (rec 3, `oracles.md` O1).
 - **Declaration side.** Names, version and acceptable range belong to the metric vector's declaration (C-P3.4), with the measure input names; the domain–metric coupling says which state feeds each input (C-K3). The oracle needs no byoo metadata and MAY report names or a version, which must then match the declaration.
 - **Assembly.** The base inspects that a call exists and takes a batch, compares any reported names and version with the declaration, and calls the oracle once on a probe batch of states, checking its shape. The source of the probe batch is a gap.
-- **Run time.** Each call's output is checked for shape, finiteness and sign. An oracle has three kinds of answer, typed apart: a value; "cannot be determined", a result that is neither a value nor a fault (the oracle, its engine or its network cannot say); a fault.
+- **Run time.** Each call's output is checked for shape, finiteness and sign. An oracle has three kinds of answer, typed apart: a value; "cannot be determined", a result that is neither a value nor a fault (the oracle, its engine or its network cannot say); a fault. The answer to an estimate is taken in the resolution that asks; the answer to an execute action is taken when the oracle gives it, not inside the resolution that asks, and read later (C-B5.34, C-B5.37).
 - **Not here.** Which actions need an estimate and under which rule is C-K4's; the improvement rules and the estimate are LB9's (C-P3.5); when the oracle is called is the process's (C-P3.6).
 
 **Invariants.**
@@ -82,11 +82,13 @@
 | C-B2.7 | The oracle sees only the batch it is given: no part, coupling, actor or role reaches it, and nothing it is given is a means to act on the world (C-B2.8). | F-B2; CA-9; mission R-17; his ruling, 30 Dec 2026, 14:35 (4.6) | Run the oracle stub with the actor, the role and the case varied and the batch fixed: output unchanged; the call has no argument for them, and none that names an actuator or a system of record. |
 | C-B2.8 | **An oracle in the glossary's sense** (a machine outside the game that answers a question the game cannot answer by querying itself; not the older sense of this contract's title): the base holds that it never acts on the world by routing alone. An answer is never written as a reading or an observation and is wired to no actuator. That is the whole of the base's hold: what the machine behind an oracle does is the custodian's provisioning, and the base watches none of it. | his ruling, 30 Dec 2026, 14:35 (4.6); glossary *oracle*; C-B2.5, C-B2.7 | Over the wiring: no path leads from an oracle's answer to an observation or to an actuator. A binding that offers an oracle as a sensor or as an actuator cannot be built or is refused by the assembly check that already exists; this clause adds no refusal. An oracle stub that writes to a system of record on its own: the base neither sees nor refuses it. |
 
-**Version.** 0.3.
+**Version.** 0.4.
 
 **Revision 0.1 to 0.2 (30 Dec 2026, his ruling 14:35, 4.6).** C-B2.8 added (the title is kept; the clause reads *oracle* in the glossary's sense); C-B2.5 and C-B2.7 refer to it.
 
 **Revision 0.2 to 0.3 (31 Dec 2026, his ruling 08:17, 6.7 (b)).** C-B2.5 (a coupling's failures are carried in its reason, C-K7.5).
+
+**Revision 0.3 to 0.4 (31 Dec 2026, his ruling 14:46 with his choice of 15:00, 8.4; the ACE's call, WP30-decisions 15:02; his review pending).** Interface (run time: an execute action's answer is taken when the oracle gives it and read later).
 
 **Rests on.** F-B2, F-B6, F-B8, F-B20, F-B29, F-B30, F-I2, F-I7; LB9, OB2; CA-9; rec 3 (the interface; names, version and acceptable range in the declaration); rec 1 (the vector apart from the oracles, via C-P3.1). Point 19 is named below.
 
