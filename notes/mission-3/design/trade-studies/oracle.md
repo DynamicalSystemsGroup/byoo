@@ -86,7 +86,7 @@ A leads C by 0.54 at the base weights (4.52 against 3.98); F is third at 3.28; D
 | 4 (0.12) | none in 0 to 1 (at 1, A and C tie at 5) |
 | 5 (0.10) | none in 0 to 1 (at 1, all six tie at 3) |
 | 6 (0.10) | above 0.5982, F leads |
-| 7 (0.18) | none in 0 to 1 (at 1, A and B tie at 5) |
+| 7 (0.18) | none in 0 to 1 (at 0, A and C tie at 4.41; at 1, A and B tie at 5) |
 
 - **Random weights** (20,000 draws, seed 4): A 86.5%, C 12.3%, F 1.2%, B 0.0%, D 0.0%, E 0.0%.
 - **Cell shifts** (20,000 draws, seed 4): A 90.2%, C 9.2%, B 0.4%, F 0.1%, D 0.0%, E 0.0%.
