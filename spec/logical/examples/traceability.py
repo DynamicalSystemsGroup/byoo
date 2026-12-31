@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.traceability import Office, changed
+from functional.examples.traceability import SHAPE, Office, changed, rerun_record
 
 from logical import components
 from logical.declarations import (
@@ -74,7 +74,7 @@ def rerun(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, object]:
     """Log reads the observation (C-K6): the requirements revised after their evidence, to re-run."""
     req, ev = (obs.get((e.case, k)) for k in ("requirements", "evidence"))
     both = req is not None and ev is not None
-    return {"rerun": changed(req.value, ev.value) if both else ()}
+    return rerun_record(req.value, ev.value) if both else {"rerun": ()}
 
 
 GUARDS = {
@@ -138,7 +138,7 @@ def trace(
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),
         sigma_reads="case",
-        shape={"evidence": Mapping},  # X_evidence: a move giving another shape is not admissible
+        shape=SHAPE,  # X_evidence and X_requirements: a move giving another shape is not admissible
     )
 
 

@@ -158,24 +158,24 @@ def questions_for(
 
 
 def unknown(inputs: Mapping) -> ex.UnknownFact | None:
-    """The first unknown mark among a metric's input values, by case and then fact in sorted order, else none."""
-    values = [inputs[c][k] for c in sorted(inputs) for k in sorted(inputs[c])]
-    return next((v for v in values if isinstance(v, ex.UnknownFact)), None)
+    """The first unknown mark among a metric's input values, by case and then fact in sorted order, else none:
+    the functional :func:`~functional.base.unknown_input`, under its logical name."""
+    return ex.unknown_input(inputs)
 
 
 def metrics_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
     """cond_i on each measure's output: the metrics, or the refusal of a malformed one. An output that is the unknown
-    mark is not read: its metric is cannot be determined with the mark's reason, as a guard is (C-P2.6)."""
+    mark or a code failure is not read: its metric is of that kind, with its reason (C-P2.6, C-B5.10)."""
     assert d.metric is not None
     pairs = list(zip(d.metric.metrics, raw, strict=True))
-    gone = {m.name: v.reason for m, v in pairs if isinstance(v, ex.UnknownFact)}
+    gone = {m.name: v for m, v in pairs if ex.unmeasured(v)}
     vals = [v if m.name in gone else m.cond(v) for m, v in pairs]
     bad = [
-        ("cannot be determined" if m.name in gone else "malformed measure output", m.name)
+        (ex.unmeasured(v) or "malformed measure output", m.name)
         for (m, _), v in zip(pairs, vals, strict=True)
         if v is None or m.name in gone
     ]
-    return ex.refused(bad, reasons=gone) if bad else tuple(vals)
+    return ex.refused(bad, reasons={n: v.reason for n, v in gone.items()}) if bad else tuple(vals)
 
 
 def estimate(
@@ -252,11 +252,11 @@ def expected_metric_scope(d: GameDeclaration, ctx: Context) -> Scoped:
 def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
     """process: the metric's measures ell_i on each item's inputs, now and as if (oracle calls).
 
-    A measure whose input values hold the unknown mark is not called (C-P2.6).
+    A measure over the unknown mark is not called; one that raises is a code failure (C-P2.6, C-B5.10).
     """
 
     def ell(given: tuple) -> tuple:
-        return tuple(unknown(v) or f(v) for f, v in zip(measures, given, strict=True))
+        return tuple(ex.measured(f, v) for f, v in zip(measures, given, strict=True))
 
     def run(s: Scoped) -> tuple:
         return tuple(

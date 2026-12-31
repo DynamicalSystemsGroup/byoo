@@ -145,12 +145,14 @@ def tiny(cases):
     return 0.05
 
 
+RAISING = (untraced, lambda cases: 1 / 0)  # a measure that raises: a code failure (C-B5.10)
 MEASURES = {
     "exactly the acceptable range": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
     "a malformed output": (untraced, malformed),
     "integer outputs": (counted, counted),
+    "a measure that raises": RAISING,
 }
 OVER_EPSILON = ("measurements", "to closed and measured", "no change, then measurement")
 
@@ -207,11 +209,45 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     same_stores(old, new)
 
 
-def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every_port():
+@pytest.mark.parametrize(
+    "moves", [[TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], [(*TAKE_READING, MOVED), TAKE_READING]]
+)
+def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every_port(moves):
+    """Log's rerun over it never under-reports: every requirement, with why (C-K2.3)."""
     x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
     old, ob, new, nb = pair()
-    drive(ob, nb, [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
+    drive(ob, nb, moves, x0)
     same_stores(old, new)
+    why = "the observation gives 'evidence' a value of the shape NoneType, not a mapping of Ev"
+    rerun = [{"rerun": ("R1", "R2"), "cannot be determined": why}] if MOVED in moves[0] else []
+    assert [z.payload for z in old.stores["rerun records"]] == rerun
+
+
+SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
+ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
+    "an evidence entry with no rev": ({"evidence": {"R1": 5}}, REVISED, ("R1", "R2")),
+    "requirements as a list": ({}, ["R1"], ()),
+    "requirements as text": ({}, "x", ()),
+    "a requirement with no rev": ({"evidence": EVIDENCE}, {"R1": 3}, ("R1",)),
+    "a requirement's rev as text": ({"evidence": EVIDENCE}, {"R1": Req(0.9, "2")}, ("R1",)),
+    "a requirement's rev as none": ({"evidence": EVIDENCE}, {"R1": Req(0.9, None)}, ("R1",)),
+    "an evidence rev as text": ({"evidence": {"R1": Ev("e", 0.97, "1")}}, REVISED, ("R1", "R2")),
+    "an evidence value as text": ({"evidence": {"R1": Ev("e", "a", 1)}}, REVISED, ("R1", "R2")),
+}
+
+
+@pytest.mark.parametrize("odd", ODD)
+def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
+    """Its guards and metrics cannot be determined; Log's rerun never under-reports, with why."""
+    stored, written, rerun = ODD[odd]
+    x0 = {**X0, "world": {**X0["world"], **{("c1", k): (v, 1) for k, v in stored.items()}}}
+    opened = (*TO_ATTEST[0], Shock({("c1", "requirements"): written}))
+    old, ob, new, nb = pair()
+    drive(ob, nb, [opened, *TO_ATTEST[2:], TAKE_READING, ATTEST], x0)
+    same_stores(old, new)
+    k, v = ("evidence", stored["evidence"]) if written is REVISED else ("requirements", written)
+    why = f"the observation gives {k!r} a value of the shape {type(v).__name__}, not {SHAPES[k]}"
+    assert [z.payload for z in old.stores["rerun records"]] == [{"rerun": rerun, CBD: why}]
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)
@@ -305,23 +341,34 @@ def test_absent_requirements_are_not_evidenced_and_an_empty_record_is(reqs, held
 
 MARK = UnknownFact("an unknown fact: no record of 'evidence'")
 MARKED = {**X0, "world": {**X0["world"], ("c1", "evidence"): (MARK, 1)}}
-CBD, BAD = "cannot be determined", "malformed measure output"
+CBD, BAD, FAIL = "cannot be determined", "malformed measure output", "code failure"
+WHY = {CBD: MARK.reason, FAIL: "the measure raised ZeroDivisionError"}
+LATE = {CBD: "the measure could not say: TimeoutError"}
+
+
+def late(cases):
+    """A measure that times out: it cannot say (C-B2.5)."""
+    raise TimeoutError
+
+
 UNSURE = {  # an inform-only rule (record) over an estimate with no value (C-K4.7)
-    "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall"))),
-    "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),)),
+    "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall")), WHY),
+    "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),), WHY),
+    "a measure that raises": ({"measures": RAISING}, X0, ((FAIL, "shortfall"),), WHY),
+    "a measure that times out": ({"measures": (untraced, late)}, X0, ((CBD, "shortfall"),), LATE),
 }
 
 
 @pytest.mark.parametrize("case", UNSURE)
 def test_an_inform_only_rule_warns_on_an_estimate_with_no_value_and_the_move_goes_on(case):
-    kw, x0, warned = UNSURE[case]
+    kw, x0, warned, why = UNSURE[case]
     _, ob, _, nb = pair(**kw)
     drive(ob, nb, TO_ATTEST[:2], x0)
     ev = Evaluator(nb, **BASE)
     y, v = ev.resolve(ev.resolve(x0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
     d = v["decide.decision"]
     assert isinstance(d, Permissible) and y["world"][("c1", "evidence")][0] == EVIDENCE
-    assert (d.warnings, d.reasons) == (warned, {n: MARK.reason for k, n in warned if k == CBD})
+    assert (d.warnings, d.reasons) == (warned, {n: why[k] for k, n in warned if k in why})
 
 
 @pytest.mark.parametrize(("says", "verdict"), [("refuse", "refused"), ("allow", "allowed")])
@@ -349,3 +396,12 @@ def test_a_handler_bound_on_the_board_is_asked_by_the_rule_check_under_inform_on
     _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
     assert v["decide.decision"].refusals == (("rule check", (BAD,), ("shortfall",)),)
     assert [a[1] for a in seen] == [("SHOULD", "shortfall")]
+
+
+def test_a_measure_that_raises_refuses_as_a_code_failure_under_an_elementwise_rule():
+    """C-B5.10: the exception is the metric's reason, on both bindings."""
+    _, ob, _, nb = pair(RAISING, rules={"record": "elementwise"})
+    drive(ob, nb, TO_ATTEST[:2])
+    ev = Evaluator(nb, **BASE)
+    _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
+    assert v["decide.decision"].refusals == (("rule check", (FAIL,), ("shortfall",)),)

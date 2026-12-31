@@ -135,6 +135,7 @@ MEASURES = {
     "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
     "a bool": (lambda cases: True, lambda cases: 0),
     "a real": (lambda cases: 1.5, lambda cases: 2),
+    "a measure that raises": (lambda cases: 0, lambda cases: 1 / 0),
 }
 
 
