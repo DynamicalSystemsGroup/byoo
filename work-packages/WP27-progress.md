@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Thu 31 Dec 2026, 03:46: U2b merged; U2c building
+
+- **U2b** (C-B3.14: `Envelope` carries `schema`; H covers `COVERED[schema]` and a subclass's declared `covered_extra`, with no introspection; version 1 is today's fields, so no hash moves) merged at `420d7ba2e`, after a fresh review (one fix: coverage declared, not inferred) and a delta review.
+- **U2c** (the ACE, after U2b's review: `time` is an envelope field under H, supplied when the event is built; nothing re-hashes a built entry) building, brief `work-packages/briefs/wp27-u2c-brief.txt`.
+- **What's left:** U2c; WP27's closing fresh reviews; the ACE's acceptance.
+
 ## Thu 31 Dec 2026, 03:09: U5b, U8, U8b and U9 merged; U2b building
 
 - **U5b**, re-cut by the ACE into three units, all merged: U5b-1 (the pure core: `Receipt`, the held queue, `settle`) at `f5843753`; U5b-2 (the receipt input block, its wires, the forced records) at `e23625bc`; U5b-3 (the dock gate's pins, the unmatched receipt raised for a game's log rule, the answer checked by its real type) at `a32aa2e2`. The WIP branch is deleted.

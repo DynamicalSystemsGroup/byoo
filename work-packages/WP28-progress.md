@@ -2,6 +2,11 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Thu 31 Dec 2026, 03:46: S5 merged
+
+- **S5** (the ledger) merged at `2489017d4`, after WP27-U2b fixed its finding 1. Every study of WP28 is now merged.
+- **What's left:** the re-reads of S2, S4, S5, S9 and S11 after WP27's acceptance; U15.
+
 ## Thu 31 Dec 2026, 03:09: S4, S9 and S11 merged; S5 passed
 
 - **S4** (roles) merged at `dd468d04`; **S9** (actuator) at `4b696fad`. Their findings are ruled by the ACE or batched for the chief engineer (WP28-decisions).

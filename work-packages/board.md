@@ -158,8 +158,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5b-3 | Python developer | WP27-U5b3 | merged | | dock-gate receipts and status pins, no-receipt plant, unmatched receipt in the ledger, type check by real type; merged `a32aa2e2` |
 | WP27-U8 | Python developer | WP27-U8 | merged | | the call's line and the emulated sink test; merged `5949dc5c` |
 | WP27-U8b | Python developer | WP27-U8b | merged at 27156878c | | `KINDS` takes every refusal kind of the contracts' section 5 (S11's finding 1, a spec defect fixed before S11 merges) |
-| WP27-U2b | Python developer | | fix round (declared covered fields) | | `Envelope` carries its schema version (S5's finding 1; brief `briefs/wp27-u2b-brief.txt`) |
-| WP27-U2c | Python developer | | queued after U2b | | time supplied when the event is built; nothing re-hashes a built entry (ACE, after U2b's review; brief `briefs/wp27-u2c-brief.txt`) |
+| WP27-U2b | Python developer | | merged at 420d7ba2e | | `Envelope` carries its schema version (S5's finding 1; brief `briefs/wp27-u2b-brief.txt`) |
+| WP27-U2c | Python developer | | building | | time supplied when the event is built; nothing re-hashes a built entry (ACE, after U2b's review; brief `briefs/wp27-u2c-brief.txt`) |
 | WP27-U9 | Python developer | WP27-U9 | merged at 2a245f263 | | the ten rows applied, the examples record's citations (R-11; brief `briefs/wp27-u9-brief.txt`); then the closing reviews of R-1 to R-12 and the vocabulary |
 | WP27-U5f | Python developer | WP27-U5f | merged | | a guard's reason cannot raise; the guard's docstring names byoo's declaration; merged `8bc90224` |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
@@ -187,7 +187,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U10 | study writer | WP28-S2 | merged | | S2, rules; re-read after WP27's acceptance (`47dd4d60`) |
 | WP28-U11 | study writer | WP28-S4 | merged | | S4, roles and authority; re-read after WP27's acceptance (`dd468d04`) |
 | WP28-U12 | study writer | WP28-S9 | merged | | S9, actuator and receipts; re-read after WP27's acceptance (`4b696fad`) |
-| WP28-U13 | study writer | WP28-S5 | passed at 43d2b0b74; gates after WP27-U2b | | S5, ledger (C-P4, C-B3's Envelope and chain) |
+| WP28-U13 | study writer | WP28-S5 | merged at 2489017d4 | | S5, ledger (C-P4, C-B3's Envelope and chain) |
 | WP28-U14 | study writer | WP28-S11 | merged at 763c52830 | | S11, the logs' interface; merges after WP27-U8b |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
