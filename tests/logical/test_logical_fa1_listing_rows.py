@@ -261,4 +261,3 @@ def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_b
     )  # grant and guards alone, as the resolution's checks give them
     if isinstance(fix.verdict, Refusal):
         assert all(src != "rule" for src, *_ in fix.verdict.refusals)
-
