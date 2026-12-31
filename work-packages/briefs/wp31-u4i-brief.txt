@@ -1,0 +1,20 @@
+WP31-U4i brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4i, branch WP31-U4i, cut from dev at 501dd3746 (U4g and U4h merged). WP31-U4j runs in parallel and edits the rule check under inform only (spec/logical/oracles.py rule holds, components decide, the functional examples' decide such as traceability.py around line 365); stay out of those functions.
+
+Basis: the ACE's calls folding WP31-U4d's review findings into U4h or U4i (WP31-decisions, the row after 16:19), the 11:33 (4) shape call, 15:48, and 16:04 (2). Fix-forward items from three reviews:
+
+From WP31-U4d's review:
+F1. A stored non-mapping evidence record (for example None in x0) makes the layers disagree: functional raises TypeError at spec/functional/examples/traceability.py (state check guard loop, all_evidenced's iteration), logical reads cannot be determined with "the observation gives 'evidence' a value of the shape NoneType, not Mapping". Add the observation-side shape mirror to the functional traceability state check so a guard reading such a fact reads cannot be determined with that reason. The measure on a_y over such a record also raises TypeError in untraced, in both layers: make a metric over an input of the wrong declared shape read cannot be determined with the shape reason in both layers (logical: where U4g skips a marked measure in components.oracle_calls and oracles.metric_process; functional: where U4h skips it in the examples' oracle_calls). Add a comparison script whose x0 stores None evidence (open, then submit, then a_y) giving the same value on every port.
+F2. A functional test for traceability's fallback: Office.observation with a trace whose reads include ("c1","attestation") and an empty world gives UnknownFact("an unknown fact: no record of 'attestation'") with token 0.
+F3. work-packages/WP31-U4d-trace.md:22-23: append "(requirements' None test restored in the review round below)" to both rows.
+F4. spec/functional/base.py Ruling.reasons docstring (about lines 42-43): add "and, by fact, why a value a move gives is of the wrong shape (C-K2.3)".
+
+From WP31-U4h's review:
+H1. spec/logical/oracles.py `unknown` duplicates spec/functional/base.py `unknown_input`: keep the logical name (no anchor moves) and make its body `return ex.unknown_input(inputs)`.
+H2. spec/functional/examples/eligibility.py:203 docstring: """cond: a count read as a real; over the unknown mark the metric cannot be determined, with its reason (C-P2.6); / anything else is malformed (F-B29).""" in traceability's two-line form.
+H3. tests/functional/test_example_eligibility.py:284: assert (m.kinds, m.names, m.reasons) == (("cannot be determined",), ("unexpected changes",), {"unexpected changes": mark.reason}).
+
+From WP31-U4g's delta review (records only):
+G1. work-packages/WP31-U4g-trace.md "Not done" paragraph ends: "That remainder is WP31-U4h; it keeps the two layers in agreement, though no example on dev reaches it."
+G2. Same file, the forecast judgement row: "A guard that reads a forecast is then cannot be determined with that mark's reason (a MUST refuses, a SHOULD warns), even where the forecast would not read the marked fact."
+
+Size first; stop at 60 hand lines in spec/ and tests/ at a clean commit, in the order F1, F2, H1, H3, F4, H2 (records G1, G2, F3 do not count). Tests first, red on dev. A trace file work-packages/WP31-U4i-trace.md. Targeted tests only plus tests/scripts/test_examples_anchors.py; never the full suite. No package or unit ids on spec/ or tests/ lines; glossary words only. Rules: no AI attribution; record times from TZ=America/New_York date; no amend, reset or stash; stage named files; commit only in the worktree; do not push. Report hashes, diff stat, red and green lines, judgement calls.

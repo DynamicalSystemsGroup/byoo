@@ -217,9 +217,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
 | WP30-U9 | interface designer | WP30-pack | sent | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack |
 | WP30-pack | PM | WP30-pack | merged | U4, U7, U8, U9 | approved by him as written (15:47); gate 3984 passed, CI green; merged into dev |
-| WP30-U10 | interface designer | WP30-join | review | pack | 8.1 (b), Q1; three rounds, the last verified from the diff; joined |
-| WP30-U11 | interface designer | WP30-join | review | pack | Q2 (b), Q3; two rounds (the second with the ACE's 16:17 calls); joined |
-| WP30-U12 | glossary writer | WP30-join | review | U10 | 8.5 *bundle*, contracts and glossary; joined. The pack `WP30-join` at `9b066aebc` (C-B5 0.14) is in its consistency review |
+| WP30-U10 | interface designer | WP30-join | sent | pack | 8.1 (b), Q1; in the pack sent to him (seventh sitting) |
+| WP30-U11 | interface designer | WP30-join | sent | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
+| WP30-U12 | glossary writer | WP30-join | sent | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -229,8 +229,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4 | Python developer | WP31-U4 | merged | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`); review PASS WITH FIXES, delta verified; gate 3946 passed, CI green; merged `4c6ad00c2` |
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
 | WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
-| WP31-U4h | Python developer | WP31-U4h | active | U4d | the functional half of a metric over the mark, and U4d's review findings F1 to F4 (or U4i past 60; brief `briefs/wp31-u4h-brief.txt`); U4d and U4f merged `a0bc417bf` (gate 4004 passed, CI green) |
-| WP31-U4g | Python developer | WP31-U4g | active | U4e | a metric over the mark, and a forecast over the mark, read as cannot be determined with its reason (brief `briefs/wp31-u4g-brief.txt`); U4e merged `b49bc9aca` (gate 3994 passed, CI green) |
+| WP31-U4j | Python developer | WP31-U4j | active | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24; brief `briefs/wp31-u4j-brief.txt`) |
+| WP31-U4i | Python developer | WP31-U4i | active | U4h | fix-forward items from the U4d, U4g and U4h reviews (stored misshapen evidence; the shared mark helper; tests and docstrings; brief `briefs/wp31-u4i-brief.txt`); U4g merged `93919787d` (gate 4007), U4h merged `501dd3746` (gate 4011), CI green |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
