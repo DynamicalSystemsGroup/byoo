@@ -39,10 +39,10 @@ def nonneg(raw: object) -> float | None:
 
 @dataclass(frozen=True)
 class Undetermined:
-    """A guard's answer when it cannot be determined, with the reason where there is one (C-P2.5, C-K2.8).
+    """A guard's verdict when it cannot be determined, with the reason where there is one (C-P2.5, C-K2.8).
 
     It is neither true nor false: testing it as a truth value raises, so nothing can read it as either. A
-    condition may answer ``None`` for cannot be determined with no reason.
+    condition may return ``None`` for cannot be determined with no reason.
     """
 
     reason: str | None = None

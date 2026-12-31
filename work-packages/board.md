@@ -207,14 +207,15 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `928fd3206` with U2e |
 | WP30-U2e | study writer | WP30-U2e | merged | | 6.4's study; review PASS WITH FIXES, rounds verified; the ACE's call (b), 09:19; merged `928fd3206` |
 | WP30-U3a | interface designer | WP30-U3a | built | | the functional design and trace at `44acbe679`; review PASS WITH FIXES, a round with the ACE's 09:41 rulings, delta review PASS WITH FIXES, wording round verified; held for his review with U3b and U3c |
-| WP30-U3b | interface designer | WP30-U3b | active | U3a | the contract text on WP31's text, the trace's clause numbers, the glossary candidates note (brief `briefs/wp30-u3b-brief.txt`) |
+| WP30-U3b | interface designer | WP30-U3b | active | U3a | the contract text on WP31's text (brief `briefs/wp30-u3b-brief.txt`); review PASS WITH FIXES, round 1 at `5ef3062b6` verified; round 2 (who sets the counter, an entry refusal's n) waits on the ACE |
 | WP30-U3c | interface designer | | todo | U3b | request 8 and the records (Findings rows, Batches row 8), for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
 | WP31-U2b | Python developer | WP31-U2b | merged | | a rule form outside the three refused at assembly; review PASS, delta PASS; gate CI red on 13 stale example anchors, fixed `08090cf76`; merged `f7523c1c7` |
-| WP31-U3 | Python developer | WP31-U3 | active | | 6.14 in spec/: the retired *answer* replaced, the transitional allow rows removed (brief `briefs/wp31-u3-brief.txt`) |
+| WP31-U3 | Python developer | WP31-U3 | merged | | 6.14 in spec/; review PASS WITH FIXES, docstring round verified; merged `ebb21f4df` |
+| WP31-U3c | Python developer | | todo | U3 | `Shock.disposition`'s retired value renamed (WP31-decisions 10:15); the word waits on the ACE |
 | WP31-U4 | Python developer | | todo | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`) |
 | WP31-U5 | Python developer | | held | U7a, his sight | 6.7 in spec/: held until U7a's text has been seen by him (09:51) |
-| WP31-U7a | interface designer | WP31-U7a | active | | "Follow C-B2.5": a coupling's failure its own typed refusal (brief `briefs/wp31-u7a-brief.txt`) |
-| WP31-U7b | interface designer | WP31-U7b | active | | 7.1 (d): the fourth form, several rules per action, universal or contextual binding (brief `briefs/wp31-u7b-brief.txt`) |
+| WP31-U7a | interface designer | WP31-U7 | to him | | "Follow C-B2.5": review PASS WITH FIXES, round verified; combined with U7b in WP31-U7 (`bef422345`); merges with U5 |
+| WP31-U7b | interface designer | WP31-U7 | to him | | 7.1 (d): review PASS WITH FIXES, round verified; combined in WP31-U7, one C-B5 raise to 0.10 |
