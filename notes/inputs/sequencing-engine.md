@@ -5,3 +5,11 @@ Said in chat on 31 Dec 2026 at about 08:04 (New York), during request 6's sittin
 > so bascially we're building a mini blockhain and our game is a bit like a smart conctract. the pending moves are all mempool. the observations need to clear before the moves (their equivalent to oracles in the blockchain world).
 >
 > a ton of these questions are really detailed about the ledger and nonces and what is essentially the mempool and block ordering. i think we need to step back and run a spike, possibly then do an informed research loop, and a design loop for building the engine that assembles all the potentially asynchronous moves and oberservations and actuations into a canonical event sequenence. we'll need to ensure the ledger rule slot provides our sequencing rules, block sizing, etc. we don't want byoo itself to have to provide all the rules just the machinery for putting them into practice. this is why looking at general purpose tech like smart contracts and blockchains will help.
+
+At about 08:09, asked where the work sits relative to phase 3's design acceptance:
+
+> split it. do some inside phase three, in order to get the level of detail to parity with the rest of the design at phase 3. then we'll review the whole design at the same level of specification. don't overspecify it. keep in mind we don't need to use a literal blockchain software we're just specifying the design by learning from how those (production) systems work to maintain the state of complex structured multiplayer games. the main difference is that we don't have a trustless model because we can permission our players.
+>
+> whether we actual use some existing open source tech from the blockchain world to manage ledgers is an implementation detail question
+
+Asked which borderline questions also go to the engine work, he chose all three offered: 6.8 (sensors per variable), 6.13 (the word *envelope*) and 6.2 (refusal combining, which he had ruled (c)).
