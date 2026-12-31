@@ -35,6 +35,8 @@ The U4m and U4n reviews' fixes, folded in one commit on this branch's tip under 
 
 Named for WP31-U6, not done here: the reason for a mapping with a bad entry names "dict", not the entry; whether `socket.gaierror` counts as cannot be reached.
 
+After WP31-U6a, "never raises" (item 2 and the judgement calls above) holds as written: an entry built around its constructor with too few or too many fields fits no shape (`_Of.fits` checks the length), and a probe of `rerun_record` over 100 pairs of records of other shapes, entries cut short and too long included, raised none. See `work-packages/WP31-U6a-trace.md`.
+
 49 added hand lines in `spec/` and `tests/` (spec 31, tests 18), under the cap of 60. Targeted tests run green here: both layers' traceability and eligibility example tests, the FA-1 invariants and expected-metric tests, `test_logical_components.py`, `test_logical_oracle_answer.py`, `test_contract_shapes.py` and `tests/scripts/test_examples_anchors.py` (436 passed); `test_check_vocabulary.py`, `test_unique_test_basenames.py` and the two vocabulary script tests (315 passed). `ruff format --check` and `ruff check` are clean on `spec/` and `tests/`, and both vocabulary checks pass. No anchor moved: the base change is past every anchor into `base.py`, and the components change keeps its line.
 
 No private source opened.

@@ -223,6 +223,7 @@ def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every
     assert [z.payload for z in old.stores["rerun records"]] == rerun
 
 
+CUT = tuple.__new__  # an entry built around its constructor, with too few fields
 SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
 ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
     "an evidence entry with no rev": ({"evidence": {"R1": 5}}, REVISED, ("R1", "R2")),
@@ -233,6 +234,8 @@ ODD = {  # a record of another shape, stored, and the requirements written outsi
     "a requirement's rev as none": ({"evidence": EVIDENCE}, {"R1": Req(0.9, None)}, ("R1",)),
     "an evidence rev as text": ({"evidence": {"R1": Ev("e", 0.97, "1")}}, REVISED, ("R1", "R2")),
     "an evidence value as text": ({"evidence": {"R1": Ev("e", "a", 1)}}, REVISED, ("R1", "R2")),
+    "an evidence entry cut short": ({"evidence": {"R1": CUT(Ev, ("e",))}}, REVISED, ("R1", "R2")),
+    "a requirements entry cut short": ({"evidence": EVIDENCE}, {"R1": CUT(Req, (0.9,))}, ("R1",)),
 }
 
 
@@ -246,7 +249,10 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
     drive(ob, nb, [opened, *TO_ATTEST[2:], TAKE_READING, ATTEST], x0)
     same_stores(old, new)
     k, v = ("evidence", stored["evidence"]) if written is REVISED else ("requirements", written)
-    why = f"the observation gives {k!r} a value of the shape {type(v).__name__}, not {SHAPES[k]}"
+    found = type(v).__name__  # and, in a mapping, its first entry that does not fit
+    if isinstance(v, dict):
+        found += f" whose entry 'R1' is of type {type(v['R1']).__name__}"
+    why = f"the observation gives {k!r} a value of the shape {found}, not {SHAPES[k]}"
     assert [z.payload for z in old.stores["rerun records"]] == [{"rerun": rerun, CBD: why}]
 
 

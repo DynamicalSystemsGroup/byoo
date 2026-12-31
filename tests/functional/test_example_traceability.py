@@ -341,11 +341,15 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
     assert m.reasons == dict.fromkeys(METRICS, mark.reason)
 
 
+WHOSE = "dict whose entry 'R1' is of type"  # the first entry, in key order, that does not fit
+CUT = {"R2": EVIDENCE["R2"], "R1": tuple.__new__(Ev, ("e",))}  # an entry with too few fields
+
+
 @pytest.mark.parametrize(
     ("fact", "value", "shape"),
     [("evidence", None, "NoneType"), ("evidence", [1], "list"), ("evidence", "x", "str")]
-    + [("requirements", ["R1"], "list"), ("requirements", {"R1": 3}, "dict")]
-    + [("evidence", {"R1": 5}, "dict")],
+    + [("requirements", ["R1"], "list"), ("requirements", {"R1": 3}, f"{WHOSE} int")]
+    + [("evidence", {"R1": 5}, f"{WHOSE} int"), ("evidence", CUT, f"{WHOSE} Ev")],
 )
 def test_a_stored_record_of_another_shape_reads_cannot_be_determined_with_its_reason(
     fact, value, shape

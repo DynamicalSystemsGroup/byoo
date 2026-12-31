@@ -468,9 +468,20 @@ class _Of(type):
         return entries or (v is None and cls.absent)
 
     def fits(cls, e: object) -> bool:
-        return isinstance(e, cls.entry) and all(
-            isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields)
+        return (
+            isinstance(e, cls.entry)
+            and len(e) == len(cls.fields)
+            and all(isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields))
         )
+
+    def found(cls, v: object) -> str:
+        """The shape of ``v`` as found: its type's name, and a mapping's first entry, in key order, that does not fit,
+        by its key and its type's name, never a value."""
+        bad = (
+            sorted((k for k in v if not cls.fits(v[k])), key=str) if isinstance(v, Mapping) else []
+        )
+        whose = f" whose entry {bad[0]!r} is of type {type(v[bad[0]]).__name__}" if bad else ""
+        return type(v).__name__ + whose
 
 
 NUMBER = (int, float)
@@ -483,7 +494,7 @@ SHAPE["requirements"] = _Of(
 
 def _misfit(value: object, by: str = "the observation", fact: str = "evidence") -> str | None:
     """Why a record of ``fact`` that ``by`` gives is of another shape than its X, else none (C-K2.3)."""
-    shape = None if isinstance(value, SHAPE[fact]) else type(value).__name__
+    shape = None if isinstance(value, SHAPE[fact]) else SHAPE[fact].found(value)
     return shape and f"{by} gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}"
 
 
