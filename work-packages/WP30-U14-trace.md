@@ -40,7 +40,7 @@ Calls made in writing. Each is a preferred default under MISSION-3-decisions 17:
 
 ## The progress line
 
-`WP30-progress.md` has lines only up to U3a (09:58). The brief asks for a closing line for U10 to U14. The line written covers those units with their first and last commits, the join's and U13's sent heads and merges, and the gates. U3b to U9, and the pack, have no progress line. Their records are the board's rows, the decisions file (11:54 to 16:34) and their traces. This unit does not reconstruct them. The gap is reported to PM14.
+`WP30-progress.md` has lines only up to U3a (09:58). The brief asks for a closing line for U10 to U14. The line written covers those units with their first and last commits, the join's and U13's sent heads and merges, and the gates. U3b to U9, and the pack, have no progress line. U3b to U9 and the pack were then given lines in item 7.
 
 ## Item 6: the read at a job's bound (WP32-U6's delta review, relayed by PM14)
 
@@ -54,7 +54,7 @@ The finding: C-B5.37's test form and E-12 said that at the bound on an execute's
 | C-B5.36, test form | Readable under the identity "from its index (C-B5.34)" within the span. The invariant (kept with its identity) is exact and unchanged | added |
 | E-12, `notes/mission-3/design/sequencing.md` | "which that read then returns" becomes: which that read returns once it clears at its own index (E-4, E-7; C-B5.31, C-B5.34), holding no answer before | E-12 names C-B5.31 and C-B5.34 |
 | C-B5, Version and revision line | 0.16 to 0.17, a low-level correction (17:17), on WP32-U6's delta review | |
-| `notes/mission-3/design/README.md`, request 8's Ruled row | C-B5 at 0.17 | |
+| `notes/mission-3/design/README.md` contracts table, and `requests/8-sequencing.md`'s Ruled row | C-B5 at 0.17 | |
 
 Checked and left: E-7 ("a signal held the same way" holds it at its index, which is exact); C-B5's Interface (*C-B5 sequencing*: "byoo enters cannot be determined as its answer"); C-B2.6, its invariant and its test form ("enters", with nothing about the read). None of these claims the read before the signal clears, so C-B2's Version does not move.
 
