@@ -232,10 +232,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
 | WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
 | WP31-U4j | Python developer | — | merged | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24) |
-| WP31-U4k | Python developer | WP31-U4k | reviewed | U4j | a measure that raises; Log's rerun over misshapen evidence (brief `briefs/wp31-u4k-brief.txt`); review PASS WITH FIXES, F1 and F2 fixed in U4m; merges with the stack |
-| WP31-U4l | Python developer | WP31-U4l | reviewed | U4k | the rest of U4k: measures that raise in eligibility and letters (brief `briefs/wp31-u4l-brief.txt`); merges with the stack |
-| WP31-U4m | Python developer | WP31-U4m | reviewed | U4l | F1, F2 and the shapes as types (brief `briefs/wp31-u4m-brief.txt`); review PASS WITH FIXES; merges with the stack |
-| WP31-U4n | Python developer | WP31-U4n | in review | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`) in delta review; the list is frozen; then the stack U4k to U4n is gated once |
+| WP31-U4k | Python developer | — | merged | U4j | a measure that raises; Log's rerun over misshapen evidence (brief `briefs/wp31-u4k-brief.txt`); review PASS WITH FIXES, F1 and F2 fixed in U4m; merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4l | Python developer | — | merged | U4k | the rest of U4k: measures that raise in eligibility and letters (brief `briefs/wp31-u4l-brief.txt`); merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4m | Python developer | — | merged | U4l | F1, F2 and the shapes as types (brief `briefs/wp31-u4m-brief.txt`); review PASS WITH FIXES; merges with the stack; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U4n | Python developer | — | merged | U4m | the rerun over misshapen records, mixed-type ids (brief `briefs/wp31-u4n-brief.txt`); review PASS WITH FIXES; the stack round `284fcfbcc` (brief `briefs/wp31-stack-round-brief.txt`), delta PASS; stack gate 4052 passed, CI green; merged `b0219db64` |
+| WP31-U6a | Python developer | WP31-U6a | active | stack | the frozen list's named fixes (brief `briefs/wp31-u6a-brief.txt`) |
+| WP31-U6b | records | — | pending | U6a | D-4's records, request 7's Ruled row, and the closing review bounded to R-1 to R-8 |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
