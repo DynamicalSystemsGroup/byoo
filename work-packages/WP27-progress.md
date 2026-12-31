@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:22: U7a-2 built; U4's last round in review
+
+- **U7a-2** at `991f9ab8` (50 files, +299/−785): no rig binds the persisting hookup; the four hookup test files deleted, the bound/unbound variants collapsed, the four stamped readers retargeted to the ledger pipeline; zero per-test differences over the 276 shared tests; R-9's grep 120 to 41, all named against U7a-3. Forced: `work-packages/WP23-rename-list.md` (three rows of deleted files, one count 4 to 2). Two questions with the ACE: no WP18 pruning-list rows for files born after P, and the eight Mission 2-cited test names now false (proposed for U7a-3). Full fresh review running.
+- **U4** round 4 at `562d0e75`: `declared_change` from the declaration, the sensing c2 assertion stale again, a planted late-move case red first; the assessment set tied to each example's metric slot. The four traceability cases were lost when an earlier round restored whole files from an older commit; the dev merge brought them back. Delta review running on the frozen three items, plus a two-dot diff against today's dev. The brief common text now forbids whole-file restores.
+
 ## Wed 30 Dec 2026, 19:09: U4's full read; round 3
 
 - **U4** round 2 at `b8194948` (`declared_change`, `actuation_state`; 13 of the 14 tests restored; B6 stale again). The full fresh read PASS WITH FIXES: the table, the refusal event (412 refusal entries gone, all from admitted moves ending stale or queued; decision entries gain `move_result`; nothing else changed), the rename, the anchors and five mutations good. Required: `declared_change` compared the declared target with the position at actuation, so a late position change could slip past C-B5.14's stale test (the sensing c2 flag); it now counts a declared transition as a change whatever the position. The assessment set is tied to each example's metric slot, per the ACE's condition (the kit already reads the declaration). Four traceability parametrisations missing at the head are to be explained or restored. Round 3 sent; a delta review follows. The unit is about 634 touched lines in all, at the bound.
