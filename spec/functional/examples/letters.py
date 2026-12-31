@@ -6,7 +6,7 @@ The game, :class:`Letters`, declares:
   evidence and commitment) and ``signature``. None is derived; X_k is not declared beyond that,
   and no block checks a value's type. K_ext = {request}; Υ_D: no transition clears a request. DW is
   Wr below, each write to one case's variable, with no consistency scope beyond it and no
-  refused-confirm outcome;
+  refused-confirm status;
 - the stages: intake, drafting, signing and sent, S₀ = {intake}; none has an AICC step. Θ = {open,
   closed}, and a position's status is open unless the action says closed. ``open``, the start
   action, moves a held case from ∅ into intake;

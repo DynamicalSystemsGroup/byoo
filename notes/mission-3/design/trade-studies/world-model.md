@@ -17,7 +17,7 @@ The scope assigns S1 no physical choice (`work-packages/WP28-scope-of-work.md`, 
 
 ## Sources
 
-- The contract: `notes/mission-2/architecture/contracts/parts.md`, C-P1 (Version 0.4: revisions 0.2 to 0.3 on his ruling of 30 Dec 2026, 13:33, 1.1; 0.3 to 0.4 on his ruling at 14:30, 4.4). Its Rests on names rec 2: the adapter interface consumes the declared authority and refused-confirm outcome.
+- The contract: `notes/mission-2/architecture/contracts/parts.md`, C-P1 (Version 0.4: revisions 0.2 to 0.3 on his ruling of 30 Dec 2026, 13:33, 1.1; 0.3 to 0.4 on his ruling at 14:30, 4.4). Its Rests on names rec 2: the adapter interface consumes the declared authority and refused-confirm status.
 - The research entry: `notes/mission-3/research/slots.md`, "world model" (contract, candidates, takes, departs, placement), whose candidates are the alternatives below. Read 29 Dec; the licences and releases below are re-read on 30 Dec.
 - The nearest Mission 2 study, an input under default 3: `notes/mission-2/architecture/trade-studies/domain-interface.md`. It weighed how a world model binds to four representations (the adapter side, now C-B1), and its D3 (RDF as the common model, reused in the core) scored 1 on core size and 3 on most else. D3 here is option D, whose scores are carried in kind: the core importing a representation library is still refused (mission G7). Nothing it weighed moved; the new question (the declaration form and the laws of motion) it did not ask. `gds-core.md` was read and bears only on vocabulary.
 - The specification as merged: `spec/logical/declarations.py::GameDeclaration` (its `updates`, `events`, `scope`, `conditions`) and `spec/logical/declarations.py::Action` (its `update`, `values`, `wr`), and `Updates`, whose callables are as C-P1.9 reads. `pyproject.toml`: `dependencies = []`.
@@ -28,7 +28,7 @@ The scope assigns S1 no physical choice (`work-packages/WP28-scope-of-work.md`, 
 
 | Id | Option | Concretely | Licence; latest release; read | Adds to the core |
 |---|---|---|---|---|
-| A | **Own code, standard library only** | The declaration is frozen dataclasses (as `spec/logical/declarations.py::GameDeclaration` is); a kind of fact and its authority, outcome, derivation and version are fields; the assembly checks are plain functions naming the kind or part; the three updates are callables. A game may validate its values with any tool it brings. | Python's `dataclasses`: PSF-2.0 page, 0BSD examples; documents 3.15.3; 2026-12-30 | nothing (`dependencies = []`) |
+| A | **Own code, standard library only** | The declaration is frozen dataclasses (as `spec/logical/declarations.py::GameDeclaration` is); a kind of fact and its authority, refused-confirm status, derivation and version are fields; the assembly checks are plain functions naming the kind or part; the three updates are callables. A game may validate its values with any tool it brings. | Python's `dataclasses`: PSF-2.0 page, 0BSD examples; documents 3.15.3; 2026-12-30 | nothing (`dependencies = []`) |
 | B | Pydantic as the declaration form | Each kind and the declaration are Pydantic models; `extra="forbid"` closes the fields; validators hold the cross-checks. | MIT; 2.14.4, 2026-11-19; 2026-12-30 | 4 declared requirements (`pydantic-core` pinned to one version, `typing-extensions` and two more); a Rust extension |
 | C | JSON Schema for facts and constraints, own mover | The kinds of fact are a JSON Schema document checked by the `jsonschema` package; the updates and cross-checks stay own code. | JSON Schema 2020-12 (the page names no later one); `jsonschema` MIT, 4.26.0, 2026-01-07; 2026-12-30 | 4 requirements (`attrs`, `referencing`, `rpds-py` and one more) |
 | D | RDF and SHACL, with pySHACL, own mover | The world model is an RDF graph; SHACL shapes check it, `sh:closed` refuses an undeclared fact; the mover is own code. This is Mission 2's D3 for the core. | W3C Recommendations (RDF 1.1, 25 Feb 2014; SHACL, 20 Jul 2017; OWL 2, 11 Dec 2012); pySHACL Apache-2.0, 0.40.2, 2026-10-28; 2026-12-30 | 5 distinct requirements (`prettytable` is listed twice), among them `rdflib` and `owlrl` |
@@ -43,7 +43,7 @@ Each tool in B to E can be a **game's own component** whatever the core does (th
 | Id | Criterion | Trace | Weight |
 |---|---|---|---|
 | 1 | Core free of a dependency and of a representation | C-P1.7; mission G7, R-12, R-18 | 0.25 |
-| 2 | Assembly refusals name the kind or the part: one world model, one authority per kind, a stated outcome, no other part's name, unique event kinds, derived kinds | C-P1.1 to C-P1.5, C-P1.8 | 0.15 |
+| 2 | Assembly refusals name the kind or the part: one world model, one authority per kind, a stated status, no other part's name, unique event kinds, derived kinds | C-P1.1 to C-P1.5, C-P1.8 | 0.15 |
 | 3 | The laws of motion: three updates as declared callables over the state of play, overwriting only what they touch | C-P1.9, C-P1.11, C-P1.12 | 0.20 |
 | 4 | A wrong kind of value or a forbidden combination refused, naming what and where | the slot's tests 1 and 2 (`research/slots.md`); mission R-4 | 0.15 |
 | 5 | Upkeep: effort to keep current, and the version of the world model comparable | C-P1.6; mission R-18 | 0.10 |
@@ -87,7 +87,7 @@ Physical choices: none assigned by the scope; none left by C-P1.
 
 **Finding 1 (C-P1, incomplete).** C-P1 declares "the kinds of fact and their shape" and offers "the checks of LB2" but has no invariant saying a value of the wrong kind, or a combination a constraint forbids, is refused and what the refusal names; its Refusals end at assembly. The slot's tests 1 and 2 and mission R-4 ask for it. The check may belong to C-K2's state check rather than to C-P1; the ruling is whose. Criterion 4 is traced to the slot's tests for that reason. Request to him, or the ACE records why it is no change.
 
-**Finding 2 (the specification behind the contract, not a contract change).** `spec/logical/declarations.py::GameDeclaration` carries `updates` (C-P1.9) and events, but no declaration of kinds of fact with authority (C-P1.2), refused-confirm outcome (C-P1.3), derived kinds (C-P1.8), or the world model's own version (C-P1.6); `grep -rn "authority" spec/logical/declarations.py` finds none. Phase 4 builds the declaration form of the kinds first; where the laws of motion finally sit (Q1 of the design record) does not change this study.
+**Finding 2 (the specification behind the contract, not a contract change).** `spec/logical/declarations.py::GameDeclaration` carries `updates` (C-P1.9) and events, but no declaration of kinds of fact with authority (C-P1.2), refused-confirm status (C-P1.3), derived kinds (C-P1.8), or the world model's own version (C-P1.6); `grep -rn "authority" spec/logical/declarations.py` finds none. Phase 4 builds the declaration form of the kinds first; where the laws of motion finally sit (Q1 of the design record) does not change this study.
 
 ## Losing options and what would reopen them
 

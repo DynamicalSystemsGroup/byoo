@@ -5,7 +5,7 @@ The game, :class:`WorkQueue`, declares:
 - the domain: per case, ``defects``, a count (X_defects, the non-negative integers in use; no block
   checks it). Nothing is derived. K_ext is undeclared, so outside change may reach all of K. DW is
   Wr below, one write to one case's variable, with no consistency scope beyond it and no
-  refused-confirm outcome;
+  refused-confirm status;
 - the stages: queued, doing, review and done, S₀ = {queued}; none has an AICC step. Θ = {open,
   closed}, and a position's status is open unless the action says closed. No start action is
   declared: x₀ holds every case at queued (DEP-19);

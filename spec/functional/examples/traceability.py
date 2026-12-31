@@ -11,7 +11,7 @@ The game, :class:`Trace`, declares:
 
   No variable is derived. K_ext = {requirements}: only the world changes them, and the resolution must
   notice when it does. Υ_D is undeclared. DW is Wr below, each write to one case's variable, with no
-  consistency scope beyond it and no refused-confirm outcome;
+  consistency scope beyond it and no refused-confirm status;
 - the stages: analyse, review, attest and closed, S₀ = {analyse}; none has an AICC step. Θ = {open,
   closed}, and a position's status is open unless the action says closed. ``open``, the start
   action, moves a held case from ∅ into analyse;

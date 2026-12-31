@@ -5,7 +5,7 @@ The game, :class:`Review`, declares:
 - the domain: per case, ``text`` and ``note``; no derived variable; K_ext and Υ_D undeclared. X_k
   is not declared: no block checks a value's type, and the conditions read ``text`` as a string. DW
   is Wr below, each write to one case's variables, with no consistency scope beyond them and no
-  refused-confirm outcome;
+  refused-confirm status;
 - the stages: drafting, review and accepted, S₀ = {drafting}; none has an AICC step. Θ = {open,
   closed}, and a position's status is open unless the action says closed. A held case starts at ∅,
   and ``write``, the start action, moves it into drafting;
