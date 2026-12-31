@@ -1,0 +1,102 @@
+# Trade study S3: the metrics slot
+
+| | |
+|---|---|
+| **Status** | WP28 study S3, a record of D-1 (`work-packages/WP28-scope-of-work.md`). A recommendation for the ACE's call, logged in `work-packages/WP28-decisions.md`. No dependency is added and no contract or `spec/` file is edited. |
+| **Reads** | C-P3 (Version 0.2) as merged on `dev` at `a675cfed` (the contracts last changed at `ddd632bf`); the symbols below as at that commit. A-side study: before WP27's remaining units, which edit none of the symbols cited. |
+| **Level** | Logical, with the one physical choice below. |
+
+## Question
+
+What does the base build the metrics slot on: its own code, or a library for the metric, its range, and the check of a set of values against ranges? And what does a metric expose, read-only, to a view that shows play against the envelope (Q4's seam)?
+
+- **Serves.** C-P3 (Version 0.2), invariants C-P3.1 to C-P3.8; the mission's R-8 (each metric has an acceptable range, the envelope is checkable metric by metric, the potential is computable, a game with no metrics runs with no envelope), G4 (rescope without a code change), G7 and R-12 (thin core), R-18 (a study before any dependency). The oracle side is C-B2 (Version 0.2); the measure inputs are bound by C-K3 (Version 0.3); which actions need an estimate is C-K4 (Version 0.3). None is studied here.
+- **Hard to undo.** Every game's declaration names its metrics, ranges and rules in the form chosen; a dependency in the core is in every game.
+- **The physical choice.** The scope's table assigns S3 no physical choice, and the contract C-P3 states none for phase 3 (`grep -nE "phase 3's|physical choice"` finds nothing in C-P3). Recorded: none left.
+- **Carried from Mission 2.** `notes/mission-2/architecture/trade-studies/blocks-and-metrics.md`, part B, chose a versioned data declaration apart from the oracles (B1) over a declaration in class code (B2) and a pipeline convention (B3), by 4.85 to 3.10 and 2.05. That ruling stands as the base of option M1; the options here weigh the slot's remaining parts. Its criteria are re-cut to the contract's invariants, so its scores are not copied cell by cell; where a cell is the same reasoning it says so.
+- **Moved since Mission 2.** His ruling of 30 Dec 2026, 14:17 (2.1, 2.2): the potential is not required (C-P3.8) and an improvement rule admits a change of zero (C-P3.5). The retired word for the computation of the metrics, measurement, is assessment (ruling of 29 Dec 2026, 19:48). A metric with no declared range is refused (C-P3.3); `spec/logical/declarations.py::Metric` has no default for it, which closes research finding F6.
+
+## Sources
+
+Read now, 30 Dec 2026, from public pages and repository files only.
+
+- The research entry: `notes/mission-3/research/slots.md#metrics`, whose candidates are re-read below, and `notes/mission-3/research/gaps.md#cacp-for-games`, tests 1 to 3 (what a view reads).
+- Contracts: `notes/mission-2/architecture/contracts/parts.md` (C-P3), `bindings.md` (C-B2), `couplings.md` (C-K3, C-K4).
+- Symbols, as merged: `spec/logical/declarations.py::Metric`, `spec/logical/declarations.py::Metrics`, `spec/logical/declarations.py::nonneg`, `spec/logical/components.py::metric_evaluation`, `spec/logical/oracles.py::metrics_of`, `spec/logical/oracles.py::estimate`, `spec/logical/oracles.py::rule_holds`, `spec/functional/base.py::Assessment`, `spec/functional/base.py::Estimated`, `spec/functional/examples/game.py::potential`.
+- `docs/vocabulary/glossary.md`: *metric*, *envelope*, *potential*, *assessment*, *unquantified*.
+
+| Candidate | Link | Licence | Last release | Read |
+|---|---|---|---|---|
+| scikit-learn | https://pypi.org/project/scikit-learn/ ; https://scikit-learn.org/stable/modules/model_evaluation.html | BSD-3-Clause (PyPI licence expression) | 1.10.0, released 2026-12-09 (the research record's date; the version re-read now; requires numpy, scipy, joblib, narwhals, threadpoolctl) | 2026-12-30 |
+| Hugging Face Evaluate | https://pypi.org/project/evaluate/ ; https://huggingface.co/docs/evaluate/index | Apache-2.0 (PyPI) | 0.4.6, uploaded 2025-09-18, still the latest; core requirements include datasets, pandas, numpy, huggingface-hub, requests | 2026-12-30 |
+| RTAMT | https://pypi.org/project/rtamt/ ; https://github.com/nickovic/rtamt | BSD-3-Clause (PyPI metadata) | 0.4.10, uploaded 2026-09-19; one requirement, antlr4-python3-runtime pinned to 4.7 | 2026-12-30 |
+
+Read in the research record and not scored, with the reason: PyViability (BSD-2-Clause; 0.2.0, no dated release, latest commit 2018-09-25) and VIKAASA (Apache-2.0; 2.1.2, latest commit 2019-07-23) compute viability kernels from a state space and its dynamics, which is a designer's analysis of a world model and no part of the slot; the potential-game and viability articles (CC-BY-SA-4.0 as read) are theory with nothing to install. They stay where the research put them (`slots.md#metrics`, Takes).
+
+## Alternatives
+
+| Id | Option | Concretely |
+|---|---|---|
+| M1 | Own code, as the specification stands | The declaration is `Metrics` of `Metric` (name, input names, a conditioning function, an acceptable range); the assessment is `metric_evaluation`, giving `Assessment` (values, within, reads); the estimate and the three rules are `estimate` and `rule_holds`; the potential, where a game provides one, is the game's function. Standard library only. This is Mission 2's B1. |
+| M2 | Own code, with a signed margin in the assessment | As M1, and `Assessment` also carries, for each metric, its range minus its value (negative outside), the idea RTAMT's robustness degree shows. One more field the base fills. |
+| M3 | scikit-learn scorers | A metric is a scorer made by `make_scorer`, with `greater_is_better`; the values come from the scorer, and the base wraps them with a range and the check. Research candidate: scikit-learn metrics and scorers. |
+| M4 | RTAMT as the range check | Each range is a signal temporal logic bound; the monitor's robustness degree gives within or outside and how far. Research candidate: RTAMT. |
+| M5 | Hugging Face Evaluate modules | A metric is an Evaluate module with a card. Research candidate: Hugging Face Evaluate. |
+
+## Criteria and weights
+
+Weights sum to 1.00.
+
+| Id | Criterion | Trace | Weight |
+|---|---|---|---|
+| 1 | Range and envelope, metric by metric: a declared range as data and each value reported within or outside it | C-P3.3; R-8 | 0.25 |
+| 2 | Versioned data declaration: a rescope is a new version with no code change, and each computation names its version | C-P3.1, C-P3.4; G4 | 0.15 |
+| 3 | Direction and conditioning: non-negative, smaller better; a malformed output refused, never summed into a value | C-P3.3, C-P3.6; C-B2 (Version 0.2) | 0.10 |
+| 4 | Rules and the estimate: elementwise, directional, inform only; a change of zero admitted; no scalar unless declared | C-P3.5, C-P3.6 | 0.15 |
+| 5 | Thin core and upkeep: no dependency, the smallest seam, nothing duplicated | G7, R-12, R-18 | 0.20 |
+| 6 | What a view reads: plain, read-only data from which each metric against its range, and the version, can be shown | Q4's seam; CA/CP tests 1 to 3 | 0.15 |
+
+## Scores
+
+Scale 1 to 5, higher is better. Totals are weights times scores.
+
+| Criterion | M1 | M2 | M3 | M4 | M5 |
+|---|---|---|---|---|---|
+| 1 | 5: `Metric.eps` is the range and `Assessment.within` is the answer per metric; as `spec/logical/components.py::metric_evaluation` computes it | 5: the same | 2: a scorer has a natural range but no declared one and no check of a set of values against ranges (research, `slots.md#metrics`); the base would write both | 3: a bound is a formula over a signal in time, and the degree says how far; the contract's range is a bound on one assessment's values, so each range is a formula to write | 2: a card describes limits in prose; the page shows no range check (not confirmed) |
+| 2 | 4: the declaration is data (names, ranges, rules) with a conditioning function in it; the version is in force through the entry's `versions`; Mission 2's B1 carried | 4: the same | 2: scorers are code objects with no version or range (Mission 2's B3 cell, carried) | 3: a formula is text and can be versioned; nothing in the tool names a vector version | 2: modules are loaded by name from a hub, with their own versions, which govern no rescope |
+| 3 | 5: `spec/logical/declarations.py::nonneg` refuses a malformed value, smaller is better by construction | 5: the same | 3: `greater_is_better=False` negates the value, so a negative number must be conditioned back | 3: positive when the bound holds, so the sign is flipped and conditioned | 2: a metric's direction and range are the module's own; how it is called is not shown |
+| 4 | 5: `spec/logical/oracles.py::estimate` and `spec/logical/oracles.py::rule_holds` give the delta and the three rules, a zero delta admitted | 5: the same | 2: the values come from the scorer, but the delta and rules are still own code | 2: it checks a formula, and the delta and rules are own code | 2: the same as M3 |
+| 5 | 5: standard library only, nothing to keep | 4: the same, and the seam grows by a field that the view can compute from two others, a second source of one fact | 1: five requirements incl. numpy and scipy for a range check the core does not need; releases every few weeks | 2: one pinned requirement (antlr4 4.7), a formula language for a bound, a release in September | 1: core requirements include datasets and pandas; no release since 2025-09-18 |
+| 6 | 4: `spec/functional/base.py::Assessment` is a frozen tuple of values, within and reads; names and ranges come from `Metric`, the version from the entry's versions; positional, so a view zips them | 5: also carries the distance, so a view shows how far with no arithmetic | 2: scorer objects are callables; a view reads numbers only | 3: a robustness series is time-ordered, a good fit for the continuous picture, but is a monitor's output, not the slot's | 2: the same as M3 |
+| **Total** | **4.70** | **4.65** | **1.90** | **2.65** | **1.80** |
+
+## Robustness
+
+Computed by a script run in scratch, not kept. Method: Python `random`, seed 4 for both draws, reseeded before each; weights, 20,000 draws of independent exponential(1) values normalised to sum 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights; totals rounded to 9 decimals and a tie goes to the first-listed option; single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
+
+- M1 leads M2 by 0.05, M4 by 2.05, M3 by 2.80 and M5 by 2.90. This is a near tie between two forms of own code.
+- Single-weight sweeps: only two weights flip the leader, both to M2. Criterion 5 (thin core and upkeep): M1 leads above 0.158 (base 0.20). Criterion 6 (what a view reads): M2 leads above 0.191 (base 0.15). No weight puts M3, M4 or M5 first.
+- Random weights (20,000 draws): M1 51%, M2 49%, M3 0%, M4 0%, M5 0%.
+- Each cell varied by up to one point (20,000 draws): M1 57%, M2 43%, M3 0%, M4 0%, M5 0%.
+- A tool never leads: no weight and no cell shift of one or two points puts M3, M4 or M5 first. The single changes of two points or less that flip M1 to M2 are any one-point or two-point fall in an M1 cell, or a one-point rise of M2 in criterion 2 or 5.
+- Open point from research (Q6, exact or ordinal potential): left. C-P3.8 requires no potential, so no slot choice depends on it.
+
+## Recommendation
+
+For the ACE's call.
+
+- **Place: own code, in the core, as the specification stands (M1).** The metrics seam is a declaration of metrics with ranges, a check of values against ranges, an estimate and three rules, all of which `spec/` already holds in standard-library Python. A tool in the core needs a shown absence of a lighter route; here the lighter route exists and is the code already written, and no tool reads a range as data or checks a set of values against ranges. A metric's measure function, and any library behind it (a scorer, a signal monitor), is the dependency of the component that a game brings (the research's Placement), not the core's.
+- **What a metric exposes, read-only (Q4's seam).** For each metric: its name and acceptable range (`spec/logical/declarations.py::Metric`), its assessed value and whether it lies within the range (`spec/functional/base.py::Assessment`, `values` and `within`, a frozen tuple), the reads the values relied on, and the version in force (the entry's versions). Nothing in it is callable or writable, and nothing reaches a check or a move. A game with no metrics exposes none and has no envelope (C-P3.2). That answers tests 1 to 3 of research `gaps.md`'s CA/CP entry for this slot; a series over time (test 4) is the ledger's, not the slot's.
+- **M2 is a no-regret deferral, not a rival.** The margin is range minus value; a view derives it from `values` and `Metric.eps` in one line, so the base need not carry a second source of it. Reopen M2 if a view cannot hold the declaration beside the assessment.
+- **No new dependency.** `pyproject.toml` and `uv.lock` are unchanged.
+- **Physical choices.** None assigned to S3 and none left.
+
+**Findings.** None. C-P3 (Version 0.2) states what the study needed. Two notes, neither a defect: the cited `Measurement` of the research record is `Assessment` in `spec/functional/base.py` as merged, so the reading there is renamed and no contract changes; and C-P3.1 names a version "the vector" carries while `Metrics` has no version field (the version in force reaches an entry by the entry's `versions`), which phase 4 settles when it writes the declaration's form and which no clause forbids.
+
+## Losing options and what would reopen them
+
+- **M2 (signed margin).** Reopen if the view's tool cannot read ranges beside values, or if two views disagree on a margin they each compute. The cost is one field in `Assessment` and one invariant that it equals range minus value.
+- **M3 (scikit-learn scorers).** Reopen only for a component, never the core: a game whose measure function is a predictor's score brings scikit-learn itself, conditioned to non-negative, smaller better. Reopen for the core never.
+- **M4 (RTAMT).** Reopen if a rule that play must stay in range for several resolutions is wanted as a monitored specification. That is a pattern in the ledger (glossary, *pattern*), not the slot's; it would be a component's dependency or the custodian's tooling.
+- **M5 (Hugging Face Evaluate).** Not reopened: no range, no release in over a year, and a heavy core requirement set for a check of a few lines.
+- **Unscored candidates.** PyViability and VIKAASA reopen only as a designer's analysis of a world model, outside the base.
