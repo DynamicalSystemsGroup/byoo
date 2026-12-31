@@ -154,7 +154,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 - The coupling declares: which process events trigger a log, each named by the declaring part and its own name, and for each trigger what process state is logged when it fires (F-C11). It names the process's event kinds and the process state, and the ledger slot; nothing else.
 - The base requires: the coupling in every game whose ledger slot has a trigger on a process event.
-- The base offers: the event and its envelope, built by the base (C-B3); the ledger slot's stores (C-P4.1). Which store a fired trigger writes to is the ledger slot's to name (C-P4.1); how a trigger names it is not fixed by WP13, a gap left to C-B3 and not decided here.
+- The base offers: the event and its bundle, built by the base (C-B3); the ledger slot's stores (C-P4.1). Which store a fired trigger writes to is the ledger slot's to name (C-P4.1); how a trigger names it is not fixed by WP13, a gap left to C-B3 and not decided here.
 
 **Invariants.**
 
@@ -163,19 +163,21 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K5.1 | The coupling joins the rules and the ledger slot, names both, and names nothing else: no role, metric or domain fact. | F-B2; CA-11; mission R-17 | Plant a role name, a metric name and a domain fact in an entry in turn: each refused naming the coupling. |
 | C-K5.2 | The coupling is present when the ledger slot has a trigger on a process event. The ledger slot names a process event only here (C-P4.2). | Matrix row 2-4; F-B7, F-C11; CA-11, CA-13; mission G5 | A trigger on a process event written directly in the ledger slot: refused naming the ledger slot. The same trigger written here: assembles. A game with no process-event trigger holds no such coupling. |
 | C-K5.3 | A trigger names an event kind that the rules declare, by the declaring part and the kind's name. An undeclared kind is refused. | CA 6 question 3; F-C2; C-P2.9 | A trigger naming a kind the process does not declare: refused naming it. Two kinds with one name are refused by C-P2.9, not here. |
-| C-K5.4 | What is logged when a trigger fires is process state in the process's own terms: the case, its stage and step with status, and the event's payload. It names no domain fact, metric, role or envelope field. | F-C11; CA-11, CA-14; C-P4.4 | Plant a domain fact and an envelope field in an entry: each refused. Fire a trigger: the logged event carries the declared state and the base's envelope. |
+| C-K5.4 | What is logged when a trigger fires is process state in the process's own terms: the case, its stage and step with status, and the event's payload. It names no domain fact, metric, role or bundle field. | F-C11; CA-11, CA-14; C-P4.4; his ruling, 31 Dec 2026, 15:47 (8.5), as the ACE read it | Plant a domain fact and a bundle field in an entry: each refused. Fire a trigger: the logged event carries the declared state and the base's bundle. |
 | C-K5.5 | The base logs exactly what these triggers say: a process event with no trigger is not logged, and a trigger fires on its event only. | F-B31; mission G5, R-9; C-P4.1 | Run one fixture with a trigger on event a and none on b: the log holds a's events only. Remove the trigger: it holds none of them. |
 | C-K5.6 | A deviation's event is a base event, named by the ledger slot under C-P4.2, and not by this coupling. The tension of F-B34 (always logged) with F-B31 (exactly what the ledger slot says) is settled by C-P2.7 and C-P4.2. This coupling holds no trigger for it and refuses nothing about it. | F-B34, F-B31; LB6; CN-43; CA-14; mission R-8, G5; C-P2.7, C-P4.2 | A deviation at a declared place, in a fixture with no trigger in this coupling: is admitted and its event is logged (C-P2.7). Plant a trigger for it here: refused, since the process declares no such kind (C-K5.3). |
 | C-K5.7 | A trigger on a refused action is the ledger slot's to name directly, as a base event; this coupling holds none. | F-B31; CA-14, CA 2.4 | A trigger on a refusal event written here: refused. Written in the ledger slot: accepted (C-P4.2). |
 | C-K5.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.2.
+**Version.** 0.3.
 
 **Revision 0.1 to 0.2 (30 Dec 2026, his rulings 14:30 and 14:35, 4.4 and 5.2).** Interface (the ledger slot's stores, no longer C-P4.3's retention); C-K5.6 (*admitted* for the decision); Rests on (the envelope is C-B3's, the stores C-P4.1's); Refusals (the ledger's pipeline failing an append).
 
-**Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the envelope is C-B3's, the stores C-P4.1's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+**Revision 0.2 to 0.3 (31 Dec 2026, his ruling 15:47, 8.5, as the ACE read it; his review pending).** The *bundle* for the *envelope* in Interface, C-K5.4, Rests on and Refusals; earlier revision lines keep their word (`work-packages/WP30-U12-trace.md`).
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the ledger slot; a domain fact, metric, role or envelope field in an entry. There are none at run time from the coupling itself. The ledger's pipeline failing an append has no type yet (`README.md` section 5; C-B3).
+**Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the bundle is C-B3's, the stores C-P4.1's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the ledger slot; a domain fact, metric, role or bundle field in an entry. There are none at run time from the coupling itself. The ledger's pipeline failing an append has no type yet (`README.md` section 5; C-B3).
 
 ## C-K6 Domain–ledger coupling
 
@@ -183,7 +185,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 - The coupling declares: which domain events trigger a log, each named by the declaring part and its own name, and for each trigger which facts are logged when it fires (F-C12). It names the domain's event kinds and kinds of fact, and the ledger slot; nothing else.
 - The base requires: the coupling in every game whose ledger slot has a trigger on a domain event.
-- The base offers: the event and its envelope, built by the base (C-B3); the provenance kind that tells actuated, observed and reported apart is the base's, not declared here (F-B34). Which store a trigger writes to is as for C-K5.
+- The base offers: the event and its bundle, built by the base (C-B3); the provenance kind that tells actuated, observed and reported apart is the base's, not declared here (F-B34). Which store a trigger writes to is as for C-K5.
 
 **Invariants.**
 
@@ -192,19 +194,21 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 | C-K6.1 | The coupling joins the world model and the ledger slot, names both, and names nothing else: no role, stage, action or metric. | F-B2; CA-12; mission R-17 | Plant a role name, a stage name and a metric name in an entry in turn: each refused naming the coupling. |
 | C-K6.2 | The coupling is present when the ledger slot has a trigger on a domain event. The ledger slot names a domain event only here (C-P4.2). | Matrix row 1-4; F-B7, F-C12; CA-12, CA-13; mission G5 | A trigger on a domain event written directly in the ledger slot: refused naming the ledger slot. The same trigger written here: assembles. |
 | C-K6.3 | A trigger names an event kind that the world model declares, by the declaring part and the kind's name. An undeclared kind is refused. | CA 6 question 3; F-C1; C-P1.5 | A trigger naming a kind the domain does not declare: refused naming it. |
-| C-K6.4 | What is logged when a trigger fires is facts of kinds the world model declares, in its own terms. An undeclared kind of fact, a process state and an envelope field are refused. | F-C12; CA-12, CA-14; C-P4.4 | Plant an undeclared kind, a stage and an envelope field in an entry in turn: each refused. Fire a trigger: the event carries the declared facts and the base's envelope. |
+| C-K6.4 | What is logged when a trigger fires is facts of kinds the world model declares, in its own terms. An undeclared kind of fact, a process state and a bundle field are refused. | F-C12; CA-12, CA-14; C-P4.4; his ruling, 31 Dec 2026, 15:47 (8.5), as the ACE read it | Plant an undeclared kind, a stage and a bundle field in an entry in turn: each refused. Fire a trigger: the event carries the declared facts and the base's bundle. |
 | C-K6.5 | The base logs exactly what these triggers say: a domain event with no trigger is not logged, and a trigger fires on its event only. | F-B31; mission G5, R-9; C-P4.1 | As C-K5.5, on domain events. |
 | C-K6.6 | A change noticed in a system of record byoo does not own is a domain event the world model may declare and this coupling may name. It is logged as observed, never as actuated. | F-B23, F-B34; mission G3, R-6, R-8 | A stub adapter reports an outside change: the triggered event is in the log with the observed provenance kind. A write byoo actuated is logged with the actuated kind. The field itself is C-B3's. |
 | C-K6.7 | A logged fact is a copy for the record. It is never read back as the fact, and no working state is rebuilt from it. | F-B28, F-B33; C-P4.6; mission G5, R-9 | Delete a fixture's log: reads of its facts through the adapters are unchanged, and the rig's working state and response time do not depend on the log's size. |
 | C-K6.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
 
-**Version.** 0.2.
+**Version.** 0.3.
 
 **Revision 0.1 to 0.2 (30 Dec 2026, his ruling 14:35, 5.2).** Rests on (the envelope is C-B3's, the stores C-P4.1's); Refusals (the ledger's pipeline failing an append).
 
-**Rests on.** F-B2, F-B7, F-B23, F-B28, F-B31, F-B33, F-B34, F-C1, F-C4, F-C12; LB10, LB12; CA-5, CA-12, CA-14; rec 5 (the logging form: the envelope is C-B3's, the stores C-P4.1's); item (b); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+**Revision 0.2 to 0.3 (31 Dec 2026, his ruling 15:47, 8.5, as the ACE read it; his review pending).** The *bundle* for the *envelope* in Interface, C-K6.4, Rests on and Refusals; earlier revision lines keep their word (`work-packages/WP30-U12-trace.md`).
 
-**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a domain event named directly in the ledger slot; an undeclared kind of fact, a process state or an envelope field in an entry. There are none at run time from the coupling itself; the pipeline's append failure has no type yet (`README.md` section 5; C-B3).
+**Rests on.** F-B2, F-B7, F-B23, F-B28, F-B31, F-B33, F-B34, F-C1, F-C4, F-C12; LB10, LB12; CA-5, CA-12, CA-14; rec 5 (the logging form: the bundle is C-B3's, the stores C-P4.1's); item (b); K-S1 to K-S4. How a part's version reaches the record is open point 4 (C-B3).
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a domain event named directly in the ledger slot; an undeclared kind of fact, a process state or a bundle field in an entry. There are none at run time from the coupling itself; the pipeline's append failure has no type yet (`README.md` section 5; C-B3).
 
 ## 2. The game-level matrix (WP14 R-5)
 
