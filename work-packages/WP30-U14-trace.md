@@ -1,12 +1,12 @@
 # WP30-U14: trace of WP30's closing records
 
-The closing records of WP30 (`work-packages/WP30-scope-of-work.md`, D-5 and the acceptance record's inputs), on branch WP30-U14 from `dev` at `a002dd89d`, with WP30-U13 merged at `f94c67e92` and his eighth sitting recorded at `7ed1c15ca`. Brief: `work-packages/briefs/wp30-u14-brief.txt`. Drafted by WP30-U14 on Thu 31 Dec 2026 at 18:35. One Version moves: C-P4 0.6 to 0.7. Nothing under `spec/`, `tests/` or `scripts/` is touched. No private source was opened.
+The closing records of WP30 (`work-packages/WP30-scope-of-work.md`, D-5 and the acceptance record's inputs), on branch WP30-U14 from `dev` at `a002dd89d`, with WP30-U13 merged at `f94c67e92` and his eighth sitting recorded at `7ed1c15ca`. Brief: `work-packages/briefs/wp30-u14-brief.txt`. Drafted by WP30-U14 on Thu 31 Dec 2026 at 18:35. Two Versions move: C-P4 0.6 to 0.7 (first commit, `482ce495b`) and C-B5 0.16 to 0.17 (second commit, items 6 and 7, added at PM14's request). Nothing under `spec/`, `tests/` or `scripts/` is touched. No private source was opened.
 
 ## What each item changed
 
 | Item | File | Change | Basis |
 |---|---|---|---|
-| 1 | `notes/mission-3/design/requests/8-sequencing.md` | One added `**Ruled**` row in the header table, in request 1's form: for 8.1 to 8.6, the sixth sitting's Q1 to Q3 and the seventh sitting's five points, the sitting and time of his words, the option chosen in a synthesis, and the clauses that carry it, by id, with each contract's Version on `dev` after this unit (C-B1 0.7, C-B2 0.7, C-B3 0.10, C-B5 0.16, C-K4 0.5, C-K5 0.3, C-K6 0.3, C-K7 0.4, C-P1 0.7, C-P3 0.6, C-P4 0.7). It names the four texts he approved as written (`e3ef5c452` at 12:58, `77e8cf69f` at 15:47, WP30-join `01e7cfb7c` at 17:16, WP30-U13 `4081dd6f8` at 18:23) and says the batch boundary is a low-level call, not a ruling. No sent line changes | `MISSION-3-decisions.md` and `WP30-decisions.md`, 31 Dec 2026: 12:58, 14:46, 15:00, 15:47, 17:16, 18:23; the ACE's reading at 17:41 (WP30-decisions only), named as his; each contract's revision lines |
+| 1 | `notes/mission-3/design/requests/8-sequencing.md` | One added `**Ruled**` row in the header table, in request 1's form: for 8.1 to 8.6, the sixth sitting's Q1 to Q3 and the seventh sitting's five points, the sitting and time of his words, the option chosen in a synthesis, and the clauses that carry it, by id, with each contract's Version on `dev` after this unit (C-B1 0.7, C-B2 0.7, C-B3 0.10, C-B5 0.17, C-K4 0.5, C-K5 0.3, C-K6 0.3, C-K7 0.4, C-P1 0.7, C-P3 0.6, C-P4 0.7). It names the four texts he approved as written (`e3ef5c452` at 12:58, `77e8cf69f` at 15:47, WP30-join `01e7cfb7c` at 17:16, WP30-U13 `4081dd6f8` at 18:23) and says the batch boundary is a low-level call, not a ruling. No sent line changes | `MISSION-3-decisions.md` and `WP30-decisions.md`, 31 Dec 2026: 12:58, 14:46, 15:00, 15:47, 17:16, 18:23; the ACE's reading at 17:41 (WP30-decisions only), named as his; each contract's revision lines |
 | 2 | `notes/mission-2/architecture/contracts/parts.md` | C-P4.8: one sentence (at a criterion's instant the close comes first, which is the machinery's and not declared), a trace entry and two test forms; Version 0.6 to 0.7; a revision line marked a low-level call (17:17) | WP30-decisions, 18:33 (added by this unit); MISSION-3-decisions, 17:17; `notes/mission-3/research/reuse/discrete-event.md` |
 | 2 | `notes/mission-3/design/sequencing.md` | E-4: the same sentence, the Tag line's machinery list, and the Rests on entry | as above |
 | 2 | `notes/mission-3/design/README.md` | Contracts table: C-P4 at 0.7 | `tests/scripts/test_trade_studies.py` reads it against the contract |
@@ -41,6 +41,26 @@ Calls made in writing. Each is a preferred default under MISSION-3-decisions 17:
 ## The progress line
 
 `WP30-progress.md` has lines only up to U3a (09:58). The brief asks for a closing line for U10 to U14. The line written covers those units with their first and last commits, the join's and U13's sent heads and merges, and the gates. U3b to U9, and the pack, have no progress line. Their records are the board's rows, the decisions file (11:54 to 16:34) and their traces. This unit does not reconstruct them. The gap is reported to PM14.
+
+## Item 6: the read at a job's bound (WP32-U6's delta review, relayed by PM14)
+
+The finding: C-B5.37's test form and E-12 said that at the bound on an execute's job, the actor's read under the identity returns cannot be determined. Under C-B2.6 and C-B5.34, byoo enters that cannot be determined as a signal at its own index. It is held only once it clears there, and under the null a lone signal waits for the next request to close its batch (C-B5.31). The fix aligns the text with the clauses he approved. It is a low-level correction under MISSION-3-decisions 17:17, not a change of meaning.
+
+| Place | Change | Trace cell |
+|---|---|---|
+| C-B5.37, invariant | "which the actor's read then returns" becomes: held under the identity once it clears at its index (C-B5.31, C-B5.34), the read returning it from then on and no answer before | added: WP32-U6's delta review, 17:17, this trace |
+| C-B5.37, test form | Under the null, after the bound the read returns no answer until a request closes the batch holding the entered signal, and returns cannot be determined once it clears; a late stub leaves the read unchanged | as above |
+| C-B5.34, test form | "at the bound on the job, cannot be determined takes its own index" becomes: entered at the bound, it takes its own index when its batch closes (C-B5.31) and is held from that index. The invariant already says "a signal at its own index, held as an answer would be", which is exact, and is unchanged | added |
+| C-B5.36, test form | Readable under the identity "from its index (C-B5.34)" within the span. The invariant (kept with its identity) is exact and unchanged | added |
+| E-12, `notes/mission-3/design/sequencing.md` | "which that read then returns" becomes: which that read returns once it clears at its own index (E-4, E-7; C-B5.31, C-B5.34), holding no answer before | E-12 names C-B5.31 and C-B5.34 |
+| C-B5, Version and revision line | 0.16 to 0.17, a low-level correction (17:17), on WP32-U6's delta review | |
+| `notes/mission-3/design/README.md`, request 8's Ruled row | C-B5 at 0.17 | |
+
+Checked and left: E-7 ("a signal held the same way" holds it at its index, which is exact); C-B5's Interface (*C-B5 sequencing*: "byoo enters cannot be determined as its answer"); C-B2.6, its invariant and its test form ("enters", with nothing about the read). None of these claims the read before the signal clears, so C-B2's Version does not move.
+
+## Item 7: the progress lines for U3b to U9 and the pack
+
+Ten lines were added to `work-packages/WP30-progress.md` between U3a's line (09:58) and the closing line, so the table stays in time order. Each one is taken from the board's rows, the decisions rows (11:33, 11:54, 12:58, 14:46, 15:00, 15:02, 15:14, 15:20, 15:27, 15:36, 15:47) and the units' commits and traces, and invents nothing. Where no record gives a time, the Time cell is the commit's time and says so. Every cited hash is an ancestor of `a002dd89d`.
 
 ## Checks
 

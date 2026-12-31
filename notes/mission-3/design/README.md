@@ -105,7 +105,7 @@ Each of the eighteen contracts, with its invariant ids and its Version as the co
 | C-B2 | C-B2.1 to C-B2.8 | 0.7 | S10 |
 | C-B3 | C-B3.1 to C-B3.18 | 0.10 | S5, S11 |
 | C-B4 | C-B4.1 to C-B4.8 | 0.1 | S4 |
-| C-B5 | C-B5.1 to C-B5.37 | 0.16 | S4, S6, S9, S12, S13 |
+| C-B5 | C-B5.1 to C-B5.37 | 0.17 | S4, S6, S9, S12, S13 |
 
 ### Studies
 
