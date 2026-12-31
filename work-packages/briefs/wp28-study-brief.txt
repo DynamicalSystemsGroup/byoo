@@ -1,0 +1,20 @@
+WP28 STUDY UNIT (common brief; the PM names the study, its contracts and its symbols in the launch prompt).
+
+Agent: study writer, a systems engineer who weighs tools honestly. Model Sonnet. About 600 lines at most per unit.
+
+Read first: work-packages/briefs/wp26-brief-common.txt (its rules; read WP28 for WP26 in its unit-id rule; never git stash; never run commands inside a reference clone: read them by file reads or `git --git-dir=<repo>/.git show`); work-packages/WP28-scope-of-work.md in full (as approved) and WP28-decisions.md (the approval, the six defaults, Q4's option (a)); the house form: notes/mission-2/architecture/trade-studies/*.md (read logging-form.md in full and the Mission 2 study nearest yours: default 3 makes it an input, cited, and rescored only where a ruling or corrected clause moved a cell; a carried score re-reads licence, release and the date read now); the research record: notes/mission-3/research/README.md and the entry for your part (slots.md, hookups.md, gaps.md as they apply) with its candidates; the contracts you serve, as merged on dev (notes/mission-2/architecture/contracts/*.md), with their Versions; the symbols you cite, in spec/, as merged; docs/vocabulary/glossary.md (its words; none of section 8's avoided words).
+
+Write notes/mission-3/design/trade-studies/<part>.md in the house form, eight headings in order: Question, Sources, Alternatives, Criteria and weights, Scores, Robustness, Recommendation, Losing options and what would reopen them.
+- Alternatives: at least two real ones, always own code; each other alternative traces to a research candidate (name it); each tool with licence, last release and the date read (from its public page or repository; record the URL in Sources; public pages and repository files only, no private source).
+- Criteria trace to the contracts' invariants (`C-xx.n`) or the mission's goals; weights sum to one; every score has a reason.
+- Robustness: the house method (single-weight sweeps with flip points; 20,000 random exponential weight draws; 20,000 one-point cell shifts clipped 1 to 5; a stated seed), computed by a script you run in scratch (/private/tmp/claude-501/s/658110908725/scratchpad/<part>/), whose figures you paste; state the seed. If WP28-U1's checks are merged on dev (tests/scripts/test_trade_studies.py), your study must pass them; if not yet, follow U1's brief (work-packages/briefs/wp28-u1-brief.txt) for the form the check will read.
+- Recommendation: one of the five places (the core; the adapter or image build; a component's dependency; the custodian's tooling; the template game and test support); why a lighter tool or own code would not do, or that own code is chosen; a tool in the core needs a shown absence of a lighter route. Answer each physical choice the scope assigns to your study, or record it as left.
+- Cite contracts as `C-xx (Version n)` equal to the Version line at the commit you read (say the commit), and symbols as `path::Symbol`.
+- A contract you find wrong, incomplete or missing is a finding: record it under its own heading in the study's Recommendation (what, which clause, why), never edit a contract.
+- No new dependency: `pyproject.toml` and `uv.lock` unchanged.
+
+Radius: your one study file. Nothing else.
+
+Worktree and branch as the PM names them, from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots).
+
+Report: the recommendation and its place in two lines; the scores' leader and margin; the robustness figures; each physical choice answered or left; each finding; the sources with their dates; `uv run --frozen pytest -q tests/scripts/test_trade_studies.py` if it exists on dev; ruff format --check (Markdown python blocks); check_vocabulary alone then `echo rc=$?` on its own line; word count; head hash. Commit on the branch, no push.

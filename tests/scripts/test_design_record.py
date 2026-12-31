@@ -1527,26 +1527,65 @@ def test_an_item_applied_and_still_applied_is_not_named():
     )
 
 
-def test_every_item_that_was_applied_in_the_records_history_is_applied_now():
+HISTORY_FILE = "notes/mission-3/design/README.md"
+
+
+def history_of_index(root: Path = ROOT) -> list[str]:
+    """The texts of the index at each commit that touched it (oldest first), then the working copy as the head."""
     log = subprocess.run(
-        ["git", "log", "--format=%H", "--", "notes/mission-3/design/README.md"],
-        cwd=ROOT,
+        ["git", "log", "--format=%H", "--", HISTORY_FILE],
+        cwd=root,
         capture_output=True,
         text=True,
         check=True,
     ).stdout.split()
-    if not log:
-        pytest.skip("no history")
     texts = []
     for sha in reversed(log):  # oldest first
         shown = subprocess.run(
-            ["git", "show", f"{sha}:notes/mission-3/design/README.md"],
-            cwd=ROOT,
+            ["git", "show", f"{sha}:{HISTORY_FILE}"],
+            cwd=root,
             capture_output=True,
             text=True,
             check=False,
         )
         if shown.returncode == 0:
             texts.append(shown.stdout)
-    texts.append(INDEX.read_text(encoding="utf-8"))  # the working copy is the head
+    if log:
+        head = (root / HISTORY_FILE).read_text(encoding="utf-8")  # the working copy is the head
+        texts.append(head)
+    return texts
+
+
+def test_the_working_copy_is_the_head_of_the_history(tmp_path):
+    def git(*args: str) -> None:
+        subprocess.run(["git", *args], cwd=tmp_path, capture_output=True, check=True)
+
+    git("init", "-q")
+    target = tmp_path / HISTORY_FILE
+    target.parent.mkdir(parents=True)
+    target.write_text(applied_index("0.3"), encoding="utf-8")
+    git("add", HISTORY_FILE)
+    git(
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "commit",
+        "-q",
+        "--no-verify",
+        "-m",
+        "applied",
+    )
+    target.write_text(applied_index("0.3", status="ruled"), encoding="utf-8")  # uncommitted
+    assert status_regression_problems(history_of_index(tmp_path)) == [
+        "Q1: applied at an earlier commit, and ruled at the head"
+    ]
+
+
+def test_every_item_that_was_applied_in_the_records_history_is_applied_now():
+    texts = history_of_index()
+    if not texts:
+        pytest.skip("no history")
     assert status_regression_problems(texts) == []

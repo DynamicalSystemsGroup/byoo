@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 20:06: WP29 accepted
+
+- **Accepted by the ACE** at 20:06 (WP29-decisions), with Linux CI green at `e1155352`. Units: U1 (the text, `57b3d91f`), U2 (the playbook executable, `c59840ca`), U3 (the records, `30f4290c`), U3b (the working copy as the head, `79b9755b`). Nothing open.
+
+## Wed 30 Dec 2026, 20:01: U3b merged; WP29 ready for acceptance
+
+- **U3b** merged into `dev`: `history_of_index(root)` reads the record's history and appends the working copy as the head; a temporary repository whose uncommitted working copy reverts an item pins it (the mutation red on the test's own assertion; the newest-first mutation equivalent, since the check unions earlier statuses). Fix round: the temporary commit is independent of the user's git config (`--no-verify`, `commit.gpgsign=false`), passing under a failing template hook, signing on, and no global identity. Fresh review and delta check PASS. Gate: `scripts/check.sh --full` rc 0, 3,849 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `742d614d`.
+- **WP29 is ready for the ACE's acceptance.** The closing review's R-1 to R-9 were MET but for D1 and D2, both fixed in U3 and freshly reviewed; the ACE's two carry-forwards (applied stays applied; the working copy is the head) are in.
+
 ## Wed 30 Dec 2026, 19:31: U3 merged; U3b building
 
 - **U3** merged into `dev` at `30f4290c` after its fix round (D1, the planted case asserts the check's whole answer; D2, the check follows the contract a ruling landed in: an applied item's ids include its request's, read against the live README, a contract's birth Version reached) and a fresh full read PASS (every mutation red on an assertion; WP27's nine rows pass at their landing Versions). Gate: `scripts/check.sh --full` rc 0, 3,809 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `9af134eb`.

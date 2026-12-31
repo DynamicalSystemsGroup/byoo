@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 20:14: U5a held for U7a-3
+
+- **U5a** round 2 at `0043b79e`: identity first (the ACE's option (a)): a spent identity short-circuits at intake through one helper per site and is not decided again; a repeat raises only a decision event, marked repeat with the first move's state; a refused decision spends none; reds and mutations on assertions; battery 2,178 passed. An automated security review found the short-circuit ran before identification (C-B5.2); the ACE ruled identification first and the same actor only. `decide` cannot see the actor, so the actor's subject rides in identify's verdict (the ACE's way (1), no new wire). The kit's `Custodian.identify` is in the class U7a-3 is editing, so U5a holds unmerged until U7a-3 merges, then merges dev and adds the actor, two planted cases (an unverified credential refused at identification; another actor refused, seeing nothing of the first move) and two mutations, then the full fresh read. The head is not mergeable until then.
+
+## Wed 30 Dec 2026, 20:01: U7a-2 merged; U7a-3 building
+
+- **U7a-2** merged into `dev` at `073c0967` after three rounds (round 2: seven false names renamed with their citations, the declining-store tests rewritten against a bound pipeline, the read-event check restored, a versions assertion for sensing; round 3: five live citations in `notes/mission-2/functional/README.md`, one assertion). Gate: `scripts/check.sh --full` rc 0, 3,623 passed, 4 skipped, 6 xfailed (the drop is the deleted and collapsed tests); Linux CI green at gate merge `72e6b638`. Intended effects: the clock-stamp shift in the clock test. Forced: `work-packages/WP23-rename-list.md`. Files born after P need no pruning row (the ACE).
+- **U7a-3** (the spec's component, the forced records, R-9's grep empty) building, beside U5a; it touches no `advance` or `actuate`.
+
 ## Wed 30 Dec 2026, 19:54: U4b merged; U5a building; U7a-2 in its last check
 
 - **U4b** merged into `dev` after two rounds (round 1's red was a crash; one transition table per example, read by `tau` and `TRANSITIONS`) and a fresh review PASS (`tau` identical over the whole action × position grid; TRANSITIONS equals PARAMS, so nothing changes today; every mutation red on the assertion). Minimal unchanged: its `tau` is total over PARAMS. Gate: `scripts/check.sh --full` rc 0, 3,848 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `bc80e464`.
