@@ -1014,3 +1014,10 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** on the mission. Design before code (R-18) holds: every study's call is recorded (04:49), every finding sorted (04:54), and phase 4's inputs are listed in the index. Lean stack: no study adds a core dependency, `uv.lock` unchanged; the adapter's only dependencies are `mcp` and Click, chosen by S12, and enter in phase 4. The vacuous vocabulary step is closed (U11a); the per-word sweep is a phase 4 deferral.
 - **Clean-up:** no processes of mine; no WP or ci branches left; one worktree beyond the main checkout (the closing review's), PM13's.
 - **PM:** PM13 is about fifteen hours in. Phase 3's build units are done, a natural boundary: PM14 (card task_c682e2c8, still unstarted) takes phase 4. The hand-over in `work-packages/handover-PM14.md` is refreshed by PM13 at WP28's acceptance.
+
+### Step-back, Thu 31 Dec 2026, 07:13 (ACE)
+- **Measured (05:13 to now):** one merge to `dev`: WP28-U16, request 6 (`4ad2f97e7`). No package accepted. CI green on `dev` (`85ea1eb5`). No units in flight since about 05:50. Load about 3.
+- **Remaining work:** flat by design: no build unit remains before the design acceptance. Request 6 (fourteen questions) and the ten completed changes for his review were sent to him at about 05:3x, in one sitting. The critical path is his answers, then the applying package (scoped from them), then WP28's acceptance as the design acceptance and phase 4. Flat here is a gate, not a stall: nothing under the mandate can move the path, and no unit is started speculatively against his rulings.
+- **Strategy:** on the mission. Design before code (R-18) is held at its gate. Lean stack is unchanged (`uv.lock` unchanged; core dependencies none).
+- **Clean-up:** no processes of mine; no worktrees beyond the main checkout; no WP or ci branches.
+- **PM:** PM13 stands by, with the hand-over current. A quiet point and the phase boundary: PM14 (card task_c682e2c8) takes the applying package and phase 4 once he starts it; until then PM13 carries on.
