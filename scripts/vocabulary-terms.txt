@@ -26,7 +26,7 @@
 #   seat -> role_at_stage, listings      knob -> action      panel -> listed_variables
 #   instrument -> listing                interlock -> guard
 #   (the picture's words: `crew-stations.md` keeps them as its rows; spec/ and tests/ name the code by the glossary's words)
-# In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
+# In, by the ACE's call: `verbose` (retired).
 # In, by the ACE's call, for one kind: `attribute: logging`, the attribute `d.logging`, the ledger slot's old
 # name. A term written `kind: words` is a hit in names of that kind only (the kinds are those of the extractor:
 # attribute, function, keyword argument, ...), so the standard library's `logging` (`import logging`,
@@ -55,9 +55,8 @@
 # renamed with its data by the unit that renames the data, as a row of the rename list's test ids, and the sorted
 # search covers them.
 #
-# [allowed] lists names, as words in sequence, that hold a term and are allowed whole: the block that persists
-# the verbose store keeps its names, and `planted` and `planting` are the ordinary verb (a planted fault in a test's
-# name), which the inflection rule would take for the retired noun `plant`. A name that holds one of these and the bare term elsewhere is still a hit.
+# [allowed] lists names, as words in sequence, that hold a term and are allowed whole: `planted` and `planting` are
+# the ordinary verb (a planted fault in a test's name), which the inflection rule would take for the retired noun `plant`. A name that holds one of these and the bare term elsewhere is still a hit.
 
 step
 land
@@ -86,7 +85,5 @@ measurement
 fitting
 
 [allowed]
-verbose store
-verbose persistence
 planted
 planting

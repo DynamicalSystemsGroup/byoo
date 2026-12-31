@@ -2,6 +2,17 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Wed 30 Dec 2026, 20:45: seven studies ready behind U1a; S12 reworked; U1 cut
+
+- **Ready behind U1a:** S1, S3, S6, S7, S8, S10 and S13. Each passed a fresh review and at least one delta review, with a blind score check and its figures reproduced under the one generator. The PM checked each one's last wording-only round against its diff. Points of note:
+  - **S6:** "the core holds A; A and B are not ranked", since the core is the same under both.
+  - **S8:** the reading's time form is answered as a physical choice (the ACE). Its finding is that C-B1.5's test contradicts `observation`'s one-sensor rule, and it goes to him.
+  - **S10:** the per-call deadline is a finding against C-B2.6. Its other two findings are phase 4 inputs.
+  - **S13:** lock-as-locked and digest naming are answered physical choices, with no finding (the ACE's test).
+- **S12** (the adapter): the review found C1 over-weighted (the core is free in every option, and packages were counted twice) and upkeep under-scored. The ACE ruled that C-B5.19 already places the SDK behind one seam, so S12 recommends B as the working choice (`mcp` 2.x behind a one-file seam, with `argparse`). Point 17's spike confirms the SDK line. A returns only as a C-B5.19 change request naming a failed spike check. The spike runs in U15 if it fits under the load guard; otherwise it is phase 4's first adapter task, and U15's plan says which. The credential's carriage stays with S12; which value, who verifies it, and per-process fixing go to S4. Rework in flight.
+- **U1** reached 1,050 lines, against a bound of about 600. On the ACE's direction it is cut: U1a (the skeleton, coverage and form checks) goes first, and U1b (the numbers) follows. Studies merged before U1b are rechecked when it lands.
+- **Load:** new agents were held while the one-minute average was above 20 (peaking at 28, mostly from outside the project), and resumed as it fell.
+
 ## Wed 30 Dec 2026, 20:33: S3 ready behind U1; S8 written; review rounds
 
 - **S3** (metrics, `c1ae53b2`): the delta review was PASS WITH FIXES.

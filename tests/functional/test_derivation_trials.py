@@ -14,7 +14,6 @@ from functional import byoo
 from functional.examples import eligibility, letters, minimal, traceability
 from functional.glossary import ROOT
 from functional.model import Tier
-from support.block import with_verbose_persistence
 
 TRIALS = ROOT / "work-packages" / "WP14c-trials"
 ALL = {**byoo.WIRES, **byoo.CROSS}
@@ -35,6 +34,12 @@ RETIRED_PORTS = {
     "queries": "questions",
     "losses": "metrics",
 }  # a port, and a type, as the trials called them
+RETIRED_BLOCKS = {
+    "verbose " + "persistence"
+}  # the trials' block 17, with its wire W-42 and the mark χ:
+RETIRED_WIRES = {
+    "W-42"
+}  # the base has no persistence component, so a trial's row for either is skipped
 RETIRED_TYPES = {
     "Answer": "MoveResult",
     "Proposal": "Move",
@@ -50,20 +55,14 @@ def current(name: str) -> str:
     return RETIRED.get(block, block) + dot + RETIRED_PORTS.get(port, port)
 
 
-def bound(deployment):
-    """The rig's binding with the block ``verbose persistence`` bound."""
-    return with_verbose_persistence(deployment.binding(), True)
-
-
 CASES = {
-    "letters": lambda: bound(letters.Office()),
-    "eligibility": lambda: bound(eligibility.Board()),
-    "minimal": lambda: bound(minimal.Desk()),
+    "letters": lambda: letters.Office().binding(),
+    "eligibility": lambda: eligibility.Board().binding(),
+    "minimal": lambda: minimal.Desk().binding(),
     "minimal, χ off": lambda: minimal.Desk().binding(),
-    "positions-only": lambda: bound(minimal.Desk(minimal.Review(coupled=False))),
+    "positions-only": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
     "positions-only, χ off": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
-    "traceability": lambda: traceability.Office().binding(),  # the block unbound
-    "traceability, χ on": lambda: bound(traceability.Office()),
+    "traceability": lambda: traceability.Office().binding(),
 }  # fmt: skip
 
 
@@ -74,7 +73,8 @@ def text(trial: str) -> str:
 def expand(cell: str) -> list[str]:
     """``"W-5..W-10"``, ``"W-49–W-52"`` or ``"W-47, W-48"`` as the ids it names."""
     pairs = re.findall(r"W-(\d+)(?:\s*(?:\.\.|–|—)\s*W-(\d+))?", cell)
-    return [f"W-{i}" for a, b in pairs for i in range(int(a), int(b or a) + 1)]
+    ids = [f"W-{i}" for a, b in pairs for i in range(int(a), int(b or a) + 1)]
+    return [i for i in ids if i not in RETIRED_WIRES]
 
 
 def tables(trial: str) -> list[list[tuple[list[str], list[str]]]]:
@@ -83,7 +83,8 @@ def tables(trial: str) -> list[list[tuple[list[str], list[str]]]]:
     for line in [*text(trial).splitlines(), ""]:
         if line.startswith("| W-"):
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            cur.append((expand(cells[0]), cells))
+            if ids := expand(cells[0]):  # a row of a retired wire is skipped, the table goes on
+                cur.append((ids, cells))
         elif cur:
             out, cur = [*out, cur], []
     return out
@@ -138,11 +139,10 @@ def misread(rows) -> list[str]:
     return issues
 
 
-def column(rows, col: int, hooked: bool = True) -> set[str]:
-    """The ids a presence column marks present: ✓, and χ where the hookup is bound. B's f and D's c are the
+def column(rows, col: int) -> set[str]:
+    """The ids a presence column marks present: ✓ (χ marked only the retired wire). B's f and D's c are the
     folded convention (present unfolded, or only as the constant on the target port): absent."""
-    yes = ("✓", "χ") if hooked else ("✓",)
-    return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
+    return {i for ids, cells in rows for i in ids if cells[col].startswith(("✓", "χ"))}
 
 
 # Per trial: each wire table's columns of presence, the case each reads, and the resolution it is compared
@@ -168,9 +168,8 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 def test_each_trial_s_wire_set_is_the_code_s_for_each_game_it_derived(trial, spec):
     table, col, case, wires_of = spec
     rows, binding = tables(trial)[table], CASES[case]()
-    hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound
-    assert column(rows, col, hooked) - CROSS == wires_of(binding), case
-    assert column(rows, col, hooked) & CROSS == CROSS
+    assert column(rows, col) - CROSS == wires_of(binding), case
+    assert column(rows, col) & CROSS == CROSS
 
 
 def test_trial_a_s_letters_table_lists_the_code_s_wires():
@@ -196,9 +195,10 @@ def test_trial_d_s_c_marks_are_the_wires_out_of_folded_blocks_and_its_totals_cou
         tuple(map(int, t))
         for t in re.findall(r"(\d+) in-step, plus W-47 to W-52: (\d+)", text("D"))
     ]
-    assert totals == [(len(unfolded(binding)), len(unfolded(binding)) + 6),
+    gone = len(RETIRED_WIRES)  # the trial's counts for χ = ⊤ include the retired W-42
+    assert totals == [(len(unfolded(binding)) + gone, len(unfolded(binding)) + gone + 6),
                       (n := len(inside(CASES["traceability"]())), n + 6)]  # fmt: skip
-    assert f"With χ = ⊤: {len(inside(CASES['traceability, χ on']())) + 6}." in text("D")
+    assert f"With χ = ⊤: {n + gone + 6}." in text("D")
 
 
 BLOCK_TABLES = {"A": ("letters", "eligibility"), "B": ("minimal", "traceability"),
@@ -218,6 +218,8 @@ def test_each_trial_s_block_tables_give_the_code_s_roles_tiers_order_and_statuse
     for line in [*text(trial).splitlines(), ""]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         cells = cells[1:] if cells[0].isdigit() else cells
+        if line.startswith("|") and cells[0] in RETIRED_BLOCKS:
+            continue  # a row of the retired block is skipped, the table goes on
         if line.startswith("|") and current(cells[0]) in BLOCKS and len(cells) > 3:
             cur.append([current(cells[0]), *cells[1:]])
         elif cur:

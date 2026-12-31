@@ -8,7 +8,9 @@ Do: make each live description of the base as it stands agree with the specifica
 - notes/mission-2/functional/spec.md sections 2.4, 4.5 and 6.6;
 - the functional glossary's entry "persisting hookup bound" (rewrite or remove, as the remaining text needs);
 - notes/mission-2/physical/decisions/PD-4-log-store.md's prose where it names verbose_store;
-- FA-1.md, overbuild.md and terms.md, only where they describe the base as it stands.
+- FA-1.md, overbuild.md and terms.md, only where they describe the base as it stands;
+- notes/mission-2/logical/README.md line 3 ("twenty blocks" is now nineteen), and any other live count of blocks, wires, stores or bound slots in notes/mission-2 outside U7a-3's radius (grep "twenty blocks\|47 wires\|six stores\|eight bound");
+- notes/mission-2/functional/README.md's rows citing FR-35: history rows stay, but if a live row cites FR-35, note it is folded into FR-36.
 Leave history rows, sprint notes and any text that records what was true at an earlier date. Where a description is history in a live file, mark it as such in a few words rather than deleting it.
 Then the R-9 grep (as tests/scripts/test_no_persistence_component.py runs it) stays empty; extend it to these files only if its pattern already covers notes; do not widen the test.
 
@@ -17,3 +19,8 @@ Radius: exactly the files above (the ACE's exception, for U7a-4 only). Nothing i
 Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U7a4, branch WP27-U7a4, from origin/dev after U7a-3 merges. Before reporting: merge current dev; `git diff origin/dev HEAD` (two dots), accounting for every removed line.
 
 Report: each file and what changed, each passage left as history and why; `uv run --frozen pytest -q tests/scripts` (background, wait on its notification); ruff format --check; check_vocabulary alone then `echo rc=$?` on its own line; head hash. Commit on the branch, no push.
+
+Added after U7a-3's delta review: these live descriptions remain in records that the R-9 test does not grep:
+- notes/mission-2/logical/boundaries.md: S_chi (about lines 40, 88, 108 and 123); "persisting hookup" (about lines 116, 288 and 316); and "the check above counts 27 names" (about line 320), where the check now counts 25.
+- notes/mission-2/functional/spec.md: "verbose persistence" and "persisting hookup" (about lines 273-277 and 548), and the "verbose store" row (about line 289).
+Grep both files for S_chi, persist, verbose store and verbose persistence, and fix every live hit.
