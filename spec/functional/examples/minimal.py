@@ -248,9 +248,9 @@ class Desk:
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(
-                ("positions", "observation", "last", "afforded", "reports", "status")
-            )
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
         last = None if held.y is None else held.y[1]
         obs = {

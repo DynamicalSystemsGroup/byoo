@@ -343,9 +343,9 @@ class Floor:
         """The adapters, exact: each record's value and token as the systems of record hold it, its source, now."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(
-                ("positions", "observation", "last", "afforded", "reports", "status")
-            )
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         obs = {
             k: Read(*world[k], "work queue", held.n, "queue listing", instant(held.n))
             for c in held.sigma

@@ -151,3 +151,14 @@ def test_a_receipt_that_names_no_queued_move_is_raised_as_an_event_and_changes_n
         done
     ]
     assert x["held"].sigma["b1"] == Pos("inside")
+
+
+def test_an_unmatched_receipt_is_raised_when_the_draft_is_refused_at_intake():
+    ev, x = rig()
+    x, _ = ev.resolve(x, ask("enter", "b1"))
+    stray = Receipt("b1", 9, "done")
+    x, v = ev.resolve(x, ask("bogus", "b2", receipts=(stray,)))
+    assert isinstance(v["decide.decision"], Refusal)
+    raised = [e.payload["receipt"] for e in v["raise events.events"] if e.kind == ex.UNMATCHED]
+    assert raised == [stray]
+    assert ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}

@@ -461,9 +461,9 @@ class Office:
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(
-                ("positions", "observation", "last", "afforded", "reports", "status")
-            )
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         keys = self.letters.reads(u, held.sigma)
         obs = {
             key: Read(*world[key], "letters", held.n, "letter register", instant(held.n))

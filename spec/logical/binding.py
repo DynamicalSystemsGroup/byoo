@@ -98,7 +98,7 @@ def observation(
             ex.settle(i["held"], i.get("receipts", ())),
         )  # a late receipt settles first
         if u is None or ex.ended(i["after"]):
-            none = dict.fromkeys(("positions", "observation", "last", "afforded", "status"))
+            none = dict.fromkeys(("positions", "observation", "last", "afforded")) | {"status": {}}
             return none | {"reports": ex.unmatched(stray) or None}
         news = [(s, k) for s in sensors for k in s.news(held.n)]
         keys = {*decl.records(u.action, u.case, u.params, held.sigma), *(k for _, k in news)}

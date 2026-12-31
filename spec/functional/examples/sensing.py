@@ -253,9 +253,9 @@ class Post:
     def observation(self, i: Mapping) -> dict:
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(
-                ("positions", "observation", "last", "afforded", "reports", "status")
-            )
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
         news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
         self.seen |= ext  # a reading first seen now is not a change

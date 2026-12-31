@@ -468,9 +468,9 @@ class Office:
         u, held, world = i["move"], i["held"], i["world"]
         # no system of record is read (W-13): report it next time
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(
-                ("positions", "observation", "last", "afforded", "reports", "status")
-            )
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
+                "status": {}
+            }
         ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
         news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
         self.seen |= ext  # a record first seen now is not a change
