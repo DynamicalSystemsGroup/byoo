@@ -8,7 +8,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 |---|---|---|---|---|
 | WP27-U5d | merged | `51cc38f2` | merged after its gate (rc 0, CI green) | none; S2 cites `51cc38f2` |
 | WP27-U5c + WP27-U5e | `WP27-U5c` (`4c545fe08`), `WP27-U5e` (`77ae8372b`, cut from U5c), worktrees `../byoo-wt/WP27-U5c`, `../byoo-wt/WP27-U5e` | `77ae8372b` | U5e in fresh review (a structural replay guard: `Block.around` on the model, set for `actuate` in `byoo.py`, applied by the Evaluator over the declaration's blocks; `Base` and `Evaluator.around` deleted) | on PASS: one gate for both, merging `WP27-U5e` (it contains U5c); never U5c alone (the ACE's condition is unmet without U5e). U5e must take `dev` first if U5d merged: anchors in `notes/mission-3/examples/*.md` are renumbered by both, so recompute them with `tests/scripts/test_examples_anchors.py`, never by hand |
-| WP28-U10, S2 rules | `WP28-S2`, `../byoo-wt/WP28-S2` | `b69c6df83` | reviewed (PASS WITH FIXES); held for U5d | after U5d merges, the writer (or a new one) applies the ACE's 22:45 ruling (WP28-decisions): A's criterion 1 scored against the fixed code citing U5d's merge commit; the one cell that flips the lead named, with what would move it; if B's data form rules out this class of defect, that goes in B's cells with a reason, not a dock on A; criterion 3 stays docked for finding 2(c). Then numbers rerun, a delta review, and the study gate |
+| WP28-U10, S2 rules | `WP28-S2`, `../byoo-wt/WP28-S2` | `b69c6df83` | reviewed (PASS WITH FIXES); rework sent to its writer after U5d merged (`51cc38f2`), with the ACE's 22:45 ruling: A's criterion 1 against the fixed code citing `51cc38f2`; the flipping cell named; B's by-construction reason in B's cells; criterion 3 still docked; finding 2(a), (b) marked fixed | on the writer's report: check that only rules.md changed and the numbers checks pass; a delta review under the study review brief, with the numbers rerun; then the study gate (a gate tree, `check.sh --full`, CI) |
 
 No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
@@ -19,7 +19,7 @@ No other unit is in flight. Remove each worktree, branch and `ci/` branch after 
 
 ## For the ACE
 
-- **Scope:** WP27's scope lists `state_check` and `listing.py` under *Not* (WP26's). The ACE assigned U5d (`state_check`) to WP27 at 22:45; a scope amendment row may be wanted. U5c's `.but` in `listing.py` is reverted by U5e, so check the net diff there at the gate.
+- **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
 - **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add: S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9), when S2 merges. S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
 
 ## Standing rules from today
