@@ -186,7 +186,7 @@ A contract found wrong, incomplete or missing is recorded here and sent to him a
 | S11 note | `listed()` actuates nothing, so C-B5.18's guard does not apply to it (the 02:37 row calls it S11's F2) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: not a defect; a one-line docstring reason by WP27-U8b |
 | S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | request 6, 6.12 | settled in the text for his sixth sitting (C-B5.22), after request 8, 8.4 (sorted Thu 31 Dec 2026, 04:54) |
 | S12 F2 | The research record has no entry for the adapter (a records note) | S12 | none: records note (Wed 30 Dec 2026, 20:45) | kept as a records note (Wed 30 Dec 2026, 20:45) |
-| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | request 8, 8.5 |
+| V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | request 6, 6.13 | settled in the text for his sixth sitting (C-P4, C-B3, C-K5, C-K6; the glossary's *bundle* and section 9 row) |
 | V2 | *answer* names two senses: a guard's reply and an adapter's reply | WP27 vocabulary review | request 6, 6.14 | awaits his sitting |
 
 ### Items for his sight
@@ -219,12 +219,12 @@ Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physic
 
 | File | Marker | Choice | Status | Study |
 |---|---|---|---|---|
-| README.md | No physical choice | The canonical byte form for hashing, versioned with the envelope (S5) | answered | S5 |
+| README.md | No physical choice | The canonical byte form for hashing, versioned with the bundle (S5) | answered | S5 |
 | adapter.md | C-B5.10 | Whether the estimate may be gated on the role check (S4) | answered | S4 |
 | adapter.md | C-B5.16 | How a case's position is held (S9) | answered | S9 |
 | adapter.md | Where a case's position lives | Its form, and whether a read of the log by case may re-establish it (S9) | answered | S9 |
 | adapter.md | The estimate across a listing | Whether the estimate may be gated on the role check, for a listing (S4) | answered | S4 |
-| bindings.md | Clause, item (b) | The envelope's canonical byte form and its hash (S5) | answered | S5 |
+| bindings.md | Clause, item (b) | The bundle's canonical byte form and its hash (S5) | answered | S5 |
 | bindings.md | C-B3.16 | The bound and the byte form of the call's line (S11) | answered | S11 |
 | couplings.md | Open point 9 | The acceptable-range gate's form, named in C-K4's rests-on (S3) | left | the ACE's row of Thu 31 Dec 2026, 04:54: a phase 4 input, chosen beside S3's emit route; C-K4 fixes what the gate decides and only its form is open |
 

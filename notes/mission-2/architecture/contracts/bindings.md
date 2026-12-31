@@ -103,7 +103,7 @@
 **Interface.**
 
 - **Two faces.** The **event schema**: the bundle every event carries and its schema version. The **append and the line**: the base hands each entry to the pipeline the custodian binds (LB10, OB3) and gives one line per call (C-B3.16). The base keeps no store (C-B3.17). The ledger slot declares neither face (C-P4.4). Where these clauses say append, they mean the pipeline's.
-- **The bundle**, at the logical level. The base builds it and the event's content hash; the ledger slot cannot alter it (rec 5; C-P4.4). Rec 5 recommends CloudEvents as the study's choice (`logging-form.md` D), byoo's fields as extensions, a recommendation and not a requirement: any bundle carrying the same fields may be substituted. In `spec/` it is still `Envelope`, with `TimedEnvelope`, `refuse_envelope` and `ENVELOPE`, renamed `Bundle`, `TimedBundle`, `refuse_bundle` and `BUNDLE` after his review.
+- **The bundle**, at the logical level. The base builds it and the event's content hash; the ledger slot cannot alter it (rec 5; C-P4.4). Rec 5 recommends CloudEvents as the study's choice (`logging-form.md` D), byoo's fields as extensions, a recommendation and not a requirement: any bundle carrying the same fields may be substituted. In `spec/` it is still `Envelope`, with `TimedEnvelope`, `refuse_envelope` and `ENVELOPE`, to be renamed `Bundle`, `TimedBundle`, `refuse_bundle` and `BUNDLE` after his review.
 
 | Field | What it holds |
 |---|---|
