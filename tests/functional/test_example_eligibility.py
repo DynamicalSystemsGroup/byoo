@@ -6,10 +6,11 @@ Each test is named for what it shows, so that the functional requirements can ci
 import pytest
 from functional import byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
-from functional.evaluate import Evaluator, ValueTypeError, run
+from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
 from functional.model import Binding, Filling, Tier, WrongTierError
 from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}  # a4 meant to change
 BAD = {**V2, "min_age": 16}  # also lets a1 in, which it does not declare: one unexpected change
@@ -111,15 +112,16 @@ def test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_wri
 def test_under_the_empty_roles_slot_every_verified_actor_holds_none_and_the_unverified_none():
     board = Board()
     r = play(board, [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT])
-    by = {z.env.actor.subject: z.env.roles for z in board.store if z.env.actor}
+    kept = record(board, r.values)
+    by = {z.env.actor.subject: z.env.roles for z in kept if z.env.actor}
     assert by == {"ivy": frozenset({"none"}), "oto": frozenset({"none"})}  # claims or none
     assert board.tokens["tok-ivy"].claims and not board.tokens["tok-oto"].claims
-    unverified = [z for z in board.store if z.env.n == 2]
+    unverified = [z for z in kept if z.env.n == 2]
     assert unverified and all(z.env.actor is z.env.roles is None for z in unverified)
     assert refusals(r.outputs[2]) == (("identify", ("credential not verified",), ("credential",)),)
     assert ("role check", "an earlier stage ended the action") in decision(r.outputs[2]).skipped
     assert r.trajectory[3]["held"] == HeldState({"p1": Pos("amend")}, ((0.0,), 0), 3)
-    assert "tok-" not in repr(board.store)
+    assert "tok-" not in repr(kept)
     assert Eligibility().role_assignment({"actor": None}) == {"roles": None}
 
 
@@ -127,7 +129,7 @@ def test_the_author_may_review_and_release_their_own_amendment():
     board = Board()
     r = play(board, [AMEND, SUBMIT, PASS, TAKE_READING, RELEASE])
     assert all(isinstance(decision(o), Permissible) for o in r.outputs)
-    actuations = [z for z in board.store if z.env.kind == "actuation"]
+    actuations = [z for z in record(board, r.values) if z.env.kind == "actuation"]
     actuated = {z.payload["position"]: z.env.actor.subject for z in actuations}
     assert actuated[Pos("amend")] == actuated[Pos("review", status="approved")] == "ivy"
     assert actuated[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
@@ -160,7 +162,8 @@ def test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_ac
 def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric():
     board = Board()
     r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": BAD})])
-    estimates = [z.payload["estimate"] for z in board.store if z.env.kind == "decision"]
+    kept = record(board, r.values)
+    estimates = [z.payload["estimate"] for z in kept if z.env.kind == "decision"]
     assert [e.delta for e in estimates] == [(0.0,), (1.0,)]
     assert estimates[1].l_hat == (1.0,)
     assert refusals(r.outputs[1]) == (("rule check", ("improvement rule broken",), ("amend",)),)
@@ -177,7 +180,9 @@ def test_the_metric_reads_every_held_case_not_only_the_move_s():
     x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
     board = Board()
     r = play(board, [AMEND, TAKE_READING], x0)
-    estimate = next(z.payload["estimate"] for z in board.store if z.env.kind == "decision")
+    estimate = next(
+        z.payload["estimate"] for z in record(board, r.values) if z.env.kind == "decision"
+    )
     assert estimate.l_hat == (1.0,) and estimate.delta == (0.0,)  # p2's change counts for p1's
     assert r.trajectory[-1]["held"].y == ((1.0,), 1)
 
@@ -185,7 +190,8 @@ def test_the_metric_reads_every_held_case_not_only_the_move_s():
 def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submit_stale():
     board = Board()
     r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": SAME})])
-    assert [z.env.kind for z in board.store if z.env.n == 1] == ["decision", "actuation"]
+    kept = record(board, r.values)
+    assert [z.env.kind for z in kept if z.env.n == 1] == ["decision", "actuation"]
     assert [o["reply.result"].move_result.written for o in r.outputs] == [("draft",)] * 2
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
     _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check

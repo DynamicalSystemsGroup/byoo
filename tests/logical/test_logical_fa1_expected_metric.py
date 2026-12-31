@@ -264,19 +264,16 @@ def test_logical_fa1_the_expected_metric_needs_a_metric_part():
 
 
 def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55():
-    floor, _, _, ev = machine()
+    _, _, _, ev = machine()
     x = at_what_if(ev)
-    floor.store.clear()
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     assert processed(v) == v["metric evaluation.processed"]  # W-54: the value reaches reply
     assert (
         v["metric evaluation.estimate"] is None
     )  # no estimate on W-24's port: the resolution computes none
     assert v["metric evaluation.metrics"] is None
-    (decision,) = [z for z in floor.store if z.env.kind == "decision"]
-    assert decision.payload["processed"] == processed(
-        v
-    )  # W-55: the persisting hookup records it whole
+    (decision,) = [z for z in g.record([v]) if z.env.kind == "decision"]
+    assert decision.payload["processed"] == processed(v)  # W-55: the event carries it whole
     assert decision.payload["estimate"] is None
     # and no wire takes it to decide, actuate or advance: the verdict and the world are those of no result
     assert isinstance(v["decide.decision"], Permissible)
@@ -314,8 +311,8 @@ def analysis(seed: int) -> dict[str, object]:
     return {
         "seed": seed,
         "resolutions": len(run.resolutions),
-        "measured": tuple(g.measured(floor.store)),
-        "residuals": tuple(w.residual for w in g.windows(floor.store)),
+        "measured": tuple(g.measured(run.record)),
+        "residuals": tuple(w.residual for w in g.windows(run.record)),
         "failed": diagnosis.failed,
     }
 

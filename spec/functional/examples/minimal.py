@@ -54,6 +54,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import ClassVar
 
 from functional import base as ex
 from functional import byoo as b
@@ -219,6 +220,9 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 class Desk:
     """The rig: an authority, adapters and systems of record in memory, and the persisting hookup."""
 
+    versions: ClassVar[Mapping[str, str]] = {"document review": VERSION}
+    """The versions in force its entries carry."""
+
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     store: list[ex.Entry] = field(default_factory=list)
@@ -262,7 +266,7 @@ class Desk:
         return {"move_result": move_result, "world": world}
 
     def persist(self, i: Mapping) -> dict:
-        entries = tuple(ex.entry(e, versions={"document review": VERSION}) for e in i["events"])
+        entries = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
         self.store.extend(entries)
         return {"entries": entries}
 

@@ -18,11 +18,12 @@ from functional.base import (
     Ruling,
     Shock,
 )
-from functional.evaluate import Evaluator, run
+from functional.evaluate import Evaluator
 from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
 from functional.model import Binding
 from support.hookup import with_persisting_hookup
+from support.record import record, run
 
 U = Act("write", "c1", {"text": "t"})
 
@@ -178,7 +179,7 @@ def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_p
     monkeypatch,
 ):
     loud = Reporting()
-    _amend(loud)
+    r = _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
     assert loud.sent == [
         (),
@@ -186,8 +187,8 @@ def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_p
         (report,),
     ]  # observation reports it on W-53 the resolution after it actuated
     (z,) = [
-        z for z in loud.store if z.env.kind == report.kind
-    ]  # the persisting hookup keeps it whole
+        z for z in record(loud, r.values) if z.env.kind == report.kind
+    ]  # the event keeps it whole
     assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
     assert z.payload == report.change and z.env.provenance == "observed"
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
