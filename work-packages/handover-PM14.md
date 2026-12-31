@@ -4,24 +4,31 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 
 ## Units in flight
 
-Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 at `47c866fd7`). WP28's units are all merged, and its closing review found no open defect (WP28-progress). No unit is in flight; the last one:
+Updated Thu 31 Dec 2026, 08:33 by PM13, handing over to PM14. WP26, WP27 and WP29 are accepted (WP27 at `47c866fd7`). WP28's units are all merged, and its closing review found no open defect (WP28-progress). No unit is in flight; the last one:
 
 | Unit | Branch, worktree | State | Next step |
 |---|---|---|---|
-| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | sent to him by the ACE with the items for his sight (WP28-decisions); stand by for his rulings, no new units until then; then the applying package, scoped by the ACE, and WP28's acceptance |
-| WP30 scope, the sequencing engine | `work-packages/WP30-scope-of-work.md` on `dev` | drafted 08:29 by PM13; drift review and two delta reviews clean | with the ACE for approval (WP28-decisions 08:18); then its units (spike, research, design); WP31 applies 6.1 (c), 6.7 (b) and 6.14, scoped by the ACE; WP28's acceptance waits for both |
+| WP28-U16, request 6 | merged at `4ad2f97e7` | done: reviewed, gated (rc 0, CI green) | sent to him by the ACE; his sitting of Thu 31 Dec 2026 ruled or folded every question (see Order) |
+| WP30 scope, the sequencing engine | `work-packages/WP30-scope-of-work.md`, committed at `ce392c66d` | drafted 08:19, revised 08:24 and for 6.14 at 08:28; a fresh drift review and two delta reviews are clean; `scripts/check.sh` rc 0 | sent to the ACE for approval with seven defaults and no open decision; on approval, write `WP30-decisions.md` and run its units (U1 the spike; U2a to U2c the research; U3 the design, trace and request 7; U4 his changes) |
 
 ## Order
 
-- **Request 6 (R-10; the ACE, WP28-decisions 05:15):**
-  - The fourteen findings awaiting his sitting are: S1 F1, S2 F1, S4 F2, S5 F1 (remainder), S5 F3, S5 F4, S7 F1, S8 F1, S9 F1, S9 F2, S10 F1, S12 F1, V1 and V2.
-  - They are put to him as one request, in the form of requests 1 to 5. The ACE sends it with the items for his review as one sitting, at his next session.
-  - The fresh review checks for leaning (today's behaviour first, no preference), the form (the check), and a real test behind each evidence line.
+- **Request 6's sitting, Thu 31 Dec 2026 (WP28-decisions, 07:57 to 08:32; his words in `notes/inputs/sequencing-engine.md`):**
+  - **Ruled:**
+    - 6.1 (c): the state check refuses.
+    - 6.3: a move identity is scoped by its actor.
+    - 6.7 (b): Interface + core.
+    - 6.14, at 08:28: the glossary gains *signal* (what reaches the core from a subsystem; a player's request is not one) and *verdict* (the three-valued return of a guard, the role check, the state check and identification). Section 9's *answer* line narrows the word to an oracle's. The contracts' two "answer of an adapter and a guard" become "a guard's verdict" and "the adapter's reply", and C-B5's Version is raised.
+  - **Folded into WP30, the sequencing engine:** 6.2 (his (c), reopened), 6.3 as an input, 6.4 to 6.6, and 6.8 to 6.13.
+  - **The ten changes made under the mandate (08:32):** nine stand. He reopened item 2: a game may have one or more configured potentials, and rules may admit a move only if its expected change in potential is nonpositive, or strictly negative with a coefficient. The applying package:
+    - rewords the glossary (the introduction, *metric*, *potential*, *unquantified*) and the crosswalk;
+    - checks that the contracts and `spec/` can express and enforce that rule (C-P2's improvement rule, `spec/logical/oracles.py`). A gap there is a finding for him, not an edit;
+    - marks the ten sight-table rows as seen on this date, item 2 as reopened.
 - **Then:**
-  1. His rulings are recorded.
-  2. An applying package is scoped and merged; it is the ACE's to scope.
-  3. WP28 is accepted as the design acceptance (D-6).
-- **The closing review's verdict stands** otherwise. Re-run it only on what the applying package changes.
+  1. The ACE approves WP30's scope; its units run. Its text goes to him; his changes are made; the ACE accepts it.
+  2. WP31, the applying package, is scoped by the ACE. It covers 6.1 (c), 6.7 (b), 6.14 and item 2 (the potential), and may run beside WP30. Its text lands first where the two share a clause (C-P2.5) or a glossary entry.
+  3. WP28 is accepted as the design acceptance (D-6), after both, so that he reviews the whole design at one level.
+- **The closing review's verdict stands** otherwise. Re-run it only on what WP30 and WP31 change.
 
 ## For the ACE
 
