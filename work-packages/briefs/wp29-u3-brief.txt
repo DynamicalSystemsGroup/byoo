@@ -1,0 +1,17 @@
+UNIT WP29-U3 (last): the records (D-4), then WP29's fresh closing review of R-1 to R-9 (launched by the PM after this records part, on its branch).
+
+Agent: records keeper and Python developer, model Sonnet. Test first where a check can say it.
+
+Read first, to the end: /Users/z/Documents/GitHub/byoo/work-packages/briefs/wp26-brief-common.txt (every rule holds; read WP29 for WP26 in its unit-id rule), then this brief.
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP29-U3 (branch WP29-U3, cut from dev after WP26-U6 merged). Scratch only in a separate `git clone --local` under /private/tmp/claude-501/s/658110908725/scratchpad/wp29-u3/.
+Read: work-packages/WP29-scope-of-work.md (D-4, R-1 to R-9, the definitions of good enough), WP29-decisions.md, WP29-progress.md; notes/mission-3/design/README.md (the Items table, row Q9) and tests/scripts/test_design_record.py (its new check: an applied item cites a Version later than its sent request's, which the contract's own revision lines record as reached; the builder picks the Version the ruling landed in); notes/mission-3/examples/README.md and review_desk.md (Q9's row).
+
+Task:
+1. Confirm from dev that Q9's ruling (3.1) is carried: the merged units (WP29-U1, the contract text; WP29-U2, the playbook executable, `c59840ca`), the clauses (C-P6 in parts.md; C-B5.3 in adapter.md; the glossary's *play* and *playbook* lines), and the turned pin (`test_q9_the_desks_referee_at_review_sees_the_declared_plays_and_another_role_or_stage_sees_none`) with its test list on dev. Paste the table.
+2. Mark Q9 applied in the design record. Its "contract touched" cells cite the Version each contract reached when WP29's ruling landed (read the revision lines: C-B5's raise for 3.1, and C-P6's own; do not cite a later raise by WP26 or WP27). The design-record check must stay green.
+3. The examples record cites the turned pin by its name on dev and lists its tests (tests/scripts/test_examples_record.py): verify, fix anything stale.
+4. Re-derive any anchor your edit shifts (none expected).
+
+Acceptance (paste each): the table of item 1, with each Version's revision line quoted; `uv run --frozen pytest -q tests/scripts/test_design_record.py tests/scripts/test_examples_record.py tests/scripts/test_examples_anchors.py`; `uv run --frozen pytest -q tests/scripts` (background, wait); the full battery `uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`; check_vocabulary `--identifiers --terms scripts/vocabulary-terms.txt --allow scripts/vocabulary-allow.txt` alone, then `echo rc=$?` on its own line; ruff check; ruff format --check; `git diff --stat dev...HEAD`. Merge the current dev before you report.
+
+Non-goals: no contract, glossary, spec or test-behaviour change; no other design-record rows; nothing under notes/mission-2/ or docs/.

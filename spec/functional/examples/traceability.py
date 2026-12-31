@@ -435,6 +435,8 @@ TOKENS = {
 class Office:
     """The rig: an authority, adapters, systems of record, measures and stores in memory; no persisting hookup bound."""
 
+    versions = VERSION
+    """The versions in force its entries carry."""
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measures: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
@@ -511,7 +513,7 @@ class Office:
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])
+        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
         self.store.extend(z)
         return {"entries": z}
 

@@ -62,13 +62,29 @@ def test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_th
     seed,
 ):
     p = g.play(g.Floor(seed=seed))
-    windows = g.windows(p.floor.store)
+    windows = g.windows(p.record)
     assert len(windows) >= 3 and all(w.residual == ZERO for w in windows)  # Proposition 7 (a)
     assert any(w.expected != ZERO for w in windows)
     assert all(g.potential(w.expected) >= 0 for w in windows)  # Proposition 7 (b)
-    measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
+    measured = [g.potential(L) for L, _ in g.measured(p.record)]
     assert measured == sorted(measured, reverse=True) and measured[0] == 22 and measured[-1] == 0
-    assert g.measured(p.floor.store) == g.measured_from_replies(p)  # events and replies agree
+    assert g.measured(p.record) == g.measured_from_replies(p)  # events and replies agree
+
+
+def test_the_analysis_reads_the_run_s_own_record_and_gives_the_same_numbers_with_the_hookup_unbound(
+    monkeypatch,
+):
+    bound = g.play(g.Floor(seed=1))
+    own = g.Floor.binding
+    monkeypatch.setattr(g.Floor, "binding", lambda self: drop(own(self)))
+    unbound = g.play(g.Floor(seed=1))
+    assert bound.floor.store and unbound.floor.store == []  # nothing is persisted on the second run
+    assert unbound.record == bound.record  # the events the resolutions raised, whole
+    assert (
+        g.measured(unbound.record) == g.measured(bound.record) == g.measured_from_replies(unbound)
+    )
+    assert g.windows(unbound.record) == g.windows(bound.record) and g.windows(unbound.record)
+    assert g.diagnose(unbound).failed == () and unbound.record == tuple(bound.floor.store)
 
 
 def test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions():
@@ -79,11 +95,14 @@ def test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions():
         ("ana", Act("take", "c2")),
         ("ana", Act("fix", "c2", {"defects": 2})),
     ]
+    resolutions = []
     for actor, u in [*moves, ("bo", Act("submit", "c2")), ("cy", Act(g.A_Y))]:
-        x, _ = ev.resolve(x, g.ask(actor, u))
-    rule_refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
+        x, values = ev.resolve(x, g.ask(actor, u))
+        resolutions.append(values)
+    record = g.record(resolutions)
+    rule_refused = [z for z in record if z.env.kind == "refusal" and z.env.n == 2]
     assert rule_refused and rule_refused[0].payload["decision"].refusals[0][0] == "rule check"
-    (w,) = g.windows(floor.store)  # the refused fix's estimate (+2 defects) is left out
+    (w,) = g.windows(record)  # the refused fix's estimate (+2 defects) is left out
     assert w.expected == (2, -1, 0) and w.residual == ZERO
 
 
@@ -112,8 +131,8 @@ def test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_
 def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates():
     p = g.play(g.Floor(outside=0.5))
     assert any(s.change for s in p.shocks) and len(p.resolutions) == len(p.trajectory) - 1
-    assert any(w.residual != ZERO for w in g.windows(p.floor.store))
-    measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
+    assert any(w.residual != ZERO for w in g.windows(p.record))
+    measured = [g.potential(L) for L, _ in g.measured(p.record)]
     assert any(b > a for a, b in pairwise(measured))  # the measured potential rose
     d = g.diagnose(p)
     assert {"no outside change raises J∘ex", "λᵀRes_j ≤ 0 in every window"} <= set(d.failed)
@@ -127,7 +146,7 @@ def test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_res
     d = g.diagnose(p)
     assert d.failed == () and d.weakened["wasted moves"] > 0  # 6.7's weakening, not a failure
     assert d.followed["admissible equilibrium"]
-    assert all(w.residual == ZERO for w in g.windows(p.floor.store))
+    assert all(w.residual == ZERO for w in g.windows(p.record))
 
 
 def test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_under_outside_change():

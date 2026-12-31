@@ -69,7 +69,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from itertools import pairwise
 
@@ -514,6 +514,11 @@ class Play:
     shocks: tuple[Shock, ...]
     ages: tuple[int, ...]
 
+    @property
+    def record(self) -> tuple[ex.Entry, ...]:
+        """The run's own record, from its resolutions' events (see :func:`record`)."""
+        return record(self.resolutions)
+
 
 def play(floor: Floor | None = None, limit: int = 60) -> Play:
     """Run better replies until no actor has one on the current state, then measure, or to ``limit``.
@@ -564,9 +569,17 @@ def ex_metrics(x: Mapping) -> tuple[int, ...]:
     return tuple(o(q) for o in MEASURES)
 
 
-def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
-    """The successive assessments (L(x̂_{n_j}), n_j), from the persisted assessment events."""
-    return [z.payload["y"] for z in store if z.env.kind == "measurement"]
+def record(resolutions: Iterable[Mapping]) -> tuple[ex.Entry, ...]:
+    """The run's own record: every event its resolutions raised, whole, as (Env(e), payload).
+
+    ``resolutions`` are the resolutions' values, by ``"block.port"``, as :attr:`Play.resolutions` holds them.
+    """
+    return tuple(ex.entry(e) for v in resolutions for e in v["raise events.events"])
+
+
+def measured(entries: Iterable[ex.Entry]) -> list[tuple[tuple, int]]:
+    """The successive assessments (L(x̂_{n_j}), n_j), from the assessment events of the run's record."""
+    return [z.payload["y"] for z in entries if z.env.kind == "measurement"]
 
 
 def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
@@ -590,12 +603,13 @@ class Window:
     residual: tuple
 
 
-def windows(store: list[ex.Entry]) -> list[Window]:
-    """Section 6.6's windows, from the persisted record (the persisting hookup bound): estimates of actuated actions only."""
-    actuated = {z.env.n for z in store if z.env.kind == "actuation"}
-    decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
+def windows(entries: Iterable[ex.Entry]) -> list[Window]:
+    """Section 6.6's windows, from the run's record: estimates of actuated actions only."""
+    entries = tuple(entries)
+    actuated = {z.env.n for z in entries if z.env.kind == "actuation"}
+    decisions = [z for z in entries if z.env.kind == "decision" and z.payload["estimate"]]
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
-    for (l0, n0), (l1, n1) in pairwise(measured(store)):
+    for (l0, n0), (l1, n1) in pairwise(measured(entries)):
         deltas = [est[n] for n in est if n0 < n < n1 and n in actuated]
         expected = tuple(-sum(d[i] for d in deltas) for i in range(len(METRICS)))
         change = tuple(b - a for a, b in zip(l0, l1))
@@ -631,7 +645,7 @@ def diagnose(p: Play) -> Diagnosis:
     moves = {
         k: a for k, a in enumerate(p.ages) if p.resolutions[k]["decide.decision"].move.action != A_Y
     }
-    ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
+    ws, ys = windows(p.record), [potential(L) for L, _ in measured(p.record)]
     falls = [pots[k + 1] <= pots[k] for k in actuated if not p.shocks[k].change]
     conditions = {
         "actuations that change J∘ex lower it": all(falls),

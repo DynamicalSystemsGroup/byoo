@@ -226,6 +226,22 @@ def contracts(root: Path) -> dict[str, tuple[str, str | None]]:
     return found
 
 
+REVISION = re.compile(r"^\*\*Revision [\d.]+ to ([\d.]+)[ (]", re.MULTILINE)
+
+
+def reached(root: Path, cid: str) -> set[str]:
+    """The Versions the contract's own Revision lines record as reached."""
+    body, _ = table_in(
+        section(read(root, CONTRACTS), "1. The ids"), "ids", ["id", "contract", "file", "unit"]
+    )
+    for row in body:
+        if row[0] == cid:
+            text = read(root, str(Path(CONTRACTS).parent / plain(row[2])))
+            mine = re.search(rf"^## {cid}\b.*?(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+            return set(REVISION.findall(mine.group(0))) if mine else set()
+    return set()
+
+
 # --- the checks: references ------------------------------------------------------------------------
 
 
@@ -256,13 +272,22 @@ def contract_id_problems(text: str, root: Path) -> list[str]:
     ]
 
 
-def contract_cell_problems(text: str, root: Path) -> list[str]:
-    """What is wrong with a Contract cell: ids not in the table, a Version that is not the contract's, or nothing cited."""
+def contract_cell_problems(text: str, root: Path, live: Path | None = None) -> list[str]:
+    """What is wrong with a Contract cell: ids not in the table, a Version that is not the contract's, or nothing cited.
+
+    With `live` (an applied item's cell), a Version is not read against `root`'s contract but against the Revision
+    lines of the contract under `live`, which must record it as reached.
+    """
     known = contracts(root)
     problems = contract_id_problems(text, root)
     versioned = VERSIONED.findall(text)
     for cid, version in versioned:
-        if cid in known and known[cid][1] != version:
+        if live is not None:
+            if cid in known and version not in reached(live, cid):
+                problems.append(
+                    f"{cid}: Version {version} is recorded as reached by no revision line"
+                )
+        elif cid in known and known[cid][1] != version:
             problems.append(
                 f"{cid}: Version {version} is not the contract's Version {known[cid][1]}"
             )
@@ -364,7 +389,9 @@ def index_problems(text: str, root: Path, at_sent: dict[int, Path] | None = None
         problems += [
             f"{ident}: {p}"
             for p in contract_cell_problems(
-                cell["contract touched"], (at_sent or {}).get(batch, root)
+                cell["contract touched"],
+                (at_sent or {}).get(batch, root),
+                root if plain(cell["status"]) == "applied" else None,
             )
         ]
     batches, shape = table_in(section(text, "Batches"), "Batches", BATCH_COLUMNS)
@@ -642,8 +669,16 @@ def cross_problems(requests: dict[str, str]) -> list[str]:
     return problems
 
 
+def _later(a: str, b: str) -> bool:
+    """Whether Version `a` is later than Version `b`."""
+    return [int(x) for x in a.split(".")] > [int(x) for x in b.split(".")]
+
+
 def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> list[str]:
-    """For each id, what the index's contract cell and its question's Contract cell do not share: ids, or a Version."""
+    """For each id, what the index's contract cell and its question's Contract cell do not share: ids, or a Version.
+
+    A Version is equal to the question's, unless the item is applied: then it is later than the question's.
+    """
     asked: dict[str, str] = {}
     for text in requests.values():
         for _, body in blocks(text):
@@ -668,11 +703,20 @@ def contract_agreement_problems(index_text: str, requests: dict[str, str]) -> li
             f"{ident}: the index names {c} without its Version"
             for c in sorted(have - set(versions))
         ]
-        problems += [
-            f"{ident}: the index and its question give {c} different Versions"
-            for c in sorted(set(versions) & set(wanted))
-            if versions[c] != wanted[c]
-        ]
+        applied = plain(row[7]) == "applied"
+        shared = sorted(set(versions) & set(wanted))
+        if applied:  # it cites the Version its ruling landed in, later than the request's
+            problems += [
+                f"{ident}: applied, so {c} is cited at a Version later than {wanted[c]}"
+                for c in shared
+                if not _later(versions[c], wanted[c])
+            ]
+        else:
+            problems += [
+                f"{ident}: the index and its question give {c} different Versions"
+                for c in shared
+                if versions[c] != wanted[c]
+            ]
     return problems
 
 
@@ -1104,6 +1148,57 @@ def test_each_contract_mismatch_is_named(index_old, index_new, other, expect):
     index = good_index() if index_old is None else replaced(good_index(), index_old, index_new)
     requests = with_contracts("C-P1 (Version 0.2)", other)
     assert any(expect in p for p in contract_agreement_problems(index, requests))
+
+
+def applied_index(version: str, status: str = "applied") -> str:
+    """The planted index with Q1's cell at C-P1 `version` and its status `status`."""
+    return replaced(
+        good_index(),
+        "| Q1 | name | source | change | C-P1 (Version 0.2) | 1.1 | asked | asked |",
+        f"| Q1 | name | source | change | C-P1 (Version {version}) | 1.1 | asked | {status} |",
+    )
+
+
+def reaching(tmp: Path, *reached: str) -> Path:
+    """The planted root whose C-P1 section records each of `reached` by a Revision line, at the last one."""
+    root = make_root(tmp)
+    lines = "".join(f"\n**Revision 0.1 to {v} (day, ruling).** words.\n" for v in reached)
+    text = read(root, PARTS).replace("**Version.** 0.2.", f"**Version.** {reached[-1]}.{lines}", 1)
+    (root / PARTS).write_text(text, encoding="utf-8")
+    return root
+
+
+def test_an_applied_item_cites_a_later_version_that_a_revision_line_records(tmp_path):
+    sent = {n: make_root(tmp_path / "sent") for n in range(1, 6)}
+    assert index_problems(applied_index("0.3"), reaching(tmp_path / "live", "0.3"), sent) == []
+    assert (
+        contract_agreement_problems(applied_index("0.3"), with_contracts("C-P1 (Version 0.2)"))
+        == []
+    )
+
+
+def test_an_applied_item_still_citing_its_requests_version_is_named(tmp_path):
+    problems = contract_agreement_problems(
+        applied_index("0.2"), with_contracts("C-P1 (Version 0.2)")
+    )
+    assert any("Q1: applied, so C-P1 is cited at a Version later than 0.2" in p for p in problems)
+
+
+def test_an_applied_item_citing_a_version_no_revision_line_records_is_named(tmp_path):
+    sent = {n: make_root(tmp_path / "sent") for n in range(1, 6)}
+    problems = index_problems(applied_index("0.3"), reaching(tmp_path / "live", "0.2"), sent)
+    assert any(
+        "Q1: C-P1: Version 0.3 is recorded as reached by no revision line" in p for p in problems
+    )
+
+
+def test_a_ruled_item_citing_a_later_version_is_named(tmp_path):
+    problems = contract_agreement_problems(
+        applied_index("0.3", "ruled"), with_contracts("C-P1 (Version 0.2)")
+    )
+    assert any("Q1: the index and its question give C-P1 different Versions" in p for p in problems)
+    problems = index_problems(applied_index("0.3", "ruled"), make_root(tmp_path))
+    assert any("Q1: C-P1: Version 0.3 is not the contract's Version" in p for p in problems)
 
 
 @pytest.mark.parametrize(

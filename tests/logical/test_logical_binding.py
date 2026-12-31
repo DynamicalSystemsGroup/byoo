@@ -383,7 +383,7 @@ def test_the_default_emulated_world_gives_the_functional_deployments_every_value
     office, _, binding = letters_binding(world, decl)
     for x, vx, y, vy in drive(SCRIPTS[name], ll.board(ref, decl), world, binding):
         assert vx == vy and x == y
-    assert office.store == ref.store and office.stores == ref.stores
+    assert office.stores == ref.stores
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
@@ -401,9 +401,11 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_ga
             e.kind for e in vy["raise events.events"]
         ]
         assert vx["actuate.move_result"] == vy["actuate.move_result"]
-    assert len(office.store) == len(ref.store) and len(office.store) > 0
-    assert [untoken(z.payload) for z in office.store] == [untoken(z.payload) for z in ref.store]
-    assert [z.env.kind for z in office.store] == [z.env.kind for z in ref.store]
+    mine = [e for *_, vy in resolutions for e in vy["raise events.events"]]
+    theirs = [e for _, vx, *_ in resolutions for e in vx["raise events.events"]]
+    assert len(mine) == len(theirs) and len(mine) > 0
+    assert [untoken(e.payload) for e in mine] == [untoken(e.payload) for e in theirs]
+    assert [e.kind for e in mine] == [e.kind for e in theirs]
     assert {k: [untoken(z.payload) for z in zs] for k, zs in office.stores.items()} == {
         k: [untoken(z.payload) for z in zs] for k, zs in ref.stores.items()
     }
