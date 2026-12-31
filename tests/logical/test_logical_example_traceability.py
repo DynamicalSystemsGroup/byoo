@@ -315,24 +315,33 @@ def test_absent_requirements_are_not_evidenced_and_an_empty_record_is(reqs, held
 MARK = UnknownFact("an unknown fact: no record of 'evidence'")
 MARKED = {**X0, "world": {**X0["world"], ("c1", "evidence"): (MARK, 1)}}
 CBD, BAD, FAIL = "cannot be determined", "malformed measure output", "code failure"
-WHY = {CBD: MARK.reason, FAIL: "the measure raised ZeroDivisionError: division by zero"}
+WHY = {CBD: MARK.reason, FAIL: "the measure raised ZeroDivisionError"}
+LATE = {CBD: "the measure could not say: TimeoutError"}
+
+
+def late(cases):
+    """A measure that times out: it cannot say (C-B2.5)."""
+    raise TimeoutError
+
+
 UNSURE = {  # an inform-only rule (record) over an estimate with no value (C-K4.7)
-    "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall"))),
-    "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),)),
-    "a measure that raises": ({"measures": RAISING}, X0, ((FAIL, "shortfall"),)),
+    "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall")), WHY),
+    "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),), WHY),
+    "a measure that raises": ({"measures": RAISING}, X0, ((FAIL, "shortfall"),), WHY),
+    "a measure that times out": ({"measures": (untraced, late)}, X0, ((CBD, "shortfall"),), LATE),
 }
 
 
 @pytest.mark.parametrize("case", UNSURE)
 def test_an_inform_only_rule_warns_on_an_estimate_with_no_value_and_the_move_goes_on(case):
-    kw, x0, warned = UNSURE[case]
+    kw, x0, warned, why = UNSURE[case]
     _, ob, _, nb = pair(**kw)
     drive(ob, nb, TO_ATTEST[:2], x0)
     ev = Evaluator(nb, **BASE)
     y, v = ev.resolve(ev.resolve(x0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
     d = v["decide.decision"]
     assert isinstance(d, Permissible) and y["world"][("c1", "evidence")][0] == EVIDENCE
-    assert (d.warnings, d.reasons) == (warned, {n: WHY[k] for k, n in warned if k in WHY})
+    assert (d.warnings, d.reasons) == (warned, {n: why[k] for k, n in warned if k in why})
 
 
 @pytest.mark.parametrize(("says", "verdict"), [("refuse", "refused"), ("allow", "allowed")])

@@ -1,6 +1,6 @@
 # WP31-U4k: trace of a measure that raises, part one
 
-On `dev` a measure that raised escaped the resolution as its exception, in both layers, under every rule form. C-B5.10 names code failure as one of the four types that end an estimate, and C-K4.7 says an inform-only rule never refuses. This part gives a measure's code failure a path where the measure is called. The metric then reads as code failure with the exception as its reason. Under inform only, WP31-U4j's rule check already warns on it and asks the binding's handler, and under every other form the estimate refuses as code failure. Basis: the ACE's calls of Thu 31 Dec 2026, 16:28 (inform only) and 17:16 (2) (U4k approved) in `work-packages/WP31-decisions.md`, and WP31-U4j's split. Contracts: C-B5.10, C-K4.7, C-P2.6. Built Thu 31 Dec 2026, finished at 17:18. 56 added hand lines in `spec/` and `tests/` (spec 39, tests 17). The whole of K1 came to 75, so it is cut at a clean point under the cap (see "Not done").
+On `dev` a measure that raised escaped the resolution as its exception, in both layers, under every rule form. C-B5.10 names code failure as one of the four types that end an estimate, and C-K4.7 says an inform-only rule never refuses. This part gives a measure's code failure a path where the measure is called. The metric then reads as code failure with the exception as its reason. Under inform only, WP31-U4j's rule check already warns on it and asks the binding's handler, and under every other form the estimate refuses as code failure. Basis: the ACE's calls of Thu 31 Dec 2026, 16:28 (inform only) and 17:16 (2) (U4k approved) in `work-packages/WP31-decisions.md`, and WP31-U4j's split. Contracts: C-B5.10, C-K4.7, C-P2.6. Built Thu 31 Dec 2026, finished at 17:18. 56 added hand lines in `spec/` and `tests/` (spec 41, tests 15). The whole of K1 came to 75, so it is cut at a clean point under the cap (see "Not done").
 
 | Clause | Change | Where | Basis | Test |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Targeted tests run green here: the logical and functional traceability, eligibil
 
 | Call | Reason |
 |---|---|
-| A `CodeFailure` value is carried in the raw output, as the mark is | It is the path WP31-U4g's metric reading already takes, with no new port, and the expected-metric execute and the stale test's estimate (C-B5.35) read it with no change. |
+| A `CodeFailure` value is carried in the raw output, as the mark is | It is the path WP31-U4g's metric reading already takes, with no new port, and the expected-metric execute reads it with no change. The stale test is unaffected: an estimate with no value carries no reads into the decision, as since the inform-only change. |
 | `measured` lives in the functional `base.py` and both layers call it | The functional examples need it too, and the logical layer already reads the mark through `ex`. One definition keeps the reason string the same on every port. |
 | The mark is tested before the `try`, so only the measure's own fault is caught | A fault in reading the inputs is the spec's, not the measure's code failure. |
 | `Exception` is caught, not `BaseException` | This matches the coupling's code failure in `components.py` (`ask`). |

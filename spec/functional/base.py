@@ -1120,14 +1120,16 @@ class CodeFailure:
 
 
 def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
-    """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), or a
-    :class:`CodeFailure` where it raises (C-B5.10)."""
+    """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), the
+    mark where it times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10)."""
     if (mark := unknown_input(inputs)) is not None:
         return mark
     try:
         return f(inputs)
+    except (TimeoutError, ConnectionError) as cannot:  # cannot say (C-B2.5, C-B2.6)
+        return UnknownFact(f"the measure could not say: {type(cannot).__name__}")
     except Exception as failed:  # noqa: BLE001  a fault in the measure is its code failure
-        return CodeFailure(f"the measure raised {type(failed).__name__}: {failed}")
+        return CodeFailure(f"the measure raised {type(failed).__name__}")
 
 
 def unmeasured(output: object) -> str | None:
