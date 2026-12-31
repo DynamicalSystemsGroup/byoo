@@ -157,7 +157,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5b-2 | Python developer | WP27-U5b2 | merged | | the receipt input block, wires W-56 to W-59, settling, the forced records; merged `e23625bc` |
 | WP27-U5b-3 | Python developer | WP27-U5b3 | merged | | dock-gate receipts and status pins, no-receipt plant, unmatched receipt in the ledger, type check by real type; merged `a32aa2e2` |
 | WP27-U8 | Python developer | WP27-U8 | merged | | the call's line and the emulated sink test; merged `5949dc5c` |
-| WP27-U9 | Python developer | WP27-U9 | phase 0 | | the ten rows applied, the examples record's citations (R-11; brief `briefs/wp27-u9-brief.txt`); then the closing reviews of R-1 to R-12 and the vocabulary |
+| WP27-U9 | Python developer | WP27-U9 | building (about 105) | | the ten rows applied, the examples record's citations (R-11; brief `briefs/wp27-u9-brief.txt`); then the closing reviews of R-1 to R-12 and the vocabulary |
 | WP27-U5f | Python developer | WP27-U5f | merged | | a guard's reason cannot raise; the guard's docstring names byoo's declaration; merged `8bc90224` |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
