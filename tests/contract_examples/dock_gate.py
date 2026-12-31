@@ -89,7 +89,7 @@ def identify(i: Mapping) -> dict:
     who = TOKENS.get(i["credential"])
     return {
         "actor": who,
-        "verdict": ALLOWED if who else ex.refused([("not verified", "credential")]),
+        "verdict": ALLOWED if who else ex.refused([("credential not verified", "credential")]),
     }
 
 

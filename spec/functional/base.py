@@ -821,9 +821,9 @@ def check_chain(entries: Sequence[Entry], anchor: str | None = None) -> Chain:
 OPERATIONS = ("declarations", "listing", "act", "case", "state")
 """The base's five operations (C-B5.1), the only values a call's line takes as its operation."""
 
-LINE_BOUND = 512
-"""The most characters a call's line may hold. PROVISIONAL: the physical choice is WP28 study S11's, which settles
-the value and the line's byte form (C-B3.16)."""
+LINE_BOUND = 480
+"""The most characters a call's line may hold. WP28 study S11 settled it (WP28-decisions): a line and its newline
+stay within POSIX's 512-byte atomic pipe write, and 480 is RFC 5424's minimum. The byte form stays ASCII key=value."""
 
 CASE_CUT = 64
 """The most characters of a case id the line keeps before its digest."""
@@ -832,11 +832,14 @@ OTHER = "other"
 """What a kind the line does not know becomes, so that no free text of a result reaches the line."""
 
 KINDS = frozenset(
-    {*DECISION_STATES, *MOVE_STATES, "not met", "cannot be determined", "not verified"}
-    | {"credential not verified", "not permissible to the role", "undeclared action"}
-    | {"malformed draft", "case not held", "not afforded", "not admissible", "unreachable"}
+    {*DECISION_STATES, *MOVE_STATES, "not met", "not a write action", "undeclared action"}
+    | {"malformed draft", "case not held", "not afforded", "not admissible", "cannot be determined"}
+    | {"improvement rule broken", "malformed measure output", "not permissible to the role"}
+    | {"credential not verified", "authority unreachable", "conformance finding", "code failure"}
 )
-"""The kinds a line names: states and refusal kinds. Any other result kind is written as :data:`OTHER`."""
+"""The kinds a line names: the states, the refusal types the contracts name (contracts README section 5) and the
+kinds the spec raises (``refused(`` and the checks' found lists, and a guard's warning ``not met``). Any other
+result kind is written as :data:`OTHER`."""
 
 _HEX = frozenset("0123456789abcdef")
 _SAFE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._:/-")

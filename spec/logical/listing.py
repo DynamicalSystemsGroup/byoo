@@ -260,8 +260,8 @@ def listed(
 
     A credential identify does not verify gives a refused line, an actor's listing an admitted one; the listing
     makes no entry, so its line has no hash. With no ``sink`` nothing is made and nothing kept (C-B3.17). The
-    refused kinds are identify's own. The listing actuates nothing, so a failing sink is not guarded here: the
-    phase 4 adapter maps its failure.
+    refused kinds are identify's own. The listing actuates nothing, so a failing sink is not guarded here: C-B5.18's "the
+    result still says what happened" has no actuation to protect, and the phase 4 adapter maps its failure.
     """
     rows, verdict = _evaluated(binding, state, credential)
     if sink is not None:

@@ -7,6 +7,8 @@ The line is a pure function beside ``entry``. It never raises on what a result c
 from __future__ import annotations
 
 import inspect
+import re
+from pathlib import Path
 
 import pytest
 from functional import base as ex
@@ -115,3 +117,26 @@ def test_a_time_with_a_line_break_or_a_space_is_a_programming_error(bad):
 
 def test_two_lone_surrogates_in_a_case_id_stay_distinct():
     assert line("c\ud800") != line("c\ud801")
+
+
+def section_five() -> list[str]:
+    """The refusal types the contracts' README names, from the first column of section 5's table."""
+    root = Path(__file__).parents[2]
+    text = (root / "notes/mission-2/architecture/contracts/README.md").read_text()
+    table = text.split("## 5. Refusal types")[1].split("## 6.")[0]
+    names = re.findall(r"^\| ([A-Z][^|]*?) \|", table, re.MULTILINE)
+    return [re.sub(r" \(.*", "", n).lower() for n in names if n != "Type"]
+
+
+def test_every_refusal_type_the_contracts_name_is_a_kind_of_the_line():
+    named = [n for n in section_five() if n != "warning"]
+    assert len(named) >= 10, named
+    assert [n for n in named if n not in ex.KINDS] == []
+
+
+def test_every_refusal_kind_the_spec_raises_is_a_kind_of_the_line():
+    raised = ["improvement rule broken", "malformed measure output", "not a write action"]
+    raised += ["cannot be determined", "not met", "undeclared action", "malformed draft"]
+    raised += ["case not held", "not afforded", "not admissible", "not permissible to the role"]
+    raised += ["credential not verified"]
+    assert [k for k in raised if k not in ex.KINDS] == []
