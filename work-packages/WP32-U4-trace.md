@@ -6,9 +6,9 @@ This unit writes `notes/mission-3/research/reuse/event-sourcing-workflow.md`, fa
 
 | Input | Used for |
 |---|---|
-| `notes/mission-2/architecture/contracts/adapter.md` (C-B5, version 0.12) | admission (C-B5.6 to C-B5.14), the two state machines (C-B5.25, C-B5.26), sequencing (C-B5.28 to C-B5.37), the working state (C-B5.16) |
-| `parts.md` (C-P4, version 0.5) | the ledger slot, C-P4.6 (no working state rebuilt from the log), C-P4.7 to C-P4.13 |
-| `bindings.md` (C-B1, C-B2, C-B3) | the conditional write and tokens (C-B1.2), the oracle's bound (C-B2.6, C-B2.8), the chain, its heads kept by the engine, and the pipeline (C-B3.5, C-B3.8, C-B3.13, C-B3.17; his ruling of 31 Dec 2026, 15:47 (8.1 (b))) |
+| `notes/mission-2/architecture/contracts/adapter.md` (C-B5, version 0.14) | admission (C-B5.6 to C-B5.14), the two state machines (C-B5.25, C-B5.26), sequencing (C-B5.28 to C-B5.37), the working state (C-B5.16) |
+| `parts.md` (C-P2, version 0.8; C-P4, version 0.6) | the ledger slot, C-P4.6 (no working state rebuilt from the log), C-P4.7 to C-P4.13 |
+| `bindings.md` (C-B1, C-B2, C-B3) | the conditional write and tokens (C-B1.2), the oracle's bound (C-B2.6, C-B2.8), the chain, its heads kept by the base, and the pipeline (C-B3.5, C-B3.8, C-B3.13, C-B3.17; his ruling of 31 Dec 2026, 15:47 (8.1 (b))) |
 | `notes/mission-3/design/sequencing.md` | E-1 to E-12 |
 | `notes/mission-3/research/sequencing/sources-ledgers.md` | F4 (invalid transactions kept) and D1 (an identity scoped by its submitter), cited by id |
 | `work-packages/WP30-decisions.md` 09:41, 16:12; `WP28-decisions.md` 31 Dec 2026, 07:57 (6.3); `MISSION-3-decisions.md` 30 Dec 2026, 14:35, and 31 Dec 2026, 15:47 (8.1 (b), Q2 (b), 8.5 *bundle*) | the low-level calls and rulings each candidate is read against |
@@ -31,7 +31,7 @@ Web pages were read on 2026-12-31 and are listed, each with its date, in each en
 | The four key questions are answered once in the opening, then per entry | The unit's brief asks them across the family; the entry form stays as the common brief fixes it |
 | An event store is read as the custodian's pipeline, not as the ledger's owner | C-B3.17 and his ruling of 30 Dec 2026, 14:35 (5.2): the base keeps no store. The engine keeps each chain's head and writes the predecessor's hash (C-B3.8, 15:47 (8.1 (b))); the store's expected-version check only refuses a fork. Read that way, a store meets C-B3 with no change |
 | Admission on an aggregate is "carries a part, in part" and never "carries it" | A rejected command emits nothing (C-B5.18 logs refusals); aggregate state is replayed from its own stream, while facts come from systems of record with tokens (C-B1.2); replaying the ledger is ruled out by C-P4.6 |
-| Durable workflow is placed behind the oracle (C-B2.8), not in the base | Its timeouts are the oracle's own; byoo's bound is C-B2.6's, and the workflow's result returns as an execute's answer, a signal held under the move's identity (C-B5.34, C-B5.37; 15:47 (Q2 (b))). Holding those answers, or a case's working state, in a workflow is how the working state is held (C-B5.16, phase 3's): a low-level call |
+| Durable workflow is placed behind the oracle (C-B2.8), not in the base | Its timeouts are the oracle's own; on dev as judged, C-B2.6 sets no byoo bound on an execute's answer, and the workflow's result returns as an execute's answer, a signal held under the move's identity (C-B5.34, C-B5.37; 15:47 (Q2 (b))). Holding those answers, or a case's working state, in a workflow is how the working state is held (C-B5.16, phase 3's): a low-level call |
 | A move's machine on a workflow is fit only if receipts still pass the base's sequence | C-B5.27 and C-B5.34 clear a receipt at its own index before the next request on the case |
 | "Known production users" are given only where a vendor page names them | No user is asserted from memory. Where no page named any, the entry says so |
 | Kafka's idempotent producer is left out | No page read in this unit documents it; the entry cites C-B3.5's content-derived id instead |
