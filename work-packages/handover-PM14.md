@@ -22,6 +22,9 @@ No other unit is in flight. Remove each worktree, branch and `ci/` branch after 
 - **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
 - **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add: S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9), when S2 merges. S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
 
+- **A small WP27 unit for PM14 (defects mandate):** S2's delta review found that an exception whose own `__str__` raises, or a malformed answer whose `__repr__` raises, still escapes `state_check`, because the reason is built with an f-string. It is never read as true or false, but it is the same escape U5d closed. The fix is a guarded reason, for example `f"...{type(failed).__name__}"` with a fallback when `str()` raises, plus one test each, about 15 lines.
+- **U5e's residual, for the ACE's report:** the guard is declared on byoo's actuate Block, so a hand-built Resolution with an actuate block and `around=None` runs unguarded. Every game and rig uses `byoo.RESOLUTION`, so the guarantee is a property of byoo's declaration. The reviewer judged it not a defect.
+
 ## Standing rules from today
 
 - **Study honesty:** every cell gives a reason and a source or clause; the closest outside tool is named with what would flip the choice to it; blind scoring by the sed cut `sed '/^## Scores/,/^## Robustness/d'`; no option dropped and no weight moved after scoring; a tie is stated with what separates the options.
