@@ -96,7 +96,7 @@ B leads A by 0.95 at the base weights (4.50 against 3.55); C is third at 2.90.
 
 **Bearing on 6.5 and 6.6.** Under (b), 6.5's option (c) would add a second named list per version, the fields the id covers, with no new rule; 6.5's (a) or (b) and any answer to 6.6 leave the list as it is. The design loop (WP30-U3) writes the text of all three into the one clause.
 
-**The ACE's call:** to be recorded in WP30-decisions.md.
+**The ACE's call:** (b), recorded in WP30-decisions.md at 09:19.
 
 ### Findings
 
