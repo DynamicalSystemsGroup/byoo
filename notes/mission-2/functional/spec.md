@@ -678,7 +678,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-26 | the result | deterministic | | reply | `result` |
 | N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | metric | metric evaluation of slice $n+1$ | `metrics` |
 
-A slice has $23 + 2|\mathcal A| + m$ nodes: 3 chance, $|\mathcal A|$ decision, $20 + |\mathcal A|$ deterministic and $m$ utility nodes; slice 0 adds N-1. Without plates, that is 26 node templates per slice and N-1.
+A slice has $22 + 2|\mathcal A| + m$ nodes: 3 chance, $|\mathcal A|$ decision, $19 + |\mathcal A|$ deterministic and $m$ utility nodes; slice 0 adds N-1. Without plates, that is 25 node templates per slice and N-1.
 
 The utility node of slice $n$ maps to the metric evaluation of slice $n+1$. That is the block an assessment of $x_{n+1}$ passes through (section 4.6). The map is structural: the block computes the value only when the next move is the assessment. It then computes $L(\hat x_{n+1})$, which equals the utility $L(\mathrm{ex}(x_{n+1}))$ when the observer is faithful on the metrics' inputs (section 6.5).
 

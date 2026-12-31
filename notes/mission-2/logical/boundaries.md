@@ -128,7 +128,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 ## 6. Every bound block, port and store, and its boundary
 
-Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the six stores, which are this record's labels (D-2's) for the rig's state and the plugins' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
+Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the five stores, which are this record's labels (D-2's) for the rig's state and the plugins' state, not spec identifiers; and, beside them, `listing evaluation` of spec 5.2, which is also bound, and the FA-1 ports that surface at a boundary. A port belongs to its block's boundary. `actuate` names `world` for one input and one output port; they are one item, `actuate.world`.
 
 | Item | Kind | Boundary | Why |
 |---|---|---|---|
@@ -257,8 +257,8 @@ print(dict(Counter(i['boundary'] for i in it)))
 Output:
 
 ```text
-8 bound blocks; 27 ports; 6 stores; 41 items, each once
-{'players': 3, 'world': 19, 'custodian': 19}
+7 bound blocks; 25 ports; 5 stores; 37 items, each once
+{'players': 3, 'world': 19, 'custodian': 15}
 ```
 
 Command owns no block, port or store: it is the outside party that declares and watches (it holds no role at a stage in the resolution), so it appears in the table of section 4 and in C-1 to C-6, not in the yaml.

@@ -35,6 +35,7 @@ def hits(root: Path) -> list[str]:
         capture_output=True,
         text=True,
     )
+    assert done.returncode in (0, 1), done.stderr
     return done.stdout.splitlines()
 
 
