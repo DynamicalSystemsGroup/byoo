@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.traceability import Office, changed, rerun_record
+from functional.examples.traceability import SHAPE, Office, changed, rerun_record
 
 from logical import components
 from logical.declarations import (
@@ -138,7 +138,7 @@ def trace(
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),
         sigma_reads="case",
-        shape={"evidence": Mapping},  # X_evidence: a move giving another shape is not admissible
+        shape=SHAPE,  # X_evidence and X_requirements: a move giving another shape is not admissible
     )
 
 

@@ -455,16 +455,29 @@ NO_RECORD = {"requirements": None, "evidence": MappingProxyType({})}
 empty record), and no evidence recorded; any other absent record is the unknown mark."""
 
 
-def _misfit(value: object, by: str = "the observation") -> str | None:
-    """Why an evidence record ``by`` gives is of another shape than X_evidence, a mapping, else none (C-K2.3)."""
-    shape = None if isinstance(value, Mapping) else type(value).__name__
-    return shape and f"{by} gives 'evidence' a value of the shape {shape}, not Mapping"
+class _Of(type):
+    """A record's shape: a mapping of its entry's shape, or none where the record may be absent (C-K2.3)."""
+
+    def __instancecheck__(cls, v: object) -> bool:
+        entries = isinstance(v, Mapping) and all(isinstance(e, cls.entry) for e in v.values())
+        return entries or (v is None and cls.absent)
+
+
+SHAPE = {"evidence": _Of("a mapping of Ev", (), {"entry": Ev, "absent": False})}
+SHAPE["requirements"] = _Of("a mapping of Req or none", (), {"entry": Req, "absent": True})
+"""X_evidence and X_requirements, the shapes of the stored records the guards and measures read."""
+
+
+def _misfit(value: object, by: str = "the observation", fact: str = "evidence") -> str | None:
+    """Why a record of ``fact`` that ``by`` gives is of another shape than its X, else none (C-K2.3)."""
+    shape = None if isinstance(value, SHAPE[fact]) else type(value).__name__
+    return shape and f"{by} gives {fact!r} a value of the shape {shape}, not {SHAPE[fact].__name__}"
 
 
 def _seen(fact: str, value: object) -> object:
-    """A stored value as a guard and a measure read it: an evidence record of another shape is the mark, with that
+    """A stored value as a guard and a measure read it: a record of another shape is the mark, with that
     reason, so the guard or the metric cannot be determined with it (C-K2.3, C-P2.6)."""
-    wrong = fact == "evidence" and not isinstance(value, ex.UnknownFact) and _misfit(value)
+    wrong = fact in SHAPE and not isinstance(value, ex.UnknownFact) and _misfit(value, fact=fact)
     return ex.UnknownFact(wrong) if wrong else value
 
 

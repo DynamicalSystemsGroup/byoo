@@ -218,9 +218,25 @@ def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every
     old, ob, new, nb = pair()
     drive(ob, nb, moves, x0)
     same_stores(old, new)
-    why = "the observation gives 'evidence' a value of the shape NoneType, not Mapping"
+    why = "the observation gives 'evidence' a value of the shape NoneType, not a mapping of Ev"
     rerun = [{"rerun": ("R1", "R2"), "cannot be determined": why}] if MOVED in moves[0] else []
     assert [z.payload for z in old.stores["rerun records"]] == rerun
+
+
+ODD = {  # a stored record of another shape: its guards and metrics cannot be determined (C-K2.3)
+    "an evidence entry with no rev": {"evidence": {"R1": 5}},
+    "requirements as a list": {"requirements": ["R1"]},
+    "requirements as text": {"requirements": "x"},
+    "a requirement with no rev": {"requirements": {"R1": 3}, "evidence": EVIDENCE},
+}
+
+
+@pytest.mark.parametrize("odd", ODD)
+def test_a_stored_record_of_another_shape_gives_the_same_value_on_every_port(odd):
+    world = {**X0["world"], **{("c1", k): (v, 1) for k, v in ODD[odd].items()}}
+    old, ob, new, nb = pair()
+    drive(ob, nb, [*TO_ATTEST[:1], *TO_ATTEST[2:], TAKE_READING, ATTEST], {**X0, "world": world})
+    same_stores(old, new)
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)

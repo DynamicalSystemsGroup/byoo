@@ -152,7 +152,7 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
     assert move_result_kinds(play(Office(), bare, empty))[-1] == "applied"  # an empty record holds
     shaped = play(Office(), [TO_ATTEST[0], ("ash", "record", "c1", {"evidence": None})])
     assert refusals(shaped.outputs[-1]) == (("state check", ("not admissible",), ("evidence",)),)
-    why = "the move gives 'evidence' a value of the shape NoneType, not Mapping"  # C-P1.13
+    why = "the move gives 'evidence' a value of the shape NoneType, not a mapping of Ev"  # C-P1.13
     assert decision(shaped.outputs[-1]).reasons == {"evidence": why}
     blank = play(Office(), [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})])
     assert refusals(blank.outputs[-1]) == (
@@ -345,7 +345,7 @@ def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_wi
     """C-K2.3: submit's guard over it warns, and the assessment's metrics over it are not measured."""
     x0 = {"world": {**X0["world"], ("c1", "evidence"): (value, 1)}, "held": X0["held"]}
     r = play(Office(), [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
-    why = f"the observation gives 'evidence' a value of the shape {shape}, not Mapping"
+    why = f"the observation gives 'evidence' a value of the shape {shape}, not a mapping of Ev"
     d, m = decision(r.outputs[1]), r.values[-1]["metric evaluation.metrics"]
     assert d.warnings == (("cannot be determined", "all_evidenced"),)
     assert d.reasons == {"all_evidenced": why}
