@@ -62,6 +62,7 @@ A row per clause of this unit's text, with its tag (R-3): *machinery* is the bas
 | C-B3.14 | earlier versions readable and intact by their own lists | E-11 | machinery | 6.4 | |
 | C-B3.18 | added: what each event of a sequenced item carries | E-2, E-6, E-11 | machinery | 6.4 | |
 | C-B5 Interface | *C-B5 sequencing* | E-1 to E-12 | machinery, applying C-P4's rules | | |
+| C-B5 Interface (state machines) | the 6.14 correction: *unreachable* is the system of record's reading or receipt cannot be determined (a reading for a read, a receipt for an actuation), where it said *answer* (the ACE, WP31-decisions) | E-7, E-10 | machinery | 6.14 (wording) | **for his explicit sight** |
 | C-B5.7 | intake's form and identification at entry | E-2 | machinery | | **for his explicit sight** (item 1) |
 | C-B5.16 | the working state grows with spent identities and the pool | E-3, E-9 | machinery | 6.9 | **for his explicit sight** (item 5) |
 | C-B5.26 | an identity scoped by actor and case | E-9 | machinery | 6.3 | |
@@ -81,10 +82,15 @@ Versions raised, each with a Revision line naming WP30 and his review as pending
 
 ## Gaps the design leaves
 
-- Who sets a request's counter (C-P4.11, C-B5.36): the ACE's call pending.
+- Who sets a request's counter (C-P4.11, C-B5.36): settled by the ACE (WP30-decisions): the caller gives it with its request (E-5; C-P4's Interface).
 - The identity span's measure (C-P4.12): left unstated, **for his explicit sight** under section 9, item 5.
-- Version 2's field order (C-B3 item (b)): the builder's order, version 1's list then the new fields and the schema version, recorded as the ACE's default under 6.4 (WP30-decisions, 09:19), pending his confirmation.
-- What $n$ the event of a refusal at entry carries (C-B5.29, C-B3.18): the ACE's call pending.
+- Version 2's field order (C-B3 item (b)): the builder's order, version 1's list then the new fields and the schema version: the ACE's default under 6.4 (WP30-decisions).
+- What $n$ the event of a refusal at entry carries (C-B5.29, C-B3.18): settled by the ACE (WP30-decisions): the last resolution's $n$, unchanged, $n$ being the index of the last resolution whose state the event saw (C-B3 item (b); C-B3.18; E-11). The chain's position is C-B3.8's (the predecessor) and C-B3.9's (the check over a list in order), not C-B3.4's, so the text cites C-B3.8.
+  - Phase 4 note, under section 9, item 1: tests/functional/test_example_eligibility.py and tests/logical/test_logical_example_game.py pick an entry refusal's events by n == 2, today's index; they follow item 1 when spec/ applies it. Nothing in spec/ takes n as unique per event: a decision and its actuation already share n, readings share n, check_chain orders by position, and the windows key only estimates, which an entry refusal lacks.
+
+| Call | Where | Basis | Sight |
+|---|---|---|---|
+| The caller gives the counter | E-5; C-P4 Interface; C-P4.11 | The ACE's call (WP30-decisions), consistent with his rulings 4.3 and 6.3 | **for his explicit sight** |
 
 ## Placement (WP30 default 2)
 
