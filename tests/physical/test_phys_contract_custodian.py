@@ -57,7 +57,7 @@ def test_a_store_that_declines_every_append_changes_no_decision_move_result_worl
 ):
     kept = ledgered()
     resolutions = play(kept)
-    assert kept.store.logs["case log"]  # the accepting pipeline kept what the rule names
+    assert kept.store.logs.get("case log")  # the accepting pipeline kept what the rule names
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
     declining = ledgered()
     other = play(declining)
