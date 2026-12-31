@@ -407,6 +407,12 @@ class GameDeclaration:
     playbook
         The plays, in declared order, empty by default (C-P6): guidance the listing returns with each row whose
         address a play meets, and nothing the base enforces.
+    shape
+        The shape of each kind of fact, a type a value is an instance of (C-P1); a kind with none is not checked, and
+        none is declared by default. An int counts as a float, a bool is never a number (true is refused under int and
+        under float), and None is checked like any value. The state check reads it (C-P1.13): a move giving a fact a
+        value of the wrong shape is not admissible, and a condition reading a fact observed with one cannot be
+        determined (C-K2.3).
     couplings
         The coupling slot, empty by default (C-K7): each :class:`Coupling` answers one condition the rules name, and
         the guard on that condition reads its answer in place of the condition's own function (C-P2.5).
@@ -430,6 +436,7 @@ class GameDeclaration:
     rule_reads: bool = True
     updates: Updates = field(default_factory=Updates)
     playbook: tuple[Play, ...] = ()
+    shape: Mapping[str, type] = field(default_factory=dict)
     couplings: tuple[Coupling, ...] = ()
 
     def __post_init__(self) -> None:

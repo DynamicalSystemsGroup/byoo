@@ -49,9 +49,9 @@ def test_the_emulated_world_holds_the_true_state_with_a_token_per_record_that_mo
 def test_the_disturbance_is_shock_and_by_default_the_emulated_world_does_not_drift():
     world = EmulatedWorld({("c1", "level"): 10.0})
     quiet = world.disturbance()
-    assert quiet == Shock({}, "answer")
-    loud = world.disturbance(outside={("c1", "level"): 12.0}, disposition="no answer")
-    assert loud == Shock({("c1", "level"): 12.0}, "no answer")
+    assert quiet == Shock({}, "receipt")
+    loud = world.disturbance(outside={("c1", "level"): 12.0}, disposition="no receipt")
+    assert loud == Shock({("c1", "level"): 12.0}, "no receipt")
     assert world.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
 
 
@@ -170,7 +170,7 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
         "stale"
     )  # the change moved the token the permissible decision relied on
     assert out["world"] == world.snapshot() and world.values()[("c1", "reading_a")] == 40.0
-    nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
+    nope = actuate(act, permissible(), shock=Shock({("c1", "accepted"): 1.0}, "no receipt"))
     assert nope["move_result"] == MoveResult("queued")
     assert (
         world.values()[("c1", "accepted")] == 1.0

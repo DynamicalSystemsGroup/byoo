@@ -27,10 +27,10 @@ def test_the_deployment_supplies_every_analysis_datum_of_section_6_5():
     world = data["world dynamics"]  # each datum is the object that acts in the run
     assert world["outside change"] == floor.law and world["K_ext"] == g.K == ("defects",)
     assert world["declared_writes"] == floor.declared_writes and world["actuate"] == floor.actuate
-    assert world["dispositions"] == "answer" and data["affordance"] == frozenset()
+    assert world["dispositions"] == "receipt" and data["affordance"] == frozenset()
     shock = g.Floor(outside=1).law(g.x0()["world"], random.Random(0))
     ((key, value),) = shock.change.items()  # one more defect on one record, within K_ext
-    assert value == g.x0()["world"][key][0] + 1 and shock.disposition == "answer"
+    assert value == g.x0()["world"][key][0] + 1 and shock.disposition == "receipt"
     assert data["weights"] == g.LAMBDA and all(nu == g.LAMBDA for nu in g.NU.values())
     q = {"stages": {"c1": "review"}, "defects": {"c1": 2}}
     assert [o(q) for o in data["measure behaviour"]] == [1, 1, 2]  # functions of their inputs

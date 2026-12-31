@@ -51,7 +51,7 @@ The rig, :class:`Floor`, binds:
   - actuate stale-tests the positions and tokens read;
 - the exact measures;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
-  dispositions always answer.
+  dispositions always return a receipt.
 
 :func:`play` closes the loop as section 5.2 does, over this example's own emulated world: modelled
 players, with better-reply strategies on listings and an arrival order ψ, and the emulated world close
@@ -316,8 +316,8 @@ class Floor:
     every: int = 4
     seed: int = 0
     psi: Callable[[random.Random, Mapping[str, list[Act]]], str] = uniform
-    disposition: str = "answer"
-    """The law of the dispositions on Ω: the systems of record always answer."""
+    disposition: str = "receipt"
+    """The law of the dispositions on Ω: the systems of record always return a receipt."""
     down: frozenset[str] = frozenset()
     """Aff_S: the actions the systems of record do not afford."""
 
@@ -381,7 +381,7 @@ class Floor:
             stage = TAU[u.action][1]
             after = Pos(stage, status="closed" if stage == "done" else "open")
         change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
-        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))

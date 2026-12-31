@@ -237,7 +237,7 @@ class Shock:
     """A resolution's disturbances: outside change to records, and the disposition of the systems of record."""
 
     change: Mapping[tuple[str, str], object] = field(default_factory=dict)
-    disposition: str = "answer"
+    disposition: str = "receipt"
 
 
 RECEIPT_KINDS = ("done", "mismatch", "declined")

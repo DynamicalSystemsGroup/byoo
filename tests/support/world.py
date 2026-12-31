@@ -87,7 +87,7 @@ class EmulatedWorld:
         return {k: v for k, (v, _) in self.snapshot().items()}
 
     def disturbance(
-        self, outside: Mapping[Key, object] | None = None, disposition: str = "answer"
+        self, outside: Mapping[Key, object] | None = None, disposition: str = "receipt"
     ) -> Shock:
         """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the disposition of the systems of record.
 
@@ -306,7 +306,7 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permissible decision, give the move result: queued where the systems of record do not answer, stale, or applied."""
+        """Apply the outside change, then, on a permissible decision, give the move result: queued where the systems of record return no receipt, stale, or applied."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.world.apply(shock)  # w: outside change, never overwritten
         world_state = {"world": self.world.snapshot()}
@@ -322,7 +322,7 @@ class Actuator:
         )  # the metric part supplies it
         change = ex.declared_change(dict.fromkeys(names), after, assesses)
         kind = ex.actuation_state(
-            bool(change), shock.disposition != "answer", self._stale(d.reads, held)
+            bool(change), shock.disposition != "receipt", self._stale(d.reads, held)
         )
         if kind != "applied":
             return {"move_result": MoveResult(kind), **world_state}

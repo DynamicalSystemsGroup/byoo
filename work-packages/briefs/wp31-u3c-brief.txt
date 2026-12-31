@@ -1,0 +1,13 @@
+WP31-U3c: `Shock.disposition`'s retired value renamed (6.14, 08:28; the ACE's call in WP31-decisions: "receipt"). Start from work-packages/briefs/wp31-brief-common.txt.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U3c, branch WP31-U3c, from origin/dev (after WP31-U3 merged).
+
+The value names a system of record that returns, against one that is unreachable at actuation; an actuator's return is a *receipt* (08:28), so the value "answer" becomes "receipt" everywhere it is the disposition:
+- spec/functional/base.py:240 (`Shock.disposition` default);
+- spec/functional/examples/game.py:54 ("dispositions always answer" -> "dispositions always return a receipt"), :319, :320 ("the systems of record always answer" -> "the systems of record always return a receipt"), :384; sensing.py:288, minimal.py:281, traceability.py:537, eligibility.py:490, letters.py:517 (`shock.disposition != "answer"` -> `!= "receipt"`);
+- tests/support/world.py:90, :325; tests/physical/phys_kit.py:153; tests/logical/test_logical_binding.py:370; tests/support/test_support_world.py:52, and :53's "no answer" -> "no receipt".
+Leave alone every *answer* that is an oracle's, the vocabulary checks' own term lists and tests, and "cannot say". Grep spec/ and tests/ for any other disposition value written as "answer" and include it.
+
+Test first: change tests/support/test_support_world.py:52's expectation to Shock({}, "receipt") and record its red on its own assertion; then the rest; then green.
+If the prose vocabulary check can now list a disposition use of *answer* (scripts/vocabulary-prose-terms.txt), do not add terms; say whether it could.
+Run tests/support, tests/functional, tests/logical, tests/physical -q, ruff check and format, both vocabulary checks, and the full suite once; paste the summary line. Size: about 25 lines.

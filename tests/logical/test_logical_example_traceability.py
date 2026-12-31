@@ -102,7 +102,7 @@ SCRIPTS = {
         ("ivy", "submit", "c1"),
         ("zed", "open", "c2"),
     ],
-    "silent systems of record": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
+    "silent systems of record": [*TO_ATTEST, (*ATTEST, Shock(disposition="no receipt"))],
 }
 VARIANTS = {
     "default": {},

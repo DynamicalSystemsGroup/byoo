@@ -168,7 +168,7 @@ def test_a_refusal_makes_no_move_no_write_and_leaves_position_and_world_as_they_
 
 
 def test_an_unreachable_actuator_queues_the_move_and_writes_nothing():
-    x, reply = once(Shock(disposition="no answer"))
+    x, reply = once(Shock(disposition="no receipt"))
     assert reply.move_result == MoveResult(QUEUED) and reply.move_state == QUEUED
     assert x["world"] == X0["world"] and x["held"].sigma == X0["held"].sigma
 
@@ -195,7 +195,7 @@ def test_a_move_whose_only_change_is_the_cases_position_is_queued_or_stale_like_
     only_position = {"submit": True}  # declares no variable; the case enters drafting
     for shock, ends in (
         (None, APPLIED),
-        (Shock(disposition="no answer"), QUEUED),
+        (Shock(disposition="no receipt"), QUEUED),
         (Shock({("c1", "text"): "Made outside"}), STALE),
     ):
         ev = Evaluator(Desk().binding(), **BASE)

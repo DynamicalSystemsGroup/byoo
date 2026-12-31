@@ -278,7 +278,7 @@ class Desk:
             tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
         )  # a declared action of a case
         change = ex.declared_change(writes, after, False)
-        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         for k, value in writes.items():

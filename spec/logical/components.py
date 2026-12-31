@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from typing import NamedTuple
+from typing import NamedTuple, get_args
 
 from functional import base as ex
 from functional.base import ALLOWED, Event, Pos
@@ -241,19 +241,37 @@ def undetermined_guard(strength: str, handling: str | None) -> tuple[list[str], 
     return [CANNOT], ([CANNOT] if handling == "warn" else [])
 
 
+def _misfit(d: GameDeclaration, fact: str, value: object, by: str) -> str | None:
+    """Why ``value``, which ``by`` gave, is of the wrong shape for its kind of fact (C-P1.13), naming the fact and the
+    shape found, never the value; None where it fits or where the kind declares no shape. An int fits a float shape,
+    and a bool fits only a bool shape: it is never a number. None is checked like any value."""
+    shape = d.shape.get(fact)
+    if shape is None:
+        return None
+    shapes = get_args(shape) or (shape,)
+    if isinstance(value, bool):
+        fits = bool in shapes
+    else:
+        fits = isinstance(value, shape) or (isinstance(value, int) and float in shapes)
+    if fits:
+        return None
+    return f"{by} gives {fact!r} a value of the shape {_named(value)}, not {getattr(shape, '__name__', shape)}"
+
+
 def _posterior(
     d: GameDeclaration, a: Action, u: ex.Act, obs: Mapping
-) -> tuple[dict, dict[str, str], list[str], str | None]:
+) -> tuple[dict, dict[str, str], list[str], str | None, dict[str, str]]:
     """The posterior state of a move: its update applied to the prior, the facts it writes but gives not, those beyond.
 
     The prior is the case's observed state, at the time of the readings. Each fact the action writes that neither its
     declared values nor its update give is unknown in the posterior, with its reason (C-P2.6); a fact the update gives
     beyond the kinds it declares it writes is returned as such, for the state check to refuse (C-K2.5). The last is the
-    reason the move's parameters lack one its values or update need, else None: the check refuses the move for it.
+    reason the move's parameters lack one its values or update need, else None: the check refuses the move for it. The
+    fifth gives, by fact, why a value the move gives is of the wrong shape for its kind (C-K2.3): it is not admissible.
     """
     prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
     if not (d.coupled and a.kind == "write"):
-        return prior, {}, [], None
+        return prior, {}, [], None, {}
     given, beyond, why, unfit = {}, [], None, None
     time = max((r.time for r in obs.values()), default=0)
     try:
@@ -270,7 +288,8 @@ def _posterior(
             why = f"the update {a.update!r} has no prior value of {gap.args[0]!r}"
         missing = a.wr or frozenset()
     unknown = {k: why or f"the move's update gives no value of {k!r}" for k in sorted(missing)}
-    return prior | given, unknown, beyond, unfit
+    misfit = {k: r for k, v in sorted(given.items()) if (r := _misfit(d, k, v, "the move"))}
+    return prior | given, unknown, beyond, unfit, misfit
 
 
 def _named(x: object) -> str:
@@ -375,8 +394,11 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         )
         found += [("not admissible", k) for k in sorted(wr - scope)]
         obs = i.get("observation") or {}
-        post, unknown, beyond, unfit = (None, {}, (), None) if row else _posterior(d, a, u, obs)
-        found += [("not admissible", k) for k in beyond]
+        post, unknown, beyond, unfit, misfit = (
+            (None, {}, (), None, {}) if row else _posterior(d, a, u, obs)
+        )
+        found += [("not admissible", k) for k in (*beyond, *misfit)]
+        why |= misfit
         unfit = unfit or (None if row else lacking)
         if unfit:  # an update that needs a parameter the draft omits cannot be applied: refused here, not at actuation
             found.append((CANNOT, a.update or a.name))
@@ -397,6 +419,15 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             seen = x if phi.posterior else replace(x, posterior=None)
             ran, coupling = "condition", coupled.get(phi.name)
             try:
+                # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
+                for k in sorted(phi.reads):
+                    r = obs.get((u.case, k))
+                    # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
+                    # for it is fixed at the source in a follow-up
+                    if r and k in d.shape and r.token == 0 and r.value is None:
+                        raise ex.Unreadable(f"an unknown fact: no record of {k!r}")  # C-P2.6
+                    if r and (wrong := _misfit(d, k, r.value, "the observation")):
+                        raise ex.Unreadable(wrong)
                 if phi.forecast:
                     ran = "forecast"
                     state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}

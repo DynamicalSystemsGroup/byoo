@@ -64,7 +64,7 @@ SHOCK = [
     ("ana", "take", "c1"),
     ("ana", "fix", "c1", {"defects": 0}, OUTSIDE),
     ("ana", "fix", "c1", {"defects": 0}),
-    ("bo", "take", "c2", {}, Shock(disposition="no answer")),
+    ("bo", "take", "c2", {}, Shock(disposition="no receipt")),
     ("cy", "a_y", None, {}, Shock({("c2", "defects"): 4})),
 ]
 REDUCTION = [

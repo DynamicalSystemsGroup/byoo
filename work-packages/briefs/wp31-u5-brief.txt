@@ -1,0 +1,13 @@
+WP31-U5: 6.7 IN spec/ (D-3, R-4, defaults 3 and 4). Start from work-packages/briefs/wp31-brief-common.txt. His review of the text is recorded (09:51, and WP31-U7 approved as written; a SHOULD guard whose coupling fails warns, as written). The PM holds the merge: this unit gates together with WP31-U7's text, which its branch already carries.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP31-U5, branch WP31-U5 (WP31-U7's head with origin/dev merged in). Known red at the start: tests/functional/test_functional_call_line.py::test_every_refusal_type_the_contracts_name_is_a_kind_of_the_line, because the contracts now name *malformed answer* and spec/functional/base.py::KINDS does not.
+
+The text: C-K7.1 to C-K7.8 (couplings.md, the coupling slot: facts in by declared name; one answer out, three-valued, an unknown fact never false; a declared schema for each fact and the answer; a typed failure, malformed answer or code failure, C-K7.5 following C-B2.5; one coupling's failure not stopping the others; no reach to an actuator; the six joins not instances of the slot), C-K2's Refusals, C-P2.5, C-B2.5, C-B5.9, and the contracts README's section 5 row *malformed answer*. 6.7 (c), a text form and revision comparison, is not in scope.
+
+Do, test first, red before green on each test's own assertion:
+1. Add 'malformed answer' to KINDS; the known red goes green on that change alone (record its red line).
+2. Planted tests in tests/contract_examples/, one per invariant C-K7.1 to C-K7.8 (R-4), using each clause's test form. Where spec/ already pins an invariant, cite the existing test instead of adding one, and say so.
+3. The change in spec/logical/ (and spec/functional/ only where the text requires it): the coupling slot's declaration (each fact's declared name and schema, the answer's schema) and its checks at assembly and at the call, reusing what spec/ already has for conditions and C-B2.5's failure handling. No new names for *signal*; the 6.14 words hold (*answer* is an oracle's, a coupling being an oracle in a slot; a guard returns a *verdict*).
+4. Examples-record anchors only if tests/scripts/test_examples_anchors.py or test_examples_record.py require it; check that each moved anchor still lands on its own line, not only inside its symbol.
+Run every test file that imports a module you change, and `uv run --frozen pytest -q -p no:cacheprovider` once at the end; paste the summary line.
+Size: about 400 hand lines; stop at a clean commit and report if more, or if an invariant needs a reading the text does not give.

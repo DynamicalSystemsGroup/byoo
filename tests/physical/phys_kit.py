@@ -150,7 +150,7 @@ class Run:
         params: Mapping[str, object] | None = None,
         *,
         outside: Mapping[tuple[str, str], object] | None = None,
-        disposition: str = "answer",
+        disposition: str = "receipt",
         draw: bool = True,
     ) -> dict[str, object]:
         """The resolution's inputs: the actor's credential and draft, and the world's disturbance."""

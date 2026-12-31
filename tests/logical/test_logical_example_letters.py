@@ -109,7 +109,7 @@ SCRIPTS = {
 SHOCKS = {
     "stale": Shock({("c1", "signature"): "Changed outside"}),
     "created": Shock({("c1", "request"): "Made outside"}),
-    "silent": Shock(disposition="no answer"),
+    "silent": Shock(disposition="no receipt"),
 }
 VARIANTS = {
     "default": {},

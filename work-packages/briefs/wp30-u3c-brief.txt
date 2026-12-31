@@ -1,0 +1,22 @@
+WP30-U3c: REQUEST 8 AND THE RECORDS (D-4, D-5's records; default 3). Interface designer. The ACE sends the request; this unit writes it, unsent.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U3c, branch WP30-U3c (WP30-U3b's text, reviewed, with origin/dev merged in). Read first: work-packages/WP30-scope-of-work.md (D-4, R-1 to R-7), notes/mission-3/design/sequencing.md (section 9 and E-1 to E-12), work-packages/WP30-U3-trace.md (the folded questions' rows, the gaps note, the calls table), notes/mission-3/design/README.md ("The form of a request", Items, Batches, Findings), and requests/6-phase-3-findings.md and 7-potentials.md as models. The check that reads all of this is tests/scripts/test_design_record.py (with test_trade_studies.py and test_research_record.py); read it before writing.
+
+Write:
+1. notes/mission-3/design/requests/8-sequencing.md, in the request form exactly (a `### 8.m <name>` heading and the six bold labels per question). Its questions are the trace's **Request 8** rows and nothing else:
+   - 8.1, 6.5 with 6.6 asked together (a retry after the head moved; events with no case: one chain, one per kind, or none), stating plainly that they reopen his ruling 5.1 (Wed 30 Dec 2026, 14:35);
+   - 6.8 (one sensor for a variable, or several kept apart, and how several readings bear on its fact);
+   - 6.11 (a bound on a call or a wait: whether a game or the custodian may declare one);
+   - 6.12 (what a player sees of waiting requests; what a tool of the adapter is);
+   - 6.13 (the word for a ledger entry's wrapper);
+   - the fourth improvement-rule form (C-P3.5, ruled 7.1 (d) at 09:51) under the opening-state batch read (C-P4.13, C-B5.35): how it holds when a batch reads one state (WP31-decisions 10:07 sent it here as one question).
+   Options two to four, no leaning, one keeping today's behaviour where coherent; Contract cells with each contract's current Version on this branch; Evidence: pinned tests defined and cited in the examples record (`notes/mission-3/examples/`) for the question's ids, or the stand-ins the form allows; if a question has no such test, stop and report rather than invent one.
+   After the questions, a short section listing the points sent with WP30's text for his explicit sight that ask nothing (the trace's marks: section 9 items 1 to 8, the counter, the identity span, the ordering fields, the 6.14 correction to C-B5's *unreachable*), each one line with its clause.
+2. notes/mission-3/design/README.md:
+   - Batches: row 8 (`8-sequencing.md`, the sitting name the form's sittings use next, sent `unsent`, contract area "the sequencing engine (C-P2, C-P4, C-B1, C-B3, C-B5)", question and notice counts), and the Totals sentence updated as the check requires.
+   - Findings: each row whose Request cell names a question WP30 took in (6.2 to 6.6, 6.8 to 6.13) gets its status: "settled in WP30's text (clauses)" where the trace settles it, "request 8, 8.m" where it goes to request 8; keep each row's other cells.
+   - Index sequencing.md and the trace where the record requires (a row saying "his sight" must be indexed in the same commit; run test_trade_studies.py).
+3. Nothing in the contracts, spec/, tests/ or the glossary. Nothing sent: no MISSION-3-decisions row (the ACE's).
+
+Attribution: the ACE's calls are the ACE's (WP30-decisions, WP31-decisions with their times); the chief engineer is cited only by his dated rulings and never quoted outside approval records. No package or unit ids are a problem in notes, but none in spec/ or tests/.
+Checks: ruff format --check (it reads python blocks in .md), the prose vocabulary check, and pytest tests/scripts/test_design_record.py test_trade_studies.py test_research_record.py test_record_pointers.py test_glossary_rulings.py. Size: about 250 lines; stop at a clean commit and report if more.
