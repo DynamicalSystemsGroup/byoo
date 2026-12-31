@@ -208,4 +208,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U3 | interface designer | | todo | U2d | the design, its trace and request 7, reviewed fresh, for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | active | | the text for his review: 6.1, 6.7, 6.14, item 2, the vocabulary checks, the trace (brief `briefs/wp31-u1-brief.txt`) |
-| WP31-U2 | Python developer | WP31-U2 | active | | the potentials check against C-P3.5 and `rule_holds`; any gap as a question (brief `briefs/wp31-u2-brief.txt`) |
+| WP31-U2 | Python developer | WP31-U2 | review | | the potentials check at `a6e7b9048`: rule (i) enforced; rule (ii) and two potentials on one move are gaps, put as request 7 (ACE: request 7); in fresh review (brief `briefs/wp31-u2-brief.txt`) |
+| WP31-U2b | Python developer | WP31-U2b | active | | a rule of an unknown form refused (C-K4.3), outside R-2's gate by the ACE's call (brief `briefs/wp31-u2b-brief.txt`) |
