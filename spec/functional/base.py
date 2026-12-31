@@ -1110,3 +1110,28 @@ def informed(est: Ruling) -> Ruling:
     """An inform-only rule's verdict on an estimate with no value: allowed, warning with each of its kinds and names and
     keeping its reasons, as a SHOULD guard that cannot be determined warns; it never refuses (C-K4.7)."""
     return Ruling("allowed", warnings=tuple(zip(est.kinds, est.names)), reasons=est.reasons)
+
+
+@dataclass(frozen=True)
+class CodeFailure:
+    """A measure's output where it raised: its metric is a code failure, with this reason (C-B5.10)."""
+
+    reason: str
+
+
+def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
+    """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), or a
+    :class:`CodeFailure` where it raises (C-B5.10)."""
+    if (mark := unknown_input(inputs)) is not None:
+        return mark
+    try:
+        return f(inputs)
+    except Exception as failed:  # noqa: BLE001  a fault in the measure is its code failure
+        return CodeFailure(f"the measure raised {type(failed).__name__}: {failed}")
+
+
+def unmeasured(output: object) -> str | None:
+    """The kind of a metric whose measure gave nothing to read: cannot be determined, code failure, or none."""
+    if isinstance(output, UnknownFact):
+        return "cannot be determined"
+    return "code failure" if isinstance(output, CodeFailure) else None

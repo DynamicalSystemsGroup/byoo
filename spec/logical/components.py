@@ -141,7 +141,7 @@ def oracle_calls(
 ) -> Fill:
     """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
-    A measure whose input values hold the unknown mark is not called: its output is the mark (C-P2.6).
+    A measure over the unknown mark is not called, and one that raises is a code failure (C-P2.6, C-B5.10).
 
     ``processes`` is the rig's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
@@ -157,7 +157,7 @@ def oracle_calls(
             return {"raw": oracles.OracleRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(oracles.unknown(v) or f(v) for f, v in zip(measures, inputs, strict=True))
+            return tuple(ex.measured(f, v) for f, v in zip(measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 

@@ -145,12 +145,14 @@ def tiny(cases):
     return 0.05
 
 
+RAISING = (untraced, lambda cases: 1 / 0)  # a measure that raises: a code failure (C-B5.10)
 MEASURES = {
     "exactly the acceptable range": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
     "a malformed output": (untraced, malformed),
     "integer outputs": (counted, counted),
+    "a measure that raises": RAISING,
 }
 OVER_EPSILON = ("measurements", "to closed and measured", "no change, then measurement")
 
@@ -305,10 +307,12 @@ def test_absent_requirements_are_not_evidenced_and_an_empty_record_is(reqs, held
 
 MARK = UnknownFact("an unknown fact: no record of 'evidence'")
 MARKED = {**X0, "world": {**X0["world"], ("c1", "evidence"): (MARK, 1)}}
-CBD, BAD = "cannot be determined", "malformed measure output"
+CBD, BAD, FAIL = "cannot be determined", "malformed measure output", "code failure"
+WHY = {CBD: MARK.reason, FAIL: "the measure raised ZeroDivisionError: division by zero"}
 UNSURE = {  # an inform-only rule (record) over an estimate with no value (C-K4.7)
     "an unknown input": ({}, MARKED, ((CBD, "untraced"), (CBD, "shortfall"))),
     "a malformed output": ({"measures": (untraced, malformed)}, X0, ((BAD, "shortfall"),)),
+    "a measure that raises": ({"measures": RAISING}, X0, ((FAIL, "shortfall"),)),
 }
 
 
@@ -321,7 +325,7 @@ def test_an_inform_only_rule_warns_on_an_estimate_with_no_value_and_the_move_goe
     y, v = ev.resolve(ev.resolve(x0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
     d = v["decide.decision"]
     assert isinstance(d, Permissible) and y["world"][("c1", "evidence")][0] == EVIDENCE
-    assert (d.warnings, d.reasons) == (warned, {n: MARK.reason for k, n in warned if k == CBD})
+    assert (d.warnings, d.reasons) == (warned, {n: WHY[k] for k, n in warned if k in WHY})
 
 
 @pytest.mark.parametrize(("says", "verdict"), [("refuse", "refused"), ("allow", "allowed")])
@@ -349,3 +353,12 @@ def test_a_handler_bound_on_the_board_is_asked_by_the_rule_check_under_inform_on
     _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
     assert v["decide.decision"].refusals == (("rule check", (BAD,), ("shortfall",)),)
     assert [a[1] for a in seen] == [("SHOULD", "shortfall")]
+
+
+def test_a_measure_that_raises_refuses_as_a_code_failure_under_an_elementwise_rule():
+    """C-B5.10: the exception is the metric's reason, on both bindings."""
+    _, ob, _, nb = pair(RAISING, rules={"record": "elementwise"})
+    drive(ob, nb, TO_ATTEST[:2])
+    ev = Evaluator(nb, **BASE)
+    _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
+    assert v["decide.decision"].refusals == (("rule check", (FAIL,), ("shortfall",)),)
