@@ -52,10 +52,25 @@ All were read on 31 Dec 2026, from 17:29.
 
 ## Review round (WP32-U5 review: pass with fixes)
 
-The branch was cut before WP30-join merged, so the file was judged against C-B3 0.6 and C-P4 0.5. Dev at 4c7f8d7e6 was merged in (a37c059de) and the file was read again against C-B3 0.8 and C-P4 0.6.
+Committed Thu 31 Dec 2026, 17:53 (64ea4b1d3). The branch was cut before WP30-join merged, so the file was judged against C-B3 0.6 and C-P4 0.5. Dev at 4c7f8d7e6 was merged in (a37c059de) and the file was read again against C-B3 0.8 and C-P4 0.6.
+
 - **B1.** *Envelope* became *bundle* in the ledger sense (his ruling, 31 Dec 2026, 15:47, 8.5; glossary section 9), both in the file and in this trace.
 - **B2.** The versions and the basis line.
 - **B3.** Chains are one per case plus one for events with no case, linked by the engine from heads the base keeps (15:47, 8.1 (b); C-B3.8, C-B3.13, C-B5.16, C-B5.33). This reworded EV-2, EV-3, EV-5, the summary and the integrity notes. The base's head is the writer's own, so it is no witness, and the anchor stays optional.
 - **B4.** EV-1 and EV-23 were met in part, so both are now not met (scope default 6).
 - **N1 to N11, and size.** N1 to N11 were applied. For N5, EV-15 is now not addressed for C-B3, because publishing is a read and reads moved (C-B3.10). The repeated date in each row was dropped.
-- **New tally.** C-B3: 4 met, 15 not met, 5 not addressed. C-P4: 6 met, 1 not met, 17 not addressed.
+- **Tally after this round.** C-B3: 4 met, 15 not met, 5 not addressed. C-P4: 6 met, 1 not met, 17 not addressed.
+
+## Delta round (WP32-U5 delta review: pass with fixes)
+
+Thu 31 Dec 2026, 17:58, one commit on 64ea4b1d3. The reviewer accepted the N5 call, that EV-15 is not addressed for C-B3.
+
+- **F1.** Two leftovers from EV-23's earlier reading are corrected, in the retention notes and in the summary: no clause yet names a correcting entry.
+- **F2.** EV-1: any change is shown except a remake of a chain's last entry with its hash recomputed, which only an anchor shows.
+- **F3.** EV-2: "no unique order across chains". An event that takes no index (C-B5.29, C-B5.30) sits in the chain of no case.
+- **F4.** EV-4, C-P4: the base's clock appears in batch closing (C-P4.8) and as the arrival instant an order may use (C-P4.10).
+- **F5.** EV-15's reason is restated. The summary's parenthesis is dropped.
+- **F6, the PM's call** (scope default 6: a partial meeting is not met). EV-11 is not met for C-B3: in version 1 the schema version, the id and an observed or reported time are not covered by the hash.
+- **F7.** EV-8 cites §1913(b)(3)(C).
+- **F8.** This trace's layout and times.
+- **Tally, recounted from the table.** C-B3: 3 met, 16 not met, 5 not addressed. C-P4: 6 met, 1 not met, 17 not addressed.
