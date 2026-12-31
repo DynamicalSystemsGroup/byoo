@@ -489,8 +489,6 @@ class Office:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
-            return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         writes = declared_writes(u.action, u.params)
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's

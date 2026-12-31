@@ -3,10 +3,23 @@
 Expected values come from the contract's text, never from the code under test.
 """
 
-from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
-from functional.evaluate import Evaluator
+from dataclasses import replace
+
+import pytest
+from functional.base import (
+    BASE,
+    Act,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Refusal,
+    Shock,
+    decide,
+    reply,
+)
+from functional.evaluate import Evaluator, run
 from functional.examples.minimal import Desk
-from functional.model import Binding
+from functional.model import Binding, WrongTierError
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
@@ -138,3 +151,97 @@ def test_a_repeat_whose_authority_gives_no_actor_is_refused_and_not_replayed():
         None, (("role check", ("not permissible to the role",), ("write",)),)
     )
     assert reply.move_result is None and x2["world"] == x["world"]
+
+
+class Unguarded:
+    """An actuator written without any repeat guard: it records each decision it is given and writes every admitted move."""
+
+    def __init__(self):
+        self.seen = []
+
+    def actuate(self, i):
+        d, world = i["decision"], dict(i["world"])
+        self.seen.append(d)
+        for key, value in i["disturbance"].change.items():
+            world[key] = (value, 0)
+        if not isinstance(d, Permissible):
+            return {"move_result": None, "world": world}
+        world[(d.move.case, "text")] = (d.move.params["text"], len(self.seen))
+        return {"move_result": MoveResult("applied", ("text",)), "world": world}
+
+
+def unguarded_desk():
+    desk, rig = Desk(), Unguarded()
+    binds = {**desk.binding().binds, "actuate": rig.actuate}
+    return Evaluator(Binding(desk.review.filling(), "desk", binds), **BASE), rig
+
+
+def test_the_base_hands_a_repeat_to_no_actuator_so_an_unguarded_one_writes_nothing_on_a_replay():
+    ev, rig = unguarded_desk()
+    x, first = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    x2, again = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]  # the replay got no move
+    assert x2["world"] == x["world"] == {("c1", "text"): ("x", 1)}
+    assert again["reply.result"].move_result == first["reply.result"].move_result
+    assert again["reply.result"].move_result == MoveResult("applied", ("text",))
+    assert again["reply.result"].decision.repeat is True
+
+
+def test_an_outside_change_arriving_with_a_replay_is_applied_and_the_move_is_not_written_again():
+    ev, _ = unguarded_desk()
+    x, _ = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    outside = Shock({("c1", "note"): "outside"})
+    x2, again = ev.resolve(x, move("ana", "c1", "y", "m1", outside))
+    assert x2["world"] == {("c1", "text"): ("x", 1), ("c1", "note"): ("outside", 0)}
+    assert again["reply.result"].move_result == MoveResult("applied", ("text",))
+
+
+def replayed(ev):
+    x, first = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    x2, again = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    return x, x2, first, again
+
+
+def check_nothing_written(x, x2, first, again):
+    assert x2["world"] == x["world"] == {("c1", "text"): ("x", 1)}
+    assert again["reply.result"].move_result == first["reply.result"].move_result
+
+
+def rig_binding():
+    desk, rig = Desk(), Unguarded()
+    binds = {**desk.binding().binds, "actuate": rig.actuate}
+    return Binding(desk.review.filling(), "desk", binds), rig
+
+
+BASES = {
+    "plain literal": lambda: {"decide": decide, "reply": reply},
+    "unpacked": lambda: {**BASE["base"]},
+    "dict copy": lambda: dict(BASE["base"]),
+    "the base itself": lambda: BASE["base"],
+}
+
+
+@pytest.mark.parametrize("make", BASES.values(), ids=BASES)
+def test_the_guard_holds_through_run_whatever_base_the_caller_passes(make):
+    binding, rig = rig_binding()
+    inputs = [move("ana", "c1", "x", "m1"), move("ana", "c1", "y", "m1")]
+    kw = {"constants": BASE["constants"], "conforms": BASE["conforms"]}
+    got = run(binding, X0, inputs, base=make(), **kw)
+    assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]
+    assert got.outputs[1]["reply.result"].move_result == got.outputs[0]["reply.result"].move_result
+
+
+@pytest.mark.parametrize("make", BASES.values(), ids=BASES)
+def test_the_guard_holds_for_an_evaluator_given_any_base_mapping(make):
+    binding, rig = rig_binding()
+    ev = Evaluator(binding, base=make(), constants=BASE["constants"], conforms=BASE["conforms"])
+    check_nothing_written(*replayed(ev))
+    assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]
+
+
+def test_a_games_filling_cannot_give_an_actuator_that_would_escape_the_guard():
+    desk, rig = Desk(), Unguarded()
+    filling = desk.review.filling()
+    # a game cannot fill a bound slot, so no actuator comes that way
+    with pytest.raises(WrongTierError):
+        replace(filling, fills={**filling.fills, "actuate": rig.actuate})

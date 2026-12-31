@@ -472,8 +472,6 @@ class Board:
         derive(world)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
-            return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         written = tuple(sorted(WR.get(u.action, ())))
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's

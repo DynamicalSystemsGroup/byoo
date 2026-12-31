@@ -3,7 +3,7 @@
 :mod:`functional.evaluate` is generic; this module gives it what byoo's resolution needs to run, for every
 game. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
 (:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
-blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
+blocks, decide and reply, the base's fills; :func:`never_replayed` is the guard the resolution declares on its actuate block. :data:`BASE` passes the fills, the null fillings' values and the predicates to the evaluator. ``None``
 is what a later block receives where a stage that ended the action would have given its output
 (spec 4.1). A refusal on the ``metrics`` or ``estimate`` port is a :class:`Ruling` that refuses or
 was not evaluated, never allowed.
@@ -431,6 +431,23 @@ def spend(held: HeldState, decision: object, result: MoveResult | None) -> Mappi
     return {**held.spent, (decision.move.case, decision.move.identity): (decision, result)}
 
 
+def never_replayed(actuate: Callable[[Mapping], dict]) -> Callable[[Mapping], dict]:
+    """The base's guard on any actuate fill: a repeat of a spent identity actuates nothing (C-B5.26).
+
+    The fill never sees a repeat. It is given the outside change alone, as a refusal that has no move would give it,
+    so the world takes the change and no write; the move result is the first move's, from ``spent``.
+    """
+
+    def fill(i: Mapping) -> dict:
+        d = i["decision"]
+        if not (isinstance(d, Permissible) and d.repeat):
+            return actuate(i)
+        out = actuate({**i, "decision": Refusal(None, ())})
+        return {**out, "move_result": first_move(i["held"], d.move)}
+
+    return fill
+
+
 def repeat_events(i: Mapping[str, object]) -> tuple[Event, ...] | None:
     """The events of a repeat: one decision event, marked a repeat, with the first move's state; none for a first move."""
     d, after = i["decision"], i["held_after"]
@@ -762,5 +779,9 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
     return {"result": Reply(i["decision"], i["move_result"])}
 
 
-BASE = {"base": {"decide": decide, "reply": reply}, "constants": CONSTANTS, "conforms": CONFORMS}
+BASE = {
+    "base": {"decide": decide, "reply": reply},
+    "constants": CONSTANTS,
+    "conforms": CONFORMS,
+}
 """The keyword arguments :func:`functional.evaluate.run` takes for byoo's resolution."""

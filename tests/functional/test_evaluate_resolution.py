@@ -1,5 +1,7 @@
 """The generic evaluator runs a toy resolution, and each run-time check catches its planted fault (D-5)."""
 
+from dataclasses import replace
+
 import pytest
 from functional import evaluate as ev
 from functional import model as m
@@ -185,3 +187,21 @@ def test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port()
     seen.clear()
     ev.run(binding, {}, feed(1), constants={"none": whole}, conforms=anything)
     assert seen == [{"n": whole, "w": whole}]
+
+
+def doubled(fill):
+    return lambda i: {k: 2 * v for k, v in fill(i).items()}
+
+
+def test_a_block_declaring_a_wrapper_has_it_applied_to_the_fill_whatever_the_arguments():
+    scale = replace(SCALE, around=doubled)  # only the declaration says so
+    blocks = tuple(scale if b is SCALE else b for b in RESOLUTION.blocks)
+    wires = tuple(
+        replace(w, **{k: scale for k in ("source", "target") if getattr(w, k) is SCALE})
+        for w in RESOLUTION.wires
+    )
+    declared = replace(RESOLUTION, blocks=blocks, wires=wires)
+    binding = m.Binding(m.Filling(declared, "toy", FILLS), "toy", {"source": "the input"})
+    shown = ev.Evaluator(binding, **KW).resolve({"total": 0}, feed(2)[0])[1]["show.out"]
+    assert shown == 4  # n 2 times k 1 is 2, doubled
+    assert ev.Evaluator(toy(), **KW).resolve({"total": 0}, feed(2)[0])[1]["show.out"] == 2

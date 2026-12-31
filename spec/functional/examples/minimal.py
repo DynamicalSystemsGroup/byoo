@@ -266,8 +266,6 @@ class Desk:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
-        if d.repeat:  # a repeat of a spent identity actuates nothing (C-B5.26)
-            return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         writes = self.review.writes(u.action, u.params)
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())

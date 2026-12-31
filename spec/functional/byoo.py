@@ -9,7 +9,7 @@ the wires across resolutions. Two worked fillings close it:
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from types import MappingProxyType
 
 from functional.model import (
@@ -183,6 +183,13 @@ reply | ControlAction | abstract | decision move_result | result | CON-8 C-B5.11
 """
 
 
+def _never_replayed(fill: Callable) -> Callable:
+    """The guard on actuate (C-B5.26); declared in ``base``, imported late because ``base`` imports this module."""
+    from functional.base import never_replayed
+
+    return never_replayed(fill)
+
+
 def _block(row: str) -> Block:
     name, role, tier, ins, outs, trace, null = (c.strip() for c in row.split("|"))
     kind, owner = (null.split() + [None, None])[:2]
@@ -192,7 +199,7 @@ def _block(row: str) -> Block:
         tuple(Port(p, _PORT_TYPES[p]) for p in outs.split()),
         tuple(trace.split()),
         nullable=kind == "drop", null_filling=kind == "fill", disturbance=kind == "disturbance",
-        owner=owner,
+        owner=owner, around=_never_replayed if name == "actuate" else None,
     )  # fmt: skip
 
 
