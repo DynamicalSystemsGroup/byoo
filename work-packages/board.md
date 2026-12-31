@@ -144,7 +144,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U6 | Python developer | WP26-U6 | merged | | the records; merged `9e60df92`; WP26 accepted |
 | WP29-U2 | Python developer | WP29-U2 | merged | | the playbook executable; merged `c59840ca` |
 | WP29-U3 | Python developer | WP29-U3 | merged | | the records (Q9 applied; applied stays applied); merged `30f4290c` |
-| WP29-U3b | Python developer | WP29-U3b | merged | | the working copy is the head, pinned; merged |
+| WP29-U3b | Python developer | WP29-U3b | merged | | the working copy is the head, pinned; merged `79b9755b` |
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
 | WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
@@ -160,5 +160,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
-| WP29 | PM13 (ACE approves) | dev | active | | batch 3, playbooks; scope approved 14:47 (`a92b5c64`) |
+| WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |

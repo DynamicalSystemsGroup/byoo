@@ -1,0 +1,24 @@
+WP28 SCOPE DRAFT (scope agent). The ACE asked for it at 20:07 (work-packages/MISSION-3-decisions.md, last row); it comes to the ACE for approval after a fresh drift review. You draft; you do not approve, execute or commit beyond the draft and its decisions-file stub.
+
+Agent: scope writer, a systems engineer who writes tight scopes. Model Sonnet (the PM may route to another).
+
+Read first, in order:
+1. ~/.claude/skills/scope-of-work/SKILL.md and its assets (the form you follow), and ~/.claude/skills/CLAUDE.md (the decision loop).
+2. AGENTS.md, ORG.md, and work-packages/README.md (how scopes are written here; formal documents synthesise intent in their own terms, his words verbatim only in notes/inputs/ and approval records).
+3. MISSION-3.md: G10, D-6, D-12, R-15, R-18, phase 3's row; docs/vocabulary/glossary.md (write in its words; section 8's avoided words stay out).
+4. work-packages/MISSION-3-phase-3-breakdown.md, item 4 (WP28) and "Left to later gates" (Q4; studies of parts no question touches); work-packages/MISSION-3-decisions.md's last rows.
+5. The house form: notes/mission-2/architecture/trade-studies/*.md (read two or three in full; note their sections).
+6. The research record's candidates: notes/mission-2/research/README.md and its RS files and catalogue; notes/mission-3/research/README.md and gaps.md (where Q4 and the parts' candidates are).
+7. The corrected contracts: notes/mission-2/architecture/contracts/README.md (the part list, the contract ids and their Versions), parts.md, couplings.md, bindings.md, adapter.md; notes/mission-3/design/README.md (the design record's index, which WP28 closes).
+8. The two newest scopes as models of length and form: work-packages/WP27-scope-of-work.md and WP29-scope-of-work.md.
+
+What the scope covers (the ACE's intent, to synthesise, not quote):
+- One trade study per part (enumerate the parts from the contracts README; say how the list was derived), each naming an existing tool or own code, with the alternatives considered, the upkeep, and why a lighter tool or own code would not do (R-18, G10); in the house form; from the research record's candidates and against the corrected contracts.
+- The design record's index closing: each contract with its invariants and its Version.
+- Q4's seam for phase 5 (the template game): what WP28 fixes now so phase 5's opening sprint can build on it, and what it leaves.
+- Order: studies of parts that WP27's remaining units (U5a, U5b, U7a-3, U8, U9) do not touch may start once the scope is approved; the rest wait for WP27's acceptance. Name which parts fall on each side, by reading WP27's scope and unit list (work-packages/WP27-scope-of-work.md, WP27-progress.md).
+- Ends at the ACE's acceptance of the design, phase 3's gate (D-6).
+
+Keep it concise: requirements each with a check; non-goals (no base code, R-18; no contract text change without his review, R-15; no new runtime dependency outside a study); blast radius; defaults marked *(default)* for the ACE to approve together; problem-level questions only if a real one exists, one at a time, plain options.
+
+Write work-packages/WP28-scope-of-work.md (status: draft for the ACE) and work-packages/WP28-decisions.md (header and an empty table in the form of WP29-decisions.md). Times from `TZ=America/New_York date`. Do not commit; the PM commits. Report: the file paths, the part list with each part's side of the WP27 line, the defaults, any question, and the word count.
