@@ -200,7 +200,9 @@ class Raw(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
+    """cond: a count read as a real; the unknown mark cannot be determined (C-P2.6); anything else is malformed (F-B29)."""
+    if isinstance(v := raw[0], ex.UnknownFact):
+        return ex.refused([("cannot be determined", METRIC)], reasons={METRIC: v.reason})
     if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):
         return tuple(float(v) for v in raw)
     return ex.refused([("malformed measure output", METRIC)])
@@ -485,8 +487,12 @@ class Board:
         q = i["questions"]
         if q is None:
             return {"raw": None}
-        as_if = None if q.as_if is None else (self.measure(q.as_if[0]),)
-        return {"raw": Raw((self.measure(q.now[0]),), as_if, q.reads)}
+
+        def ell(v: Mapping) -> object:  # a measure over the unknown mark is not called (C-P2.6)
+            return ex.unknown_input(v) or self.measure(v)
+
+        as_if = None if q.as_if is None else (ell(q.as_if[0]),)
+        return {"raw": Raw((ell(q.now[0]),), as_if, q.reads)}
 
     def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])

@@ -215,10 +215,13 @@ class Pair(NamedTuple):
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
-    """cond_i: a non-negative number read as a real; anything else is malformed (F-B29)."""
+    """cond_i: a non-negative number read as a real; the unknown mark cannot be determined, with its reason (C-P2.6);
+    anything else is malformed (F-B29)."""
+    gone = {n: v.reason for n, v in zip(METRICS, raw, strict=True) if isinstance(v, ex.UnknownFact)}
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
     bad = [("malformed measure output", n) for n, good in zip(METRICS, ok, strict=True) if not good]
-    return ex.refused(bad) if bad else tuple(float(v) for v in raw)
+    bad = [("cannot be determined" if n in gone else k, n) for k, n in bad]
+    return ex.refused(bad, reasons=gone) if bad else tuple(float(v) for v in raw)
 
 
 def _inputs(values: Mapping) -> tuple:
@@ -528,8 +531,9 @@ class Office:
         if q is None:
             return {"raw": None}
 
-        def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(self.measures, inputs, strict=True))
+        def ell(inputs: tuple) -> tuple:  # a measure over the unknown mark is not called (C-P2.6)
+            pairs = zip(self.measures, inputs, strict=True)
+            return tuple(ex.unknown_input(v) or f(v) for f, v in pairs)
 
         return {"raw": Pair(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 

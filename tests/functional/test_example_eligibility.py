@@ -273,3 +273,12 @@ def test_a_fill_giving_a_wrong_type_is_refused_at_its_port_for_the_eligibility_g
     bad = Binding(Filling(f.base, f.by, fills, f.null_parts, f.null_couplings), "board", binds)
     with pytest.raises(ValueTypeError, match=f"{block}.{next(iter(out))}"):
         run(bad, initial(), [ask(*AMEND)], **BASE)
+
+
+def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_determined():
+    """C-P2.6, the mark planted in the questions (no sensor gives one to a metric's input): with its reason."""
+    mark = base.UnknownFact("an unknown fact: no record of 'draft'")
+    q = base.Questions(({"p1": {"cases": {}, "draft": mark, "released": V1}},), None, {})
+    board = Board(measure=lambda v: pytest.fail("the measure was called"))
+    m = Eligibility().metric_evaluation(board.oracle_calls({"questions": q}))["metrics"]
+    assert (m.kinds, m.reasons) == (("cannot be determined",), {"unexpected changes": mark.reason})
