@@ -79,7 +79,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
@@ -406,6 +406,8 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("o
 class Board:
     """The rig: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
 
+    versions: ClassVar[Mapping[str, str]] = {"eligibility amendment": VERSION}
+    """The versions in force its entries carry."""
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measure: Callable[[Mapping], object] = unexpected_changes
@@ -468,7 +470,7 @@ class Board:
         return {"move_result": MoveResult(kind, written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions={"eligibility amendment": VERSION}) for e in i["events"])
+        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
         self.store.extend(z)
         return {"entries": z}
 
