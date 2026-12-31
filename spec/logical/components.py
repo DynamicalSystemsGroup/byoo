@@ -269,19 +269,25 @@ def _posterior(
     reason the move's parameters lack one its values or update need, else None: the check refuses the move for it. The
     fifth gives, by fact, why a value the move gives is of the wrong shape for its kind (C-K2.3): it is not admissible.
     The sixth is every fact the move gives or leaves unknown: its posterior value is the move's, not the record's.
+    Where a fact the update reads is the unknown mark, the update is not called: each fact the action writes is unknown
+    with the mark's reason (C-P2.6).
     """
     prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
     if not (d.coupled and a.kind == "write"):
         return prior, {}, [], None, {}, frozenset()
     given, beyond, why, unfit = {}, [], None, None
     time = max((r.time for r in obs.values()), default=0)
+    reads = sorted(d.updates.reads.get(a.update, ()))
+    mark = next((v for k in reads if isinstance(v := prior.get(k), ex.UnknownFact)), None)
     try:
         given = a.declared(u.params)
-        if a.update is not None:
+        if mark is not None:  # an update over an unknown prior is not called (C-P2.6)
+            why = mark.reason
+        elif a.update is not None:
             moved = dict(d.updates.moves[a.update](prior, u.params, time))
             beyond = sorted(moved.keys() - d.updates.writes[a.update])
             given |= moved
-        missing = a.written(u.params) - given.keys()
+        missing = a.written(u.params) - (given.keys() if mark is None else set())
     except KeyError as gap:
         if gap.args[0] in a.params - u.params.keys():
             why = unfit = f"the move gives no parameter {gap.args[0]!r}"
