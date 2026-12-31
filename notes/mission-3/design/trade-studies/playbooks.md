@@ -1,4 +1,4 @@
-# Trade study: the playbook slot (how a game's plays are held, addressed and returned)
+# Trade study S6: the playbook slot (how a game's plays are held, addressed and returned)
 
 | | |
 |---|---|
