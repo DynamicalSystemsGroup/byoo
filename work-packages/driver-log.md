@@ -1028,3 +1028,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** on the mission, with phase 3 extended by his direction. Design before code holds: WP30 writes no `spec/`, and WP31's `spec/` waits for his review, the only exception being WP31-U2b, a defect fix in existing code under the mandate. Lean stack: `uv.lock` unchanged. Two corrections of mine this period: the gds-core rationale for *signal* was looser than stated (the term's scope stands, and WP31's trace maps it per block), and the request numbering (WP31's question is request 7).
 - **Clean-up:** no processes of mine. The merged WP30-U1 and U2a to U2c worktrees and branches are still present. PM14 was told at 09:12 to remove them and to clean up after every gate (his ask at 09:0x). Checked again at the next drift check.
 - **PM:** PM14 is new (since 08:32). No rotation due.
+
+### Step-back, Thu 31 Dec 2026, 11:35 (ACE)
+
+- **Measured since 09:13:** five merges into `dev`: WP30's research record (`928fd3206`); WP31-U1, the text he approved (`627533b07`); WP31-U2, the potentials check and request 7 (`f7cc91d3d`); fix-pruning-renames, a latent test defect that turned `dev` red for about an hour (`c6dddd271`); and WP31-U3, 6.14 in `spec/` (`ebb21f4df`). No package accepted. CI green on `99b14d703`; load 9.
+- **His sittings:** WP31's text and request 7 (09:51), and WP31-U7's text, with a SHOULD failure that warns (11:1x), both approved as written.
+- **Units in flight:** WP30-U3b (the engine's contract text, in its fix round); WP31-U4 (6.1 in `spec/`, a two-call round); WP31-U5 (6.7 in `spec/`, gating with U7); WP31-U3c (`receipt`).
+- **Remaining work:** 10 units (11 at 09:16). Seven closed and six added: WP30-U3 split in three; WP31-U7a, U7b and U3c, from his rulings; the pruning fix. Each addition comes from a ruling or a defect, not from drift.
+- **Strategy:** design before code holds (R-18): `spec/` follows only text he has seen. The engine stays at parity: twelve functions, rules from the ledger slot, and six questions to request 8, with no ledger software chosen. Phase 3's close is unchanged: WP30's text and request 8, his review of the whole design at one level, then WP28's acceptance and M7.
+- **Cleanup:** no processes of mine. WP31-U7a and U7b are in WP31-U7, and WP30-U3a is in WP30-U3b, so PM14 removes those three worktrees and branches now. There are no stale `ci/` branches.
+- **PM:** PM14 stays (started 08:32, mid-flow); rotate at phase 3's close.
