@@ -81,7 +81,7 @@ def synthetic_tree(root: Path) -> Path:
     return root
 
 
-def test_a_tree_without_src_packages_or_docs_passes_and_says_so(tmp_path):
+def test_a_tree_without_the_default_roots_fails_and_names_them(tmp_path):
     tree = synthetic_tree(tmp_path / "tree")
     got = subprocess.run(
         [sys.executable, str(tree / "scripts" / "check_vocabulary.py")],
@@ -91,25 +91,100 @@ def test_a_tree_without_src_packages_or_docs_passes_and_says_so(tmp_path):
         cwd=tree,
         timeout=HANG,
     )
-    assert got.returncode == 0, got.stdout + got.stderr
-    lines = got.stdout.splitlines()
-    assert any(l.startswith("vocabulary: no files to scan in ") for l in lines), lines
-    assert any(l.startswith("imports: no files to scan in ") for l in lines), lines
-    assert got.stderr == ""
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "no files to scan in" in got.stderr and "spec" in got.stderr
 
 
-@pytest.mark.parametrize("flag", [[], ["--words"], ["--imports"]], ids=["both", "words", "imports"])
-def test_a_base_that_is_absent_passes_and_says_so(tmp_path, flag):
+@pytest.mark.parametrize("flag", [[], ["--words"]], ids=["default", "words"])
+def test_a_base_that_is_absent_fails_and_names_it(tmp_path, flag):
     got = run(*flag, base=tmp_path / "no-such-base")
-    assert got.returncode == 0, got.stdout + got.stderr
-    assert "no files to scan in" in got.stdout
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "no files to scan in" in got.stderr and "no-such-base" in got.stderr
 
 
-def test_a_base_with_no_file_passes_and_says_so(tmp_path):
+def test_a_base_with_no_file_fails_and_names_it(tmp_path):
     (tmp_path / "empty" / "process").mkdir(parents=True)
     got = run(base=tmp_path / "empty")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "no files to scan in" in got.stderr and "empty" in got.stderr
+
+
+def test_one_empty_root_among_full_ones_fails(base, tmp_path):
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(base), str(tmp_path / "none")],
+        check=False, capture_output=True, text=True, timeout=HANG,
+    )  # fmt: skip
+    assert got.returncode == 1 and "none" in got.stderr
+
+
+def test_a_planted_term_in_a_spec_docstring_fails(tmp_path):
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "m.py").write_text('"""A module that frobnicates."""\n')
+    got = run("--terms", str(terms_file(tmp_path, "frobnicate\n")), base=spec)
+    assert got.returncode == 0  # a different word: no hit
+    (spec / "m.py").write_text('"""A module that must frobnicate."""\n')
+    got = run("--terms", str(terms_file(tmp_path, "frobnicate\n")), base=spec)
+    assert got.returncode == 1 and "m.py:1: 'frobnicate'" in got.stdout
+
+
+def allow_file(tmp_path: Path, row: str) -> Path:
+    path = tmp_path / "allow.txt"
+    path.write_text(row + "\n")
+    return path
+
+
+def planted_spec(tmp_path: Path) -> Path:
+    spec = tmp_path / "spec"
+    spec.mkdir()
+    (spec / "m.py").write_text('"""A module that must frobnicate."""\n')
+    return spec
+
+
+def test_an_allow_row_with_no_reason_fails(tmp_path):
+    spec = planted_spec(tmp_path)
+    allow = allow_file(tmp_path, "spec/m.py|frobnicate|1|")
+    got = run(
+        "--terms", str(terms_file(tmp_path, "frobnicate\n")), "--allow", str(allow), base=spec
+    )
+    assert got.returncode != 0 and "want path|term|count|reason" in got.stderr
+
+
+def test_an_allowed_hit_passes_and_a_stale_row_fails(tmp_path):
+    spec = planted_spec(tmp_path)
+    terms = str(terms_file(tmp_path, "frobnicate\n"))
+    allow = allow_file(tmp_path, "spec/m.py|frobnicate|1|the sample is data")
+    got = run("--terms", terms, "--allow", str(allow), base=spec)
+    assert got.returncode == 0 and "1 allowed hits" in got.stdout, got.stdout + got.stderr
+    (spec / "m.py").write_text('"""A clean module."""\n')
+    got = run("--terms", terms, "--allow", str(allow), base=spec)
+    assert got.returncode == 1 and "stale allow entry" in got.stdout
+
+
+def test_a_planted_term_in_the_default_spec_root_fails_with_no_base(tmp_path):
+    tree = synthetic_tree(tmp_path / "tree")
+    for root in ("spec", "tests", "notes/mission-2/architecture/contracts"):
+        (tree / root).mkdir(parents=True)
+        (tree / root / "m.py").write_text('"""A clean module."""\n')
+    (tree / "spec" / "m.py").write_text('"""A module that must frobnicate."""\n')
+    terms = terms_file(tmp_path, "frobnicate\n")
+    cmd = [sys.executable, str(tree / "scripts" / "check_vocabulary.py"), "--terms", str(terms)]
+    got = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=tree, timeout=HANG)
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "spec/m.py:1: 'frobnicate'" in got.stdout
+
+
+def test_the_prose_check_passes_this_checkout_with_its_terms_and_allow_table():
+    got = run(
+        "--terms", str(ROOT / "scripts" / "vocabulary-prose-terms.txt"),
+        "--allow", str(ROOT / "scripts" / "vocabulary-prose-allow.txt"),
+    )  # fmt: skip
     assert got.returncode == 0, got.stdout + got.stderr
-    assert got.stdout.count("no files to scan in") == 2
+
+
+def test_the_import_rule_is_gone():
+    got = run("--imports")
+    assert got.returncode == 2 and "unrecognized arguments" in got.stderr
 
 
 def test_the_tree_as_it_stands_has_no_hit():
@@ -120,8 +195,7 @@ def test_the_tree_as_it_stands_has_no_hit():
 def test_a_base_with_files_and_no_word_list_passes_and_names_no_term(base):
     got = run(base=base)
     assert got.returncode == 0, got.stdout + got.stderr
-    assert "vocabulary: no listed word in" in got.stdout and "(0 terms)" in got.stdout
-    assert "imports: none forbidden in" in got.stdout
+    assert "vocabulary: no listed word in" in got.stdout and "(0 terms" in got.stdout
 
 
 def test_the_script_holds_no_first_mission_word_list_and_reads_no_package():
@@ -147,7 +221,7 @@ def test_each_hit_is_named_with_its_file_line_and_source(base, tmp_path):
     lines = [l for l in got.stdout.splitlines() if "stakeholder" in l]
     assert len(lines) == 1
     assert "stage.py:" in lines[0] and "term file" in lines[0] and "'stakeholder'" in lines[0]
-    assert "1 hit(s)" in got.stderr
+    assert "1 problem(s)" in got.stderr
 
 
 def test_a_planted_term_in_prose_a_name_or_a_non_python_file_is_found(base, tmp_path):
@@ -172,7 +246,7 @@ def test_a_term_is_matched_whatever_its_case_and_as_a_whole_word_only(base, tmp_
 def test_a_clean_base_passes_with_the_term_count(base, tmp_path):
     got = run_terms(base, tmp_path, "stakeholder\n[ordinary]\ndraft\n")
     assert got.returncode == 0, got.stdout + got.stderr
-    assert "(2 terms)" in got.stdout
+    assert "(2 terms," in got.stdout
 
 
 @pytest.mark.parametrize(
@@ -385,51 +459,3 @@ def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(bas
     got = run_terms(base, tmp_path, "contributor\n")
     out = got.stdout + got.stderr
     assert got.returncode != 0 and "/LICENSE:" in out and "contributor" in out
-
-
-# ---- the import rule ----
-
-
-def test_imports_of_a_world_model_and_rules_or_of_the_domain_from_the_process_are_hits(base):
-    plant(base, "import scat_tools", "process/port.py")
-    plant(base, "from byoo.domain import conform", "process/guard.py")
-    plant(base, "from scat_tools.process import instance", "domain/conform.py")
-    got = run("--imports", base=base)
-    assert got.returncode != 0
-    out = got.stdout + got.stderr
-    assert out.count("scat_tools") >= 2 and "process/port.py" in out
-    assert "byoo.domain" in out and "process/guard.py" in out and "domain/conform.py" in out
-    assert "3 forbidden import(s)" in got.stderr
-
-
-def test_the_domain_may_import_the_domain(base):
-    plant(base, "from byoo.domain import conform", "domain/registry.py")
-    got = run("--imports", base=base)
-    assert got.returncode == 0, got.stdout + got.stderr
-    assert "imports: none forbidden in" in got.stdout
-
-
-@pytest.mark.parametrize(
-    "name", ["scat_tools", "ant_entry", "agentic_entry", "glossary_entry", "byoo_registry"]
-)
-def test_the_base_imports_none_of_the_world_models_and_rules_or_entries(base, name):
-    plant(base, f"import {name}", "process/port.py")
-    plant(base, f"from {name}.x import y", "domain/conform.py")
-    got = run("--imports", base=base)
-    assert got.returncode != 0
-    assert got.stdout.count(name) >= 2 and "process/port.py" in got.stdout
-    assert "domain/conform.py" in got.stdout
-
-
-def test_the_import_rule_does_not_read_the_term_file_or_a_package(base):
-    plant(base, "import os")
-    got = run("--imports", base=base)
-    assert got.returncode == 0, got.stdout + got.stderr
-    assert "vocabulary:" not in got.stdout
-
-
-def test_the_words_option_alone_does_not_run_the_import_rule(base, tmp_path):
-    plant(base, "import scat_tools", "process/port.py")
-    got = run("--words", base=base)
-    assert got.returncode == 0, got.stdout + got.stderr
-    assert "imports:" not in got.stdout

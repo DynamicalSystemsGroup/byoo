@@ -1,0 +1,23 @@
+# The prose check's allow table: path|term|count|reason, every row with its reason.
+tests/scripts/rename_list_checks.py|autonomous|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|cooperative|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|game form|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|gamify|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|institution|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|maximise|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|optimise|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|production mode|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|simulation mode|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/rename_list_checks.py|socket|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
+tests/scripts/test_glossary_rulings.py|autonomous|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|cooperative|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|game form|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|gamify|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|institution|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|maximise|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|optimise|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|production mode|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|simulation mode|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_glossary_rulings.py|socket|1|the test pins section 8's table, so it holds each avoided word as its expected data
+tests/scripts/test_rename_list.py|gamify|3|the test plants the avoided word in a sample, or quotes section 8, as data
+tests/scripts/test_rename_list.py|socket|1|the test plants the avoided word in a sample, or quotes section 8, as data
