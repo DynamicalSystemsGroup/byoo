@@ -375,6 +375,10 @@ class GameDeclaration:
     playbook
         The plays, in declared order, empty by default (C-P6): guidance the listing returns with each row whose
         address a play meets, and nothing the base enforces.
+    shape
+        The shape of each kind of fact, a type a value is an instance of (C-P1); a kind with none is not checked, and
+        none is declared by default. The state check reads it (C-P1.13): a move giving a fact a value of the wrong
+        shape is not admissible, and a condition reading a fact observed with one cannot be determined (C-K2.3).
     """
 
     name: str
@@ -395,6 +399,7 @@ class GameDeclaration:
     rule_reads: bool = True
     updates: Updates = field(default_factory=Updates)
     playbook: tuple[Play, ...] = ()
+    shape: Mapping[str, type] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         for a in self.actions:
