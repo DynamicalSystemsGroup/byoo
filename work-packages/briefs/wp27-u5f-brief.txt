@@ -1,0 +1,20 @@
+WP27-U5f: A REASON THAT CANNOT BE PRINTED STILL CANNOT BE DETERMINED; THE GUARD'S DOCSTRING (ACE, WP27-decisions)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS).
+
+Why. WP27-U5d made `state_check` (spec/logical/components.py) read a guard that raises, a forecast that fails, or a malformed answer as cannot be determined, with a reason (C-K2.3). The reason is built with an f-string. So an exception whose own `__str__` raises, or a malformed answer whose `__repr__` raises, escapes `state_check` as an exception, the same escape U5d closed. It is never read as true or false, but it is a defect under the mandate.
+
+The change (about 15 lines):
+1. Build each reason so that it cannot raise. For example, a small helper that tries `str(x)` or `repr(x)` and, where that raises, falls back to the type's name and a fixed phrase ("could not be shown"). Both reasons (the condition or forecast failed; the malformed answer) go through it. The reason still names the type.
+2. Docstring, one sentence, where the guard is declared (the `Block.around` docstring in spec/functional/model.py, or `never_replayed`'s in spec/functional/base.py, whichever reads better). Say that the replay guarantee is a property of byoo's declaration (`byoo.RESOLUTION`), which every game and rig uses, so a resolution built by hand without the guard on its actuate block is not guarded. The ACE accepted this residual (WP27-decisions).
+
+Tests, red first (tests/logical/test_logical_undetermined_guard.py):
+- A guard raising an exception whose `__str__` raises: MUST refuses as cannot be determined, SHOULD warns, and the reason names the type. Red today, by escape: an escaped exception is the expected red here, since the defect is "an error escapes".
+- A guard answering an object whose `__repr__` raises: the same, under MUST and MUST NOT.
+- Mutation: the helper without its fallback, and both tests red.
+
+Size: about 15 lines plus the tests; stop and report at 60 hand lines.
+
+Where: branch WP27-U5f from origin/dev, worktree ../byoo-wt/WP27-U5f. It runs beside WP27-U5b, which shares no function with it; whichever merges second takes dev first. Recompute any anchor in notes/mission-3/examples with tests/scripts/test_examples_anchors.py.
+
+Runs, one at a time in the background: tests/logical with tests/contract_examples; tests/functional; tests/scripts; ruff; both requirements.py --check. Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push.

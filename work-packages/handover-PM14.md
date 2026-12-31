@@ -10,7 +10,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
 | WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
-No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+U5b (phase 0, brief `wp27-u5b-brief.txt`) and U5f were launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
 ## Order
 
@@ -22,8 +22,8 @@ No other unit is in flight. Remove each worktree, branch and `ci/` branch after 
 - **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
 - **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add: S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9), when S2 merges. S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
 
-- **A small WP27 unit for PM14 (defects mandate):** S2's delta review found that an exception whose own `__str__` raises, or a malformed answer whose `__repr__` raises, still escapes `state_check`, because the reason is built with an f-string. It is never read as true or false, but it is the same escape U5d closed. The fix is a guarded reason, for example `f"...{type(failed).__name__}"` with a fallback when `str()` raises, plus one test each, about 15 lines.
-- **U5e's residual, for the ACE's report:** the guard is declared on byoo's actuate Block, so a hand-built Resolution with an actuate block and `around=None` runs unguarded. Every game and rig uses `byoo.RESOLUTION`, so the guarantee is a property of byoo's declaration. The reviewer judged it not a defect.
+- **WP27-U5f (the ACE's call):** an exception whose `__str__` raises, or a malformed answer whose `__repr__` raises, escapes `state_check` through the f-string reason. Fixed by WP27-U5f (brief `work-packages/briefs/wp27-u5f-brief.txt`, about 15 lines, red first), building beside U5b. It also adds one sentence on byoo's declaration to the guard's docstring.
+- **U5e's residual is accepted (the ACE):** the replay guarantee belongs to byoo's declaration, which every game and rig uses; U5f puts that in the docstring.
 
 ## Standing rules from today
 

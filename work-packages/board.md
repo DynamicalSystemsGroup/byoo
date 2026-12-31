@@ -152,7 +152,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5c | Python developer | WP27-U5c | merged | | the base skips actuation for a repeat; the per-actuator guards go (C-B5.26); merged with U5e `67007d1e` |
 | WP27-U5e | Python developer | WP27-U5e | merged | | the replay guard declared on the actuate block; merged `67007d1e` |
 | WP27-U5d | Python developer | WP27-U5d | merged | | a raising guard, a failed forecast or a malformed answer cannot be determined; merged `51cc38f2` |
-| WP27-U5b | Python developer | WP27-U5b | briefed | | 4.5: the unknown status, the queue and the late receipt (C-B5.16, C-B5.27); brief written, not launched |
+| WP27-U5b | Python developer | WP27-U5b | building (phase 0) | | 4.5: the unknown status, the queue and the late receipt (C-B5.16, C-B5.27) |
+| WP27-U5f | Python developer | WP27-U5f | building | | a reason that cannot be printed still cannot be determined; the guard's docstring names byoo's declaration (ACE) |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
 | WP27-U7a-3 | Python developer | WP27-U7a3 | merged | | the spec's component and the forced records; merged `2c515a71` |
