@@ -10,7 +10,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
 | WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
-U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 is next: the receipt input block, its wires, the fills and the forced records, with the brief's note that `advance` computes the queued position with tau) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 merged at `e23625bc`; U5b-3 is next: the dock-gate pins, the no-receipt plant, the unmatched receipt recorded by a ledger rule in the examples and test world, and the guarded type check in `state_check` (the ACE); then S4 and S9 start) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
 ## Order
 
@@ -22,7 +22,7 @@ U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and
 - **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
 - **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add: S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9), when S2 merges. S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
 
-- **WP27-U5f merged** at `8bc90224`: a guard's reason is built so it cannot raise (`_shown`, `_named`), and `never_replayed`'s docstring says the guarantee is byoo's declaration's. A forward note, not fixed: a malformed answer with an exotic `__class__` or `__instancecheck__` could raise inside `isinstance` in `state_check`.
+- **WP27-U5f merged** at `8bc90224`: a guard's reason is built so it cannot raise (`_shown`, `_named`), and `never_replayed`'s docstring says the guarantee is byoo's declaration's. The `isinstance` case (an exotic `__class__` or `__instancecheck__`) is a defect the ACE gave to U5b-3.
 - **U5e's residual is accepted (the ACE):** the replay guarantee belongs to byoo's declaration, which every game and rig uses; U5f puts that in the docstring.
 
 ## Standing rules from today

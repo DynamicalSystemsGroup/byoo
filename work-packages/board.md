@@ -154,8 +154,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5d | Python developer | WP27-U5d | merged | | a raising guard, a failed forecast or a malformed answer cannot be determined; merged `51cc38f2` |
 | WP27-U5b | Python developer | WP27-U5b | WIP source (296d5895), not for merge | | re-cut into U5b-1, -2, -3 (ACE); a twentieth block, receipt input (DST-001) |
 | WP27-U5b-1 | Python developer | WP27-U5b1 | merged | | the pure core: Receipt, HeldState.queue, settle(); merged `f5843753` |
-| WP27-U5b-2 | Python developer | WP27-U5b2 | review | | the receipt input block, its wires, the fills and the forced records |
-| WP27-U5b-3 | Python developer | | queued | | the dock-gate pins turned, the no-receipt plant, the unmatched event |
+| WP27-U5b-2 | Python developer | WP27-U5b2 | merged | | the receipt input block, wires W-56 to W-59, settling, the forced records; merged `e23625bc` |
+| WP27-U5b-3 | Python developer | | next | | the dock-gate pins turned, the no-receipt plant, the unmatched event recorded; the guarded type check |
 | WP27-U5f | Python developer | WP27-U5f | merged | | a guard's reason cannot raise; the guard's docstring names byoo's declaration; merged `8bc90224` |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | merged | | the rigs and tests stop binding the hookup; merged `073c0967` |
