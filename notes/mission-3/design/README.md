@@ -105,23 +105,23 @@ Each of the seventeen contracts, with its invariant ids and its Version as the c
 
 ### Studies
 
-The thirteen studies of `trade-studies/`. The Part cell is the file's name without its extension. The place is one of the five places of R-4 of `work-packages/WP28-scope-of-work.md`. The ACE's call is the `WP28-decisions.md` row that calls the study, by its time and title; a cell left empty has no such row yet, and the PM fills it. Rows of that file that bear on a study without calling it (S2's 22:45, S4's and S9's 01:59, S11's 02:37) are not entered.
+The thirteen studies of `trade-studies/`. The Part cell is the file's name without its extension. The place is one of the five places of R-4 of `work-packages/WP28-scope-of-work.md`. The ACE's call is the `WP28-decisions.md` row that calls each study, one row for all thirteen, by its time and title. Where a summary there differs from the study, the study's text governs.
 
 | Study | Part | Recommendation | Place | The ACE's call |
 |---|---|---|---|---|
-| S1 | `world-model` | Own code on the standard library: the declaration, the assembly checks, the updates and the version stay as `GameDeclaration` and `Action` show; a game binds a value-check tool as its own component's dependency. | the core |  |
-| S2 | `rules` | Own code (A): a case's position as stage, step and status, and each guard a named condition that answers true, false or cannot be determined with a reason; declared conditions as data (B) trail by 0.15. | the core |  |
-| S3 | `metrics` | Own code (M1) as the specification stands: a declaration of metrics with ranges, a check of values against ranges, the estimate and the three rules; a view reads by emit, not pull. | the core |  |
-| S4 | `roles` | Own code (A1): a role membership test of (role, action, stage) in the grants, authority as a typed interface with three replies, the estimate not gated on the role check. | the core |  |
-| S5 | `ledger` | Own code (A): `Envelope`, `canonical`, `entry`, `intact` and `check_chain` on the standard library, with schema version 1's byte form and hash written down as C-B3's item (b). | the core |  |
-| S6 | `playbooks` | Own code: plays stay values of the game's declaration, checked at assembly and returned with the rows that meet them; A (own code) and B (a loader outside the core) are not ranked. | the core |  |
-| S7 | `coupling-slot` | Own code: a three-valued strong Kleene evaluator over declared facts with declared schemas, a text form parsed to a tree and walked by the base if the design keeps one. | the core |  |
-| S8 | `sensor` | Own code, standard library only: `Read` and the sensor's form as `Read` and `observation` show, the time an ISO 8601 string with an offset beside the resolution's index. | the core |  |
-| S9 | `actuator` | Own code (B): the write conditional on tokens, the identity spent per case, the receipt a typed input, and a frozen `HeldState` committed whole per resolution to a store behind an interface (in memory by default, SQLite outside the base). | the core |  |
-| S10 | `oracle` | Own code (A): the oracle interface of C-B2 with its checks written by hand and no dependency; a per-call deadline is a proposal, not decided. | the core |  |
-| S11 | `logs` | Own code (A): `call_line` makes the one line (ASCII key=value, at most 480 characters) and hands it to a `sink` callable the caller gives, none by default; the destination is standard error. | the core |  |
-| S12 | `mcp-cli-adapter` | D: the `mcp` SDK behind a one-file seam, with Click for the command line, in the adapter; own wire (A) returns only if the point 17 spike fails a check. | the adapter or image build | Wed 30 Dec 2026, 20:49, **S12 recommends D: the MCP SDK with Click (ACE)** |
-| S13 | `image` | A: byoo's own two-stage Containerfile, built locally by any builder that reads the format, from uv's published pattern; no tool enters the base. | the adapter or image build |  |
+| S1 | `world-model` | Own code on the standard library: the declaration, the assembly checks, the updates and the version stay as `GameDeclaration` and `Action` show; a game binds a value-check tool as its own component's dependency. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S2 | `rules` | Own code (A): a case's position as stage, step and status, and each guard a named condition that answers true, false or cannot be determined with a reason; declared conditions as data (B) trail by 0.15. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S3 | `metrics` | Own code (M1) as the specification stands: a declaration of metrics with ranges, a check of values against ranges, the estimate and the three rules; a view reads by emit, not pull. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S4 | `roles` | Own code (A1): a role membership test of (role, action, stage) in the grants, authority as a typed interface with three replies, the estimate not gated on the role check. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S5 | `ledger` | Own code (A): `Envelope`, `canonical`, `entry`, `intact` and `check_chain` on the standard library, with schema version 1's byte form and hash written down as C-B3's item (b). | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S6 | `playbooks` | Own code: plays stay values of the game's declaration, checked at assembly and returned with the rows that meet them; A (own code) and B (a loader outside the core) are not ranked. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S7 | `coupling-slot` | Own code: a three-valued strong Kleene evaluator over declared facts with declared schemas, a text form parsed to a tree and walked by the base if the design keeps one. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S8 | `sensor` | Own code, standard library only: `Read` and the sensor's form as `Read` and `observation` show, the time an ISO 8601 string with an offset beside the resolution's index. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S9 | `actuator` | Own code (B): the write conditional on tokens, the identity spent per case, the receipt a typed input, and a frozen `HeldState` committed whole per resolution to a store behind an interface (in memory by default, SQLite outside the base). | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S10 | `oracle` | Own code (A): the oracle interface of C-B2 with its checks written by hand and no dependency; a per-call deadline is a proposal, not decided. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S11 | `logs` | Own code (A): `call_line` makes the one line (ASCII key=value, at most 480 characters) and hands it to a `sink` callable the caller gives, none by default; the destination is standard error. | the core | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S12 | `mcp-cli-adapter` | D: the `mcp` SDK behind a one-file seam, with Click for the command line, in the adapter; own wire (A) returns only if the point 17 spike fails a check. | the adapter or image build | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
+| S13 | `image` | A: byoo's own two-stage Containerfile, built locally by any builder that reads the format, from uv's published pattern; no tool enters the base. | the adapter or image build | Thu 31 Dec 2026, 04:49, **The ACE's call for each study (D-5)** |
 
 ### The research items
 
@@ -146,15 +146,15 @@ The fourteen items of `notes/mission-3/research/README.md`, each to a study or t
 
 ### Findings
 
-A contract found wrong, incomplete or missing is recorded here and sent to him as a request; none is edited by the studies. One row for each numbered finding of each study (S3, S11 and a few others also have a note the ACE sorted), as the closing re-read of each study left it. The Request cell is `batch for his sitting` for a finding the decisions files send to him, `none:` with the reason and time for one the ACE ruled, sent to phase 4 or fixed in WP27, and `unclear` where a study sends a finding to him and no decisions row sorts it yet; the PM asks the ACE for those, and the ruling cell reads `awaits the ACE's row` until then.
+A contract found wrong, incomplete or missing is recorded here and sent to him as a request; none is edited by the studies. One row for each numbered finding of each study (S3, S11 and a few others also have a note the ACE sorted), as the closing re-read of each study left it. The Request cell is `batch for his sitting` for a finding the decisions files send to him, `none:` with the reason and time for one the ACE ruled, sent to phase 4 or fixed in WP27, and sorted by the Thu 31 Dec 2026, 04:54 row for the findings the studies left unsorted.
 
 | Id | Finding | Study | Request | Ruling |
 |---|---|---|---|---|
-| S1 F1 | C-P1 has no invariant that a value of the wrong kind is refused and what the refusal names (incomplete) | S1 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
+| S1 F1 | C-P1 has no invariant that a value of the wrong kind is refused and what the refusal names (incomplete) | S1 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
 | S1 F2 | `GameDeclaration` lacks the kinds of fact with authority, refused-confirm status, derived kinds and the model's version (the spec lags C-P1) | S1 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input: the base implements the contract as written (Wed 30 Dec 2026, 20:33) |
 | S2 F1 | Several guards bearing on one move: no clause says what the refusal carries (C-P2.5, C-B5.9; incomplete) | S2 | batch for his sitting | awaits his sitting |
 | S2 F2 (a), (b) | `state_check` let a guard's other exception escape and passed a malformed answer as met (the spec lags C-K2.3) | S2 | none: fixed by WP27-U5d | fixed at `51cc38f2` (Wed 30 Dec 2026, 22:45) |
-| S2 F2 (c) | `GameDeclaration` has no lifecycle or loop block and none of the assembly refusals of C-P2.1, C-P2.2, C-P2.10 | S2 | none: phase 4 input (Wed 30 Dec 2026, 22:45) | the 22:45 row calls it a gap and not a defect and docks criterion 3 for it; the PM confirms it is a phase 4 input |
+| S2 F2 (c) | `GameDeclaration` has no lifecycle or loop block and none of the assembly refusals of C-P2.1, C-P2.2, C-P2.10 | S2 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: a gap the spec leaves against complete contract text (Wed 30 Dec 2026, 22:45; Thu 31 Dec 2026, 04:54) |
 | S2 F3 | The research record's F1 row said the glossary gives three values to a coupling alone (a records note) | S2 | none: records fix (Wed 30 Dec 2026, 22:46) | corrected in `notes/mission-3/research/README.md` (Wed 30 Dec 2026, 22:46) |
 | S3 note | C-P3.1 names a version the vector carries; `Metrics` and `Assessment` carry none (the spec lags its contract) | S3 | none: phase 4 input (Wed 30 Dec 2026, 20:33) | a phase 4 input, not for his sight; the view reads the version from the envelope (Wed 30 Dec 2026, 20:33) |
 | S4 F1 | C-B5.10 leaves open what C-B5.8 closes: whether the estimate may be gated on the role check | S4 | none: ruled by the ACE (Thu 31 Dec 2026, 01:59) | Thu 31 Dec 2026, 01:59: the estimate is not gated, so C-B5.8's commute holds in both stages and no contract changes |
@@ -166,21 +166,21 @@ A contract found wrong, incomplete or missing is recorded here and sent to him a
 | S5 F3 | A retry after the head moved, and two appends on one head: C-B3.13's proposed sentence | S5 | batch for his sitting | awaits his sitting |
 | S5 F4 | Events with no case: whether they form one chain, one per kind, or none | S5 | batch for his sitting | awaits his sitting |
 | S5 F5 | The index's Q7 row cited old Versions of C-P4 and C-B3 (a records note) | S5 | none: records note | Q7's row cites C-P4 (Version 0.3) and C-B3 (Version 0.5) now |
-| S6 F1 | C-P6's "its label" reads as the playbook part's own label; `GameDeclaration.playbook` carries none (a reading, no change) | S6 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
-| S6 F2 | No bound on a listing's size: every row carries every play it meets in full (C-P6.2, C-B5.3) | S6 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
-| S7 F1 | The coupling slot has no contract: six joins (C-K1 to C-K6) and none for the three-valued slot | S7 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
-| S8 F1 | C-B1.5 and the research entry disagree on whether a variable has one sensor or several kept apart | S8 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
+| S6 F1 | C-P6's "its label" reads as the playbook part's own label; `GameDeclaration.playbook` carries none (a reading, no change) | S6 | none: ruled by the ACE (Thu 31 Dec 2026, 04:54) | Thu 31 Dec 2026, 04:54: no change; the label is the situation row's, which the declaration carries, so the study's reading stands |
+| S6 F2 | No bound on a listing's size: every row carries every play it meets in full (C-P6.2, C-B5.3) | S6 | none: phase 4 input (Thu 31 Dec 2026, 04:54) | a phase 4 input: the bound is chosen beside S11's line bound (Thu 31 Dec 2026, 04:54) |
+| S7 F1 | The coupling slot has no contract: six joins (C-K1 to C-K6) and none for the three-valued slot | S7 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
+| S8 F1 | C-B1.5 and the research entry disagree on whether a variable has one sensor or several kept apart | S8 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
 | S9 F1 | How long a spent identity is remembered, and what a repeat after that answers (C-B5.26) | S9 | batch for his sitting | awaits his sitting |
 | S9 F2 | No clause says the actuation carries its player and time, or how a late receipt names a move with no identity (C-B1, C-B5.26, C-B5.27) | S9 | batch for his sitting | awaits his sitting |
 | S9 F3 | C-B5.16's restart clause has no spec symbol and no test (the spec lags its contract) | S9 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S9 F4 | PD-5's rows predate the queue and the spent identities (a records note) | S9 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
-| S10 F1 | A per-call deadline is an addition to C-B2.6, which states no bound and no field to declare one | S10 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
+| S10 F1 | A per-call deadline is an addition to C-B2.6, which states no bound and no field to declare one | S10 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
 | S10 F2 | `metric_process` and the measures lag C-B2: no probe, no signature check, +inf passes, a wrong count raises `ValueError` | S10 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S10 F3 | "Cannot be determined" has no oracle type in the spec (C-B2.5 is clear) | S10 | none: phase 4 input (Thu 31 Dec 2026, 01:59) | a phase 4 input (Thu 31 Dec 2026, 01:59) |
 | S11 F1 | `KINDS` omitted two refusal kinds the contracts name (a spec defect) | S11 | none: fixed by WP27-U8b | fixed at `a90bc48c2` (Thu 31 Dec 2026, 02:37) |
 | S11 F2 | Which clock the line shows (the 02:37 row calls it S11's F3) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: the line shows the logical `instant(held.n)`; the sink adapter stamps the recorded time beside it |
 | S11 note | `listed()` actuates nothing, so C-B5.18's guard does not apply to it (the 02:37 row calls it S11's F2) | S11 | none: ruled by the ACE (Thu 31 Dec 2026, 02:37) | Thu 31 Dec 2026, 02:37: not a defect; a one-line docstring reason by WP27-U8b |
-| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | unclear: the study sends it to him and no decisions row sorts it | awaits the ACE's row |
+| S12 F1 | C-B5.22 does not say what a tool is (an action or a row) nor that each `tools/list` costs a listing | S12 | batch for his sitting | awaits his sitting (sorted Thu 31 Dec 2026, 04:54) |
 | S12 F2 | The research record has no entry for the adapter (a records note) | S12 | none: records note (Wed 30 Dec 2026, 20:45) | kept as a records note (Wed 30 Dec 2026, 20:45) |
 | V1 | *envelope* names two senses: a ledger event's wrapper and the glossary's acceptable range of play | WP27 vocabulary review | batch for his sitting | awaits his sitting |
 | V2 | *answer* names two senses: a guard's reply and an adapter's reply | WP27 vocabulary review | batch for his sitting | awaits his sitting |
@@ -211,7 +211,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 
 ### Physical choices
 
-Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physical choice`), by the marker that the line holds. A choice is `open` until a study answers it (`answered`, with the study) or the ACE records it as `left`. The last row stays open: S3, to which the index gave it, assigns itself none and leaves none, and no study or ACE row answers the gate's form; the PM asks the ACE.
+Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physical choice`), by the marker that the line holds. A choice is `open` until a study answers it (`answered`, with the study) or the ACE records it as `left`. Open point 9 is `left` by the ACE's row of Thu 31 Dec 2026, 04:54.
 
 | File | Marker | Choice | Status | Study |
 |---|---|---|---|---|
@@ -222,7 +222,7 @@ Each line of the contracts that leaves a form to phase 3 (`phase 3's` or `physic
 | adapter.md | The estimate across a listing | Whether the estimate may be gated on the role check, for a listing (S4) | answered | S4 |
 | bindings.md | Clause, item (b) | The envelope's canonical byte form and its hash (S5) | answered | S5 |
 | bindings.md | C-B3.16 | The bound and the byte form of the call's line (S11) | answered | S11 |
-| couplings.md | Open point 9 | The acceptable-range gate's form, named in C-K4's rests-on (S3) | open | |
+| couplings.md | Open point 9 | The acceptable-range gate's form, named in C-K4's rests-on (S3) | left | the ACE's row of Thu 31 Dec 2026, 04:54: a phase 4 input, chosen beside S3's emit route; C-K4 fixes what the gate decides and only its form is open |
 
 ### Q4's seam
 
