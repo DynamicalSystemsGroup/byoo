@@ -1,0 +1,28 @@
+WP27-U8: THE CALL'S LINE AND THE EMULATED SINK TEST (5.2; C-B3.16, C-B3.17; mission R-17; WP27 R-9, default 9)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS; never git stash).
+
+Why. U7a-1 to U7a-4 removed the persistence component: the base keeps no store, and `Custodian` holds the identity and the ledger's pipeline. What remains of 5.2 is the logs' face: for each of the five operations the base gives exactly one line per call, whatever the result, bounded in length, holding the time, the operation, the case, the result's kinds and the entry's hash where there is one, and no value and no credential (C-B3.16); and the base keeps no log store, handing the line out and reading nothing back (C-B3.17). U8 is on the critical path (ACE, WP27-decisions 01:38).
+
+Read: C-B3's face text and C-B3.5, C-B3.8, C-B3.13 to C-B3.17 (notes/mission-2/architecture/contracts/bindings.md); C-B5's five operations and C-B5.18 (adapter.md); WP27-scope-of-work.md R-9 and defaults 9 and 12; spec/functional/base.py (`Envelope`, `entry`, the chain); `Custodian` in spec/logical/components.py; WP28's scope row for S11 (the bound's value and the line's byte form are S11's, which starts after U8 merges and reads what U8 builds).
+
+The design, as the scope fixes it (default 9):
+- The call's line is a pure function beside `entry` in spec/functional/base.py, not a block: a call may be a query, and a resolution is a move's.
+- Its fields: the time, the operation (one of the five), the case (or none), the result's kinds, and the entry's hash where the call produced an entry. Never a value, never a credential: the function's signature takes no field that could carry one, where that can be arranged, and a planted secret and credential are shown absent.
+- The bound: a named constant, documented as provisional, with S11 settling its value and the byte form. The function guarantees the bound for any input (a long case id or many kinds is cut, never overflows), and a test shows it at the bound.
+- The emulated sink: test support only. A sink that records what it is handed; the base holds no line afterward, and a run with no sink bound keeps no log.
+
+PHASE 0 FIRST, NO CODE. Report:
+1. What represents each of the five operations in spec/ and tests/ today (the resolve path for act; the listing; reading the declarations, a case, a rig's state). Where an operation has no runnable form in spec, say so and propose how the test drives a refused and an admitted call of it without inventing an operations interface (that is phase 4's adapter work, C-B5.1), for example the line built from a call record and its result.
+2. The line's signature and its type, the bound's provisional value and why, and how the hash is taken where an entry exists.
+3. Where the line is handed out (a sink parameter? the custodian?), consistent with C-B3.17 and C-B5.18 (logging is the last step on every path).
+4. An estimate of hand lines per file, tests included. Stop at about 600; if more, propose the split.
+Then stop for my answer.
+
+Tests, red first, when approved: exactly one line per call for a refused and an admitted call of each operation; within the bound, including at the bound; a planted secret value and a credential absent from the line; the base holds nothing after a run against the emulated sink; no sink bound, no log kept; the entry's hash present exactly where an entry was produced. Mutations: the bound removed; the value field leaked; a second line on one path; the sink's lines retained by the base. Each killed on its own assertion.
+
+Radius: spec/functional/base.py, the resolve path's caller where the line is handed out, test support for the sink, the new tests, and records forced by a changed symbol (listed with reasons, default 12). The R-9 grep stays empty.
+
+Where: branch WP27-U8 from origin/dev, worktree ../byoo-wt/WP27-U8. Runs beside WP28's S4 and S9 studies, which edit only their study files.
+
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/physical; tests/scripts; ruff; both requirements.py --check. Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push. Any fix round is sized first; stop at 60.

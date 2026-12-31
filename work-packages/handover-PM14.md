@@ -10,7 +10,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
 | WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
-U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 merged at `e23625bc`; U5b-3 merged at `a32aa2e2`: U5b is done; next are U8 and U9 (their briefs are PM14's), and WP28's S4 and S9 can start) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 merged at `e23625bc`; U5b-3 merged at `a32aa2e2`: U5b is done; U8 launched by PM13 at the ACE's call (01:38), brief `work-packages/briefs/wp27-u8-brief.txt`, branch `WP27-U8`, phase 0 first; then U9 (its brief is PM14's); WP28's S4 (WP28-U11) and S9 (WP28-U12) are being written; the WIP branch `WP27-U5b` is deleted) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
 ## Order
 
