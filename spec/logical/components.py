@@ -141,6 +141,8 @@ def oracle_calls(
 ) -> Fill:
     """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
+    A measure whose input values hold the unknown mark is not called: its output is the mark (C-P2.6).
+
     ``processes`` is the rig's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
@@ -155,7 +157,7 @@ def oracle_calls(
             return {"raw": oracles.OracleRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(measures, inputs, strict=True))
+            return tuple(oracles.unknown(v) or f(v) for f, v in zip(measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
@@ -483,6 +485,10 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 if phi.forecast:
                     ran = "forecast"
                     state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
+                    # a forecast over an unknown fact is not called (C-P2.6)
+                    for k in sorted(state):
+                        if isinstance(state[k], ex.UnknownFact):
+                            raise ex.Unreadable(state[k].reason)
                     got = {
                         k: v
                         for k, v in d.updates.forecast(state, phi.over).items()

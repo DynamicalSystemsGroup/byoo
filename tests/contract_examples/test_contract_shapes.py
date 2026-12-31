@@ -145,12 +145,17 @@ def test_a_record_read_absent_under_a_declared_shape_is_an_unknown_fact_not_a_va
 NO_CATCH = "an unknown fact: no record of 'catch'"
 
 
-def over_unknown(decl: GameDeclaration, fact: str, reason: str):
-    """The state check of a harvest of three on the bay, ``fact`` the unknown mark with ``reason``."""
+def checked(decl: GameDeclaration, fact: str, reason: str):
+    """The state check's verdict on a harvest of three on the bay, ``fact`` the unknown mark with ``reason``."""
     seen = {**START, "stock_sonar": 40.0, "stock_trawl": 40.0, fact: UnknownFact(reason)}
     i = {"move": Act("harvest", CASE, {"haul": 3.0}), "positions": {CASE: Pos("open")}}
     obs = {(CASE, k): Read(v, 1, "records", 0) for k, v in seen.items()}
-    v = components.state_check(decl)(i | {"afforded": True, "observation": obs})["verdict"]
+    return components.state_check(decl)(i | {"afforded": True, "observation": obs})["verdict"]
+
+
+def over_unknown(decl: GameDeclaration, fact: str, reason: str):
+    """The state check of a harvest of three on the bay, ``fact`` the unknown mark with ``reason``."""
+    v = checked(decl, fact, reason)
     return v.kinds, v.names, dict(v.reasons)
 
 
@@ -188,3 +193,22 @@ def test_a_posterior_value_that_is_the_unknown_mark_cannot_be_read_with_its_reas
     x = Belief(CASE, {}, {}, None, params={}, posterior={"catch": UnknownFact(NO_CATCH)})
     with pytest.raises(Unreadable, match=NO_CATCH):
         x.after("catch")
+
+
+def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_determined_with_the_marks_reason():
+    """C-P2.6: the assessment's measure is not called; overcatch is cannot be determined with the first mark's reason."""
+    marks = {k: UnknownFact(f"an unknown fact: no record of {k!r}") for k in ("quota", "catch")}
+    obs = {(CASE, k): Read(v, 1, "records", 0) for k, v in {**START, **marks}.items()}
+    i = {"move": Act("a_y", None, {}), "after": components.ALLOWED, "observation": obs}
+    q = components.measure_inputs(fishery())(i | {"positions": {CASE: Pos("open")}})
+    raw = components.oracle_calls((lambda cases: pytest.fail("the measure was called"),))(q)
+    m = components.metric_evaluation(fishery())(raw)["metrics"]
+    want = (("cannot be determined",), ("overcatch",), {"overcatch": NO_CATCH})
+    assert (m.kinds, m.names, dict(m.reasons)) == want
+
+
+def test_a_forecast_over_an_unknown_fact_is_not_called_and_its_guard_warns_with_the_marks_reason():
+    """C-P2.6: stock_recovers warns cannot be determined with the mark's reason, not the forecast's failure."""
+    v = checked(fishery(forecasting=True), "stock", gone := "an unknown fact: no record of 'stock'")
+    assert ("cannot be determined", "stock_recovers") in v.warnings
+    assert v.reasons["stock_recovers"] == gone
