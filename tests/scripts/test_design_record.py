@@ -1492,7 +1492,7 @@ def test_requests_open_to_a_sitting_cite_each_ruled_question_as_ruled():
     assert {n: bears_problems(t, rulings) for n, t in texts.items()} == {n: [] for n in open_}
 
 
-APPLIED_BY_WP27 = ("F3", "F4", "Q2", "RK", "X4", "X5", "Q3", "Q7", "X6", "F5")
+APPLIED_IN_BATCHES_4_AND_5 = ("F3", "F4", "Q2", "RK", "X4", "X5", "Q3", "Q7", "X6", "F5")
 """The ten items of batches 4 and 5, which the contracts and the specification now carry."""
 
 
@@ -1607,7 +1607,7 @@ def test_every_item_that_was_applied_in_the_records_history_is_applied_now():
 
 def _all_applied_except(*ids: str) -> str:
     text = good_index()
-    for i in APPLIED_BY_WP27:
+    for i in APPLIED_IN_BATCHES_4_AND_5:
         status = "ruled" if i in ids else "applied"
         text = re.sub(
             rf"(?m)^(\| {i} \|.*\| )asked \| asked \|$",
@@ -1618,16 +1618,16 @@ def _all_applied_except(*ids: str) -> str:
 
 
 def test_an_item_that_reads_ruled_where_it_must_be_applied_is_named():
-    problems = unapplied_problems(_all_applied_except("X4"), APPLIED_BY_WP27)
+    problems = unapplied_problems(_all_applied_except("X4"), APPLIED_IN_BATCHES_4_AND_5)
     assert problems == ["X4: reads ruled, and must read applied"]
 
 
 def test_ten_items_that_read_applied_are_not_named():
-    assert unapplied_problems(_all_applied_except(), APPLIED_BY_WP27) == []
+    assert unapplied_problems(_all_applied_except(), APPLIED_IN_BATCHES_4_AND_5) == []
 
 
 def test_the_ten_items_of_batches_4_and_5_read_applied():
-    assert unapplied_problems(INDEX.read_text(encoding="utf-8"), APPLIED_BY_WP27) == []
+    assert unapplied_problems(INDEX.read_text(encoding="utf-8"), APPLIED_IN_BATCHES_4_AND_5) == []
 
 
 def test_an_applied_item_with_one_of_two_contracts_left_behind_is_named():
@@ -1657,3 +1657,9 @@ def test_an_item_applied_with_no_ruling_is_named(tmp_path):
     text = good_index().replace("| 1.1 | asked | asked |", "| 1.1 | asked | applied |")
     problems = ruling_problems(text, make_root(tmp_path))
     assert any("Q1: asked, so its status is asked, not applied" in p for p in problems)
+
+
+def test_the_ten_items_that_must_read_applied_are_these():
+    assert set(APPLIED_IN_BATCHES_4_AND_5) == {
+        "F3", "F4", "Q2", "RK", "X4", "X5", "Q3", "Q7", "X6", "F5",
+    }  # fmt: skip
