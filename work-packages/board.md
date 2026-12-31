@@ -157,6 +157,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5b-2 | Python developer | WP27-U5b2 | merged | | the receipt input block, wires W-56 to W-59, settling, the forced records; merged `e23625bc` |
 | WP27-U5b-3 | Python developer | WP27-U5b3 | merged | | dock-gate receipts and status pins, no-receipt plant, unmatched receipt in the ledger, type check by real type; merged `a32aa2e2` |
 | WP27-U8 | Python developer | WP27-U8 | merged | | the call's line and the emulated sink test; merged `5949dc5c` |
+| WP27-U8b | Python developer | WP27-U8b | building | | `KINDS` takes every refusal kind of the contracts' section 5 (S11's finding 1, a spec defect fixed before S11 merges) |
 | WP27-U9 | Python developer | WP27-U9 | building (about 105) | | the ten rows applied, the examples record's citations (R-11; brief `briefs/wp27-u9-brief.txt`); then the closing reviews of R-1 to R-12 and the vocabulary |
 | WP27-U5f | Python developer | WP27-U5f | merged | | a guard's reason cannot raise; the guard's docstring names byoo's declaration; merged `8bc90224` |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
@@ -185,7 +186,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U11 | study writer | WP28-S4 | merged | | S4, roles and authority; re-read after WP27's acceptance (`dd468d04`) |
 | WP28-U12 | study writer | WP28-S9 | merged | | S9, actuator and receipts; re-read after WP27's acceptance (`4b696fad`) |
 | WP28-U13 | study writer | WP28-S5 | building | | S5, ledger (C-P4, C-B3's Envelope and chain) |
-| WP28-U14 | study writer | WP28-S11 | building | | S11, the logs' interface (C-B3's line, C-P4) |
+| WP28-U14 | study writer | WP28-S11 | review | | S11, the logs' interface (C-B3's line, C-P4) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
