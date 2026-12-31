@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from typing import NamedTuple
+from typing import NamedTuple, get_args
 
 from functional import base as ex
 from functional.base import ALLOWED, Event, Pos
@@ -241,9 +241,17 @@ def undetermined_guard(strength: str, handling: str | None) -> tuple[list[str], 
 
 def _misfit(d: GameDeclaration, fact: str, value: object, by: str) -> str | None:
     """Why ``value``, which ``by`` gave, is of the wrong shape for its kind of fact (C-P1.13), naming the fact and the
-    shape found, never the value; None where it fits, where the kind declares no shape, or where there is no value."""
+    shape found, never the value; None where it fits or where the kind declares no shape. An int fits a float shape,
+    and a bool fits only a bool shape: it is never a number. None is checked like any value."""
     shape = d.shape.get(fact)
-    if shape is None or value is None or isinstance(value, shape):
+    if shape is None:
+        return None
+    shapes = get_args(shape) or (shape,)
+    if isinstance(value, bool):
+        fits = bool in shapes
+    else:
+        fits = isinstance(value, shape) or (isinstance(value, int) and float in shapes)
+    if fits:
         return None
     return f"{by} gives {fact!r} a value of the shape {_named(value)}, not {getattr(shape, '__name__', shape)}"
 

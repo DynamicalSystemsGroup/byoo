@@ -28,12 +28,18 @@ def as_decimal(state, params, time) -> dict:
     }
 
 
-def planted(*, shapes=True, update=None) -> GameDeclaration:
-    """The fishery with its facts' shapes declared (or not), and its harvest's update planted where given."""
+def as_none(state, params, time) -> dict:
+    """A planted move update: the harvest's, with the catch given as None, a value of the wrong shape."""
+    return {"catch": None, "stock": max(0.0, state["stock"] - params["haul"])}
+
+
+def planted(*, shapes=True, update=None, **more) -> GameDeclaration:
+    """The fishery with its facts' shapes declared (or not), ``more`` overriding some, and its harvest's update
+    planted where given."""
     decl = fishery()
     if update is not None:
         decl = replace(decl, updates=replace(UPDATES, moves={"harvest": update}))
-    return replace(decl, shape=SHAPES) if shapes else decl
+    return replace(decl, shape={**SHAPES, **more}) if shapes else decl
 
 
 def harvest(decl: GameDeclaration, **start):
@@ -92,3 +98,21 @@ def test_each_update_applies_a_value_of_the_wrong_shape_as_given_and_the_state_c
     d = harvest(decl, quota=True)
     assert refusals(d) == {("not admissible", "catch"), ("cannot be determined", "under_quota")}
     assert "Decimal" in d.reasons["catch"] and "bool" in d.reasons["under_quota"]
+
+
+def test_an_integer_is_a_real_and_a_truth_value_is_never_a_number():
+    """C-K2.3: the integer 10 under a real shape is admitted; true under an integer shape is refused, naming the
+    fact and the shape found."""
+    assert type(harvest(planted(), quota=10)) is Permissible
+    d = harvest(planted(quota=int), quota=True)
+    assert refusals(d) == {("cannot be determined", "under_quota")}
+    why = d.reasons["under_quota"]
+    assert "'quota'" in why and "bool" in why and "True" not in why
+
+
+def test_a_move_whose_update_gives_none_where_a_real_is_declared_is_refused_naming_the_fact_and_the_shape():
+    """C-K2.3, C-B5.9: None is checked like any value."""
+    d = harvest(planted(update=as_none))
+    assert ("not admissible", "catch") in refusals(d)
+    why = d.reasons["catch"]
+    assert "'catch'" in why and "NoneType" in why
