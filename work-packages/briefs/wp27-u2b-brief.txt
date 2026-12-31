@@ -1,0 +1,26 @@
+WP27-U2b: THE ENVELOPE CARRIES ITS SCHEMA VERSION (C-B3.1, C-B3.4, C-B3.14; S5's finding 1; ACE, WP27-decisions)
+
+Agent: Python developer, Sonnet. Read the common brief, work-packages/briefs/wp26-brief-common.txt, first (mutation guard, WAITING, RESTORING, RED RUNS; never git stash).
+
+Why. C-B3.1 says every event carries every envelope field; C-B3's table lists the schema version, and C-B3.4 and C-B3.14 test it ("the schema version is the envelope's ... an envelope change raises it, and events of earlier versions stay readable"). `spec/functional/base.py::Envelope` has no schema-version field, nothing at the logical level holds one, and `_h` hashes `fields(env)`, so adding any field later would change every hash. Study S5 (WP28) found it; under WP28's rule a defect in existing spec is fixed in WP27 before the study merges.
+
+The design (the ACE's ruling):
+1. `Envelope` gains `schema: int = 1` as its last field.
+2. The fields H covers are a named list per version, not `fields(env)`. Version 1's list is exactly today's fields, so every existing hash, every pinned entry and R-9's "the ledger examples' entries equal those at P27" stay unchanged. Every later version's list includes `schema` itself, so from version 2 on the version is covered by H.
+3. An envelope whose `schema` names no known version is not intact (and `entry` refuses to build one), never silently hashed over the wrong list.
+4. The docstrings of `Envelope`, `_h` and `entry` say this, citing C-B3.14; `entry`'s docstring no longer defers the version to "the logical level".
+
+Tests, red first:
+- An entry built at version 1 has the same H and id as before the change (pin one existing entry's hash, or compare against the tender's or fishery's pinned entries).
+- Raising the version (a planted version 2 list) changes H and the id.
+- An entry whose `schema` is altered after building fails `intact`.
+- An unknown `schema` is not intact.
+Mutations: `_h` back to `fields(env)` (the version-1 pin must still hold, so show which test catches the reintroduced dependence: add a field in a scratch copy and see version 1's hash move); `schema` left out of version 2's list; the unknown-version check removed. Each killed on its own assertion.
+
+Size: about 10 lines of code and 20 of tests; stop and report at 60.
+
+Radius: spec/functional/base.py; the tests that pin entries (tests/functional, tests/contract_examples) only where forced; anchors in notes/mission-3/examples recomputed with tests/scripts/test_examples_anchors.py; S5's study is not edited here.
+
+Where: branch WP27-U2b from origin/dev after WP27-U8b merges (both edit base.py), worktree ../byoo-wt/WP27-U2b.
+
+Runs, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/physical; tests/scripts; ruff; both requirements.py --check. Account for every removed line in `git diff origin/dev...HEAD` (three dots). Report the head and the hand lines. Commit with no attribution. Don't push. Any fix round is sized first; stop at 60.
