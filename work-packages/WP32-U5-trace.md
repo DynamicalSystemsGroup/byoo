@@ -8,8 +8,8 @@ The brief's entry form is for the tool units. This unit's form, as the PM gave i
 
 ## How each column was judged
 
-- **C-B3** against `notes/mission-2/architecture/contracts/bindings.md`, C-B3 0.6 (the envelope, item (b), item (c), C-B3.1 to C-B3.18), with C-B4.3 for the actor and C-B5.28 for the instants.
-- **C-P4** against `parts.md`, C-P4 0.5 (C-P4.1 to C-P4.13), judged on the slot's share. Met: its clauses keep a declaration from weakening the property, and the requirement asks nothing more of the slot. Not met: the requirement needs something the declaration lacks (only EV-22). Not addressed: the requirement does not reach the slot. A first draft marked EV-7, EV-8 and EV-10 not met for C-P4. They were changed to not addressed once the rule was written down, because the envelope and sealing are the base's (C-P4.4).
+- **C-B3** against `notes/mission-2/architecture/contracts/bindings.md`, C-B3 0.8 (the bundle, item (b), item (c), C-B3.1 to C-B3.18), with C-B4.3 for the actor, C-B5.16 for the heads, and C-B5.28 and C-B5.33 for the instants and the index.
+- **C-P4** against `parts.md`, C-P4 0.6 (C-P4.1 to C-P4.13), judged on the slot's share. Met: its clauses keep a declaration from weakening the property, and the requirement asks nothing more of the slot. Not met: the requirement needs something the declaration lacks (only EV-22). Not addressed: the requirement does not reach the slot. A first draft marked EV-7, EV-8 and EV-10 not met for C-P4. They were changed to not addressed once the rule was written down, because the bundle and sealing are the base's (C-P4.4).
 - **Partly met counts as not met** (scope default 6), with what is missing.
 - **Moved clauses** (C-B3.6, C-B3.7, C-B3.10, C-B3.12, C-P4.3) are read as not addressed, with the move cited (his ruling, `MISSION-3-decisions.md`, Wed 30 Dec 2026, 14:35, 5.2).
 
@@ -40,7 +40,7 @@ All were read on 31 Dec 2026, from 17:29.
 ## Calls this unit leaves open (none taken)
 
 - **A change to a contract's meaning, so his:** requiring an anchor (EV-5), which revises his ruling of 14:35, 5.1.
-- **A new schema version (C-B3.14), so his:** an agent's principal in the envelope (EV-8).
+- **A new schema version (C-B3.14), so his:** an agent's principal in the bundle (EV-8).
 - **Revises what C-B3.4 covers, so his:** a commitment to the payload, so that erasure leaves the chain checkable (EV-22).
 - **A low-level call:** the actor's signature as a covered extension under item (b) (EV-14).
 - **The custodian's, in an evidence-grade profile:** a Merkle tree, a signed head, trusted time, retention, export and backup (EV-3, EV-4, EV-16 to EV-21).
@@ -49,3 +49,13 @@ All were read on 31 Dec 2026, from 17:29.
 
 - `uv run --frozen ruff format --check notes/mission-3/research/reuse/evidence.md`: already formatted.
 - The prose vocabulary check as `scripts/check.sh` runs it: clean (the file is outside its roots; see Words).
+
+## Review round (WP32-U5 review: pass with fixes)
+
+The branch was cut before WP30-join merged, so the file was judged against C-B3 0.6 and C-P4 0.5. Dev at 4c7f8d7e6 was merged in (a37c059de) and the file was read again against C-B3 0.8 and C-P4 0.6.
+- **B1.** *Envelope* became *bundle* in the ledger sense (his ruling, 31 Dec 2026, 15:47, 8.5; glossary section 9), both in the file and in this trace.
+- **B2.** The versions and the basis line.
+- **B3.** Chains are one per case plus one for events with no case, linked by the engine from heads the base keeps (15:47, 8.1 (b); C-B3.8, C-B3.13, C-B5.16, C-B5.33). This reworded EV-2, EV-3, EV-5, the summary and the integrity notes. The base's head is the writer's own, so it is no witness, and the anchor stays optional.
+- **B4.** EV-1 and EV-23 were met in part, so both are now not met (scope default 6).
+- **N1 to N11, and size.** N1 to N11 were applied. For N5, EV-15 is now not addressed for C-B3, because publishing is a read and reads moved (C-B3.10). The repeated date in each row was dropped.
+- **New tally.** C-B3: 4 met, 15 not met, 5 not addressed. C-P4: 6 met, 1 not met, 17 not addressed.
