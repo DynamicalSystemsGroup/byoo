@@ -134,6 +134,5 @@ def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBin
         decl,
         sensors=partial(Post.observation, own),
         actuators=post.actuate,
-        # no persisting hookup is bound by default, as in the functional rig's binding
-        custodian=components.Custodian(post.identify, None, post.ledger_pipeline),
+        custodian=components.Custodian(post.identify, pipeline=post.ledger_pipeline),
     )

@@ -63,8 +63,7 @@ The rig, :class:`Board`, binds:
   - Aff_S: the systems of record do not afford an ``amend`` without a draft, and observation reports that;
   - actuate stale-tests the positions, tokens and assessment index read;
 - the measure;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``), the only record. Each entry's versions in force map ``eligibility amendment`` to ``1``.
+- the versions in force of its entries: ``eligibility amendment`` is at ``1`` (``versions``).
 
 x₀ (:func:`initial`) holds one amendment case, not yet started: four synthetic applicants, V1 released
 and no draft.
@@ -87,7 +86,7 @@ from functional.base import ALLOWED, Event, HeldState, MoveResult, Permissible, 
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
-"""The game's version, in force in every entry it persists."""
+"""The game's version, in force in every entry the rig makes."""
 A_Y = "a_y"
 """The assessment, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
@@ -418,15 +417,13 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("o
 
 @dataclass
 class Board:
-    """The rig: an authority, adapters, systems of record and a measure in memory, and the persisting hookup."""
+    """The rig: an authority, adapters, systems of record and a measure in memory."""
 
     versions: ClassVar[Mapping[str, str]] = {"eligibility amendment": VERSION}
     """The versions in force its entries carry."""
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measure: Callable[[Mapping], object] = unexpected_changes
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ, the only record."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -491,11 +488,6 @@ class Board:
         derive(world)  # the derived variable, behind actuate
         return {"move_result": MoveResult(kind, written), "world": world}
 
-    def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e, versions=self.versions) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
-
     def binding(self) -> Binding:
         """The rig's binding: no ledger pipeline, since the game has no ledger part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems of record"}
@@ -505,5 +497,4 @@ class Board:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
-        binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

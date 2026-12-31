@@ -18,7 +18,6 @@ from logical.components import BASE
 from logical.declarations import SIGMA, Action, GameDeclaration
 from logical.examples import game, letters
 from support import listings
-from support.hookup import drop
 
 
 def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> GameDeclaration:
@@ -155,7 +154,7 @@ def machine(consider_at, grants):
     floor.declared_writes = lambda u: (
         {} if u.action == "consider" else game_fx.Floor.declared_writes(floor, u)
     )
-    return decl, Evaluator(drop(game.board(floor, decl)), **BASE)
+    return decl, Evaluator(game.board(floor, decl), **BASE)
 
 
 def refusal_of(ev, x, who):

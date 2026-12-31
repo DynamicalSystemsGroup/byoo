@@ -27,9 +27,9 @@ from logical import components, listing
 from logical.components import BASE
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
+from support.block import with_verbose_persistence
 from support.faults import Bias, Dropout, Noise, Stuck
 from support.harness import actuate, permissible
-from support.hookup import drop
 from support.world import Actuator, EmulatedWorld, Sensor, emulated_world, resolution_instant
 
 # The seam: a variable two sensors claim, and the clock in the actuator's stale test.
@@ -47,7 +47,7 @@ def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
 
 def CUSTODIAN():
     post = sx.Post()
-    return components.Custodian(post.identify, None, post.ledger_pipeline)
+    return components.Custodian(post.identify, pipeline=post.ledger_pipeline)
 
 
 def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_still_does():
@@ -109,7 +109,7 @@ def sensing_parts(*, bias=None, stuck_b=None, drop_b=False):
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
+    custodian = components.Custodian(post.identify, pipeline=post.ledger_pipeline)
     return world, post, bd.bind(decl, [a, b, record], act, custodian)
 
 
@@ -276,7 +276,7 @@ def letters_binding(world, decl=None):
         decl,
         [sensor],
         Actuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
+        components.Custodian(office.identify, pipeline=office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -463,7 +463,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     stamper = bd.Stamper(clock)
     office = fx.Office()
     custodian = stamper.custodian(
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline)
+        components.Custodian(office.identify, pipeline=office.ledger_pipeline)
     )
     world = EmulatedWorld({})
     decl = ll.letters()
@@ -477,31 +477,27 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     x, v = ev.resolve(x, lask("rae", "open", "c1", {"request": "R"}, world.disturbance()))
-    persisted, logged = v["verbose persistence.entries"], v["ledger pipeline.entries"]
-    assert persisted and logged
-    times = [z.env.time for z in (*persisted, *logged)]
+    logged = v["ledger pipeline.entries"]
+    assert logged
+    times = [z.env.time for z in logged]
     assert all(datetime.fromisoformat(t).utcoffset() is not None for t in times)
     start = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
     # each envelope stamped at its own read of the clock: the first read, the second, and so on
     assert sorted(times) == [
         (start + timedelta(seconds=30 * j)).isoformat() for j in range(len(times))
     ]
-    assert all(ex.intact(z) for z in (*persisted, *logged))  # the hash and id cover the time
-    tampered = replace(
-        persisted[0], env=replace(persisted[0].env, time="2000-01-01T00:00:00+00:00")
-    )
+    assert all(ex.intact(z) for z in logged)  # the hash and id cover the time
+    tampered = replace(logged[0], env=replace(logged[0].env, time="2000-01-01T00:00:00+00:00"))
     assert not ex.intact(tampered)
-    assert len(stamper.entries) == len(times) and all(
-        z in stamper.entries for z in (*persisted, *logged)
-    )
+    assert len(stamper.entries) == len(times) and all(z in stamper.entries for z in logged)
     # the stamp changes only the time (and so the hash and id): the content is the rig's own
-    plain = office.store[0]
-    assert (persisted[0].payload, persisted[0].env.kind, persisted[0].env.n) == (
-        plain.payload,
-        plain.env.kind,
-        plain.env.n,
-    )
-    assert not hasattr(plain.env, "time")  # the rig's own store keeps its unstamped copy
+    first = (logged[0].payload, logged[0].env.kind, logged[0].env.n)
+    plain = [
+        z for zs in office.stores.values() for z in zs if (z.payload, z.env.kind, z.env.n) == first
+    ]
+    assert plain and not hasattr(
+        plain[0].env, "time"
+    )  # the rig's own store keeps its unstamped copy
 
 
 def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
@@ -573,13 +569,15 @@ def _functional_bindings():
     return {
         "full": byoo.full(),
         "minimal": minimal,
-        "minimal quiet": drop(byoo.minimal()),
-        "minimal, C-K2 null": drop(byoo.minimal(null_couplings=("C-K2",))),
+        "minimal quiet": with_verbose_persistence(byoo.minimal(), False),
+        "minimal, C-K2 null": with_verbose_persistence(
+            byoo.minimal(null_couplings=("C-K2",)), False
+        ),
         "a coupling held null with a folded rule check": m.Binding(held, "held", byoo.full().binds),
         "letters": fx.Office().binding(),
-        "letters quiet": drop(fx.Office().binding()),
+        "letters quiet": fx.Office().binding(),
         "eligibility": eligibility.Board().binding(),
-        "game": drop(game.Floor().binding()),
+        "game": game.Floor().binding(),
         "state check unfed": without({"W-18"}),
         "decide.move unfed": without(decide_move),
     }
@@ -848,7 +846,7 @@ def standin_letters(sensor_class):
         decl,
         [sensor],
         DictActuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
+        components.Custodian(office.identify, pipeline=office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -898,7 +896,7 @@ def standin_sensing(sensor_class):
         decl,
         sensors,
         DictActuator(decl, world),
-        components.Custodian(post.identify, None, post.ledger_pipeline),
+        components.Custodian(post.identify, pipeline=post.ledger_pipeline),
     )
     return (
         sensors,

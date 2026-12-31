@@ -149,7 +149,7 @@ class Desk:
 
     def __init__(self, decl, reports=(), afforded=True):
         self.decl, self.reports, self.afforded = decl, reports, afforded
-        self.store, self.stores = [], {}
+        self.stores = {}
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -186,11 +186,6 @@ class Desk:
         kind = "applied"
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
-    def persist(self, i):
-        z = tuple(ex.entry(e) for e in i["events"])
-        self.store.extend(z)
-        return {"entries": z}
-
     def pipeline(self, i):
         entries = []
         for e, payload, stores in i["payloads"]:
@@ -200,7 +195,7 @@ class Desk:
         return {"entries": tuple(entries)}
 
     def evaluator(self):
-        cust = components.Custodian(self.identify, self.persist, self.pipeline)
+        cust = components.Custodian(self.identify, pipeline=self.pipeline)
         return Evaluator(
             components.board(
                 self.decl,
@@ -488,7 +483,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
             sensors=desk.observation,
             actuators=desk.actuate,
             oracle_calls=components.oracle_calls((lambda cases: -1, backlog)),
-            custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
+            custodian=components.Custodian(desk.identify, pipeline=desk.pipeline),
         ),
         **BASE,
     )

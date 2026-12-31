@@ -64,8 +64,7 @@ The rig, :class:`Office`, binds:
   - actuate stale-tests the positions, tokens and assessment index read;
 - the two measures;
 - the ledger pipeline's stores;
-- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
-  (``store``). Entries carry no versions in force.
+- no versions in force: its entries carry none.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
@@ -438,13 +437,11 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The rig: an authority, adapters, systems of record, measures and stores in memory, and the persisting hookup."""
+    """The rig: an authority, adapters, systems of record, measures and stores in memory."""
 
     letters: Letters = field(default_factory=Letters)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     measures: tuple[Callable[[Mapping], object], ...] = (missing_parts, stages_to_go)
-    store: list[ex.Entry] = field(default_factory=list)
-    """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
     """The ledger slot's stores."""
 
@@ -505,11 +502,6 @@ class Office:
             _put(world, (u.case, k), value)
         return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
-    def persist(self, i: Mapping) -> dict:
-        z = tuple(ex.entry(e) for e in i["events"])  # every event whole
-        self.store.extend(z)
-        return {"entries": z}
-
     def ledger_pipeline(self, i: Mapping) -> dict:
         entries = []
         for e, payload, stores in i["payloads"]:
@@ -527,5 +519,4 @@ class Office:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": self.ledger_pipeline}
-        binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

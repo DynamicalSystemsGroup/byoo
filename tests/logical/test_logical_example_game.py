@@ -12,7 +12,6 @@ reduced binding's own trajectory and must give the same results.
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,12 +20,10 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import resolution
 from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
 from logical.slots import fills_only_slots
-from support.hookup import drop, keep, own
 
 FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1)."""
@@ -94,7 +91,6 @@ NO_TAKE = frozenset(t for t in g.GRANTS if t[1] != "take")
 A_Y_AT_NONE = frozenset({t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)})
 VARIANTS = {
     "plain": {},
-    "quiet": {"bind": drop},
     "down": {"down": frozenset({"take"})},
     "bad game": {"nu": dict.fromkeys(g.TAU, (-1, -1, -1))},
     "no rules": {"nu": {}},
@@ -124,26 +120,16 @@ def make(variant="plain"):
     """A functional floor and the reduced one over the same rig slots."""
     kw = dict(VARIANTS[variant])
     queue = g.WorkQueue(**{k: v for k, v in kw.items() if k in ("nu", "grants")})
-    rest = {k: v for k, v in kw.items() if k in ("bind", "down")}
-    return Bound(queue=queue, **rest), Reduced(queue=queue, **rest)
+    rest = {k: v for k, v in kw.items() if k == "down"}
+    return g.Floor(queue=queue, **rest), Reduced(queue=queue, **rest)
 
 
 @dataclass
-class Bound(g.Floor):
-    """The functional floor, whose binding ``bind`` then sets (the persisting hookup as it is, or unbound)."""
-
-    bind: Callable = keep
-
-    def binding(self):
-        return self.bind(super().binding(), self)
-
-
-@dataclass
-class Reduced(Bound):
+class Reduced(g.Floor):
     """The same rig slots; its binding is the reduced game's, on the queue's nu and grants."""
 
     def binding(self):
-        return self.bind(lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants)), self)
+        return lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants))
 
 
 def grants_of(ev):
@@ -187,8 +173,6 @@ def drive(f_old, f_new, moves, x0=None):
 def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, new = make(variant)
     drive(old, new, SCRIPTS[script])
-    assert new.store == old.store
-    assert bool(old.store) == (variant != "quiet")
 
 
 def test_the_reduced_questions_carry_the_base_form_and_the_same_measure_values():
@@ -320,37 +304,7 @@ def test_the_analysis_data_name_the_reduced_deployment_s_objects(reduced):
     new = Reduced()
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
-    assert (
-        data["observer's fidelity"] == new.observation
-        and data["persistence"]["persisting hookup bound"] is True
-    )
-
-
-@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (own, True), (drop, False)])
-def test_the_reduced_deployment_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
-    new = Reduced()
-    data = new.analysis_data(bind(new.binding(), new))
-    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
-    assert tuple(data) == g.ANALYSIS_DATA
-
-
-@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (drop, False)])
-def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_the_floor_is_made(
-    bind, bound
-):
-    """A ``LoopBinding`` that is not the floor's own, with its hookup bound or left unbound afterwards."""
-    floor = g.Floor()
-    used = bind(resolution.full(), floor)
-    assert type(used) is resolution.LoopBinding
-    assert (used.binds["verbose persistence"] is not None) is bound
-    data = floor.analysis_data(used)
-    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
-    assert tuple(data) == g.ANALYSIS_DATA
-
-
-def test_a_default_call_of_the_reduced_deployment_s_analysis_data_equals_one_with_its_own_binding():
-    new = Reduced()
-    assert new.analysis_data() == new.analysis_data(new.binding())
+    assert data["observer's fidelity"] == new.observation
 
 
 def test_the_game_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():

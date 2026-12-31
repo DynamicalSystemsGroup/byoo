@@ -29,7 +29,6 @@ from logical.components import BASE
 from logical.declarations import Action
 from logical.examples import traceability as lx
 from logical.slots import fills_only_slots
-from support.hookup import keep, own
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
 REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}
@@ -162,17 +161,16 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(bind=own, measures=None, **kw):
+def pair(measures=None, **kw):
     """The functional office and the reduced one over the same rig slots.
 
     A default variant leaves the reduced game to its own tables; a varied one gives both the same values.
-    Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
     extra = {} if measures is None else {"measures": measures}
     old = Office(Trace(**kw), **extra)
     new = Office(Trace(**kw), **extra)
     reduced = lx.board(new, lx.trace(**kw) if kw else None)
-    return old, bind(old.binding(), old), new, bind(reduced, new)
+    return old, old.binding(), new, reduced
 
 
 def resolution_both(a, b, x, y, move):
@@ -194,21 +192,16 @@ def drive(old_binding, new_binding, moves, x0=X0):
 
 
 def same_stores(old, new):
-    assert new.store == old.store
     assert new.stores == old.stores
     assert new.seen == old.seen
 
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-@pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(
-    hooked, variant, script
-):
-    old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+    old, ob, new, nb = pair(**VARIANTS[variant])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
-    assert bool(old.store) == (hooked and bool(SCRIPTS[script]))
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)

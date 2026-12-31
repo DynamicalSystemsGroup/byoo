@@ -9,7 +9,7 @@ from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Sho
 from functional.evaluate import Evaluator, MissingFillError
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
-from support.hookup import with_persisting_hookup
+from support.block import with_verbose_persistence
 from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -40,21 +40,15 @@ def same(x, y):
 
 
 @pytest.mark.parametrize(
-    ("desk", "hooked", "null"),
-    [
-        (Desk(), True, ()),
-        (Desk(), False, ()),
-        (Desk(Review(coupled=False)), True, ("C-K2",)),
-    ],
+    ("desk", "null"),
+    [(Desk(), ()), (Desk(Review(coupled=False)), ("C-K2",))],
 )
-def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, hooked, null):
-    binding, spec = desk.binding(), byoo.minimal(null_couplings=null)
-    if not hooked:
-        binding = with_persisting_hookup(binding, None)
-        spec = with_persisting_hookup(spec, None)
+def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, null):
+    binding = desk.binding()
+    spec = with_verbose_persistence(byoo.minimal(null_couplings=null), False)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     ours, theirs = binding.reduce(), spec.reduce()
     assert [b.name for b in ours.blocks] == [b.name for b in theirs.blocks]
     assert set(ours.wires) == set(theirs.wires) and set(ours.cross) == set(theirs.cross)
@@ -215,17 +209,17 @@ def test_the_assessment_does_not_exist_with_a_null_metric():
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
 
 
-def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted():
+def test_the_run_s_record_holds_every_event_and_every_actuation_whole():
     desk = Desk()
-    ev, x, raised, outs = Evaluator(desk.binding(), **BASE), X0, [], []
+    ev, x, outs = Evaluator(desk.binding(), **BASE), X0, []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
         x, values = ev.resolve(x, ask(*move))
-        raised += values["raise events.events"]
         outs.append(values)
-    assert desk.store == [z for v in outs for z in v["verbose persistence.entries"]]
-    assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
-    assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
-    store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
+    raised = [e for v in outs for e in v["raise events.events"]]
+    entries = record(desk, outs)
+    assert [z.payload for z in entries] == [e.payload for e in raised]  # every event, whole
+    assert all(intact(z) and z.env.versions == {"document review": "1"} for z in entries)
+    store = [z.env for z in entries]  # each envelope names the kind, index, actor and roles
     actuated = sum(v["actuate.move_result"] is not None for v in outs)
     assert [e.kind for e in store].count("actuation") == actuated == 2
     assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
@@ -237,11 +231,9 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persi
     assert "tok-" not in repr(kept)  # the credential is never kept past identify
 
 
-def test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
-    desk = Desk()
-    unbound = with_persisting_hookup(desk.binding(), None)
-    r = run(unbound, X0, [ask(*m) for m in TO_REVIEW], **BASE)
-    assert desk.store == [] and all(set(o) == {"reply.result"} for o in r.outputs)
+def test_with_no_rules_nothing_leaves_the_resolution_but_the_reply_and_the_writes_are_the_record():
+    r = play(Desk(), TO_REVIEW)
+    assert all(set(o) == {"reply.result"} for o in r.outputs)  # nothing leaves but the reply
     assert r.trajectory[-1]["world"][("c1", "text")][0] == "A first draft"
 
 

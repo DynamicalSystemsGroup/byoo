@@ -9,7 +9,6 @@ from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Sho
 from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.letters import GRANTS, Letters, Office, upsilon
 from functional.model import Binding, Filling, Tier, WrongTierError
-from support.hookup import with_persisting_hookup
 from support.record import record, run
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -53,17 +52,14 @@ def estimates(office, r, n):
     return [z.payload["estimate"] for z in decisions if z.env.n == n]
 
 
-@pytest.mark.parametrize("hooked", [True, False])
-def test_the_letters_game_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+def test_the_letters_game_fills_every_slot_and_its_reduction_keeps_every_block():
     binding = Office().binding()
-    if not hooked:
-        binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
-    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert set(binding.binds) == tiers[Tier.BOUND] - {"verbose persistence"}  # the block is unbound
     assert all(callable(f) for f in binding.filling.fills.values())
     assert not binding.filling.off and not binding.folded  # every part and coupling present
-    resolution, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
+    resolution, dropped = binding.reduce(), {"verbose persistence"}
     assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
     assert set(resolution.wires) == {
         w for w in byoo.RESOLUTION.wires if w.target.name not in dropped
@@ -223,12 +219,10 @@ def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
     assert ("c1", "draft") not in r.trajectory[-1]["world"]
 
 
-def test_ledger_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest():
+def test_ledger_rules_store_exactly_the_kinds_they_name_and_the_events_raised_include_the_rest():
     moves = [*TO_SIGNING, SIGN, TAKE_READING, SEND, ("zed", "open", "c2", {"request": "x"})]
-    quiet, loud = Office(Letters(rules={})), Office(Letters(rules={}))
-    run(with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)
-    play(loud, moves)
-    assert quiet.store == [] and quiet.stores == loud.stores
+    quiet = Office(Letters(rules={}))
+    r = play(quiet, moves)
     assert [z.env.kind for z in quiet.stores["justifications"]] == ["decision"] * 8
     log = quiet.stores["case log"]
     entered = ["stage entered"] * 2
@@ -240,8 +234,9 @@ def test_ledger_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hoo
         "request": "A letter for a grant",  # ξ̂ read through C-K6, with no rule's read
     }
     kinds = {"decision", "actuation", "stage entered", "draft written", "measurement", "refusal"}
-    assert {z.env.kind for z in loud.store} == kinds
-    assert [z.env.kind for z in loud.store].count("actuation") == 6
+    kept = record(quiet, r.values)
+    assert {z.env.kind for z in kept} == kinds
+    assert [z.env.kind for z in kept].count("actuation") == 6
 
 
 def test_events_carry_the_actor_and_its_roles():
