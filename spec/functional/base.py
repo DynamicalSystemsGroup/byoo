@@ -882,6 +882,7 @@ KINDS = frozenset(
     | {"malformed draft", "case not held", "not afforded", "not admissible", "cannot be determined"}
     | {"improvement rule broken", "malformed measure output", "not permissible to the role"}
     | {"credential not verified", "authority unreachable", "conformance finding", "code failure"}
+    | {"malformed answer"}
 )
 """The kinds a line names: the states, the refusal types the contracts name (contracts README section 5) and the
 kinds the spec raises (``refused(`` and the checks' found lists, and a guard's warning ``not met``). Any other
