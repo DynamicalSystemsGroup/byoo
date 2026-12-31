@@ -1,11 +1,12 @@
 """The coupling slot played against its contract (C-K7.1 to C-K7.8): an oracle in a slot that answers a condition.
 
 One case, ``k``, at the stage ``s``. The action ``open`` carries a MUST guard on the condition ``cleared``, which
-observes the kinds ``pressure`` and ``latched``, and ``advise`` a SHOULD guard on it. ``fill`` writes ``level`` through a
-move update that gives nothing, under a MUST guard on ``level_ok``, which reads the posterior state. ``three`` carries
-MUST guards on ``c1`` to ``c3``. Each condition's own function cannot be determined, with its own reason, so a guard
-that reads its coupling's answer is told apart from one that does not. A coupling declares the facts it reads, by name, each with a schema, and the
-schema of its answer; a stub stands for what answers. Every expected result comes from the clauses, never the code.
+observes the kinds ``pressure`` and ``latched`` and, where the game is built with ``posterior=True``, reads the posterior
+state; ``advise`` carries a SHOULD guard on it. ``fill`` writes ``level`` through a move update that gives nothing,
+under a MUST guard on ``level_ok``, which reads the posterior state. ``three`` carries MUST guards on ``c1`` to ``c3``.
+Each condition's own function cannot be determined, with its own reason, so a guard that reads its coupling's answer is
+told apart from one that does not. A coupling declares the facts it reads, by name, each with a schema, and the schema
+of its answer; a stub stands for what answers. Every expected result comes from the clauses, never the code.
 """
 
 from __future__ import annotations
@@ -65,11 +66,13 @@ def coupling(fn, name=NAME, condition="cleared", facts=None, answer=three_valued
     return Coupling(name, condition, facts, answer, fn)
 
 
-def game(*couplings: Coupling, off: tuple[str, ...] = (), shape=None, fn=None) -> GameDeclaration:
+def game(
+    *couplings: Coupling, off: tuple[str, ...] = (), shape=None, fn=None, posterior=False
+) -> GameDeclaration:
     own = Undetermined("the condition's own function")
     no = fn or (lambda x: own)  # the function a coupling's answer stands in for
     conditions = (
-        Condition("cleared", no, frozenset({"pressure", "latched"})),
+        Condition("cleared", no, frozenset({"pressure", "latched"}), posterior=posterior),
         Condition("level_ok", no, frozenset({"level"}), posterior=True),
         *(Condition(c, no, frozenset({"latched"})) for c in ("c1", "c2", "c3")),
     )
@@ -177,6 +180,7 @@ def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_read_one_result(
     assert coupled.kinds == (CANNOT,)
 
 
+@pytest.mark.parametrize("posterior", [False, True])
 @pytest.mark.parametrize(
     "reading, reason",
     [
@@ -185,18 +189,20 @@ def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_read_one_result(
     ],
 )
 def test_an_absent_or_wrongly_shaped_fact_goes_to_the_coupling_as_cannot_be_determined(
-    reading, reason
+    reading, reason, posterior
 ):
-    """C-K7.3 and 6.1 (c): the fact goes to the coupling with the reason the state check gives, and the coupling's
-    answer is the guard's."""
-    readings = {"pressure": reading, "latched": True}
-    expected = reason or check(game(shape={"pressure": float}), "open", readings).reasons["cleared"]
-    assert reason or (
-        "'pressure'" in expected and "high" not in expected
-    )  # C-K2.3: never the value
+    """C-K7.3 and 6.1 (c): the fact goes to the coupling as cannot be determined with its reason, the posterior read or
+    not, and the coupling's answer is the guard's. C-K2.3: a shape reason names the fact and the shape found, not the value."""
     stub = Stub(True)
-    coupled = check(game(coupling(stub), shape={"pressure": float}), "open", readings)
-    assert [args for args, _ in stub.calls] == [({"pressure": Undetermined(expected)},)]
+    d = game(coupling(stub), shape={"pressure": float}, posterior=posterior)
+    coupled = check(d, "open", {"pressure": reading, "latched": True})
+    assert [set(args[0]) for args, _ in stub.calls] == [{"pressure"}]
+    given = stub.calls[0][0][0]["pressure"]
+    assert isinstance(given, Undetermined), given
+    if reason:
+        assert given.reason == reason
+    else:
+        assert "'pressure'" in given.reason and "str" in given.reason and "high" not in given.reason
     assert (coupled.status, coupled.kinds) == ("allowed", ())
 
 

@@ -335,11 +335,15 @@ def _facts(d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief) -> dic
     determined with its reason, never as false or a default, and the coupling's answer is the guard's (C-K7.3, C-K2.3)."""
 
     def read(k: str) -> object:
+        r = x.observation.get((x.case, k))
+        value = (
+            None if r is None else _read_value(d, k, r)
+        )  # as the state check reads it, posterior or not
         if phi.posterior:
             return x.after(k)
-        if (r := x.observation.get((x.case, k))) is None:
+        if r is None:
             raise ex.Unreadable(f"no value of {k!r} is held")
-        return _read_value(d, k, r)
+        return value
 
     given: dict[str, object] = {}
     for k in c.facts:
