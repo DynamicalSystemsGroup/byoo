@@ -594,12 +594,13 @@ def number_problems(text: str) -> list[str]:
         return problems
     robust = block(text, "Robustness") or []
     flat = " ".join(robust)
+    prose = " ".join(line for line in robust if not line.lstrip().startswith("|"))  # not sweep rows
     for name, want, got in zip(st["options"], st["totals"], totals(st["w"], st["S"]), strict=True):
         if abs(want - got) > 0.005 + 1e-9:
             problems.append(f"totals: {name} states {want:.2f}, computed {got:.2f}")
     lead = winners(totals(st["w"], st["S"]))
     names = [st["options"][j] for j in lead]
-    claims = re.findall(r"\b((?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat)
+    claims = re.findall(r"\b((?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", prose)
     for claim in claims:
         stated = sorted(re.split(r",\s*|\s+and\s+", claim))
         if stated != sorted(names):
@@ -661,12 +662,12 @@ def flip_problems(st: dict, lead: int, robust: list[str]) -> list[str]:
             hit = [h for h in have if h[0] == label]
             if not hit:
                 problems.append(
-                    f"flip: criterion {cid} flips the leader {label} {float(Fraction(figure)):g} and the study states none"
+                    f"flip: criterion {cid} flips the leader {label} {float(Fraction(figure)):.{st['digits']}f} and the study states none"
                 )
             for _, given, who in hit:
                 if Fraction(given) != Fraction(figure) or len(given.split(".")[-1]) != st["digits"]:
                     problems.append(
-                        f"flip: criterion {cid} states {label} {given}, computed {float(Fraction(figure)):g} to {st['digits']} decimals, half up"
+                        f"flip: criterion {cid} states {label} {given}, computed {float(Fraction(figure)):.{st['digits']}f} to {st['digits']} decimals, half up"
                     )
                 elif who is not None and who not in leaders:
                     problems.append(
