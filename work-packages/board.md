@@ -221,7 +221,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U11 | interface designer | WP30-join | merged | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
 | WP30-U12 | glossary writer | WP30-join | merged | U10 | 8.5 *bundle*; the pack `WP30-join` at `01e7cfb7c` (C-B5 0.14), consistency round verified, sent to him by the ACE (seventh sitting) |
 | WP30-join | PM | — | merged | U10, U11, U12 | approved by him as written (seventh sitting, 17:16); the rename check's exception for *envelope*; gate 4027 passed, CI green; merged `9a70f0eeb` |
-| WP30-U13 | interface designer | WP30-U13 | with him | join | his seventh-sitting answers as text (briefs `briefs/wp30-u13-common.txt`, `-u13a`, `-u13b`); U13a and U13b reviewed, joined, consistency review PASS WITH FIXES, round verified; sent for his eighth sitting at `4081dd6f8` (`ci/WP30-U13`) |
+| WP30-U13 | interface designer | — | merged | join | his seventh-sitting answers as text; approved by him as written (eighth sitting); gate 4052 passed, CI green; merged `f94c67e92` |
+| WP30-U14 | records | WP30-U14 | active | U13 | the closing records: request 8's Ruled row, the batch-boundary default (a low-level call), D-5 checked (brief `briefs/wp30-u14-brief.txt`); then the acceptance review for the ACE |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -247,4 +248,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U3 | researcher | — | merged | | state machines and verification, `reuse/state-machines.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U4 | researcher | — | merged | | event sourcing and durable workflow, `reuse/event-sourcing-workflow.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U5 | researcher | — | merged | | the evidentiary burden, `reuse/evidence.md`; C-B3 3 met, 16 not met, 5 not addressed; C-P4 6, 1, 17; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
-| WP32-U6 | researcher | WP32-U6 | active | U1–U5 | the shortlist and `reuse/README.md`, rechecked against dev after WP30-U13 |
+| WP32-U6 | researcher | WP32-U6 | active | U1–U5 | the shortlist and `reuse/README.md`; recommendation: build; review and delta rounds verified; the recheck against WP30-U13 next |
