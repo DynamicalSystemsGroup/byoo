@@ -7,7 +7,7 @@
 | **Sitting** | The third: his next session, with the items for his sight, as one sitting. Every question below suits it; none waits for another |
 | **Settles** | S1 F1 (6.1), S2 F1 (6.2), S4 F2 (6.3), S5 F1 remainder (6.4), S5 F3 (6.5), S5 F4 (6.6), S7 F1 (6.7), S8 F1 (6.8), S9 F1 (6.9), S9 F2 (6.10), S10 F1 (6.11), S12 F1 (6.12), V1 (6.13), V2 (6.14) |
 
-**How to read it.** Each question has one answer: choose one lettered option. Each option is a plain statement of what the base and a game would do. The options are listed with today's behaviour first and then by how much changes, which is not a ranking; where today's behaviour is coherent, option (a) keeps it and states it in the contract. The evidence is a pinned test that shows today's behaviour or, where no test pins it, the contract clause and the symbol of `spec/`, said so. Under each question, the last label says what a ruling would edit, so that you need not open the records. Each question is one finding of a phase 3 study (a contract found wrong, incomplete or missing, recorded in the index's Findings table); no study's preference is given here, because a ruling is yours. Nothing here changes a contract: each is cited by its id and Version, and the specification by path and symbol. A ruling is applied by a package of its own, scoped after the ruling. Two words are used in a sense the glossary does not give them, and each is cited as the contracts use it: *answer* for a guard's or a hookup's reply, and *envelope* for a ledger event's wrapper (questions 6.13 and 6.14 ask about both). Mission 2's titles C-B2 *Oracle* and C-K1 to C-K6 *couplings* use those words in another sense than the glossary's; they are cited as titles.
+**How to read it.** Each question has one answer: choose one lettered option. Each option is a plain statement of what the base and a game would do. The options are listed with today's behaviour first and then by how much changes, which is not a ranking; where today's behaviour is stated, or can be stated, in the contract, option (a) keeps it and states it there. The evidence is a pinned test that shows today's behaviour or, where no test pins it, the contract clause and the symbol of `spec/`, said so. Under each question, the last label says what a ruling would edit, so that you need not open the records. Each question is one finding of a phase 3 study (a contract found wrong, incomplete or missing, recorded in the index's Findings table); no study's preference is given here, because a ruling is yours. Nothing here changes a contract: each is cited by its id and Version, and the specification by path and symbol. A ruling is applied by a package of its own, scoped after the ruling. Two words are used in a sense the glossary does not give them, and each is cited as the contracts use it: *answer* for a guard's or a hookup's reply, and *envelope* for a ledger event's wrapper (questions 6.13 and 6.14 ask about both). Mission 2's titles C-B2 *Oracle* and C-K1 to C-K6 *couplings* use those words in another sense than the glossary's; they are cited as titles.
 
 ### 6.1 A value of the wrong kind
 
@@ -193,7 +193,7 @@
 - `tests/functional/test_move_identity.py::test_a_repeat_with_the_identity_actuates_nothing_and_returns_the_first_moves_state` shows that a repeat of a spent identity writes nothing and returns the first move's state; the specification keeps each spent identity in `HeldState.spent` and drops none, and no test runs a long log.
 - `tests/functional/test_move_identity.py::test_a_repeat_is_not_decided_again_where_the_checks_would_now_refuse_it` shows that the repeat is answered from the spent entry and not decided again.
 
-**Options.** Today the identity is remembered for as long as the held state, and C-B5.26 is silent on how long and on any later repeat; that conflicts with C-B5.16's rule that the working state grows only with unsettled moves. (b) and (c) are constructed for this request.
+**Options.** Today the identity is remembered for as long as the held state, and C-B5.26 is silent on how long and on any later repeat; which C-B5.16's rule that the working state grows only with unsettled moves does not except. (b) and (c) are constructed for this request.
 - (a) An identity is remembered for as long as its case is held, and the contract says so, with C-B5.16's bound read as excepting the spent identities.
 - (b) A game declares a span for the memory of an identity, and a repeat after the span is a new move and writes again.
 - (c) A game declares a span, and a repeat after the span is refused as cannot be determined, with the reason that the identity is past its span.
@@ -216,7 +216,7 @@
 - `tests/functional/test_receipt_input.py::test_a_move_with_an_identity_is_keyed_by_it` shows that the queue holds a move under its identity.
 
 **Options.** Today C-B1's write passes a value, the tokens, the declared status and the identity; the specification gives the actuator the decision and the held state, from which the index is read; the glossary says an actuation carries its player and its time. (b) and (c) are constructed for this request.
-- (a) The write is as it is, plus the resolution's index as the key for a move with no identity, and the contract says that the player and the time are in the ledger entry for the call and are not handed to the actuator.
+- (a) The write is as the specification has it: a value, the tokens, the declared status, the identity and, for a move with no identity, the resolution's index as the key; the contract says so, and says that the player and the time are in the ledger entry for the call and are not handed to the actuator.
 - (b) The write also lists the player, the time asked and the key, for every write, so that an actuation carries what the glossary says.
 - (c) The write lists the key alone, the player and the time being left to the custodian's own record of the call, and the glossary's sentence is shortened to match.
 
@@ -258,14 +258,14 @@
 - `tests/logical/test_logical_fa1_listing_rows.py::test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values_come_from_parameters` shows that the listing's rows are keyed by action and case, each row carrying its own verdict and its own list of unevaluated checks, so that the listing holds one decision for each action in each case.
 - `tests/logical/test_logical_fa1_listing_rows.py::test_the_rows_drawn_cover_refused_permissible_warned_and_estimated_rows` shows that a row carries a verdict, warnings and an estimate, and that some rows are estimated, which is a call to the oracle.
 
-**Options.** Today C-B5.22 says only that the list is what the listing returns for the actor's roles, and no clause says what an entry is. (b) and (c) are constructed for this request.
-- (a) An entry is an action, with the case as an argument whose range is the listing's cases, and the contract says that each fetch of the list costs one listing, the oracle's calls for every row included.
-- (b) An entry is one action in one case, so that the list grows with the cases, and each fetch costs one listing as in (a).
+**Options.** Today no adapter is built and no clause says what an entry is; the listing's rows are one for each action and case. All three options are constructed for this request.
+- (a) An entry is one action in one case, so that the list grows with the cases, and each fetch costs one listing, as in (b).
+- (b) An entry is an action, with the case as an argument whose range is the listing's cases, and the contract says that each fetch of the list costs one listing, the oracle's calls for every row included.
 - (c) An entry is an action the actor's roles hold, from the declarations alone, with no state check, and the rows with their verdicts are read by a separate call; a fetch of the list costs no oracle call.
 
 **What a ruling changes.**
-- (a) C-B5.22 gains a sentence for what an entry is and one for the cost, and C-B5's Version is raised; no `spec/` symbol changes; the two pins stay pins of the listing as it is; the glossary is unchanged; it bears on 6.11, where the oracle's cost is also asked.
-- (b) C-B5.22 gains the same two sentences with the entry being a row; no `spec/` symbol changes; the pins stay; the glossary is unchanged; it bears on 6.11 as in (a).
+- (a) C-B5.22 gains a sentence for what an entry is, a row, and one for the cost; no `spec/` symbol changes; the pins stay; the glossary is unchanged; it bears on 6.11, where the oracle's cost is also asked.
+- (b) C-B5.22 gains a sentence for what an entry is and one for the cost, and C-B5's Version is raised; no `spec/` symbol changes; the two pins stay pins of the listing as it is; the glossary is unchanged; it bears on 6.11 as in (a).
 - (c) C-B5.22 is rewritten so that the list is not the listing, and C-B5.3's relation to it is stated; `spec/logical/listing.py` gains the role-only list; the pins stay and a new test compares the list with the grants; the glossary's *listing* entry may change; it bears on 6.11 as in (a).
 
 ### 6.13 The word envelope
@@ -281,13 +281,13 @@
 
 **Options.** Today both senses are in use. (b) and (c) are constructed for this request, and neither names the new word, which is yours to give.
 - (a) Both senses stay, and the glossary's entry says that the contracts and the specification also use the word for a ledger event's wrapper.
-- (b) The glossary keeps *envelope* for the range of play, and the ledger event's wrapper takes another word in the contracts and the specification.
-- (c) The ledger event's wrapper keeps *envelope*, and the range of play takes another word in the glossary and everywhere it is used.
+- (b) The ledger event's wrapper keeps *envelope*, and the range of play takes another word in the glossary and everywhere it is used.
+- (c) The glossary keeps *envelope* for the range of play, and the ledger event's wrapper takes another word in the contracts and the specification.
 
 **What a ruling changes.**
 - (a) The glossary's *envelope* entry gains a second sense; the contracts and `spec/` are unchanged; no test turns; it bears on 6.14, which is the same kind of question about another word.
-- (b) The wrapper's word changes in C-P4, C-B3, C-B4, C-K5, C-K6 and C-B5, each Version raised, and in `Envelope`, `TimedEnvelope`, `refuse_envelope` and the tests that name them (the chain, base, time, records, binding, tender, trace and example tests); the glossary's section 9 records the retired use; it bears on 6.14 as in (a).
-- (c) The glossary's entries *envelope*, *unquantified*, *guarantee*, *harm bound*, *hazard* and *recovery*, their crosswalk and the sentences that use the range of play change; the contracts and `spec/` are unchanged; no test turns except the glossary's own checks; it bears on 6.14 as in (a).
+- (b) The glossary's entries *envelope*, *unquantified*, *guarantee*, *harm bound*, *hazard* and *recovery*, their crosswalk and the sentences that use the range of play change; the contracts and `spec/` are unchanged; no test turns except the glossary's own checks; it bears on 6.14 as in (a).
+- (c) The wrapper's word changes in C-P4, C-B3, C-B4, C-K5, C-K6 and C-B5, each Version raised, and in `Envelope`, `TimedEnvelope`, `refuse_envelope` and the tests that name them (the chain, base, time, records, binding, tender, trace and example tests); the glossary's section 9 records the retired use; it bears on 6.14 as in (a).
 
 ### 6.14 The word answer
 
@@ -298,10 +298,11 @@
 **Question.** Must *answer* name an oracle's reply alone, with other words for a guard's and a hookup's reply, or may it name any call's reply?
 
 **Evidence.**
+- WP27's vocabulary review (03:53) and the index's V2 row name a guard's and an adapter's reply; the contracts' case for a hookup is C-B1.10.
 - No test pins it: the glossary keeps *answer* for an oracle's reply, while C-P2.5 says a guard answers true, false or cannot be determined, C-B1.10 says a system of record answers cannot be determined, and the docstring of `spec/logical/declarations.py::Undetermined` calls it a guard's answer.
 
 **Options.** Today both uses stand. (b) is constructed for this request, and does not name the other words, which are yours to give.
-- (a) The word is the ordinary one for any call's reply, and the glossary says that it also names an oracle's reply, as its oracle entry has it.
+- (a) The word is a general one for any call's reply, and the glossary says that it also names an oracle's reply, as its oracle entry has it.
 - (b) The word is kept for an oracle's reply alone, and the contracts and the specification say something else for a guard's and a hookup's reply.
 
 **What a ruling changes.**
