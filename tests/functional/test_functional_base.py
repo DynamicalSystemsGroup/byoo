@@ -1,7 +1,7 @@
 """byoo's base at run time: decide on the metrics and their reads, the persisted entry (E4e), and the
 domain events raised from observation's reports (S5)."""
 
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from typing import ClassVar
 
 import pytest
@@ -95,6 +95,39 @@ def test_an_altered_schema_fails_intact(monkeypatch):
     monkeypatch.setitem(ex.COVERED, 2, (*ex.COVERED[1], "schema"))
     z = ex.entry(E, schema=2)
     assert not ex.intact(replace(z, env=replace(z.env, schema=1)))
+
+
+@dataclass(frozen=True)
+class Wider(ex.Envelope):
+    extra: str = ""
+
+
+@dataclass(frozen=True)
+class WiderDeclared(Wider):
+    covered_extra: ClassVar[tuple[str, ...]] = ("extra",)
+
+
+def _widened(kind, extra):
+    z = ex.entry(E)
+    return kind(**{f.name: getattr(z.env, f.name) for f in fields(ex.Envelope)}, extra=extra)
+
+
+def test_a_subclass_field_it_does_not_declare_leaves_h_unmoved():
+    assert ex._h(_widened(Wider, "x"), {}) == ex._h(_widened(Wider, "y"), {})
+
+
+def test_a_subclass_field_it_declares_moves_h():
+    assert ex._h(_widened(WiderDeclared, "x"), {}) != ex._h(_widened(WiderDeclared, "y"), {})
+
+
+def _versions_without_schema(covered):
+    return [v for v, names in covered.items() if v >= 2 and "schema" not in names]
+
+
+def test_every_version_from_2_covers_schema(monkeypatch):
+    assert _versions_without_schema(ex.COVERED) == []
+    monkeypatch.setitem(ex.COVERED, 2, ex.COVERED[1])  # planted: a version that omits it
+    assert _versions_without_schema(ex.COVERED) == [2]
 
 
 def result_or_kind(f):

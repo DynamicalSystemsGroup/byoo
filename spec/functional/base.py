@@ -16,7 +16,7 @@ import json
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 from functional import byoo as b
 
@@ -667,7 +667,9 @@ class Envelope:
 
     The predecessor is the hash of the case's previous entry in resolution order, None for a case's first
     (C-B3.8); H covers it. ``schema`` is the envelope's version (C-B3.14): H covers the fields
-    :data:`COVERED` names for it, and from version 2 on that list includes ``schema``.
+    :data:`COVERED` names for it, and from version 2 on that list includes ``schema``. A subclass
+    that adds a field puts it under H only by declaring it in ``covered_extra`` (C-B3.14); a field
+    it does not declare is not covered.
     """
 
     id: str
@@ -681,6 +683,7 @@ class Envelope:
     provenance: str
     predecessor: str | None = None
     schema: int = 1
+    covered_extra: ClassVar[tuple[str, ...]] = ()
 
 
 @dataclass(frozen=True)
@@ -741,19 +744,15 @@ the envelope before ``schema`` existed, so its hashes do not move; every later l
 
 
 def _h(env: Envelope, payload: Mapping[str, object]) -> str:
-    """H over the fields :data:`COVERED` names for the envelope's schema version, the fields a subclass
-    of the envelope adds, and the payload.
+    """H over the fields :data:`COVERED` names for the envelope's schema version, the fields the
+    envelope's ``covered_extra`` declares, and the payload.
 
     Raises
     ------
     KeyError
         If the envelope's schema names no known version: it is never hashed over another list.
     """
-    own = {f.name for f in fields(Envelope)}
-    extra = [
-        f.name for f in fields(env) if f.name not in own
-    ]  # a subclass's fields, e.g. the stamped time
-    covered = [[n, getattr(env, n)] for n in (*COVERED[env.schema], *extra)]
+    covered = [[n, getattr(env, n)] for n in (*COVERED[env.schema], *env.covered_extra)]
     return hashlib.sha256(_dump(canonical([covered, payload])).encode()).hexdigest()
 
 
