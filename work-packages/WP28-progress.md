@@ -2,6 +2,11 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Wed 30 Dec 2026, 20:26: S1, S3 and S6 written; S7, S8 and S10 started
+
+- **S1** (world model, `574b29eb`): own code in the core; A 4.45 against Pydantic 3.45; findings: C-P1 lacks a wrong-kind or forbidden-combination refusal (or it is C-K2's); the spec lags C-P1 (not a contract change). **S3** (metrics, `e588fba2`): own code in the core; M1 4.70 against M2 (a signed margin field) 4.65, a near tie between two forms of own code; what a metric exposes read-only, for Q4. **S6** (playbooks, `072de405`): own code in the core; findings: C-P6's "its label" names no owner; no bound on a play's text or plays per row. Each in a fresh review, its numbers rerun independently; each merges after U1, whose check will read decimals or per-hundred weights and Mission 2's independent cell shifts.
+- **S7** (the coupling slot), **S8** (sensor), **S10** (oracle) started.
+
 ## Wed 30 Dec 2026, 20:22: S3 and S6 started
 
 - The ACE ruled (WP28-decisions) that studies take no spec-unit slot: up to three studies at once beside the spec units, within the load guard; every study merges after U1. **S3** (metrics) and **S6** (playbooks) started beside S1.
