@@ -135,7 +135,7 @@ requirements:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_letters.py::test_the_assessment_actuates_writes_y_and_its_event_carries_y_plus
-      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_return_no_receipt_and_nothing_moves
       - "inspection: spec.md 1.4, the update table, for the declared outcomes (deferred, staged, compensated), which no worked example declares"
     dep: []
     tier: abstract
@@ -208,7 +208,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_an_assessment_shows_it_at_zero
       - tests/functional/test_example_eligibility.py::test_an_assessment_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
-      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_return_no_receipt_and_nothing_moves
     dep: [DEP-11]
     tier: null
   - id: FR-10b
@@ -830,7 +830,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
-      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_queues_the_move_when_the_systems_of_record_return_no_receipt_and_nothing_moves
       - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the rig cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
