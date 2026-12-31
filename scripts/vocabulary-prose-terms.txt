@@ -10,3 +10,8 @@ socket
 game form
 simulation mode
 production mode
+# The retired use of *answer*, for a guard's or the adapter's reply (request 6, 6.14): *answer* is kept for an
+# oracle's reply, a guard gives a verdict and the adapter a reply.
+guard's answer
+adapter's answer
+answer of an adapter

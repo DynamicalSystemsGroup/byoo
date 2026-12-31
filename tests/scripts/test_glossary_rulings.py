@@ -1,4 +1,4 @@
-"""The approved glossary holds the chief engineer's 29 Dec rulings, and keeps holding them.
+"""The approved glossary holds the chief engineer's rulings of 29 to 31 Dec, and keeps holding them.
 
 The checks are functions of a glossary text and of data written here from the rulings (never read from the
 glossary or from the code that edits it). The real tests run them on this checkout's glossary. The planted tests
@@ -34,6 +34,9 @@ NEW_ENTRIES = {
 # The entry of 30 Dec 2026, 14:40 (his glossary ruling): the one new name, *play* the noun, apart from play the verb.
 PLAY_ENTRY = {"play": (3, "narrower")}
 
+# The two entries of his mapping of 31 Dec 2026, 08:28 (6.14): *signal* between the game and the world, *verdict* in playing.
+SIGNAL_VERDICT = {"signal": (4, "narrower"), "verdict": (3, "narrower")}
+
 # What the reworded and the new entries must say, from the rulings of 30 Dec (14:17, 3.1; 14:40): section, key, phrases.
 HOLDS = [
     (
@@ -48,9 +51,12 @@ HOLDS = [
         ),
     ),
     (3, "playbook", ("collection of plays", "guidance, not rules")),
+    (4, "signal", ("reading", "receipt", "answer", "identification", "not a signal")),
+    (3, "verdict", ("guard", "role check", "state check", "cannot be determined", "not verified")),
 ]
 
-# The names of every entry by section, as they are after the change: the approved glossary's, the seven, and the four.
+# The names of every entry by section, as they are after the change: the approved glossary's, the seven, the four, and
+# the two of 31 Dec (signal, verdict).
 SNAPSHOT = {
     1: [
         "participant",
@@ -83,6 +89,7 @@ SNAPSHOT = {
         "stage",
         "rules",
         "role",
+        "verdict",
         "session",
         "turn",
         "call",
@@ -104,6 +111,7 @@ SNAPSHOT = {
         "outcome",
         "actuation",
         "receipt",
+        "signal",
         "observability",
         "controllability",
         "adapter",
@@ -473,6 +481,7 @@ def check_skill_words(text: str) -> list[str]:
 def check_all(text: str) -> list[str]:
     return [
         *check_new_entries(text, PLAY_ENTRY),
+        *check_new_entries(text, SIGNAL_VERDICT),
         *check_holds(text, HOLDS),
         *check_skill_words(text),
         *check_snapshot(text, SNAPSHOT),
@@ -509,6 +518,20 @@ def test_the_contracts_use_skill_file_only_as_a_plays_implementation():
     folder = ROOT / "notes" / "mission-2" / "architecture" / "contracts"
     for path in sorted(folder.glob("*.md")):
         assert check_skill_words(path.read_text(encoding="utf-8")) == [], path.name
+
+
+def test_the_snapshot_holds_exactly_signal_and_verdict_as_the_entries_of_31_dec():
+    assert SIGNAL_VERDICT == {"signal": (4, "narrower"), "verdict": (3, "narrower")}
+    for name, (number, _) in SIGNAL_VERDICT.items():
+        assert SNAPSHOT[number].count(name) == 1
+    assert sum(len(names) for names in SNAPSHOT.values()) == 95
+
+
+def test_a_missing_signal_or_verdict_entry_is_found():
+    for name, (number, _) in SIGNAL_VERDICT.items():
+        text = small(drop=(name,))
+        assert check_new_entries(text, SIGNAL_VERDICT) == [f"{name!r} is an entry 0 times"]
+        assert check_snapshot(text, SNAPSHOT) == [f"section {number}: missing entry {name!r}"]
 
 
 def test_the_snapshot_holds_play_once_in_section_3():
@@ -802,8 +825,7 @@ def test_section_8_may_name_the_words():
 
 def test_a_play_entry_without_its_phrases_is_found():
     assert check_holds(small(), HOLDS) == [
-        *(f"'play' does not say {p!r}" for p in HOLDS[0][2]),
-        *(f"'playbook' does not say {p!r}" for p in HOLDS[1][2]),
+        f"{key!r} does not say {p!r}" for _, key, phrases in HOLDS for p in phrases
     ]
 
 

@@ -88,7 +88,7 @@ byoo:observability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel
 byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "controllability"@en ;
     skos:definition "What the game can change in the world through its actuators, and so what it cannot."@en .
 byoo:metric a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "metric"@en ;
-    skos:definition "A measure conditioned to be comparable and used in the game's potential, where it has one."@en .
+    skos:definition "A measure conditioned to be comparable, from which the designer may configure one or more potentials, or none."@en .
 byoo:envelope a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "envelope"@en ;
     skos:definition "The range of play that counts as acceptable: every metric within its acceptable range; it needs metrics, and lets the game satisfice formally."@en .
 byoo:guarantee a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "guarantee"@en ;
@@ -134,7 +134,7 @@ byoo:permissionless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabe
 byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "memoryless"@en ;
     skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its realisation."@en .
 byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
-    skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game: a choice, not a lack."@en .
+    skos:definition "A game whose goals are not rolled up into metrics; so it has no potential and is not interpretable as a potential game: a choice, not a lack."@en .
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
     skos:definition "Which optional slots a game fills: roles, metrics, a ledger, playbooks and couplings."@en .
 byoo:policy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "policy"@en ;
@@ -160,7 +160,7 @@ byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
 byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@en ;
     skos:definition "The custodian's low-level record of what ran, from the tooling."@en .
 byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "potential"@en ;
-    skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules; a game need not have one."@en .
+    skos:definition "A function, built from the metrics, that improves when any player improves its own standing within the rules; a game may have one or more, configured by its designer, and need have none."@en .
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
     skos:definition "How a move was resolved, in the game: the decision (admitted, admitted with a warning, refused) and, for an admitted move, applied, queued or stale; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
@@ -287,7 +287,7 @@ ce:admissible-actions a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel 
     dct:source "Zargham, M. and Shorish, J. (2022). Generalized Dynamical Systems Part I: Foundations. Working Paper 8671, WU Vienna. https://epub.wu.ac.at/8671/" ;
     skos:closeMatch byoo:rules .
 ce:lyapunov-function a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "Lyapunov function"@en ;
-    skos:scopeNote "A function of state that does not increase along the dynamics. byoo's metrics, taken together as the potential, play this part."@en ;
+    skos:scopeNote "A function of state that does not increase along the dynamics. byoo's potentials, each built from the metrics, play this part."@en ;
     dct:source "Khalil, H. K. (2002). Nonlinear Systems, 3rd ed. Prentice Hall" ;
     skos:relatedMatch byoo:metric , byoo:potential .
 ce:stability a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "stability"@en ;
@@ -303,7 +303,7 @@ ce:control a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control"@e
     dct:source "Wiener, N. (1948). Cybernetics: Or Control and Communication in the Animal and the Machine. MIT Press and Wiley" ;
     skos:relatedMatch byoo:actuation , byoo:governance .
 ce:potential-game a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "potential game"@en ;
-    skos:scopeNote "A game whose players' incentives align with one shared function. Where a byoo game has metrics, they build its potential, and the game is interpretable as a potential game, whatever the players intend."@en ;
+    skos:scopeNote "A game whose players' incentives align with one shared function. Where a byoo game's designer configures one or more potentials from its metrics, the game is interpretable as a potential game, whatever the players intend."@en ;
     dct:source "Marden, J. R. and Shamma, J. S. (2018). Game Theory and Control. Annual Review of Control, Robotics, and Autonomous Systems 1: 105-134. doi:10.1146/annurev-control-060117-105102" ;
     skos:broadMatch byoo:game ;
     skos:relatedMatch byoo:potential .
@@ -637,7 +637,7 @@ ie:satisficing a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "satisf
     dct:source "Simon, H. A. (1956). Rational Choice and the Structure of the Environment. Psychological Review 63(2): 129-138. doi:10.1037/h0042769; SEBoK v2.14 (2026), Enterprise Systems Engineering Background, note 2" ;
     skos:relatedMatch byoo:goals , byoo:envelope .
 ce:potential-energy a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "potential energy and potential fields"@en ;
-    skos:scopeNote "In physics, a potential field assigns an energy to each state, and motion follows its gradient. Potential games generalise this: one function of the joint state changes exactly as each player's own payoff does when that player alone changes its action, so the game behaves like a system descending a generalised energy. This is the root of byoo's potential, and why it sits beside the Lyapunov function: a potential that does not increase along play certifies that play settles."@en ;
+    skos:scopeNote "In physics, a potential field assigns an energy to each state, and motion follows its gradient. Potential games generalise this: one function of the joint state changes exactly as each player's own payoff does when that player alone changes its action, so the game behaves like a system descending a generalised energy. This is the root of byoo's potentials, and why it sits beside the Lyapunov function: a potential that does not increase along play certifies that play settles."@en ;
     dct:source "Monderer, D. and Shapley, L. S. (1996). Potential Games. Games and Economic Behavior 14(1): 124-143. doi:10.1006/game.1996.0044" ;
     skos:relatedMatch byoo:potential , byoo:metric .
 ai:ml-pipeline a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ML pipeline"@en ;
