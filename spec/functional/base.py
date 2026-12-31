@@ -186,8 +186,8 @@ class UnknownFact:
     """The mark of an unknown fact, with its reason: the value a reading gives for a fact the world holds no record
     of, such as ``UnknownFact("an unknown fact: no record of 'quota'")`` (C-P2.6).
 
-    It is the one mark of an unknown fact a value carries: no None stands for one. A guard that reads it cannot be
-    determined, with its reason, and a condition that reads absence on purpose tests for it by name.
+    The one mark of an unknown fact a value carries, never None: a guard that reads it cannot be determined, with its
+    reason, and no condition tests for it, since a "no record" with a domain meaning is read as that domain value.
     """
 
     reason: str
@@ -1082,3 +1082,12 @@ BASE = {
     "conforms": CONFORMS,
 }
 """The keyword arguments :func:`functional.evaluate.run` takes for byoo's resolution."""
+
+
+def unknown_reason(observation: Mapping, case: str | None, facts: Collection[str]) -> str | None:
+    """The reason of the first of ``facts``, in sorted order, whose reading is :class:`UnknownFact`, else none: a state
+    check reads it before a condition runs, so the guard cannot be determined with that reason (C-P2.6)."""
+    for k in sorted(facts):
+        if (r := observation.get((case, k))) is not None and isinstance(r.value, UnknownFact):
+            return r.value.reason
+    return None

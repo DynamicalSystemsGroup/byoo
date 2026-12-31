@@ -144,23 +144,22 @@ def declared_writes(action: str, p: Mapping[str, object]) -> dict[str, object]:
     return {k: p[k] for k in ("evidence", "attestation") if k in p}
 
 
-def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
+def _both(x: ex.Belief) -> tuple[Mapping, Mapping] | None:
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
-    return None if req is None or ev is None else (req.value, ev.value or {})
+    return None if req is None or ev is None else (req.value, ev.value)
 
 
-def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
+def changed(reqs: Mapping, evidence: Mapping) -> tuple[str, ...]:
     """The requirements revised after the evidence for them was recorded."""
-    reqs = reqs or {}
     return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
 
 
 def all_evidenced(x: ex.Belief) -> bool | None:
     """The case has a requirements record and every requirement in it an evidence record; cannot
-    be determined unobserved. An absent requirements record is not evidenced."""
+    be determined unobserved. No requirements is not evidenced."""
     if (rv := _both(x)) is None:
         return None
-    return rv[0] is not None and all(r in rv[1] for r in rv[0])
+    return bool(rv[0]) and all(r in rv[1] for r in rv[0])
 
 
 def outdated(x: ex.Belief) -> bool | None:
@@ -422,9 +421,9 @@ class Trace:
 def untraced(cases: Mapping) -> int:
     """ℓ_1: the requirements, over every case, with no evidence for their current revision."""
     return sum(
-        r not in (ev := v["evidence"] or {}) or ev[r].rev < q.rev
+        r not in (ev := v["evidence"]) or ev[r].rev < q.rev
         for v in cases.values()
-        for r, q in (v["requirements"] or {}).items()
+        for r, q in v["requirements"].items()
     )
 
 
@@ -433,9 +432,14 @@ def shortfall(cases: Mapping) -> float:
     return sum(
         max(0.0, q.floor - ev[r].value)
         for v in cases.values()
-        for r, q in (v["requirements"] or {}).items()
-        if r in (ev := v["evidence"] or {}) and ev[r].rev == q.rev
+        for r, q in v["requirements"].items()
+        if r in (ev := v["evidence"]) and ev[r].rev == q.rev
     )
+
+
+NO_RECORD = {"requirements": {}, "evidence": {}}
+"""What the adapters read where the system of record holds no record, with token 0: no requirements, and no
+evidence recorded; the adapters read no other fact."""
 
 
 def _token(world: Mapping, key: tuple[str, str]) -> int:
@@ -488,10 +492,9 @@ class Office:
         reports = tuple(ex.Report("changed outside", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.trace.reads(u, held.sigma)}  # with Log's reads for each reported case
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
-        # The adapters report an absent record as read absent: no value, token 0.
         obs = {
             key: Read(
-                *world.get(key, (None, 0)),
+                *world.get(key, (NO_RECORD[key[1]], 0)),
                 "requirements",
                 held.n,
                 "requirement lookup",

@@ -5,7 +5,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 """
 
 from functional import byoo
-from functional.base import BASE, Act, Pos, Refusal, Shock
+from functional.base import BASE, Act, Pos, Refusal, Shock, UnknownFact
 from functional.evaluate import run
 from functional.examples.sensing import Post, x0
 from functional.gds_bridge import build, verify
@@ -84,6 +84,16 @@ def test_with_sensor_b_never_read_the_case_waits_at_corroborating():
                     "contradicted")]  # fmt: skip
     assert [refused(o) for o in r.outputs[1:]] == [(u,) for u in undetermined]
     assert at(r) == Pos("corroborating") and accepted(r) == 10.0
+
+
+def test_a_reading_sensor_b_never_gave_is_the_unknown_mark_and_cannot_be_determined():
+    x = x0(a=30.0)
+    del x["world"][("c1", "reading_b")]
+    out = run_kept(Post().binding(), x, [ask("flag"), ask("confirm")], **BASE).values[1]
+    gone = UnknownFact("an unknown fact: no record of 'reading_b'")
+    seen = out["observation.observation"][("c1", "reading_b")]
+    assert (seen.value, seen.token) == (gone, 0)
+    assert out["decide.decision"].reasons == {"corroborated": gone.reason}
 
 
 def test_a_change_to_sensor_b_before_confirm_actuates_makes_confirm_stale():

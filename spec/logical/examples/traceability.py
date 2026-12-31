@@ -57,24 +57,24 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def all_evidenced(x: ex.Belief) -> bool | None:
-    """Every requirement of the case has an evidence record; an absent requirements record is not evidenced."""
+    """Every requirement of the case has an evidence record; no requirements is not evidenced."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
     if req is None or ev is None:
         return None
-    return req.value is not None and all(r in (ev.value or {}) for r in req.value)
+    return bool(req.value) and all(r in ev.value for r in req.value)
 
 
 def outdated(x: ex.Belief) -> bool | None:
     """Some requirement of the case changed, outside byoo, after its evidence was recorded."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
-    return None if req is None or ev is None else bool(changed(req.value, ev.value or {}))
+    return None if req is None or ev is None else bool(changed(req.value, ev.value))
 
 
 def rerun(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, object]:
     """Log reads the observation (C-K6): the requirements revised after their evidence, to re-run."""
     req, ev = (obs.get((e.case, k)) for k in ("requirements", "evidence"))
     both = req is not None and ev is not None
-    return {"rerun": changed(req.value, ev.value or {}) if both else ()}
+    return {"rerun": changed(req.value, ev.value) if both else ()}
 
 
 GUARDS = {

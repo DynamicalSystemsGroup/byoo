@@ -136,10 +136,13 @@ def test_the_attest_guard_refuses_a_requirement_without_evidence():
     warned = decision(r.outputs[2]).warnings  # submit's SHOULD on the same condition only warns
     assert warned == (("not met", "all_evidenced"),)
     none = play(Office(), [TO_ATTEST[0], *TO_ATTEST[2:], ATTEST])  # no evidence record at all
-    assert refusals(none.outputs[-1]) == refusals(r.outputs[-1])  # read absent, not unknown
+    assert refusals(none.outputs[-1]) == refusals(r.outputs[-1])  # no evidence, not unknown
     bare = [(w, a, "c2", *p) for w, a, _, *p in [*TO_ATTEST[:1], *TO_ATTEST[2:], ATTEST]]
     no_reqs = play(Office(), bare)  # c2 has no requirements record: nothing is evidenced
     assert refusals(no_reqs.outputs[-1]) == refusals(r.outputs[-1])
+    for run_, key in ((none, ("c1", "evidence")), (no_reqs, ("c2", "requirements"))):
+        seen = run_.values[-1]["observation.observation"][key]  # "no record" is the empty mapping
+        assert (seen.value, seen.token) == ({}, 0)
     blank = play(Office(), [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})])
     assert refusals(blank.outputs[-1]) == (
         ("state check", ("not afforded",), ("attest",)),
