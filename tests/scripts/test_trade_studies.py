@@ -516,23 +516,36 @@ def number_problems(text: str) -> list[str]:
         if abs(want - got) > 0.005 + 1e-9:
             problems.append(f"totals: {name} states {want:.2f}, computed {got:.2f}")
     lead = winners(totals(st["w"], st["S"]))
-    if len(lead) != 1:
-        return [*problems, "numbers: the base totals tie for the lead"]
-    flips = stated_flips(robust)
-    computed = {i: crossings(st, k, lead[0]) for k, i in enumerate(st["ids"])}
-    for cid, figures in flips.items():
-        for figure in figures:
-            if not any(abs(x - float(figure)) <= tol(figure) for x in computed.get(cid, [])):
-                got = [round(x, 3) for x in computed.get(cid, [])]
-                problems.append(f"flip: criterion {cid} states {figure}, computed {got}")
-    problems += [
-        f"flip: criterion {c} flips the leader and the study states none"
-        for c, x in computed.items()
-        if x and c not in flips
-    ]
-    problems += [
-        f"flip: criterion {c} states a flip and none exists" for c in flips if not computed.get(c)
-    ]
+    names = [st["options"][j] for j in lead]
+    claims = re.findall(r"\b((?:\w+, )*\w+ and \w+) tie(?:[;.,]| for the lead)", flat)
+    for claim in claims:
+        stated = sorted(re.split(r",\s*|\s+and\s+", claim))
+        if stated != sorted(names):
+            problems.append(
+                f"tie: the study states a tie of {', '.join(stated)}, computed leaders {', '.join(names)}"
+            )
+    if len(lead) > 1 and not claims:
+        problems.append(
+            f"tie: the base totals tie for the lead ({', '.join(names)}) and the study does not say so"
+        )
+    if len(lead) == 1:
+        flips = stated_flips(robust)
+        computed = {i: crossings(st, k, lead[0]) for k, i in enumerate(st["ids"])}
+        for cid, figures in flips.items():
+            for figure in figures:
+                if not any(abs(x - float(figure)) <= tol(figure) for x in computed.get(cid, [])):
+                    got = [round(x, 3) for x in computed.get(cid, [])]
+                    problems.append(f"flip: criterion {cid} states {figure}, computed {got}")
+        problems += [
+            f"flip: criterion {c} flips the leader and the study states none"
+            for c, x in computed.items()
+            if x and c not in flips
+        ]
+        problems += [
+            f"flip: criterion {c} states a flip and none exists"
+            for c in flips
+            if not computed.get(c)
+        ]
     method = re.search(r"seed (\d+)", flat)
     for label, kind, pattern in SHARE_LINES:
         m = re.search(pattern, flat)
@@ -1081,6 +1094,41 @@ def test_decimal_weights_read_as_points():
     ):
         text = swapped(text, old, new)
     assert number_problems(text) == []
+
+
+def tie_study(statement: str = "A and B tie; not ranked.") -> str:
+    """The small study with scores that tie A and B at the base weights, stating `statement` for the tie."""
+    text = GOLD
+    for old, new in (
+        ("| X1 | 5: r | 3: r | 2: r |", "| X1 | 5: r | 4: r | 2: r |"),
+        ("| X2 | 2: r | 4: r | 3: r |", "| X2 | 2: r | 3: r | 3: r |"),
+        ("| X3 | 3: r | 3: r | 5: r |", "| X3 | 3: r | 4: r | 5: r |"),
+        ("**3.30**", "**3.70**"),
+        ("A 36.9%, B 27.7%, C 35.4%", "A 25.0%, B 41.5%, C 33.5%"),
+        ("A 58.8%, B 33.5%, C 7.8%", "A 38.1%, B 57.4%, C 4.5%"),
+    ):
+        text = swapped(text, old, new)
+    head, rest = text.split("| Criterion (base)")
+    return head + statement + "\n" + rest[rest.index("\n\n- **Random") :]
+
+
+def test_a_stated_tie_is_accepted():
+    assert number_problems(tie_study()) == []
+
+
+def test_planted_tie_not_stated():
+    problems = number_problems(tie_study("Nothing is said of the lead."))
+    assert has(problems, "tie for the lead", "A, B", "does not say so")
+
+
+def test_planted_false_tie_stated():
+    problems = number_problems(tie_study("A and C tie; not ranked."))
+    assert has(problems, "states a tie of A, C", "computed leaders A, B")
+
+
+def test_planted_tie_stated_where_there_is_none():
+    problems = number_problems(swapped(GOLD, "Method:", "A and B tie; not ranked. Method:"))
+    assert has(problems, "states a tie of A, B", "computed leaders A")
 
 
 def test_a_study_is_found_by_its_h1_or_its_stem(tmp_path):
