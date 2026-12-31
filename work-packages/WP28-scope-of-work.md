@@ -36,7 +36,7 @@ The unit is a part of the contracts README's section 1 (seventeen contracts: C-P
 
 Out, with reason: CI/CD and CA/CP for games are phase 5's template game (D-13) and the custodian's tooling, and no part of the base; only their seam is here (G3). The documentation site is phase 6's.
 
-**The line.** Eight studies may start at approval (S1, S3, S6, S7, S8, S10, S12, S13); five wait for WP27's acceptance because a remaining unit (WP27-U5a, WP27-U5b, WP27-U7a-3, WP27-U8; WP27-U6, U7b and U9 edit none of these symbols) edits a symbol they read (S2, S4, S5, S9, S11). R-7 holds the rest.
+**The line.** Eight studies may start at approval (S1, S3, S6, S7, S8, S10, S12, S13); five wait for WP27's acceptance because a remaining unit (WP27-U5a, WP27-U5b, WP27-U7a-3, WP27-U8; WP27-U9 edits none of these symbols) edits a symbol they read (S2, S4, S5, S9, S11). R-7 holds the rest.
 
 ## Goals
 
