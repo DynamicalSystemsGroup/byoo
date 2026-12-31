@@ -236,6 +236,32 @@ def test_a_fact_the_move_overwrites_is_read_on_the_posterior_as_the_moves_value(
         assert "'level'" in why and "str" in why and "high" not in why
 
 
+@pytest.mark.parametrize(
+    "reading, reason",
+    [
+        (True, None),
+        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'level'"),
+    ],
+)
+def test_a_posterior_guards_read_of_the_prior_of_a_fact_the_move_writes_is_as_before(
+    reading, reason
+):
+    """C-P2.6: a guard that reads the posterior reads the prior of ``level`` as before, though ``fill`` gives it 2.0.
+    C-K2.3: a record of the wrong shape cannot be determined, naming the fact and the shape found, not the value; an
+    absent record under a declared shape is an unknown fact."""
+    d = game(
+        shape={"level": float}, fn=lambda x: x.after("level") >= x.observation[CASE, "level"].value
+    )
+    d = replace(d, updates=replace(d.updates, moves={"fill": lambda state, p, t: {"level": 2.0}}))
+    v = check(d, "fill", {"level": reading})
+    assert v.kinds == (CANNOT,)
+    why = v.reasons["level_ok"]
+    if reason:
+        assert why == reason
+    else:
+        assert "'level'" in why and "bool" in why and "True" not in why
+
+
 def test_a_conditions_own_function_is_never_called_while_a_coupling_answers_it():
     called = []
     v = check(game(coupling(Stub(True)), fn=lambda x: called.append(x)), "open")

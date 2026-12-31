@@ -9,7 +9,7 @@ tau, metric evaluation over cond_i). A null part takes the null filling of ``min
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import NamedTuple, get_args
 
@@ -329,6 +329,28 @@ def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
     return r.value
 
 
+class _Prior(Mapping):
+    """The observed state as a condition that reads the posterior reads it: the record of a fact the move gives or
+    leaves unknown is checked when the condition reads that prior, since its posterior is the move's (C-P2.6, C-K2.3)."""
+
+    def __init__(
+        self, d: GameDeclaration, obs: Mapping, case: str | None, moved: Collection[str]
+    ) -> None:
+        self._d, self._obs, self._case, self._moved = d, obs, case, moved
+
+    def __getitem__(self, key: tuple[str, str]) -> ex.Read:
+        r = self._obs[key]
+        if key[0] == self._case and key[1] in self._moved:
+            _read_value(self._d, key[1], r)
+        return r
+
+    def __iter__(self) -> Iterator[tuple[str, str]]:
+        return iter(self._obs)
+
+    def __len__(self) -> int:
+        return len(self._obs)
+
+
 def _facts(
     d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief, moved: Collection[str]
 ) -> dict[str, object]:
@@ -336,7 +358,7 @@ def _facts(
     for a condition that reads it (C-P2.6), else the case's observed state. Every fact whose read cannot be determined,
     an absent record under a declared shape or a value of the wrong shape included, goes to the coupling as cannot be
     determined with its reason, never as false or a default, and the coupling's answer is the guard's (C-K7.3, C-K2.3).
-    A posterior fact in ``moved`` is the move's value, already checked, so its record is not read."""
+    A posterior fact in ``moved`` is the move's value, checked as admissible, or unknown, so its record is not read."""
 
     def read(k: str) -> object:
         if phi.posterior and k in moved:
@@ -435,7 +457,11 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         conds = [(s, d.condition(n)) for s, n in a.guards]
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
-            seen = x if phi.posterior else replace(x, posterior=None)
+            seen = (
+                replace(x, observation=_Prior(d, obs, u.case, moved))
+                if phi.posterior
+                else replace(x, posterior=None)
+            )
             ran, coupling = "condition", coupled.get(phi.name)
             try:
                 # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
@@ -443,7 +469,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                     # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
                     # for it is fixed at the source in a follow-up
                     # a fact the guard's coupling reads is read by _facts and given to it (C-K7.3)
-                    # a posterior fact the move gives is its value, checked above, not the record's
+                    # a posterior fact the move gives or leaves unknown is read as the move's, not the record's
                     if (r := obs.get((u.case, k))) and (
                         (coupling is None or k not in coupling.facts)
                         and not (phi.posterior and k in moved)
