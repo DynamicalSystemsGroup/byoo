@@ -129,8 +129,9 @@ def test_q6_best_response_play_ends_with_the_potential_falling_in_both_variants(
 def test_a_rule_outside_the_three_is_refused_naming_its_form():
     """C-K4.3: the rule is elementwise, directional or inform only; a misspelt form is refused, not read as
     inform only."""
-    outside = r"C-K4\.3: the rule form 'elementwize' is outside the three"
-    with pytest.raises(ValueError, match=outside):
-        decl.Rule("elementwize")
+    for wrong in ("elementwize", "fourth"):
+        outside = rf"C-K4\.3: the rule form '{wrong}' is outside the three"
+        with pytest.raises(ValueError, match=outside):
+            decl.Rule(wrong)
     for form in ("elementwise", "directional", "inform only"):
         assert decl.Rule(form).form == form
