@@ -362,7 +362,7 @@ class Trace:
         if (form := self.rules.get(u.action)) is None:
             return {"verdict": ALLOWED}
         if isinstance(est, ex.Ruling):
-            return {"verdict": est}
+            return {"verdict": ex.informed(est) if form == "inform only" else est}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
         if form == "inform only" or (form == "elementwise" and all(d <= 0 for d in est.delta)):

@@ -1100,3 +1100,9 @@ def unknown_input(inputs: Mapping) -> UnknownFact | None:
     metric's measure is not called, and the metric cannot be determined, with the mark's reason (C-P2.6)."""
     values = [inputs[c][k] for c in sorted(inputs) for k in sorted(inputs[c])]
     return next((v for v in values if isinstance(v, UnknownFact)), None)
+
+
+def informed(est: Ruling) -> Ruling:
+    """An inform-only rule's verdict on an estimate with no value: allowed, warning with each of its kinds and names and
+    keeping its reasons, as a SHOULD guard that cannot be determined warns; it never refuses (C-K4.7)."""
+    return Ruling("allowed", warnings=tuple(zip(est.kinds, est.names)), reasons=est.reasons)
