@@ -2,6 +2,24 @@
 
 Newest first. Times from `TZ=America/New_York date`.
 
+## Wed 30 Dec 2026, 21:47: U1a and eight studies merged
+
+- **U1a** (the index skeleton, coverage and form checks; `tests/scripts/trade_study_checks.py`) merged at `ab5c5284`, after a fresh review and two delta rounds. The fixes:
+  - about 14 planted cases for surviving mutations and unplanted checks;
+  - the checks split into a module;
+  - a cite reader that takes the colon, comma and plural forms;
+  - a lower-case contract id reported as a form error.
+  - Its list was frozen at the ACE's word. It overran the bound at 887 lines over two files, about 190 of them fixtures; the ACE ruled to take the trims and not split.
+- **The studies:** S1, S3, S6, S7, S8, S10, S12 and S13 went through one combined gate (`check.sh --full` and CI green) and merged one by one, ending at `69cf25f6`. Each passes U1a's form check.
+- **U1b** splits, on the ACE's ruling, into two units, each with a fresh review:
+  - **U1b-1:** the parser, totals and stated tie.
+  - **U1b-2:** the sweeps and draws.
+  - **The rules U1b-2 checks against:**
+    - one definition of a flip point, written into the study brief;
+    - values compared within a tolerance: shares within 0.1, flips within one unit of the last stated digit;
+    - only substance counts as a study error.
+  - **To rule on:** U1b-2 still disagrees with S3 (criterion 5's direction), S6 (B's share unstated) and S8 (criterion 8). Its reviews will rule on each.
+
 ## Wed 30 Dec 2026, 20:45: seven studies ready behind U1a; S12 reworked; U1 cut
 
 - **Ready behind U1a:** S1, S3, S6, S7, S8, S10 and S13. Each passed a fresh review and at least one delta review, with a blind score check and its figures reproduced under the one generator. The PM checked each one's last wording-only round against its diff. Points of note:
