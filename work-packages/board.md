@@ -164,10 +164,10 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U3 | study writer | WP28-S3 | ready (after U1) | | S3, metrics |
 | WP28-U4 | study writer | WP28-S6 | ready (after U1) | | S6, playbooks |
 | WP28-U5 | study writer | WP28-S7 | ready (after U1) | | S7, the coupling slot |
-| WP28-U6 | study writer | WP28-S8 | fix round | | S8, sensor |
+| WP28-U6 | study writer | WP28-S8 | ready (after U1) | | S8, sensor |
 | WP28-U7 | study writer | WP28-S10 | fix round | | S10, oracle |
 | WP28-U8 | study writer | WP28-S12 | building | | S12, the adapter |
-| WP28-U9 | study writer | WP28-S13 | review | | S13, the image |
+| WP28-U9 | study writer | WP28-S13 | fix round | | S13, the image |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
