@@ -229,8 +229,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U4 | Python developer | WP31-U4 | merged | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`); review PASS WITH FIXES, delta verified; gate 3946 passed, CI green; merged `4c6ad00c2` |
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
 | WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
-| WP31-U4j | Python developer | WP31-U4j | active | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24; brief `briefs/wp31-u4j-brief.txt`) |
-| WP31-U4i | Python developer | WP31-U4i | active | U4h | fix-forward items from the U4d, U4g and U4h reviews (stored misshapen evidence; the shared mark helper; tests and docstrings; brief `briefs/wp31-u4i-brief.txt`); U4g merged `93919787d` (gate 4007), U4h merged `501dd3746` (gate 4011), CI green |
+| WP31-U4j | Python developer | — | merged | U4h | under inform only an estimate that cannot be determined warns and asks the handler (C-K4.7, C-B5.24) |
+| WP31-U4k | Python developer | WP31-U4k | active | U4j | a measure that raises; Log's rerun over misshapen evidence; review follow-ups (brief `briefs/wp31-u4k-brief.txt`); U4i merged `9f905eea4` (gate 4014), U4j merged (gate 4027), CI green |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |

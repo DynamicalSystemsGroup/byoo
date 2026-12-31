@@ -1,0 +1,24 @@
+WP31-U4k brief (PM14). Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4k, branch WP31-U4k, cut from dev at 0476d6c43 (U4i and U4j merged).
+
+Basis: fix-forward items from the WP31-U4i and U4j reviews, under the defects mandate, with the ACE's calls in WP31-decisions (16:04 (2), 16:28 inform only, and his row on U4k).
+
+Size first; stop at 60 hand lines in spec/ and tests/ at a clean commit, in this order, and report the rest:
+
+K1. A measure that raises (U4j's split). Today the exception escapes the resolution in both layers. Give a measure's code failure a path where the measure is called: spec/logical/components.py oracle_calls and spec/logical/oracles.py metric_process, and each functional example's oracle_calls (traceability, eligibility, letters, game if it calls measures the same way). The metric reads as code failure (C-B5.10) with the exception as its reason; under inform only U4j's rule check already warns on it and asks the handler; under every other form it refuses as code failure. Tests first in both layers, compared port for port: an inform-only rule and an elementwise or directional rule over a measure that raises.
+K2. Log's rerun on stored evidence that is not a mapping: spec/functional/examples/traceability.py `changed` (reached from ledger_rules and the logical rerun) raises TypeError when an outside change to the requirements is reported for a case whose stored evidence is not a mapping (x0 ("c1","evidence"): (None, 1), script [(a_y, MOVED), a_y]). Default: read such a record as holding no evidence, `if not isinstance(evidence, Mapping): return ()`, unless the ACE's row on U4k says otherwise. Add a comparison test with that script.
+K3. tests/functional/test_example_traceability.py (U4i's stored-evidence test, about line 341): parametrize the evidence value over None, [1], "x".
+K4. spec/logical/oracles.py `unknown` duplicates spec/functional/base.py `unknown_input`: keep the logical name (no anchor moves) and make its body `return ex.unknown_input(inputs)`; a second docstring line keeps the line count so no anchor moves.
+K5. tests/functional/test_example_eligibility.py (about line 284): assert (m.kinds, m.names, m.reasons) == (("cannot be determined",), ("unexpected changes",), {"unexpected changes": mark.reason}).
+K6. spec/functional/examples/eligibility.py (about line 203) docstring: """cond: a count read as a real; over the unknown mark the metric cannot be determined, with its reason (C-P2.6); / anything else is malformed (F-B29).""" in traceability's two-line form.
+K7. spec/functional/base.py Ruling docstring (about lines 42-47), the same six lines rewrapped, no anchor moves:
+    Each warning is a kind with the name it concerns: a guard's (``"not met"`` or ``"cannot be determined"``), or
+    under an inform-only rule a metric's, with the estimate's kind (C-K4.7). ``reasons`` holds the reason a guard or
+    metric that cannot be determined gave, by its name (one that gave none has no entry), and, by fact, why a value
+    a move gives is of the wrong shape (C-K2.3). ``earlier`` is set only on intake's verdict for a repeat of a spent
+    identity: the first move's decision, which decide returns to the actor who spent it. ``actor`` is set on
+    identify's verdict: the actor it verified.
+K8. spec/logical/components.py board docstring, handler parameter (about lines 786-787): replace "where under an inform-only rule the metric's name stands in the guard's place" with "which under an inform-only rule asks it of an estimate with no value, the metric's name in the guard's place".
+
+Held saved patches from U4i's writer may help: /private/tmp/claude-501/s/150571196949/scratchpad/u4i-held-h1.txt (K4) and u4i-held.patch (H2, H3; its F4 part is already done by U4j, skip it).
+
+Tests first, red on dev. A trace file work-packages/WP31-U4k-trace.md. Targeted tests only plus tests/scripts/test_examples_anchors.py; never the full suite. No package or unit ids on spec/ or tests/ lines; glossary words only. Rules: no AI attribution; record times from TZ=America/New_York date; no amend, reset or stash; stage named files; commit only in the worktree; do not push. Report hashes, diff stat, red and green lines, judgement calls.
