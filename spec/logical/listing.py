@@ -147,10 +147,17 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     Rows
         The actor's rows, with its identity; none, and no actor, for a credential identify does not verify.
     """
+    return _evaluated(binding, state, credential)[0]
+
+
+def _evaluated(
+    binding: components.Declared, state: Mapping[str, object], credential: str
+) -> tuple[Rows, ex.Ruling]:
+    """:func:`evaluate`'s rows with identify's verdict, which a listing's line takes its refused kinds from."""
     d, held, world = binding.decl, state["held"], state["world"]
     who = binding.binds["identify"]({"credential": credential, "after": ALLOWED})
     if who["verdict"].status != "allowed":
-        return Rows(None, held.n, ())
+        return Rows(None, held.n, ()), who["verdict"]
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
     observation, rows = binding.binds["observation"], []
     for case in sorted(held.sigma):
@@ -185,7 +192,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         plays = _plays(d, roles, None)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped, plays))
-    return Rows(who["actor"], held.n, tuple(rows))
+    return Rows(who["actor"], held.n, tuple(rows)), who["verdict"]
 
 
 def run_with_listing(
@@ -194,8 +201,13 @@ def run_with_listing(
     credential: str,
     draft: Act,
     shock: Shock | None = None,
+    sink: Callable[[str], None] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """One resolution of the loop: the resolution on ``draft``, with CL-5 feeding ``reply.listing`` the actor's listing.
+
+    ``sink``, if given, is handed the call's one line (:func:`functional.base.call_line`) as the last step, once the
+    resolution has its values (C-B5.18, C-B3.16); the base reads nothing back and keeps no line (C-B3.17). With none
+    bound no line is made.
 
     Returns
     -------
@@ -210,7 +222,52 @@ def run_with_listing(
         "disturbance input": {"disturbance": shock or Shock()},
         "receipt input": {"receipts": ()},
     }
-    return ev.resolve(state, given)
+    out = ev.resolve(state, given)
+    if sink is not None:
+        try:
+            sink(_act_line(state, draft, out[1]))
+        except Exception:  # noqa: BLE001  the world may have changed: the result still goes out, with the line's outcome beside it (C-B5.18, C-B3.13)
+            out[1]["call line"] = "cannot be determined"
+    return out
+
+
+def _act_line(state: Mapping[str, object], draft: Act, values: Mapping[str, object]) -> str:
+    """The act's line: its kinds from the decision and the move's state, and the hash of the last entry made."""
+    decision = values["decide.decision"]
+    if isinstance(decision, ex.Refusal):
+        kinds = ("refused", *(k for _, ks, _ in decision.refusals for k in ks))
+    else:
+        reply = values["reply.result"]
+        move = getattr(reply, "move_state", None)
+        kinds = (reply.decision_state, *([move] if move else []))
+    entries = values.get("ledger pipeline.entries") or ()
+    return ex.call_line(
+        ex.instant(state["held"].n),
+        "act",
+        draft.case,
+        kinds,
+        entries[-1].env.hash if entries else None,
+    )
+
+
+def listed(
+    binding: components.Declared,
+    state: Mapping[str, object],
+    credential: str,
+    sink: Callable[[str], None] | None = None,
+) -> Rows:
+    """The listing of :func:`evaluate`, with the call's one line handed to ``sink`` as the last step (C-B3.16).
+
+    A credential identify does not verify gives a refused line, an actor's listing an admitted one; the listing
+    makes no entry, so its line has no hash. With no ``sink`` nothing is made and nothing kept (C-B3.17). The
+    refused kinds are identify's own. The listing actuates nothing, so a failing sink is not guarded here: the
+    phase 4 adapter maps its failure.
+    """
+    rows, verdict = _evaluated(binding, state, credential)
+    if sink is not None:
+        kinds = ("admitted",) if rows.actor else ("refused", *verdict.kinds)
+        sink(ex.call_line(ex.instant(state["held"].n), "listing", None, kinds))
+    return rows
 
 
 def run_read(
@@ -221,9 +278,12 @@ def run_read(
     case: str | None = None,
     params: Mapping[str, object] | None = None,
     shock: Shock | None = None,
+    sink: Callable[[str], None] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """One read through the resolution with the listing fed: a granted read returns its rows (I-5).
 
     A read actuates and writes nothing and moves no case (I-2); refused, it returns no listing (I-3).
     """
-    return run_with_listing(binding, state, credential, Act(action, case, params or {}), shock)
+    return run_with_listing(
+        binding, state, credential, Act(action, case, params or {}), shock, sink
+    )

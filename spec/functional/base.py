@@ -818,6 +818,106 @@ def check_chain(entries: Sequence[Entry], anchor: str | None = None) -> Chain:
     return Chain(position is None, position, anchored)
 
 
+OPERATIONS = ("declarations", "listing", "act", "case", "state")
+"""The base's five operations (C-B5.1), the only values a call's line takes as its operation."""
+
+LINE_BOUND = 512
+"""The most characters a call's line may hold. PROVISIONAL: the physical choice is WP28 study S11's, which settles
+the value and the line's byte form (C-B3.16)."""
+
+CASE_CUT = 64
+"""The most characters of a case id the line keeps before its digest."""
+
+OTHER = "other"
+"""What a kind the line does not know becomes, so that no free text of a result reaches the line."""
+
+KINDS = frozenset(
+    {*DECISION_STATES, *MOVE_STATES, "not met", "cannot be determined", "not verified"}
+    | {"credential not verified", "not permissible to the role", "undeclared action"}
+    | {"malformed draft", "case not held", "not afforded", "not admissible", "unreachable"}
+)
+"""The kinds a line names: states and refusal kinds. Any other result kind is written as :data:`OTHER`."""
+
+_HEX = frozenset("0123456789abcdef")
+_SAFE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._:/-")
+
+
+def _case_text(case: str) -> str:
+    """The case id as one safe token: unsafe characters become ``?``, and a cut or changed id keeps a digest."""
+    safe = "".join(c if c in _SAFE else "?" for c in case)
+    if len(safe) <= CASE_CUT and safe == case:
+        return safe
+    return (
+        f"{safe[:CASE_CUT]}~{hashlib.sha256(case.encode(errors='surrogatepass')).hexdigest()[:8]}"
+    )
+
+
+def call_line(
+    time: str,
+    operation: str,
+    case: str | None,
+    kinds: Sequence[str] = (),
+    entry_hash: str | None = None,
+) -> str:
+    """The one line a call gives, whatever its result: time, operation, case, the result's kinds and a hash.
+
+    A pure function of the call and its result, not a block (C-B3.16). It takes no value of the call and no
+    credential: ``kinds`` are the kinds of the result (``"refused"``, ``"not afforded"``, ``"applied"`` ...),
+    and nothing else of a result is a parameter. The line is one line of at most :data:`LINE_BOUND` characters
+    for any input. Kinds that do not fit become ``+n``, n being how many were left out.
+
+    ``entry_hash`` is the hash of the call's last entry, the one the next call of the case chains from
+    (C-B3.8, C-B3.16): the caller passes ``entries[-1].env.hash``, none where the call made no entry.
+
+    The case id is escaped: any character outside ``[A-Za-z0-9._:/-]`` (a line break, another control
+    character, a space or ``=``) becomes ``?``, so an id cannot forge a second line. An id cut at
+    :data:`CASE_CUT` characters, or changed by the escape, ends with ``~`` and the first 8 hex digits of the
+    SHA-256 of the whole id, so long ids that share a prefix stay distinct. The digest separates ids; it is not a secret.
+
+    Logging is the last step of a call, after any actuation (C-B5.18), so the line never raises on what a
+    result carries: a kind it does not know is written as :data:`OTHER`, a hash that is not 64 lowercase
+    hex digits is left out, and a case is escaped and cut, never refused. A case is the game's own identifier,
+    which C-B3.16 requires on the line and which is not a value of the call; a game that puts a secret in a
+    case id puts it on the line, and no function of the line can tell.
+
+    Raises
+    ------
+    ValueError
+        Only for a programming error: an ``operation`` outside :data:`OPERATIONS`, or a ``time`` that is not
+        an ISO 8601 instant with an offset of at most 40 characters, which the base itself makes.
+    """
+    if operation not in OPERATIONS:
+        raise ValueError(f"operation {operation!r} is not one of {OPERATIONS}")
+    try:
+        ok = (
+            len(time) <= 40
+            and time.isprintable()
+            and " " not in time
+            and datetime.fromisoformat(time).tzinfo is not None
+        )
+    except ValueError:
+        ok = False
+    if not ok:
+        raise ValueError(f"time {time!r} is not an ISO 8601 instant with an offset")
+    named = "-" if case is None else _case_text(case)
+    stamp = (
+        f" hash={entry_hash}"
+        if entry_hash and len(entry_hash) == 64 and _HEX.issuperset(entry_hash)
+        else ""
+    )
+    head = f"time={time} op={operation} case={named} kinds="
+    room = LINE_BOUND - len(head) - len(stamp) - 10  # 10: room for the "+n" of the kinds left out
+    out, used = [], 0
+    for i, k in enumerate(kinds):
+        k = k if k in KINDS else OTHER
+        if used + len(k) + 1 > room:
+            out.append(f"+{len(kinds) - i}")
+            break
+        out.append(k)
+        used += len(k) + 1
+    return head + ",".join(out) + stamp
+
+
 def _refusal_or(*types: type):
     """A value of the types, none, or a Ruling that refuses or was not evaluated: never allowed."""
     return lambda v: (
