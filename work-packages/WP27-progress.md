@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:54: U4b merged; U5a building; U7a-2 in its last check
+
+- **U4b** merged into `dev` after two rounds (round 1's red was a crash; one transition table per example, read by `tau` and `TRANSITIONS`) and a fresh review PASS (`tau` identical over the whole action × position grid; TRANSITIONS equals PARAMS, so nothing changes today; every mutation red on the assertion). Minimal unchanged: its `tau` is total over PARAMS. Gate: `scripts/check.sh --full` rc 0, 3,848 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `bc80e464`.
+- **U5a** (the move's identity, 4.3, R-4) building from the merge.
+- **U7a-2**: round 2 (seven false names renamed with their citations, the declining-store tests rewritten against a bound pipeline, the read-event check restored) passed its delta review; round 3 (five live citations in `notes/mission-2/functional/README.md`, one assertion) in a delta check. Intended effects: the clock-stamp shift in the clock test; the WP23 rename-list edit.
+
 ## Wed 30 Dec 2026, 19:29: U4 merged; U4b building
 
 - **U4** merged into `dev` at `266ebd3f` after its last round (delta review PASS on the three frozen items and the two-dot integrity check). Gate: `scripts/check.sh --full` rc 0, 3,836 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `2c2a54b3`. The decision and move state machines are in `spec/functional/base.py`; a move is applied, queued or stale; a refusal event only for a refused decision, the move's state in the decision event.

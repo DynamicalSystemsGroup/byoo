@@ -147,7 +147,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP29-U3b | Python developer | WP29-U3b | building | | the working copy is the head, pinned |
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
-| WP27-U4b | Python developer | WP27-U4b | building | | σ only from the declared transition |
+| WP27-U4b | Python developer | WP27-U4b | merged | | σ only from the declared transition; merged |
+| WP27-U5a | Python developer | WP27-U5a | building | | the move's identity |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | building | | the rigs and tests stop binding the hookup |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
