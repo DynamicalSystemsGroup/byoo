@@ -155,7 +155,7 @@ def _required() -> dict[str, str]:
         if i["kind"] == "store":
             need[i["item"]] = "store"
         elif i["kind"] == "block":
-            assert i["item"] in need, f"bound block {i['item']} is not one of the board's nineteen"
+            assert i["item"] in need, f"bound block {i['item']} is not one of the board's twenty"
     for i in bd["closed_loop"]:
         if i["kind"] == "block":
             need[i["item"]] = "listing"
@@ -191,7 +191,7 @@ def _logical_id_exists(lid: str) -> bool:
 
 def test_the_required_set_is_the_real_one():
     need = _required()
-    assert len(_board_blocks()) == 19
+    assert len(_board_blocks()) == 20
     assert sum(1 for v in need.values() if v == "store") == 5
     assert "listing evaluation" in need
     assert "W-54" in need and "CL-5" in need

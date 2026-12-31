@@ -14,7 +14,7 @@ from dataclasses import dataclass, replace
 from typing import NamedTuple
 
 from functional import base as ex
-from functional.base import ALLOWED, Event, HeldState, Pos
+from functional.base import ALLOWED, Event, Pos
 from functional.model import Filling, NullFill
 
 from logical import oracles, resolution
@@ -332,6 +332,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             params=None if row else u.params,
             posterior=post,
             unknown=unknown,
+            actuation=i.get("status") or {},
         )
         conds = [(s, d.condition(n)) for s, n in a.guards]
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
@@ -458,17 +459,16 @@ def advance(d: GameDeclaration) -> Fill:
     """Applies tau_a at an actuation (or y at the assessment's) and increments n."""
 
     def fill(i: Mapping) -> dict:
-        dec, o, held = i["decision"], i["move_result"], i["held"]
+        dec, o = i["decision"], i["move_result"]
+        held, _ = ex.settle(i["held"], i["receipts"])
         sigma, y = dict(held.sigma), held.y
-        if ex.moved(dec, o):
+        if ex.moved(dec, o) or ex.sent(dec, o):  # the state as it would be were the move applied
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
-        return {
-            "held": HeldState(sigma, y, held.n + 1, ex.spend(held, dec, o))
-        }  # n counts the actions processed
+        return {"held": ex.advanced(held, dec, o, sigma, y)}  # n counts the actions processed
 
     return fill
 
@@ -637,6 +637,7 @@ def board(
     binds: dict[str, object] = {
         "request": "the agent",
         "disturbance input": "the world and the systems of record",
+        "receipt input": "the actuators",
     }
     binds |= {
         "identify": ex.with_actor(custodian.identify),

@@ -135,6 +135,7 @@ class Rig:
         given = {
             "request": {"credential": credential, "draft": Act(action, CASE, params)},
             "disturbance input": {"disturbance": shock or Shock()},
+            "receipt input": {"receipts": ()},
         }
         # a permissible act writes the world: a test acts once on a rig
         self.x, v = self.ev.resolve(self.x, given)

@@ -49,7 +49,7 @@ def test_the_resolution_has_exactly_the_functional_blocks():
     assert [(b.name, b.role, b.tier) for b in RESOLUTION.blocks] == [
         (b.name, b.role, b.tier) for b in byoo.RESOLUTION.blocks
     ]
-    assert len(RESOLUTION.blocks) == 19
+    assert len(RESOLUTION.blocks) == 20
 
 
 def test_the_wires_are_the_functional_ones_plus_w54_and_w55_and_w25_w26_uncoupled():
@@ -112,7 +112,7 @@ def test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1():
 
 def test_the_arcs_are_the_functional_ones_plus_fa1s_three_and_the_tables_agree():
     old, new = influence.ARCS, resolution.ARCS
-    assert (len(old), len(new)) == (60, 62)
+    assert (len(old), len(new)) == (64, 66)
 
     def key(a):
         return (a.source, a.target)
@@ -201,7 +201,7 @@ def test_w25_and_w26_stay_with_an_execute_where_c_k3_and_c_k4_are_null_and_w54_w
 
 
 def test_every_block_is_classified_exactly_once():
-    assert len(board.ROWS) == len(set(board.ROWS)) == 19
+    assert len(board.ROWS) == len(set(board.ROWS)) == 20
     assert list(board.ROWS) == [b.name for b in RESOLUTION.blocks]
     assert {e.classification for e in board.BOARD.values()} <= set(board.CLASSIFICATIONS)
     assert {e.kind for e in board.BOARD.values()} <= {"none", *board.KINDS}
@@ -227,7 +227,7 @@ def test_each_classification_is_consistent_with_the_blocks_tier():
 def test_the_kinds_are_the_boards_six():
     assert board.KINDS == ("function", "sensor", "actuator", "oracle", "custodian", "unassigned")
     assert Counter(e.classification for e in board.BOARD.values()) == {
-        "slot": 10,
+        "slot": 11,
         "component": 7,
         "soldered": 2,
     }
@@ -260,6 +260,7 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
 BLOCK_BOUNDARY = {
     "request": "players",
     "disturbance input": "world",
+    "receipt input": "world",
     "observation": "world",
     "actuate": "world",
     "identify": "custodian",
@@ -269,6 +270,7 @@ BLOCK_BOUNDARY = {
 BOUND_KINDS = {
     "request": "unassigned",
     "disturbance input": "unassigned",
+    "receipt input": "unassigned",
     "observation": "sensor",
     "actuate": "actuator",
     "oracle calls": "oracle",

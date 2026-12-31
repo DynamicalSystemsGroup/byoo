@@ -117,14 +117,14 @@ def test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match():
 def test_the_counts_are_the_spec_s():
     resolution = byoo.RESOLUTION
     assert (
-        len(resolution.blocks) == 19 and len(resolution.wires) == 46 and len(resolution.cross) == 6
+        len(resolution.blocks) == 20 and len(resolution.wires) == 50 and len(resolution.cross) == 6
     )
-    roles = {Role.BOUNDARY: 2, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 4}
+    roles = {Role.BOUNDARY: 3, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 4}
     assert Counter(b.role for b in resolution.blocks) == roles
     assert Counter(b.tier for b in resolution.blocks) == {
         Tier.ABSTRACT: 2,
         Tier.CONCRETE: 10,
-        Tier.BOUND: 7,
+        Tier.BOUND: 8,
     }
     coupled = {k for k, w in byoo.WIRES.items() if w.coupling}
     droppable = {k for k, w in byoo.WIRES.items() if w.target.nullable and not w.coupling}
@@ -161,7 +161,9 @@ def test_the_wiring_rules_hold():
     assert {t for t, _ in carrying(byoo.Estimate)} == {"rule check", "raise events"}  # rule 6
     assert {t for t, _ in carrying(byoo.MetricVector)} == {"decide"}
     assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every game
-    assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
+    assert (
+        byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-5] == "W-53"
+    )  # then W-56 to W-59
     assert carrying(byoo.Disturbance) == {("actuate", "disturbance")}  # rule 7
     world = {
         (w.target.name, w.target.tier) for w in resolution.cross if w.source_type is byoo.World

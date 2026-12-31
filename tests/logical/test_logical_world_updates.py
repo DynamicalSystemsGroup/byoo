@@ -70,6 +70,7 @@ class Rig:
         i = {
             "request": {"credential": "any", "draft": Act("bump", CASE, {"by": by})},
             "disturbance input": {"disturbance": Shock()},
+            "receipt input": {"receipts": ()},
         }
         self.x, v = self.ev.resolve(self.x, i)
         return v
@@ -332,7 +333,12 @@ def test_a_bare_rig_that_applies_only_what_it_is_given_gets_the_refusal_through_
     before = rig.world.values()
     request = {"credential": "any", "draft": Act("bump", CASE, {"by": 1.0})}
     _, v = Evaluator(binding, **BASE).resolve(
-        rig.x, {"request": request, "disturbance input": {"disturbance": Shock()}}
+        rig.x,
+        {
+            "request": request,
+            "disturbance input": {"disturbance": Shock()},
+            "receipt input": {"receipts": ()},
+        },
     )
     assert v["decide.decision"].refusals == (("state check", ("not admissible",), ("c",)),)
     assert not any(isinstance(d, ex.Permissible) for d in given)

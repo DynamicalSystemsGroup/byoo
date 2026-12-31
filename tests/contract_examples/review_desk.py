@@ -170,6 +170,7 @@ class Desk:
         given = {
             "request": {"credential": f"tok-{who}", "draft": Act(action, case, params)},
             "disturbance input": {"disturbance": shock},
+            "receipt input": {"receipts": ()},
         }
         self.x, v = self.ev.resolve(self.x, given)
         return v

@@ -85,3 +85,9 @@ def test_settle_leaves_its_input_as_it_was():
     held = queued()
     ex.settle(held, (Receipt("c1", 3, "done"),))
     assert held == queued()
+
+
+def test_a_done_receipt_for_a_move_with_no_position_leaves_the_position_as_it_was():
+    held = HeldState({"c1": Pos("open")}, queue={"c1": (Queued(3, MOVE, None, None),)})
+    after, _ = ex.settle(held, (Receipt("c1", 3, "done"),))
+    assert after.sigma == {"c1": Pos("open")} and after.queue == {}

@@ -132,7 +132,8 @@ class Belief:
     ``params`` is the move's parameters and ``posterior`` the state after the move (its update applied to the
     observed state, the prior), each None in a listing row, which has neither; ``unknown`` maps each fact the move
     writes but its update does not give to the reason. A guard reads them through :meth:`param` and :meth:`after`,
-    which raise :class:`Unreadable` where there is nothing to read (C-P2.6). The guard judges this belief, the
+    which raise :class:`Unreadable` where there is nothing to read (C-P2.6). ``actuation`` maps each case with an actuation
+    sent and no receipt to ``"unknown"``, read as ``positions`` is (C-B5.16). The guard judges this belief, the
     observed state before the move; the actuator writes onto the world's values, so the two can differ where a sensor
     and the world do."""
 
@@ -144,6 +145,7 @@ class Belief:
     params: Mapping[str, object] | None = None
     posterior: Mapping[str, object] | None = None
     unknown: Mapping[str, str] = field(default_factory=dict)
+    actuation: Mapping[str, str] = field(default_factory=dict)
 
     def param(self, name: str) -> object:
         """The move's parameter ``name``; a listing row has no parameters, so there it cannot be read."""
@@ -298,6 +300,17 @@ class HeldState:
         default_factory=dict
     )
     queue: Mapping[str, tuple[Queued, ...]] = field(default_factory=dict)
+
+
+UNMATCHED = "unmatched receipt"
+"""The kind of the event raised for a receipt that names no queued move (C-B5.27): observation reports it, as an
+outside change is reported (W-53), and raise events raises it. It is logged only where the game's ledger rule names the
+kind (C-K5); the held state keeps no list of it."""
+
+
+def unmatched(stray: Sequence[Receipt]) -> tuple[Report, ...]:
+    """The reports of the receipts that named no queued move, one each."""
+    return tuple(Report(UNMATCHED, r.case, {"receipt": r}) for r in stray)
 
 
 def key_of(move: Act, n: int) -> object:
@@ -492,6 +505,40 @@ def first_move(held: HeldState, move: Act) -> MoveResult | None:
     return held.spent[(move.case, move.identity)][1]  # type: ignore[index]
 
 
+def sent(decision: object, result: MoveResult | None) -> bool:
+    """Whether this resolution sent the decision's move and it is queued: an admitted first move, answered queued."""
+    return (
+        isinstance(decision, Permissible)
+        and not decision.repeat
+        and result is not None
+        and result.kind == "queued"
+    )
+
+
+def advanced(
+    held: HeldState, decision: object, result: MoveResult | None, sigma: Mapping, y: object
+) -> HeldState:
+    """The held state after one resolution, given ``sigma`` and ``y`` as they would be were the move applied (C-B5.16).
+
+    An applied move takes them. A queued one leaves them and joins its case's queue with the position and ``y`` that
+    differ, which a done receipt applies (:func:`settle`). Any other leaves them. The index counts the action.
+    """
+    spent, moved_ = spend(held, decision, result), moved(decision, result)
+    if not sent(decision, result):
+        return replace(
+            held,
+            sigma=sigma if moved_ else held.sigma,
+            y=y if moved_ else held.y,
+            n=held.n + 1,
+            spent=spent,
+        )
+    u = decision.move
+    after = sigma.get(u.case) if sigma.get(u.case) != held.sigma.get(u.case) else None
+    entry = Queued(key_of(u, held.n), u, after, y if y != held.y else None)
+    queue = {**held.queue, u.case: (*held.queue.get(u.case, ()), entry)}
+    return replace(held, n=held.n + 1, spent=spent, queue=queue)
+
+
 def moved(decision: object, result: MoveResult | None) -> bool:
     """Whether this resolution applied the decision's move: a repeat applied nothing."""
     return (
@@ -523,6 +570,10 @@ def never_replayed(actuate: Callable[[Mapping], dict]) -> Callable[[Mapping], di
 
     def fill(i: Mapping) -> dict:
         d = i["decision"]
+        i = {
+            **i,
+            "held": settle(i["held"], i["receipts"])[0],
+        }  # the checks read the settled state (C-B5.27)
         if not (isinstance(d, Permissible) and d.repeat):
             return actuate(i)
         out = actuate({**i, "decision": Refusal(None, ())})
@@ -792,6 +843,7 @@ CONFORMS = {
     b.Verdict: _is(Ruling), b.Actor: _is(Who, none=True), b.RoleSet: _is(frozenset, none=True),
     b.Positions: _is(Mapping, none=True), b.Observation: _reads,
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
+    b.Receipts: _all(Receipt),
     b.Reports: lambda v: v is None or _all(Report)(v),
     b.MeasureInputs: _is(tuple, none=True), b.Measures: _is(tuple, none=True),
     b.Estimate: _refusal_or(tuple), b.MetricVector: _refusal_or(tuple),

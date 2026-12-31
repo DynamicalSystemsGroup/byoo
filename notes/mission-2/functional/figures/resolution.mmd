@@ -2,85 +2,90 @@
 flowchart LR
     b0(["request<br/>BoundaryAction · bound"])
     b1(["disturbance input<br/>BoundaryAction · bound"])
-    b2["intake<br/>Policy · concrete"]
-    b3["identify<br/>Policy · bound"]
-    b4["role assignment<br/>Policy · concrete"]
-    b5["observation<br/>Policy · bound"]
-    b6["role check<br/>Policy · concrete"]
-    b7["state check<br/>Policy · concrete"]
-    b8["measure inputs<br/>Policy · concrete"]
-    b9["oracle calls<br/>Policy · bound"]
-    b10["metric evaluation<br/>Policy · concrete"]
-    b11["rule check<br/>Policy · concrete"]
-    b12["decide<br/>Policy · abstract"]
-    b13[["actuate<br/>Mechanism · bound"]]
-    b14[["advance<br/>Mechanism · concrete"]]
-    b15{{"raise events<br/>ControlAction · concrete"}}
-    b16{{"ledger rules<br/>ControlAction · concrete · nullable"}}
-    b17{{"ledger pipeline<br/>ControlAction · bound · nullable"}}
-    b18{{"reply<br/>ControlAction · abstract"}}
-    b0 -- "credential → credential: Credential" --> b3
-    b0 -- "draft → draft: Draft" --> b2
-    b2 -- "verdict → after: Verdict" --> b3
-    b2 -- "verdict → intake: Verdict" --> b12
-    b2 -- "move → move: Move" --> b5
-    b2 -- "move → move: Move" --> b6
-    b2 -- "move → move: Move" --> b7
-    b2 -- "move → move: Move" --> b8
-    b2 -- "move → move: Move" --> b11
-    b2 -- "move → move: Move" --> b12
-    b3 -- "actor → actor: Actor" --> b4
-    b3 -- "actor → actor: Actor" --> b15
-    b3 -- "verdict → after: Verdict" --> b5
-    b3 -- "verdict → identity: Verdict" --> b12
-    b4 -- "roles → roles: RoleSet" --> b6
-    b4 -- "roles → roles: RoleSet" --> b15
-    b5 -- "positions → positions: Positions" --> b6
-    b5 -- "positions → positions: Positions" --> b7
-    b5 -- "observation → observation: Observation" --> b7
-    b5 -- "last → last: Measured" --> b7
-    b5 -- "afforded → afforded: Affordance" --> b7
-    b6 -- "verdict → role: Verdict" --> b12
-    b7 -- "verdict → state: Verdict" --> b12
-    b7 -- "verdict → after: Verdict" --> b8
-    b5 -- "positions → positions: Positions" --> b8
-    b5 -- "observation → observation: Observation" --> b8
-    b8 -- "questions → questions: MeasureInputs" --> b9
-    b9 -- "raw → raw: Measures" --> b10
-    b10 -- "estimate → estimate: Estimate" --> b11
-    b10 -- "metrics → metrics: MetricVector" --> b12
-    b10 -- "estimate → estimate: Estimate" --> b15
-    b11 -- "verdict → rule: Verdict" --> b12
-    b12 -- "decision → decision: Decision" --> b13
-    b12 -- "decision → decision: Decision" --> b14
-    b12 -- "decision → decision: Decision" --> b15
-    b12 -- "decision → decision: Decision" --> b18
-    b1 -- "disturbance → disturbance: Disturbance" --> b13
-    b13 -- "move_result → move_result: MoveResult" --> b14
-    b13 -- "move_result → move_result: MoveResult" --> b15
-    b13 -- "move_result → move_result: MoveResult" --> b18
-    b14 -- "held → held_after: Held" --> b15
-    b15 -- "events → events: Events" --> b16
-    b5 -- "positions → positions: Positions" --> b16
-    b5 -- "observation → observation: Observation" --> b16
-    b16 -- "payloads → payloads: Payloads" --> b17
-    b5 -- "reports → reports: Reports" --> b15
+    b2(["receipt input<br/>BoundaryAction · bound"])
+    b3["intake<br/>Policy · concrete"]
+    b4["identify<br/>Policy · bound"]
+    b5["role assignment<br/>Policy · concrete"]
+    b6["observation<br/>Policy · bound"]
+    b7["role check<br/>Policy · concrete"]
+    b8["state check<br/>Policy · concrete"]
+    b9["measure inputs<br/>Policy · concrete"]
+    b10["oracle calls<br/>Policy · bound"]
+    b11["metric evaluation<br/>Policy · concrete"]
+    b12["rule check<br/>Policy · concrete"]
+    b13["decide<br/>Policy · abstract"]
+    b14[["actuate<br/>Mechanism · bound"]]
+    b15[["advance<br/>Mechanism · concrete"]]
+    b16{{"raise events<br/>ControlAction · concrete"}}
+    b17{{"ledger rules<br/>ControlAction · concrete · nullable"}}
+    b18{{"ledger pipeline<br/>ControlAction · bound · nullable"}}
+    b19{{"reply<br/>ControlAction · abstract"}}
+    b0 -- "credential → credential: Credential" --> b4
+    b0 -- "draft → draft: Draft" --> b3
+    b3 -- "verdict → after: Verdict" --> b4
+    b3 -- "verdict → intake: Verdict" --> b13
+    b3 -- "move → move: Move" --> b6
+    b3 -- "move → move: Move" --> b7
+    b3 -- "move → move: Move" --> b8
+    b3 -- "move → move: Move" --> b9
+    b3 -- "move → move: Move" --> b12
+    b3 -- "move → move: Move" --> b13
+    b4 -- "actor → actor: Actor" --> b5
+    b4 -- "actor → actor: Actor" --> b16
+    b4 -- "verdict → after: Verdict" --> b6
+    b4 -- "verdict → identity: Verdict" --> b13
+    b5 -- "roles → roles: RoleSet" --> b7
+    b5 -- "roles → roles: RoleSet" --> b16
+    b6 -- "positions → positions: Positions" --> b7
+    b6 -- "positions → positions: Positions" --> b8
+    b6 -- "observation → observation: Observation" --> b8
+    b6 -- "last → last: Measured" --> b8
+    b6 -- "afforded → afforded: Affordance" --> b8
+    b7 -- "verdict → role: Verdict" --> b13
+    b8 -- "verdict → state: Verdict" --> b13
+    b8 -- "verdict → after: Verdict" --> b9
+    b6 -- "positions → positions: Positions" --> b9
+    b6 -- "observation → observation: Observation" --> b9
+    b9 -- "questions → questions: MeasureInputs" --> b10
+    b10 -- "raw → raw: Measures" --> b11
+    b11 -- "estimate → estimate: Estimate" --> b12
+    b11 -- "metrics → metrics: MetricVector" --> b13
+    b11 -- "estimate → estimate: Estimate" --> b16
+    b12 -- "verdict → rule: Verdict" --> b13
+    b13 -- "decision → decision: Decision" --> b14
+    b13 -- "decision → decision: Decision" --> b15
+    b13 -- "decision → decision: Decision" --> b16
+    b13 -- "decision → decision: Decision" --> b19
+    b1 -- "disturbance → disturbance: Disturbance" --> b14
+    b14 -- "move_result → move_result: MoveResult" --> b15
+    b14 -- "move_result → move_result: MoveResult" --> b16
+    b14 -- "move_result → move_result: MoveResult" --> b19
+    b15 -- "held → held_after: Held" --> b16
+    b16 -- "events → events: Events" --> b17
+    b6 -- "positions → positions: Positions" --> b17
+    b6 -- "observation → observation: Observation" --> b17
+    b17 -- "payloads → payloads: Payloads" --> b18
+    b6 -- "reports → reports: Reports" --> b16
+    b2 -- "receipts → receipts: Receipts" --> b6
+    b2 -- "receipts → receipts: Receipts" --> b14
+    b2 -- "receipts → receipts: Receipts" --> b15
+    b6 -- "status → status: Positions" --> b8
     subgraph prev ["resolution n−1"]
         p0["actuate<br/>previous resolution"]
         p1["advance<br/>previous resolution"]
     end
-    p0 -. "world: world → world: World" .-> b5
-    p0 -. "world: world → world: World" .-> b13
-    p1 -. "held: held → held: Held" .-> b2
-    p1 -. "held: held → held: Held" .-> b5
-    p1 -. "held: held → held: Held" .-> b13
+    p0 -. "world: world → world: World" .-> b6
+    p0 -. "world: world → world: World" .-> b14
+    p1 -. "held: held → held: Held" .-> b3
+    p1 -. "held: held → held: Held" .-> b6
     p1 -. "held: held → held: Held" .-> b14
+    p1 -. "held: held → held: Held" .-> b15
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
     class p0,p1 previous
     classDef abstract fill:#eeeeee,stroke:#555555
     classDef concrete fill:#dde8f6,stroke:#2b5797
     classDef bound fill:#f6eedd,stroke:#97652b
-    class b12,b18 abstract
-    class b2,b4,b6,b7,b8,b10,b11,b14,b15,b16 concrete
-    class b0,b1,b3,b5,b9,b13,b17 bound
+    class b13,b19 abstract
+    class b3,b5,b7,b8,b9,b11,b12,b15,b16,b17 concrete
+    class b0,b1,b2,b4,b6,b10,b14,b18 bound

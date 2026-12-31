@@ -7,7 +7,7 @@ flowchart TB
     N7("N-7 · u_n, the move processed, with intake's verdict<br/>intake")
     N8("N-8 · α_n, the actor, with identify's verdict<br/>identify")
     N9("N-9 · ρ(α_n)<br/>role assignment")
-    N10("N-10 · x̂_n, with Aff_S; last carries idx(y), and the measured values under a C-K4 condition read (12:29); reports, the outside changes the adapters report<br/>observation")
+    N10("N-10 · x̂_n, with Aff_S; last carries idx(y), and the measured values under a C-K4 condition read (12:29); reports, the outside changes the adapters report; status, the cases with an actuation sent and no receipt<br/>observation")
     N11("N-11 · the role verdict<br/>role check")
     N12("N-12 · the first stage's verdict, with Warn<br/>state check")
     N13("N-13 · the measure questions<br/>measure inputs")
@@ -23,6 +23,7 @@ flowchart TB
     N24("N-24 · the log payloads<br/>ledger rules")
     N25("N-25 · the log entries z_e<br/>ledger pipeline")
     N26("N-26 · the result<br/>reply")
+    N28(("N-28 · r_n, the receipts<br/>receipt input"))
     subgraph actor ["actor plate, over the actors"]
         N5("N-5 · Λ_n^α, the listing<br/>listing evaluation")
         N6["N-6 · u_n^α, the actor's move<br/>request"]
@@ -49,11 +50,12 @@ flowchart TB
     N8 -- "W-13" --> N10
     p1 -. "W-47, from n−1" .-> N10
     p0 -. "W-50, from n−1" .-> N10
+    N28 -- "W-56" --> N10
     N7 -- "W-6" --> N11
     N9 -- "W-15" --> N11
     N10 -- "W-17 [C-K1]" --> N11
     N7 -- "W-7" --> N12
-    N10 -- "W-18 | W-19 [C-K2] | W-20 [C-K4:condition] | W-21" --> N12
+    N10 -- "W-18 | W-19 [C-K2] | W-20 [C-K4:condition] | W-21 | W-59" --> N12
     N7 -- "W-8" --> N13
     N12 -- "W-24" --> N13
     N10 -- "W-25 [C-K4:binding] | W-26 [C-K3]" --> N13
@@ -71,15 +73,18 @@ flowchart TB
     N18 -- "W-33" --> N19
     N2 -- "W-37" --> N19
     N3 -- "W-37" --> N19
+    N28 -- "W-57" --> N19
     p1 -. "W-48, from n−1" .-> N19
     p0 -. "W-51, from n−1" .-> N19
     N18 -- "W-33" --> N20
     N2 -- "W-37" --> N20
     N3 -- "W-37" --> N20
+    N28 -- "W-57" --> N20
     p1 -. "W-48, from n−1" .-> N20
     p0 -. "W-51, from n−1" .-> N20
     N18 -- "W-34" --> N21
     N19 -- "W-38" --> N21
+    N28 -- "W-58" --> N21
     p0 -. "W-52, from n−1" .-> N21
     N8 -- "W-12" --> N22
     N9 -- "W-16" --> N22
@@ -99,7 +104,7 @@ flowchart TB
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
     class p0,p1,p2 previous
     classDef chance fill:#f6eedd,stroke:#97652b
-    class N1,N2,N3,N4 chance
+    class N1,N2,N3,N4,N28 chance
     classDef decision fill:#dde8f6,stroke:#2b5797
     class N6 decision
     classDef deterministic fill:#eeeeee,stroke:#555555

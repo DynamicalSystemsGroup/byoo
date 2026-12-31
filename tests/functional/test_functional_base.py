@@ -168,7 +168,7 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
 
 def _amend(office, binding=None):
     resolutions = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
-              "disturbance input": {"disturbance": (s or [Shock()])[0]}}
+              "disturbance input": {"disturbance": (s or [Shock()])[0]}, "receipt input": {"receipts": ()}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
     x0 = {"world": {}, "held": HeldState({"c1": None})}
     return run(binding or office.binding(), x0, resolutions, **BASE)
@@ -221,6 +221,7 @@ def _ask(who, action, case, params=None):
     return {
         "request": {"credential": who, "draft": draft},
         "disturbance input": {"disturbance": Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

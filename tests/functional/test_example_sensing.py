@@ -18,6 +18,7 @@ def ask(action, shock=None, who="wes"):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, "c1")},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

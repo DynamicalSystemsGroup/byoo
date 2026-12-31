@@ -229,6 +229,7 @@ class Run:
         i = {
             "request": {"credential": "any", "draft": ex.Act(action, case, params or {})},
             "disturbance input": {"disturbance": ex.Shock()},
+            "receipt input": {"receipts": ()},
         }
         self.x, v = self.ev.resolve(self.x, i)
         return v

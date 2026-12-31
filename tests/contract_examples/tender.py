@@ -161,6 +161,7 @@ def ask(who: str, action: str, case: str | None, params: Mapping | None = None) 
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": ex.Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

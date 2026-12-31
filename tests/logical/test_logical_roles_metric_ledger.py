@@ -161,7 +161,9 @@ class Desk:
     def observation(self, i):
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            return dict.fromkeys(
+                ("positions", "observation", "last", "afforded", "reports", "status")
+            )
         keys = {(u.case, k) for k in self.decl.reads(u.action, u.params)}
         if u.action == "a_y" or self.decl.action(u.action).rule:
             keys |= {(c, k) for c in held.sigma for k in self.decl.metric.variables}
@@ -170,7 +172,12 @@ class Desk:
             for k in sorted(keys, key=str)
             if k in world
         }
-        out = {"positions": dict(held.sigma), "observation": obs, "reports": self.reports}
+        out = {
+            "positions": dict(held.sigma),
+            "observation": obs,
+            "reports": self.reports,
+            "status": {},
+        }
         return out | {"afforded": self.afforded or u.action != "reopen", "last": held.y}
 
     def actuate(self, i):
@@ -212,6 +219,7 @@ def ask(who, action, case, params=None, shock=None):
     return {
         "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
         "disturbance input": {"disturbance": shock or Shock()},
+        "receipt input": {"receipts": ()},
     }
 
 

@@ -93,9 +93,13 @@ def observation(
         return observation(decl, [s.apart() for s in sensors], afforded)
 
     def fill(i: Mapping[str, object]) -> dict:
-        u, held = i["move"], i["held"]
+        u, (held, stray) = (
+            i["move"],
+            ex.settle(i["held"], i.get("receipts", ())),
+        )  # a late receipt settles first
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+            none = dict.fromkeys(("positions", "observation", "last", "afforded", "status"))
+            return none | {"reports": ex.unmatched(stray) or None}
         news = [(s, k) for s in sensors for k in s.news(held.n)]
         keys = {*decl.records(u.action, u.case, u.params, held.sigma), *(k for _, k in news)}
         reads = {
@@ -107,13 +111,14 @@ def observation(
             ex.Report(s.reports, c, {v: reads[c, v].value}) for s, (c, v) in news if (c, v) in reads
         )
         reads, changes = decl.bearing(reads)  # the world model's observation update (C-P1.9)
-        reports += changes
+        reports += changes + ex.unmatched(stray)
         return {
             "positions": dict(held.sigma),
             "observation": reads,
             "afforded": afforded(u) if afforded else True,
             "last": held.y,
             "reports": reports,
+            "status": ex.status_of(held),
         }
 
     if all(callable(getattr(s, "apart", None)) for s in sensors):
