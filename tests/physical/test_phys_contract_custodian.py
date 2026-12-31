@@ -15,9 +15,12 @@ exercise spec code.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import phys_kit as kit
 import pytest
 from functional.base import Pos, Who
+from logical.declarations import LogRule
 from logical.examples import minimal
 from support.world import EmulatedWorld, Sensor
 
@@ -28,6 +31,13 @@ ANA = {"tok-ana": Who("ana", ())}
 def desk(**kw) -> kit.Run:
     world = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
     return kit.Run(minimal.review(), world, None, ANA, {CASE: None}, **kw)
+
+
+def ledgered(**kw) -> kit.Run:
+    """The desk with a ledger rule naming the actuation kind, and its pipeline bound."""
+    decl = replace(minimal.review(), ledger=(LogRule("actuation", "case log"),))
+    world = EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""})
+    return kit.Run(decl, world, None, ANA, {CASE: None}, log=True, **kw)
 
 
 SCRIPT = [
@@ -45,11 +55,13 @@ def play(run: kit.Run) -> list[dict]:
 def test_a_store_that_declines_every_append_changes_no_decision_move_result_world_or_held_state(
     monkeypatch,
 ):
-    kept = desk()
+    kept = ledgered()
     resolutions = play(kept)
+    assert kept.store.logs["case log"]  # the accepting pipeline kept what the rule names
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
-    declining = desk()
+    declining = ledgered()
     other = play(declining)
+    assert declining.store.declined > 0 and declining.store.logs == {}
     for a, b in zip(resolutions, other, strict=True):
         for port in (
             "decide.decision",
@@ -65,16 +77,16 @@ def test_a_store_that_declines_every_append_changes_no_decision_move_result_worl
     assert declining.position(CASE) == Pos("accepted", status="closed")
 
 
-def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_the_write_was_applied(
+def test_the_declining_ledger_pipeline_was_asked_and_kept_nothing_while_the_result_says_the_write_was_applied(
     monkeypatch,
 ):
+    """C-B5.18: the result states what happened at each step reached, the actuation included, even where the log then fails."""
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
-    run = desk()
+    run = ledgered()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert (
-        run.store.declined == len(v["raise events.events"]) > 0
-    )  # every event was offered to the store
-    assert run.store.entries == []
+    offered = v["ledger rules.payloads"]
+    assert run.store.declined == len(offered) > 0  # every payload was offered to the pipeline
+    assert run.store.logs == {} and v["ledger pipeline.entries"] == ()
     reply = v["reply.result"]
     assert reply.move_result.kind == "applied" and reply.decision == v["decide.decision"]
     assert reply.move_result.written

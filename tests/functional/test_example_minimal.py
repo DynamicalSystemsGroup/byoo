@@ -209,7 +209,7 @@ def test_the_assessment_does_not_exist_with_a_null_metric():
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
 
 
-def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted():
+def test_the_run_s_record_holds_every_event_and_every_actuation_whole():
     desk = Desk()
     ev, x, outs = Evaluator(desk.binding(), **BASE), X0, []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
@@ -231,7 +231,7 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persi
     assert "tok-" not in repr(kept)  # the credential is never kept past identify
 
 
-def test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
+def test_with_no_rules_nothing_leaves_the_resolution_but_the_reply_and_the_writes_are_the_record():
     r = play(Desk(), TO_REVIEW)
     assert all(set(o) == {"reply.result"} for o in r.outputs)  # nothing leaves but the reply
     assert r.trajectory[-1]["world"][("c1", "text")][0] == "A first draft"

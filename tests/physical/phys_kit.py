@@ -327,17 +327,15 @@ class VersionedStore(Store):
 
 @dataclass
 class DecliningStore(Store):
-    """:class:`Store` that declines every append: it keeps nothing, and gives back no entries, as the spec can say it.
+    """:class:`Store` whose ledger pipeline declines every append: it keeps nothing, and gives back no entries, as the spec can say it.
 
-    ``declined`` counts the events it was asked to append. The spec's ``Entries`` port holds persisted entries alone
+    ``declined`` counts the payloads the pipeline was asked to append. The spec's ``Entries`` port holds entries alone
     (``functional.base.CONFORMS``), so a decline is an empty tuple here; the append's outcome naming the store is a
-    value the phase-4 code adds. A run takes it in place of the kit's store when a case sets ``kit.Store`` to it.
+    value the phase-4 code adds. A run takes it in place of the kit's store when a case sets ``kit.Store`` to it, and
+    binds its pipeline (``log=True``).
     """
 
     declined: int = 0
-
-    def take(self, v: Mapping[str, object]) -> None:
-        self.declined += len(v["raise events.events"])
 
     def pipeline(self, i: Mapping[str, object]) -> dict:
         self.declined += len(i["payloads"])

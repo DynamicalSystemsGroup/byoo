@@ -159,8 +159,12 @@ def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind():
     x = play(TO_SIGNING)
     other = (LogRule("stage entered", "case log", ("stage",)),)
     for rules in ((), other):
-        office, *_ = read(x, "sol", decl=reading(ledger=rules))
+        office, _, _, v = read(x, "sol", decl=reading(ledger=rules))
         assert not any(office.stores.values())
+        assert [e.kind for e in v["raise events.events"]] == [
+            "decision",
+            "actuation",
+        ]  # both raised
 
 
 def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_alone():
@@ -640,7 +644,7 @@ def processed_of_resolution(values):
 # T-4
 
 
-def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound():
+def test_logical_fa1_w55_records_the_processed_result_when_named_and_the_decision_event_carries_it():
     x = play(TO_DRAFTING)
     named = (LogRule("decision", "case log", ("move", "processed")),)
     office, _, v = run_execute(x, decl=thinking(ledger=named))

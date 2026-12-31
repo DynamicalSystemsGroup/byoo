@@ -220,7 +220,7 @@ def test_an_assessment_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 
-def test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
+def test_with_the_ledger_null_the_run_s_record_holds_every_event_and_its_entries_are_intact():
     board = Board()
     ev, x, kept = Evaluator(board.binding(), **BASE), initial(), []
     for m in [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
