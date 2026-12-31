@@ -158,6 +158,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U2 | Python developer | WP27-U2 | merged | | 5.1: the chain; merged `8d2887f4` |
 | WP27-U3 | Python developer | WP27-U3 | merged | | 4.1 and 4.2, the reading; merged `56b83b06` |
 | WP27 | PM13 (ACE approves) | dev | active | | batches 4 and 5; scope approved 14:48 (`7f2774b5`) |
+| WP28 | PM13 (ACE approves) | dev | active | | the trade studies; scope approved (`233e91e8`) |
+| WP28-U1 | test engineer | WP28-U1 | building | | the checks and the index's skeleton |
+| WP28-U2 | study writer | WP28-S1 | building | | S1, the world model |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
