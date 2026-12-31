@@ -169,6 +169,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP27-decisions.md | Wed 30 Dec 2026, 20:14 | The actor rides in the identification's verdict; a spent identity's first move records its player; with the same-actor repeat | not yet |
 | WP27-decisions.md | Wed 30 Dec 2026, 23:37 | Nineteen blocks become twenty: the receipt is its own input block, `receipt input` (gds-core's DST-001), with the 18:05 exception extended to the edits it forces | not yet |
 | WP27-decisions.md | Thu 31 Dec 2026, 03:53 | *outcome* for a write's declared status replaced by *status* in contract text (C-B5, C-B1, C-P4 and others) and spec, wording only, each touched contract's minor Version raised | not yet |
+| WP27-decisions.md | Thu 31 Dec 2026, 04:34 | WP27's acceptance; it restates that WP27's items already indexed above are shown to him with the design acceptance, and adds no new item | not for him |
 | WP28-decisions.md | Wed 30 Dec 2026, 20:20 | The approval row says these items are shown to him with the design's acceptance | not yet |
 | WP28-decisions.md | Wed 30 Dec 2026, 20:33 | S3's note that the spec lags C-P3.1 is marked not for his sight (a phase 4 input) | not for him |
 | WP28-decisions.md | Thu 31 Dec 2026, 01:59 | S4 and S9's findings sorted; it names S4 F2, already indexed as WP27's 20:09 and 20:14 rows, and adds no new item | not for him |
