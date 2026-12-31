@@ -116,6 +116,11 @@ def test_q2_a_dropped_receipt_leaves_the_badge_outside_and_a_retry_is_a_new_move
     }  # the contract held no entry, so nobody is inside
     assert x["held"].n == 2  # each counted as an action processed
     assert first["reply.result"].move_result == says == retry["reply.result"].move_result
+    assert {f.name for f in fields(MoveResult)} == {
+        "kind",
+        "written",
+        "changes",
+    }  # a receipt names no retry's identity
 
 
 @pytest.mark.parametrize("says", [UNKNOWN, None], ids=["queued", "nothing"])

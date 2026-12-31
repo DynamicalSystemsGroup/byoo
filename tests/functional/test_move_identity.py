@@ -6,6 +6,7 @@ Expected values come from the contract's text, never from the code under test.
 from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples.minimal import Desk
+from functional.model import Binding
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 
@@ -66,7 +67,7 @@ def submit_then_repeat():
     x, _ = ev.resolve(X0, move("ana", "c1", "x"))
     x, first = ev.resolve(x, move("ana", "c1", "x", "m1", submit=True))
     after = x
-    x, again = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    x, again = ev.resolve(x, move("ana", "c1", "z", "m1"))
     return after, x, first, again
 
 
@@ -78,6 +79,9 @@ def test_a_repeat_is_not_decided_again_where_the_checks_would_now_refuse_it():
         repeat.decision, Permissible
     )  # a write at review is not afforded: it is not decided
     assert repeat.decision.move == reply.decision.move and repeat.move_result == reply.move_result
+    assert (
+        repeat.decision.move.params == reply.decision.move.params == {"text": "x", "submit": True}
+    )
     assert x["held"].sigma == after["held"].sigma and x["world"] == after["world"]
 
 
@@ -119,3 +123,18 @@ def test_another_verified_actor_naming_a_spent_identity_is_refused_and_sees_noth
     assert "repeat" not in repr(events) and "actuation" not in [e.kind for e in events]
     assert all("move_result" not in e.payload or e.payload["move_result"] is None for e in events)
     assert "tokens" not in repr(reply) and x2["world"] == x["world"]
+
+
+def test_a_repeat_whose_authority_gives_no_actor_is_refused_and_not_replayed():
+    desk = Desk()
+    unwrapped = Binding(
+        desk.review.filling(), "desk", {**desk.binding().binds, "identify": desk.identify}
+    )
+    ev = Evaluator(unwrapped, **BASE)
+    x, _ = ev.resolve(X0, move("ana", "c1", "x", "m1"))
+    x2, v = ev.resolve(x, move("ana", "c1", "y", "m1"))
+    reply = v["reply.result"]
+    assert reply.decision == Refusal(
+        None, (("role check", ("not permissible to the role",), ("write",)),)
+    )
+    assert reply.move_result is None and x2["world"] == x["world"]
