@@ -379,3 +379,9 @@ def test_every_game_s_reads_carry_their_token_source_and_time(name):
 )  # fmt: skip
 def test_the_observation_port_takes_only_reads(value, ok):
     assert ex.CONFORMS[byoo.Observation](value) is ok
+
+
+def test_the_first_unknown_mark_among_a_metrics_input_values_is_by_case_then_fact():
+    a, b = (ex.UnknownFact(f"an unknown fact: no record of {k!r}") for k in "ab")
+    assert ex.unknown_input({"c2": {"a": a}, "c1": {"z": 1.0, "b": b}}) is b
+    assert ex.unknown_input({"c1": {"a": None}}) is None

@@ -1093,3 +1093,10 @@ def unknown_reason(observation: Mapping, case: str | None, facts: Collection[str
         if (r := observation.get((case, k))) is not None and isinstance(r.value, UnknownFact):
             return r.value.reason
     return None
+
+
+def unknown_input(inputs: Mapping) -> UnknownFact | None:
+    """The first unknown mark among a metric's input values, by case and then fact in sorted order, else none: the
+    metric's measure is not called, and the metric cannot be determined, with the mark's reason (C-P2.6)."""
+    values = [inputs[c][k] for c in sorted(inputs) for k in sorted(inputs[c])]
+    return next((v for v in values if isinstance(v, UnknownFact)), None)

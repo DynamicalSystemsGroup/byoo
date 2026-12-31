@@ -6,11 +6,12 @@ Each test is named for what it shows, so that the functional requirements can ci
 from dataclasses import replace
 
 import pytest
-from functional import byoo
+from functional import base, byoo
 from functional.base import BASE, Act, HeldState, Permissible, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, ValueTypeError
 from functional.examples.traceability import (
     GUARDS,
+    METRICS,
     VERSION,
     Ev,
     Office,
@@ -322,3 +323,15 @@ def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, o
     binding = Binding(bad, "office", Office().binding().binds)
     with pytest.raises(ValueTypeError, match=f"{block}.{next(iter(out))}"):
         run(binding, X0, [ask(*TO_ATTEST[0])], **BASE)
+
+
+@pytest.mark.parametrize("port", ["metrics", "estimate"])
+def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_determined(port):
+    """C-P2.6, the mark planted in the questions (no sensor gives one to a metric's input): with its reason."""
+    mark = base.UnknownFact("an unknown fact: no record of 'evidence'")
+    now = ({"c1": {"evidence": mark, "requirements": REQS}},) * 2
+    q = base.Questions(now, now if port == "estimate" else None, {})
+    office = Office(measures=(lambda v: pytest.fail("the measure was called"),) * 2)
+    m = Trace().metric_evaluation(office.oracle_calls({"questions": q}))[port]
+    assert (m.kinds, m.names) == (("cannot be determined",) * 2, METRICS)
+    assert m.reasons == dict.fromkeys(METRICS, mark.reason)
