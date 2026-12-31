@@ -157,7 +157,7 @@ def unexpected_changes(by_case: Mapping) -> int:
 def changes_something(x: ex.Belief) -> bool | None:
     """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
-    return None if r is None or r.value is None else bool(r.value)
+    return None if r is None else bool(r.value)
 
 
 def within_acceptable_range(x: ex.Belief) -> bool | None:
@@ -258,10 +258,12 @@ class Eligibility:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
         found += [("not admissible", k) for k in sorted(WR.get(u.action, set()) - scope)]
-        x = ex.Belief(u.case, i["positions"], i["observation"], i["last"])
+        x, why = ex.Belief(u.case, i["positions"], i["observation"], i["last"]), {}
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
-            v, soft = phi(x), strength.startswith("SHOULD")
+            if gone := ex.unknown_reason(x.observation, u.case, K_PHI[phi.__name__]):
+                why[phi.__name__] = gone  # the mark reads as cannot be determined (C-P2.6)
+            v, soft = None if gone else phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
                 kind = "not met" if soft else "not admissible"
                 kind = "cannot be determined" if v is None else kind
@@ -271,7 +273,7 @@ class Eligibility:
         reads = {"positions": x.positions, "tokens": tokens}
         if any(phi.__name__ in READS_Y for _, phi in guards):
             reads["index"] = {"y": None if x.measured is None else x.measured[1]}
-        kw = {"warnings": tuple(warn), "reads": reads}
+        kw = {"warnings": tuple(warn), "reads": reads, "reasons": why}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("allowed", **kw)}
 
     def measure_inputs(self, i: Mapping) -> dict:
@@ -417,6 +419,16 @@ def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
     )
 
 
+NO_RECORD = {"draft": None, "released": None, "cases": {}}
+"""Each "no record" with a domain meaning, as the one value it is read as: no draft (as x_0 holds it), no released
+version and no applicants, under each of which :func:`changed` finds no change. Any other absent record, such as a
+``changed`` the systems of record never derived, is the unknown mark."""
+
+
+def _no_record(fact: str) -> object:
+    return NO_RECORD.get(fact, ex.UnknownFact(f"an unknown fact: no record of {fact!r}"))
+
+
 TOKENS = {"tok-ivy": ex.Who("ivy", ("eligibility staff",)), "tok-oto": ex.Who("oto")}
 """The toy authority's fixed token table: one actor with a claim, one with none."""
 
@@ -439,7 +451,7 @@ class Board:
         return {"actor": who, "verdict": verdict}
 
     def observation(self, i: Mapping) -> dict:
-        """The reads K_φ and β name; an absent record is read as none with token 0."""
+        """The reads K_φ and β name; an absent record as :func:`_no_record` gives it, token 0."""
         u, held, world = i["move"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports")) | {
@@ -452,7 +464,11 @@ class Board:
             keys |= {(c, k) for c in held.sigma for k in BETA}
         obs = {
             key: Read(
-                *world.get(key, (None, 0)), "catalogue", held.n, "catalogue lookup", instant(held.n)
+                *world.get(key, (_no_record(key[1]), 0)),
+                "catalogue",
+                held.n,
+                "catalogue lookup",
+                instant(held.n),
             )
             for key in sorted(keys)
         }
