@@ -10,7 +10,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
 | WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
-U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 is building) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 is next: the receipt input block, its wires, the fills and the forced records, with the brief's note that `advance` computes the queued position with tau) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
 ## Order
 

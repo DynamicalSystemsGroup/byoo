@@ -153,8 +153,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U5e | Python developer | WP27-U5e | merged | | the replay guard declared on the actuate block; merged `67007d1e` |
 | WP27-U5d | Python developer | WP27-U5d | merged | | a raising guard, a failed forecast or a malformed answer cannot be determined; merged `51cc38f2` |
 | WP27-U5b | Python developer | WP27-U5b | WIP source (296d5895), not for merge | | re-cut into U5b-1, -2, -3 (ACE); a twentieth block, receipt input (DST-001) |
-| WP27-U5b-1 | Python developer | WP27-U5b1 | review | | the pure core: Receipt, HeldState.queue, settle() and its table test |
-| WP27-U5b-2 | Python developer | | queued | | the receipt input block, its wires, the fills and the forced records |
+| WP27-U5b-1 | Python developer | WP27-U5b1 | merged | | the pure core: Receipt, HeldState.queue, settle(); merged `f5843753` |
+| WP27-U5b-2 | Python developer | | next | | the receipt input block, its wires, the fills and the forced records |
 | WP27-U5b-3 | Python developer | | queued | | the dock-gate pins turned, the no-receipt plant, the unmatched event |
 | WP27-U5f | Python developer | WP27-U5f | merged | | a guard's reason cannot raise; the guard's docstring names byoo's declaration; merged `8bc90224` |
 | WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
