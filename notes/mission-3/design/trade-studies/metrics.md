@@ -93,7 +93,7 @@ For the ACE's call.
 - **No new dependency.** `pyproject.toml` and `uv.lock` are unchanged.
 - **Physical choices.** None assigned to S3 and none left.
 
-**Findings.** None. C-P3 (Version 0.2) states what the study needed. Two notes, neither a defect: the cited `Measurement` of the research record is `Assessment` in `spec/functional/base.py` as merged, so the reading there is renamed and no contract changes; and C-P3.1 names a version "the vector" carries while `Metrics` has no version field (the version in force reaches an entry by the entry's `versions`), which phase 4 settles when it writes the declaration's form and which no clause forbids. It is a note and not a finding, but the seam depends on it (the version reaches a view only through the ledger), so it is marked for the index's items for his sight.
+**Findings.** None. C-P3 (Version 0.2) states what the study needed. Two notes, neither a defect: the cited `Measurement` of the research record is `Assessment` in `spec/functional/base.py` as merged, so the reading there is renamed and no contract changes; and C-P3.1 names a version "the vector" carries while `Metrics` has no version field (the version in force reaches an entry by the entry's `versions`), which phase 4 settles when it writes the declaration's form and which no clause forbids. It is a note and not a finding: the spec lags its contract, and it is **a phase 4 input**, listed in the index with the other places where the spec lags its contract. The seam does not depend on it, because under the emit route a view reads the version from the event `Envelope`.
 
 ## Losing options and what would reopen them
 
