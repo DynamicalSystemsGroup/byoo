@@ -143,7 +143,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP26-U5 | Python developer | WP26-U5 | merged | | the estimator test |
 | WP26-U6 | Python developer | WP26-U6 | merged | | the records; merged `9e60df92`; WP26 accepted |
 | WP29-U2 | Python developer | WP29-U2 | merged | | the playbook executable; merged `c59840ca` |
-| WP29-U3 | Python developer | WP29-U3 | building | | the records (Q9 applied; applied stays applied); then the closing review |
+| WP29-U3 | Python developer | WP29-U3 | merged | | the records (Q9 applied; applied stays applied); merged `30f4290c` |
+| WP29-U3b | Python developer | WP29-U3b | building | | the working copy is the head, pinned |
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | merged | | the two state machines; merged `266ebd3f` |
 | WP27-U4b | Python developer | WP27-U4b | building | | σ only from the declared transition |
