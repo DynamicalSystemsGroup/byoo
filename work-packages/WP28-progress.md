@@ -123,3 +123,18 @@ Newest first. Times from `TZ=America/New_York date`.
 - **WP28-U15** merged at `087d5cc3f`: the design record's index closed. Thirteen studies with their recommendation, place and the ACE's call (04:49); 34 findings, each with its disposition and source row, the nine left unsorted ruled by the ACE at 04:54; the physical choices all answered or left; the items for his sight complete; Q4's seam in seven rows, no test needing a pull. The fresh review found one avoided word, fixed. `scripts/check.sh --full` rc 0 and CI green.
 - **Left:** WP28's closing review of R-1 to R-11, then the ACE's acceptance.
 
+## Thu 31 Dec 2026, 05:15 (PM13)
+
+- **WP28's closing review** (brief `briefs/wp28-closing-review-brief.txt`), read at `5a3709c0f`: **no open defect against R-1 to R-11 or a recorded ruling.**
+  - R-1: the checks pass (239). All 17 contract Versions and invariant counts equal the index. U1a's tests and index landed in one commit, so red-first was reproduced by six planted mutations, each red on its own check.
+  - R-3: S1's pydantic, S12's mcp and click, and S13's BuildKit were re-read on their public pages today, all as stated.
+  - R-4: `pyproject.toml` and `uv.lock` unchanged; `uv lock --check` passes.
+  - R-5 and R-6: S7 recomputed from its tables at seed 4. Totals, the seven sweeps (T4 at 58.974 against 58.98, within one unit), random weights and cell shifts all match.
+  - R-7: the later studies began after the merges the amendment names; all thirteen carry their re-read note.
+  - R-8, R-9: seven seam rows; all 16 `his sight` hits indexed.
+  - R-10: 34 findings, each with a disposition and a decisions row. The only contracts commit in the span is WP27-U10's.
+  - R-11: no avoided word in an avoided sense; no verbatim quotation of the 14:17 to 14:40 rulings; no attribution; `scripts/check.sh` rc 0; CI green.
+  - The ACE's call is recorded for each study (04:49) and finding.
+- **A gate item for the ACE, not a defect:** fourteen findings await his sitting (S1 F1, S2 F1, S4 F2, S5 F1's remainder, S5 F3, S5 F4, S7 F1, S8 F1, S9 F1, S9 F2, S10 F1, S12 F1, V1, V2). R-10 reads them as sent as a request and ruled; no request file in `notes/mission-3/design/requests/` holds them yet.
+- **Observations, no change:** U1a's 1,069 lines (ruled at 20:57); S4's and S9's reviews are on the board but not narrated here; `slots.md`'s one-line edit, covered by the 20:33 row; a scratch path in `logs.md`, as in earlier records.
+
