@@ -4,26 +4,28 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 
 ## Units in flight
 
-| Unit | Branch, worktree | Head | State | Next step |
-|---|---|---|---|---|
-| WP27-U5d | merged | `51cc38f2` | merged after its gate (rc 0, CI green) | none; S2 cites `51cc38f2` |
-| WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
-| WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
+Updated Thu 31 Dec 2026, 05:17 by PM13. WP26, WP27 and WP29 are accepted (WP27 at `47c866fd7`). WP28's units are all merged, and its closing review found no open defect (WP28-progress). One unit is in flight:
 
-U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 merged at `f5843753`; U5b-2 merged at `e23625bc`; U5b-3 merged at `a32aa2e2`: U5b is done; U8 merged at `5949dc5c`; U9 launched by PM13, brief `work-packages/briefs/wp27-u9-brief.txt`, branch `WP27-U9`, phase 0 first; after it merges, the closing fresh reviews of R-1 to R-12 and of the vocabulary over WP27's whole diff, findings fixed forward in small units, then WP27's acceptance; WP28's S4 merged at `dd468d04` and S9 at `4b696fad`; S5 and S11 written and reviewed; S11's finding 1 (`KINDS`) fixed by WP27-U8b with the bound 480, merged at 27156878c; S5's finding 1 (no schema version on `Envelope`, C-B3.14) fixed by WP27-U2b, merged at 420d7ba2e (version 1 covers today's fields, later versions cover `schema`); S5 merged at 2489017d4; WP27-U2c (the stamper: time supplied at build, nothing re-hashes a built entry), U10 (*outcome* to *status*, contract and spec) and U11a (the vocabulary scanner reads spec, tests and the contracts and fails on no files) building; the per-word vocabulary sweep (U11b) is phase 4's, beside the docs site (ACE); then WP27's closing review of R-1 to R-12 (brief `briefs/wp27-closing-review-brief.txt`; the vocabulary review is done) and the ACE's acceptance; the WIP branch `WP27-U5b` is deleted) was launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+| Unit | Branch, worktree | State | Next step |
+|---|---|---|---|
+| WP28-U16, request 6 | `WP28-U16`, `../byoo-wt/WP28-U16` | building (brief `briefs/wp28-u16-brief.txt`) | the check extended red first, then `notes/mission-3/design/requests/6-phase-3-findings.md` and the index's Batches row 6 and Findings Request cells; then a fresh review for leaning, form and a test behind each evidence line; then the gate |
 
 ## Order
 
-- **WP27:** U5c and U5e through one gate. U5b (4.5: the unknown status, the queue, the late receipt; `HeldState`, the receipt input, `Belief`'s one field, the receipt pins) after U5e, since it shares `advance`. Then U8 (the call's line and the sink test), then U9 last (the ten rows applied; the fresh reviews of R-1 to R-12 and the vocabulary). U5b's brief is written (`work-packages/briefs/wp27-u5b-brief.txt`, phase 0 first, with a split if over 600); none yet for U8 or U9. Vocabulary notes for U9: *outcome* in C-B5.15, and "three modes" in C-B2.5.
-- **WP28 (R-7 as amended, WP28-decisions):** S2 after U5d; S4 and S9 after U5b; S5 and S11 after U8. Every later study is re-read against `dev` after WP27's acceptance and rescored where a cited symbol changed; S12 and S13 are re-read after S11. Then U15: Q4's seam table, the re-reads, point 17's spike (in U15 if the load allows, else phase 4's first adapter task; U15's plan says which), the index closed, the closing review.
+- **Request 6 (R-10; the ACE, WP28-decisions 05:15):**
+  - The fourteen findings awaiting his sitting are: S1 F1, S2 F1, S4 F2, S5 F1 (remainder), S5 F3, S5 F4, S7 F1, S8 F1, S9 F1, S9 F2, S10 F1, S12 F1, V1 and V2.
+  - They are put to him as one request, in the form of requests 1 to 5. The ACE sends it with the items for his review as one sitting, at his next session.
+  - The fresh review checks for leaning (today's behaviour first, no preference), the form (the check), and a real test behind each evidence line.
+- **Then:**
+  1. His rulings are recorded.
+  2. An applying package is scoped and merged; it is the ACE's to scope.
+  3. WP28 is accepted as the design acceptance (D-6).
+- **The closing review's verdict stands** otherwise. Re-run it only on what the applying package changes.
 
 ## For the ACE
 
-- **Scope:** the ACE amended WP27's scope (WP27-decisions): `state_check` and `listing.py` are in, for U5d and U5e only. PM13 keeps running U5e's review and S2's rework until PM14 messages; if PM14 has not started when U5e merges, PM13 writes U5b's brief.
-- **The findings batch for him** (R-10): the design record's index, `notes/mission-3/design/README.md`, section *Findings*. Each merged study's findings are listed in WP28-progress. To add in U15's Findings table (the ACE, WP28-decisions): S2's finding 1 (several guards bearing on one move: no clause says what the refusal carries; C-P2.5, C-B5.9); S4's finding 2 (a different actor's repeat, refused at the role check, ruled 20:09 and 20:14, for his sight); S9's finding 1 (C-B5.26 silent on how long a spent identity is remembered and what a repeat after that answers); S9's finding 2 (no clause says the actuation carries its player or time; C-B5.27 silent on how a late receipt names a move with no identity). S5's findings 1 (the remainder: whether item (b) names the covered fields per version), 3 (a retry after the head moved; two appends on one head) and 4 (events with no case), each a contract text change (ACE, WP27-decisions). Ruled by the ACE, not for him: S5's finding 2 (logical time inside H, the recorded time stamped outside, `Read.taken_at` for the observed); S11's finding 3 (the line shows `instant(held.n)`, the sink adapter stamps the recorded time); S4's finding 1 (the estimate is not gated, so C-B5.8 holds). Phase 4 inputs, not for him: S4's finding 3 (`Roles` has no role list), S9's finding 3 (the restart clause unexercised in spec), S9's finding 4 (PD-5's rows predate `queue` and `spent`). S2's finding 3 (F1's research row stale against the glossary's *rules* entry) is a records fix the ACE makes; PM13 sent him the exact text.
-
-- **WP27-U5f merged** at `8bc90224`: a guard's reason is built so it cannot raise (`_shown`, `_named`), and `never_replayed`'s docstring says the guarantee is byoo's declaration's. The `isinstance` case (an exotic `__class__` or `__instancecheck__`) is a defect the ACE gave to U5b-3.
-- **U5e's residual is accepted (the ACE):** the replay guarantee belongs to byoo's declaration, which every game and rig uses; U5f puts that in the docstring.
+- **Phase 4 inputs recorded in the index's Findings table:** S1 F2, S2 F2 (c), S3's note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3 and couplings.md open point 9 (the acceptable-range gate's form, chosen beside S3's emit route). The per-word vocabulary sweep (WP27-U11b) is phase 4's, beside the docs site.
+- **Observations from the closing review, no change:** S4's and S9's reviews are on the board but not narrated in WP28-progress; the WP27 02:44 batch row sits in the his-sight table although that line says "chief engineer's sitting".
 
 ## Standing rules from today
 
