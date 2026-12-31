@@ -688,9 +688,7 @@ def flip_problems(st: dict, robust: list[str]) -> list[str]:
             hit = [
                 i
                 for i, (d, x, past) in enumerate(computed)
-                if d == way
-                and abs(x - Fraction(figure)) <= margin
-                and (who is None or who in past)
+                if d == way and abs(x - Fraction(figure)) <= margin and (who is None or who in past)
             ]
             if hit:
                 matched |= set(hit)
