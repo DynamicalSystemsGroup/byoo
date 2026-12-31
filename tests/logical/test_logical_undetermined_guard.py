@@ -155,3 +155,49 @@ def test_a_binding_names_the_handler_and_the_desk_is_played_under_it():
     warned = Desk(OUTSTANDING, handler=handler_answering("warn")).resolve("ed", "advise")
     assert not refusals(warned) and warnings(warned) == ((CANNOT, "reports_settled"),)
     assert desk().conditions == Desk(OUTSTANDING).decl.conditions
+
+
+def strict_check(fn, strength, handler=None):
+    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
+    d = GameDeclaration("strict game", actions, tau, conditions=(Condition("c", fn),))
+    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    return components.state_check(d, handler)(i)["verdict"]
+
+
+def failing(x):
+    raise RuntimeError("boom")
+
+
+def test_a_must_guard_that_raises_refuses_as_cannot_be_determined_naming_the_failure():
+    v = strict_check(failing, "MUST")
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "RuntimeError: boom" in dict(v.reasons)["c"]
+
+
+def test_a_should_guard_that_raises_warns_naming_the_failure():
+    v = strict_check(failing, "SHOULD")
+    assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
+    assert "RuntimeError: boom" in dict(v.reasons)["c"]
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+@pytest.mark.parametrize("answer", ["no", 1, 0, "", []])
+def test_a_malformed_answer_cannot_be_determined_under_must_and_must_not(strength, answer):
+    v = strict_check(lambda x: answer, strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert repr(answer) in dict(v.reasons)["c"]
+
+
+@pytest.mark.parametrize(
+    "strength, answer, status",
+    [
+        ("MUST", True, "allowed"),
+        ("MUST", False, "refused"),
+        ("MUST NOT", False, "allowed"),
+        ("MUST NOT", True, "refused"),
+    ],
+)
+def test_a_true_or_false_answer_behaves_as_before(strength, answer, status):
+    v = strict_check(lambda x: answer, strength)
+    assert v.status == status
+    assert CANNOT not in getattr(v, "kinds", ())

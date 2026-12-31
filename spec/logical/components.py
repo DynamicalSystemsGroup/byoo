@@ -335,6 +335,12 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 v = phi.fn(seen)
             except ex.Unreadable as cannot:
                 v = Undetermined(cannot.reason)
+            except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
+                v = Undetermined(f"the condition failed: {type(failed).__name__}: {failed}")
+            if v is not None and not isinstance(
+                v, bool | Undetermined
+            ):  # a malformed answer likewise
+                v = Undetermined(f"the condition gave a malformed answer: {v!r}")
             soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)
