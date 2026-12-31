@@ -324,7 +324,7 @@ def test_a_flip_to_fewer_decimals_within_a_unit_is_accepted():
     assert number_problems(swapped(GOLD, "above 42.86", "above 42.9")) == []
 
 
-def test_a_share_to_a_whole_number_within_tolerance_is_accepted():
+def test_a_share_to_a_whole_number_within_the_margin_is_accepted():
     assert number_problems(swapped(GOLD, "A 36.9%", "A 37%")) == []
 
 

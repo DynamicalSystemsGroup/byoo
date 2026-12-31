@@ -684,12 +684,12 @@ def flip_problems(st: dict, robust: list[str]) -> list[str]:
         have = stated.get(cid, [])
         matched: set[int] = set()
         for way, figure, who in have:
-            tolerance = Fraction(1) / 10 ** digits_of(figure)
+            margin = Fraction(1) / 10 ** digits_of(figure)
             hit = [
                 i
                 for i, (d, x, past) in enumerate(computed)
                 if d == way
-                and abs(x - Fraction(figure)) <= tolerance
+                and abs(x - Fraction(figure)) <= margin
                 and (who is None or who in past)
             ]
             if hit:
@@ -700,7 +700,7 @@ def flip_problems(st: dict, robust: list[str]) -> list[str]:
                     for d, x, p in computed
                 ]
                 close = [
-                    p for d, x, p in computed if d == way and abs(x - Fraction(figure)) <= tolerance
+                    p for d, x, p in computed if d == way and abs(x - Fraction(figure)) <= margin
                 ]
                 if close and who is not None:
                     problems.append(
