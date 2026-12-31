@@ -79,6 +79,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Stale | Not a refusal: a move's final state, reached only from queued, when the state a check read has changed since, at actuation (F-B19), or its write was declined as compensated (C-B5.25) | Run time, actuation |
 | Improvement rule broken | The estimate fails the declared rule (F-B18) | Run time, the estimate |
 | Malformed measure output | Not a finite, non-negative vector of the declared length (F-B29) | Run time |
+| Malformed answer | A coupling's answer outside its declared schema: C-B2.5's malformed output for an oracle in a slot, named under the extension rule below for his ruling of 31 Dec 2026, 09:51 (C-K7.5) | Run time |
 | Cannot be determined | An oracle, a system of record or the authority cannot say; apart from a conformance finding and from malformed output (F-B29, F-I7) | Run time |
 | Code failure | A fault in code, never a finding (F-B8) | Run time |
 | Not permissible to the role | The roles slot does not grant the action to any of the actor's roles, including an identity that maps to no role (item (a)) | Run time, the role check |
