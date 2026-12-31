@@ -25,6 +25,7 @@ from functional.examples.traceability import (
     shortfall,
     untraced,
 )
+from logical import components
 from logical.components import BASE, rule_check
 from logical.declarations import Action
 from logical.examples import traceability as lx
@@ -324,3 +325,20 @@ def test_an_inform_only_estimate_with_no_value_asks_the_bindings_handler(says, v
     v = check({"move": u, "estimate": est})["verdict"]
     assert seen == [(u, ("SHOULD", "untraced"), MARK.reason)]
     assert (v.status, v.kinds, v.warnings) == (verdict, est.kinds[: says == "refuse"], ())
+
+
+def test_a_handler_bound_on_the_board_is_asked_by_the_rule_check_under_inform_only():
+    seen, office = [], Office(measures=(untraced, malformed))
+    b = lx.board(office)
+    nb = components.board(
+        b.decl,
+        sensors=b.binds["observation"],
+        actuators=office.actuate,
+        oracle_calls=b.binds["oracle calls"],
+        custodian=components.Custodian(office.identify, pipeline=office.ledger_pipeline),
+        handler=lambda *a: seen.append(a) or "refuse",
+    )
+    ev = Evaluator(nb, **BASE)
+    _, v = ev.resolve(ev.resolve(X0, ask(*TO_ATTEST[0]))[0], ask(*TO_ATTEST[1]))
+    assert v["decide.decision"].refusals == (("rule check", (BAD,), ("shortfall",)),)
+    assert [a[1] for a in seen] == [("SHOULD", "shortfall")]

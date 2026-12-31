@@ -729,7 +729,7 @@ class Custodian(NamedTuple):
 def filling(d: GameDeclaration, handler: Callable | None = None) -> Filling:
     """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null.
 
-    ``handler`` is the binding's, for the state check."""
+    ``handler`` is the binding's, for the state check and the rule check."""
     fills: dict[str, object] = {
         "intake": intake(d),
         "state check": state_check(d, handler),
@@ -783,7 +783,8 @@ def board(
     custodian
         The identity and the ledger's pipeline.
     handler
-        The binding's handler of a guard that cannot be determined (see :func:`state_check`); none by default.
+        The binding's handler of a guard that cannot be determined (see :func:`state_check` and :func:`rule_check`,
+        where under an inform-only rule the metric's name stands in the guard's place); none by default.
 
     Returns
     -------

@@ -15,7 +15,7 @@ C-K4.7 says that under inform only the estimate is shown and never refuses. On `
 
 | Pin | Before | After | Why |
 |---|---|---|---|
-| `tests/logical/test_logical_example_traceability.py::test_other_measures_give_the_same_values_on_every_port[...-a malformed output]` | Both layers refused record and attest (inform only) as malformed measure output | Both admit them with that warning, and the scripts run on | C-K4.7. The test compares the layers only, so its text is unchanged |
+| `tests/logical/test_logical_example_traceability.py::test_other_measures_give_the_same_values_on_every_port`, ids `[a malformed output-measurements]`, `[a malformed output-to closed and measured]` and `[a malformed output-no change, then measurement]` | Both layers refused record and attest (inform only) as malformed measure output | Both admit them with that warning, and the scripts run on | C-K4.7. The test compares the layers only, so its text is unchanged |
 | `tests/logical/test_logical_example_eligibility.py::test_malformed_measure_outputs_refuse_the_same_way` | Ran under the elementwise rule only | Renamed `..._read_the_same_way` and also run under inform only, where it warns | Under inform only the outputs no longer refuse, so the old name is wrong. WP20's id lists are historical and stay as they are |
 | `tests/logical/test_logical_example_letters.py::test_malformed_measure_outputs_refuse_the_same_way` | Ran under the default rules only | Renamed `..._read_the_same_way` and also run with an inform-only rule on open | as above |
 
@@ -35,7 +35,21 @@ No pin asserted a refusal under inform only in so many words. The 16:28 call exp
 | The mark is planted as a stored record (`("c1", "evidence"): (mark, 1)` in the world), not in the questions | A full resolution in both layers needs the mark to come through the sensor. Both sensors pass a stored value as is, so it reaches measure inputs and the skip that WP31-U4g and U4h added, which is the path an unknown input takes. U4g's and U4h's tests plant it in the questions because they test one block. |
 | The handler is asked with `("SHOULD", metric name)` | Under inform only the estimate is to be treated as a SHOULD guard. The handler's signature names a guard, and the metric is what is undetermined, so its name stands in the guard's place. |
 | A handler that refuses or holds keeps the estimate's own kind (cannot be determined, or malformed measure output), not cannot be determined for all | The decision should say what failed. `undetermined_guard` decides only whether the kind refuses or warns. |
-| The handler is asked for a malformed measure output too, unlike a SHOULD guard's coupling failure, which asks none (C-P2.5, C-K7.5) | The 16:28 call and the brief ask for it for every kind. |
+| The handler is asked for a malformed measure output too | This departs from C-B5.9, where a coupling's failure (malformed answer, code failure) under a SHOULD warns and asks no handler (C-P2.5, C-K7.5). The ACE's call at 16:28 asks the handler for every kind of an estimate with no value. |
 | An allowed verdict over an estimate with no value carries no reads | The estimate has no value, so nothing was relied on for it. The state check's reads still go to the stale test. |
 | The expected-metric execute is unchanged | Its answer is an oracle result, not a decision (I-1). A candidate with no estimate still shows its refusal in its row, under any form. |
 | Game's rule check is unchanged | It has no inform-only form. |
+
+## Review round (finished at 17:01)
+
+The fresh review gave pass with fixes, with nothing blocking. Fixed in one round:
+
+| Finding | Change | Test |
+|---|---|---|
+| Nothing tested that the handler reaches the rule check through the board: with `filling` mutated to `rule_check(d)`, every test passed | A test builds traceability through `components.board(..., handler=h)`, with a malformed shortfall measure and a handler that refuses. Record is refused as `("rule check", ("malformed measure output",), ("shortfall",))`, and the handler saw `("SHOULD", "shortfall")`. | `test_a_handler_bound_on_the_board_is_asked_by_the_rule_check_under_inform_only`: red against the mutation (record is admitted), green here |
+| The handler's docstrings named the state check only | `filling` says the handler is for the state check and the rule check. The `board` parameter adds :func:`rule_check`, where under an inform-only rule the metric's name stands in the guard's place. | — |
+| `Ruling`'s docstring said a warning names a guard | A warning is a kind with the name it concerns: a guard's, or under an inform-only rule a metric's, with the estimate's kind (C-K4.7). `reasons` also holds, by fact, why a value a move gives is of the wrong shape (C-K2.3). | — |
+| `UnknownFact`'s docstring, at the coordinator's request | A metric's input value of the wrong declared shape is carried as the mark, with the shape's reason, so its metric cannot be determined (C-K2.3). This describes WP31-U4i's change: it holds on `dev` once U4i merges. | — |
+| — | The two docstrings add four lines to `spec/functional/base.py`. Every anchor into that module in `notes/mission-3/examples/` moves down to match, and the board docstring's extra line in `spec/logical/components.py` lies after every anchor there. | `tests/scripts/test_examples_anchors.py` |
+
+The listing row the review suggested is not added. Traceability's two actions under a rule, record and attest, take their written values from their parameters, so a listing row names the rule check as not evaluated and never asks the handler.
