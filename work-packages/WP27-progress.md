@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Thu 31 Dec 2026, 04:31: every unit merged; the closing review of R-1 to R-12 running
+
+- **U2c** (time supplied at build, hashed once; nothing re-hashes a built entry; the stamper's after-the-fact wrappers removed) merged at `5cfe953c4`, after a fresh review with no fixes.
+- **The closing vocabulary review** (brief `work-packages/briefs/wp27-closing-review-brief.txt`): R-10 met; *outcome* for a write's declared status, *land* and *mode* in tests were defects; *envelope* and *answer* go in his batch; C-B2.5's "three modes" stays; the vocabulary check scanned nothing (ACE: closes his deferral).
+- **U10** (*outcome* to *status* in C-B5 0.8, C-B1 0.5, C-P1 0.5, the spec and the WP28 study records; two test words) merged at `2e19a79cf`, after a fresh review and a wording round the PM verified.
+- **U11a** (the vocabulary check reads spec, tests and the contracts and fails on no files; every allow row reasoned; `--imports` removed) merged at `d3740edcc`, after a fresh review and a test the PM verified. The per-word sweep is phase 4's (ACE).
+- **What's left:** the closing review of R-1 to R-12 (running), then the ACE's acceptance.
+
 ## Thu 31 Dec 2026, 03:46: U2b merged; U2c building
 
 - **U2b** (C-B3.14: `Envelope` carries `schema`; H covers `COVERED[schema]` and a subclass's declared `covered_extra`, with no introspection; version 1 is today's fields, so no hash moves) merged at `420d7ba2e`, after a fresh review (one fix: coverage declared, not inferred) and a delta review.
