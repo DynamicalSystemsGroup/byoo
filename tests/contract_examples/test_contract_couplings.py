@@ -12,6 +12,7 @@ of its answer; a stub stands for what answers. Every expected result comes from 
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 import pytest
 from functional import byoo
@@ -204,6 +205,61 @@ def test_an_absent_or_wrongly_shaped_fact_goes_to_the_coupling_as_cannot_be_dete
     else:
         assert "'pressure'" in given.reason and "str" in given.reason and "high" not in given.reason
     assert (coupled.status, coupled.kinds) == ("allowed", ())
+
+
+@pytest.mark.parametrize("coupled", [False, True])
+@pytest.mark.parametrize("posterior", [True, False])
+def test_a_fact_the_move_overwrites_is_read_on_the_posterior_as_the_moves_value(posterior, coupled):
+    """C-P2.6, C-K2.3, C-K7.3: ``fill`` gives ``level`` 2.0 over a record of the wrong shape. A guard reading the
+    posterior reads the move's value, found admissible, and is met; one reading the prior state reads the record:
+    cannot be determined with the shape reason, which names the fact and the shape found, not the value."""
+    stub = Stub(True)
+    d = game(
+        *([coupling(stub, condition="level_ok", facts={"level": real})] if coupled else []),
+        shape={"level": float},
+        fn=lambda x: x.after("level") == 2.0,
+    )
+    level_ok = replace(d.condition("level_ok"), posterior=posterior)
+    d = replace(
+        d,
+        conditions=tuple(level_ok if c.name == "level_ok" else c for c in d.conditions),
+        updates=replace(d.updates, moves={"fill": lambda state, p, t: {"level": 2.0}}),
+    )
+    v = check(d, "fill", {"level": "high"})
+    seen = stub.calls[0][0][0]["level"] if coupled else None
+    if posterior:
+        assert (v.status, v.kinds) == ("allowed", ())
+        assert seen == (2.0 if coupled else None)
+    else:
+        assert v.kinds == (() if coupled else (CANNOT,))
+        why = seen.reason if coupled else v.reasons["level_ok"]
+        assert "'level'" in why and "str" in why and "high" not in why
+
+
+@pytest.mark.parametrize(
+    "reading, reason",
+    [
+        (True, None),
+        (Read(None, 0, "records", 0, "records lookup"), "an unknown fact: no record of 'level'"),
+    ],
+)
+def test_a_posterior_guards_read_of_the_prior_of_a_fact_the_move_writes_is_as_before(
+    reading, reason
+):
+    """C-P2.6: a guard that reads the posterior reads the prior of ``level`` as before, though ``fill`` gives it 2.0.
+    C-K2.3: a record of the wrong shape cannot be determined, naming the fact and the shape found, not the value; an
+    absent record under a declared shape is an unknown fact."""
+    d = game(
+        shape={"level": float}, fn=lambda x: x.after("level") >= x.observation[CASE, "level"].value
+    )
+    d = replace(d, updates=replace(d.updates, moves={"fill": lambda state, p, t: {"level": 2.0}}))
+    v = check(d, "fill", {"level": reading})
+    assert v.kinds == (CANNOT,)
+    why = v.reasons["level_ok"]
+    if reason:
+        assert why == reason
+    else:
+        assert "'level'" in why and "bool" in why and "True" not in why
 
 
 def test_a_conditions_own_function_is_never_called_while_a_coupling_answers_it():
