@@ -1,0 +1,12 @@
+WP30-U2a, U2b, U2c: FRESH REVIEW OF A RESEARCH FILE (PM14, Thu 31 Dec 2026). Read only: edit nothing, commit nothing.
+
+Read first: work-packages/briefs/wp30-brief-common.txt, work-packages/briefs/wp30-u2-brief-common.txt and the unit's own brief (wp30-u2a/b/c-brief.txt), all in /Users/z/Documents/GitHub/byoo; then, in the unit's worktree, work-packages/WP30-scope-of-work.md (R-2, R-3, R-7), notes/mission-3/design/requests/6-phase-3-findings.md (the folded questions) and docs/vocabulary/glossary.md.
+
+Check, with evidence:
+1. Sources real and accurate: open a sample of at least eight cited links (all of them if fewer than twelve) and check each claim the file makes from it; flag any claim not borne out, any link dead, any source cited but not opened, any quotation over one sentence or fifteen words. Prefer checking the claims the file leans on for the folded questions.
+2. Coverage: the sources the unit's brief requires are there; R-2's seven dimensions are covered per source or marked "not addressed"; each folded question the sources bear on has evidence and options with today's byoo behaviour first and no leaning; today's byoo behaviour, where stated, is true of the contracts and spec/ (spot-check against notes/mission-2/architecture/contracts/ and spec/logical/).
+3. Machinery and rule (R-3): each tag is defensible; observations clearing before moves is not offered as a declared rule.
+4. The five parts in order; it chooses nothing and writes no contract text.
+5. Bounds: public sources only, no private source named, no AI attribution; the glossary's words, none of section 8 (policy for rules, operator, system alone, model alone, tier and the rest); blockchain words glossed once; *envelope* cited, not adopted; no quote of the chief engineer.
+
+Any script that edits files refuses outside /Users/z/Documents/GitHub/byoo-wt/ or a scratch path. Report findings numbered, each with severity (defect / should-fix / nit), the line, and the exact fix text. Under 600 words. Verdict: PASS, PASS WITH FIXES, or FAIL.
