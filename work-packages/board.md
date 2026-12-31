@@ -146,7 +146,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP29-U3 | Python developer | WP29-U3 | building | | the records (Q9 applied; applied stays applied); then the closing review |
 | WP27-U4r | Python developer | WP27-U4r | merged | | the move result kinds renamed; merged `0e35ddcb` |
 | WP27-U4 | Python developer | WP27-U4 | building | | the two state machines |
-| WP27-U7a-1 | Python developer | WP27-U7a | at its gate | | readers off the store; versions declared once and pinned |
+| WP27-U7a-1 | Python developer | WP27-U7a | merged | | readers off the store; merged `3ff16518` |
 | WP27-U7a-2 | Python developer | WP27-U7a2 | building | | the rigs and tests stop binding the hookup |
 | WP26-U4b | Python developer | WP26-U4b | merged | | a guard reads the parameters and the posterior; merged `65a78920` |
 | WP26-U7 | Python developer | WP26-U7 | merged | | batch 2: F6; merged `cf0a1b11` |

@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:05: U7a-1 merged; U7a-2 building
+
+- **U7a-1** (the readers move off the hookup's store onto the run's own record; mechanical): review PASS WITH FIXES (one statement of each rig's versions); the fix round's delta review PASS WITH FIXES (a literal pin for each rig's versions, surviving U7a-2); the pin's check PASS (five mutations red). 3,070 pinned values equal before and after. Gate rc 0 (3,803 passed, 4 skipped, 6 xfailed); `ci/WP27-U7a1` green at `d23ad790`; merged `3ff16518`.
+- **U7a-2** (the rigs and tests stop binding the hookup) building on its own branch, cut from U7a-1; it merges dev before it reports.
+
 ## Wed 30 Dec 2026, 18:44: U4's second fix round
 
 - **U4** fix round 1 at `ccb83614`: the refusal event only for a refused decision, the move's state in the decision event's payload (no new kind, the ACE's ruling); `next_state` refuses an unknown event; the test renamed and `requirements.md` regenerated under the Mission 2 records exception. Its reading of "nothing to write" (a system-of-record write only) turned 14 tests' stale and queued to applied, losing C-B5.14's reach to the case's position for stage-only moves; I held the review and put it to the ACE.
