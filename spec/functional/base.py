@@ -23,11 +23,16 @@ from functional import byoo as b
 
 @dataclass(frozen=True)
 class Act:
-    """A draft or a move: an action's name, a case and parameter values."""
+    """A draft or a move: an action's name, a case, parameter values and an optional identity.
+
+    The identity is the caller's, given where its intent is that the move cannot happen twice. With none, every call is
+    a new move; with one, the move resolves once on its case (C-B5.26).
+    """
 
     action: str
     case: str | None = None
     params: Mapping[str, object] = field(default_factory=dict)
+    identity: str | None = None
 
 
 @dataclass(frozen=True)
@@ -225,11 +230,16 @@ class Shock:
 
 @dataclass(frozen=True)
 class HeldState:
-    """The held state (σ, y, n): each held case's position or none, the last assessment, the index."""
+    """The held state (σ, y, n) and the identities spent: each held case's position or none, the last assessment, the index.
+
+    ``spent`` maps a case and an identity (C-B5.26) to the state of the first move that spent it, none where its
+    receipt said nothing. The case's position lives here too (C-B5.16), and so do the identities a case has spent.
+    """
 
     sigma: Mapping[str, Pos | None]
     y: object = None
     n: int = 0
+    spent: Mapping[tuple[str | None, str], MoveResult | None] = field(default_factory=dict)
 
 
 CHANGE_KINDS = ("move", "forecast", "observation")
@@ -360,6 +370,40 @@ def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
     elif stale:
         event = "the stale test fails at actuation"
     return settled(has_change, event)
+
+
+def repeated(held: HeldState, move: Act | None) -> bool:
+    """Whether the move carries an identity its case has already spent (C-B5.26)."""
+    return (
+        move is not None and move.identity is not None and (move.case, move.identity) in held.spent
+    )
+
+
+def first_move(held: HeldState, move: Act) -> MoveResult | None:
+    """The state of the first move that spent the move's identity on its case: what a repeat returns."""
+    return held.spent[(move.case, move.identity)]  # type: ignore[index]
+
+
+def moved(held: HeldState, decision: object, result: MoveResult | None) -> bool:
+    """Whether this resolution applied the decision's move: a repeat of a spent identity applied nothing."""
+    return (
+        isinstance(decision, Permissible)
+        and result is not None
+        and result.kind == "applied"
+        and not repeated(held, decision.move)
+    )
+
+
+def spend(held: HeldState, decision: object, result: MoveResult | None) -> Mapping:
+    """The identities spent once this resolution is done: an admitted decision's move spends its identity.
+
+    A refused decision spends none, a move with no identity has none to spend, and a repeat spends no more.
+    """
+    if not isinstance(decision, Permissible) or decision.move.identity is None:
+        return held.spent
+    if repeated(held, decision.move):
+        return held.spent
+    return {**held.spent, (decision.move.case, decision.move.identity): result}
 
 
 def move_field(o: MoveResult | None) -> dict[str, MoveResult]:

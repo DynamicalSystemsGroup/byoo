@@ -433,13 +433,15 @@ def advance(d: GameDeclaration) -> Fill:
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(dec, ex.Permissible) and o is not None and o.kind in APPLIED:
+        if ex.moved(held, dec, o):
             u = dec.move
             if u.action == A_Y:
                 y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
+        return {
+            "held": HeldState(sigma, y, held.n + 1, ex.spend(held, dec, o))
+        }  # n counts the actions processed
 
     return fill
 

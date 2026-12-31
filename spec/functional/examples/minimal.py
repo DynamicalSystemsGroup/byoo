@@ -171,10 +171,12 @@ class Review:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
+        if ex.moved(held, d, o):
             u = d.move
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, held.y, held.n + 1)}  # n counts the actions processed
+        return {
+            "held": HeldState(sigma, held.y, held.n + 1, ex.spend(held, d, o))
+        }  # n counts the actions processed
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
@@ -261,6 +263,8 @@ class Desk:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         writes = self.review.writes(u.action, u.params)
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())

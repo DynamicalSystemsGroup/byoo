@@ -166,9 +166,9 @@ class Watch:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
+        if ex.moved(held, d, o):
             sigma[d.move.case] = Pos(MOVES[d.move.action])
-        return {"held": HeldState(sigma, held.y, held.n + 1)}
+        return {"held": HeldState(sigma, held.y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
@@ -271,6 +271,8 @@ class Post:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u, written = d.move, tuple(sorted(WR.get(d.move.action, ())))
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items())

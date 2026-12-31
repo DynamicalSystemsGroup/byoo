@@ -336,13 +336,13 @@ class Letters:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind == "applied":
+        if ex.moved(held, d, o):
             u = d.move
             if u.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
-        return {"held": HeldState(sigma, y, held.n + 1)}
+        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
@@ -486,6 +486,8 @@ class Office:
             _put(world, key, value)
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u = d.move
         writes = declared_writes(u.action, u.params)
         stale = _stale(d.reads, held, world)  # decide merged the metrics' reads into d's

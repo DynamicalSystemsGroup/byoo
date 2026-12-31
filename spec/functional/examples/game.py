@@ -223,13 +223,13 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permissible) and o is not None and o.kind in APPLIED:
+        if ex.moved(held, d, o):
             if d.move.action == A_Y:
                 y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.move.action][1]
                 sigma[d.move.case] = Pos(stage, status="closed" if stage == "done" else "open")
-        return {"held": HeldState(sigma, y, held.n + 1)}
+        return {"held": HeldState(sigma, y, held.n + 1, ex.spend(held, d, o))}
 
     def raise_events(self, i: Mapping) -> dict:
         d, o, after = i["decision"], i["move_result"], i["held_after"]
@@ -365,6 +365,8 @@ class Floor:
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permissible):
             return {"move_result": None, "world": world}
+        if ex.repeated(held, d.move):  # an identity spent: actuate nothing (C-B5.26)
+            return {"move_result": ex.first_move(held, d.move), "world": world}
         u, writes = d.move, self.declared_writes(d.move)
         moved = d.reads.get("positions", {})  # the checks' and the assessment's (DEP-11)
         tokens = d.reads.get("tokens", {})
