@@ -164,16 +164,17 @@ def test_an_unknown_fact_is_given_as_cannot_be_determined_and_that_answer_is_nev
 
 
 def echo(fact: str) -> Coupling:
-    """A coupling that answers with the fact it was given: its guard's result is its fact's reading."""
+    """A coupling that answers with the fact it was given: its guard's result is what its fact reads as."""
     return coupling(lambda facts: facts[fact], condition="level_ok", facts={fact: real})
 
 
 @pytest.mark.parametrize("row", [False, True])
-def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_reading_one_result(row):
+def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_read_one_result(row):
     """C-P2.6: a posterior fact unknown, or a posterior a row lacks, is cannot be determined with its reason."""
     own = check(game(fn=lambda x: x.after("level")), "fill", row=row)
     coupled = check(game(echo("level")), "fill", row=row)
     assert (coupled.kinds, dict(coupled.reasons)) == (own.kinds, dict(own.reasons))
+    assert coupled.kinds == (CANNOT,)
 
 
 @pytest.mark.parametrize(
@@ -183,16 +184,20 @@ def test_a_couplings_fact_is_read_as_its_condition_reads_it_one_reading_one_resu
         ("high", None),
     ],
 )
-def test_an_absent_or_wrongly_shaped_fact_gives_the_couplings_guard_the_state_checks_reason(
+def test_an_absent_or_wrongly_shaped_fact_goes_to_the_coupling_as_cannot_be_determined(
     reading, reason
 ):
+    """C-K7.3 and 6.1 (c): the fact goes to the coupling with the reason the state check gives, and the coupling's
+    answer is the guard's."""
     readings = {"pressure": reading, "latched": True}
-    own = check(game(shape={"pressure": float}), "open", readings)
-    coupled = check(game(coupling(Stub(True)), shape={"pressure": float}), "open", readings)
-    assert coupled.kinds == own.kinds == (CANNOT,)
-    assert dict(coupled.reasons) == dict(own.reasons)
-    said = coupled.reasons["cleared"]
-    assert said == reason if reason else "'pressure'" in said and "high" not in said  # C-K2.3
+    expected = reason or check(game(shape={"pressure": float}), "open", readings).reasons["cleared"]
+    assert reason or (
+        "'pressure'" in expected and "high" not in expected
+    )  # C-K2.3: never the value
+    stub = Stub(True)
+    coupled = check(game(coupling(stub), shape={"pressure": float}), "open", readings)
+    assert [args for args, _ in stub.calls] == [({"pressure": Undetermined(expected)},)]
+    assert (coupled.status, coupled.kinds) == ("allowed", ())
 
 
 def test_a_conditions_own_function_is_never_called_while_a_coupling_answers_it():

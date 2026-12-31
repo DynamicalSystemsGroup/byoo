@@ -330,8 +330,9 @@ def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
 
 def _facts(d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief) -> dict[str, object]:
     """The facts a coupling reads, by its declared names, through the read its condition uses (C-K7.1): the posterior
-    for a condition that reads it (C-P2.6), else the case's observed state. A fact that cannot be read is given as cannot
-    be determined with the reason a condition would meet, never as false or a default (C-K7.3)."""
+    for a condition that reads it (C-P2.6), else the case's observed state. Every fact whose read cannot be determined,
+    an absent record under a declared shape or a value of the wrong shape included, goes to the coupling as cannot be
+    determined with its reason, never as false or a default, and the coupling's answer is the guard's (C-K7.3, C-K2.3)."""
 
     def read(k: str) -> object:
         if phi.posterior:
@@ -431,7 +432,10 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 for k in sorted(phi.reads):
                     # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
                     # for it is fixed at the source in a follow-up
-                    if r := obs.get((u.case, k)):
+                    # a fact the guard's coupling reads is read by _facts and given to it (C-K7.3)
+                    if (r := obs.get((u.case, k))) and (
+                        coupling is None or k not in coupling.facts
+                    ):
                         _read_value(d, k, r)
                 if phi.forecast:
                     ran = "forecast"
