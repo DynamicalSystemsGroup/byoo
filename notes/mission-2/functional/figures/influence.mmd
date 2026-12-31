@@ -20,7 +20,6 @@ flowchart TB
     N20("N-20 · ξ_{n+1}<br/>actuate")
     N21("N-21 · (σ_{n+1}, y_{n+1})<br/>advance")
     N22("N-22 · ℰ_n<br/>raise events")
-    N23("N-23 · the verbose entries<br/>verbose persistence")
     N24("N-24 · the log payloads<br/>ledger rules")
     N25("N-25 · the log entries z_e<br/>ledger pipeline")
     N26("N-26 · the result<br/>reply")
@@ -89,7 +88,6 @@ flowchart TB
     N18 -- "W-35" --> N22
     N19 -- "W-39" --> N22
     N21 -- "W-41" --> N22
-    N22 -- "W-42" --> N23
     N22 -- "W-43" --> N24
     N10 -- "W-44 [C-K5] | W-45 [C-K6]" --> N24
     N24 -- "W-46" --> N25
@@ -105,6 +103,6 @@ flowchart TB
     classDef decision fill:#dde8f6,stroke:#2b5797
     class N6 decision
     classDef deterministic fill:#eeeeee,stroke:#555555
-    class N5,N7,N8,N9,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N23,N24,N25,N26 deterministic
+    class N5,N7,N8,N9,N10,N11,N12,N13,N14,N15,N16,N17,N18,N19,N20,N21,N22,N24,N25,N26 deterministic
     classDef utility fill:#e2f3e2,stroke:#2b7a2b
     class N27 utility

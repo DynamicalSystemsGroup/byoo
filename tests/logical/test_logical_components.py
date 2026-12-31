@@ -358,7 +358,7 @@ def test_a_cond_keeps_the_type_of_what_it_is_given_and_nonneg_does_not_coerce_an
 
 def test_a_pipeline_bound_while_ledger_is_null_is_refused_with_a_clear_message():
     desk = fx.Desk(lx.review())
-    cust = components.Custodian(desk.identify, None, lambda i: {"entries": ()})
+    cust = components.Custodian(desk.identify, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no ledger: a bound ledger pipeline"):
         components.board(
             desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust
