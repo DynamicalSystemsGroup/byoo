@@ -533,9 +533,11 @@ def test_a_study_is_found_by_its_h1_or_its_stem(tmp_path):
     assert study_file(root, "S7", INDEX) is None
 
 
-def test_a_lower_case_id_is_matched_to_its_contract(tmp_path):
+def test_planted_lower_case_id_is_a_form_error(tmp_path):
     text = swapped(STUDY, "C-P1 (Version 0.2)", "c-p1 (version 0.2)")
-    assert form_problems(text, world(tmp_path)) == []
+    assert "c-p1: a contract id is written in capitals (C-P1)" in form_problems(
+        text, world(tmp_path)
+    )
 
 
 def test_planted_plural_cite_checks_every_number(tmp_path):

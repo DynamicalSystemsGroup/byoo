@@ -343,7 +343,9 @@ def form_problems(text: str, root: Path) -> list[str]:
     number = re.compile(r"(\d+\.\d+)(?=[,:;\s).]|$)")
 
     def checked(cid: str, version: str | None, shown: str) -> None:
-        cid = cid.upper()
+        if cid != cid.upper():
+            problems.append(f"{cid}: a contract id is written in capitals ({cid.upper()})")
+            return
         if version is None:
             problems.append(f"{cid} ({shown}): the cited Version cannot be read")
         elif cid not in have:
