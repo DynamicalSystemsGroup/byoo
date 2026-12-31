@@ -116,3 +116,10 @@ Newest first. Times from `TZ=America/New_York date`.
 - **Scope** approved by the ACE at `233e91e8` (WP28-decisions): thirteen studies, the six defaults as one, Q4's seam option (a). The ACE's edit at approval: the line names only WP27-U9 as editing none of the symbols.
 - **Units** (the PM's cut): U1 the checks and the index's skeleton (`briefs/wp28-u1-brief.txt`); U2 to U9 the eight earlier studies, one each, under the common study brief (`briefs/wp28-study-brief.txt`); U10 to U14 the five later studies after WP27's acceptance; U15 Q4's seam, the re-reads, the index closed and the closing review. WP27's last units keep priority; three units at once.
 - **Started**: U1, and U2 (S1, the world model) beside it; U2 merges after U1, so its numbers pass U1's checks.
+
+## Thu 31 Dec 2026, 05:04 (PM13)
+
+- **The re-reads (R-7)** merged at `8a83b7454`: all thirteen studies have a closing note against `47c866fd7`. No cell moved and every recommendation stands. Ledger F1 and F2 and logs F1 are resolved by WP27-U2b, U2c and U8b; the image's and the adapter's log-destination items by S11. The fresh review reran every diff stat and reproduced S7's sensitivity; its three text fixes were applied and verified.
+- **WP28-U15** merged at `087d5cc3f`: the design record's index closed. Thirteen studies with their recommendation, place and the ACE's call (04:49); 34 findings, each with its disposition and source row, the nine left unsorted ruled by the ACE at 04:54; the physical choices all answered or left; the items for his sight complete; Q4's seam in seven rows, no test needing a pull. The fresh review found one avoided word, fixed. `scripts/check.sh --full` rc 0 and CI green.
+- **Left:** WP28's closing review of R-1 to R-11, then the ACE's acceptance.
+
