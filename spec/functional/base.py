@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta
@@ -839,13 +838,13 @@ KINDS = frozenset(
 )
 """The kinds a line names: states and refusal kinds. Any other result kind is written as :data:`OTHER`."""
 
-_HASH = re.compile(r"[0-9a-f]{64}")
-_UNSAFE = re.compile(r"[^A-Za-z0-9._:/-]")
+_HEX = frozenset("0123456789abcdef")
+_SAFE = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._:/-")
 
 
 def _case_text(case: str) -> str:
     """The case id as one safe token: unsafe characters become ``?``, and a cut or changed id keeps a digest."""
-    safe = _UNSAFE.sub("?", case)
+    safe = "".join(c if c in _SAFE else "?" for c in case)
     if len(safe) <= CASE_CUT and safe == case:
         return safe
     return f"{safe[:CASE_CUT]}~{hashlib.sha256(case.encode()).hexdigest()[:8]}"
@@ -894,7 +893,11 @@ def call_line(
     if not ok:
         raise ValueError(f"time {time!r} is not an ISO 8601 instant with an offset")
     named = "-" if case is None else _case_text(case)
-    stamp = f" hash={entry_hash}" if entry_hash and _HASH.fullmatch(entry_hash) else ""
+    stamp = (
+        f" hash={entry_hash}"
+        if entry_hash and len(entry_hash) == 64 and _HEX.issuperset(entry_hash)
+        else ""
+    )
     head = f"time={time} op={operation} case={named} kinds="
     room = LINE_BOUND - len(head) - len(stamp) - 10  # 10: room for the "+n" of the kinds left out
     out, used = [], 0
