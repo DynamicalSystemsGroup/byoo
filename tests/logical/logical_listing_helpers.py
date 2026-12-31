@@ -87,7 +87,7 @@ def sensing_to_flag():
 
 
 def sensing_case():
-    """(binding, state, credential, sensors): news pending that no sensor has looked at."""
+    """(binding, state, credential, sensors): news that no sensor has looked at yet."""
     world, binding, _, x, sensors = sensing_to_flag()
     world.put(("c1", "level"), 99.0)
     return binding, x, "tok-wes", sensors

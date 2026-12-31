@@ -23,11 +23,11 @@ APPLIED = MoveResult("applied", ("confirmed",))
 UNKNOWN = MoveResult("queued")
 
 
-def ask(action: str, case: str, identity: str | None = None) -> dict:
+def ask(action: str, case: str, identity: str | None = None, receipts: tuple = ()) -> dict:
     return {
         "request": {"credential": "tok-guard", "draft": Act(action, case, {}, identity)},
         "disturbance input": {"disturbance": Shock()},
-        "receipt input": {"receipts": ()},
+        "receipt input": {"receipts": receipts},
     }
 
 
@@ -165,31 +165,87 @@ def test_q2_a_dropped_receipt_lets_a_second_badge_enter_the_occupied_berth():
     lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=UNKNOWN)
     binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
     x, (_, second) = play(binding, w, ("enter", "b1"), ("enter", "b2"))
-    assert isinstance(second["decide.decision"], ex.Permissible)  # berth_free read no one inside
+    assert ex.status_of(x["held"]) == {"b1": ex.UNKNOWN, "b2": ex.UNKNOWN}  # no receipt came
+    assert isinstance(second["decide.decision"], ex.Permissible)  # berth_free reads no one inside
     assert {w.values()[(b, "confirmed")] for b in dg.BADGES} == {True}  # the records confirmed both
     assert x["held"].sigma == {"b1": None, "b2": None}
 
 
-def test_q2_a_late_receipt_has_no_way_into_the_held_state():
+def test_q2_a_guard_that_reads_the_status_refuses_the_second_badge_while_the_first_is_unknown():
     w = dg.world()
-    slow = dg.Slow(dg.gate(), w, supply=dg.confirms)
-    binding = bd.bind(dg.gate(), [dg.records(w)], slow, dg.custodian())
-    ev = Evaluator(binding, **BASE)
-    x = {"world": w.snapshot(), "held": dg.start()["held"]}
+    lossy = dg.Lossy(dg.gate(True), w, supply=dg.confirms, says=UNKNOWN)
+    binding = bd.bind(dg.gate(True), [dg.records(w)], lossy, dg.custodian())
+    x, (first, second) = play(binding, w, ("enter", "b1"), ("enter", "b2"))
+    assert isinstance(
+        first["decide.decision"], ex.Permissible
+    )  # no other badge has an unknown status
+    assert isinstance(second["decide.decision"], Refusal)
+    assert second["decide.decision"].refusals == (
+        ("state check", ("not admissible",), ("berth_clear",)),
+    )
+    assert w.values()[("b2", "confirmed")] is False  # nothing was written for the second badge
+    assert ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}
+
+
+def slow_rig(reads_status: bool = False):
+    w, log = dg.world(), dg.Log()
+    slow = dg.Slow(dg.gate(reads_status), w, supply=dg.confirms)
+    binding = bd.bind(dg.gate(reads_status), [dg.records(w)], slow, dg.custodian(log))
+    return (
+        w,
+        slow,
+        log,
+        Evaluator(binding, **BASE),
+        {"world": w.snapshot(), "held": dg.start()["held"]},
+    )
+
+
+def test_q2_a_late_receipt_applies_the_first_move_before_the_second_badges_checks():
+    _, slow, _, ev, x = slow_rig()
     x, v1 = ev.resolve(x, ask("enter", "b1"))
     assert v1["reply.result"].move_result == UNKNOWN and slow.due == [APPLIED]
-    assert x["held"].sigma["b1"] is None
-    x, v2 = ev.resolve(x, ask("leave", "b1"))  # the next resolution: the receipt has arrived
+    assert x["held"].sigma["b1"] is None and ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}
+    receipts = slow.deliver()  # the actuator side gives it with the next resolution
     assert slow.arrived == [APPLIED] and slow.due == []
-    assert isinstance(v2["decide.decision"], Refusal)  # nothing in it asks for the receipt
-    assert v2["reply.result"].move_result is None
-    assert (
-        x["held"].sigma["b1"] is None
-    )  # b1 entered and was confirmed, and the contract holds it outside
-    assert w.values()[("b1", "confirmed")] is True
-    x, v3 = ev.resolve(x, ask("enter", "b1"))  # a retry is a new move again
-    assert isinstance(v3["decide.decision"], ex.Permissible) and w.record(("b1", "confirmed")) == (
-        True,
-        3,
+    x, v2 = ev.resolve(x, ask("enter", "b2", receipts=receipts))
+    assert v2["observation.positions"]["b1"] == Pos("inside")  # applied before the checks read it
+    assert isinstance(v2["decide.decision"], Refusal)
+    assert v2["decide.decision"].refusals == (
+        ("state check", ("not admissible",), ("berth_free",)),
     )
-    assert v1["decide.decision"] == v3["decide.decision"]
+    assert x["held"].sigma == {"b1": Pos("inside"), "b2": None}
+    assert ex.status_of(x["held"]) == {} and x["held"].queue == {}
+    x, v3 = ev.resolve(x, ask("leave", "b1"))  # the records confirmed the entry
+    assert isinstance(v3["decide.decision"], ex.Permissible)
+    assert ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}
+    x, _ = ev.resolve(x, ask("leave", "b2", receipts=slow.deliver()))  # the exit's receipt, in turn
+    assert x["held"].sigma["b1"] == Pos("gone", status="closed") and x["held"].queue == {}
+
+
+def test_q2_no_receipt_ever_arrives_and_the_status_stays_unknown_with_one_entry_per_unsettled_move():
+    w = dg.world()
+    lossy = dg.Lossy(dg.gate(), w, supply=dg.confirms, says=UNKNOWN)
+    binding = bd.bind(dg.gate(), [dg.records(w)], lossy, dg.custodian())
+    ev = Evaluator(binding, **BASE)
+    x, sizes = {"world": w.snapshot(), "held": dg.start()["held"]}, []
+    for k in range(40):
+        x, _ = ev.resolve(x, ask("enter" if k % 4 == 0 else "leave", "b1"))  # a leave is refused
+        sizes.append(sum(len(q) for q in x["held"].queue.values()))
+        assert ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}
+    assert sizes == [1 + k // 4 for k in range(40)]  # one entry per unsettled move: ten enters
+    assert x["held"].sigma["b1"] is None
+
+
+def test_q2_an_unmatched_receipt_is_in_the_ledger_for_an_unknown_key_and_for_a_settled_move():
+    _, slow, log, ev, x = slow_rig()
+    x, _ = ev.resolve(x, ask("enter", "b1", "m1"))
+    (real,) = slow.deliver()
+    assert real.key == "m1"  # a move with an identity is named by it
+    stray = ex.Receipt("b1", "m9", "done")
+    x, _ = ev.resolve(x, ask("leave", "b2", receipts=(stray,)))  # an unknown key
+    assert x["held"].sigma["b1"] is None and ex.status_of(x["held"]) == {"b1": ex.UNKNOWN}
+    x, _ = ev.resolve(x, ask("leave", "b2", receipts=(real,)))
+    x, _ = ev.resolve(x, ask("leave", "b2", receipts=(real,)))  # again: the move is settled
+    assert x["held"].sigma["b1"] == Pos("inside")
+    logged = [(z.env.kind, z.payload["receipt"]) for z in log.stores.get("dock log", [])]
+    assert logged == [(ex.UNMATCHED, stray), (ex.UNMATCHED, real)]

@@ -356,10 +356,15 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
                 v = Undetermined(f"the {ran} failed: {_named(failed)}: {_shown(failed, str)}")
-            if v is not None and not isinstance(
-                v, bool | Undetermined
-            ):  # a malformed answer likewise
-                v = Undetermined(f"the condition gave a malformed answer: {_shown(v, repr)}")
+            try:
+                typed = isinstance(v, bool | Undetermined)
+            except Exception:  # noqa: BLE001  an answer whose type cannot be read cannot be determined either
+                v = Undetermined(
+                    f"the condition gave an answer whose type cannot be read: {_named(v)}"
+                )
+            else:
+                if v is not None and not typed:  # a malformed answer likewise
+                    v = Undetermined(f"the condition gave a malformed answer: {_shown(v, repr)}")
             soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)

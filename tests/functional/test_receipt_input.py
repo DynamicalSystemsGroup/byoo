@@ -47,6 +47,7 @@ def quiet_gate() -> GameDeclaration:
         dg.tau,
         dg.SCOPE,
         (Condition("quiet", quiet, frozenset()), *dg.gate().conditions[-1:]),
+        ledger=dg.gate().ledger,
     )
 
 

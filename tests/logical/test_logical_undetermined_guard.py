@@ -281,6 +281,21 @@ def test_a_malformed_answer_that_cannot_be_shown_is_still_cannot_be_determined(s
     assert "Unshowable" in dict(v.reasons)["c"]
 
 
+class Exotic:
+    """An answer whose ``__class__`` cannot be read: the type check of a guard's answer must not raise on it."""
+
+    @property
+    def __class__(self):
+        raise RuntimeError("no class")
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_an_answer_whose_class_cannot_be_read_is_still_cannot_be_determined(strength):
+    v = strict_check(lambda x: Exotic(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "Exotic" in dict(v.reasons)["c"]
+
+
 NAMELESS = {"on": False}
 
 
