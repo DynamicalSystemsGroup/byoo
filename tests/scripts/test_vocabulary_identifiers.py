@@ -617,7 +617,7 @@ def test_the_terms_file_is_what_the_rename_table_and_the_decisions_say():
     terms, allowed = MOD.read_identifier_terms(TERMS)
     table = table_terms(RENAME_LIST.read_text(encoding="utf-8"))
     assert pin_problems(terms, table, DECIDED_TERMS) == []
-    assert allowed == ["verbose store", "verbose persistence", "planted", "planting"]
+    assert allowed == ["planted", "planting"]
     assert "port" not in terms and "tier" not in terms and "answer" not in terms
     assert "logging" not in terms  # the standard library's own name is not a hit
 
