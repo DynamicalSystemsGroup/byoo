@@ -246,7 +246,7 @@ Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do 
 
 - The slot holds the glossary's couplings, each an oracle in a slot: an optional rule that answers one question over named facts. A coupling declares its label, name and version (`README.md` section 6); the named condition of the rules it answers; the facts it reads, each by a declared name, with a schema from the ontology the user brings that says what the fact means and what values it takes; and the schema of its answer. What answers behind the declaration (code, a solver, an AI model, a service) is free and hidden, outside the game's machinery.
 - The base requires: nothing. The slot may be empty; the game profile says couplings or none.
-- The base offers: at assembly, the check of each declaration; at run time, the facts each coupling reads, from the state the check reads, and its answer to the guard on the condition it answers (C-P2.5). The facts are among the state check's inputs (C-P2.6), so none is about the actor. The base composes nothing: the answer is the coupling's.
+- The base offers: at assembly, the check of each declaration; at run time, the facts each coupling reads, from the state the check reads, and its answer to the guard on the condition it answers (C-P2.5), at an act's state check; a listing calls none (C-B5.4). The facts are among the state check's inputs (C-P2.6), so none is about the actor. The base composes nothing: the answer is the coupling's.
 - Not here: a coupling written as text, and the comparison of two couplings' results (request 6, 6.7 (c), not ruled in); the six joins, which this slot does not hold (C-K7.8), so the rule of `README.md` section 6 that a coupling refers to its two parts, and K-S1 to K-S4, are theirs.
 
 **Invariants.**
@@ -262,9 +262,11 @@ Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do 
 | C-K7.7 | A coupling reaches no actuator: it is given no handle to an actuator or a system of record, and its answer is never written as a reading or an observation and is wired to no actuator, as C-B2.8 holds for an oracle. | glossary *oracle*; C-B2.7, C-B2.8; his ruling, 30 Dec 2026, 14:35 (4.6); his ruling, 31 Dec 2026, 08:17 (6.7 (b)) | The call has no argument that names an actuator or a system of record. Over the wiring, no path leads from a coupling's answer to an observation or an actuator. |
 | C-K7.8 | The six joins C-K1 to C-K6 are not couplings of this slot: each is a declaration between two parts that assembly checks (LB2), present where the matrix's Present when holds, and none answers a question. A coupling in this slot adds no row to the matrix and no kind to M-1. | `couplings.md` section 2; LB2; F-B2; the ACE's reading (default 4); his ruling, 31 Dec 2026, 08:17 (6.7 (b)) | Assemble one game with and without a coupling in the slot: M-1's set of coupling kinds is the same six, and M-2 gives the same refusals. |
 
-**Version.** 0.2.
+**Version.** 0.3.
 
 **Revision 0.1 to 0.2 (31 Dec 2026, his ruling 09:51, C-B2.5 followed).** C-K7.2 (a typed failure beside the three values); C-K7.5 (a malformed answer and a code failure, C-B2.5's types, in place of cannot be determined with a reason); C-K7.6's test form; Rests on; Refusals.
+
+**Revision 0.2 to 0.3 (31 Dec 2026, his ruling 15:47, Q1, as the ACE read it, and WP30-decisions, 16:07; his review pending).** Interface (a coupling answers at an act's state check; a listing calls none, C-B5.4) (`work-packages/WP30-U10-trace.md`).
 
 **Rests on.** F-B2, F-B8, F-B12, F-B20, F-I7; LB2, LB6, LB8; LR-6; mission R-7; the glossary's *coupling* and *oracle*; C-P2.5, C-P2.6, C-K2.3, C-B2.5, C-B2.6, C-B2.8; trade study S7 (`notes/mission-3/design/trade-studies/coupling-slot.md`), whose finding this contract answers.
 
