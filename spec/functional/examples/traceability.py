@@ -152,8 +152,10 @@ def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
 
 
 def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
-    """The requirements revised after the evidence for them was recorded."""
+    """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
+    if not isinstance(evidence, Mapping):
+        return tuple(sorted(reqs))
     return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
 
 
@@ -416,7 +418,7 @@ class Trace:
                 payload = {**e.payload, "from": positions.get(e.case)}
             elif e.kind == "changed outside":  # Log reads ξ̂ (C-K6): what to re-run
                 rv = _both(ex.Belief(e.case, positions, obs, None))
-                payload = {"rerun": changed(*rv) if rv else ()}
+                payload = rerun_record(*rv) if rv else {"rerun": ()}
             else:
                 payload = dict(e.payload)
             out.append((e, payload, (LOG[e.kind],)))
@@ -464,6 +466,14 @@ def _seen(fact: str, value: object) -> object:
     reason, so the guard or the metric cannot be determined with it (C-K2.3, C-P2.6)."""
     wrong = fact == "evidence" and not isinstance(value, ex.UnknownFact) and _misfit(value)
     return ex.UnknownFact(wrong) if wrong else value
+
+
+def rerun_record(reqs: Mapping | None, evidence: object) -> dict[str, object]:
+    """Log's re-run record (C-K6): the requirements changed, and over the mark or an evidence record of another shape,
+    every requirement, with why which changed cannot be determined (C-K2.3)."""
+    gone = _seen("evidence", evidence)
+    why = {"cannot be determined": gone.reason} if isinstance(gone, ex.UnknownFact) else {}
+    return {"rerun": changed(reqs, evidence)} | why
 
 
 def _unknown(fact: str) -> ex.UnknownFact:

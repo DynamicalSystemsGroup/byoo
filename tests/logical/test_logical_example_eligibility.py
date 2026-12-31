@@ -78,6 +78,7 @@ MEASURES = {
     "unreadable": lambda cases: "n/a",
     "a bool": lambda cases: False,
     "a real": lambda cases: 0.5,
+    "a measure that raises": lambda cases: 1 / 0,
 }
 FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""

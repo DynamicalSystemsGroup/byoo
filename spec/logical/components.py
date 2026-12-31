@@ -784,7 +784,7 @@ def board(
         The identity and the ledger's pipeline.
     handler
         The binding's handler of a guard that cannot be determined (see :func:`state_check` and :func:`rule_check`,
-        where under an inform-only rule the metric's name stands in the guard's place); none by default.
+        which under an inform-only rule asks it of an estimate with no value, by the metric's name); none by default.
 
     Returns
     -------

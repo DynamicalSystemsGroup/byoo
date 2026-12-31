@@ -281,4 +281,8 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
     q = base.Questions(({"p1": {"cases": {}, "draft": mark, "released": V1}},), None, {})
     board = Board(measure=lambda v: pytest.fail("the measure was called"))
     m = Eligibility().metric_evaluation(board.oracle_calls({"questions": q}))["metrics"]
-    assert (m.kinds, m.reasons) == (("cannot be determined",), {"unexpected changes": mark.reason})
+    assert (m.kinds, m.names, m.reasons) == (
+        ("cannot be determined",),
+        ("unexpected changes",),
+        {"unexpected changes": mark.reason},
+    )

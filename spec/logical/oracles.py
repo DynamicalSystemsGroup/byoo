@@ -158,9 +158,9 @@ def questions_for(
 
 
 def unknown(inputs: Mapping) -> ex.UnknownFact | None:
-    """The first unknown mark among a metric's input values, by case and then fact in sorted order, else none."""
-    values = [inputs[c][k] for c in sorted(inputs) for k in sorted(inputs[c])]
-    return next((v for v in values if isinstance(v, ex.UnknownFact)), None)
+    """The first unknown mark among a metric's input values, by case and then fact in sorted order, else none:
+    the functional :func:`~functional.base.unknown_input`, under its logical name."""
+    return ex.unknown_input(inputs)
 
 
 def metrics_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:

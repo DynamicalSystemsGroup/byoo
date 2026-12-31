@@ -209,11 +209,18 @@ def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution
     same_stores(old, new)
 
 
-def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every_port():
+@pytest.mark.parametrize(
+    "moves", [[TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], [(*TAKE_READING, MOVED), TAKE_READING]]
+)
+def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every_port(moves):
+    """Log's rerun over it never under-reports: every requirement, with why (C-K2.3)."""
     x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
     old, ob, new, nb = pair()
-    drive(ob, nb, [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
+    drive(ob, nb, moves, x0)
     same_stores(old, new)
+    why = "the observation gives 'evidence' a value of the shape NoneType, not Mapping"
+    rerun = [{"rerun": ("R1", "R2"), "cannot be determined": why}] if MOVED in moves[0] else []
+    assert [z.payload for z in old.stores["rerun records"]] == rerun
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)

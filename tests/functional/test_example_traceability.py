@@ -338,11 +338,14 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
     assert m.reasons == dict.fromkeys(METRICS, mark.reason)
 
 
-def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_with_its_reason():
+@pytest.mark.parametrize(("value", "shape"), [(None, "NoneType"), ([1], "list"), ("x", "str")])
+def test_a_stored_evidence_record_of_another_shape_reads_cannot_be_determined_with_its_reason(
+    value, shape
+):
     """C-K2.3: submit's guard over it warns, and the assessment's metrics over it are not measured."""
-    x0 = {"world": {**X0["world"], ("c1", "evidence"): (None, 1)}, "held": X0["held"]}
+    x0 = {"world": {**X0["world"], ("c1", "evidence"): (value, 1)}, "held": X0["held"]}
     r = play(Office(), [TO_ATTEST[0], TO_ATTEST[2], TAKE_READING], x0)
-    why = "the observation gives 'evidence' a value of the shape NoneType, not Mapping"
+    why = f"the observation gives 'evidence' a value of the shape {shape}, not Mapping"
     d, m = decision(r.outputs[1]), r.values[-1]["metric evaluation.metrics"]
     assert d.warnings == (("cannot be determined", "all_evidenced"),)
     assert d.reasons == {"all_evidenced": why}
