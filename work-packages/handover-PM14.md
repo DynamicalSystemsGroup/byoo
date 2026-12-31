@@ -7,8 +7,8 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | Unit | Branch, worktree | Head | State | Next step |
 |---|---|---|---|---|
 | WP27-U5d | merged | `51cc38f2` | merged after its gate (rc 0, CI green) | none; S2 cites `51cc38f2` |
-| WP27-U5c + WP27-U5e | `WP27-U5c` (`4c545fe08`), `WP27-U5e` (`77ae8372b`, cut from U5c), worktrees `../byoo-wt/WP27-U5c`, `../byoo-wt/WP27-U5e` | `77ae8372b` | U5e in fresh review (a structural replay guard: `Block.around` on the model, set for `actuate` in `byoo.py`, applied by the Evaluator over the declaration's blocks; `Base` and `Evaluator.around` deleted) | on PASS: one gate for both, merging `WP27-U5e` (it contains U5c); never U5c alone (the ACE's condition is unmet without U5e). U5e must take `dev` first if U5d merged: anchors in `notes/mission-3/examples/*.md` are renumbered by both, so recompute them with `tests/scripts/test_examples_anchors.py`, never by hand |
-| WP28-U10, S2 rules | `WP28-S2`, `../byoo-wt/WP28-S2` | `b69c6df83` | reviewed (PASS WITH FIXES); rework sent to its writer after U5d merged (`51cc38f2`), with the ACE's 22:45 ruling: A's criterion 1 against the fixed code citing `51cc38f2`; the flipping cell named; B's by-construction reason in B's cells; criterion 3 still docked; finding 2(a), (b) marked fixed | on the writer's report: check that only rules.md changed and the numbers checks pass; a delta review under the study review brief, with the numbers rerun; then the study gate (a gate tree, `check.sh --full`, CI) |
+| WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
+| WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
 No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
