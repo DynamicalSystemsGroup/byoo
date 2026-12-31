@@ -159,7 +159,7 @@ class Belief:
         """The posterior value of ``fact``: the move's update applied to the prior state.
 
         Cannot be read in a listing row (no posterior state), nor for a fact the move writes that its update does
-        not give (``unknown``, with its reason).
+        not give (``unknown``, with its reason), nor where the value is the unknown mark (with its reason, C-P2.6).
         """
         if self.posterior is None:
             raise Unreadable(NO_POSTERIOR)
@@ -167,7 +167,9 @@ class Belief:
             raise Unreadable(self.unknown[fact])
         if fact not in self.posterior:
             raise Unreadable(f"the posterior state holds no {fact!r}")
-        return self.posterior[fact]
+        if isinstance(v := self.posterior[fact], UnknownFact):
+            raise Unreadable(v.reason)
+        return v
 
 
 NO_POSTERIOR = "no posterior state is given here: a listing row has none, and a condition reads it only where it declares so"
@@ -179,6 +181,18 @@ class Unreadable(LookupError):
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
+
+
+@dataclass(frozen=True)
+class UnknownFact:
+    """The mark of an unknown fact, with its reason: the value a reading gives for a fact the world holds no record
+    of, such as ``UnknownFact("an unknown fact: no record of 'quota'")`` (C-P2.6).
+
+    It is the one mark of an unknown fact a value carries: no None stands for one. A guard that reads it cannot be
+    determined, with its reason, and a condition that reads absence on purpose tests for it by name.
+    """
+
+    reason: str
 
 
 class Questions(NamedTuple):

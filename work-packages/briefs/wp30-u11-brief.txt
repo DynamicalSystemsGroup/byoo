@@ -1,0 +1,8 @@
+WP30-U11: TEXT FOR Q2 (b) BY IDENTITY AND Q3's TWO SWITCHES (his sixth sitting, 15:47). Interface designer.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP30-U11, branch WP30-U11, cut from WP30-pack with dev's records merged. Read wp30-sixth-sitting-common.txt first, and notes/mission-3/design/sheets/8-followups.md.
+
+1. Q2 (b), byoo holds an execute's answer, by identity: the answer is sequenced as a signal at its own index; its actor reads it through the move's identity (a case read, C-B5.5), for the identity's span; an execute without an identity gets no readable answer, and the text says so. This reopens "not pooled" by his ruling of 15:47: say so. Write the clauses the sheet's (b) and its identity handle cost: C-B5's Interface, C-B5.28, C-B5.34, C-B5.37, C-B5.36, C-B5.5, C-B5.16 (adapter.md); C-B2's Interface and C-B2.6 (bindings.md); E-1, E-7, E-12 (sequencing.md). It replaces the text WP30-U9 wrote to the ACE's calls of 15:14, 15:20 and 15:27 where they differ: say so in the trace. No sixth operation: the read is C-B5.5's case read.
+2. Q3, two switches per fourth-form rule, declared with the rule (C-P3.5, C-K4): (i) wait for the earlier queued moves, within the custodian's bound (as 8.3, C-B2.6); (ii) judge a move with nothing to write again on the state the earlier moves left. Both on by default; all four combinations supported; the text says what each combination guarantees (C-B5.35's composition claim, C-P4.11, C-P4.13): with both on, the two escaping cases close; with one or both off, say which case stays outside the claim.
+
+Estimate both first; if together over 60, do Q2 first and report Q3's size, stopping at 60.

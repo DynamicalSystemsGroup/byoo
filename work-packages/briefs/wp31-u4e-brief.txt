@@ -1,0 +1,14 @@
+WP31-U4e: A MOVE'S UPDATE OVER AN UNKNOWN PRIOR (a defect found in WP31-U4c's review). Python developer.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP31-U4e, branch WP31-U4e, cut from WP31-U4c (1023b3149, in its gate). Read first: wp31-brief-common.txt (every line holds); the ACE's approval in work-packages/WP31-decisions.md (latest row); contract C-P2.6 (notes/mission-2/architecture/contracts/parts.md).
+
+The defect (spec/logical/components.py `_posterior`, about lines 259-293): a move's update receives the unknown mark (`UnknownFact`, formerly None) as a prior. Arithmetic on it raises a TypeError that escapes `state_check` (only KeyError is caught); a pass-through puts the mark in the posterior, where `Belief.after` (spec/functional/base.py ~158-170) hands it raw to the condition (allowed), or under a declared shape it is refused as "not admissible ... shape UnknownFact". C-P2.6 calls for cannot be determined.
+
+The fix (the ACE's approval):
+- in `_posterior`, before calling the update: if any fact the update reads (`d.updates.reads[a.update]`) has the mark as its prior, do not call the update; every fact the action writes is unknown with that mark's reason (as C-P2.6's unknown-fact path already does, so the posterior read gives that reason);
+- `Belief.after` raises `Unreadable(v.reason)` when the posterior value is the mark.
+- Tests, red first: an update that reads an unknown prior (arithmetic: today a TypeError escapes; pass-through: today allowed or refused not admissible) gives cannot be determined with the mark's reason, uncoupled and coupled; an update whose read facts are all known is unchanged. Expected values from C-P2.6.
+- If the change moves lines in components.py or base.py, recompute the example anchors in notes/mission-3/examples and run tests/scripts/test_examples_anchors.py (records lines; not counted).
+- A new work-packages/WP31-U4e-trace.md.
+
+Size first (estimated about 12 lines in spec/ plus a test); stop at 60 hand lines at a clean commit and report. Commit on WP31-U4e; do not push or merge. Report as the common brief says. WP31-U4d runs at the same time on the example sensors: do not edit spec/functional/examples or spec/logical/examples.

@@ -269,19 +269,25 @@ def _posterior(
     reason the move's parameters lack one its values or update need, else None: the check refuses the move for it. The
     fifth gives, by fact, why a value the move gives is of the wrong shape for its kind (C-K2.3): it is not admissible.
     The sixth is every fact the move gives or leaves unknown: its posterior value is the move's, not the record's.
+    Where a fact the update reads is the unknown mark, the update is not called: each fact the action writes is unknown
+    with the mark's reason (C-P2.6).
     """
     prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
     if not (d.coupled and a.kind == "write"):
         return prior, {}, [], None, {}, frozenset()
     given, beyond, why, unfit = {}, [], None, None
     time = max((r.time for r in obs.values()), default=0)
+    reads = sorted(d.updates.reads.get(a.update, ()))
+    mark = next((v for k in reads if isinstance(v := prior.get(k), ex.UnknownFact)), None)
     try:
         given = a.declared(u.params)
-        if a.update is not None:
+        if mark is not None:  # an update over an unknown prior is not called (C-P2.6)
+            why = mark.reason
+        elif a.update is not None:
             moved = dict(d.updates.moves[a.update](prior, u.params, time))
             beyond = sorted(moved.keys() - d.updates.writes[a.update])
             given |= moved
-        missing = a.written(u.params) - given.keys()
+        missing = a.written(u.params) - (given.keys() if mark is None else set())
     except KeyError as gap:
         if gap.args[0] in a.params - u.params.keys():
             why = unfit = f"the move gives no parameter {gap.args[0]!r}"
@@ -320,10 +326,10 @@ class Failed(NamedTuple):
 
 
 def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
-    """A fact's observed value, read as a guard reads it: an absent record (token 0) under a declared shape is an unknown
-    fact (C-P2.6), and a value of the wrong shape cannot be determined with that reason (C-K2.3)."""
-    if fact in d.shape and r.token == 0 and r.value is None:
-        raise ex.Unreadable(f"an unknown fact: no record of {fact!r}")
+    """A fact's observed value, read as a guard reads it: the unknown mark, a shape declared or not, cannot be
+    determined with its reason (C-P2.6), and so can a value of the wrong shape, with that reason (C-K2.3)."""
+    if isinstance(r.value, ex.UnknownFact):
+        raise ex.Unreadable(r.value.reason)
     if wrong := _misfit(d, fact, r.value, "the observation"):
         raise ex.Unreadable(wrong)
     return r.value
@@ -466,8 +472,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
             try:
                 # a fact the condition reads that an observation gave a value of the wrong shape (C-K2.3)
                 for k in sorted(phi.reads):
-                    # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
-                    # for it is fixed at the source in a follow-up
+                    # the unknown mark is an unknown fact, not a value of a shape
                     # a fact the guard's coupling reads is read by _facts and given to it (C-K7.3)
                     # a posterior fact the move gives or leaves unknown is read as the move's, not the record's
                     if (r := obs.get((u.case, k))) and (

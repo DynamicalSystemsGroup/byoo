@@ -1056,3 +1056,5 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Rework:** WP31-U5 took four rounds (one over the cap, one failed delta review). Round 4 passed and no re-cut was needed. The per-fact read is the weak spot: its last defect (an overwrite) is in WP31-U4b.
 - **Strategy:** holds. WP30 writes no `spec/`. Questions to him now come with plain pros and cons (the 14:4x lesson), as WP30-U4, U7 and U8 do. Phase 3 closes after his sixth sitting (the three sheets and WP30-U56), WP31's last units, his review of the whole design, then WP28's acceptance and M7.
 - **Cleanup:** no processes of mine. WP30-U5 and U6 are absorbed into U56 and are removed once U56 is reviewed. PM14 stays.
+
+- **Thu 31 Dec 2026, 15:52, load over the cap (ACE):** the one-minute load is 43.7, against the cap of 25, with U4c's full check and four writers running tests at once. PM14 is told to hold every unit's full suite until the load is under 20: writers run only the targeted tests of the files they touch, and \`check.sh --full\` runs alone.

@@ -11,9 +11,10 @@ from __future__ import annotations
 from dataclasses import fields, replace
 from decimal import Decimal
 
-from functional.base import Act, HeldState, Permissible, Pos, Read
+import pytest
+from functional.base import Act, Belief, HeldState, Permissible, Pos, Read, UnknownFact, Unreadable
 from logical import components
-from logical.declarations import GameDeclaration, with_declared_reads
+from logical.declarations import Coupling, GameDeclaration, Undetermined, with_declared_reads
 
 from contract_examples.fishery import CASE, START, UPDATES, Run, fishery
 
@@ -131,8 +132,59 @@ def test_a_record_read_absent_under_a_declared_shape_is_an_unknown_fact_not_a_va
     move = Act("harvest", CASE, {"haul": 3.0})
     i = {"move": move, "held": HeldState({CASE: Pos("open")}), "world": world}
     seen = with_declared_reads(lambda i: {"observation": {}}, decl, "records")(i)["observation"]
-    assert (seen[(CASE, "quota")].value, seen[(CASE, "quota")].token) == (None, 0)
+    assert (seen[(CASE, "quota")].value, seen[(CASE, "quota")].token) == (
+        UnknownFact("an unknown fact: no record of 'quota'"),
+        0,
+    )
     i = {"move": move, "positions": {CASE: Pos("open")}, "afforded": True, "observation": seen}
     v = components.state_check(decl)(i)["verdict"]
     assert ("cannot be determined", "under_quota") in zip(v.kinds, v.names)
     assert v.reasons["under_quota"] == "an unknown fact: no record of 'quota'"
+
+
+NO_CATCH = "an unknown fact: no record of 'catch'"
+
+
+def over_unknown(decl: GameDeclaration, fact: str, reason: str):
+    """The state check of a harvest of three on the bay, ``fact`` the unknown mark with ``reason``."""
+    seen = {**START, "stock_sonar": 40.0, "stock_trawl": 40.0, fact: UnknownFact(reason)}
+    i = {"move": Act("harvest", CASE, {"haul": 3.0}), "positions": {CASE: Pos("open")}}
+    obs = {(CASE, k): Read(v, 1, "records", 0) for k, v in seen.items()}
+    v = components.state_check(decl)(i | {"afforded": True, "observation": obs})["verdict"]
+    return v.kinds, v.names, dict(v.reasons)
+
+
+def passed(state, params, time) -> dict:
+    """A planted move update: the harvest's, passing the prior catch through."""
+    return {"catch": state["catch"], "stock": state["stock"] - params["haul"]}
+
+
+@pytest.mark.parametrize("coupled", [False, True])
+@pytest.mark.parametrize(
+    "update, shapes", [(None, False), (None, True), (passed, False), (passed, True)]
+)
+def test_an_update_that_reads_an_unknown_prior_leaves_what_the_move_writes_cannot_be_determined(
+    update, shapes, coupled
+):
+    """C-P2.6: the update is not applied; the posterior catch is unknown with the mark's reason, coupled or not."""
+    c = lambda f: f["catch"] if isinstance(f["catch"], Undetermined) else f["catch"] <= f["quota"]
+    bound = Coupling(
+        "the bound", "under_quota", {"catch": float, "quota": float}, lambda v: True, c
+    )
+    decl = replace(planted(shapes=shapes, update=update), couplings=(bound,) if coupled else ())
+    want = (("cannot be determined",), ("under_quota",), {"under_quota": NO_CATCH})
+    assert over_unknown(decl, "catch", NO_CATCH) == want
+
+
+def test_an_update_whose_read_facts_are_all_known_is_applied_as_before():
+    """C-P2.6: a mark on a fact the update does not read leaves ``under_quota`` met on the posterior."""
+    gone = "an unknown fact: no record of 'stock_trawl'"
+    want = (("cannot be determined",), ("stock_sighted",), {"stock_sighted": gone})
+    assert over_unknown(planted(), "stock_trawl", gone) == want
+
+
+def test_a_posterior_value_that_is_the_unknown_mark_cannot_be_read_with_its_reason():
+    """C-P2.6: the posterior read of the mark is cannot be determined with its reason."""
+    x = Belief(CASE, {}, {}, None, params={}, posterior={"catch": UnknownFact(NO_CATCH)})
+    with pytest.raises(Unreadable, match=NO_CATCH):
+        x.after("catch")
