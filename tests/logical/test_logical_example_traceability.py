@@ -223,6 +223,8 @@ def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every
     assert [z.payload for z in old.stores["rerun records"]] == rerun
 
 
+# U: a key whose text cannot be read (neither ordered nor shown), though it can be logged
+U = type("Unshown", (str,), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))("U")
 CUT = tuple.__new__  # an entry built around its constructor, with too few fields
 SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
 ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
@@ -236,6 +238,7 @@ ODD = {  # a record of another shape, stored, and the requirements written outsi
     "an evidence value as text": ({"evidence": {"R1": Ev("e", "a", 1)}}, REVISED, ("R1", "R2")),
     "an evidence entry cut short": ({"evidence": {"R1": CUT(Ev, ("e",))}}, REVISED, ("R1", "R2")),
     "a requirements entry cut short": ({"evidence": EVIDENCE}, {"R1": CUT(Req, (0.9,))}, ("R1",)),
+    "a requirement's id that cannot be shown": ({"evidence": EVIDENCE}, {U: 3}, (U,)),
 }
 
 
@@ -250,7 +253,7 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
     same_stores(old, new)
     k, v = ("evidence", stored["evidence"]) if written is REVISED else ("requirements", written)
     found = type(v).__name__  # and, in a mapping, its first entry that does not fit
-    if isinstance(v, dict):
+    if isinstance(v, dict) and "R1" in v:
         found += f" whose entry 'R1' is of type {type(v['R1']).__name__}"
     why = f"the observation gives {k!r} a value of the shape {found}, not {SHAPES[k]}"
     assert [z.payload for z in old.stores["rerun records"]] == [{"rerun": rerun, CBD: why}]

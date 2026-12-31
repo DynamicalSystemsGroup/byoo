@@ -257,7 +257,7 @@ def _misfit(d: GameDeclaration, fact: str, value: object, by: str) -> str | None
         fits = isinstance(value, shape) or (isinstance(value, int) and float in shapes)
     if fits:
         return None
-    return f"{by} gives {fact!r} a value of the shape {getattr(shape, 'found', _named)(value)}, not {getattr(shape, '__name__', shape)}"
+    return f"{by} gives {fact!r} a value of the shape {getattr(shape, 'found', _named)(value)}, not {getattr(shape, '__name__', shape)}"  # found: the record shape's own description
 
 
 def _posterior(
