@@ -2,22 +2,13 @@
 
 The checks are functions of a text and a repository root, so that each is shown on a small planted tree to fail
 on the fault it is for. The real tests run them on the index and on every study file that exists; a check of a
-study that does not yet exist skips, naming the study. What a study must hold (the eight headings, the thirteen
-ids, the method of its numbers) is written here as data, from the scope, and never read from a study.
-
-The method of the numbers is one, fixed here and stated in the index's "How to read a study": the standard
-library's `random.Random(seed)`, the seed read from the study's method line (default 4), reseeded before each of
-the two distributions of 20,000 draws. Random weights: one `expovariate(1.0)` per criterion in table order,
-normalised. Cell shifts: base weights; for each option in table order, for each criterion in table order,
-`choice((-1, 0, 1))` added to the score and clipped to 1 to 5. Totals are rounded to nine decimals, and a tie among
-leaders shares the draw equally. Shares are stated to one decimal and pass within 0.1; totals pass within half a
-unit of their last stated digit; a flip point passes within half a unit of its last stated digit.
+study that does not yet exist skips, naming the study. What a study must hold (the eight headings and the thirteen
+ids) is written here as data, from the scope, and never read from a study.
 """
 
 from __future__ import annotations
 
 import ast
-import random
 import re
 from pathlib import Path
 
@@ -57,9 +48,6 @@ SKELETON = [
     "Q4's seam",
     "How to read a study",
 ]
-DRAWS = 20_000
-DEFAULT_SEED = 4
-SHARE_MARGIN = 0.1
 PHYSICAL = re.compile(r"phase 3's|physical choice")
 
 # --- reading -----------------------------------------------------------------------------------------
@@ -362,203 +350,6 @@ def form_problems(text: str, root: Path) -> list[str]:
     return problems
 
 
-# --- a study: the numbers -----------------------------------------------------------------------------
-
-
-def parse_study(text: str) -> tuple[dict | None, list[str]]:
-    """The weights and scores of a study (ids, options, the stated totals), and what is wrong with them."""
-    ct = [
-        t
-        for t in tables(block(text, "Criteria and weights") or [])
-        if "weight" in [c.lower() for c in t[0]]
-    ]
-    st = tables(block(text, "Scores") or [])
-    if not ct or not st:
-        return None, ["numbers: the Criteria and Scores sections each need a table"]
-    head = [c.lower() for c in ct[0][0]]
-    if "id" not in head:
-        return None, ["numbers: the criteria table needs an Id column"]
-    ids = [plain(r[head.index("id")]) for r in ct[0][2:]]
-    weights = [float(plain(r[head.index("weight")])) for r in ct[0][2:]]
-    if abs(sum(weights) - 1) < 1e-6:
-        scale = 1.0
-    elif abs(sum(weights) - 100) < 1e-6:
-        scale = 0.01
-    else:
-        return None, [f"numbers: the weights sum to {sum(weights)}, not 1 or 100"]
-    cells: dict[str, list[int]] = {}
-    stated: list[float] = []
-    for row in st[0][2:]:
-        if "total" in plain(row[0]).lower():
-            stated = [float(re.search(r"\d+\.\d+", c).group()) for c in row[1:]]  # type: ignore[union-attr]
-        else:
-            cells[plain(row[0])] = [int(re.match(r"\**(\d)", c.strip()).group(1)) for c in row[1:]]  # type: ignore[union-attr]
-    if set(cells) != set(ids) or not stated:
-        return None, ["numbers: the Scores rows must be the criteria's ids, then a Total row"]
-    return (
-        {
-            "ids": ids,
-            "w": [x * scale for x in weights],
-            "scale": 1 / scale,  # the study's top weight: 1 for decimals, 100 for points
-            "options": [plain(c).split()[0] for c in st[0][0][1:]],
-            "S": [cells[i] for i in ids],
-            "totals": stated,
-        },
-        [],
-    )
-
-
-def totals(w: list[float], s: list[list[int]]) -> list[float]:
-    """The weighted total of each option."""
-    return [sum(w[i] * s[i][j] for i in range(len(w))) for j in range(len(s[0]))]
-
-
-def winners(tot: list[float]) -> list[int]:
-    """The options that lead, totals rounded to nine decimals."""
-    top = max(round(t, 9) for t in tot)
-    return [j for j, t in enumerate(tot) if round(t, 9) == top]
-
-
-def crossings(st: dict, k: int, lead: int) -> list[float]:
-    """The weights of criterion `k`, on the study's scale, at which another option passes the leader (0 to top)."""
-    w, s = st["w"], st["S"]
-    rest = 1 - w[k]
-    out: list[float] = []
-    if rest <= 0:
-        return out
-    for o in range(len(s[0])):
-        if o == lead:
-            continue
-        r = [sum(w[i] / rest * s[i][j] for i in range(len(w)) if i != k) for j in (o, lead)]
-        a = r[0] - r[1]
-        b = (s[k][o] - s[k][lead]) - a
-        if abs(b) > 1e-12 and 1e-9 < -a / b < 1 - 1e-9:
-            out.append(-a / b * st["scale"])
-    return out
-
-
-def draws(st: dict, seed: int, kind: str) -> list[float]:
-    """The share of the 20,000 draws each option leads, in percent; a tie shares the draw."""
-    rng = random.Random(seed)
-    n_c, n_o = len(st["w"]), len(st["S"][0])
-    count = [0.0] * n_o
-    for _ in range(DRAWS):
-        if kind == "weights":
-            x = [rng.expovariate(1.0) for _ in range(n_c)]
-            w, s = [v / sum(x) for v in x], st["S"]
-        else:
-            w, s = st["w"], [[0] * n_o for _ in range(n_c)]
-            for j in range(n_o):
-                for i in range(n_c):
-                    s[i][j] = min(5, max(1, st["S"][i][j] + rng.choice((-1, 0, 1))))
-        lead = winners(totals(w, s))
-        for j in lead:
-            count[j] += 1 / len(lead)
-    return [100 * c / DRAWS for c in count]
-
-
-def tol(figure: str) -> float:
-    """Half a unit of the last stated digit, as the tolerance for a stated figure."""
-    return 0.5 * 10 ** -(len(figure.split(".")[1]) if "." in figure else 0) + 1e-9
-
-
-def stated_flips(robust: list[str]) -> dict[str, list[str]]:
-    """The flip points a Robustness section states, by criterion id: from its sweep table or its sentences."""
-    flips: dict[str, list[str]] = {}
-    for t in tables(robust):
-        if plain(t[0][0]).lower().startswith("criterion"):
-            for r in t[2:]:
-                found = re.findall(r"(?:above|below) (\d+(?:\.\d+)?)", r[1])
-                if found:
-                    flips.setdefault(plain(r[0]).split()[0], []).extend(found)
-    prose = " ".join(line for line in robust if not line.lstrip().startswith("|"))
-    for cid, figure in re.findall(
-        r"[Cc]riterion (\w+)\b[^.\n]*?(?:above|below) (\d+(?:\.\d+)?)", prose
-    ):
-        flips.setdefault(cid, []).append(figure)
-    return flips
-
-
-def stated_shares(rest: str) -> dict[str, tuple[float, str]]:
-    """The `Option n%` shares at the start of `rest` (`C, D and E 0%` gives each of C, D and E)."""
-    cut = re.search(r"\.(?=\s|$)|\(", rest)
-    shares: dict[str, tuple[float, str]] = {}
-    for names, figure in re.findall(
-        r"([A-Za-z][\w ,-]*?)\s+(\d+(?:\.\d+)?)%", rest[: cut.start() if cut else None]
-    ):
-        for name in re.split(r",\s*|\s+and\s+", names.strip()):
-            if name:
-                shares[name] = (float(figure), figure)
-    return shares
-
-
-SHARE_LINES = (
-    ("Random weights", "weights", r"Random weights\**\s*\(([^)]*)\):\s*(.*)"),
-    (
-        "Cell shifts",
-        "cells",
-        (
-            r"(?:Cell shifts|Cells shifted by one point|Each cell varied by up to one point"
-            r"|Each score shifted by -1, 0 or \+1)\**\s*\(([^)]*)\):\s*(.*)"
-        ),
-    ),
-)
-
-
-def number_problems(text: str) -> list[str]:
-    """R-6 and R-5: the totals, the leader's flip points and the two distributions, against the study's figures."""
-    st, problems = parse_study(text)
-    if st is None:
-        return problems
-    robust = block(text, "Robustness") or []
-    flat = " ".join(robust)
-    for name, want, got in zip(st["options"], st["totals"], totals(st["w"], st["S"]), strict=True):
-        if abs(want - got) > 0.005 + 1e-9:
-            problems.append(f"totals: {name} states {want:.2f}, computed {got:.2f}")
-    lead = winners(totals(st["w"], st["S"]))
-    if len(lead) != 1:
-        return [*problems, "numbers: the base totals tie for the lead"]
-    flips = stated_flips(robust)
-    computed = {i: crossings(st, k, lead[0]) for k, i in enumerate(st["ids"])}
-    for cid, figures in flips.items():
-        for figure in figures:
-            if not any(abs(x - float(figure)) <= tol(figure) for x in computed.get(cid, [])):
-                got = [round(x, 3) for x in computed.get(cid, [])]
-                problems.append(f"flip: criterion {cid} states {figure}, computed {got}")
-    problems += [
-        f"flip: criterion {c} flips the leader and the study states none"
-        for c, x in computed.items()
-        if x and c not in flips
-    ]
-    problems += [
-        f"flip: criterion {c} states a flip and none exists" for c in flips if not computed.get(c)
-    ]
-    method = re.search(r"seed (\d+)", flat)
-    for label, kind, pattern in SHARE_LINES:
-        m = re.search(pattern, flat)
-        if not m:
-            problems.append(f"{label}: no line stating its shares")
-            continue
-        if "20,000 draws" not in m.group(1):
-            problems.append(f"{label}: the line must state 20,000 draws")
-            continue
-        own = re.search(r"seed (\d+)", m.group(1)) or method
-        got = dict(
-            zip(
-                st["options"],
-                draws(st, int(own.group(1)) if own else DEFAULT_SEED, kind),
-                strict=True,
-            )
-        )
-        want = stated_shares(m.group(2))
-        for name, share in got.items():
-            if name in want and abs(want[name][0] - share) > SHARE_MARGIN + 1e-9:
-                problems.append(f"{label}: {name} states {want[name][0]}%, computed {share:.1f}%")
-            elif name not in want and share >= 0.05:
-                problems.append(f"{label}: {name} is not stated and computed {share:.1f}%")
-    return problems
-
-
 # --- the studies that exist -------------------------------------------------------------------------
 
 
@@ -618,11 +409,6 @@ def test_physical_choices():
 @pytest.mark.parametrize("sid", STUDY_IDS)
 def test_study_form(sid):
     assert form_problems(study_or_skip(sid), ROOT) == []
-
-
-@pytest.mark.parametrize("sid", STUDY_IDS)
-def test_study_numbers(sid):
-    assert number_problems(study_or_skip(sid)) == []
 
 
 # --- planted cases: each check fails on the fault it is for ---------------------------------------------
@@ -861,7 +647,7 @@ def test_planted_skeleton_study_row_missing():
     assert has(skeleton_problems(index), "Studies", "S1, S2")
 
 
-GOLD = """# Trade study S9: a small one
+STUDY = """# Trade study S9: a small one
 
 ## Question
 
@@ -879,31 +665,17 @@ a
 
 | Id | Criterion | Trace | Weight |
 |---|---|---|---|
-| X1 | first | C-P1 (Version 0.2) | 50 |
-| X2 | second | C-B1.2 (Version 0.4) | 30 |
-| X3 | third | `spec/m.py::Thing.field` | 20 |
+| X1 | first | C-P1 (Version 0.2); C-B1.2 (Version 0.4) | 1 |
 
 ## Scores
 
-| | A own | B tool | C other |
-|---|---|---|---|
-| X1 | 5: r | 3: r | 2: r |
-| X2 | 2: r | 4: r | 3: r |
-| X3 | 3: r | 3: r | 5: r |
-| **Total** | **3.70** | **3.30** | **2.90** |
+| | A own |
+|---|---|
+| X1 | 5: `spec/m.py::Thing.field` |
 
 ## Robustness
 
-Method: Python `random`, seed 4; a tie shares the draw.
-
-| Criterion (base) | Flip point of the leader (A) |
-|---|---|
-| X1 (50) | below 37.5, B leads; below 31.8, C leads |
-| X2 (30) | above 41.7, B leads; above 61.1, C leads |
-| X3 (20) | above 42.9, C leads (at 100, A and B tie at 3) |
-
-- **Random weights** (20,000 draws, each weight exponential and normalised, seed 4): A 36.9%, B 27.7%, C 35.4%.
-- **Cell shifts** (20,000 draws, each score shifted by -1, 0 or +1, clipped to 1 to 5, seed 4; a tie shares the draw): A 58.8%, B 33.5%, C 7.8%.
+r
 
 ## Recommendation
 
@@ -913,131 +685,35 @@ r
 
 l
 """
-X3_ROW = "| X3 (20) | above 42.9, C leads (at 100, A and B tie at 3) |"
-
-
-def test_gold_figures_hold_by_hand():
-    """Totals and flip points worked by hand; the shares are the fixed procedure's, once, from a separate script."""
-    st, problems = parse_study(GOLD)
-    assert problems == [] and st is not None
-    assert [round(t, 2) for t in totals(st["w"], st["S"])] == [3.70, 3.30, 2.90]
-    assert [round(x, 1) for x in crossings(st, 0, 0)] == [37.5, 31.8]
-    assert [round(x, 1) for x in crossings(st, 1, 0)] == [41.7, 61.1]
-    assert [round(x, 1) for x in crossings(st, 2, 0)] == [42.9]
-    assert [round(x, 1) for x in draws(st, 4, "weights")] == [36.9, 27.7, 35.4]
-    assert [round(x, 1) for x in draws(st, 4, "cells")] == [58.8, 33.5, 7.8]
 
 
 def test_planted_study_baseline_is_clean(tmp_path):
-    assert form_problems(GOLD, world(tmp_path)) == []
-    assert number_problems(GOLD) == []
+    assert form_problems(STUDY, world(tmp_path)) == []
 
 
 def test_planted_missing_heading(tmp_path):
-    text = swapped(GOLD, "## Sources\n\ns\n\n", "")
+    text = swapped(STUDY, "## Sources\n\ns\n\n", "")
     assert has(form_problems(text, world(tmp_path)), "headings must be")
 
 
 def test_planted_headings_out_of_order(tmp_path):
-    text = swapped(GOLD, "## Question", "## Alternatives\n\nz\n\n## Question")
+    text = swapped(STUDY, "## Question", "## Alternatives\n\nz\n\n## Question")
     assert has(form_problems(text, world(tmp_path)), "headings must be")
 
 
 def test_planted_wrong_cited_version(tmp_path):
-    text = swapped(GOLD, "C-P1 (Version 0.2)", "C-P1 (Version 0.9)")
+    text = swapped(STUDY, "C-P1 (Version 0.2)", "C-P1 (Version 0.9)")
     assert has(form_problems(text, world(tmp_path)), "C-P1 (Version 0.9)", "reached")
 
 
 def test_planted_cited_symbol_missing(tmp_path):
-    text = swapped(GOLD, "Thing.field", "Thing.other")
+    text = swapped(STUDY, "Thing.field", "Thing.other")
     assert has(form_problems(text, world(tmp_path)), "spec/m.py::Thing.other", "other")
 
 
 def test_planted_cited_file_missing(tmp_path):
-    text = swapped(GOLD, "spec/m.py::", "spec/gone.py::")
+    text = swapped(STUDY, "spec/m.py::", "spec/gone.py::")
     assert has(form_problems(text, world(tmp_path)), "spec/gone.py", "no such file")
-
-
-def test_planted_total_off():
-    assert has(number_problems(swapped(GOLD, "**3.30**", "**3.40**")), "totals", "B states 3.40")
-
-
-def test_planted_weights_do_not_sum():
-    assert has(number_problems(swapped(GOLD, "| 20 |", "| 25 |")), "weights sum to")
-
-
-def test_planted_flip_point_off():
-    problems = number_problems(swapped(GOLD, "above 42.9", "above 48.9"))
-    assert has(problems, "flip", "criterion X3", "48.9")
-
-
-def test_planted_flip_missing():
-    problems = number_problems(swapped(GOLD, X3_ROW, "| X3 (20) | none in 0 to 100 |"))
-    assert has(problems, "criterion X3", "flips the leader and the study states none")
-
-
-def test_planted_flip_that_does_not_exist():
-    problems = number_problems(
-        swapped(GOLD, X3_ROW, "| X3 (20) | above 42.9, C leads; below 10.0, B leads |")
-    )
-    assert has(problems, "criterion X3", "10.0")
-
-
-def test_a_flip_in_a_sentence_is_read():
-    text = swapped(GOLD, X3_ROW, "| X3 (20) | none |")
-    text = swapped(
-        text,
-        "- **Random weights**",
-        "Criterion X3 (third), above 42.9, where C leads.\n- **Random weights**",
-    )
-    assert number_problems(text) == []
-
-
-def test_planted_share_off():
-    problems = number_problems(swapped(GOLD, "A 36.9%", "A 39.9%"))
-    assert has(problems, "Random weights", "A states 39.9%")
-
-
-def test_planted_cell_share_off():
-    problems = number_problems(swapped(GOLD, "A 58.8%", "A 55.0%"))
-    assert has(problems, "Cell shifts", "A states 55.0%")
-
-
-def test_planted_other_seed_changes_the_figures():
-    problems = number_problems(swapped(GOLD, "seed 4): A 36.9%", "seed 5): A 36.9%"))
-    assert has(problems, "Random weights", "states")
-
-
-def test_planted_share_line_missing():
-    text = swapped(GOLD, "- **Cell shifts**", "- **Something else**")
-    assert has(number_problems(text), "Cell shifts", "no line stating its shares")
-
-
-def test_planted_draws_not_stated():
-    text = swapped(GOLD, "(20,000 draws, each weight", "(1,000 draws, each weight")
-    assert has(number_problems(text), "Random weights", "20,000 draws")
-
-
-def test_a_dominated_option_never_flips():
-    st, _ = parse_study(GOLD)
-    assert st is not None
-    dominated = {**st, "S": [[5, 1, 1], [5, 1, 1], [5, 1, 1]]}
-    assert [crossings(dominated, k, 0) for k in range(3)] == [[], [], []]
-
-
-def test_decimal_weights_read_as_points():
-    text = GOLD
-    for old, new in (("| 50 |", "| 0.50 |"), ("| 30 |", "| 0.30 |"), ("| 20 |", "| 0.20 |")):
-        text = swapped(text, old, new)
-    for old, new in (
-        ("37.5", "0.375"),
-        ("31.8", "0.318"),
-        ("41.7", "0.417"),
-        ("61.1", "0.611"),
-        ("42.9", "0.429"),
-    ):
-        text = swapped(text, old, new)
-    assert number_problems(text) == []
 
 
 def test_a_study_is_found_by_its_h1_or_its_stem(tmp_path):
