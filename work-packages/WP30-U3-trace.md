@@ -1,6 +1,6 @@
 # WP30-U3: trace of the folded questions to the engine's design
 
-Each question folded into WP30 from request 6 (`notes/mission-3/design/requests/6-phase-3-findings.md`), traced to the functions of the engine's functional design (`notes/mission-3/design/sequencing.md`, E-1 to E-12) and to the planned home of its clause (G4; R-3, R-4). Drafted by WP30-U3a on Thu 31 Dec 2026 at 09:35. The logical unit (U3b) fills in the clause numbers and may move a home, saying why (WP30 default 2); request 8 is U3c's. U3b filled in the clauses on Thu 31 Dec 2026 at 10:06: each *Home* cell names them, and the sections after the functions give a row per clause with its tag, the placement, where the text meets WP31's, and the glossary candidates. The evidence is the research record's finding for the question (`notes/mission-3/research/sequencing/README.md`, section 4), with its source ids. His rulings and direction are cited by time (`work-packages/WP28-decisions.md`, 31 Dec 2026); the ACE's call on 6.4 is in `work-packages/WP30-decisions.md` (09:19). Where a row says *needs his decision*, the design stops there and chooses nothing. No folded question lies beyond parity; what the design leaves out as beyond parity is its section 8; the bound on a batch by cost lands in phase 4, as a physical choice. Blockchain words appear only where a source is described: a *transaction* is a signed request to change a ledger's shared state.
+Each question folded into WP30 from request 6 (`notes/mission-3/design/requests/6-phase-3-findings.md`), traced to the functions of the engine's functional design (`notes/mission-3/design/sequencing.md`, E-1 to E-12) and to the planned home of its clause (G4; R-3, R-4). Drafted by WP30-U3a on Thu 31 Dec 2026 at 09:35. The logical unit (U3b) fills in the clause numbers and may move a home, saying why (WP30 default 2); request 8 is U3c's. U3b filled in the clauses on Thu 31 Dec 2026 at 10:06: each *Home* cell names them, and the sections after the functions give a row per clause with its tag, the placement, where the text meets WP31's, and the glossary candidates. The evidence is the research record's finding for the question (`notes/mission-3/research/sequencing/README.md`, section 4), with its source ids. His rulings and direction are cited by time (`work-packages/WP28-decisions.md`, 31 Dec 2026); the ACE's call on 6.4 is in `work-packages/WP30-decisions.md` (09:19). Where a row says *needs his decision*, the design stops there and chooses nothing. No folded question lies beyond parity; what the design leaves out as beyond parity is its section 8; the bound on a batch by cost lands in phase 4, as a physical choice. Blockchain words appear only where a source is described: a *transaction* is a signed request to change a ledger's shared state. A mark with no item is an ACE call sent to him with the text (WP31-decisions, 11:33, for 6.14).
 
 ## The folded questions
 
@@ -82,15 +82,15 @@ Versions raised, each with a Revision line naming WP30 and his review as pending
 
 ## Gaps the design leaves
 
-- Who sets a request's counter (C-P4.11, C-B5.36): settled by the ACE (WP30-decisions): the caller gives it with its request (E-5; C-P4's Interface).
+- Who sets a request's counter (C-P4.11, C-B5.36): settled by the ACE (WP30-decisions, 11:33): the caller gives it with its request (E-5; C-P4's Interface).
 - The identity span's measure (C-P4.12): left unstated, **for his explicit sight** under section 9, item 5.
-- Version 2's field order (C-B3 item (b)): the builder's order, version 1's list then the new fields and the schema version: the ACE's default under 6.4 (WP30-decisions).
-- What $n$ the event of a refusal at entry carries (C-B5.29, C-B3.18): settled by the ACE (WP30-decisions): the last resolution's $n$, unchanged, $n$ being the index of the last resolution whose state the event saw (C-B3 item (b); C-B3.18; E-11). The chain's position is C-B3.8's (the predecessor) and C-B3.9's (the check over a list in order), not C-B3.4's, so the text cites C-B3.8.
+- Version 2's field order (C-B3 item (b)): the builder's order, version 1's list then the new fields and the schema version: the ACE's default under 6.4 (WP30-decisions, 11:33).
+- What $n$ the event of a refusal at entry carries (C-B5.29, C-B3.18): settled by the ACE (WP30-decisions, 11:33): the last resolution's $n$, unchanged, $n$ being the index of the last resolution whose state the event saw (C-B3 item (b); C-B3.18; E-11). The chain's position is C-B3.8's (the predecessor) and C-B3.9's (the check over a list in order), not C-B3.4's, so the text cites C-B3.8.
   - Phase 4 note, under section 9, item 1: tests/functional/test_example_eligibility.py and tests/logical/test_logical_example_game.py pick an entry refusal's events by n == 2, today's index; they follow item 1 when spec/ applies it. Nothing in spec/ takes n as unique per event: a decision and its actuation already share n, readings share n, check_chain orders by position, and the windows key only estimates, which an entry refusal lacks.
 
 | Call | Where | Basis | Sight |
 |---|---|---|---|
-| The caller gives the counter | E-5; C-P4 Interface; C-P4.11 | The ACE's call (WP30-decisions), consistent with his rulings 4.3 and 6.3 | **for his explicit sight** |
+| The caller gives the counter | E-5; C-P4 Interface; C-P4.11 | The ACE's call (WP30-decisions, 11:33), consistent with his rulings 4.3 and 6.3 | **for his explicit sight** (item 8) |
 
 ## Placement (WP30 default 2)
 
