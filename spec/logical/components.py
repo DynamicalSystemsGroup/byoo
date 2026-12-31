@@ -9,7 +9,7 @@ tau, metric evaluation over cond_i). A null part takes the null filling of ``min
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, replace
 from typing import NamedTuple, get_args
 
@@ -260,7 +260,7 @@ def _misfit(d: GameDeclaration, fact: str, value: object, by: str) -> str | None
 
 def _posterior(
     d: GameDeclaration, a: Action, u: ex.Act, obs: Mapping
-) -> tuple[dict, dict[str, str], list[str], str | None, dict[str, str]]:
+) -> tuple[dict, dict[str, str], list[str], str | None, dict[str, str], frozenset[str]]:
     """The posterior state of a move: its update applied to the prior, the facts it writes but gives not, those beyond.
 
     The prior is the case's observed state, at the time of the readings. Each fact the action writes that neither its
@@ -268,10 +268,11 @@ def _posterior(
     beyond the kinds it declares it writes is returned as such, for the state check to refuse (C-K2.5). The last is the
     reason the move's parameters lack one its values or update need, else None: the check refuses the move for it. The
     fifth gives, by fact, why a value the move gives is of the wrong shape for its kind (C-K2.3): it is not admissible.
+    The sixth is every fact the move gives or leaves unknown: its posterior value is the move's, not the record's.
     """
     prior = {k: r.value for (c, k), r in obs.items() if c == u.case}
     if not (d.coupled and a.kind == "write"):
-        return prior, {}, [], None, {}
+        return prior, {}, [], None, {}, frozenset()
     given, beyond, why, unfit = {}, [], None, None
     time = max((r.time for r in obs.values()), default=0)
     try:
@@ -289,7 +290,7 @@ def _posterior(
         missing = a.wr or frozenset()
     unknown = {k: why or f"the move's update gives no value of {k!r}" for k in sorted(missing)}
     misfit = {k: r for k, v in sorted(given.items()) if (r := _misfit(d, k, v, "the move"))}
-    return prior | given, unknown, beyond, unfit, misfit
+    return prior | given, unknown, beyond, unfit, misfit, frozenset(given) | frozenset(unknown)
 
 
 def _named(x: object) -> str:
@@ -328,13 +329,18 @@ def _read_value(d: GameDeclaration, fact: str, r: ex.Read) -> object:
     return r.value
 
 
-def _facts(d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief) -> dict[str, object]:
+def _facts(
+    d: GameDeclaration, c: Coupling, phi: Condition, x: ex.Belief, moved: Collection[str]
+) -> dict[str, object]:
     """The facts a coupling reads, by its declared names, through the read its condition uses (C-K7.1): the posterior
     for a condition that reads it (C-P2.6), else the case's observed state. Every fact whose read cannot be determined,
     an absent record under a declared shape or a value of the wrong shape included, goes to the coupling as cannot be
-    determined with its reason, never as false or a default, and the coupling's answer is the guard's (C-K7.3, C-K2.3)."""
+    determined with its reason, never as false or a default, and the coupling's answer is the guard's (C-K7.3, C-K2.3).
+    A posterior fact in ``moved`` is the move's value, already checked, so its record is not read."""
 
     def read(k: str) -> object:
+        if phi.posterior and k in moved:
+            return x.after(k)
         r = x.observation.get((x.case, k))
         value = (
             None if r is None else _read_value(d, k, r)
@@ -407,8 +413,8 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         )
         found += [("not admissible", k) for k in sorted(wr - scope)]
         obs = i.get("observation") or {}
-        post, unknown, beyond, unfit, misfit = (
-            (None, {}, (), None, {}) if row else _posterior(d, a, u, obs)
+        post, unknown, beyond, unfit, misfit, moved = (
+            (None, {}, (), None, {}, ()) if row else _posterior(d, a, u, obs)
         )
         found += [("not admissible", k) for k in (*beyond, *misfit)]
         why |= misfit
@@ -437,8 +443,10 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                     # a record read absent (token 0) is an unknown fact, not a value of a shape; the sensor's None
                     # for it is fixed at the source in a follow-up
                     # a fact the guard's coupling reads is read by _facts and given to it (C-K7.3)
+                    # a posterior fact the move gives is its value, checked above, not the record's
                     if (r := obs.get((u.case, k))) and (
-                        coupling is None or k not in coupling.facts
+                        (coupling is None or k not in coupling.facts)
+                        and not (phi.posterior and k in moved)
                     ):
                         _read_value(d, k, r)
                 if phi.forecast:
@@ -455,7 +463,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                 v = (
                     phi.fn(seen)
                     if coupling is None
-                    else ask(coupling, _facts(d, coupling, phi, seen))
+                    else ask(coupling, _facts(d, coupling, phi, seen, moved))
                 )
             except ex.Unreadable as cannot:
                 v = Undetermined(cannot.reason)
