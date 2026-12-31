@@ -216,7 +216,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U8 | writer | WP30-pack | sent | U6 | three follow-up questions; Q2 reframed (the ACE), two delta rounds, fixes verified; in the pack |
 | WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
 | WP30-U9 | interface designer | WP30-pack | sent | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack |
-| WP30-pack | PM | WP30-pack | sent | U4, U7, U8, U9 | the four units on dev, the 8.5 and follow-up sheets indexed; consistency review PASS WITH FIXES, rounds verified; `77e8cf69f`, sent in his sixth sitting (the ACE); unit worktrees removed |
+| WP30-pack | PM | WP30-pack | approved | U4, U7, U8, U9 | approved by him as written (15:47); CI green; to merge after its gate |
+| WP30-U10 | interface designer | WP30-U10 | active | pack | his sixth sitting: 8.1 (b) engine per case, 8.5 *bundle*, Q1 the entry as a lookup (brief `briefs/wp30-u10-brief.txt`) |
+| WP30-U11 | interface designer | WP30-U11 | active | pack | his sixth sitting: Q2 (b) by identity, Q3's two switches (brief `briefs/wp30-u11-brief.txt`) |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
@@ -225,8 +227,9 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U3c | Python developer | WP31-U3c | merged | U3 | `Shock.disposition` "answer" to "receipt" (the ACE, WP31-decisions; brief `briefs/wp31-u3c-brief.txt`); review PASS WITH FIXES, test rename verified; merged `e856cb248` |
 | WP31-U4 | Python developer | WP31-U4 | merged | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`); review PASS WITH FIXES, delta verified; gate 3946 passed, CI green; merged `4c6ad00c2` |
 | WP31-U4b | Python developer | WP31-U4b | merged | U5 | the overwrite: a posterior guard reads a fact the move writes as the move's, its read of the prior as before (`_Prior`); review FAIL, delta PASS; gate 3980 passed, CI green; merged `00cc6ee60` |
-| WP31-U4c | Python developer | WP31-U4c | active | U4b | the unknown mark at the source (brief `briefs/wp31-u4c-brief.txt`): one type in base.py, `with_declared_reads` and `_read_value` (the ACE's calls) |
-| WP31-U4d | Python developer | | todo | U4c | the three example sensors read the mark; absence read on purpose tests for it by name (the ACE) |
+| WP31-U4c | Python developer | WP31-U4c | merged | U4b | the unknown mark at the source (`UnknownFact`); review PASS; gate 3984 passed, CI green; merged `832bfefa4` |
+| WP31-U4d | Python developer | WP31-U4d | active | U4c | the example sensors give the mark, and a meaningful "no record" its domain value (the ACE's call replacing reading (2); brief `briefs/wp31-u4d-brief.txt`) |
+| WP31-U4e | Python developer | WP31-U4e | active | U4c | a move's update over an unknown prior reads as cannot be determined; `Belief.after` on the mark (brief `briefs/wp31-u4e-brief.txt`) |
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |

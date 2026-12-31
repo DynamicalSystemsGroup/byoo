@@ -1,0 +1,10 @@
+WP30, SIXTH-SITTING TEXT: COMMON LINES (PM14, Thu 31 Dec 2026). Every WP30-U10 and WP30-U11 brief starts here, after wp30-brief-common.txt and wp30-fifth-sitting-common.txt (every line of both holds, the 60-line stop included).
+
+- Basis: his sixth sitting, work-packages/WP30-decisions.md row of 15:47 (his words and the ACE's reading), and MISSION-3-decisions. Read his words there or in notes/inputs, never in a brief; cite them by time, never quote them in spec/ or contracts. The ACE's reading is attributed to the ACE.
+- The text you start from is WP30-pack (77e8cf69f), approved by him as written at 15:47: C-B5 0.12, C-B2 0.5, C-P4 0.5, C-B1 0.7, C-P1 0.7, C-P3 0.4, and the sheets in notes/mission-3/design/sheets/.
+- WP30-U10 and WP30-U11 run at the same time on the same base and touch some of the same files. Edit only the clauses your brief names. Raise each contract you change by one minor Version with one revision line, as if yours were the only change; the PM sequences the two units' Versions when they are joined. Update the design README's contracts table for the contracts you change.
+- Each changed clause gets its trace cell (his ruling of 15:47 by time; the ACE's reading) and a test form a reader could write from its own text. A new work-packages/WP30-U<n>-trace.md: one row per change, its basis by time.
+- The text goes back to him: no clause claims more than holds; say where a clause replaces an earlier reading of the ACE's.
+- spec/ is not touched: spec/ renames and machinery are WP31's list after his review.
+- Checks: ruff format --check; the prose vocabulary check (scripts/check.sh has its form); pytest tests/scripts/test_design_record.py test_trade_studies.py test_research_record.py test_record_pointers.py test_glossary_rulings.py.
+- Size first: estimate before writing; stop at 60 hand lines at a clean commit and report the rest as a proposed split.
