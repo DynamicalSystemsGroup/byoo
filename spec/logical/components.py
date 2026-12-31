@@ -316,7 +316,7 @@ def _shown(x: object, show: Callable[[object], str]) -> str:
         return f"a {_named(x)} that could not be shown"
 
 
-CANNOT_SAY = (TimeoutError, ConnectionError)
+CANNOT_SAY = ex.CANNOT_SAY
 """What answers and times out or cannot be reached: cannot be determined, never a fault (C-B2.5, C-B2.6, C-K7.5)."""
 
 

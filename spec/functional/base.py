@@ -1119,6 +1119,17 @@ class CodeFailure:
     reason: str
 
 
+CANNOT_SAY = (TimeoutError, ConnectionError)
+"""What a measure or what answers raises where it times out or cannot be reached: it cannot say (C-B2.5, C-B2.6)."""
+
+
+def _named(x: BaseException) -> str:
+    try:
+        return type(x).__name__
+    except Exception:  # noqa: BLE001  a type whose name cannot be read is still an exception
+        return "an exception"
+
+
 def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
     """A measure's output on a metric's input values: the unknown mark among them, without calling it (C-P2.6), the
     mark where it times out or cannot be reached (C-B2.5, C-B2.6), or a :class:`CodeFailure` where it raises (C-B5.10)."""
@@ -1126,10 +1137,10 @@ def measured(f: Callable[[Mapping], object], inputs: Mapping) -> object:
         return mark
     try:
         return f(inputs)
-    except (TimeoutError, ConnectionError) as cannot:  # cannot say (C-B2.5, C-B2.6)
-        return UnknownFact(f"the measure could not say: {type(cannot).__name__}")
+    except CANNOT_SAY as cannot:  # cannot say (C-B2.5, C-B2.6)
+        return UnknownFact(f"the measure could not say: {_named(cannot)}")
     except Exception as failed:  # noqa: BLE001  a fault in the measure is its code failure
-        return CodeFailure(f"the measure raised {type(failed).__name__}")
+        return CodeFailure(f"the measure raised {_named(failed)}")
 
 
 def unmeasured(output: object) -> str | None:

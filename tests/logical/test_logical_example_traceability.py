@@ -224,11 +224,15 @@ def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every
 
 
 SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
-ODD = {  # a record of another shape, stored, and the requirements written outside at submit (C-K2.3)
+ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
     "an evidence entry with no rev": ({"evidence": {"R1": 5}}, REVISED, ("R1", "R2")),
     "requirements as a list": ({}, ["R1"], ()),
     "requirements as text": ({}, "x", ()),
     "a requirement with no rev": ({"evidence": EVIDENCE}, {"R1": 3}, ("R1",)),
+    "a requirement's rev as text": ({"evidence": EVIDENCE}, {"R1": Req(0.9, "2")}, ("R1",)),
+    "a requirement's rev as none": ({"evidence": EVIDENCE}, {"R1": Req(0.9, None)}, ("R1",)),
+    "an evidence rev as text": ({"evidence": {"R1": Ev("e", 0.97, "1")}}, REVISED, ("R1", "R2")),
+    "an evidence value as text": ({"evidence": {"R1": Ev("e", "a", 1)}}, REVISED, ("R1", "R2")),
 }
 
 
@@ -237,9 +241,9 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
     """Its guards and metrics cannot be determined; Log's rerun never under-reports, with why."""
     stored, written, rerun = ODD[odd]
     x0 = {**X0, "world": {**X0["world"], **{("c1", k): (v, 1) for k, v in stored.items()}}}
-    submit = (*TO_ATTEST[2], Shock({("c1", "requirements"): written}))
+    opened = (*TO_ATTEST[0], Shock({("c1", "requirements"): written}))
     old, ob, new, nb = pair()
-    drive(ob, nb, [TO_ATTEST[0], submit, TO_ATTEST[3], TAKE_READING, ATTEST], x0)
+    drive(ob, nb, [opened, *TO_ATTEST[2:], TAKE_READING, ATTEST], x0)
     same_stores(old, new)
     k, v = ("evidence", stored["evidence"]) if written is REVISED else ("requirements", written)
     why = f"the observation gives {k!r} a value of the shape {type(v).__name__}, not {SHAPES[k]}"

@@ -151,7 +151,7 @@ def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
     return None if req is None or ev is None else (req.value, ev.value)
 
 
-def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
+def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[object, ...]:
     """The requirements revised after their evidence was recorded; every one over evidence that is not a mapping."""
     reqs = reqs or {}
     if not isinstance(evidence, Mapping):
@@ -458,15 +458,26 @@ empty record), and no evidence recorded; any other absent record is the unknown 
 
 
 class _Of(type):
-    """A record's shape: a mapping of its entry's shape, or none where the record may be absent (C-K2.3)."""
+    """A record's shape: a mapping of its entry's shape, its fields of their declared types (a bool is no number), or
+    none where the record may be absent (C-K2.3)."""
+
+    absent = False
 
     def __instancecheck__(cls, v: object) -> bool:
-        entries = isinstance(v, Mapping) and all(isinstance(e, cls.entry) for e in v.values())
+        entries = isinstance(v, Mapping) and all(cls.fits(e) for e in v.values())
         return entries or (v is None and cls.absent)
 
+    def fits(cls, e: object) -> bool:
+        return isinstance(e, cls.entry) and all(
+            isinstance(x, f) and not isinstance(x, bool) for x, f in zip(e, cls.fields)
+        )
 
-SHAPE = {"evidence": _Of("a mapping of Ev", (), {"entry": Ev, "absent": False})}
-SHAPE["requirements"] = _Of("a mapping of Req or none", (), {"entry": Req, "absent": True})
+
+NUMBER = (int, float)
+SHAPE = {"evidence": _Of("a mapping of Ev", (), {"entry": Ev, "fields": (str, NUMBER, int)})}
+SHAPE["requirements"] = _Of(
+    "a mapping of Req or none", (), {"entry": Req, "fields": (NUMBER, int), "absent": True}
+)
 """X_evidence and X_requirements, the shapes of the stored records the guards and measures read."""
 
 
