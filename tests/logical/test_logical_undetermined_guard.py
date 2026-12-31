@@ -1,8 +1,8 @@
-"""A guard answers true, false or cannot be determined, with an optional reason (C-P2.5, C-K2.8, C-B5.9, C-B5.24).
+"""A guard's verdict is true, false or cannot be determined, with an optional reason (C-P2.5, C-K2.8, C-B5.9, C-B5.24).
 
 With no handler a MUST guard that cannot be determined refuses as cannot be determined and a SHOULD warns, each
 naming the reason where there is one. A binding may name a handler, which receives the action, the guard and the
-reason and answers refuse, warn, hold or allow; a move it would let land past a MUST guard that was not true is
+reason and returns refuse, warn, hold or allow; a move it would let land past a MUST guard that was not true is
 refused as cannot be determined. The handler is the binding's: the declaration names none.
 """
 
@@ -26,23 +26,23 @@ def tau(action, at, p):
     return Pos("s")
 
 
-def game(answer) -> GameDeclaration:
+def game(verdict) -> GameDeclaration:
     actions = (
         Action("must", at=("s",), guards=(("MUST", "c"),)),
         Action("should", at=("s",), guards=(("SHOULD", "c"),)),
     )
     return GameDeclaration(
-        "guard game", actions, tau, conditions=(Condition("c", lambda x: answer),)
+        "guard game", actions, tau, conditions=(Condition("c", lambda x: verdict),)
     )
 
 
-def check(answer, action, handler=None):
-    d = game(answer)
+def check(verdict, action, handler=None):
+    d = game(verdict)
     i = {"move": Act(action, "k"), "positions": {"k": Pos("s")}, "afforded": True}
     return components.state_check(d, handler)(i)["verdict"]
 
 
-def handler_answering(says, seen=None):
+def handler_saying(says, seen=None):
     def handle(act, guard, reason):
         if seen is not None:
             seen.append((act.action, guard, reason))
@@ -52,24 +52,24 @@ def handler_answering(says, seen=None):
 
 
 @pytest.mark.parametrize(
-    "answer, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
+    "verdict, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
 )
-def test_with_no_handler_a_must_refuses_as_cannot_be_determined_naming_the_reason(answer, reason):
-    v = check(answer, "must")
+def test_with_no_handler_a_must_refuses_as_cannot_be_determined_naming_the_reason(verdict, reason):
+    v = check(verdict, "must")
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
     assert dict(v.reasons) == ({} if reason is None else {"c": reason})
 
 
 @pytest.mark.parametrize(
-    "answer, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
+    "verdict, reason", [(None, None), (Undetermined(), None), (Undetermined("why"), "why")]
 )
-def test_with_no_handler_a_should_warns_naming_the_reason(answer, reason):
-    v = check(answer, "should")
+def test_with_no_handler_a_should_warns_naming_the_reason(verdict, reason):
+    v = check(verdict, "should")
     assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
     assert dict(v.reasons) == ({} if reason is None else {"c": reason})
 
 
-def test_a_true_and_a_false_answer_have_no_reason_and_cannot_be_determined_is_neither():
+def test_a_true_and_a_false_verdict_have_no_reason_and_cannot_be_determined_is_neither():
     assert check(True, "must").status == "allowed"
     assert check(False, "must").kinds == ("not admissible",)
     assert check(False, "should").warnings == (("not met", "c"),)
@@ -80,16 +80,16 @@ def test_a_true_and_a_false_answer_have_no_reason_and_cannot_be_determined_is_ne
 
 def test_a_handler_receives_the_action_the_guard_and_the_reason_only_when_undetermined():
     seen: list = []
-    check(Undetermined("why"), "must", handler_answering("refuse", seen))
-    check(None, "should", handler_answering("warn", seen))
-    check(True, "must", handler_answering("refuse", seen))
-    check(False, "should", handler_answering("refuse", seen))
+    check(Undetermined("why"), "must", handler_saying("refuse", seen))
+    check(None, "should", handler_saying("warn", seen))
+    check(True, "must", handler_saying("refuse", seen))
+    check(False, "should", handler_saying("refuse", seen))
     assert seen == [("must", ("MUST", "c"), "why"), ("should", ("SHOULD", "c"), None)]
 
 
 def test_a_handler_that_refuses_refuses_the_move_under_a_must_and_a_should():
     for action, strength in (("must", "MUST"), ("should", "SHOULD")):
-        v = check(Undetermined("why"), action, handler_answering("refuse"))
+        v = check(Undetermined("why"), action, handler_saying("refuse"))
         assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
             "refused",
             (CANNOT,),
@@ -99,15 +99,15 @@ def test_a_handler_that_refuses_refuses_the_move_under_a_must_and_a_should():
 
 
 def test_a_handler_that_warns_leaves_a_should_warned_and_a_must_refused():
-    should = check(None, "should", handler_answering("warn"))
+    should = check(None, "should", handler_saying("warn"))
     assert (should.status, should.warnings) == ("allowed", ((CANNOT, "c"),))
-    must = check(None, "must", handler_answering("warn"))
+    must = check(None, "must", handler_saying("warn"))
     assert (must.status, must.kinds, must.warnings) == ("refused", (CANNOT,), ((CANNOT, "c"),))
 
 
 def test_a_handler_that_holds_the_move_for_a_person_refuses_it_as_cannot_be_determined_under_both_strengths():
     for action in ("must", "should"):
-        v = check(Undetermined("why"), action, handler_answering("hold"))
+        v = check(Undetermined("why"), action, handler_saying("hold"))
         assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
             "refused",
             (CANNOT,),
@@ -117,42 +117,42 @@ def test_a_handler_that_holds_the_move_for_a_person_refuses_it_as_cannot_be_dete
 
 
 def test_a_handler_that_would_let_a_move_through_past_a_must_that_was_not_true_is_refused():
-    v = check(Undetermined("why"), "must", handler_answering("allow"))
+    v = check(Undetermined("why"), "must", handler_saying("allow"))
     assert (v.status, v.kinds, v.names, dict(v.reasons)) == (
         "refused",
         (CANNOT,),
         ("c",),
         {"c": "why"},
     )
-    should = check(Undetermined("why"), "should", handler_answering("allow"))
+    should = check(Undetermined("why"), "should", handler_saying("allow"))
     assert (should.status, should.warnings) == (
         "allowed",
         (),
-    )  # the handler's answer stands under a SHOULD
+    )  # the handler's handling stands under a SHOULD
 
 
 def test_the_declaration_names_no_handler_and_one_game_assembles_under_every_binding():
     names = {f.name for f in dataclasses.fields(GameDeclaration)}
     assert not {n for n in names if "handl" in n.lower()}
     d = game(None)
-    for h in (None, handler_answering("refuse"), handler_answering("hold")):
+    for h in (None, handler_saying("refuse"), handler_saying("hold")):
         components.filling(d, h)
 
 
 def test_a_binding_names_the_handler_and_the_desk_is_played_under_it():
     seen: list = []
-    d = Desk(OUTSTANDING, handler=handler_answering("hold", seen))
+    d = Desk(OUTSTANDING, handler=handler_saying("hold", seen))
     v = d.resolve("ed", "decide")
     assert refusals(v) == (("state check", (CANNOT,), ("reports_settled",)),)
     assert reasons(v) == {"reports_settled": "a report is outstanding"}
     assert seen == [("decide", ("MUST", "reports_settled"), "a report is outstanding")]
     assert d.world.values() == OUTSTANDING and d.x["held"].sigma["m1"] == Pos("review")
-    assert not refusals(Desk(SETTLED, handler=handler_answering("hold")).resolve("ed", "decide"))
+    assert not refusals(Desk(SETTLED, handler=handler_saying("hold")).resolve("ed", "decide"))
     for says in ("warn", "allow"):  # a MUST is refused whatever a handler would let through
-        w = Desk(OUTSTANDING, handler=handler_answering(says))
+        w = Desk(OUTSTANDING, handler=handler_saying(says))
         assert refusals(w.resolve("ed", "decide")) == UNDETERMINED
         assert w.world.values() == OUTSTANDING and w.x["held"].sigma["m1"] == Pos("review")
-    warned = Desk(OUTSTANDING, handler=handler_answering("warn")).resolve("ed", "advise")
+    warned = Desk(OUTSTANDING, handler=handler_saying("warn")).resolve("ed", "advise")
     assert not refusals(warned) and warnings(warned) == ((CANNOT, "reports_settled"),)
     assert desk().conditions == Desk(OUTSTANDING).decl.conditions
 
@@ -230,15 +230,15 @@ def test_a_condition_that_raises_after_its_forecast_ran_names_the_condition(stre
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-@pytest.mark.parametrize("answer", ["no", 1, 0, "", []])
-def test_a_malformed_answer_cannot_be_determined_under_must_and_must_not(strength, answer):
-    v = strict_check(lambda x: answer, strength)
+@pytest.mark.parametrize("verdict", ["no", 1, 0, "", []])
+def test_a_malformed_verdict_cannot_be_determined_under_must_and_must_not(strength, verdict):
+    v = strict_check(lambda x: verdict, strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
-    assert repr(answer) in dict(v.reasons)["c"]
+    assert repr(verdict) in dict(v.reasons)["c"]
 
 
 @pytest.mark.parametrize(
-    "strength, answer, status",
+    "strength, verdict, status",
     [
         ("MUST", True, "allowed"),
         ("MUST", False, "refused"),
@@ -246,8 +246,8 @@ def test_a_malformed_answer_cannot_be_determined_under_must_and_must_not(strengt
         ("MUST NOT", True, "refused"),
     ],
 )
-def test_a_true_or_false_answer_behaves_as_before(strength, answer, status):
-    v = strict_check(lambda x: answer, strength)
+def test_a_true_or_false_verdict_behaves_as_before(strength, verdict, status):
+    v = strict_check(lambda x: verdict, strength)
     assert v.status == status
     assert CANNOT not in getattr(v, "kinds", ())
 
@@ -275,14 +275,14 @@ def test_a_guard_raising_an_exception_that_cannot_be_printed_is_still_cannot_be_
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-def test_a_malformed_answer_that_cannot_be_shown_is_still_cannot_be_determined(strength):
+def test_a_malformed_verdict_that_cannot_be_shown_is_still_cannot_be_determined(strength):
     v = strict_check(lambda x: Unshowable(), strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
     assert "Unshowable" in dict(v.reasons)["c"]
 
 
 class Exotic:
-    """An answer whose ``__class__`` cannot be read: the type check of a guard's answer must not raise on it."""
+    """A verdict whose ``__class__`` cannot be read: the type check of a guard's verdict must not raise on it."""
 
     @property
     def __class__(self):
@@ -290,7 +290,7 @@ class Exotic:
 
 
 class Interrupting:
-    """An answer whose ``__class__`` raises a BaseException: nothing reads it, so nothing is caught or escapes."""
+    """A verdict whose ``__class__`` raises a BaseException: nothing reads it, so nothing is caught or escapes."""
 
     @property
     def __class__(self):
@@ -298,20 +298,20 @@ class Interrupting:
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-def test_an_answer_whose_class_raises_an_interrupt_is_still_cannot_be_determined(strength):
+def test_a_verdict_whose_class_raises_an_interrupt_is_still_cannot_be_determined(strength):
     v = strict_check(lambda x: Interrupting(), strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-def test_an_answer_whose_class_cannot_be_read_is_still_cannot_be_determined(strength):
+def test_a_verdict_whose_class_cannot_be_read_is_still_cannot_be_determined(strength):
     v = strict_check(lambda x: Exotic(), strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
     assert "Exotic" in dict(v.reasons)["c"]
 
 
 class Disguised:
-    """An answer that says its class is ``bool``: only its real type counts."""
+    """A verdict that says its class is ``bool``: only its real type counts."""
 
     @property
     def __class__(self):
@@ -319,14 +319,14 @@ class Disguised:
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-def test_an_answer_that_claims_to_be_a_bool_is_not_believed(strength):
+def test_a_verdict_that_claims_to_be_a_bool_is_not_believed(strength):
     v = strict_check(lambda x: Disguised(), strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
     assert "Disguised" in dict(v.reasons)["c"]
 
 
 class DisguisedUndetermined:
-    """An answer that says its class is ``Undetermined``: only its real type counts."""
+    """A verdict that says its class is ``Undetermined``: only its real type counts."""
 
     @property
     def __class__(self):
@@ -334,7 +334,7 @@ class DisguisedUndetermined:
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
-def test_an_answer_that_claims_to_be_undetermined_is_not_believed(strength):
+def test_a_verdict_that_claims_to_be_undetermined_is_not_believed(strength):
     v = strict_check(lambda x: DisguisedUndetermined(), strength)
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
     assert "DisguisedUndetermined" in dict(v.reasons)["c"]
@@ -356,7 +356,7 @@ class NamelessError(Exception, metaclass=Nameless):
         raise RuntimeError("no text")
 
 
-class NamelessAnswer(metaclass=Nameless):
+class NamelessVerdict(metaclass=Nameless):
     def __repr__(self):
         raise RuntimeError("no repr")
 
@@ -365,7 +365,7 @@ def raises_nameless(x):
     raise NamelessError()
 
 
-@pytest.mark.parametrize("guard", [raises_nameless, lambda x: NamelessAnswer()])
+@pytest.mark.parametrize("guard", [raises_nameless, lambda x: NamelessVerdict()])
 def test_a_reason_whose_type_name_cannot_be_read_is_still_cannot_be_determined(guard):
     NAMELESS["on"] = True
     try:
