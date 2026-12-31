@@ -322,21 +322,24 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
             seen = x if phi.posterior else replace(x, posterior=None)
-            if phi.forecast:
-                state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
-                got = {
-                    k: v
-                    for k, v in d.updates.forecast(state, phi.over).items()
-                    if k in phi.forecast
-                }
-                asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
-                seen = replace(seen, forecast=got)
+            ran = "condition"
             try:
+                if phi.forecast:
+                    ran = "forecast"
+                    state = {k: r.value for (c, k), r in x.observation.items() if c == u.case}
+                    got = {
+                        k: v
+                        for k, v in d.updates.forecast(state, phi.over).items()
+                        if k in phi.forecast
+                    }
+                    asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
+                    seen = replace(seen, forecast=got)
+                    ran = "condition"
                 v = phi.fn(seen)
             except ex.Unreadable as cannot:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
-                v = Undetermined(f"the condition failed: {type(failed).__name__}: {failed}")
+                v = Undetermined(f"the {ran} failed: {type(failed).__name__}: {failed}")
             if v is not None and not isinstance(
                 v, bool | Undetermined
             ):  # a malformed answer likewise

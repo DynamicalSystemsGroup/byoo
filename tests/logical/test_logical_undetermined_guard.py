@@ -14,7 +14,7 @@ import pytest
 from contract_examples.review_desk import Desk, desk, reasons, refusals, warnings
 from functional.base import Act, Pos
 from logical import components
-from logical.declarations import Action, Condition, GameDeclaration, Undetermined
+from logical.declarations import Action, Condition, GameDeclaration, Undetermined, Updates
 
 OUTSTANDING = {("m1", "reports"): ("accept", None)}
 SETTLED = {("m1", "reports"): ("accept", "accept")}
@@ -164,20 +164,51 @@ def strict_check(fn, strength, handler=None):
     return components.state_check(d, handler)(i)["verdict"]
 
 
-def failing(x):
-    raise RuntimeError("boom")
+RAISED = [RuntimeError, ValueError, KeyError, ZeroDivisionError]
 
 
-def test_a_must_guard_that_raises_refuses_as_cannot_be_determined_naming_the_failure():
-    v = strict_check(failing, "MUST")
+def failing(kind):
+    def fn(x):
+        raise kind("boom")
+
+    return fn
+
+
+@pytest.mark.parametrize("kind", RAISED)
+def test_a_must_guard_that_raises_refuses_as_cannot_be_determined_naming_the_failure(kind):
+    v = strict_check(failing(kind), "MUST")
     assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
-    assert "RuntimeError: boom" in dict(v.reasons)["c"]
+    assert f"{kind.__name__}:" in dict(v.reasons)["c"]
 
 
-def test_a_should_guard_that_raises_warns_naming_the_failure():
-    v = strict_check(failing, "SHOULD")
+@pytest.mark.parametrize("kind", RAISED)
+def test_a_should_guard_that_raises_warns_naming_the_failure(kind):
+    v = strict_check(failing(kind), "SHOULD")
     assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
-    assert "RuntimeError: boom" in dict(v.reasons)["c"]
+    assert f"{kind.__name__}:" in dict(v.reasons)["c"]
+
+
+@pytest.mark.parametrize("strength", ["MUST", "SHOULD"])
+def test_a_forecast_that_raises_makes_the_guard_cannot_be_determined_naming_the_forecast(strength):
+    def forecast(state, interval):
+        raise ValueError("no model")
+
+    actions = (Action("act", at=("s",), guards=((strength, "c"),)),)
+    cond = Condition("c", lambda x: True, forecast=frozenset({"f"}), over=1)
+    d = GameDeclaration(
+        "forecast game",
+        actions,
+        tau,
+        conditions=(cond,),
+        updates=Updates(forecast=forecast),
+    )
+    i = {"move": Act("act", "k"), "positions": {"k": Pos("s")}, "afforded": True}
+    v = components.state_check(d)(i)["verdict"]
+    assert "the forecast failed: ValueError: no model" in dict(v.reasons)["c"]
+    if strength == "MUST":
+        assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    else:
+        assert (v.status, v.warnings) == ("allowed", ((CANNOT, "c"),))
 
 
 @pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
