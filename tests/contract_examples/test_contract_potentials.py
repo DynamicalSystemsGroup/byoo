@@ -12,7 +12,7 @@ Two admissibility rules are asked of a move's expected change in a potential:
   declared positive scale ``s``. Here ``c = 0.5`` and ``s = 2.0``, so the bound is ``-1.0``. A change of zero, or one
   between the bound and zero, is refused; a change at the bound or below it is admitted.
 
-Every expected verdict below comes from those two rules as stated, never from the code. The planted changes are
+Every expected ruling below comes from those two rules as stated, never from the code. The planted changes are
 binary fractions, so the weighted sums are exact. A case that today's specification cannot write, or does not
 enforce, is marked ``xfail(strict=True)`` with its gap: the contract clause and the symbol of ``spec/``.
 """
@@ -72,7 +72,7 @@ AS_METRICS = (
 
 
 def play(d, action: str, after: tuple[float, ...], measures=MEASURES):
-    """One move through the contract's blocks (C-B5.10's estimate, then the rule): the verdict and the estimate."""
+    """One move through the contract's blocks (C-B5.10's estimate, then the rule check): its ruling and the estimate."""
     positions = {CASE: Pos(STAGE)}
     seen = {(CASE, k): ex.Read(v, 1, "gauge", 0) for k, v in zip(VARIABLES, BEFORE, strict=True)}
     u = Act(action, CASE, dict(zip(VARIABLES, after, strict=True)))
@@ -89,7 +89,7 @@ def weighted(nu: tuple[float, ...], after: tuple[float, ...]) -> float:
 
 
 def admitted(verdict: ex.Ruling, action: str) -> bool:
-    """Whether the verdict admits the move; a refusal must be the rule's own, naming the action."""
+    """Whether the ruling admits the move; a refusal must be the rule's own, naming the action."""
     if verdict.status == "allowed":
         return True
     assert verdict.kinds == ("improvement rule broken",)
@@ -201,8 +201,8 @@ def coefficient_rule(nu: tuple[float, ...]) -> decl.Rule:
 @pytest.mark.xfail(
     strict=True,
     raises=TypeError,
-    reason="gap: C-P3.5 and C-K4.3 allow three forms (elementwise, directional, inform only) and no fourth, and "
-    "admit a change of zero; spec/logical/declarations.py::Rule has no coefficient or scale and "
+    reason="gap: C-P3.5 and C-K4.7 admit a change of zero; C-K4.3 allows no fourth. "
+    "spec/logical/declarations.py::Rule has no coefficient or scale and "
     "spec/logical/declarations.py::FORMS no strict form, so rule (ii) cannot be written",
 )
 @pytest.mark.parametrize(("potential", "after", "change", "expected"), RULE_II)
@@ -226,6 +226,7 @@ def test_rule_ii_is_not_rule_i_on_the_planted_cases():
 
 @pytest.mark.xfail(
     strict=True,
+    raises=pytest.fail.Exception,
     reason="gap: C-K4.3 refuses a rule outside the three forms, naming it; spec/logical/declarations.py::Rule "
     "and spec/logical/declarations.py::GameDeclaration accept any form",
 )
