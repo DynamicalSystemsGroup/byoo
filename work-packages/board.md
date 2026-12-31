@@ -181,7 +181,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP28-U8 | study writer | WP28-S12 | merged | | S12, the adapter (`69cf25f6`) |
 | WP28-U9 | study writer | WP28-S13 | merged | | S13, the image (`69cf25f6`) |
 | WP28-U10 | study writer | WP28-S2 | merged | | S2, rules; re-read after WP27's acceptance (`47dd4d60`) |
-| WP28-U11 | study writer | WP28-S4 | review | | S4, roles and authority (C-P5, C-B4, C-B5.10) |
+| WP28-U11 | study writer | WP28-S4 | merged | | S4, roles and authority; re-read after WP27's acceptance (`dd468d04`) |
 | WP28-U12 | study writer | WP28-S9 | review | | S9, actuator and receipts (C-B1 write; C-B5.14 to .16, .26, .27) |
 | WP27-U1 | interface designer | WP27-U1 | merged | | batches 4 and 5's text; approved as written; merged `57b3d91f` (C-B5 0.6) |
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
