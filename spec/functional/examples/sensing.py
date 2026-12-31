@@ -285,7 +285,7 @@ class Post:
         stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items())
         after = Pos(MOVES[u.action]) if u.action in MOVES else None
         change = ex.declared_change(dict.fromkeys(written), after, False)
-        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
