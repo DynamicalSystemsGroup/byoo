@@ -1,0 +1,15 @@
+WP27-U4b: σ only from the declared transition (small unit, after U4; approved by the ACE, WP27-decisions).
+
+Agent: builder, a specification engineer. Model Sonnet. Test first.
+
+Read first: work-packages/briefs/wp26-brief-common.txt (all its rules, the waiting, restoring and mutation-guard rules included; read WP27 for WP26 in its unit-id rule); work-packages/WP27-decisions.md (the U4 rulings: a move has a change when it writes a system of record, sets the assessment's y, or moves the case's stage; `declared_change` reads the declaration, never the state); spec/functional/base.py `declared_change`.
+
+The defect: in the letters, traceability, eligibility and minimal examples (spec/functional/examples/), `actuate` computes `after = tau(...)` for every action in PARAMS, so an action that declares no stage transition still passes a position to `declared_change` and counts σ as a change. Game and sensing take `after` only from the declared transition (TAU, MOVES). Fix: in the four, `after` is the action's declared target when, and only when, the action declares a stage transition; otherwise None. Use the example's own declaration of transitions; add nothing to the base unless one helper removes four copies (then say so).
+
+Red first: a planted case per affected example where it bites (an action with no stage transition and no writes is applied whatever the actuator found, even unreachable), or, where no example has such an action, one planted case on a minimal fixture that shows it; paste the red run on the current dev. Then green. Mutation, red: restore `after = tau(...)` for all actions in one example.
+
+Radius: the four example files, their tests and the fa1 invariants test; anchors in notes/mission-3/examples/*.md re-pinned by line text if they shift (tests/scripts/test_examples_anchors.py). Nothing else.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U4b, branch WP27-U4b from origin/dev after U4's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+
+Report: the red and green runs, the mutation, battery counts (`uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`), tests/scripts in full (background, wait on its notification), check_vocabulary alone then `echo rc=$?` on its own line, ruff check and format --check, anchors, hand lines, head hash. Commit on the branch, no push.
