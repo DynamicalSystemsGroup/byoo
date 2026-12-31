@@ -21,3 +21,7 @@ At about 08:17, on 6.12 (what one tool of the adapter is):
 At about 08:26, on 6.14 (the word *answer*), after the list of reserved words and candidates:
 
 > i want a proposed mapping. i do want a term that is for the category of messages that the core system gets from its various other subsystems. it seems like message passing albeit with a lot of preordained pattering. signal may also be on the table. you can do a little glossary spike. keep in mind we want to stay consistent with the glossary work we've already done. remain intuitive for a user and be technically correct. i am well aware these may conflict so you can tradespace it out.
+
+At about 08:32, shown the ten changes made under the mandate, on item 2 (three glossary lines reworded so that no game is said to have a potential):
+
+> a game can have a potential. we just made it so the game designer has to configure one (or more than one); then we will be encoding rules regarding player moves only being admissible if the expected delta potential change is nonpositive (or even even strictly negative with a coeficient). this is precisely the machinery for making a complex game into a potential game with real convergence results. this is something our tooling needs to support. we are just not forcing every game to use it
