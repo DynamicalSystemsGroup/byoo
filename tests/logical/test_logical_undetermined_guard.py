@@ -250,3 +250,79 @@ def test_a_true_or_false_answer_behaves_as_before(strength, answer, status):
     v = strict_check(lambda x: answer, strength)
     assert v.status == status
     assert CANNOT not in getattr(v, "kinds", ())
+
+
+class Unprintable(Exception):
+    def __str__(self):
+        raise RuntimeError("no text")
+
+
+class Unshowable:
+    def __repr__(self):
+        raise RuntimeError("no repr")
+
+
+def test_a_guard_raising_an_exception_that_cannot_be_printed_is_still_cannot_be_determined():
+    def raising(x):
+        raise Unprintable()
+
+    must = strict_check(raising, "MUST")
+    assert (must.status, must.kinds, must.names) == ("refused", (CANNOT,), ("c",))
+    assert "Unprintable" in dict(must.reasons)["c"]
+    should = strict_check(raising, "SHOULD")
+    assert (should.status, should.warnings) == ("allowed", ((CANNOT, "c"),))
+    assert "Unprintable" in dict(should.reasons)["c"]
+
+
+@pytest.mark.parametrize("strength", ["MUST", "MUST NOT"])
+def test_a_malformed_answer_that_cannot_be_shown_is_still_cannot_be_determined(strength):
+    v = strict_check(lambda x: Unshowable(), strength)
+    assert (v.status, v.kinds, v.names) == ("refused", (CANNOT,), ("c",))
+    assert "Unshowable" in dict(v.reasons)["c"]
+
+
+NAMELESS = {"on": False}
+
+
+class Nameless(type):
+    @property
+    def __name__(cls):
+        if NAMELESS["on"]:
+            raise RuntimeError("no name")
+        return "Nameless"
+
+
+class NamelessError(Exception, metaclass=Nameless):
+    def __str__(self):
+        raise RuntimeError("no text")
+
+
+class NamelessAnswer(metaclass=Nameless):
+    def __repr__(self):
+        raise RuntimeError("no repr")
+
+
+def raises_nameless(x):
+    raise NamelessError()
+
+
+@pytest.mark.parametrize("guard", [raises_nameless, lambda x: NamelessAnswer()])
+def test_a_reason_whose_type_name_cannot_be_read_is_still_cannot_be_determined(guard):
+    NAMELESS["on"] = True
+    try:
+        v = strict_check(guard, "MUST")
+    finally:
+        NAMELESS["on"] = False
+    assert (v.status, v.kinds) == ("refused", (CANNOT,))
+
+
+def test_an_interrupt_raised_while_showing_a_failure_is_not_swallowed():
+    class Interrupting(Exception):
+        def __str__(self):
+            raise KeyboardInterrupt
+
+    def raising(x):
+        raise Interrupting()
+
+    with pytest.raises(KeyboardInterrupt):
+        strict_check(raising, "MUST")
