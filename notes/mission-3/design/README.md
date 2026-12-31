@@ -54,10 +54,11 @@ Ids F1 to F6, Q1 to Q9 and X1 to X7 are the examples and research records' own; 
 | 4 | 4-hookups.md | second | `e2bc5b4d` | hookups: sensor, actuator, oracle (C-B1, C-B2, C-B5) | 6 | 0 |
 | 5 | 5-ledger-and-logs.md | second | `e2bc5b4d` | the ledger and the logs (C-P4, C-B3) | 2 | 0 |
 | 6 | 6-phase-3-findings.md | third | unsent | the findings of the phase 3 studies and two glossary words (C-P1, C-P2, C-B1, C-B2, C-B3, C-B5, the glossary) | 14 | 0 |
+| 7 | 7-potentials.md | fourth | unsent | rules on a move's expected change in potential: the potentials check's gaps (C-P3, C-K4) | 1 | 0 |
 
 The `sent` cell is the short commit at which the batch's request was put to him, or `unsent`; the commit is named by a row of `work-packages/MISSION-3-decisions.md` whose title says sent. A request is a record of what he was asked: the check reads a sent request, and the index's contract cells for its items, at that commit, together with the contracts, `spec/` and the examples record as they stood there, so a later Version or test rename leaves it green. The live request may differ from the sent one only by one added `| **Ruled** |` row.
 
-The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight).
+The requests are in `notes/mission-3/design/requests/`. Totals: fifteen questions and one notice; by kind, change 14, new 2, ruling 3, none 1. Items that share a question share its place: F1 with Q8 (1.3), X2 with X3 (2.2), X4 with X5 (4.5), Q7 with X6 (5.1). Batch 6 is outside the twenty items: its fourteen findings are the Findings table's rows whose Request cell names a question of request 6, each in exactly one question. Batch 6: 14 findings in 14 questions, no notice, put to him in a third sitting (his next session, with the items for his sight). Batch 7: 1 question, no notice, settling P1 and P2 of `potentials-check.md` (item 2, reopened Thu 31 Dec 2026, 08:32), put to him in a fourth sitting with the text that applies request 6's rulings; it is outside the twenty items and the Findings table.
 
 ## The form of a request
 
