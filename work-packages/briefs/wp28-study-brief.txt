@@ -13,6 +13,12 @@ Write notes/mission-3/design/trade-studies/<part>.md in the house form, eight he
 - A contract you find wrong, incomplete or missing is a finding: record it under its own heading in the study's Recommendation (what, which clause, why), never edit a contract.
 - No new dependency: `pyproject.toml` and `uv.lock` unchanged.
 
+HONESTY (the ACE's rule, since the house leans toward own code):
+- Every score cell gives its reason, citing a source (a URL in Sources, a file path, a release note) or a contract clause (`C-xx.n`). "Not measured", "known" or "unconfirmed" is not a reason: confirm it, or score the doubt and say so.
+- A study recommending own code names the outside tool that came closest, and what would flip the choice to it (a criterion's weight, a cell's change, or a fact that would change a score), in the Recommendation.
+- One tie rule across WP28: in both draw sets a tie shares the draw. Weights may be decimals or per hundred.
+- The reviewer will score the two leading alternatives blind, without your scores, and compare: a cell more than one point apart from the blind score needs a reason that survives it.
+
 Radius: your one study file. Nothing else.
 
 Worktree and branch as the PM names them, from origin/dev. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots).

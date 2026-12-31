@@ -1,0 +1,17 @@
+WP28 STUDY REVIEW (common brief; the PM names the study, branch, head and the figures to check in the launch prompt).
+
+Agent: reviewer, fresh to the study (you wrote none of it). Model Sonnet. Read only in the study's worktree; scratch only under /private/tmp/claude-501/s/658110908725/scratchpad/<study>-review/, deleted after. Run nothing inside a reference clone; never git stash.
+
+Read first: work-packages/briefs/wp28-study-brief.txt (what a study must do, including HONESTY); work-packages/WP28-scope-of-work.md (R-2 to R-6, R-8, R-10, R-11) and WP28-decisions.md; the house form (notes/mission-2/architecture/trade-studies/logging-form.md) and the Mission 2 study nearest this one; the research entry for the part; the contracts the study serves, at their Versions; the symbols it cites; docs/vocabulary/glossary.md.
+
+Check, each with evidence:
+1. R-2: the eight headings in order; criteria traced; cited Versions equal the contracts' Version lines at the commit named; each `path::Symbol` exists.
+2. R-3: two or more real alternatives, own code among them, each other traced to a research candidate; each tool's licence and last release verified independently on its public page, with your read date.
+3. R-4: one place named; a core tool shows the absence of a lighter route; nothing proposed that adds a slot or interface beyond the contracts (that is a finding or an overreach).
+4. R-5 and R-6: rerun the totals, the single-weight sweeps and flip points, 20,000 exponential random-weight draws and 20,000 independent per-cell shifts of -1, 0 or +1 clipped 1 to 5, ties sharing the draw in both, at the study's seed, with your own script; any figure outside rounding is a defect, with the correction.
+5. TILT, BLIND: before reading the study's Scores table, score the two leading alternatives yourself on the study's criteria (from the criteria text, the sources and the contracts only), with a reason per cell; then compare. Report each cell more than one point apart and whether the study's reason survives; and each cell whose reason cites no source or clause.
+6. If own code is recommended: the closest outside tool is named, with what would flip the choice to it, and that is honest.
+7. R-10: each finding real, with its clause; each physical choice answered or left as the scope assigns.
+8. R-11: public sources only; the glossary's words, none of section 8's avoided words; no quotation of the chief engineer.
+
+Verdict: PASS, PASS WITH FIXES (each fix exact) or FAIL. Say you opened no private source. A reviewer who proposed a fix does not pass it: a fix round goes to a delta reviewer under this same brief.
