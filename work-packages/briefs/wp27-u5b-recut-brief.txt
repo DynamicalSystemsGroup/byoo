@@ -16,3 +16,8 @@ U5b-2 note from U5b-1's review: `settle` applies a done receipt by setting the p
 U5b-3, the pins (dock gate). `Slow` supplies its due receipts through `receipt input`, and `Lossy` never does. The two pins turned, the status-reading guard pin, the no-receipt plant (a long run: the status stays unknown, one entry per unsettled move), and the unmatched-receipt cases, reported as the ledger event. The R-6 grep for `pending` empty (reword tests/logical/logical_listing_helpers.py:90).
 
 Runs for each slice, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/scripts; ruff; both requirements.py --check; the anchor test. Account for every removed line in `git diff origin/dev...HEAD` (three dots).
+
+U5b-3 additions (the ACE, WP27-decisions, after U5b-2's review):
+- An unmatched receipt is a raised event, and whether it is logged is the game's declared ledger rule (C-K5). byoo's examples that use receipts, and the test world (tests/support/world.py), declare a ledger rule that records `unmatched receipt`, and a test shows it in the ledger.
+- `state_check`'s type check of a guard's answer (`isinstance(v, bool | Undetermined)` in spec/logical/components.py) is guarded, so that an answer whose `__class__` or `__instancecheck__` path raises reads as cannot be determined, with a reason, through `_named`. Red first, a few lines.
+
