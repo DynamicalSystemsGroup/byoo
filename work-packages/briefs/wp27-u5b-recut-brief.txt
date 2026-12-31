@@ -1,0 +1,16 @@
+WP27-U5b RE-CUT: U5b-1, U5b-2, U5b-3 (ACE, WP27-decisions; replaces the single U5b)
+
+The source is the WIP branch WP27-U5b at 296d58958 ("not for merge"). Each slice is cut fresh from origin/dev, after the previous slice merges, and carries the WIP's hunks forward by hand. Never restore whole files. Each slice stays green on its own, gets a fresh review, and merges in order. A slice heading past about 600 hand lines splits again before review. Every fix round is sized first, with a stop at 60.
+
+The ACE's rulings:
+- (a) A twentieth block, `receipt input`: a plain BoundaryAction, not disturbance-tagged, carrying the receipts. gds-core's DST-001 lets a disturbance-tagged input reach Mechanisms only, and `observation` is a Policy. The 18:05 radius exception extends to the edits the new block forces, each file listed in the slice's report. New wires take new ids at the end, with no renumbering.
+- (b) Confirmed: a wire from the receipts to `actuate`, so the stale test reads the settled position; `observation.status` to `state check`, so a guard reads the status; and `key_of(move, held.n)` in the actuator's input. Changed: an unmatched receipt is an `unmatched receipt` ledger event only. There is no `held.unmatched`: C-B5.16's working state is the position, the queued moves and the unknown statuses, and a growing list would be a store.
+- The key: a receipt matches its queued move by case and the move's identity (C-B5.26), or the sending resolution's `held.n` where the move has none. A receipt for a settled or unknown move changes nothing, and the ledger event reports it.
+
+U5b-1, the pure core (about 150 lines). base.py: `Receipt`, `Queued`, `HeldState.queue` (default empty), `UNKNOWN`, `key_of`, `status_of`, and a pure `settle()` driven by the move transition table. tests/functional/test_receipt_settle.py: the settle table (done, mismatch, compensated, deferred, staged, settled, unknown key), red first by a mutation. No wiring, no fills, and no change to how a run behaves. No `held.unmatched`.
+
+U5b-2, the receipt input. byoo.py: the `receipt input` block, the `Receipts` type, and its wires to `observation`, `actuate` and `advance`; `observation.status` to `state check`; `Belief.actuation`. binding.py and components.py: observation and advance settle, advance queues a queued move, the state check passes `actuation`, and `raise events` emits `unmatched receipt`. Every resolve caller gives the third input. The six spec examples' fills, the spec-table tests, and the records the block and wires force. If this passes about 600 lines, split it (for example, the block and wires with the fills first, then the forced records).
+
+U5b-3, the pins (dock gate). `Slow` supplies its due receipts through `receipt input`, and `Lossy` never does. The two pins turned, the status-reading guard pin, the no-receipt plant (a long run: the status stays unknown, one entry per unsettled move), and the unmatched-receipt cases, reported as the ledger event. The R-6 grep for `pending` empty (reword tests/logical/logical_listing_helpers.py:90).
+
+Runs for each slice, one at a time in the background: tests/functional; tests/logical with tests/contract_examples; tests/scripts; ruff; both requirements.py --check; the anchor test. Account for every removed line in `git diff origin/dev...HEAD` (three dots).

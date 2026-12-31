@@ -10,7 +10,7 @@ Written Wed 30 Dec 2026, 23:14 by PM13, at the ACE's request. PM13 ran WP27 and 
 | WP27-U5c + WP27-U5e | merged | `67007d1e` | merged after one gate (rc 0, CI green) | none |
 | WP28-U10, S2 rules | merged | `47dd4d60` | merged after a delta review and the gate | add S2's finding 1 to the findings batch; re-read after WP27's acceptance |
 
-U5b (building after its phase 0 plan, about 410 lines; the ACE's calls in WP27-decisions: two new wires with new ids at the end, the 18:05 radius exception extended to the records they force, a receipt keyed by the move's identity or the sending `held.n` carried out on the actuation, and a receipt naming no queued move reported in the reply) and U5f were launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
+U5b (blocked by gds-core's DST-001, then re-cut by the ACE into U5b-1, U5b-2 and U5b-3, brief `work-packages/briefs/wp27-u5b-recut-brief.txt`; the WIP branch `WP27-U5b` at `296d58958` is the source of their hunks and never merges; U5b-1 is building) and U5f were launched by PM13 at the ACE's call; PM14 takes them over in flight. No other unit is in flight. Remove each worktree, branch and `ci/` branch after its merge.
 
 ## Order
 
