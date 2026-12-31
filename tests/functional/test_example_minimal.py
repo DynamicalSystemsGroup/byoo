@@ -134,9 +134,9 @@ def test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_a
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
-def test_actuate_queues_the_move_when_the_systems_of_record_do_not_answer_and_nothing_moves():
+def test_actuate_queues_the_move_when_the_systems_of_record_return_no_receipt_and_nothing_moves():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
-    silent = Shock(disposition="no answer")
+    silent = Shock(disposition="no receipt")
     y = run(
         Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
     )

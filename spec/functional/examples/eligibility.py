@@ -487,7 +487,7 @@ class Board:
             else None
         )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
-        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         if u.action == "amend":

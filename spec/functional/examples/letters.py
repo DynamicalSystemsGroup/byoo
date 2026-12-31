@@ -514,7 +514,7 @@ class Office:
             else None
         )  # the declared transition of an action of a case, none for an action that declares none
         change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
-        kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
+        kind = ex.actuation_state(bool(change), shock.disposition != "receipt", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}
         for k, value in writes.items():

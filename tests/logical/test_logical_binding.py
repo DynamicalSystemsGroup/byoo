@@ -307,7 +307,7 @@ SCRIPTS = {
     ],
     "silent systems of record": [
         OPEN,
-        ("rae", "submit", "c1", {}, Shock(disposition="no answer")),
+        ("rae", "submit", "c1", {}, Shock(disposition="no receipt")),
         OPEN,
     ],
     "refusals": [
@@ -367,7 +367,7 @@ def drive(script, reference, world, binding):
         )
         x, vx = a.resolve(x, lask(*move, shock=shock))
         sent = world.disturbance(
-            outside=shock and shock.change, disposition=shock.disposition if shock else "answer"
+            outside=shock and shock.change, disposition=shock.disposition if shock else "receipt"
         )
         y, vy = b.resolve(y, lask(*move, shock=sent))
         resolutions.append((x, vx, y, vy))

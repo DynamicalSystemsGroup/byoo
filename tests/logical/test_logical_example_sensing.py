@@ -47,7 +47,7 @@ CASES = {
     "anomaly exactly at the plausible change": (x0(a=15.0), ["accept", "flag"]),
     "refusals": (
         x0(),
-        ["confirm", "reject", ("accept", Shock(disposition="no answer")), "accept"],
+        ["confirm", "reject", ("accept", Shock(disposition="no receipt")), "accept"],
     ),
 }
 
