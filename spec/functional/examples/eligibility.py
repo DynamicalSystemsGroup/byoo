@@ -89,8 +89,6 @@ from functional.model import Binding, Filling, Tier
 VERSION = "1"
 """The game's version, in force in every entry it persists."""
 A_Y = "a_y"
-ASSESSMENTS = frozenset({A_Y})
-"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 """The assessment, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
 """The domain's variables, held per amendment case."""
@@ -177,6 +175,8 @@ GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
 METRIC = "unexpected changes"
 BETA = ("draft", "released", "cases")
 """β: the metric's input names, each bound to the variable of its name (C-K3); none to σ."""
+ASSESSMENTS = frozenset({A_Y}) if METRIC else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0.0,)
 """The acceptable range ε."""
 RULES = {"amend": "elementwise"}
@@ -471,7 +471,7 @@ class Board:
         after = (
             tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
         )  # a declared action of a case
-        change = ex.declared_change(dict.fromkeys(written), before, after, u.action in ASSESSMENTS)
+        change = ex.declared_change(dict.fromkeys(written), after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}

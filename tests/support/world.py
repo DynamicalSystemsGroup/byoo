@@ -320,7 +320,7 @@ class Actuator:
         assesses = (
             self.decl.metric is not None and self.decl.action(u.action) is None
         )  # the metric part supplies it
-        change = ex.declared_change(dict.fromkeys(names), before, after, assesses)
+        change = ex.declared_change(dict.fromkeys(names), after, assesses)
         kind = ex.actuation_state(
             bool(change), shock.disposition != "answer", self._stale(d.reads, held)
         )

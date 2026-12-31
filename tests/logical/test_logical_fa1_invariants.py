@@ -826,3 +826,12 @@ def test_a_move_whose_only_change_is_the_stage_is_queued_when_unreachable_and_st
     assert v["actuate.move_result"] == MoveResult("queued")
     _, v = ev.resolve(x, ask("sol", "return", "c1"), late=sent)
     assert v["actuate.move_result"] == MoveResult("stale")
+
+
+def test_a_stage_only_move_is_stale_even_where_a_late_move_put_the_case_at_its_target():
+    x = play([*TO_SIGNING, SIGN, TAKE_READING])
+    _, binding = machine()
+    ev = Evaluator(binding, **BASE)
+    back, _ = ev.resolve(x, ask("sol", "return", "c1"))  # c1 is at drafting, where return leads
+    _, v = ev.resolve(x, ask("sol", "return", "c1"), late=back)
+    assert v["actuate.move_result"] == MoveResult("stale")

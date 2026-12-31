@@ -136,8 +136,7 @@ def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
     assert vy["actuate.move_result"].kind == "applied" and vy["actuate.move_result"].written == ()
     _, vz = a.resolve(x, ask("flag", case="c2"), late=other)
     _, vw = b.resolve(x, ask("flag", case="c2"), late=other)
-    # the late move put c2 where flag leads: flag changes nothing there, so it is applied without the stale test
-    assert vz["actuate.move_result"].kind == vw["actuate.move_result"].kind == "applied"
+    assert vz["actuate.move_result"].kind == vw["actuate.move_result"].kind == "stale"
 
 
 def reading(*extra):

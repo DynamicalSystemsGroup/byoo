@@ -274,9 +274,8 @@ class Post:
         u, written = d.move, tuple(sorted(WR.get(d.move.action, ())))
         moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
         stale = moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items())
-        before = held.sigma.get(u.case)
         after = Pos(MOVES[u.action]) if u.action in MOVES else None
-        change = ex.declared_change(dict.fromkeys(written), before, after, False)
+        change = ex.declared_change(dict.fromkeys(written), after, False)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}

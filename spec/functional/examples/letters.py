@@ -91,8 +91,6 @@ from functional.base import (
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
-ASSESSMENTS = frozenset({A_Y})
-"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 """The assessment, which the base supplies with the metric part."""
 K = ("request", "draft", "signature")
 """The domain's variables, held per case; none is derived."""
@@ -161,6 +159,8 @@ GRANTS = frozenset(
 METRICS = ("missing parts", "stages to go")
 BETA = {"missing parts": ("request", "draft", "signature"), "stages to go": ("σ",)}
 """β_i: each metric's input names, each bound to the variable of its name or to σ (C-K3, C-K4)."""
+ASSESSMENTS = frozenset({A_Y}) if METRICS else frozenset()
+"""The actions the game declares as assessments, whose change is y: those the metric part supplies."""
 EPS = (0.0, 0.0)
 """The acceptable ranges ε."""
 RULES = {"write": "directional", "finish": "elementwise", "sign": "inform only"}
@@ -484,7 +484,7 @@ class Office:
         after = (
             tau(u.action, before, u.params) if u.case is not None and u.action in PARAMS else None
         )  # a declared action of a case
-        change = ex.declared_change(writes, before, after, u.action in ASSESSMENTS)
+        change = ex.declared_change(writes, after, u.action in ASSESSMENTS)
         kind = ex.actuation_state(bool(change), shock.disposition != "answer", stale)
         if kind != "applied":
             return {"move_result": MoveResult(kind), "world": world}

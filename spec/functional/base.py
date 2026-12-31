@@ -331,17 +331,18 @@ class MoveResult:
 
 
 def declared_change(
-    writes: Mapping[str, object], before: Pos | None, after: Pos | None, assesses: bool
+    writes: Mapping[str, object], after: Pos | None, assesses: bool
 ) -> tuple[str, ...]:
     """What a move declares it changes: the variables it writes, its case's position, and y for an assessment.
 
-    ``before`` and ``after`` are the case's position and the position its declared transition leads to; a move
-    that changes it has a stage transition, named ``σ``. ``assesses`` is true for the assessment, an action of no
-    case whose change is y. A move that changes nothing (a read or an execute) has none (C-B5.14, C-B5.16).
+    ``after`` is the position its declared transition leads to, none for an action with no transition. A declared
+    transition is a change whatever the case's position now, a stage transition named ``σ``: the stale test reaches
+    the position (C-B5.14, C-B5.16). ``assesses`` is true for the assessment, whose change is y. A move that
+    declares none (a read or an execute) changes nothing.
     """
     return (
         *sorted(writes),
-        *(("σ",) if after is not None and after != before else ()),
+        *(("σ",) if after is not None else ()),
         *(("y",) if assesses else ()),
     )
 
