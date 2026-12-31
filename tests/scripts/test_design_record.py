@@ -1551,7 +1551,8 @@ def history_of_index(root: Path = ROOT) -> list[str]:
         if shown.returncode == 0:
             texts.append(shown.stdout)
     if log:
-        texts.append((root / HISTORY_FILE).read_text(encoding="utf-8"))  # the working copy is the head
+        head = (root / HISTORY_FILE).read_text(encoding="utf-8")  # the working copy is the head
+        texts.append(head)
     return texts
 
 
