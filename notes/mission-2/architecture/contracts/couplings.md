@@ -248,7 +248,7 @@ Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do 
 
 - The slot holds the glossary's couplings, each an oracle in a slot: an optional rule that answers one question over named facts. A coupling declares its label, name and version (`README.md` section 6); the named condition of the rules it answers; the facts it reads, each by a declared name, with a schema from the ontology the user brings that says what the fact means and what values it takes; and the schema of its answer. What answers behind the declaration (code, a solver, an AI model, a service) is free and hidden, outside the game's machinery.
 - The base requires: nothing. The slot may be empty; the game profile says couplings or none.
-- The base offers: at assembly, the check of each declaration; at run time, the facts each coupling reads, from the state the check reads, and its answer to the guard on the condition it answers (C-P2.5), at an act's state check, and at a listing's row the first time in an adapter session and again once a fact it reads has changed, the answer otherwise kept with its reason (C-B5.4). The facts are among the state check's inputs (C-P2.6), so none is about the actor. The base composes nothing: the answer is the coupling's.
+- The base offers: at assembly, the check of each declaration; at run time, the facts each coupling reads, from the state the check reads, and its answer to the guard on the condition it answers (C-P2.5), at an act's state check, and at a listing's row where no answer is kept or a fact it reads has changed, the answer otherwise kept with its reason (C-B5.4). The facts are among the state check's inputs (C-P2.6), so none is about the actor. The base composes nothing: the answer is the coupling's.
 - Not here: a coupling written as text, and the comparison of two couplings' results (request 6, 6.7 (c), not ruled in); the six joins, which this slot does not hold (C-K7.8), so the rule of `README.md` section 6 that a coupling refers to its two parts, and K-S1 to K-S4, are theirs.
 
 **Invariants.**
@@ -270,7 +270,7 @@ Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do 
 
 **Revision 0.2 to 0.3 (31 Dec 2026, his ruling 15:47, Q1, as the ACE read it, and WP30-decisions, 16:07; his review pending).** Interface (a coupling answers at an act's state check; a listing calls none, C-B5.4) (`work-packages/WP30-U10-trace.md`).
 
-**Revision 0.3 to 0.4 (his ruling, 31 Dec 2026, 17:16 (2), as the ACE read it; his review pending).** Interface: a listing's row calls a coupling the first time in an adapter session and when a fact it reads changes, and otherwise reuses the answer kept with its reason (C-B5.4), replacing *a listing calls none* (`work-packages/WP30-U13a-trace.md`).
+**Revision 0.3 to 0.4 (his ruling, 31 Dec 2026, 17:16 (2), as the ACE read it; his review pending).** Interface: a listing's row calls a coupling where no answer is kept or a fact it reads has changed, and otherwise reuses the answer kept with its reason (C-B5.4), replacing *a listing calls none* (`work-packages/WP30-U13a-trace.md`).
 
 **Rests on.** F-B2, F-B8, F-B12, F-B20, F-I7; LB2, LB6, LB8; LR-6; mission R-7; the glossary's *coupling* and *oracle*; C-P2.5, C-P2.6, C-K2.3, C-B2.5, C-B2.6, C-B2.8; trade study S7 (`notes/mission-3/design/trade-studies/coupling-slot.md`), whose finding this contract answers.
 
