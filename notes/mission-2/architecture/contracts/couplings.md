@@ -140,7 +140,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 **Revision 0.2 to 0.3 (30 Dec 2026, his ruling 14:17, 2.2).** C-K4.7.
 
-**Revision 0.3 to 0.4 (31 Dec 2026, his ruling 09:51, 7.1).** Interface; C-K4.2 to C-K4.8: several rules for one action, the move admitted only if each holds and each broken one named; C-P3.5's fourth form, which departs from mission G4's three settings by that ruling (`MISSION-2.md` is cited, not edited); and a rule bound universally, to every action, or contextually, to the actions its entries name, both declarable, which is his addition at 09:51, beyond request 7's four options. The cross-reference to the sequencing engine's E-8.
+**Revision 0.3 to 0.4 (31 Dec 2026, his ruling 09:51, 7.1).** Interface; C-K4.2 to C-K4.8: several rules for one action, the move admitted only if each holds and each broken one named; C-P3.5's fourth form, which departs from mission G4's three settings by that ruling (`MISSION-2.md` is cited, not edited); a rule bound universally, to every action, or contextually, to the actions its entries name, both declarable, which is his addition at 09:51, beyond request 7's four options; and C-K4's Interface (a rule judges moves only; the ACE's reading, 10:07) and C-K4.3 (one binding per rule). The cross-reference to the sequencing engine's E-8.
 
 **Rests on.** F-B2, F-B6, F-B13, F-B14, F-B18, F-B20, F-C10; LB8, LB9; CA-10, CA-17, CA-28; rec 1 (the vector a versioned declaration holding the rules); rec 3 (measure output as declared); K-S1 to K-S4. Open point 9 (the acceptable-range gate) and point 14 (the cost of the estimate across a listing) are the fit check's and phase 3's.
 
