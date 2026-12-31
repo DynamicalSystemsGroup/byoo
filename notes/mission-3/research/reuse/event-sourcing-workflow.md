@@ -2,17 +2,19 @@
 
 WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judges the tools of this family against byoo's contracts (`notes/mission-2/architecture/contracts/`) and the sequencing engine's functions (`notes/mission-3/design/sequencing.md`, E-1 to E-12), and recommends nothing: the shortlist is U6's. Read on Thu 31 Dec 2026 (`TZ=America/New_York date`), every page public. Source ids from WP30's `notes/mission-3/research/sequencing/sources-ledgers.md` (F4, D1) are cited, not repeated. The trace is `work-packages/WP32-U4-trace.md`.
 
-**What the family is.** Two kinds of tool. An *event store* keeps every change as an immutable event appended to a *stream* (one ordered sequence, often one per entity), and rebuilds current state by replaying it. Appends carry an *expected version*: the append succeeds only if the stream is still at the version the writer read, which is *optimistic concurrency*. A *projection* is a view built by reading streams. Event-sourcing frameworks add the *aggregate*, an entity whose state is replayed from its stream, and its *command handler*, which takes a *command* (a request to change it), decides, and emits events or rejects it. A *durable workflow* engine (also *durable execution*) runs a program whose progress is checkpointed, so that after a crash it resumes where it stopped; its outside calls are *activities* or *steps*, each with timeouts and retries, and its record of progress is its *history*. *Idempotent* means a repeat changes nothing more. *Source-available* means the source can be read but the licence is not an open-source one.
+Judged against dev at `4c7f8d7e6`: C-B1 0.7, C-B2 0.6, C-B3 0.8, C-B5 0.14, C-P2 0.8, C-P4 0.6.
 
-**Why it bears on byoo.** byoo's ledger is an append-only record per case with a chain (C-B3.8), handed to a pipeline the custodian binds (C-B3.17); admission is a decision on a call that yields events (C-B5.7 to C-B5.11, C-B5.18); a move is a small state machine that waits for a receipt (C-B5.25); and an execute hands an oracle a job and reads its answer later, within a bound (C-B2.6, C-B5.37). Each has a twin in this family.
+**What the family is.** Two kinds of tool. An *event store* keeps every change as an immutable event appended to a *stream* (one ordered sequence, often one per entity), and rebuilds current state by replaying it. Appends carry an *expected version*: the append succeeds only if the stream is still at the version the writer read, which is *optimistic concurrency*. A *projection* is a view built by reading streams. Event-sourcing frameworks add the *aggregate*, an entity whose state is replayed from its stream, and its *command handler*, which takes a *command* (a request to change it), decides, and emits events or rejects it. A *durable workflow* engine (also *durable execution*) runs a program whose progress is checkpointed, so that after a crash it resumes where it stopped; its outside calls are *activities* or *steps*, each with timeouts and retries, and its record of progress is its *history*. *Idempotent* means a repeat changes nothing more. *Source-available* means the source can be read but the licence is not an open-source one. Tool-specific words: a *notification log* (the eventsourcing library) numbers every event of an application in commit order; a *dynamic consistency boundary* (Axon) checks an append against the events a query over tags selects, not one stream's version; *BPMN* is a standard notation for business processes, and an *incident* (Zeebe) is a failed job held for a person; a *virtual object* (Restate) is keyed state with one writer per key; a *partition* (Kafka) is one ordered log, an *offset* an entry's place in it, and a *KIP* a Kafka improvement proposal; *JVM* is the Java virtual machine.
+
+**Why it bears on byoo.** byoo's ledger is an append-only record per case with a chain (C-B3.8), handed to a pipeline the custodian binds (C-B3.17); admission is a decision on a call that yields events (C-B5.7 to C-B5.11, C-B5.18); a move is a small state machine that waits for a receipt (C-B5.25); and an execute hands an oracle a job whose answer returns later as a signal, held under the move's identity (C-B5.34, C-B5.37). Each has a twin in this family.
 
 **Searched beyond the named list.** The eventsourcing library (Python), DBOS, Restate and Apache Kafka have entries. Marten, Message DB, Cadence, Prefect and Dagster are set aside at the end, each with its reason. Searched: the vendors' documentation and release pages, PyPI and GitHub's release and repository records.
 
 **The four questions, read across the family.**
 
-1. *The ledger and the custodian's logs on an event store (C-B3, C-P4).* Yes, as the custodian's pipeline, with no contract changed: one stream per case gives each case its chain (C-B3.8), an append at the expected version means the pipeline knows the predecessor it links to, and an append retried with the same event ids is idempotent, which is C-B3.5 and C-B3.13's safe retry. No store here builds byoo's hash: the base builds the content hash (C-B3.4) and the pipeline supplies the predecessor's (C-B3.8), as written. A projection may serve reporting outside the base. A projection that rebuilt the rig's working state from the ledger would break C-P4.6, a change to a contract's meaning.
+1. *The ledger and the custodian's logs on an event store (C-B3, C-P4).* Yes, as the custodian's pipeline, with no contract changed: one stream per chain (each case's, and the one chain of no case) holds the entries (C-B3.8). The engine writes each predecessor's hash from the head it keeps (C-B3.8, C-B5.16; his ruling of 31 Dec 2026, 15:47 (8.1 (b))); an append at the expected version lets the store refuse a fork, and a retry resends the entry as written (C-B3.13), which an append with the same event ids makes idempotent (C-B3.5). No store here builds byoo's hashes: the base builds both (C-B3.4, C-B3.8). A projection may serve reporting outside the base. A projection that rebuilt the rig's working state from the ledger would break C-P4.6, a change to a contract's meaning.
 2. *Admission as an aggregate's command handler.* Only in part. A command handler decides and emits events, but three things differ. A rejected command emits nothing, where byoo logs refusals as the ledger slot says (C-B5.18, C-P4.1) and a refused request keeps its sequence index (C-B5.33), as Fabric keeps its invalid transactions in the block (F4). The aggregate's state comes from its own stream, where byoo's facts are read from systems of record through adapters with version tokens (C-B1.1, C-B1.2, C-B5.9). And replaying the ledger to rebuild state is ruled out (C-P4.6). An aggregate can hold the case's position and its queued moves in a store of its own, which C-B5.16 leaves to phase 3; it cannot be the ledger.
-3. *An execute's job, with its bound (C-B2.6), and the move's state machine on a durable workflow.* The job fits well behind the oracle: what the machine behind an oracle does is the custodian's provisioning (C-B2.8). Temporal's activity timeouts bound one attempt and the whole call, and a result reported after a timeout is discarded, as C-B2.6 discards a late answer. A move's machine (C-B5.25) fits a workflow that waits for a receipt with no timeout (C-B5.16). The global sequence does not fit: these engines order per workflow or per key, where byoo fixes one sequence over every case and batch (C-B5.33, C-P4.8).
+3. *An execute's job, with its bound (C-B2.6), and the move's state machine on a durable workflow.* The job fits well behind the oracle: what the machine behind an oracle does is the custodian's provisioning (C-B2.8). Temporal's activity timeouts bound one attempt and the whole call, but they are the oracle's own (C-B2.8); byoo's bound and the entry of an execute's answer as a signal at its own index are C-B2.6, C-B5.34 and C-B5.37's. A move's machine (C-B5.25) fits a workflow that waits for a receipt with no timeout (C-B5.16). The global sequence does not fit: these engines order per workflow or per key, where byoo fixes one sequence over every case and batch (C-B5.33, C-P4.8).
 4. *Licences.* KurrentDB is source-available (Kurrent License v1); from 26.2 a multi-node deployment needs a paid key, and a single node stays free. Axon Framework's core is Apache-2.0, but Axon Server's free plan is for development only, and its connector moved to the commercial Axoniq Framework in 5.1. Temporal is MIT. Zeebe's source is under the Camunda License 1.0, and since 8.6 production use needs the Enterprise licence. Restate's server is Business Source License 1.1, which allows one's own production use.
 
 | Candidate | Fit | Licence | Live | Python reach |
@@ -32,9 +34,9 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Fit.** Carries a part: the ledger's pipeline (C-B3), and the custodian's logs, one line per call (C-B3.16). No fit to admission, the state machines or sequencing: the store orders commits, while byoo fixes each sequence index before resolution (C-B5.33).
 
-**Meets as they stand.** C-B3.8 (one stream per case; the expected version names the predecessor); C-B3.5 and C-B3.13 (a retry with the same ids writes no duplicate); C-B3.17 and C-P4.3 (the store and its retention are the custodian's); C-B3.14 (the payload is opaque to the store); WP30-decisions 16:12 (entries of no case go to a chain of no case, which is one more stream).
+**Meets as they stand.** C-B3.8 (one stream per chain, a case's or the chain of no case; the expected version refuses an append that would fork a chain the engine links); C-B3.5 and C-B3.13 (a retry with the same ids writes no duplicate); C-B3.17 and C-P4.3 (the store and its retention are the custodian's); C-B3.14 (the schema version is the bundle's, independent of the store); WP30-decisions 16:12 (entries of no case go to a chain of no case, which is one more stream).
 
-**Would change.** Nothing, if it stays the pipeline. Taking the all-events commit position as the sequence index would revise C-B5.33 and C-B5.29, under which a refusal at entry takes no index (WP30-decisions 09:41 (3), shown to him): contract's meaning. Building working state from a projection of the ledger revises C-P4.6: contract's meaning. Letting a stream's revision stand in for the hash chain revises C-B3.8 and C-B3.9, his ruling of 30 Dec 2026, 14:35 (5.1): contract's meaning.
+**Would change.** Nothing, if it stays the pipeline. Taking the all-events commit position as the sequence index would revise C-B5.33 (indices fixed in the batch before resolution, a refused request keeping its index) and C-B5.29 (a refusal at entry takes none; WP30-decisions 09:41 (3)): contract's meaning. Building working state from a projection of the ledger revises C-P4.6: contract's meaning. Letting a stream's revision stand in for the hash chain revises C-B3.8 and C-B3.9, his ruling of 30 Dec 2026, 14:35 (5.1) and of 31 Dec 2026, 15:47 (8.1 (b)): contract's meaning.
 
 **Licence.** Kurrent License v1: use, copying and derivative works are allowed, but the software may not be offered as a hosted service, and its licence-key mechanisms may not be circumvented. Not open source. From 26.2, multi-node deployments, archiving and encryption at rest need an Enterprise key; a single node stays free for production, and 26.1 and earlier keep their terms.
 
@@ -42,7 +44,7 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Python reach.** Client only: kurrentdbclient 1.3.6 of 31 Oct 2026, BSD-3-Clause, synchronous and asynchronous.
 
-**Sources.** <https://docs.kurrent.io/server/v25.1/features/streams.html>; <https://docs.kurrent.io/clients/python/v1.3/appending-events.html>; <https://docs.kurrent.io/clients/python/>; <https://github.com/kurrent-io/kurrentdb/blob/master/LICENSE.md>; <https://kurrentdb.kurrent.io/blog/licensing-in-kurrentdb-v26-2-and-beyond-what-s-free-and-what-s-licensed>; <https://github.com/kurrent-io/kurrentdb/releases>; <https://pypi.org/project/kurrentdbclient/>; <https://www.kurrent.io/case-studies>. All read 2026-12-31.
+**Sources.** <https://docs.kurrent.io/server/v25.1/features/streams.html>; <https://docs.kurrent.io/clients/python/v1.3/appending-events.html>; <https://docs.kurrent.io/clients/python/>; <https://github.com/kurrent-io/kurrentdb/blob/master/LICENSE.md>; <https://kurrentdb.kurrent.io/blog/licensing-in-kurrentdb-v26-2-and-beyond-what-s-free-and-what-s-licensed>; <https://github.com/kurrent-io/kurrentdb/releases>; <https://pypi.org/project/kurrentdbclient/>; <https://www.kurrent.io/>. All read 2026-12-31.
 
 ## eventsourcing (the Python library)
 
@@ -50,7 +52,7 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Fit.** Carries a part: the ledger's pipeline in-process, or the store of the rig's working state (C-B5.16). The notification log, numbered in commit order across every aggregate, is the nearest thing in the family to byoo's one sequence across cases (C-B5.33), but it numbers commits, not items before resolution. Admission fits only as question 2 says.
 
-**Meets as they stand.** C-B3.8 (the version check per case's aggregate); C-B3.17 (the store is the custodian's); C-B5.16 (a working-state store, its form phase 3's); C-B1.11 and C-B5.19 hold if it sits behind a binding, outside the core.
+**Meets as they stand.** C-B3.8 (the version check per chain refuses a fork of a chain the engine links); C-B5.16 (a working-state store, its form phase 3's); C-B3.17 holds if it sits in the custodian's pipeline, outside the core.
 
 **Would change.** As KurrentDB's entry: nothing as pipeline or working-state store, and C-P4.6 (contract's meaning) if the working state were replayed from the ledger. Writing admission as aggregate command methods needs refusals logged beside them (C-B5.18), which the library does not do.
 
@@ -70,25 +72,25 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Meets as they stand.** As eventsourcing's entry for the pipeline (C-B3.8, C-B3.17); C-B5.7's order fits a handler that runs the checks before appending.
 
-**Would change.** A rejected command emits no event, so refusals must be logged beside it (C-B5.18). Entities replayed from the ledger revise C-P4.6: contract's meaning. It is JVM only, so a Python rig reaches it only over the network, through a binding outside the core (C-B1.11).
+**Would change.** A rejected command emits no event, so refusals must be logged beside it (C-B5.18). Entities replayed from the ledger revise C-P4.6: contract's meaning. It is JVM only, so a Python rig reaches it only over the network, outside the core (C-B3.17; the pipeline is the custodian's).
 
-**Licence.** Axon Framework's core is Apache-2.0. From 5.1 the Axon Server connector, the distributed command and query buses and the dead-letter queue are in the commercial Axoniq Framework. Since 2025.2 (December 2025) Axon Server shows the AxonIQ Software Subscription Agreement: the free Developer plan is for development and testing, and running past 14 days, or in production, needs a paid plan.
+**Licence.** Axon Framework's core is Apache-2.0. From 5.1 the Axon Server connector, event storage on Axon Server, the distributed command and query buses and the dead-letter queue are in the commercial Axoniq Framework, under the Axoniq Terms of Service, with a 14-day evaluation for company use. Since 2025.2 Axon Server shows the AxonIQ Software Subscription Agreement: the free Developer plan is for development and testing, and running past 14 days, or in production, needs a paid plan.
 
 **Maturity and liveness.** Axon Framework 5.4.4 of 30 Dec 2026; Axon Server 2026.0 (Java 21 minimum). The pages read name no production users.
 
 **Python reach.** None from AxonIQ; an extension project of the eventsourcing library reaches Axon Server.
 
-**Sources.** <https://github.com/AxonIQ/AxonFramework>; <https://docs.axoniq.io/axon-framework-reference/5.1/release-notes/major-releases/>; <https://docs.axoniq.io/axon-framework-reference/5.1/commands/command-handlers/>; <https://docs.axoniq.io/axon-server-reference/v2026.0/rn-as-major-releases/>; <https://discuss.axoniq.io/t/sudden-license-change-of-axon-server/6539>. All read 2026-12-31.
+**Sources.** <https://github.com/AxonIQ/AxonFramework>; <https://docs.axoniq.io/axon-framework-reference/5.1/release-notes/major-releases/>; <https://docs.axoniq.io/axon-framework-reference/5.1/commands/command-handlers/>; <https://docs.axoniq.io/axon-framework-reference/5.1/framework-comparison/>; <https://docs.axoniq.io/axon-server-reference/v2026.0/rn-as-major-releases/>; <https://discuss.axoniq.io/t/sudden-license-change-of-axon-server/6539>. All read 2026-12-31.
 
 ## Temporal
 
-**What it is.** A durable-workflow engine: a server, persisted in Cassandra, MySQL or PostgreSQL (SQLite for development only), and SDKs. A workflow's code is replayed from its history, so it must be deterministic. Activities carry four timeouts (schedule-to-start, start-to-close, schedule-to-close and heartbeat) and retry settings. A running workflow takes *updates* (tracked writes; a validator may reject one before it reaches the history), Temporal *signals* (asynchronous messages, not the glossary's *signal*) and read-only queries. One open run per workflow id. A history ends the run past 51,200 events or 50 MB, and continue-as-new starts a fresh one.
+**What it is.** A durable-workflow engine: a server, persisted in Cassandra, MySQL or PostgreSQL (SQLite for development only), and SDKs. A workflow's code is replayed from its history, so it must be deterministic. Activities carry four timeouts (schedule-to-start, start-to-close, schedule-to-close and heartbeat) and retry settings. A running workflow takes *updates* (tracked writes; a validator may reject one before it reaches the history), Temporal *signals* (asynchronous messages, not the glossary's *signal*) and Temporal queries (reads of a workflow from outside, not the glossary's *query*). One open run per workflow id. A history ends the run past 51,200 events or 50 MB, and continue-as-new starts a fresh one.
 
 **Fit.** Carries a part: the oracle's job for an execute (C-B2, C-B5.37) and a move's machine (C-B5.25). A workflow per case could hold the case's working state, one writer at a time (C-B5.16). A move's workflow must still take its receipt from the base, at the receipt's sequence index (C-B5.27, C-B5.34), and not straight from the actuator. It does not carry sequencing: it orders messages per workflow, not one sequence over every case (C-B5.33), and a single sequencing workflow would meet the history limit.
 
-**Meets as they stand.** C-B2.6 (an activity's timeouts bound the call; a result after the timeout is discarded); C-B2.8 and C-B5.37 (the oracle takes the job and holds the answer, and byoo keeps none between calls); WP30-decisions 15:27 (a first execute awaits only the taking of the job, which a started workflow is); C-B5.16 (a queued move waits with no timeout from the base; a workflow can wait for a receipt indefinitely).
+**Meets as they stand.** C-B2.6 (byoo's bounds); C-B2.8 (the job and its timeouts are the custodian's); C-B5.34 and C-B5.37 (the workflow's result reaches byoo as an execute's answer, a signal held under the move's identity; the execute's call awaits only the taking of the job, which a started workflow is); C-B5.16 (a queued move waits with no timeout from the base; a workflow can wait for a receipt indefinitely).
 
-**Would change.** Nothing, behind the oracle. If byoo itself held an execute's answer in a workflow, that is option (b) of WP30-decisions 15:14, which reopens "not pooled" (C-B5.34) and C-B5.16 (WP30-decisions 15:20 (1)): contract's meaning, his. Admission in an update validator leaves no record of a refusal in the history, so byoo's own refusal log stays (C-B5.18).
+**Would change.** Nothing, behind the oracle. Holding the answers byoo now holds (C-B5.34; his ruling of 31 Dec 2026, 15:47 (Q2 (b))), or a case's working state, in a workflow is how the working state is held, which C-B5.16 leaves to phase 3: low-level call. Admission in an update validator leaves no record of a refusal in the history, so byoo's own refusal log stays (C-B5.18).
 
 **Licence.** MIT, server and Python SDK.
 
@@ -122,9 +124,9 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Fit.** Carries a part: the oracle's job for an execute, in-process. The id's repeat rule resembles C-B5.26, but its scope is the application, where byoo's, like Canton's (D1), is the submitter's: the actor and the case. A refused decision in byoo spends no identity.
 
-**Meets as they stand.** C-B2.6 and C-B2.8, behind the oracle; C-B5.37 (the oracle holds the job and its answer).
+**Meets as they stand.** C-B2.6 and C-B2.8, behind the oracle; C-B5.34 and C-B5.37 (the oracle runs the job; its answer returns to byoo as a signal).
 
-**Would change.** Nothing behind the oracle. Using its workflow ids as byoo's identities would revise C-B5.26's scope (his ruling, 31 Dec 2026, 07:57 (6.3)): contract's meaning.
+**Would change.** Nothing behind the oracle. Using its workflow ids as byoo's identities would revise C-B5.26's scope (WP28-decisions, 31 Dec 2026, 07:57 (6.3)): contract's meaning.
 
 **Licence.** MIT (the library); its Conductor and enterprise extensions are optional add-ons, whose terms were not read.
 
@@ -138,7 +140,7 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **What it is.** A durable-execution server with SDKs. A *virtual object* is keyed state with one writer at a time per key: its requests queue per key, and keys run in parallel. A workflow's main handler runs once per id.
 
-**Fit.** Carries a part: one writer per case, which is the null filling's serial resolution of each case (C-P4.7, WP30-decisions 09:41 (1)). Not one sequence across cases (C-B5.33), batches (C-P4.8) or signals cleared before requests (C-B5.32).
+**Fit.** Carries a part: one writer per case, which gives only the per-case part of the null filling's one-after-another resolution (C-P4.7; WP30-decisions 09:41 (1) orders the whole batch across cases). Not one sequence across cases (C-B5.33), batches (C-P4.8) or signals cleared before requests (C-B5.32).
 
 **Meets as they stand.** C-B5.16 (a case's working state held per key); C-B2.6 and C-B2.8, behind the oracle.
 
@@ -150,15 +152,15 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 **Python reach.** SDK: restate-sdk 1.6.0 of 9 Dec 2026; the server is a separate binary.
 
-**Sources.** <https://github.com/restatedev/restate/blob/main/LICENSE>; <https://github.com/restatedev/restate/releases>; <https://docs.restate.dev/concepts/services>; <https://github.com/restatedev/sdk-python>; <https://pypi.org/project/restate-sdk/>. All read 2026-12-31.
+**Sources.** <https://github.com/restatedev/restate/blob/main/LICENSE>; <https://github.com/restatedev/restate/releases>; <https://docs.restate.dev/foundations/services>; <https://github.com/restatedev/sdk-python>; <https://pypi.org/project/restate-sdk/>. All read 2026-12-31.
 
 ## Apache Kafka
 
 **What it is.** A partitioned, replicated append-only log: each partition is totally ordered by offset, with retention by time or size per topic. An append conditioned on the expected offset was proposed as KIP-27 and never adopted.
 
-**Fit.** Carries a part: the transport of the custodian's pipeline. With no conditional append, a case's chain is safe only with one writer per partition, the pipeline, which supplies each predecessor's hash (C-B3.8). Admission and sequencing: no fit.
+**Fit.** Carries a part: the transport of the custodian's pipeline. With no conditional append, nothing in Kafka refuses a fork; the engine supplies each predecessor's hash (C-B3.8), so one producer per partition suffices. Admission and sequencing: no fit.
 
-**Meets as they stand.** C-B3.8 and C-B3.17 (the pipeline is the custodian's and keeps the head); C-B3.5 (the event's id, from its content, still tells a retry from a new event).
+**Meets as they stand.** C-B3.8 (the engine keeps the head; the partition carries entries in order) and C-B3.17; C-B3.5 (the event's id, from its content, still tells a retry from a new event).
 
 **Would change.** Nothing, as transport.
 
@@ -174,7 +176,7 @@ WP32's unit U4 (D-1, family 4 of `work-packages/WP32-scope-of-work.md`). It judg
 
 - **Marten** (MIT, V10.7.0 of 23 Dec 2026; <https://github.com/JasperFx/marten>): an event store on PostgreSQL, the same shape as eventsourcing's entry, but .NET only, with no Python reach.
 - **Message DB** (MIT; <https://github.com/message-db/message-db>): a PostgreSQL event store with an expected-version write, but its last release is v1.3.0 of 13 Oct 2022 and its last push April 2024.
-- **Cadence** (Apache-2.0, v1.4.6 of 18 Dec 2026; <https://github.com/cadence-workflow/cadence>): the engine Temporal forked from, the same shape; Temporal's entry covers it, with a native Python SDK.
+- **Cadence** (Apache-2.0, v1.4.6 of 18 Dec 2026; <https://github.com/cadence-workflow/cadence>): the engine Temporal forked from, the same shape; Temporal's entry covers it, and Temporal has the native Python SDK.
 - **Prefect** (Apache-2.0, 3.10.0 of 30 Dec 2026; <https://pypi.org/project/prefect/>) and **Dagster** (Apache-2.0, 1.13.35 of 18 Dec 2026; <https://pypi.org/project/dagster/>): schedulers for data pipelines, with no append conditioned on a version and no decision on a command; for an oracle's batch job, Temporal and DBOS fit more directly.
 
-All read 2026-12-31. For the shortlist (U6): eventsourcing or KurrentDB as the custodian's pipeline, and Temporal or DBOS behind the oracle. Each meets the contracts as they stand in that place, and none carries admission or the sequencing engine without changing a contract's meaning.
+All read 2026-12-31. For the shortlist (U6): eventsourcing or KurrentDB as the custodian's pipeline, and Temporal or DBOS behind the oracle, whose answer returns to byoo as a signal. Each meets the contracts as they stand in that place, and none carries admission or the sequencing engine without changing a contract's meaning.
