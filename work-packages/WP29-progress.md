@@ -2,6 +2,11 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Wed 30 Dec 2026, 19:31: U3 merged; U3b building
+
+- **U3** merged into `dev` at `30f4290c` after its fix round (D1, the planted case asserts the check's whole answer; D2, the check follows the contract a ruling landed in: an applied item's ids include its request's, read against the live README, a contract's birth Version reached) and a fresh full read PASS (every mutation red on an assertion; WP27's nine rows pass at their landing Versions). Gate: `scripts/check.sh --full` rc 0, 3,809 passed, 4 skipped, 6 xfailed; Linux CI green at gate merge `9af134eb`.
+- **U3b** (the ACE's ruling: a surviving mutation is a defect in the test) building: a temporary repository whose uncommitted working copy reverts an item pins that the working copy is the head. WP29 goes to the ACE for acceptance once U3b merges.
+
 ## Wed 30 Dec 2026, 19:13: U3's records built; the closing review
 
 - **U3** at `c70c8c4a`: Q9 applied (C-B5 at 0.5, the playbook contract at 0.1), the examples record already current; the check that an item once applied stays applied (the ACE's carry-forward from WP26), about 2 s with its history scan.

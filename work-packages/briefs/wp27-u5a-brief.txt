@@ -1,0 +1,22 @@
+WP27-U5a: the move's identity (4.3; R-4; C-B5.26, C-B1.2). Starts after U4b merges (it edits the same `actuate` functions).
+
+Agent: builder, a specification engineer. Model Sonnet. Test first; about 600 hand lines at most (stop and report a cut if more).
+
+Read first: work-packages/briefs/wp26-brief-common.txt (all its rules, the waiting, restoring and mutation-guard rules included; read WP27 for WP26 in its unit-id rule); work-packages/WP27-scope-of-work.md (R-4, default 7, the unit list: U5a is `Act`, `advance`, the retry pin; U5b, the queue, the unknown status and the late receipt, is not yours); WP27-decisions.md (the U4 rulings: a move is applied, queued or stale; `declared_change`, `actuation_state`, `settled` in spec/functional/base.py); the contracts as reviewed: notes/mission-2/architecture/contracts/adapter.md C-B5.26 (and C-B5.14 to C-B5.16), bindings.md C-B1.2.
+
+What to build:
+- `Act` (spec/functional/base.py) gains an optional identity, none by default: every call without one is a new move, exactly as today (no existing test changes for that reason).
+- A move with an identity resolves once, scoped to its case: a repeat actuates nothing (no write, the write counter unchanged) and the reply is the first move's state. An admitted decision spends the identity; a refused decision spends none, so a later call with it is decided afresh. Two cases may use one identity independently.
+- Where the identities spent live: in the held working state the resolution already threads (the case's position lives there, C-B5.16), not in a new component and not in the ledger. Name it plainly. Put the shared logic in one base helper the examples call, not six copies.
+- An identity adds no way round a token (C-B1.2): a write with an identity and an old token is a mismatch all the same.
+- The examples (spec/functional/examples/*.py) and the logical kit (tests/support/world.py, spec/logical/components.py where `advance` and `actuate` route) carry it only as far as R-4 needs.
+
+The pins (R-4): turn the retry pin in tests/contract_examples/test_contract_dock_gate.py (a dropped receipt, then a retry with the same identity: the write counter is one, the reply is the first move's state); planted: a repeat with none (a new move, a second write), a repeat after a refusal (decided afresh), two cases with one identity (each its own move), an identity with an old token (a mismatch). Red first for each, pasted. One mutation per rule (a refused decision spends the identity; identities not scoped to the case; a repeat that writes), each red.
+
+Records: the examples record (notes/mission-3/examples/*.md) where the retry pin is named; anchors re-pinned by line text (tests/scripts/test_examples_anchors.py); notes/mission-2/{functional,logical}/requirements.yaml only if a cited test is renamed (then regenerate with spec/functional/requirements.py, `--check` rc 0). The design record's rows stay as they are (U9 applies them).
+
+Radius: spec/functional/base.py, spec/functional/examples/*.py, spec/logical/components.py, tests/support/world.py, the tests that pin R-4, the records above. Anything else forced: list it with the reason.
+
+Worktree /Users/z/Documents/GitHub/byoo-wt/WP27-U5a, branch WP27-U5a from origin/dev after U4b's merge. Before reporting: merge the current dev; `git diff origin/dev HEAD` (two dots) and account for every removed line.
+
+Report: red and green runs, mutations, battery counts (`uv run --frozen pytest -q tests/contract_examples tests/logical tests/functional tests/physical tests/support`), tests/scripts in full (background, wait on its notification), check_vocabulary alone then `echo rc=$?` on its own line, ruff check and format --check, anchors, hand lines, head hash. Commit on the branch, no push.
