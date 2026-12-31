@@ -1,0 +1,250 @@
+"""The coupling slot played against its contract (C-K7.1 to C-K7.8): an oracle in a slot that answers a condition.
+
+One case, ``k``, at the stage ``s``. The action ``open`` carries a MUST guard on the condition ``cleared``, which
+observes the kinds ``pressure`` and ``latched``, and ``advise`` a SHOULD guard on it. ``fill`` writes ``level`` through a
+move update that gives nothing, under a MUST guard on ``level_ok``, which reads the posterior state. ``three`` carries
+MUST guards on ``c1`` to ``c3``. Each condition's own function cannot be determined, with its own reason, so a guard
+that reads its coupling's answer is told apart from one that does not. A coupling declares the facts it reads, by name, each with a schema, and the
+schema of its answer; a stub stands for what answers. Every expected result comes from the clauses, never the code.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+
+import pytest
+from functional import byoo
+from functional.base import Act, Pos, Read
+from logical import components, resolution
+from logical.declarations import (
+    Action,
+    Condition,
+    Coupling,
+    GameDeclaration,
+    Undetermined,
+    Updates,
+)
+
+CASE, STAGE, CANNOT = "k", "s", "cannot be determined"
+READINGS = {"pressure": 3.0, "latched": True}
+NAME = "cleared by the plan"
+
+
+def real(v: object) -> bool:
+    return isinstance(v, float)
+
+
+def flag(v: object) -> bool:
+    return isinstance(v, bool)
+
+
+def verdict(v: object) -> bool:
+    """The answer's schema: true, false or cannot be determined, with or without a reason."""
+    return v is None or isinstance(v, bool | Undetermined)
+
+
+def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
+    return Pos(STAGE)
+
+
+class Stub:
+    """What answers: it records each call's arguments, then answers as told, or raises what it is told."""
+
+    def __init__(self, says: object = True) -> None:
+        self.says, self.calls = says, []
+
+    def __call__(self, *args: object, **kwargs: object) -> object:
+        self.calls.append((args, kwargs))
+        if isinstance(self.says, BaseException):
+            raise self.says
+        return self.says
+
+
+def coupling(fn, name=NAME, condition="cleared", facts=None, answer=verdict) -> Coupling:
+    facts = {"pressure": real} if facts is None else facts
+    return Coupling(name, condition, facts, answer, fn)
+
+
+def game(*couplings: Coupling, off: tuple[str, ...] = ()) -> GameDeclaration:
+    own = Undetermined("the condition's own function")
+    no = lambda x: own  # the function a coupling's answer stands in for
+    conditions = (
+        Condition("cleared", no, frozenset({"pressure", "latched"})),
+        Condition("level_ok", no, frozenset({"level"}), posterior=True),
+        *(Condition(c, no, frozenset({"latched"})) for c in ("c1", "c2", "c3")),
+    )
+    actions = (
+        Action("open", at=(STAGE,), guards=(("MUST", "cleared"),)),
+        Action("advise", at=(STAGE,), guards=(("SHOULD", "cleared"),)),
+        Action(
+            "fill",
+            at=(STAGE,),
+            wr=frozenset({"level"}),
+            guards=(("MUST", "level_ok"),),
+            update="fill",
+        ),
+        Action("three", at=(STAGE,), guards=tuple(("MUST", c) for c in ("c1", "c2", "c3"))),
+    )
+    updates = Updates(
+        {"fill": lambda state, p, t: {}},
+        writes={"fill": frozenset({"level"})},
+        reads={"fill": frozenset()},
+    )
+    return GameDeclaration(
+        "coupled gate",
+        actions,
+        tau,
+        {STAGE: {"level"}},
+        conditions,
+        off=off,
+        updates=updates,
+        couplings=couplings,
+    )
+
+
+def check(d: GameDeclaration, action: str, readings: Mapping = READINGS):
+    obs = {(CASE, k): Read(v, 1, "records", 0, "records lookup") for k, v in readings.items()}
+    i = {"move": Act(action, CASE), "positions": {CASE: Pos(STAGE)}, "afforded": True}
+    return components.state_check(d)(i | {"observation": obs})["verdict"]
+
+
+# C-K7.1: facts in by declared name, among those the condition may read; one declared condition.
+
+
+def test_a_coupling_reads_only_its_declared_facts_by_name_among_those_its_condition_reads():
+    stub = Stub(True)
+    assert check(game(coupling(stub)), "open").status == "allowed"
+    # exactly its declared fact, and not ``latched``, which the condition observes too
+    assert stub.calls == [(({"pressure": 3.0},), {})]
+    with pytest.raises(ValueError, match=f"{NAME!r}.*'depth'"):
+        game(coupling(stub, facts={"depth": real}))
+    with pytest.raises(ValueError, match=f"{NAME!r}.*'nowhere'"):
+        game(coupling(stub, condition="nowhere"))
+
+
+# C-K7.2: one answer per call, three-valued, or a typed failure.
+
+
+@pytest.mark.parametrize(
+    "says, kinds, reasons",
+    [
+        (True, (), {}),
+        (False, ("not admissible",), {}),
+        (None, (CANNOT,), {}),
+        (Undetermined(), (CANNOT,), {}),
+        (Undetermined("the plan is not filed"), (CANNOT,), {"cleared": "the plan is not filed"}),
+        ("yes", ("malformed answer",), None),
+        (RuntimeError("broken"), ("code failure",), None),
+    ],
+)
+def test_each_answer_reaches_the_guard_as_given_and_each_failure_as_its_type(says, kinds, reasons):
+    v = check(game(coupling(Stub(says))), "open")
+    assert v.kinds == kinds
+    if reasons is not None:
+        assert dict(v.reasons) == reasons
+
+
+# C-K7.3: an unknown fact never counts as false.
+
+
+def test_an_unknown_fact_is_given_as_cannot_be_determined_and_that_answer_is_never_read_as_false():
+    stub = Stub(Undetermined())
+    v = check(game(coupling(stub, condition="level_ok", facts={"level": real})), "fill")
+    assert [len(args) for args, _ in stub.calls] == [1]
+    ((given,), _) = stub.calls[0]
+    assert set(given) == {"level"} and isinstance(given["level"], Undetermined)
+    assert v.kinds == (CANNOT,)  # never not admissible
+    unseen = Stub(True)
+    check(game(coupling(unseen)), "open", readings={"latched": True})
+    assert [isinstance(args[0]["pressure"], Undetermined) for args, _ in unseen.calls] == [True]
+
+
+# C-K7.4: a declared schema for each fact and for the answer.
+
+
+def test_a_declaration_with_no_schema_for_a_fact_or_for_the_answer_is_refused_naming_the_coupling():
+    with pytest.raises(ValueError, match=f"{NAME!r}.*'pressure'.*no schema"):
+        game(coupling(Stub(), facts={"pressure": None}))
+    with pytest.raises(ValueError, match=f"{NAME!r}.*answer.*no schema"):
+        game(coupling(Stub(), answer=None))
+
+
+# C-K7.5: a typed failure, as C-B2.5 types an oracle's.
+
+
+@pytest.mark.parametrize(
+    "says, kind", [("yes", "malformed answer"), (RuntimeError("broken"), "code failure")]
+)
+def test_a_failure_refuses_a_must_and_warns_a_should_with_its_type_naming_the_coupling(says, kind):
+    must = check(game(coupling(Stub(says))), "open")
+    assert (must.status, must.kinds, must.names) == ("refused", (kind,), (NAME,))
+    should = check(game(coupling(Stub(says))), "advise")
+    assert (should.status, should.warnings) == ("allowed", ((kind, NAME),))
+
+
+@pytest.mark.parametrize("cause", [TimeoutError("late"), ConnectionError("gone")])
+def test_what_answers_and_times_out_or_cannot_be_reached_gives_cannot_be_determined(cause):
+    stub = Stub(cause)
+    v = check(game(coupling(stub)), "open")
+    assert (len(stub.calls), v.kinds, v.names) == (1, (CANNOT,), ("cleared",))
+
+
+@pytest.mark.parametrize(
+    "fault", [{"answer": "the-secret-value"}, {"facts": ("the-secret-value",)}]
+)
+def test_a_malformed_declaration_is_a_conformance_finding_naming_the_coupling_and_no_value(fault):
+    with pytest.raises(ValueError, match=f"{NAME!r}.*malformed") as found:
+        game(coupling(Stub(), **fault))
+    assert "the-secret-value" not in str(found.value)
+
+
+# C-K7.6: one coupling's failure does not stop the others.
+
+
+def test_one_couplings_failure_does_not_stop_the_others():
+    stubs = Stub(False), Stub(RuntimeError("broken")), Stub(Undetermined("late"))
+    names = ("first", "second", "third")
+    slot = (
+        coupling(s, n, c, {"latched": flag}) for s, n, c in zip(stubs, names, ("c1", "c2", "c3"))
+    )
+    v = check(game(*slot), "three")
+    assert [len(s.calls) for s in stubs] == [1, 1, 1]
+    assert (v.kinds, v.names) == (
+        ("not admissible", "code failure", CANNOT),
+        ("c1", "second", "c3"),
+    )
+
+
+# C-K7.7: no reach to an actuator.
+
+
+def test_a_coupling_is_given_its_facts_alone_and_its_answer_has_no_wire_of_its_own():
+    stub = Stub(True)
+    with_slot, without = game(coupling(stub)), game()
+    check(with_slot, "open")
+    # one argument, the facts by name: no actuator and no system of record
+    assert stub.calls == [(({"pressure": 3.0},), {})]
+    # the answer is read inside the state check, whose one output is the guard's verdict (C-P2.5)
+    block = next(b for b in resolution.BLOCKS if b.name == "state check")
+    assert [p.name for p in block.outputs] == ["verdict"]
+    one, other = components.filling(with_slot), components.filling(without)
+    assert (one.base, set(one.fills), one.off) == (other.base, set(other.fills), other.off)
+
+
+# C-K7.8: the six joins are not couplings of this slot.
+
+
+def assembled(d: GameDeclaration) -> object:
+    try:
+        f = components.filling(d)
+    except Exception as refused:  # noqa: BLE001  the refusal is the outcome compared
+        return type(refused).__name__, str(refused)
+    return dict(f.base.couplings), f.off
+
+
+def test_a_coupling_in_the_slot_adds_no_join_and_changes_no_refusal_of_the_matrix():
+    slot = (coupling(Stub()),)
+    assert assembled(game(*slot)) == assembled(game())
+    assert assembled(game())[0] == dict(byoo.COUPLINGS)  # M-1's six kinds, and no seventh
+    for join in byoo.COUPLINGS:
+        assert assembled(game(*slot, off=(join,))) == assembled(game(off=(join,)))

@@ -21,6 +21,8 @@ from logical import oracles, resolution
 from logical.declarations import (
     A_Y,
     Action,
+    Condition,
+    Coupling,
     EventKind,
     GameDeclaration,
     Play,
@@ -286,12 +288,67 @@ def _shown(x: object, show: Callable[[object], str]) -> str:
         return f"a {_named(x)} that could not be shown"
 
 
+CANNOT_SAY = (TimeoutError, ConnectionError)
+"""What answers and times out or cannot be reached: cannot be determined, never a fault (C-B2.5, C-B2.6, C-K7.5)."""
+
+
+class Failed(NamedTuple):
+    """A coupling's failure, which gives its guard no verdict: ``"malformed answer"`` or ``"code failure"`` (C-K7.5)."""
+
+    kind: str
+    reason: str
+
+
+def _facts(c: Coupling, phi: Condition, x: ex.Belief) -> dict[str, object]:
+    """The facts a coupling reads, by its declared names, from the state the check reads (C-K7.1).
+
+    A condition that reads the posterior state gives the posterior; any other, the case's observed state. A fact
+    unknown there is given as cannot be determined with its reason, never as false or a default (C-K7.3).
+    """
+    if not phi.posterior:
+        state = {k: r.value for (case, k), r in x.observation.items() if case == x.case}
+        unknown: Mapping[str, str] = {}
+    elif x.posterior is None:  # a listing row has no posterior state
+        state, unknown = {}, dict.fromkeys(c.facts, "there is no posterior state to read")
+    else:
+        state, unknown = x.posterior, x.unknown
+    return {
+        k: Undetermined(unknown[k])
+        if k in unknown
+        else state[k]
+        if k in state
+        else Undetermined(f"no value of {k!r} is held")
+        for k in c.facts
+    }
+
+
+def ask(c: Coupling, facts: Mapping[str, object]) -> bool | Undetermined | None | Failed:
+    """The coupling's answer, or its failure: a fault raised is a code failure, and an answer outside the three values
+    or its declared schema is a malformed answer; neither shows a value (C-K7.2, C-K7.5, C-B2.5)."""
+    try:
+        v = c.fn(facts)
+    except CANNOT_SAY as cannot:
+        return Undetermined(f"what answers could not say: {_named(cannot)}")
+    except Exception as failed:  # noqa: BLE001  a fault in what answers is its code failure
+        return Failed("code failure", f"what answers raised {_named(failed)}")
+    kind = type(v)  # the real type: an answer's ``__class__`` is its own claim
+    try:
+        fits = v is None or kind is bool or issubclass(kind, Undetermined)
+        fits = fits and c.answer(v) is True
+    except Exception:  # noqa: BLE001  a schema that cannot test the answer does not pass it
+        fits = False
+    return v if fits else Failed("malformed answer", "the answer is outside its declared schema")
+
+
 def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
     """Aff_P, Sc and Wr, then the guards over the named conditions; its reads are what the permissible decision relied on.
 
     ``handler`` is the binding's, ``(move, (strength, guard name), reason) -> one of`` :data:`HANDLINGS`, asked
-    for each guard that cannot be determined; with none a MUST refuses and a SHOULD warns (C-B5.24).
+    for each guard that cannot be determined; with none a MUST refuses and a SHOULD warns (C-B5.24). Where a coupling
+    answers a guard's condition, the guard reads its answer (:func:`ask`); its failure refuses a MUST and warns on a
+    SHOULD with its type, naming the coupling, and no handler is asked (C-P2.5, C-K7.5).
     """
+    coupled = {c.condition: c for c in d.couplings}
 
     def fill(i: Mapping) -> dict:
         u = i["move"]
@@ -338,7 +395,7 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
         asked = {}  # forecasts run only where a condition reads one (C-P1.11)
         for strength, phi in conds:
             seen = x if phi.posterior else replace(x, posterior=None)
-            ran = "condition"
+            ran, coupling = "condition", coupled.get(phi.name)
             try:
                 if phi.forecast:
                     ran = "forecast"
@@ -351,15 +408,19 @@ def state_check(d: GameDeclaration, handler: Callable | None = None) -> Fill:
                     asked[phi.name] = ex.Change("forecast", u.case, got, phi.over)
                     seen = replace(seen, forecast=got)
                     ran = "condition"
-                v = phi.fn(seen)
+                v = phi.fn(seen) if coupling is None else ask(coupling, _facts(coupling, phi, seen))
             except ex.Unreadable as cannot:
                 v = Undetermined(cannot.reason)
             except Exception as failed:  # noqa: BLE001  a failed computation cannot be determined (C-K2.3)
                 v = Undetermined(f"the {ran} failed: {_named(failed)}: {_shown(failed, str)}")
+            soft = strength.startswith("SHOULD")
+            if coupling is not None and isinstance(v, Failed):  # no verdict (C-P2.5, C-K7.5)
+                (warn if soft else found).append((v.kind, coupling.name))
+                why[coupling.name] = v.reason
+                continue
             kind = type(v)  # the real type: a verdict's ``__class__`` is its own claim
             if v is not None and kind is not bool and not issubclass(kind, Undetermined):
                 v = Undetermined(f"the condition gave a malformed verdict: {_shown(v, repr)}")
-            soft = strength.startswith("SHOULD")
             if v is None or isinstance(v, Undetermined):
                 reason = getattr(v, "reason", None)
                 why |= {} if reason is None else {phi.name: reason}

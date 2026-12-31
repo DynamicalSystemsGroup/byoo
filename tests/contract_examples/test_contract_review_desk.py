@@ -121,8 +121,8 @@ def test_q8_a_guard_says_why_it_is_undetermined_and_two_reasons_give_two_refusal
         "posterior",
     ]
     names = {f.name for f in dataclasses.fields(declarations.GameDeclaration)}
-    assert not {n for n in names if "coupl" in n.lower()}
-    assert not [n for n in dir(declarations) if "coupl" in n.lower()]
+    assert {n for n in names if "coupl" in n.lower()} == {"couplings"}  # the slot, C-K7
+    assert [n for n in dir(declarations) if "coupl" in n.lower()] == ["Coupling"]
 
 
 # Q9: a playbook, addressed by role and stage, listed with each row.
