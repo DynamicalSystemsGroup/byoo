@@ -46,12 +46,7 @@ def run(binding, x0, inputs, *, base=None, constants=None, conforms=None) -> Rec
 
     A copy of that function's loop: a change to ``evaluate.run`` is made here too.
     """
-    evaluator = Evaluator(
-        binding,
-        {} if base is None else base,
-        {} if constants is None else constants,
-        {} if conforms is None else conforms,
-    )
+    evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
     states, outputs, kept = [dict(x0)], [], []
     for given in inputs:
         x, values = evaluator.resolve(states[-1], given)

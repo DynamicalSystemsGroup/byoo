@@ -1,5 +1,7 @@
 """The generic evaluator runs a toy resolution, and each run-time check catches its planted fault (D-5)."""
 
+from dataclasses import replace
+
 import pytest
 from functional import evaluate as ev
 from functional import model as m
@@ -191,26 +193,15 @@ def doubled(fill):
     return lambda i: {k: 2 * v for k, v in fill(i).items()}
 
 
-def test_an_around_wrapper_is_applied_to_the_fill_given_and_an_unknown_block_is_refused():
-    out = ev.Evaluator(toy(), around={"scale": doubled}, **KW)
-    shown = out.resolve({"total": 0}, feed(2)[0])[1]["show.out"]
+def test_a_block_declaring_a_wrapper_has_it_applied_to_the_fill_whatever_the_arguments():
+    scale = replace(SCALE, around=doubled)  # only the declaration says so
+    blocks = tuple(scale if b is SCALE else b for b in RESOLUTION.blocks)
+    wires = tuple(
+        replace(w, **{k: scale for k in ("source", "target") if getattr(w, k) is SCALE})
+        for w in RESOLUTION.wires
+    )
+    declared = replace(RESOLUTION, blocks=blocks, wires=wires)
+    binding = m.Binding(m.Filling(declared, "toy", FILLS), "toy", {"source": "the input"})
+    shown = ev.Evaluator(binding, **KW).resolve({"total": 0}, feed(2)[0])[1]["show.out"]
     assert shown == 4  # n 2 times k 1 is 2, doubled
-    with pytest.raises(m.DeclarationError, match="around"):
-        ev.Evaluator(toy(), around={"nowhere": doubled}, **KW)
-
-
-def test_run_keeps_a_base_that_has_no_fills_but_wrappers():
-    empty = ev.Base({}, around={"nowhere": doubled})
-    kw = {**KW, "base": empty}
-    with pytest.raises(
-        Exception
-    ) as got:  # the unknown block is refused before the missing fill is noticed
-        ev.run(toy(), {"total": 0}, feed(2), **kw)
-    assert isinstance(got.value, m.DeclarationError), got.value
-
-
-def test_a_copy_of_a_base_keeps_its_wrappers():
-    b = ev.Base({"show": 1}, around={"scale": doubled})
-    for copy in (b | {"show": 2}, b.copy(), ev.Base(b)):
-        assert isinstance(copy, ev.Base) and getattr(copy, "around", None) == b.around
-    assert ev.Base(b, around={}).around == {}
+    assert ev.Evaluator(toy(), **KW).resolve({"total": 0}, feed(2)[0])[1]["show.out"] == 2

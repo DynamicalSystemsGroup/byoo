@@ -12,7 +12,7 @@ from __future__ import annotations
 import random
 from dataclasses import fields, replace
 
-from functional.base import ALLOWED, Act, Estimated, Permissible, Refusal, Shock, never_replayed
+from functional.base import ALLOWED, Act, Estimated, Permissible, Refusal, Shock
 from functional.evaluate import Evaluator
 from functional.examples import eligibility as fe
 from functional.examples import game as fg
@@ -262,19 +262,3 @@ def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_b
     if isinstance(fix.verdict, Refusal):
         assert all(src != "rule" for src, *_ in fix.verdict.refusals)
 
-
-def test_the_base_is_the_guarded_one_and_the_listing_run_hands_the_evaluator_it(monkeypatch):
-    assert BASE["base"].around == {"actuate": never_replayed}
-    seen = {}
-
-    class Spy:
-        def __init__(self, binding, **kw):
-            seen.update(kw)
-
-        def resolve(self, state, given):
-            return state, {}
-
-    monkeypatch.setattr(listing, "Evaluator", Spy)
-    monkeypatch.setattr(listing, "evaluate", lambda *a: None)
-    listing.run_with_listing(None, {}, "tok", None)
-    assert getattr(seen["base"], "around", {}) == {"actuate": never_replayed}

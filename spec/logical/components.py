@@ -114,7 +114,7 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
 
 
 BASE = {
-    "base": ex.BASE["base"].but(reply=reply),
+    "base": {**ex.BASE["base"], "reply": reply},
     "constants": ex.BASE["constants"],
     "conforms": {
         **ex.BASE["conforms"],

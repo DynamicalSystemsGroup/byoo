@@ -6,7 +6,17 @@ Expected values come from the contract's text, never from the code under test.
 from dataclasses import replace
 
 import pytest
-from functional.base import BASE, Act, HeldState, MoveResult, Permissible, Refusal, Shock
+from functional.base import (
+    BASE,
+    Act,
+    HeldState,
+    MoveResult,
+    Permissible,
+    Refusal,
+    Shock,
+    decide,
+    reply,
+)
 from functional.evaluate import Evaluator, run
 from functional.examples.minimal import Desk
 from functional.model import Binding, WrongTierError
@@ -197,33 +207,36 @@ def check_nothing_written(x, x2, first, again):
     assert again["reply.result"].move_result == first["reply.result"].move_result
 
 
-def test_the_guard_holds_through_run_with_the_base_alone_and_no_other_key():
+def rig_binding():
     desk, rig = Desk(), Unguarded()
-    binding = Binding(
-        desk.review.filling(), "desk", {**desk.binding().binds, "actuate": rig.actuate}
-    )
+    binds = {**desk.binding().binds, "actuate": rig.actuate}
+    return Binding(desk.review.filling(), "desk", binds), rig
+
+
+BASES = {
+    "plain literal": lambda: {"decide": decide, "reply": reply},
+    "unpacked": lambda: {**BASE["base"]},
+    "dict copy": lambda: dict(BASE["base"]),
+    "the base itself": lambda: BASE["base"],
+}
+
+
+@pytest.mark.parametrize("make", BASES.values(), ids=BASES)
+def test_the_guard_holds_through_run_whatever_base_the_caller_passes(make):
+    binding, rig = rig_binding()
     inputs = [move("ana", "c1", "x", "m1"), move("ana", "c1", "y", "m1")]
-    got = run(
-        binding,
-        X0,
-        inputs,
-        base=BASE["base"],
-        constants=BASE["constants"],
-        conforms=BASE["conforms"],
-    )
+    kw = {"constants": BASE["constants"], "conforms": BASE["conforms"]}
+    got = run(binding, X0, inputs, base=make(), **kw)
     assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]
     assert got.outputs[1]["reply.result"].move_result == got.outputs[0]["reply.result"].move_result
 
 
-def test_the_guard_holds_for_an_evaluator_given_the_base_mapping_alone():
-    desk, rig = Desk(), Unguarded()
-    binding = Binding(
-        desk.review.filling(), "desk", {**desk.binding().binds, "actuate": rig.actuate}
-    )
-    ev = Evaluator(
-        binding, base=BASE["base"], constants=BASE["constants"], conforms=BASE["conforms"]
-    )
+@pytest.mark.parametrize("make", BASES.values(), ids=BASES)
+def test_the_guard_holds_for_an_evaluator_given_any_base_mapping(make):
+    binding, rig = rig_binding()
+    ev = Evaluator(binding, base=make(), constants=BASE["constants"], conforms=BASE["conforms"])
     check_nothing_written(*replayed(ev))
+    assert [isinstance(d, Permissible) for d in rig.seen] == [True, False]
 
 
 def test_a_games_filling_cannot_give_an_actuator_that_would_escape_the_guard():

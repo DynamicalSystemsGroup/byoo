@@ -9,7 +9,7 @@ for its game and rig (:meth:`Binding.reduce`), and refuses an input left unfed.
 from __future__ import annotations
 
 import graphlib
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from types import MappingProxyType
@@ -125,7 +125,9 @@ class Block:
     takes a :class:`NullFill` when its part is null. Only concrete and bound blocks can be either, and
     none both. Either may name its ``owner``, a part (``"metric"``) or a coupling declaration
     (``"C-K4:rule"``): it is then null exactly when its owner is. Only a BoundaryAction carries the
-    disturbance tag. Blocks compare by identity.
+    disturbance tag. ``around`` is a wrapper the declaration puts around whatever fill the block is given, so
+    what a resolution guarantees of a block does not depend on its filling or on the evaluator's arguments.
+    Blocks compare by identity.
     """
 
     name: str
@@ -138,6 +140,7 @@ class Block:
     null_filling: bool = False
     disturbance: bool = False
     owner: str | None = None
+    around: Callable[[Callable], Callable] | None = None
 
     def __post_init__(self) -> None:
         for side, ports in (("input", self.inputs), ("output", self.outputs)):
