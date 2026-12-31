@@ -6,12 +6,16 @@ exist skips, naming it), and each is shown on a small planted study to fail on t
 
 from __future__ import annotations
 
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
 from trade_study_checks import (
     INDEX_REL,
     STUDY_IDS,
+    draws,
+    first_crossings,
+    half_up,
     number_problems,
     parse_study,
     read,
@@ -63,6 +67,15 @@ GOLD = """# Trade study S9: a small one
 ## Robustness
 
 Method: Python `random`, seed 4; a tie shares the draw.
+
+| Criterion (base) | Flip point of the leader (A) |
+|---|---|
+| X1 (50) | below 37.50, B leads |
+| X2 (30) | above 41.67, B leads |
+| X3 (20) | above 42.86, C leads |
+
+- **Random weights** (20,000 draws, each weight exponential and normalised, seed 4): A 36.9%, B 27.7%, C 35.4%.
+- **Cell shifts** (20,000 draws, each score shifted by -1, 0 or +1, clipped to 1 to 5, seed 4; a tie shares the draw): A 58.8%, B 33.5%, C 7.8%.
 """
 
 
@@ -76,7 +89,13 @@ def tie_study(statement: str = "A and B tie; not ranked.") -> str:
         ("**3.30**", "**3.70**"),
     ):
         text = swapped(text, old, new)
-    return text + statement + "\n"
+    for old, new in (
+        ("A 36.9%, B 27.7%, C 35.4%", "A 25.0%, B 41.5%, C 33.5%"),
+        ("A 58.8%, B 33.5%, C 7.8%", "A 38.1%, B 57.4%, C 4.5%"),
+    ):
+        text = swapped(text, old, new)
+    head, rest = text.split("| Criterion (base)")
+    return head + statement + "\n" + rest[rest.index("\n\n- **Random") :]
 
 
 def test_gold_totals_by_hand():
@@ -105,13 +124,6 @@ def test_planted_scores_rows_not_the_criteria():
     assert has(problems, "Scores rows must be the criteria's ids")
 
 
-def test_decimal_weights_read_as_points():
-    text = GOLD
-    for old, new in (("| 50 |", "| 0.50 |"), ("| 30 |", "| 0.30 |"), ("| 20 |", "| 0.20 |")):
-        text = swapped(text, old, new)
-    assert number_problems(text) == []
-
-
 def test_a_stated_tie_is_accepted():
     assert number_problems(tie_study()) == []
 
@@ -134,3 +146,173 @@ def test_planted_false_tie_stated():
 def test_planted_tie_stated_where_there_is_none():
     problems = number_problems(swapped(GOLD, "Method:", "A and B tie; not ranked. Method:"))
     assert has(problems, "states a tie of A, B", "computed leaders A")
+
+
+END_TIE = """## Criteria and weights
+
+| Id | Criterion | Trace | Weight |
+|---|---|---|---|
+| X1 | first | a | 50 |
+| X2 | second | b | 50 |
+
+## Scores
+
+| | A own | B tool |
+|---|---|---|
+| X1 | 5: r | 5: r |
+| X2 | 3: r | 1: r |
+| **Total** | **4.00** | **3.00** |
+
+## Robustness
+
+Method: Python `random`, seed 4.
+
+| Criterion (base) | Flip point of the leader (A) |
+|---|---|
+| X1 (50) | none in 0 to 100 (at 100, A and B tie at 5) |
+| X2 (50) | none in 0 to 100 (at 0, A and B tie at 5) |
+
+- **Random weights** (20,000 draws, seed 4): A 100.0%, B 0.0%.
+- **Cell shifts** (20,000 draws, seed 4; a tie shares the draw): A 90.6%, B 9.4%.
+"""
+
+
+def test_gold_flip_points_by_hand():
+    """X1 down: B passes A where 5x + 2.4 (1-x)... worked: below 37.5; X2 up at 41.667; X3 up at 42.857."""
+    st, _ = parse_study(GOLD)
+    assert st is not None
+    assert first_crossings(st, 0, 0) == {"up": None, "down": (Fraction(75, 2), ["B"])}
+    assert first_crossings(st, 1, 0) == {"up": (Fraction(125, 3), ["B"]), "down": None}
+    assert first_crossings(st, 2, 0) == {"up": (Fraction(300, 7), ["C"]), "down": None}
+
+
+def test_half_up_is_exact():
+    assert half_up(Fraction(1, 8), 2) == Fraction(13, 100)
+    assert half_up(Fraction(16030, 200), 1) == Fraction(802, 10)
+    assert half_up(Fraction(125, 3), 2) == Fraction(4167, 100)
+
+
+def test_gold_shares_by_the_fixed_procedure():
+    """The counts of the generator named in the brief, taken once from a separate script."""
+    st, _ = parse_study(GOLD)
+    assert st is not None
+    assert draws(st, 4, "weights") == [Fraction(7389), Fraction(5538), Fraction(7073)]
+    assert [half_up(c / 200, 1) for c in draws(st, 4, "cells")] == [
+        Fraction(588, 10),
+        Fraction(335, 10),
+        Fraction(78, 10),
+    ]
+
+
+def test_an_end_tie_stated_is_accepted():
+    assert number_problems(END_TIE) == []
+
+
+def test_planted_end_tie_not_stated():
+    text = swapped(END_TIE, "none in 0 to 100 (at 100, A and B tie at 5)", "none in 0 to 100")
+    assert has(number_problems(text), "criterion X1", "ties at 100", "does not say tie")
+
+
+def test_planted_flip_point_off():
+    assert has(
+        number_problems(swapped(GOLD, "above 42.86", "above 48.86")), "criterion X3", "48.86"
+    )
+
+
+def test_planted_flip_rounded_down_not_half_up():
+    assert has(
+        number_problems(swapped(GOLD, "below 37.50", "below 37.49")), "criterion X1", "37.49"
+    )
+
+
+def test_planted_flip_precision_not_stated():
+    assert has(
+        number_problems(swapped(GOLD, "above 42.86", "above 42.9")),
+        "criterion X3",
+        "42.9",
+        "2 decimals",
+    )
+
+
+def test_planted_flip_missing():
+    text = swapped(GOLD, "| X3 (20) | above 42.86, C leads |", "| X3 (20) | none in 0 to 100 |")
+    assert has(number_problems(text), "criterion X3", "flips the leader above 42.86", "states none")
+
+
+def test_planted_flip_that_does_not_exist():
+    text = swapped(
+        GOLD,
+        "| X2 (30) | above 41.67, B leads |",
+        "| X2 (30) | above 41.67, B leads; below 10.00, C leads |",
+    )
+    assert has(number_problems(text), "criterion X2", "below 10.00", "none exists")
+
+
+def test_planted_flip_names_the_wrong_leader():
+    assert has(
+        number_problems(swapped(GOLD, "above 42.86, C leads", "above 42.86, B leads")),
+        "criterion X3",
+        "names B",
+        "computed C",
+    )
+
+
+def test_only_the_first_crossing_each_way_is_a_flip():
+    """C passes A at 31.82 on X1 as well, but A has stopped leading at 37.50, so that is not stated."""
+    assert not has(number_problems(GOLD), "31.82")
+
+
+def test_a_flip_in_a_sentence_is_read():
+    text = swapped(GOLD, "| X3 (20) | above 42.86, C leads |", "| X3 (20) | none |")
+    text += "\nCriterion X3 (third), above 42.86, where C leads.\n"
+    assert number_problems(text) == []
+
+
+def test_decimal_flip_points_use_three_decimals():
+    text = GOLD
+    for old, new in (("| 50 |", "| 0.50 |"), ("| 30 |", "| 0.30 |"), ("| 20 |", "| 0.20 |")):
+        text = swapped(text, old, new)
+    for old, new in (("37.50", "0.375"), ("41.67", "0.417"), ("42.86", "0.429")):
+        text = swapped(text, old, new)
+    assert number_problems(text) == []
+    assert has(number_problems(swapped(text, "0.429", "0.43")), "criterion X3", "3 decimals")
+
+
+def test_planted_share_off():
+    assert has(
+        number_problems(swapped(GOLD, "A 36.9%", "A 39.9%")),
+        "Random weights",
+        "A states 39.9%",
+    )
+
+
+def test_planted_share_rounded_not_half_up_to_one_decimal():
+    assert has(number_problems(swapped(GOLD, "A 36.9%", "A 37%")), "Random weights", "A states 37%")
+
+
+def test_planted_cell_share_off():
+    assert has(
+        number_problems(swapped(GOLD, "A 58.8%", "A 55.0%")), "Cell shifts", "A states 55.0%"
+    )
+
+
+def test_planted_other_seed_changes_the_figures():
+    assert has(
+        number_problems(swapped(GOLD, "seed 4): A 36.9%", "seed 5): A 36.9%")),
+        "Random weights",
+        "states",
+    )
+
+
+def test_planted_unstated_option_with_a_share():
+    assert has(number_problems(swapped(GOLD, ", C 7.8%", "")), "Cell shifts", "C is not stated")
+
+
+def test_planted_share_line_missing():
+    text = swapped(GOLD, "- **Cell shifts**", "- **Something else**")
+    assert has(number_problems(text), "Cell shifts", "no line stating its shares")
+
+
+def test_planted_draws_not_stated():
+    text = swapped(GOLD, "(20,000 draws, each weight", "(1,000 draws, each weight")
+    assert has(number_problems(text), "Random weights", "20,000 draws")
