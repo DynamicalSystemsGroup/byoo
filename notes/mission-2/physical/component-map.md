@@ -6,7 +6,7 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 
 ## 1. How to read it
 
-- **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor adapter, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `adapter`, `fa1`). Each appears once.
+- **One row per logical component.** The nineteen blocks of the board, `listing evaluation`, the five stores, the clock sensor adapter, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `adapter`, `fa1`). Each appears once.
 - **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the roles-slot core and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
 - **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
@@ -142,7 +142,7 @@ The gap is the total less the limit: `+` is over, `−` is under. **The limit is
 
 `step/state.py` (748 lines) is **unquantified**: the audit says part of it moves to the domain adapters and most of it is hardening that stays, no record sizes the part, so none of it is counted in any figure and it is listed in the cutting candidates below. `records/reconcile.py` is kept (audit CN-62, block).
 
-The first-mission modules that no record replaces (11,928 lines in 51 files, the `kept_unreplaced` list; the replaced modules are 3,101 lines in 16 files, and the two sums make the 15,029) are assumed to be rewritten at today's size, because no record estimates them: the twenty blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
+The first-mission modules that no record replaces (11,928 lines in 51 files, the `kept_unreplaced` list; the replaced modules are 3,101 lines in 16 files, and the two sums make the 15,029) are assumed to be rewritten at today's size, because no record estimates them: the nineteen blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
 
 For the chief engineer: the candidates for cutting, if the limit is to be met on figures that do not rest on possible removals. They are the biggest modules that are either possible removals or in no record at all. The audit's own disposition of each is shown; whether any leaves `src/byoo` is the chief engineer's call (D-8).
 
@@ -163,7 +163,7 @@ The audit marks `records/port.py` and `shown_registry.py` (233 lines) as removed
 
 ## 5. Findings of this derivation
 
-1. **The twenty blocks' own code has no estimate.** No decision sizes the base's engine blocks (intake, state check, decide and the rest): those rows are `default`, with 0 lines. The sums therefore count only what the decisions add or move, against the measured baseline.
+1. **The nineteen blocks' own code has no estimate.** No decision sizes the base's engine blocks (intake, state check, decide and the rest): those rows are `default`, with 0 lines. The sums therefore count only what the decisions add or move, against the measured baseline.
 2. **The decisions' yaml names no dependencies.** The yaml carries only `core_runtime_deps_added`; libraries are named in each record's prose. The test reads the named record's text for each dependency.
 3. **Licence of `starlette`, `uvicorn` and `pydantic`** is stated in no decision; the table gives the packages' own metadata, marked not re-verified.
 4. **Odd `serves` entries.** PD-8's and PD-9's yaml `serves` hold free-text references (for example `"WP15 scope"`), not ids. They are copied verbatim on the rows so the trace holds; the test cannot check them as ids.
