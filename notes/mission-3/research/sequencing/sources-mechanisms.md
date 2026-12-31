@@ -1,6 +1,6 @@
 # Sources by kind: games that estimate, and mechanism and market design
 
-This file is one of the research loop's source kinds for the sequencing engine (`work-packages/WP30-scope-of-work.md`, D-2 and R-2). It reads public work on games and mechanisms that elicit information or estimate a hidden state, on potential games and their convergence results, and on the mechanism and market design that BlockScience and the Dynamical Systems Group have published. It reads them for four things the chief engineer's direction points at (`notes/inputs/sequencing-engine.md`, 08:04, 08:17 and 08:32): what order of observations and moves a game that estimates needs, what a batch means for price discovery, how the order of moves changes the outcome, and how several sensors for one variable bear on estimation (6.8). It chooses nothing and writes no contract text; the findings and 6.4's study are U2d's, and the design is U3's.
+This file is one of the research loop's source kinds for the sequencing engine (`work-packages/WP30-scope-of-work.md`, D-2 and R-2). It reads public work on games and mechanisms that elicit information or estimate a hidden state, on potential games and their convergence results, and on the mechanism and market design that BlockScience and the Dynamical Systems Group have published. It reads them for four things the unit's brief draws from the direction (`notes/inputs/sequencing-engine.md`, 08:04, 08:17 and 08:32): what order of observations and moves a game that estimates needs, what a batch means for price discovery, how the order of moves changes the result, and how several sensors for one variable bear on estimation (6.8). It chooses nothing and writes no contract text; the findings and 6.4's study are U2d's, and the design is U3's.
 
 Words. byoo's own text is in the glossary's words (`docs/vocabulary/glossary.md`), with *signal* and *verdict* in the sense ruled at 08:28 (`work-packages/WP28-decisions.md`): a signal is anything that reaches the core from its subsystems, and a player's request is the controlled input, not a signal. Where a source uses a blockchain word, it is glossed once in byoo's words. Where a source's own term is one the glossary avoids (*scoring rule*, *market maker*, *subsidy*), it is used only to describe that source. *Envelope* is not used. In byoo's text a game of this kind is "a game that estimates".
 
@@ -15,7 +15,7 @@ All were read on Thu 31 Dec 2026 (the date from `TZ=America/New_York date`). Whe
 | M3 | *Eliciting Informative Feedback: The Peer-Prediction Method* (draft of 15 June 2004; Management Science 51(9), 2005) | https://nmiller.web.illinois.edu/documents/research/elicit.pdf | Nolan Miller, Paul Resnick and Richard Zeckhauser | 31 Dec 2026 | Several reports of one hidden value kept apart and checked against each other; simultaneous and sequential variants; what is revealed when |
 | M4 | *An Optimization-Based Framework for Automated Market-Making* (arXiv:1011.1941, 8 Nov 2010) | https://arxiv.org/abs/1011.1941 | Jacob Abernethy, Yiling Chen and Jennifer Wortman Vaughan | 31 Dec 2026 | Path independence: the state after a set of trades does not depend on their order, while each trader's cost does; a quote computed from the state alone |
 | M5 | *An Introduction to the Kalman Filter* (TR 95-041, updated 5 Apr 2004) | https://techreports.cs.unc.edu/papers/95-041.pdf | Greg Welch and Gary Bishop, University of North Carolina at Chapel Hill | 31 Dec 2026 | The forecast and correction cycle of a recursive state estimate; several readings for fewer state variables, each with its own noise (6.8) |
-| M6 | *Potential Games* (Games and Economic Behavior 14, 1996, pp. 124 to 143; a course copy of the article) | https://tildesites.bowdoin.edu/~mirfan/files/3210/Monderer_Shapley_1996_Potential%20Games.pdf | Dov Monderer and Lloyd S. Shapley | 31 Dec 2026 | Improvement paths with one deviator at each move; finite improvement; the approximate property for a strict margin (item 2, 08:32) |
+| M6 | *Potential Games* (Games and Economic Behavior 14, 1996, pp. 124 to 143, DOI 10.1006/game.1996.0044; read in a course copy of the article) | https://tildesites.bowdoin.edu/~mirfan/files/3210/Monderer_Shapley_1996_Potential%20Games.pdf | Dov Monderer and Lloyd S. Shapley | 31 Dec 2026 | Improvement paths with one deviator at each move; finite improvement; the approximate property for a strict margin (item 2, 08:32) |
 | M7 | *Cooperative Control and Potential Games* (IEEE Trans. SMC-B 39(6), 2009) | https://authors.library.caltech.edu/16311 | Jason R. Marden, Gürdal Arslan and Jeff S. Shamma | 31 Dec 2026 | Distributed control as a potential game; one player updates at a time, or a chosen group; restricted, state-dependent action sets |
 | M8 | *From Nash to Lyapunov* (1 Oct 2018) | https://blog.block.science/from-nash-to-lyapunov/ | BlockScience blog | 31 Dec 2026 | Legal action sets shape what can be reached; a potential that falls in expectation; convergence without best replies |
 | M9 | *Sensor Networks and Social Choice* (research proposal, 30 Jul 2018) | https://raw.githubusercontent.com/BlockScience/conviction/master/social-sensorfusion.pdf | Michael Zargham, in BlockScience's public `conviction` repository | 31 Dec 2026 | Social choice as sensor fusion; conviction voting as a per-block estimate with decay, then a decision; recompute on call |
@@ -26,7 +26,7 @@ All were read on Thu 31 Dec 2026 (the date from `TZ=America/New_York date`). Whe
 | M14 | CoW Protocol documentation: *Batch auctions* and *Competition rules* | https://docs.cow.fi/overview/batch-auctions ; https://docs.cow.fi/cow-protocol/reference/core/auctions/competition-rules | CoW DAO | 31 Dec 2026 | A production batch auction on public chains: a snapshot of orders, uniform prices per direction, a settlement deadline in blocks, a denylist |
 | M15 | *Augur: a Decentralized Oracle and Prediction Market Platform (v2.0)* (arXiv:1501.01042v3, 30 Nov 2020) | https://arxiv.org/abs/1501.01042 | Jack Peterson, Joseph Krug, Micah Zoltu, Austin K. Williams and Stephanie Alexander, Forecast Foundation | 31 Dec 2026 | A game that estimates whose resolving fact arrives through a staged, deadlined report, with dispute windows before finality |
 
-Not used: the arXiv abstract of *Multi Agent Influence Diagrams for DeFi Governance* (arXiv:2402.15037) was opened, but its abstract says nothing on order, information or timing, and its full text was not read; U2b reads MAIDs from the post's own citations.
+Not used: the arXiv abstract of *Multi Agent Influence Diagrams for DeFi Governance* (arXiv:2402.15037) was opened, but its abstract says nothing on order, information or timing, and its full text was not read; U2b reads MAIDs from the post's own citations. No public DSG or BlockScience paper on mechanism design with MAIDs was found; *Generalized Dynamical Systems Part I* (https://ideas.repec.org/p/wiw/wus051/8671.html) is read by U2b.
 
 ## 2. How each source works
 
@@ -95,9 +95,9 @@ The state update commutes (the sum of the bundles), while each trader's cost dep
 | Dimension | How it works |
 |---|---|
 | Pending moves | Not addressed. |
-| Ordering | A fixed cycle at each period: a forecast that carries the estimate forward under the dynamics and the last controlled input, then a correction by the readings of that period (Figure 1-1). The controlled input chosen next uses the corrected estimate. |
+| Ordering | A fixed cycle at each period: a forecast that carries the estimate forward under the dynamics and the last controlled input, then a correction by the readings of that period (Figure 1-1). |
 | Sizing | All readings of one period are taken in one correction; the reading vector may have more entries than the state has variables, related to the state by a declared matrix. |
-| Observations | Each reading carries its own declared noise; the correction weighs it by that noise, trusting a precise reading more. Readings clear before the next controlled input is chosen. |
+| Observations | Each reading carries its own declared noise; the correction weighs it by that noise, trusting a precise reading more. The paper does not say how a controlled input is chosen. |
 | Identities and replay | Not addressed. |
 | Finality | The corrected estimate of a period is the prior of the next; nothing is revised later in the basic form. |
 | Permissioning | Not addressed. |
@@ -109,14 +109,14 @@ For 6.8, several sensors may read one variable, each held as its own entry with 
 | Dimension | How it works |
 |---|---|
 | Pending moves | Not addressed. |
-| Ordering | An improvement path is a sequence in which exactly one player deviates at each move, and that player strictly gains (section 2). Every finite ordinal potential game has the finite improvement property: every such path ends, and it ends at an equilibrium (Lemma 2.3). |
+| Ordering | An improvement path is a sequence in which exactly one player deviates at each move, and that player strictly gains (section 2). Every finite ordinal potential game has the finite improvement property: every such path ends, and it ends at an equilibrium (Lemma 2.3, and the remark after it). |
 | Sizing | One deviation per move. Simultaneous deviations by several players are outside the result. |
 | Observations | Not addressed. |
 | Identities and replay | The deviator of each move is named, since the gain is measured on its own payoff. |
 | Finality | A maximal path ends at an equilibrium, from which no single deviation gains. |
 | Permissioning | A fixed set of players. |
 
-With a strict margin, every path whose every move gains more than the margin is finite in a bounded potential game (Lemma 4.2, the approximate property), and it ends near an equilibrium. The source's potential rises along a path; byoo's improvement rule is written as a fall (C-P3.5), so the sign is reversed and nothing else changes. Whether the chief engineer's coefficient (08:32) is such a margin is the design loop's reading.
+With a strict margin, every path whose every move gains more than the margin is finite in a bounded potential game (Lemma 4.2, the approximate property), and it ends near an equilibrium. The source's potential rises along a path; byoo's improvement rule is written as a fall (C-P3.5), so the sign is reversed; the source's gain is strict and deterministic and its margin is on the deviator's payoff (equal to the potential's change in an exact potential game), while C-P3.5 admits a zero change and 08:32 speaks of an expected one. Whether the chief engineer's coefficient (08:32) is such a margin is the design loop's reading.
 
 ### M7 Marden, Arslan and Shamma on distributed control as a potential game
 
@@ -137,7 +137,7 @@ The convergence result is stated for a declared update order (one at a time, or 
 | Dimension | How it works |
 |---|---|
 | Pending moves | Not addressed. |
-| Ordering | Not addressed: the post speaks of agents moving downhill one move at a time, with no schedule. |
+| Ordering | Not addressed as a schedule: the post combines every agent's individual downhill move into one update of the whole, and says nothing on their order or timing. |
 | Sizing | Not addressed. |
 | Observations | Not addressed. |
 | Identities and replay | Not addressed. |
@@ -172,7 +172,7 @@ A chain runs no code between calls, so the per-block decay cannot be iterated ea
 | Finality | Not addressed. |
 | Permissioning | The mechanism is enforced on every action, without assuming agents' utilities. |
 
-The configuration space is a subset of the state space fixed by a conservation function that every action preserves; the glossary's nearest word is *reach*.
+The abstract describes configuration spaces as proper subsets of the state space, achievable under the designed mechanisms, and speaks of invariant properties of conservation functions; the glossary's nearest word is *reach*.
 
 ### M11 BlockScience's post on MAIDs, GDS and cadCAD
 
@@ -190,7 +190,7 @@ Read in detail by U2b; here only two points of framing. The post presents GDS as
 | Finality | Each batch's result is fixed and announced at its end, with the aggregate supply and demand, so that all know period t's state before acting in t+1. |
 | Permissioning | Not addressed. |
 
-The paper names the batch length, the tie rule and what is disclosed after each batch as the practical questions it leaves open, which marks them as choices of the market's designer.
+The paper leaves open the batch length, tick sizes, circuit breakers and what is disclosed after each batch, and offers its tie rule as a simple suggestion, which marks them as the market designer's choices.
 
 ### M13 Daian and others, *Flash Boys 2.0* (abstract)
 
@@ -201,7 +201,7 @@ The paper names the batch length, the tie rule and what is disclosed after each 
 | Sizing | Not addressed in the abstract. |
 | Observations | Not addressed in the abstract. |
 | Identities and replay | Not addressed in the abstract. |
-| Finality | The abstract argues that fees paid for ordering can reward miners for undoing blocks, a risk to the chain's agreement. |
+| Finality | The abstract argues that fees paid for ordering can reward miners for undoing blocks, a systemic risk to the chain's agreement on order. |
 | Permissioning | Open: anyone may submit and bid. |
 
 Where order is decided by whoever controls a block's content, the value of that order goes to them.
@@ -236,11 +236,11 @@ The deadline on the outside report is the market's declared rule, and its expiry
 
 ### Across the sources: the four reads
 
-**The order of observations and moves in a game that estimates.** Two orders appear, and they do not conflict. A game that tracks a hidden state (M5, M9) corrects its estimate by the period's readings and only then takes the next controlled input, so observations clear before the moves that read them. A game that elicits reports (M1, M2, M3, M15) needs each report fixed before the fact that judges it is read, so the resolving fact arrives after the reports it judges. Both hold at once if every observation clears before the moves that come after it, and a fact that judges an earlier move simply arrives as a later observation. What pays or judges a report is then the game's metrics or laws of motion, not the order. In Augur (M15) the stages make this explicit: trading before the event's end, the report after it, payment after finality.
+**The order of observations and moves in a game that estimates.** Two orders appear, and they do not conflict. A game that tracks a hidden state (M5, M9) corrects its estimate by the period's readings before carrying it forward (M5) or before deciding (M9), so the readings clear before anything reads the estimate. A game that elicits reports (M1, M2, M3, M15) needs each report fixed before the fact that judges it is read, so the resolving fact arrives after the reports it judges. Both hold at once if every observation clears before the moves that come after it, and a fact that judges an earlier move simply arrives as a later observation. What pays or judges a report is then the game's metrics or laws of motion, not the order. In Augur (M15) the stages make this explicit: trading before the event's end, the report after it, payment after finality.
 
 **What a batch means for price discovery.** M12 is the clearest: a batch turns a race on speed into competition on price, because all who see the same outside fact in one interval are taken together at one price, with priority only across batches and the result announced before the next interval. M14 runs the same idea in production, with the batch as a snapshot of orders and a deadline in blocks. The serial alternative is M1: a market scoring rule takes one report at a time, each against the last. M4 shows what survives batching in such a market: the end state of a set of trades is their sum, whatever their order, while each trader's cost is not. So a game that declares a batch with uniform treatment needs a declared combining rule (a clearing), and a game that declares serial treatment needs a declared order.
 
-**How the order of moves changes the outcome.** The sources separate four layers. The end state may not depend on order at all: M4's path independence, and M10's claim that a property enforced on every action holds for every sequence of actions. Attribution does depend on order: who is paid what in M1 and M4. Admissibility depends on order where what a player may do depends on the state: M7's restricted action sets, and in byoo the state check and the stale test, under which a move admissible first may be inadmissible second (the reading of 6.3 at 07:57). And the value of acting first on a shared outside fact goes to whoever is first under serial processing (M12), or to whoever controls a block's content (M13). Convergence results for potential games are stated for one deviator per move (M6) or a declared group (M7), so the order is part of what such a result assumes.
+**How the order of moves changes the result.** The sources separate four layers. The end state may not depend on order at all: M4's path independence, and M10's claim that a property enforced on every action holds for every sequence of actions. Attribution does depend on order: who is paid what in M1 and M4. Admissibility depends on order where what a player may do depends on the state: M7's restricted action sets, and in byoo the state check and the stale test, under which a move admissible first may be inadmissible second (the reading of 6.3 at 07:57). And the value of acting first on a shared outside fact goes to whoever is first under serial processing (M12), or to whoever controls a block's content (M13). Convergence results for potential games are stated for one deviator per move (M6) or a declared group (M7), so the order is part of what such a result assumes.
 
 **Several sensors for one variable.** M5, M3 and M9 each have several sources bearing on one hidden value. Each keeps every source's report apart with what it needs to weigh or check it (M5's declared noise per entry, M3's rater per report, M9's holdings per account), and each combines them by a declared rule after the period's or the batch's reports are in. None combines them by arrival order.
 
@@ -261,7 +261,7 @@ R-3 tags each mechanism as machinery every game shares or as a rule a game decla
 | The check that a move does not raise a declared potential, or lowers it by a margin | M6, M7, M8 | Machinery that applies a rule | The base evaluates an improvement rule today (C-P3.5, C-B5.10). The potential, the margin and whether any rule applies are the game's (08:32). |
 | The update order that a potential-based rule's convergence assumes | M6, M7 | Rule | One deviator per move, or a declared group; a game that relies on the result declares the order its proof needs. |
 | How several readings of one variable are combined | M3, M5, M9 | Rule | The filter's combining is declared with its dynamics; peer prediction's is the mechanism's; conviction voting's estimate and decision are declared functions. In byoo it is the observation update of the world model (C-P1). |
-| Keeping each reading apart with its source and time | M3, M5 | Machinery | Both the filter and peer prediction need each reading's source to weigh or check it; the glossary already says a reading never arrives unqualified. |
+| Carrying each reading's source and time with it | M3, M5 | Machinery | Both the filter and peer prediction need each reading's source to weigh or check it; an observation already carries its source and time into the state of play (C-B1.12). |
 | The pricing function, scoring rule or bonding curve | M1, M2, M4, M10 | Rule | Each is the game's laws of motion and metrics, not sequencing: a game declares it in its world model. |
 | Recording who made each move and what state it was taken against | M1, M4, M6 | Machinery | Payment in M1 and M4 depends on the predecessor state; M6's path names the deviator. The ledger records both (C-B3). |
 | A time-driven update between moves (decay per block) | M9 | Rule, run by machinery | The decay is the game's forecast by its laws of motion; the base runs a forecast only where a check asks (C-P1), which matches the recompute on call that M9 proposes for a chain. |
@@ -273,11 +273,11 @@ Each question is taken as request 6 states it (`notes/mission-3/design/requests/
 
 ### 6.3 A spent identity repeated by another actor (an input)
 
-**Today.** A move identity is scoped by its actor (the ruling at 07:57, an input here); the same identity sent by another actor is a new move, decided on its merits.
+**Today.** Another verified actor naming a spent identity is refused at the role check as not permissible to the role and sees nothing of the first move (WP27, 20:09 and 20:14; `spec/functional/base.py::decide`; `tests/functional/test_move_identity.py`). The ruling at 07:57, an input here, scopes a move identity by its actor, so that identity from another actor becomes a new move, decided on its merits.
 
 **Evidence.** In M1 and M4 a move's payment is fixed by who made it and the state it was taken against; in M6 each move of an improvement path names its one deviator; in M3 each report is tied to its rater for the check against another. None of these sources treats one actor's report as a repeat of another's.
 
-**Options it suggests.** (a) As today: the identity is scoped by its actor, and the ledger records the actor with each move. (b) As today, and a game that estimates may also declare, through the ledger slot, that a report of one actor is checked against another's (M3), which reads the record and changes no identity.
+**Options it suggests.** (a) As the 07:57 input: the identity is scoped by its actor, and the ledger records the actor with each move. (b) As (a), and a game that estimates may also declare, through the ledger slot, that a report of one actor is checked against another's (M3), which reads the record and changes no identity.
 
 ### 6.6 Events with no case
 
@@ -301,7 +301,7 @@ Each question is taken as request 6 states it (`notes/mission-3/design/requests/
 
 **Evidence.** M15 declares a 24-hour window for the designated reporter and seven-day dispute windows, and on expiry passes the question to open reporting rather than closing it. M14 gives the chosen solver an absolute deadline in blocks and denylists a solver that misses it. M12's batch length is a deadline on every order in the batch. Each source declares its deadline as a rule of the mechanism. Of the three, only CoW's solvers work something out, which is nearest to byoo's oracle; Augur's report is a reading of the world in byoo's words, and M12's orders are moves, so their bearing on an oracle's call is by analogy.
 
-**Options it suggests.** (a) As today: no bound in the base; a deadline is the custodian's to enforce on the hookup. (b) The game declares a deadline with the oracle's binding, and an expiry reads as cannot be determined. (c) As (b), and the game also declares what follows an expiry (asking another oracle, or waiting for the next batch), as M15 does; this adds a declared fallback to the binding.
+**Options it suggests.** (a) As today, and the contract says a deadline is the custodian's to enforce on the hookup. (b) The game declares a deadline with the oracle's binding, and an expiry reads as cannot be determined. (c) As (b), and the game also declares what follows an expiry (asking another oracle, or waiting for the next batch), as M15 does; this adds a declared fallback to the binding.
 
 ### 6.12 What a tool of the adapter is
 
@@ -320,5 +320,5 @@ Each question is taken as request 6 states it (`notes/mission-3/design/requests/
 - Take: clear a resolution's observations before its moves, and announce each batch's result before the next batch's moves are decided (M5's forecast and correction cycle; M12's disclosure at each batch's end).
 - Take: batch length, order within a batch, ties and what is shown mid-batch as rules the game declares through the ledger slot, with the base only holding, cutting and applying (M12, M14).
 - Take: where a game declares a potential-based admissibility rule, apply moves one at a time against the state the last one left, or as a group the game declares, because the convergence results assume one deviator or one declared group per move (M6, M7).
-- Take: keep each reading apart with its source and time when several sensors bear on one variable, and leave the combining to the game's observation update (M3, M5).
+- Take: carry each reading's source and time with it into the state of play, and leave any combining of readings to the game's observation update (M3, M5).
 - Avoid: letting arrival order alone decide who acts first on an outside fact that many players see at once, unless the game declares it, since serial order gives the first arrival a rent (M12, M13).
