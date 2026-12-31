@@ -1,11 +1,11 @@
 """Time is a sensor (WP14d-U11, R-17): the clock sensor, the custodian's stamper and the duration form.
 
 byoo holds no clock of its own: :class:`ClockSensor` reads an injectable source as an ISO 8601 instant with offset.
-The custodian's :class:`Stamper` stamps each persisted entry's envelope with that time. The functional
-:class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the stamp is a
-copy of the envelope as a :class:`TimedEnvelope` (one more field) whose hash and id are recomputed over it by the
-functional hash; functional is not edited. The stamper gives the adapters an entry factory, :meth:`Stamper.entry`,
-so what reaches a store carries the time.
+The custodian's :class:`Stamper` builds each persisted entry with that time in its envelope. The functional
+:class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the entry's
+envelope is a :class:`TimedEnvelope` (one more field, declared covered: C-B3.4, C-B3.14). The time is supplied when
+the entry is built, before it is hashed or linked (C-B3.8), and nothing re-hashes a built entry. The stamper gives
+the adapters an entry factory, :meth:`Stamper.entry`, so what reaches a store carries the time.
 
 A duration's canonical form is an ISO 8601 duration (``PT45S``): :func:`duration_iso` and :func:`parse_duration`.
 """
@@ -15,17 +15,14 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, fields, replace
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import ClassVar
 
 from functional import base as ex
 from functional.base import Read
 
-from logical import components
 from logical.declarations import Key
-
-Fill = Callable[[Mapping[str, object]], dict]
 
 
 @dataclass
@@ -80,22 +77,21 @@ def clock_sensor(source: Callable[[], datetime], variable: str = "clock") -> Clo
 
 @dataclass(frozen=True)
 class TimedEnvelope(ex.Envelope):
-    """The envelope with the time the custodian's clock sensor stamped (ISO 8601 with offset)."""
+    """The envelope with the time the custodian's clock sensor read when the entry was built (ISO 8601 with offset)."""
 
     time: str = ""
     covered_extra: ClassVar[tuple[str, ...]] = ("time",)
 
 
 class Stamper:
-    """The custodian's clock sensor, as an adapter: it stamps each entry's envelope with the time and re-hashes.
+    """The custodian's clock sensor, as an adapter: it builds each entry with the time in its envelope.
 
-    Adapters make their entries with :meth:`entry`, so the entry that reaches a store is the stamped one.
-    :meth:`stamped` and :meth:`custodian` stamp the entries an adapter made without it (copies: the adapter's
-    own store keeps what it stored). An entry already stamped is left as it is.
-
-    Stamping changes an entry's hash. A pipeline that links entries (C-B3.8) therefore links over the stamped
-    entries it hands on, and the chain links the stamped hash; :meth:`stamp` carries the predecessor it was given.
-    Entries linked first and stamped after break the chain at the second.
+    The time is part of the event the base makes (C-B3's envelope table), so it is under H (C-B3.4) and is
+    supplied when the entry is built, before it is hashed or linked (C-B3.8): :meth:`entry` reads the clock,
+    makes the :class:`TimedEnvelope` and computes H and the id once, through the functional
+    :func:`~functional.base.entry`. Nothing re-hashes a built entry (WP27 ruling): :meth:`stamp` returns a
+    timed entry as it is and refuses one without a time. The time stamped outside H is the sink's write time,
+    which is no envelope field. Adapters make their entries with :meth:`entry`.
     """
 
     def __init__(self, clock: ClockSensor) -> None:
@@ -103,21 +99,22 @@ class Stamper:
 
     @property
     def entries(self) -> tuple[ex.Entry, ...]:
-        """Every entry stamped, in order."""
+        """Every entry built, in order."""
         return tuple(self._entries)
 
     def stamp(self, z: ex.Entry) -> ex.Entry:
-        """The entry with an envelope that carries the time; its hash and id cover it, so ``intact`` holds."""
-        if isinstance(z.env, TimedEnvelope) and z.env.time:
-            return z
-        env = TimedEnvelope(
-            **{f.name: getattr(z.env, f.name) for f in fields(ex.Envelope)},
-            time=self.clock.instant(),
-        )
-        h = ex._h(env, z.payload)
-        out = ex.Entry(replace(env, id=f"z-{h[:16]}", hash=h), z.payload)
-        self._entries.append(out)
-        return out
+        """The entry itself if it carries a time; a built entry without one is refused, never re-hashed.
+
+        Raises
+        ------
+        ValueError
+            For an entry whose envelope has no time.
+        """
+        if not (isinstance(z.env, TimedEnvelope) and z.env.time):
+            raise ValueError(
+                "a built entry has no time and is not re-hashed: build it with Stamper.entry"
+            )
+        return z
 
     def entry(
         self,
@@ -126,25 +123,22 @@ class Stamper:
         *,
         versions: Mapping[str, str] | None = None,
         provenance: str | None = None,
+        predecessor: str | None = None,
+        schema: int = 1,
     ) -> ex.Entry:
-        """The functional entry of the event, stamped: the factory an adapter stores through."""
-        return self.stamp(ex.entry(event, payload, versions=versions, provenance=provenance))
-
-    def stamped(self, fill: Fill) -> Fill:
-        """A persistence or pipeline fill whose entries come out stamped."""
-
-        def run(i: Mapping[str, object]) -> dict:
-            out = fill(i)
-            return out | {"entries": tuple(self.stamp(z) for z in out["entries"])}
-
-        return run
-
-    def custodian(self, c: components.Custodian) -> components.Custodian:
-        """The custodian with its storage adapters stamping; the authority is as it was."""
-        return components.Custodian(
-            c.identify,
-            c.pipeline and self.stamped(c.pipeline),
+        """The functional entry of the event, built with the clock's time: the factory an adapter stores through."""
+        out = ex.entry(
+            event,
+            payload,
+            versions=versions,
+            provenance=provenance,
+            predecessor=predecessor,
+            schema=schema,
+            envelope=TimedEnvelope,
+            time=self.clock.instant(),
         )
+        self._entries.append(out)
+        return out
 
 
 # A duration's canonical form: ISO 8601, days, hours, minutes and seconds only (years and months vary).

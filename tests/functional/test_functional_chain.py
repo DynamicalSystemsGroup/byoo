@@ -133,25 +133,43 @@ def test_an_anchor_does_not_hide_a_break_and_an_empty_list_fails_an_anchor():
     assert ex.check_chain([], "a" * 64) == ex.Chain(False, 0, False)
 
 
-def test_stamping_changes_the_hash_so_a_chain_links_over_the_stamped_entries():
-    clock = clock_sensor(lambda: datetime(2026, 12, 30, 9, tzinfo=UTC))
-    stamper = Stamper(clock)
-    events = [event(1, a=1), event(2, a=2), event(3, a=3)]
+def test_a_chain_of_timed_entries_built_with_their_times_links_and_is_intact():
+    stamper = Stamper(clock_sensor(lambda: datetime(2026, 12, 30, 9, tzinfo=UTC)))
     heads: dict[str | None, str] = {}
-    over_stamped = []
-    for e in events:  # a pipeline that stamps, then links over what it hands on
-        z = stamper.stamp(ex.entry(e, predecessor=heads.get(e.case)))
+    built = []
+    for e in [event(1, a=1), event(2, a=2), event(3, a=3)]:
+        z = stamper.entry(e, predecessor=heads.get(e.case))
         heads[e.case] = z.env.hash
-        over_stamped.append(z)
-    assert all(z.env.time for z in over_stamped) and ex.check_chain(over_stamped).ok
-    assert over_stamped[0].env.hash != ex.entry(events[0]).env.hash
-    after = [stamper.stamp(z) for z in linked(events)]  # linked first, stamped after
-    assert all(ex.intact(z) for z in after)
-    r = ex.check_chain(after)
-    assert (r.ok, r.position) == (False, 1)
-    assert (
-        after[1].env.predecessor == linked(events)[0].env.hash
-    )  # stamp carries the predecessor it was given
+        built.append(z)
+    assert all(z.env.time and ex.intact(z) for z in built)
+    assert ex.check_chain(built) == ex.Chain(True, None, None)
+    assert built[1].env.predecessor == built[0].env.hash
+
+
+def test_a_changed_time_changes_the_hash_and_the_id():
+    at = [datetime(2026, 12, 30, 9, tzinfo=UTC), datetime(2026, 12, 30, 10, tzinfo=UTC)]
+    a, b = (Stamper(clock_sensor(lambda t=t: t)).entry(event(1, a=1)) for t in at)
+    assert (a.payload, a.env.n) == (b.payload, b.env.n)
+    assert a.env.time != b.env.time
+    assert a.env.hash != b.env.hash and a.env.id != b.env.id
+
+
+def test_an_entry_is_hashed_once_when_built_and_nothing_re_hashes_it(monkeypatch):
+    calls = []
+    real = ex._h
+    monkeypatch.setattr(ex, "_h", lambda env, payload: calls.append(1) or real(env, payload))
+    stamper = Stamper(clock_sensor(lambda: datetime(2026, 12, 30, 9, tzinfo=UTC)))
+    z = stamper.entry(event(1, a=1))
+    assert len(calls) == 1
+    assert stamper.stamp(z) is z and len(calls) == 1
+    assert (z.env.hash, z.env.id) == (stamper.stamp(z).env.hash, stamper.stamp(z).env.id)
+
+
+def test_a_built_entry_without_a_time_is_refused_not_re_hashed():
+    stamper = Stamper(clock_sensor(lambda: datetime(2026, 12, 30, 9, tzinfo=UTC)))
+    with pytest.raises(ValueError, match="time"):
+        stamper.stamp(ex.entry(event(1, a=1)))
+    assert stamper.entries == ()
 
 
 def test_an_entry_of_another_case_is_shown_and_the_check_never_returns_content():

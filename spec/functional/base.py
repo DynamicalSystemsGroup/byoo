@@ -764,6 +764,8 @@ def entry(
     provenance: str | None = None,
     predecessor: str | None = None,
     schema: int = 1,
+    envelope: type[Envelope] = Envelope,
+    **extra: object,
 ) -> Entry:
     """Persist an event: its envelope and payload, the event's own payload by default.
 
@@ -778,6 +780,8 @@ def entry(
     The envelope carries ``schema``, the version of the hash's byte form (C-B3.14): :data:`COVERED`
     names the fields H covers for each version, and an envelope change raises the version, so
     entries of earlier versions stay readable and intact.
+    A subclass of the envelope is built through ``envelope`` with its extra fields in ``extra``, so
+    that H covers them once, at build (C-B3.14); an ``extra`` name the type lacks raises ``TypeError``.
 
     Raises
     ------
@@ -795,7 +799,7 @@ def entry(
         raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
     if schema not in COVERED:
         raise ValueError(f"schema {schema!r} is not a known version {tuple(COVERED)}")
-    env = Envelope(
+    env = envelope(
         "",
         e.case,
         e.n,
@@ -807,6 +811,7 @@ def entry(
         provenance,
         predecessor,
         schema,
+        **extra,
     )
     h = _h(env, payload)
     return Entry(replace(env, id=f"z-{h[:16]}", hash=h), payload)

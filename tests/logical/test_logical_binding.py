@@ -463,9 +463,11 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     clock = bd.clock_sensor(Emulated())
     stamper = bd.Stamper(clock)
     office = fx.Office()
-    custodian = stamper.custodian(
-        components.Custodian(office.identify, pipeline=office.ledger_pipeline)
-    )
+
+    def pipeline(i):  # the office's identify, entries built with the time through the stamper
+        return {"entries": tuple(stamper.entry(e, payload) for e, payload, _ in i["payloads"])}
+
+    custodian = components.Custodian(office.identify, pipeline=pipeline)
     world = EmulatedWorld({})
     decl = ll.letters()
     binding = bd.bind(
@@ -491,21 +493,14 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     tampered = replace(logged[0], env=replace(logged[0].env, time="2000-01-01T00:00:00+00:00"))
     assert not ex.intact(tampered)
     assert len(stamper.entries) == len(times) and all(z in stamper.entries for z in logged)
-    # the stamp changes only the time (and so the hash and id): the content is the rig's own
-    first = (logged[0].payload, logged[0].env.kind, logged[0].env.n)
-    plain = [
-        z for zs in office.stores.values() for z in zs if (z.payload, z.env.kind, z.env.n) == first
-    ]
-    assert plain and not hasattr(
-        plain[0].env, "time"
-    )  # the rig's own store keeps its unstamped copy
 
 
 def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
     tz = timezone(timedelta(hours=9))
     stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 1, 2, 3, 4, 5, tzinfo=tz)))
-    z = ex.entry(ex.Event("decision", None, 0, None, None, {}))
-    assert stamper.stamp(z).env.time == "2026-01-02T03:04:05+09:00"
+    assert stamper.entry(ex.Event("decision", None, 0, None, None, {})).env.time == (
+        "2026-01-02T03:04:05+09:00"
+    )
 
 
 def test_the_binding_module_defines_no_clock_of_its_own():

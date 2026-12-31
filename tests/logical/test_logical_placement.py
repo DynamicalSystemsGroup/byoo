@@ -48,7 +48,6 @@ class Rig:
         pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, pipe)
-        custodian = self.stamper.custodian(custodian) if pipe else custodian
         oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
         self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
@@ -64,7 +63,7 @@ class Rig:
     def pipeline(self, i):
         out = []
         for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload))
+            out.append(z := self.stamper.entry(e, payload))
             for s in stores:
                 self.stores.setdefault(s, []).append(z)
         return {"entries": tuple(out)}
