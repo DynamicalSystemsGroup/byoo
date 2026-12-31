@@ -1,0 +1,18 @@
+WP30-U3a: THE ENGINE'S FUNCTIONAL DESIGN AND THE TRACE (D-3's functional section, R-3, R-4, G3, G4). Start from work-packages/briefs/wp30-brief-common.txt.
+
+Worktree: /Users/z/Documents/GitHub/byoo-wt/WP30-U3a, branch WP30-U3a (from origin/dev, which carries the spike, the three source files, the research README and 6.4's study).
+
+Inputs, merged on dev and reviewed; cite them, do not re-research:
+- notes/mission-3/research/sequencing/README.md (the comparison, the machinery and rules table, a finding per folded question, the open points); the spike (spike/README.md: the needs and questions); study-6-4.md and the ACE's call (b) on 6.4 (WP30-decisions.md, 09:19).
+- notes/architecture-practice.md (level by level: functional before logical; functional is done when the logical derives without invention).
+- notes/mission-2/functional/spec.md, sections 2.4 (the raw log and the ledger rules), 4.1 (the order of checks), 4.5 (the ledger pipeline), 4.9 (the trajectory and interleaving), 5 (arrival order as a chance node); the contracts C-P4 (parts.md), C-B3 (bindings.md), C-B5 (adapter.md, C-B5.25 to C-B5.27).
+- WP31's text, sent to him and not yet merged (branch WP31-U1, `git show WP31-U1:<path>`): C-K7 (the coupling slot) in couplings.md, C-P2.5, and the glossary's *signal* and *verdict*. Where the engine touches C-P2.5 or these words, write against WP31's text (WP30 default 6); do not edit it.
+
+Write the engine's functional design: its functions and flows, in the glossary's words, nothing logical or physical.
+1. Place: a new subsection of notes/mission-2/functional/spec.md (after 4.9) or a new file notes/mission-3/design/sequencing.md; your call, stated with its reason. Either way, each function says what it takes, what it gives and which part or slot supplies its rule.
+2. Content: how signals and players' requests arrive and wait; how one canonical sequence is fixed from them (observations clear before moves: machinery, fixed by the direction); how batches close and what the ledger slot declares (ordering, batch sizing, deadlines and the like: rules, never fixed in the base); identities and repeats (6.3's input: a move identity is scoped by its actor; C-B5.26); what a refusal or a wait means at each point; finality as the base gives it. Players are permissioned (C-B4). One flow figure in Mermaid or a table is welcome; keep it to what the text needs.
+3. The machinery and rules tag (R-3): every function is tagged machinery (the base's) or rule (declared through the ledger slot, C-P4), with the research README's row it rests on.
+4. The trace, `work-packages/WP30-U3-trace.md`: one row per folded question (6.2, 6.3, 6.4, 6.5, 6.6, 6.8, 6.9, 6.10, 6.11, 6.12, 6.13) with columns: question; the function(s) that answer it; machinery or rule; the planned home of its clause (a clause of C-P4, C-B3 or C-B5, or a new contract; for 6.4, C-B3 item (b) per the ACE's call), or "request 8" with the question, or "beyond parity" with the reason; the evidence (research README finding). The logical unit (U3b) fills in the clause numbers.
+5. Do not write contract clauses, invariants or test forms (U3b), and do not write request 8 (U3c). Where a folded question needs his decision, say so in the trace row and stop there; do not choose for him.
+
+Size: about 400 hand lines at most; stop at a clean commit and report the split if more.

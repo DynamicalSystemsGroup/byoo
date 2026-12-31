@@ -204,9 +204,11 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2b | researcher | WP30-U2b | merged | | `sources-blockscience.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
-| WP30-U2d | researcher | WP30-U2d | review | | the research record's README at `50dd30c3f`, 340 lines; in fresh review; gates with U2e |
-| WP30-U2e | study writer | WP30-U2e | built | | 6.4's study at `389c479b3`; review PASS WITH FIXES (numbers matched), wording round verified; the ACE's call (b) at 09:19; gates with U2d |
-| WP30-U3 | interface designer | | todo | U2d, U2e | the design, its trace and request 8, reviewed fresh, for the ACE to send |
+| WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `928fd3206` with U2e |
+| WP30-U2e | study writer | WP30-U2e | merged | | 6.4's study; review PASS WITH FIXES, rounds verified; the ACE's call (b), 09:19; merged `928fd3206` |
+| WP30-U3a | interface designer | WP30-U3a | active | | the engine's functional design and the trace (brief `briefs/wp30-u3a-brief.txt`) |
+| WP30-U3b | interface designer | | todo | U3a | the contract text, invariants and test forms, on WP31's text; the trace's clause numbers |
+| WP30-U3c | interface designer | | todo | U3b | request 8 and the records (Findings rows, Batches row 8), for the ACE to send |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | sent | | the text and trace at `ac8402868`; fresh review PASS WITH FIXES, a round, delta review, a wording round verified; sent to him 09:17 (D-1) |
 | WP31-U2 | Python developer | WP31-U2 | built | | the potentials check and request 7 at `8ef8de21d`; request 7 sent 09:17; merging dev to turn the two unknown-form tests; records land with D-1, the test after his review |
