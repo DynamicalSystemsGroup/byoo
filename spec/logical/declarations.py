@@ -96,6 +96,38 @@ class Condition:
 
 
 @dataclass(frozen=True)
+class Coupling:
+    """A coupling of the slot, an oracle in a slot that answers one named condition of the rules (C-K7).
+
+    ``name`` names it and ``condition`` the condition it answers; ``facts`` maps each fact it reads, by its declared
+    name, to that fact's schema, and ``answer`` is its answer's schema, each a test of a value. ``fn`` is what answers,
+    free and hidden: given the facts by name, it answers true, false or cannot be determined (C-K7.2).
+    """
+
+    name: str
+    condition: str
+    facts: Mapping[str, Callable[[object], bool] | None]
+    answer: Callable[[object], bool] | None
+    fn: Callable[[Mapping[str, object]], object]
+
+    def __post_init__(self) -> None:
+        """C-K7.4, C-K7.5, at assembly: a schema for each fact and for the answer; a finding names no value."""
+        who = f"the coupling {self.name!r}" if isinstance(self.name, str) else "a coupling"
+        if not all(isinstance(t, str) and t for t in (self.name, self.condition)):
+            raise ValueError(f"{who}: a malformed declaration: it and its condition are named")
+        if not isinstance(self.facts, Mapping) or not all(isinstance(k, str) for k in self.facts):
+            raise ValueError(f"{who}: a malformed declaration: its facts map each name to a schema")
+        for k in [k for k, schema in self.facts.items() if schema is None]:
+            raise ValueError(f"{who}: the fact {k!r} has no schema")
+        if self.answer is None:
+            raise ValueError(f"{who}: its answer has no schema")
+        if not all(callable(f) for f in (*self.facts.values(), self.answer, self.fn)):
+            raise ValueError(
+                f"{who}: a malformed declaration: each schema, and what answers, is callable"
+            )
+
+
+@dataclass(frozen=True)
 class Rule:
     """rule(a): one of :data:`FORMS`, with the weights nu for the directional form."""
 
@@ -381,6 +413,9 @@ class GameDeclaration:
         under float), and None is checked like any value. The state check reads it (C-P1.13): a move giving a fact a
         value of the wrong shape is not admissible, and a condition reading a fact observed with one cannot be
         determined (C-K2.3).
+    couplings
+        The coupling slot, empty by default (C-K7): each :class:`Coupling` answers one condition the rules name, and
+        the guard on that condition reads its answer in place of the condition's own function (C-P2.5).
     """
 
     name: str
@@ -402,6 +437,7 @@ class GameDeclaration:
     updates: Updates = field(default_factory=Updates)
     playbook: tuple[Play, ...] = ()
     shape: Mapping[str, type] = field(default_factory=dict)
+    couplings: tuple[Coupling, ...] = ()
 
     def __post_init__(self) -> None:
         for a in self.actions:
@@ -415,6 +451,7 @@ class GameDeclaration:
                 )
         self._check_updates()
         self._check_playbook()
+        self._check_couplings()
         for r in self.ledger or ():
             refuse_envelope(r.kind, (*(r.fields or ()), *r.observation_variables))
         for c in self.conditions:
@@ -472,6 +509,26 @@ class GameDeclaration:
             if p.worked is not None and p.worked not in WORKED:
                 raise ValueError(
                     f"{where} says whether it worked as {p.worked!r}, not one of {WORKED} (C-P6.4)"
+                )
+
+    def _check_couplings(self) -> None:
+        """C-K7.1, at assembly: a coupling answers a condition the rules name, over facts that condition observes."""
+        named = {n for a in self.actions for _, n in a.guards}
+        answered: dict[str, str] = {}
+        for c in self.couplings:
+            if c.condition in answered:
+                raise ValueError(
+                    f"a malformed declaration: the couplings {answered[c.condition]!r} and {c.name!r} both answer {c.condition!r}"
+                )
+            answered[c.condition] = c.name
+            phi = next((x for x in self.conditions if x.name == c.condition), None)
+            if phi is None or c.condition not in named:
+                raise ValueError(
+                    f"the coupling {c.name!r} answers {c.condition!r}, a condition the rules do not name"
+                )
+            for k in sorted(set(c.facts) - phi.reads):
+                raise ValueError(
+                    f"the coupling {c.name!r} reads {k!r}, which its condition {c.condition!r} does not observe"
                 )
 
     def check_grants(self) -> None:

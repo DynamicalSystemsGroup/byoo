@@ -206,17 +206,21 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `928fd3206` with U2e |
 | WP30-U2e | study writer | WP30-U2e | merged | | 6.4's study; review PASS WITH FIXES, rounds verified; the ACE's call (b), 09:19; merged `928fd3206` |
-| WP30-U3a | interface designer | WP30-U3c | to him | | the functional design and trace; review rounds verified; carried in WP30-U3c's branch |
-| WP30-U3b | interface designer | WP30-U3c | to him | U3a | the contract text: fresh review, round 1, the ACE's calls (11:33), delta review, wording verified; carried in WP30-U3c's branch |
-| WP30-U3c | interface designer | WP30-U3c | to him | U3b | request 8 (unsent) and the records (brief `briefs/wp30-u3c-brief.txt`); review PASS WITH FIXES, wording verified; `e3ef5c452` with U3a and U3b to the ACE for his sitting |
+| WP30-U3a | interface designer | WP30-U3c | merged | | the functional design and trace; review rounds verified; carried in WP30-U3c's branch |
+| WP30-U3b | interface designer | WP30-U3c | merged | U3a | the contract text: fresh review, round 1, the ACE's calls (11:33), delta review, wording verified; carried in WP30-U3c's branch |
+| WP30-U3c | interface designer | WP30-U3c | merged | U3b | request 8 and the records; with U3a and U3b approved by him as written (12:58); gate 3946 passed, CI green; merged with batch 8 sent at `e3ef5c452` |
+| WP30-U4 | expert writer | WP30-U4 | active | U3c | 8.1's option sheet: (a) to (d), pros, cons, cost, production practice, no leaning (the ACE, 14:46; brief `briefs/wp30-u4-brief.txt`) |
+| WP30-U5 | interface designer | WP30-U5 | active | U3c | text for 8.2 ((c) with fusion declared) and 8.3 (custodian's bounds; a game's shorter only) (brief `briefs/wp30-u5-brief.txt`) |
+| WP30-U6 | interface designer | WP30-U6 | active | U3c | text for 8.4 (write atomic, execute unresolved) and 8.6 ((a), the fourth form composing) (brief `briefs/wp30-u6-brief.txt`) |
+| WP30-U7 | glossary writer | WP30-U7 | active | U3c | 8.5's candidate words for the wrapper, no ranking (brief `briefs/wp30-u7-brief.txt`) |
 | WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
 | WP31-U2b | Python developer | WP31-U2b | merged | | a rule form outside the three refused at assembly; review PASS, delta PASS; gate CI red on 13 stale example anchors, fixed `08090cf76`; merged `f7523c1c7` |
 | WP31-U3 | Python developer | WP31-U3 | merged | | 6.14 in spec/; review PASS WITH FIXES, docstring round verified; merged `ebb21f4df` |
 | WP31-U3c | Python developer | WP31-U3c | merged | U3 | `Shock.disposition` "answer" to "receipt" (the ACE, WP31-decisions; brief `briefs/wp31-u3c-brief.txt`); review PASS WITH FIXES, test rename verified; merged `e856cb248` |
-| WP31-U4 | Python developer | WP31-U4 | active | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`); review PASS WITH FIXES; the ACE's shape calls and the absent-record reading; delta review of `cc37fe1f2` running |
+| WP31-U4 | Python developer | WP31-U4 | merged | U3 | 6.1 in spec/: the shape check (brief `briefs/wp31-u4-brief.txt`); review PASS WITH FIXES, delta verified; gate 3946 passed, CI green; merged `4c6ad00c2` |
 | WP31-U4b | Python developer | | todo | U4 | defect: the declared-reads sensor gives an absent record as None, not C-P2.6's unknown mark; fixed at the source before WP31 closes (the ACE, WP31-decisions) |
-| WP31-U5 | Python developer | WP31-U5 | active | U7 | 6.7 in spec/ on WP31-U7's approved text (brief `briefs/wp31-u5-brief.txt`); built `bcffc4d2e`; review running; two couplings on one condition refused (the ACE) |
+| WP31-U5 | Python developer | WP31-U5 | active | U7 | 6.7 in spec/ on WP31-U7's approved text (brief `briefs/wp31-u5-brief.txt`); review PASS WITH FIXES; fix round, dev merged in, the ACE's readings 1, 3, 8 round `34effc117`; delta review next; gates with U7 |
 | WP31-U7a | interface designer | WP31-U7 | approved | | combined in WP31-U7; approved by him as written; gates with U5 |
 | WP31-U7b | interface designer | WP31-U7 | approved | | combined in WP31-U7; approved by him as written; gates with U5 |

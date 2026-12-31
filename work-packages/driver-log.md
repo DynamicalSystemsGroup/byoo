@@ -1038,3 +1038,21 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** design before code holds (R-18): `spec/` follows only text he has seen. The engine stays at parity: twelve functions, rules from the ledger slot, and six questions to request 8, with no ledger software chosen. Phase 3's close is unchanged: WP30's text and request 8, his review of the whole design at one level, then WP28's acceptance and M7.
 - **Cleanup:** no processes of mine. WP31-U7a and U7b are in WP31-U7, and WP30-U3a is in WP30-U3b, so PM14 removes those three worktrees and branches now. There are no stale `ci/` branches.
 - **PM:** PM14 stays (started 08:32, mid-flow); rotate at phase 3's close.
+
+### Step-back, Thu 31 Dec 2026, 14:47 (ACE)
+
+- **Measured since 11:34:** two merges into `dev`: WP31-U3c, *receipt* (`e856cb248`), and WP31-U4, 6.1's shape check (`4c6ad00c2`). WP30's approved text is in its gate (`WP30-U3c`). No package accepted. CI green on `b2eae62d3`; load 6.
+- **His sittings:** WP31-U7 approved (a SHOULD failure warns). In the fifth sitting, WP30's text was approved; 8.2 (readings held apart, fused only by an explicit policy), 8.3 (the custodian bounds, and a game may only shorten them), 8.4 (a write is atomic, an execute is unresolved), 8.5 (rename the wrapper) and 8.6 (per move, composing for the fourth form) were ruled. 8.1 was not ruled: he asked for an expert agent and a plain option sheet with pros and cons.
+- **Remaining work:** 11 units (10 at 11:34). Three closed (WP31-U3c, WP31-U4, his review of WP30's text) and four added: WP31-U4b, the sensor's None, a defect; and WP30's three follow-ups from the fifth sitting (the 8.1 sheet, the text for 8.2, 8.3, 8.4 and 8.6, and the 8.5 candidates). The rise comes from his rulings and a defect, not from drift.
+- **Lesson:** request 8's 8.1 was too technical to put to him as options alone. Questions to him at this depth come with pros and cons in plain terms, as 8.4 to 8.6 then did. That goes in the design record's practice for requests from now on.
+- **Strategy:** design before code holds: WP30 writes no `spec/`, and WP31's `spec/` follows text he approved. Phase 3 closes after WP30's follow-ups and WP31's last units, then his review of the whole design, WP28's acceptance and M7.
+- **Cleanup:** no processes of mine. Worktrees are live units only (WP30-U3b, U3c, WP31-U5, U7) plus the gate tree. PM14 stays mid-flow.
+
+### Step-back, Thu 31 Dec 2026, 15:13 (ACE; 40 minutes after the last, as the schedule fired)
+
+- **Measured since 14:47:** one merge, WP30-U3c, his approved text (`36a90fdc4`). WP31-U5 with U7 is in its gate. No package accepted. CI green.
+- **His answers:** 8.4's *execute* is the glossary's (an oracle working something out), so the ACE's 14:46 reading was corrected.
+- **Remaining work:** 10 units: WP30-U4, U5, U6, U7 and U8 (U5 and U6 joined as U56 for his sitting); WP31-U5, U7a, U7b, U6 and U4b. In chat at 15:0x and 15:1x the ACE said 12 and then 13. Both were miscounts that did not take off WP30-U3a to U3c, merged at `36a90fdc4`. Corrected here and to him.
+- **Rework:** WP31-U5 took four rounds (one over the cap, one failed delta review). Round 4 passed and no re-cut was needed. The per-fact read is the weak spot: its last defect (an overwrite) is in WP31-U4b.
+- **Strategy:** holds. WP30 writes no `spec/`. Questions to him now come with plain pros and cons (the 14:4x lesson), as WP30-U4, U7 and U8 do. Phase 3 closes after his sixth sitting (the three sheets and WP30-U56), WP31's last units, his review of the whole design, then WP28's acceptance and M7.
+- **Cleanup:** no processes of mine. WP30-U5 and U6 are absorbed into U56 and are removed once U56 is reviewed. PM14 stays.
