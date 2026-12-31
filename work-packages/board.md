@@ -206,4 +206,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U2c | researcher | WP30-U2c | active | | economic games that estimate; mechanism and market design via GDS and MAIDS (brief `briefs/wp30-u2c-brief.txt`) |
 | WP30-U2d | researcher | | todo | U1, U2a to U2c | the research record's README: the comparison, a finding per folded question, 6.4's study for the ACE's call |
 | WP30-U3 | interface designer | | todo | U2d | the design, its trace and request 7, reviewed fresh, for the ACE to send |
-| WP31 | PM14 drafts (ACE scopes, approves) | dev | todo | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; draft `WP31-scope-of-work.md` in fresh review |
+| WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
+| WP31-U1 | interface designer | WP31-U1 | active | | the text for his review: 6.1, 6.7, 6.14, item 2, the vocabulary checks, the trace (brief `briefs/wp31-u1-brief.txt`) |
+| WP31-U2 | Python developer | WP31-U2 | active | | the potentials check against C-P3.5 and `rule_holds`; any gap as a question (brief `briefs/wp31-u2-brief.txt`) |
