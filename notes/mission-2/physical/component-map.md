@@ -33,12 +33,10 @@ Every physical item of byoo's core, adapter and extras, derived from the logical
 | `b-actuate` | actuate | via `adapter_contract`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-verbose-persistence` | verbose persistence | via `s-ledger-stores` | core | PD-4 |  |
 | `b-ledger-rules` | ledger rules | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-ledger-pipeline` | ledger pipeline | via `s-ledger-stores` | core | PD-4 |  |
 | `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `l-listing-evaluation` | listing evaluation | via `adapter_seam` | adapter | PD-1 |  |
-| `s-verbose-store` | verbose_store | via `s-ledger-stores` | core | PD-4 |  |
 | `s-ledger-stores` | ledger_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
 | `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
 | `s-world-state` | world_state | via `adapter_contract` | core | PD-6 |  |
@@ -79,7 +77,7 @@ The machine-readable table, with each row's library, range, licence, reason and 
 
 ## 3. Summary
 
-**Rows.** 57 in all, by location: adapter 7, core 41, extra:mongo 1, extra:rdf 2, hookup 4, image 1, test 1. By kind: import 5, stdlib 4, thin 23, via 25. Rows carrying core lines: 8.
+**Rows.** 55 in all, by location: adapter 7, core 39, extra:mongo 1, extra:rdf 2, hookup 4, image 1, test 1. By kind: import 5, stdlib 4, thin 23, via 23. Rows carrying core lines: 8.
 
 **Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The adapter package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
 
@@ -331,14 +329,6 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: b-verbose-persistence
-    logical: verbose persistence
-    basis: block
-    kind: via
-    location: core
-    pd: PD-4
-    realised_by:
-    - s-ledger-stores
   - id: b-ledger-rules
     logical: ledger rules
     basis: block
@@ -378,14 +368,6 @@ component_map:
     - adapter_seam
     note: Rows reach the caller as the catalogue and the envelope's `listing`; the rows' computation is the core's
       operations interface (LB13), which no decision estimates
-  - id: s-verbose-store
-    logical: verbose_store
-    basis: store
-    kind: via
-    location: core
-    pd: PD-4
-    realised_by:
-    - s-ledger-stores
   - id: s-ledger-stores
     logical: ledger_stores
     basis: store
@@ -399,7 +381,6 @@ component_map:
     location: core
     pd: PD-4
     serves:
-    - verbose_store
     - ledger_stores
     - K-2
     - 7.3-row-4
@@ -965,7 +946,7 @@ component_map:
     extras_excluded_over_limit: 651
   counts_by_location:
     adapter: 7
-    core: 41
+    core: 39
     hookup: 4
     test: 1
     extra:rdf: 2

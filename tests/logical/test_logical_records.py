@@ -89,7 +89,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "O-7": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check",
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check",
         HERE
         + "test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
@@ -115,7 +115,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "C-2": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check"
     ],
     "C-3": [
         HERE
@@ -140,7 +140,7 @@ NEVER: dict[str, list[str]] = {
     "K-1": [CORE + "test_k1_decide_is_fed_by_the_checks_and_the_metrics_alone"],
     "K-2": [
         CORE
-        + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
+        + "test_c2_k1_k2_o7_the_ledger_pipeline_feeds_nothing_and_no_control_action_feeds_a_check"
     ],
     "K-3": [
         CORE
@@ -257,12 +257,11 @@ def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_b
 
 
 def test_o7_the_raw_log_the_players_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
-    """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
+    """O-7: the ledger pipeline's only output is the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
-    for name in ("verbose persistence", "ledger pipeline"):
-        block = next(b for b in RESOLUTION.blocks if b.name == name)
-        assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
-        assert not out_of(name)
+    block = next(b for b in RESOLUTION.blocks if b.name == "ledger pipeline")
+    assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
+    assert not out_of("ledger pipeline")
     reply = next(b for b in RESOLUTION.blocks if b.name == "reply")
     assert not [p for p in reply.inputs if p.type in (byoo.Entries, byoo.Events, byoo.Payloads)]
     result = {f.name for f in dataclasses.fields(components.Replied)}

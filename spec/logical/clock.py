@@ -141,7 +141,6 @@ class Stamper:
         """The custodian with its storage adapters stamping; the authority is as it was."""
         return components.Custodian(
             c.identify,
-            c.persist and self.stamped(c.persist),
             c.pipeline and self.stamped(c.pipeline),
         )
 

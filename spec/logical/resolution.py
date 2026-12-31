@@ -227,7 +227,7 @@ class LoopBinding(Binding):
 
 
 def full() -> LoopBinding:
-    """A game with every part and coupling present, an execute declared, the persisting hookup bound.
+    """A game with every part and coupling present, an execute declared.
 
     Returns
     -------
@@ -242,8 +242,7 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
 
     Without one it is the functional game's: the metric part is null, so the measure and metric blocks and their wires,
     W-25 and W-26, W-54 and W-55 among them, leave. With one, the measure and metric blocks are filled by the hooks, not
-    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its rig binds the persisting hookup by default; a caller
-    leaves it unbound by setting the binding's ``verbose persistence`` entry to None.
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay.
 
     Parameters
     ----------

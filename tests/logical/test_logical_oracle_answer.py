@@ -136,7 +136,7 @@ ORACLES = (a_batch_oracle, oracles.Jobs(lambda p: p), SimpleNamespace(run=lambda
 
 def custodian():
     post = sx.Post()
-    return components.Custodian(post.identify, None, post.ledger_pipeline)
+    return components.Custodian(post.identify, post.ledger_pipeline)
 
 
 @pytest.mark.parametrize("oracle", ORACLES)

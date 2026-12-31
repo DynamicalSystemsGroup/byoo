@@ -47,7 +47,7 @@ class Rig:
         act = Actuator(decl, self.world, supply=supply)
         pipe = self.pipeline if decl.ledger is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
-        custodian = components.Custodian(self.identify, None, pipe)
+        custodian = components.Custodian(self.identify, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
         oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
         self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)

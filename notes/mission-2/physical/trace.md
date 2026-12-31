@@ -115,7 +115,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-1` | LR-7, LR-8, LR-23, LR-26, LR-30, LR-33, 7.3-row-9, 7.3-row-14, WP13-D4, 7.3-row-8, P-4 |
 | `PD-2` | 7.3-row-9, 7.3-row-5, 7.3-row-8, LR-2, LR-25 |
 | `PD-3` | 7.3-row-5 |
-| `PD-4` | verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
+| `PD-4` | ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
 | `PD-5` | held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
 | `PD-6` | LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4 |
 | `PD-7` | LR-9, LR-10, LR-16, K-3, C-B4.6, WP13-D3, authority_state, identify.credential, identify.actor, identify.verdict |
@@ -141,12 +141,10 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-actuate` | actuate |
 | `map:b-advance` | advance |
 | `map:b-raise-events` | raise events |
-| `map:b-verbose-persistence` | verbose persistence |
 | `map:b-ledger-rules` | ledger rules |
 | `map:b-ledger-pipeline` | ledger pipeline |
 | `map:b-reply` | reply |
 | `map:l-listing-evaluation` | listing evaluation |
-| `map:s-verbose-store` | verbose_store |
 | `map:s-ledger-stores` | ledger_stores |
 | `map:s-held-state` | held_state |
 | `map:s-world-state` | world_state |
@@ -638,7 +636,6 @@ trace:
     - 7.3-row-5
   - id: PD-4
     traces:
-    - verbose_store
     - ledger_stores
     - K-2
     - 7.3-row-4
@@ -793,11 +790,6 @@ trace:
     traces:
     - raise events
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-verbose-persistence
-    pd: PD-4
-    logical: verbose persistence
-    traces:
-    - verbose persistence
   - id: map:b-ledger-rules
     pd: default
     logical: ledger rules
@@ -820,11 +812,6 @@ trace:
     logical: listing evaluation
     traces:
     - listing evaluation
-  - id: map:s-verbose-store
-    pd: PD-4
-    logical: verbose_store
-    traces:
-    - verbose_store
   - id: map:s-ledger-stores
     pd: PD-4
     logical: ledger_stores
