@@ -194,8 +194,13 @@ def run_with_listing(
     credential: str,
     draft: Act,
     shock: Shock | None = None,
+    sink: Callable[[str], None] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """One resolution of the loop: the resolution on ``draft``, with CL-5 feeding ``reply.listing`` the actor's listing.
+
+    ``sink``, if given, is handed the call's one line (:func:`functional.base.call_line`) as the last step, once the
+    resolution has its values (C-B5.18, C-B3.16); the base reads nothing back and keeps no line (C-B3.17). With none
+    bound no line is made.
 
     Returns
     -------
@@ -210,7 +215,47 @@ def run_with_listing(
         "disturbance input": {"disturbance": shock or Shock()},
         "receipt input": {"receipts": ()},
     }
-    return ev.resolve(state, given)
+    out = ev.resolve(state, given)
+    if sink is not None:
+        sink(_act_line(state, draft, out[1]))
+    return out
+
+
+def _act_line(state: Mapping[str, object], draft: Act, values: Mapping[str, object]) -> str:
+    """The act's line: its kinds from the decision and the move's state, and the hash of the last entry made."""
+    decision = values["decide.decision"]
+    if isinstance(decision, ex.Refusal):
+        kinds = ("refused", *(k for _, ks, _ in decision.refusals for k in ks))
+    else:
+        reply = values["reply.result"]
+        move = getattr(reply, "move_state", None)
+        kinds = (reply.decision_state, *([move] if move else []))
+    entries = values.get("ledger pipeline.entries") or ()
+    return ex.call_line(
+        ex.instant(state["held"].n),
+        "act",
+        draft.case,
+        kinds,
+        entries[-1].env.hash if entries else None,
+    )
+
+
+def listed(
+    binding: components.Declared,
+    state: Mapping[str, object],
+    credential: str,
+    sink: Callable[[str], None] | None = None,
+) -> Rows:
+    """The listing of :func:`evaluate`, with the call's one line handed to ``sink`` as the last step (C-B3.16).
+
+    A credential identify does not verify gives a refused line, an actor's listing an admitted one; the listing
+    makes no entry, so its line has no hash. With no ``sink`` nothing is made and nothing kept (C-B3.17).
+    """
+    rows = evaluate(binding, state, credential)
+    if sink is not None:
+        kinds = ("admitted",) if rows.actor else ("refused", "credential not verified")
+        sink(ex.call_line(ex.instant(state["held"].n), "listing", None, kinds))
+    return rows
 
 
 def run_read(
@@ -221,9 +266,12 @@ def run_read(
     case: str | None = None,
     params: Mapping[str, object] | None = None,
     shock: Shock | None = None,
+    sink: Callable[[str], None] | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
     """One read through the resolution with the listing fed: a granted read returns its rows (I-5).
 
     A read actuates and writes nothing and moves no case (I-2); refused, it returns no listing (I-3).
     """
-    return run_with_listing(binding, state, credential, Act(action, case, params or {}), shock)
+    return run_with_listing(
+        binding, state, credential, Act(action, case, params or {}), shock, sink
+    )
