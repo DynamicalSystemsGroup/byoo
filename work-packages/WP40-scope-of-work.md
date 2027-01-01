@@ -16,12 +16,12 @@ byoo must be easy to use and expressive enough for games people care about. This
 
 - **G1. Research before invention.** For each game, a spike on the web and in the literature, written before any declaration: the domain's established models, measures, roles and failure modes, each claim citing a public source that was read, with its link.
 - **G2. Situated.** Each spike specifies the game's action situation in Ostrom's working components (participants, positions, actions, control, information, costs and benefits, outcomes), each mapped onto byoo's slots, and its hookups concretely: the kinds of real system it reads and acts on, what a reading and a receipt look like, who holds the system of record, how fast things change, and how each hookup fails.
-- **G3. Four games, each at three levels, written as a designer would.** Declarations against the contracts, with moves played through. The levels are defined by how much of the domain each model holds (his 18:33 words, amendment 1):
-  - **level 1, simplistic**: just enough to give structure and grounding; super easy to build and deploy;
-  - **level 2, pragmatic**: useful insight, leaving out things that could be modelled, and recording what it leaves out and why;
-  - **level 3, exhaustive**: nearly everything one could realistically want in the model, drawn from the spike's sources; it tests expressiveness and realism, with the adopted engine where the game declares sequencing.
+- **G3. Four games, each at three levels, written as a designer would.** Declarations against the contracts, with moves played through. Each level is described by how much of the domain it models, and lists the slots it typically fills (the ACE's call, amendment 1):
+  - **level 1, simplistic**: just enough structure and grounding; typically the world model and the rules, on the base alone; easy to build and deploy;
+  - **level 2, pragmatic**: useful insight, leaving out what could be modelled and recording what and why; typically adds roles, metrics, the ledger and hookups;
+  - **level 3, exhaustive**: nearly everything one could realistically want in the model, drawn from the spike's sources; typically adds couplings, potentials, playbooks and response paths, and the adopted engine where the game declares sequencing; it tests expressiveness and realism.
 
-  The slots each level fills follow from what its model needs; the slot list of 18:31 (level 1 the world model and rules on the base alone; level 2 adding roles, metrics, the ledger and hookups; level 3 adding couplings, potentials, playbooks and response paths) is a guide, not a definition, and the slots each level needed are recorded in its friction log.
+  A level may fill more or fewer slots where its model needs it, and its friction log records which.
 
   Each level is a change to the one below. The games:
   - **the guild**: a guild maintaining an open-source library to published standards and best practices over a GitHub repository, its organisation documented, with a contribution-credit measure read from the repository by a sensor; work is taken up from below (contributors claim it, the game checks the claim and credits the work);
@@ -70,7 +70,7 @@ All paths are under `notes/mission-3/games/` *(default 1)*, one folder per game:
 
 ## Definitions
 
-- **Good:** he reads five cases at three levels side by side and sees that byoo carries games people care about across four traditions and both shapes of allocation, where it strains, why, and what was fixed. The simplistic level is super easy to build and deploy, shown by its counts beside the fishery's; the exhaustive level tests expressiveness and realism; and each level is a small change to the one below.
+- **Good:** he reads five cases at three levels side by side and sees that byoo carries games people care about across four traditions and both shapes of allocation, where it strains, why, and what was fixed. The simplistic level is easy to build and deploy, shown by its counts beside the fishery's; the exhaustive level tests expressiveness and realism; and each level is a small change to the one below.
 - **Good enough:**
   - D-1 to D-6 written for all four games at all three levels, in the order spike, level 1, level 2, level 3, friction log (R-1, default 3);
   - each level 1 game deployed on the standard rig path, with its counts beside the fishery's contract example (R-11);
@@ -125,4 +125,4 @@ None at the problem level: the rows from 16:42 to 16:57 settle what is delivered
 
 ## Amendments
 
-1. **Four games at three levels** (his direction, WP40-decisions, Fri 01 Jan 2027, 18:31, with the levels defined by how much is modelled at 18:33; drafted by PM15 for the ACE). G3 gains the three levels, simplistic, pragmatic and exhaustive, with the slot list as a guide; G4 measures each level's change; D-2 gains per-level folders and level 1's deploy record; R-4's core tests are shown by level 2 at the latest; R-11 is added; good, good enough, the units (G0, and G1.1 to G4.3 in place of G1 to G4) and defaults 2 and 10 are changed; defaults 16 to 18 are added. The fishery is the fifth column, levels 1 and 3.
+1. **Four games at three levels** (the ACE's call, WP40-decisions, Fri 01 Jan 2027, 18:31 to 18:3x; drafted by PM15 for the ACE). G3 gains the three levels, simplistic, pragmatic and exhaustive, each described by how much it models with the slots it typically fills; G4 measures each level's change; D-2 gains per-level folders and level 1's deploy record; R-4's core tests are shown by level 2 at the latest; R-11 is added; good, good enough, the units (G0, and G1.1 to G4.3 in place of G1 to G4) and defaults 2 and 10 are changed; defaults 16 to 18 are added. The fishery is the fifth column, levels 1 and 3.

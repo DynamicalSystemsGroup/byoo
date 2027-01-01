@@ -1,8 +1,8 @@
 WP40 level 1 units (G1.1 to G4.1): the common brief (PM15, Fri 01 Jan 2027)
 
-This replaces wp40-g-common.txt for level 1; its rules not changed here still hold. Read WP40-scope-of-work.md's amendment 1 (G3's three levels, R-4, R-11, defaults 2, 16, 17, 18) and WP40-decisions' rows of 18:31 and 18:33.
+This replaces wp40-g-common.txt for level 1; its rules not changed here still hold. Read WP40-scope-of-work.md's amendment 1 (G3's three levels, R-4, R-11, defaults 2, 16, 17, 18) (the ACE's call).
 
-The level: simplistic. Just enough of the domain to give structure and grounding, and super easy to build and deploy. As a guide (not a rule), that is the world model and the rules on the base alone: no roles, metrics, ledger, hookups or sensors unless the model cannot stand without one, and then say why in the trace.
+The level: simplistic. Just enough of the domain to give structure and grounding, and easy to build and deploy. It typically fills the world model and the rules on the base alone; a level may fill more or fewer where its model needs it, so no roles, metrics, ledger, hookups or sensors unless the model cannot stand without one, and then say why in the trace.
 
 Start from your paused commit (default 18): merge dev into your branch first (it carries the brief's local-path fix), then cut your game down to level 1. What you remove stays in the branch's history for level 2; list it in the trace under "Left for level 2".
 
