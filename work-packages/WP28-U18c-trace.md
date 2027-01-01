@@ -17,4 +17,6 @@ The index (`notes/mission-3/design/README.md`): the opening paragraph says the f
 
 At the PM's request, S9's Recommendation cell now reads "the identity spent per actor and case" (C-B5.26 as it now reads; his ruling of 31 Dec 07:57, 6.3), worded to hold whatever U18b's note says.
 
+At the PM's request, S7's Recommendation cell now follows the ACE's re-cut of S7 to C-K7 (newest row of `WP28-decisions.md` on origin/dev): own code (A), callables over declared facts with declared schemas, the base composing nothing, a text form in the base reopening as a new decision.
+
 No private source opened.
