@@ -36,19 +36,10 @@ PLANS = {
 @pytest.mark.parametrize("name", PLANS)
 def test_every_request_enters_without_its_credential_and_carries_its_actor_and_roles(name):
     for _, txs in PLANS[name]():
-        request = json.loads(txs[-1])["request"]
-        assert "credential" not in request and {"actor", "roles"} <= set(request)
         assert b"tok-" not in txs[-1]  # dropped at entry (C-B4.4, C-B5.29)
-
-
-def test_an_identification_refused_at_entry_is_carried_and_refused_at_its_index_as_the_base():
-    game, steps = drive.load("gating.index")
-    plan, base = c6.calls(game, steps), c6.on_base(game, steps)
-    carried = [json.loads(t[-1])["request"] for _, t in plan]
-    assert carried[6]["refused"] == [["credential not verified"], ["credential"]]
-    assert carried[7]["refused"] == [["authority unreachable"], ["credential"]]
-    assert carried[1]["actor"] and "refused" not in carried[1]
-    assert finalized(carrier.Carrier(game), plan) == base
+        if carrier.refusal(txs[-1]) is None:  # else refused at entry (C7b)
+            request = json.loads(txs[-1])["request"]
+            assert "credential" not in request and {"actor", "roles", "tag"} <= set(request)
 
 
 def test_the_four_carriers_are_one():
@@ -66,7 +57,7 @@ def test_checktx_names_the_check_the_kinds_and_the_names_with_the_kinds_code():
         assert (r.code, r.codespace) == (fa.ENTRY[kind], "intake")
         assert json.loads(r.log) == {"check": "intake", "kinds": [kind], "names": [name]}
     assert replies["cy: close"].code == 0  # a case not held passes entry (C-B5.7)
-    row = drive_entry.at_entry(replies["cy: frob"].log)
+    row = carrier.checked(replies["cy: frob"].log)
     assert row == ["refused", [[["undeclared action"], ["frob"]]], None, "-", None]
 
 
@@ -97,7 +88,7 @@ def test_the_app_hash_covers_the_state_of_play_and_the_results_never_the_world()
     game, steps = drive.load("gating.index")
     plan = c6.calls(game, steps)
     first, again = carrier.Carrier(game), carrier.Carrier(game)
-    finalized(first, plan), finalized(again, plan)
+    carrier.in_process(first, [t for _, t in plan]), carrier.in_process(again, [t for _, t in plan])
     assert first.app_hash() == again.app_hash()
     again.run.world.put((game.case, "written by the worker"), 1)  # the system of record alone
     assert first.app_hash() == again.app_hash()

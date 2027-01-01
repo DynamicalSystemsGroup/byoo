@@ -109,6 +109,8 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/research/mitigations/proofs/entries_test.py -q
 ```
 
+**Since WP35-C7 and C7b.** `Entries` now lives in C6's `GameWorkerApp`; the proof's `Entries` records what it raises, and its "before" case reads C6's worker writing the carried path's entries; `entry_run` skips a call refused at entry.
+
 **For the harness** (reported to the PM, who serialises shared edits). The CheckTx fix is two lines in WP33's `FisheryApp.check_tx`: the codespace and the JSON log. `Entries` belongs in C6's `GameWorkerApp`; WP33's fishery declares no ledger, so its worker application needs none. Replay through the worker still halts the node (C6's first finding, WP35-M7b's page); the entries here are in the blocks' receipts and are rebuilt once that is fixed.
 
 ## 6. The clauses touched

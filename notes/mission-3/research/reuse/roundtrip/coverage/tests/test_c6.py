@@ -3,6 +3,8 @@
 import json
 
 import c6
+import carrier
+import compare
 import drive
 from app import fishery_app as fa
 from app import worker_app
@@ -47,15 +49,17 @@ def test_the_base_identifies_each_request_by_its_credential_and_refuses_each_kin
 
 def test_on_wp33s_path_each_request_carries_its_actor_and_the_node_gives_the_base():
     game, _, plan, base = loaded("gating.index")
-    assert [json.loads(t[-1])["request"]["actor"] for _, t in plan][:2] == [
+    assert [json.loads(t[-1])["request"]["actor"] for _, t in plan[:2]] == [
         "https://id.test#cy",
         "https://id.test#ana",
     ]
     assert plan[1][0] == "ana: bid ana 5 b1" and plan[3][0].startswith("ana2: ")
-    app = c6.Carried(game)
-    assert finalized(app, plan) == base and len(app.log) == 13
+    app, txs = c6.Carried(game), [t for _, t in plan]
+    rows = carrier.in_process(app, txs)  # 7 and 8 refused at entry: F-4's known lines after them
+    assert set(compare.differs(base, [o for o, *_ in rows])) == carrier.known(base, rows)
+    assert len(app.log) == 11
     again = c6.Carried(game)  # the same blocks to a fresh application: the same log and hash
-    finalized(again, plan)
+    carrier.in_process(again, txs)
     assert (again.log, again.run.ledger, again.app_hash()) == (
         app.log,
         app.run.ledger,

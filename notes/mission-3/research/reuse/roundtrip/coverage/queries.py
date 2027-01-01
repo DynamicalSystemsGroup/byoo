@@ -27,6 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import actors
+import carrier
 import compare
 from carrier import Carrier
 from logical import listing
@@ -160,7 +161,7 @@ def on_node(port, plan, points):
     """Each call's outcome and each listing through the node: the calls committed, then the query."""
     rows, listings = [], []
     for k, who in [*points, (len(plan), None)]:
-        rows += compare.on_node(port, [txs for _, txs in plan[len(rows) : k]])
+        rows += carrier.on_node(port, [txs for _, txs in plan[len(rows) : k]])
         if who is not None:
             ask = f"abci_query?path={urllib.parse.quote(json.dumps(PATH))}&data=0x{who.encode().hex()}"
             got = compare.rpc(port, ask)["response"]

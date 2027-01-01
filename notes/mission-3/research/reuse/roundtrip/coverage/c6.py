@@ -32,6 +32,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[2] / "mitigations" / "proofs")]
 
+import carrier
 import compare
 import compare_worker
 import credentials_app as ca
@@ -43,9 +44,6 @@ from functional import base as ex
 from logical import components
 from node import configure, fetch
 from tendermint.abci import types_pb2 as abci
-
-KEY = b"c6-synthetic-intake-key"
-"""Entry's tag key, a test value."""
 
 
 def credentials(steps):
@@ -100,29 +98,9 @@ class Carried(Carrier):
         return result
 
 
-class EntryApp(Carrier):
-    """The game behind M7a's entry: only tagged requests, each resolved as the actor it carries."""
-
-    def __init__(self, game, key=KEY):
-        self.key = key
-        super().__init__(game)
-
-    def _untagged(self, tx):
-        try:
-            kind, value = fa.decode(tx)
-        except ValueError:
-            return False
-        return kind == "request" and not ca.attested(self.key, value)
-
-    def check_tx(self, request):
-        if self._untagged(request.tx):
-            return abci.ResponseCheckTx(code=ca.UNTAGGED, log="not from intake")
-        return super().check_tx(request)
-
-    def process_proposal(self, request):
-        if any(self._untagged(tx) for tx in request.txs):
-            return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
-        return super().process_proposal(request)
+EntryApp = Carrier
+"""The game behind M7a's entry, folded into the carrier (WP35-C7b): it takes only requests entry
+tagged under the run's key, and resolves each as the actor and claims it carries."""
 
 
 class Authority(ca.Authority):
@@ -137,12 +115,12 @@ class Authority(ca.Authority):
         return down if credential == self.down else super().verify(credential)
 
 
-def entry_gate(module, key=KEY):
+def entry_gate(module, key=None):
     """M7a's entry over a sequences module's identities. It carries the claims the game's mapping
     names, which the resolution maps to roles as the base does (C-B4.5, C-B4.7)."""
     m = importlib.import_module(f"sequences.{module}")
     known = {c: dict(zip(("issuer", "subject", "claims"), v)) for c, v in m.IDENTITIES.items()}
-    return ca.Intake(Authority(known, m.DOWN), {c: c for c in m.MU}, key)
+    return ca.Intake(Authority(known, m.DOWN), {c: c for c in m.MU}, key or carrier.KEY)
 
 
 class GameWorkerApp(worker_app.WorkerApp, Carried):
@@ -171,8 +149,8 @@ class GameWorkerApp(worker_app.WorkerApp, Carried):
         before, result = self._queued(), super()._finalize(kind, value)
         if kind == "request":
             v = self.last
-            decision = next(e for e in v["raise events.events"] if e.kind == "decision")
             for q in (q for q in self._queue() if q.key not in before):
+                decision = next(e for e in v["raise events.events"] if e.kind == "decision")
                 read = (v["observation.positions"], v["observation.observation"])
                 self.sent[q.key] = (decision, *read)
         return result
@@ -228,6 +206,9 @@ def on_node(port, plan, gate=None):
     for txs in plan:
         for tx in txs[:-1]:
             compare.rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
+        if (refused := carrier.refusal(txs[-1])) is not None:  # the carrier's entry (C-B5.29)
+            rows.append((carrier.at_entry(refused), f"at entry: {'/'.join(refused[0])}"))
+            continue
         tx, refusal = (
             (txs[-1], None) if gate is None else gate.enter(json.loads(txs[-1])["request"])
         )
@@ -240,7 +221,8 @@ def on_node(port, plan, gate=None):
                 rows.append((data["outcome"], f"block {r['height']} seq {data['seq']}"))
                 continue
             where = f"CheckTx code {code}"
-        rows.append((["refused", [], None, "-", None], f"at {where}: {refusal}"))
+        kinds = [[[refusal], []]] if where == "entry" else []  # M7a's entry names the kind alone
+        rows.append((["refused", kinds, None, "-", None], f"at {where}: {refusal}"))
     return rows
 
 
@@ -254,7 +236,9 @@ def report(labels, base, node):
         mark, kinds = "DIFFERS" if k in where else "same", "/".join(x for ks, _ in b[1] for x in ks)
         kinds = f" [base: {kinds}]" if kinds else ""
         lines.append(f"{label:<36}| {drive.cells(b)} | {drive.cells(o)} | {mark:<7} {at}{kinds}")
-    return [*lines, "", f"{len(base)} calls, {len(where)} differ"], 1 if where else 0
+    lines = [*lines, "", f"{len(base)} calls, {len(where)} differ"]
+    ended = [(o, carrier.ENTRY if at.startswith("at entry") else at) for o, at in node]
+    return carrier.tagged(lines, base, ended, 1 if where else 0)
 
 
 @contextlib.contextmanager

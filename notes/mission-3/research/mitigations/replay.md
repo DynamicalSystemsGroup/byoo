@@ -154,6 +154,8 @@ sequence fishery.fixed, option (g): 10 calls, 0 differ
   cursor: 3 records; the replay's the same: True
 ```
 
+**Since WP35-C7 and C7b** (06:33:38 and 06:34:03): `Proposed` checks entry's tag at ProcessProposal and folds its results into the hash; `gating.worker` now reads app hash `206ca674e7b947da` with C6's 2 ledger entries (F-14), `fishery.fixed` `ef44c343f8c0acb2`; every other line as above.
+
 The clauses of section 6 that the harness reaches held as read: each reading was made for its request's index on the state the previous index left, no resolution asked a sensor in `FinalizeBlock`, and the cursor moved only with a committed block (a refused round, in the unit test). Several validators are not exercised. `ProcessProposal` checks the attachment's form and its request's hash; its records, `at` and `changed` are unchecked, as M5's estimate is, so a wrong reading from a proposer goes unnoticed with one validator, the bound WP35's R-10 sets (`work-packages/WP35-scope-of-work.md`). The cursor is hashed and rebuilt exactly, but `FinalizeBlock` does not yet read `changed`, and the "cannot say" path (a token of none, read again in `PrepareProposal`, C-B1.10) is not exercised. "0 sensor reads on replay" is structural: the handshake never calls `PrepareProposal`, where reads are counted. What the proof asserts is that every replay read was served from an attachment and none missed.
 
 ### 4.2 (e), M7b's design, the runner-up

@@ -14,7 +14,6 @@ Two changes to WP35-C6's applications (``coverage/c6.py``), each by subclassing;
 ``proof()`` runs both through the node (``entries.md``, section 5).
 """
 
-import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -29,7 +28,6 @@ import game_app
 from app import fishery_app as fa
 from app import worker
 from functional import base as ex
-from logical import components
 from tendermint.abci import types_pb2 as abci
 
 __all__ = ["abci", "c6", "drive", "ex", "fa", "game_app"]
@@ -68,75 +66,15 @@ class Named(Naming, c6.Carried):
 
 
 class Entries(Naming, c6.GameWorkerApp):
-    """C6's worker application, each settled move writing its entries at its receipt's index."""
+    """C6's worker application, which writes each settled move's entries since WP35-C7 moved this
+    proof's change into it; ``settled`` keeps the events each settlement raised."""
 
     def __init__(self, game):
         super().__init__(game)
-        decl = self.run.decl
-        # each queued move's key: its sending decision event, the positions and the observation read
-        self.sent, self.settled = {}, []
-        self.raising = components.raise_events(decl)
-        self.rules = components.ledger_rules(decl) if decl.ledger else None
-
-    def _queue(self):
-        return [q for qs in self.run.x["held"].queue.values() for q in qs]
-
-    def _finalize(self, kind, value):
-        before = self._queued()
-        result = super()._finalize(kind, value)
-        if kind == "request":
-            v = self.last
-            decision = next(e for e in v["raise events.events"] if e.kind == "decision")
-            for q in (q for q in self._queue() if q.key not in before):
-                self.sent[q.key] = (
-                    decision,
-                    v["observation.positions"],
-                    v["observation.observation"],
-                )
-        return result
-
-    def _settle(self, value):
-        key = self.keys.get(str(value["key"]), value["key"])
-        hit = next((q for q in self._queue() if q.key == key), None)
-        result = super()._settle(value)
-        state = json.loads(result.data)["move"]
-        if hit is not None and state in ("applied", "stale"):
-            events = self._raise(hit, state)
-            self.settled.append(events)
-            for e in events:
-                attrs = [("case", e.case), ("n", e.n), ("settles", key)]
-                result.events.append(
-                    abci.Event(
-                        type=e.kind.replace(" ", "_"),
-                        attributes=[
-                            abci.EventAttribute(key=k, value=str(x), index=True) for k, x in attrs
-                        ],
-                    )
-                )
-        return result
+        self.settled = []
 
     def _raise(self, hit, state):
-        """The settled move's events, and their entries handed to the pipeline."""
-        decision, positions, observation = self.sent.pop(hit.key)
-        u, decl = hit.move, self.run.decl
-        applied = state == "applied" and decl.coupled
-        written = tuple(sorted(decl.action(u.action).written(u.params))) if applied else ()
-        first, *rest = self.raising(
-            {
-                "decision": decision.payload["decision"],
-                "move_result": ex.MoveResult(state, written),  # values: the system of record's
-                "held_after": self.run.x["held"],  # n: the last resolution's, as item (b) says
-                "actor": decision.actor,
-                "roles": decision.roles,
-                "estimate": decision.payload["estimate"],
-                "processed": decision.payload.get("processed"),
-                "reports": (),
-            }
-        )["events"]
-        events = (dataclasses.replace(first, payload=first.payload | {"settled": True}), *rest)
-        if self.rules:
-            i = {"events": events, "positions": positions, "observation": observation}
-            self.run.pipeline({"payloads": self.rules(i)["payloads"]})
+        self.settled.append(events := super()._raise(hit, state))
         return events
 
 
@@ -204,6 +142,8 @@ def entry_run():
     plan, base, lines, ok = c6.calls(game, steps), c6.on_base(game, steps), [], True
     with compare.serving(Named(game)) as home:
         for (label, txs), b in zip(plan, base, strict=True):
+            if c6.carrier.refusal(txs[-1]) is not None:  # refused at entry since WP35-C7b
+                continue
             for tx in txs:
                 r = compare.rpc(home.rpc, f"broadcast_tx_commit?tx=0x{tx.hex()}")["check_tx"]
             if r.get("code", 0):

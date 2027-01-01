@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 
+import carrier
 import compare
 import drive
 from app import fishery_app as fa
@@ -120,6 +121,7 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
+        request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and txs):
             return abci.ResponsePrepareProposal(txs=txs)
@@ -135,6 +137,7 @@ class C5App(Carrier):
             ok = kind == "clock" and value["at"] > self.last
             answers = value.get("answers", {}) if ok else {}
             ok = ok and all(digest(t) in answers for t in txs if self._execute(fa.decode(t)[1]))
+        ok = ok and not any(self._forged_tx(tx) for tx in txs)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
@@ -259,15 +262,17 @@ def on_node(port, groups, count=None):
     committed or ``HOLD`` blocks pass. A call is known by its request's hash, so a sequence under a
     count sends no call twice (G-T2)."""
     if count is None:  # the null: each call waited on, its transactions committed one by one
-        return compare.on_node(port, [txs for group in groups for _, txs in group]), []
+        return carrier.on_node(port, [txs for group in groups for _, txs in group]), []
     sent, done, late = [], {}, []
     for group in groups:
         for _, txs in group:
+            if (refused := carrier.refusal(txs[-1])) is not None:  # refused at entry: no index
+                txs, done[f"entry {len(sent)}"] = txs[:-1], refused
             for tx in txs:
                 r = compare.rpc(port, f"broadcast_tx_sync?tx=0x{tx.hex()}")
                 if r["code"] != 0:
                     raise RuntimeError(f"{tx!r} refused at entry: {r['log']}")
-            sent.append(r["hash"])
+            sent.append(r["hash"] if refused is None else f"entry {len(sent)}")
         start, deadline = _height(port), time.monotonic() + 60
         while not set(sent[-len(group) :]) <= set(done) and time.monotonic() < deadline:
             if _height(port) >= start + HOLD + len(group):
@@ -281,6 +286,9 @@ def on_node(port, groups, count=None):
         late += [k + 1 for k in range(len(sent) - len(group), len(sent)) if sent[k] not in done]
     rows = []
     for h in sent:
+        if h.startswith("entry"):
+            rows.append((carrier.at_entry(done[h]), carrier.ENTRY, "-"))
+            continue
         data = json.loads(base64.b64decode(done[h]["tx_result"]["data"])) if h in done else None
         rows.append((data["outcome"], int(done[h]["height"]), data["seq"]) if data else (None,) * 3)
     return rows, late
@@ -303,7 +311,7 @@ def report(labels, base, node, late=()):
     lines[-1] = f"{len(base)} calls, {len(where)} differ"
     lines[-1] += f"; held past their group: {list(late)}" if late else ""
     lines[-1] += f"; held, never committed: {held}" if held else ""
-    return lines, 1 if where else 0
+    return carrier.tagged(lines, base, node, 1 if where else 0)
 
 
 def replayed(make, groups, count=None):
