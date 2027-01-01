@@ -38,7 +38,7 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 <line x1="172" y1="254" x2="172" y2="150" class="arr" marker-end="url(#arrow)"/><text class="ts" x="179" y="220">reports</text>
 <line x1="260" y1="378" x2="308" y2="378" class="arr" marker-end="url(#arrow)"/>
 <line x1="262" y1="486" x2="294" y2="486" class="arr" marker-end="url(#arrow)"/>
-<line x1="440" y1="148" x2="440" y2="170" class="arr" marker-end="url(#arrow)"/><text class="ts" x="447" y="164">adjusts</text>
+<line x1="400" y1="148" x2="400" y2="170" class="arr" marker-end="url(#arrow)"/><text class="ts" x="407" y="164">adopts, adjusts</text>
 <line x1="364" y1="512" x2="364" y2="610" class="arr" marker-end="url(#arrow)"/><text class="ts" x="371" y="604">actuation</text>
 <g><rect class="box" x="274" y="612" width="180" height="52" rx="8" stroke-width="0.5"/><text class="th" x="364" y="630" text-anchor="middle" dominant-baseline="central">Outcomes</text><text class="ts" x="364" y="648" text-anchor="middle" dominant-baseline="central">From actuation</text></g>
 <g><rect class="box" x="60" y="612" width="180" height="52" rx="8" stroke-width="0.5"/><text class="th" x="150" y="630" text-anchor="middle" dominant-baseline="central">Drift</text><text class="ts" x="150" y="648" text-anchor="middle" dominant-baseline="central">Outside the world model</text></g>
@@ -49,4 +49,5 @@ text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 <path d="M560 738 L650 738 L650 122 L622 122" class="arr" marker-end="url(#arrow)"/>
 <path d="M84 280 L70 280 L70 486 L82 486" class="arr" marker-end="url(#arrow)"/>
 <path d="M364 600 L324 600 L324 514" fill="none" class="arr" marker-end="url(#arrow)"/><text class="ts" x="318" y="604" text-anchor="end">receipts</text>
+<path d="M260 362 L270 362 L270 150" fill="none" class="arr" marker-end="url(#arrow)"/><text class="ts" x="276" y="196">proposes</text>
 </svg>
