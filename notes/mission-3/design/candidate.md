@@ -79,7 +79,7 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 
 **Inputs for the engine that settles writes by a later receipt** (WP35's observations trade, with the list in its mitigations README): six engine-side phase 4 inputs (O-4, O-5, O-8, O-10, O-11, O-13). Three of them make one design point: with several validators, a node must judge another proposer's block as it judges its own intake and reads. Six observations were accepted, each with its reach, among them O-3 (a refusal held at a crash is not reloaded on restart) and O-15 (a log buffer grows with stray receipts until the next request); neither is a design gap, since the design rebuilds held state from the blocks and the rig's file.
 
-**Other phase 4 inputs:** the four places where `spec/` lags the contracts (WP35's mitigations README, section 7: G-N2, C-K4.3, M7d's listing gap, F-4), and O-21's bound on a game's own timestamps in the contract example's copy of stock gauging (applied in the harness by C8j). The step bound's meter (C-B5.38) is chosen then too.
+**Other phase 4 inputs:** the four places where `spec/` lags the contracts (WP35's mitigations README, section 7: G-N2, C-K4.3, M7d's listing gap, F-4), and O-21's bound on a game's own timestamps in the contract example's copy of stock gauging (applied in the harness by C8j). The step bound's meter (C-B5.38) is chosen then too, and C8h's build: the proposer records each coupling's answer in the block, and every replay reads the record.
 
 **Fixed in phase 3, in the proof harness, each test first:** thirteen crashes, O-6, O-12 and O-18 to O-20 (C8c, C8d) and O-22 to O-29 (C8f to C8k); the O-21 halt (C8j); and O-1 (C7e). A property test over every decode path now finds nothing new in 20,000 cases.
 
