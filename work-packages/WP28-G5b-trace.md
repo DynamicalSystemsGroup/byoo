@@ -18,4 +18,4 @@ The bare game's actuator, traded (`work-packages/briefs/wp28-g5b-brief.txt`; the
 
 ## Size
 
-The page is 129 lines and this trace 21, 150 in all, against about 250 and the 300 stop. Round 1 (Fri 01 Jan 2027, 12:45): the review's fixes 1 to 5 and 7, in place.
+The page is 129 lines and this trace 21, 150 in all, against about 250 and the 300 stop. Round 1 (Fri 01 Jan 2027, 12:45): the review's fixes 1 to 5 and 7, in place; then the ACE's condition (WP28-decisions, 12:45): a positions-only move passes the stale test on position and index before it settles, said in the C-B5.16 and C-B5.25 texts and their test forms.
