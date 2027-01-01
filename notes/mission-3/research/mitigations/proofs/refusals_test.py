@@ -63,7 +63,7 @@ def test_a_case_not_held_passes_entry_and_is_refused_at_its_index(tmp_path):
     app = ra.Recorded(tmp_path / "rig.wal")
     t = tx(request={"action": "harvest", "case": "elsewhere", "params": {"haul": 1.0}})
     assert check(app, t).code == 0 and not app.held  # C-B5.7: read at the index
-    assert fa.FisheryApp().check_tx(abci.RequestCheckTx(tx=t)).code == fa.ENTRY["case not held"]
+    assert fa.FisheryApp().check_tx(abci.RequestCheckTx(tx=t)).code == 0  # G-R1, fixed by WP33-U7
 
 
 def test_the_proposal_carries_each_record_first_once_and_in_turn(tmp_path):

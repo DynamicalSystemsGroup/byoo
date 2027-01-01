@@ -103,6 +103,15 @@ def rpc(port, path):
         raise RuntimeError(f"{path}: {json.load(err).get('error')}") from None
 
 
+def answers(port):
+    """Whether the node's RPC on 127.0.0.1 answers ``status``."""
+    try:
+        rpc(port, "status")
+    except (OSError, RuntimeError, ValueError):  # refused, not yet serving, or its error
+        return False
+    return True
+
+
 def on_node(port, txs_by_call):
     """Each call's outcome through the node, with its block and sequence index: every transaction is
     broadcast and waited on until committed, the request last."""
@@ -121,12 +130,14 @@ def on_node(port, txs_by_call):
 @contextlib.contextmanager
 def started(app, home, ready=None):
     """Serve ``app`` at the node's ``proxy_app`` and start the node in ``home``; yield its process once
-    ``ready()`` holds (by default, a first commit); stop the node by its own PID after, then the server."""
+    ``ready()`` holds (by default, a first commit) and the node's RPC answers; stop the node by its own
+    PID after, then the server. The RPC is waited on whatever ``ready`` says: after a restart the
+    handshake replays the stored blocks to the application before the node opens its RPC."""
     with server.running(app, home.abci):
         proc = configure.start(BINARY, home, proxy_app=None)
         try:
             deadline = time.monotonic() + 30
-            while not (ready() if ready else app.commits):
+            while not ((ready() if ready else app.commits) and answers(home.rpc)):
                 if proc.poll() is not None or time.monotonic() > deadline:
                     raise RuntimeError((home.path / "node.log").read_text()[-2000:])
                 time.sleep(0.2)

@@ -4,6 +4,7 @@ import json
 
 import compare
 from app import fishery_app as fa
+from contract_examples.fishery import Run
 from tendermint.abci import types_pb2 as abci
 
 
@@ -22,6 +23,19 @@ def test_check_tx_refuses_what_intake_refuses_with_its_kind_and_a_transaction_of
     assert app.check_tx(abci.RequestCheckTx(tx=b"not json")).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=tx(receipt={"key": "h1", "says": "no"}))).code == 1
     assert app.check_tx(abci.RequestCheckTx(tx=harvest(4.0))).code == 0
+
+
+def test_a_request_on_a_case_not_held_passes_entry_and_is_refused_at_its_index():
+    app, request = fa.FisheryApp(), {"action": "harvest", "case": "reef", "params": {"haul": 1.0}}
+    assert app.check_tx(abci.RequestCheckTx(tx=tx(request=request))).code == 0  # C-B5.29
+    got = json.loads(_finalized(app, [tx(request=request)]).tx_results[0].data)
+    run = Run()
+    run.x, v = run.ev.resolve(run.x, fa.inputs(fa.draft(request), [], {}, False))
+    base = json.loads(json.dumps(fa.outcome(v)))
+    assert got == {"seq": 0, "outcome": base}  # as spec/ resolves it
+    assert got["outcome"][:2] == ["refused", [[["case not held"], ["harvest"]]]]  # C-B5.7
+    after = json.loads(_finalized(app, [tx(request={"action": "open_season"})]).tx_results[0].data)
+    assert (after["seq"], after["outcome"][3]) == (1, got["outcome"][3] + 1)  # its index is kept
 
 
 def test_prepare_proposal_closes_the_batch_at_its_first_request_in_the_mempool_order():

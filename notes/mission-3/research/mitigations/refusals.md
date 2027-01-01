@@ -80,7 +80,7 @@ Each source was read on Fri 01 Jan 2027, between 02:40 and 02:47.
 
 - *A replay of the blocks alone rebuilds the head.* Open the season. Send a harvest of $-1$ carrying a credential: it is refused at once (code 2, malformed draft), and the wake makes the block that carries its record. Harvest 1. Stop the node, and start it again on its stored blocks with a fresh application and no file. The head and the app hash are the first run's. The entries rebuilt from the blocks equal the entries handed out in both runs and pass the chain check. No block holds the refused request or the credential.
 - *A restart before any block keeps the refusal.* With the wake down, refuse a request and stop the node before any block follows. Restart with a fresh application over the same file and send a harvest. The block carries the record first, then the harvest, and the head is the record's.
-- *The unit tests.* The record is written before the reply, with no credential, and a recheck writes none. A case not held passes entry; WP33's application refuses it at entry (G-R1). A record is proposed first and carried once; one out of place, or not held by the rig, is refused. The chain check names an altered record.
+- *The unit tests.* The record is written before the reply, with no credential, and a recheck writes none. A case not held passes entry; WP33's application, refusing it at entry when this page was written (G-R1), passes it too since WP33-U7. A record is proposed first and carried once; one out of place, or not held by the rig, is refused. The chain check names an altered record.
 
 The run of Fri 01 Jan 2027, 03:09, pasted whole, after the restart test's fix (the trace, "The restart test under load"):
 
