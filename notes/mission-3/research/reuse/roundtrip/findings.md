@@ -1,6 +1,6 @@
 # The round trip's findings, for the chief engineer's review
 
-Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15). F-1 to F-4 are the comparison's (U2, U4), F-5 to F-8 the gaps' (U5), F-9 to F-11 the actuator worker's (U5b, `worker.md`), and F-12 the latency's at a shortened block wait (U6).
+Each finding names what differs and the smallest change proposed; none edits a contract (WP33, default 9). They go to his review in one list (MISSION-3 R-15). F-1 to F-4 are the comparison's (U2, U4), F-5 to F-8 the gaps' (U5), F-9 to F-11 the actuator worker's (U5b, `worker.md`), F-12 the latency's at a shortened block wait (U6), and F-13 to F-15 the coverage's (WP35-C6, `coverage/matrix-c6.md`).
 
 | Finding | Clause | Smallest change |
 |---|---|---|
@@ -16,6 +16,9 @@ Each finding names what differs and the smallest change proposed; none edits a c
 | F-10, the key of a move with no identity | C-B1.15 | none; `spec/`'s departure joins WP32's list |
 | F-11, a lone receipt's block | C-B5.31 | none; or the proposal holds a lone signal until a request arrives |
 | F-12, the block wait | C-P4.10 (L-5; PC1's second point) | none to the contracts; the profile names `timeout_commit` as the engine's tuning value, short (10 ms) for phase 4, the empty proof blocks accepted |
+| F-13, replay through the worker | C-B5.16; C-P4.6, C-B5.35 | traded by WP35-M7b: readings enter the sequence before the request that reads them, and the system of record stays out of the app hash; the observation's clauses change, so the text is his |
+| F-14, a settled write's ledger entry | C-B5.7, C-B5.27, C-B3.2 | raise, at the receipt's index, the events the move's final state adds (WP35-M7c, `../../mitigations/entries.md`, section 3); `spec/`'s `settle` has the same hole |
+| F-15, CheckTx's refusal log | C-B5.6 | codespace `intake`, the kind's code, and a log naming the check, kinds and names (WP35-M7c, `entries.md`, section 4); WP33's `check_tx` gains it |
 
 ## F-1. Recent CometBFT releases ship no binaries (bears on A1, the adoption's cost)
 
@@ -121,3 +124,21 @@ Each finding names what differs and the smallest change proposed; none edits a c
 **Smallest change proposed.** None to the contracts. PC1's second point keeps blocks on traffic (`create_empty_blocks = false`) and names `timeout_commit` as the engine's tuning value, a revisable default like F-2's point: (b) for phase 4, the empty blocks accepted, since byoo's evidence is its own hash chain (P-5), not the count of blocks. The round trip keeps the tag's 1 s, so its comparisons and the profile's and gaps' tests, whose idle waits and L-7's lag are stated at 1 s, stand as run.
 
 **Since the ACE's 02:38 call.** 10 ms is the profile's provisional default, revisable, with the round trip run at 1 s as before; WP35-M1's L-5 page trades it against the other settings with these runs, and that trade governs (`WP33-decisions.md`, Fri 01 Jan 2027, 02:38; `notes/mission-3/research/mitigations/profile.md`).
+
+## F-13. A restart through the actuator worker does not rebuild the state from the blocks (C-B5.16; C-P4.6, C-B5.35)
+
+**What differs.** WP35-C6 restarted the node through the worker for the tender and the fishery (`coverage/matrix-c6.md`). The replay halts at the first receipt's block. Two layers cause it. First, WP33's app hash covers the emulated system of record, which the worker writes outside the blocks, so a replay from a fresh world departs at that block. Second, with that left out of the hash, the replay still departs at the first request whose observation reads what the worker wrote, since an observation reads the live world and no block carries the reading.
+
+**Smallest change proposed.** Traded by WP35-M7b (`../../mitigations/replay.md`, once merged): each reading enters the sequence as its own transaction before the request that reads it, and the application hashes the state of play, never the system of record. This changes what an observation reads (C-B5.34, C-B5.35, C-B1.16, C-B1.5), so the text is proposed for his review (R-15), and the closure runs the worker path without replay until he rules. The finding does not tell the engines apart: any build that replays meets it, so WP32's ranking stands.
+
+## F-14. A write that settles at its receipt writes no ledger entry (C-B5.7, the log step; C-B5.27, C-B3.2)
+
+**What differs.** Through the worker, `bid ana 5` and `bid bo 4` settle applied at their receipts, and the ledger holds no entry. On the carried path the same calls write `bid by ana` and `bid by bo`. `spec/`'s `settle` raises no events either.
+
+**Smallest change proposed.** WP35-M7c's pick (`../../mitigations/entries.md`, section 3): at the receipt's index, raise the events the move's final state adds, into the case's chain from its head at that point, the shape of an IBC acknowledgement. No contract's meaning changes. Which actor and roles those entries carry is H16 in the packet (C-B5.2).
+
+## F-15. CheckTx's refusal names only the kind (C-B5.6)
+
+**What differs.** WP33's `check_tx` logs only the kind (`undeclared action`, `malformed draft`); `spec/`'s verdict names the check and the declared names (`frob`, `bid bo`).
+
+**Smallest change proposed.** WP35-M7c's pick (`../../mitigations/entries.md`, section 4): codespace `intake`, the kind's code as today, and the log as JSON with the check, kinds and names, as the Cosmos SDK uses ABCI's own fields. WP33's `check_tx` gains the two lines in the harness unit after gate pm15-11.
