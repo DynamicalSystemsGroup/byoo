@@ -43,13 +43,15 @@ The review of `3778ad929` passed with fixes: one finding blocked. Folded in one 
 
 ## Delta review round
 
-The delta review of `3939e6808` passed with fixes, nothing blocking; the ACE folded in one defect that predates the unit. Folded in one commit on it, red first. Built Thu 31 Dec 2026, finished at 19:02. 9 added hand lines in `spec/` and `tests/` this round (spec 3, tests 6), 56 in the unit (spec 20, tests 36), under the cap of 60.
+The delta review of `3939e6808` passed with fixes, nothing blocking; the ACE folded in one defect that predates the unit. Folded in one commit on it, red first. Built Thu 31 Dec 2026, finished at 19:03. 9 added hand lines in `spec/` and `tests/` this round (spec 3, tests 6), 56 in the unit (spec 20, tests 36), under the cap of 60.
 
 | Finding | Change | Where | Test |
 |---|---|---|---|
 | N2 (predates) | `_logged` also catches `RecursionError`, so a move value nested too deep to serialise, or one that holds itself, is a malformed draft. Before this, `RecursionError` escaped `resolve` from `_logged`; on dev it escaped from the hash | `spec/functional/examples/traceability.py` (`_logged`) | Two rows join the logical move test: evidence nested 3000 deep (`DEEP`, built in a loop) and a list that holds itself (`CYCLE`), each logged as "malformed draft". Red on `3939e6808`: `RecursionError: maximum recursion depth exceeded` at `spec/functional/base.py:737` (`canonical`), in both rows. Green here |
 | N1 | The review round's finish time now reads 18:55, the commit's time from `date` | this trace | (record) |
 | N4 | WP31-U6a's trace, line 46, splits the two parentheticals into a clause and a sentence | `work-packages/WP31-U6a-trace.md` | (record) |
+
+The bound is the interpreter's, not the draft's: at the default recursion limit a value nested 984 to 989 deep passes `_logged` and then raises out of Log's entry hash, and under a raised limit the 3000-deep row is admitted. A fixed nesting bound checked before the serialisation closes both; it goes to WP31-U6e, since it takes this unit over 60 lines.
 
 Targeted tests run green here: both layers' traceability and eligibility example tests, `test_logical_fa1_invariants.py`, `test_logical_fa1_expected_metric.py`, `test_logical_components.py`, `test_logical_oracle_answer.py`, `test_contract_shapes.py`, `test_contract_couplings.py` and `tests/scripts/test_examples_anchors.py` (492 passed after the delta review round; 490 after the review round; 487 before it). `test_check_vocabulary.py`, `test_unique_test_basenames.py` and the two vocabulary script tests also pass (315 passed). `ruff format --check` and `ruff check` are clean on `spec/` and `tests/`, and both vocabulary checks pass.
 
