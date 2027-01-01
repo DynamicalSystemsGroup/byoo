@@ -5,7 +5,7 @@
 This is the record of WP32, the reuse spike for the engine (`work-packages/WP32-scope-of-work.md`). byoo's engine is admission, the sequencing engine with its two state machines, and the ledger. The chief engineer asked whether battle-tested tools could carry it better than code of byoo's own, even at the cost of some low-level calls, and what a ledger must hold to stand as evidence for entities run largely by software (`MISSION-3-decisions.md`, Thu 31 Dec 2026, 17:21). The record answers in three deliverables:
 
 - **D-1, the survey (G1):** one file per family, each candidate judged against byoo's contracts by clause id.
-- **D-2, the recommendation (G2):** `recommendation.md`, a ranked shortlist and one call: adopt, wrap behind a slot, or build. U7's proof, under `proofs/`, follows it.
+- **D-2, the recommendation (G2):** `recommendation.md`, a trade of three engines against building (`WP32-decisions.md`, 19:35) and one call: adopt, wrap behind a slot, or build. U7's proof, under `proofs/`, follows it.
 - **D-3, the evidentiary burden (G3):** `evidence.md`, requirements from public sources, each set beside C-B3 and C-P4.
 
 The record changes no contract, `spec/` or `uv.lock`, and adopts nothing: any adoption is a later package. Changes to a contract's meaning are marked for him; low-level calls are preferred defaults (`MISSION-3-decisions.md`, 17:17). It is not indexed in `notes/mission-3/research/README.md`, whose sections and Items table `tests/scripts/test_research_record.py` checks (D-4), and it is not legal advice.
@@ -31,7 +31,7 @@ A candidate's fit is judged against these functions of the engine (default 2), e
 | The ledger | C-B3, C-P4 |
 | The slots and the bindings | C-P1 to C-P6, C-K1 to C-K7; C-B1, C-B2, C-B4 |
 
-For each, an entry says whether the candidate carries it, carries a part (which), or does not fit, with the reason. `recommendation.md` ranks the shortlist by fit, then by the cost of the calls each candidate revises (default 5).
+For each, an entry says whether the candidate carries it, carries a part (which), or does not fit, with the reason. `recommendation.md` weighs four options on the same rows, these functions among them, with only his problem-level rulings as constraints (`WP32-decisions.md`, 19:33 and 19:35, in place of default 5's ranking).
 
 ## 4. Index
 
@@ -42,7 +42,7 @@ For each, an entry says whether the candidate carries it, carries a part (which)
 | [`state-machines.md`](state-machines.md) | U3 | Statechart engines carry only C-B5.25's table, which byoo already holds in a few lines, and synchronous languages are a reading of batches, not a runtime; the verification tools (TLA+, P, Hypothesis's stateful testing) check what is load-bearing and change no contract |
 | [`event-sourcing-workflow.md`](event-sourcing-workflow.md) | U4 | An event store can be the custodian's pipeline, and a durable workflow the job behind an oracle, each with no contract changed; none carries admission or the one sequence across cases without changing a contract's meaning |
 | [`evidence.md`](evidence.md) | U5 | Twenty-four requirements: against C-B3, 3 met, 16 not met, 5 not addressed; against C-P4, 6 met, 1 not met, 17 not addressed; the gaps lie mostly outside the entry's form (trusted time, an outside anchor, proofs, a seal, the agent's principal, an erasable payload), and three are his |
-| [`recommendation.md`](recommendation.md) | U6 | Build: the engine stays byoo's own code, checked by TLA+ and Hypothesis's stateful testing; tools sit behind the ledger's pipeline and the oracle with no contract changed |
+| [`recommendation.md`](recommendation.md) | U6, U6b, U6c | Adopt, on a trade of three engines against building: CometBFT as the engine's sequencing machinery, the game's rules its application in Python, with its one problem-level revision (a write's applied or stale state arrives as a signal after commit) yielded by him (19:51), so it rests on no open one, and the rest low-level; TLA+ and Hypothesis's stateful testing check it beside the trade; its proof, a Python ABCI++ round trip, is a later package's |
 
 ## 5. Words
 
