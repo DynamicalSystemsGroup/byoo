@@ -12,7 +12,7 @@ Counted over the 104 rows of the table below, which name 82 distinct clauses:
 
 | Status | Rows |
 |---|---|
-| passes (13 with a limit the row states: in part, one side only, or a column not compared) | 76 |
+| passes (14 with a limit the row states: in part, one side only, or a column not compared) | 76 |
 | differs | 9 |
 | cannot run | 15 |
 | stand-in | 4 |

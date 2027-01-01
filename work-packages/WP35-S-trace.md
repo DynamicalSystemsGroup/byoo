@@ -74,8 +74,8 @@ PM15's brief `work-packages/briefs/wp35-s2-brief.txt` (`WP35-decisions.md`, 13:1
 2. **A row a later fragment closed takes the later status, and names what the earlier ones recorded:** C-B4.4, C-B5.6, C-B5.7's log step, C-B3.8's F-6, C-B1.15, C-B5.34's stray receipt, C-B5.16's growth, and C-B5.29's proposal side. This is the draft's call 2.
 3. **C-B5.16's restart is two rows.** WP33's worker as it stands differs (F-13's layer 2, as C7 to C7d record). The worker on (g) passes (C7b's `replay_g.py` runs, C8, C8b). Both paths stand in the fragments.
 4. **Three fragment rows with no clause id** (C7c's tagging rule, C7b's re-pinned proofs, C7e's clock item) are named in the matrix's new section, not made rows, so R-3 holds.
-5. **"13 with a limit" stands.** C-P4.6 drops its limit, since it is now both paths, and the new C-B5.34, C-B1.14, C-B5.16 row adds one (the node side only).
-6. **The brief's "13:05" row.** `WP35-decisions.md` holds the ACE's correction of the 12:38 row at 12:46, and `board.md` cites it as 13:05. The summary cites both.
+5. **"14 with a limit"** (the fresh review's fix). C-P4.6 drops its limit, since it is now both paths; the new C-B5.34, C-B1.14, C-B5.16 row adds one (the node side only), and the C-B5.2 resent-tag row adds one (an untested pruned resend).
+6. **The brief's "13:05" row.** `WP35-decisions.md` holds the ACE's correction of the 12:38 row at 12:46, and the board is corrected to 12:46; the summary cites 12:46.
 7. **The base defects are the summary's section 8,** so the hand-overs become 9 and "still to come" 10. A search of `notes/` and `work-packages/` found no page citing those section numbers.
 8. **Section 3 gains three gaps, each closed in a coverage unit:** C7e's tag domain and C8's two. The expiry window is F-2's trigger 1, not a new gap.
 9. **The trade uses the brief's three options.** The 09:55 rule was checked on each observation by reading it and the code it names; nothing was run. O-12 is picked as a fix, though no one can reach it, not even a second validator. The rule judges the crash, and the order is the one C8's round (A) fixed in ProcessProposal.

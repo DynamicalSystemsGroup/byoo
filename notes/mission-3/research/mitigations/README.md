@@ -144,11 +144,13 @@ Four, each `spec/` lagging accepted contract text, so each is his, since a chang
 Faults in `spec/` met on the round trip, each a `spec/` fix at phase 4 that he sees (`WP35-decisions.md`, 12:38); none is built here.
 
 1. **`settle` on a queued assessment** (O-9; C8, `WP35-decisions.md`, 11:20). `spec/`'s `settle` raises KeyError for a queued assessment: its receipt names the case of none, and it reads that case's position, which the held state never has. Every assessment through the worker is queued and meets it; C8's harness gives it a position of none for the call.
-2. **The emulated base on a silent stamp** (O-17; C8b's D2, `matrix-c8b.md`; the ACE's row of 12:38, and its correction of 12:46, which the board cites as 13:05 and which withdraws 12:38's clause on expiry). Stock gauging's `tracked` guard does not cover `stamp`, which the harvest update reads, and the emulated base's actuator raises KeyError on a silent stamp. The engine carries the values as none and the move stays queued with its status unknown for the run, since C-B5.16 sets no timeout, so there is no base line to match.
-3. **A positions-only move settled by an invented receipt** (WP28-G5b's finding 2: `notes/mission-3/design/proposals/bare-game-actuator.md` on branch WP28-G5b, not yet merged; `WP28-decisions.md`, 12:33). `actuation_state` settles it by a receipt taken from the disturbance's default disposition, though nothing was sent, against C-B1.14.
+2. **The emulated base on a silent stamp** (O-17; C8b's D2, `matrix-c8b.md`; the ACE's row of 12:38, and its correction of 12:46, which withdraws 12:38's clause on expiry). Stock gauging's `tracked` guard does not cover `stamp`, which the harvest update reads, and the emulated base's actuator raises KeyError on a silent stamp. The engine carries the values as none and the move stays queued with its status unknown for the run, since C-B5.16 sets no timeout, so there is no base line to match.
+3. **A positions-only move settled by an invented receipt** (WP28-G5b's finding 2: `notes/mission-3/design/proposals/bare-game-actuator.md` merged in gate pm15-22; `WP28-decisions.md`, 12:33). `actuation_state` settles it by a receipt taken from the disturbance's default disposition, though nothing was sent, against C-B1.14.
 4. **The stale test on the position lives only in test support** (G5b's finding 1, the same page). C-B5.14's position half is in `tests/support/world.py` and two examples' copies, offered to no rig.
+5. **`settle` writes no ledger entry at a receipt** (F-14's `spec/` half; `../reuse/roundtrip/findings.md`, F-14; `WP28-decisions.md`, 13:22 and 13:26), against C-B5.7. The engine's side was fixed by C7.
+6. **`key_of` keys a move with no identity by n** (F-10; `findings.md`, F-10; `WP28-decisions.md`, 13:22 and 13:26), where C-B1.15 keys it by its sequence index; no outcome differs.
 
-Items 3 and 4 come with G5b's pick (a) and its proposed text for his sight, which gates after pm15-21 (`WP28-decisions.md`, 12:50). The observations picked as phase 4 inputs for the engine, not for `spec/`, are in `work-packages/WP35-findings.md`'s trade.
+Items 3 and 4 come with G5b's pick (a) and its proposed text for his sight, merged in gate pm15-22 (13:33; `notes/mission-3/design/proposals/bare-game-actuator.md`). The observations picked as phase 4 inputs for the engine, not for `spec/`, are in `work-packages/WP35-findings.md`'s trade.
 
 ## 9. Hand-overs to WP36 (R-9)
 
@@ -156,4 +158,4 @@ None. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins"
 
 ## 10. Still to come
 
-The coverage gate follows this unit (`WP35-decisions.md`, 13:15). The observations O-2 to O-17 are traded in `work-packages/WP35-findings.md`; the one picked as a fix is a unit the PM cuts.
+The coverage gate follows this unit (`WP35-decisions.md`, 13:15). The observations O-2 to O-17 are traded in `work-packages/WP35-findings.md`; those picked as fixes are units the PM cuts (C8c, C8d).
