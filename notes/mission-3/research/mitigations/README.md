@@ -67,7 +67,7 @@ Twenty-six, each traded where it was found. C7e's tag domain, F-16 and F-17 were
 | F-16, a stray receipt writes no log entry through the worker | `matrix-c8.md` | a harness defect: the game's ledger rule run on the unmatched receipt at its index | closed in C8b; the matrix's C-B5.34 row |
 | F-17, the worker computes a write's values at time 0 | `matrix-c8.md` | (a) the actuation carries the values the engine computed (`WP35-decisions.md`, 11:22) | closed in C8b; the matrix's C-B1.15 row |
 | The base's call into a game's code is unbounded (C8e, through O-21's loop) | `c8g-game-call-bound.md` | a deterministic step bound per call, set by the custodian, shortened by the game, exhaustion reading cannot be determined; the meter physical, with no default (`WP35-decisions.md`, 14:37 and 14:46) | text C-B5.38, section 4 (7); the meter, section 7's item 17 |
-| A coupling's answer read in `FinalizeBlock`, where C-K7.5's timeout is a wall-clock verdict (C8g) | `c8h-coupling-answer.md` | A: the proposer calls each coupling in `PrepareProposal` under C-B2.6's bound and records the answer in the block; `FinalizeBlock` and every replay read the record | no change of meaning; an optional C-B2.6 sentence, section 4 (8); the build, section 7's item 18 |
+| A coupling's answer read in `FinalizeBlock`, where C-K7.5's timeout is a wall-clock verdict (C8g) | `c8h-coupling-answer.md` | A: the proposer calls each coupling in `PrepareProposal` under C-B2.6's bound and records the answer in the block; `FinalizeBlock` and every replay read the record | no change of meaning; C-B2.6's optional sentence not carried (WP39 default 9), section 4 (8); the build, section 7's item 18 |
 | O-21, a stamp far below the index stalls `FinalizeBlock` (C8e; a client reaches it) | `work-packages/WP35-findings.md`, O-21 | (b) the game's update bounds its own span, a stamp outside 0 to n a code failure | built in the harness's copy by C8j (`WP35-decisions.md`, 14:55); the example's copy, section 7's item 19 |
 
 ## 4. Proposed contract text, for his review (R-15)
@@ -122,7 +122,7 @@ Quoted exactly from the pages; none is merged. Each item is **for his review (R-
 
 Its Trace and its Test form are on the page. The meter is physical and has no default (section 7's item 17).
 
-**(8)** **Optional: a C-B2.6 sentence, for C8h** (`c8h-coupling-answer.md`, The contract change, for him). C8h's pick changes no meaning. If he wants the text to say that C-B2.6's bound covers a coupling's call, the addendum item with C-B5.38 may carry a clarification that changes no meaning:
+**(8)** **A C-B2.6 sentence, for C8h: not carried** (`c8h-coupling-answer.md`, The contract change). C8h's pick changes no meaning, and the optional clarification drafted there is not carried into the contracts (`work-packages/WP39-scope-of-work.md`, default 9; a no-text row in `work-packages/WP39-trace.md`). It read:
 
 > in C-B2.6, "That bound applies where a call awaits an answer, an estimate's or a coupling's (C-K7.5), and not to an execute's taking of a job (C-B5.37)"; test form: "A coupling stub that answers after the bound, and one that never answers, under a guard: cannot be determined at the bound, the late answer discarded (C-K7.5)."
 
