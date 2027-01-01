@@ -144,3 +144,7 @@ Newest first. Times from `TZ=America/New_York date`.
 - The fresh review passed with fixes, prose only (about 25 lines): 6.10's option (a) restated as today's specification; 6.12's options reordered with all three marked constructed, since no adapter exists; 6.13's (b) and (c) swapped by how much changes; three evaluative phrases neutralised; 6.14 reconciled with WP27's 03:53 wording. PM13 verified the round from the diff. `scripts/check.sh --full` rc 0 and CI green.
 - **Next:** the ACE sends request 6 with the items for his sight as one sitting at his next session; his rulings recorded; the applying package scoped and merged; WP28 accepted as the design acceptance.
 
+## Fri 01 Jan 2027, 00:07 (PM15)
+
+- **WP28-U17** merged at `42d6c3c5e`: the packet for his review of the whole design at one level, `notes/mission-3/design/whole-design-review.md`, drafted for the ACE (the engine's call and its asks A1 to A3, package candidates PC1 to PC4, his items H1 to H5, defaults V1 to V11, the four rows to mark seen). Fresh review PASS WITH FIXES, delta review one citation, both applied; shared gate pm15-1 with WP31-O5, `scripts/check.sh --full` rc 0 and CI green.
+- **Next:** the ACE brings the packet to him; WP28's acceptance review runs meanwhile (branch WP28-review).
