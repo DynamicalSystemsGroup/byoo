@@ -17,7 +17,7 @@ How:
 - The engine is a slot, described by what it does (the records' wording).
 - The 09:55 rule: where a rejection belongs, a crash is a defect; test bad inputs.
 
-Limits: about 500 lines; stop at 600 and report, and the rest goes in a new unit. Commit in your worktree with hooks, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add and commit as a separate command; never push. Write scratch output only to /private/tmp/claude-501/s/152190454376/scratchpad/<your unit>/. Kill no process but your own, by its PID. Run no node.
+Limits: about 500 lines; stop at 600 and report, and the rest goes in a new unit. Commit in your worktree with hooks, no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add and commit as a separate command; never push. Write scratch output only to the session scratchpad, in a folder named for your unit. Kill no process but your own, by its PID. Run no node.
 
 Checks to run and paste in the trace: your game's tests; ruff format --check and ruff check --no-force-exclude on notes/mission-3/games/<game>; scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt; test_no_local_paths; R-9's diff, git diff --exit-code $(git merge-base origin/dev HEAD) -- spec tests MISSION-3.md pyproject.toml uv.lock.
 
