@@ -19,6 +19,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 **Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence with the old table kept and any flip shown; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and his 09:55 crash rule (a crash where a rejection belongs is fixed, whoever can reach it); his 12:13 engine-slot ruling; "stop at 60 changed lines and report; the rest goes in a new unit".
 
+**For future scopes (the ACE, at WP38's acceptance):** an untouched check exempts the design record's index (the design README's study paragraphs and sight table), which gates update.
+
 **Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` to a file; records tests; for code gates the coverage tests (four pins), proofs, `run.sh` and closure (`<scratchpad>/gate21.sh`); merge dev into the gate; CI on `ci/gate-pm15-N`; merge into dev; record; clean up.
 
 **Left for PM16:** whatever of the above is still in flight; the report to the ACE at each gate (critical path, blockers, rework, deferrals: none deferred in PM15's term).
