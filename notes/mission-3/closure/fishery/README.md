@@ -114,7 +114,7 @@ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobu
     --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_slots.py -v
 ```
 
-The run of Fri 01 Jan 2027, 17:55:17 to 17:55:43, pasted whole, with its exit status:
+The run of Fri 01 Jan 2027, 18:09:32 to 18:09:57, after the review round (E2b), pasted whole, with its exit status:
 
 ```text
 sequence potential, on the carrier: the rules on the estimate from the move's update
@@ -172,15 +172,17 @@ list tok-visitor                    | actor https://authority.test#visitor n 3  
 exit status 0
 ```
 
-The tests, the run of 17:55:43 to 17:56:11:
+The tests, the run of 18:09:57 to 18:10:27:
 
 ```text
-notes/mission-3/closure/fishery/tests/test_slots.py::test_g1_spec_s_estimate_gives_an_update_move_no_change PASSED [ 14%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_carried_item_1_a_directional_rule_refuses_an_update_move_raising_the_potential PASSED [ 28%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_couplings_answer_their_guards_through_the_node PASSED [ 42%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_1_and_c_k7_4_refused_at_assembly PASSED [ 57%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_plays_listed_by_role_and_stage_through_the_node PASSED [ 71%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_7_a_play_changes_no_move_s_result_through_the_node PASSED [ 85%]
-notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_2_c_p6_4_c_p6_5_c_p6_8_refused_at_assembly PASSED [100%]
-============================== 7 passed in 26.60s ==============================
+notes/mission-3/closure/fishery/tests/test_slots.py::test_g1_spec_s_estimate_gives_an_update_move_no_change PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_carried_item_1_a_directional_rule_refuses_an_update_move_raising_the_potential PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_couplings_answer_their_guards_through_the_node PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_1_and_c_k7_4_refused_at_assembly PASSED [ 44%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_plays_listed_by_role_and_stage_through_the_node PASSED [ 55%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_7_a_play_changes_no_move_s_result_through_the_node PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_2_c_p6_4_c_p6_5_c_p6_8_refused_at_assembly PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_3_reworded_plays_list_alike_through_the_node PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_from_update_an_update_over_an_unknown_fact_is_not_called PASSED [100%]
+============================== 9 passed in 29.21s ==============================
 ```
