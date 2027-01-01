@@ -1,6 +1,6 @@
 # WP35-C8j: trace
 
-O-21's pick (b) applied in the harness's own copy of stock gauging, on the ACE's call (WP35-decisions, his row after 14:58: (b)). One commit on branch `WP35-C8j`, cut from dev at `ade11d7bf`. Times are from `TZ=America/New_York date`, Fri 01 Jan 2027.
+O-21's pick (b) applied in the harness's own copy of stock gauging, on the ACE's call (WP35-decisions, his row of 14:55: (b)). One commit on branch `WP35-C8j`, cut from dev at `ade11d7bf`. Times are from `TZ=America/New_York date`, Fri 01 Jan 2027.
 
 **Read:** `AGENTS.md`; `work-packages/briefs/wp35-common.txt` and `wp35-c8j-brief.txt`; O-21's row (`git show WP35-C8d:work-packages/WP35-findings.md`); `sequences/stock_gauging.py`; `tests/contract_examples/stock_gauging.py` (`carried`, `harvested`, the observation update); `c8.py` (`Worked`, `_valued`, `proved`); `carrier.py` (`Carrier`, `finalize_block`); `actors.py`; `tests/test_c8b.py`, and C8d's and C8e's tests on branch `WP35-C8d` for the in-process forms; the review's probe `<scratchpad>/c8def-review/probes/stamp_client.py`; contracts C-P1.9 (`parts.md`) and C-B2.5 (`bindings.md`). No new public source was needed, as in C8f: the design was traded in O-21, and this unit applies its pick in a few lines of the game's own code. No private source was opened; no command was run in a reference clone.
 
