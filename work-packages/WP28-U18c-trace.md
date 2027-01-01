@@ -15,4 +15,6 @@ No study was rescored: no total, sweep or draw changed and no script was run. No
 
 The index (`notes/mission-3/design/README.md`): the opening paragraph says the first five requests and the twenty items of batches 1 to 5 and points to the Batches table for the eight; the sittings line says the first five batches; the Studies table's S3 cell names the improvement rules of C-P3.5 and S10's names the bound as C-B2.6 states it (both worded so that they hold whatever U18a's and U18b's re-reads write); one paragraph under the Studies table names the engine's study (WP32's trade, L-8 pending the ACE, the 20:39 acceptance, conditional on A1 and the round trip, S5, S9, S12 and S13 re-read after it). The table keeps S1 to S13.
 
+At the PM's request, S9's Recommendation cell now reads "the identity spent per actor and case" (C-B5.26 as it now reads; his ruling of 31 Dec 07:57, 6.3), worded to hold whatever U18b's note says.
+
 No private source opened.
