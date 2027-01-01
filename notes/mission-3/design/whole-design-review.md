@@ -19,7 +19,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | # | Item | Sort | Options (the first is today's record) |
 |---|---|---|---|
 | A1 | Adopt CometBFT with ABCI++ as the design's engine | **his** | (a) adopt, subject to the round trip (A2); (b) hold the call until the round trip has run; (c) weigh the trade again |
-| A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, N-3, L-6 and L-7 (WP32-review G-2 to G-5) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
+| A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, N-3, L-6 and L-7 (WP32-review G-2 to G-5), and states and tests the engine's operating profile (PC1) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
 | A3 | When the contracts take W-1 | **his** (R-15) | (a) with the adoption, after his review of the whole design (`WP32-decisions.md`, 19:51); (b) before the design's acceptance, as a relaxation that lets a write resolve in its call or through its receipt at a later index, the engine's choice, so the accepted design does not contradict its engine whatever the round trip shows. Proposed: (b) |
 
 **Revisable defaults the adoption brings** (`recommendation.md`, section 2; none is edited yet):
@@ -39,7 +39,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 
 | # | Candidate | Source |
 |---|---|---|
-| PC1 | The round trip (A2) | WP32-review G-5; `WP32-decisions.md`, 19:43 |
+| PC1 | The round trip (A2), with the engine's operating profile tested on the fishery, a default of the ACE's: (1) no gas and no fees: the block gas limit off, gas reported as zero, and a test that no transaction is refused or ordered by gas; (2) blocks made only when there is traffic, the block time and the batch close following the game's batch rule (L-5), and the latency measured; (3) one validator per deployment by default, several only where custodians share a rig (L-3), and finality on commit named as what C-B5's indices rest on; (4) no priority reordering in the mempool, so the order stays C-P4.10's | WP32-review G-5; `WP32-decisions.md`, 19:43; `WP28-decisions.md`, Fri 01 Jan 2027, 00:16 |
 | PC2 | Request 7's executable form: 7.1 (d) and the universal binding in `spec/`, lifting the two strict expected failures of `tests/contract_examples/test_contract_potentials.py`; a phase 4 input beside the adoption | WP31-review G-1; `WP31-decisions.md`, 22:27 |
 | PC3 | The custodian's evidence-grade profile: a Merkle tree and signed head, trusted time, retention, export and backup (EV-3, EV-4, EV-16 to EV-21), with Tessera or immudb behind the custodian's pipeline | WP32-review G-6; `recommendation.md`, section 4 |
 | PC4 | The contracts revised with the adoption: W-1 if not taken under A3 (b), and L-4 to L-7 as the round trip settles them | section 1 |
