@@ -61,7 +61,7 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma[tool]
+        d, at = seen["decide.decision"], state["held"].sigma[tool]  # the decision; the tool's stage
         said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
         return f"{said}; the {tool} is {at.stage if at else 'on shelf'}"
 

@@ -23,3 +23,7 @@ One thing the game cannot skip today: the base asks every rig for an actuator. T
 ## Checks
 
 `tests/guides`, `tests/scripts/test_record_pointers.py`, `test_research_record.py`, `test_trade_studies.py`, `test_documentation_scope.py`, `tests/test_no_state_at_import.py`, `tests/test_unique_test_basenames.py`; `ruff format --check .`, `ruff check .`; the vocabulary prose check and the identifiers check; `tests/scripts/test_no_local_paths.py` after staging. The prose check does not scan `docs/guides/`, so the page and the game were also searched by hand for section 8's words: none.
+
+## Legibility fixes (F1 to F8)
+
+Fri 01 Jan 2027, 12:27 (EST), on PM15's review (PASS WITH FIXES). Each meaning was checked against the code first: `[]` in `bind` is the sensors; `after` is intake's verdict (`spec/functional/byoo.py`, wiring `intake.verdict` to `identify.after`), and `base.ended` turns a refusal there into "not evaluated"; the condition's empty set is the facts it reads; `scope` is each stage's write scope. The glossary has no entry for *base* or *guard* (a guard is defined under *rules*), and its entries are table rows with no anchors, so the links point at sections. F8 took one comment, on `d, at = ...`, in the page and the file.

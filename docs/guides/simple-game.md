@@ -13,8 +13,9 @@ The whole game is one file, [`tool_library.py`](tool_library.py), shown here in 
 
 ## The code
 
-**The header.** What the file is, then the parts of byoo it uses. `support.world` holds a stand-in for the outside
-world, used because this game has no links to anything outside it.
+**The header.** What the file is, then the parts of byoo it uses; you need not follow them to follow the game. byoo
+is not yet an installed package, so the run command puts its `spec` and `tests` folders on the path. `support.world`
+is test support's stand-in for the outside world, used because this game has no links to anything outside it.
 
 ```python
 """The neighbourhood tool library: the game of the designer's page, docs/guides/simple-game.md."""
@@ -52,7 +53,9 @@ def within_loan_length(x: base.Belief) -> bool:
 ```
 
 **The game.** Two actions. A borrow is open only for a tool no one holds (never lent, or back on the shelf), so a
-second borrow of a tool on loan is refused. A return is open only for a tool on loan. Neither writes any other fact.
+second borrow of a tool on loan is refused. A return is open only for a tool on loan. A *guard* ties a check to an
+action: `MUST` means the borrow is refused unless `within_loan_length` holds. The empty set in the `Condition` says
+the check reads no fact, only the move's own `days`; the empty sets in `scope` say no stage lets a move write a fact.
 
 ```python
 def game() -> GameDeclaration:
@@ -69,8 +72,9 @@ def game() -> GameDeclaration:
     return GameDeclaration("tool library", (borrow, give_back), moves_to, scope, (condition,))
 ```
 
-**Who is asking.** Each request carries a card. A known card names a member; an unknown one is refused. The first
-two lines pass on a refusal from an earlier check.
+**Who is asking.** Each request carries a card. A known card names a member; an unknown one is refused. The base
+first checks that the request is well formed (a known action, a known tool) and hands that verdict in as `after`;
+if it refused, the first two lines answer "not evaluated", so a request is refused once, for its first fault.
 
 ```python
 def identify(request: dict) -> dict:
@@ -82,9 +86,11 @@ def identify(request: dict) -> dict:
     return {"actor": member, "verdict": ALLOWED if member else refused}
 ```
 
-**Putting it to work.** `rig` binds the game to byoo's base and gives back `play`, which takes one move and says
-whether it was admitted and where the tool now is. Today the base asks every game for an actuator, so this one gets
-a stand-in that holds nothing. The last block plays three moves and prints them.
+**Putting it to work.** `rig` binds the game to byoo's base, with every tool on the shelf, and gives back `play`,
+which takes one move and says whether it was admitted and where the tool now is. Most of it is plumbing the base
+needs today; copy it as it is: the stand-in actuator, the `[]` (the game's sensors: none), `nothing_else` (no change
+from outside, no receipts coming in) and `state["held"]` (where each tool is). The last block, the three moves it plays
+and prints, is the part to change.
 
 ```python
 def rig():
@@ -102,7 +108,7 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, at = seen["decide.decision"], state["held"].sigma[tool]
+        d, at = seen["decide.decision"], state["held"].sigma[tool]  # the decision; the tool's stage
         said = f"refused ({d.refusals[0][1][0]})" if isinstance(d, Refusal) else "admitted"
         return f"{said}; the {tool} is {at.stage if at else 'on shelf'}"
 
@@ -134,25 +140,31 @@ Any member may return a tool, not only the one who borrowed it. A game that care
 - [**governance**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever adopts changes to the game; here, the committee.
 - [**rules of change**](../vocabulary/glossary.md#6-building-and-changing-a-game): how the game's own rules may be changed, and by whom.
 - [**revision**](../vocabulary/glossary.md#6-building-and-changing-a-game): a change to the game, adopted and put into use as a new version.
-- [**custodian**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever runs the game and puts adopted versions into use.
+- [**custodian**](../vocabulary/glossary.md#1-people-and-responsibilities): whoever runs the game, checks who is asking and puts adopted versions into use; here `Custodian(identify)` is its card check.
+- **base**: byoo's own machinery, which checks and applies every move for any game (the glossary has no entry for it).
+- [**verdict**](../vocabulary/glossary.md#3-playing): what a check returns: true, false or cannot be determined; for a card, verified or not.
+- **guard**: a check an action must pass, with its strength (`MUST`); the glossary defines it under [**rules**](../vocabulary/glossary.md#3-playing).
 
 ## What a simple game can skip
 
 - **Roles, metrics and a ledger.** A bare game has none: every member may do everything, and nothing is measured or recorded in the game.
-- **Sequencing rules and the engine filling.** A game that declares no order for moves is run by the base alone: one process, each move checked and applied at once. Only a game that declares sequencing rules takes the engine (CometBFT).
+- **Sequencing rules and the engine filling.** A game that declares no order for its moves is run by the base alone: one process, each move checked and applied at once. Only a game that declares an order needs the separate engine (CometBFT).
 - **Couplings.** No rule here depends on another part of the game.
-- **Sensors and actuators.** The game reads nothing from outside and acts on nothing outside.
+- **Sensors and actuators.** The game reads nothing from outside and acts on nothing outside. (The code still hands the base an actuator that does nothing, because the base asks for one today.)
 - **Playbooks.** No written guidance for members beyond the rules themselves.
-- **The evidence-grade profile.** Records strong enough to stand as evidence; a game with no ledger has none to keep.
+- **The evidence-grade profile.** Extra safeguards that make a ledger's records fit to stand as evidence, for example in an audit; with no ledger, there is nothing to safeguard.
 
 ## Changing a rule
 
 Say the committee wants loans of up to 21 days. No member can make that happen by playing: no action changes
-`LOAN_DAYS`, and none should. A change to the rules is a revision, not a move:
+`LOAN_DAYS`, and none should. A change to the rules is a revision, not a move. Its rules of change say who may
+propose and how it is decided; this bare game's code declares none, so they are the committee's own way of deciding.
 
-1. **Proposed.** Someone the rules of change allow, such as the game's designer, writes the change: `LOAN_DAYS = 21`.
+1. **Proposed.** Someone the rules of change allow, such as the game's designer, writes the change: `LOAN_DAYS = 21` in `tool_library.py`, and the same line on this page.
 2. **Adopted.** The committee decides on it as its rules of change say, for example by a vote.
-3. **Put into use.** The custodian runs the new version of the game. From then on a borrow of up to 21 days is admitted.
+3. **Put into use.** The custodian stops the old version and runs the new one; from then on a borrow of up to 21 days
+   is admitted. This demo keeps its state in memory, so a restart forgets the loans out. The test's over-long borrow is
+   `LOAN_DAYS + 1`, so it follows the new length: run `tests/guides` again to check.
 
 A move works inside the rules in force; a revision changes which rules are in force. Play is fast, revision slow.
 
