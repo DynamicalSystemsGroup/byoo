@@ -37,7 +37,7 @@ Each page was read on Fri 01 Jan 2027. A failed fetch is listed with what replac
 1. **Nine sections, one per name.** Slinky and Connect share one section, being one project renamed; each price-voting module has its own, short where it repeats Terra's, so that R-12's grep finds each name with a URL in its section.
 2. **P-3, P-4 and P-6 are `recommendation.md`'s rulings**, not C-P3, C-P4 and C-P6; the basis says so, since the brief points at `parts.md` for them and P-6 is not the playbook slot.
 3. **Band is read twice**: as an oracle (an execute, its answer a signal) and as the pattern's worker (yoda subscribes to events and returns a transaction).
-4. **The vote-extension path is named and not followed**: one extension per validator and one height late (L-1), which under one validator (R-7, L-3) cannot keep several sensors' sources apart as transactions can.
+4. **The vote-extension path is named and not followed**: one extension per validator and one height late (`blockchain.md` C1; it would also bear on reading order, L-1), which under one validator (WP33 R-7; recommendation L-3) cannot keep several sensors' sources apart as transactions can.
 5. **Axelar's receipt is recorded as not read**, not inferred: the pages read describe no return of the destination's execution.
 6. **Third-party pages** (mirrors, exchange guides, forks under other owners) that the searches returned were not cited.
 
@@ -56,3 +56,7 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 ```
 
 R-12's grep: each of Slinky, Connect, Terra, Sei, Umee, Ojo, Band, IBC, THORChain and Axelar has two or three lines with a URL in its own section; C-B5.25, C-B5.27, C-B5.34, C-B1.15, C-B2.6, C-P1.9, P-3, P-4 and P-6 each appear (4, 6, 12, 7, 6, 19, 10, 13 and 6 times). A prose grep for the glossary's section 8 words finds none outside URLs (`sei-protocol`, `dydxprotocol`, `bandprotocol`).
+
+## The fresh review's citation fixes (PM15, 00:42)
+
+Applied at 00:42: "one height late" cites `blockchain.md` C1 (and the P-4 row), with reading order (L-1) as a separate bearing; "R-7, L-3" reads "WP33 R-7; recommendation L-3", and the one bare "R-7" reads "WP33 R-7"; the basis reads "P-3 is the custodian's bounds, with its hookups"; Terra's feeder reads "the spec lists `MsgDelegateFeedConsent` and `FeederDelegation`". The three checks rerun: ruff format, 2 files already formatted; vocabulary, no listed word (13 terms, 0 allowed hits); local paths, 2 passed.
