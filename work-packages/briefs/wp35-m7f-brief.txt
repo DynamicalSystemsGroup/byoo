@@ -1,0 +1,15 @@
+WP35-M7f brief (PM15): (g)'s proof, for F-13. (g) is the working default (the ACE, WP35-decisions). Read wp35-common.txt first. Then read M7e's page notes/mission-3/research/mitigations/replay.md (section 6, (g)), M5's time.md (sections 4 and 5) and its proof (proofs/, M5's clock or answer app), and M7b's proof (proofs/replay_app.py and replay_test.py).
+Cut branch WP35-M7f from WP35-M7e (9b839c489), in worktree ../byoo-wt/WP35-M7f. M7b, M7e and M7f merge together.
+Build (g) test first, in new files under proofs/: a replay_g app subclassing M7b's replay application, or M5's pattern.
+- PrepareProposal runs the block's resolutions on a copy, reads the sensors for each request that reads them, and attaches each reading to that request's item.
+- ProcessProposal checks that each reading request has its reading.
+- FinalizeBlock reads the attached reading and asks no sensor.
+- The system of record stays out of the app hash (G-Y2).
+Show, through the node, for gating.worker and fishery.fixed:
+- the first run gives the same lines as the base;
+- a replay of the stored blocks into a fresh application rebuilds the same results, ledger and app hash, with 0 sensor reads during replay;
+- the round's window: a reading is made for its index on the state the previous index left.
+Report the app hashes. Add the runs to replay.md's (g) section as a short pasted block, marking it proved. If the proof shows (g) cannot hold a clause as M7e read it, say so, and the pick falls back to (e), with its text.
+Size: about 120 lines. Stop and report if it will pass 250. Start and stop only your own nodes, by PID, and confirm a halted node's process is gone. Commit with hooks; no AI attribution, no amend, no reset (use git restore --staged), no stash; do not push.
+Checks: ruff format --check and ruff check --no-force-exclude on mitigations/; the vocabulary check with --allow; test_no_local_paths and test_research_record; the proofs with the four pins (uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest -q notes/mission-3/research/mitigations/proofs/<your test>).
+Report: commit, lines, the runs' summary lines with app hashes, and whether (g) holds.
