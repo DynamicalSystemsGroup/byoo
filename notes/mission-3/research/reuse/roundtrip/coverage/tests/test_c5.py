@@ -33,13 +33,13 @@ def test_n_from_the_index_gives_wp33s_base_column_on_the_fishery_base_and_node_a
     assert play_in_process(c5.C5App(game), c5.calls(game, steps)) == compare.on_base()
 
 
-def test_each_call_names_its_case_and_credential_and_a_receipt_its_case():
+def test_each_call_names_its_case_and_actor_and_a_receipt_its_case():
     game, steps = drive.load("harbour.cases")
     (group,) = c5.calls(game, steps)
     label, txs = group[5]
     assert [fa.decode(t)[0] for t in txs] == ["receipt", "outside", "request"]
     assert json.loads(txs[0])["receipt"]["case"] == "bay" != json.loads(txs[-1])["request"]["case"]
-    assert json.loads(txs[-1])["request"]["credential"] == "tok-ben"
+    assert json.loads(txs[-1])["request"]["actor"] == "ben"  # tok-ben's, dropped at entry
     assert label == "harvest 2 c2 cove ben outside=bay +done(bay:h1)"
     assert [len(g) for g in c5.calls(*drive.load("harbour.counted"))] == [3, 3, 4, 2]
     for name in harbour.COUNT:  # grouped calls are known by their hashes: none sent twice

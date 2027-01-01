@@ -71,7 +71,10 @@ def test_l6_a_refusal_at_entry_is_in_no_block_and_its_link_is_lost_on_a_replay()
         with compare.started(first, home):
             commit(home, tx(request={"action": "open_season"}))
             r = compare.rpc(home.rpc, f"broadcast_tx_sync?tx=0x{refused.hex()}")
-            assert (r["code"], r["log"]) == (fa.ENTRY["malformed draft"], "malformed draft")
+            assert (r["code"], json.loads(r["log"])["kinds"]) == (
+                fa.ENTRY["malformed draft"],
+                ["malformed draft"],
+            )
             last = int(commit(home, harvest(1.0, "r2"))["height"])
             blocks = [compare.rpc(home.rpc, f"block?height={h}") for h in range(1, last + 1)]
         assert first.head != Chained.head  # the refusal moved the head of no case

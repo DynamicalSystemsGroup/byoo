@@ -1,10 +1,10 @@
 """Several cases and actors, execute jobs with their bound, and batches under a count rule (WP35-C5).
 
 ``python c5.py harbour.<sequence>`` plays one of ``sequences/harbour.py``'s sequences on the base and
-through the node, as ``drive.py`` does, with ``C5App``, ``GameApp`` subclassed with no edit to it:
+through the node, as ``drive.py`` does, with ``C5App``, the one carrier (``carrier.py``) subclassed:
 
-- **several cases and actors**: a receipt or an outside change names its case, and a request carries
-  its credential (a synthetic token, as C3b's and C6's carriers do: a fold for the gate);
+- **several cases and actors**: a receipt or an outside change names its case, and a request's
+  credential (a synthetic token) is dropped at entry, the request carrying its actor and roles;
 - **n from the index**: a reply's n is the held state's index before its resolution, not its events';
 - **a count rule** (C-P4.8) that holds a batch until its count of sequenced items (requests and
   receipts; the emulated world's inputs ride with them), where WP33's ``close_at`` only caps a block;
@@ -35,8 +35,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import compare
 import drive
 from app import fishery_app as fa
+from carrier import Carrier, Entry
 from functional import base as ex
-from game_app import GameApp
 from logical import oracles
 from node import configure
 from tendermint.abci import types_pb2 as abci
@@ -67,7 +67,7 @@ def digest(tx):
     return hashlib.sha256(tx).hexdigest()
 
 
-class C5App(GameApp):
+class C5App(Carrier):
     """A game on one node: several cases and actors, a count rule, and the clock item's stand-in."""
 
     def __init__(self, game, count=None, clock=False, oracle=None, source=time.time):
@@ -153,6 +153,7 @@ class C5App(GameApp):
         for tx in request.txs:
             self.current = digest(tx)
             results.append(self._finalize(*self._decode(tx)))
+        self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def _finalize(self, kind, value):
@@ -169,7 +170,8 @@ class C5App(GameApp):
             self.receipts.append((value.get("case", self.game.case), value["key"], value["says"]))
             return abci.ExecTxResult(data=json.dumps({"seq": seq}).encode())
         held, n = (self.receipts, self.change, self.unreachable), self.run.x["held"].n
-        self.given = inputs(fa.draft(value), value.get("credential", "any"), *held)
+        self.carry(value)
+        self.given = inputs(fa.draft(value), "any", *held)
         self.receipts, self.change, self.unreachable = [], {}, False
         self.run.x, v = self.run.ev.resolve(self.run.x, None)
         self.log.append(outcome(self.game, v, n))
@@ -225,7 +227,8 @@ def calls(game, steps):
             txs = [json.dumps(t).encode() for t in [*pending, {"request": request}]]
             group.append((" ".join(" ".join(label + signals).split()), txs))
             pending = []
-    return [g for g in [*groups, group] if g]
+    entry = Entry(game)
+    return [entry(g) for g in [*groups, group] if g]
 
 
 def on_base(game, steps):

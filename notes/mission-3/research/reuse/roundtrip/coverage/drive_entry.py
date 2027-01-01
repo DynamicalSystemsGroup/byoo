@@ -1,11 +1,11 @@
 """``drive.py`` grown for two things, by subclassing and wrapping, with no edit to it (WP35-C3b, D-1).
 
 - **A credential per call.** A request step may give ``credential`` (``any`` if absent, as WP33's
-  application has it). It rides in the request's transaction, as a call reaches WP33's node today
-  (M7a's gap, ``../../mitigations/credentials.md``), is shown last in the call's label, and is given to
-  the game's authority on both sides: ``CredentialApp`` puts it in the inputs ``GameApp`` builds.
+  application has it). It is shown last in the call's label and given to the game's authority on both
+  sides: on the base in the inputs, before the node by entry, which drops it and puts the actor and
+  roles in the request's transaction (``carrier.py``; WP35-C7, M7a's shape).
 - **Entry's refusals as lines.** WP33's ``on_node`` stops on a transaction ``CheckTx`` refuses. Here
-  such a request is a line: refused, with the kinds from ``CheckTx``'s log, no names, no move, n "-"
+  such a request is a line: refused, with the kinds and names from ``CheckTx``'s log, no move, n "-"
   and no block, where ``spec/`` resolves it at an index (F-4). After each, the base's n runs one ahead
   of the node's, so a later line differs in n alone.
 
@@ -16,15 +16,15 @@ import base64
 import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import compare  # WP33's node, RPC and harness
 import drive
+from carrier import Carrier, Entry
 from functional import base as ex
-from game_app import GameApp, inputs, outcome
+from game_app import inputs, outcome
 
 
 def given(game, name, args, receipts):
@@ -36,7 +36,7 @@ def given(game, name, args, receipts):
 
 
 def calls(game, steps):
-    """``drive.calls``, each request's transaction and label carrying its credential."""
+    """``drive.calls``, each request through entry with its credential, its label naming it."""
     requests = [args for name, args in steps if name not in ("grow", "receipt")]
     out = []
     for (label, txs), args in zip(drive.calls(game, steps), requests, strict=True):
@@ -46,7 +46,7 @@ def calls(game, steps):
         tx = json.loads(txs[-1])
         tx["request"]["credential"] = args["credential"]
         out.append((f"{label} {args['credential']}", [*txs[:-1], json.dumps(tx).encode()]))
-    return out
+    return Entry(game)(out)
 
 
 def on_base(game, steps):
@@ -64,29 +64,11 @@ def on_base(game, steps):
     return rows
 
 
-class CredentialApp(GameApp):
-    """``GameApp``, giving the game's authority the credential each request carries."""
-
-    def __init__(self, game, close_at=None):
-        super().__init__(game, close_at)
-        self.credential, resolve = "any", self.run.ev.resolve
-
-        def as_caller(x, given):
-            self.given["request"]["credential"] = self.credential
-            return resolve(x, given)
-
-        self.run.ev = SimpleNamespace(resolve=as_caller)
-
-    def _finalize(self, kind, value):
-        if kind == "request":
-            self.credential = value.get("credential", "any")
-        return super()._finalize(kind, value)
-
-
 def at_entry(log):
-    """The line of a request ``CheckTx`` refused: its kinds, and nothing a resolution gives; its n is
-    shown as "-", since WP33's ``compare.cells`` prints no n of None."""
-    return ["refused", [[log.split(", "), []]], None, "-", None]
+    """The line of a request ``CheckTx`` refused: its kinds and names, and nothing a resolution gives;
+    its n is shown as "-", since WP33's ``compare.cells`` prints no n of None."""
+    refused = json.loads(log)
+    return ["refused", [[refused["kinds"], refused["names"]]], None, "-", None]
 
 
 def on_node(port, txs_by_call):
@@ -110,7 +92,7 @@ def on_node(port, txs_by_call):
 def main(argv):
     game, steps = drive.load(argv[0])
     plan, base = calls(game, steps), on_base(game, steps)
-    with compare.serving(CredentialApp(game)) as home:
+    with compare.serving(Carrier(game)) as home:
         node = on_node(home.rpc, [txs for _, txs in plan])
     lines, status = drive.report([label for label, _ in plan], base, node)
     print(f"sequence {argv[0]}, game {game.name}")
