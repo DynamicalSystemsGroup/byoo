@@ -1,13 +1,15 @@
-WP28-G5b brief (PM15; the ACE's trade of G5's finding, WP28-decisions 12:24). Worktree ../byoo-wt/WP28-G5b, branch WP28-G5b from dev.
-The finding: the base asks every rig for an actuator, so a bare game with no write that actuates (G5's tool library, docs/guides/tool_library.py on branch WP28-G5) must bind test support's Actuator over an empty EmulatedWorld, and imports test support to do it. Read spec/'s rig assembly to find exactly where the actuator is required (spec/logical/components.py, the custodian's adapters, and the binding), and the contracts that bear on it (C-B1's actuator clauses in notes/mission-2/architecture/contracts/bindings.md; C-B5's binding and assembly clauses in adapter.md; C-P profile clauses in parts.md; the game profile's must, should and may).
-Write notes/mission-3/design/proposals/bare-game-actuator.md, a trade in the design record's form (notes/mission-3/design/trade-studies/), with explicit pros and cons per option:
-- (a) an actuator is required only when the game declares a write that actuates;
-- (b) the base ships a no-op actuator as the default binding;
-- (c) as today, documented;
-- any other real option you find.
-Criteria traced to the mission's requirements (R-2: one binding, no test mode; R-4: the bare game; R-12: dependencies; R-14: legibility) and clauses. Weights, scores, a sweep, the pick, and the losing options with what would reopen them.
-Then:
-- the proposed clause text for his sight, with today's text quoted and a test form, if the pick changes a contract's meaning;
-- the spec/ change that implements the pick, described as a phase 4 input (file, function, what changes). Make no spec/ edit.
-G5's page stays as written.
-Size: about 250 lines; stop and report if it will pass 300. Keep a trace at work-packages/WP28-G5b-trace.md. Keep off notes/mission-3/design/README.md and whole-design-review.md. Checks: tests/scripts (test_trade_studies, test_trade_study_numbers, test_record_pointers, test_research_record, test_no_local_paths after git add), ruff format --check, and the vocabulary check. Commit with hooks; no AI attribution, no amend, no reset, no stash; do not push. Any fix round: stop at 60 changed lines and report. Report: the commit, the lines, the scores, the pick, the proposed text, and the phase 4 input.
+WP28-G5b: the designer's page's play() says how a move ends (PM15, Fri 01 Jan 2027, on the ACE's call)
+
+Read first: AGENTS.md; docs/guides/simple-game.md and docs/guides/tool_library.py (WP28-G5's page and its game); tests/guides/test_tool_library.py; the glossary (*move*, *applied*, *queued*, *stale*, *admitted*); the contracts on how a move ends (notes/mission-2/architecture/contracts/adapter.md, C-B5.25 and the rows near it; bindings.md C-B1.2); spec/functional/base.py and evaluate.py, to find where a resolution reports a move's outcome (applied, queued or stale) beside the decision.
+
+The defects (found by WP40's level 1 reviews; WP40-decisions, the rows on G1.1, G3.1 and G4.1 reviews):
+1. play() prints the decision only, so a move admitted but never applied (stale, for example a game that writes a fact with no read-back) prints "admitted". For a first-time designer that is wrong. Fix: play() reports how the move ended (applied, queued or stale) beside the decision, or, if the outcome is not reachable from what resolve returns, says plainly that admitted is not applied. Prefer the first.
+2. play() crashes (TypeError, unhashable) when the tool is given as a list, at the line that reads the tool's stage (`state["held"].sigma[tool]` or `.get`), after the base has already refused the move as malformed. The 09:55 rule: a crash where a rejection belongs is a defect. Fix it so the refusal is printed.
+
+Test first: add to tests/guides/test_tool_library.py a test that a malformed tool (a list) gives a refusal line, not a crash; and a test that the printed line names the move's outcome (for an admitted borrow, applied). Watch both fail, then change tool_library.py. The page shows the code whole (the test checks it), so update simple-game.md's code blocks and the prose that explains play() and its printed lines; keep the page's voice and its words section.
+
+Limits: about 40 to 60 lines. Stop at 60 changed lines and report; the rest goes in a new unit. Work in your worktree; commit with no AI attribution, no amend, reset, rebase or stash; stage named files only; run tests/scripts/test_no_local_paths.py after git add and commit separately; never push. Scratch only under the session scratchpad, in a folder named for your unit.
+
+Checks, pasted in work-packages/WP28-G5b-trace.md (with times from TZ=America/New_York date): tests/guides; ruff format --check and ruff check on the two guide files and the test; the vocabulary check (scripts/check_vocabulary.py with the prose terms and allow list); test_no_local_paths.
+
+Report: the commit, the lines, and the new printed lines.

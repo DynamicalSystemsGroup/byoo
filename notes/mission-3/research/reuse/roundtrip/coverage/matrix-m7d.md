@@ -3,9 +3,9 @@
 - **Unit:** M7d, C2's gap "the listing does not reach the node" (C-B5.3, C-B5.37, C-P6). `queries.py` gives C2's `ActorApp` a `query` method answering the listing at the path `/listing` (the credential as its data) from the state the last `Commit` left, with that block's height. It runs `spec/`'s listing over a view of the binding with the oracle out of reach (the measure inputs, metric evaluation and rule check unfilled, the oracle calls a stub), so it conforms to C-B5.3, and a row the measure or an estimate would need names `metric evaluation` not evaluated, with the first stage's verdict (C-B5.4). The base stays `spec/`'s listing; the node's column is read over its RPC (`abci_query`), the base's from `spec/` on a fresh run through the calls before the listing. The sequences are `sequences/listings.py`: a step `("list", {"credential": c})` is a listing, any other a call.
 - **Sequences run:** `dock_gate` (3 calls, 4 listings), `review_desk` (3 calls, 8 listings), `plays` (the desk with five plays at a role, a stage, both and neither, two at one address; 1 call, 4 listings).
 - **Command:** `uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 python notes/mission-3/research/reuse/roundtrip/coverage/queries.py <sequence>`, once each.
-- **Run:** Fri 01 Jan 2027, 04:47:23 to 04:47:36 (the first run, 04:39, had the node call the oracle as `spec/` does; fixed on the review), on CometBFT v0.38.17 with one validator on 127.0.0.1.
+- **Run:** Fri 01 Jan 2027, 04:47:23 to 04:47:36 (the first run, 04:39, had the node call the oracle as `spec/` does; fixed on the review), on CometBFT v0.38.17 with one validator on 127.0.0.1; rerun 17:58:09 to 17:58:25 by WP37-H1 (a warned row printed its warning in place of its verdict; with `--with websockets==17.4` as well), which changed only the five warned rows.
 
-A listing prints a head (the actor and n, and the block whose state it read) and one line per row: the action, the case, the verdict (allowed, warned with the guard, or refused with the names) and the plays by their place in the playbook (P1 first). A row is compared whole: its verdict, warnings, reasons, checks not evaluated, values, estimate and the plays' texts. A row the node names not evaluated, agreeing with the base on the action, case, values and plays, prints as DIFFERS tagged "known spec/ gap (C-B5.3; node conforms)" and does not set the exit status; any other difference does.
+A listing prints a head (the actor and n, and the block whose state it read) and one line per row: the action, the case, the verdict (allowed, or refused with the names, then any warning with the guard) and the plays by their place in the playbook (P1 first). A row is compared whole: its verdict, warnings, reasons, checks not evaluated, values, estimate and the plays' texts. A row the node names not evaluated, agreeing with the base on the action, case, values and plays, and whose verdict, warnings, reasons and estimate are the base's or those `spec/`'s first stage gives (computed in process on the base's state), prints as DIFFERS tagged "known spec/ gap (C-B5.3; node conforms)" and does not set the exit status; any other difference does.
 
 | Clause | What the calls show | Reached by | Status |
 |---|---|---|---|
@@ -68,10 +68,10 @@ list tok-rae                        | actor rae n 0                             
   report m1                         | report           m1  allowed                  P1          | report           m1  allowed                  P1          | same
   report m2                         | report           m2  allowed                  P1          | report           m2  allowed                  P1          | same
 list tok-ed                         | actor ed n 0                                              | actor ed n 0                                              | same    block 1
-  advise m1                         | advise           m1  warned reports_settled   P2          | advise           m1  warned reports_settled   P2          | same
+  advise m1                         | advise           m1  allowed, warned reports_settled P2          | advise           m1  allowed, warned reports_settled P2          | same
   request_revision m1               | request_revision m1  allowed                  P2          | request_revision m1  allowed                  P2          | same
   decide m1                         | decide           m1  refused reports_settled  P2          | decide           m1  refused reports_settled  P2          | same
-  advise m2                         | advise           m2  warned reports_settled   P2          | advise           m2  warned reports_settled   P2          | same
+  advise m2                         | advise           m2  allowed, warned reports_settled P2          | advise           m2  allowed, warned reports_settled P2          | same
   request_revision m2               | request_revision m2  allowed                  P2          | request_revision m2  allowed                  P2          | same
   decide m2                         | decide           m2  refused reports_settled  P2          | decide           m2  refused reports_settled  P2          | same
   a_y                               | a_y              -   refused reports outstanding -           | a_y              -   allowed, not evaluated   -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
@@ -82,7 +82,7 @@ request_revision                    | admitted  -            applied   0 revisio
 list tok-rae                        | actor rae n 1                                             | actor rae n 1                                             | same    block 2
   report m2                         | report           m2  allowed                  P1          | report           m2  allowed                  P1          | same
 list tok-ed                         | actor ed n 1                                              | actor ed n 1                                              | same    block 2
-  advise m2                         | advise           m2  warned reports_settled   P2          | advise           m2  warned reports_settled   P2          | same
+  advise m2                         | advise           m2  allowed, warned reports_settled P2          | advise           m2  allowed, warned reports_settled P2          | same
   request_revision m2               | request_revision m2  allowed                  P2          | request_revision m2  allowed                  P2          | same
   decide m2                         | decide           m2  refused reports_settled  P2          | decide           m2  refused reports_settled  P2          | same
   a_y                               | a_y              -   refused reports outstanding -           | a_y              -   allowed, not evaluated   -           | DIFFERS known spec/ gap (C-B5.3; node conforms)
@@ -105,10 +105,10 @@ list tok-rae                        | actor rae n 0                             
   report m1                         | report           m1  allowed                  P1,P2,P3,P5 | report           m1  allowed                  P1,P2,P3,P5 | same
   report m2                         | report           m2  allowed                  P1,P2,P3,P5 | report           m2  allowed                  P1,P2,P3,P5 | same
 list tok-ed                         | actor ed n 0                                              | actor ed n 0                                              | same    block 1
-  advise m1                         | advise           m1  warned reports_settled   P1,P4,P5    | advise           m1  warned reports_settled   P1,P4,P5    | same
+  advise m1                         | advise           m1  allowed, warned reports_settled P1,P4,P5    | advise           m1  allowed, warned reports_settled P1,P4,P5    | same
   request_revision m1               | request_revision m1  allowed                  P1,P4,P5    | request_revision m1  allowed                  P1,P4,P5    | same
   decide m1                         | decide           m1  refused reports_settled  P1,P4,P5    | decide           m1  refused reports_settled  P1,P4,P5    | same
-  advise m2                         | advise           m2  warned reports_settled   P1,P4,P5    | advise           m2  warned reports_settled   P1,P4,P5    | same
+  advise m2                         | advise           m2  allowed, warned reports_settled P1,P4,P5    | advise           m2  allowed, warned reports_settled P1,P4,P5    | same
   request_revision m2               | request_revision m2  allowed                  P1,P4,P5    | request_revision m2  allowed                  P1,P4,P5    | same
   decide m2                         | decide           m2  refused reports_settled  P1,P4,P5    | decide           m2  refused reports_settled  P1,P4,P5    | same
   a_y                               | a_y              -   refused reports outstanding P1,P4       | a_y              -   allowed, not evaluated   P1,P4       | DIFFERS known spec/ gap (C-B5.3; node conforms)
