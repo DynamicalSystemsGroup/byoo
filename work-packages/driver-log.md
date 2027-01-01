@@ -1076,3 +1076,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** holds. Design before code (R-18): only spec fixes for defects against approved contracts touch `spec/`. WP32 recommends building the engine, with TLA+ and Hypothesis as checks, which keeps the stack lean. The spine: WP30, WP31 and WP32 close, then his whole-design review, WP28's acceptance, and M7.
 - **Clean-up:** no processes of mine; every worktree is live (WP31-U6e, U6g, WP32-U7).
 - **PM:** PM14 stays until WP30, WP31 and WP32 close, the quiet point before his review; then rotate.
+
+### Step-back, Thu 31 Dec 2026, 21:13 (ACE)
+
+- **Last two hours:** 10 merges to dev: WP30-U15; WP32-U6b and U6c (the four-option trade, the call to adopt CometBFT), U7, U8 and the review; WP31-U6e, U6f, U6g, U6h and U6i. CI green on each. **Accepted:** WP30 and WP32.
+- **His input:** adopt rather than invent, with his low-level rulings not canon; the trade as three engines against building; the atomic write yielded. WP32's call moved from build to adopt on it.
+- **In flight:** WP31-U6j (one boundary around game-supplied code, 331 lines, in review). Then U6b (the records and closing list) and WP31's acceptance review.
+- **Remaining:** about 2 units, down from 8 at 19:40. The unhashable-value class took six units (U6c to U6j); U6j closes it at one boundary, and later finds fold into it.
+- **Strategy:** holds. Design before code (R-18): `spec/` changes only fix defects against approved contracts. The lean stack is kept: adopting CometBFT puts sequencing in a mature engine, with TLA+ and Hypothesis as checks. The spine: WP31 closes, then his review of the whole design, WP28's acceptance, and M7.
+- **Clean-up:** no processes of mine; no merged local branches or `ci/` branches left; one live worktree (WP31-U6j).
+- **PM:** PM14 stays until WP31 is accepted, then rotates to PM15, who prepares his review of the whole design.
