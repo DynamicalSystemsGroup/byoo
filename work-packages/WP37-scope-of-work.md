@@ -98,3 +98,10 @@ None at the problem level: the 08:56 row settles the problem. The Agent's defaul
    - **D-3:** the synthesis proposes the picked slot in drop-in form: the functional slot and its place in the game profile (must, should or may); the logical contract clauses by number, with test forms; and the physical build an F run fills. The slot, game-profile and clause text are for him.
    - **D-4:** the F runs fill that slot through the node.
    - **Size:** S may grow to about 350 lines. Nothing else changes.
+2. **The objective: the smallest set of affordances at three levels** (the ACE, on his direction; `WP37-decisions.md`, Fri 01 Jan 2027, the row after amendment 1).
+   - **Good:** the smallest set of affordances with which best practice for effective and safe behaviour can be built at three levels: L1, the custodian's; L2, the game's behaviour (path B); L3, release control on the game's state (path A).
+   - **D-1:** each prior-art page lists its sources' best practices by level (L1, L2, L3).
+   - **D-2:** two heavily weighted criteria. *Minimality:* fewer slots, clauses and terms win, and reusing a slot beats a new one at equal coverage. *The bare game unchanged:* a new affordance is "may" in the game profile unless shown otherwise.
+   - **D-3:** a coverage table, with each level's best practices from D-1 as rows and the game designer, the custodian, the players and governance as columns. Each cell names the affordance that builds the practice, or reads "not buildable". The pick is the smallest set with no "not buildable" cell, or the gaps are named.
+   - **Scope:** CI/CD and CA/CP themselves stay out; their affordances in the base are in.
+   - **T2:** its picks are read against this objective at its merge review; T2 is not changed now.

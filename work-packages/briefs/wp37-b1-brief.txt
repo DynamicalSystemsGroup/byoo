@@ -5,3 +5,5 @@ End with a short list of the candidate alternatives these suggest for path B, fo
 About 300 lines.
 
 Amendment 1 (the ACE, 09:02; the scope's Amendments): the response operators are slots, either extensions of existing ones or new ones. End your candidate list grouped as A2 and B2 will trade it: for each operator, (i) the existing slots unchanged, (ii) an extension of a named existing slot (couplings, playbooks, rules or roles), and (iii) a new slot. Where prior art shows a drop-in form (a functional slot, a contract, a build), note it. Still don't score.
+
+Amendment 2 (the ACE; the scope's Amendments): list each source's best practices by level: L1, the custodian's; L2, the game's behaviour (path B); L3, release control on the game's state (path A). Give them as a short table or list per level, so the synthesis can build its coverage table's rows. CI/CD and CA/CP themselves stay out, but their affordances in the base are in.
