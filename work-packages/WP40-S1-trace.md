@@ -10,7 +10,7 @@ On the web: the 33 sources in the spike's section 1, each read on Fri 01 Jan 202
 
 ## Calls, each with its reason
 
-1. **One unit, no split.** The spike came to about 190 lines with 33 sources, inside the brief's 300 to 450 and the 600 stop, so S1a and S1b are not needed. The brief's sections are kept in its order, with two added: SourceCred's upkeep (R-3 asks that it be recorded before any use) and the published standards (the brief names them as a source family, and the sketch needs the set).
+1. **One unit, no split.** The spike came to about 190 lines with 33 sources, under the brief's 300 to 450 and inside the 600 stop. The brief's sections are kept in its order, with two added: SourceCred's upkeep (R-3 asks that it be recorded before any use) and the published standards (the brief names them as a source family, and the sketch needs the set).
 2. **SourceCred's upkeep read through GitHub's public API, without a credential.** The common brief forbids a credential; the API's unauthenticated reads gave the latest release, the latest commit and the last push. SourceCred is recorded as unmaintained and used only as the reference for the measure's shape, never as a component.
 3. **Ostrom's seven components through McGinnis (S16).** Her own texts were refused or not reached; McGinnis's guide lists the components and the seven rule types with page numbers, citing Ostrom, Gardner and Walker (1994). The PDF was read page by page.
 4. **Rennie's and Zargham's work.** What was reachable: the 2022 *Qualitative Inquiry* paper (abstract), Zargham and Nabben 2022 (through Nabben's post, marked as such), Nabben 2021 (post), and the 29-author "Open Problems in DAOs" with both as authors (sections 2, 3 and 8.1). Citations followed outward: from S01 to Protocol Guild, SourceCred and Freeman; from S10 to the PRAISEMAGEDDON issue; from S13's reference list to Rennie's CredSperiment paper (not reached).
@@ -31,3 +31,7 @@ Run after `git add`, Fri Jan  1 17:32:38 EST 2027:
 - `uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt`: `no listed word ... (13 terms, 43 allowed hits)`, exit 0.
 - By hand, `grep -i -w` for every word of `scripts/vocabulary-prose-terms.txt` over the spike and this trace (the script does not scan `work-packages/`): no hit.
 - Nothing under `spec/`, `tests/`, the contracts, `MISSION-3.md`, `pyproject.toml` or `uv.lock` changed.
+
+## Fix round (after the fresh review)
+
+Started Fri Jan  1 17:45:45 EST 2027. F1 to F9 applied as PM15 sent them: lazy consensus at Apache (F1); the 90-day stale label and later auto-close (F2); identity merging cited to S05, the GitHub plugin page, in three places (F3); H1's reading no longer claims linked issues in the payload (F4); SourceCred's "no commit on `main`" with the last push explained (F5); speeds and irreversibility marked as the designer's estimates (F6); this trace's sizing sentence (F7); S14 cited for no claim (F8); open question 8, host actuation after admission (F9). The optional S31 link was taken: the requirements page was read today and says what the row uses.
