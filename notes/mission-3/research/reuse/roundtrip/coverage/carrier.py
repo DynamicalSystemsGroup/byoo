@@ -17,7 +17,7 @@ it in FinalizeBlock, so that the block kept it (G-R2, ``../../mitigations/creden
   hash), PrepareProposal proposes only tagged items, the records first, and ProcessProposal rejects a
   block holding another. A committed block is trusted, so FinalizeBlock does not check and a replay
   needs neither the key nor an authority (the ACE's revised call): each request resolves as the actor
-  and roles it carries, and each record is linked in the chain of no case, with no index, through a
+  and roles it carries, and each record is linked in the chain of no case, where the ledger slot keeps it, with no index, through a
   refusal event of no case run through the game's ledger rule (C-B3.8), its head in the app hash.
 
 The key is made for the run (``KEY``), never written in the source or a block.
@@ -54,7 +54,8 @@ KNOWN = "known spec/ gap (F-4)"
 RESENT = "resent"
 """CheckTx's log, under code 5, for a tagged item whose nonce a block already holds."""
 NO_CASE = "(no case)"
-"""The end of a line's reading that is its record's entry in the chain of no case."""
+"""The end of a line's reading of its record: its entry in the chain of no case, or ``record <r>``
+where the slot keeps no refusal."""
 ITEMS, SIGNALS = ("refusal", "wake"), ("grow", "receipt", "wait")
 FILES = Path(tempfile.mkdtemp(prefix="byoo-refusals-"))
 """The rig's files for the run, one for each entry and each application."""
@@ -147,7 +148,7 @@ def refusal(tx):
 
 def at_entry(refused, reading=None):
     """The line of a call refused before an index: its kinds and names, n shown as "-", and its
-    record's entry in the chain of no case."""
+    record: its entry in the chain of no case, where the slot keeps one."""
     return ["refused", [refused], None, "-", reading]
 
 
@@ -244,8 +245,8 @@ def known(base, rows, again=None):
     """The lines of F-4's known gap, judged against the contract base (``again``, ``spec/`` with the
     calls refused at entry with the base's kinds left out): a line not so refused whose row is the
     contract base's;
-    a line refused at entry, by entry or CheckTx, with the base's kinds and its own record's entry in
-    the chain of no case as its reading (C-B5.29, C-B3.8), whatever the base's reading. With no
+    a line refused at entry, by entry or CheckTx, with the base's kinds and its own record as its
+    reading (its entry in the chain of no case, where the slot keeps one) (C-B5.29, C-B3.8), whatever the base's reading. With no
     contract base, no line but one refused at entry is known."""
     refused = {k for k, (_, at, *_) in enumerate(rows) if at in (ENTRY, CHECKED)}
     alike = {  # refused at entry as spec/ refuses it: only these leave the contract base
