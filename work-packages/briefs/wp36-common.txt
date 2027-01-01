@@ -1,0 +1,29 @@
+WP36 common brief (PM15). Scope: work-packages/WP36-scope-of-work.md, approved by the ACE (WP36-decisions, Fri 01 Jan 2027, 02:26). Read it whole, AGENTS.md, MISSION-3-decisions.md rows Fri 01 Jan 2027 02:21 and 02:22, and WP36-decisions.md (all rows). Background: notes/mission-3/design/README.md (S1 to S13 and their findings), notes/mission-2/architecture/contracts/README.md (the ids), notes/mission-3/design/whole-design-review.md (the engine, PC1 to PC3), notes/mission-3/research/reuse/ (WP32's call, WP33's round trip and findings), and, when merged, WP34's notes/mission-3/research/hookup-layer/ and WP35's notes/mission-3/research/mitigations/ and roundtrip/coverage/.
+
+Where you work: your own worktree ../byoo-wt/WP36-<unit> on branch WP36-<unit>, made from dev. Write only under notes/mission-3/closure/, plus your trace work-packages/WP36-<unit>-trace.md (what you read, each call with its reason, the checks' output). WP33's harness is imported, not edited; a change needed there is reported to the PM first. Nothing else changes (R-7, R-9).
+
+Rules:
+- A stand-in row always reads "stand-in" with its reason, never "working" (the ACE, 02:26). "Working" means exercised by a named test through the node, with its output pasted.
+- Contracts, spec/, tests/, MISSION-3.md and the design record untouched. A needed change of a contract's meaning is proposed text, marked for his review (R-15).
+- Only the cached CometBFT v0.38.17 runs, on 127.0.0.1, one validator, each node started and stopped by its own PID; never stop another process.
+- Platforms are emulated; no live workspace and no credential. No image is built. No new binary.
+- A new library only from a recorded trade (R-18), pinned through `uv run --with`; uv.lock and pyproject.toml unchanged.
+- Public sources only; nothing private named or quoted; never run commands inside a reference clone.
+- Glossary words for byoo's own things. No section 8 words in prose (read section 8 by eye; the script checks 13).
+- No AI attribution. Record times from TZ=America/New_York date. Test first where there is code.
+- Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never skip hooks; do not push.
+- Stop at about 600 changed lines and report.
+- Load is a warning: run targeted tests only, never the full suite.
+
+Standing rule until the design lock (MISSION-3-decisions, Fri 01 Jan 2027, 02:22):
+(1) A new gap you find is researched, its alternatives named and traded in the design record's form, in a page under notes/mission-3/closure/trades/, or reported to the PM for a T unit; never deferred.
+(2) A past trade (the thirteen studies, WP32's engine, WP34's hookups, S7 and the others) on which your evidence bears is reported to the PM for reopening: name the evidence; the trade is rescored with the old table kept, and a flip goes to him in the packet.
+(3) A re-trade that changes a contract's meaning, and any new binary, are his (R-15).
+
+Checks before you report:
+- uv run --frozen ruff format --check notes/mission-3/closure
+- ruff check --no-force-exclude, on any Python
+- uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/closure
+- uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+
+Report the commit hash, changed lines, the checks' output, and "no private source opened".

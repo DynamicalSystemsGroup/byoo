@@ -1,0 +1,24 @@
+WP36-K1 brief (PM15). Read wp36-common.txt first. Unit: D-1, the closure table, as it stands now, in notes/mission-3/closure/README.md; and D-5, the amendment, in notes/mission-3/closure/mission-amendment.md. Documents only: write no code and run no node. About 250 lines.
+
+README.md:
+1. A short opening: what the closure is. It shows the architecture working end to end. It is provisional and replaceable behind each contract, and it is proof at phase 3, not the base (02:21; R-18).
+2. The table, with one row per part. List every one of:
+   - S1 to S13 (the design README's rows);
+   - the engine (WP32's call, WP33's round trip);
+   - the ledger's evidence-grade profile (PC3);
+   - C-P1 to C-P6, C-K1 to C-K7, and C-B1 to C-B5 (the contracts README's ids);
+   - the hookups for Slack, GitHub and Google Drive.
+
+   Columns:
+   - part;
+   - contract;
+   - provisional component (the study's recommendation, WP32's engine, WP34's leading call once it exists, else "own code, smallest that meets the contract" per default 2);
+   - trade or reason (cite the study file or the decisions row);
+   - status now (working, stand-in or missing);
+   - the test that shows it, or the unit that will (E1 to E5).
+
+   Status now is honest. Today most parts have no test through the node, so they read missing with the unit that will close them. WP33's round trip shows some parts working on the fishery: the engine, parts of C-P1, C-P2, C-P4 and C-B5. Check each against WP33's README and tests before marking it working, and cite the test. Stand-ins follow defaults 3 to 5.
+3. The gaps the table shows now, one line each, with the unit or T page that closes it.
+4. A short "how the table closes" paragraph: K2 closes it when no row reads missing.
+
+mission-amendment.md: carry the scope's first draft (its section "The amendment, first draft") into a short page for the ACE to put to him. It holds the current phase 3 row and D-6 row quoted from MISSION-3.md, the proposed text beside each, and the row it cites (MISSION-3-decisions, 02:21). Synthesize his intent; quote him only as the decisions row does.
