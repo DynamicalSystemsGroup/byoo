@@ -41,3 +41,29 @@ vocabulary: 33 problem(s) in docs/guides
 ## Review fix
 
 Fri 01 Jan 2027, 18:54 (EST). The fresh review passed with one prose fix, made as PM15 gave it: in simple-game.md, the reason every admitted move is applied here is now that nothing can hold a move up or change under it, not that the moves write nothing (the old reason was wrong), and "Most of it" is now "Most of `rig`". The "hammer" test now asserts the exact line, "refused (case not held)". Checks afterwards: `tests/guides` 5 passed; `ruff format --check` and `ruff check` on the three files clean; `test_no_local_paths` passed after `git add`.
+
+## T3b
+
+Written Fri 01 Jan 2027, 18:57 (EST), on PM15's round for the ACE's two rulings.
+
+1. **A warning is said.** play() now reads the base's reply, `seen["reply.result"]` (`Reply` in `spec/functional/base.py`), and prints its `decision_state` in the base's own words (admitted, admitted with a warning, or refused), with the first reason: a refusal's kind, or a warning's kind. For a `SHOULD` guard not met, the base's kind is "not met", so a long borrow under such a guard prints "admitted with a warning (not met) and applied; the saw is on loan".
+2. **No result, no crash.** The kind comes from `Reply.move_state`, and is left off when that is none: the line is the decision alone ("admitted; the saw is on loan"). Before, an admitted decision with no result fell into the refusal branch and crashed.
+
+Test first: one test, with two small variants inside it and the guide's game unchanged. The first makes the borrow's guard a `SHOULD`. The second is an `Evaluator` that drops the move result from both `actuate.move_result` and the reply. Before the code change:
+```
+Fri 01 Jan 2027, 18:57 (EST)
+E       AssertionError: assert 'admitted and...aw is on loan' == 'admitted wit...aw is on loan'
+E         
+E         - admitted with a warning (not admissible) and applied; the saw is on loan
+E         + admitted and applied; the saw is on loan
+FAILED tests/guides/test_tool_library.py::test_a_warning_is_said_and_a_move_with_no_result_says_the_decision_alone
+1 failed, 5 passed in 0.21s
+```
+The first assertion stopped that run, so the no-result half was also run alone:
+```
+The no-result half alone, against play() as committed at 6f11df7c1 (copied to the scratchpad), 18:57:
+E       AttributeError: 'Permissible' object has no attribute 'refusals'
+<scratchpad copy>/docs/guides/tool_library.py:65: AttributeError
+1 failed, 5 deselected in 0.29s
+```
+The page: the code blocks match the file again. The play() paragraph has one sentence for each case, and its tail is reflowed. Checks afterwards: `tests/guides` 6 passed; `ruff format --check` and `ruff check` on the three files clean; the prose vocabulary check with `--base docs/guides` finds no listed word (only the stale allow entries that narrowing the base reports); `test_no_local_paths` passed after `git add`.

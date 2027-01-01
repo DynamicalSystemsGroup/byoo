@@ -3,6 +3,7 @@ and the page (``docs/guides/simple-game.md``) shows its code whole (WP28-G5)."""
 
 import importlib.util
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -53,6 +54,32 @@ def test_a_tool_given_as_a_list_or_not_in_the_library_is_refused_not_a_crash(tl)
     play = tl.rig()
     assert play("tok-ana", "borrow", ["drill"], days=2) == "refused (malformed draft)"
     assert play("tok-ana", "borrow", "hammer", days=2) == "refused (case not held)"
+
+
+def test_a_warning_is_said_and_a_move_with_no_result_says_the_decision_alone(tl, monkeypatch):
+    def warns():  # the guide's game, with the borrow's guard a SHOULD: a long borrow is warned, not refused
+        g = game()
+        borrow = replace(g.actions[0], guards=(("SHOULD", "within_loan_length"),))
+        return replace(g, actions=(borrow, *g.actions[1:]))
+
+    game = tl.game
+    monkeypatch.setattr(tl, "game", warns)
+    long = tl.rig()("tok-ana", "borrow", "saw", days=tl.LOAN_DAYS + 1)
+    assert long == "admitted with a warning (not met) and applied; the saw is on loan"
+
+    class NoResult(tl.Evaluator):  # a base that reports no move result yet
+        def resolve(self, state, inputs):
+            state, seen = super().resolve(state, inputs)
+            reply = seen["reply.result"]
+            dropped = {
+                "actuate.move_result": None,
+                "reply.result": replace(reply, move_result=None),
+            }
+            return state, {**seen, **dropped}
+
+    monkeypatch.setattr(tl, "game", game)
+    monkeypatch.setattr(tl, "Evaluator", NoResult)
+    assert tl.rig()("tok-ana", "borrow", "saw", days=2) == "admitted; the saw is on loan"
 
 
 def test_the_page_shows_the_game_whole():

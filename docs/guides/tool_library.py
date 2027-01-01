@@ -61,8 +61,10 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, r = seen["decide.decision"], seen["actuate.move_result"]  # the decision; the result
-        said = f"admitted and {r.kind}" if r else f"refused ({d.refusals[0][1][0]})"
+        r = seen["reply.result"]  # the decision and, where there is one, the move's result
+        d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
+        why = d.refusals[0][1] if said == "refused" else d.warnings[0] if d.warnings else ()
+        said += (f" ({why[0]})" if why else "") + (f" and {r.move_state}" if r.move_state else "")
         if tool not in TOOLS:  # not a tool of the library (a list, say), so it has no stage
             return said
         at = state["held"].sigma[tool]  # the tool's stage

@@ -90,11 +90,12 @@ def identify(request: dict) -> dict:
 which takes one move and says its result and where the tool now is. Admitted is not done: an admitted move is
 *applied* (done at once), *queued* (waiting on something outside the game) or *stale* (it waited, things changed, and
 it will not be done). Here nothing can hold a move up or change under it (the one rule reads only the move's own
-days, and the stand-in world confirms each move at once), so each admitted move is applied. A refused decision has
-no move to apply, and a tool not in the library has no stage to show. Most of `rig` is plumbing the base needs today;
-copy it as it is: the stand-in actuator, the `[]` (the game's sensors: none), `nothing_else` (no change from outside,
-no receipts coming in) and `state["held"]` (where each tool is). The last block, the three moves it plays and prints,
-is the part to change.
+days, and the stand-in world confirms each move at once), so each admitted move is applied. A move admitted with a
+warning (a guard of strength `SHOULD` not met) says so, with the reason. A move with no result, none made or none to
+report yet, says its decision alone. A refused decision has no move to apply, and a tool not in the library has no
+stage to show. Most of `rig` is plumbing the base needs today; copy it as it is: the stand-in actuator, the `[]`
+(the game's sensors: none), `nothing_else` (no change from outside, no receipts coming in) and `state["held"]` (where
+each tool is). The last block, the three moves it plays and prints, is the part to change.
 
 ```python
 def rig():
@@ -112,8 +113,10 @@ def rig():
             "receipt input": {"receipts": ()},
         }
         state, seen = resolve(state, {"request": request, **nothing_else})
-        d, r = seen["decide.decision"], seen["actuate.move_result"]  # the decision; the result
-        said = f"admitted and {r.kind}" if r else f"refused ({d.refusals[0][1][0]})"
+        r = seen["reply.result"]  # the decision and, where there is one, the move's result
+        d, said = r.decision, r.decision_state  # admitted, admitted with a warning, or refused
+        why = d.refusals[0][1] if said == "refused" else d.warnings[0] if d.warnings else ()
+        said += (f" ({why[0]})" if why else "") + (f" and {r.move_state}" if r.move_state else "")
         if tool not in TOOLS:  # not a tool of the library (a list, say), so it has no stage
             return said
         at = state["held"].sigma[tool]  # the tool's stage
