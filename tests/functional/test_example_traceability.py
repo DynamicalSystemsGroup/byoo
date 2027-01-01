@@ -343,6 +343,8 @@ def test_a_metric_over_an_unknown_fact_is_not_measured_and_reads_cannot_be_deter
 
 # U: a key whose text cannot be read (neither ordered nor shown), though it can be logged
 U = type("Unshown", (str,), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))("U")
+# P: a key with no canonical form, neither shown nor ordered
+P = type("Plain", (), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))()
 WHOSE = "dict whose entry 'R1' is of type"  # the first entry, in key order, that does not fit
 CUT = {"R2": EVIDENCE["R2"], "R1": tuple.__new__(Ev, ("e",))}  # an entry with too few fields
 
@@ -352,7 +354,9 @@ CUT = {"R2": EVIDENCE["R2"], "R1": tuple.__new__(Ev, ("e",))}  # an entry with t
     [("evidence", None, "NoneType"), ("evidence", [1], "list"), ("evidence", "x", "str")]
     + [("requirements", ["R1"], "list"), ("requirements", {"R1": 3}, f"{WHOSE} int")]
     + [("evidence", {"R1": 5}, f"{WHOSE} int"), ("evidence", CUT, f"{WHOSE} Ev")]
-    + [("evidence", {U: 5}, "dict"), ("requirements", {U: 3}, "dict")],
+    + [("evidence", {U: 5}, "dict"), ("requirements", {U: 3}, "dict")]
+    + [("evidence", {P: 5}, "dict whose key is of type Plain")]
+    + [("requirements", {"R1": REQS["R1"], object(): 3}, "dict whose key is of type object")],
 )
 def test_a_stored_record_of_another_shape_reads_cannot_be_determined_with_its_reason(
     fact, value, shape
@@ -374,6 +378,7 @@ def test_the_requirements_changed_are_read_over_ids_of_mixed_types():
     assert changed({1: Req(1.0, 2), "R1": Req(1.0, 2)}, {1: ev, "R1": ev}) == (1, "R1")
     assert changed({U: Req(1.0, 2)}, {U: ev}) == (U,)  # an id whose text cannot be read
     assert rerun_record({U: 3}, {})["rerun"] == (U,)  # every id, with no raise
+    assert rerun_record({"R1": 3, P: 3}, {})["rerun"] == ("R1",)  # every id that can be logged
 
 
 def test_a_read_of_a_fact_the_adapters_hold_no_record_of_and_give_no_meaning_is_the_mark():

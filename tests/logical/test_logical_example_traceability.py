@@ -226,6 +226,15 @@ def test_a_stored_evidence_record_of_another_shape_gives_the_same_value_on_every
 # U: a key whose text cannot be read (neither ordered nor shown), though it can be logged
 U = type("Unshown", (str,), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))("U")
 CUT = tuple.__new__  # an entry built around its constructor, with too few fields
+# P: a key with no canonical form, neither shown nor ordered
+P = type("Plain", (), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))()
+O = object()  # shown, but with no canonical form either
+R2, EV1 = {"R2": REQS["R2"]}, EVIDENCE["R1"]  # a requirement and an evidence record that fit
+NAN = float("nan")  # a number Log's hash refuses, as it does infinity
+DEEP, CYCLE = [], []  # nested too deep to serialise, and a list that holds itself
+for _ in range(3000):
+    DEEP = [DEEP]
+CYCLE.append(CYCLE)
 SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
 ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
     "an evidence entry with no rev": ({"evidence": {"R1": 5}}, REVISED, ("R1", "R2")),
@@ -239,6 +248,10 @@ ODD = {  # a record of another shape, stored, and the requirements written outsi
     "an evidence entry cut short": ({"evidence": {"R1": CUT(Ev, ("e",))}}, REVISED, ("R1", "R2")),
     "a requirements entry cut short": ({"evidence": EVIDENCE}, {"R1": CUT(Req, (0.9,))}, ("R1",)),
     "a requirement's id that cannot be shown": ({"evidence": EVIDENCE}, {U: 3}, (U,)),
+    "a requirement's id with no canonical form": ({"evidence": EVIDENCE}, {**R2, P: 3}, ("R2",)),
+    "a requirement's id that is a bare object": ({"evidence": EVIDENCE}, {**R2, O: 3}, ("R2",)),
+    "an evidence id with no canonical form": ({"evidence": {P: EV1}}, REVISED, ("R1", "R2")),
+    "a requirement's id that is not finite": ({"evidence": EVIDENCE}, {**R2, NAN: 3}, ("R2",)),
 }
 
 
@@ -253,10 +266,26 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
     same_stores(old, new)
     k, v = ("evidence", stored["evidence"]) if written is REVISED else ("requirements", written)
     found = type(v).__name__  # and, in a mapping, its first entry that does not fit
-    if isinstance(v, dict) and "R1" in v:
+    if isinstance(v, dict) and (key := next((k for k in v if not isinstance(k, str)), None)):
+        found += f" whose key is of type {type(key).__name__}"  # by its type alone, never its value
+    elif isinstance(v, dict) and "R1" in v:
         found += f" whose entry 'R1' is of type {type(v['R1']).__name__}"
     why = f"the observation gives {k!r} a value of the shape {found}, not {SHAPES[k]}"
     assert [z.payload for z in old.stores["rerun records"]] == [{"rerun": rerun, CBD: why}]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [{"evidence": {P: EV1}}, {"evidence": O}]
+    + [{"evidence": {**EVIDENCE, "R1": Ev("e", float(x), 1)}} for x in ("nan", "inf")]
+    + [{"evidence": DEEP}, {"evidence": CYCLE}],
+)
+def test_a_move_giving_a_value_that_cannot_be_logged_is_a_malformed_draft_on_both_bindings(value):
+    """Its refusal is logged, so it carries no move whose value has no canonical form."""
+    old, ob, new, nb = pair()
+    drive(ob, nb, [TO_ATTEST[0], ("ash", "record", "c1", value)])
+    same_stores(old, new)
+    assert old.stores["case log"][-1].payload["decision"].refusals[0][1] == ("malformed draft",)
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)
