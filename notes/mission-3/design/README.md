@@ -235,7 +235,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:53 | The mission amendment (`mission-amendment.md`), for his read with *base* and *guard* | seen and approved at 16:09, with the two entries (`work-packages/MISSION-3-decisions.md`) |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 16:07 | The engine slot defined by what any filling must do; the base and CometBFT as two known fillings | the direction his; seen with the amendment's engine item, which says the same, approved at 16:09; its clause text, carried in C-P4 (Version 0.9) and C-B5 (Version 0.19) (WP39-C1), not yet |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 17:46 | The glossary's *role*, *identity*, *slot* and *integration* brought in line with C-P5.2 and R-10 | his word: option A |
-| MISSION-3-decisions.md | Fri 01 Jan 2027, 18:52 | WP40-T1: may a guard see who is moving (C-P2.6, C-B5.8, C-B5.9, C-K2.3, glossary *rules*), for his word | not yet: asked |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 18:52 | WP40-T1: may a guard see who is moving (C-P2.6, C-B5.8, C-B5.9, C-K2.3, glossary *rules*) | his word: option A |
 
 ### Physical choices
 
