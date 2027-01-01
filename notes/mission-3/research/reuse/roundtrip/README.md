@@ -28,4 +28,46 @@ So gRPC is not the plain path, and the length-prefixed connection is chosen: lat
 
 **The smoke test** (`tests/test_smoke.py`): a minimal application, answering every call with an empty result, runs at the node's `proxy_app`; the node commits one block carrying one transaction. It passes (run of Fri 01 Jan 2027, 01:00: 28 passed, the trace).
 
-**Results:** pending U4 and U5.
+**The application** (`app/fishery_app.py`, WP33-U4) runs the fishery's rules by importing `spec/` and `tests/contract_examples/fishery.py` unchanged (default 5), its state and the emulated world in memory for one run.
+`CheckTx` is entry: a request `spec/`'s intake refuses is refused there, its kind in the log and the code, and takes no index (C-B5.29).
+`PrepareProposal` closes the batch under the null: the mempool's order up to and including the first request, so each block carries one request (C-P4.10); `ProcessProposal` accepts that shape.
+`FinalizeBlock` fixes each item's sequence index and resolves each request as `spec/` does, returning its events and the hash of the state as the block's app hash (at v0.38 `Commit` returns only a retain height).
+Receipts, the system of record's reachability and outside changes enter as their own transactions, the prior-art pattern (`prior-art.md`), and wait for the next request, as the null holds a signal (C-B5.31); receipts and requests take sequence indices, the emulated world's inputs none.
+The node runs with no transaction cache (`[mempool] cache_size = 0`; finding F-2).
+
+**The comparison** (`compare.py`): the fixed sequence's ten calls played on the base, as WP32's Hypothesis script plays its base column, and through the node, each transaction broadcast over the RPC on 127.0.0.1 and waited on until committed.
+Each line gives the outcome from both in the same columns (decision, refused by, the reply's move state per C-B5.25, the index $n$, the gauges' reading), marks it same or DIFFERS, and gives the request's block and sequence index; the exit status is 1 if any line differs.
+`tests/test_compare.py` checks that altering one outcome makes that line, and only it, differ, and the exit status 1 (R-4).
+The node's column is the committed transaction's result read back over the RPC (`broadcast_tx_commit`'s `tx_result.data`); events and the app hash are not compared, and both columns share the application module's `inputs` and `outcome`. Both run `spec/`'s rules, so the comparison tests the engine's path (entry, the batch, the indices, the commit), not an independent reading of the rules.
+
+**Result** (the run of Fri 01 Jan 2027, 01:32, pasted whole; the cache's two lines show the cache variable in place of the home folder):
+
+```text
+Fri Jan  1 01:32:09 EST 2027
+${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/cometbft
+${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/proto
+......................................                                   [100%]
+38 passed in 10.28s
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0      - | admitted  -            applied   0      - | same    block 2 seq 0
+harvest 4 h1 unreachable            | admitted  -            queued    1  52.00 | admitted  -            queued    1  52.00 | same    block 5 seq 1
+harvest 4 h1 +deferred(h1)          | admitted  -            queued    2      - | admitted  -            queued    2      - | same    block 7 seq 3
+harvest 3 h2 +mismatch(h1)          | admitted  -            applied   3  52.00 | admitted  -            applied   3  52.00 | same    block 9 seq 5
+harvest 4 outside=30                | admitted  -            stale     4  61.50 | admitted  -            stale     4  61.50 | same    block 12 seq 6
+harvest 4                           | admitted  -            applied   5  30.00 | admitted  -            applied   5  30.00 | same    block 13 seq 7
+harvest 4                           | refused   under_quota  -         6  26.00 | refused   under_quota  -         6  26.00 | same    block 14 seq 8
+harvest 3 +done(h9)                 | admitted  -            applied   7  26.00 | admitted  -            applied   7  26.00 | same    block 16 seq 10
+harvest 1                           | refused   under_quota  -         8  23.00 | refused   under_quota  -         8  23.00 | same    block 17 seq 11
+harvest 4 h1                        | admitted  -            stale     9      - | admitted  -            stale     9      - | same    block 18 seq 12
+
+10 calls, 0 differ
+```
+
+Every outcome is the base's, and the ten lines are WP32's (`../proofs/README.md`, section 2).
+That needed one change to the node's profile: with its default transaction cache the node refused the fixed sequence's fourth call, a repeat sent byte for byte, before the application saw it (F-2).
+Each request took its own block; the signals and the emulated world's inputs took theirs before it, since each transaction was waited on.
+The sequence index counts receipts beside requests, so from the fourth call it runs ahead of $n$; both are the contracts' (C-B5.33, E-6).
+W-1's late resolution is named, not exercised (F-3), and a refusal at entry differs from `spec/` outside the sequence (F-4).
+
+**Results of U5:** pending.

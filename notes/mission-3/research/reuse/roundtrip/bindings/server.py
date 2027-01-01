@@ -5,7 +5,8 @@ requests on each in order, waiting for each response (the tag's ``spec/abci/abci
 Each connection is served here in turn on one event loop, in its own thread, so the application's
 methods never run at the same time. As the tag's own TCP server in ``abci/server/`` does, a
 request of no kind, or an error of the application, is answered with a ``ResponseException`` and the
-connection is closed, which halts the node; ``running`` raises the application's error on exit.
+connection is closed, which halts the node; a request that cannot be read closes the connection with no
+answer. ``running`` raises the first such error on exit.
 """
 
 import asyncio
@@ -42,9 +43,18 @@ def _exception(error):
     return abci.Response(exception=abci.ResponseException(error=error))
 
 
+async def _read(reader, errors):
+    """The next request, or None at the stream's end or on an error reading it, which is kept."""
+    try:
+        return await framing.read_message(reader, abci.Request)
+    except Exception as err:  # noqa: BLE001 - the tag's server closes the connection on any read error
+        errors.append(err)
+        return None
+
+
 async def _serve(app, reader, writer, errors):
     try:
-        while (request := await framing.read_message(reader, abci.Request)) is not None:
+        while (request := await _read(reader, errors)) is not None:
             kind = request.WhichOneof("value")
             if kind is None:
                 response = _exception("unknown request from client: no kind")

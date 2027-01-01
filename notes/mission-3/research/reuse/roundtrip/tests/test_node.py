@@ -63,6 +63,7 @@ def test_the_configuration_binds_localhost_and_sets_the_profile(node):
     assert config["instrumentation"]["prometheus"] is False
     assert config["consensus"]["create_empty_blocks"] is False
     assert config["mempool"]["type"] == "flood"
+    assert config["mempool"]["cache_size"] == 0  # F-2: no transaction refused as a copy
 
 
 def test_every_network_address_of_the_node_is_localhost(node):

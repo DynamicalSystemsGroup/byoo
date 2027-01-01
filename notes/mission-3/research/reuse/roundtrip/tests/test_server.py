@@ -1,7 +1,8 @@
 """The server's answer to a request it cannot serve, as v0.38.17's own server gives it (D-3).
 
 The tag's own TCP server, in ``abci/server/``, answers an unknown request, or an application's error,
-with a ``ResponseException`` and closes the connection, which halts the node.
+with a ``ResponseException`` and closes the connection, which halts the node. A request it cannot read
+it answers with nothing: it closes the connection with the error ("error reading message").
 """
 
 import asyncio
@@ -51,3 +52,18 @@ def test_a_failing_method_fails_fast_and_running_raises_its_error():
     assert "the application failed" in answer.exception.error
     assert closed
     assert time.monotonic() - start < 5
+
+
+def test_a_request_that_cannot_be_read_closes_the_connection_and_running_raises_its_error():
+    (port,) = configure.free_numbers(1)
+
+    async def go():
+        reader, writer = await asyncio.open_connection("127.0.0.1", port)
+        writer.write(framing.uvarint(framing.MAX_MESSAGE + 1) + b"abc")
+        await writer.drain()
+        closed = await reader.read(1) == b""
+        writer.close()
+        return closed
+
+    with pytest.raises(ValueError, match="above"), server.running(server.Application(), port):
+        assert asyncio.run(asyncio.wait_for(go(), 5))

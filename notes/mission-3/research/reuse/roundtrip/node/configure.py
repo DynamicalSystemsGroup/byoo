@@ -12,6 +12,9 @@ configuration reference, ``config/toml.go`` at the tag
 - ``[mempool] type = "flood"``, the first-in-first-out list; v0.38 removed the priority mempool and
   the ``priority`` field of ``CheckTx``'s response (``CHANGELOG.md`` at the tag; the field is
   reserved in ``proto/tendermint/abci/types.proto``), so no priority can reorder it;
+- ``[mempool] cache_size = 0``: no cache of transactions seen, so none is refused as a byte-identical
+  copy of one already seen or committed (``mempool/clist_mempool.go`` at the tag uses a no-op cache at
+  0); a repeat is byoo's to judge, by the move's identity (C-B5.26; finding F-2);
 - one validator, as ``init`` writes it, and ``consensus_params.block.max_gas = "-1"`` in genesis:
   no block gas limit.
 """
@@ -88,6 +91,7 @@ def configure(binary, home):
         ("p2p", "pex", "false"),
         ("consensus", "create_empty_blocks", "false"),
         ("mempool", "type", '"flood"'),
+        ("mempool", "cache_size", "0"),
         ("instrumentation", "prometheus", "false"),
     ]:
         text = set_key(text, section, key, value)
