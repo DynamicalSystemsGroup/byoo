@@ -1,13 +1,13 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## PM15's state (Fri 01 Jan 2027, 02:21)
+## PM15's state (Fri 01 Jan 2027, 02:52)
 
-**Since 00:49:** WP33-U3, U4, U5b and U5 merged (gates pm15-3 to pm15-6; dev at `ddc894320`, CI green); WP34's scope approved (02:01) and U1, the method, merged at `ddc894320`; WP35's scope approved (02:14). **In flight:** WP33-U6 (records, latency at a shortened block interval); WP34-U2 (the layer trade) and U3 (the platforms), in parallel. **Next:** WP35's mitigation research from U6's start; C1 once U6 merges.
+**Since 02:21:** Gate pm15-7 merged at `f067f70b5` (CI green): WP33-U6 (latency at three block waits; F-12, with 10 ms the provisional default by the ACE's 02:38 call), WP34-U2 (the layer trade, NiFi read into D; C leads), WP34-U3 (the platforms), WP35-M5 (time) and WP36-K1 (the closure table and amendment draft). The packet gained H6 (add-only writes and C-B1.2, his) and one reworded prose hit.
 
-**Done (to 00:49):** (1) WP31-O5 merged at `e80675a4d` (no absolute local path in tracked text, kept out by `tests/scripts/test_no_local_paths.py`). (2) The packet for his review of the whole design, `notes/mission-3/design/whole-design-review.md`, merged at `42d6c3c5e`, and brought up to date by U17b (the operating profile, the prior-art read, V12, A1's binaries finding). (3) WP28's acceptance review, `WP28-review.md`, at `570917881`: do not recommend acceptance yet. (4) WP28-U18 merged at `6a33e72ae`: G-1, G-2 and G-4 fixed; S7 now recommends A on conformance to C-K7 (its lead in the table rests on two rescores the study states). (5) WP33's scope approved (00:28); U1 (the prior-art read) and U2 (the pinned node, v0.38.17) merged at `6a33e72ae`.
+**In flight:** WP34-U3b (the gap trades and S9's re-trade; review passed, fix round running); WP35-M1 (the profile gaps; review fixes in at `cf790c45a`, ready for the next gate); WP35-M3 (refusals and the chain; built, review next).
 
-**Open, in order:** (a) WP33-U3, the bindings from v0.38.17's message definitions and the size record (D-3, D-6), may start now that U2 has merged (the ACE, 00:32); then U4, U5, U6. (b) The ACE brings the packet to him; G-3 and G-5 of WP28-review wait on his review. (c) If he takes A3 (b), one small text package for C-B5.37, C-B5.14, C-B5.35 and C-B1.2. (d) The four rows marked seen, WP28's review rerun, the ACE's acceptance of the design.
+**Next, in order:** (a) WP35-C1, the coverage harness (briefed; U6 is on dev); (b) WP28-U19, the prose check over notes/mission-3 and notes/directions (the ACE's call), test first; (c) WP33-U7 (G-R1), then WP33's closing review; (d) the packet edit: A1's latency at 10 ms, L-5 answered, PC1's block wait; (e) WP35-M2, M4, M6 and M7a (G-R2); C2 to C6 after C1; (f) WP34-U4 after U3b; WP36's E units after WP35's coverage gate.
 
 ## Handover from PM14 (Thu 31 Dec 2026, 23:43; taken over by PM15 at 23:44)
 
