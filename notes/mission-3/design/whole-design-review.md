@@ -2,13 +2,15 @@
 
 Phase 3's design, brought to one level of detail, for the chief engineer's review before the design is accepted (`MISSION-3.md`, D-6; WP28's acceptance is that acceptance). Drafted by PM15 for the ACE on Thu 31 Dec 2026 from the closing lists and acceptance rows of WP30, WP31 and WP32 and from WP28's open items; the ACE brings it to him. Each item is sorted as **his** (a problem-level ruling, or a change to a contract's meaning under mission R-15) or as a **revisable default** (a low-level call, shown so that he can overturn it; under his word of 19:33, `MISSION-3-decisions.md`, his own low-level rulings are such defaults too). Words are the glossary's (`docs/vocabulary/glossary.md`).
 
-The design as it stands: eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts), thirteen studies of the parts (`README.md`, Studies; `trade-studies/`), the sequencing engine's design (`sequencing.md`) and the trade for its machinery (`notes/mission-3/research/reuse/recommendation.md`). Every finding of the studies is ruled or settled (`README.md`, Findings).
+The design as it stands: eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts), thirteen studies of the parts (`README.md`, Studies; `trade-studies/`), the sequencing engine's design (`sequencing.md`) and the trade for its machinery (`notes/mission-3/research/reuse/recommendation.md`). Every finding of the studies is ruled, settled or a phase 4 input (`README.md`, Findings).
+
+**In short:** WP32's call is to adopt CometBFT with ABCI++ as the engine's machinery. He is asked to confirm it (A1), to allow the round trip that proves it (A2), and to say when the contracts take the write he yielded (A3); then five contract meanings (H1 to H5), with the rest shown as defaults he may overturn.
 
 ## 1. The engine: adopt CometBFT with ABCI++
 
 **The call** (WP32, accepted by the ACE at 20:39, `WP32-decisions.md`). CometBFT becomes the engine's sequencing machinery, and the game's rules, admission among them, are its application, written in Python; the Cosmos SDK is not taken, since its application is a Go module and it brings fees and gas. In CometBFT's terms, `CheckTx` is entry, the mempool is the pool, `PrepareProposal` closes and orders a batch, `FinalizeBlock` fixes each index and resolves in order, and blocks are a store for the ledger. Of the trade's four options (CometBFT, Temporal, the eventsourcing library, build), it is the only one whose machinery carries one sequence over every case with a pool and batches; under the others that stays byoo's code. It meets his six problem-level rulings as its application's code: the three-valued guard (P-1), the decision and move states (P-2), the custodian's hookups and bounds (P-3), signals held apart (P-4, not yet examined), the hash-chained ledger (P-5), execute answers held under the move's identity (P-6) (`recommendation.md`, sections 1 and 2).
 
-**The one problem-level revision, yielded.** `FinalizeBlock` cannot actuate, so a write replies queued and its applied or stale state arrives later as a signal (W-1). He yielded 8.4's atomic write at 19:51 (`WP32-decisions.md`). The contracts still say otherwise: C-B5.37 (a write resolves in its call), C-B5.14 (the stale test at actuation), C-B5.35 (actuation in sequence order, with the re-judgment under fourth-form rules) and C-B1.2. No contract has been edited (WP32's R-4).
+**The one problem-level revision, yielded.** `FinalizeBlock` cannot actuate, so a write replies queued and its applied or stale state arrives later as a signal (W-1). He yielded 8.4's atomic write at 19:51 (`WP32-decisions.md`). The contracts still say otherwise: C-B5.37 (a write resolves in its call), C-B5.14 (the stale test at actuation), C-B5.35 (actuation in sequence order, with the re-judgment under fourth-form rules) and C-B1.2. Whether that re-judgment still holds beside the chain (N-3, his ruling 8.6) is not examined; the round trip tests it, and if it fails, the point is his. No contract has been edited (WP32's R-4).
 
 **What the evidence leaves thin** (`recommendation.md`, section 2). No maintained Python ABCI++ binding exists (py-abci is archived and predates ABCI++), so byoo writes and keeps its own, of unknown size. No block time or latency is recorded, and under the null option each request is a block. A node runs beside the application. No user list was read. P-4 (signals held apart reaching a fusion the world model declares) is examined by no record, for any engine, and is the ruling most likely to fail.
 
@@ -17,8 +19,8 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | # | Item | Sort | Options (the first is today's record) |
 |---|---|---|---|
 | A1 | Adopt CometBFT with ABCI++ as the design's engine | **his** | (a) adopt, subject to the round trip (A2); (b) hold the call until the round trip has run; (c) weigh the trade again |
-| A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, L-6, L-7 and N-3 below (WP32-review G-2 to G-5) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
-| A3 | When the contracts take W-1 | **his** (R-15; the ACE sets the gate order) | (a) before the design's acceptance, as a relaxation that lets a write resolve in its call or through its receipt at a later index, the engine's choice, so the accepted design does not contradict its engine whatever the round trip shows; (b) with the adoption in phase 4, after the round trip. Proposed: (a) |
+| A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, N-3, L-6 and L-7 (WP32-review G-2 to G-5) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
+| A3 | When the contracts take W-1 | **his** (R-15) | (a) with the adoption, after his review of the whole design (`WP32-decisions.md`, 19:51); (b) before the design's acceptance, as a relaxation that lets a write resolve in its call or through its receipt at a later index, the engine's choice, so the accepted design does not contradict its engine whatever the round trip shows. Proposed: (b) |
 
 **Revisable defaults the adoption brings** (`recommendation.md`, section 2; none is edited yet):
 
@@ -29,9 +31,8 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | L-3 | One process per deployment becomes a node and an application, and several validators if custodians share a rig (C-B5.23) | no concern to him (19:30) |
 | L-4 | The block's byte bound returns (C-P4.8) | |
 | L-5 | A batch closes with the consensus round; a count or time is the application's choice in `PrepareProposal`; under the null each request is a block (C-P4.8, C-B5.31, C-P4.13) | whether the null keeps a block per request waits on the round trip's latency |
-| L-6 | An event that takes no index (a refusal at entry, or at a held request's bound) links into a chain no block carries: either C-B3.8's refusal link is revised, or the heads persist outside block replay | open, not examined; the round trip |
+| L-6 | An event that takes no index (a refusal at entry, or at a held request's bound) links into a chain no block carries: the heads persist outside block replay | open, not examined; the round trip. The other branch, revising C-B3.8's refusal link (approved in his eighth sitting, 18:23), changes a contract's meaning and is his (R-15) |
 | L-7 | `FinalizeBlock` reads the block's time, not the base's clock, which C-P4.8, C-B2.6, C-P4.11 and C-P4.12 use | not examined; the round trip |
-| N-3 | C-B5.35's re-judgment under fourth-form rules, beside the chain | not examined; the round trip |
 | L-8 (new here) | Where the engine sits: the CometBFT node in the image beside the game (S13), the ABCI++ bindings own code behind the engine's interface, outside the thin core (mission G7, R-12) | proposed here; no record yet sets it |
 
 ## 2. Package candidates
@@ -41,7 +42,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | PC1 | The round trip (A2) | WP32-review G-5; `WP32-decisions.md`, 19:43 |
 | PC2 | Request 7's executable form: 7.1 (d) and the universal binding in `spec/`, lifting the two strict expected failures of `tests/contract_examples/test_contract_potentials.py`; a phase 4 input beside the adoption | WP31-review G-1; `WP31-decisions.md`, 22:27 |
 | PC3 | The custodian's evidence-grade profile: a Merkle tree and signed head, trusted time, retention, export and backup (EV-3, EV-4, EV-16 to EV-21), with Tessera or immudb behind the custodian's pipeline | WP32-review G-6; `recommendation.md`, section 4 |
-| PC4 | The contracts revised with the adoption: W-1 if not taken under A3 (a), and L-4 to L-7 as the round trip settles them | section 1 |
+| PC4 | The contracts revised with the adoption: W-1 if not taken under A3 (b), and L-4 to L-7 as the round trip settles them | section 1 |
 
 ## 3. His items: contract meanings and problem-level points
 
@@ -59,19 +60,19 @@ Each stands unless he overturns it. The first three are WP30's, carried at its a
 
 | # | Default | Source |
 |---|---|---|
-| V1 | At a job's bound, the cannot be determined the base enters closes the batch that holds it, so it clears at its own index without waiting for later traffic, under the null and under any criterion (C-B5 0.18, C-P4 0.8). It keeps his purpose for 18:23's option (a), that the actor learns the job failed or ran out | `WP30-decisions.md`, 19:26; WP30-review G-1 |
+| V1 | At a job's bound, the cannot be determined the base enters closes the batch that holds it, so it clears at its own index without waiting for later traffic, under the null and under any criterion (C-B5 0.18, C-P4 0.8). It keeps his purpose for 18:23's option (a), that the actor learns the job failed or ran out; what a player notices was named to him at 19:26 | `WP30-decisions.md`, 19:26; WP30-review G-1 |
 | V2 | A coupling's answer is kept keyed by the coupling, the case and the values of the facts it reads, not by session; an answer that timed out or could not be reached is not kept (C-B5.4) | `WP30-decisions.md`, 17:41 |
 | V3 | The batch boundary: an item arriving at the instant a batch closes goes to the next batch (C-P4.8) | `WP30-decisions.md`, 18:33 |
 | V4 | Two couplings answering one condition are refused at assembly, a reading of C-K7's Refusals | `WP31-decisions.md`, 11:51 |
-| V5 | No label or version on `Coupling`: one gap across the parts (the contracts' README, section 6), built in phase 4 | `WP31-decisions.md`, 14:46 (1), 14:53 |
+| V5 | No label or version on `Coupling`: one gap across the parts (the contracts' README, section 6), deferred to phase 4 | `WP31-decisions.md`, 14:46 (1), 14:53 |
 | V6 | Absence with a meaning is the sensor's to state; a `None` evidence write is refused as not admissible; *handling* (what the handler of a cannot be determined decides) is plain English, not a glossary term | `WP31-decisions.md`, 15:22, 15:48, 16:10, 10:15 |
-| V7 | *Envelope* in `spec/physical` (`trace.py`, `component_map.py`) names the adapter's reply, a third sense; request 8's 8.5 named only the functional and logical symbols | `WP31-decisions.md`, 22:54; WP31-review G-2 |
+| V7 | *Envelope* in `spec/physical` (`trace.py`, `component_map.py`) names the adapter's reply, a third sense; request 8's 8.5 named only the functional and logical symbols. A default because it extends his 8.5 to one more symbol without a new sense in the glossary; if he reads it as a new sense, it is his | `WP31-decisions.md`, 22:54; WP31-review G-2 |
 | V8 | On a world with no defects record for a held case, the functional game's measure inputs carry no token where the logical game's carry 0 (`spec/functional/examples/game.py`); no clause names that token, and the declared start state excludes it | `WP31-U6j-trace.md`; WP31-review G-2 |
 | V9 | EV-14: the actor's signature as a covered extension under C-B3's item (b), for the adoption's schema work | WP32-review G-6 |
 | V10 | For phase 4's adapters: an adapter on `urllib.request` reads an unreachable host as a code failure (`URLError` is neither a `ConnectionError` nor the resolver's error), and `spec/physical/component_map.py` plans the SysML adapter on it | WP31-review G-4 |
 | V11 | The studies the adoption bears on (S5 ledger, S9 actuator and receipts, S12 the adapter, S13 the image) stand as recommended and are re-read after the round trip; WP32's trade is the engine's study under mission R-18, named in this folder's index beside the thirteen | proposed here, for WP28's closing |
 
-The spec's lags behind complete contract text (S1 F2, S2 F2 (c), S3's note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3) are phase 4 inputs and ask nothing of him (`README.md`, Findings).
+The phase 4 inputs (S1 F2, S2 F2 (c), S3's note, S4 F3, S6 F2, S9 F3, S9 F4, S10 F2, S10 F3), mostly the spec's lags behind complete contract text, ask nothing of him (`README.md`, Findings).
 
 ## 5. Rows to mark seen
 
@@ -84,4 +85,4 @@ Four decisions rows are indexed as not yet seen (`README.md`, Items for his sigh
 
 ## 6. After his review
 
-His answers are recorded verbatim with their times in `MISSION-3-decisions.md`. If he takes A3 (a), one small text package revises C-B5.37, C-B5.14, C-B5.35 and C-B1.2 for his review under R-15 and merges before the acceptance; any of H1 to H5 he changes joins it. The index then marks the four rows seen and names the engine's study (V11), WP28's closing review is rerun on R-1 to R-11, and the ACE accepts the design.
+His answers are recorded verbatim with their times in `MISSION-3-decisions.md`. If he takes A3 (b), one small text package revises C-B5.37, C-B5.14, C-B5.35 and C-B1.2 for his review under R-15 and merges before the acceptance; any of H1 to H5 he changes joins it. The index then marks the four rows seen and names the engine's study (V11), WP28's closing review is rerun on R-1 to R-11, and the ACE accepts the design.
