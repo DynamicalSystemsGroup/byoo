@@ -1161,3 +1161,27 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Strategy:** holds. The path's longest chain is C8 → coverage gate → WP36's fishery → WP37's runs → WP28; his brief review runs beside it.
 - **Clean-up:** no processes of mine; worktrees are WP35-C8 and WP35-S only.
 - **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 13:12 (ACE)
+
+- **Since 11:12:**
+  - His rulings: the layered governance surface (11:55), merged with six review fixes; the engine is a slot (12:13).
+  - The review round triaged.
+  - Gate pm15-20 merged (G5 to G8).
+  - WP38, the identity slot study, commissioned at his direction (12:21); I1 to I4, I4b and I2b built.
+  - G5b traded rather than deferred.
+- **My calls this stretch:**
+  - C8b's default for an unanswered reading;
+  - G5b's settling text, with the stale test kept;
+  - I2b opened.
+- **Corrected:** my clause that a queued move expires at a bound; C-B5.16 sets no timeout, and the clause is withdrawn.
+- **Slip:** two records sent before they were pushed (the WP28 G units at about 12:14; I2b at 12:52), once because the "his sight" index test failed first. Fix: run the records gate before writing the message.
+- **Flips for his sight:** I2's stable subject (pairwise to the provider's public id, close); I4's actuation pick (ask the outside system first, a three-way close call).
+- **Base defects listed for phase 4, in the packet, not hidden:**
+  - an invented receipt for bare games;
+  - the stale check living only in test support;
+  - the crash on an unanswered stamp reading.
+- **Strategy:** holds. Critical path: gate pm15-21 (C8, C8b, U20), then the coverage gate, WP35-S, WP36's fishery, WP37's runs, and WP28 with the fresh packet. WP38 runs beside it and feeds one identity item into the packet.
+- **Clean-up:** no processes of mine. The worktrees are all live units; merged ones were removed after pm15-20.
+- **Load:** 12. **CI:** green on `3ca59f3a`.
+- **PM:** PM15 continues; a rotation needs his click.
