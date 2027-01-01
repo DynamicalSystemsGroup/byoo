@@ -21,3 +21,7 @@ Unit WP28-U18b (brief: `work-packages/briefs/wp28-u18-brief.txt`), the re-read o
 - S12: none needed; no cell rests on a changed clause in a way that differs between options.
 
 No private source opened.
+
+## Later fix
+
+S9 Recommendation sentence reworded from "spent per case" to "spent per actor and case" (C-B5.26); the spec lag is named in the S9 note; the Alternatives row for A, which describes `spec/` as it stands, is left. No cell moves.
