@@ -17,6 +17,7 @@ The argument is `<game>.<sequence>`: the module `sequences/<game>.py` and a name
 
 - **Reused unchanged**: WP33's node and its configuration, the bindings and their server, the RPC and the wait on each commit (`compare.serving`, `compare.on_node`), the comparison's cells and `differs`, and its application (`app/fishery_app.py`).
 - **`game_app.py`**: `GameApp`, WP33's application subclassed for any `Game` (its docstring says what changes).
+- **`carrier.py`**: the one credential carrier (WP35-C7): entry asks the game's authority and drops the credential before the node, and `Carrier`, `GameApp` subclassed, resolves each request as the actor and roles it carries.
 - **`drive.py`**: it loads a sequence, turns each call into WP33's transactions (the receipts and the emulated world's inputs, then the request, which names its case), plays them on the base and through the node, and prints the lines.
 - **`sequences/`**: one module per game, holding the game and its sequences as data.
 

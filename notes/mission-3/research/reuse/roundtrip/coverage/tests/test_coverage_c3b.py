@@ -3,6 +3,7 @@ and entry's refusals."""
 
 import json
 
+import carrier
 import compare
 import drive
 import drive_entry
@@ -17,7 +18,7 @@ NAMES = ["tender.bids", "tender.tie", "route_choice_entry.refused", "stock_gaugi
 
 def in_process(game, steps):
     """Each call's line as the node gives it, the application called as the node calls it."""
-    app, rows = drive_entry.CredentialApp(game), []
+    app, rows = carrier.Carrier(game), []
     for _, txs in drive_entry.calls(game, steps):
         for tx in txs:
             if (checked := app.check_tx(abci.RequestCheckTx(tx=tx))).code:
@@ -81,8 +82,11 @@ def test_the_tender_refuses_as_the_example_does_each_kind_it_refuses_by():
     assert base[11][4].startswith("awarded bo 4")
 
 
-def test_a_request_refused_at_entry_is_a_line_with_no_index_and_the_credential_rides(monkeypatch):
-    refused = {"check_tx": {"code": 2, "log": "malformed draft"}}
+def test_a_request_refused_at_entry_is_a_line_with_no_index_and_the_credential_is_dropped(
+    monkeypatch,
+):
+    log = json.dumps({"check": "intake", "kinds": ["malformed draft"], "names": []})
+    refused = {"check_tx": {"code": 2, "log": log}}
     monkeypatch.setattr(compare, "rpc", lambda port, path: refused)
     row = (["refused", [[["malformed draft"], []]], None, "-", None], "-", "-")
     assert drive_entry.on_node(0, [[json.dumps({"request": {"action": "x"}}).encode()]]) == [row]
@@ -90,4 +94,5 @@ def test_a_request_refused_at_entry_is_a_line_with_no_index_and_the_credential_r
     lines, status = drive.report(["bid ana 0"], base, [row])  # prints, where None would raise
     assert status == 1 and "| refused   -            -         -      - | DIFFERS" in lines[2]
     label, txs = drive_entry.calls(*drive.load("tender.tie"))[0]
-    assert label.endswith("tok-cy") and json.loads(txs[-1])["request"]["credential"] == "tok-cy"
+    request = json.loads(txs[-1])["request"]  # the credential named, then dropped at entry
+    assert label.endswith("tok-cy") and "credential" not in request and request["actor"]

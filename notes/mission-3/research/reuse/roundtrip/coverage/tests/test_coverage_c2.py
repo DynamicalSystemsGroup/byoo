@@ -3,14 +3,15 @@
 import json
 
 import actors
+import carrier
 import pytest
 from app import fishery_app as fa
 from tendermint.abci import types_pb2 as abci
 
 
 def on_app(game, plan):
-    """Each call's outcome from ``ActorApp`` called as the node calls it, a block per transaction."""
-    app, rows = actors.ActorApp(game), []
+    """Each call's outcome from the carrier called as the node calls it, a block per transaction."""
+    app, rows = carrier.Carrier(game), []
     for _, txs in plan:
         for tx in txs:
             assert app.check_tx(abci.RequestCheckTx(tx=tx)).code == 0
@@ -27,10 +28,7 @@ def test_calls_are_wp33s_transactions_and_the_application_gives_the_base_column(
         kinds = [fa.decode(tx)[0] for tx in txs]
         assert kinds.index("request") == len(kinds) - 1
         request = json.loads(txs[-1])["request"]
-        assert (request["case"], request["credential"]) == (
-            args.get("case", game.case),
-            args.get("credential", credential),
-        )
+        assert request["case"] == args.get("case", game.case) and "credential" not in request
     assert on_app(game, plan) == actors.on_base(game, steps, credential)
 
 
@@ -40,8 +38,8 @@ def test_r1_the_desks_credential_reaches_identification_on_the_node_and_alters_t
     assert on_app(game, plan) == base
     label, txs = plan[5]  # the editor's decide on m1, refused as cannot be determined
     request = json.loads(txs[-1])
-    request["request"]["credential"] = "tok-nobody"
-    plan[5] = (label, [*txs[:-1], json.dumps(request).encode()])
+    request["request"]["credential"] = "tok-nobody"  # through entry again, as another caller
+    plan[5] = (label, [*txs[:-1], carrier.Entry(game).enter(json.dumps(request).encode())])
     node = [(o, k + 2, k) for k, o in enumerate(on_app(game, plan))]
     lines, status = actors.drive.report([label for label, _ in plan], base, node)
     assert [k for k, line in enumerate(lines[2:-2]) if "DIFFERS" in line] == [5]
