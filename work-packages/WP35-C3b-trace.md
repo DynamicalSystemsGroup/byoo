@@ -7,7 +7,7 @@ The tender, the calls that entry refuses in route choice and stock gauging, and 
 What C3a read (`WP35-C3a-trace.md`), and in addition:
 - `tests/contract_examples/tender.py` and `test_contract_tender.py`: read and transcribed, not imported by the sequences.
 - `../../mitigations/credentials.md` (M7a), sections 1 to 4, and `refusals.md` (M3), section 4 (F-4's `spec/` departure).
-- The clauses cited in `matrix-c3b.md`, each checked to exist in `notes/mission-2/architecture/contracts/`: C-K1.4, C-K1.5, C-K6.5, C-B3.5, C-B3.8, C-B4.1, C-B4.4, C-B5.7, C-B5.9, C-B5.11, C-B5.12, C-B5.29, C-B5.33, C-P1.9.
+- The clauses cited in `matrix-c3b.md`, each checked to exist in `notes/mission-2/architecture/contracts/`: C-K1.4, C-K1.5, C-K6.5, C-B3.5, C-B3.8, C-B3.9, C-B4.1, C-B4.4, C-B5.7, C-B5.9, C-B5.11, C-B5.12, C-B5.29, C-B5.33, C-P1.9.
 
 ## Calls, with their reasons
 
@@ -36,4 +36,22 @@ $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-
 vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed in 0.45s
+```
+
+## The review's fixes (PM15)
+
+Three fixes after the fresh review, with C3a's review fixes merged in first.
+- The row for C-B3.8 at entry is corrected. The base links the entry-refused requests in the chain of no case (13, `4978bc`, no predecessor; 14, linking to 13), not in t2's. It stays F-4, and the F-6 citation now reads "the node keeps no entry", since this run has no restart.
+- The G-C2 row says the credential is not shown in the columns; the test shows it rides in the transaction.
+- C-B3.9 (Q7's chain check) gets a cannot-run row, since no call reads a chain check.
+
+The fragment now has 9 passes, 5 differs and 1 cannot run. The checks, 04:35:25:
+
+```text
+22 passed in 0.24s
+19 files already formatted
+All checks passed!
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip/coverage (13 terms, 0 allowed hits)
+2 passed in 0.37s
 ```
