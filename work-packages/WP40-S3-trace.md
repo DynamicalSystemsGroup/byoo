@@ -90,3 +90,18 @@ $ uv run --frozen ruff format --check notes/mission-3/games/media_outlet/spike.m
 $ uv run --frozen pytest -q tests/scripts/test_no_local_paths.py
 2 passed
 ```
+
+**S3b fix round (PM15's delta review, F1 to F10 and the optional item).** At 18:07 the ten fixes were applied as sent, each old string checked first, and *grants* meaning money reads *funding grants*, keeping byoo's *grant* apart. A grep for she, her, he, his and him finds only Ostrom's own "her unit of analysis", a named person, not a role.
+
+Run at 18:07 on Fri 01 Jan 2027, after `git add`.
+
+```text
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ grep -i -E '<the thirteen listed words>' spike.md WP40-S3-trace.md
+(no match; exit 1)
+$ uv run --frozen ruff format --check notes/mission-3/games/media_outlet/spike.md work-packages/WP40-S3-trace.md
+2 files already formatted
+$ uv run --frozen pytest -q tests/scripts/test_no_local_paths.py
+2 passed
+```
