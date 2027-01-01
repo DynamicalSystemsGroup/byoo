@@ -289,6 +289,8 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP33-U5b | Python developer | WP33-U5b | merged | | the actuator worker outside FinalizeBlock: F-3's event, receipts as transactions, queued then settled against the base (the ACE's row; brief `briefs/wp33-u5b-brief.txt`) |
 | WP33-U6 | Python developer | WP33-U6 | active | | the records and findings (D-7): worker findings folded as F-9 to F-11, the one command, latency at `timeout_commit` 0 s and 10 ms (the ACE, 02:06) |
 | WP34-U1 | researcher, fresh reviewer | WP34-U1 | merged | | the method (D-1): five candidates, seven traced criteria, weights, the powers table's form; review PASS WITH FIXES (one trace line) |
-| WP34-U2 | researcher | WP34-U2 | active | | the layer trade (D-2), scored by D-1 |
-| WP34-U3 | researcher | WP34-U3 | active | | the platforms (D-3): components and powers tables for Slack, GitHub, Google Drive |
+| WP34-U2 | researcher | WP34-U2 | merged | | the layer trade (D-2), scored by D-1; NiFi read into D; C leads, KOI-net fifth; merged at `f067f70b5` (gate pm15-7) |
+| WP34-U3 | researcher | WP34-U3 | merged | | the platforms (D-3): components and powers tables for Slack, GitHub, Google Drive; merged at `f067f70b5` (gate pm15-7) |
+| WP34-U3b | researcher | WP34-U3b | merged | | the six platform gaps and PC traded, GD-1 revised to pre-generated IDs, S9 re-traded (B holds); H6 to the packet; merged at `7ddd338af` (gate pm15-8) |
+| WP34-U4 | researcher | WP34-U4 | built | | D-4 (`recommendation.md`), platforms.md's Drive call per U3b, D-5 (progress, INDEX row, board) and the closing check list; fresh review next |
 | WP28-U17b | PM15 (writer), delta check | WP28-U17b | merged | | the packet's A2 and PC1 gain the engine's operating profile (the ACE, 00:16), the prior-art read (00:18, 00:19) and V12 (00:23), each checked against its row; rides with U18's gate | | the packet's A2 and PC1 gain the operating profile (00:16) and the prior-art read (00:18, 00:19), V12 (00:23, 00:34), A1's binaries finding (00:36); gate pm15-2, into dev at `6a33e72ae` |
