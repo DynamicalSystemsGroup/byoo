@@ -98,3 +98,91 @@ notes/mission-3/closure/fishery/tests/test_applied.py::test_carried_item_4_a_res
 notes/mission-3/closure/fishery/tests/test_applied.py::test_carried_item_2_the_listing_through_abci_query_conforms PASSED [100%]
 ============================== 6 passed in 40.22s ==============================
 ```
+
+## E2: the estimate from the update, couplings and playbooks
+
+`slots.py` (trace `work-packages/WP36-E2-trace.md`) runs three sequences on the cached CometBFT v0.38.17, one validator on 127.0.0.1, each node started and stopped by its own PID:
+
+- **potential**, on the carrier: E1a's rules, the stock guard bound to the restock beside its fourth-form rule, judged on the estimate from the move's update, as the state check's posterior applies it (carried item 1; WP36-T1's pick D). The base is `spec/` alone, whose one inform-only rule per action admits every move. Two lines differ, each the rules': the restock of 0.5 lowers depletion by 0.5, short of the fourth form's bound of 1, so `recovery` refuses it while `stock_guard` holds; the harvest of 4 takes the bay from 17 to 13, raising depletion, so `stock_guard` refuses it while `overcatch_guard` holds. The harvest's stock reads 17.50 on the base because the base applied the restock the node refused. The restock of 5 lowers depletion by 5 and is admitted by both rules; on `spec/`'s estimate the fourth form refuses it (G1, `test_g1_spec_s_estimate_gives_an_update_move_no_change`, in process);
+- **coupled**, on the carrier: two couplings in the slot, `spec/` on both sides, so no line differs. The last column shows each warning of an admitted move;
+- **plays**, each listing an `abci_query` in WP35-M7d's form, the playbook's six plays numbered P1 to P6 in declared order. The rows that differ are the known `spec/` gap of E1b's listing; the plays agree on every row.
+
+```sh
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 python notes/mission-3/closure/fishery/slots.py
+uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 \
+    --with websockets==17.4 pytest notes/mission-3/closure/fishery/tests/test_slots.py -v
+```
+
+The run of Fri 01 Jan 2027, 18:09:32 to 18:09:57, after the review round (E2b), pasted whole, with its exit status:
+
+```text
+sequence potential, on the carrier: the rules on the estimate from the move's update
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+None a_y outside=22                 | admitted  -            stale     1 overcatch=0 depletion=0 | admitted  -            stale     1 overcatch=0 depletion=0 | same    block 4 seq 1
+tok-skipper-1 harvest 1             | admitted  -            applied   2  22.00 | admitted  -            applied   2  22.00 | same    block 5 seq 2
+None a_y outside=12                 | admitted  -            stale     3 overcatch=0 depletion=0 | admitted  -            stale     3 overcatch=0 depletion=0 | same    block 7 seq 3
+restock 5                           | admitted  -            applied   4  12.00 | admitted  -            applied   4  12.00 | same    block 8 seq 4
+restock 0.5                         | admitted  -            applied   5  17.00 | refused   recovery     -         5  17.00 | DIFFERS block 9 seq 5
+tok-skipper-1 harvest 4             | admitted  -            applied   6  17.50 | refused   stock_guard  -         6  17.00 | DIFFERS block 10 seq 6
+
+7 calls, 2 differ
+
+sequence coupled, on the carrier: two couplings in the slot, spec/ on both sides
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+shoal open_season                   | admitted  -            applied   1  25.00 | admitted  -            applied   1  25.00 | same    block 3 seq 1
+tok-skipper-1 harvest 4             | admitted  -            applied   2  40.00 | admitted  -            applied   2  40.00 | same    block 4 seq 2
+tok-skipper-2 shoal harvest 2       | admitted with a warning -            applied   3 25 not met:above_floor | admitted with a warning -            applied   3 25 not met:above_floor | same    block 5 seq 3
+tok-skipper-2 shoal harvest 3       | refused   quota_watch  -         4  23.00 | refused   quota_watch  -         4  23.00 | same    block 6 seq 4
+tok-skipper-2 shoal harvest 1.5     | admitted with a warning -            applied   5 23 code failure:floor_watch | admitted with a warning -            applied   5 23 code failure:floor_watch | same    block 7 seq 5
+tok-skipper-2 shoal harvest 9       | refused   under_quota  -         6  21.50 | refused   under_quota  -         6  21.50 | same    block 8 seq 6
+
+7 calls, 0 differ
+
+sequence plays, each listing an abci_query
+call                                | base (spec/)                             | node (CometBFT v0.38.17)
+                                    | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
+open_season                         | admitted  -            applied   0  40.00 | admitted  -            applied   0  40.00 | same    block 2 seq 0
+tok-skipper-1 harvest 4             | admitted  -            applied   1  40.00 | admitted  -            applied   1  40.00 | same    block 3 seq 1
+list tok-skipper-1                  | actor https://authority.test#skipper-1 n 2                | actor https://authority.test#skipper-1 n 2                | same    block 3
+  harvest bay                       | harvest          bay refused under_quota      P1,P2,P4    | harvest          bay refused under_quota, not evaluated P1,P2,P4    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  restock bay                       | restock          bay refused room_to_grow     P1,P2,P4    | restock          bay refused room_to_grow, not evaluated P1,P2,P4    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+list tok-warden                     | actor https://authority.test#warden n 2                   | actor https://authority.test#warden n 2                   | same    block 3
+  harvest bay                       | harvest          bay refused under_quota      P1,P3,P4    | harvest          bay refused under_quota, not evaluated P1,P3,P4    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  restock bay                       | restock          bay refused room_to_grow     P1,P3,P4    | restock          bay refused room_to_grow, not evaluated P1,P3,P4    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  close_season bay                  | close_season     bay allowed                  P1,P3,P4    | close_season     bay allowed, not evaluated   P1,P3,P4    | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  open_season cove                  | open_season      cove allowed                  P1          | open_season      cove allowed, not evaluated   P1          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  open_season shoal                 | open_season      shoal allowed                  P1          | open_season      shoal allowed, not evaluated   P1          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  a_y                               | a_y              -   allowed                  P1          | a_y              -   allowed, not evaluated   P1          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+list tok-scientist                  | actor https://authority.test#scientist n 2                | actor https://authority.test#scientist n 2                | same    block 3
+  restock bay                       | restock          bay refused room_to_grow     P1,P4       | restock          bay refused room_to_grow, not evaluated P1,P4       | DIFFERS known spec/ gap (C-B5.3; node conforms)
+  survey bay                        | survey           bay allowed                  P1,P4       | survey           bay allowed                  P1,P4       | same
+  a_y                               | a_y              -   allowed                  P1          | a_y              -   allowed, not evaluated   P1          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+close_season                        | admitted  -            applied   2  36.00 | admitted  -            applied   2  36.00 | same    block 4 seq 2
+list tok-scientist                  | actor https://authority.test#scientist n 3                | actor https://authority.test#scientist n 3                | same    block 4
+  survey bay                        | survey           bay allowed                  P1,P5,P6    | survey           bay allowed                  P1,P5,P6    | same
+  a_y                               | a_y              -   allowed                  P1          | a_y              -   allowed, not evaluated   P1          | DIFFERS known spec/ gap (C-B5.3; node conforms)
+list tok-visitor                    | actor https://authority.test#visitor n 3                  | actor https://authority.test#visitor n 3                  | same    block 4
+
+3 calls, 0 differ; 5 listings of 13 rows, 11 differ (11 the known spec/ gap)
+exit status 0
+```
+
+The tests, the run of 18:09:57 to 18:10:27:
+
+```text
+notes/mission-3/closure/fishery/tests/test_slots.py::test_g1_spec_s_estimate_gives_an_update_move_no_change PASSED [ 11%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_carried_item_1_a_directional_rule_refuses_an_update_move_raising_the_potential PASSED [ 22%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_couplings_answer_their_guards_through_the_node PASSED [ 33%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_k7_1_and_c_k7_4_refused_at_assembly PASSED [ 44%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_plays_listed_by_role_and_stage_through_the_node PASSED [ 55%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_7_a_play_changes_no_move_s_result_through_the_node PASSED [ 66%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_2_c_p6_4_c_p6_5_c_p6_8_refused_at_assembly PASSED [ 77%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_c_p6_3_reworded_plays_list_alike_through_the_node PASSED [ 88%]
+notes/mission-3/closure/fishery/tests/test_slots.py::test_from_update_an_update_over_an_unknown_fact_is_not_called PASSED [100%]
+============================== 9 passed in 29.21s ==============================
+```
