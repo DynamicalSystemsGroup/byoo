@@ -14,7 +14,7 @@ Before Fri 01 Jan 2027, 12:17 (EST), the unit's first recorded time. `tests/clos
 
 The base already behaves so, so the red run is against fillings that break each claim, made by a temporary edit and then reverted:
 
-- the kit's actuator swapped for the dock gate's `Slow` (a queued reply): tests 1 and 2 fail, `kind: 'queued' != 'applied'`;
+- the kit's `Actuator.actuate` patched to return a queued result (the fresh review's correction: `emulated_bind` refuses the dock gate's `Slow`): tests 1 and 2 fail, `kind: 'queued' != 'applied'`, test 3 passes;
 - the child importing the round trip's `bindings` package first: test 3 fails, `{'engine': ['bindings']} != {'engine': []}` and `files` naming `roundtrip/bindings/__init__.py`.
 
 The round-trip harness is read for its module names only; nothing in it is imported by the test or changed.

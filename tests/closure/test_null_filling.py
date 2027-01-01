@@ -20,7 +20,7 @@ from functional.evaluate import Evaluator
 from logical.components import BASE
 from support.harness import emulated_bind
 
-ENGINE = ("tendermint", "bindings", "app", "node", "grpc", "google.protobuf")
+ENGINE = ("tendermint", "bindings", "app", "node", "websockets", "grpc_tools", "grpc", "google.protobuf")
 """The engine filling's modules: WP33's generated bindings, application and node helpers, and their transport."""
 ROUNDTRIP = "roundtrip"
 """The folder of WP33's round trip, where the engine filling's code lives; nothing is loaded from it."""
