@@ -46,6 +46,15 @@ Thu 31 Dec 2026, 19:50 (`TZ=America/New_York date`), one commit on `474f0ad15` c
 - **G-3.** The proof paragraph, section 3 and the trace's *Left out* cite the ACE's 19:43 row: R-4 stands and U7 meets it; the round trip is a package candidate at his review of the whole design, needing a pinned CometBFT release (his to allow) and byoo's own bindings.
 - **Non-blocking.** L-5 cites C-B5.31; the fallback reads "none fixes one sequence across cases before resolution, with a pool and batches"; section 2's first reason names that sequence a function of the engine; judgement 5 avoids a section 8 word.
 
+## Delta round (PASS WITH FIXES): his yield
+
+Thu 31 Dec 2026, 19:56 (`TZ=America/New_York date`), one commit after merging origin/dev at `39bb8986e` (`0737c6ac9`).
+
+- **Y-1.** He yielded on W-1, 8.4's atomic write (`MISSION-3-decisions.md` and `WP32-decisions.md`, 19:51). The headline, section 2's reasons, the revision list and `README.md`'s index row now say the call rests on no open problem-level revision; W-1 is kept, marked yielded, with C-B5.37, C-B5.14 and C-B5.35 revised with the adoption after his review of the whole design, and no contract edited here (R-4). Its gap and its line in what would change the call are removed; a reply that waits for its receipt's index stays a design option.
+- **N-1.** L-7 now says `ProcessProposal` and `FinalizeBlock` must be deterministic and read block time, and only `PrepareProposal` may read the proposer's clock, citing `sources-ledgers.md`'s CometBFT rows (Ordering, and Finality for `FinalizeBlock`'s determinism, added beyond the review's text since the Ordering row does not state it) and S2 for block time.
+- **N-2.** L-6 names the chain of no case beside the case's chain and cites the pending-moves row (C1 to C3); the thin list says "link into chains".
+- **N-3.** W-1 adds C-B5.35's re-judgment under fourth-form rules (his 8.6), whose sum-of-bounds claim beside the chain is not examined (gap).
+
 ## Size
 
 `recommendation.md` +30/−17, `README.md` +1/−1, and this trace.

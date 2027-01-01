@@ -53,6 +53,10 @@ Thu 31 Dec 2026, 19:50 (`TZ=America/New_York date`), one commit on `474f0ad15` c
 - **G-3, U6b's share.** Section 3's row above cites the ACE's 19:43 row in place of PM14's relay.
 - **Non-blocking.** The option 1 header reads "with or without the Cosmos SDK"; Temporal's identities cell cites DBOS's record and names the gap for Temporal; Temporal's P-3 cell says the bound stays byoo's code in the workflow; the eventsourcing P-5 cell adds the four questions, 1; option 1's P-5 cell names the application's hashes beside CometBFT's block chain, with the replay gap (L-6); Raft has "no pool, batches, blocks or guards"; P-4 reads "a fusion the world model declares" (C-B5.34), keeping a section 8 word out; the basis records WP30-U15 (`38300a2a4`; C-B5 0.18, C-P4 0.8), under which option 1's P-3 cell still holds.
 
+## Delta round (PASS WITH FIXES): his yield
+
+Thu 31 Dec 2026, 19:56 (`TZ=America/New_York date`). origin/dev at `39bb8986e` was merged into the branch (`git merge --no-ff origin/dev`, `0737c6ac9`; no rebase), so the 19:51 rows exist where they are cited. He yielded on 8.4's atomic write (`MISSION-3-decisions.md` and `WP32-decisions.md`, 19:51; his words in `notes/inputs/sequencing-engine.md`). For U6b's table: the basis line records the yield read at `39bb8986e`; option 1's P-3 cell adds that the bound is read on the proposer's clock and checked by validators only against block time (N-1). The rest of the round is U6c's.
+
 ## Size
 
 `recommendation.md` +29/−23, `README.md` +2/−2, and this trace.
