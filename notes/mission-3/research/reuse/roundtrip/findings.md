@@ -36,6 +36,8 @@ Each finding names what differs and the smallest change proposed; none edits a c
 1. More than one validator. The cache also damps the re-checking and re-gossip of transactions between peers, so the cost of running without it is measured again before such a rig is built.
 2. Untrusted submitters, or an endpoint reachable from outside. The cache then also damps floods, so intake is rate-limited, or the call is reconsidered.
 
+**Since M1.** The call of 02:05 is amended, not flipped: the cache stays off, and WP35-M1 adds a per-submission nonce at intake, the one option of seven that meets all four tests (`WP35-decisions.md`, Fri 01 Jan 2027, 02:49; `notes/mission-3/research/mitigations/profile.md`).
+
 ## F-3. W-1's late resolution: named, not exercised (C-B5.25, C-B1.15)
 
 **What was found.** The emulated system of record lives in the application, as `spec/`'s emulated binding has it, so a write's actuation and its stale test run inside `FinalizeBlock`, and a reachable write replies applied or stale in its own call, as the base does. Under the pattern the application follows (`prior-art.md`, part 1) a real system of record is written by the custodian's actuator worker outside the chain: each write would reply queued and take applied or stale at its receipt's later index. On the fixed sequence that is the first, fourth, fifth, sixth and eighth calls. This is W-1, which he yielded (`WP32-decisions.md`, Thu 31 Dec 2026, 19:51), so it is named here and not counted a failure. One thing it needs that `spec/` lacks: `spec/` raises its actuation event only once a move is applied (`raise_events` in `spec/logical/components.py`), so a queued move emits nothing for a worker to act on (`tests/test_app.py` shows it).
@@ -117,3 +119,5 @@ Each finding names what differs and the smallest change proposed; none edits a c
 | (c) a wait set to the game's traffic, between the two | not measured | fewer as the wait passes the usual gap between requests | one more value for each game to declare |
 
 **Smallest change proposed.** None to the contracts. PC1's second point keeps blocks on traffic (`create_empty_blocks = false`) and names `timeout_commit` as the engine's tuning value, a revisable default like F-2's point: (b) for phase 4, the empty blocks accepted, since byoo's evidence is its own hash chain (P-5), not the count of blocks. The round trip keeps the tag's 1 s, so its comparisons and the profile's and gaps' tests, whose idle waits and L-7's lag are stated at 1 s, stand as run.
+
+**Since the ACE's 02:38 call.** 10 ms is the profile's provisional default, revisable, with the round trip run at 1 s as before; WP35-M1's L-5 page trades it against the other settings with these runs, and that trade governs (`WP33-decisions.md`, Fri 01 Jan 2027, 02:38; `notes/mission-3/research/mitigations/profile.md`).

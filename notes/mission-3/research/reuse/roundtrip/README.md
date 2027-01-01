@@ -41,7 +41,7 @@ So gRPC is not the plain path, and the length-prefixed connection is chosen: lat
 **The smoke test** (`tests/test_smoke.py`): a minimal application, answering every call with an empty result, runs at the node's `proxy_app`; the node commits one block carrying one transaction. It passes (run of Fri 01 Jan 2027, 01:00: 28 passed, the trace).
 
 **The application** (`app/fishery_app.py`, WP33-U4) runs the fishery's rules by importing `spec/` and `tests/contract_examples/fishery.py` unchanged (default 5), its state and the emulated world in memory for one run.
-`CheckTx` is entry: a request `spec/`'s intake refuses is refused there, its kind in the log and the code, and takes no index (C-B5.29).
+`CheckTx` is entry: a request `spec/`'s intake refuses by its form is refused there, its kind in the log and the code, and takes no index (C-B5.29); a request for a case not held passes entry and is refused at its index, which it keeps (C-B5.7; F-4, since U7).
 `PrepareProposal` closes the batch under the null: the mempool's order up to and including the first request, so each block carries one request (C-P4.10); `ProcessProposal` accepts that shape.
 `FinalizeBlock` fixes each item's sequence index and resolves each request as `spec/` does, returning its events and the hash of the state as the block's app hash (at v0.38 `Commit` returns only a retain height).
 Receipts, the system of record's reachability and outside changes enter as their own transactions, the prior-art pattern (`prior-art.md`), and wait for the next request, as the null holds a signal (C-B5.31); receipts and requests take sequence indices, the emulated world's inputs none.
@@ -54,14 +54,14 @@ The node's column is the committed transaction's result read back over the RPC (
 
 ## Result
 
-`run.sh`'s run of Fri 01 Jan 2027, 02:34 to 02:36, pasted whole, both comparisons in it; the cache's two lines show the cache variable in place of the home folder, and the last line is `run.sh`'s exit status:
+`run.sh`'s run of Fri 01 Jan 2027, 03:52 to 03:54 (WP33-U8, after U7), pasted whole, both comparisons in it; the cache's two lines show the cache variable in place of the home folder, the three lines uv prints while it builds the worktree's environment are left out, and the last line is `run.sh`'s exit status:
 
 ```text
-Fri Jan  1 02:34:45 EST 2027
+Fri Jan  1 03:52:44 EST 2027
 ${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/cometbft
 ${XDG_CACHE_HOME:-$HOME/.cache}/byoo-cometbft/v0.38.17/proto
-..........................................................               [100%]
-58 passed in 50.03s
+............................................................             [100%]
+60 passed in 51.16s
 call                                | base (spec/)                             | node (CometBFT v0.38.17)
                                     | decision  refused by   move      n gauges | decision  refused by   move      n gauges |
 open_season                         | admitted  -            applied   0      - | admitted  -            applied   0      - | same    block 2 seq 0
@@ -112,7 +112,7 @@ Each point runs through the node to the fishery's application, in `tests/test_pr
 | R-8, no reordering | a count rule closing at three items (`FisheryApp(close_at=3)`, a test setting of `PrepareProposal`); nine requests sent at once: the block order is the order sent, at most three a block, and some block carries more than one. `CheckTx`'s response has no priority field at v0.38 | passes |
 | F-2, no cache | one request sent twice, byte for byte: both reach the application and take their own sequence index | passes |
 
-The fifth point is kept by the ACE's call (`WP33-decisions.md`, Fri 01 Jan 2027, 02:05): byoo's move identity (C-B5.26) is the only protection against duplicates, and F-2 names the two conditions that reopen it (several validators; untrusted submitters or an endpoint reachable from outside). The second point's block wait, `timeout_commit`, stays at the tag's 1 s (section Latency; F-12).
+The fifth point is kept by the ACE's call (`WP33-decisions.md`, Fri 01 Jan 2027, 02:05): byoo's move identity (C-B5.26) is the only protection against duplicates, and F-2 names the two conditions that reopen it (several validators; untrusted submitters or an endpoint reachable from outside). The second point's block wait, `timeout_commit`, runs at the tag's 1 s as run here; the profile's provisional default is 10 ms (the ACE's call, `WP33-decisions.md`, Fri 01 Jan 2027, 02:38), traded in WP35-M1's L-5 page (`notes/mission-3/research/mitigations/profile.md`), which governs (section Latency; F-12).
 
 **Finality on commit**, what C-B5's indices rest on (R-7): the tag's introduction (`docs/introduction/README.md`, section "Consensus Overview", https://github.com/cometbft/cometbft/blob/v0.38.17/docs/introduction/README.md, read Fri 01 Jan 2027) says validators never commit conflicting blocks at the same height while fewer than a third of them are faulty, and that a block is committed once more than two thirds precommit it. With one validator the block it commits is the only one at its height, and no later block replaces it. So an index fixed in a committed block is final, and the application needs no wait for forks.
 
@@ -162,7 +162,7 @@ CometBFT v0.38.17, one validator, create_empty_blocks = false, timeout_commit = 
 
 **Which setting the null's block per request (L-5) needs.** None for the block per request itself: at every setting each request took its own block, 200 blocks for 200 harvests, since `PrepareProposal` closes a block at its first request. The setting decides two things. First, the pace: the default's one-second figures are the wait, not the engine's speed. At 10 ms one sender's median reply is 138 ms and four senders' 282 ms, against 1,038 ms and 4,160 ms at 1 s, so the null serves about fourteen requests a second with four senders, not one. Second, where each block's app hash goes. The next block must carry it. At 1 s a sender waiting on each reply sends its next request inside the wait, and the hash rides on it (1 empty block in each run, the last). At 0 s and 10 ms the node makes that block first, so an empty block follows nearly every paced request (190 and 197 of 200). With four senders the mempool never empties: 2 empty blocks at 0 s and at 10 ms, 1 at 1 s.
 
-**Does it hold at each setting?** Each request in its own block: yes, at all three. No empty block beyond the proof block: at 1 s, yes; at 0 s and 10 ms, yes under steady traffic (four senders), but under paced traffic each request has a proof block of its own. Each changes no state, and once traffic stops only one is made (R-6). A count of 4 gives four senders a reply at the pace of one block at any setting; at 10 ms a count caps a block without holding it open, so 59 blocks took the 200. At 0 s that row's 95th percentile, 849 ms, is a tail this single run showed and the 10 ms run did not; its cause was not examined. The trade of the wait is finding F-12; the profile here keeps the tag's 1 s, so `node/configure.py` and the profile's text are unchanged.
+**Does it hold at each setting?** Each request in its own block: yes, at all three. No empty block beyond the proof block: at 1 s, yes; at 0 s and 10 ms, yes under steady traffic (four senders), but under paced traffic each request has a proof block of its own. Each changes no state, and once traffic stops only one is made (R-6). A count of 4 gives four senders a reply at the pace of one block at any setting; at 10 ms a count caps a block without holding it open, so 59 blocks took the 200. At 0 s that row's 95th percentile, 849 ms, is a tail this single run showed and the 10 ms run did not; its cause was not examined. The trade of the wait is finding F-12; the round trip runs at the tag's 1 s as run, so `node/configure.py` and the profile's text are unchanged; the profile's provisional default is 10 ms (the ACE's call, `WP33-decisions.md`, Fri 01 Jan 2027, 02:38), traded in WP35-M1's L-5 page (`notes/mission-3/research/mitigations/profile.md`).
 
 ## The gaps (R-9)
 
