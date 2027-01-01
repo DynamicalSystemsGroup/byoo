@@ -1,0 +1,7 @@
+WP35-M4 brief (PM15). Read wp35-common.txt first (the 02:22 standing rule governs). Unit: readings and fusion, F-5 (P-4) as findings.md states it: notes/mission-3/research/mitigations/readings.md. Research and design; a proof on WP33's harness may run now (its tests/test_gaps.py P-4 test and readings.py show the node side), files named readings_* under mitigations/proofs/. About 250 lines.
+1. The gap: readings held apart by sensor reach a declared fusion through the node, but spec/ has no form to declare one (C-P1.9, C-B5.34, P-4).
+2. Prior art, public, linked and dated, at least two (for example: Slinky/Connect's vote extensions and aggregation; Band's oracle scripts; sensor-fusion declarations in robotics middleware such as ROS message filters; the world model's declared update in C-P1).
+3. Options, at least three, with cost and clause fit (for example: a fusion declared in the game's declaration and evaluated in FinalizeBlock; fusion as an oracle in a slot; vote extensions).
+4. The mitigation at the contracts' level: what the game declares, where the fusion runs, how replay rebuilds it, how readings stay held apart until fused. spec/ is untouched: say what the base must add at phase 4. A contract's meaning changed is proposed text marked for him (R-15).
+5. A proof where the harness allows, test first; otherwise the proof plan for C4/C6.
+6. The clauses touched.
