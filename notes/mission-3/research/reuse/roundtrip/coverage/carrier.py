@@ -154,7 +154,8 @@ def known(base, rows):
 
 def recorded(reading):
     """Whether a base reading is a ledger entry, ``<kind> <hash><<hash>``, not a state reading (the
-    PM's default; C7c judges the node's reading against its own record instead)."""
+    PM's default; C7c judges the node's reading against its own record instead). A proxy on the
+    reading: a record the base links that a game's reading does not show is missed."""
     return bool(re.search(r"[0-9a-f]{6}<(?:[0-9a-f]{6}|-)(?:;|$)", str(reading or "")))
 
 
