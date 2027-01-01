@@ -18,7 +18,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 
 | # | Item | Sort | Options (the first is today's record) |
 |---|---|---|---|
-| A1 | Adopt CometBFT with ABCI++ as the design's engine | **his** | (a) adopt, subject to the round trip (A2); (b) hold the call until the round trip has run; (c) weigh the trade again |
+| A1 | Adopt CometBFT with ABCI++ as the design's engine | **his** | (a) adopt, subject to the round trip (A2); (b) hold the call until the round trip has run; (c) weigh the trade again. A finding bears on (a)'s cost: CometBFT's stable releases since February 2025 ship no binaries, so phase 4 would build from source with Go or use the project's container images, and either needs his allowance (WP33-decisions, Fri 01 Jan 2027, 00:35 and the ACE's tag row after it; WP33's F-1) |
 | A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, N-3, L-6 and L-7 (WP32-review G-2 to G-5), and states and tests the engine's operating profile (PC1) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
 | A3 | When the contracts take W-1 | **his** (R-15) | (a) with the adoption, after his review of the whole design (`WP32-decisions.md`, 19:51); (b) before the design's acceptance, as a relaxation that lets a write resolve in its call or through its receipt at a later index, the engine's choice, so the accepted design does not contradict its engine whatever the round trip shows. Proposed: (b) |
 
