@@ -1,0 +1,13 @@
+WP28-G5b brief (PM15; the ACE's trade of G5's finding, WP28-decisions 12:24). Worktree ../byoo-wt/WP28-G5b, branch WP28-G5b from dev.
+The finding: the base asks every rig for an actuator, so a bare game with no write that actuates (G5's tool library, docs/guides/tool_library.py on branch WP28-G5) must bind test support's Actuator over an empty EmulatedWorld, and imports test support to do it. Read spec/'s rig assembly to find exactly where the actuator is required (spec/logical/components.py, the custodian's adapters, and the binding), and the contracts that bear on it (C-B1's actuator clauses in notes/mission-2/architecture/contracts/bindings.md; C-B5's binding and assembly clauses in adapter.md; C-P profile clauses in parts.md; the game profile's must, should and may).
+Write notes/mission-3/design/proposals/bare-game-actuator.md, a trade in the design record's form (notes/mission-3/design/trade-studies/), with explicit pros and cons per option:
+- (a) an actuator is required only when the game declares a write that actuates;
+- (b) the base ships a no-op actuator as the default binding;
+- (c) as today, documented;
+- any other real option you find.
+Criteria traced to the mission's requirements (R-2: one binding, no test mode; R-4: the bare game; R-12: dependencies; R-14: legibility) and clauses. Weights, scores, a sweep, the pick, and the losing options with what would reopen them.
+Then:
+- the proposed clause text for his sight, with today's text quoted and a test form, if the pick changes a contract's meaning;
+- the spec/ change that implements the pick, described as a phase 4 input (file, function, what changes). Make no spec/ edit.
+G5's page stays as written.
+Size: about 250 lines; stop and report if it will pass 300. Keep a trace at work-packages/WP28-G5b-trace.md. Keep off notes/mission-3/design/README.md and whole-design-review.md. Checks: tests/scripts (test_trade_studies, test_trade_study_numbers, test_record_pointers, test_research_record, test_no_local_paths after git add), ruff format --check, and the vocabulary check. Commit with hooks; no AI attribution, no amend, no reset, no stash; do not push. Any fix round: stop at 60 changed lines and report. Report: the commit, the lines, the scores, the pick, the proposed text, and the phase 4 input.
