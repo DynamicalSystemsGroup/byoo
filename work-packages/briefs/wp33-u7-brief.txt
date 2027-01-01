@@ -1,0 +1,7 @@
+WP33-U7 brief (PM15; WP33-decisions, the U7 row). G-R1, found by WP35-M3: the round trip's application refuses "case not held" at CheckTx (code 4, no index), where C-B5.7 and C-B5.29 have entry refuse only what intake's form and identification refuse, and resolution decide the case-held check (taking an index). About 100 lines.
+1. Read notes/mission-3/research/reuse/roundtrip/app/fishery_app.py, tests/test_app.py, compare.py, and WP35-M3's proofs/refusals_app.py (on branch WP35-M3, via git show WP35-M3:notes/mission-3/research/mitigations/proofs/refusals_app.py) where its subclass already does this. Read C-B5.7 and C-B5.29 in notes/mission-2/architecture/contracts/adapter.md.
+2. Test first (tests/test_app.py): a request on a case not held passes CheckTx (code 0) and is refused in FinalizeBlock with its kind, taking an index, as spec/ resolves it. Show it failing first.
+3. Move the check in fishery_app.py. Keep every other behaviour.
+4. Run run.sh once at the end (the four pins are in it): expect every test passing and both comparisons 10 calls, 0 differ. Paste it in the trace. Only the cached v0.38.17 on 127.0.0.1; each node started and stopped by its own PID; others may run nodes: never stop a process you did not start.
+5. Add F-13? No: the finding is WP35's G-R1; note in findings.md's F-4 (one line) that the entry check now matches C-B5.29, citing WP35-M3's G-R1.
+Files: app/fishery_app.py, tests/test_app.py, findings.md (one line), work-packages/WP33-U7-trace.md, work-packages/WP33-progress.md (one row).
