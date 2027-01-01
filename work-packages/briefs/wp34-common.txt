@@ -1,0 +1,23 @@
+WP34 common brief (PM15). Scope: work-packages/WP34-scope-of-work.md, approved by the ACE (WP34-decisions, Fri 01 Jan 2027, 02:01). Read it whole, AGENTS.md, and the rows of MISSION-3-decisions.md Fri 01 Jan 2027 01:53 (both), 01:54, 01:56, and WP34-decisions.md (all rows). Background: notes/mission-3/research/hookups.md (sensor and actuator entries), the contracts C-B1 and C-B2 (notes/mission-2/architecture/contracts/bindings.md) and C-B5 (adapter.md), P-3, P-4 and P-6 in notes/mission-3/research/reuse/recommendation.md section 1, notes/mission-3/research/reuse/roundtrip/prior-art.md, the glossary docs/vocabulary/glossary.md, and one design-record trade study for the house form (notes/mission-3/design/trade-studies/sensor.md).
+
+Where you work: your own worktree ../byoo-wt/WP34-<unit> on branch WP34-<unit>, made from dev. Everything the package writes is under notes/mission-3/research/hookup-layer/ plus your trace work-packages/WP34-<unit>-trace.md (what you read, with each public source's link and the date read; each call with its reason; the checks' output; and the statement that no private or confidential source was opened and nothing was run). Nothing else changes (R-9).
+
+Rules:
+- Research only. Run no code from any candidate or clone. Touch no live workspace. Use no credential or token (R-7).
+- Reference clones outside byoo are read by file reads or `git --git-dir=<repo>/.git show` only; never run a command inside one (not even git status).
+- Never open the KOI-net specification marked confidential, or the private repository that holds it.
+- A private repository (DSG's Google Drive node among them) may be read for understanding only. It is never named or quoted; write "a private DSG repository", with no identifying detail. No claim or score rests on it (R-4, R-6).
+- Public sources only for every claim, linked, each with the date read (R-5).
+- No bias: no criterion, weight or score rests on DSG having built a candidate (R-1, R-3).
+- Glossary words for byoo's own things. No section 8 words in prose; in particular write "rules" or "MCP", not "protocol", and keep "score" only as the trade's numbers.
+- No AI attribution. Record times from TZ=America/New_York date.
+- Commit only in your worktree; stage named files; no amend, reset, rebase or stash; do not push.
+- Stop at about 600 changed lines; if the unit will exceed its size, stop and report.
+- Load is a warning: run only the targeted checks below, never the full suite.
+
+Checks before you report:
+- uv run --frozen ruff format --check notes/mission-3/research/hookup-layer
+- uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/hookup-layer
+- uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+
+Report the commit hash, changed lines, the checks' output, and "no private or confidential source opened; nothing run".

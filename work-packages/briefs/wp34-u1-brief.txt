@@ -1,0 +1,24 @@
+WP34-U1 brief (PM15). Read wp34-common.txt first. Unit: D-1, notes/mission-3/research/hookup-layer/README.md, the method. About 150 lines. It is merged before any candidate is scored (R-2), so score nothing here and write no candidate's score, rank or leaning.
+
+Write:
+1. Purpose, in two or three sentences: the hookup layer, the custodian (P-3), and the two stages, layers (D-2) then platforms (D-3).
+2. The five candidates, each named with its public sources (links, the date read):
+   - KOI-net: its public Python implementation, node template, coordinator, and public Slack, GitHub and HackMD nodes. The public GitHub organisation or repositories are enough; local clones may be read by file reads.
+   - MCP: its public specification, and where the platforms' official or most used servers are listed.
+   - The platforms' SDKs and APIs behind byoo's adapter slot: Slack's Web API and Events API, GitHub's REST and GraphQL APIs and webhooks, Google Drive's API with its changes feed and push notifications.
+   - One or two mature open-source integration or connector frameworks, chosen by a stated rule (for example, open-source licence, active in the last year, connectors for at least two of the three platforms). Name what you considered and why you kept these.
+   - Build: byoo's own thin adapters over the APIs.
+   Identify candidates only; judge none.
+3. The criteria, each with its trace (R-1): a clause of C-B1, C-B2 or C-B5 (reading, observation and its cursor, the source label, actuation scoped to what is provisioned, the conditional write and its receipt, signals); P-3, P-4 or P-6; adding a platform; or maturity (maintenance, licence, users). Cover the 01:56 row's three judgments:
+   - how a hookup is declared, secured and bounded by the custodian;
+   - how its readings and receipts reach byoo as signals;
+   - how a new platform is added;
+   plus maturity. Give each criterion's 1-to-5 anchors: what a 1, a 3 and a 5 look like, in evidence a reviewer can check. No criterion may trace to who built a candidate.
+4. The weights, summing to 1, with a one-line reason each, drawn from the traces alone. Set them before looking at any candidate's evidence in depth.
+5. The method paragraph, stated as sensor.md's "Throwaway script" paragraph states it: standard-library random.Random; seed 4; 20,000 expovariate weight draws, normalised; 20,000 cell shifts of -1, 0 or +1, clipped to 1 to 5, at the base weights; ties shared; totals to 9 decimals; shares to one decimal, rounded half up; sweeps from 0 to 1 in steps of 0.00001, the others rescaled in proportion.
+6. The no-bias rules (R-3):
+   - D-2 states KOI-net's total, rank and flip point.
+   - Any change after D-2 is shown rescored both ways.
+   - Reviewers look for a lean either way.
+7. The powers table's form (R-11): one row per platform component, with columns for component; label; API calls (cited); permission scopes (cited); byoo's class (sensor, actuator or both); and for each write power, how byoo sees the effect (a receipt, or a reading that observes it; C-B5, C-B1.14, C-B1.16) and the least scope. A sensor-labelled component holding a write scope is a finding (P-3).
+8. A short "Sources" list, and a line saying D-2 and D-3 follow this file unchanged unless a change is recorded in WP34-decisions with its reason (R-2).
