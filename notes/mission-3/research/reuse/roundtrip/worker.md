@@ -17,6 +17,7 @@ For each actuation it acts on the emulated world with `spec/`'s emulated actuato
 It returns done where the write was applied and mismatch where the stale test failed, each broadcast as a transaction. Where the system of record is unreachable it returns nothing, and the move stays queued.
 The emulated world's own inputs belong to the worker now, not to the node: the stock's regrowth, the outside change and the reachability, the last two taken by the next actuation. The application's gauges read the same world, as a real system of record is read by sensors and written by its actuator.
 The node drops a websocket client that leaves its pings unanswered past 30 s (`rpc/jsonrpc/server/ws_handler.go` at the tag); the library answers them.
+The worker does not reconnect: a closed connection is recorded in its errors and the harness stops the run, so no event missed while disconnected goes unnoticed. A worker for phase 4 would resubscribe and catch up from the last block it saw.
 
 **The websocket library**, by the ACE's ruling (`WP33-decisions.md`, Fri 01 Jan 2027, 01:50), runs through default 6. It is pinned by `--with`, and `uv.lock` and `pyproject.toml` are unchanged. It is recorded in `size.md`.
 
