@@ -23,3 +23,4 @@ Repository files only: `AGENTS.md`; the C7h brief; C7g's, C7d's and C7f's traces
 - Sequences through the node, 09:26:42 to 09:27:50, on the final code: `c5.py harbour.cases` and `harbour.jobs` in both forms, and `c6.py replay gating.index`. No summary moved; the listing is in `matrix-c7h.md`.
 - Checks: `ruff format --check` (56 files) and `ruff check --no-force-exclude` clean on `coverage/`; the vocabulary check clean (13 terms, 43 allowed hits).
 - Size: code and tests 56 lines (`carrier.py` 13+, 8−; `c5.py` 3+, 3−; `tests/test_c7g.py` 24+, 2−; `tests/test_c7f.py` 2+, 1−), in the first commit; the records (`matrix-c7h.md`, this trace) in the second.
+- Fri 01 Jan 2027, 09:46, fix round (the PM, after C7h's fresh review, records only): the matrix no longer says the changes go unreached through the node; the retag and `at` run on the honest path, and only the edges are reached by the tests alone. Three more sequences rerun by the review are named.

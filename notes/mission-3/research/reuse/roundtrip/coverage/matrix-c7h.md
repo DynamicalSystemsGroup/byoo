@@ -7,7 +7,7 @@
 
 ## The summary lines that moved
 
-No summary line moved. Rerun and kept their lines: `c5.py harbour.cases` in both forms, and `c5.py harbour.jobs` ("as it stands" DIFFER, DIFFER, DIFFER, the F-7 instance matrix-c7 records; on the clock item same, same, same); `c6.py replay gating.index` (first run and replay at the same app hash, `1f84737b56ce8978`, which differs from run to run, as in matrix-c7d). On the honest path no held record waits a window and every instant is the window past its entry, so neither change is reached through the node.
+No summary line moved. Rerun and kept their lines: `c5.py harbour.cases` in both forms, and `c5.py harbour.jobs` ("as it stands" DIFFER, DIFFER, DIFFER, the F-7 instance matrix-c7 records; on the clock item same, same, same); `c6.py replay gating.index` (first run and replay at the same app hash, `1f84737b56ce8978`, which differs from run to run, as in matrix-c7d). C7h's fresh review reran, with their lines unchanged, `drive_entry.py route_choice_entry.refused` and `stock_gauging_entry.refused` (4 calls, 3 differ, 3 the known gap, each) and `tender.bids` (14 calls, 9 differ, 9 the known gap); these carry CheckTx records, so the retag runs on every held record through the node, and `at` judges every proposal on the clock item. What the honest path never reaches are the edges: a record past its window, and an item expiring between the header's time and `at`; the tests reach those.
 
 ## The rows
 
