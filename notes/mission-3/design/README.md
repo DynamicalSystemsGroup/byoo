@@ -230,6 +230,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP38-decisions.md | Fri 01 Jan 2027, 13:28 | I5c: which verified claims reach the ledger; any contract text proposed for his sight | not yet: after I5c |
 | WP35-decisions.md | Fri 01 Jan 2027, 14:55 | O-21: the harness's game bounds its own span; C-B5.38, a deterministic step bound per call, remains for his sight as the contract's closure | not yet: the design candidate's addendum |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:10 | The candidate re-cut: only problem-level questions to him; low-level contract text as defaults listed for his sight | not yet: the re-cut candidate |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 15:11 | The candidate's low-level items decided by the ACE as defaults and listed for his sight; the mission amendment's text stays his | not yet: the re-cut candidate |
 
 ### Physical choices
 
