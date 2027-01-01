@@ -16,7 +16,7 @@ Each finding names what differs and the smallest change proposed; none edits a c
 | F-10, the key of a move with no identity | C-B1.15 | none; `spec/`'s departure joins WP32's list |
 | F-11, a lone receipt's block | C-B5.31 | none; or the proposal holds a lone signal until a request arrives |
 | F-12, the block wait | C-P4.10 (L-5; PC1's second point) | none to the contracts; the profile names `timeout_commit` as the engine's tuning value, short (10 ms) for phase 4, the empty proof blocks accepted |
-| F-13, replay through the worker | C-B5.16; C-P4.6, C-B5.35 | traded by WP35-M7b: readings enter the sequence before the request that reads them, and the system of record stays out of the app hash; the observation's clauses change, so the text is his |
+| F-13, replay through the worker | C-B5.16; C-P4.6, C-B5.35 | being traded again by WP35-M7b's fix-forward, with M5's shape (the reading attached to the request's item in `PrepareProposal`) added; the system of record stays out of the app hash (G-Y2) |
 | F-14, a settled write's ledger entry | C-B5.7, C-B5.27, C-B3.2 | raise, at the receipt's index, the events the move's final state adds (WP35-M7c, `../../mitigations/entries.md`, section 3); `spec/`'s `settle` has the same hole |
 | F-15, CheckTx's refusal log | C-B5.6 | codespace `intake`, the kind's code, and a log naming the check, kinds and names (WP35-M7c, `entries.md`, section 4); WP33's `check_tx` gains it |
 
@@ -129,7 +129,7 @@ Each finding names what differs and the smallest change proposed; none edits a c
 
 **What differs.** WP35-C6 restarted the node through the worker for the tender and the fishery (`coverage/matrix-c6.md`). The replay halts at the first receipt's block. Two layers cause it. First, WP33's app hash covers the emulated system of record, which the worker writes outside the blocks, so a replay from a fresh world departs at that block. Second, with that left out of the hash, the replay still departs at the first request whose observation reads what the worker wrote, since an observation reads the live world and no block carries the reading.
 
-**Smallest change proposed.** Traded by WP35-M7b (`../../mitigations/replay.md`, once merged): each reading enters the sequence as its own transaction before the request that reads it, and the application hashes the state of play, never the system of record. This changes what an observation reads (C-B5.34, C-B5.35, C-B1.16, C-B1.5), so the text is proposed for his review (R-15), and the closure runs the worker path without replay until he rules. The finding does not tell the engines apart: any build that replays meets it, so WP32's ranking stands.
+**Smallest change proposed.** Being traded again. WP35-M7b's first trade picked readings as their own transactions, with text for C-B5.34, C-B5.35, C-B1.16 and C-B1.5. Its fresh review found that the trade leaves out M5's shape, the reading attached to the request's item in `PrepareProposal` and read back in `FinalizeBlock` (`../../mitigations/time.md`), which may need no contract text. The review also found that the finding belongs to engines that replay their inputs, not to every engine. The fix-forward unit re-trades with that option added. The application hashes the state of play, never the system of record (G-Y2), under every option. Until the re-trade lands, the closure runs the worker path without replay.
 
 ## F-14. A write that settles at its receipt writes no ledger entry (C-B5.7, the log step; C-B5.27, C-B3.2)
 
