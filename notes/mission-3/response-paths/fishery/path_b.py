@@ -12,9 +12,11 @@ and no later E unit blocks:
 - **the declared band** (N2, rung 0): the SHOULD guard ``above_band`` on ``harvest``, the stock after
   the haul at or above ``BAND``, read on the posterior, which warns and never blocks (C-P2.5).
 
-The rules are ``spec/``'s, one inform-only rule per action, on both sides: on E1b's rule check the
-restock is refused by its fourth-form rule on ``spec/``'s estimate (G1, WP36-E2's item), which is not
-path B's. ``python path_b.py`` plays both sequences through the node beside ``spec/`` and prints them.
+The rules are ``spec/``'s, one inform-only rule per action, on both sides. E1b's rules refuse both
+picks by their own design, with or without WP36-E2's estimate (G1): ``recovery`` refuses a restock that
+leaves ``depletion`` unchanged, and ``stock_guard`` a haul that raises it. F1b, on E1b's rules with E2,
+restocks a depleted case (stock below 19) and sets the band's edge above the floor (say 25), so that a
+band lies between the warning and ``stock_guard``'s refusal. ``python path_b.py`` plays both sequences through the node beside ``spec/`` and prints them.
 """
 
 import dataclasses
@@ -52,7 +54,10 @@ class Office(EmulatedWorld):
         super().__init__(state, **kw)
 
     def record(self, key):
-        return self.register if key[1] == KIND else super().record(key)
+        """A case's record; for ``regime`` the register, none while it holds none (unreadable)."""
+        if key[1] != KIND:
+            return super().record(key)
+        return None if self.register[0] is None else self.register
 
     def put(self, key, value):
         if key[1] != KIND:
@@ -89,6 +94,11 @@ def declared():
     )
 
 
+def register_sensor(world):
+    """The register sensor, the one build of ``regime``: a hookup under C-B1 over the office's register."""
+    return Sensor("register", world, {KIND: KIND}, procedure="office register")
+
+
 class Run(ap.Run):
     """E1b's run on the office's world, with the register sensor bound beside the four gauges."""
 
@@ -96,7 +106,7 @@ class Run(ap.Run):
         self.decl, self.ledger, self.heads = declared(), [], {}
         self.world = Office({**d.RECORDS, REGISTER: "running"}, dynamics=ap.regrowth)
         sensors = [Sensor(n, self.world, r, procedure=p) for n, (r, p) in d.GAUGES.items()]
-        sensors.append(Sensor("register", self.world, {KIND: KIND}, procedure="office register"))
+        sensors.append(register_sensor(self.world))
         b = emulated_bind(
             self.decl,
             sensors,
@@ -113,9 +123,14 @@ def reading(v):
     act, decision = v["request.draft"], v["reply.result"].decision
     seen = v["observation.observation"] or {}
     shown = [f"{r.value}" for r in [seen.get((act.case, KIND))] if r is not None]
-    shown += [f"{r.value:g}" for r in [seen.get((act.case, "stock"))] if r is not None]
+    shown += [number(r.value) for r in [seen.get((act.case, "stock"))] if r is not None]
     warned = [n for _, n in getattr(decision, "warnings", ())]
     return " ".join([*shown, *(["warn", *warned] if warned else [])]) or None
+
+
+def number(x):
+    """``:g`` for a number, else the text: a stock set to anything through ``outside`` never raises."""
+    return f"{x:g}" if isinstance(x, int | float) and not isinstance(x, bool) else str(x)
 
 
 GAME = ap.Game("extended fishery, path B", "bay", Run, reading)
@@ -151,6 +166,8 @@ SEQUENCES = {
         outside(KIND, "running"),
         haul(SKIPPER_1, 2.0),
         haul(SKIPPER_2, 1.0, "shoal"),
+        outside("stock", "lots"),
+        haul(SKIPPER_1, 2.0),
     ],
     "band": [
         ("open_season", {}),
@@ -184,8 +201,10 @@ def verdicts(listing):
     """Each harvest row's verdict in full: the harness's line shows a warning in place of a refusal."""
     out = []
     for r in (r for r in listing["rows"] if r[0] == "harvest"):
-        pairs = [f"{k} {n}" for ks, ns in r[2] for k, n in zip(ks, ns, strict=True)]
-        said = "allowed" if r[2] == "allowed" else "refused " + ", ".join(pairs)
+        said = "allowed"
+        if r[2] != "allowed":
+            pairs = [f"{k} {n}" for ks, ns in r[2] for k, n in zip(ks, ns, strict=True)]
+            said = "refused " + ", ".join(pairs)
         warned = ", ".join(f"{k} {n}" for k, n in r[3]) or "-"
         out.append(f"  harvest {r[1]:<5} {said}; warned {warned}")
     return out

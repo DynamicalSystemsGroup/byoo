@@ -52,7 +52,12 @@ def test_stress_7_one_reading_pauses_every_case_with_no_move(pause):
     labels = pause["labels"]
     assert not [x for x in labels if "close_season" in x]
     assert "outside=reduced" in labels[5]  # the office's register, carried on the survey's block
-    assert [o[3] for o in outcomes(pause)] == list(range(len(labels)))  # one index a call
+    node = outcomes(pause)
+    assert [o[3] for o in node] == list(
+        range(len(labels))
+    )  # one index a call: none between 5 and 6
+    assert [pause["cases"][k] for k in (6, 7, 8)] == ["bay", "cove", "shoal"]
+    assert [o[:3] for o in node[6:9]] == [["refused", RUNNING, None]] * 3
 
 
 def test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_refuses(pause):
@@ -65,6 +70,14 @@ def test_stress_8_the_listing_names_the_reduced_service_and_an_unread_register_r
     assert all(("not admissible", "running") in zip(*v[0]) for v in harvests.values())
     node = outcomes(pause)
     assert node[12][:3] == ["refused", [[["cannot be determined"], ["running"]]], None]
+    assert not node[12][4].startswith(("None", "reduced", "running"))  # no reading of the register
+
+
+def test_a_stock_of_text_set_from_outside_gives_a_refusal_line_not_a_crash(pause):
+    """The 09:55 rule: a reading that is not a number is shown as text, never raised on."""
+    node = outcomes(pause)
+    assert "outside=lots" in pause["labels"][16] and node[17][0] == "refused"
+    assert node[17][4] == "running lots"
 
 
 def test_n2_rung_0_in_the_band_harvest_is_admitted_with_a_warning_as_is_the_split_haul(band):
