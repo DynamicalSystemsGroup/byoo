@@ -3,7 +3,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 
 ## PM15's state (Fri 01 Jan 2027, 00:11)
 
-**Done:** (1) WP31-O5 merged at `e80675a4d`: no absolute local path in any tracked file, and `tests/scripts/test_no_local_paths.py` keeps them out, so briefs and records use repository-relative paths (`../byoo-wt/<unit>` for a worktree, `<scratchpad>` for session scratch). (2) The packet for his review of the whole design, `notes/mission-3/design/whole-design-review.md`, merged at `42d6c3c5e`, with the ACE to bring to him. (3) WP28's acceptance review, `WP28-review.md`, merged at `{MERGE}`: do not recommend acceptance yet.
+**Done:** (1) WP31-O5 merged at `e80675a4d`: no absolute local path in any tracked file, and `tests/scripts/test_no_local_paths.py` keeps them out, so briefs and records use repository-relative paths (`../byoo-wt/<unit>` for a worktree, `<scratchpad>` for session scratch). (2) The packet for his review of the whole design, `notes/mission-3/design/whole-design-review.md`, merged at `42d6c3c5e`, with the ACE to bring to him. (3) WP28's acceptance review, `WP28-review.md`, merged at `570917881`: do not recommend acceptance yet.
 
 **Open, in order:** (a) the ACE brings the packet to him; his answers recorded in `MISSION-3-decisions.md`. (b) The ACE disposes of WP28-review's G-1 to G-5; if G-1, G-2 and G-4 are fixed before acceptance, WP28-U18 runs (brief `briefs/wp28-u18-brief.txt`, three writers, ready). (c) If he takes A3 (b), one small text package for C-B5.37, C-B5.14, C-B5.35 and C-B1.2, under R-15. (d) The four rows marked seen, the review rerun, the ACE's acceptance of the design.
 
