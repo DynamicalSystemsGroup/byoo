@@ -172,7 +172,7 @@ def intake(d: GameDeclaration) -> Fill:
 
     def fill(i: Mapping) -> dict:
         # a spent identity is not decided again
-        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+        if (r := ex.earlier(i["held"], i["draft"], logs=d.ledger is not None)) is not None:
             return r
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:

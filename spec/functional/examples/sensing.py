@@ -122,7 +122,7 @@ class Watch:
 
     def intake(self, i: Mapping) -> dict:
         # a spent identity is not decided again
-        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+        if (r := ex.earlier(i["held"], i["draft"], logs=True)) is not None:
             return r
         d, found = i["draft"], []
         if d.action not in MOVES:

@@ -83,7 +83,7 @@ The held cases C and x₀ come from the run's initial state. Everything is synth
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, fields, is_dataclass, replace
+from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -157,29 +157,6 @@ def _order(k: object) -> str:
         return str(k)
     except Exception:  # noqa: BLE001  an id whose text cannot be read is still an id
         return ""
-
-
-def _within(v: object, n: int = 64) -> bool:
-    """Whether ``v`` is nested at most ``n`` deep: a fixed bound, never the interpreter's recursion limit."""
-    if is_dataclass(v) and not isinstance(v, type):
-        v = [getattr(v, f.name) for f in fields(v)]
-    elif isinstance(v, Mapping):
-        v = [*v.keys(), *v.values()]
-    if not isinstance(v, list | tuple | set | frozenset):
-        return True
-    return n > 0 and all(_within(x, n - 1) for x in v)
-
-
-def _logged(v: object) -> bool:
-    """Whether Log can hash ``v``: it is nested within the bound, has a canonical form and every number in it is
-    finite."""
-    try:
-        if not _within(v):
-            return False
-        ex._dump(ex.canonical(v))  # Log's own serialisation, so the two cannot drift
-    except (TypeError, ValueError, RecursionError):
-        return False
-    return True
 
 
 def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[object, ...]:
@@ -292,14 +269,14 @@ class Trace:
 
     def intake(self, i: Mapping) -> dict:
         # a spent identity is not decided again
-        if (r := ex.earlier(i["held"], i["draft"])) is not None:
+        if (r := ex.earlier(i["held"], i["draft"], logs=True)) is not None:
             return r
         d, found = i["draft"], []
         if d.action == A_Y:
             found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
         elif d.action not in PARAMS:
             found = [("undeclared action", d.action)]
-        elif not set(d.params) <= PARAMS[d.action] or not _logged(d.params):  # Log hashes it
+        elif not set(d.params) <= PARAMS[d.action]:
             found = [("malformed draft", d.action)]
         elif d.case not in i["held"].sigma:
             found = [("case not held", d.action)]
@@ -495,7 +472,7 @@ class _Of(type):
     absent = False
 
     def __instancecheck__(cls, v: object) -> bool:
-        entries = isinstance(v, Mapping) and all(_logged(k) and cls.fits(v[k]) for k in v)
+        entries = isinstance(v, Mapping) and all(ex.loggable(k) and cls.fits(v[k]) for k in v)
         return entries or (v is None and cls.absent)
 
     def fits(cls, e: object) -> bool:
@@ -509,7 +486,7 @@ class _Of(type):
         """The shape of ``v`` as found: its type's name, and a mapping's first entry, in key order, that does not fit,
         by its key and its type's name, never a value; the type's name alone where the key cannot be shown. A key
         with no canonical form is named first, by its type alone."""
-        if odd := [k for k in v if not _logged(k)] if isinstance(v, Mapping) else []:
+        if odd := [k for k in v if not ex.loggable(k)] if isinstance(v, Mapping) else []:
             return f"{type(v).__name__} whose key is of type {type(min(odd, key=_order)).__name__}"
         bad = [k for k in v if not cls.fits(v[k])] if isinstance(v, Mapping) else []
         try:
@@ -549,7 +526,7 @@ def rerun_record(reqs: object, evidence: object) -> dict[str, object]:
     if (gone := next((g for g in seen if isinstance(g, ex.UnknownFact)), None)) is None:
         return {"rerun": changed(reqs, evidence)}
     ids = tuple(sorted(reqs, key=_order)) if isinstance(reqs, Mapping) else ()
-    ids = tuple(k for k in ids if _logged(k))  # an id Log cannot hash is left out, with the reason
+    ids = tuple(k for k in ids if ex.loggable(k))  # an id Log cannot hash is left out, with why
     return {"rerun": ids, "cannot be determined": gone.reason}
 
 

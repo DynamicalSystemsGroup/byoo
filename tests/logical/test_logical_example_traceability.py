@@ -14,6 +14,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from functional import base as ex
 from functional.base import BASE as BASE_OLD
 from functional.base import Act, Belief, HeldState, Permissible, Read, Shock, UnknownFact, refused
 from functional.evaluate import Evaluator
@@ -23,7 +24,6 @@ from functional.examples.traceability import (
     Office,
     Req,
     Trace,
-    _within,
     all_evidenced,
     shortfall,
     untraced,
@@ -233,12 +233,15 @@ CUT = tuple.__new__  # an entry built around its constructor, with too few field
 P = type("Plain", (), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))()
 O = object()  # shown, but with no canonical form either
 # a mapping whose entries cannot be read
-BROKEN = {
-    "__getitem__": lambda s, k: len(None),
-    "__iter__": lambda s: iter("k"),
-    "__len__": lambda s: 1,
-}
-BROKEN = type("Broken", (Mapping,), BROKEN)
+BROKEN = type(
+    "Broken",
+    (Mapping,),
+    {
+        "__getitem__": lambda s, k: len(None),
+        "__iter__": lambda s: iter("k"),
+        "__len__": lambda s: 1,
+    },
+)
 R2, EV1 = {"R2": REQS["R2"]}, EVIDENCE["R1"]  # a requirement and an evidence record that fit
 NAN = float("nan")  # a number Log's hash refuses, as it does infinity
 DEEP, CYCLE = [], []  # nested too deep to serialise, and a list that holds itself
@@ -303,7 +306,7 @@ def test_a_move_giving_a_value_that_cannot_be_logged_is_a_malformed_draft_on_bot
 
 def test_the_nesting_bound_is_fixed_whatever_the_recursion_limit():
     """A value within the bound can be logged and one past it cannot, with the interpreter's limit raised too."""
-    assert _within(PAST) and not _within({"evidence": PAST})
+    assert ex.loggable(PAST) and not ex.loggable({"evidence": PAST})
     limit = sys.getrecursionlimit()
     sys.setrecursionlimit(5000)
     try:
