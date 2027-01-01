@@ -160,10 +160,11 @@ def _order(k: object) -> str:
 
 
 def _logged(v: object) -> bool:
-    """Whether Log can hash ``v``: it has a canonical form, and every number in it is finite."""
+    """Whether Log can hash ``v``: it has a canonical form, every number in it is finite, and it is not nested
+    too deep to serialise."""
     try:
         ex._dump(ex.canonical(v))  # Log's own serialisation, so the two cannot drift
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return False
     return True
 

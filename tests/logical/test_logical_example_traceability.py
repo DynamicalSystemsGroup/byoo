@@ -231,6 +231,10 @@ P = type("Plain", (), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0)
 O = object()  # shown, but with no canonical form either
 R2, EV1 = {"R2": REQS["R2"]}, EVIDENCE["R1"]  # a requirement and an evidence record that fit
 NAN = float("nan")  # a number Log's hash refuses, as it does infinity
+DEEP, CYCLE = [], []  # nested too deep to serialise, and a list that holds itself
+for _ in range(3000):
+    DEEP = [DEEP]
+CYCLE.append(CYCLE)
 SHAPES = {"evidence": "a mapping of Ev", "requirements": "a mapping of Req or none"}
 ODD = {  # a record of another shape, stored, and the requirements written outside at open (C-K2.3)
     "an evidence entry with no rev": ({"evidence": {"R1": 5}}, REVISED, ("R1", "R2")),
@@ -273,7 +277,8 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
 @pytest.mark.parametrize(
     "value",
     [{"evidence": {P: EV1}}, {"evidence": O}]
-    + [{"evidence": {**EVIDENCE, "R1": Ev("e", float(x), 1)}} for x in ("nan", "inf")],
+    + [{"evidence": {**EVIDENCE, "R1": Ev("e", float(x), 1)}} for x in ("nan", "inf")]
+    + [{"evidence": DEEP}, {"evidence": CYCLE}],
 )
 def test_a_move_giving_a_value_that_cannot_be_logged_is_a_malformed_draft_on_both_bindings(value):
     """Its refusal is logged, so it carries no move whose value has no canonical form."""

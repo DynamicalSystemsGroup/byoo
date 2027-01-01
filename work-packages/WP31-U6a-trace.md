@@ -43,7 +43,7 @@ The review of `df7957680` passed with fixes: one finding blocked, a regression f
 | 3 | PM14's call recorded above | this trace | (record) |
 | 4 | `components._misfit` carries a comment on its line: `found` is the record shape's own description. The line does not move | `spec/logical/components.py` | `tests/scripts/test_examples_anchors.py` green |
 
-`U` is a subclass of text, so the ledger can still log a payload holding it: an id with no canonical form at all makes Log's entry raise `TypeError` from the base's `canonical`, out of `resolve` in both layers, as it does on dev for a key that can be shown (one that cannot raises `ZeroDivisionError` there first) (a defect predating this unit, fixed in WP31-U6c). The probe now covers 156 pairs, keys that cannot be shown included, with no raise.
+`U` is a subclass of text, so the ledger can still log a payload holding it: an id with no canonical form at all makes Log's entry raise `TypeError` from the base's `canonical`, out of `resolve` in both layers, as it does on dev for a key that can be shown; one that cannot raises `ZeroDivisionError` there first. It is a defect predating this unit, fixed in WP31-U6c. The probe now covers 156 pairs, keys that cannot be shown included, with no raise.
 
 Targeted tests run green here: the same files as above (480 passed) and the vocabulary and basename tests (315 passed). `ruff format --check` and `ruff check` are clean on `spec/` and `tests/`, and both vocabulary checks pass.
 
