@@ -1,4 +1,4 @@
-"""Put the crate relay's folder on the path, so the tests import ``declaration`` and ``hookups``."""
+"""Put the crate relay's folder on the path, so the tests import ``crate_relay``."""
 
 import sys
 from pathlib import Path

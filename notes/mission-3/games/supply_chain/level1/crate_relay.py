@@ -12,9 +12,10 @@ orders from its supplier (the works orders its own production), then any player 
 update is the laws of motion for one week, in the genre's sequence (shipments arrive, incoming orders are filled from
 stock or backlogged, the week's orders enter the pipelines). The delays live in the pipelines: an order is in the mail
 for ``ORDER_DELAY`` weeks, a shipment on the road for ``SHIP_DELAY``, the works' production takes ``PRODUCE_DELAY``.
-Level 1 keeps no guard: an echelon that has not ordered orders nothing that week, and a second order in a week
-replaces the first (designer's). It has no roles, metric, ledger or sensor: every card may order for any echelon,
-and the facts live in the stand-in world, which the actuator writes.
+Level 1 guards no order: an echelon that has not ordered orders nothing that week, and a second order in a week
+replaces the first (designer's). The close keeps one posterior MUST, so its update runs at the decision. It has no
+roles, metric or ledger: every card may order for any echelon, and the facts live in the stand-in world, which the
+actuator writes and one sensor reads.
 """
 
 from __future__ import annotations
@@ -26,8 +27,8 @@ from functional.base import ALLOWED, Act, HeldState, Pos, Refusal, Shock, Who
 from functional.evaluate import Evaluator
 from logical.binding import bind
 from logical.components import BASE, Custodian
-from logical.declarations import Action, GameDeclaration, Updates
-from support.world import Actuator, EmulatedWorld
+from logical.declarations import Action, Condition, GameDeclaration, Updates
+from support.world import Actuator, EmulatedWorld, Sensor
 
 ECHELONS = ("works", "hub", "depot", "shop")
 SUPPLIER = {"hub": "works", "depot": "hub", "shop": "depot"}
@@ -98,6 +99,11 @@ def _whole(p: Mapping) -> bool:
     return isinstance(c, int) and not isinstance(c, bool) and c >= 0
 
 
+def books_balance(x: base.Belief) -> bool:
+    """After the close no count is negative (C-P2.6): it brings the close's reads to the decision (C-B5.9)."""
+    return all(x.after(f"{e}_{k}") >= 0 for e in ECHELONS for k in ("stock", "backlog"))
+
+
 def moves_to(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos(STAGE)
 
@@ -115,7 +121,8 @@ def game() -> GameDeclaration:
         )
         for e in ECHELONS
     )
-    close = Action("close_week", at=(STAGE,), wr=WRITTEN, update="week_passes")
+    must = (("MUST", "books_balance"),)
+    close = Action("close_week", at=(STAGE,), wr=WRITTEN, guards=must, update="week_passes")
     updates = Updates(
         {f"{e}_ordering": _ordering(e) for e in ECHELONS} | {"week_passes": week_passes},
         writes={f"{e}_ordering": frozenset({f"{e}_order"}) for e in ECHELONS}
@@ -127,6 +134,7 @@ def game() -> GameDeclaration:
         (Action("open_chain", at=(None,)), *orders, close),
         moves_to,
         {STAGE: WRITTEN},
+        (Condition("books_balance", books_balance, frozenset(FACTS), posterior=True),),
         updates=updates,
         shape=SHAPE,
     )
@@ -147,7 +155,8 @@ def rig(chains: Mapping[str, dict] | None = None):
     """The game bound to the base, as a function that plays one move, and the stand-in world that holds the facts."""
     chains = chains or {CHAIN: start()}
     world = EmulatedWorld({(c, k): v for c, s in chains.items() for k, v in s.items()})
-    bound = bind(game(), [], Actuator(game(), world), Custodian(identify))
+    sensors = [Sensor("chain", world, procedure="the stand-in world's records")]
+    bound = bind(game(), sensors, Actuator(game(), world), Custodian(identify))
     resolve = Evaluator(bound, **BASE).resolve
     state = {"world": world.snapshot(), "held": HeldState(dict.fromkeys(chains))}
 

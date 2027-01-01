@@ -102,3 +102,12 @@ def test_an_unknown_card_an_unheld_chain_and_an_unopened_chain_are_refused():
     play("tok-works", "open_chain")
     assert g.said(play("tok-nobody", "order_shop", crates=6)).startswith("refused")
     assert g.said(play("tok-shop", "order_shop", "elsewhere", crates=6)).startswith("refused")
+
+
+@pytest.mark.parametrize("change", [{"demand": None}, {"demand": "10"}, {"shop_inbound": ()}])
+def test_a_malformed_outside_change_refuses_the_close_not_crashed(change):
+    """The 09:55 rule: the close's update runs at the decision, so a bad value from outside is refused there."""
+    play, world = g.rig()
+    play("tok-works", "open_chain")
+    world.apply(g.Shock({(g.CHAIN, k): v for k, v in change.items()}))
+    assert g.said(play("tok-shop", "close_week")).startswith("refused")
