@@ -1,10 +1,10 @@
 """Several cases and actors, execute jobs with their bound, and batches under a count rule (WP35-C5).
 
 ``python c5.py harbour.<sequence>`` plays one of ``sequences/harbour.py``'s sequences on the base and
-through the node, as ``drive.py`` does, with ``C5App``, ``GameApp`` subclassed with no edit to it:
+through the node, as ``drive.py`` does, with ``C5App``, the one carrier (``carrier.py``) subclassed:
 
-- **several cases and actors**: a receipt or an outside change names its case, and a request carries
-  its credential (a synthetic token, as C3b's and C6's carriers do: a fold for the gate);
+- **several cases and actors**: a receipt or an outside change names its case, and a request's
+  credential (a synthetic token) is dropped at entry, the request carrying its actor and roles;
 - **n from the index**: a reply's n is the held state's index before its resolution, not its events';
 - **a count rule** (C-P4.8) that holds a batch until its count of sequenced items (requests and
   receipts; the emulated world's inputs ride with them), where WP33's ``close_at`` only caps a block;
@@ -32,11 +32,12 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 
+import carrier
 import compare
 import drive
 from app import fishery_app as fa
+from carrier import Carrier, Entry
 from functional import base as ex
-from game_app import GameApp
 from logical import oracles
 from node import configure
 from tendermint.abci import types_pb2 as abci
@@ -67,7 +68,7 @@ def digest(tx):
     return hashlib.sha256(tx).hexdigest()
 
 
-class C5App(GameApp):
+class C5App(Carrier):
     """A game on one node: several cases and actors, a count rule, and the clock item's stand-in."""
 
     def __init__(self, game, count=None, clock=False, oracle=None, source=time.time):
@@ -98,7 +99,7 @@ class C5App(GameApp):
         """Whether a transaction's value is a request of an execute the game declares."""
         try:
             return self.run.decl.action(value["action"]).kind == "execute"
-        except (KeyError, LookupError, TypeError):
+        except (AttributeError, KeyError, LookupError, TypeError):
             return False
 
     def _batch(self, txs, answer):
@@ -120,21 +121,30 @@ class C5App(GameApp):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
+        at = max(self.source(), self.last + 0.001) if self.clock else 0  # judged by it (WP35-C7h)
+        now = round(at * 1e9) or request.time.ToNanoseconds()  # s to ns, else the header's
+        first = self.carrying(request.txs, now)  # M3's records, after the clock item (WP35-C7c)
+        request = self.tagged_only(request, now)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
-        if not (self.clock and txs):
-            return abci.ResponsePrepareProposal(txs=txs)
+        if not (self.clock and (txs or first)):  # a block of records alone has its clock item
+            return abci.ResponsePrepareProposal(txs=[*first, *txs])
         held = {digest(tx): self.asked[digest(tx)] for tx in txs if digest(tx) in self.asked}
-        at = max(self.source(), self.last + 0.001)
         item = json.dumps({"clock": {"at": at, "answers": held}}).encode()
-        return abci.ResponsePrepareProposal(txs=[item, *txs])
+        return abci.ResponsePrepareProposal(txs=[item, *first, *txs])
 
     def process_proposal(self, request):
-        txs, answers, ok = list(request.txs), {}, True
+        txs, answers, ok, now = list(request.txs), {}, True, request.time.ToNanoseconds()
         if self.clock and txs:
             kind, value = self._decode(txs.pop(0))
-            ok = kind == "clock" and value["at"] > self.last
+            at = value.get("at") if kind == "clock" and isinstance(value, dict) else None
+            ok = type(at) in (int, float) and self.last < at < 1e18  # finite, in range (O-1)
+            ok = ok and type(value.get("answers")) is dict
             answers = value.get("answers", {}) if ok else {}
-            ok = ok and all(digest(t) in answers for t in txs if self._execute(fa.decode(t)[1]))
+            now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
+        if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
+            return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
+        asked = [digest(t) in answers for t in txs if self._execute(fa.decode(t)[1])]
+        ok = ok and (all(asked) or not self.clock)
         ok = ok and self._batch(txs, lambda tx: answers.get(digest(tx), False)) == txs
         accept = abci.ResponseProcessProposal.ACCEPT if ok else abci.ResponseProcessProposal.REJECT
         return abci.ResponseProcessProposal(status=accept)
@@ -146,14 +156,15 @@ class C5App(GameApp):
                 return kind, value
         except (ValueError, AttributeError):
             pass
-        return fa.decode(tx)
+        return carrier.item(tx)
 
     def finalize_block(self, request):
-        results = []
+        results, header = [], request.time.ToNanoseconds()  # judged by the clock item (WP35-C7g)
         for tx in request.txs:
-            self.current = digest(tx)
-            results.append(self._finalize(*self._decode(tx)))
-        return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
+            self.current, now = digest(tx), round(self.last * 1e9) or header  # s to ns
+            past = abci.ExecTxResult(code=carrier.UNTAGGED, log=carrier.EXPIRED)  # passed over
+            results.append(past if self._past(tx, now) else self._finalize(*self._decode(tx)))
+        return self.pruned(round(self.last * 1e9) or header, results)  # and the set pruned
 
     def _finalize(self, kind, value):
         if kind == "clock":
@@ -169,7 +180,8 @@ class C5App(GameApp):
             self.receipts.append((value.get("case", self.game.case), value["key"], value["says"]))
             return abci.ExecTxResult(data=json.dumps({"seq": seq}).encode())
         held, n = (self.receipts, self.change, self.unreachable), self.run.x["held"].n
-        self.given = inputs(fa.draft(value), value.get("credential", "any"), *held)
+        self.carry(value)
+        self.given = inputs(fa.draft(value), "any", *held)
         self.receipts, self.change, self.unreachable = [], {}, False
         self.run.x, v = self.run.ev.resolve(self.run.x, None)
         self.log.append(outcome(self.game, v, n))
@@ -225,7 +237,8 @@ def calls(game, steps):
             txs = [json.dumps(t).encode() for t in [*pending, {"request": request}]]
             group.append((" ".join(" ".join(label + signals).split()), txs))
             pending = []
-    return [g for g in [*groups, group] if g]
+    entry = Entry(game)
+    return [entry(g) for g in [*groups, group] if g]
 
 
 def on_base(game, steps):
@@ -256,15 +269,17 @@ def on_node(port, groups, count=None):
     committed or ``HOLD`` blocks pass. A call is known by its request's hash, so a sequence under a
     count sends no call twice (G-T2)."""
     if count is None:  # the null: each call waited on, its transactions committed one by one
-        return compare.on_node(port, [txs for group in groups for _, txs in group]), []
-    sent, done, late = [], {}, []
+        return carrier.on_node(port, [txs for group in groups for _, txs in group]), []
+    sent, done, late, entered = [], {}, [], {}
     for group in groups:
         for _, txs in group:
-            for tx in txs:
+            for tx in txs:  # a call refused at entry: its record is sent (WP35-C7c)
                 r = compare.rpc(port, f"broadcast_tx_sync?tx=0x{tx.hex()}")
                 if r["code"] != 0:
                     raise RuntimeError(f"{tx!r} refused at entry: {r['log']}")
             sent.append(r["hash"])
+            if (refused := carrier.refusal(txs[-1])) is not None:  # refused at entry: no index
+                entered[r["hash"]] = refused
         start, deadline = _height(port), time.monotonic() + 60
         while not set(sent[-len(group) :]) <= set(done) and time.monotonic() < deadline:
             if _height(port) >= start + HOLD + len(group):
@@ -279,6 +294,11 @@ def on_node(port, groups, count=None):
     rows = []
     for h in sent:
         data = json.loads(base64.b64decode(done[h]["tx_result"]["data"])) if h in done else None
+        if h in entered:
+            rows.append(
+                (carrier.at_entry(entered[h], data and data["reading"]), carrier.ENTRY, "-")
+            )
+            continue
         rows.append((data["outcome"], int(done[h]["height"]), data["seq"]) if data else (None,) * 3)
     return rows, late
 
@@ -287,9 +307,9 @@ def _height(port):
     return int(compare.rpc(port, "status")["sync_info"]["latest_block_height"])
 
 
-def report(labels, base, node, late=()):
+def report(labels, base, node, late=(), again=None):
     """``drive.report``'s lines, with a call never committed said as held, and those held past
-    their group named."""
+    their group named; known lines judged against the contract base ``again``."""
     shown = [
         (o, h, s) if o else ([*b[:2], "held", b[3], None], "-", "-")
         for b, (o, h, s) in zip(base, node, strict=True)
@@ -300,7 +320,7 @@ def report(labels, base, node, late=()):
     lines[-1] = f"{len(base)} calls, {len(where)} differ"
     lines[-1] += f"; held past their group: {list(late)}" if late else ""
     lines[-1] += f"; held, never committed: {held}" if held else ""
-    return lines, 1 if where else 0
+    return carrier.tagged(lines, base, node, 1 if where else 0, again)
 
 
 def replayed(make, groups, count=None):
@@ -348,7 +368,8 @@ def play(name, clock):
         return C5App(game, count, clock, oracle)
 
     (rows, late), extra, ok = replayed(make, groups, count)
-    lines, status = report([label for g in groups for label, _ in g], base, rows, late)
+    again = carrier.without(lambda s: on_base(game, s), steps)  # the contract base (WP35-C7c)
+    lines, status = report([label for g in groups for label, _ in g], base, rows, late, again)
     form = "on the clock item" if clock else "as it stands"
     return [
         f"sequence {name}, game {game.name}, {form}, count {count or 'null'}",

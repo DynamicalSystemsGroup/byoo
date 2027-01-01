@@ -50,7 +50,10 @@ def accepted(app, txs):
 def test_a_refusal_at_entry_is_written_before_the_reply_with_no_credential(tmp_path):
     app = ra.Recorded(tmp_path / "rig.wal")
     out = check(app, REFUSED)
-    assert (out.code, out.log) == (fa.ENTRY["malformed draft"], "malformed draft")
+    assert (out.code, json.loads(out.log)["kinds"]) == (
+        fa.ENTRY["malformed draft"],
+        ["malformed draft"],
+    )
     (line,) = (tmp_path / "rig.wal").read_text().splitlines()
     record = json.loads(line)
     assert record["r"] == 1 and record["kinds"] == ["malformed draft"]
@@ -136,7 +139,10 @@ def test_a_replay_of_the_blocks_alone_rebuilds_the_head(tmp_path):
         with compare.started(first, home):
             commit(home, tx(request={"action": "open_season"}))
             r = compare.rpc(home.rpc, f"broadcast_tx_sync?tx=0x{REFUSED.hex()}")
-            assert (r["code"], r["log"]) == (fa.ENTRY["malformed draft"], "malformed draft")
+            assert (r["code"], json.loads(r["log"])["kinds"]) == (
+                fa.ENTRY["malformed draft"],
+                ["malformed draft"],
+            )
             until(lambda: first.last == 1)  # the wake's block carried the record
             last = commit(home, tx(request={"action": "harvest", "params": {"haul": 1.0}}))
             txs = carried(home, range(1, last + 1))

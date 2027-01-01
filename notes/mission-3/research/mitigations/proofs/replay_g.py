@@ -7,7 +7,8 @@
   read, with their tokens, go in an *attachment*, ``{"attached": {"for", "at", "records"}}``, put just
   before the request: ``for`` is the request's hash, ``at`` the index the copy gave it. The proposer adds
   the attachment, so it never enters the pool, and ``CheckTx`` refuses its form (WP33's ``decode``);
-- ``ProcessProposal`` refuses a request not preceded by its attachment;
+- ``PrepareProposal`` proposes only requests with entry's tag, and ``ProcessProposal`` refuses a block
+  holding one without it (WP35-C7b) or a request not preceded by its attachment;
 - ``FinalizeBlock`` gives the attachment no index and asks no sensor: the run's world (``Gated``) holds
   nothing and serves the request's reads from its attachment. So the app hash never covers the system
   of record (G-Y2), and a replay of the stored blocks reads only what they carry.
@@ -75,7 +76,7 @@ class Proposed(c6.GameWorkerApp):
         return c
 
     def prepare_proposal(self, request):
-        c, txs = self.copy(), []
+        request, c, txs = self.tagged_only(request), self.copy(), []  # entry's tag (WP35-C7b)
         for tx in request.txs:  # the null, as WP33's: up to and including the first request
             kind, value = decode(tx)
             if kind != "request":
@@ -92,6 +93,7 @@ class Proposed(c6.GameWorkerApp):
     def process_proposal(self, request):
         kinds = [decode(tx)[0] for tx in request.txs]
         ok = "request" not in kinds[:-1] and kinds.count("attached") == kinds.count("request")
+        ok = ok and not any(self._forged_tx(t) for t in request.txs)  # entry's tag (WP35-C7b)
         if ok and "request" in kinds:
             item = decode(request.txs[-2])[1] if len(kinds) > 1 else {}
             ok = item.get("for") == hashlib.sha256(request.txs[-1]).hexdigest()
@@ -102,6 +104,7 @@ class Proposed(c6.GameWorkerApp):
         self.blocks.append(request)
         self.time = request.time.ToJsonString()
         results = [self._finalize(*decode(tx)) for tx in request.txs]
+        self.record(results)  # WP33's hash covers the results (WP35-C7)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
 
     def _finalize(self, kind, value):

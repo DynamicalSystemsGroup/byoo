@@ -1,0 +1,11 @@
+WP36-E1a brief (PM15). Read wp36-common.txt first, then wp36-e1-brief.txt, whose carried items are E1b's. E1 is split in two by the ACE's call (WP36-decisions, Fri 01 Jan 2027): E1a, the declaration, starts now, while C7c holds the harness; E1b, the application through the node, starts after WP35's coverage gate, as the scope orders.
+E1a touches no harness file and runs no node. The scope's reason for starting E1 after the coverage gate, that the two never run nodes on the same harness at once, holds.
+Cut branch WP36-E1a from dev in worktree ../byoo-wt/WP36-E1a. Write only under notes/mission-3/closure/ (suggested: notes/mission-3/closure/fishery/), plus your trace.
+The unit: the extended fishery's declaration, over the fishery WP33 runs (tests/contract_examples/fishery.py, imported by roundtrip/app/fishery_app.py; read it, never edit it).
+(1) World model (C-K2, C-K3; S1): the domain's records, gauges and their tokens, extended to several cases and several actors, in spec/'s declaration forms.
+(2) Metrics (C-P3; S3, studies/metrics.md): each metric with its range and its check, including overcatch, compared and not only computed; the estimate; C-P3.5's rules.
+(3) Roles (C-P5; S4, studies/roles.md): role membership of (role, action, stage) for every action, and the roles each actor holds. The authority with three replies is E1b's stand-in; declare only what it will read.
+(4) Rules: every action's rules, with several bound to at least one action (C-K4.3). E1b evaluates them through the node. Here the declaration only holds them, in a form E1b's application can read, as WP35-M6's fourth_app.py reads fourth-form rules.
+Tests: in process, with no node. A named test for each clause the declaration alone can meet, by id (C-P3, C-P5, C-K1, C-K2, C-K3; read notes/mission-2/architecture/contracts). Where spec/'s forms cannot hold a clause (several rules per action: Action.rule holds one), say so, hold it beside the declaration, and name the gap. Don't edit spec/.
+Closure rows: leave them for E1b, which makes them working through the node. Add a short section to notes/mission-3/closure/README.md naming E1a's files, if any rows say "declared, not yet run".
+Size: about 250 lines. Stop and report at 600. Trace at work-packages/WP36-E1a-trace.md. Checks and report as the common brief says.

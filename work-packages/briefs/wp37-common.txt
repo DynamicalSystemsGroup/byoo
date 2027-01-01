@@ -1,0 +1,19 @@
+WP37 common brief (PM15). Scope: work-packages/WP37-scope-of-work.md, approved by the ACE (WP37-decisions, Fri 01 Jan 2027). Read it whole, with its six approved defaults and the two corrections, plus AGENTS.md, MISSION-3-decisions.md's rows of 02:22, 08:49 and 08:56, and WP37-decisions.md.
+Inputs:
+- the VSM report, notes/consultations/vsm-byoo-substrate.md;
+- T2's page, notes/mission-3/closure/trades/t2-incident-reporting.md (on branch WP36-T2 until merged; read it with git show from your worktree, as git show WP36-T2:<path>). Its prior art is cited, not surveyed again (default 4).
+- the glossary, docs/vocabulary/glossary.md;
+- the contracts, notes/mission-2/architecture/contracts;
+- the design record, notes/mission-3/design/ (trade-studies/ for the form);
+- the closure, notes/mission-3/closure/, including E1a's extended fishery.
+Where you work: your own worktree ../byoo-wt/WP37-<unit>, on branch WP37-<unit>, made from dev. Write only under notes/mission-3/response-paths/, plus your trace at work-packages/WP37-<unit>-trace.md. Nothing else changes (the scope's R-7).
+Rules:
+- Public sources only, each cited with its URL or publication. Nothing private named or quoted; never run commands inside a reference clone; never open a private repository or the confidential KOI-net specification.
+- Glossary words for byoo's own things, and no section 8 words in prose (read section 8 by eye; the script checks 13). A new term is proposed, not used (default 6).
+- No AI attribution. Record times come from TZ=America/New_York date. Commit only in your worktree; stage named files; no amend, reset, rebase or stash; never skip hooks; do not push.
+- Size: about 300 lines. Hard stop at 600: stop and report. Any fix round stops at 60 changed lines and reports; the rest goes in a new unit.
+Checks before you report:
+- uv run --frozen ruff format --check notes/mission-3/response-paths
+- uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/response-paths
+- uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
+Report the commit hash, the changed lines, the checks' output, and "no private source opened".

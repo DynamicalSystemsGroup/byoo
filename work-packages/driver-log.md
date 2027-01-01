@@ -1131,3 +1131,66 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **For him in the morning:** the packet (A1, A3, H1 to H16, V1 to V12, H15 a flipped ruling, two reopened records), the MISSION-3 amendment text, and the private names in older public records (three options).
 - **Clean-up:** no processes of mine; no merged local branches; four live worktrees.
 - **PM:** a rotation needs his click; PM15 continues, with the board's handover kept current.
+
+### Step-back, Fri 01 Jan 2027, 07:13 (ACE)
+
+- **Last two hours:** three gates merged (pm15-12 to pm15-14): WP35-C5/C5b (harbour coverage), M7b/M7e/M7f (replay through the worker, now working on the default (g), V13 to him), and C7/C7b (the harness: one credential carrier, the app hash on results rather than the system of record, identity tied to entry by a keyed tag verified before commit, no index for a failed identification). CI green, with the full tier at baseline 4257. No package accepted.
+- **In flight:** WP35-C7c (the node's own entry-refusal record, C-B3.8/F-6, and the resent-tag nonce); WP36-E1a (the extended fishery's declaration, in process, no node); WP35-S is drafted and reviewed, waiting on C7c and C8's rows. C8 waits on C7c, since they touch the same files.
+- **Remaining:** about 12 units, falling slowly. Each node run still turns up real gaps (identity forgery, the missing refusal record, the resent tag), fixed forward rather than deferred. The critical path is serial through the harness, and E1 was split so the declaration runs alongside.
+- **Strategy:** holds. Proof code only, under `notes/mission-3/`; no contract or `spec/` edit; `spec/` gaps placed as phase 4 inputs. The ACE revised one of its own calls (the tag in `FinalizeBlock`) when the review showed it broke keyless replay.
+- **Method:** the reviews keep catching errors, including two citation slips by the ACE (R-7), now qualified. Gates now keep the full check's whole output.
+- **Clean-up:** no processes of mine; no merged local branches.
+- **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 09:13 (ACE)
+
+- **Last two hours:** gates pm15-15 and pm15-16 (C7b/C7c) merged earlier; gate pm15-17 (WP36-T2 alone) is now running its full check. He commissioned a VSM review of an organisation run on byoo (`notes/consultations/vsm-byoo-substrate.md`, non-binding), then named incident reporting and response as the first gap (WP36-T2, narrowed to detect, report, triage and escalate) and opened WP37, a research sprint on response paths: (A) a response acting on the game, (B) envelope maintenance inside the game, framed as slots (amendment 1) and as the smallest set of affordances at three levels (amendment 2). A3 was withdrawn on his word ("just research"): his framing of a byoo game as the organisation's computational policy and ledger machine, and the envelope pattern, are research input only.
+- **In flight:** WP35 C7d (fix merged into C7f), C7f (reviewed), C7g and then C7e: the four gate together. WP37 A1 and B1 are in fresh review. WP35-S waits on C8.
+- **Remaining:** WP35's chain (C7d to C7g and C7e, C8, coverage gate, S, the close); WP36's E units and T units; WP37's seven units. Work rose with WP37, as a research sprint does; it is bounded by its scope.
+- **Defects:** the security review's kind-binding finding (C7e), C7d's repeated refusal record (fixed), and a red dev from an absolute path in a brief (fixed at 2c85a7469, CI re-running). All fixed forward.
+- **Strategy:** holds. Proof code only; no contract or `spec/` edit; glossary and contract text proposed for him.
+- **Clean-up:** no processes of mine; WP35-C7d's worktree can go once its gate merges.
+- **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 11:12 (ACE)
+
+- **Last two hours:** gates pm15-17 (WP36-T2, WP37-A1, B1), pm15-18 (the frozen expiry chain C7d to C7h and C7e; WP37-A2, B2, S) and pm15-19 (GL-ORG, *organisation* in the glossary by his ruling) merged; CI green on each gate tip, dev's run on `bcdbc3f0b` running. WP37's documents are done: nine needs at rung 0 with guides, N2 at rung 1, N10's ledger-down part at rung 2 (H20). At his request the packet was rebuilt as a design brief (earlier versions kept in git), the path to phase 3's close written (`work-packages/MISSION-3-phase-3-close-path.md`), and his side-quest notes saved in `notes/inputs/`.
+- **In flight:** WP35-C8, then the coverage gate and S. His review of the brief is open.
+- **Remaining:** WP35's C8, coverage gate, S, close; WP36's E1b to E5, K2, T units, close; WP37's F1 and F2 and close; WP28 after his review.
+- **Defects:** C7g's halt (closed in C7h); C7e's C-B5.29 regression (closed in its round); my loose reading of the provisioned agent and of *role* in the glossary text (both corrected in review). All fixed forward; none deferred.
+- **Strategy:** holds. The path's longest chain is C8 → coverage gate → WP36's fishery → WP37's runs → WP28; his brief review runs beside it.
+- **Clean-up:** no processes of mine; worktrees are WP35-C8 and WP35-S only.
+- **PM:** PM15 continues; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 13:12 (ACE)
+
+- **Since 11:12:**
+  - His rulings: the layered governance surface (11:55), merged with six review fixes; the engine is a slot (12:13).
+  - The review round triaged.
+  - Gate pm15-20 merged (G5 to G8).
+  - WP38, the identity slot study, commissioned at his direction (12:21); I1 to I4, I4b and I2b built.
+  - G5b traded rather than deferred.
+- **My calls this stretch:**
+  - C8b's default for an unanswered reading;
+  - G5b's settling text, with the stale test kept;
+  - I2b opened.
+- **Corrected:** my clause that a queued move expires at a bound; C-B5.16 sets no timeout, and the clause is withdrawn.
+- **Slip:** two records sent before they were pushed (the WP28 G units at about 12:14; I2b at 12:52), once because the "his sight" index test failed first. Fix: run the records gate before writing the message.
+- **Flips for his sight:** I2's stable subject (pairwise to the provider's public id, close); I4's actuation pick (ask the outside system first, a three-way close call).
+- **Base defects listed for phase 4, in the packet, not hidden:**
+  - an invented receipt for bare games;
+  - the stale check living only in test support;
+  - the crash on an unanswered stamp reading.
+- **Strategy:** holds. Critical path: gate pm15-21 (C8, C8b, U20), then the coverage gate, WP35-S, WP36's fishery, WP37's runs, and WP28 with the fresh packet. WP38 runs beside it and feeds one identity item into the packet.
+- **Clean-up:** no processes of mine. The worktrees are all live units; merged ones were removed after pm15-20.
+- **Load:** 12. **CI:** green on `3ca59f3a`.
+- **PM:** PM15 continues; a rotation needs his click.
+- **Measure, last two hours (addendum at the scheduled step-back):**
+  - 7 merges into dev, including gates pm15-19 and pm15-20. Gate pm15-21 (C8, C8b, U20) is in its last checks.
+  - No package accepted this stretch.
+  - About 10 units in flight: G5b; I1 to I4, I4b and I2b ready or in review; the three in pm15-21.
+  - CI: no failures in the last ten runs; the cancelled ones were replaced by newer pushes.
+- **Is remaining work going down?** Not yet: it rose from 21 to about 25. He added scope at 12:21 (WP38, eight units), and G5b and I2b came out of findings. Since 12:16, nine units have closed (G5 to G8, and the WP38 units built or reviewed). The burn-down should turn once pm15-21 and the WP38 gate merge.
+- **Against MISSION-3.md:** design before code (R-18) holds; every pick is proposed text, and the base defects are phase 4 inputs. The stack stays lean: no new dependency, and the broker is read, not run. The spine (C8, the coverage gate, the fishery, the runs, WP28) is unchanged.
+- **Clean-up:** no processes of mine. The uv and pytest processes running now belong to other sessions in glassbox; I leave them. Merged worktrees are gone; gate pm15-20's branch was removed by the PM.
+- **Rotation:** not now. PM15 is mid-gate and holds the WP38 context. A quiet point comes after the WP38 gate; a rotation needs his click.

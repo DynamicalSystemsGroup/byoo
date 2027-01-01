@@ -1,0 +1,9 @@
+WP36-E2 brief (PM15; DRAFT, carried items only: completed and issued after WP35's coverage gate and E1b). Read wp36-common.txt first.
+Unit (WP36-scope-of-work.md, Units): couplings, the estimate through the oracle, potentials and their rules, and playbooks. Its rows in notes/mission-3/closure/README.md are S6, S7, C-P6, C-K4 and C-K7.
+Carried items, binding on E2:
+1. The estimate from the move's update (the ACE, Fri 01 Jan 2027, after E1a's review; G1, reopening Mission 2's G-3). The chief engineer asked specifically that potential rules be able to refuse moves that raise the potential.
+ - spec/'s estimate builds the as-if state from an action's declared values only, never from its move update (spec/logical/oracles.py:153-154). So a directional rule admits every update move, and a fourth-form rule refuses every one.
+ - On the engine's application, estimate from the move's update, as the state check's posterior applies it (spec/logical/components.py:296). Stand it up on the application, as WP35-M6 stood up fourth-form rules (mitigations/proofs/fourth_app.py).
+ - A named test through the node, on E1a's extended fishery, shows a directional rule refusing an update move that raises the potential and admitting one that lowers it, with the fourth form judged on the same estimate.
+ - The closure row reads "stand-in: spec/'s estimate ignores updates (G1)", with that test.
+ - The spec/ side is in the packet's phase 4 inputs (whole-design-review.md). WP36-T1's page g3-as-if-update.md holds the trade; follow its pick where it bears on the application's form.

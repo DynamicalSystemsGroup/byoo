@@ -1,6 +1,6 @@
 """The listing through the node, as an ABCI query, compared with spec/'s (WP35-M7d; C-B5.3, C-B5.37).
 
-``ListingApp`` is C2's ``ActorApp`` with a ``query`` method: at the path ``/listing``, with the
+``ListingApp`` is the one carrier (``carrier.py``) with a ``query`` method: at the path ``/listing``, with the
 credential as its data, it answers the listing on the state the last ``Commit`` left, as CometBFT's
 query connection asks (its ``QueryState``), with that block's height. It takes no sequence index and
 changes no state (C-B5.37). It runs ``spec/``'s ``logical.listing.evaluate`` over a view of the binding
@@ -27,7 +27,9 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 
 import actors
+import carrier
 import compare
+from carrier import Carrier
 from logical import listing
 from logical.declarations import A_Y
 from tendermint.abci import types_pb2 as abci
@@ -73,8 +75,8 @@ def shown(rows):
     return json.loads(json.dumps({"actor": actor, "n": rows.n, "rows": out}, default=str))
 
 
-class ListingApp(actors.ActorApp):
-    """``ActorApp`` answering the listing as a query, from the state the last commit left."""
+class ListingApp(Carrier):
+    """The carrier answering the listing as a query, from the state the last commit left."""
 
     def __init__(self, game, close_at=None):
         kept = []
@@ -159,7 +161,7 @@ def on_node(port, plan, points):
     """Each call's outcome and each listing through the node: the calls committed, then the query."""
     rows, listings = [], []
     for k, who in [*points, (len(plan), None)]:
-        rows += compare.on_node(port, [txs for _, txs in plan[len(rows) : k]])
+        rows += carrier.on_node(port, [txs for _, txs in plan[len(rows) : k]])
         if who is not None:
             ask = f"abci_query?path={urllib.parse.quote(json.dumps(PATH))}&data=0x{who.encode().hex()}"
             got = compare.rpc(port, ask)["response"]

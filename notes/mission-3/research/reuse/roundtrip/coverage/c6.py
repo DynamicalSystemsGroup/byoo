@@ -4,8 +4,8 @@
 node, on one of four paths. A step's ``credential`` names its caller; the base identifies each request
 by it (``on_base``: ``drive.on_base`` with the credential given).
 
-- ``carried``: WP33's path for any game. Each request carries its credential and is identified at its
-  index, in FinalizeBlock (``Carried``); G-C2 of ``../../mitigations/credentials.md``.
+- ``carried``: WP33's path for any game, through the one carrier (``carrier.py``; WP35-C7): the game's
+  authority is asked before the node, and each request carries the actor and roles (``Carried``).
 - ``entry``: WP35-M7a's entry beside the node (its ``proofs/credentials_app.py``, imported): the
   authority is asked and the credential dropped before the node, and the node takes only what entry
   tagged and resolves each request as the actor and claims it carries (``EntryApp``).
@@ -24,27 +24,28 @@ import contextlib
 import dataclasses
 import importlib
 import json
+import secrets
 import sys
 import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[2] / "mitigations" / "proofs")]
 
+import carrier
 import compare
 import compare_worker
 import credentials_app as ca
 import drive
 from app import fishery_app as fa
 from app import worker, worker_app
+from carrier import Carrier, Entry
 from functional import base as ex
-from game_app import GameApp
+from logical import components
 from node import configure, fetch
 from tendermint.abci import types_pb2 as abci
-
-KEY = b"c6-synthetic-intake-key"
-"""Entry's tag key, a test value."""
 
 
 def credentials(steps):
@@ -70,7 +71,12 @@ def on_base(game, steps):
 
 
 def calls(game, steps):
-    """``drive.calls``, each request carrying its credential and each label naming its caller."""
+    """``drive.calls``, each request through entry with its credential, each label naming its caller."""
+    return Entry(game)(named(game, steps))
+
+
+def named(game, steps):
+    """``drive.calls``, each request carrying its credential, as M7a's entry takes it."""
     out = []
     for (label, txs), c in zip(drive.calls(game, steps), credentials(steps), strict=True):
         if c is not None:
@@ -81,66 +87,24 @@ def calls(game, steps):
     return out
 
 
-class Carried(GameApp):
-    """``GameApp``, identifying each request by the credential it carries; it keeps each result."""
-
-    credential = "any"
+class Carried(Carrier):
+    """The carrier, keeping each result for the replay's comparison."""
 
     def __init__(self, game):
         super().__init__(game)
         self.log = []
 
-    @property
-    def given(self):
-        return self._given
-
-    @given.setter
-    def given(self, value):  # GameApp's inputs name WP33's credential; the request's is given
-        if value is not None:
-            value["request"]["credential"] = self.credential
-        self._given = value
-
     def _finalize(self, kind, value):
-        if kind == "request":
-            self.credential = value.get("credential") or "any"
         result = super()._finalize(kind, value)
         self.log.append(result.SerializeToString())
         return result
 
 
-class EntryApp(GameApp):
-    """The game behind M7a's entry: only tagged requests, each resolved as the actor it carries."""
-
-    def __init__(self, game, key=KEY):
-        self.key, self.carried = key, None
-        super().__init__(dataclasses.replace(game, run=lambda: game.run(self._identify)))
-
-    def _identify(self, i):  # from the block; no authority is asked
-        if stop := ex.ended(i["after"]):
-            return {"actor": None, "verdict": stop}
-        return {"actor": ex.Who(*self.carried), "verdict": ex.ALLOWED}
-
-    def _untagged(self, tx):
-        try:
-            kind, value = fa.decode(tx)
-        except ValueError:
-            return False
-        return kind == "request" and not ca.attested(self.key, value)
-
-    def check_tx(self, request):
-        if self._untagged(request.tx):
-            return abci.ResponseCheckTx(code=ca.UNTAGGED, log="not from intake")
-        return super().check_tx(request)
-
-    def process_proposal(self, request):
-        if any(self._untagged(tx) for tx in request.txs):
-            return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
-        return super().process_proposal(request)
-
-    def _finalize(self, kind, value):
-        if kind == "request":
-            self.carried = (value["actor"], tuple(value["roles"]))
-        return super()._finalize(kind, value)
+EntryApp = Carrier
+WAL = carrier.FILES / "m7a-entry.jsonl"
+"""The rig's file of M7a's entry, for its records (WP35-C7c)."""
+"""The game behind M7a's entry, folded into the carrier (WP35-C7b): it takes only requests entry
+tagged under the run's key, and resolves each as the actor and claims it carries."""
 
 
 class Authority(ca.Authority):
@@ -155,20 +119,25 @@ class Authority(ca.Authority):
         return down if credential == self.down else super().verify(credential)
 
 
-def entry_gate(module, key=KEY):
+def entry_gate(module, key=None):
     """M7a's entry over a sequences module's identities. It carries the claims the game's mapping
     names, which the resolution maps to roles as the base does (C-B4.5, C-B4.7)."""
     m = importlib.import_module(f"sequences.{module}")
     known = {c: dict(zip(("issuer", "subject", "claims"), v)) for c, v in m.IDENTITIES.items()}
-    return ca.Intake(Authority(known, m.DOWN), {c: c for c in m.MU}, key)
+    return ca.Intake(Authority(known, m.DOWN), {c: c for c in m.MU}, key or carrier.KEY)
 
 
 class GameWorkerApp(worker_app.WorkerApp, Carried):
-    """U5b's worker application over ``Carried``: a write is sent queued with its actuation event."""
+    """U5b's worker application over ``Carried``: a write is sent queued with its actuation event. A
+    write settled at its receipt raises there the events its final state adds, and the ledger's rules
+    and the pipeline write their entries (F-14; WP35-M7c's pick, ``../../mitigations/entries.md``, 3)."""
 
     def __init__(self, game):
         Carried.__init__(self, game)
-        self.time, self.keys, self.last = "", {}, None
+        self.time, self.keys, self.last, decl = "", {}, None, self.run.decl
+        self.sent = {}  # each queued move's key: its decision event, the positions and observation read
+        self.raising = components.raise_events(decl)
+        self.rules = components.ledger_rules(decl) if decl.ledger else None
         resolve = self.run.ev.resolve
 
         def keep(x, i):
@@ -177,17 +146,68 @@ class GameWorkerApp(worker_app.WorkerApp, Carried):
 
         self.run.ev = SimpleNamespace(resolve=keep)
 
-    def _settle(self, value):  # U5b's, on the game's case in place of the bay
+    def _queue(self):
+        return [q for qs in self.run.x["held"].queue.values() for q in qs]
+
+    def _finalize(self, kind, value):
+        before, result = self._queued(), super()._finalize(kind, value)
+        if kind == "request":
+            v = self.last
+            for q in (q for q in self._queue() if q.key not in before):
+                decision = next(e for e in v["raise events.events"] if e.kind == "decision")
+                read = (v["observation.positions"], v["observation.observation"])
+                self.sent[q.key] = (decision, *read)
+        return result
+
+    def _settle(self, value):  # U5b's, on the game's case in place of the bay, with its events
         seq, self.seq = self.seq, self.seq + 1
         key = self.keys.get(str(value["key"]), value["key"])
         receipt = ex.Receipt(self.game.case, key, *fa.SAYS[value["says"]])
-        queued = key in self._queued()
+        hit = next((q for q in self._queue() if q.key == key), None)
         self.run.x["held"], stray = ex.settle(self.run.x["held"], [receipt])
-        move = ex.next_state("Move", "queued", receipt.event) if queued else None
+        move = ex.next_state("Move", "queued", receipt.event) if hit else None
         attrs = [abci.EventAttribute(key="key", value=str(key), index=True)]
         events = [abci.Event(type=ex.UNMATCHED.replace(" ", "_"), attributes=attrs)] * bool(stray)
+        for e in self._raise(hit, move) if move in ("applied", "stale") else ():
+            said = [("case", e.case), ("n", e.n), ("settles", key)]
+            attrs = [abci.EventAttribute(key=k, value=str(x), index=True) for k, x in said]
+            events.append(abci.Event(type=e.kind.replace(" ", "_"), attributes=attrs))
         data = json.dumps({"seq": seq, "key": key, "move": move}).encode()
         return abci.ExecTxResult(data=data, events=events)
+
+    def _raise(self, hit, state):
+        """The settled move's events, as ``spec/``'s ``raise events`` raises a move settled in its own
+        resolution: its decision again, marked settled, then for an applied move the kinds that fire.
+        Their entries go to the pipeline, from the case's head as it stands; what was kept is dropped."""
+        decision, positions, observation = self.sent.pop(hit.key)
+        u, decl = hit.move, self.run.decl
+        applied = state == "applied" and decl.coupled
+        written = tuple(sorted(decl.action(u.action).written(u.params))) if applied else ()
+        first, *rest = self.raising(
+            {
+                "decision": decision.payload["decision"],
+                "move_result": ex.MoveResult(state, written),
+                "held_after": self.run.x[
+                    "held"
+                ],  # n: the last resolution's (entries.md, section 3)
+                "actor": decision.actor,
+                "roles": decision.roles,
+                "estimate": decision.payload["estimate"],
+                "processed": decision.payload.get("processed"),
+                "reports": (),
+            }
+        )["events"]
+        events = (dataclasses.replace(first, payload=first.payload | {"settled": True}), *rest)
+        if self.rules:
+            i = {"events": events, "positions": positions, "observation": observation}
+            self.run.pipeline({"payloads": self.rules(i)["payloads"]})
+        return events
+
+
+def entered(gate, tx):
+    """M7a's entry of a request, a fresh nonce tagged with the rest (WP35-C7c)."""
+    until = time.time_ns() + carrier.WINDOW  # the custodian's window (WP35-C7d)
+    return gate.enter(json.loads(tx)["request"] | {"nonce": secrets.token_hex(8), "until": until})
 
 
 def on_node(port, plan, gate=None):
@@ -196,24 +216,30 @@ def on_node(port, plan, gate=None):
     for txs in plan:
         for tx in txs[:-1]:
             compare.rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
-        tx, refusal = (
-            (txs[-1], None) if gate is None else gate.enter(json.loads(txs[-1])["request"])
-        )
-        where = "entry"
+        if (refused := carrier.refusal(txs[-1])) is not None:  # the carrier's entry (C-B5.29)
+            reading = carrier.linked(port, txs[-1])  # its record, in the chain of no case (C7c)
+            rows.append((carrier.at_entry(refused, reading), f"at entry: {'/'.join(refused[0])}"))
+            continue
+        tx, refusal = (txs[-1], None) if gate is None else entered(gate, txs[-1])
         if refusal is None:
             r = compare.rpc(port, f"broadcast_tx_commit?tx=0x{tx.hex()}")
-            code, refusal, where = r["check_tx"]["code"], r["check_tx"]["log"], "CheckTx"
+            code, refusal = r["check_tx"]["code"], r["check_tx"]["log"]
             if not code:
                 data = json.loads(base64.b64decode(r["tx_result"]["data"]))
                 rows.append((data["outcome"], f"block {r['height']} seq {data['seq']}"))
                 continue
-            where = f"CheckTx code {code}"
-        rows.append((["refused", [], None, "-", None], f"at {where}: {refusal}"))
+            row = carrier.checked(refusal, carrier.woken(port))  # its record, by the wake
+            rows.append((row, f"at CheckTx code {code}: {refusal}"))
+            continue
+        record = carrier.recorded(carrier.KEY, WAL, "identify", [refusal], [])  # M7a names the kind
+        reading = carrier.linked(port, carrier.carried(record))
+        rows.append((["refused", [[[refusal], []]], None, "-", reading], f"at entry: {refusal}"))
     return rows
 
 
-def report(labels, base, node):
-    """``drive.report``'s lines, with where each call ended on the node; the exit status."""
+def report(labels, base, node, again=None):
+    """``drive.report``'s lines, with where each call ended on the node; the exit status. Known lines
+    are judged against the contract base ``again`` (``carrier.known``)."""
     head = f"{'decision':<9} {'refused by':<12} {'move':<8} {'n':>2} {'gauges':>6}"
     lines = [f"{'call':<36}| base (spec/){' ' * 29}| node (CometBFT {fetch.PIN['tag']})"]
     lines.append(f"{'':<36}| {head} | {head} |")
@@ -222,7 +248,10 @@ def report(labels, base, node):
         mark, kinds = "DIFFERS" if k in where else "same", "/".join(x for ks, _ in b[1] for x in ks)
         kinds = f" [base: {kinds}]" if kinds else ""
         lines.append(f"{label:<36}| {drive.cells(b)} | {drive.cells(o)} | {mark:<7} {at}{kinds}")
-    return [*lines, "", f"{len(base)} calls, {len(where)} differ"], 1 if where else 0
+    lines = [*lines, "", f"{len(base)} calls, {len(where)} differ"]
+    ends = {"at entry": carrier.ENTRY, "at CheckTx": carrier.CHECKED}
+    ended = [(o, next((e for a, e in ends.items() if at.startswith(a)), at)) for o, at in node]
+    return carrier.tagged(lines, base, ended, 1 if where else 0, again)
 
 
 @contextlib.contextmanager
@@ -284,7 +313,8 @@ def worked(plan):
 def main(argv):
     path, name = argv
     game, steps = drive.load(name)
-    plan, base = calls(game, steps), on_base(game, steps)
+    plan, base = (calls if path != "entry" else named)(game, steps), on_base(game, steps)
+    again = carrier.without(lambda s: on_base(game, s), steps)  # the contract base (WP35-C7c)
     labels, txs = [label for label, _ in plan], [t for _, t in plan]
     print(f"sequence {name}, game {game.name}, path {path}")
     if path == "worker":
@@ -295,7 +325,7 @@ def main(argv):
         return 1 if where or not same else 0
     if path == "replay":
         node, more, same = replayed(lambda: Carried(game), lambda app, home: on_node(home.rpc, txs))
-        lines, status = report(labels, base, node)
+        lines, status = report(labels, base, node, again)
         print("\n".join(lines + more))
         return status or (0 if same else 1)
     app, gate = (
@@ -306,7 +336,7 @@ def main(argv):
     with compare.serving(app) as home:
         node = on_node(home.rpc, txs, gate)
         kept = {c: ca.holding(home.path, c) for c in dict.fromkeys(credentials(steps)) if c}
-    lines, status = report(labels, base, node)
+    lines, status = report(labels, base, node, again)
     print("\n".join(lines))
     for c, files in kept.items():
         print(f"{c} in the node's files: {', '.join(files) or 'none'}")

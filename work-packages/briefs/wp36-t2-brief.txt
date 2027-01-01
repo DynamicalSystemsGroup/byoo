@@ -1,0 +1,25 @@
+WP36-T2 brief (PM15): incident reporting and response, traded. Read wp36-common.txt first; it is binding. Then read:
+- WP36-decisions.md and MISSION-3-decisions.md, their rows of Fri 01 Jan 2027 08:32 and 08:49, which hold the call and his words;
+- the VSM consultant's report, notes/consultations/vsm-byoo-substrate.md, whole, with G2 (no algedonic channel) and G7 (no channel for participants' judgement) especially. It is non-binding, a source of gaps and not a feature list. Don't force any feature in because it names one.
+This unit is documents first: no node, and no code unless an in-process check of spec/ confirms evidence, as a scratch script that is not committed. Cut branch WP36-T2 from dev, in worktree ../byoo-wt/WP36-T2. Write one page, notes/mission-3/closure/trades/t2-incident-reporting.md, plus your trace at work-packages/WP36-T2-trace.md. Don't edit the closure README; the PM indexes the page at the merge.
+The page:
+(1) Prior art, read and not adopted wholesale, from public sources only, each cited:
+ - NIST SP 800-61's incident lifecycle;
+ - the SRE incident-command pattern;
+ - ITIL's incident and problem management;
+ - voluntary reporting in aviation and clinical practice;
+ - Beer's algedonic channel;
+ - how production blockchains and oracle networks raise and answer alarms: halts, circuit breakers, governance proposals.
+ Keep it short: what each does at each stage, and what bears on byoo.
+(2) What byoo already affords, mapped stage by stage, with the glossary (docs/vocabulary/glossary.md), the contracts (notes/mission-2/architecture/contracts) and the design record's studies cited:
+ - detect: an envelope exit, a reading or receipt that cannot be determined, refusals, the custodian's logs;
+ - report: by a participant, by a player, or by the game itself;
+ - triage and escalate: to governance, the custodian or a principal;
+ - respond: a playbook's play for an addressable situation, with its "has it run its course, did it work: yes, no, don't know";
+ - recover: the glossary's recovery;
+ - learn: revision and continuous analysis.
+ Say, for each stage, whether today's affordances cover it, cover it in part, or miss it.
+(3) The gaps that remain. For each, the alternatives, starting with "existing affordances plus a note or example" and ending with new machinery (for example, G2's declared event kind for an envelope exit persisted for a declared span, or G7's assessment hookup kind), traded in the design record's form: criteria traced to requirements and clauses, scores, a sweep of the weights, and a pick. Prefer the smallest machinery that works.
+(4) The pick. Where it touches a contract's meaning or the glossary, give proposed text for his review (R-15), not adopted. "Incident" isn't a glossary word: using it, or any new term, is his ruling. So the page uses glossary words in its own prose and proposes any new term as text for him.
+(5) If the pick needs no new contract, write an item for an E unit (say which: E2 for playbooks, or E3 or E4) that shows the situation reported and answered in the extended fishery through the node, and a closure row for it, worded for the PM to add at the merge. If the pick needs a new contract, say so and stop there.
+Size: about 300 lines. Hard stop: at 600, stop and report, and split (1) and (2) from (3) to (5). Any fix round stops at 60 changed lines and reports; the rest goes in a new unit. Commit with hooks; no AI attribution, no amend, no reset, no stash; don't push. Record times come from TZ=America/New_York date. Public sources only; nothing private named or quoted. Run the common brief's checks on notes/mission-3/closure/trades, and report: the hash, the lines, the stage map, each gap's pick, any proposed text, the E item if any, and "no private source opened".
