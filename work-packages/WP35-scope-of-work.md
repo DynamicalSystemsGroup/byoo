@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval record** | The ACE's approval under the chief engineer's mandate, quoted with its time in `work-packages/WP35-decisions.md` (not yet written) |
 | **Acceptance record** | The ACE's acceptance in `WP35-decisions.md` |
-| **Mission** | `MISSION-3.md`, phase 3 (a phase 4 input), R-15; `MISSION-3-decisions.md`, Fri 01 Jan 2027: 02:08 (research and design of mitigations for the named gaps, pre-approved) and 02:09 (the round trip rerun at will and extended to byoo's full capabilities); 31 Dec 2026, 19:33 (adopt over invent). Inputs: WP33's round trip, `notes/mission-3/research/reuse/roundtrip/` (its harness, `findings.md` F-1 to F-11 once U6 has folded in the worker's, and the profile); the packet's L-4 to L-7, and N-3 (named in its row A2; WP33's F-8) (`notes/mission-3/design/whole-design-review.md`); the contracts in `notes/mission-2/architecture/contracts/`; the contract example games in `tests/contract_examples/`; `spec/` as the base |
+| **Mission** | `MISSION-3.md`, phase 3 (a phase 4 input), R-15; `MISSION-3-decisions.md`, Fri 01 Jan 2027: 02:08 (research and design of mitigations for the named gaps, pre-approved), 02:09 (the round trip rerun at will and extended to byoo's full capabilities) and 02:22 (new gaps traded, never deferred; past trades reopened on evidence until the design lock); 31 Dec 2026, 19:33 (adopt over invent). Inputs: WP33's round trip, `notes/mission-3/research/reuse/roundtrip/` (its harness, `findings.md` F-1 to F-11 once U6 has folded in the worker's, and the profile); the packet's L-4 to L-7, and N-3 (named in its row A2; WP33's F-8) (`notes/mission-3/design/whole-design-review.md`); the contracts in `notes/mission-2/architecture/contracts/`; the contract example games in `tests/contract_examples/`; `spec/` as the base |
 
 ## Purpose
 
@@ -23,7 +23,7 @@ WP33 drove the fishery's fixed sequence through one pinned CometBFT node and nam
   - any binary but CometBFT v0.38.17, fetched by WP33's script; any address but 127.0.0.1; more than one validator;
   - building CometBFT from source, or a container (F-1's options are researched, not tried);
   - an outward act: a merge to `main`, a tag, a release, publishing, a repository setting;
-  - mitigating a gap first found after S begins (R-9): it is paged and reported as a deferral;
+  - mitigating a gap first found after S begins (R-9): it goes to WP36, where it is traded (02:22);
   - writing request rows for his review into `notes/mission-3/design/README.md`: the proposed contract text goes to him through the ACE, in a separate step.
 
 ## Deliverables
@@ -50,17 +50,18 @@ WP33 drove the fishery's fixed sequence through one pinned CometBFT node and nam
 | R-6 | **Prior art first.** Each page names what exists (in CometBFT or other adopted tools, or in the literature) before it designs, and says why it adopts, wraps or builds; sources public, linked, with the date read | Each page's prior-art section lists at least two public sources with dates; a fresh review |
 | R-7 | **Proof where the gap allows.** A mitigation that runs on the harness has a sequence showing the gap closed (the line now the same, or the difference removed); one that cannot says why (for example, a contract change awaiting him, or a second node) | D-5's proof sections against D-2's outputs |
 | R-8 | **Contracts untouched.** A mitigation that changes a contract's meaning is written as proposed text in its page and in D-6's list, marked for his review (R-15), and is not merged | `git diff --exit-code <merge base> -- notes/mission-2 spec tests scripts docs/vocabulary pyproject.toml uv.lock` passes |
-| R-9 | **The list closes when S begins.** Every gap found by the coverage units or by M1 to M6 is mitigated in M7 or in its own unit before S begins, and `WP35-decisions.md` records the closed list then. A gap first found after that is paged (gap, prior art, options) and reported to the ACE as a deferral in D-6, not left silent | The decisions row; D-5's list; D-6's deferrals |
+| R-9 | **The list closes when S begins.** Every gap found by the coverage units or by M1 to M6 is mitigated in M7 or in its own unit before S begins, and `WP35-decisions.md` records the closed list then. A gap first found after that is paged (gap, prior art, options), named in D-6, and handed to WP36, which trades it (02:22); none is deferred | The decisions row; D-5's list; D-6's hand-overs |
 | R-10 | **The allowed machinery only.** Only CometBFT v0.38.17 runs, fetched and checked by WP33's script; localhost; one validator; each node started and stopped by its own PID | The traces; `grep` for any other address or tag in the package's files; a fresh review |
 | R-11 | **Method.** Test first; units of about 600 lines or fewer, reviewed fresh; glossary words; no AI attribution; record times from `date`; writers run targeted tests and the full suite runs at each gate | The units' reviews; `uv run --frozen ruff format --check` and `ruff check --no-force-exclude` on the package's folders; `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt` on them; `tests/scripts/test_no_local_paths.py` |
+| R-12 | **Trades until the design lock (02:22).** A new gap is researched, its alternatives named and traded in the design record's form, in its page or a unit of its own. A past trade (the thirteen studies, WP32's engine, WP34's hookups) on which this package's evidence bears is reopened: the evidence named, the trade rescored, the old table kept as the record, and a flipped recommendation marked for the packet. A re-trade that changes a contract's meaning, and any new binary, are his (R-15) | D-5's pages; each reopened trade's page shows both tables; a fresh review |
 
 ## Definitions
 
 - **Good:** he reads one page and sees which of byoo's capabilities hold on the engine, which differ and why, and for each gap what would close it, what it costs, and which contract text awaits him.
 - **Good enough:**
   - D-1 to D-7 are written;
-  - R-1 to R-11 hold;
-  - a fresh review bounded to R-1 to R-11 finds no open defect;
+  - R-1 to R-12 hold;
+  - a fresh review bounded to R-1 to R-12 finds no open defect;
   - `scripts/check.sh --full` and CI on `dev` are green.
 - **Done:** good enough, **no open item unresolved**, and the ACE's acceptance recorded.
 

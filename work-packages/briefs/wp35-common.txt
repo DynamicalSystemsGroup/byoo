@@ -21,3 +21,5 @@ Checks before you report:
 - uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 
 Report the commit hash, changed lines, the checks' output, and "no private source opened".
+
+Standing rule until the design lock (MISSION-3-decisions, Fri 01 Jan 2027, 02:22): (1) a new gap you find is researched, its alternatives named and traded in the design record's form, in your unit's page or reported to the PM for a unit of its own; never deferred. (2) A past trade (the thirteen studies, WP32's engine, WP34's hookups, S7 and the others) on which your evidence bears is reported to the PM for reopening: name the evidence; the trade is rescored with the old table kept, and a flip goes to him in the packet. (3) A re-trade that changes a contract's meaning, and any new binary, are his (R-15).
