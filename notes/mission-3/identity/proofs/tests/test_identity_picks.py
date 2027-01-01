@@ -1,9 +1,9 @@
 """The trades' picks a stub can show, each through the base with the file authority."""
 
-import dataclasses
+import json
 
 from file_authority import digest, write_claim_sets
-from functional.base import Pos, Receipt
+from functional.base import Pos, Receipt, canonical
 from rig import Rig, desk, kinds, permissible
 
 OIDC = "https://id.example.org"
@@ -15,9 +15,9 @@ def test_t2_a_the_credential_is_not_kept_after_entry(authority):
     secret = "k7q2-opaque"
     rig = Rig(authority({secret: {"iss": OIDC, "sub": "u1", "claims": [CREW]}}))
     ports = [rig.call(secret, "take"), rig.call(secret, "close", "c2"), rig.call("zz91", "take")]
-    text = repr([{k: v for k, v in p.items() if k != "request.credential"} for p in ports])
-    text += repr(rig.held) + repr(dataclasses.asdict(rig.held))
-    assert secret not in text and digest(secret) not in text
+    seen = [{k: v for k, v in p.items() if k != "request.credential"} for p in ports]
+    text = json.dumps(canonical([seen, rig.held]))  # every field, those repr hides included
+    assert all(c not in text and digest(c) not in text for c in (secret, "zz91"))
 
 
 def test_t2_r1_a_queued_move_keeps_the_actor_bound_at_entry(authority, tmp_path):

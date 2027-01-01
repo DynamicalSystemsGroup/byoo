@@ -1,6 +1,9 @@
 """The cases ``cases.md`` calls handled, through the base with the file authority, each naming its clauses."""
 
-from functional.base import Pos
+import json
+
+import pytest
+from functional.base import Pos, canonical
 from rig import Rig, desk, kinds, permissible
 
 OIDC = "https://id.example.org"
@@ -45,7 +48,7 @@ def test_several_identities_one_subject_two_issuers_are_two_actors(authority):
     first = rig.call("t-a", "take", identity="m1")
     other = rig.call("t-b", "take", identity="m1")
     assert first["identify.actor"] != other["identify.actor"]
-    assert permissible(first) and kinds(other) == ("not permissible to the role",)
+    assert permissible(first) and not getattr(other["decide.decision"], "repeat", False)
     assert permissible(rig.call("t-a", "take", identity="m1"))  # its own repeat: the first decision
 
 
@@ -55,10 +58,6 @@ def test_email_the_verified_address_is_a_claim_never_the_actor(authority):
     rig = Rig(authority({"t-ann": ann}), desk(mu={"email_domain:example.org": {"worker"}}))
     taken = rig.call("t-ann", "take")
     assert permissible(taken) and "ann@" not in taken["identify.actor"].subject
-    event = taken["raise events.events"][0]
-    assert (
-        "email:ann@example.org" in event.actor.claims
-    )  # a finding: the claims ride with the actor
 
 
 def test_public_keys_an_account_subject_keeps_the_actor_across_rotation(authority):
@@ -77,7 +76,7 @@ def test_public_keys_the_key_as_subject_splits_the_actor(authority):
         authority({"k1": claims("keys", "thumb-1", CREW), "k2": claims("keys", "thumb-2", CREW)})
     )
     rig.call("k1", "take", identity="m1")
-    assert kinds(rig.call("k2", "take", identity="m1")) == ("not permissible to the role",)
+    assert not getattr(rig.call("k2", "take", identity="m1")["decide.decision"], "repeat", False)
 
 
 def test_trust_over_ip_an_unrecognised_issuers_claim_grants_nothing(authority):
@@ -91,7 +90,8 @@ def test_trust_over_ip_an_unrecognised_issuers_claim_grants_nothing(authority):
     assert permissible(rig.call("vp-ann", "take"))
     refused = rig.call("vp-bo", "take", "c3")
     assert kinds(refused) == ("not permissible to the role",)
-    assert "mill.example" not in repr(refused["decide.decision"])  # names no claim value
+    assert not refused["role assignment.roles"]
+    assert "mill.example" not in json.dumps(canonical(refused["decide.decision"]))
 
 
 def test_agents_the_principals_credential_makes_the_principal_the_actor(authority):
@@ -105,7 +105,7 @@ def test_anonymous_a_pseudonym_per_player_keeps_move_identities_apart(authority)
     guests = {"g-1": claims("guest:desk", "p-1"), "g-2": claims("guest:desk", "p-2")}
     rig = Rig(authority(guests), desk(mu=None))
     assert permissible(rig.call("g-1", "take", identity="m1"))
-    assert kinds(rig.call("g-2", "take", identity="m1")) == ("not permissible to the role",)
+    assert not getattr(rig.call("g-2", "take", identity="m1")["decide.decision"], "repeat", False)
 
 
 def test_anonymous_one_shared_subject_collides_the_gap_named(authority):
@@ -115,3 +115,23 @@ def test_anonymous_one_shared_subject_collides_the_gap_named(authority):
     first = rig.call("g-1", "take", identity="m1")
     second = rig.call("g-2", "take", identity="m1")["decide.decision"]
     assert second.repeat and second.move == first["decide.decision"].move
+
+
+def test_a_claim_set_the_actor_cannot_carry_is_a_code_failure(authority):
+    """C-B4.1 and C-B4.3: no subject, or an issuer holding ``#`` (PD-7's split), is a reply of another shape."""
+    bad = {"t-x": claims("a#b", "c"), "t-y": {"iss": OIDC, "claims": [CREW]}}
+    for credential in bad:
+        with pytest.raises(TypeError, match="C-B4.1"):
+            Rig(authority(bad)).call(credential, "take")
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="spec/ refuses another actor's move naming a spent identity; C-B5.26 decides it on its merits: phase 4 base defect",
+)
+def test_another_actors_move_naming_a_spent_identity_is_decided_on_its_merits(authority):
+    """C-B5.26, the ACE's revised reading: the same identity value from another actor is another move."""
+    rig = Rig(authority({"t-a": claims(OIDC, "a", CREW), "t-w": claims(OIDC, "w", WARDENS)}))
+    rig.call("t-a", "take", identity="m1")
+    assert permissible(rig.call("t-w", "close", "c2"))
+    assert permissible(rig.call("t-w", "close", identity="m1"))

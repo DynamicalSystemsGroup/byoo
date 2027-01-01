@@ -73,16 +73,18 @@ class FileAuthority:
 def identify(authority: Authority) -> Callable[[Mapping], dict]:
     """The custodian's identify slot over ``authority``: the actor is issuer and subject together (C-B4.3).
 
-    A reply of another shape, or a verified claim set lacking its issuer or subject, is a code failure of the
-    binding (C-B4.1), raised as ``TypeError``. The credential is not kept: only the actor leaves the slot.
+    A reply of another shape, or a verified claim set lacking its issuer or subject or whose issuer holds ``#``
+    (PD-7 splits the actor at the first), is a code failure of the binding (C-B4.1), raised as ``TypeError``.
+    The credential is not kept: only the actor leaves the slot.
     """
 
     def fill(i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
             return {"actor": None, "verdict": stop}
         reply, found = authority.verify(i["credential"])
-        if reply == VERIFIED and found and found.get("iss") and found.get("sub"):
-            who = ex.Who(f"{found['iss']}#{found['sub']}", tuple(found.get("claims", ())))
+        iss, sub = (found or {}).get("iss") or "#", (found or {}).get("sub")
+        if reply == VERIFIED and sub and "#" not in iss:
+            who = ex.Who(f"{iss}#{sub}", tuple(found.get("claims", ())))
             return {"actor": who, "verdict": ex.ALLOWED}
         if reply not in REFUSAL:
             raise TypeError(f"an authority's reply is one of three (C-B4.1), not {reply!r}")

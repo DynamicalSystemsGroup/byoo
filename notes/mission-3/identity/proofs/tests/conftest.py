@@ -22,7 +22,7 @@ def _hook(event: str, args: tuple) -> None:
     if not _off["network"]:
         return
     # a connection's event carries the endpoint object, which has an address family; sqlite3's carries a path
-    connecting = event.endswith((".connect", ".sendto")) and hasattr(args[0], "family")
+    connecting = event.endswith((".connect", ".sendto", ".sendmsg")) and hasattr(args[0], "family")
     if connecting or event.endswith(LOOKUPS):
         raise RuntimeError(f"R-8: the proofs make no network call ({event})")
 
