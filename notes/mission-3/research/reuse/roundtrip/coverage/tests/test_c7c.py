@@ -91,6 +91,19 @@ def test_c_b5_2_a_resent_tag_is_refused_through_the_node_and_after_a_keyless_res
     assert done.stdout.split()[-4:] == [first.app_hash().hex(), str(first.seq), "5", "resent"]
 
 
+def test_a_request_resent_as_a_record_or_a_malformed_record_is_refused_and_the_request_commits():
+    game, steps = drive.load("gating.index")  # the tag binds the item's kind (WP35-C7e)
+    app, tx = carrier.Carrier(game), c6.calls(game, steps)[0][1][-1]  # cy's call, tagged by entry
+    r = carrier.recorded(app.key, carrier.FILES / "c7e.jsonl", "form", ["k"], ["n"])
+    short = {k: v for k, v in r.items() if k not in ("names", "tag")}  # a field short, or more
+    b = [carrier.carried(carrier.signed(app.key, "refusal", v)) for v in (short, r | {"x": 1})]
+    txs = [carrier.carried(carrier.item(tx)[1]), *b, tx]  # the real request last
+    with configure.node_home(compare.BINARY) as home, compare.started(app, home):
+        got = [compare.rpc(home.rpc, f"broadcast_tx_commit?tx=0x{t.hex()}") for t in txs]
+    assert [(g["check_tx"]["code"], g["tx_result"]["code"]) for g in got] == [(5, 0)] * 3 + [(0, 0)]
+    assert {g["check_tx"]["log"] for g in got[:3]} == {carrier.FORGED} and app.peeled(b, 0) is None
+
+
 def test_the_contract_base_tags_an_entry_line_only_with_its_record_and_masks_nothing():
     labels, base, rows, again = played("gating.index")
     assert carrier.known(base, rows, again) == {6, 7, 8, 9, 10, 11, 12}

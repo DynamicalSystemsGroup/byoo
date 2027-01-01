@@ -20,7 +20,7 @@ def test_c5_rejects_passes_over_and_prunes_on_the_clock_items_instant(monkeypatc
     app = c5.C5App(game, clock=True, oracle=harbour.Oracle(), source=lambda: t)
     p = abci.ResponseProcessProposal
     for k in range(13):  # the first clock item past its request's instant, then twelve 0.05 s apart
-        txs = [json.dumps({"request": carrier.tagged_as(carrier.KEY, request)}).encode()]
+        txs = [json.dumps({"request": carrier.tagged_as(carrier.KEY, "request", request)}).encode()]
         t += 0.2 if k == 0 else 0.05
         txs, mine = app.prepare_proposal(at("PrepareProposal", txs, 0)).txs, txs
         if k == 0:  # left out by the clock item's instant, though live by the header's (WP35-C7h)

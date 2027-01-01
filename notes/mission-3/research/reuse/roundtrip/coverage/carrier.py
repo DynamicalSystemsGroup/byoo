@@ -60,36 +60,42 @@ NO_CASE = "(no case)"
 """The end of a line's reading of its record: its entry in the chain of no case, or ``record <r>``
 where the slot keeps no refusal."""
 ITEMS, SIGNALS = ("refusal", "wake"), ("grow", "receipt", "wait")
+RECORD = {"r": int, "check": str, "kinds": list, "names": list, "case": type(None), "arrived": int}
+RECORD |= {"source": int, "nonce": str, "until": int, "tag": str}  # exact fields, types (WP35-C7e)
 FILES = Path(tempfile.mkdtemp(prefix="byoo-refusals-"))
 """The rig's files for the run, one for each entry and each application."""
 
 
-def _canonical(request):
-    return json.dumps({k: v for k, v in request.items() if k != "tag"}, sort_keys=True).encode()
+def _canonical(kind, value):  # the kind, 0x00, the rest (WP35-C7e)
+    rest = json.dumps({k: v for k, v in value.items() if k != "tag"}, sort_keys=True)
+    return kind.encode() + b"\x00" + rest.encode()
 
 
-def attested(key, request):
+def attested(key, kind, request):
     """Whether ``request`` carries entry's tag under ``key``, a nonce and no credential; False with
     no key."""
     if (
         key is None
         or "credential" in request
+        or (kind == "refusal" and {k: type(v) for k, v in request.items()} != RECORD)
         or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
         or not isinstance(request.get("until"), int)
     ):
         return False
-    tag = hmac.new(key, _canonical(request), hashlib.sha256).hexdigest()
+    tag = hmac.new(key, _canonical(kind, request), hashlib.sha256).hexdigest()
     return hmac.compare_digest(tag, request["tag"])
 
 
-def tagged_as(key, value):
+def tagged_as(key, kind, value):
     """``value`` with a fresh nonce, its instant (now and the window) and entry's tag (C-B5.2; M1's)."""
-    return signed(key, value | {"nonce": secrets.token_hex(8), "until": time.time_ns() + WINDOW})
+    return signed(
+        key, kind, value | {"nonce": secrets.token_hex(8), "until": time.time_ns() + WINDOW}
+    )
 
 
-def signed(key, value):
+def signed(key, kind, value):
     """``value`` with entry's tag under ``key``, over the rest of it (WP35-C7h)."""
-    return value | {"tag": hmac.new(key, _canonical(value), hashlib.sha256).hexdigest()}
+    return value | {"tag": hmac.new(key, _canonical(kind, value), hashlib.sha256).hexdigest()}
 
 
 def recorded(key, wal, check, kinds, names, source=None):
@@ -97,7 +103,7 @@ def recorded(key, wal, check, kinds, names, source=None):
     no actor or credential; appended to the rig's file and flushed before the reply (C-B5.29)."""
     at, held = time.time_ns(), wal.read_text().splitlines() if wal.exists() else []
     record = {"r": len(held) + 1, "check": check, "kinds": kinds, "names": names, "case": None}
-    record = tagged_as(key, record | {"arrived": at, "source": source or at})
+    record = tagged_as(key, "refusal", record | {"arrived": at, "source": source or at})
     with wal.open("a") as f:
         f.write(json.dumps(record, sort_keys=True) + "\n")
         f.flush()
@@ -141,7 +147,7 @@ class Entry:
             kinds, names, at = list(verdict.kinds), list(verdict.names), request.get("time")
             return carried(recorded(self.key, self.wal, "identify", kinds, names, at))
         request |= {"actor": who.subject, "roles": list(who.claims)}
-        return json.dumps({"request": tagged_as(self.key, request)}).encode()
+        return json.dumps({"request": tagged_as(self.key, "request", request)}).encode()
 
     def __call__(self, plan):
         """Each call's ``(label, transactions)`` with its request, the last, through entry."""
@@ -350,7 +356,7 @@ class Carrier(GameApp):
     def forged(self, kind, value):
         """Whether a transaction is a request or record without entry's valid tag, or resent."""
         tagged = kind in ("request", "refusal")
-        return tagged and (value.get("nonce") in self.seen or not attested(self.key, value))
+        return tagged and not (attested(self.key, kind, value) and value["nonce"] not in self.seen)
 
     def _forged_tx(self, tx):
         return self.forged(*item(tx))
@@ -358,7 +364,8 @@ class Carrier(GameApp):
     def check_tx(self, request):
         kind, value = item(request.tx)
         if self._forged_tx(request.tx):
-            log = RESENT if value.get("nonce") in self.seen else FORGED
+            nonce = value.get("nonce")  # a malformed item's may not be hashable (WP35-C7e)
+            log = RESENT if isinstance(nonce, str) and nonce in self.seen else FORGED
             return abci.ResponseCheckTx(code=UNTAGGED, log=log)
         if kind in ("request", "refusal") and value["until"] < time.time_ns():  # the wall clock's
             return abci.ResponseCheckTx(code=UNTAGGED, log=EXPIRED)
@@ -389,7 +396,9 @@ class Carrier(GameApp):
             for t in txs
             if item(t)[0] == "refusal" and not (self._forged_tx(t) or self._past(t, now))
         ]
-        mine = [carried(signed(self.key, r | {"until": now + WINDOW})) for r in self.held]
+        mine = [
+            carried(signed(self.key, "refusal", r | {"until": now + WINDOW})) for r in self.held
+        ]
         return [*self._once([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
 
     def prepare_proposal(self, request):
