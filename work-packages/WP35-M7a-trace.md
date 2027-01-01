@@ -26,9 +26,11 @@ No private source was opened. No command was run inside a reference clone. No re
 | 03:09 | `Verified` swaps the rig slot's `identify` through `dataclasses.replace` and a fresh `Evaluator` | `Declared.binds` is a read-only mapping and the fills are taken when the evaluator is built; WP33's and `spec/`'s files stay unedited |
 | 03:09 | The file scan also looks for the credential in hex | The RPC takes transactions in hex; a scan for raw bytes alone would miss a hex copy in a log |
 | 03:10 | The gap test asserts the three stores found by a one-off run (block store, consensus log, transaction index) | Shows the scan finds the gap where it is, so the closed run's empty scan means something |
-| 03:11 | No contract text; one reading of C-B4.4 and C-B5.2 for his sight (the block keeps each call's actor and roles) | The block is the call's own record, as the ledger's events carry the actor; no later call reads it |
-| 03:11 | G-C1 (the tag key) traded in the page; G-C2 (WP33's application keeps a credential it is sent) placed as a C6 matrix row | The standing rule of 02:22; G-C2 is G-R2 on the harness, not a defect of WP33's fixed sequence |
-| 03:11 | The roles study's criterion 3 named as touched, with no rescore asked; WP32's engine trade not touched | The block's copy of actor and roles is the engine's and falls on every option alike; the mitigation changes nothing in the engine |
+| 03:11 | No contract text (one reading for his sight); G-C1 traded, G-C2 placed as a C6 row; the roles study's criterion 3 named with no rescore asked | The page's sections 4 and 7 |
+
+## The review's fix round (03:17)
+
+PM15's four fixes after a fresh review that passed: why `FinalizeBlock` may trust the carried actor, and what replay does not check (section 4); the reading for him quotes the two tests, says option (1) narrows them to the rig's own state, and adds option (3), a pseudonymous actor id, with its cost; the roles study sentence says the engine carries the actor and that WP33's blocks carry none; and three cuts (section 4's clause table, section 5's bullets, these 03:11 rows). The targeted checks were rerun (below).
 
 ## The proof, test first
 
@@ -57,3 +59,5 @@ $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with proto
 ```
 
 The vocabulary script takes a folder, so this trace's section 8 words were checked by eye. The page's pasted run is this last one.
+
+Rerun at 03:17, after the fix round: `ruff format --check`, 4 files already formatted; `ruff check --no-force-exclude`, all checks passed; the vocabulary check, 0 hits (13 terms); `test_no_local_paths.py`, 2 passed in 0.51s; `credentials_test.py`, 6 passed in 6.29s. The proof's code did not change, so the page keeps the 03:13 run.

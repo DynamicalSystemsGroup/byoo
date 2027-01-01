@@ -57,7 +57,7 @@ Each source was read on Fri 01 Jan 2027, between 03:07 and 03:10.
 
 **What enters the block:** that request, as submitted. It holds the call's identification result, never its credential.
 
-**Who verifies what.** The authority verifies the credential, at entry, once per call. The node verifies the tag: `CheckTx` refuses an untagged or altered request with code 5, "not from intake", and `ProcessProposal` rejects a block that holds one. A request sent straight to the node's RPC, in WP33's form or with a forged actor or widened roles, goes no further. Resolution reads the carried actor and roles in place of asking the authority: this is "the request waits with its actor and roles" (C-B5.29; `../../design/sequencing.md`, E-2).
+**Who verifies what.** The authority verifies the credential, at entry, once per call. The node verifies the tag: `CheckTx` refuses an untagged or altered request with code 5, "not from intake", and `ProcessProposal` rejects a block that holds one. A request sent straight to the node's RPC, in WP33's form or with a forged actor or widened roles, goes no further. Resolution reads the carried actor and roles in place of asking the authority: this is "the request waits with its actor and roles" (C-B5.29; `../../design/sequencing.md`, E-2). `FinalizeBlock` may trust the carried actor because an untagged request can be committed only by bypassing `ProcessProposal`, which under one validator only the custodian who runs the node can do. Replay checks no tag, so a block store edited offline is caught only by the engine's own checks: each block's hash links to the next, and the replayed app hash must match the one the next stored block carries.
 
 **What replay needs: the blocks alone.** `FinalizeBlock` checks no tag and asks no authority, so a replay needs neither the key nor the authority. It rebuilds the same state however the authority's answers or the key have changed since. The tag's check sits where the decision is made, at entry to the pool and to the block.
 
@@ -65,31 +65,15 @@ Each source was read on Fri 01 Jan 2027, between 03:07 and 03:10.
 
 **Several validators** (outside the one-validator bound). A validator that is not beside entry cannot share its HMAC key safely. The tag becomes a public-key signature, Ed25519 as CometBFT's own keys use, with entry's public key in the rig's configuration. That needs a library, so it is a recorded call when it arises (G-C1).
 
-**Each clause, now.**
+**Each clause, now.** Every clause of section 1's table holds under (a): C-B4.4 by the closed run's empty scan, C-B4.1 to C-B4.3 by entry's unit tests, C-B5.29 and C-B5.2 by entry itself, C-B4.8 because entry passes the credential to the authority unread, and C-B5.16 and C-P4.6 by the replay with no key and no authority (section 5).
 
-| Clause | Holds? | Why |
-|---|---|---|
-| C-B4.4 | yes | No block, no transaction, no index and no file of the node holds the credential, as it is or in hex (section 5). It lives only for the call, in entry |
-| C-B5.29 | yes | Dropped at entry; the request waits with its actor and roles; refusals at entry take M3's path |
-| C-B5.2 | yes | Each operation identified at entry for that call; nothing kept between calls that a later call reads |
-| C-B4.1, C-B4.2 | yes | Three replies; two refusal types, at entry (the proof's second test) |
-| C-B4.3 | yes | One subject under two issuers is two actors (the proof's first test) |
-| C-B4.5, C-B4.7 | yes | Roles from the declared mapping; an unmapped claim is ignored |
-| C-B4.8 | yes | Entry passes the credential to the authority unread; no form is assumed |
-| C-B5.16, C-P4.6 | yes | A replay with no key and no authority rebuilds the same app hash |
-
-**Whether a contract change is needed.** None, and no text is proposed. One reading is for his sight (R-15). The block, and so the node's stores, now keep each call's actor and roles. C-B4.4 says the base keeps no identity or assignment, and C-B5.2 says none is kept between calls. The reading: the block is the call's own record, read by a replay to rebuild that call and by no later call's identification, in the same way the ledger's events carry the actor (C-B3.18). Options for him, today's reading first: (1) the reading as stated; (2) "keeps no identity" covers the block store too, and blocks are pruned once a snapshot holds the state, which gives up replay from blocks (option (c)'s cost, without the credential).
+**Whether a contract change is needed.** None, and no text is proposed. One reading is for his sight (R-15). The block, and so the node's stores, now keep each call's actor and roles. C-B4.4 says the base keeps no identity or assignment, with the test "Run calls under two identities: afterward the rig holds neither"; C-B5.2 says none is kept between calls, with the test "Two calls under two identities: afterward the rig holds neither". The reading: the block is the call's own record, read by a replay to rebuild that call and by no later call's identification, in the same way the ledger's events carry the actor (C-B3.18). Options for him, today's reading first: (1) the reading as stated, which narrows both tests' "the rig holds neither" to the rig's own state, leaving out the block store; (2) "keeps no identity" covers the block store too, and blocks are pruned once a snapshot holds the state, which gives up replay from blocks (option (c)'s cost, without the credential); (3) the block carries a pseudonymous actor id, a keyed digest of the actor, in place of the actor. Resolution can scope identities by it (C-B5.26), but the rig then keeps the key that maps ids back to actors, itself a store of identities, the roles still sit in the block, and the events the pipeline receives need the actor itself.
 
 ## 5. The proof
 
 `proofs/credentials_app.py` builds option (a) on WP33's `FisheryApp`, subclassed with no edit. `Authority` is the file stand-in (P-7). `Intake` is entry. `Verified` refuses untagged requests and resolves each as its carried actor, replacing the rig slot's `identify` with one that reads the block. `proofs/credentials_test.py` was written first and failed (no module), then passed. The node tests run the cached CometBFT v0.38.17 on 127.0.0.1 with one validator. Each node is started and stopped by its own PID (`compare.started`), and each wait is on the node's state, never on a clock.
 
-- *Entry drops the credential and carries the actor and roles*, mapped from the claims, with an unmapped claim ignored and two issuers giving two actors.
-- *Entry refuses with each type and submits nothing*: credential not verified; authority unreachable.
-- *The node refuses a request entry did not tag*: WP33's form, a forged actor and widened roles each get code 5. A block holding a forged request is rejected. An application with no key admits none.
-- *Resolution reads the carried actor, and a replay needs no key*: two blocks give the same actors and the same app hash with the key and without it.
-- *The gap, on WP33's path.* A request holding a synthetic credential, committed through WP33's application: the block holds it. After the node stops, three stores under the node's home hold it: `data/blockstore.db`, `data/cs.wal` and `data/tx_index.db`.
-- *The gap closed.* Through entry, open the season and harvest 1. A forged request sent to the RPC is refused at `CheckTx`. No file under the node's home holds the credential, as it is or in hex. The blocks carry the actor. The node is then restarted on its stored blocks with a fresh application holding no key and no authority: it reaches the same sequence index, the same actors and the same app hash, and still no file holds the credential.
+The tests' docstrings say what each shows. The gap test finds a synthetic credential, sent through WP33's application, in the block and in three stores under the node's home: `data/blockstore.db`, `data/cs.wal` and `data/tx_index.db`. The closed run finds it in no file, as it is or in hex, before and after a restart that rebuilds the same actors and app hash with no key and no authority.
 
 The run of Fri 01 Jan 2027, 03:13, pasted whole:
 
@@ -125,4 +109,4 @@ Chosen: (i) now, with the RPC on 127.0.0.1 as WP33 already sets it; (ii) when a 
 
 **G-C2. WP33's application resolves a request that holds a credential and keeps it** (the gap test). It is G-R2 on the harness, not a defect of WP33's fixed sequence, whose requests carry none. C6 gives it a matrix row: on the node with entry, such a request is refused at `CheckTx`.
 
-**Evidence for past trades.** The roles study's criterion 3 (`../../design/trade-studies/roles.md`: byoo keeps no identity, assignment, credential or session; roles from the mapping, call by call) is touched: on the engine, each call's actor and roles sit in its block. Every option in that study shares this, since it belongs to the engine and not to the role check, so no cell moves and no rescore is asked; the reading goes to him (section 4). WP32's engine trade is not touched: the mitigation changes nothing in the engine.
+**Evidence for past trades.** The roles study's criterion 3 (`../../design/trade-studies/roles.md`: byoo keeps no identity, assignment, credential or session; roles from the mapping, call by call) is touched by the engine carrying the actor in each block, not by the role check. On WP33 as it stands no block carries an actor, because the rig slot fixes the warden; under (a) every block does. Every option in that study shares this, so no cell moves and no rescore is asked; the reading goes to him (section 4). WP32's engine trade is not touched: the mitigation changes nothing in the engine.
