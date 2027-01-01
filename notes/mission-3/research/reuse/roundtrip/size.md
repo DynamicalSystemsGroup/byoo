@@ -17,7 +17,7 @@ Each file's git blob hash equals the one GitHub's contents API gives for the pat
 
 The two imports the tag's source does not carry are named in the README: `google/protobuf/timestamp.proto` and `google/protobuf/duration.proto` come with the compiler, and `gogoproto/gogo.proto` is not used, its options being stripped.
 
-## Lines (`wc -l`, Fri 01 Jan 2027, 00:59)
+## Lines (`wc -l`, Fri 01 Jan 2027, 03:56; first counted at 00:59, recounted after U3's and U4's fixes)
 
 Hand code: the framing, the server, the generation step and the definitions' fetch.
 `node/configure.py` gained 13 lines and lost 3 (`proxy_address`, and `start` without the built-in application).
@@ -25,22 +25,23 @@ Hand code: the framing, the server, the generation step and the definitions' fet
 ```text
 $ wc -l bindings/__init__.py bindings/framing.py bindings/server.py bindings/generate.py node/definitions.py
       12 bindings/__init__.py
-      48 bindings/framing.py
-      72 bindings/server.py
+      51 bindings/framing.py
+     106 bindings/server.py
      111 bindings/generate.py
      103 node/definitions.py
-     346 total
+     383 total
 ```
 
 Hand tests, outside the bindings' cost but written with them:
 
 ```text
-$ wc -l tests/test_definitions.py tests/test_framing.py tests/test_generate.py tests/test_smoke.py
+$ wc -l tests/test_definitions.py tests/test_framing.py tests/test_generate.py tests/test_smoke.py tests/test_server.py
       69 tests/test_definitions.py
-      58 tests/test_framing.py
+      64 tests/test_framing.py
       77 tests/test_generate.py
       75 tests/test_smoke.py
-     279 total
+      69 tests/test_server.py
+     354 total
 ```
 
 Generated, counted apart; the service module is generated but never imported, since the transport is the length-prefixed TCP connection (README):
@@ -70,4 +71,4 @@ Read from each package's PyPI page through its JSON record (`https://pypi.org/py
 
 grpcio's one other requirement, typing-extensions, is already in `uv.lock` (4.16.0), so the overlay adds nothing else.
 At run time the application needs protobuf alone; grpcio-tools and grpcio serve generation and its test.
-websockets has no requirements of its own. Only the worker's run imports it, so the tests run without it and `compare_worker.py` needs it; it is pinned in `worker.md`'s command, which U6 folds into `run.sh` and the README.
+websockets has no requirements of its own. Only the worker's run imports it, so the tests run without it and `compare_worker.py` needs it; it is pinned in `worker.md`'s command, which U6 folded into `run.sh` and the README.
