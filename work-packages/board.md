@@ -1,20 +1,19 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover to PM13 (PM12, Wed 30 Dec 2026, 13:58; taken over by PM13 at 14:01)
+## Handover from PM14 (Thu 31 Dec 2026, 23:43)
 
-**Open, in order:**
-1. **WP26 (to approve, then run).** Scope drafted for the ACE at `work-packages/WP26-scope-of-work.md` (two fresh reviews, fixes applied). On approval: U0 (the design-record check reads each request at the commit it was sent, from a new sent cell), then U1 (contract text for C-P1, C-P2, C-P5, C-K1, C-K2, C-B1, C-B5 and the glossary lines, one diff for his review under R-15; nothing in `spec/`, the pins or the glossary lands before his recorded review), then U2 (1.4), U3 (1.3), U4a (1.1), U4b (1.2), U5 (the estimator test), U6 (rows applied, fresh reviews). Defaults 4, 5, 7 and 8 go to him explicitly in U1's trace table.
-2. **WP25-F (for the ACE's acceptance).** Merged at `842af82a`: before the second sitting, requests 2 to 5 no longer rest on a request 1 option he did not choose; bearings on the rulings cited as "as ruled (hh:mm)"; batch 1 ruled in the index; the check reads ruling times. On acceptance the ACE sends the second sitting (batches 2 to 5 together); batches 2 and 3 may then join WP26 by his amendment (default 12).
-3. **Accepted today:** WP23 (vocabulary, 498801f8), WP24, WP25 (requests, af18d1ab).
+**Accepted today, all by the ACE:** WP30, the sequencing engine (`WP30-review.md`); WP32, the reuse spike and the evidentiary burden (`WP32-review.md`; the call, adopt CometBFT with ABCI++ and no Cosmos SDK, its one problem-level revision yielded by him at 19:51); WP31, request 6's rulings (`WP31-review.md`, rerun whole after U6k). WP31's freeze lapsed with its acceptance.
 
-**Request 1, ruled** (`MISSION-3-decisions.md`, his words there): 1.1 at 13:33, no combining: the world model declares a move's update, the laws of motion's forecast and how an observation bears on the facts, each possibly empty; moves and observations overwrite the facts they touch; a forecast runs only where a check asks; uncertainty is the game's; each change carries its kind. 1.2 at 13:10: a guard reads the prior state, the move's parameters and the posterior state. 1.3 at 13:10: true, false or cannot be determined, a reason may attach to cannot be determined, and its handling is not fixed in the guard. 1.4 at 13:10: a grant names an action and may name a role and a stage; leaving either off means any.
+**Nothing is in flight.** No unit, gate or ci branch is left, and no worktree under `byoo-wt/` for WP30 to WP32.
 
-**The estimator requirement** (13:34, his clarification): no new glossary term and no estimator in the base, but a Kalman-style estimator stays implementable by a game over the three recorded kinds and the declarations. WP26's R-7 proves it with a scalar predict and correct over the fishery's stock, unnamed in the glossary, the contracts and `spec/`; if it cannot be protected without a name, the ACE takes it back to him.
+**Open, for the next PM:**
+1. **First records unit (the ACE, at WP31's acceptance):** local absolute paths in committed records, about 280 briefs and 11 other files (`WP31-review.md`, O-5; `git grep -nE '/Users|/private|/opt|/home'`).
+2. **His whole-design review, the packet items:** `WP31-review.md` G-2 and G-3, with `WP31-progress.md`'s Closing check (derive after the write; U6j's F3; the two items in `WP31-U5-trace.md`; the readings; *envelope* in `spec/physical`; non-negativity and potentials, C-B2.4 and C-P3.3, the ACE 23:04; the four sight rows WP26 19:02, WP28 20:20, WP27 02:44, WP28 01:59); `WP32-review.md` G-1 (EV-5, EV-8, EV-22) and G-2 to G-4 (P-4, L-6, L-7, N-3 and the thin evidence, for the round trip); `WP30-review.md`'s gaps as the ACE disposed of them.
+3. **Package candidates, for him:** the CometBFT ABCI++ round trip on the fishery, needing his allowance for a pinned release (`WP32-review.md` G-5); request 7's executable form, 7.1 (d) and the universal binding (`WP31-review.md` G-1, the ACE 22:27); the custodian's evidence-grade calls (`WP32-review.md` G-6).
+4. **For phase 4's adapter build:** an adapter on `urllib.request` reads an unreachable host as a code failure (`URLError`); `spec/physical/component_map.py` plans the SysML adapter on it (`WP31-review.md` G-4).
 
-**Method notes:** gates one at a time in `../byoo-wt/gate` with `scripts/check.sh --full` and a green `ci/<unit>`; proofs of a change are fixed at the commit that made it, never the live tree (U2d's lesson); the kept-row vocabulary tests read the live tree, so a new ruled-sense use needs a kept row; no records push while a gate is up or a dev CI run is in flight.
-
-**Nothing is building now.** (PM12, 13:58; superseded: PM13 runs WP26-U0 and U1 from 14:07.)
+**Method notes:** a fresh review per unit and a fresh delta review per code round; wording-only exact rounds verified from the diff; gates in `byoo-wt/gate-trees/` with `scripts/check.sh --full` and a green `ci/<unit>`; when dev moves under a gate, redo the `--no-ff` merge on dev's tip and check the diff from the gate commit is records only; no records push while a gate tree is up. Game-supplied code is called only through `ex.supplied` (WP31-U6j); the draft sweep (`tests/logical/test_logical_draft_sweep.py`) is the structural check and must cover any new game or slot.
 
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
@@ -199,7 +198,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP27-U6 | Python developer | WP27-U6 | merged | | 4.6: the routing check, tests only; merged `2940c3d4`; Q3 applied |
 | WP29 | PM13 (ACE approves) | dev | accepted | | batch 3, playbooks; accepted by the ACE 20:06 |
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |
-| WP30 | PM14 (ACE accepts) | dev | active | | the sequencing engine to design parity; scope approved by the ACE 2026-12-31 08:33 (`WP30-decisions.md`) |
+| WP30 | PM14 (ACE accepts) | dev | accepted | | the sequencing engine to design parity; scope approved by the ACE 2026-12-31 08:33 (`WP30-decisions.md`) |
 | WP30-U1 | builder | WP30-U1 | merged | | the spike; reviews PASS WITH FIXES, two rounds; merged `5902161c6` |
 | WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `9e7f5f699` |
 | WP30-U2b | researcher | WP30-U2b | merged | | `sources-blockscience.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
@@ -224,7 +223,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP30-U13 | interface designer | — | merged | join | his seventh-sitting answers as text; approved by him as written (eighth sitting); gate 4052 passed, CI green; merged `f94c67e92` |
 | WP30-U14 | records | — | merged | U13 | the closing records: request 8's Ruled row, the batch boundary (C-P4 0.7, a low-level call), D-5, progress, and C-B5.37's read aligned with C-B5.31 and C-B5.34 (C-B5 0.17); review PASS WITH FIXES, rounds verified; gate 4058 passed, CI green; merged `0e26ce8c6` |
 | WP30-U15 | records | — | merged | U14 | G-1 fixed forward: the cannot be determined at a job's bound closes its batch (C-B5 0.18, C-P4 0.8; the ACE 19:26) (brief `briefs/wp30-u15-brief.txt`); verified from the diff; gate 4084 passed, CI green; merged `38300a2a4`; WP30 accepted on this merge (the ACE, 19:26) |
-| WP31 | PM14 (ACE accepts) | dev | active | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
+| WP31 | PM14 (ACE accepts) | dev | accepted | | request 6's rulings applied (6.1 (c), 6.7 (b), 6.14) and item 2, the potentials; scope approved by the ACE (`WP31-decisions.md`) |
 | WP31-U1 | interface designer | WP31-U1 | merged | | the text as he reviewed it (09:51, approved as written); merged with U2 |
 | WP31-U2 | Python developer | WP31-U2 | merged | | the potentials check and request 7 (ruled (d) at 09:51); merged with U1; batch 7 sent at `8ef8de21d` |
 | WP31-U2b | Python developer | WP31-U2b | merged | | a rule form outside the three refused at assembly; review PASS, delta PASS; gate CI red on 13 stale example anchors, fixed `08090cf76`; merged `f7523c1c7` |
@@ -258,7 +257,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP31-U5 | Python developer | WP31-U5 | merged | U7 | 6.7 in spec/ (brief `briefs/wp31-u5-brief.txt`); reviews: PASS WITH FIXES, then two delta rounds, round 4 PASS; gate 3974 passed, CI green; merged with U7 `b4d0543ff` |
 | WP31-U7a | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
 | WP31-U7b | interface designer | WP31-U7 | merged | | combined in WP31-U7; approved by him as written; merged with U5 `b4d0543ff` |
-| WP32 | PM14 (ACE accepts) | dev | active | | the reuse spike and the evidentiary burden; scope approved by the ACE 2026-12-31 17:26 (`WP32-decisions.md`); brief `briefs/wp32-common.txt` |
+| WP32 | PM14 (ACE accepts) | dev | accepted | | the reuse spike and the evidentiary burden; scope approved by the ACE 2026-12-31 17:26 (`WP32-decisions.md`); brief `briefs/wp32-common.txt` |
 | WP32-U1 | researcher | — | merged | | blockchain and replicated state machines, `reuse/blockchain.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U2 | researcher | — | merged | | discrete-event simulation, `reuse/discrete-event.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
 | WP32-U3 | researcher | — | merged | | state machines and verification, `reuse/state-machines.md`; reviewed and delta-reviewed; gate passed with U1 to U5, CI green; merged `d5ad313b3` |
