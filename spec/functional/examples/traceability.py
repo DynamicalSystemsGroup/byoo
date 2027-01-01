@@ -83,7 +83,7 @@ The held cases C and x₀ come from the run's initial state. Everything is synth
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, is_dataclass, replace
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -159,9 +159,22 @@ def _order(k: object) -> str:
         return ""
 
 
+def _within(v: object, n: int = 64) -> bool:
+    """Whether ``v`` is nested at most ``n`` deep: a fixed bound, never the interpreter's recursion limit."""
+    if is_dataclass(v) and not isinstance(v, type):
+        v = [getattr(v, f.name) for f in fields(v)]
+    elif isinstance(v, Mapping):
+        v = [*v.keys(), *v.values()]
+    if not isinstance(v, list | tuple | set | frozenset):
+        return True
+    return n > 0 and all(_within(x, n - 1) for x in v)
+
+
 def _logged(v: object) -> bool:
-    """Whether Log can hash ``v``: it has a canonical form, every number in it is finite, and it is not nested
-    too deep to serialise."""
+    """Whether Log can hash ``v``: it is nested within the bound, has a canonical form and every number in it is
+    finite."""
+    if not _within(v):
+        return False
     try:
         ex._dump(ex.canonical(v))  # Log's own serialisation, so the two cannot drift
     except (TypeError, ValueError, RecursionError):
