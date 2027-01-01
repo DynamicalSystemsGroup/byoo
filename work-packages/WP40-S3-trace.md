@@ -55,3 +55,38 @@ $ uv run --frozen ruff format --check notes/mission-3/games/media_outlet/spike.m
 $ uv run --frozen pytest -q tests/scripts/test_no_local_paths.py
 2 passed
 ```
+
+## S3b: the production lifecycle
+
+Unit S3b (PM15's brief of Fri 01 Jan 2027): the outlet's production lifecycle (sourcing and choosing topics, contributors, writing and editing, distribution, marketing and growth, and the measures feeding back), folded into the spike. Worktree `WP40-S3b`, cut from `affc26d93`.
+
+**What was read.** S25 to S33 of the spike's section 1, all on Fri 01 Jan 2027, all public. S25 (Harcup and O'Neill) was read in full text, the CC BY 4.0 copy in the White Rose repository; S27 (Lamot and Van Aelst) as its abstract, in the published version on the University of Antwerp's site; S28 (Duffy) as the author's manuscript in Nanyang Technological University's repository, whose copy shows no year or volume, so none is given; S26 (Welbers et al.) as its abstract only. S29 to S31 were read through a fetch tool; S30 reports two surveys that were not read; S32 and S33 are Nieman Lab reading-list excerpts, and the pieces they point to were not read. Ferrer-Conill and Tandoc (2018) is cited only as S28 reports it.
+
+**Tried and not used.** The publisher's page for S25 (HTTP 403); the VU Amsterdam portal for S26 (HTTP 403); a library record for S28's year (timed out); searches for an open study of the editorial workflow found copy-desk material only, so S29 stands for that stage. No bot check or sign-in was passed, and search snippets were used only to find pages.
+
+**Calls.**
+
+| Time | Call | Reason |
+|---|---|---|
+| 17:59 | The lifecycle gets its own table (spike 2.5), and the roles, failure modes, action situation rows, H1 and the sketch take what it adds | The brief: fold into each, keep the sketch simple |
+| 17:59 | The sketch adds one stage, *proposed*, where the editor chooses the topic and records the news values weighed as words | S25's values and S28's gatekeeping; the stage and the words are the designer's |
+| 17:59 | Left out as the designer's, and marked so: sourcing and the news subsidy, recruiting and paying contributors, a separate copy desk, paid acquisition and referral rewards | Simple, not simpler: each stays in the world or shows through H1's attribution (S16) |
+| 17:59 | Open questions 11 (the numbers at the moment of choice) and 12 (news values as words) added | S26 and S27 show clicks moving selection; whether the editor sees them is a grant the game unit picks |
+| 18:00 | The head table gains an "Extended" row for S3b | So the record says which unit wrote which part |
+
+**Checks.** Run after `git add`; the output follows.
+
+Run at 18:00 on Fri 01 Jan 2027, after `git add`.
+
+```text
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ grep -i -E '<the thirteen listed words>' spike.md WP40-S3-trace.md
+(no match; exit 1)
+$ grep -i -w -E 'verdict|protocol|measurement|operator|win|score' spike.md
+(no match)
+$ uv run --frozen ruff format --check notes/mission-3/games/media_outlet/spike.md work-packages/WP40-S3-trace.md
+2 files already formatted
+$ uv run --frozen pytest -q tests/scripts/test_no_local_paths.py
+2 passed
+```
