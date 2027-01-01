@@ -1,0 +1,12 @@
+WP32-U6b: the recommendation weighed again with CometBFT's three contract changes counted acceptable to him (the ACE, WP32-decisions, Thu 31 Dec 2026, 19:30; his words in notes/inputs/sequencing-engine.md). Writer: researcher. Branch WP32-U6b in byoo-wt/WP32-U6b, from dev. Files: notes/mission-3/research/reuse/recommendation.md, and README.md (same folder) only if its summary of the call changes; a trace work-packages/WP32-U6b-trace.md. No contract is edited (R-4); nothing under spec/, tests/ or scripts/; WP32-U7's files (proofs/) untouched.
+
+The three changes now counted acceptable: readings entering the order before the move that reads them (C-B5.34, C-B5.35); state rebuilt by replaying the log (C-P4.6, C-B3.17); a rig on several machines or custodians (C-B5.23).
+
+Do:
+1. Reweigh CometBFT with those three costs removed from its cost, so its cost in the ranking is the rest of it: no maintained Python path to ABCI++ (check evidence.md and blockchain.md for what is recorded; cite it), running a consensus node, a block per batch under the null, and admission still built inside its application. Give Cosmos SDK the same reweigh.
+2. The call (adopt, wrap or build) follows the evidence. Do not steer it either way: state the reweighed ranking and the call it gives, with the deciding reasons, and where the evidence is thin say so.
+3. If the call becomes adopt (or wrap around CometBFT), state what WP32-U7's proof leaves unproven for that path, and name a Python ABCI++ round trip as the proof it would need; do not run it in WP32 (no downloads, no installs).
+4. Keep the recommendation's existing structure; change only what the reweigh changes; keep the TLA+ and Hypothesis reasoning where it still holds. Cite his input as recorded (WP32-decisions 19:30), synthesized, never quoted outside notes/inputs and decisions files.
+5. Trace: each changed section, old reading and new, and the reasons.
+
+Checks: the vocabulary check with --base notes/mission-3/research/reuse (only evidence.md's known lines may report); the full prose check; uv run --frozen pytest tests/scripts/test_research_record.py tests/scripts/test_record_pointers.py -q; ruff format --check .; no local absolute paths. Rules: no AI attribution; no amend, reset, rebase or stash; stage named files only; don't push; one commit; times from TZ=America/New_York date. Report the hash, the reweighed ranking and call, and merge-tree against origin/dev clean.
