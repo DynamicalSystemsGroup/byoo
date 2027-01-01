@@ -21,13 +21,13 @@ The unit writes the call of `notes/mission-3/research/reuse/recommendation.md` o
 2. **Without the Cosmos SDK**, against the ACE's default pick. The records say the SDK's application is a Go module, rewriting the Python specification, and that it brings tokens, fees and gas that permissioned players do not pay; ABCI++ allows an application in any language. Its added parts (entry checks, a counter, spans) are low-level pieces the application can carry. The file says so and names the gap (whether fees and gas can be set aside) and the condition that would take the SDK (a Go application acceptable).
 3. **The call is adopt despite the thin points.** No maintained Python path, a block per request under the null and a node to run are all recorded, and none is measured. Under 19:33 none is a ruling; each is what the round trip tests, and a failed round trip is the first thing named as changing the call.
 4. **The fallback names no single option.** On the records, neither Temporal nor the eventsourcing library carries one sequence across cases, so a failed round trip leads to weighing options 2 to 4 again, with that part byoo's code either way.
-5. **P-4 is left a gap for him, not read as met.** No record examines fusion by policy in any engine.
+5. **P-4 is left a gap for him, not read as met.** No record examines, for any engine, the fusion the world model declares.
 6. **L-5 is listed though the null could be kept as is**, since batch closing moves from C-P4.8's criteria to the consensus round either way.
 
 ## Left out
 
 - No contract, `spec/`, `tests/`, `scripts/` or `proofs/` file was touched (R-4); no proof was run.
-- The scope's R-4 bounds U7's proof to D-2's top one or two candidates. The trade has no ranks, and U7 proves the verification aids; the adopted engine's proof is named here and left to a later package, as PM14 relayed. That is for the ACE.
+- The scope's R-4 bounds U7's proof to D-2's top one or two candidates. The trade has no ranks, and U7 proves the verification aids; the adopted engine's proof is named here. The ACE ruled that R-4 stands as written and is met by U7, that WP32 adds no CometBFT proof, and that the round trip goes to him as a package candidate at his review of the whole design, with no scope amendment (`WP32-decisions.md`, 19:43).
 
 ## Checks
 
@@ -36,6 +36,15 @@ The unit writes the call of `notes/mission-3/research/reuse/recommendation.md` o
 - `uv run --frozen ruff format --check .`: 355 files already formatted.
 - `uv run --frozen pytest tests/scripts/test_research_record.py tests/scripts/test_record_pointers.py -q`: 204 passed.
 - No local absolute path in either file.
+
+## Review round (PASS WITH FIXES)
+
+Thu 31 Dec 2026, 19:50 (`TZ=America/New_York date`), one commit on `474f0ad15` covering U6b and U6c. For U6c:
+
+- **G-1.** Actuation after commit was wrongly read as no revision. `FinalizeBlock` cannot actuate, so every write would reply queued, with applied or stale arriving later as a signal, against C-B5.37's atomic write (his ruling 8.4, `MISSION-3-decisions.md`, 14:46, clarified at 15:00), C-B5.14's stale test at actuation and C-B5.35's actuation in sequence order. It is now W-1, **problem-level, for him**, with the gap that a write's reply waiting for its receipt's index is not examined. The opening, the revision list and `README.md`'s index row now name it, and a declined W-1 is added to what would change the call. I checked C-B5.37's text at `origin/dev` before writing it.
+- **G-2.** L-6, the refusal link: an event with no index links into its case's chain, though no block carries it and `CheckTx` is local to a node, so it is not rebuilt under L-2 replay and the nodes differ under L-3; either the link is revised or the heads persist outside block replay, the choice open (gap). L-7, the clock: a deterministic application reads block time, which C-P4.8's time criteria, C-B2.6's job bound, C-P4.11's bounds and C-P4.12's spans use (gap). The thin list adds W-1, L-6, L-7 and no user list read; option 1's low-level cell names L-6 and L-7.
+- **G-3.** The proof paragraph, section 3 and the trace's *Left out* cite the ACE's 19:43 row: R-4 stands and U7 meets it; the round trip is a package candidate at his review of the whole design, needing a pinned CometBFT release (his to allow) and byoo's own bindings.
+- **Non-blocking.** L-5 cites C-B5.31; the fallback reads "none fixes one sequence across cases before resolution, with a pool and batches"; section 2's first reason names that sequence a function of the engine; judgement 5 avoids a section 8 word.
 
 ## Size
 
