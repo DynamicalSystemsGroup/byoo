@@ -22,9 +22,15 @@ from pathlib import Path
 
 PREFIX = "https://github.com/cometbft/cometbft/releases/download/"
 
-# The tag and the SHA-256 of each archive used, as TAG.md records them. Empty until the tag is ruled
-# (TAG.md): the script refuses to fetch anything while it is empty.
-PIN: dict = {}
+# The tag and the SHA-256 of each archive used, as TAG.md records them (the ACE's ruling, WP33-decisions,
+# Fri 01 Jan 2027, 00:36). Each is matched against the release's SHA256SUMS-0.38.17.txt at fetch time.
+PIN: dict = {
+    "tag": "v0.38.17",
+    "sha256": {
+        "darwin_arm64": "0809221df1ed6b1471b266a8bbdc673331c7ac45f26c20af91bb383e3e6457a5",
+        "linux_amd64": "ca4d7ca0df296e092462edc92a3f07a4cd1e6c0366516e382a0726b522806f38",
+    },
+}
 
 _TAG = re.compile(r"v[0-9]+\.[0-9]+\.[0-9]+")
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -131,12 +137,12 @@ def fetch(tag, platform=None, cache=None, expected_sha=None):
 
 def main():
     """Fetch the pinned tag; print the binary's path, or why the writer stops."""
-    if not PIN:
-        print("no tag is pinned yet (TAG.md): nothing fetched", file=sys.stderr)
-        return 2
     key = platform_key()
+    if key not in PIN["sha256"]:
+        print(f"no SHA-256 is recorded for {key} (TAG.md): nothing fetched", file=sys.stderr)
+        return 2
     try:
-        binary = fetch(PIN["tag"], key, cache_root(), PIN["sha256"].get(key))
+        binary = fetch(PIN["tag"], key, cache_root(), PIN["sha256"][key])
     except ChecksumMismatch as err:
         print(
             f"checksum mismatch, {err}. The archive was deleted and no other tag is tried: "

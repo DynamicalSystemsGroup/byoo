@@ -1,8 +1,8 @@
-# WP33-U2: trace of the pinned node's fetch (stopped at the tag)
+# WP33-U2: trace of the pinned node, its fetch and its profile
 
 The unit writes `notes/mission-3/research/reuse/roundtrip/` (`node/`, `tests/`, `run.sh`, the README stub) under the WP33 scope (D-2; R-1, R-2, R-3) and its briefs, `work-packages/briefs/wp33-common.txt` and `wp33-u2-brief.txt`. Worked in the worktree `WP33-U2`, cut from dev at `da7c06921`. Recorded Fri 01 Jan 2027, 00:34 (`TZ=America/New_York date`).
 
-**Stopped at step 1.** The latest stable release, v0.40.1, publishes no binary and no checksum file, so the allowance's one release binary of the latest stable release cannot be fetched, and choosing another tag would be trying another tag. Returned to the PM for the ACE, with the options in `node/TAG.md`. No binary or archive was downloaded or run; `configure.py` and `test_node.py` (steps 3 and 4) wait for the tag, whose configuration reference gives their keys.
+**Stopped at step 1, then resumed at 00:37 on the ACE's ruling (below).** The latest stable release, v0.40.1, publishes no binary and no checksum file, so the allowance's one release binary of the latest stable release cannot be fetched, and choosing another tag would be trying another tag. Returned to the PM for the ACE, with the options in `node/TAG.md`. No binary or archive was downloaded or run; `configure.py` and `test_node.py` (steps 3 and 4) wait for the tag, whose configuration reference gives their keys.
 
 ## What was read
 
@@ -48,6 +48,33 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
 2 passed
 $ git ls-files notes/mission-3/research/reuse/roundtrip | grep -Ei '\.(tar|gz|zip)$|/cometbft$'
 (no match)
+$ grep -rn 0.0.0.0 notes/mission-3/research/reuse/roundtrip
+(no match)
+```
+
+## Resumed: the tag v0.38.17 (00:37)
+
+The ACE ruled option (b), v0.38.17 (`WP33-decisions.md`, Fri 01 Jan 2027, 00:36), relayed by PM15 with four steps: pin it, record the gap in the README, open `findings.md` with F-1, then steps 3 to 5 of the brief.
+
+- **Read** (public, Fri 01 Jan 2027, 00:37 to 00:39): at the tag, `config/toml.go` (the configuration reference: `proxy_app`, `[rpc] laddr`, `grpc_laddr`, `pprof_laddr`, `[p2p] laddr`, `pex`, `[mempool] type`, `[consensus] create_empty_blocks`, `[instrumentation] prometheus`), `config/config.go` (the defaults: the RPC on 127.0.0.1, P2P on every address, which the profile overrides), `CHANGELOG.md` and `proto/tendermint/abci/types.proto` (the priority mempool and `CheckTx`'s `priority` removed in v0.38), `consensus/state.go` (`needProofBlock`) and `abci/example/kvstore/kvstore.go` (its app hash).
+- **Calls.** (1) The idle height expected is 1: block 1 is always made at the initial height, and kvstore's app hash after an empty block equals the eight zero bytes its `InitChain` gives, so no proof block follows. (2) With `--proxy_app=kvstore` the application runs inside the node, so no ABCI listener exists; `proxy_app` is still set to 127.0.0.1 for U4. (3) The listening addresses are read with `lsof` on the node's own PID; the test skips with a reason where `lsof` is absent. (4) Free address numbers are taken from the standard library's HTTP server bound to 127.0.0.1 and closed, since the prose check flags the usual module's name even in code. (5) The node is stopped by its PID (SIGTERM, then SIGKILL after 15 s), and its home is a `tempfile.TemporaryDirectory`, removed after.
+- **Test first.** `test_node.py` failed on import (`cannot import name 'configure'`) before `configure.py` was written. The first real run (00:39:39) found a defect: the section pattern missed `[p2p]`, whose name holds a digit (`[rpc] laddr found 2 times`); fixed, and the run repeated.
+- **The one download** (00:39:39): `cometbft_0.38.17_darwin_arm64.tar.gz`, 9,334,882 bytes, SHA-256 `0809221df1ed6b1471b266a8bbdc673331c7ac45f26c20af91bb383e3e6457a5`, equal to `SHA256SUMS-0.38.17.txt` and the pin; `cometbft version` prints 0.38.17. Later runs reused the cache. A manual `cometbft init` in a scratch folder, to read the written configuration, was removed after.
+
+```text
+$ sh notes/mission-3/research/reuse/roundtrip/run.sh
+Fri Jan  1 00:40:26 EST 2027
+~/.cache/byoo-cometbft/v0.38.17/cometbft
+............                                                             [100%]
+12 passed in 13.81s
+$ pgrep -fl byoo-cometbft/v0.38.17/cometbft
+(none: no node left running)
+$ uv run --frozen ruff format --check notes/mission-3/research/reuse/roundtrip
+8 files already formatted
+$ uv run --frozen ruff check <roundtrip>/node/*.py <roundtrip>/tests/*.py
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/reuse/roundtrip
+vocabulary: no listed word in notes/mission-3/research/reuse/roundtrip (13 terms, 0 allowed hits)
 $ grep -rn 0.0.0.0 notes/mission-3/research/reuse/roundtrip
 (no match)
 ```

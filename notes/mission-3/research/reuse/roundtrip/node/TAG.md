@@ -1,4 +1,6 @@
-# The pinned tag (R-2): not yet pinned, returned to the ACE
+# The pinned tag (R-2): v0.38.17
+
+**The tag is v0.38.17** (https://github.com/cometbft/cometbft/releases/tag/v0.38.17, published 3 Feb 2025), the ACE's ruling on option (b) below (`work-packages/WP33-decisions.md`, Fri 01 Jan 2027, 00:36), which revises the 00:21 row's "latest stable release", the ACE's own condition; every other condition stands. The asset for this machine is `cometbft_0.38.17_darwin_arm64.tar.gz`, SHA-256 `0809221df1ed6b1471b266a8bbdc673331c7ac45f26c20af91bb383e3e6457a5`; for Linux CI machines, `cometbft_0.38.17_linux_amd64.tar.gz`, SHA-256 `ca4d7ca0df296e092462edc92a3f07a4cd1e6c0366516e382a0726b522806f38`; both as `SHA256SUMS-0.38.17.txt` gives them, and `fetch.py` matches each against that file at fetch time. The gap to v0.38.27 is recorded in the README.
 
 Read on Fri 01 Jan 2027, 00:31 to 00:33 (`TZ=America/New_York date`), from the releases page, https://github.com/cometbft/cometbft/releases, through `gh api repos/cometbft/cometbft/releases` (read only), and the project's README on its default branch.
 
@@ -19,8 +21,6 @@ Every one of these carries `PrepareProposal`, `ProcessProposal` and `FinalizeBlo
 | v1.0.1 | `SHA256SUMS-1.0.1.txt` | `cometbft_1.0.1_darwin_arm64.tar.gz`: `846221698d4717306967ceb1d2f4ef54ef0cd597a8db388efee945d1c5b9d21e` | `cometbft_1.0.1_linux_amd64.tar.gz`: `9cb91ec0be0c47b69c7ce254665d006c5d9656ba5acae2d6fd836d4d9bcba61a` |
 | v0.38.17 | `SHA256SUMS-0.38.17.txt` | `cometbft_0.38.17_darwin_arm64.tar.gz`: `0809221df1ed6b1471b266a8bbdc673331c7ac45f26c20af91bb383e3e6457a5` | `cometbft_0.38.17_linux_amd64.tar.gz`: `ca4d7ca0df296e092462edc92a3f07a4cd1e6c0366516e382a0726b522806f38` |
 
-## Why no tag is pinned
+## Why the ruling was needed
 
-The allowance (`MISSION-3-decisions.md`, 00:21) names one official release binary of the latest stable release. The latest stable release publishes no binary, so the condition cannot be met as written, and choosing another tag would be trying another tag. Nothing was downloaded but the two checksum files' text, read to record them. `fetch.py`'s `PIN` stays empty, and the script refuses to fetch while it is.
-
-The ruling needed, one of: (a) v1.0.1, the highest version with binaries, outside the supported line and with the stray uploads above; (b) v0.38.17, the newest supported release with binaries, nine patches behind; (c) v0.40.1 built from its source, which needs a Go toolchain the allowance does not cover.
+The 00:21 row names one official release binary of the latest stable release. The latest stable release publishes no binary, so the condition could not be met as written, and choosing another tag would have been trying another tag. The writer stopped, downloaded nothing but the two checksum files' text, and returned the choice to the ACE with three options: (a) v1.0.1, the highest version with binaries, outside the supported line and with the stray uploads above; (b) v0.38.17, the newest supported release with binaries, nine patches behind; (c) v0.40.1 built from its source, which needs a Go toolchain the allowance does not cover. The ACE chose (b) and refused (a) and (c). That recent releases ship no binaries is finding F-1 (`../findings.md`).
