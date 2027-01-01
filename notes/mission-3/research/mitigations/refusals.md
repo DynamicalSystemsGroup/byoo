@@ -117,3 +117,22 @@ Chosen: (i) now, in the harness, and (iii) at phase 4, when (i) becomes the call
 **G-R2** is placed in a WP35-M7 unit of its own (section 1).
 
 **Evidence for past calls.** Under (b) a refusal makes a block when nothing else is pooled. An untrusted caller sending malformed requests therefore makes blocks, which bears on PC1's "blocks only on traffic" and on F-2's second revisit trigger (M1's page). The ledger study's criterion 4 (S5, `../../design/trade-studies/ledger.md`: no store, a head per chain as working state) is unchanged by this evidence, since the heads stay working state, now rebuilt from the blocks, so no rescore is asked.
+
+## 8. Since C3b: F-4 reaches a game's facts (the standing rule of 02:22 (2))
+
+Added on Fri 01 Jan 2027, 04:43, by WP35-M7c; sections 1 to 7 stand as written, section 3's table included.
+
+**The evidence.** WP35-C3b (`../reuse/roundtrip/coverage/matrix-c3b.md`, the C-P1.9 row; `stock_gauging_entry.refused`, line 4). A move's update reads the move's time (C-P1.9), and in version 1 the base's time is the resolution index $n$ (C-B3, item (b)). Stock gauging's law of motion counts in resolutions. After entry has refused two calls, the next harvest is $n$ 3 on the base and $n$ 1 on the node, so the level it carries and writes differs: 69.93 against 46.00. The node's is the contract's (C-B5.29, C-B5.33). So F-4's renumbering is not confined to $n$: wherever a fact reads the move's time, `spec/` and the node write different facts after any refusal at entry.
+
+**What still removes it.** F-4's smallest change, `spec/` splitting entry from resolution at phase 4 (section 4), removes it, since the base then gives no $n$ to a refusal at entry. M5's clock item (`time.md`) does not, as designed: it carries the base's clock for batches and bounds, and a move's time stays $n$ under version 1. Reading the move's time from the clock item instead would change what C-P1.9's "the move's time" is, which is his (R-15), and is not needed.
+
+**The calls that rest on "$n$ up to renumbering".**
+
+1. *This page, section 4*, "Proposition 3 already compares $n$ up to the renumbering of refused resolutions": true of $n$, not of the facts. It now reads with this section: the split is needed before the base can stand beside the engine for any game whose update reads the move's time, and until then each such line is F-4's (as C3b records).
+2. *The design record*, `../../design/sequencing.md`, section 9, item 1, says the same. E-2's decision (no index at entry) is the contract and stands; its reason is incomplete. Reported to the PM for the record's owner: the sentence should add that facts read through the move's time are renumbered with it, so the base and the engine agree only once both number alike.
+3. *Proposition 3*, `notes/mission-2/functional/spec.md`, compares an interleaved run with the serial run of its actuated moves, "with the index $n$ compared up to the renumbering of the refused resolutions". Its premises do not exclude a move update that reads $n$; where one does, the serial run writes other values, so "the same actuated writes" fails. Reported to the PM for reopening: the evidence is C3b's run; the proposition gains the premise that no move update reads the index, or compares facts read through it up to the same renumbering. Of the two repairs, only the second leaves the claim whole and changes no contract's meaning: "no move update reads the index" narrows the proposition to games without such updates, though C-P1.9 permits them and stock gauging is one, so that repair is contract meaning and his (R-15); comparing facts read through $n$ up to the same renumbering as $n$ narrows nothing.
+4. *F-4's row in `findings.md`* ("none to the design") stands: the node meets C-B5.29, and the change is `spec/`'s. What moves is its weight: the split is now a precondition of the comparison for time-reading games, not a cosmetic difference in $n$.
+
+No option in section 3 is rescored: the evidence bears on `spec/`'s departure, not on how a refusal is recorded, so the old table stands as the record.
+
+**Since M7c.** The refusal record of section 4 carries the check and the declared names with its kinds, as CheckTx's reply now does (`entries.md`, section 4; C-B5.6).
