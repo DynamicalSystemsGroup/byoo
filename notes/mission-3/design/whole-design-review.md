@@ -9,10 +9,10 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 - **A1**, adopt CometBFT: adopt, subject to the round trip. Phase 4's pinned binary needs his allowance (A1's note).
 - **A3**, when the contracts take W-1: with the adoption, after his review (proposed: before the design's acceptance).
 - **Ledger evidence:** H1, an anchor stays optional; H2, the principal is not required; H3, the payload is not covered by the commitment; H5, a `derive` raise after the write is a fault in the declaration; H8, a refusal at entry is recorded in the block that carries it, and its number is bookkeeping.
-- **Engine and time:** H7, "at once" is the first block after the instant; H9, no item bound in the contracts, so an oversize call is a transport failure (proposed: C-B5.6's sentence).
+- **Engine and time:** H7, "at once" is the first block after the instant; H9, no item bound in the contracts, so an oversize call is a transport failure (proposed: C-B5.6's sentence); H14, "its taking" is the move's resolution.
 - **Readings and fusion:** H10, a fact takes the last reading's source (proposed: C-P1.9's sentence); H11, a fused fact keeps its value after a drop until the next reading.
 - **Identity:** H12, a call's actor and roles in its block are the call's own record.
-- **Writes and actuation:** H6, an add-only write carries the token of every record the check read.
+- **Writes and actuation:** H6, an add-only write carries the token of every record the check read; H13, a write's lone receipt waits in the open batch for the next request (proposed: C-B5.31's P-3).
 - **Measures:** H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written.
 
 ## 1. The engine: adopt CometBFT with ABCI++
@@ -71,12 +71,13 @@ What must the ledger's record carry, and when is an event recorded?
 
 ### 3.2 Engine and time
 
-How do the contracts read on the engine's blocks?
+How do the contracts read on the engine's blocks and its later receipts?
 
 | # | Item | Source | Options (the first is today's record) |
 |---|---|---|---|
 | H7 | **"At once" on the engine.** C-B5.30 has a move replied to "at once", and C-B5.31 and C-B5.37 close a batch at its bound. On the engine a reply is sent at the first block after the criterion's instant, up to a round later while items are pooled, or up to the wake's delay otherwise. WP35-M5 reads "at once" as that first block and proposes no text (`notes/mission-3/research/mitigations/time.md`, section on whether a contract change is needed) | `WP35-decisions.md`, M5's rows | (a) "at once" is the first block after the instant, as read; (b) "at once" bounds the delay, with a bound stated in the contracts |
 | H9 | **A call over the engine's item bound.** The engine refuses a transaction over 1 MB before `CheckTx`, with no record; the base has no item bound. WP35-M1 proposes one sentence at the end of C-B5.6: a call whose encoded form exceeds the rig's declared item bound is refused at entry as a conformance finding, naming the check and the kind, never the value | `WP35-decisions.md`, M1's row | (a) no bound in the contracts, the oversize a transport failure with no record; (b) C-B5.6 gains the sentence, as proposed |
+| H14 | **When a move is taken.** C-B2.6 times a move from "its taking". With W-1 a write replies queued and settles at its receipt's later index, so WP35-M2 reads "its taking" as the move's resolution, not its settling; an execute job's bound counts from the resolving block's instant (M5's clock item). No text proposed | `WP35-decisions.md`, M2's rows | (a) the move's resolution, as read; (b) its settling at the receipt |
 
 ### 3.3 Readings and fusion
 
@@ -97,11 +98,12 @@ May a call's block hold its actor and roles?
 
 ### 3.5 Writes and actuation
 
-Does an add-only write meet C-B1.2?
+Does an add-only write meet C-B1.2, and where does a write's lone receipt settle?
 
 | # | Item | Source | Options (the first is today's record) |
 |---|---|---|---|
 | H6 | **An add-only write and C-B1.2.** C-B1.2 has a write carry "the tokens its check read"; C-B1's Interface, "the token the check read for every record in the write's scope". A Slack post or a new Drive file creates a record, so nothing is overwritten, but neither platform refuses the post when another record the check read has moved (WP34-U3b, `gaps.md`, section 5). Only the Slack write trade (SL-1) depends on the answer; the Drive and cross-platform leaders and S9's recommendation hold under all three | `WP34-decisions.md`, 02:49 | (a) every record the check read, as written: no window is defined away, but an add-only post on Slack or Drive keeps a check-then-write window, recorded as the platform's limit; SL-1's leader is one actuator per channel updating only its own posts (3.80 against 3.55); (b) the write's scope only, a new record's token read as absent: add-only writes meet C-B1.2 with a window only for byoo's own resend (none for Drive's pre-generated IDs), but a post no longer answers to the other records the check read; SL-1's leader is add-only posts carrying byoo's key (4.05); (c) only writes the platform refuses on a token: C-B1.2 holds at the platform with no window, but Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID |
+| H13 | **A write's lone receipt.** Under W-1 every write returns a receipt later, and C-B5.31 gives a lone signal no batch of its own. WP35-M2 proposes text for C-B5.31 (its P-3): with nothing declared a lone receipt closes its own batch; under any declared criterion, a receipt arriving with no request pooled closes its own batch, and one arriving with requests pooled joins their batch and settles first. The reach under a declared criterion touches C-P4.8. M2 also drafts the texts A3 (b) needs: P-1 for C-B5.37 and its test column, P-2 for C-B5.14, P-4 for C-B5.35's first test line (`notes/mission-3/research/mitigations/worker.md`, section 8) | `WP35-decisions.md`, M2's rows | (a) C-B5.31 as written: the receipt is held in the application's open batch until the next request (M2's option (c), proved); (b) P-3 under the null only; (c) P-3 with its reach under a declared criterion |
 
 ### 3.6 Measures
 
