@@ -14,7 +14,7 @@ Readings and fusion, F-5 (P-4). The page is `notes/mission-3/research/mitigation
 - Public sources, each read on Fri 01 Jan 2027 between 03:04 and 03:08 (the links are in the page's section 2):
   - robot_localization, `doc/state_estimation_nodes.rst` on `noetic-devel` (the ROS docs site refused automated reads, so the repository's raw file was read);
   - ROS 2 message_filters, `doc/index.rst` on `rolling` (its `README.md` first, which points there);
-  - Connect, `abci/preblock/oracle/README.md` and `abci/strategies/aggregator/vote_aggregator.go`, listed and read with `gh api` (an `aggregator/README.md` answered 404);
+  - Connect's repository record by `gh api repos/skip-mev/connect` (archived; last pushed 13 Mar 2025), read at 03:16 in the review's fix round; Connect, `abci/preblock/oracle/README.md` and `abci/strategies/aggregator/vote_aggregator.go`, listed and read with `gh api` (an `aggregator/README.md` answered 404);
   - Band's data script page answered 404 at another path; Band, Terra, Sei and Umee are cited as WP33's `prior-art.md` read them the same day.
 
 No private source was opened. No command was run inside a reference clone.
@@ -24,7 +24,7 @@ No private source was opened. No command was run inside a reference clone.
 | Time | Call | Reason |
 |---|---|---|
 | 03:07 | Option (b), a declared fusion run at each reading's index in `FinalizeBlock` | The only option meeting C-P1.9's declaration, C-B5.34's holding apart and C-B5.33's index with a replay; (e) adds a second run for nothing, (c) moves the fusion out of the world model, (d) fails C-B5.33 and the one-validator bound |
-| 03:07 | Build, adopting the declaration's shape (P-1, P-2) and the pluggable combining (P-3) | No tool is a library the core may take (C-B1.11), and none keeps the inputs beside the fused value |
+| 03:07 | Build, adopting the declaration's shape (P-1, P-2) and the pluggable combining (P-3) | P-1 to P-3 are ROS and Go code: adopting one would add a requirement to a core that has none (`dependencies = []`; C-B1.11, the interface adds nothing to the core), and none keeps the inputs beside the fused value |
 | 03:07 | G-F1 (ii): the fused fact carries the fusion and each input | As a derived kind's value carries its inputs (C-P1.8); the contracts are silent, so one sentence for C-P1.9 is proposed for him (R-15) |
 | 03:07 | G-F2 (iii): the combining gets the readings present with their instants and may give none | No new field; a span on the base's clock would have the observation update read that clock, which C-P1.9 does not give it |
 | 03:07 | G-F3 (ii): the custodian's binding item in the block, no index, no fact | A binding held only in memory makes a replay fuse the early blocks under the later binding; deleting the held reading loses the record. The fact kept until the next reading is for his sight (C-P1.10 has no kind for a re-run at the drop) |
