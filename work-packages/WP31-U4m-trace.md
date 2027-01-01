@@ -18,7 +18,7 @@ Targeted tests run green here: the logical and functional traceability, eligibil
 | Brief 2: `rerun_record` over a requirements record of another shape, or over a record with an entry of another shape | spec about 9 (the signature, the docstring, and the body below), tests about 5 | Built and green, then cut for the cap. Body: read both records through `_seen`, in sorted order as the guards do; if neither is the mark, `{"rerun": changed(...)}`; else `{"rerun": <the record's ids where it is a mapping, else ()>, "cannot be determined": <the first reason>}`. Until it lands, Log's rerun on a `changed outside` report still raises over such a record, in both layers (the logical `rerun` calls the same function). The guards and metrics no longer do. Test: the new comparison, driven with the change written by a shock at submit so that it is reported, asserting the payload |
 | Brief 3: `rerun_record(None, <evidence of another shape>)` gives `{"rerun": ()}` | spec 2, tests 2 | With no requirements record, or an empty one, nothing is to be rerun, so the reason is added only when there are requirements. A requirements record of another shape always carries its reason |
 
-The full built patch, both parts, is kept at `/private/tmp/claude-501/s/150571196949/scratchpad/u4m-full/full.patch`.
+The full built patch, both parts, was kept in the writer's scratch directory, outside the repository.
 
 ## Judgement calls
 
