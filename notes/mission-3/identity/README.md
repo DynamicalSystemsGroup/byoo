@@ -11,4 +11,5 @@ This folder is WP38's, a phase 3 research spike (`work-packages/WP38-scope-of-wo
 - `t2-evidence.md`: T2, what is kept as evidence, a signature over the call, revocation and expiry while a move is queued, and key rotation (I3).
 - `t3-agent-principal.md`: T3, how an agent's principal reaches the role check (I4).
 - `t4-actuation.md`: T4, the identity an actuation runs under (I4, with I4b's option Q).
-- `synthesis.md`: D-4, each case and trade to its pick, the proposed clause text for his sight, the custodian's guide lines, what each pick declares, and the fresh packet's identity item; its stubs section waits for I5 (S).
+- `synthesis.md`: D-4, each case and trade to its pick, the proposed clause text for his sight, the custodian's guide lines, what each pick declares, and the fresh packet's identity item, with the stubs' results and the base departures in section 4 (S).
+- `proofs/`: the stubs, a file authority and a GitHub adapter running the picks through the base, with their README and tests; phase 3 proof, not the base (I5, I5b, I5d).

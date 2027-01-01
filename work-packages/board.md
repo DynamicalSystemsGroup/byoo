@@ -1,25 +1,23 @@
 # Board
 State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM. The finished rows of the first and second missions were dropped by WP18 (the board was reset at Sun 27 Dec 2026, 18:39); `git log -p work-packages/board.md` has them, and `INDEX.md` has each package's status.
 
-## Handover from PM15 (kept current; last Fri 01 Jan 2027, 13:18; the rotation waits for his click)
+## Handover from PM15 (kept current; last Fri 01 Jan 2027, 14:22; the rotation waits for his click)
 
-**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-21. pm15-20 (`1c02c39fe`): WP28-G5 to G8, the engine slot's pages after his 12:13 ruling. pm15-21 (`2d781d6dd`): WP35-C8 and C8b (the worker on four games; the write values on the actuation event, option (a); D1 and D2 fixed) and WP28-U20 (S5, S12, S13 re-read).
+**Merged in PM15's term (all with CI green on dev):** gates pm15-1 to pm15-23. pm15-22 (`d38002ce9`): WP28-G5b (the bare game's actuator) and WP38-I1 to I4b (the identity cases and trades). pm15-23 (`d50b74d05`): WP38-I5, I5b, I5d, I5c and S (the stubs, the claims trade and the synthesis) and WP28-U20b (S9 re-read, the last of G-2).
 
 **In flight:**
-- **Gate pm15-22** (worktree `byoo-wt/gate-trees/gate-pm15-22`, tip `d9363b796`): WP28-G5b (the bare game's actuator, pick (a), proposed text for him with the ACE's 12:45 condition) and WP38-I1, I2, I2b, I3, I4 with I4b (the identity cases and trades T1 to T4). The full check and records tests run; then CI, merge and clean-up.
-- **WP35-S2** (worktree `byoo-wt/WP35-S`, `briefs/wp35-s2-brief.txt`): the matrix and summary brought up to C8b, base defects for phase 4, and O-2 to O-17 traded. The coverage gate follows it, then WP35's acceptance.
-- **WP28-U20b** (`briefs/wp28-u20b-brief.txt`): S9 re-read after C8b, the last of G-2.
-- **WP38-I5** (`briefs/wp38-i5-brief.txt`): the stubs. WP38-S follows.
+- **WP35-C8e** (worktree `byoo-wt/WP35-C8d`, on C8d): `_valued`'s overflow fixed and one seeded property test over every decode path (the ACE's call to close the class); crashes it finds fixed or listed, C8f if over 60. One fresh review covers C8d and C8e.
+- **The coverage gate:** WP35-S2 (worktree `byoo-wt/WP35-S`, reviewed, dev merged in), C8c (reviewed) and C8d with C8e, with the coverage tests, proofs, `run.sh` and closure. Then WP35's review report and acceptance.
 
 **Packages:**
 - **WP33 and WP34:** accepted at 04:11. The private-name question is with him (the ACE's call (c)).
-- **WP35:** everything to C8b merged. Observations O-1 to O-17 in `WP35-findings.md` (O-1 fixed in C7e). D2: a move with values unknown stays queued for the run, per C-B5.16 (the ACE, 12:46).
+- **WP35:** everything to C8b merged; S2, C8c and C8d built and reviewed or in review. O-2 to O-20 traded: fix 5 (O-6, O-12, O-18 to O-20, in C8c and C8d), phase 4 input 8, accept 6; 12 distinct phase 4 inputs, sent to the ACE.
 - **WP36:** K1, E1a, T1 and T2 merged; E1b after the coverage gate, then E2 to E5 and K2.
 - **WP37:** A1, B1, A2, B2 and S merged; F1 and F2 after the coverage gate and E1b.
-- **WP38:** approved 12:2x; I1 to I4b reviewed and in gate pm15-22. Picks: T1 the provider's public durable subject (Q3 flipped on review), a broker for several providers; T1b mapping kept by the custodian (M 4.15); T2 credential dropped at entry; T3 the agent as its own player or delegated; T4 Q, the actuator checks the player's standing, no text.
-- **WP28:** the packet; G5b's base defects (the invented receipt, the stale test in test support) and C8b's D2 go in its base-defect item (the ACE). G-1 and G-4 at the final head after his review.
+- **WP38:** delivered, for the ACE's acceptance (`WP38-review.md`, recommending acceptance with G-1 to G-3). Eleven picks, eight needing no text; four moved on review; four base departures for phase 4 (synthesis section 4).
+- **WP28:** the packet, built by the ACE after WP38-S; G-1 and G-4 at the final head after his review.
 
-**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence with the old table kept and any flip shown; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 bound (a crash where a rejection belongs is fixed); his 12:13 engine-slot ruling; "stop at 60 changed lines and report; the rest goes in a new unit".
+**Standing calls to carry (in every brief):** MISSION-3-decisions 02:22 (gaps traded, never deferred; past trades reopened on evidence with the old table kept and any flip shown; a contract-meaning re-trade or a new binary is his, R-15); the ACE's 09:24 review bound and his 09:55 crash rule (a crash where a rejection belongs is fixed, whoever can reach it); his 12:13 engine-slot ruling; "stop at 60 changed lines and report; the rest goes in a new unit".
 
 **Gate method as run:** worktree under `byoo-wt/gate-trees/`; `--no-ff` merges; `scripts/check.sh --full` to a file; records tests; for code gates the coverage tests (four pins), proofs, `run.sh` and closure (`<scratchpad>/gate21.sh`); merge dev into the gate; CI on `ci/gate-pm15-N`; merge into dev; record; clean up.
 
@@ -312,3 +310,12 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP34-U3b | researcher | WP34-U3b | merged | | the six platform gaps and PC traded, GD-1 revised to pre-generated IDs, S9 re-traded (B holds); H6 to the packet; merged at `7ddd338af` (gate pm15-8) |
 | WP34-U4 | researcher | WP34-U4 | merged | | D-4 (`recommendation.md`), platforms.md's Drive call per U3b, D-5 (progress, INDEX row, board) and the closing check list; merged at `79e3b0904` (gate pm15-9) |
 | WP28-U17b | PM15 (writer), delta check | WP28-U17b | merged | | the packet's A2 and PC1 gain the engine's operating profile (the ACE, 00:16), the prior-art read (00:18, 00:19) and V12 (00:23), each checked against its row; rides with U18's gate | | the packet's A2 and PC1 gain the operating profile (00:16) and the prior-art read (00:18, 00:19), V12 (00:23, 00:34), A1's binaries finding (00:36); gate pm15-2, into dev at `6a33e72ae` |
+| WP38-I1 | researcher | WP38-I1 | merged | | the eight cases read against the clauses (`cases.md`); merged in gate pm15-22 |
+| WP38-I2 | researcher | WP38-I2 | merged | | T1: several authorities, linking, the stable subject (Q3 flipped P to O on review); merged in gate pm15-22 |
+| WP38-I2b | researcher | WP38-I2b | merged | | T1b: a change of authority mid-game (M rescored 4.60 to 4.15); merged in gate pm15-22 |
+| WP38-I3 | researcher | WP38-I3 | merged | | T2: evidence, the signature over the call, revocation and rotation; merged in gate pm15-22 |
+| WP38-I4 | researcher | WP38-I4 | merged | | T3 and T4 (T4 flipped B to Q on review, with I4b's option Q); merged in gate pm15-22 |
+| WP38-I5 | writer | WP38-I5 | merged | | the stubs: a file authority and the picks through the base; with I5b (the GitHub adapter), I5d (README) and their fix rounds; merged in gate pm15-23 |
+| WP38-I5c | researcher | WP38-I5c | merged | | T1c: claims in the record (flipped L to A on review); merged in gate pm15-23 |
+| WP38-S | writer | WP38-S | merged | | the synthesis (`synthesis.md`); merged in gate pm15-23 |
+| WP38-review | reviewer | WP38-review | merged | | `WP38-review.md`, recommending acceptance with G-1 to G-3; merged at `504605489` |
