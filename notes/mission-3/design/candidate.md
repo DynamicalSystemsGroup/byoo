@@ -41,11 +41,11 @@ He reads the design as a whole. He is not asked to rule on any of this: each ite
 - **Signed requests are checked.** Where a player's credential signs the request, the signature is checked against the call.
 
 **Words and small readings**
-- **Glossary.** Entries are grouped by what a designer meets first, and *base* and *guard* get entries.
+- **Glossary.** Entries are grouped by what a designer meets first (the ACE's call). New entries for *base* and *guard* are drafted for his ruling, since the glossary changes only by his word.
 - **Estimates before a move acts** use the values the move will write, so a rule judging a move's effect sees it (H17).
 - **A participant's report** is recorded as observed, with no new word for *incident* (H18, H19).
 
-**The one item that stays his:** the mission amendment's text. It brings `MISSION-3.md` in line with what he has ruled since: the organisation around a game, response paths, the layered governance surface, the engine as a slot, and trimmed non-goals. The ACE drafts it and he sees it as one document.
+**What stays his:** the mission amendment's text, read together with the two new glossary entries. It brings `MISSION-3.md` in line with what he has ruled since: the organisation around a game, response paths, the layered governance surface, the engine as a slot, and trimmed non-goals. The ACE drafts it and he sees it as one document.
 
 ## 3. Readings that stand
 
