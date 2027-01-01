@@ -1,9 +1,13 @@
 """The listing through the node, as an ABCI query, compared with spec/'s (WP35-M7d; C-B5.3, C-B5.37).
 
 ``ListingApp`` is C2's ``ActorApp`` with a ``query`` method: at the path ``/listing``, with the
-credential as its data, it answers ``spec/``'s listing (``logical.listing.evaluate``) on the state the
-last ``Commit`` left, as CometBFT's query connection asks (its ``QueryState``), with that block's
-height. It takes no sequence index and changes no state (C-B5.37). ``python queries.py <name>`` plays a
+credential as its data, it answers the listing on the state the last ``Commit`` left, as CometBFT's
+query connection asks (its ``QueryState``), with that block's height. It takes no sequence index and
+changes no state (C-B5.37). It runs ``spec/``'s ``logical.listing.evaluate`` over a view of the binding
+with the oracle out of reach, as C-B5.3 reads, where ``spec/``'s listing calls the measure's oracle for
+the assessment's row: a row an estimate or a measure would need names that ``metric evaluation`` was not
+evaluated and gives the first stage's verdict (C-B5.4). The base stays ``spec/``'s listing, so those rows
+print as DIFFERS, tagged ``KNOWN``, and do not set the exit status. ``python queries.py <name>`` plays a
 sequence of ``sequences/listings.py``: its calls through the node as ``actors.py`` plays them, and at
 each ``list`` step the node's ``abci_query`` over RPC on 127.0.0.1 beside the base's listing at the same
 point, a fresh run of ``spec/`` through the calls before it. Exit status 1 if any line differs.
@@ -17,6 +21,7 @@ import json
 import sys
 import urllib.parse
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
@@ -24,9 +29,12 @@ sys.path[:0] = [str(HERE), str(HERE.parent)]
 import actors
 import compare
 from logical import listing
+from logical.declarations import A_Y
 from tendermint.abci import types_pb2 as abci
 
 PATH = "/listing"
+KNOWN = "known spec/ gap (C-B5.3; node conforms)"
+UNEVALUATED = "metric evaluation"
 
 
 def load(name):
@@ -90,6 +98,14 @@ class ListingApp(actors.ActorApp):
 
         super().__init__(dataclasses.replace(game, run=run), close_at)
         (self.binding,) = kept
+        fills = {k: None for k in ("measure inputs", "metric evaluation", "rule check")}
+        self.lookup = (
+            SimpleNamespace(  # Filling and Declared refuse emptied slots; a view, not a replace
+                decl=self.binding.decl,
+                binds={**self.binding.binds, "oracle calls": lambda i: {"raw": None}},
+                filling=SimpleNamespace(fills={**self.binding.filling.fills, **fills}),
+            )
+        )
         self.fixed, self.height, self.finalizing = self.run.x, 0, 0
 
     def finalize_block(self, request):
@@ -103,8 +119,36 @@ class ListingApp(actors.ActorApp):
     def query(self, request):
         if request.path != PATH:
             return abci.ResponseQuery(code=1, log=f"no query at {request.path!r}")
-        rows = listing.evaluate(self.binding, self.fixed, request.data.decode())
+        rows = conforming(
+            listing.evaluate(self.lookup, self.fixed, request.data.decode()), self.binding.decl
+        )
         return abci.ResponseQuery(value=json.dumps(shown(rows)).encode(), height=self.height)
+
+
+def conforming(rows, decl):
+    """The rows with each the measure or an estimate would need naming ``metric evaluation`` unevaluated
+    (the assessment's; a write a rule binds whose values are not its parameters, with the rule check)."""
+
+    def skipped(r):
+        a = decl.action(r.action)
+        if r.action == A_Y:
+            return (UNEVALUATED,)
+        bound = a is not None and a.kind == "write" and a.rule and not a.values
+        return (UNEVALUATED, "rule check") if bound else r.unevaluated
+
+    return dataclasses.replace(
+        rows, rows=tuple(dataclasses.replace(r, unevaluated=skipped(r)) for r in rows.rows)
+    )
+
+
+def known(x, y):
+    """Whether a differing row is the known gap: the node's names the measure unevaluated, and the two
+    agree on the action, the case, the values and the plays."""
+    return (
+        bool(x and y)
+        and UNEVALUATED in y[5]
+        and [x[k] for k in (0, 1, 6, 8)] == [y[k] for k in (0, 1, 6, 8)]
+    )
 
 
 def through(steps, k):
@@ -152,6 +196,7 @@ def cell(row, number):
         return f"{'(none)':<57}"
     v = row[2] if row[2] == "allowed" else "refused " + "/".join(n for _, ns in row[2] for n in ns)
     v = f"warned {'/'.join(n for _, n in row[3])}" if row[3] else v
+    v = f"{v}, not evaluated" if row[5] else v
     plays = ",".join(f"P{number[t]}" for t in row[-1]) or "-"
     return f"{row[0]:<16} {row[1] or '-':<3} {v:<24} {plays:<11}"
 
@@ -160,7 +205,7 @@ def report(game, labels, base, node, points, lists, heights):
     """``actors.drive.report``'s lines with each listing's lines after the call before it."""
     lines, status = actors.drive.report(labels, base, node)
     number = {p.text: k for k, p in enumerate(game.run().decl.playbook, 1)}
-    out, where, rows = lines[:2], 0, 0
+    out, where, rows, odd, gap = lines[:2], 0, 0, 0, 0
     for k, (at, who) in enumerate(points):
         out += lines[2 + where : 2 + at]
         where, (b, (n, height)) = at, (lists[k], heights[k])
@@ -169,14 +214,14 @@ def report(game, labels, base, node, points, lists, heights):
         head = [f"actor {x['actor']} n {x['n']}" for x in (b, n)]
         out.append(f"{'list ' + who:<36}| {head[0]:<57} | {head[1]:<57} | {mark:<7} block {height}")
         for x, y in itertools.zip_longest(b["rows"], n["rows"]):
-            status |= x != y
+            status |= x != y and not known(x, y)
             label = f"  {(x or y)[0]} {(x or y)[1] or ''}"
-            mark = "same" if x == y else "DIFFERS"
+            mark = "same" if x == y else "DIFFERS" + f" {KNOWN}" * known(x, y)
             out.append(f"{label:<36}| {cell(x, number)} | {cell(y, number)} | {mark}")
-            rows += 1
+            rows, odd, gap = rows + 1, odd + (x != y), gap + known(x, y)
     out += lines[2 + where : -1]
-    odd = sum(a != b for a, (b, _) in zip(lists, heights, strict=True))
-    return [*out, f"{lines[-1]}; {len(lists)} listings of {rows} rows, {odd} differ"], int(status)
+    tail = f"{len(lists)} listings of {rows} rows, {odd} differ ({gap} the known spec/ gap)"
+    return [*out, f"{lines[-1]}; {tail}"], int(status)
 
 
 def main(argv):

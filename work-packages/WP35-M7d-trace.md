@@ -19,15 +19,19 @@ Unit M7d (PM15's brief `work-packages/briefs/wp35-m7d-brief.txt`): C2's gap, the
 6. **A third sequence, `plays`**, runs the desk with five plays (a role, a stage, both, neither, two at one address), C-B5.3's playbook test form. Reason: the desk's own two plays reach neither a play without a role nor two at one address.
 7. **A new gap, reported and traded, not deferred (02:22):** `spec/`'s listing calls the measure's oracle for the assessment's row, against C-B5.3; three options, (a) recommended, in `matrix-m7d.md`. It lies in `spec/`, outside WP35's blast radius, so it goes to the PM.
 
+8. **The fresh review's fix (PM15): the node's listing conforms to C-B5.3.** The review counted the first build's query calling the desk's oracle once for the editor, through `spec/`'s `_checked`, so the node broke the clause as `spec/` does. `ListingApp` now runs `spec/`'s listing over a view of the binding: the measure inputs, metric evaluation and rule check unfilled, the oracle calls a stub returning no raw value. The brief asked for `dataclasses.replace` of the binding; `Filling` and `Declared` check their slots at construction and refuse emptied ones (`UnfilledSlotError`, then a missing `nulls`), so the view is a namespace with the three fields the listing reads (`decl`, `binds`, `filling.fills`). `conforming` then names `metric evaluation` not evaluated on the assessment's row, and on a write a rule binds whose values are not its parameters also `rule check` (a low-level call: C-B5.4 has no row read as allowed where a stage did not run, and the rule check is skipped too). The base stays `spec/`'s; those rows print as DIFFERS tagged the known gap and leave the exit status 0, any other difference 1.
+
 ## Runs
 
 - Test first: `tests/test_coverage_m7d.py` failed at collection (no `queries`) before the module was written, then 7 passed; the coverage tests, 19 passed.
 - Through the node (Fri 01 Jan 2027, 04:39:22 to 04:39:35), pasted whole in `matrix-m7d.md`: `dock_gate` 3 calls, 0 differ, 4 listings of 6 rows, 0 differ; `review_desk` 3 calls, 0 differ, 8 listings of 20 rows, 0 differ; `plays` 1 call, 0 differ, 4 listings of 11 rows, 0 differ; each exit status 0. Nodes were started and stopped by `compare.started`, by their own PIDs.
 - The oracle count (04:39:40): one editor's listing of the desk calls `outstanding` once; a referee's, none.
+- The fix, test first: the new and changed tests (no oracle call from any actor's query; the editor's assessment row not evaluated with a first-stage verdict; the base's equality apart from the assessment's rows; the report's known-gap lines and exit 0; C-P6.7's verdict columns) failed 3 of 11 before the change, then passed; the coverage tests, 23 passed. The review's count script gives 0 oracle calls for each credential.
+- Through the node again (Fri 01 Jan 2027, 04:45:01 to 04:45:14), pasted whole in `matrix-m7d.md` in place of the first run: `dock_gate` 3 calls, 0 differ; 4 listings of 6 rows, 0 differ (0 the known spec/ gap); `review_desk` 3 calls, 0 differ; 8 listings of 20 rows, 4 differ (4 the known spec/ gap); `plays` 1 calls, 0 differ; 4 listings of 11 rows, 1 differ (1 the known spec/ gap); each exit status 0.
 
 ## Checks
 
-Run Fri 01 Jan 2027, 04:40, in the worktree:
+Run Fri 01 Jan 2027, 04:40, in the worktree, and again after the fix at 04:45 with the same results but for the coverage tests, 23 passed:
 
 - `uv run --frozen ruff format --check notes/mission-3/research/reuse/roundtrip/coverage`: 17 files already formatted.
 - `uv run --frozen ruff check --no-force-exclude notes/mission-3/research/reuse/roundtrip/coverage`: All checks passed!

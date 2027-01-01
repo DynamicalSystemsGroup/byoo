@@ -5,7 +5,7 @@ import json
 
 import pytest
 import queries
-from sequences import listings
+from sequences import listings, review_desk
 from tendermint.abci import types_pb2 as abci
 
 NAMES = ["dock_gate", "review_desk", "plays"]
@@ -36,8 +36,38 @@ def test_the_application_answers_each_listing_as_the_base_gives_it_at_that_point
     game, steps, credential = queries.load(name)
     calls, points = queries.split(steps)
     _, rows, listings = on_app(name)
-    assert rows == queries.actors.on_base(game, calls, credential)
-    assert listings == queries.on_base(game, calls, points, credential)
+    base, lists = (
+        queries.actors.on_base(game, calls, credential),
+        queries.on_base(game, calls, points, credential),
+    )
+    assert rows == base
+    gap = [[r for r in x["rows"] if r[0] == "a_y"] for x in (*lists, *listings)]
+    assert [[r for r in x["rows"] if r[0] != "a_y"] for x in listings] == [
+        [r for r in x["rows"] if r[0] != "a_y"] for x in lists
+    ]  # the assessment's row is the known spec/ gap (C-B5.3), apart below
+    labels = [label for label, _ in queries.actors.calls(game, calls, credential)]
+    node = [(o, k + 2, k) for k, o in enumerate(rows)]
+    lines, status = queries.report(
+        game, labels, base, node, points, lists, [(x, 1) for x in listings]
+    )
+    odd = [line for line in lines if "DIFFERS" in line]
+    assert status == 0 and len(odd) == sum(map(len, gap)) // 2
+    assert all(line.startswith("  a_y") and queries.KNOWN in line for line in odd)
+
+
+@pytest.mark.parametrize("who", ["tok-rae", "tok-ed", "tok-ann", "tok-zed"])
+def test_the_nodes_listing_calls_no_oracle_where_spec_s_calls_the_measures(monkeypatch, who):
+    calls = []
+    real = review_desk.outstanding
+    monkeypatch.setattr(review_desk, "outstanding", lambda cases: calls.append(1) or real(cases))
+    app = queries.ListingApp(queries.load("review_desk")[0])
+    got = json.loads(app.query(abci.RequestQuery(path=queries.PATH, data=who.encode())).value)
+    assert calls == []
+    queries.listing.evaluate(app.binding, app.fixed, who)  # spec/'s own listing, for the count
+    assert len(calls) == (who == "tok-ed")
+    if who == "tok-ed":
+        (a_y,) = [r for r in got["rows"] if r[0] == "a_y"]
+        assert (a_y[2], a_y[5], a_y[7]) == ("allowed", ["metric evaluation"], None)
 
 
 def test_a_query_takes_no_index_changes_no_state_and_an_unknown_path_is_refused():
@@ -81,6 +111,10 @@ def test_each_role_sees_its_own_actions_and_each_row_the_plays_that_meet_it_in_d
     assert [tuple(number[t] for t in r[-1]) for r in ed["rows"] if r[0] == "a_y"] == [(1, 4)]
     assert [tuple(number[t] for t in r[-1]) for r in ann["rows"]] == [(1,)]
     assert [r[1] for r in revised["rows"]] == ["m2"]  # at revision the referee holds no grant
+    two = [queries.on_base(g, *queries.split(s), c)[:2] for g, s, c in map(queries.load, NAMES[1:])]
+    assert [[r[:6] for r in x["rows"]] for x in two[0]] == [
+        [r[:6] for r in x["rows"]] for x in two[1]
+    ]
 
 
 def test_r1_altering_one_row_of_one_listing_makes_that_line_and_only_it_differ():
