@@ -1,52 +1,39 @@
-# The whole design at one level: the packet for his review
+# The design at the close of phase 3: a brief for his review
 
-## Since you read it (the version of Fri 01 Jan 2027, 00:37)
+| | |
+|---|---|
+| **What this is** | Phase 3's design as it stands, for the chief engineer's review before the ACE accepts it (`MISSION-3.md`, D-6; WP28's acceptance is that acceptance). Rebuilt by the ACE on Fri 01 Jan 2027 at his request, from the packet he read at 00:37 and the work since, his feedback loops of this morning among it (`MISSION-3-decisions.md`). No open item, option or reading changed in the rebuild; only the framing and the grouping are new. A2, answered, stays only in the earlier versions. Words are the glossary's (`docs/vocabulary/glossary.md`). |
+| **Earlier versions, in git** | the packet he read, `d1dd3f9aa` (00:37); the packet at 09:22, with H18 and H19 from the first of this morning's loops, `1eb761531`; the packet's last version, with a section on what changed since 00:37, `108997203`. What changed between them is Appendix A. |
+| **How to read it** | Section 1 is the design in one place. Section 2 holds everything that is his to decide, with today's record as option (a) of each row; he may leave any row as it stands. Section 3 is the response paths his loops asked for. Sections 4 and 5 are for sight: defaults he may overturn, and the packages the design brings. |
 
-He read the packet as it stood at 00:37 (`d1dd3f9aa`, 89 lines; A1 to A3, H1 to H5, V1 to V12). What has changed since, so that only the changes need reading:
+## 1. The design
 
-- **Answered or examined.** A2: the round trip was allowed (00:21) and has run, ten calls of ten agreeing. L-5 is answered; L-6 and L-7 were examined by the round trip and mitigated by WP35 (refusals and time), which brought H7 and H8.
-- **New items for him, H6 to H20,** by theme in section 3:
-  - **3.1, ledger evidence:** H8, and H18 and H19 below.
-  - **3.2, engine and time:** H7, H9, H14.
-  - **3.3, readings and fusion:** H10, H11.
-  - **3.4, identity:** H12, H16.
-  - **3.5, writes and actuation:** H6, H13, H20 below.
-  - **3.6, measures:** H17 (H4 stands, reworded).
-  - **3.7, rules:** H15, a ruling of his whose premise fell at his W-1 yield.
+**World, organisation, game.** A game is specified: its declaration says what its world model, rules, roles, metrics, ledger, playbooks and couplings are. The organisation around it is not: it is the game's governance, game designer, custodian and players, embedded in the world through its participants and through the game's hookups (*organisation*, added to the glossary by his ruling of this morning; a small unit applies it). Players act inside the game, by moves its rules admit. The other three act on the game from outside it: governance sets its goals and ranges and adopts revisions, the designer writes and revises it, and the custodian deploys it, binds its hookups and keeps it running. Continuous analysis and publication report what the game does; revision and delivery bring changes back. The design gives each of these a place; every response-path component is optional, so a game that uses none declares nothing new and behaves as today (section 3).
 
-  Most came from WP35's work on the engine: each gap it mitigated that touched a contract's meaning became an H item.
-- **A new default, V13:** what an observation reads on replay; two options within noise, the working default keeping the contract's text.
-- **New sections:** "Reopened, decisions unchanged" (section 4, a record reopened on the round trip's evidence with its old text kept); "In short" now lists every decision in one place.
-- **From his reading of this packet,** the loops it set off this morning:
-  - **Incident reporting (WP36-T2, merged):** a participant's report, triage as a stage, and escalation through a hookup with a receipt. It brings H18 (is a report filed as *reported*) and H19 (the word *incident*).
-  - **Response paths (WP37):** his eleven needs, from knowing the state of play against the envelope to governing the designer and custodian. The synthesis (`notes/mission-3/response-paths/synthesis.md`) finds:
-    - nine needs met by the machinery as built, each with a named guide for governance, the game designer or the custodian;
-    - N2, a warning before a limit, met by one band coupling filling the existing coupling slot;
-    - only N10's "play while the ledger is down" needing a change to byoo: H20, a binding may declare that a write needs a known append.
+**The parts.** Eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts): the slots a game declares (world model and rules, must; roles, metrics, ledger and playbooks, should; couplings, may), the hookups that reach the world (sensors, actuators and oracles, through adapters), and the base's own behaviour. Thirteen studies choose a component for each part (`README.md`, Studies; `trade-studies/`). Every finding of the studies is ruled, settled or a phase 4 input (`README.md`, Findings).
 
-    Players' acts are declared in the game, never left to a guide.
-  - **Background, not for ruling here:** the VSM and stress reviews (`notes/consultations/`) were research input to WP37. *Organisation* joins the glossary by his ruling (a small unit applies it). His notes on the organisation and adaptation are in `notes/inputs/`.
+**The engine.** CometBFT with ABCI++ sequences every move, reading and receipt into one order, and the game's rules run as its application in Python; one validator, no gas, localhost, pinned at v0.38.17 (section 2.1; `sequencing.md`; `notes/mission-3/research/reuse/recommendation.md`). A write replies queued and settles by a later receipt (W-1, his yield of 19:51 on 31 Dec). Each caller is identified at entry and the credential dropped there; each submission carries an expiry and its kind in a keyed tag; a refusal at entry is recorded; a restart rebuilds the state by replaying blocks.
 
-## The packet
+**Shown working.** The round trip drove the fishery's fixed sequence through a pinned node, ten calls of ten agreeing with the base (A2). WP35 carries every contract example game and capability through the node and compares it line by line with the base, with a mitigation for each named gap. WP36's closure table (`notes/mission-3/closure/README.md`) lists every part with one working component, a stand-in or a gap, and its extended fishery runs them end to end through the engine; both follow gate pm15-18, on the path in `work-packages/MISSION-3-phase-3-close-path.md`.
 
-Phase 3's design, brought to one level of detail, for the chief engineer's review before the design is accepted (`MISSION-3.md`, D-6; WP28's acceptance is that acceptance). Drafted by PM15 for the ACE on Thu 31 Dec 2026 from the closing lists and acceptance rows of WP30, WP31 and WP32 and from WP28's open items; the ACE brings it to him. Each item is sorted as **his** (a problem-level ruling, or a change to a contract's meaning under mission R-15) or as a **revisable default** (a low-level call, shown so that he can overturn it; under his word of 19:33, `MISSION-3-decisions.md`, his own low-level rulings are such defaults too). Words are the glossary's (`docs/vocabulary/glossary.md`).
+**In short: what he owes.** Each line gives today's record, option (a) of its row in section 2:
 
-The design as it stands: eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts), thirteen studies of the parts (`README.md`, Studies; `trade-studies/`), the sequencing engine's design (`sequencing.md`) and the trade for its machinery (`notes/mission-3/research/reuse/recommendation.md`). Every finding of the studies is ruled, settled or a phase 4 input (`README.md`, Findings).
-
-**In short.** WP32's call is to adopt CometBFT with ABCI++ as the engine's machinery. His A2 is answered (the round trip allowed, 00:21; it has run, ten calls of ten agreeing). He owes the decisions below. The reading given is today's record, the option (a) of each row in sections 1 and 3, and he may leave any of them as it stands. The rest are defaults he may overturn (section 4).
-
-- **A1**, adopt CometBFT: adopt, subject to the round trip. Phase 4's pinned binary needs his allowance (A1's note).
-- **A3**, when the contracts take W-1: with the adoption, after his review (proposed: before the design's acceptance).
-- **Ledger evidence:** H1, an anchor stays optional; H2, the principal is not required; H3, the payload is not covered by the commitment; H5, a `derive` raise after the write is a fault in the declaration; H8, a refusal at entry is recorded in the block that carries it, and its number is bookkeeping. H18: is a participant's report filed as *reported*, with C-P2's action marked a report (C-B3.2)? H19: the word *incident* for the glossary.
-- **Engine and time:** H7, "at once" is the first block after the instant; H9, no item bound in the contracts, so an oversize call is a transport failure (proposed: C-B5.6's sentence); H14, "its taking" is the move's resolution.
-- **Readings and fusion:** H10, a fact takes the last reading's source (proposed: C-P1.9's sentence); H11, a fused fact keeps its value after a drop until the next reading.
-- **Identity:** H12, a call's actor and roles in its block are the call's own record. H16: are a call's actor and roles kept with its queued move until the receipt settles it (C-B5.2)?
-- **Writes and actuation:** H6, an add-only write carries the token of every record the check read; H13, a write's lone receipt waits in the open batch for the next request (proposed: C-B5.31's P-3).
-- **Measures:** H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written. H17, a recorded reading flipped: does the as-if state hold the move's update (G-3, C-K3.6)? Today no rule can judge an update move by its effect.
+- **The engine (2.1):** A1, adopt CometBFT: adopt, subject to the round trip; phase 4's pinned binary needs his allowance (A1's note). A3, when the contracts take W-1: with the adoption, after his review (proposed: before the design's acceptance). H7, "at once" is the first block after the instant; H9, no item bound in the contracts, so an oversize call is a transport failure (proposed: C-B5.6's sentence); H14, "its taking" is the move's resolution.
+- **What the ledger records (2.2):** H1, an anchor stays optional; H2, the principal is not required; H3, the payload is not covered by the commitment; H5, a `derive` raise after the write is a fault in the declaration; H8, a refusal at entry is recorded in the block that carries it, and its number is bookkeeping. H18: is a participant's report filed as *reported*, with C-P2's action marked a report (C-B3.2)? H19: the word *incident* for the glossary. H20: may a binding declare that a write needs a known append, so that no write applies unrecorded while the ledger is down (C-B5.18)?
+- **Readings, facts and identity (2.3):** H10, a fact takes the last reading's source (proposed: C-P1.9's sentence); H11, a fused fact keeps its value after a drop until the next reading. H12, a call's actor and roles in its block are the call's own record. H16: are a call's actor and roles kept with its queued move until the receipt settles it (C-B5.2)?
+- **Writes (2.4):** H6, an add-only write carries the token of every record the check read; H13, a write's lone receipt waits in the open batch for the next request (proposed: C-B5.31's P-3).
+- **Measures and rules (2.5):** H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written. H17, a recorded reading flipped: does the as-if state hold the move's update (G-3, C-K3.6)? Today no rule can judge an update move by its effect. H15, a flipped ruling of his: his 17:16 (4), "(a) Batch only", lost its premise at his W-1 yield of 19:51. Today's text is not violated; its guarantee no longer reaches any write on the engine (M6's proof: -1.5 against the bounds' -2.0). Options: keep (a), standing until he rules, or the proposed change, settle first under either value.
 - **A default with two options, V13 (section 4):** what an observation reads on replay (F-13). (g), the reading carried on the request's item, keeps the contract's text and is the working default; (e), readings as their own signals, needs text. They are within noise, 4.30 against 4.25.
-- **A flipped ruling of his, H15:** his 17:16 (4), "(a) Batch only", lost its premise at his W-1 yield of 19:51. Today's text is not violated; its guarantee no longer reaches any write on the engine (M6's proof: -1.5 against the bounds' -2.0). Options: keep (a), standing until he rules, or the proposed change, settle first under either value.
 
-## 1. The engine: adopt CometBFT with ABCI++
+## 2. His decisions
+
+Each item is sorted as **his** (a problem-level ruling, or a change to a contract's meaning under mission R-15) or as a **revisable default** (a low-level call, shown so that he can overturn it; under his word of 19:33, `MISSION-3-decisions.md`, his own low-level rulings are such defaults too). Grouped by what they govern; each group opens with its question. The numbers stay as first given. H15 and H17 are flips, shown under the standing rule of 02:22 (2).
+
+### 2.1 The engine and its time
+
+Is CometBFT the engine, when do the contracts take the queued write, and how do the contracts read on its blocks?
+
+A2, the round trip, is answered: allowed at 00:21, and run, ten calls of ten agreeing; its row is in the packet's earlier versions.
 
 **The call** (WP32, accepted by the ACE at 20:39, `WP32-decisions.md`). CometBFT becomes the engine's sequencing machinery, and the game's rules, admission among them, are its application, written in Python; the Cosmos SDK is not taken, since its application is a Go module and it brings fees and gas. In CometBFT's terms, `CheckTx` is entry, the mempool is the pool, `PrepareProposal` closes and orders a batch, `FinalizeBlock` fixes each index and resolves in order, and blocks are a store for the ledger. Of the trade's four options (CometBFT, Temporal, the eventsourcing library, build), it is the only one whose machinery carries one sequence over every case with a pool and batches; under the others that stays byoo's code. It meets his six problem-level rulings as its application's code: the three-valued guard (P-1), the decision and move states (P-2), the custodian's hookups and bounds (P-3), signals held apart (P-4, not yet examined), the hash-chained ledger (P-5), execute answers held under the move's identity (P-6) (`recommendation.md`, sections 1 and 2).
 
@@ -59,10 +46,84 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | # | Item | Sort | Options (the first is today's record) |
 |---|---|---|---|
 | A1 | Adopt CometBFT with ABCI++ as the design's engine | **his** | (a) adopt, subject to the round trip (A2); (b) hold the call until the round trip has run; (c) weigh the trade again. A finding bears on (a)'s cost: CometBFT's stable releases since February 2025 ship no binaries, so phase 4 would build from source with Go or use the project's container images, and either needs his allowance (WP33-decisions, Fri 01 Jan 2027, 00:35 and 00:36; WP33's F-1) |
-| A2 | The round trip: a Python ABCI++ application drives the fishery's fixed sequence through a pinned CometBFT node, its decisions, move states and indices compared with the base's; it also tests P-4, N-3, L-6 and L-7 (WP32-review G-2 to G-5), and states and tests the engine's operating profile (PC1) | **his**: it needs his allowance to download and run a pinned CometBFT release, as for TLA+ at 19:25 | (a) allow it, a package before phase 4's build; (b) allow it as phase 4's first package; (c) not now |
 | A3 | When the contracts take W-1 | **his** (R-15) | (a) with the adoption, after his review of the whole design (`WP32-decisions.md`, 19:51); (b) before the design's acceptance, as a relaxation that lets a write resolve in its call or through its receipt at a later index, the engine's choice, so the accepted design does not contradict its engine whatever the round trip shows. Proposed: (b) |
 
-**Revisable defaults the adoption brings** (`recommendation.md`, section 2; none is edited yet):
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H7 | **"At once" on the engine.** C-B5.30 has a move replied to "at once", and C-B5.31 and C-B5.37 close a batch at its bound. On the engine a reply is sent at the first block after the criterion's instant, up to a round later while items are pooled, or up to the wake's delay otherwise. WP35-M5 reads "at once" as that first block and proposes no text (`notes/mission-3/research/mitigations/time.md`, section on whether a contract change is needed) | `WP35-decisions.md`, M5's rows | (a) "at once" is the first block after the instant, as read; (b) "at once" bounds the delay, with a bound stated in the contracts |
+| H9 | **A call over the engine's item bound.** The engine refuses a transaction over 1 MB before `CheckTx`, with no record; the base has no item bound. WP35-M1 proposes one sentence at the end of C-B5.6: a call whose encoded form exceeds the rig's declared item bound is refused at entry as a conformance finding, naming the check and the kind, never the value | `WP35-decisions.md`, M1's row | (a) no bound in the contracts, the oversize a transport failure with no record; (b) C-B5.6 gains the sentence, as proposed |
+| H14 | **When a move is taken.** C-B2.6 times a move from "its taking". With W-1 a write replies queued and settles at its receipt's later index, so WP35-M2 reads "its taking" as the move's resolution, not its settling; an execute job's bound counts from the resolving block's instant (M5's clock item). No text proposed | `WP35-decisions.md`, M2's rows | (a) the move's resolution, as read; (b) its settling at the receipt |
+
+### 2.2 What the ledger records
+
+What must an entry carry, when is an event recorded, and may a write wait for its record?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H1 | **EV-5, the anchor.** Requiring an anchor revises his ruling 5.1 (an anchor is optional) | `notes/mission-3/research/reuse/evidence.md`; WP32-review G-1 | (a) optional, as ruled; (b) required in an evidence-grade profile (PC3); (c) required |
+| H2 | **EV-8, the principal.** An agent's principal as a required field is a new schema version (C-B3.14) | as H1 | (a) not required; (b) required, a new schema version |
+| H3 | **EV-22, the commitment.** A commitment to the payload changes what C-B3.4 covers | as H1 | (a) not covered; (b) covered |
+| H5 | **A `derive` raise after the write.** Today it is a fault in the game's declaration, outside the boundary's guarantee (option (ii)); carrying it as a code failure in the event's payload (option (i)) changes C-B3's event, beside the adoption's pipeline changes | `WP31-decisions.md`, 20:51 | (a) a fault in the declaration, as built; (b) a code failure carried in the event (C-B3 revised) |
+| H8 | **When a refusal at entry is recorded, and its number.** WP35-M3 carries each refusal at entry as a record in the next block, linked there with no index. It reads C-B3.8's "when the base records it" as the block that carries the record, so a chain's head moves up to a round after the reply. It also keeps a record number r, which is not the sequence counter, in the state the app hash covers, where C-B5.29 says such a refusal changes "no state but one chain's head"; it reads r as the engine's bookkeeping for carrying records. It proposes no text | `WP35-decisions.md`, M3's rows | (a) both readings, as M3 designs; (b) the head moves at the reply, and r is a change to C-B5.29 (either contract revised) |
+| H18 | **A participant's report and the provenance *reported* (C-B3.2, C-P2).** C-B3.2 lists *reported* among an entry's provenances, and F-B34 reads it as a participant's report of an act in the world, but no path produces it: `spec/`'s entries default to observed, and C-P4.4 and C-K6 hold provenance as the base's, not declared. WP36-T2 picks a declared `report` action that starts a case (G-2 A, 4.10 against 4.05, a close call) and leaves the filing as *reported* to him: C-P2's action declaration would gain a mark, *report*, and C-B3.2 would read *reported* as an act or a sighting, widening F-B34 (`notes/mission-3/closure/trades/t2-incident-reporting.md`, section 6 item 2, with its test form) | `WP36-decisions.md`, T2's rows | (a) as written: a report's entry reads observed; (b) the proposed text: the mark on C-P2 and C-B3.2's widened *reported* |
+| H19 | **The word *incident*.** T2 proposes a glossary entry in section 7: something that goes wrong, brought to notice, then reported, triaged and escalated through the game's own machinery (section 6 item 1). Until he rules, T2's phrase *what is reported* stands in | as H18 | (a) no new word; (b) the entry as proposed |
+| H20 | **A write that needs a known append (C-B5.18).** C-B5.18 makes logging the last step on every path, so while the ledger is down a write still applies and its result carries the log outcome *cannot be determined*: play can move unrecorded (the stress review's F4; N10, "keep operating safely as custodian"). WP37 took N10 up the ladder: the machinery as built and a status reading meet it only in part, so it reaches rung 2, a binding option, *may*, with the default as today. The proposed text: "A binding may declare that a write needs a known append; where it does, the move's entry, recording the decision and the actuation asked and no outcome, is appended before the actuation, the one exception to logging as the last step, and an unreachable pipeline or an append of unknown outcome refuses the write as cannot be determined, nothing actuated. What follows is logged after it, as the last step: the refusal, or the actuation's outcome (stale included, C-B5.14) and any later receipt (C-B5.27); so an early entry that landed though its append's outcome was unknown (C-B3.13) is followed in its chain by the refusal, and until that entry is appended the result states the refusal beside a cannot-be-determined log outcome." C-B5.14 is unchanged. Test form: under the option, a write while the pipeline is unreachable is refused as cannot be determined, nothing actuated; without it, the same write applies and its result carries the log outcome cannot be determined (`notes/mission-3/response-paths/b-trade.md`, N10; `synthesis.md`, section 4.1) | `WP37-decisions.md`, B2's and S's rows | (a) C-B5.18 as written: logging stays last, and N10's in-game part stays met only in part (the coverage table's one cell not buildable, in part); (b) the proposed option |
+
+### 2.3 Readings, facts and identity
+
+What does a fused fact carry, and may a call's block, or its queued move until the receipt, hold its actor and roles?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H10 | **A fused fact's source.** Today a world model's update stamps a fact with the last reading's source. WP35-M4 designs a fusion the world model declares, over readings held apart by sensor, and proposes one sentence for C-P1.9: a fused fact carries the fusion as its source and, for each reading it read, the sensor, the procedure, the source instant and the index, and a guard that reads it reads these with it | `WP35-decisions.md`, M4's row | (a) the last reading's source, as written; (b) C-P1.9 gains the sentence, as proposed |
+| H11 | **A fused fact after a sensor is dropped.** On M4's design the fact keeps its value until the variable's next reading; re-fusing at the drop would be a change none of C-P1.10's kinds covers | as H10 | (a) the value kept until the next reading, as designed; (b) re-fused at the drop, C-P1.10 gaining that kind |
+| H12 | **An actor and roles in the block.** WP35-M7a identifies each caller at entry, beside the node, and drops the credential there, so each call's block carries its actor and roles, with no credential. C-B4.4 says the base keeps no identity or assignment, and C-B5.2 that none is kept between calls. M7a reads the block as the call's own record, read only by replay, as a ledger event carries its actor | `WP35-decisions.md`, M7a's row | (a) the block is the call's own record, as read; (b) the block store counts as keeping them, so blocks are pruned once a snapshot holds the state, giving up replay from blocks; (c) a pseudonymous actor id in the block, a keyed digest of the actor, though the rig then keeps the key that maps ids back, the roles still sit in the block, and the pipeline's events need the actor itself. C-B4.4's and C-B5.2's tests ("afterward the rig holds neither") narrow under (a) to the rig's own state, leaving out the block store |
+| H16 | **A queued move's actor and roles, until its receipt.** A write settles by a later receipt (W-1). WP35-M7c raises the move's events at the receipt's index, so the ledger holds what the move did. Those entries need an actor and roles, and the receipt often arrives after other calls. C-B5.2 says no identity, role assignment or session is kept between calls. Keeping the call's actor and roles with its queued move until it settles is keeping an assignment across calls. M7c proposes one sentence for C-B5.2: "The actor and roles bound for a call are kept as the record of its queued move, read by no check and no other call, until the move settles" (`notes/mission-3/research/mitigations/entries.md`, section 7). Until he rules, the design carries today's text and M7c's sentence as proposed | `WP35-decisions.md`, M7c's rows | (a) today's text: nothing is kept, and the settled entries name the base as their actor, with the call's actor as a key in the payload; (b) the proposed exception: the call's actor and roles are kept as the queued move's record until it settles, and the settled entries carry them as the call's entries do; (c) the actor alone is kept, not the roles |
+
+### 2.4 Writes
+
+Does an add-only write meet C-B1.2, and where does a write's lone receipt settle?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H6 | **An add-only write and C-B1.2.** C-B1.2 has a write carry "the tokens its check read"; C-B1's Interface, "the token the check read for every record in the write's scope". A Slack post or a new Drive file creates a record, so nothing is overwritten, but neither platform refuses the post when another record the check read has moved (WP34-U3b, `gaps.md`, section 5). Only the Slack write trade (SL-1) depends on the answer; the Drive and cross-platform leaders and S9's recommendation hold under all three | `WP34-decisions.md`, 02:49 | (a) every record the check read, as written: no window is defined away, but an add-only post on Slack or Drive keeps a check-then-write window, recorded as the platform's limit; SL-1's leader is one actuator per channel updating only its own posts (3.80 against 3.55); (b) the write's scope only, a new record's token read as absent: add-only writes meet C-B1.2 with a window only for byoo's own resend (none for Drive's pre-generated IDs), but a post no longer answers to the other records the check read; SL-1's leader is add-only posts carrying byoo's key (4.05); (c) only writes the platform refuses on a token: C-B1.2 holds at the platform with no window, but Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID |
+| H13 | **A write's lone receipt.** Under W-1 every write returns a receipt later, and C-B5.31 gives a lone signal no batch of its own. WP35-M2 proposes text for C-B5.31 (its P-3): with nothing declared a lone receipt closes its own batch; under any declared criterion, a receipt arriving with no request pooled closes its own batch, and one arriving with requests pooled joins their batch and settles first. The reach under a declared criterion touches C-P4.8. M2 also drafts the texts A3 (b) needs: P-1 for C-B5.37 and its test column, P-2 for C-B5.14, P-4 for C-B5.35's first test line (`notes/mission-3/research/mitigations/worker.md`, section 8) | `WP35-decisions.md`, M2's rows | (a) C-B5.31 as written: the receipt is held in the application's open batch until the next request (M2's option (c), proved); (b) P-3 under the null only; (c) P-3 with its reach under a declared criterion |
+
+### 2.5 Measures and rules
+
+Must every metric be non-negative, does the estimate judge a move's update, and should settle first reach the null's writes on the engine?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H4 | **Non-negativity.** C-B2.4 requires every measure output to be non-negative and C-P3.3 every metric, while his ruling 2.1 makes a potential's codomain the non-negative reals, and a metric need not be a potential. The base follows C-B2.4 as written (WP31-U6k) | `WP31-decisions.md`, 23:04 | (a) every metric non-negative, as written; (b) only a potential bound non-negative, C-B2.4 and C-P3.3 revised |
+| H17 | **A recorded reading flipped: the as-if state and the move update (G-3, C-K3.6).** The contracts do not say what the state "as if the action had been actuated" holds. Mission 2 read it as the values the action's parameters declare, never its move update (G-3), on the ground that the update is known only at actuation. His ruling of 30 Dec, 13:33, brought move updates (C-P1.9), which the posterior already applies before actuation, and the estimate was never revisited. So every update move is estimated at zero change: a directional rule admits a move that raises the potential, and a fourth-form rule refuses every one. WP36-T1 rescored the reading, with the old table rebuilt and labelled: D, the values actuation writes, 4.55 against 3.00, and 96.8% of random weightings. The engine's application estimates from the update in E2, a stand-in until phase 4 | `notes/mission-3/closure/trades/g3-as-if-update.md`; `WP36-decisions.md`, T1's rows | (a) G-3's reading, standing until he rules; (b) the proposed sentence and test form for C-K3.6, on the page |
+| H15 | **A flipped ruling of his: the switches under the null.** His ruling of Thu 31 Dec 2026, 17:16 (4), gave the switches under the null as "(a) Batch only". His W-1 yield of 19:51 (`WP32-decisions.md`) made every write settle by a later receipt, and C-B5.35 leaves a move applied by a later receipt outside the null's claim. Today's text is not violated; its guarantee no longer reaches any write on the engine. WP35-M6's proof shows what that leaves uncovered: two fourth-form writes, each bounded at -1.0, give a change of -1.5 against the bounds' sum of -2.0 under (a), and the second is found stale, a change of -1.0, under the proposed change. M6 proposes text for C-P3.5, C-B5.35 and C-P4.13 (`notes/mission-3/research/mitigations/fourth-form.md`, section 7). Until he rules, the design carries his ruling as standing and M6's change as proposed | `MISSION-3-decisions.md`, Thu 31 Dec 2026, 17:16; `WP35-decisions.md`, M6's rows | (a) batch only, his ruling, standing; (b) the proposed change: settle first acts under either value, waiting on every earlier move on the move's case still queued with a write sent, and judge in order stays batch-only |
+
+## 3. Response paths: what the organisation and the game do when things go wrong
+
+His eleven needs (`notes/mission-3/response-paths/needs-proposal.md`) run from knowing the state of play against its envelope, through warning, responding, reporting, degrading and winding down inside the game, to adapting, releasing, governing the designer and custodian, operating safely as custodian, and learning. WP37 met each at the lowest rung of a ladder set under his direction of 09:38, which counts change to byoo as the heaviest cost: 0, the machinery as built, with a guide for a real activity of governance, the designer or the custodian; 1, components that fill existing slots through their present contracts; 2, a widened contract; 3, a new slot. Anything a player does, a provisioned agent included, is declared in the game, never left to a guide (`notes/mission-3/response-paths/synthesis.md`).
+
+| Need | Rung | What carries it |
+|---|---|---|
+| N1 know the state of play against its envelope | 0 | metrics against their acceptable ranges; the assessment; a ledger rule recording each assessment; continuous analysis reading the record out |
+| N2 warn before a limit is crossed | 1 | a band (a SHOULD guard at a tighter threshold), one band coupling reused across games, and a provisioned agent latching a fact by a declared move |
+| N3 respond inside the game | 0 | withdrawal guards; a recovery stage with plays and recovery guards unlike the hazard's; the agent as mover; a handler reaching a person |
+| N4 report and escalate | 0 | a `report` action starting a case; triage as a stage; escalation as an actuation with a receipt (WP36-T2) |
+| N5 degrade gracefully | 0 | a register sensor whose `regime` reading every case's guards read; a safe stage with a resume action |
+| N6 wind down in order | 0 | the register reading *draining*; the agent running the steps to quiescence and the closing write |
+| N7 adapt inside the game | 0 | a bounded setting written by a granted move under a MUST guard |
+| N8 adapt onto the game | 0 | a posture sensor and a drain guard: the release procedure of the template game's delivery |
+| N9 govern the designer and custodian | 0 | a second game over the first game's declaration, enacted by the custodian's actuation with a receipt; an anchoring pipeline to a holder governance names |
+| N10 keep operating safely as custodian | 0, and 2 for the ledger down | the posture and register sensors and the anchoring pipeline; for play while the ledger is down, H20 |
+| N11 learn | 0 | the second game: a proposal names the cases it answers |
+
+The guides rung 0 rests on are three: the designer's guide to response paths, the custodian's operating guide, and governance's guide to revision and proof (the synthesis, section 1.2). WP37's F units show one scenario per need on the extended fishery once WP35's coverage gate and WP36's fishery are in. The VSM and stress reviews were research input to WP37 (`notes/consultations/`); the ACE's triage puts their remaining questions to a later pass, not this gate (`work-packages/MISSION-3-phase-3-close-path.md`, section 2.3).
+
+## 4. Revisable defaults, for sight
+
+Each stands unless he overturns it.
+
+**The engine's defaults** (`recommendation.md`, section 2; none is edited yet):
 
 | # | Default | Note |
 |---|---|---|
@@ -75,90 +136,7 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 | L-7 | `FinalizeBlock` reads the block's time, not the base's clock, which C-P4.8, C-B2.6, C-P4.11 and C-P4.12 use | examined by the round trip (F-7) and mitigated by WP35-M5 (`notes/mission-3/research/mitigations/time.md`); "at once" on the engine is H7 |
 | L-8 (new here) | Where the engine sits: the CometBFT node in the image beside the game (S13), the ABCI++ bindings own code behind the engine's interface, outside the thin core (mission G7, R-12) | proposed here; no record yet sets it |
 
-## 2. Package candidates
-
-| # | Candidate | Source |
-|---|---|---|
-| PC1 | The round trip (A2), with the engine's operating profile tested on the fishery, a default of the ACE's: (1) no gas and no fees: the block gas limit off, gas reported as zero, and a test that no transaction is refused or ordered by gas; (2) blocks made only when there is traffic, the block time and the batch close following the game's batch rule (L-5), and the latency measured, with the block wait (`timeout_commit`) at 10 ms as the provisional default (F-12; `WP33-decisions.md`, Fri 01 Jan 2027, 02:38); (3) one validator per deployment by default, several only where custodians share a rig (L-3), and finality on commit named as what C-B5's indices rest on; (4) no priority reordering in the mempool, so the order stays C-P4.10's; (5) no transaction cache (`[mempool] cache_size = 0`), byoo's move identity the only duplicate protection (F-2; `WP33-decisions.md`, Fri 01 Jan 2027, 02:05), with a per-submission nonce at intake (WP35-M1; `WP35-decisions.md`, 02:49). It opens with a short read of prior art on CometBFT, a default of the ACE's, cited from each project's own documentation with nothing downloaded or installed: oracles (Slinky, now Connect, on dYdX v4; the price-voting modules of Terra, Sei, Umee and Ojo; Band Protocol), each mapped onto byoo's signals and P-4; and for sensors and actuators IBC's packet lifecycle, THORChain's observers and jointly signed outbound transfers, and Axelar, each mapped onto C-B5's actuation and receipt clauses and P-3, P-4 and P-6 | WP32-review G-5; `WP32-decisions.md`, 19:43; `WP28-decisions.md`, Fri 01 Jan 2027, 00:16, 00:18 and 00:19 |
-| PC2 | Request 7's executable form: 7.1 (d) and the universal binding in `spec/`, lifting the two strict expected failures of `tests/contract_examples/test_contract_potentials.py`; a phase 4 input beside the adoption | WP31-review G-1; `WP31-decisions.md`, 22:27 |
-| PC3 | The custodian's evidence-grade profile: a Merkle tree and signed head, trusted time, retention, export and backup (EV-3, EV-4, EV-16 to EV-21), with Tessera or immudb behind the custodian's pipeline | WP32-review G-6; `recommendation.md`, section 4 |
-| PC4 | The contracts revised with the adoption: W-1 if not taken under A3 (b), and L-4 to L-7 as the round trip settles them | section 1 |
-
-## 3. His items: contract meanings and problem-level points
-
-Grouped by theme; each group opens with its question. H15 is a flipped ruling of his, shown under the standing rule of 02:22 (2). The numbers stay as first given.
-
-### 3.1 Ledger evidence
-
-What must the ledger's record carry, and when is an event recorded?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H1 | **EV-5, the anchor.** Requiring an anchor revises his ruling 5.1 (an anchor is optional) | `notes/mission-3/research/reuse/evidence.md`; WP32-review G-1 | (a) optional, as ruled; (b) required in an evidence-grade profile (PC3); (c) required |
-| H2 | **EV-8, the principal.** An agent's principal as a required field is a new schema version (C-B3.14) | as H1 | (a) not required; (b) required, a new schema version |
-| H3 | **EV-22, the commitment.** A commitment to the payload changes what C-B3.4 covers | as H1 | (a) not covered; (b) covered |
-| H5 | **A `derive` raise after the write.** Today it is a fault in the game's declaration, outside the boundary's guarantee (option (ii)); carrying it as a code failure in the event's payload (option (i)) changes C-B3's event, beside the adoption's pipeline changes | `WP31-decisions.md`, 20:51 | (a) a fault in the declaration, as built; (b) a code failure carried in the event (C-B3 revised) |
-| H8 | **When a refusal at entry is recorded, and its number.** WP35-M3 carries each refusal at entry as a record in the next block, linked there with no index. It reads C-B3.8's "when the base records it" as the block that carries the record, so a chain's head moves up to a round after the reply. It also keeps a record number r, which is not the sequence counter, in the state the app hash covers, where C-B5.29 says such a refusal changes "no state but one chain's head"; it reads r as the engine's bookkeeping for carrying records. It proposes no text | `WP35-decisions.md`, M3's rows | (a) both readings, as M3 designs; (b) the head moves at the reply, and r is a change to C-B5.29 (either contract revised) |
-| H18 | **A participant's report and the provenance *reported* (C-B3.2, C-P2).** C-B3.2 lists *reported* among an entry's provenances, and F-B34 reads it as a participant's report of an act in the world, but no path produces it: `spec/`'s entries default to observed, and C-P4.4 and C-K6 hold provenance as the base's, not declared. WP36-T2 picks a declared `report` action that starts a case (G-2 A, 4.10 against 4.05, a close call) and leaves the filing as *reported* to him: C-P2's action declaration would gain a mark, *report*, and C-B3.2 would read *reported* as an act or a sighting, widening F-B34 (`notes/mission-3/closure/trades/t2-incident-reporting.md`, section 6 item 2, with its test form) | `WP36-decisions.md`, T2's rows | (a) as written: a report's entry reads observed; (b) the proposed text: the mark on C-P2 and C-B3.2's widened *reported* |
-| H19 | **The word *incident*.** T2 proposes a glossary entry in section 7: something that goes wrong, brought to notice, then reported, triaged and escalated through the game's own machinery (section 6 item 1). Until he rules, T2's phrase *what is reported* stands in | as H18 | (a) no new word; (b) the entry as proposed |
-
-### 3.2 Engine and time
-
-How do the contracts read on the engine's blocks and its later receipts?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H7 | **"At once" on the engine.** C-B5.30 has a move replied to "at once", and C-B5.31 and C-B5.37 close a batch at its bound. On the engine a reply is sent at the first block after the criterion's instant, up to a round later while items are pooled, or up to the wake's delay otherwise. WP35-M5 reads "at once" as that first block and proposes no text (`notes/mission-3/research/mitigations/time.md`, section on whether a contract change is needed) | `WP35-decisions.md`, M5's rows | (a) "at once" is the first block after the instant, as read; (b) "at once" bounds the delay, with a bound stated in the contracts |
-| H9 | **A call over the engine's item bound.** The engine refuses a transaction over 1 MB before `CheckTx`, with no record; the base has no item bound. WP35-M1 proposes one sentence at the end of C-B5.6: a call whose encoded form exceeds the rig's declared item bound is refused at entry as a conformance finding, naming the check and the kind, never the value | `WP35-decisions.md`, M1's row | (a) no bound in the contracts, the oversize a transport failure with no record; (b) C-B5.6 gains the sentence, as proposed |
-| H14 | **When a move is taken.** C-B2.6 times a move from "its taking". With W-1 a write replies queued and settles at its receipt's later index, so WP35-M2 reads "its taking" as the move's resolution, not its settling; an execute job's bound counts from the resolving block's instant (M5's clock item). No text proposed | `WP35-decisions.md`, M2's rows | (a) the move's resolution, as read; (b) its settling at the receipt |
-
-### 3.3 Readings and fusion
-
-What does a fused fact carry, and what happens to it when a sensor is dropped?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H10 | **A fused fact's source.** Today a world model's update stamps a fact with the last reading's source. WP35-M4 designs a fusion the world model declares, over readings held apart by sensor, and proposes one sentence for C-P1.9: a fused fact carries the fusion as its source and, for each reading it read, the sensor, the procedure, the source instant and the index, and a guard that reads it reads these with it | `WP35-decisions.md`, M4's row | (a) the last reading's source, as written; (b) C-P1.9 gains the sentence, as proposed |
-| H11 | **A fused fact after a sensor is dropped.** On M4's design the fact keeps its value until the variable's next reading; re-fusing at the drop would be a change none of C-P1.10's kinds covers | as H10 | (a) the value kept until the next reading, as designed; (b) re-fused at the drop, C-P1.10 gaining that kind |
-
-### 3.4 Identity
-
-May a call's block, or its queued move until the receipt, hold its actor and roles?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H12 | **An actor and roles in the block.** WP35-M7a identifies each caller at entry, beside the node, and drops the credential there, so each call's block carries its actor and roles, with no credential. C-B4.4 says the base keeps no identity or assignment, and C-B5.2 that none is kept between calls. M7a reads the block as the call's own record, read only by replay, as a ledger event carries its actor | `WP35-decisions.md`, M7a's row | (a) the block is the call's own record, as read; (b) the block store counts as keeping them, so blocks are pruned once a snapshot holds the state, giving up replay from blocks; (c) a pseudonymous actor id in the block, a keyed digest of the actor, though the rig then keeps the key that maps ids back, the roles still sit in the block, and the pipeline's events need the actor itself. C-B4.4's and C-B5.2's tests ("afterward the rig holds neither") narrow under (a) to the rig's own state, leaving out the block store |
-| H16 | **A queued move's actor and roles, until its receipt.** A write settles by a later receipt (W-1). WP35-M7c raises the move's events at the receipt's index, so the ledger holds what the move did. Those entries need an actor and roles, and the receipt often arrives after other calls. C-B5.2 says no identity, role assignment or session is kept between calls. Keeping the call's actor and roles with its queued move until it settles is keeping an assignment across calls. M7c proposes one sentence for C-B5.2: "The actor and roles bound for a call are kept as the record of its queued move, read by no check and no other call, until the move settles" (`notes/mission-3/research/mitigations/entries.md`, section 7). Until he rules, the design carries today's text and M7c's sentence as proposed | `WP35-decisions.md`, M7c's rows | (a) today's text: nothing is kept, and the settled entries name the base as their actor, with the call's actor as a key in the payload; (b) the proposed exception: the call's actor and roles are kept as the queued move's record until it settles, and the settled entries carry them as the call's entries do; (c) the actor alone is kept, not the roles |
-
-### 3.5 Writes and actuation
-
-Does an add-only write meet C-B1.2, and where does a write's lone receipt settle?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H6 | **An add-only write and C-B1.2.** C-B1.2 has a write carry "the tokens its check read"; C-B1's Interface, "the token the check read for every record in the write's scope". A Slack post or a new Drive file creates a record, so nothing is overwritten, but neither platform refuses the post when another record the check read has moved (WP34-U3b, `gaps.md`, section 5). Only the Slack write trade (SL-1) depends on the answer; the Drive and cross-platform leaders and S9's recommendation hold under all three | `WP34-decisions.md`, 02:49 | (a) every record the check read, as written: no window is defined away, but an add-only post on Slack or Drive keeps a check-then-write window, recorded as the platform's limit; SL-1's leader is one actuator per channel updating only its own posts (3.80 against 3.55); (b) the write's scope only, a new record's token read as absent: add-only writes meet C-B1.2 with a window only for byoo's own resend (none for Drive's pre-generated IDs), but a post no longer answers to the other records the check read; SL-1's leader is add-only posts carrying byoo's key (4.05); (c) only writes the platform refuses on a token: C-B1.2 holds at the platform with no window, but Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID |
-| H13 | **A write's lone receipt.** Under W-1 every write returns a receipt later, and C-B5.31 gives a lone signal no batch of its own. WP35-M2 proposes text for C-B5.31 (its P-3): with nothing declared a lone receipt closes its own batch; under any declared criterion, a receipt arriving with no request pooled closes its own batch, and one arriving with requests pooled joins their batch and settles first. The reach under a declared criterion touches C-P4.8. M2 also drafts the texts A3 (b) needs: P-1 for C-B5.37 and its test column, P-2 for C-B5.14, P-4 for C-B5.35's first test line (`notes/mission-3/research/mitigations/worker.md`, section 8) | `WP35-decisions.md`, M2's rows | (a) C-B5.31 as written: the receipt is held in the application's open batch until the next request (M2's option (c), proved); (b) P-3 under the null only; (c) P-3 with its reach under a declared criterion |
-
-### 3.6 Measures
-
-Must every metric be non-negative, or only a potential's bound? And does the estimate judge a move's update (H17)?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H4 | **Non-negativity.** C-B2.4 requires every measure output to be non-negative and C-P3.3 every metric, while his ruling 2.1 makes a potential's codomain the non-negative reals, and a metric need not be a potential. The base follows C-B2.4 as written (WP31-U6k) | `WP31-decisions.md`, 23:04 | (a) every metric non-negative, as written; (b) only a potential bound non-negative, C-B2.4 and C-P3.3 revised |
-| H17 | **A recorded reading flipped: the as-if state and the move update (G-3, C-K3.6).** The contracts do not say what the state "as if the action had been actuated" holds. Mission 2 read it as the values the action's parameters declare, never its move update (G-3), on the ground that the update is known only at actuation. His ruling of 30 Dec, 13:33, brought move updates (C-P1.9), which the posterior already applies before actuation, and the estimate was never revisited. So every update move is estimated at zero change: a directional rule admits a move that raises the potential, and a fourth-form rule refuses every one. WP36-T1 rescored the reading, with the old table rebuilt and labelled: D, the values actuation writes, 4.55 against 3.00, and 96.8% of random weightings. The engine's application estimates from the update in E2, a stand-in until phase 4 | `notes/mission-3/closure/trades/g3-as-if-update.md`; `WP36-decisions.md`, T1's rows | (a) G-3's reading, standing until he rules; (b) the proposed sentence and test form for C-K3.6, on the page |
-
-### 3.7 Rules and their guarantee
-
-Should settle first reach the null's writes on the engine?
-
-| # | Item | Source | Options (the first is today's record) |
-|---|---|---|---|
-| H15 | **A flipped ruling of his: the switches under the null.** His ruling of Thu 31 Dec 2026, 17:16 (4), gave the switches under the null as "(a) Batch only". His W-1 yield of 19:51 (`WP32-decisions.md`) made every write settle by a later receipt, and C-B5.35 leaves a move applied by a later receipt outside the null's claim. Today's text is not violated; its guarantee no longer reaches any write on the engine. WP35-M6's proof shows what that leaves uncovered: two fourth-form writes, each bounded at -1.0, give a change of -1.5 against the bounds' sum of -2.0 under (a), and the second is found stale, a change of -1.0, under the proposed change. M6 proposes text for C-P3.5, C-B5.35 and C-P4.13 (`notes/mission-3/research/mitigations/fourth-form.md`, section 7). Until he rules, the design carries his ruling as standing and M6's change as proposed | `MISSION-3-decisions.md`, Thu 31 Dec 2026, 17:16; `WP35-decisions.md`, M6's rows | (a) batch only, his ruling, standing; (b) the proposed change: settle first acts under either value, waiting on every earlier move on the move's case still queued with a write sent, and judge in order stays batch-only |
-
-## 4. Revisable defaults, for sight
-
-Each stands unless he overturns it. The first three are WP30's, carried at its acceptance (`WP30-decisions.md`, 19:38).
+**The design's defaults.** The first three are WP30's, carried at its acceptance (`WP30-decisions.md`, 19:38).
 
 | # | Default | Source |
 |---|---|---|
@@ -187,7 +165,16 @@ WP35-C3b's run gave new evidence: after entry refuses two calls, stock gauging's
 | `sequencing.md`, section 9, item 1 (E-2) | "A request refused at entry takes no sequence index, where today a refused resolution takes an index $n$; Proposition 3 already compares $n$ up to the renumbering of refused resolutions." | Facts read through the move's time are renumbered with it, so the base and the engine agree only once both number alike: `spec/` splitting entry from resolution (F-4's smallest change, a phase 4 input) is a precondition of the comparison for any game whose update reads the move's time | E-2 stands: no index at entry |
 | Mission 2's functional spec, Proposition 3 | "… with the index $n$ compared up to the renumbering of the refused resolutions." | Repair (2), adopted as the working default (the ACE, `WP35-decisions.md`): facts read through $n$ are compared up to the same renumbering as $n$. It leaves the claim whole and changes no contract's meaning. The alternative, for him: (1) the premise that no move update reads the index. It narrows the proposition, since C-P1.9 permits such updates and stock gauging is one, so it would be contract meaning (R-15) | The proposition stands, with the wider comparison |
 
-## 5. Rows to mark seen
+## 5. Packages the design brings
+
+| # | Candidate | Source |
+|---|---|---|
+| PC1 | The round trip (A2), with the engine's operating profile tested on the fishery, a default of the ACE's: (1) no gas and no fees: the block gas limit off, gas reported as zero, and a test that no transaction is refused or ordered by gas; (2) blocks made only when there is traffic, the block time and the batch close following the game's batch rule (L-5), and the latency measured, with the block wait (`timeout_commit`) at 10 ms as the provisional default (F-12; `WP33-decisions.md`, Fri 01 Jan 2027, 02:38); (3) one validator per deployment by default, several only where custodians share a rig (L-3), and finality on commit named as what C-B5's indices rest on; (4) no priority reordering in the mempool, so the order stays C-P4.10's; (5) no transaction cache (`[mempool] cache_size = 0`), byoo's move identity the only duplicate protection (F-2; `WP33-decisions.md`, Fri 01 Jan 2027, 02:05), with a per-submission nonce at intake (WP35-M1; `WP35-decisions.md`, 02:49). It opens with a short read of prior art on CometBFT, a default of the ACE's, cited from each project's own documentation with nothing downloaded or installed: oracles (Slinky, now Connect, on dYdX v4; the price-voting modules of Terra, Sei, Umee and Ojo; Band Protocol), each mapped onto byoo's signals and P-4; and for sensors and actuators IBC's packet lifecycle, THORChain's observers and jointly signed outbound transfers, and Axelar, each mapped onto C-B5's actuation and receipt clauses and P-3, P-4 and P-6 | WP32-review G-5; `WP32-decisions.md`, 19:43; `WP28-decisions.md`, Fri 01 Jan 2027, 00:16, 00:18 and 00:19 |
+| PC2 | Request 7's executable form: 7.1 (d) and the universal binding in `spec/`, lifting the two strict expected failures of `tests/contract_examples/test_contract_potentials.py`; a phase 4 input beside the adoption | WP31-review G-1; `WP31-decisions.md`, 22:27 |
+| PC3 | The custodian's evidence-grade profile: a Merkle tree and signed head, trusted time, retention, export and backup (EV-3, EV-4, EV-16 to EV-21), with Tessera or immudb behind the custodian's pipeline | WP32-review G-6; `recommendation.md`, section 4 |
+| PC4 | The contracts revised with the adoption: W-1 if not taken under A3 (b), and L-4 to L-7 as the round trip settles them | section 1 |
+
+## 6. Rows to mark seen
 
 Four decisions rows are indexed as not yet seen (`README.md`, Items for his sight). Each is marked seen, with the time, once he has read this packet:
 
@@ -196,6 +183,26 @@ Four decisions rows are indexed as not yet seen (`README.md`, Items for his sigh
 - `WP27-decisions.md`, Thu 31 Dec 2026, 02:44: S5's batch (the covered fields per version, a retry after the head moved, events with no case), put to him in request 6 and settled in WP30's text.
 - `WP28-decisions.md`, Thu 31 Dec 2026, 01:59: S9 F1 and S9 F2, put to him in request 6 and settled in WP30's text.
 
-## 6. After his review
+## 7. After his review
 
-His answers are recorded verbatim with their times in `MISSION-3-decisions.md`. If he takes A3 (b), one small text package revises C-B5.37, C-B5.14, C-B5.35 and C-B1.2 for his review under R-15 and merges before the acceptance; any of H1 to H5 he changes joins it. The index then marks the four rows seen and names the engine's study (V11), WP28's closing review is rerun on R-1 to R-11, and the ACE accepts the design.
+His answers are recorded verbatim with their times in `MISSION-3-decisions.md`. If he takes A3 (b), one small text package revises C-B5.37, C-B5.14, C-B5.35 and C-B1.2 for his review under R-15 and merges before the acceptance; any H item he changes joins it. The index then marks the four rows seen and names the engine's study (V11), WP28's closing review is rerun on R-1 to R-11, and the ACE accepts the design.
+
+## Appendix A. How this brief came to be
+
+**The packet he read, 00:37** (`d1dd3f9aa`): A1 to A3, H1 to H5, V1 to V12; the engine's adoption waiting on the round trip.
+
+**From 00:37 to 09:22** (`1eb761531`). Overnight, under his pre-approval of 02:08 and his extension of phase 3 at 02:21:
+
+- The round trip ran (A2 answered; L-5 answered; L-6 and L-7 examined and mitigated).
+- WP35 mitigated the named gaps on the engine, and each gap that touched a contract's meaning became an item for him: H6 to H14 and H16. H15 is a ruling of his whose premise fell; H17 comes from WP36-T1. V13 is a default.
+- WP36 opened the closure.
+- The packet was regrouped by theme.
+- From 08:30, the first loop his reading of the packet set off: the VSM review, then incident reporting (WP36-T2, merged at 09:39 with its records), which brought H18 and H19.
+
+**From 09:22 to now.** The rest of those loops:
+
+- **Response paths:** WP37, his eleven needs, the ladder and guides for non-player roles, with H20 (section 3).
+- ***Organisation*** joins the glossary by his ruling (a small unit applies it).
+- **His notes on the organisation and adaptation:** in `notes/inputs/`, as how he thinks, not requirements.
+- **The engine's expiry chain:** hardened in the same stretch (WP35-C7d to C7h and C7e).
+- **This brief:** rebuilt from the packet, with no open item, option or reading changed.
