@@ -5,7 +5,7 @@ The unit writes `notes/mission-3/research/mitigations/c8h-coupling-answer.md` an
 ## What was read
 
 - `AGENTS.md`; both briefs; `WP35-scope-of-work.md` whole; `WP35-decisions.md`, rows 127 to 134 (C8d to C8g); `MISSION-3-decisions.md`, rows of 31 Dec 2026 at 09:51, 12:58 (8.3), 15:47, 17:16 and 19:33, and of 1 Jan 2027 at 02:08, 02:09 and 02:22; `WP28-decisions.md`, the row of 31 Dec 2026 at 08:17 (6.7 (b)).
-- C8g's page and trace at `e11571e4c` on WP35-C8g, by `git show`.
+- C8g's page and trace at `e11571e4c` on WP35-C8g, by `git show`; after review, its page at `263f90618` (as reviewed) and the ACE's call on its meter (`WP35-decisions.md`, Fri 01 Jan 2027, 14:46): a deterministic step bound per call, meter physical, with no default meter; the meter is phase 4's trade, which an adopted sandbox (F, whose binary needs his allowance) leads, and B's standard-library count re-enters only if its count is shown the same fresh and warm.
 - The contracts: C-K7 whole and C-K2.3 (`couplings.md`); C-B2.5, C-B2.6 (`bindings.md`); C-B5.4, C-B5.7, C-B5.10, C-B5.23, C-B5.33 to C-B5.35 (`adapter.md`); C-P4.1 to C-P4.13 (`parts.md`).
 - `notes/mission-3/research/mitigations/time.md` whole; `profile.md`, its headings and PC1; the coverage harness's `matrix-C4a.md`, `sequences/coupled_gate.py` (its docstring) and `queries.py` (its docstring); `spec/logical/components.py::ask`; `spec/functional/base.py` (`CANNOT_SAY`); `notes/mission-3/design/trade-studies/coupling-slot.md`, its alternatives, criteria and recommendation; `tests/scripts/trade_study_checks.py` (the form and the number checks); the glossary, section 8, by eye.
 - Public sources, each read on Fri 01 Jan 2027 between 14:39 and 14:43, by WebFetch, with no sign-in:
@@ -20,6 +20,8 @@ The unit writes `notes/mission-3/research/mitigations/c8h-coupling-answer.md` an
 1. The ACE confirmed the unit with options (a) to (c) and any the prior art adds; any contract text joins C8g's C-B5.38 as one addendum item; C8g's pick is named "a deterministic step bound per call, meter physical". Followed: the page adds no text (the pick changes no meaning) and names C8g's pick that way.
 2. From C8g's review: the gap is any coupling answer read in `FinalizeBlock` and not recorded, the timeout one case of it; and a standard-library `sys.monitoring` count varies with the process's history, so option B leans on a physical meter. Followed: the Question is framed that way, finding 1 records it, and B's and F's alternatives and cells lean on the physical meter. No cell's number changed.
 
+3. The fresh review's fixes, in a second commit: C8g's meter as reviewed (`263f90618`; the ACE's call, 14:46); the record carries the facts given and `ProcessProposal` checks them; the budget cuts whole batches; finding 2 is not new (`oracle.md`); C-B2.6's reading for a coupling stated, with an optional clarification for the addendum that changes no meaning. No score changed.
+
 ## Calls (the writer's, as defaults)
 
 1. **Six options.** The brief's four ((a) to (d) as A to D) and two from the prior art: E, the answer entering as a signal, from BandChain's reports and C-B2.6's execute; F, couplings narrowed to code the image fixes, the consensus-first reading of C8g's bound.
@@ -31,7 +33,7 @@ The unit writes `notes/mission-3/research/mitigations/c8h-coupling-answer.md` an
 
 ## Standing rule (02:22)
 
-- **(1) A new gap.** `spec/` builds no wait at C-B2.6's bound for a coupling: `ask` relies on what answers raising `TimeoutError`. Reported to the PM in the page's finding 2; it may be phase 4's by design (C-B2.6 calls latency physical), and phase 4's item 2 builds the wait. No contract change follows.
+- **(1) No new gap:** `spec/` builds no wait at C-B2.6's bound for a coupling (`ask` relies on what answers raising `TimeoutError`), nor for any awaiting call, which is already recorded in `oracle.md` as a `spec/` gap for phase 4; the page's finding 2, retitled (not new). Phase 4's item 2 builds the wait. No contract change follows.
 - **(2) Past trades.** C8g: no flip; its line between game code and couplings is borne out. The time page's option (c): extended to couplings, not re-traded. S7: no cell moves.
 - **(3)** No contract-meaning change is proposed, and no binary was fetched.
 
@@ -56,3 +58,5 @@ vocabulary: no listed word in notes/mission-3/research/mitigations (13 terms, 0 
 ```
 
 With `--allow` and `--base` together the check reports every allow entry outside the base as stale, so each was run alone. Over `work-packages` the check lists older records' words, none in this trace. The page and trace were also read by eye against the glossary's section 8.
+
+Rerun after the review's fixes, at 14:56 (`TZ=America/New_York date`: 14:56:43), after `git add`: `number []`, `form []`; the five test files, 335 passed in 25.48s; `ruff format --check`, 30 files already formatted; the vocabulary check, no listed word (13 terms, 43 allowed hits; over the mitigations folder, 0 allowed hits).
