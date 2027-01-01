@@ -270,3 +270,4 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP32-U8 | records | WP32-U8 | merged | U6c | WP32's records and closing check; review, one wording round verified from the diff; gate 4145 passed, CI green; merged `1605f3c17` |
 | WP32-review | PM | — | merged | U8 | WP32's acceptance review (fresh reviewer); O-3 fixed forward at `6ddc70241`; gate 4145 passed, CI green; merged `deb9c5241`; WP32 accepted by the ACE |
 | WP31-O5 | records and test engineer | WP31-O5 | active | | O-5: absolute local paths out of the tracked records, and `tests/scripts/test_no_local_paths.py` to keep them out (the ACE 23:42; calls PM15 23:45; brief `briefs/wp31-o5-brief.txt`) |
+| WP28-U17 | PM15 (writer), fresh reviewer | WP28-U17 | built | | the packet for his review of the whole design, `notes/mission-3/design/whole-design-review.md`; drafted for the ACE; in review |
