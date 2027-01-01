@@ -173,9 +173,9 @@ def _within(v: object, n: int = 64) -> bool:
 def _logged(v: object) -> bool:
     """Whether Log can hash ``v``: it is nested within the bound, has a canonical form and every number in it is
     finite."""
-    if not _within(v):
-        return False
     try:
+        if not _within(v):
+            return False
         ex._dump(ex.canonical(v))  # Log's own serialisation, so the two cannot drift
     except (TypeError, ValueError, RecursionError):
         return False

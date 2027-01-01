@@ -9,6 +9,7 @@ persisted entries, replies, and the ledger stores.
 from __future__ import annotations
 
 import sys
+from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 
@@ -231,6 +232,13 @@ CUT = tuple.__new__  # an entry built around its constructor, with too few field
 # P: a key with no canonical form, neither shown nor ordered
 P = type("Plain", (), dict.fromkeys(["__str__", "__repr__"], lambda self: 1 / 0))()
 O = object()  # shown, but with no canonical form either
+# a mapping whose entries cannot be read
+BROKEN = {
+    "__getitem__": lambda s, k: len(None),
+    "__iter__": lambda s: iter("k"),
+    "__len__": lambda s: 1,
+}
+BROKEN = type("Broken", (Mapping,), BROKEN)
 R2, EV1 = {"R2": REQS["R2"]}, EVIDENCE["R1"]  # a requirement and an evidence record that fit
 NAN = float("nan")  # a number Log's hash refuses, as it does infinity
 DEEP, CYCLE = [], []  # nested too deep to serialise, and a list that holds itself
@@ -283,7 +291,7 @@ def test_a_record_of_another_shape_gives_the_same_value_on_every_port(odd):
     "value",
     [{"evidence": {P: EV1}}, {"evidence": O}]
     + [{"evidence": {**EVIDENCE, "R1": Ev("e", float(x), 1)}} for x in ("nan", "inf")]
-    + [{"evidence": DEEP}, {"evidence": CYCLE}, {"evidence": PAST}],
+    + [{"evidence": DEEP}, {"evidence": CYCLE}, {"evidence": PAST}, {"evidence": BROKEN()}],
 )
 def test_a_move_giving_a_value_that_cannot_be_logged_is_a_malformed_draft_on_both_bindings(value):
     """Its refusal is logged, so it carries no move whose value has no canonical form."""
