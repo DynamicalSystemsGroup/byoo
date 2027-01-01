@@ -84,7 +84,11 @@ def attested(key, request):
 
 def tagged_as(key, value):
     """``value`` with a fresh nonce, its instant (now and the window) and entry's tag (C-B5.2; M1's)."""
-    value = value | {"nonce": secrets.token_hex(8), "until": time.time_ns() + WINDOW}
+    return signed(key, value | {"nonce": secrets.token_hex(8), "until": time.time_ns() + WINDOW})
+
+
+def signed(key, value):
+    """``value`` with entry's tag under ``key``, over the rest of it (WP35-C7h)."""
     return value | {"tag": hmac.new(key, _canonical(value), hashlib.sha256).hexdigest()}
 
 
@@ -366,10 +370,10 @@ class Carrier(GameApp):
             self.held.append(recorded(self.key, self.wal, r["check"], r["kinds"], r["names"], at))
         return out
 
-    def tagged_only(self, request):
-        """PrepareProposal's request with every untagged, resent or past item (by the request's time;
+    def tagged_only(self, request, now=None):
+        """PrepareProposal's request with every untagged, resent or past item (by ``now`` or its time;
         WP35-C7f), and every record and wake, left out: ``carrying`` puts those first."""
-        out, now = abci.RequestPrepareProposal(), request.time.ToNanoseconds()
+        out, now = abci.RequestPrepareProposal(), now or request.time.ToNanoseconds()
         out.CopyFrom(request)
         del out.txs[:]
         out.txs.extend(
@@ -378,14 +382,14 @@ class Carrier(GameApp):
         return out
 
     def carrying(self, txs, now):
-        """The items a proposal puts first: CheckTx's records pending at ``now`` (uncommitted, not
-        past their instant, which a pruned nonce always is), then the pool's, then wakes."""
+        """The items a proposal puts first: CheckTx's records not yet linked, each tagged again with
+        its nonce and an instant the window past ``now``, then the pool's, then wakes."""
         pool = [
             t
             for t in txs
             if item(t)[0] == "refusal" and not (self._forged_tx(t) or self._past(t, now))
         ]
-        mine = [carried(r) for r in self.held if r["nonce"] not in self.seen and r["until"] >= now]
+        mine = [carried(signed(self.key, r | {"until": now + WINDOW})) for r in self.held]
         return [*self._once([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
 
     def prepare_proposal(self, request):
@@ -427,8 +431,9 @@ class Carrier(GameApp):
     def _finalize(self, kind, value):  # a committed block is trusted: no key on replay
         if kind == "wake":
             return abci.ExecTxResult()
-        if kind == "refusal":
+        if kind == "refusal":  # linked: no longer held
             self.seen[value["nonce"]] = value["until"]
+            self.held = [r for r in self.held if r["nonce"] != value["nonce"]]
             return self._link(value)
         if kind == "request":
             self.carry(value)

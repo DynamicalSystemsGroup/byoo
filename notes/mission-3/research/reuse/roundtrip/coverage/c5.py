@@ -121,14 +121,14 @@ class C5App(Carrier):
         return self.asked[digest(tx)]
 
     def prepare_proposal(self, request):
-        now = request.time.ToNanoseconds()  # the header's instant (WP35-C7d)
+        at = max(self.source(), self.last + 0.001) if self.clock else 0  # judged by it (WP35-C7h)
+        now = round(at * 1e9) or request.time.ToNanoseconds()  # s to ns, else the header's
         first = self.carrying(request.txs, now)  # M3's records, after the clock item (WP35-C7c)
-        request = self.tagged_only(request)  # propose only tagged requests (WP35-C7b)
+        request = self.tagged_only(request, now)  # propose only tagged requests (WP35-C7b)
         txs = self._batch(list(request.txs), lambda tx: self._answer(fa.decode(tx)[1], tx))
         if not (self.clock and (txs or first)):  # a block of records alone has its clock item
             return abci.ResponsePrepareProposal(txs=[*first, *txs])
         held = {digest(tx): self.asked[digest(tx)] for tx in txs if digest(tx) in self.asked}
-        at = max(self.source(), self.last + 0.001)
         item = json.dumps({"clock": {"at": at, "answers": held}}).encode()
         return abci.ResponsePrepareProposal(txs=[item, *first, *txs])
 

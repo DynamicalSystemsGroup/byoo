@@ -30,5 +30,6 @@ def test_a_block_past_an_instant_is_rejected_left_out_and_passed_over_on_the_car
     assert list(app.prepare_proposal(at("PrepareProposal", txs, past)).txs) == []
     done = app.finalize_block(at("FinalizeBlock", txs, past)).tx_results
     assert ([(r.code, r.log) for r in done], app.seq, app.seen) == ([(5, "expired")] * 2, 0, {})
-    apps = [c5.C5App(h_game, clock=c, oracle=harbour.Oracle()) for c in (False, True)]
+    clock = {"source": lambda: past / 1e9 + 1}  # the clock item's instant past too (WP35-C7h)
+    apps = [c5.C5App(h_game, clock=c, oracle=harbour.Oracle(), **clock) for c in (False, True)]
     assert not any(a.prepare_proposal(at("PrepareProposal", [opened], past)).txs for a in apps)
