@@ -56,3 +56,5 @@ The script also touched the brief's own description of the rules (one literal in
 ## Result
 
 291 files rewritten; the test found no residue. By hand: \`.claude/agents/pm.md\` line 8 (\`(\`../byoo\`)\` became \`(this repository)\`) and its Units paragraph; \`work-packages/README.md\` Tracking; \`work-packages/MISSION-decisions.md\` line 37. A \`..\` path in a record reads against the checkout's root; a worktree sits one folder deeper, so \`scripts/check-refs.sh\` finds \`../byoo-refs/<name>\` from the checkout, not from a worktree.
+
+A relative column-3 path in `scripts/check-refs.sh` reads against the shared checkout's root (`git rev-parse --git-common-dir`, then `..`), so it resolves the same from the checkout and from a linked worktree; the inside-the-repository check holds against the running tree and the shared root. Test: a linked worktree of a temporary repository with a relative row, red before and green after.

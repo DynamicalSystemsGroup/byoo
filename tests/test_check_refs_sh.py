@@ -111,9 +111,11 @@ def test_wrong_head_fails(tmp_path):
 
 
 def test_relative_path_is_read_against_the_repository_root():
-    # A relative path in column 3 is read against the repository root, whatever the
-    # working directory; here the root's parent holds a sibling clone, as `../<name>`.
-    rel = os.path.relpath(ROOT.parent / "no-such-sibling-clone", ROOT)
+    # A relative path in column 3 is read against the shared checkout's root, whatever
+    # the working directory; here the root's parent holds a sibling clone, as `../<name>`.
+    common = _git(ROOT, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    shared = Path(common).parent
+    rel = os.path.relpath(shared.parent / "no-such-sibling-clone", shared)
     assert not rel.startswith("/")
     with tempfile.TemporaryDirectory() as d:
         table = Path(d) / "references.md"
@@ -122,4 +124,32 @@ def test_relative_path_is_read_against_the_repository_root():
         table.write_text("\n".join(lines) + "\n")
         r = _run(table)
     assert r.returncode != 0
-    assert f"FAIL a: {ROOT / rel} is not a git checkout" in r.stdout, r.stdout
+    assert f"FAIL a: {shared / rel} is not a git checkout" in r.stdout, r.stdout
+
+
+def test_relative_path_from_a_linked_worktree_reads_against_the_shared_checkout(
+    tmp_path,
+):
+    main = tmp_path / "main"
+    (main / "scripts").mkdir(parents=True)
+    (main / "scripts" / "check-refs.sh").write_bytes(CHECK_REFS.read_bytes())
+    (main / "scripts" / "check-refs.sh").chmod(0o755)
+    _git(main, "init", "-q")
+    _git(main, "add", "scripts")
+    _git(main, "commit", "-q", "-m", "s")
+    wt = tmp_path / "wt" / "unit"
+    _git(main, "worktree", "add", "-q", str(wt), "-b", "unit")
+    clones = [_clone(tmp_path, n) for n in ("ref1", "ref2")]
+    table = _table(tmp_path, [(c.name, f"../{c.name}", h) for c, h in clones])
+    r = subprocess.run(
+        [str(wt / "scripts" / "check-refs.sh"), str(table)],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=_env(),
+        cwd=wt,
+        timeout=10,
+    )
+    assert r.returncode == 0, r.stdout + r.stderr
+    for c, h in clones:
+        assert f"ok   {c.name} {h}" in r.stdout, r.stdout
