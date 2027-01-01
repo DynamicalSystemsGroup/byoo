@@ -2,7 +2,7 @@
 # Check the fishery's TLA+ specification and the base's trace with TLC, from the pinned tla2tools.jar of the
 # public v1.8.0 release. The jar is fetched once into .cache/ (git-ignored) and refused unless its size and
 # SHA-256 are the pinned ones. Needs curl and a JVM: JAVA names it, java on PATH by default.
-#   JAVA=/opt/homebrew/opt/openjdk@21/bin/java sh run.sh
+#   JAVA=/path/to/jdk/bin/java sh run.sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 url=https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar

@@ -1,4 +1,4 @@
-"""The fishery driven through Hypothesis's stateful testing, against spec/ (WP32-U7; the recommendation, section 3).
+"""The fishery driven through Hypothesis's stateful testing, against spec/ (the recommendation, section 3).
 
 A rule-based state machine plays each call on the base (``tests/contract_examples/fishery.py`` through spec/) and
 on ``Plain``, a plain-Python statement of what the call gives under the null batch, and compares the two. Its
@@ -206,6 +206,7 @@ class Fishery(RuleBasedStateMachine):
         assert queue & self.queued_before == still
         self.left |= self.queued_before - queue
         assert not (self.left & queue)
+        assert queue == set(self.plain.queue), (queue, self.plain.queue)
         self._checked("C-B5.25: the decision and move machines' transitions")
 
     @invariant()

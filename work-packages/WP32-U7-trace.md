@@ -28,7 +28,7 @@ The unit writes `notes/mission-3/research/reuse/proofs/` under the WP32 scope (R
 
 ## The finding
 
-A repeat after its first move has settled replies with the state kept when the identity was spent (`HeldState.spent`; `settle` does not update it): queued, where C-B5.26 with C-B5.25 gives the move's state now, stale or applied. The fixed sequence's last call shows it, and 17 repeats of the generated runs; the TLA+ trace check should stop at the same line. R-4 keeps this unit out of `spec/`, so it is reported to the ACE, not fixed here.
+A repeat after its first move has settled replies with the state kept when the identity was spent (`HeldState.spent`; `settle` does not update it): queued, where C-B5.26 with C-B5.25 gives the move's state now, stale or applied. The fixed sequence's last call shows it, and 43 repeats of the generated runs (after the review round's queue check; 17 before it); the TLA+ trace check should stop at the same line. R-4 keeps this unit out of `spec/`, so it is reported to the ACE, not fixed here.
 
 ## Left out, and why
 
@@ -39,11 +39,15 @@ A repeat after its first move has settled replies with the state kept when the i
 ## Checks
 
 - `uv run --with ruff ruff format` and `ruff check` on `fishery_machine.py` (the repository's settings; `notes/` is outside the default lint, so the file is named): clean.
-- `uv run --with hypothesis==6.179.0 python notes/mission-3/research/reuse/proofs/hypothesis/fishery_machine.py`: exit 0, 19:07; output pasted whole in the README.
+- `uv run --with hypothesis==6.179.0 python notes/mission-3/research/reuse/proofs/hypothesis/fishery_machine.py`: exit 0, 19:07; after the review round, exit 0 at 19:24, output pasted whole in the README.
 - `sh -n run.sh`: clean; its size-and-hash check, run on a scratch file with no download, refused it.
 - `scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/reuse`: no listed word in the new files; its three reports are `evidence.md`'s known lines (U5's and U6's traces).
 - `git diff --stat` shows neither `uv.lock` nor `pyproject.toml`, and nothing under `spec/` or `tests/`.
 
 ## Size
 
-About 610 hand lines, not blank, against the brief's 300: the script 279 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification and its trace 190 and 34, `run.sh` 36, the README 71; the README's pasted run and the trace's 23 generated lines are not counted. The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
+About 610 hand lines, not blank, against the brief's 300: the script 279 (the reference, the machine's rules and five invariants, the fixed sequence, the table), the specification and its trace 190 and 34, `run.sh` 36, the README 71 (about 48 without the paste); the README's pasted run and the trace's 23 generated lines are not counted. The specification states both criteria and the execute's bound because the brief's item 2 asks for them.
+
+## Review round (PASS WITH FIXES)
+
+Thu 31 Dec 2026, 19:24 (`TZ=America/New_York date`), one commit on `b38465bee`, the hold kept (no jar, no TLC, no network). The finding is confirmed as a defect on dev and is fixed in `spec/` by WP31-U6f, which also updates this proof's pinned expectations; they are left as they are here. F2: the local JDK path replaced by `JAVA=/path/to/jdk/bin/java` in the README and `run.sh`. F3: `move_machines` also asserts that the base's queue is `Plain`'s; rerun, the README's run refreshed (8269 and 6536 checks, 43 repeats; the reviewer's 8516, 6525 and 22 came from a differently placed line, and derandomised runs seed from the source, so the counts follow the file; two runs of this file agree). F4: overcatch through a queued harvest later settled done added to both could-not-check lists, with a comment above `QuotaKept`. F5: the C-B3.8 bullet says the base's linking is not checked. F7: every TLA+ claim put in the future or conditional. F8: the unit id dropped from the two code headers. F9: the README's size given without the paste. Optional: the trace module's `k` renamed `matched`.

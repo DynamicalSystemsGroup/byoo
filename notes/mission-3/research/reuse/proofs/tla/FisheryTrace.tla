@@ -10,7 +10,7 @@
 (***************************************************************************)
 EXTENDS Fishery
 
-VARIABLE k   \* the lines matched
+VARIABLE matched   \* the lines matched
 
 TReq(a, h, i) == [op |-> "req", act |-> a, haul |-> h, id |-> i, says |-> "-",
                   how |-> "-", dec |-> "-", ret |-> "-", n |-> 0, catch |-> 0]
@@ -57,7 +57,7 @@ Line(l) ==
        /\ Resolved(st'.seq) = l.n
        /\ st'.catch = l.catch
 
-TraceInit == Init /\ crit = "null" /\ k = 0
-TraceNext == \/ k < Len(Trace) /\ Line(Trace[k + 1]) /\ k' = k + 1
-             \/ k = Len(Trace) /\ UNCHANGED <<vars, k>>
+TraceInit == Init /\ crit = "null" /\ matched = 0
+TraceNext == \/ matched < Len(Trace) /\ Line(Trace[matched + 1]) /\ matched' = matched + 1
+             \/ matched = Len(Trace) /\ UNCHANGED <<vars, matched>>
 =============================================================================

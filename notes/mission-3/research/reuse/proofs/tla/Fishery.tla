@@ -1,7 +1,7 @@
 ------------------------------ MODULE Fishery ------------------------------
 (***************************************************************************)
-(* The fishery on the sequencing engine, bounded for TLC (WP32-U7).  One   *)
-(* case, the bay, and one actor, the warden.  It states the decision and   *)
+(* The fishery on the sequencing engine, bounded for TLC.  One case, the   *)
+(* bay, and one actor, the warden.  It states the decision and             *)
 (* move machines (C-B5.25), identities (C-B5.26, E-9), the pool, batches,  *)
 (* sequence indices and chains (E-2 to E-7, C-B5.29, C-B5.31 to C-B5.34,  *)
 (* C-B3.8; C-P4.8's null and its time criterion), and an execute's bound   *)
@@ -187,6 +187,9 @@ SpentByFirst ==   \* C-B5.26, E-9: the first admitted move spends; a repeat make
   \A i \in Ids : st.spent[i] > 0 =>
      /\ st.dec[st.spent[i]] = "admitted" /\ st.mst[st.spent[i]] # "-"
      /\ \A x \in Admitted(i) \ {st.spent[i]} : x > st.spent[i] /\ st.mst[x] = "-"
+(* Not checked: overcatch through a queued harvest later settled done.   *)
+(* The emulated world writes no catch for it and this specification      *)
+(* follows it, so the quota holds on that path by construction.          *)
 QuotaKept == st.catch <= Quota   \* the metric overcatch in its range
 Entered(i) == \/ \E x \in Idx : st.seq[x].kind = "cbd" /\ st.seq[x].id = i
               \/ \E p \in 1..Len(pool) : pool[p].kind = "cbd" /\ pool[p].id = i
