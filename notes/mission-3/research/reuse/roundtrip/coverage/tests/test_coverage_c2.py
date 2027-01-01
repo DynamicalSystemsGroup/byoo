@@ -49,7 +49,10 @@ def test_r1_the_desks_credential_reaches_identification_on_the_node_and_alters_t
     plan[5] = (label, [*txs[:-1], carrier.Entry(game).enter(json.dumps(request).encode())])
     node = on_app(game, plan)  # refused at entry now: the lines after it differ in n alone
     lines, status = carrier.report([label for label, _ in plan], base, node, again)
-    assert untagged(lines) == [5] and status == 1
+    assert untagged(lines)[0] == 5 and status == 1  # another kind: the call stays in the
+    assert untagged(lines) == [
+        *range(5, 20)
+    ]  # contract base, so n counts (C7c, F1); 20: its record
     assert node[5][0][1] == [[["credential not verified"], ["x"]]]
 
 

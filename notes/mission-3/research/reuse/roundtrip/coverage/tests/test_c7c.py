@@ -118,3 +118,34 @@ def test_a_block_of_records_alone_on_the_clock_item_is_proposed_and_accepted():
     assert [carrier.item(t)[0] for t in txs] == [None, "refusal"]  # the clock item, then the record
     status = app.process_proposal(abci.RequestProcessProposal(txs=txs)).status
     assert status == abci.ResponseProcessProposal.ACCEPT
+
+
+def test_a_call_spec_admits_but_the_node_refuses_leaves_the_contract_base_whole():
+    game, steps = drive.load("tender.bids")
+    wrong = [*steps[:6], ("bid bo", steps[6][1] | {"params": {"amount": 0}}), *steps[7:]]
+    rows = carrier.in_process(carrier.Carrier(game), [t for _, t in drive_entry.calls(game, wrong)])
+    base, again = (
+        drive_entry.on_base(game, steps),
+        carrier.without(lambda s: drive_entry.on_base(game, s), steps),
+    )
+    assert rows[6][1] == carrier.CHECKED and rows[11][0][4].startswith("awarded ana 5")
+    assert not carrier.known(base, rows, again) & {6, 7, 8, 9, 10, 11}  # F1: nothing masked
+
+
+def test_a_slot_keeping_no_refusal_links_nothing_and_the_line_is_still_known():
+    _, base, rows, again = played("dock_gate.calls")
+    game, steps, who = actors.load("dock_gate.calls")
+    app = carrier.Carrier(game)
+    carrier.in_process(app, [t for _, t in actors.calls(game, steps, who)])
+    assert app.no_case == "" and rows[0][0][4] == f"record 1 {carrier.NO_CASE}"
+    assert 0 in carrier.known(base, rows, again)
+
+
+def test_one_nonce_twice_in_a_block_is_rejected_and_proposed_once():
+    game, steps = drive.load("gating.index")
+    plan, app = c6.calls(game, steps), carrier.Carrier(game)
+    good, record = plan[0][1][-1], plan[6][1][-1]  # a request, and entry's record of line 6
+    status = app.process_proposal(abci.RequestProcessProposal(txs=[record, record])).status
+    assert status == abci.ResponseProcessProposal.REJECT
+    ask = abci.RequestPrepareProposal(txs=[good, good], max_tx_bytes=1 << 20)
+    assert list(app.tagged_only(ask).txs) == [good]

@@ -65,9 +65,12 @@ def _canonical(request):
 
 
 def attested(key, request):
-    """Whether ``request`` carries entry's tag under ``key``, a nonce and no credential."""
-    if "credential" in request or not all(
-        isinstance(request.get(k), str) for k in ("tag", "nonce")
+    """Whether ``request`` carries entry's tag under ``key``, a nonce and no credential; False with
+    no key."""
+    if (
+        key is None
+        or "credential" in request
+        or not all(isinstance(request.get(k), str) for k in ("tag", "nonce"))
     ):
         return False
     tag = hmac.new(key, _canonical(request), hashlib.sha256).hexdigest()
@@ -239,16 +242,21 @@ def without(base_of, steps):
 
 def known(base, rows, again=None):
     """The lines of F-4's known gap, judged against the contract base (``again``, ``spec/`` with the
-    calls refused at entry left out): a line not refused at entry whose row is the contract base's;
+    calls refused at entry with the base's kinds left out): a line not so refused whose row is the
+    contract base's;
     a line refused at entry, by entry or CheckTx, with the base's kinds and its own record's entry in
     the chain of no case as its reading (C-B5.29, C-B3.8), whatever the base's reading. With no
     contract base, no line but one refused at entry is known."""
     refused = {k for k, (_, at, *_) in enumerate(rows) if at in (ENTRY, CHECKED)}
-    contract, out = again(refused) if again else [None] * len(rows), set()
+    alike = {  # refused at entry as spec/ refuses it: only these leave the contract base
+        k
+        for k in refused
+        if base[k][0] == "refused" and [x for x, _ in base[k][1]] == [x for x, _ in rows[k][0][1]]
+    }
+    contract, out = again(alike) if again else [None] * len(rows), set()
     for k, (b, (o, *_)) in enumerate(zip(base, rows, strict=True)):
         if k in refused:
-            same = b[0] == "refused" and [x for x, _ in b[1]] == [x for x, _ in o[1]]
-            out |= {k} if same and str(o[4]).endswith(NO_CASE) else set()
+            out |= {k} if k in alike and str(o[4]).endswith(NO_CASE) else set()
         elif o is not None and o != b and o == contract[k]:
             out.add(k)
     return out
@@ -282,9 +290,11 @@ class Carrier(GameApp):
         def run():
             fresh = game.run()
             b = fresh.ev.binding
-            self.pipeline, d = b.binds.get("ledger pipeline"), fresh.decl
+            pipe, d = b.binds.get("ledger pipeline"), fresh.decl
             self.rules = components.ledger_rules(d) if d.ledger else None
+            self.pipeline = pipe and self._headed(pipe)
             binds = {**b.binds, "identify": ex.with_actor(self._identify)}
+            binds |= {"ledger pipeline": self.pipeline} if pipe else {}
             fresh.ev = dataclasses.replace(fresh.ev, binding=dataclasses.replace(b, binds=binds))
             return fresh
 
@@ -296,6 +306,31 @@ class Carrier(GameApp):
             return {"actor": None, "verdict": stop}
         actor, roles = self.carried
         return {"actor": ex.Who(actor, tuple(roles)), "verdict": ex.ALLOWED}
+
+    def _headed(self, pipe):
+        """The game's pipeline, the head of its chain of no case kept as it moves (``no_case``)."""
+
+        def fill(i):
+            out = pipe(i)
+            for z in out["entries"]:
+                self.no_case = z.env.hash if z.env.case is None else self.no_case
+            return out
+
+        return fill
+
+    @staticmethod
+    def _nonce(tx):
+        kind, value = item(tx)
+        return value.get("nonce") if kind in ("request", "refusal") else None
+
+    def _once(self, txs):
+        """The tagged items of ``txs``, each nonce's first alone (F3)."""
+        out, nonces = [], set()
+        for t in txs:
+            if not self._forged_tx(t) and (n := self._nonce(t)) not in nonces:
+                out.append(t)
+                nonces |= {n} - {None}
+        return out
 
     def forged(self, kind, value):
         """Whether a transaction is a request or record without entry's valid tag, or resent."""
@@ -324,14 +359,14 @@ class Carrier(GameApp):
         out = abci.RequestPrepareProposal()
         out.CopyFrom(request)
         del out.txs[:]
-        out.txs.extend(t for t in request.txs if not self._forged_tx(t) and item(t)[0] not in ITEMS)
+        out.txs.extend(self._once(t for t in request.txs if item(t)[0] not in ITEMS))
         return out
 
     def carrying(self, txs):
         """The items a proposal puts first: CheckTx's pending records, then the pool's, then wakes."""
         pool = [t for t in txs if item(t)[0] == "refusal" and not self._forged_tx(t)]
         mine = [carried(r) for r in self.held if r["nonce"] not in self.seen]
-        return [*dict.fromkeys([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
+        return [*self._once([*mine, *pool]), *(t for t in txs if item(t)[0] == "wake")]
 
     def prepare_proposal(self, request):
         proposed = super().prepare_proposal(self.tagged_only(request)).txs
@@ -342,6 +377,8 @@ class Carrier(GameApp):
         kinds = [item(t)[0] for t in txs]
         k = next((j for j, kind in enumerate(kinds) if kind not in ITEMS), len(kinds))
         ok = kinds[:k] == sorted(kinds[:k]) and not set(ITEMS) & set(kinds[k:])
+        nonces = [n for n in map(self._nonce, txs) if n]
+        ok = ok and len(nonces) == len(set(nonces))  # no nonce twice in a block
         return txs[k:] if ok and not any(self._forged_tx(t) for t in txs) else None
 
     def process_proposal(self, request):
@@ -370,8 +407,9 @@ class Carrier(GameApp):
 
     def _link(self, record):
         """A record linked in the chain of no case: a refusal event of no case, index or actor, with
-        its two instants, through the game's ledger rule to its pipeline; where the game's ledger
-        keeps no refusal, the engine's own entry of it (C-B3.8, C-B5.29). No sequence index."""
+        its two instants, through the game's ledger rule to its pipeline, from the pipeline's own head
+        of no case; where the slot keeps no refusal, nothing is linked and the head stays (C-B3.8,
+        C-B5.29, C-P4.1). No sequence index."""
         check = (record["check"], tuple(record["kinds"]), tuple(record["names"]))
         payload = {"decision": ex.Refusal(None, (check,)), "move_result": None}
         instants = {k: record[k] for k in ("arrived", "source")}
@@ -381,15 +419,14 @@ class Carrier(GameApp):
         )
         found = rules.get("payloads") and self.pipeline
         entries = self.pipeline({"payloads": rules["payloads"]})["entries"] if found else ()
-        entries = entries or (ex.entry(e, predecessor=self.no_case or None),)
-        self.no_case = entries[-1].env.hash
         shown = [f"{z.env.kind} {z.env.hash[:6]}<{(z.env.predecessor or '-')[:6]}" for z in entries]
-        reading = f"{'; '.join(shown)} {NO_CASE}"
+        reading = f"{'; '.join(shown) or f'record {record["r"]}'} {NO_CASE}"
         return abci.ExecTxResult(
             data=json.dumps({"refusal": record["r"], "reading": reading}).encode()
         )
 
     def app_hash(self):
-        """WP33's hash, with the head of the chain of no case and the nonces the blocks hold."""
+        """WP33's hash, with the head of the game pipeline's chain of no case, as any entry of no case
+        moves it, and the nonces the blocks hold."""
         spent = json.dumps(sorted(self.seen)).encode()
         return hashlib.sha256(super().app_hash() + self.no_case.encode() + spent).digest()
