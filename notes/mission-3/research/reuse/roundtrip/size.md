@@ -66,6 +66,8 @@ Read from each package's PyPI page through its JSON record (`https://pypi.org/py
 | grpcio-tools | 1.86.1 | the compiler (libprotoc 35.1) and its well-known types, at generation and in the regeneration test | Apache-2.0 | 1.86.1, 14 Dec 2026 | https://pypi.org/project/grpcio-tools/ |
 | grpcio | 1.86.1 | grpcio-tools' requirement; imported only by the unused service module | Apache-2.0 | 1.86.1, 14 Dec 2026 | https://pypi.org/project/grpcio/ |
 | protobuf | 7.37.1 | the generated messages' run time (they need 7.35.1 or later in the 7 series) | BSD-3-Clause | 7.37.1, 18 Dec 2026 | https://pypi.org/project/protobuf/ |
+| websockets | 17.4 | the actuator worker's subscription to the node's events (WP33-U5b, `worker.md`; the ACE's ruling, `WP33-decisions.md`, Fri 01 Jan 2027, 01:50); read Fri 01 Jan 2027, 01:50 | BSD-3-Clause | 17.4, 30 Oct 2026 | https://pypi.org/project/websockets/ |
 
 grpcio's one other requirement, typing-extensions, is already in `uv.lock` (4.16.0), so the overlay adds nothing else.
 At run time the application needs protobuf alone; grpcio-tools and grpcio serve generation and its test.
+websockets has no requirements of its own. Only the worker's run imports it, so the tests run without it and `compare_worker.py` needs it; it is pinned in `worker.md`'s command, which U6 folds into `run.sh` and the README.
