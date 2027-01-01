@@ -201,21 +201,21 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP29-U1 | interface designer | WP29-U1 | merged | | batch 3's text; approved as written; merged `57b3d91f` |
 | WP30 | PM14 (ACE accepts) | dev | active | | the sequencing engine to design parity; scope approved by the ACE 2026-12-31 08:33 (`WP30-decisions.md`) |
 | WP30-U1 | builder | WP30-U1 | merged | | the spike; reviews PASS WITH FIXES, two rounds; merged `5902161c6` |
-| WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
+| WP30-U2a | researcher | WP30-U2a | merged | | `sources-ledgers.md`; review PASS WITH FIXES, one round; merged `9e7f5f699` |
 | WP30-U2b | researcher | WP30-U2b | merged | | `sources-blockscience.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
 | WP30-U2c | researcher | WP30-U2c | merged | | `sources-mechanisms.md`; review PASS WITH FIXES, one round; merged `5fafd3a8f` |
-| WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `928fd3206` with U2e |
+| WP30-U2d | researcher | WP30-U2d | merged | | the research record's README; review PASS WITH FIXES, one round verified; merged `931a7223d` (U2e with it) |
 | WP30-U2e | study writer | WP30-U2e | merged | | 6.4's study; review PASS WITH FIXES, rounds verified; the ACE's call (b), 09:19; merged `928fd3206` |
 | WP30-U3a | interface designer | WP30-U3c | merged | | the functional design and trace; review rounds verified; carried in WP30-U3c's branch |
 | WP30-U3b | interface designer | WP30-U3c | merged | U3a | the contract text: fresh review, round 1, the ACE's calls (11:33), delta review, wording verified; carried in WP30-U3c's branch |
 | WP30-U3c | interface designer | WP30-U3c | merged | U3b | request 8 and the records; with U3a and U3b approved by him as written (12:58); gate 3946 passed, CI green; merged with batch 8 sent at `e3ef5c452` |
-| WP30-U4 | expert writer | WP30-pack | sent | U3c | 8.1's option sheet; review PASS WITH FIXES, verified; in the pack, sent in his sixth sitting |
-| WP30-U5 | interface designer | WP30-pack | sent | U3c | text for 8.2 and 8.3; joined in WP30-U56, fixed in U9; in the pack |
-| WP30-U6 | interface designer | WP30-pack | sent | U3c | text for 8.4 and 8.6; joined in WP30-U56, fixed in U9; in the pack |
-| WP30-U7 | glossary writer | WP30-pack | sent | U3c | 8.5's candidate words; review PASS WITH FIXES, verified; in the pack |
-| WP30-U8 | writer | WP30-pack | sent | U6 | three follow-up questions; Q2 reframed (the ACE), two delta rounds, fixes verified; in the pack |
+| WP30-U4 | expert writer | WP30-pack | merged | U3c | 8.1's option sheet; review PASS WITH FIXES, verified; in the pack, sent in his sixth sitting; merged in WP30-pack `ffe43c300` |
+| WP30-U5 | interface designer | WP30-pack | merged | U3c | text for 8.2 and 8.3; joined in WP30-U56, fixed in U9; in the pack; merged in WP30-pack `ffe43c300` |
+| WP30-U6 | interface designer | WP30-pack | merged | U3c | text for 8.4 and 8.6; joined in WP30-U56, fixed in U9; in the pack; merged in WP30-pack `ffe43c300` |
+| WP30-U7 | glossary writer | WP30-pack | merged | U3c | 8.5's candidate words; review PASS WITH FIXES, verified; in the pack; merged in WP30-pack `ffe43c300` |
+| WP30-U8 | writer | WP30-pack | merged | U6 | three follow-up questions; Q2 reframed (the ACE), two delta rounds, fixes verified; in the pack; merged in WP30-pack `ffe43c300` |
 | WP30-U56 | interface designer | WP30-pack | sent | U5, U6 | U5 and U6 joined; delta review FAIL, fixed in U9; in the pack |
-| WP30-U9 | interface designer | WP30-pack | sent | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack |
+| WP30-U9 | interface designer | WP30-pack | merged | U56 | the delta review's fixes and the ACE's calls (15:14, 15:20, 15:27); delta review PASS WITH FIXES, rounds verified; in the pack; merged in WP30-pack `ffe43c300` |
 | WP30-pack | PM | WP30-pack | merged | U4, U7, U8, U9 | approved by him as written (15:47); gate 3984 passed, CI green; merged into dev |
 | WP30-U10 | interface designer | WP30-join | merged | pack | 8.1 (b), Q1; in the pack sent to him (seventh sitting) |
 | WP30-U11 | interface designer | WP30-join | merged | pack | Q2 (b), Q3; in the pack sent to him (seventh sitting) |
