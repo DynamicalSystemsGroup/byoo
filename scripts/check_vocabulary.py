@@ -1,15 +1,20 @@
-"""The vocabulary check: a word list scanned for in the specification, the tests and the contracts by whole words.
+"""The vocabulary check: a word list scanned for by whole words in the specification, the tests and the formal notes.
 
     uv run python scripts/check_vocabulary.py [--words] --terms FILE --allow FILE   the prose check
     uv run python scripts/check_vocabulary.py --identifiers --terms FILE --allow FILE
                                                           the identifier check only (see below)
-    options: --base DIR... (default spec/, tests/ and notes/mission-2/architecture/contracts/),
+    options: --base DIR... (default spec/, tests/, notes/mission-2/architecture/contracts/,
+    notes/mission-3/ and notes/directions/),
     --terms FILE (the words to scan for, default none), --allow FILE (the allow table, default none)
 
 The prose check. It reads every file under the roots, prose and code alike, and fails when a root holds no
-file: a scan of nothing never passes. `docs/vocabulary/` is not a root, because the glossary's section 8 table
-would hit itself. Its words (`scripts/vocabulary-prose-terms.txt`) come in one unit at a time, each with its
-fixes or with allow rows that give their reasons (the allow table is the identifier check's, below).
+file: a scan of nothing never passes. The roots are the specification, the tests, the contracts, the current
+mission's formal records (`notes/mission-3/`) and the future directions (`notes/directions/`). Left unscanned,
+each for its reason: `notes/inputs/` (the chief engineer's words, verbatim); `work-packages/` (records that quote
+approvals verbatim); `notes/mission-2/` outside its contracts (a closed mission's records); and
+`docs/vocabulary/` (the glossary's own section 8 table would hit itself). Its words
+(`scripts/vocabulary-prose-terms.txt`) come in one unit at a time, each with its fixes or with allow rows that
+give their reasons (the allow table is the identifier check's, below).
 
 The import rule is gone. It guarded `src/byoo`, which does not exist, so it scanned nothing and passed;
 no other tree holds the base.
@@ -80,6 +85,8 @@ DEFAULT_BASES = (
     ROOT / "spec",
     ROOT / "tests",
     ROOT / "notes" / "mission-2" / "architecture" / "contracts",
+    ROOT / "notes" / "mission-3",
+    ROOT / "notes" / "directions",
 )
 LICENCE_TEXT = (ROOT / "LICENSE").read_bytes()
 """The root licence: a byte-identical copy of it is not scanned (see the module note)."""

@@ -1,4 +1,12 @@
 # The prose check's allow table: path|term|count|reason, every row with its reason.
+notes/directions/glossary-complex-example.md|institution|2|the note names the word as one the fields read differently, and quotes it as a word, to show the problem a glossary complex answers
+notes/mission-3/code-inventory.md|socket|1|the inventory's retired-names column lists section 8's words found in the old code, in brackets, as data
+notes/mission-3/design/requests/6-phase-3-findings.md|guard's answer|1|the finding quotes a docstring's retired wording, the defect it reports, as history
+notes/mission-3/design/trade-studies/actuator.md|adapter's answer|1|the trade study quotes the clause's retired wording, as history of the change
+notes/mission-3/design/trade-studies/actuator.md|answer of an adapter|1|the trade study quotes the clause's retired wording, as history of the change
+notes/mission-3/documentation-scope.md|socket|3|a regex holds the word as data to find it; the closing plan's concept name is quoted so the checker can compare it, and the note says the pages use slot
+notes/mission-3/research/reuse/evidence.md|autonomous|3|the record's question is quoted and glossed, and statutes', works' and a URL's own names are kept as cited
+notes/mission-3/research/sequencing/sources-mechanisms.md|cooperative|1|the title of a cited paper
 tests/scripts/rename_list_checks.py|autonomous|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
 tests/scripts/rename_list_checks.py|cooperative|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
 tests/scripts/rename_list_checks.py|game form|1|the rename-list check holds section 8's avoided words as its data, to find them in the list
