@@ -1131,3 +1131,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **For him in the morning:** the packet (A1, A3, H1 to H16, V1 to V12, H15 a flipped ruling, two reopened records), the MISSION-3 amendment text, and the private names in older public records (three options).
 - **Clean-up:** no processes of mine; no merged local branches; four live worktrees.
 - **PM:** a rotation needs his click; PM15 continues, with the board's handover kept current.
+
+### Step-back, Fri 01 Jan 2027, 07:13 (ACE)
+
+- **Last two hours:** three gates merged (pm15-12 to pm15-14): WP35-C5/C5b (harbour coverage), M7b/M7e/M7f (replay through the worker, now working on the default (g), V13 to him), and C7/C7b (the harness: one credential carrier, the app hash on results rather than the system of record, identity tied to entry by a keyed tag verified before commit, no index for a failed identification). CI green, with the full tier at baseline 4257. No package accepted.
+- **In flight:** WP35-C7c (the node's own entry-refusal record, C-B3.8/F-6, and the resent-tag nonce); WP36-E1a (the extended fishery's declaration, in process, no node); WP35-S is drafted and reviewed, waiting on C7c and C8's rows. C8 waits on C7c, since they touch the same files.
+- **Remaining:** about 12 units, falling slowly. Each node run still turns up real gaps (identity forgery, the missing refusal record, the resent tag), fixed forward rather than deferred. The critical path is serial through the harness, and E1 was split so the declaration runs alongside.
+- **Strategy:** holds. Proof code only, under `notes/mission-3/`; no contract or `spec/` edit; `spec/` gaps placed as phase 4 inputs. The ACE revised one of its own calls (the tag in `FinalizeBlock`) when the review showed it broke keyless replay.
+- **Method:** the reviews keep catching errors, including two citation slips by the ACE (R-7), now qualified. Gates now keep the full check's whole output.
+- **Clean-up:** no processes of mine; no merged local branches.
+- **PM:** PM15 continues; a rotation needs his click.
