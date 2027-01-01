@@ -131,6 +131,8 @@ The engine's study is not among the thirteen: it is WP32's trade, `notes/mission
 
 Since his ruling that the engine is a slot (`work-packages/MISSION-3-decisions.md`, Fri 01 Jan 2027, 12:13), the base is the null filling and CometBFT the filling a game takes when it declares sequencing. The clause text for the slot, proposed for him and not adopted, is `notes/mission-3/design/proposals/engine-slot.md` (WP28-G7). Each requirement R-1 to R-21 is traced to its clauses and tests in `notes/mission-3/design/requirements-trace.md` (WP28-G6), and a designer's page for one simple game is `docs/guides/simple-game.md` (WP28-G5).
 
+A trade found by G5's guide, whether a game that writes to no system of record must bind an actuator, is in `proposals/bare-game-actuator.md` (WP28-G5b): an actuator is required where the game writes a kind or its checks read an observation, and otherwise the base applies each move itself once it passes the stale test on its case's position and the index, with no receipt. Its clause text (a new C-B1.17, C-B5.16's second sentence and a row of C-B5.25) is proposed for him; it supersedes the queued half of the reading in `work-packages/WP27-decisions.md`, 18:44 (`work-packages/WP28-decisions.md`, 12:45), and its `spec/` change is a phase 4 input.
+
 ### The research items
 
 The fourteen items of `notes/mission-3/research/README.md`, each to a study or to out with its reason.
@@ -223,6 +225,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP28-decisions.md | Fri 01 Jan 2027, 12:24 | G-5b: a bare game's actuator, traded now; the pick's contract text, if any, proposed for his sight | not yet: after G-5b |
 | WP28-decisions.md | Fri 01 Jan 2027, 12:45 | G-5b: a move that sends nothing settles at actuation once its stale test passes; proposed C-B5.25 text, in the packet's base-defect item | not yet: the fresh packet |
 | WP38-decisions.md | Fri 01 Jan 2027, 12:52 | I2b: a change of authority mid-game, traded; any contract text proposed for his sight | not yet: after I2b |
+| WP38-decisions.md | Fri 01 Jan 2027, 13:28 | I5c: which verified claims reach the ledger; any contract text proposed for his sight | not yet: after I5c |
 
 ### Physical choices
 
