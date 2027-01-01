@@ -232,6 +232,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:10 | The candidate re-cut: only problem-level questions to him; low-level contract text as defaults listed for his sight | not yet: the re-cut candidate |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:11 | The candidate's low-level items decided by the ACE as defaults and listed for his sight; the mission amendment's text stays his | not yet: the re-cut candidate |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 15:30 | The glossary's *base* and *guard* entries: his ruling, read with the mission amendment | not yet: the amendment and entries |
+| MISSION-3-decisions.md | Fri 01 Jan 2027, 15:53 | The mission amendment (`mission-amendment.md`), for his read with *base* and *guard* | not yet: after its fresh review |
 
 ### Physical choices
 
