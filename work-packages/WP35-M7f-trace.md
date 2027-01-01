@@ -83,3 +83,4 @@ $ uv run --frozen pytest tests/scripts/test_no_local_paths.py tests/scripts/test
 $ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest -q notes/mission-3/research/mitigations/proofs/replay_g_test.py
 5 passed in 32.85s
 ```
+- Fri 01 Jan 2027 05:35: the fresh review's fixes applied by the PM, wording only. The attachment's values are unchecked with one validator; `changed` is unused in `FinalizeBlock` and the cannot-say path is not exercised; the replay's zero reads are structural, and what the proof asserts is that every read was served and none missed.
