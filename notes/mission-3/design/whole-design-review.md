@@ -4,7 +4,16 @@ Phase 3's design, brought to one level of detail, for the chief engineer's revie
 
 The design as it stands: eighteen contracts with their invariants and Versions (this folder's `README.md`, Contracts), thirteen studies of the parts (`README.md`, Studies; `trade-studies/`), the sequencing engine's design (`sequencing.md`) and the trade for its machinery (`notes/mission-3/research/reuse/recommendation.md`). Every finding of the studies is ruled, settled or a phase 4 input (`README.md`, Findings).
 
-**In short:** WP32's call is to adopt CometBFT with ABCI++ as the engine's machinery. He is asked to confirm it (A1), to allow the round trip that proves it (A2), and to say when the contracts take the write he yielded (A3); then five contract meanings (H1 to H5), with the rest shown as defaults he may overturn.
+**In short.** WP32's call is to adopt CometBFT with ABCI++ as the engine's machinery. His A2 is answered (the round trip allowed, 00:21; it has run, ten calls of ten agreeing). He owes the decisions below. The reading given is today's record, the option (a) of each row in sections 1 and 3, and he may leave any of them as it stands. The rest are defaults he may overturn (section 4).
+
+- **A1**, adopt CometBFT: adopt, subject to the round trip. Phase 4's pinned binary needs his allowance (A1's note).
+- **A3**, when the contracts take W-1: with the adoption, after his review (proposed: before the design's acceptance).
+- **Ledger evidence:** H1, an anchor stays optional; H2, the principal is not required; H3, the payload is not covered by the commitment; H5, a `derive` raise after the write is a fault in the declaration; H8, a refusal at entry is recorded in the block that carries it, and its number is bookkeeping.
+- **Engine and time:** H7, "at once" is the first block after the instant; H9, no item bound in the contracts, so an oversize call is a transport failure (proposed: C-B5.6's sentence).
+- **Readings and fusion:** H10, a fact takes the last reading's source (proposed: C-P1.9's sentence); H11, a fused fact keeps its value after a drop until the next reading.
+- **Identity:** H12, a call's actor and roles in its block are the call's own record.
+- **Writes and actuation:** H6, an add-only write carries the token of every record the check read.
+- **Measures:** H4, every metric is non-negative, as C-B2.4 and C-P3.3 are written.
 
 ## 1. The engine: adopt CometBFT with ABCI++
 
@@ -46,20 +55,61 @@ The design as it stands: eighteen contracts with their invariants and Versions (
 
 ## 3. His items: contract meanings and problem-level points
 
+Grouped by theme; each group opens with its question. The numbers stay as first given.
+
+### 3.1 Ledger evidence
+
+What must the ledger's record carry, and when is an event recorded?
+
 | # | Item | Source | Options (the first is today's record) |
 |---|---|---|---|
 | H1 | **EV-5, the anchor.** Requiring an anchor revises his ruling 5.1 (an anchor is optional) | `notes/mission-3/research/reuse/evidence.md`; WP32-review G-1 | (a) optional, as ruled; (b) required in an evidence-grade profile (PC3); (c) required |
 | H2 | **EV-8, the principal.** An agent's principal as a required field is a new schema version (C-B3.14) | as H1 | (a) not required; (b) required, a new schema version |
 | H3 | **EV-22, the commitment.** A commitment to the payload changes what C-B3.4 covers | as H1 | (a) not covered; (b) covered |
-| H4 | **Non-negativity.** C-B2.4 requires every measure output to be non-negative and C-P3.3 every metric, while his ruling 2.1 makes a potential's codomain the non-negative reals, and a metric need not be a potential. The base follows C-B2.4 as written (WP31-U6k) | `WP31-decisions.md`, 23:04 | (a) every metric non-negative, as written; (b) only a potential bound non-negative, C-B2.4 and C-P3.3 revised |
 | H5 | **A `derive` raise after the write.** Today it is a fault in the game's declaration, outside the boundary's guarantee (option (ii)); carrying it as a code failure in the event's payload (option (i)) changes C-B3's event, beside the adoption's pipeline changes | `WP31-decisions.md`, 20:51 | (a) a fault in the declaration, as built; (b) a code failure carried in the event (C-B3 revised) |
-| H6 | **An add-only write and C-B1.2.** C-B1.2 has a write carry "the tokens its check read"; C-B1's Interface, "the token the check read for every record in the write's scope". A Slack post or a new Drive file creates a record, so nothing is overwritten, but neither platform refuses the post when another record the check read has moved (WP34-U3b, `gaps.md`, section 5). Only the Slack write trade (SL-1) depends on the answer; the Drive and cross-platform leaders and S9's recommendation hold under all three | `WP34-decisions.md`, 02:49 | (a) every record the check read, as written: no window is defined away, but an add-only post on Slack or Drive keeps a check-then-write window, recorded as the platform's limit; SL-1's leader is one actuator per channel updating only its own posts (3.80 against 3.55); (b) the write's scope only, a new record's token read as absent: add-only writes meet C-B1.2 with a window only for byoo's own resend (none for Drive's pre-generated IDs), but a post no longer answers to the other records the check read; SL-1's leader is add-only posts carrying byoo's key (4.05); (c) only writes the platform refuses on a token: C-B1.2 holds at the platform with no window, but Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID |
-| H7 | **"At once" on the engine.** C-B5.30 has a move replied to "at once", and C-B5.31 and C-B5.37 close a batch at its bound. On the engine a reply is sent at the first block after the criterion's instant, up to a round later while items are pooled, or up to the wake's delay otherwise. WP35-M5 reads "at once" as that first block and proposes no text (`notes/mission-3/research/mitigations/time.md`, section on whether a contract change is needed) | `WP35-decisions.md`, M5's rows | (a) "at once" is the first block after the instant, as read; (b) "at once" bounds the delay, with a bound stated in the contracts |
 | H8 | **When a refusal at entry is recorded, and its number.** WP35-M3 carries each refusal at entry as a record in the next block, linked there with no index. It reads C-B3.8's "when the base records it" as the block that carries the record, so a chain's head moves up to a round after the reply. It also keeps a record number r, which is not the sequence counter, in the state the app hash covers, where C-B5.29 says such a refusal changes "no state but one chain's head"; it reads r as the engine's bookkeeping for carrying records. It proposes no text | `WP35-decisions.md`, M3's rows | (a) both readings, as M3 designs; (b) the head moves at the reply, and r is a change to C-B5.29 (either contract revised) |
+
+### 3.2 Engine and time
+
+How do the contracts read on the engine's blocks?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H7 | **"At once" on the engine.** C-B5.30 has a move replied to "at once", and C-B5.31 and C-B5.37 close a batch at its bound. On the engine a reply is sent at the first block after the criterion's instant, up to a round later while items are pooled, or up to the wake's delay otherwise. WP35-M5 reads "at once" as that first block and proposes no text (`notes/mission-3/research/mitigations/time.md`, section on whether a contract change is needed) | `WP35-decisions.md`, M5's rows | (a) "at once" is the first block after the instant, as read; (b) "at once" bounds the delay, with a bound stated in the contracts |
 | H9 | **A call over the engine's item bound.** The engine refuses a transaction over 1 MB before `CheckTx`, with no record; the base has no item bound. WP35-M1 proposes one sentence at the end of C-B5.6: a call whose encoded form exceeds the rig's declared item bound is refused at entry as a conformance finding, naming the check and the kind, never the value | `WP35-decisions.md`, M1's row | (a) no bound in the contracts, the oversize a transport failure with no record; (b) C-B5.6 gains the sentence, as proposed |
+
+### 3.3 Readings and fusion
+
+What does a fused fact carry, and what happens to it when a sensor is dropped?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
 | H10 | **A fused fact's source.** Today a world model's update stamps a fact with the last reading's source. WP35-M4 designs a fusion the world model declares, over readings held apart by sensor, and proposes one sentence for C-P1.9: a fused fact carries the fusion as its source and, for each reading it read, the sensor, the procedure, the source instant and the index, and a guard that reads it reads these with it | `WP35-decisions.md`, M4's row | (a) the last reading's source, as written; (b) C-P1.9 gains the sentence, as proposed |
 | H11 | **A fused fact after a sensor is dropped.** On M4's design the fact keeps its value until the variable's next reading; re-fusing at the drop would be a change none of C-P1.10's kinds covers | as H10 | (a) the value kept until the next reading, as designed; (b) re-fused at the drop, C-P1.10 gaining that kind |
-| H12 | **An actor and roles in the block.** WP35-M7a identifies each caller at entry, beside the node, and drops the credential there, so each call's block carries its actor and roles, with no credential. C-B4.4 says the base keeps no identity or assignment, and C-B5.2 that none is kept between calls. M7a reads the block as the call's own record, read only by replay, as a ledger event carries its actor | `WP35-decisions.md`, M7a's row | (a) the block is the call's own record, as read; (b) the block store counts as keeping them, so blocks are pruned once a snapshot holds the state, giving up replay from blocks |
+
+### 3.4 Identity
+
+May a call's block hold its actor and roles?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H12 | **An actor and roles in the block.** WP35-M7a identifies each caller at entry, beside the node, and drops the credential there, so each call's block carries its actor and roles, with no credential. C-B4.4 says the base keeps no identity or assignment, and C-B5.2 that none is kept between calls. M7a reads the block as the call's own record, read only by replay, as a ledger event carries its actor | `WP35-decisions.md`, M7a's row | (a) the block is the call's own record, as read; (b) the block store counts as keeping them, so blocks are pruned once a snapshot holds the state, giving up replay from blocks; (c) a pseudonymous actor id in the block, a keyed digest of the actor, though the rig then keeps the key that maps ids back, the roles still sit in the block, and the pipeline's events need the actor itself. C-B4.4's and C-B5.2's tests ("afterward the rig holds neither") narrow under (a) to the rig's own state, leaving out the block store |
+
+### 3.5 Writes and actuation
+
+Does an add-only write meet C-B1.2?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H6 | **An add-only write and C-B1.2.** C-B1.2 has a write carry "the tokens its check read"; C-B1's Interface, "the token the check read for every record in the write's scope". A Slack post or a new Drive file creates a record, so nothing is overwritten, but neither platform refuses the post when another record the check read has moved (WP34-U3b, `gaps.md`, section 5). Only the Slack write trade (SL-1) depends on the answer; the Drive and cross-platform leaders and S9's recommendation hold under all three | `WP34-decisions.md`, 02:49 | (a) every record the check read, as written: no window is defined away, but an add-only post on Slack or Drive keeps a check-then-write window, recorded as the platform's limit; SL-1's leader is one actuator per channel updating only its own posts (3.80 against 3.55); (b) the write's scope only, a new record's token read as absent: add-only writes meet C-B1.2 with a window only for byoo's own resend (none for Drive's pre-generated IDs), but a post no longer answers to the other records the check read; SL-1's leader is add-only posts carrying byoo's key (4.05); (c) only writes the platform refuses on a token: C-B1.2 holds at the platform with no window, but Slack gets no actuator and Drive writes only through its MCP server or by pre-generated ID |
+
+### 3.6 Measures
+
+Must every metric be non-negative, or only a potential's bound?
+
+| # | Item | Source | Options (the first is today's record) |
+|---|---|---|---|
+| H4 | **Non-negativity.** C-B2.4 requires every measure output to be non-negative and C-P3.3 every metric, while his ruling 2.1 makes a potential's codomain the non-negative reals, and a metric need not be a potential. The base follows C-B2.4 as written (WP31-U6k) | `WP31-decisions.md`, 23:04 | (a) every metric non-negative, as written; (b) only a potential bound non-negative, C-B2.4 and C-P3.3 revised |
 
 ## 4. Revisable defaults, for sight
 
