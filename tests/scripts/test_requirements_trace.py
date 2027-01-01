@@ -45,5 +45,9 @@ def test_every_test_the_table_cites_exists():
             cited += 1
             assert (ROOT / path).is_file(), (rid, path)
             if name:
-                assert re.search(rf"^\s*def {name}\(", (ROOT / path).read_text(), re.M), (rid, path, name)
+                assert re.search(rf"^\s*def {name}\(", (ROOT / path).read_text(), re.MULTILINE), (
+                    rid,
+                    path,
+                    name,
+                )
     assert cited > 0
