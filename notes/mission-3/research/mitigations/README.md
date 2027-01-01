@@ -158,4 +158,4 @@ None. By the default of `WP35-decisions.md`, 05:54, the draft was not "S begins"
 
 ## 10. Still to come
 
-The coverage gate follows this unit (`WP35-decisions.md`, 13:15). The observations O-2 to O-17 are traded in `work-packages/WP35-findings.md`; those picked as fixes are units the PM cuts (C8c, C8d).
+The coverage gate follows this unit (`WP35-decisions.md`, 13:15). The observations O-2 to O-20 are traded in `work-packages/WP35-findings.md`; those picked as fixes are units the PM cuts (C8c, C8d).

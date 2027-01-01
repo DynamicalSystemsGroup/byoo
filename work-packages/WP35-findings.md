@@ -102,7 +102,7 @@ Each observation from O-2 to O-20 is traded here, on the ACE's call of 09:24, ag
 
 - **Fix:** `tagged_only` checks the tag first, as `peeled` does and as C8's round (A) made C8's ProcessProposal do (`WP35-decisions.md`, 11:46). *For:* a crash becomes the leaving-out that belongs there: one condition moved, with a test. *Against:* no pool holds such a request.
 - **Accept:** no reach, not even from a second validator. A node's pool holds only what its own CheckTx passed, and another proposer's block goes to ProcessProposal, which checks the tag first.
-- **Pick: fix, as a new unit (the PM cuts it).** It is a crash: `_past` compares a non-int `until` with an int and raises TypeError in PrepareProposal, where leaving the item out belongs. The ACE's rule counts the crash, not the reach (09:55). FinalizeBlock also tests `_past` first, but only on committed blocks, which ProcessProposal has checked tag first.
+- **Pick: fix; fixed in C8c.** It is a crash: `_past` compares a non-int `until` with an int and raises TypeError in PrepareProposal, where leaving the item out belongs. The ACE's rule counts the crash, not the reach (09:55). FinalizeBlock also tests `_past` first, but only on committed blocks, which ProcessProposal has checked tag first.
 
 ### O-13, an attached value of the wrong type (C-B1.4's attachment)
 
