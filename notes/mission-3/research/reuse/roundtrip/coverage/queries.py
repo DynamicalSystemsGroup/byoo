@@ -176,7 +176,7 @@ def cell(row, number):
     if row is None:
         return f"{'(none)':<57}"
     v = row[2] if row[2] == "allowed" else "refused " + "/".join(n for _, ns in row[2] for n in ns)
-    v = f"warned {'/'.join(n for _, n in row[3])}" if row[3] else v
+    v = f"{v}, warned {'/'.join(n for _, n in row[3])}" if row[3] else v
     v = f"{v}, not evaluated" if row[5] else v
     plays = ",".join(f"P{number[t]}" for t in row[-1]) or "-"
     return f"{row[0]:<16} {row[1] or '-':<3} {v:<24} {plays:<11}"

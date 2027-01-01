@@ -1,0 +1,35 @@
+# WP37-H1: trace
+
+A defect in the coverage harness's listing cell, cut from F1 (`WP37-decisions.md`, 17:56). Worktree `../byoo-wt/WP37-H1`, branch `WP37-H1`, cut from `dev` at `17ced02be`.
+
+## The defect
+
+`coverage/queries.py`, `cell`: when a listing row had a warning, the line building the verdict replaced the verdict with the warning. A row refused and warned printed as "warned above_band" and lost its refusals; an allowed and warned row printed "warned" with no verdict. The fix keeps the verdict and appends the warnings: "refused running, warned above_band", "allowed, warned reports_settled". One line changed.
+
+The verdict column stays 24 wide. A longer verdict overflows it and pushes the plays along, as "refused reports outstanding" and "refused under_quota, not evaluated" already did in the pasted runs. Widening the column would re-pad every listing line in `matrix-m7d.md` and `closure/fishery/README.md` (about 60 pasted lines), which is past this unit's cap; it can be its own unit if wanted.
+
+## The test, first
+
+`coverage/tests/test_coverage_h1.py` builds rows in `shown`'s shape and asserts `cell`'s text for four cases: allowed; refused; allowed and warned; refused and warned. Before the fix the two warned cases failed (the cell read "warned above_band"); after it, 4 passed.
+
+## Re-pasted
+
+- `coverage/matrix-m7d.md`: its three runs (`queries.py dock_gate`, `review_desk`, `plays`) rerun 17:58:09 to 17:58:25 on the cached CometBFT v0.38.17 on 127.0.0.1, with the four pins, and pasted whole. Only the five warned rows changed (the editor's `advise`, now "allowed, warned reports_settled"); summaries and exit statuses unchanged (0, 0, 0). The head's run line and its sentence on the verdict say so.
+- Not changed: `matrix-c2.md`, `matrix-c8.md` and `matrix-c8b.md` hold "warned" inside a call's reasons from `drive.py` and `c8.py`, not listing cells. `sequences/review_desk.py` builds reasons, not cells. `mitigations/c8g-game-call-bound.md` and `response-paths/b-prior-art.md` hold the word in prose. `closure/fishery/README.md` holds listing cells but no warned row, so its lines don't change. F1's branch (`afbe6ba52`, not on `dev`) pastes harvest listing rows that print as "warned above_band" where the rows are refused and warned; they change when F1 is rerun after this merges.
+
+No node was left running (`ps` showed no CometBFT process, 18:04).
+
+## Checks
+
+```text
+$ uv run --frozen --with grpcio-tools==1.86.1 --with grpcio==1.86.1 --with protobuf==7.37.1 --with websockets==17.4 pytest notes/mission-3/research/reuse/roundtrip/coverage/tests -q
+149 passed in 240.80s (0:04:00)
+$ uv run --frozen ruff format --check <queries.py, tests/test_coverage_h1.py, matrix-m7d.md>
+3 files already formatted
+$ uv run --frozen ruff check --no-force-exclude <the same three>
+All checks passed!
+$ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
+vocabulary: no listed word in spec, tests, notes/mission-2/architecture/contracts, notes/mission-3, notes/directions (13 terms, 43 allowed hits)
+$ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q   # after git add
+2 passed in 1.08s
+```
