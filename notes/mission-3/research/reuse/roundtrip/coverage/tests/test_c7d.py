@@ -20,7 +20,7 @@ def test_expired_and_pruned_submissions_are_refused_seen_stays_bounded_and_repla
 
     def sent_as(window, way):  # cy's call entered again, its instant ``window`` ns on
         monkeypatch.setattr(carrier, "WINDOW", window)
-        tx = json.dumps({"request": carrier.tagged_as(carrier.KEY, cy)}).encode()
+        tx = json.dumps({"request": carrier.tagged_as(carrier.KEY, "request", cy)}).encode()
         return tx, compare.rpc(home.rpc, f"broadcast_tx_{way}?tx=0x{tx.hex()}")
 
     with configure.node_home(compare.BINARY) as home:

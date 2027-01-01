@@ -20,7 +20,7 @@ def test_c5_rejects_passes_over_and_prunes_on_the_clock_items_instant(monkeypatc
     app = c5.C5App(game, clock=True, oracle=harbour.Oracle(), source=lambda: t)
     p = abci.ResponseProcessProposal
     for k in range(13):  # the first clock item past its request's instant, then twelve 0.05 s apart
-        txs = [json.dumps({"request": carrier.tagged_as(carrier.KEY, request)}).encode()]
+        txs = [json.dumps({"request": carrier.tagged_as(carrier.KEY, "request", request)}).encode()]
         t += 0.2 if k == 0 else 0.05
         txs, mine = app.prepare_proposal(at("PrepareProposal", txs, 0)).txs, txs
         if k == 0:  # left out by the clock item's instant, though live by the header's (WP35-C7h)
@@ -49,3 +49,12 @@ def test_a_held_record_past_its_instant_is_carried_accepted_and_linked_once(monk
     linked = [sum(b'"refusal"' in r.data for r in b) for b in (done, replay)]
     assert ok == [abci.ResponseProcessProposal.ACCEPT] * 3 and linked == [1, 1]
     assert not (app.held or again.held or app.prepare_proposal(at("PrepareProposal", [], 0)).txs)
+
+
+def test_c5_rejects_a_clock_item_out_of_range_or_malformed():  # O-1 (the review of WP35-C7e)
+    app = c5.C5App(drive.load("harbour.cases")[0], clock=True, oracle=harbour.Oracle())
+    bad = [{"at": a, "answers": {}} for a in (float("inf"), 1e300, 10**400, "0", None)]
+    for v in [*bad, {"at": 5}, {"at": 5, "answers": 3}, 5]:
+        txs = [json.dumps({"clock": v}).encode()]
+        assert app.process_proposal(at("ProcessProposal", txs, 0)).status == 2  # REJECT
+    assert not app._execute({"action": "undeclared"})  # in another proposer's block, no raise

@@ -99,7 +99,7 @@ class C5App(Carrier):
         """Whether a transaction's value is a request of an execute the game declares."""
         try:
             return self.run.decl.action(value["action"]).kind == "execute"
-        except (KeyError, LookupError, TypeError):
+        except (AttributeError, KeyError, LookupError, TypeError):
             return False
 
     def _batch(self, txs, answer):
@@ -136,7 +136,9 @@ class C5App(Carrier):
         txs, answers, ok, now = list(request.txs), {}, True, request.time.ToNanoseconds()
         if self.clock and txs:
             kind, value = self._decode(txs.pop(0))
-            ok = kind == "clock" and value["at"] > self.last
+            at = value.get("at") if kind == "clock" and isinstance(value, dict) else None
+            ok = type(at) in (int, float) and self.last < at < 1e18  # finite, in range (O-1)
+            ok = ok and type(value.get("answers")) is dict
             answers = value.get("answers", {}) if ok else {}
             now = round(value["at"] * 1e9) if ok else now  # the clock item's instant, s to ns
         if (txs := self.peeled(txs, now)) is None:  # items first and every one tagged (WP35-C7c)
