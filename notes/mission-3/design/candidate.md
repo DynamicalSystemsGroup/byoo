@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **For** | The chief engineer's read of the design candidate, before the design's acceptance (WP28). |
-| **Status** | DRAFT by the ACE. Section 2.3 (identity) waits for WP38's synthesis, as he chose (`work-packages/MISSION-3-decisions.md`, 13:17). It gets a fresh review before he reads it. |
+| **Status** | DRAFT by the ACE, with identity from WP38's synthesis, as he chose (`work-packages/MISSION-3-decisions.md`, 13:17). It gets a fresh review before he reads it. |
 | **Replaces** | The 00:37 brief (`whole-design-review.md`), which stays in the history. What changed since, and why, is in section 6. |
 
 ## 1. One page
@@ -51,14 +51,39 @@ It changes the meaning of three clauses: a new C-B1.17; C-B5.16's second sentenc
 
 ### 2.3 Identity: how byoo handles identity without owning it
 
-*Waits for WP38's synthesis.* It will carry, with explicit pros and cons and the stub results:
+byoo never owns identity. The custodian binds an authority that verifies each call's credential and answers with an issuer, a subject and claims. The game maps claims to its own roles. The base keeps nothing between calls. The study (`notes/mission-3/identity/synthesis.md`) read eight likely cases against this slot: GitHub first, email, single sign-on, public keys, Trust over IP, agents, anonymous play, one person with several identities. None needs a contract change to be taken, and 23 stub tests show the cases and picks through the base, with no network and no real credential.
 
-- the eight cases (GitHub first, email, single sign-on, public keys, Trust over IP, agents, anonymous play, one person with several identities), none needing a contract change to be taken;
-- the stable subject: the provider's public id, a close call over a per-application id, and a flip shown with its old table;
-- several providers through a broker, and linking one person's identities in the authority, off by default;
-- evidence: the credential dropped at entry, and a proposed clause dropping a credential whose signature doesn't match its call;
-- a switch of provider mid-game: the new provider carries the old identities over;
-- **the judgement call:** whose identity an action in the world runs under. Three options score within 0.10: ask the outside system first, declare per actuator, or today's setup.
+Eleven picks were traded; eight need no contract text. Four moved on review, and each flip is shown with its old table. Three items need him.
+
+**(a) The judgement call: whose identity an action in the world runs under.** The scores can't settle it; his view should.
+
+| Option | Score | Pros | Cons |
+|---|---|---|---|
+| **Q: the actuator acts as itself, but first asks the outside system whether the player may make the change** | 4.10 | The outside system's own permissions bind, so a player can't cause a change their account couldn't make; no player credential is carried; needs no contract text | One more call per write; only where the outside system offers the check (Kubernetes and GitHub do) |
+| B: each actuator declares whether it acts as itself or as its player | 4.05 | The custodian chooses per write, acting as the player by exchanging a token at the moment of acting | Needs contract text; a declaration the base can't verify |
+| P: as today, the actuator acts as itself | 4.00 | Simplest; suits rules meant to stand in for direct rights, such as a bot merging once the game's rules are met | A player can cause, through the game, a change their own account couldn't make |
+
+P wins the most random weightings (41%), so this is a three-way close call. **Recommended: Q,** because it answers his point that players can't take actions their identities don't have, without the base holding any player credential.
+
+**(b) A subject never reassigned (C-B4.3).** Today the actor is the issuer and subject together, but nothing says a subject names one holder for good. A handle or address passed to a new holder would hand the old player's moves and answers to a stranger. Pick: the provider's public permanent id (GitHub's numeric id, not the handle), 4.40 against a per-application id at 4.30. This is close, and it flipped on review, since under MCP each player's own app is the client, so a per-application id would make one person on two apps two players.
+- **Recommended:** approve the proposed sentence: never reassigned; a transferable value is never the subject; one subject shared by indistinguishable players is not a reassignment.
+- **Other option:** today's text, with the rule in the custodian's guide only.
+
+**(c) Claims kept out of the record (C-B4.4).** The base today carries every verified claim, an email address included, into each record and the state kept between calls, which the contract's actor row doesn't allow. Pick: record the actor and roles, and drop claims once mapped (4.60 against 4.50, flipped on review). The fix is a phase 4 defect (section 4, item 7).
+- **Recommended:** approve the change to C-B4.4 keeping claims out of payloads, records and kept state, with one clarifying sentence on the actor row.
+- **Other option:** the clarifying sentence only.
+
+**Two optional clauses, each independent:**
+- *A record of what was verified at entry.* Today, evidence stays in the authority's log (4.40). A verification record (4.00) leads only if evidence weighs more than a third, which is his reading of R-9's "by whom and why".
+- *A signed request's wire check.* Where a credential signs its request, the MCP adapter checks the signature against the call; a mismatch drops the credential. The scored picks don't need it, but it serves Trust over IP and public-key cases.
+
+**For his information, no text needed:**
+- a broker (Keycloak, Dex) where one rig takes several providers, SAML or MCP over HTTP;
+- linking one person's identities in the authority, off by default;
+- a switch of provider mid-game keeps the old actors, by federation or confirmed links;
+- the credential dropped at entry, and entry's check standing while a move waits;
+- key rotation through an account subject with a registry of its keys;
+- an agent plays as itself by default, or with its principal as the actor where the principal must bound each move (close).
 
 ### 2.4 The phase 3 mission amendment
 
