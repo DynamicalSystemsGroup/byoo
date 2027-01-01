@@ -99,3 +99,9 @@ Counts now, of 39 rows: working 2; working in part 9; stand-in in part 1; stand-
 ## How the table closes
 
 Each E unit changes only its rows: a row turns working when a named test of the extended fishery passes through the node and its output is pasted, and a stand-in row keeps its reason, what the real component needs and the test it passes. A T page changes a row's component only through its trade, and a flipped trade is marked for the packet. K2 closes the table when no row reads missing or in part, runs the one command, and pastes its output in `fishery/README.md`.
+
+## E1a: the extended fishery's declaration, not yet run
+
+Unit E1a (`work-packages/briefs/wp36-e1a-brief.txt`; trace `work-packages/WP36-E1a-trace.md`) wrote the declaration that E1b applies through the node: `fishery/declaration.py` (three cases, four gauges, six actors, three roles and their grants, two metrics, four rules and their binding), with in-process tests in `fishery/tests/test_declaration.py`, each named by its clause (C-K1, C-K2, C-K3, C-P3, C-P5, C-K4.3). No row above changes: a test in process is no run through the node, so E1's rows stay as they read until E1b runs them.
+
+What `spec/`'s forms cannot hold is held beside the declaration, each naming its gap: the list of roles (S4 F3); the metric vector's version (S3's note); several rules per action, their universal or contextual binding and the fourth form (C-K4.3, C-P3.5; the rows above). One gap is new (E1a-G1): `spec/`'s estimate builds its as-if belief from an action's parameter-declared values only (`spec/logical/oracles.py::questions_for`), so a move whose writes come from its move update, as the fishery's harvest does, is estimated with no change, and no rule can refuse it. The declaration's `after` applies the move update (C-P1.9, C-K3.6) for E1b; the gap goes to the PM for a T page (02:22).
