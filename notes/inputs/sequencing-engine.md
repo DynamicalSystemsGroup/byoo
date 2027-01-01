@@ -42,3 +42,4 @@ At about 08:32, shown the ten changes made under the mandate, on item 2 (three g
 - **Fri 01 Jan 2027, 01:53, on the KOI vetting:** "don't bias in favor of koi just be aware of it"; then "would need to win on it own merits".
 - **Fri 01 Jan 2027, 01:54, on the KOI vetting:** "the sensors in koi may have write powers which would also make them actuaors according to our model".
 - **Fri 01 Jan 2027, 01:56, on the KOI vetting:** "basically koi is a cadidate technology for hookups."
+- **Fri 01 Jan 2027, 02:08, before the night:** "i need to go to bed so i will pre approve you start to researchand design mitigations for the named gaps."
