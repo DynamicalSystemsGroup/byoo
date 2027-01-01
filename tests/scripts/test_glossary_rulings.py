@@ -184,7 +184,8 @@ SNAPSHOT = {
     ],
 }
 
-# The four entries the chief engineer approved on 30 Dec 2026: word -> (section, everyday, byoo's sense, gap).
+# The four entries the chief engineer approved on 30 Dec 2026: word -> (section, everyday, byoo's sense, gap). The CD row
+# as amended by his ruling of 1 Jan 2027 at 11:55 (work-packages/MISSION-2-decisions.md).
 APPROVED_ROWS = {
     "continuous analysis (CA)": (
         5,
@@ -207,7 +208,7 @@ APPROVED_ROWS = {
     "continuous delivery (CD)": (
         6,
         "handing each tested change over ready for use",
-        "The same practice, as the custodian's affordance for keeping the game running: each adopted version, tested by continuous integration, is handed to the custodian's deployment. Putting it into use is the custodian's. Its specifics belong to the rig, not the base",
+        "The same practice, as the custodian's affordance for keeping the game running: each adopted version, tested by continuous integration, is handed to the custodian's deployment. Putting it into use is the custodian's, who may automate it, so that an adopted version goes into use once merged. Its specifics belong to the rig, not the base",
         "same",
     ),
 }
