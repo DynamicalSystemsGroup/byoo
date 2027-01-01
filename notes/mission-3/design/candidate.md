@@ -25,7 +25,7 @@
 He reads the design as a whole. He is not asked to rule on any of this: each item is the ACE's call under his mandate (`MISSION-3-decisions.md`, 15:11), a default that evidence or his word can revise. The full reasoning, options and scores sit in the pages named.
 
 **How the game runs**
-- **The engine.** A game runs on the base alone, where each move is settled in the call that makes it. A game that needs moves put in an agreed order runs on CometBFT instead, where a move replies "queued" and settles when its receipt comes back. The deployment says which one; nothing is guessed from the rules. The contract text changes with the design's acceptance. (`proposals/engine-slot.md`)
+- **The engine.** What orders moves is a slot, defined by what any engine in it must do: put moves in one fixed order, settle each write in its call or by a later receipt, and give the same order and results on every replay from the same inputs. The base alone is the default, settling each move in the call that makes it. Games that declare sequencing rules take an adopted engine, tested with CometBFT, where a move replies "queued" and settles when its receipt comes back. The rig's binding says which; nothing is guessed from the rules. (`proposals/engine-slot.md`; the contracts carry it from WP39)
 - **Moves that settle later.** Wherever a move is left queued (on CometBFT, and on the base for a write waiting on its receipt), a receipt that arrives with nothing else waiting is handled on its own, rather than waiting for the next request. A move waits for earlier queued moves on the same case before it is judged, so rules that limit a game's overall change still hold across a sequence of moves, as he ruled they should.
 - **Who made a queued move.** The player's identity and roles are kept with a queued move until it settles, so the record written then says who made it. Nothing else reads them.
 - **No runaway game code.** Each call into a game's own code gets a step limit, the same on every machine, set by the custodian and shortened by the game if it wants. Running out means "cannot be determined"; it never stalls the system. How steps are counted is chosen in phase 4; a sandbox leads, and its binary would need his allowance. (WP35-C8g)
@@ -77,15 +77,17 @@ Earlier readings, each revisable, listed so he sees them and never has to rule o
 10. **The simple game's change itself** (section 2): about 40 lines in the base; the runner supplying the empty input for a game with no actuator; the one test that flips; and the earlier reading that the custodian always carries the actuator, reopened.
 11. **No file authority in the base:** the contract says a file stands in for the identity authority in tests and local use, but the base doesn't build one. The identity stubs implement it from the description (WP38-I5).
 
-**Inputs for the CometBFT filling** (WP35's observations trade, with the list in its mitigations README): six engine-side phase 4 inputs (O-4, O-5, O-8, O-10, O-11, O-13). Three of them make one design point: with several validators, a node must judge another proposer's block as it judges its own intake and reads. Five crashes in the proof harness were fixed in phase 3 (C8c, C8d), and six observations were accepted, each with its reach.
+**Inputs for the engine that settles writes by a later receipt** (WP35's observations trade, with the list in its mitigations README): six engine-side phase 4 inputs (O-4, O-5, O-8, O-10, O-11, O-13). Three of them make one design point: with several validators, a node must judge another proposer's block as it judges its own intake and reads. Six observations were accepted, each with its reach, among them O-3 (a refusal held at a crash is not reloaded on restart) and O-15 (a log buffer grows with stray receipts until the next request); neither is a design gap, since the design rebuilds held state from the blocks and the rig's file.
 
-The harness for the CometBFT filling had two further observations, accepted in WP35's trade, each with its reach: a refusal held at a crash is not reloaded on restart, and a log buffer grows with stray receipts until the next request. Neither is a design gap; the design already rebuilds held state from the blocks and the rig's file.
+**Other phase 4 inputs:** the four places where `spec/` lags the contracts (WP35's mitigations README, section 7: G-N2, C-K4.3, M7d's listing gap, F-4), and O-21's bound on a game's own timestamps in the contract example's copy of stock gauging (applied in the harness by C8j). The step bound's meter (C-B5.38) is chosen then too.
+
+**Fixed in phase 3, in the proof harness, each test first:** thirteen crashes, O-6, O-12 and O-18 to O-20 (C8c, C8d) and O-22 to O-29 (C8f to C8k); the O-21 halt (C8j); and O-1 (C7e). A property test over every decode path now finds nothing new in 20,000 cases.
 
 **Play while the ledger is down (H20):** later, with the custodian's operating guide.
 
 **Later items from the review round:** the README refresh; example games without scaffolding; one evidence chain shown end to end; agent liveness; the gap between the model and its readings, for the designer; governance comparing its direct view of the world with the report.
 
-**Backlog:** the guild game test, after the docs revision, beside the fishery.
+**Design tests (WP40):** four games written against the contracts beside the fishery, each from a research spike and with its action situation and hookups specified: a guild over a GitHub repository, a supply-chain ordering game, a media outlet, and a small professional services firm.
 
 ## 5. Requirements to contracts and tests
 

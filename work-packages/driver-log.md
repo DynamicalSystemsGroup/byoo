@@ -1210,3 +1210,22 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
   - The PM pushed a brief holding a generic temporary path, with no personal detail, fixed within a minute.
 - **Clean-up:** no processes of mine. The running uv and python processes are WP35-C8d's writer's. Merged worktrees and branches are gone.
 - **Rotation:** not now. His read is in progress, and PM15 holds the WP35 context. The next quiet point is after the coverage gate; a rotation needs his click.
+
+### Step-back, Fri 01 Jan 2027, 17:13 (ACE)
+
+- **Measure, last two hours:**
+  - Merges into dev: gate pm15-24 (all of WP35's coverage work, S and C8c to C8k) and gate pm15-25 (WP39-C1 to C3 and G1).
+  - His approvals: the mission amendment (applied to `MISSION-3.md`) and the glossary's *base* and *guard*, at 16:09.
+  - Accepted: none.
+  - In flight: gate pm15-26 (WP36-E1b), WP39-C4 and R, WP35-S3 (the records fixes before acceptance), WP40's scope.
+  - CI: no failures in the last twenty runs.
+- **Strategy against MISSION-3.md:**
+  - Design before code holds: WP39 is contract text only; harness fixes stay in harness code; base defects are phase 4 inputs.
+  - The stack stays lean, with no dependency added.
+  - The spine is served by WP40, his four new design-test games (guild, supply chain, media outlet, professional services firm), each from a research spike with its action situation and hookups, testing ease and expressiveness without touching the base.
+  - The engine is now defined by what a filling does, at his direction, and chain vocabulary is kept out of the public framing.
+- **Is remaining work going down?** Yes, to about 16 units from 19 at 16:16. WP40 counts as one until its scope splits it, so the measure will rise when it does. That is added scope at his direction, not rework.
+- **Slips:** the PM pushed records twice while CI ran (disclosed; no effect). My earlier candidate text lagged WP35 and the engine restatement; both are fixed.
+- **Privacy:** his pilot and a private demonstrator stay unnamed (elided in the rows); a private concept note of his is abstracted, not cited. Saved as memory.
+- **Clean-up:** no processes of mine; merged WP35 and WP39 worktrees and branches removed by the PM.
+- **Rotation:** not now; PM15 holds WP35, WP36, WP39 and WP40 in flight. The next quiet point is after WP28's acceptance. It needs his click.
