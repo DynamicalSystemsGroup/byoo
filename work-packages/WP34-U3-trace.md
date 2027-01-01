@@ -2,7 +2,7 @@
 
 The unit writes D-3, `notes/mission-3/research/hookup-layer/platforms.md` (G3, G4; R-4, R-5, R-7, R-11), under `work-packages/briefs/wp34-common.txt` (with its standing rule of MISSION-3-decisions, Fri 01 Jan 2027, 02:22) and `work-packages/briefs/wp34-u3-brief.txt`. Worked in the worktree `WP34-U3`, on branch `WP34-U3` from dev at `ddc894320` (D-1 merged), on Fri 01 Jan 2027 from 02:22 to 02:33 (`TZ=America/New_York date`).
 
-**No private or confidential source was opened, and nothing was run.** The confidential KOI-net specification and the private repository that holds it were not opened; DSG's repository named as a collection of KOI resources was not opened, and no README's pointer to a specification was followed. No private DSG repository was read, the Google Drive node's included: the Google Drive section rests on public material only. No code from a candidate or a clone was run; the one reference clone read (the public GitHub sensor node) was read by `git --git-dir show`, `log`, `ls-tree` and `remote -v` only, with no command run inside it. No live workspace was touched and no credential or token was used: GitHub files and metadata came from unauthenticated public pages and the public API, the MCP Registry from its public search.
+**No private or confidential source was opened, and nothing was run.** The confidential KOI-net specification and the private repository that holds it were not opened; DSG's repository named as a collection of KOI resources was not opened, and no README's pointer to a specification was followed. No private repository was read: the Google Drive section rests on public material only. No code from a candidate or a clone was run; the one reference clone read (the public GitHub sensor node) was read by `git --git-dir show`, `log`, `ls-tree` and `remote -v` only, with no command run inside it. No live workspace was touched and no credential or token was used: GitHub files and metadata came from unauthenticated public pages and the public API, the MCP Registry from its public search.
 
 ## What was read in the repository
 
@@ -21,7 +21,7 @@ The unit writes D-3, `notes/mission-3/research/hookup-layer/platforms.md` (G3, G
 | https://docs.slack.dev/ai/slack-mcp-server/ | S-B1 | tools, user scopes, hosted endpoint; no change feed; no read-only mode |
 | https://github.com/modelcontextprotocol/servers-archived at `9be4674d1d`: `src/slack`, `src/github`, `src/gdrive` READMEs and `index.ts` | S-B2, G-B2, D-B2 | as the rows give |
 | https://github.com/github/github-mcp-server at `abadc771cd`: `README.md`, `docs/server-configuration.md`; its latest release (API) | G-B1 | v2.4.2, 2026-12-22; toolsets, read-only, lockdown, scope filtering, per-tool scopes |
-| https://registry.modelcontextprotocol.io/v0/servers?search= `slack`, `google-drive`, `gdrive`, `github`, `github-mcp` (all pages) | other MCP servers (R-4) | 35 distinct Slack names, 12 Drive names, none by Slack or Google; GitHub's server listed |
+| https://registry.modelcontextprotocol.io/v0/servers?search= `slack`, `google-drive`, `gdrive`, `github`, `github-mcp` (all pages) | other MCP servers (R-4) | 35 distinct Slack names, 12 Drive names, none by Slack or Google; GitHub's server listed; rerun at 02:35 for the appendix, which names all 47 from their registry entries, no entry's repository opened |
 | Slack method pages for `conversations.join`, `chat.postMessage`, and (scopes) `conversations.history`, `.replies`, `.list`, `.info`, `users.info`, `users.profile.get`, `team.info`, `chat.update`; the Events API page; `message.channels`; message metadata; the app manifest reference | S-A1 to S-E | scopes per method; retries and the two-hour cutoff; metadata on posts and in history and events |
 | https://camel.apache.org/components/next/slack-component.html, `github2-component.html`, `google-drive-component.html` | S-D1, G-D1, D-D1 | as the rows give |
 | Activepieces at `8fc319b517`: `slack` (`package.json`, `src/index.ts`, `src/lib/auth.ts`, `triggers/new-message-in-channel.ts`, `common/utils.ts`), `github` (`package.json`, tree, `src/lib/auth.ts`, `trigger/register-trigger.ts`), `google-drive` (`package.json`, tree, `src/lib/auth.ts`, `triggers/new-or-updated-file.ts`, `common/drive-poll.ts`); latest release and last Slack-piece commit (API) | S-D2, G-D2, D-D2 | fixed grants; webhook-installing triggers; `drive` scope; time-based polling |
@@ -47,5 +47,5 @@ $ uv run --frozen ruff format --check notes/mission-3/research/hookup-layer
 $ uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --base notes/mission-3/research/hookup-layer
 vocabulary: no listed word in notes/mission-3/research/hookup-layer (13 terms, 0 allowed hits)
 $ uv run --frozen pytest tests/scripts/test_no_local_paths.py -q
-2 passed in 0.51s
+2 passed in 0.41s
 ```

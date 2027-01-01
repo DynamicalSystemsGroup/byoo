@@ -47,12 +47,12 @@ Pages:
 | **S-A2** [KSB], Slack | bridge node (template README) | `chat.postMessage` to one configured channel, for each note bundle received (`handlers.py` L27 to L30) | A bot token from the environment (`config.py` L14); `chat:write` [SAPI] | **actuator** | No receipt: the call's return (`ts`, `channel`) is dropped (`handlers.py` L27); no key is sent. A reading of the channel's history would observe the post | `chat:write`, with the bot a member of that channel only |
 | **S-B1** Slack's MCP server, Slack | MCP server | Tools to search, read channel history and threads, reactions, pins, canvases, files, lists, users; tools to send and schedule messages, create conversations, add reactions, pin, create canvases, upload files, write lists and to-dos [SMCP] | User-token scopes per tool, among them `search:read.*`, `channels:history`, `chat:write`, `channels:write`, `reactions:write`, `pins:write`, `canvases:write`, `files:write`, `lists:write`, `todos:write` [SMCP]; tools are limited by the scopes the client app requests; no read-only mode is documented | **both** | Return payloads of write tools are not documented [SMCP]; no key. A read tool (channel history) would observe a post | `chat:write` alone for posting; a custodian's client app can request only it |
 | **S-B2** [ARC] `src/slack`, Slack | MCP server (archived) | `conversations.list`, `conversations.info`, `conversations.history`, `conversations.replies`, `users.list`, `users.profile.get`; `chat.postMessage` (twice: post and thread reply), `reactions.add` (`index.ts` L238 to L375) | Bot scopes `channels:history`, `channels:read`, `chat:write`, `reactions:write`, `users:read`, fixed in `README.md` L75 to L80 | **both** | The platform's response is returned whole to the MCP client (`index.ts` L427 and the like), so `ts` comes back; no key | `chat:write`, `reactions:write` |
-| **S-C** python-slack-sdk, Web API and Events API, Slack | client library | As byoo's adapter declares them: reads `conversations.history` with a cursor and `oldest`, `conversations.replies`, the `message.channels` event; writes `chat.postMessage`, `chat.update` [SAPI] | Declared by the custodian's app in its manifest (`oauth_config.scopes.bot`, `settings.event_subscriptions.bot_events`) [SAPI]: `channels:history` for reads and the event; `chat:write` for writes | **both**, as declared | `chat.postMessage` returns `channel` and `ts`, and `metadata` can carry byoo's key, which comes back on `conversations.history` with `include_all_metadata` and on `message_metadata_posted` events [SAPI]. No conditional write and no idempotency key exist at the platform (gap SL-1) | `chat:write` for writes; `channels:history` for reads; `message_metadata:read` for the metadata events |
+| **S-C** python-slack-sdk, Web API and Events API, Slack | client library | As byoo's adapter declares them: reads `conversations.history` with a cursor and `oldest`, `conversations.replies`, the `message.channels` event; writes `chat.postMessage`, `chat.update` [SAPI] | Declared by the custodian's app in its manifest (`oauth_config.scopes.bot`, `settings.event_subscriptions.bot_events`) [SAPI]: `channels:history` for reads and the event; `chat:write` for writes | **both**, as declared | `chat.postMessage` returns `channel` and `ts`, and `metadata` can carry byoo's key, which comes back on `conversations.history` with `include_all_metadata` and on `message_metadata_posted` events [SAPI]. No conditional write and no documented idempotency key exist at the platform (gap SL-1) | `chat:write` for writes; `channels:history` for reads; `message_metadata:read` for the metadata events |
 | **S-D1** Camel Slack component, Slack | component (consumer, producer) | Consumer polls `conversations.history` (default every 10 s); producer `chat.postMessage` with a token, or an incoming webhook without one [CAMS] | Consumer: the four `*:history` and four `*:read` scopes; producer: `channels:history` and `chat:write` [CAMS] | **both** (consumer a sensor, producer an actuator) | None: the producer leaves the body unchanged and keeps nothing of Slack's reply [CAMS] | `chat:write` (the page's `channels:history` is not needed to post) |
 | **S-D2** [AP] `slack`, Slack | piece (triggers, actions) | Triggers through Activepieces' app-level Events API webhook (`src/lib/triggers/new-message-in-channel.ts` L48); actions that post, update, delete, schedule, join, create, archive, invite and remove (`src/index.ts` L206 on) | One OAuth grant per connection: 29 bot scopes, among them `chat:write`, `channels:manage`, `channels:join`, `files:write`, `usergroups:write` (`src/lib/auth.ts` L48 to L77), and user scopes with `users.profile:write` and `chat:write` (L15) | **both**; each trigger runs under the same write-scoped grant | `chat.postMessage`'s response is returned to the flow (`src/lib/common/utils.ts` L98); no key | `chat:write` for posting; the grant is fixed, so it cannot be narrowed per hookup (gap SL-3) |
 | **S-E** byoo's own adapter on the Web API and Events API, Slack | build | As S-C, over HTTP with byoo's client | As S-C | **both**, as declared | As S-C | As S-C |
 
-Third-party MCP servers in the registry are not given rows: none is the platform's or a candidate's named component, and choosing one among 35 would rest on no criterion in D-1. Each would be read as S-B2 is if D-2 or D-4 asks for it.
+Third-party MCP servers in the registry (named in the appendix) are not given rows: none is the platform's or a candidate's named component, and choosing one among 35 would rest on no criterion in D-1. Each would be read as S-B2 is if D-2 or D-4 asks for it.
 
 ### Findings
 
@@ -62,7 +62,7 @@ Third-party MCP servers in the registry are not given rows: none is the platform
 - **An actuator with no receipt: S-A2, S-D1.** The bridge drops the post's return; Camel's producer keeps nothing.
 - **No change feed: S-B1, S-B2.** Reads are on request only [SMCP]; a change made while byoo is not asking is seen only by a later read.
 - **A grant broader than any one use: S-D2.** Every trigger holds the connection's write scopes.
-- **SL-1, gap at the platform: no conditional write and no key.** Slack documents no precondition on `chat.update` and no idempotency key on `chat.postMessage` [SAPI]; a repeat posts twice, and an update overwrites whatever is there. This holds for every component (C-B1.2, C-B5.26).
+- **SL-1, gap at the platform: no conditional write and no documented key.** Slack documents no precondition on `chat.update` and no documented idempotency key on `chat.postMessage` (its error table names `client_msg_id`; no argument by that name is documented) [SAPI]; a repeat may post twice, and an update overwrites whatever is there. This holds for every component (C-B1.2, C-B5.26). byoo keeps its own identity for each move (C-B5.26), so a platform key would matter only in the window between a crash and its retry.
 - **SL-2, gap at the platform: best-effort events.** The Events API retries three times, drops by default an event more than two hours late, and calls itself best-effort [SAPI]. A message missed is recovered from `conversations.history` after the last `ts`; a deletion missed is not, since a deleted message is absent from the history (C-B1.16).
 - **SL-3, gap in S-D2: the fixed grant.** No per-hookup scope.
 
@@ -162,3 +162,64 @@ Third-party MCP servers in the registry are not given rows: none is the platform
 Slack: S-A1 [KSS]; S-A2 [KSB]; S-B1 Slack's MCP server; S-B2 [ARC] `src/slack`; S-C python-slack-sdk; S-D1 Camel Slack; S-D2 [AP] `slack`; S-E build.
 GitHub: G-A1 [KGS]; G-A2 [KGP]; G-B1 [GHM]; G-B2 [ARC] `src/github`; G-C PyGithub; G-D1 Camel GitHub2; G-D2 [AP] `github`; G-E build.
 Google Drive: D-B1 Google's Drive MCP server; D-B2 [ARC] `src/gdrive`; D-C google-api-python-client; D-D1 Camel Google Drive; D-D2 [AP] `google-drive`; D-E build. KOI-net offers no public component for Google Drive, so it has no row there.
+
+## Appendix: the third-party MCP servers in the registry
+
+The MCP Registry's public search [REG], run on Fri 01 Jan 2027 at 02:35 over all pages, for `search=slack` (35 distinct names) and `search=google-drive` (12; `search=gdrive` returned none). None is published by Slack or Google. Each is named by its registry name, with the source its registry entry gives; no entry's repository was opened, so none is named here, and none has a row (section 1, the note under the table). The search matches names, so some entries match on an owner's name alone (for example `io.github.fastslack/kernl`) or name Slack beside other platforms.
+
+Slack:
+
+| Registry name | Source, from the registry entry |
+|---|---|
+| `ai.smithery/smithery-ai-slack` | a hosted endpoint at `server.smithery.ai` |
+| `ai.wakeshift/slackline` | a hosted endpoint at `slackline.wakeshift.ai` |
+| `ai.waystation/slack` | a hosted endpoint at `waystation.ai` |
+| `app.universalmcp/slack` | a hosted endpoint at `api.universalmcp.app` |
+| `cloud.callshop/telegram-slack-discord-message-format-check` | a hosted endpoint at `callshop.cloud` |
+| `co.civai.nova/mcp-slack_android` | a hosted endpoint at `nova.civai.co` |
+| `co.opensay/slack-mcp` | a hosted endpoint at `mcp.opensay.co` |
+| `com.insightfulpipe/slack` | a hosted endpoint at `slack.insightfulmcp.com` |
+| `com.mcparmory/slack` | the pypi package `mcparmory-slack` |
+| `com.pulsemcp/slack` | the npm package `slack-workspace-mcp-server` |
+| `dev.wirecat/slack-cli` | the npm package `@wirecat/slack-cli` |
+| `io.github.AlterAIDev/slack-mcp` | the npm package `@alter-ai/slack-mcp` |
+| `io.github.CSOAI-ORG/slack-enterprise-mcp` | the pypi package `slack-enterprise-mcp` |
+| `io.github.Th3Slack3r/slacking-biz` | a hosted endpoint at `slacking.biz` |
+| `io.github.VitruvianSoftware/vitruvian-slack-mcp` | the oci package `ghcr.io/vitruviansoftware/vitruvian-slack-mcp:1.27.0` |
+| `io.github.aaronsb/slack-mcp` | the npm package `@aaronsb/slack-mcp` |
+| `io.github.adelaidasofia/slack-mcp` | an MCP bundle file attached to a release |
+| `io.github.crunchtools/slack` | the pypi package `mcp-slack-crunchtools` |
+| `io.github.fastslack/e2e-runner` | the npm package `@matware/e2e-runner` |
+| `io.github.fastslack/kernl` | the oci package `ghcr.io/fastslack/kernl:0.6.0` |
+| `io.github.jpr5/slack-multi` | a repository link only, no package or endpoint |
+| `io.github.jtalk22/slack-mcp-server` | the npm package `@jtalk22/slack-mcp` |
+| `io.github.justadityaraj/slack-lists-mcp` | the pypi package `ars-slack-lists-mcp` |
+| `io.github.markusvankempen/slack-wxo-mcp-gateway` | the npm package `@markusvankempen/slack-wxo-mcp-gateway` |
+| `io.github.mindstone/mcp-server-slack` | the npm package `@mindstone/mcp-server-slack` |
+| `io.github.mrfentmen/slack-mcp` | the npm package `@mrfentmen/slack-mcp` |
+| `io.github.nileshpatil6/telegram-slack-mcp` | the npm package `telegram-slack-mcp` |
+| `io.github.pipeworx-io/slack_connect` | a hosted endpoint at `gateway.pipeworx.io` |
+| `io.github.qungtai/slack-mcp` | the pypi package `slack-user-mcp` |
+| `io.github.sadri-dridi/slack-channel-ok` | a hosted endpoint at `agent-observatory-sensor.nolimit-observatory.workers.dev` |
+| `io.github.sadri-dridi/slack-webhook-shape` | a hosted endpoint at `agent-observatory-sensor.nolimit-observatory.workers.dev` |
+| `io.github.shibayu36/slack-explorer-mcp` | the oci package `ghcr.io/shibayu36/slack-explorer-mcp:0.10.0` |
+| `io.github.stevenvo/slack-mcp-server` | the pypi package `slack-mcp-server-v2` |
+| `xyz.awesome-mcp/slack` | a hosted endpoint at `slack-user.awesome-mcp.xyz` |
+| `xyz.awesome-mcp/slack-bot` | a hosted endpoint at `slack.awesome-mcp.xyz` |
+
+Google Drive:
+
+| Registry name | Source, from the registry entry |
+|---|---|
+| `click.myagents/google-drive` | a hosted endpoint at `google-drive.mcp.myagents.click` |
+| `com.mcparmory/google-drive` | the pypi package `mcparmory-google-drive` |
+| `com.renzojohnson/google-drive-mcp` | the npm package `@renzo.johnson/google-drive-mcp` |
+| `io.github.A1-x-Tech/mcp-google-drive` | the npm package `@a1-x-tech/mcp-google-drive` |
+| `io.github.AlterAIDev/google-drive-mcp` | the npm package `@alter-ai/google-drive-mcp` |
+| `io.github.domdomegg/google-drive-mcp` | the npm package `google-drive-mcp` |
+| `io.github.mmedum/google-drive-mcp` | an MCP bundle file attached to a release |
+| `io.github.piotr-agier/google-drive-mcp` | the npm package `@piotr-agier/google-drive-mcp` |
+| `io.github.us-all/google-drive` | the npm package `@us-all/google-drive-mcp` |
+| `io.github.zayansalman/google-drive-comments-mcp` | the pypi package `google-drive-comments-mcp` |
+| `io.github.zayansalman/google-drive-files-mcp` | the pypi package `google-drive-files-mcp` |
+| `xyz.awesome-mcp/google-drive` | a hosted endpoint at `google-drive.awesome-mcp.xyz` |
