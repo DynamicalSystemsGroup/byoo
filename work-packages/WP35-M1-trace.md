@@ -18,11 +18,11 @@ The unit writes `notes/mission-3/research/mitigations/profile.md`, `notes/missio
 ## Calls (the writer's, as defaults)
 
 1. **F-1: (a) for the round trip; (c), the project's image in a stage of S13's Containerfile, for phase 4; (b) as the fallback.** (c) adds no toolchain and is the project's own build; both need his allowance. None was fetched or tried (default 6).
-2. **F-2 with G-T2: (c), the cache off with a per-submission nonce at intake.** It is the only option meeting all four criteria at no cost in blocks or order. The nonce sits inside the request's value, where the application's `decode` and `draft` already ignore an extra field, so the proof needs no change to WP33's files. A same-batch repeat with an identity is joined by the application (C-B5.36), since the mempool does so only for byte-identical bytes.
-3. **The 02:05 call is amended, not flipped.** The cache stays off and the move identity stays the only duplicate protection. Its premise that no cache means two calls are two moves fails under G-T2. The refused "nonce with the cache on" loses its reason for a per-submission nonce and becomes revisit trigger 1's answer. Both points are marked for the packet; the old position is kept in the page.
-4. **Trigger 2 paces and does not refuse**, so no refusal type is added; refusing by rate is named as his (R-15) and not proposed.
-5. **L-4: the block's bound never closes a batch; the item's bound needs text.** A batch cut by the block's bound goes on in the next block. The item's 1 MB bound has no base counterpart, so one sentence for C-B5.6 is proposed, for his review (R-15).
-6. **L-5 with F-12: a wait per rig from its batch rule.** The proof's held-batch rate, 13.8 empty blocks a second at 10 ms, bears on F-12's single 10 ms; F-12's pick is kept for the null and refined for held batches. PC1's second point does not hold as worded, and its text is proposed (the ACE's default, not a contract).
+2. **F-2 with G-T2: the cache off with a per-submission nonce at intake**; `profile.md`, section 2.3.
+3. **The 02:05 call amended, not flipped**; section 2.4.
+4. **Trigger 2 paces rather than refuses**; section 2.5.
+5. **L-4: the block's bound never closes a batch; text proposed for the item's bound**; section 3.
+6. **L-5 with F-12: a wait per rig from its batch rule; PC1's second point rewritten**; section 4.
 7. **The proof's held count** is a subclass, `HeldCount`, that proposes nothing until its count is pooled. WP33's `close_at` only caps a block. Its empty-block count and `new_checks` count only `finalize_block` calls with no transactions and `CheckTx` calls of type NEW (rechecks left out).
 
 ## Test first
