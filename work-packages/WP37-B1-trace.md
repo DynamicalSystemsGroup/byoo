@@ -11,13 +11,17 @@ Public sources, each cited on the page: Sha (2001), Seto et al. (1998), ASTM F32
 ## Calls, each with its reason
 
 1. **One page, `notes/mission-3/response-paths/b-prior-art.md`**, in four sections: what byoo already has for path B, by clause; the sources, each with what it does, what bears on path B, and any drop-in form; best practice by level (amendment 2); the candidates grouped (i), (ii), (iii) (amendment 1). No weights, no picks.
-2. **Two facts lead the page**, since every mapping turns on them: the rules only refuse (no trigger, C-P2.9; only players move), and permission never reads the state of play (C-P5.4) while admissibility never reads who moves (C-P2.6).
+2. **Two facts lead the page**, since every mapping turns on them: the rules only refuse (only players move, and nothing changes a case between calls: the base acts only through LB13's five operations), and permission never reads the state of play (C-P5.4) while admissibility never reads who moves (C-P2.6).
 3. **Graduated sanctions are a gap, not a mapping.** Neither admissibility nor permission can key a withdrawal on one player's record; B-i names the roles extension and says it may belong to path A.
 4. **The improvement rules are read as the Lyapunov side, not the barrier side** of 2.2: neither form scales with the distance to an edge. A barrier form (B-g) meets C-K4.8 and open point 9, so it is his.
 5. **Chain governance is left to A1**, and incident practice cited from T2 (default 4).
 6. **Amendment 1's word for the responses is not used**, since it is in the glossary's section 8; the page says "response" and "candidate".
-7. **Amendment 2's L3 is named "what is released onto the game's state"**, to keep *control* on its own out of prose.
+7. **Amendment 2's L3 is named "the gating of what is released onto the game's state"**, with the amendment's *release control* quoted as its phrase, to keep *control* on its own out of prose.
 
 ## Checks
 
 Run at Fri 01 Jan 2027, 09:08 and after, in the worktree; output pasted in the report.
+
+## Fix round (fresh review, PM15)
+
+The ten fixes as PM15 listed them, and the optional line in 2.6. Fix 5's range, 0 < γ ≤ 1, was checked against Agrawal and Sreenath (2017), Proposition 4 (RSS proceedings PDF).
