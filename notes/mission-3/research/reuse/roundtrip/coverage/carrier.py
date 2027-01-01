@@ -328,6 +328,12 @@ class Carrier(GameApp):
         kind, value = item(tx)
         return value.get("nonce") if kind in ("request", "refusal") else None
 
+    @staticmethod
+    def _past(tx, now):
+        """Whether ``tx`` is a request or record whose instant is before ``now``, ns (WP35-C7f)."""
+        kind, value = item(tx)
+        return kind in ("request", "refusal") and value.get("until", now) < now
+
     def _once(self, txs):
         """The tagged items of ``txs``, each nonce's first alone (F3)."""
         out, nonces = [], set()
@@ -361,12 +367,14 @@ class Carrier(GameApp):
         return out
 
     def tagged_only(self, request):
-        """PrepareProposal's request with every untagged or resent item, and every record and wake,
-        left out: ``carrying`` puts those first."""
-        out = abci.RequestPrepareProposal()
+        """PrepareProposal's request with every untagged, resent or past item (by the request's time;
+        WP35-C7f), and every record and wake, left out: ``carrying`` puts those first."""
+        out, now = abci.RequestPrepareProposal(), request.time.ToNanoseconds()
         out.CopyFrom(request)
         del out.txs[:]
-        out.txs.extend(self._once(t for t in request.txs if item(t)[0] not in ITEMS))
+        out.txs.extend(
+            self._once(t for t in request.txs if not (item(t)[0] in ITEMS or self._past(t, now)))
+        )
         return out
 
     def carrying(self, txs):
@@ -379,23 +387,25 @@ class Carrier(GameApp):
         proposed = super().prepare_proposal(self.tagged_only(request)).txs
         return abci.ResponsePrepareProposal(txs=[*self.carrying(request.txs), *proposed])
 
-    def peeled(self, txs):
+    def peeled(self, txs, now=0):
         """The transactions after the leading items, or None where an item is out of place."""
         kinds = [item(t)[0] for t in txs]
         k = next((j for j, kind in enumerate(kinds) if kind not in ITEMS), len(kinds))
         ok = kinds[:k] == sorted(kinds[:k]) and not set(ITEMS) & set(kinds[k:])
         nonces = [n for n in map(self._nonce, txs) if n]
         ok = ok and len(nonces) == len(set(nonces))  # no nonce twice in a block
-        return txs[k:] if ok and not any(self._forged_tx(t) for t in txs) else None
+        bad = any(self._forged_tx(t) or self._past(t, now) for t in txs)  # or past (WP35-C7f)
+        return txs[k:] if ok and not bad else None
 
     def process_proposal(self, request):
-        if (rest := self.peeled(list(request.txs))) is None:
+        if (rest := self.peeled(list(request.txs), request.time.ToNanoseconds())) is None:
             return abci.ResponseProcessProposal(status=abci.ResponseProcessProposal.REJECT)
         return super().process_proposal(abci.RequestProcessProposal(txs=rest))
 
     def finalize_block(self, request):
         now = request.time.ToNanoseconds()  # the header's instant, ns (WP35-C7d)
-        results = [self._finalize(*item(tx)) for tx in request.txs]
+        expired = abci.ExecTxResult(code=UNTAGGED, log=EXPIRED)  # passed over (WP35-C7f)
+        results = [expired if self._past(t, now) else self._finalize(*item(t)) for t in request.txs]
         self.seen = {n: until for n, until in self.seen.items() if until >= now}  # pruned
         self.record(results)
         return abci.ResponseFinalizeBlock(tx_results=results, app_hash=self.app_hash())
