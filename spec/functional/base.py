@@ -498,8 +498,8 @@ def actuation_state(has_change: bool, unreachable: bool, stale: bool) -> str:
 
 def earlier(held: HeldState, draft: Act) -> dict | None:
     """Intake's verdict on a draft of the wrong form (C-B5.6) or a repeat (C-B5.26), none otherwise."""
-    a, key = draft.action, (draft.case, draft.identity)
-    if not isinstance(a, str) or not all(isinstance(v, str | None) for v in key):
+    a, key, odd = draft.action, (draft.case, draft.identity), not isinstance(draft.params, Mapping)
+    if odd or not isinstance(a, str) or not all(isinstance(v, str | None) for v in key):
         names = (a,) if isinstance(a, str) else ()  # a value that is not text is never named
         return {"move": None, "verdict": Ruling("refused", ("malformed draft",), names)}
     if draft.identity is None or key not in held.spent:
