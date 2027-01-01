@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT for the chief engineer, read as one item (`work-packages/MISSION-3-decisions.md`, 15:11 and 15:30). `MISSION-3.md` is unchanged until he approves it. Drafted by the ACE, Fri 01 Jan 2027, 15:53; revised after its fresh review |
+| **Status** | **Approved** by the chief engineer, 1 Jan 2027, 16:09, and applied to `MISSION-3.md`. Was: draft for the chief engineer, read as one item (`work-packages/MISSION-3-decisions.md`, 15:11 and 15:30). `MISSION-3.md` is unchanged until he approves it. Drafted by the ACE, Fri 01 Jan 2027, 15:53; revised after its fresh review |
 | **Why** | `MISSION-3.md` was approved on 27 Dec 2026, before phase 3's loops. He has since ruled on the engine, the governance surface, identity and the closure. A reader of the mission alone would miss those rulings. This amendment adds no requirement he has not given; each change cites the row it carries |
 | **With it** | The two new glossary entries, *base* and *guard* (WP39-G1), for his ruling at the same reading |
 
