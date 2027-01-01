@@ -161,17 +161,45 @@ def test_an_allowed_hit_passes_and_a_stale_row_fails(tmp_path):
     assert got.returncode == 1 and "stale allow entry" in got.stdout
 
 
-def test_a_planted_term_in_the_default_spec_root_fails_with_no_base(tmp_path):
+DEFAULT_ROOTS = (
+    "spec",
+    "tests",
+    "notes/mission-2/architecture/contracts",
+    "notes/mission-3",
+    "notes/directions",
+)
+"""The prose check's roots when no --base is given (WP28-U19 adds the current mission's and directions' notes)."""
+
+
+def default_roots_tree(tmp_path: Path, planted: str) -> subprocess.CompletedProcess:
+    """A tree with a clean file in every default root and a term planted in `planted`; the run, no --base."""
     tree = synthetic_tree(tmp_path / "tree")
-    for root in ("spec", "tests", "notes/mission-2/architecture/contracts"):
+    for root in DEFAULT_ROOTS:
         (tree / root).mkdir(parents=True)
         (tree / root / "m.py").write_text('"""A clean module."""\n')
-    (tree / "spec" / "m.py").write_text('"""A module that must frobnicate."""\n')
+    (tree / planted / "m.py").write_text('"""A module that must frobnicate."""\n')
     terms = terms_file(tmp_path, "frobnicate\n")
     cmd = [sys.executable, str(tree / "scripts" / "check_vocabulary.py"), "--terms", str(terms)]
-    got = subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=tree, timeout=HANG)
+    return subprocess.run(cmd, check=False, capture_output=True, text=True, cwd=tree, timeout=HANG)
+
+
+def test_a_planted_term_in_the_default_spec_root_fails_with_no_base(tmp_path):
+    got = default_roots_tree(tmp_path, "spec")
     assert got.returncode == 1, got.stdout + got.stderr
     assert "spec/m.py:1: 'frobnicate'" in got.stdout
+
+
+def test_the_current_missions_notes_and_the_directions_are_default_roots():
+    mod = load_script()
+    roots = {p.relative_to(mod.ROOT).as_posix() for p in mod.DEFAULT_BASES}
+    assert {"notes/mission-3", "notes/directions"} <= roots, roots
+
+
+@pytest.mark.parametrize("root", ["notes/mission-3", "notes/directions"])
+def test_a_planted_term_in_a_notes_root_fails_with_no_base(tmp_path, root):
+    got = default_roots_tree(tmp_path, root)
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert f"{root}/m.py:1: 'frobnicate'" in got.stdout
 
 
 def test_the_prose_check_passes_this_checkout_with_its_terms_and_allow_table():
