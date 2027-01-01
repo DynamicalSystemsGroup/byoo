@@ -14,7 +14,7 @@ Rules:
 - Load is a warning: targeted tests only, never the full suite.
 
 Checks before you report:
-- uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py tests/scripts/test_research_record.py tests/scripts/test_glossary_rulings.py tests/scripts/test_documentation_scope.py
+- uv run --frozen pytest -q -p no:cacheprovider tests/scripts/test_trade_studies.py tests/scripts/test_design_record.py tests/scripts/test_record_pointers.py tests/scripts/test_research_record.py tests/scripts/test_glossary_rulings.py tests/scripts/test_documentation_scope.py tests/scripts/test_vocabulary_renames.py (the rename record keeps *deployment* in a contract to C-B5.23's own sense, counted per file)
 - uv run --frozen ruff format --check on changed files
 - uv run --frozen python scripts/check_vocabulary.py --terms scripts/vocabulary-prose-terms.txt --allow scripts/vocabulary-prose-allow.txt
 - R-7's git diff from the scope, empty
