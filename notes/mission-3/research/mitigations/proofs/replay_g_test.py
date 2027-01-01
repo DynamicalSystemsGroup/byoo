@@ -65,6 +65,7 @@ def test_the_cursor_moves_with_the_committed_block_not_the_proposal():
     before = app.app_hash()
     block(app, *txs)
     assert app.cursor == {("t1", "bid_ana"): 1} and app.app_hash() != before
+    ask.txs[:] = [rg.c6.calls(game, steps)[3][1][-1]]  # entered anew: a committed nonce is spent
     again = json.loads(app.prepare_proposal(ask).txs[0])["attached"]
     assert again["changed"] == []
 
