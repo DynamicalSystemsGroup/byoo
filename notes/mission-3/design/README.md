@@ -221,6 +221,7 @@ Every line of `work-packages/*-decisions.md` that says `his sight`, with where i
 | WP28-decisions.md | Fri 01 Jan 2027, 12:14 | WP28's G-7: the slot's clause text (C-P4, C-B5.23, the W-1 clauses' reach) proposed for his sight | not yet: in the fresh packet |
 | MISSION-3-decisions.md | Fri 01 Jan 2027, 12:21 | WP38, the identity slot study: proposed clause text for his sight, and one identity item in the fresh packet | not yet: after WP38 |
 | WP28-decisions.md | Fri 01 Jan 2027, 12:24 | G-5b: a bare game's actuator, traded now; the pick's contract text, if any, proposed for his sight | not yet: after G-5b |
+| WP28-decisions.md | Fri 01 Jan 2027, 12:45 | G-5b: a move that sends nothing settles at actuation once its stale test passes; proposed C-B5.25 text, in the packet's base-defect item | not yet: the fresh packet |
 
 ### Physical choices
 
