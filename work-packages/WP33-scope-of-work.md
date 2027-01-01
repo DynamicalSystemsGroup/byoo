@@ -40,7 +40,7 @@ All paths are under `notes/mission-3/research/reuse/roundtrip/` unless named oth
 | D-4 | **The operating profile, tested** (this package's R-5 to R-8), in `tests/`, with the latency table in the README | G3, G4 |
 | D-5 | **The examinations** of P-4, L-6, L-7 and N-3, each a test in `tests/` or a recorded finding in `findings.md` | G4 |
 | D-6 | **The bindings' size record**, `size.md`: hand lines, generated lines, dependencies with their versions, licences and last release dates | G5 |
-| D-7 | **The records**: `README.md` (method, result pasted whole, the one command that runs the proof and its tests, the latency table), `findings.md` for his review, `WP33-decisions.md`, `WP33-progress.md`, traces, the board, WP33's row in `work-packages/INDEX.md` (added), and a pointer from `notes/mission-3/research/reuse/README.md` | G1–G5 |
+| D-7 | **The records**: `README.md` (method, result pasted whole, the one command that runs the proof and its tests, the latency table), `findings.md` for his review, `work-packages/WP33-decisions.md`, `work-packages/WP33-progress.md`, traces, `work-packages/board.md`, WP33's row in `work-packages/INDEX.md` (added), and a pointer line in `notes/mission-3/research/reuse/README.md` | G1–G5 |
 
 ## Requirements
 
